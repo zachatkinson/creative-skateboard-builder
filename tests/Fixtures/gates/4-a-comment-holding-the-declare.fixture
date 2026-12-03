@@ -1,0 +1,11 @@
+<?php
+// declare( strict_types=1 ); is asked for, and this comment is not it.
+namespace CreativeBranding\SkateboardBuilder\Support;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+final class Probe {
+	public function run(): int {
+		return 2;
+	}
+}

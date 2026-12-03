@@ -30,8 +30,11 @@
             "NAME"
         ],
         "methods": [
+            "__construct",
             "ability",
+            "inputschema",
             "outputschema",
+            "register",
             "run"
         ]
     },
@@ -40,8 +43,11 @@
             "NAME"
         ],
         "methods": [
+            "__construct",
             "ability",
+            "inputschema",
             "outputschema",
+            "register",
             "run"
         ]
     },
@@ -65,7 +71,9 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\AttributeSpecSource": {
-        "constants": [],
+        "constants": [
+            "PARENT_ATTRIBUTE"
+        ],
         "methods": [
             "__construct",
             "read"
@@ -98,7 +106,8 @@
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\FieldSpecSource": {
         "constants": [
-            "PARENT"
+            "PARENT",
+            "PARENT_ATTRIBUTE"
         ],
         "methods": [
             "__construct",
@@ -212,6 +221,7 @@
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\TableSpecSource": {
         "constants": [
+            "PARENT_ATTRIBUTE",
             "SIZE_MISSING",
             "TABLE_MISSING"
         ],
@@ -235,7 +245,16 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooCommerceLogger": {
-        "constants": [],
+        "constants": [
+            "ALERT",
+            "CRITICAL",
+            "DEBUG",
+            "EMERGENCY",
+            "ERROR",
+            "INFO",
+            "NOTICE",
+            "WARNING"
+        ],
         "methods": [
             "hourly",
             "log"
@@ -337,7 +356,10 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartsKeptOut": {
-        "constants": [],
+        "constants": [
+            "OWN",
+            "PRODUCT"
+        ],
         "methods": [
             "__construct",
             "keptout",
@@ -360,7 +382,11 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WpComposedLayers": {
-        "constants": [],
+        "constants": [
+            "AS_IS",
+            "BLURRED",
+            "LEFT_OUT"
+        ],
         "methods": [
             "answer"
         ]
@@ -405,8 +431,14 @@
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WpPictureFiles": {
         "constants": [
+            "DRAW_FAILED",
+            "EMPTY",
             "FOLDER",
+            "LAYER_UNREADABLE",
             "LIBRARIES",
+            "MOVE_FAILED",
+            "NO_FOLDER",
+            "NO_LIBRARY",
             "QUALITY"
         ],
         "methods": [
@@ -3691,7 +3723,9 @@
         ]
     },
     "CreativeBranding\\SkateboardBuilder\\Repository\\SavedBuildRepository": {
-        "constants": [],
+        "constants": [
+            "MOST"
+        ],
         "methods": [
             "count",
             "delete",

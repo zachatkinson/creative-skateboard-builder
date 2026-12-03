@@ -326,6 +326,8 @@ function cbuild_calls_members_in( string $code ): array {
 		$next  = $tokens[ $i + 1 ] ?? null;
 		$after = $tokens[ $i + 2 ] ?? null;
 		$body  = array() !== $classes && end( $classes )[1] === $depth ? end( $classes )[0] : null;
+		// The method a callback names after `Name::class`, when this is one.
+		$callback = $token->is( T_DOUBLE_COLON ) && null !== $next && 'class' === strtolower( $next->text ) ? cbuild_calls_callback( $tokens, $i + 2 ) : null;
 		if ( $token->is( T_NAMESPACE ) && null !== $next && $next->is( array( T_STRING, T_NAME_QUALIFIED ) ) ) {
 			$space = $next->text;
 			$uses  = array();
@@ -338,7 +340,14 @@ function cbuild_calls_members_in( string $code ): array {
 				'class'     => '' === $space ? $next->text : $space . '\\' . $next->text,
 				'constants' => array(),
 				'methods'   => $token->is( T_ENUM ) ? array( 'cases', 'from', 'tryfrom' ) : array(),
+				'parents'   => array(),
 			);
+			// What it extends and implements, up to its body: their members are its own too (D-1559).
+			for ( $j = $i + 2; $j < $count && ! $tokens[ $j ]->is( '{' ); $j++ ) {
+				if ( $tokens[ $j ]->is( $names_t ) ) {
+					$declared[ $pending ]['parents'][] = cbuild_calls_resolve( $tokens[ $j ], $space, $uses );
+				}
+			}
 		} elseif ( $token->is( array( '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ) ) ) {
 			++$depth;
 			if ( null !== $pending ) {
@@ -350,6 +359,13 @@ function cbuild_calls_members_in( string $code ): array {
 				array_pop( $classes );
 			}
 			--$depth;
+		} elseif ( null !== $body && $token->is( T_USE ) ) {
+			// A trait the class uses: its members are the class's too (D-1559).
+			for ( $j = $i + 1; $j < $count && ! $tokens[ $j ]->is( array( ';', '{' ) ); $j++ ) {
+				if ( $tokens[ $j ]->is( $names_t ) ) {
+					$declared[ $body ]['parents'][] = cbuild_calls_resolve( $tokens[ $j ], $space, $uses );
+				}
+			}
 		} elseif ( null !== $body && $token->is( T_CONST ) && ! cbuild_calls_hidden( $tokens, $i ) ) {
 			// `const NAME = …`, typed or not, and `const A = 1, B = 2`: each name is the one before its `=`.
 			for ( $j = $i + 1; $j < $count && ! $tokens[ $j ]->is( ';' ); $j++ ) {
@@ -364,12 +380,22 @@ function cbuild_calls_members_in( string $code ): array {
 			if ( cbuild_calls_named( $name ) ) {
 				$declared[ $body ]['methods'][] = strtolower( $name->text );
 			}
-		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && null !== $next && 'class' === strtolower( $next->text ) && null !== $after && $after->is( ',' ) && isset( $tokens[ $i + 3 ], $tokens[ $i + 4 ] ) && $tokens[ $i + 3 ]->is( T_CONSTANT_ENCAPSED_STRING ) && $tokens[ $i + 4 ]->is( array( ')', ']' ) ) && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) ) {
-			// A callback, `array( Name::class, 'm' )` or `[ Name::class, 'm' ]`: a static call made later.
+		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && null !== $callback && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) ) {
+			// A callback, `array( Name::class, 'm' )`, `[ Name::class, 'm', ]` or `Name::class . '::m'`: a static call
+			// made later (D-1559).
 			$reached[] = array(
 				'from'   => array() === $classes ? '' : end( $classes )[0],
 				'class'  => cbuild_calls_resolve( $prev, $space, $uses ),
-				'member' => substr( $tokens[ $i + 3 ]->text, 1, -1 ),
+				'member' => $callback,
+				'method' => true,
+			);
+		} elseif ( $token->is( T_CONSTANT_ENCAPSED_STRING ) && 1 === preg_match( '/^\\\\?((?:[A-Za-z_]\w*\\\\+)*[A-Za-z_]\w*)::([A-Za-z_]\w*)$/', substr( $token->text, 1, -1 ), $named ) ) {
+			// A callback written as a string, `'Name\\Class::m'`: the class is named in full, as PHP reads it there
+			// (D-1559).
+			$reached[] = array(
+				'from'   => array() === $classes ? '' : end( $classes )[0],
+				'class'  => strtolower( preg_replace( '/\\\\+/', '\\', $named[1] ) ),
+				'member' => $named[2],
 				'method' => true,
 			);
 		} elseif ( $token->is( T_DOUBLE_COLON ) && null !== $prev && $prev->is( $names_t ) && cbuild_calls_named( $next ) && ! in_array( strtolower( $prev->text ), array( 'self', 'static', 'parent' ), true ) && 'class' !== strtolower( $next->text ) ) {
@@ -385,6 +411,30 @@ function cbuild_calls_members_in( string $code ): array {
 		'declared' => $declared,
 		'reached'  => $reached,
 	);
+}
+
+/**
+ * The method a callback names after `Name::class`, from the token after `class`: `, 'm' )` or `, 'm', ]` in an array,
+ * or `. '::m'`; null when it is none of those (D-1559).
+ *
+ * @param list<PhpToken> $tokens The file's tokens, without whitespace and comments.
+ * @param int            $at     The token after `class`.
+ */
+function cbuild_calls_callback( array $tokens, int $at ): ?string {
+	$one = $tokens[ $at ] ?? null;
+	$two = $tokens[ $at + 1 ] ?? null;
+	if ( null === $one || null === $two || ! $two->is( T_CONSTANT_ENCAPSED_STRING ) ) {
+		return null;
+	}
+	$text = substr( $two->text, 1, -1 );
+	if ( $one->is( '.' ) ) {
+		return 1 === preg_match( '/^::([A-Za-z_]\w*)$/', $text, $named ) ? $named[1] : null;
+	}
+	$end = $tokens[ $at + 2 ] ?? null;
+	if ( null !== $end && $end->is( ',' ) ) {
+		$end = $tokens[ $at + 3 ] ?? null;
+	}
+	return $one->is( ',' ) && null !== $end && $end->is( array( ')', ']' ) ) && cbuild_calls_named( new PhpToken( T_STRING, $text ) ) ? $text : null;
 }
 
 /**
@@ -414,6 +464,36 @@ function cbuild_calls_hidden( array $tokens, int $at ): bool {
 }
 
 /**
+ * A declared class's members with those of each class, interface and trait of the release's it extends, implements or
+ * uses, so a constant or static method a class inherits is on its list (D-1559). One outside the release, PHP's or
+ * WordPress's, adds nothing: the previous release had it as this one does.
+ *
+ * @param array<string, array{class: string, constants: list<string>, methods: list<string>, parents: list<string>}> $declared Each class declared, lower case.
+ * @param string                                                                                                    $name     The class, lower case.
+ * @param array<string, true>                                                                                       $seen     The classes already folded in, against a loop.
+ * @return array{class: string, constants: list<string>, methods: list<string>}|null
+ */
+function cbuild_calls_inherited( array $declared, string $name, array $seen ): ?array {
+	if ( ! isset( $declared[ $name ] ) || isset( $seen[ $name ] ) ) {
+		return null;
+	}
+	$found         = $declared[ $name ];
+	$seen[ $name ] = true;
+	foreach ( $found['parents'] as $parent ) {
+		$more = cbuild_calls_inherited( $declared, $parent, $seen );
+		if ( null !== $more ) {
+			$found['constants'] = array_merge( $found['constants'], $more['constants'] );
+			$found['methods']   = array_merge( $found['methods'], $more['methods'] );
+		}
+	}
+	return array(
+		'class'     => $found['class'],
+		'constants' => $found['constants'],
+		'methods'   => $found['methods'],
+	);
+}
+
+/**
  * Each class the release declares, as written, with its constants and its methods, lower case: what this release's
  * code may reach of a class of the previous release's that a request already loaded (D-1351).
  *
@@ -421,9 +501,14 @@ function cbuild_calls_hidden( array $tokens, int $at ): bool {
  * @return array<string, array{constants: list<string>, methods: list<string>}>
  */
 function cbuild_calls_members( string $root ): array {
-	$members = array();
+	$declared = array();
 	foreach ( cbuild_calls_files( $root ) as $file ) {
-		foreach ( cbuild_calls_members_in( (string) file_get_contents( $file ) )['declared'] as $found ) {
+		$declared = cbuild_calls_members_in( (string) file_get_contents( $file ) )['declared'] + $declared;
+	}
+	$members = array();
+	foreach ( array_keys( $declared ) as $name ) {
+		$found = cbuild_calls_inherited( $declared, $name, array() );
+		if ( null !== $found ) {
 			$constants = array_values( array_unique( $found['constants'] ) );
 			$methods   = array_values( array_unique( $found['methods'] ) );
 			sort( $constants );

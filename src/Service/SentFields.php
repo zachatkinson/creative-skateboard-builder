@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The admin's forms arrive as the browser sent them. The Build tab's documents and the plugin's settings read them
- * through these, so a field is trimmed, a box is ticked and an ID is whole the same way in every form (S2-1, D-1174;
- * the cohesion review's C-34, D-1238). `AssemblyFields` still reads its two fields itself, and moves to these at X-1.
+ * The admin's forms arrive as the browser sent them. The Build tab's documents, the assembly fields and the plugin's
+ * settings read them through these, so a field is trimmed, a box is ticked and an ID is whole the same way in every
+ * form (S2-1, D-1174; the cohesion review's C-34, D-1238, D-1582).
  *
  * @since 1.7.0 As `KitEditor\Typed`, the Build tab's alone.
  */

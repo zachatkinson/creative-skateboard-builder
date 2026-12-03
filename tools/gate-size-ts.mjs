@@ -1,5 +1,5 @@
 /**
- * Gate 27 over the plugin's TypeScript (S5-1, D-1117) and its stylesheets (D-1296), in npm run check: no module, class
+ * Gate 27 over the plugin's TypeScript (S5-1, D-1117) and its stylesheets, .scss and .css (D-1296, D-1573), in npm run check: no module, class
  * or stylesheet in assets/src over 600 lines, and no function, method or arrow function over 60, counted from its
  * keyword to its closing brace as tools/gate-size.php counts PHP. Tests and type declarations are left out. Neither
  * has an allow list: since 1.7.0 none is over, and none may be (memory: no size exceptions).
@@ -31,7 +31,7 @@ export function files( dir ) {
 		}
 		return ( /\.tsx?$/.test( entry ) &&
 			! /\.(test|d)\.tsx?$/.test( entry ) ) ||
-			/\.scss$/.test( entry )
+			/\.s?css$/.test( entry )
 			? [ path ]
 			: [];
 	} );
@@ -57,7 +57,7 @@ function named( node ) {
  */
 export function over( path, text ) {
 	const lines = text.replace( /\n$/, '' ).split( '\n' ).length;
-	if ( path.endsWith( '.scss' ) ) {
+	if ( /\.s?css$/.test( path ) ) {
 		// A stylesheet has no functions to measure: its length alone.
 		return lines > MODULE
 			? [ `${ path }: ${ lines } lines, over ${ MODULE }` ]

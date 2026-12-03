@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# A writer at the start of its line, piped into grep -q under pipefail.
+set -euo pipefail
+curl -s https://example.com/ | grep -q ok

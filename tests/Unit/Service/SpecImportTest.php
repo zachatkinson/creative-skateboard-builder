@@ -15,6 +15,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
+use CreativeBranding\SkateboardBuilder\Hooks\ImportExpiryJob;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\LayerColumn;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
@@ -23,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
+use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -599,6 +602,40 @@ final class SpecImportTest extends TestCase {
 		self::assertNull( $this->store->state );
 	}
 
+	public function test_a_waiting_imports_sender_is_forgotten_at_its_hour_with_nothing_reading_it(): void {
+		self::assertSame( array(), $this->import->read( "id,deck_width\n7,8\n", SpecSheet::ID, '.', 5 ) );
+		$this->clock->advance( 600 );
+		self::assertSame( array(), $this->import->read( "id,deck_width\n7,9\n", SpecSheet::ID, '.', 5 ) );
+		$read = $this->clock->now()->getTimestamp();
+		self::assertSame( 5, $this->store->state['by'] ?? null );
+		$this->clock->advance( SpecImport::KEEP + 1 );
+		$this->runDue();
+		self::assertNull( $this->store->state, "the sender's ID is still stored after the import's hour" );
+		self::assertSame( $read + SpecImport::KEEP + 1, $this->queue->scheduled[ ImportExpiry::JOB ] ?? null, 'the clear is queued for the hour of the file read last' );
+	}
+
+	public function test_the_clear_leaves_an_import_that_is_confirmed_or_still_within_its_hour(): void {
+		$this->import->read( "id,deck_width\n7,8\n" );
+		$this->clock->advance( SpecImport::KEEP );
+		( new ImportExpiryJob( fn(): SpecImport => $this->import ) )->run();
+		self::assertNotNull( $this->store->state, 'within its hour' );
+		self::assertTrue( $this->import->confirm( (string) $this->import->state()?->token ) );
+		$this->clock->advance( SpecImport::KEEP + 1 );
+		( new ImportExpiryJob( fn(): SpecImport => $this->import ) )->run();
+		self::assertSame( ImportState::RUNNING, $this->import->state()?->status, 'a confirmed import runs on' );
+	}
+
+	/**
+	 * Run each job the queue holds that is due, as Action Scheduler would.
+	 */
+	private function runDue(): void {
+		$now = $this->clock->now()->getTimestamp();
+		if ( isset( $this->queue->pending[ ImportExpiry::JOB ] ) && ( $this->queue->scheduled[ ImportExpiry::JOB ] ?? PHP_INT_MAX ) <= $now ) {
+			unset( $this->queue->pending[ ImportExpiry::JOB ] );
+			( new ImportExpiryJob( fn(): SpecImport => $this->import ) )->run();
+		}
+	}
+
 	public function test_while_one_runs_no_file_is_read_and_it_is_not_discarded_or_confirmed_again(): void {
 		$this->import->read( "id,deck_width\n7,8\n" );
 		$token = (string) $this->import->state()?->token;
@@ -724,7 +761,7 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( 0, $state->cursor );
 		self::assertSame( 0, $state->changed );
 		self::assertCount( 2, $state->rows );
-		self::assertSame( array( SpecImport::JOB => $now + SpecImport::RETRY_AFTER ), $this->queue->scheduled );
+		self::assertSame( array( ImportExpiry::JOB => $now + SpecImport::KEEP + 1, SpecImport::JOB => $now + SpecImport::RETRY_AFTER ), $this->queue->scheduled, 'the retry, beside the read file\'s clear' );
 		self::assertSame( array( SpecImport::JOB => array() ), $this->queue->scheduledWith );
 		self::assertSame(
 			array(

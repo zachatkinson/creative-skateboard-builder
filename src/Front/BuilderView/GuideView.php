@@ -182,10 +182,8 @@ final class GuideView {
 		$shoe    = Cast::str( $recommended['shoe'] ?? null );
 		if ( $width instanceof Measure ) {
 			$reasons[] = '' === $shoe
-				/* translators: %s: a deck width, such as 8.25″. */
-				? sprintf( __( 'Deck width %s.', 'creative-skateboard-builder' ), Words::measure( $width ) )
-				/* translators: 1: a deck width, such as 8.25″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. */
-				: sprintf( __( 'Deck width %1$s, for shoe size %2$s.', 'creative-skateboard-builder' ), Words::measure( $width ), $shoe );
+				? sprintf( /* translators: %s: a deck width, such as 8.25″. */ __( 'Deck width %s.', 'creative-skateboard-builder' ), Words::measure( $width ) )
+				: sprintf( /* translators: 1: a deck width, such as 8.25″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. */ __( 'Deck width %1$s, for shoe size %2$s.', 'creative-skateboard-builder' ), Words::measure( $width ), $shoe );
 		} elseif ( Cast::bool( $recommended['noDeck'] ?? null ) ) {
 			/* translators: %s: a shoe size from the kit's width guide, such as 8.5 to 9. */
 			$reasons[] = sprintf( __( 'No deck for shoe size %s is in stock right now, so the builds take any width.', 'creative-skateboard-builder' ), $shoe );
@@ -193,8 +191,7 @@ final class GuideView {
 		$wheels = $recommended['wheels'] ?? null;
 		if ( $wheels instanceof Span ) {
 			$reasons[] = null === $answers->style
-				/* translators: %s: wheel sizes, such as 50 mm to 54 mm. */
-				? sprintf( __( 'Wheels of %s.', 'creative-skateboard-builder' ), Words::span( $wheels ) )
+				? sprintf( /* translators: %s: wheel sizes, such as 50 mm to 54 mm. */ __( 'Wheels of %s.', 'creative-skateboard-builder' ), Words::span( $wheels ) )
 				: GuideWords::wheelsFor( $answers->style, $wheels );
 		}
 		return $reasons;
@@ -222,8 +219,7 @@ final class GuideView {
 		$over = Cast::bool( $recommended['over'] ?? null );
 		if ( is_int( $recommended['budget'] ?? null ) ) {
 			$reasons[] = $over
-				/* translators: %s: the cheapest build's total, such as $184.00. */
-				? sprintf( __( 'No build comes within your budget. The closest is %s.', 'creative-skateboard-builder' ), Cast::str( Cast::map( $builds[0] )['total'] ?? null ) )
+				? sprintf( /* translators: %s: the cheapest build's total, such as $184.00. */ __( 'No build comes within your budget. The closest is %s.', 'creative-skateboard-builder' ), Cast::str( Cast::map( $builds[0] )['total'] ?? null ) )
 				: __( 'Every build here is within your budget.', 'creative-skateboard-builder' );
 		}
 		// Over the budget the closest is shown alone; the count is still of every build that fits (F40, #163).

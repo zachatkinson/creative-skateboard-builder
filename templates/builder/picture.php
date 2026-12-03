@@ -12,6 +12,8 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 
 // From 1.5.0, where the kit's Board view is the 3D view (#156, D-690), the board opens in 3D once the page is idle: the

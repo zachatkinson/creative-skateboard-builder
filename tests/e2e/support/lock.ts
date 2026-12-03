@@ -15,8 +15,10 @@ import path from 'node:path';
  *
  * The lock is a directory, since making one is atomic: the process whose `mkdir` succeeds holds it, and writes its
  * process ID and a token of its own into it. A lock whose holder has died (a worker Playwright stopped mid-command)
- * is cleared and taken. A holder still running keeps it however long it takes (#172, D-550): age alone counts only for
- * a lock with no holder written, whose maker died between its `mkdir` and its write.
+ * is cleared and taken. A holder still running is never cleared, whatever its age (#172, D-550): age alone counts only
+ * for a lock with no holder written, whose maker died between its `mkdir` and its write. A waiter gives up, naming the
+ * holder, after twice `staleAfter` (ten minutes by default), so a holder that hangs fails the waiting test rather than
+ * the whole run's time limit (F10, D-1527).
  */
 
 const OWNER = 'owner';

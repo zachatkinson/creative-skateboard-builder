@@ -28,6 +28,13 @@ on:
         type: string
         required: false
         default: ''
+      # A draft's lighter set of legs and browser groups, to prove a change to it without a draft pull request (D-1479).
+      form:
+        description: Every leg and project, as a ready pull request's run, or a draft's lighter set
+        type: choice
+        required: false
+        default: full
+        options: [full, draft]
 
 permissions:
   contents: read
@@ -68,7 +75,10 @@ jobs:
       full: ${{ steps.scope.outputs.full }}
       browsers: ${{ steps.scope.outputs.browsers }}
       legs: ${{ steps.pick.outputs.legs }}
+      groups: ${{ steps.pick.outputs.groups }}
       parts: ${{ steps.pick.outputs.parts }}
+      e2e: ${{ steps.units.outputs.e2e }}
+      checks: ${{ steps.units.outputs.checks }}
       shards: ${{ steps.scope.outputs.shards }}
       heavy: ${{ steps.scope.outputs.heavy }}
     steps:
@@ -83,11 +93,16 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           # A manual run's part, read by the coverage map's parts below; passed by env, never pasted into the script.
           CBUILD_PART: ${{ inputs.part }}
+          CBUILD_FORM: ${{ inputs.form }}
           GH_TOKEN: ${{ github.token }}
         run: |
           full=true
           browsers=every
-          if [ "${GITHUB_EVENT_NAME}" = pull_request ] && [ "${DRAFT}" = true ]; then
+          if [ "${GITHUB_EVENT_NAME}" = workflow_dispatch ] && [ "${CBUILD_FORM:-}" = draft ]; then
+            # A manual run in a draft's form takes a draft's legs and groups (D-1479).
+            DRAFT=true
+          fi
+          if [ "${DRAFT}" = true ] && { [ "${GITHUB_EVENT_NAME}" = pull_request ] || [ "${GITHUB_EVENT_NAME}" = workflow_dispatch ]; }; then
             # A draft is work in progress: the lighter run on each push, everything once it is marked ready (D-041).
             # GitHub does not merge a draft, so nothing reaches main without the full run. Its newest leg runs one
             # desktop and one phone engine, as the oldest leg does; every project runs once it is ready (D-085).
@@ -104,31 +119,16 @@ jobs:
           fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
           # The legs' jobs, each on the one wp-env site it needs (#76, D-298), and none much past 20 minutes (D-300):
-          # its check's name, its WordPress pair, its part, its site and, for a browser part, its Playwright projects
-          # and engines. Where every project runs, newest runs Chromium's desktop and phone apart, and the `browsers`
-          # job the rest; where they don't (a draft, or the oldest pair), one desktop and one phone engine (D-085).
-          leg() { jq -nc --arg name "$1" --arg pair "$2" --arg part "$3" --arg site "$4" --arg projects "${5:-}" --arg engines "${6:-}" '$ARGS.named'; }
+          # its check's name, its WordPress pair, its part and its site. The browser legs are `groups` below (D-1479).
+          leg() { jq -nc --arg name "$1" --arg pair "$2" --arg part "$3" --arg site "$4" '$ARGS.named'; }
           # The newest integration suite is not a leg: it runs in shards, in the `suite` job (D-323).
           legs=(
             "$(leg 'The benchmarks at 2,000 parts (newest)' newest benchmarks tests)"
             "$(leg 'Lighthouse CI (newest)' newest lighthouse browser)"
           )
-          if [ "$browsers" = every ]; then
-            legs+=(
-              "$(leg 'Plugin Check, the zip, browser (newest)' newest browser browser '--project=chromium-desktop' chromium)"
-              "$(leg 'Browser (newest, chromium phone)' newest phone browser '--project=chromium-phone' chromium)"
-            )
-          else
-            legs+=("$(leg 'Plugin Check, the zip, browser (newest)' newest browser browser '--project=chromium-desktop --project=webkit-phone' 'chromium webkit')")
-          fi
           if [ "$full" = true ]; then
             legs+=(
               "$(leg 'Integration (oldest)' oldest integration tests)"
-              "$(leg 'Plugin Check, the zip, browser (oldest)' oldest browser browser '--project=chromium-desktop' chromium)"
-              # The oldest pair's phone engine in a job of its own, as the newest leg's (D-1197): with both projects
-              # after Plugin Check, the zip and the update, this leg was the full run's longest job, 72 minutes on
-              # 5a254102, where every other finished inside 52.
-              "$(leg 'Browser (oldest, webkit phone)' oldest phone browser '--project=webkit-phone' webkit)"
               "$(leg 'Integration (variants: MySQL 8.4, MariaDB 10.11, HPOS off)' variants databases tests)"
               "$(leg 'Integration (variants: HPOS syncing, object cache, Yoast, multisite)' variants the-rest tests)"
             )
@@ -136,31 +136,59 @@ jobs:
             # A draft runs the oldest pair too, in its lighter form: the integration suite (about three minutes) and
             # Chromium's desktop project. M15's draft never ran it, and the admin kit's radios, blank on WordPress
             # 7.0, waited for the audit to be found (D-890).
-            legs+=(
-              "$(leg 'Integration (oldest)' oldest integration tests)"
-              "$(leg 'Browser (oldest, draft)' oldest browser browser '--project=chromium-desktop' chromium)"
+            legs+=("$(leg 'Integration (oldest)' oldest integration tests)")
+          fi
+          # The browser projects, each a group whose check keeps the name its job had (D-1479): its name, a short slug for
+          # its artifacts, its WordPress pair, whether Plugin Check, the zip and the update are in it, its Playwright
+          # projects, and whether it keeps the motion traces (D-306). Each project runs in the shards
+          # tools/e2e-shards.json gives it, a job each on its own browser site; Plugin Check, the zip's lifecycle and
+          # the update are a job of their own beside them; the group's check passes once every one of them has, and its
+          # shards ran the project's whole list once. Where every project runs, newest runs Chromium's desktop and phone
+          # apart; where they don't (a draft, or the oldest pair), one desktop and one phone engine (D-085).
+          group() { jq -nc --arg name "$1" --arg slug "$2" --arg pair "$3" --arg checks "$4" --arg projects "$5" --arg motion "$6" '$ARGS.named'; }
+          groups=()
+          if [ "$browsers" = every ]; then
+            groups+=(
+              "$(group 'Plugin Check, the zip, browser (newest)' newest newest true chromium-desktop true)"
+              "$(group 'Browser (newest, chromium phone)' newest-phone newest false chromium-phone true)"
+            )
+          else
+            groups+=("$(group 'Plugin Check, the zip, browser (newest)' newest newest true 'chromium-desktop webkit-phone' true)")
+          fi
+          if [ "$full" = true ]; then
+            groups+=(
+              "$(group 'Plugin Check, the zip, browser (oldest)' oldest oldest true chromium-desktop true)"
+              # The oldest pair's phone engine in a group of its own, as the newest leg's (D-1197): with both
+              # projects after Plugin Check, the zip and the update, this leg was the full run's longest job, 72
+              # minutes on 5a254102, where every other finished inside 52.
+              "$(group 'Browser (oldest, webkit phone)' oldest-phone oldest false webkit-phone false)"
+            )
+          elif [ "${DRAFT}" = true ]; then
+            groups+=("$(group 'Browser (oldest, draft)' oldest-draft oldest true chromium-desktop true)")
+          fi
+          # The newest pair's other projects, beside the newest leg, where every project runs (D-258): WebKit's each
+          # apart, Firefox's desktop and tablet together, no-js with fr-ca, and rtl and Chromium's tablet apart since
+          # D-1197. They kept no motion traces before, and keep none now.
+          if [ "$full" = true ] && [ "$browsers" = every ]; then
+            groups+=(
+              "$(group 'Browser (webkit, desktop)' webkit-desktop newest false webkit-desktop false)"
+              "$(group 'Browser (webkit, tablet)' webkit-tablet newest false webkit-tablet false)"
+              "$(group 'Browser (webkit, phone)' webkit-phone newest false webkit-phone false)"
+              "$(group 'Browser (firefox, desktop and tablet)' firefox-desktop newest false 'firefox-desktop firefox-tablet' false)"
+              "$(group 'Browser (firefox, phone)' firefox-phone newest false firefox-phone false)"
+              "$(group 'Browser (no-js, fr-ca)' no-js newest false 'no-js fr-ca' false)"
+              "$(group 'Browser (rtl)' rtl newest false rtl false)"
+              "$(group 'Browser (chromium tablet)' chromium-tablet newest false chromium-tablet false)"
             )
           fi
-          # The newest pair's other browser work, a job a part beside the newest leg, on its own browser site (D-258):
-          # its name, its engines and its command. Split by project, so a test runs as it would in one job (#76, D-298),
-          # and no job runs much past 20 minutes (D-300). WebKit is the slowest engine, so each of its projects is a job;
-          # Firefox's desktop and tablet, 13 minutes together, stay one; four of Chromium's projects were 21 minutes in
-          # one job, so two each. The updates are from published releases, each with the shop's data made on it
-          # (D-232): those a shop could update from, by the support floor in tools/upgrade-releases.sh, the previous
-          # release alone while it is unset (D-549); `npm run upgrade:all -- --every` runs every release, before a major
-          # and when a migration changes. The visual part runs in Playwright's own Linux image, as locally, so the
-          # baselines are one machine's pictures (D-162).
+          # The newest pair's browser work that is not a Playwright project's, a job a part beside the newest leg, on its
+          # own browser site (D-258): its name, its engines and its command. The updates are from published releases,
+          # each with the shop's data made on it (D-232): those a shop could update from, by the support floor in
+          # tools/upgrade-releases.sh, the previous release alone while it is unset (D-549); `npm run upgrade:all --
+          # --every` runs every release, before a major and when a migration changes. The visual part runs in
+          # Playwright's own Linux image, as locally, so the baselines are one machine's pictures (D-162).
           part() { jq -nc --arg part "$1" --arg engines "$2" --arg run "$3" '$ARGS.named'; }
           parts=(
-            "$(part 'webkit, desktop' webkit 'npm run test:e2e -- --project=webkit-desktop')"
-            "$(part 'webkit, tablet' webkit 'npm run test:e2e -- --project=webkit-tablet')"
-            "$(part 'webkit, phone' webkit 'npm run test:e2e -- --project=webkit-phone')"
-            "$(part 'firefox, desktop and tablet' firefox 'npm run test:e2e -- --project=firefox-desktop --project=firefox-tablet')"
-            "$(part 'firefox, phone' firefox 'npm run test:e2e -- --project=firefox-phone')"
-            "$(part 'no-js, fr-ca' chromium 'npm run test:e2e -- --project=no-js --project=fr-ca')"
-            # Apart since D-1197: together they were 52 minutes on 5a254102, the full run's second longest job.
-            "$(part rtl chromium 'npm run test:e2e -- --project=rtl')"
-            "$(part 'chromium tablet' chromium 'npm run test:e2e -- --project=chromium-tablet')"
             "$(part updates chromium 'npm run upgrade:all')"
             "$(part visual '' 'bash tools/visual.sh')"
           )
@@ -180,6 +208,7 @@ jobs:
           esac
           {
             echo "legs=$(printf '%s\n' "${legs[@]}" | jq -sc .)"
+            echo "groups=$(printf '%s\n' "${groups[@]}" | jq -sc .)"
             echo "parts=$(printf '%s\n' "${parts[@]}" | jq -sc .)"
             # The newest integration suite's shards, 1 to the count tools/integration-shards.json gives (D-323).
             echo "shards=$(jq -c '[range(1; .shards + 1)]' tools/integration-shards.json)"
@@ -217,8 +246,29 @@ jobs:
           JOB: ${{ inputs.job }}
           PART: ${{ inputs.part }}
           LEGS: ${{ steps.scope.outputs.legs }}
+          BROWSER_GROUPS: ${{ steps.scope.outputs.groups }}
           PARTS: ${{ steps.scope.outputs.parts }}
         run: bash tools/ci-pick.sh >> "$GITHUB_OUTPUT"
+      # The picked groups' jobs (D-1479): a shard job for each shard of each project, as many as tools/e2e-shards.json
+      # gives it (a project it gives none stops the run), and a job for Plugin Check, the zip and the update in each
+      # group that holds them. Each is named by its group's slug, which names its artifacts.
+      - id: units
+        env:
+          BROWSER_GROUPS: ${{ steps.pick.outputs.groups }}
+        run: |
+          e2e="$(jq -c --slurpfile config tools/e2e-shards.json '
+            def engine: if startswith("webkit") then "webkit" elif startswith("firefox") then "firefox" else "chromium" end;
+            [.[] as $g | ($g.projects | split(" "))[] as $p
+              | ($config[0].shards[$p] // error("tools/e2e-shards.json gives \($p) no shard count"))  as $n
+              | range(1; $n + 1) as $k
+              | {name: "Browser shard (\($g.pair), \($p), \($k) of \($n))", slug: $g.slug, pair: $g.pair, project: $p,
+                 shard: $k, engines: ($p | engine), motion: ($g.motion == "true" and ($p | startswith("chromium-")))}]' <<< "$BROWSER_GROUPS")"
+          checks="$(jq -c '[.[] | select(.checks == "true") | {name: "Plugin Check, the zip and the update (\(.pair))", slug, pair}]' <<< "$BROWSER_GROUPS")"
+          {
+            echo "e2e=$e2e"
+            echo "checks=$checks"
+          } >> "$GITHUB_OUTPUT"
+          echo "Browser shards: $(jq length <<< "$e2e"); Plugin Check, the zip and the update: $(jq length <<< "$checks")"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.scope.outputs.marker == 'true'
         with:
@@ -293,9 +343,10 @@ jobs:
           php -v | head -n 1 | grep -F 'PHP 7.4'
           php -l creative-skateboard-builder.php
           php -l uninstall.php
-          # Below the floors uninstall.php loads its classes itself, past the autoloader (D-043): every file it
-          # requires, read from it, so a class added to that list is checked without editing this one (D-1478).
-          files="$(grep -oE "src/[A-Za-z/]+\.php" uninstall.php | sort -u)"
+          # Below the floors uninstall.php loads its classes itself, past the autoloader (D-043), and the main file loads
+          # the floors check: every file either requires, read from them, so a class added to either list is checked
+          # without editing this one (D-1478, the gate audit's G7).
+          files="$(grep -ohE "src/[A-Za-z/]+\.php" uninstall.php creative-skateboard-builder.php | sort -u)"
           [ -n "$files" ]
           for file in $files; do php -l "$file"; done
           # The e2e must-use plugins load on every request to the test sites, the zip lifecycle's WP-CLI run on PHP 7.4
@@ -428,17 +479,9 @@ jobs:
     # job skipped whole reports its name unexpanded, which left the merge of #199 blocked (D-1195).
     env:
       CBUILD_PASSED: ${{ needs.scope.outputs.heavy != 'true' }}
-    # Every browser project is some 790 tests: 45 minutes of the newest leg on a quick runner and 70 on a slow one,
-    # after 20 of setup and gates. At 90 the merge of 0.6.0 was cancelled with every test passing, and was run again
-    # (CI run 43610439862, D-188); a minute not used is not billed. The other legs, and a draft's newest, take about
-    # 25 minutes since milestone 7; at 30 a slow runner stopped the oldest leg with its browser tests still running
-    # (CI run 43906165176). At 45 a slow runner fits and a hang still stops at less than the newest leg's limit.
-    # Since D-258 the newest leg runs Chromium's two projects alone, and the `browsers` job the rest beside it, so
-    # every leg takes about what the oldest does. With milestone 14's 3D tests the oldest leg's 804 tests took 44 and
-    # 55 minutes, and on #173 a slow runner stopped it at 60 with 704 done and none failed (D-544). With milestone 15's
-    # 942 tests the oldest leg took 66 minutes on 880e9d73, and on b9fc79c4 a slower runner stopped it at 80 with 931
-    # done and none failed (D-1032).
-    timeout-minutes: 100
+    # The browser legs left this job for the browser groups (D-1479), whose projects held it at 100 minutes (D-1032).
+    # What is left took at most 27 minutes on run 46853670391 (the variants' first half), so 45 fits a slow runner.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -476,10 +519,6 @@ jobs:
       - name: The browser site
         if: ${{ env.CBUILD_PASSED != 'true' && (matrix.site == 'browser') }}
         run: bash tools/wp-env.sh start
-      # The POT is made in the browser site's CLI.
-      - name: The i18n check (the POT current, the translations complete)
-        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.pair == 'newest' && matrix.part == 'browser') }}
-        run: composer i18n:check
       # The oldest pair's integration suite, whole: without coverage it runs in about three minutes, so a split would
       # save less than a shard's setup costs (D-323).
       - run: composer test:integration
@@ -500,33 +539,6 @@ jobs:
         env:
           HALF: ${{ matrix.part }}
         run: bash tools/integration-variants.sh "$HALF"
-      - run: npm run plugin-check
-        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'browser') }}
-      - name: The zip installs, upgrades over itself and uninstalls clean
-        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'browser') }}
-        run: npm run zip-lifecycle
-      # The browsers are cached by Playwright's version and the engines; the system packages they need are installed
-      # each time.
-      - uses: ./.github/actions/playwright
-        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.projects != '') }}
-        with:
-          engines: ${{ matrix.engines }}
-      # The previous release, as published, updated to this build through the upload screen's "Replace current with
-      # uploaded", after a check that its container builds every service from these files (Cowork's M7 review, F3;
-      # D-208). It needs Playwright's Chromium, so it comes after the install; the browser projects' setup seeds the
-      # site again after it, as after the zip's lifecycle.
-      - name: The update from the previous release, through the upload screen
-        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'browser') }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: npm run upgrade
-      - name: The browser projects
-        if: ${{ env.CBUILD_PASSED != 'true' && (matrix.projects != '') }}
-        env:
-          PROJECTS: ${{ matrix.projects }}
-        run: |
-          read -r -a projects <<<"$PROJECTS"
-          npm run test:e2e -- "${projects[@]}"
       # A job of its own (D-300): four minutes, and a runner with no browser tests on it before it measures.
       - name: Lighthouse CI (LCP, CLS, TBT, SEO on the mobile profile)
         id: lhci
@@ -536,16 +548,6 @@ jobs:
       - name: Lighthouse's medians in the job's summary
         if: ${{ env.CBUILD_PASSED != 'true' && (!cancelled() && steps.lhci.outcome != 'skipped' && matrix.part == 'lighthouse') }}
         run: php tools/lhci-summary.php tmp/lhci | tee -a "$GITHUB_STEP_SUMMARY"
-      # Milestone 11: a Chromium performance trace of each moment, from the browser test that holds them to INP, no
-      # layout shift and the compositor (D-306). Kept on every run, passing or not; open one in Chrome's Performance
-      # panel.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: ${{ env.CBUILD_PASSED != 'true' && (!cancelled() && contains(matrix.projects, 'chromium')) }}
-        with:
-          retention-days: 14
-          name: motion-traces-${{ matrix.pair }}-${{ matrix.part }}
-          path: tmp/motion-traces
-          if-no-files-found: error
       # On a job that ran out of time as well: a cancelled run prints no failure, so the traces are all there is.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ env.CBUILD_PASSED != 'true' && (failure() || cancelled()) }}
@@ -656,14 +658,233 @@ jobs:
           CBUILD_COVERAGE_SHARDS: tmp/shards
         run: composer test:coverage:all
 
-  # The newest WordPress and WooCommerce's other browser work, beside the newest leg, where every project runs (D-258).
-  # The newest leg did all of it in one job, some 95 minutes, which set the length of every full run; each part is now
-  # a job of its own on its own browser site. Each keeps one Playwright worker, since the tests share the site's state.
-  # It is skipped where the newest leg runs two projects alone: a draft, and a change only to the browser tests.
+  # Each browser group's Plugin Check, the zip's lifecycle and the update, a job of their own beside its shards
+  # (D-1479): they ran before the browser projects in the group's one job, 4 of its 65 minutes on run 47115376774.
+  # Its check is the group's, through e2e-merge, which reads the marker it uploads once every step has passed.
+  browser-checks:
+    name: ${{ matrix.name }}
+    needs: scope
+    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.checks != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.scope.outputs.checks) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Pin the oldest supported WordPress and WooCommerce
+        if: matrix.pair == 'oldest'
+        run: npm run env:oldest
+      - name: The browser site
+        run: bash tools/wp-env.sh start
+      # The POT is made in the browser site's CLI.
+      - name: The i18n check (the POT current, the translations complete)
+        if: matrix.pair == 'newest'
+        run: composer i18n:check
+      - run: npm run plugin-check
+      - name: The zip installs, upgrades over itself and uninstalls clean
+        run: npm run zip-lifecycle
+      - uses: ./.github/actions/playwright
+        with:
+          engines: chromium
+      # The previous release, as published, updated to this build through the upload screen's "Replace current with
+      # uploaded", after a check that its container builds every service from these files (Cowork's M7 review, F3;
+      # D-208). It needs Playwright's Chromium, so it comes after the install.
+      - name: The update from the previous release, through the upload screen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npm run upgrade
+      - name: The marker that every step passed
+        run: mkdir -p tmp/e2e-unit && echo passed > tmp/e2e-unit/checks.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          # Read by e2e-merge only.
+          retention-days: 3
+          name: unit-${{ matrix.slug }}--checks
+          path: tmp/e2e-unit
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure() || cancelled()
+        with:
+          # Read the day a run fails or the day after; not kept the 90 days GitHub keeps by default (#74).
+          retention-days: 14
+          name: checks-${{ matrix.pair }}
+          path: test-results
+      - name: WordPress's debug log
+        if: failure()
+        run: npx wp-env run cli -- bash -c 'cat wp-content/debug.log 2>/dev/null || true'
+
+  # A shard of a browser group's project, a job each on its own browser site, with one Playwright worker, since the
+  # tests share the site's state (D-258). tools/e2e-shards.mjs splits the project's spec files by their times in
+  # tools/e2e-shards.json, the same way in every job (D-1479). Each shard uploads its JSON report, and the project's
+  # whole list of tests, which e2e-merge holds against each other.
+  e2e:
+    name: ${{ matrix.name }}
+    needs: scope
+    if: needs.scope.outputs.heavy == 'true' && needs.scope.outputs.e2e != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
+    runs-on: ubuntu-26.04
+    # Planned at 15 to 21 minutes of tests and three of setup; builder.spec.ts, a shard's smallest piece, took 20.5
+    # on WebKit's slowest runner. 45 fits a runner twice as slow, and a hang stops well short of the old legs' 100.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.scope.outputs.e2e) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Pin the oldest supported WordPress and WooCommerce
+        if: matrix.pair == 'oldest'
+        run: npm run env:oldest
+      - name: The browser site
+        run: bash tools/wp-env.sh start
+      # The browsers are cached by Playwright's version and the engines; the system packages they need are installed
+      # each time.
+      - uses: ./.github/actions/playwright
+        with:
+          engines: ${{ matrix.engines }}
+      - name: The shard's spec files
+        env:
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p tmp/e2e-unit
+          mapfile -t filters < <(node tools/e2e-shards.mjs filters "$PROJECT" "$SHARD")
+          [ "${#filters[@]}" -gt 0 ]
+          PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/report.json npm run test:e2e -- "--project=${PROJECT}" --reporter=list,json "${filters[@]}"
+      # The project's whole list, made once the run has made the fixtures its specs read as they load; after a failed
+      # run as well, so e2e-merge names what failed and counts the rest.
+      - name: The project's list of tests
+        if: ${{ !cancelled() && hashFiles('tmp/e2e-unit/report.json') != '' }}
+        env:
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          PLAYWRIGHT_JSON_OUTPUT_FILE=tmp/e2e-unit/list.json npx playwright test --list "--project=${PROJECT}" --reporter=json > /dev/null
+          motion="$(find tmp/motion-traces -type f 2>/dev/null | wc -l)"
+          jq -nc --arg project "$PROJECT" --argjson shard "$SHARD" --argjson motion "$motion" '$ARGS.named' > tmp/e2e-unit/meta.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() && hashFiles('tmp/e2e-unit/meta.json') != '' }}
+        with:
+          # Read by e2e-merge only, which fails a shard whose report holds a failure as one that never uploaded.
+          retention-days: 3
+          name: unit-${{ matrix.slug }}--${{ matrix.project }}-${{ matrix.shard }}
+          path: tmp/e2e-unit
+          if-no-files-found: error
+      # Milestone 11: a Chromium performance trace of each moment, from the browser test that holds them to INP, no
+      # layout shift and the compositor (D-306). Kept on every run, passing or not; open one in Chrome's Performance
+      # panel. Only the shard that ran builder.spec.ts has them; e2e-merge fails a leg's project whose shards kept none.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() && matrix.motion && hashFiles('tmp/motion-traces/**') != '' }}
+        with:
+          retention-days: 14
+          name: motion-traces-${{ matrix.pair }}-${{ matrix.project }}-${{ matrix.shard }}
+          path: tmp/motion-traces
+          if-no-files-found: error
+      # On a job that ran out of time as well: a cancelled run prints no failure, so the traces are all there is.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure() || cancelled()
+        with:
+          # Read the day a run fails or the day after; not kept the 90 days GitHub keeps by default (#74).
+          retention-days: 14
+          name: browser-${{ matrix.slug }}-${{ matrix.project }}-${{ matrix.shard }}
+          path: test-results
+      - name: WordPress's debug log
+        if: failure()
+        run: npx wp-env run cli -- bash -c 'cat wp-content/debug.log 2>/dev/null || true'
+
+  # Each browser group's check, under the name its one job had, so main's required checks are unchanged (D-1479). It
+  # runs whatever its jobs did, and fails unless Plugin Check, the zip and the update passed where the group holds them,
+  # every shard of each project passed and uploaded, and the shards ran the project's whole list once between them
+  # (tools/e2e-shards.mjs verify). A matrix job, so it starts on code that passed already and skips its steps (D-1195).
+  e2e-merge:
+    name: ${{ matrix.name }}
+    needs: [scope, browser-checks, e2e]
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.groups != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    env:
+      CBUILD_PASSED: ${{ needs.scope.outputs.heavy != 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.scope.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.CBUILD_PASSED != 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: env.CBUILD_PASSED != 'true'
+        with:
+          pattern: unit-${{ matrix.slug }}--*
+          path: tmp/units
+      - name: Plugin Check, the zip and the update passed
+        if: ${{ env.CBUILD_PASSED != 'true' && matrix.checks == 'true' }}
+        env:
+          SLUG: ${{ matrix.slug }}
+        run: |
+          # In the artifact's folder, or straight in tmp/units where it was the lone match.
+          if ! cat "tmp/units/unit-${SLUG}--checks/checks.txt" tmp/units/checks.txt 2>/dev/null | grep -qx passed; then
+            echo "Plugin Check, the zip's lifecycle or the update did not pass, or did not finish."; exit 1
+          fi
+      # Whatever the step above found, so a failed update still shows what the shards ran.
+      - name: Every shard passed, and the shards ran each project's whole list once
+        if: ${{ !cancelled() && env.CBUILD_PASSED != 'true' }}
+        env:
+          PROJECTS: ${{ matrix.projects }}
+          MOTION: ${{ matrix.motion }}
+        run: |
+          # The verify's own exit, not tee's: the default shell runs without pipefail.
+          set -o pipefail
+          read -r -a projects <<<"$PROJECTS"
+          # A leg's Chromium projects keep the motion traces; only Chromium can slow its CPU and keep a trace.
+          motion=()
+          if [ "$MOTION" = true ]; then
+            for project in "${projects[@]}"; do
+              if [[ "$project" == chromium-* ]]; then motion+=("--motion=${project}"); fi
+            done
+          fi
+          mkdir -p tmp/units
+          node tools/e2e-shards.mjs verify tmp/units ${motion[@]+"${motion[@]}"} "${projects[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The newest WordPress and WooCommerce's browser work that is not a Playwright project's, beside the newest leg, where
+  # every project runs (D-258): the updates from published releases, the visual snapshots, and the coverage map's parts
+  # on a manual run that names them. Each part is a job of its own on its own browser site. The browser projects are
+  # the browser groups' since D-1479. It is skipped where the newest leg runs two projects alone: a draft, and a change
+  # only to the browser tests.
   browsers:
     name: Browser (${{ matrix.part }})
     needs: scope
-    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
+    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.browsers == 'every' && needs.scope.outputs.parts != '[]' && (github.event_name != 'workflow_dispatch' || inputs.job == 'browsers')
     runs-on: ubuntu-26.04
     # A matrix job always starts, so GitHub expands its names and a required check by one is found; on code that
     # passed the full run already (the scope job's heavy), every step is skipped and the job passes in seconds. A
@@ -730,3 +951,40 @@ jobs:
       - name: WordPress's debug log
         if: ${{ env.CBUILD_PASSED != 'true' && (failure()) }}
         run: npx wp-env run cli -- bash -c 'cat wp-content/debug.log 2>/dev/null || true'
+
+  # Each job's minutes in the run's summary, longest first, with a warning on any past 30, so a job that grows back
+  # past its split is seen on the run that grew it (D-1479). A warning, not a failure: a runner's speed moves by a third
+  # from run to run (D-1029). In no required check; it runs whatever the other jobs did, and reads the run's jobs with
+  # the read-only token.
+  minutes:
+    name: The jobs' minutes
+    needs: [scope, static, js, mutation, integration, suite, suite-merge, browser-checks, e2e, e2e-merge, browsers]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read # the run's jobs and their times
+    steps:
+      - name: The jobs' minutes, longest first
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          jobs="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN}/attempts/${ATTEMPT}/jobs?per_page=100" \
+            --jq '.jobs[] | select(.started_at != null and .completed_at != null and .conclusion != "skipped")
+              | [(((.completed_at | fromdate) - (.started_at | fromdate)) / 60), .conclusion, .name] | @tsv' | sort -t $'\t' -k1,1 -g -r)"
+          {
+            echo "### The jobs' minutes, longest first"
+            echo
+            echo "| Minutes | Result | Job |"
+            echo "| ---: | --- | --- |"
+            while IFS=$'\t' read -r minutes conclusion name; do
+              printf '| %.1f | %s | %s |\n' "$minutes" "$conclusion" "$name"
+            done <<< "$jobs"
+          } >> "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r minutes _ name; do
+            if [ -n "$name" ] && awk -v m="$minutes" 'BEGIN { exit !(m > 30) }'; then
+              printf '::warning::%s took %.1f minutes, past 30 (D-1479).\n' "$name" "$minutes"
+            fi
+          done <<< "$jobs"

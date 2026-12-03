@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Install\Deactivator;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Schema;
 use CreativeBranding\SkateboardBuilder\Plugin;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Repository\MigrationRepository;
 use CreativeBranding\SkateboardBuilder\Scope;
@@ -172,12 +173,16 @@ final class ActivationTest extends IntegrationTestCase {
 		update_option( Options::MIGRATIONS, $states, false );
 		$store = $this->service( MigrationStore::class );
 		as_enqueue_async_action( Options::JOB_MIGRATE, array(), Options::QUEUE_GROUP, true );
+		as_schedule_single_action( 1_800_003_601, ImportExpiry::JOB, array(), Options::QUEUE_GROUP, true );
 		self::assertTrue( $store->acquireLock( 1_800_000_000, 300 ) );
 		self::assertCount( 1, self::pendingJobs( Options::JOB_MIGRATE ) );
+		self::assertCount( 1, self::pendingJobs( ImportExpiry::JOB ) );
+		self::assertNotFalse( has_action( ImportExpiry::JOB ), 'the plugin runs the clear (S9-4)' );
 
 		Deactivator::deactivate();
 
 		self::assertSame( array(), self::pendingJobs( Options::JOB_MIGRATE ), 'pending jobs cancelled' );
+		self::assertSame( array(), self::pendingJobs( ImportExpiry::JOB ), "a waiting import's clear too (S9-4)" );
 		self::assertNull( $this->service( MigrationRepository::class )->lockValue(), 'lock released' );
 		self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ), 'the version stays' );
 		self::assertSame( $states, get_option( Options::MIGRATIONS ), 'the states stay' );

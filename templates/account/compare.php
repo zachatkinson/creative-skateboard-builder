@@ -11,6 +11,8 @@
  * @var string $back My builds' address.
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <p class="cbuild-compare__back"><a href="<?php echo esc_url( $back ); ?>"><?php esc_html_e( 'Back to My builds', 'creative-skateboard-builder' ); ?></a></p>

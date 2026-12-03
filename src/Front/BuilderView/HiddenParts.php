@@ -59,8 +59,7 @@ final class HiddenParts {
 		return array(
 			'shown'   => $count > 0,
 			'summary' => $count > 0
-				/* translators: %s: a number of parts. */
-				? sprintf( _n( '%s part hidden: it does not fit the parts before this step.', '%s parts hidden: they do not fit the parts before this step.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) )
+				? sprintf( /* translators: %s: a number of parts. */ _n( '%s part hidden: it does not fit the parts before this step.', '%s parts hidden: they do not fit the parts before this step.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) )
 				: '',
 			'groups'  => $groups,
 			'items'   => $items,

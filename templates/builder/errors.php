@@ -6,6 +6,8 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <div class="cbuild-errors" data-wp-interactive="creative-skateboard-builder" tabindex="-1" data-wp-bind--hidden="!state.view.errors.shown">

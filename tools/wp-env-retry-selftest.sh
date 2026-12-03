@@ -2,7 +2,7 @@
 # tools/wp-env.sh's start, with a stand-in for wp-env (CBUILD_WP_ENV_COMMAND) and no wait (CBUILD_WP_ENV_WAITS), in a
 # copy of the script and its configs so no override file is written into this checkout.
 # The retry of a start that fails on a download (#179, D-565):
-# - under CI, a 429 or a timeout is tried again, up to three tries in all, and a start that then succeeds succeeds;
+# - under CI, a 429 or a timeout, wordpress.org's or Docker Hub's (D-1479), is tried again, up to three tries in all, and a start that then succeeds succeeds;
 # - three download failures fail;
 # - a failure that is no download's (our own) is not tried again;
 # - outside CI nothing is tried again.
@@ -10,13 +10,17 @@
 # - the site's WordPress and WooCommerce are the config's pins, or the override's where `npm run env:oldest` wrote one,
 #   for the browser site and the integration site, and `npm run env:oldest -- --start` starts both;
 # - either version off its pin fails the start, naming both.
+# An empty answer from WP-CLI comes with its reason (F2, F3, F6, D-1526): wp-env.sh's versions, e2e-site.sh's site
+# address and upgrade.sh's calls each print what WP-CLI said on stderr, never only "no version", a wrong lane or ''.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 tree="$work/tree"
 mkdir -p "$tree/tools"
-cp tools/wp-env.sh tools/ports.sh tools/wp-env-oldest.sh "$tree/tools/"
+mkdir -p "$tree/tools/upgrade"
+cp tools/wp-env.sh tools/ports.sh tools/wp-env-oldest.sh tools/e2e-site.sh "$tree/tools/"
+cp tools/upgrade/wp.sh "$tree/tools/upgrade/"
 cp .wp-env.json .wp-env.tests.json "$tree/"
 core="$(sed -n 's#.*wordpress-\([0-9.]*\)\.zip.*#\1#p' .wp-env.json)"
 woo="$(sed -n 's#.*woocommerce\.\([0-9.]*\)\.zip.*#\1#p' .wp-env.json)"
@@ -31,6 +35,8 @@ cat > "$work/fake.sh" <<'EOF'
 #!/usr/bin/env bash
 if [ "run" = "$1" ]; then
 	echo "ℹ Starting '$*' on the cli container."
+	# FAKE_ERR: WP-CLI fails to boot, saying why on stderr only.
+	if [ -n "${FAKE_ERR:-}" ]; then echo "$FAKE_ERR" >&2; exit 1; fi
 	case "$*" in
 		*"core version"*) echo "$FAKE_CORE" ;;
 		*"plugin get woocommerce"*)
@@ -76,6 +82,9 @@ check "a 429 is tried again, and the start then succeeds" '[ "$code" = 0 ] && [ 
 run timeout true '1 RequestError' "1 AggregateError [ETIMEDOUT]: connect" '0 Done!'
 check "a timeout is tried again, up to the third try" '[ "$code" = 0 ] && [ "$runs" = 3 ]'
 
+run pull true '1 Error response from daemon: failed to resolve reference "docker.io/library/mariadb:lts": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout' '0 Done!'
+check "an image pull that times out at Docker Hub is tried again (D-1479)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+
 run thrice true '1 HTTPError: Response code 503 (Service Unavailable)' '1 HTTPError: Response code 502 (Bad Gateway)' '1 RequestError' '0 Done!'
 check "three download failures fail, with no fourth try" '[ "$code" != 0 ] && [ "$runs" = 3 ]'
 
@@ -117,5 +126,27 @@ set -e
 # shellcheck disable=SC2034 # read by check's eval.
 runs="$(cat "$work/runs")"
 check "env:oldest --start starts both sites and checks each" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
+
+# F6: no version, and WP-CLI's reason with it.
+FAKE_ERR='Error: Error establishing a database connection.' run noversion '' '0 Done!'
+check "a version WP-CLI can't read fails with WP-CLI's reason (F6)" '[ "$code" != 0 ] && grep -q "WordPress of no version" "$work/noversion.log" && grep -q "Error establishing a database connection" "$work/noversion.log"'
+
+# F3 and F2: a stand-in npx whose WP-CLI fails to boot, saying why on stderr only.
+mkdir -p "$work/bin"
+printf '#!/usr/bin/env bash\necho "ℹ Starting on the cli container."\necho "Error: Error establishing a database connection." >&2\nexit 1\n' > "$work/bin/npx"
+chmod +x "$work/bin/npx"
+set +e
+( cd "$tree" && PATH="$work/bin:$PATH" CBUILD_PORT=8898 bash tools/e2e-site.sh ) > "$work/home.log" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "e2e-site.sh says WP-CLI gave no address, and why, not that the lane is wrong (F3)" '[ "$code" = 1 ] && grep -q "WP-CLI gave no address" "$work/home.log" && grep -q "Error establishing a database connection" "$work/home.log" && ! grep -q "run the tests in the lane" "$work/home.log"'
+set +e
+# shellcheck disable=SC2016 # expanded by the inner shell.
+( cd "$tree" && PATH="$work/bin:$PATH" bash -c 'set -euo pipefail; source tools/upgrade/wp.sh; claims="$(wp eval "echo 1;" | tail -n 1)"; case "$claims" in "" | *[!0-9]*) said_nothing "the queue'"'"'s batches could not be counted: '"'"'$claims'"'"'" ;; esac' ) > "$work/upgrade.log" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "upgrade.sh's empty answer names the WP-CLI call, its exit code and its stderr (F2, #229)" '[ "$code" = 1 ] && grep -q "the last WP-CLI call: wp eval echo 1; (exit 1)" "$work/upgrade.log" && grep -q "Error establishing a database connection" "$work/upgrade.log" && grep -q "could not be counted" "$work/upgrade.log"'
 
 exit "$fail"

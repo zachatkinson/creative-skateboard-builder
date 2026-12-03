@@ -4,4 +4,4 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=tools/domain-present.sh
 source tools/domain-present.sh
-exec vendor/bin/phpstan analyse --memory-limit=2G --configuration=phpstan-domain.neon
+exec bash tools/phpstan/analyse.sh --memory-limit=2G --configuration=phpstan-domain.neon

@@ -13,7 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
+use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

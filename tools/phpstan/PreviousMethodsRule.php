@@ -10,10 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tools\PHPStan;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
+use PHPStan\Node\MethodCallableNode;
 use PHPStan\Reflection\ClassReflection;
+use PHPStan\Type\Type;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
@@ -84,24 +87,49 @@ final class PreviousMethodsRule implements Rule {
 	}
 
 	/**
-	 * Each method the call reaches on one of the previous release's classes that lacks it.
+	 * Each method the expression reaches on one of the previous release's classes that lacks it: a call, a first-class
+	 * callable (`$x->m( ... )`) or a callback array (`array( $x, 'm' )`), which runs later as a call on the same object
+	 * (D-1560).
 	 *
 	 * @param Node\Expr $node  The expression.
 	 * @param Scope     $scope Where it is.
 	 * @return list<IdentifierRuleError>
 	 */
 	public function processNode( Node $node, Scope $scope ): array {
-		// PHPStan reads a nullsafe call as a method call too, so it is reported once.
-		if ( ! $node instanceof MethodCall || ! $node->name instanceof Identifier ) {
-			return array();
-		}
 		$from = $scope->isInClass() ? strtolower( $scope->getClassReflection()->getName() ) : '';
 		if ( isset( $this->boot[ $from ] ) ) {
 			return array();
 		}
-		$method = $node->name->toString();
+		// PHPStan reads a nullsafe call as a method call too, so it is reported once.
+		$call = $node instanceof MethodCallableNode ? $node->getOriginalNode() : $node;
+		if ( $call instanceof MethodCall && $call->name instanceof Identifier ) {
+			return $this->reached( $scope->getType( $call->var ), $call->name->toString(), $from );
+		}
+		if ( ! $node instanceof Array_ || 2 !== count( $node->items ) ) {
+			return array();
+		}
 		$errors = array();
-		foreach ( $scope->getType( $node->var )->getObjectClassReflections() as $class ) {
+		foreach ( $scope->getType( $node )->getConstantArrays() as $callback ) {
+			foreach ( $callback->findTypeAndMethodNames() as $named ) {
+				if ( ! $named->isUnknown() ) {
+					$errors = array_merge( $errors, $this->reached( $named->getType(), $named->getMethod(), $from ) );
+				}
+			}
+		}
+		return $errors;
+	}
+
+	/**
+	 * Each of the previous release's classes a value may be that lacks the method.
+	 *
+	 * @param Type   $type   The value's type.
+	 * @param string $method The method's name.
+	 * @param string $from   The class the code is in, lower case, or ''.
+	 * @return list<IdentifierRuleError>
+	 */
+	private function reached( Type $type, string $method, string $from ): array {
+		$errors = array();
+		foreach ( $type->getObjectClassReflections() as $class ) {
 			$name = strtolower( $class->getName() );
 			if ( $name === $from || ! isset( $this->previous[ $name ] ) || isset( $this->never[ $name ] ) || $this->had( $class, $method ) ) {
 				continue;

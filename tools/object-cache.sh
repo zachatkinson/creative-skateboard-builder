@@ -7,9 +7,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# shellcheck source=tools/ports.sh
+source tools/ports.sh
 # Pinned, and the plugin's zip is checked against the hash of the release these were chosen from.
 image="redis:8.10-alpine"
-name="cbuild-redis"
+# The container is the lane's own, named by its integration site's port: under one name, a lane's `down` removed
+# another lane's server mid-suite (B4, D-1527). The drop-in reaches it by its alias, cbuild-redis, on the lane's own
+# network (tools/object-cache/object-cache.php).
+name="cbuild-redis-${CBUILD_TESTS_PORT}"
+alias=cbuild-redis
 plugin_version="3.0.1"
 plugin_sha256="8de85553394c4462dd43d38a403b805e8fb404d7dc34e02ecd313ea37002196b"
 
@@ -28,7 +34,7 @@ case "${1:-}" in
 		source tools/wp-env-site.sh
 		docker rm -f "$name" >/dev/null 2>&1 || true
 		# A cache, not a store: nothing is written to disk.
-		docker run -d --name "$name" --network "$network" --network-alias "$name" "$image" \
+		docker run -d --name "$name" --network "$network" --network-alias "$alias" "$image" \
 			redis-server --save '' --appendonly no >/dev/null
 		ready=""
 		for _ in $(seq 1 30); do

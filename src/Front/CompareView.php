@@ -22,7 +22,7 @@ use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
-use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
+use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

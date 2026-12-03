@@ -7,7 +7,7 @@ set -euo pipefail
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+trap 'rm -rf "$work" "$work.s4"' EXIT
 
 ns='CreativeBranding\SkateboardBuilder'
 file() { mkdir -p "$(dirname "$work/$1")"; printf '%s\n' "$2" > "$work/$1"; }
@@ -26,7 +26,8 @@ ${uses}final class $1 extends IntegrationTestCase {}"
 }
 
 mkdir -p "$work/tools"
-cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$here/browser-inherit.mjs" "$work/tools/"
+cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$here/browser-inherit.mjs" \
+	"$here/browser-php.mjs" "$work/tools/"
 # tools/browser-inherit.mjs reads imports with TypeScript, this checkout's.
 ln -s "$here/../node_modules" "$work/node_modules"
 php_class src/Front/BuilderPage.php Front "final class BuilderPage { public function render(): void { new Helper(); require CBUILD_PATH . 'templates/builder/builder.php'; } }"
@@ -38,7 +39,13 @@ php_class src/Adapter/WpThings.php Adapter "use ${ns}\\Port\\Things;
 final class WpThings implements Things {}"
 php_class src/Service/UsesThings.php Service "use ${ns}\\Port\\Things;
 final class UsesThings { public function __construct( private Things \$things ) {} }"
-php_class src/Rest/StateRoute.php Rest "final class StateRoute { private const SCHEMA = 'state.json'; }"
+php_class src/Rest/StateRoute.php Rest "final class StateRoute { private const SCHEMA = 'state.json'; public function get(): array { return ( new \\${ns}\\Service\\StateMaker() )->make(); } }"
+# U1: classes only the browser drives, through a route, WooCommerce's cart or a screen named after its spec.
+php_class src/Service/StateMaker.php Service 'final class StateMaker { public function make(): array { return array(); } }'
+php_class src/Domain/Price.php Domain 'final class Price {}'
+php_class src/Service/CartLines.php Service "use ${ns}\\Domain\\Price;
+final class CartLines { public function register(): void { add_filter( 'woocommerce_cart_item_price', array( \$this, 'price' ) ); } }"
+php_class src/Admin/SettingsPage.php Admin 'final class SettingsPage { public function render(): void {} }'
 file src/Container.php "<?php
 namespace ${ns};
 final class Container {
@@ -54,6 +61,9 @@ test_class BuilderPageTest 'Front\BuilderPage'
 test_class CheckScreenTest 'Admin\CheckScreen'
 test_class ThingsTest 'Service\UsesThings'
 test_class StateRouteTest 'Rest\StateRoute'
+file tests/Integration/RollbackTest.php "<?php
+namespace ${ns}\\Tests\\Integration;
+final class RollbackTest { private const FROM = '/Fixtures/previous-schemas/'; }"
 for name in OneTest TwoTest ThreeTest FourTest; do test_class "$name"; done
 file assets/src/builder/style.scss '.cbuild { color: red; }'
 file assets/src/admin/form/style.css '.cbuild-admin { color: red; }'
@@ -80,12 +90,21 @@ import { login } from './support/login';
 test( 'checks', async () => { await login(); } );"
 file tests/e2e/build-tab.spec.ts "import { test } from './support/test';
 test( 'saves', async () => {} );"
+file tests/e2e/settings.spec.ts "import { test } from './support/test';
+test( 'saves the settings', async () => {} );"
+file tests/e2e/support/cart.ts 'export const add = 1;'
+file tests/e2e/checkout.spec.ts "import { test } from './support/test';
+import { add } from './support/cart';
+test( 'pays', async () => { await add(); } );"
 file tests/e2e/visual.spec.ts "import { test } from './support/test';
 test( 'looks', async () => { await go( '.cbuild__stage' ); } );"
 file tests/e2e/3d.spec.ts "import { test } from './support/test';
 test( 'turns', async () => { await go( '#three' ); } );"
 file tests/e2e/smoke.spec.ts "import { test } from './support/test';
 test( 'loads', async () => { await go( '#builder' ); } );"
+# S2: twenty tests no module reaches, so the whole step (twice every declared test) outweighs the small plans.
+file tests/e2e/many.spec.ts "import { test } from './support/test';
+$(for n in $(seq 1 20); do printf "test( 'case %s', async () => {} );\n" "$n"; done)"
 file assets/src/builder/three/stage.ts 'export const stage = 1;'
 file assets/src/builder/ar-view.ts 'export const ar = 1;'
 file assets/src/builder/nav.ts "import { split } from './split';
@@ -101,11 +120,19 @@ file assets/src/builder/store-state.ts 'export const state = 1;'
 # spec that is gone, and two of the builder's ten tests by title (D-1247); the bar reaches six of the ten, more than
 # half; money.ts one more. The shared roots run whole. later.ts is mapped, but not yet in the repository.
 file assets/src/builder/bar.ts 'export const bar = 1;'
-file assets/src/builder/money.ts 'export const money = 1;'
+file assets/src/builder/money.ts "import { listed } from './listed';
+import { added } from './added';
+export const money = listed + added;"
+# U3: listed.ts is one the map runs whole, though a mapped module imports it; added.ts came after the map, listed in its
+# new list, and inherits.
+file assets/src/builder/listed.ts 'export const listed = 1;'
+file assets/src/builder/added.ts 'export const added = 1;'
 file tools/browser-map.json '{
-	"whole": [ "assets/src/builder/store-state.ts", "assets/src/builder/view.ts" ],
+	"whole": [ "assets/src/builder/listed.ts", "assets/src/builder/store-state.ts", "assets/src/builder/view.ts" ],
+	"new": [ "assets/src/builder/added.ts" ],
 	"specs": { "tests/e2e/3d.spec.ts": 3, "tests/e2e/builder.spec.ts": 10, "tests/e2e/cart.spec.ts": 2 },
 	"declared": { "tests/e2e/builder.spec.ts": 2 },
+	"titles": { "tests/e2e/builder.spec.ts": [ "'"'"'opens the builder'"'"'", "'"'"'picks a deck (the 8.25)'"'"'" ] },
 	"modules": {
 		"assets/src/builder/ar-view.ts": { "tests/e2e/3d.spec.ts": "whole" },
 		"assets/src/builder/bar.ts": { "tests/e2e/builder.spec.ts": [ "a > b", "c", "d", "e", "f", "g" ] },
@@ -125,6 +152,10 @@ file assets/src/admin/settle.ts 'export const settle = 1;'
 file assets/src/admin/build-tab.ts "import { settle } from './settle';"
 file schema/state.json '{}'
 file composer.json '{}'
+file phpstan.neon 'parameters: {}'
+file .stylelintrc.json '{}'
+file tests/Fixtures/previous-schemas/state.json '{}'
+file tests/Fixtures/api-surface.json '{}'
 file playwright.config.ts 'export default {};'
 file docs/NOTES.md 'notes'
 file tools/gates.sh 'exit 0'
@@ -183,14 +214,14 @@ check 'edit assets/src/builder/three/stage.ts "// changed"' \
 	'+ npm run build' "$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts' '!cart.spec.ts'
 check 'edit assets/src/builder/ar-view.ts "// changed"' \
 	"$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts'
+# S8: the specs run whole and the map's tests are one Playwright run, each whole spec its file's name between spaces.
 check 'edit assets/src/builder/nav.ts "// changed"' \
-	"$pw tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
-	"$pw tests/e2e/builder.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder)$'\' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder)$| cart\.spec\.ts | smoke\.spec\.ts '\' \
 	'  browser tests/e2e/cart.spec.ts  (assets/src/builder/nav.ts reaches most of its tests (tools/browser-map.json))' \
 	'  browser tests/e2e/builder.spec.ts, the tests the map names  (assets/src/builder/nav.ts reaches these tests (tools/browser-map.json), and 1 more)' \
 	'!gone.spec.ts'
 # D-1247: the -g holds a named test, under its describe block too, and no test whose title only starts with one, nor
-# one of another spec. Each title is matched as Playwright matches it: a fresh RegExp( -g, 'gi' ) on the project, the
+# one of a spec outside the plan; a spec run whole is matched by its file's name alone (S8). Each title is matched as Playwright matches it: a fresh RegExp( -g, 'gi' ) on the project, the
 # spec and the titles, spaced.
 edit assets/src/builder/nav.ts '// changed'
 expr="$(bash tools/focused.sh --dry-run | sed -n "s/^+ .* -g '\(.*\)'$/\1/p")"
@@ -201,15 +232,16 @@ if ! node -e '
 	process.exit( g( " chromium-desktop builder.spec.ts opens the builder" )
 		&& g( " chromium-phone builder.spec.ts Steps picks a deck" )
 		&& ! g( " chromium-desktop builder.spec.ts opens the builder twice" )
-		&& ! g( " chromium-desktop cart.spec.ts opens the builder" ) ? 0 : 1 );' "$expr"; then
+		&& g( " chromium-desktop cart.spec.ts adds the build" )
+		&& ! g( " chromium-desktop check.spec.ts opens the builder" )
+		&& ! g( " chromium-desktop scart.spec.ts adds the build" ) ? 0 : 1 );' "$expr"; then
 	echo "focused self-test: the map's -g '${expr}' matches the wrong tests"
 	status=1
 fi
 # D-1473: a module the map doesn't know inherits its mapped importer's tests; one that runs code as it loads, or that
 # nothing imports, runs the builder's whole set.
 check 'edit assets/src/builder/split.ts "// changed"' \
-	"$pw tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
-	"$pw tests/e2e/builder.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder)$'\' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder)$| cart\.spec\.ts | smoke\.spec\.ts '\' \
 	'  browser tests/e2e/cart.spec.ts  (assets/src/builder/split.ts'"'"'s mapped importers reach most of its tests (tools/browser-map.json))'
 check 'edit assets/src/builder/effect.ts "// changed"' "$builder" '! -g '
 check 'edit assets/src/builder/alone.ts "// changed"' "$builder" '! -g '
@@ -217,7 +249,7 @@ check 'edit assets/src/builder/alone.ts "// changed"' "$builder" '! -g '
 check 'edit assets/src/builder/bar.ts "// changed"' \
 	"$pw tests/e2e/builder.spec.ts tests/e2e/smoke.spec.ts" '  browser tests/e2e/builder.spec.ts  (the changes reach 6 of its 10 tests: run whole)' '! -g '
 check 'edit assets/src/builder/nav.ts "// changed"; edit assets/src/builder/money.ts "// changed"' \
-	"$pw tests/e2e/builder.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder|x\.y \(z\))$'\'
+	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder|x\.y \(z\))$| cart\.spec\.ts | smoke\.spec\.ts '\'
 check 'edit assets/src/builder/nav.ts "// changed"; export CBUILD_GREP_LIMIT=10' \
 	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
 	'  browser tests/e2e/builder.spec.ts  (its tests'"'"' titles pass the 10-character limit of a -g: run whole)' '! -g '
@@ -225,10 +257,18 @@ unset CBUILD_GREP_LIMIT
 # D-1250: a spec that declares more tests than when the map was made runs whole, its new test with it.
 check 'edit assets/src/builder/nav.ts "// changed"; printf "\ntest( %s, async () => {} );\n" "\"a new test\"" >> tests/e2e/builder.spec.ts' \
 	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
-	'  browser tests/e2e/builder.spec.ts  (it declares more tests than when the browser map was made: run whole)' '! -g '
+	'  browser tests/e2e/builder.spec.ts  (it declares more tests, or a title, than when the browser map was made: run whole)' '! -g '
+# U2: a renamed test, its count the same, runs its spec whole, as the map has no title for it.
+check 'edit assets/src/builder/nav.ts "// changed"; sed -i.bak "s/opens the builder/opens the builder again/" tests/e2e/builder.spec.ts && rm tests/e2e/builder.spec.ts.bak' \
+	'  browser tests/e2e/builder.spec.ts  (it declares more tests, or a title, than when the browser map was made: run whole)' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts"
+# U3: a module the map runs whole runs the builder's specs, whoever imports it; one in the new list inherits.
+check 'edit assets/src/builder/listed.ts "// changed"' "$builder" '! -g '
+check 'edit assets/src/builder/added.ts "// changed"' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/smoke.spec.ts -g "\'' builder\.spec\.ts (?:x\.y \(z\))$| smoke\.spec\.ts '\'
 # A changed test's title and the map's tests run in one -g.
 check 'edit assets/src/builder/money.ts "// changed"; sed -i.bak "s/go( 1 )/go( 2 )/" tests/e2e/builder.spec.ts && rm tests/e2e/builder.spec.ts.bak' \
-	"$pw tests/e2e/builder.spec.ts -g "\''picks a deck \(the 8\.25\)| builder\.spec\.ts (?:x\.y \(z\))$'\'
+	"$pw tests/e2e/builder.spec.ts tests/e2e/smoke.spec.ts -g "\''picks a deck \(the 8\.25\)| builder\.spec\.ts (?:x\.y \(z\))$| smoke\.spec\.ts '\'
 # A shared root, a module the map doesn't know, and a new one the map already names run the builder's whole set.
 check 'edit assets/src/builder/store-state.ts "// changed"' "$builder" '!3d.spec.ts'
 check 'file assets/src/builder/fresh.ts "export const fresh = 1;"' "$builder"
@@ -249,22 +289,43 @@ check 'sed -i.bak "s/const helper/const finder/" tests/e2e/builder.spec.ts && rm
 	"$pw tests/e2e/builder.spec.ts" '! -g '
 check 'edit tests/e2e/support/login.ts "// changed"' \
 	"$pw tests/e2e/check.spec.ts"
+# U1: a class the browser drives through what it serves runs the specs that load it, its users followed up.
+check 'edit src/Service/StateMaker.php "// changed"' \
+	"$builder" '  browser tests/e2e/builder.spec.ts  (src/Rest/StateRoute.php is a REST route the builder reads, and uses src/Service/StateMaker.php)'
+check 'edit src/Domain/Price.php "// changed"' \
+	"$pw tests/e2e/cart.spec.ts tests/e2e/checkout.spec.ts" '!builder.spec.ts'
+check 'edit src/Admin/SettingsPage.php "// changed"' \
+	"$pw tests/e2e/settings.spec.ts" '  browser tests/e2e/settings.spec.ts  (src/Admin/SettingsPage.php is named after it)'
+check 'edit src/Adapter/WpThings.php "// changed"' '!npx playwright'
 check 'edit tests/Support/IntegrationTestCase.php "// changed"' \
 	'+ bash tools/integration.sh' '!--filter'
 check 'edit src/Domain/Lonely.php "// changed"' \
-	'+ bash tools/integration.sh' '!--filter'
+	'+ bash tools/integration.sh' '!--filter' '!npx playwright'
 check 'edit src/Adapter/WpThings.php "// changed"' \
 	'+ bash tools/integration.sh --filter ThingsTest'
 check 'sed -i.bak "s/BOUND = array(/BOUND = array( Port\\\\Things::class => Adapter\\\\WpThings::class,/" src/Container.php && rm src/Container.php.bak' \
 	'+ bash tools/integration.sh --filter ThingsTest'
 check 'edit schema/state.json " "' \
 	'+ bash tools/integration.sh --filter StateRouteTest' "$builder" '!npm run build'
+# S2: a plan past the whole Chromium step's cost (every declared test, twice) runs that step instead, and
+# --browser-only leaves it to its caller.
+# An admin stylesheet no spec is named after runs every spec, on every engine: past the cost.
+check 'edit assets/src/admin/form/style.css ".y { color: blue; }"' \
+	"$pw" '!--project=firefox' '!fr-ca' \
+	"The plan runs 29 tests on 6 projects, 174 in all, past the whole Chromium step's 58: that step runs instead, and the other projects are left to verify.sh --full's set and CI."
+edit assets/src/admin/form/style.css '.y { color: blue; }'
+count=$((count + 1))
+code=0
+bash tools/focused.sh --dry-run --browser-only > /dev/null 2>&1 || code=$?
+git reset -q --hard
+if [ "$code" -ne 3 ]; then
+	echo "focused self-test: --browser-only past the whole step's cost exited ${code}, not 3"
+	status=1
+fi
 # D-919: a stylesheet adds every engine; words add fr-ca and rtl; the French .po alone runs fr-ca on every spec.
 check 'edit assets/src/builder/style.scss ".x { color: blue; }"' \
 	'+ npm run build' "$pw $engines tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" \
 	'  browser project firefox-desktop  (assets/src/builder/style.scss is a stylesheet)' '!fr-ca'
-check 'edit assets/src/admin/form/style.css ".y { color: blue; }"' \
-	"$pw $engines" '!fr-ca'
 check 'edit assets/src/builder/view.ts "const said = __( '"'"'Picked'"'"', '"'"'creative-skateboard-builder'"'"' );"' \
 	"$pw $words tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts" '  browser project rtl  (assets/src/builder/view.ts changes a translated string)' '!firefox'
 check 'edit src/Front/Helper.php "// esc_html__( '"'"'Picked'"'"', '"'"'creative-skateboard-builder'"'"' );"' \
@@ -283,6 +344,14 @@ check 'edit tools/integration.sh "# changed"' \
 	"Not run: a change above can't be mapped to some of the tests. Run the full /verify."
 check 'edit playwright.config.ts "// changed"' \
 	"$pw" '!tools/integration.sh'
+# S3: a static tool's config runs no integration or browser test, never the whole browser step.
+check 'edit phpstan.neon "# changed"; edit .stylelintrc.json " "' \
+	'No integration or browser test covers these changes. Run the full /verify.' '!full /verify:' '!+ '
+# U4: a fixture an integration test reads runs that test; one none reads runs nothing.
+check 'edit tests/Fixtures/previous-schemas/state.json " "' \
+	'+ bash tools/integration.sh --filter RollbackTest' '!full /verify:'
+check 'edit tests/Fixtures/api-surface.json " "' \
+	'No integration or browser test covers these changes. Run the full /verify.'
 check 'edit docs/NOTES.md "more"' \
 	'No integration or browser test covers these changes. Run the full /verify.' '!+ '
 check 'edit tools/gates.sh "# changed"' \
@@ -290,7 +359,7 @@ check 'edit tools/gates.sh "# changed"' \
 check 'test_class NewTest' \
 	'+ bash tools/integration.sh --filter NewTest'
 # shellcheck disable=SC2016 # expanded by check's eval
-check 'for t in OneTest TwoTest ThreeTest FourTest BuilderPageTest CheckScreenTest; do edit "tests/Integration/$t.php" "// changed"; done' \
+check 'for t in OneTest TwoTest ThreeTest FourTest BuilderPageTest CheckScreenTest StateRouteTest; do edit "tests/Integration/$t.php" "// changed"; done' \
 	'+ bash tools/integration.sh' '!--filter'
 check 'true' 'Nothing changed since HEAD.'
 # A base ref: what was committed since, with a clean working tree.
@@ -299,6 +368,45 @@ git commit -qam 'a commit'
 base_ref=HEAD~1
 check 'true' '+ bash tools/integration.sh --filter BuilderPageTest' "$builder"
 base_ref=''
+
+# S4 (D-1537): a plain run whose browser tests pass stamps the tree, and --browser-only on the same tree and lane runs
+# nothing; an edit, another lane or a failed run leaves no match, and the tests run.
+s4="$work.s4"
+stub="$s4/bin"
+mkdir -p "$stub"
+printf '#!/usr/bin/env bash\necho "npx $*" >> "%s/npx.log"\n[ ! -f "%s/npx-fails" ]\n' "$s4" "$s4" > "$stub/npx"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$stub/curl"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$stub/npm"
+chmod +x "$stub/npx" "$stub/curl" "$stub/npm"
+focused() { PATH="$stub:$PATH" bash tools/focused.sh "$@" > "$s4/focused.out" 2>&1; }
+# shellcheck disable=SC2329 # called in stamped()'s eval.
+npx_runs() { grep -c . "$s4/npx.log" 2> /dev/null || true; }
+stamped() { # <case's words> <the condition>
+	count=$((count + 1))
+	if ! eval "$2"; then echo "focused self-test: S4: $1"; cat "$s4/focused.out"; status=1; fi
+}
+# tmp/ is ignored, as the plugin's .gitignore ignores it.
+printf 'tmp/\n' > .gitignore && git add .gitignore && git commit -qm 'tmp ignored'
+edit assets/src/builder/nav.ts '// stamped'
+: > "$s4/npx.log"
+focused || true
+stamped "a plain run runs Playwright once and stamps the tree" '[ "$(npx_runs)" = 1 ] && [ -s tmp/focused-pass ]'
+focused --browser-only || true
+stamped "--browser-only on the same tree runs nothing, saying why" '[ "$(npx_runs)" = 1 ] && grep -q "not run again" "$s4/focused.out"'
+CBUILD_PORT=9123 focused --browser-only || true
+stamped "--browser-only on another lane runs the tests" '[ "$(npx_runs)" = 2 ]'
+focused || true
+edit assets/src/builder/nav.ts '// edited after'
+focused --browser-only || true
+stamped "--browser-only after an edit runs the tests" '[ "$(npx_runs)" = 4 ]'
+touch "$s4/npx-fails"
+focused || true
+rm "$s4/npx-fails"
+stamped "a failed run stamps nothing" '[ "$(npx_runs)" = 5 ] && [ ! -e tmp/focused-pass ]'
+focused --browser-only || true
+stamped "and --browser-only then runs the tests" '[ "$(npx_runs)" = 6 ]'
+git reset -q --hard
+git clean -qfd
 
 if [ "$status" -eq 0 ]; then echo "Focused tests self-test: ${count} cases."; fi
 exit "$status"

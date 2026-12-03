@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # /verify's steps (.claude/skills/verify/SKILL.md), in order, stopping at the first failure (D-567).
 #
-#   bash tools/verify.sh [--full]                    before a commit; --full before a push
+#   bash tools/verify.sh [--full]                    before a commit; --full to reproduce a CI failure (D-1660)
 #   bash tools/lane.sh 2 bash tools/verify.sh        a second checkout's sites (tools/lane.sh)
 #   bash tools/verify.sh --browser <file…>           prints "full" or "focused" for those changed files, runs nothing
 #   bash tools/verify.sh --full --split <lane> <checkout>
@@ -11,20 +11,20 @@
 # --browser-only); with --full, chromium-desktop and chromium-phone whole. The whole run is chosen before a commit too
 # when a change is where picking tests is least sure: a builder module the browser map doesn't map to its specs
 # (W5-cov), a template, a stylesheet, the browser tests' support files or Playwright's config, or anything focused.sh
-# can't map. Every push runs --full first, and CI runs every project, so nothing reaches main unchecked by the whole
-# browser suite.
+# can't map, or a plan that would cost more than the whole step (D-1530). CI runs every project on every push, and a
+# merge waits for it green, so nothing reaches main unchecked by the whole browser suite (D-1660).
 #
 # --full ends with the update from the previous release (`npm run upgrade`) on this lane's browser site, after the
 # browser step (D-880): a class that release's container builds from these files is checked by the unit suite with no
-# site (tests/Unit/PreviousContainerTest.php), and the update itself before every push, not first in CI.
+# site (tests/Unit/PreviousContainerTest.php), and the update itself by CI's newest leg on every push (D-1660).
 #
 # --full's browser step starts with the fresh-lane check (tools/fresh-lane.sh, D-1084): this lane's sites cleaned and
 # started again, and the browser tests the push touches run on them once, so a test that leans on what an earlier run
 # left fails here, not first on CI's new sites (D-1024). The whole browser step then runs on those fresh sites.
 #
 # --split (D-570) halves a push's browser step: the other lane's checkout, which must be clean, is moved to this
-# commit (a worktree of the same repository), installs and builds as this run does, and runs chromium-phone on its own
-# sites, while this run takes the other steps and chromium-desktop. The run passes only if both halves do. This tree
+# commit (a worktree of the same repository), installs and builds as this run does, cleans and starts its own sites,
+# and runs chromium-phone on them, while this run takes the other steps and chromium-desktop. The run passes only if both halves do. This tree
 # must be clean too: the other checkout can only stand on a commit. Its log is tmp/split-<lane>.log.
 #
 # One run a lane: a second run on the same sites refuses, as two suites in one test database break each other (27
@@ -81,7 +81,7 @@ case "${1:-}" in
 			usage
 		fi
 		;;
-	# The other half of a split run: packages, the build and one browser project, on this checkout's sites.
+	# The other half of a split run: packages, the build and one browser project, on this checkout's sites made fresh.
 	--half)
 		[ $# -eq 2 ] || usage
 		half="$2"
@@ -104,22 +104,52 @@ if [ -n "$split_dir" ]; then
 	fi
 fi
 
+# The lane's own lock, as tools/lane.sh takes it, when the ports are a lane's: a bare run on lane 1 used to hold none, so
+# `bash tools/lane.sh 1 npm run upgrade`, fresh-lane.sh or visual.sh could clean its sites under it (B6, D-1525). The
+# run is made again inside the lane, which refuses at once while another command holds it, naming that command.
+case "$CBUILD_PORT" in
+	8898) lane=1 ;;
+	8900) lane=2 ;;
+	8902) lane=3 ;;
+	*) lane='' ;;
+esac
+if [ -n "$lane" ]; then
+	case " ${CBUILD_LANES_HELD:-} " in
+		*" $lane "*) ;;
+		*) exec bash tools/lane.sh "$lane" --no-wait bash tools/verify.sh "$@" ;;
+	esac
+fi
+
+# shellcheck source=tools/lock.sh
+source tools/lock.sh
 lock="${TMPDIR:-/tmp}/cbuild-verify-${CBUILD_PORT}.lock"
-if ! mkdir "$lock" 2> /dev/null; then
-	holder="$(cat "$lock/pid" 2> /dev/null || true)"
+tries=0
+until mkdir "$lock" 2> /dev/null; do
+	holder="$(lock_holder "$lock")"
 	if [ -n "$holder" ] && kill -0 "$holder" 2> /dev/null; then
 		echo "FAILED: /verify is already running on the sites at :${CBUILD_PORT} (process ${holder}). Wait for it, or stop it." >&2
 		exit 1
 	fi
-	# Its holder is gone: a run killed with no chance to clean up.
-	rm -rf "$lock"
-	mkdir "$lock"
-fi
+	# Its holder is gone: a run killed with no chance to clean up. A half-made lock is left a moment for its maker to
+	# write its pid; a dead holder's is cleared under a clearer's lock, never from under a run that took it since (B7).
+	if [ -z "$holder" ]; then
+		sleep 1
+		[ -n "$(lock_holder "$lock")" ] && continue
+	fi
+	lock_clear "$lock" "$holder"
+	tries=$((tries + 1))
+	if [ "$tries" -ge 10 ]; then
+		echo "FAILED: the lock ${lock} could not be taken." >&2
+		exit 1
+	fi
+done
 echo "$$" > "$lock/pid"
 stopped=0
 finish() {
 	if [ "$stopped" -eq 1 ]; then
 		# Its own processes, then the suite inside the container, which outlives the docker exec that started it.
+		# The static groups' own commands first (S5): they are the groups' children, not this shell's.
+		for group in ${php_pid:-} ${js_pid:-}; do pkill -TERM -P "$group" 2> /dev/null || true; done
 		pkill -TERM -P "$$" 2> /dev/null || true
 		if curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
 			npx wp-env run cli --config=.wp-env.tests.json -- pkill -f "[t]ools/integration/vendor/bin/phpunit" > /dev/null 2>&1 || true
@@ -135,20 +165,55 @@ finish() {
 trap finish EXIT
 trap 'stopped=1; echo "Stopped."; exit 130' INT TERM
 
-step() {
-	echo "== $*"
-	if ! "$@"; then
-		echo "FAILED: $*"
-		# Keep the browser run's traces: the next Playwright run clears test-results.
-		if [ -d test-results ] && [ -n "$(ls -A test-results 2> /dev/null)" ]; then
-			keep="tmp/kept-results/$(date -u +%Y%m%dT%H%M%S)"
-			mkdir -p "$keep" && cp -R test-results/. "$keep/" && echo "Traces kept in $keep"
-		fi
-		exit 1
+# Each step's output, whole, in tmp/verify/<n>-<its words>.log (D-1520). A step runs quietly into its log and, when it
+# fails, the log's last lines are printed above the FAILED line with the log's path, so no step hides its reason:
+# `composer -q` printed only "Script … returned with error code 1" for a failing gate (F1). The long steps (the
+# integration suite, Plugin Check, the browsers, the update) also show their output as they run (shown).
+logs=tmp/verify
+log_of() { # the next step's log, from its words; the caller counts the step
+	printf '%s/%02d-%s.log' "$logs" "$((steps + 1))" "$(printf '%s' "$*" | tr -cs 'A-Za-z0-9' '-' | cut -c1-60 | sed 's/^-//; s/-$//')"
+}
+# A browser step's traces, kept: the next Playwright run clears test-results. Only a browser step's (F5, D-1521): what
+# test-results holds when a gate fails is an earlier run's.
+keep_traces() {
+	local keep
+	if [ -d test-results ] && [ -n "$(ls -A test-results 2> /dev/null)" ]; then
+		keep="tmp/kept-results/$(date -u +%Y%m%dT%H%M%S)"
+		mkdir -p "$keep" && cp -R test-results/. "$keep/" && echo "Traces kept in $keep"
 	fi
+}
+failed() { # <log> <the step's words> [browser]
+	echo "-- the last ${CBUILD_VERIFY_TAIL:-80} lines of $1:"
+	tail -n "${CBUILD_VERIFY_TAIL:-80}" "$1"
+	echo "FAILED: $2 (its whole output: $1)"
+	[ "${3:-}" != browser ] || keep_traces
+	exit 1
+}
+step() {
+	local log
+	log="$(log_of "$@")"
+	steps=$((steps + 1))
+	echo "== $*"
+	"$@" > "$log" 2>&1 || failed "$log" "$*"
+}
+shown() {
+	local log code
+	log="$(log_of "$@")"
+	steps=$((steps + 1))
+	echo "== $*"
+	"$@" 2>&1 | tee "$log"
+	code="${PIPESTATUS[0]}"
+	[ "$code" -eq 0 ] || failed "$log" "$*" "${kind:-}"
+}
+# A browser step: shown, and its traces kept when it fails.
+browser() {
+	kind=browser shown "$@"
 }
 
 mkdir -p tmp
+rm -rf "$logs"
+mkdir -p "$logs"
+steps=0
 other=''
 if [ -n "$split_dir" ]; then
 	git -C "$split_dir" checkout -q --detach "$(git rev-parse HEAD)" || { echo "FAILED: --split could not move ${split_dir} to this commit"; exit 1; }
@@ -162,15 +227,31 @@ fi
 locks="$(cat composer.lock package-lock.json | shasum | cut -d' ' -f1)"
 mark=tmp/verify-locks
 if [ "$(cat "$mark" 2> /dev/null)" != "$locks" ]; then
-	step composer install -q
-	step npm ci --silent
+	step composer install --no-interaction
+	step npm ci
 	echo "$locks" > "$mark"
 fi
 
+# Which of the lane's two sites is down, in words, or nothing when both answer (B1, D-1522).
+sites_down() {
+	local said=''
+	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || said="the browser site on :${CBUILD_PORT}"
+	if ! curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null; then
+		said="${said:+${said} and }the integration site on :${CBUILD_TESTS_PORT}"
+	fi
+	printf '%s' "$said"
+}
+
 if [ -n "$half" ]; then
-	step npm run -s build
-	curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || { echo "FAILED: the browser site isn't up on :${CBUILD_PORT}"; exit 1; }
-	step npx playwright test "--project=${half}" --workers=1 --reporter=line
+	step npm run build
+	# The half's sites are cleaned and started again before its browsers, as the fresh-lane check does this run's
+	# (D-1084), so neither half of the push's browser step leans on what an earlier run left (B5, D-1522). Through the
+	# lane's own scripts (tools/wp-env.sh), never a plain wp-env clean, which would clean another lane's.
+	step npm run env:clean
+	step npm run env:start
+	down="$(sites_down)"
+	[ -z "$down" ] || { echo "FAILED: ${down} is down after its start"; exit 1; }
+	browser npx playwright test "--project=${half}" --workers=1 --reporter=line
 	echo "VERIFIED (${half})"
 	exit 0
 fi
@@ -180,39 +261,73 @@ types_digest() {
 	find assets/src/types -type f -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256
 }
 
-step composer -q lint
-step composer -q analyse
-step composer -q arch
-step composer -q gates
-step composer -q test:coverage
-step composer -q api:check
-# The types must be what the schemas make: regenerating them changes nothing in the tree. Before a commit the tree may
-# hold a schema's change with its types made; in CI, on a clean checkout, this is the same as against the commit.
-types_before="$(types_digest)"
-step npm run -s types
-if [ "$(types_digest)" != "$types_before" ]; then
-	git status --porcelain -- assets/src/types
-	echo "FAILED: the generated types differ from what the schemas make: run npm run types"
+# The static steps need no site, and none reads another's output: the PHP group and the JavaScript group run side by
+# side, each in its own order into its own logs, and a failure in either prints its log's tail as before (S5, D-1536).
+# The JavaScript group's logs are numbered from 20, so the two never share a number.
+php_group() {
+	step composer lint
+	step composer analyse
+	step composer arch
+	step composer gates
+	step composer test:coverage
+	step composer api:check
+}
+js_group() {
+	steps=$((steps + 20))
+	# The types must be what the schemas make: regenerating them changes nothing in the tree. Before a commit the tree
+	# may hold a schema's change with its types made; in CI, on a clean checkout, this is the same as against the commit.
+	types_before="$(types_digest)"
+	step npm run types
+	if [ "$(types_digest)" != "$types_before" ]; then
+		git status --porcelain -- assets/src/types
+		echo "FAILED: the generated types differ from what the schemas make: run npm run types"
+		exit 1
+	fi
+	step npm run check
+}
+php_group &
+php_pid=$!
+js_group &
+js_pid=$!
+static_failed=0
+wait "$php_pid" || static_failed=1
+wait "$js_pid" || static_failed=1
+[ "$static_failed" -eq 0 ] || exit 1
+steps=$((steps + 30))
+step npm run build
+# This tree's build, from here on: build-zip.sh (Plugin Check's zip and the update's), fresh-lane.sh and visual.sh build
+# again only without it (S6, B8, D-1528).
+export CBUILD_BUILT=1
+step npm run budget
+
+# With --full both sites must be up: it reproduces CI's run (D-880, D-1660), and without them it would skip the
+# integration suite, i18n, Plugin Check, the fresh lane, the browsers and the update. Before a commit, both down skips
+# those steps, saying so; one down is a lane half started, and fails (B1, D-1522).
+down="$(sites_down)"
+if [ -n "$down" ]; then
+	if [ "$full" -eq 1 ]; then
+		echo "FAILED: --full runs on the lane's two sites, and ${down} is down. Start them (npm run env:start, in this lane)."
+		exit 1
+	fi
+	case "$down" in
+		*" and "*)
+			echo "VERIFIED, but wp-env is down on :${CBUILD_PORT} and :${CBUILD_TESTS_PORT}: the integration suite, i18n, Plugin Check and the browsers were skipped"
+			exit 0
+			;;
+	esac
+	echo "FAILED: ${down} is down and the other is up. Start it (npm run env:start, in this lane)."
 	exit 1
 fi
-step npm run -s check
-step npm run -s build
-step npm run -s budget
-
-if ! curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null; then
-	echo "VERIFIED, but wp-env is down on :${CBUILD_PORT}: the integration suite, i18n, Plugin Check and the browsers were skipped"
-	exit 0
-fi
-step env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
-step composer -q i18n:check
-step npm run -s plugin-check
+shown env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
+step composer i18n:check
+shown npm run plugin-check
 if [ "$full" -eq 1 ]; then
-	step bash tools/fresh-lane.sh
+	browser bash tools/fresh-lane.sh
 fi
 
 whole=(npx playwright test --project=chromium-desktop --project=chromium-phone --workers=1 --reporter=line)
 if [ -n "$other" ]; then
-	step npx playwright test --project=chromium-desktop --workers=1 --reporter=line
+	browser npx playwright test --project=chromium-desktop --workers=1 --reporter=line
 	wait "$other"
 	code=$?
 	tail -n 4 "tmp/split-${split_lane}.log"
@@ -220,32 +335,36 @@ if [ -n "$other" ]; then
 		echo "FAILED: chromium-phone in ${split_dir} (tmp/split-${split_lane}.log)"
 		exit 1
 	fi
-	step npm run -s upgrade
+	shown npm run upgrade
 	echo "VERIFIED (full, split with lane ${split_lane})"
 	exit 0
 fi
 changed="$( { git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)"
 if [ "$full" -eq 1 ]; then
-	step "${whole[@]}"
-	step npm run -s upgrade
+	browser "${whole[@]}"
+	shown npm run upgrade
 	echo "VERIFIED (full)"
 	exit 0
 fi
 # shellcheck disable=SC2086 # one word a path, none with spaces
 if [ "$(browser_for $changed)" = full ]; then
 	echo "The browser step runs whole: a change is in a builder module the browser map doesn't map, a template, a stylesheet or the tests' support."
-	step "${whole[@]}"
+	browser "${whole[@]}"
 	echo "VERIFIED (full)"
 	exit 0
 fi
-bash tools/focused.sh --browser-only
-code=$?
+log="$(log_of bash tools/focused.sh --browser-only)"
+steps=$((steps + 1))
+echo "== bash tools/focused.sh --browser-only"
+bash tools/focused.sh --browser-only 2>&1 | tee "$log"
+code="${PIPESTATUS[0]}"
 case "$code" in
-	0) echo "VERIFIED (focused browser step; run bash tools/verify.sh --full before pushing)" ;;
+	0) echo "VERIFIED (focused browser step; CI runs the whole set on the push, D-1660)" ;;
 	3)
 		echo "The browser step runs whole: focused.sh can't map a change."
-		step "${whole[@]}"
+		browser "${whole[@]}"
 		echo "VERIFIED (full)"
 		;;
-	*) echo "FAILED: the focused browser tests"; exit 1 ;;
+	# Its traces too, as a whole step's are (F4, D-1521).
+	*) failed "$log" "the focused browser tests (bash tools/focused.sh --browser-only)" browser ;;
 esac

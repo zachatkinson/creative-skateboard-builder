@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# The writer on one line, the reader on the next, joined by a backslash.
+set -euo pipefail
+if curl -s https://example.com/ \
+	| grep -q ok; then echo ok; fi

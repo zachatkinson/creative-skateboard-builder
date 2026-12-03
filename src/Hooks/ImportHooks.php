@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Hooks;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
@@ -41,6 +42,8 @@ final class ImportHooks implements Hookable {
 	 */
 	public function register(): void {
 		add_action( Options::JOB_IMPORT, array( $this, 'run' ), 10, 0 );
+		// A waiting import forgotten at its hour, the sender's ID with it (S9-4, D-1584).
+		add_action( ImportExpiry::JOB, array( new ImportExpiryJob( $this->import ), 'run' ), 10, 0 );
 	}
 
 	/**

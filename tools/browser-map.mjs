@@ -6,15 +6,20 @@
  *
  *   node tools/browser-map.mjs [<records folder>…]   the map, from tmp/coverage-map/ or the folders named
  *   node tools/browser-map.mjs --check               fails while a module is in neither of the map's lists
- *   node tools/browser-map.mjs --stale               names the specs that declare more tests than the map knows
- *   node tools/browser-map.mjs --grown <spec>…       of the specs given, those that declare more (focused.sh)
+ *   node tools/browser-map.mjs --stale               names the specs that declare more tests, or a title, than the map knows
+ *   node tools/browser-map.mjs --grown <spec>…       of the specs given, those that do (focused.sh)
+ *   node tools/browser-map.mjs --declared <spec>…    "<spec><TAB><its declared tests>" a line (focused.sh's cost, S2)
  *
  * A module the map names as whole runs every builder spec: a shared root, which every part of the script is built on,
- * a file of types alone, and a module no test reached. A module in neither list is one the map is older than, and
- * --check (in `npm run check`) fails on it, as on a module or a spec the map names that is gone.
+ * a file of types alone, and a module no test reached. A module added since the map was made is listed by hand in its
+ * `new` list, and inherits its mapped importers' tests (tools/browser-inherit.mjs, U3, D-1534). A module in none of
+ * the lists is one the map is older than, and --check (in `npm run check`) fails on it, as on a module or a spec the
+ * map names that is gone. Each spec's declared titles are kept too: a spec whose code declares a title the map has not
+ * seen, a renamed test's among them, runs whole (U2, D-1533).
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 
 // CBUILD_BROWSER_MAP names another map, for the self-tests.
 const MAP = process.env.CBUILD_BROWSER_MAP || 'tools/browser-map.json';
@@ -167,7 +172,11 @@ export function mapOf( found, all ) {
  * @return {string[]} One sentence a problem.
  */
 export function stale( map, all ) {
-	const named = [ ...map.whole, ...Object.keys( map.modules ) ];
+	const named = [
+		...map.whole,
+		...( map.new ?? [] ),
+		...Object.keys( map.modules ),
+	];
 	return [
 		...all
 			.filter( ( module ) => ! named.includes( module ) )
@@ -219,6 +228,57 @@ export function declarations( code ) {
 }
 
 /**
+ * The titles a spec's code declares, as written: the source text of the first argument of each `test(`,
+ * `test.<only, skip, fixme, fail or slow>(` and `test.describe…(` that is given a function, sorted. A title made in a
+ * loop is its template, once, so the list is held against the same list when the map was made, never against a run's
+ * titles (U2, D-1533).
+ *
+ * @param {string} code The spec's code.
+ * @return {string[]} The titles.
+ */
+export function titles( code ) {
+	const source = ts.createSourceFile(
+		'spec.ts',
+		code,
+		ts.ScriptTarget.Latest,
+		true
+	);
+	const found = [];
+	const visit = ( node ) => {
+		if (
+			ts.isCallExpression( node ) &&
+			/^test(?:\.(?:only|skip|fixme|fail|slow)|\.describe(?:\.[a-z]+)*)?$/.test(
+				node.expression.getText( source )
+			) &&
+			node.arguments.length > 1 &&
+			node.arguments.some(
+				( arg ) =>
+					ts.isArrowFunction( arg ) || ts.isFunctionExpression( arg )
+			)
+		) {
+			found.push( node.arguments[ 0 ].getText( source ) );
+		}
+		ts.forEachChild( node, visit );
+	};
+	visit( source );
+	return found.sort();
+}
+
+/**
+ * Each spec's declared titles, for the specs the map counts.
+ *
+ * @param {Record<string, number>} specs The map's specs.
+ * @return {Record<string, string[]>} Each spec's titles, by spec.
+ */
+export function titlesOf( specs ) {
+	return Object.fromEntries(
+		Object.keys( specs )
+			.filter( ( spec ) => existsSync( spec ) )
+			.map( ( spec ) => [ spec, titles( readFileSync( spec, 'utf8' ) ) ] )
+	);
+}
+
+/**
  * Each spec's declared tests, for the specs the map counts.
  *
  * @param {Record<string, number>} specs The map's specs.
@@ -236,20 +296,27 @@ export function declaredOf( specs ) {
 }
 
 /**
- * The specs that declare more tests now than when the map was made: a test added since has no title in the map, so
- * focused.sh runs such a spec whole (D-1250).
+ * The specs that declare more tests now than when the map was made, or a title it has not seen: a test added or
+ * renamed since has no title in the map, so focused.sh runs such a spec whole (D-1250, U2).
  *
- * @param {{declared?: Record<string, number>}} map   The map.
- * @param {string[]}                            specs The specs to look at.
+ * @param {{declared?: Record<string, number>, titles?: Record<string, string[]>}} map   The map.
+ * @param {string[]}                                                               specs The specs to look at.
  * @return {string[]} The specs that grew.
  */
 export function grown( map, specs ) {
-	return specs.filter(
-		( spec ) =>
-			existsSync( spec ) &&
-			undefined !== map.declared?.[ spec ] &&
-			declarations( readFileSync( spec, 'utf8' ) ) > map.declared[ spec ]
-	);
+	return specs.filter( ( spec ) => {
+		if ( ! existsSync( spec ) ) {
+			return false;
+		}
+		const code = readFileSync( spec, 'utf8' );
+		const seen = map.titles?.[ spec ];
+		return (
+			( undefined !== map.declared?.[ spec ] &&
+				declarations( code ) > map.declared[ spec ] ) ||
+			( undefined !== seen &&
+				titles( code ).some( ( title ) => ! seen.includes( title ) ) )
+		);
+	} );
 }
 
 /**
@@ -261,7 +328,7 @@ export function grown( map, specs ) {
 function report( map ) {
 	for ( const spec of grown( map, Object.keys( map.declared ?? {} ) ) ) {
 		console.log(
-			`${ spec } declares more tests than when the map was made: it runs whole before a commit until a coverage run makes the map again.`
+			`${ spec } declares more tests, or a title, than when the map was made: it runs whole before a commit until a coverage run makes the map again.`
 		);
 	}
 }
@@ -310,7 +377,9 @@ function write( folders ) {
 				about: 'Made by tools/browser-map.mjs from a Chromium coverage run (W5-cov). Read by tools/focused.sh.',
 				tests: found.length,
 				...map,
+				new: [],
 				declared: declaredOf( map.specs ),
+				titles: titlesOf( map.specs ),
 			},
 			null,
 			'\t'
@@ -335,6 +404,16 @@ function main( args ) {
 	const map = () => JSON.parse( readFileSync( MAP, 'utf8' ) );
 	if ( '--stale' === args[ 0 ] ) {
 		report( map() );
+		return 0;
+	}
+	if ( '--declared' === args[ 0 ] ) {
+		args.slice( 1 )
+			.filter( ( spec ) => existsSync( spec ) )
+			.forEach( ( spec ) =>
+				console.log(
+					`${ spec }\t${ declarations( readFileSync( spec, 'utf8' ) ) }`
+				)
+			);
 		return 0;
 	}
 	if ( '--grown' === args[ 0 ] ) {

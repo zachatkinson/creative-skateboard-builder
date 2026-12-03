@@ -155,6 +155,17 @@ describe( 'the tests a module inherits', () => {
 		).toEqual( { why: `No module the map maps imports ${ B }/split.ts.` } );
 	} );
 
+	it( 'are none for a module the map runs whole, whoever imports it (U3)', () => {
+		expect(
+			inherit(
+				{ ...map, whole: [ `${ B }/listed.ts` ] },
+				`${ B }/listed.ts`,
+				importers( [ [ 'listed.ts', [ 'nav.ts' ] ] ] ),
+				read
+			)
+		).toEqual( { why: `${ B }/listed.ts is one the map runs whole.` } );
+	} );
+
 	it( 'reads who imports each module from the modules’ code', () => {
 		const files: Record< string, string > = {
 			[ `${ B }/nav.ts` ]: "import { say } from './say';",

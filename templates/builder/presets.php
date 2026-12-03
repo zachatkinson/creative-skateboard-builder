@@ -7,6 +7,8 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <section class="cbuild-presets" data-wp-interactive="creative-skateboard-builder" aria-labelledby="cbuild-presets-heading" data-wp-bind--hidden="!state.view.presets.shown">

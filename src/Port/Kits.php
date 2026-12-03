@@ -157,8 +157,10 @@ interface Kits {
 	 * How many decimals the shop's prices have: the minor units every part's price is in.
 	 *
 	 * @since 0.4.0
-	 * @api A currency fact, which `Service\ShopDecimals::of()` now gives from the money (C-64, D-1352): kept while
-	 *      the last callers move, and removed at X-1.
+	 * @since 1.7.0 This release asks `Service\ShopDecimals::of()`, as a currency fact is the money's (C-64, D-1581).
+	 * @api 1.6.0's `BuildCart`, `BuildState`, `GuidedBuilds`, `StateAnswer`, `CompareView` and `MyBuildsView` call it
+	 *      (`tests/Fixtures/previous-release/members.json`), and a request that began on 1.6.0 still runs them on
+	 *      this release's adapter (D-208, D-1352). It goes once the previous release is 1.7.0.
 	 */
 	public function decimals(): int;
 

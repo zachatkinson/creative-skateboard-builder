@@ -12,12 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
-use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Email;
-use WC_Order;
-use WC_Order_Item_Product;
-use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -26,7 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Orders, for the customer, in their emails, in My account and after checkout (roadmap, milestone 8; named for them
  * in 1.7.0, the cohesion review's C-98). Each build is read through `OrderLines`, as the Build box and the
- * ticket read it, from the kit item's snapshot (D-133): the parts as sold, never the kit as it is now.
+ * ticket read it, from the kit item's snapshot (D-133): the parts as sold, never the kit as it is now. Each callback
+ * asks the class whose job it is, `EmailPicture`, `EmailNotes`, `PartRowIndent` or `KitThumbnail`, and only the email
+ * being written is kept here (the second pass's ADMIN-1, D-1583).
  *
  * - **The picture,** under the kit's line on the order's page and in an HTML email, with the build in words as its alt
  *   text; in a plain-text email, the words alone. `woocommerce_order_item_meta_end`
@@ -42,14 +39,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   email (includes/emails/class-wc-email.php:443), or the one a translation plugin chooses there. Slot labels follow
  *   it; the part names are as sold, as WooCommerce's own lines' are (D-222).
  *
- * @since 0.8.0
+ * @since 1.7.0 From 0.8.0 to 1.6.0, `Order\EmailHooks`.
  */
 final class CustomerOrderHooks implements Hookable {
-
-	/**
-	 * The order page's style handle, the plugin's own, so a theme that dequeues WooCommerce's styles keeps it (D-450).
-	 */
-	private const string STYLE = 'cbuild-order-page';
 
 	/**
 	 * The email being written, its ID such as `customer_processing_order`, between its order table's start and end;
@@ -96,12 +88,7 @@ final class CustomerOrderHooks implements Hookable {
 	 * @since 0.8.0
 	 */
 	public function pageStyles(): void {
-		if ( function_exists( 'is_account_page' ) && ( is_account_page() || is_order_received_page() ) ) {
-			// A handle with no file: WordPress prints what is added to it and asks for nothing (as the carts' styles).
-			wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-			wp_add_inline_style( self::STYLE, self::indent( 'inline-start' ) );
-			wp_enqueue_style( self::STYLE );
-		}
+		PartRowIndent::onPage();
 	}
 
 	/**
@@ -141,53 +128,7 @@ final class CustomerOrderHooks implements Hookable {
 	 */
 	public function picture( mixed $id, mixed $item, mixed $order = null, mixed $plain = false ): void {
 		unset( $id );
-		$build = self::build( $item, $order );
-		if ( null === $build ) {
-			return;
-		}
-		if ( true === $plain ) {
-			$words = WorkshopWords::described( ( $this->view )()->named( $build ) );
-			// Plain text is not escaped for HTML: WooCommerce's clean-up drops an entity it does not know, such as
-			// &#039;, and French would lose its apostrophes (class-wc-email.php:216, :244).
-			echo "\n" . wp_kses( $words, array() ) . "\n";
-			return;
-		}
-		// The order the build was read from: the one given, or the line's own (as build() reads it).
-		$sold = $order instanceof WC_Order ? $order : ( $item instanceof WC_Order_Item_Product ? $item->get_order() : null );
-		if ( null !== $this->email && $sold instanceof WC_Order ) {
-			/**
-			 * Filter whether an HTML order email shows the build's picture under its kit's line. The parts are listed
-			 * either way, and a plain-text email says the build in words.
-			 *
-			 * @since 1.5.0
-			 *
-			 * @param bool     $show  Whether to show it. Default true.
-			 * @param WC_Order $order The order.
-			 * @param string   $email The email's ID, such as `customer_processing_order` or `new_order`; empty where
-			 *                        WooCommerce did not say.
-			 */
-			if ( true !== apply_filters( 'cbuild_email_picture', true, $sold, $this->email ) ) {
-				return;
-			}
-		}
-		$parts = array();
-		foreach ( $build->picks as $slot => $pick ) {
-			$parts[ $slot ] = $pick->part;
-		}
-		// Until it is made, asked for once a request where the host can draw, as every page asks: a checkout sends the
-		// shop's email and the customer's together (C-104).
-		$url = ( $this->pictures )()->wanted( $build->kit, $parts, ComposedPictures::EMAIL );
-		if ( null === $url ) {
-			return;
-		}
-		// Made at 600 pixels square, shown at half that, so it is sharp on a dense screen and fits a phone's mail app.
-		// The parts are listed under the kit's line, so the alt says what the picture is and does not read them all
-		// again; not empty, so a mail app that blocks images still shows something (Cowork's 0.8.0 review, F4).
-		printf(
-			'<div class="cbuild-email-picture" style="margin-top:8px"><img src="%1$s" alt="%2$s" width="300" height="300" style="display:block;max-width:100%%;height:auto;border:0" /></div>',
-			esc_url( $url ),
-			esc_attr__( 'The build, as drawn', 'creative-skateboard-builder' )
-		);
+		( new EmailPicture( $this->pictures, $this->view ) )->under( $item, $order, $plain, $this->email );
 	}
 
 	/**
@@ -202,29 +143,7 @@ final class CustomerOrderHooks implements Hookable {
 	 * @param mixed $plain Whether the email is plain text.
 	 */
 	public function notes( mixed $order, mixed $admin = false, mixed $plain = false ): void {
-		if ( ! $order instanceof WC_Order ) {
-			return;
-		}
-		$said = array();
-		foreach ( OrderLines::read( $order )->builds as $build ) {
-			foreach ( $build->notes as $key => $note ) {
-				if ( true !== $admin || 'returns_notice' !== $key ) {
-					$said[ $note ] = $note;
-				}
-			}
-		}
-		if ( array() === $said ) {
-			return;
-		}
-		if ( true === $plain ) {
-			echo "\n" . wp_kses( implode( "\n\n", $said ), array() ) . "\n\n";
-			return;
-		}
-		echo '<div class="cbuild-email-notes" style="margin-bottom:40px">';
-		foreach ( $said as $text ) {
-			echo '<p>' . esc_html( $text ) . '</p>';
-		}
-		echo '</div>';
+		EmailNotes::after( $order, $admin, $plain );
 	}
 
 	/**
@@ -238,11 +157,7 @@ final class CustomerOrderHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function thumbnail( mixed $image, mixed $item = null ): mixed {
-		if ( ! $item instanceof WC_Order_Item_Product || Options::ROLE_KIT !== $item->get_meta( Options::ORDER_ROLE ) ) {
-			return $image;
-		}
-		$kit = $item->get_product();
-		return $kit instanceof WC_Product && $kit->get_image_id() > 0 ? $image : '';
+		return KitThumbnail::of( $image, $item );
 	}
 
 	/**
@@ -255,10 +170,7 @@ final class CustomerOrderHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function rowClass( mixed $classes, mixed $item = null ): mixed {
-		if ( is_string( $classes ) && $item instanceof WC_Order_Item_Product && Options::ROLE_PART === $item->get_meta( Options::ORDER_ROLE ) ) {
-			return trim( $classes . ' cbuild-order-part' );
-		}
-		return $classes;
+		return PartRowIndent::marked( $classes, $item );
 	}
 
 	/**
@@ -270,39 +182,6 @@ final class CustomerOrderHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function styles( mixed $css ): mixed {
-		// Physical padding: Outlook reads no logical property.
-		return is_string( $css ) ? $css . "\n" . self::indent( is_rtl() ? 'right' : 'left' ) . "\n" : $css;
-	}
-
-	/**
-	 * A part's row, indented under its kit: the one rule, for the page and the emails.
-	 *
-	 * @param string $side The side the indent is on: `inline-start` on a page, `left` or `right` in an email.
-	 */
-	private static function indent( string $side ): string {
-		return '.cbuild-order-part td:first-child, .cbuild-order-part th:first-child { padding-' . $side . ': 24px; }';
-	}
-
-	/**
-	 * The build whose kit is this line, read from its snapshot; null for any other line, or a build whose snapshot does
-	 * not read, since its picture cannot be drawn and the Build box already says what is wrong.
-	 *
-	 * @param mixed $item  The order item.
-	 * @param mixed $order The order.
-	 */
-	private static function build( mixed $item, mixed $order ): ?OrderedBuild {
-		if ( ! $item instanceof WC_Order_Item_Product || Options::ROLE_KIT !== $item->get_meta( Options::ORDER_ROLE ) ) {
-			return null;
-		}
-		$order = $order instanceof WC_Order ? $order : $item->get_order();
-		if ( ! $order instanceof WC_Order ) {
-			return null;
-		}
-		foreach ( OrderLines::read( $order )->builds as $build ) {
-			if ( $build->item === $item->get_id() ) {
-				return $build->read && $build->kit > 0 ? $build : null;
-			}
-		}
-		return null;
+		return PartRowIndent::inEmail( $css );
 	}
 }

@@ -6,6 +6,8 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <nav class="cbuild-progress" data-wp-interactive="creative-skateboard-builder" aria-label="<?php esc_attr_e( 'Steps', 'creative-skateboard-builder' ); ?>">

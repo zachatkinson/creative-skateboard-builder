@@ -24,7 +24,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 use CreativeBranding\SkateboardBuilder\Port\Uuids;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,8 +54,9 @@ final class BuildCheck {
 	 * @param ShopSettings $settings The shop's settings, for the build discount.
 	 * @param Uuids        $uuids    Gives each build its identifier.
 	 * @param TakenBuilds  $taken    Where a build taken waits for its lines.
+	 * @param Money        $money    The shop's currency, for its decimals (C-64).
 	 */
-	public function __construct( private Kits $kits, private Cart $cart, private ShopSettings $settings, private Uuids $uuids, private TakenBuilds $taken ) {}
+	public function __construct( private Kits $kits, private Cart $cart, private ShopSettings $settings, private Uuids $uuids, private TakenBuilds $taken, private Money $money ) {}
 
 	/**
 	 * Whether a build of a kit may go to the cart.
@@ -90,7 +93,7 @@ final class BuildCheck {
 		// The kit decides where it says always or never, whatever the request sends (B6, D-651).
 		$assembly = $read->assembled( array_key_exists( 'assembly', $request ) ? self::flag( $request['assembly'] ) : null );
 		$replace  = $request['replace'] ?? null;
-		$replace  = is_string( $replace ) && 1 === preg_match( '/\A[a-z0-9-]{1,64}\z/', $replace ) ? $replace : '';
+		$replace  = is_string( $replace ) && 1 === preg_match( UuidPattern::PATTERN, $replace ) ? $replace : '';
 		$asking   = array( $kit, $asked, $assembly, $quantity, $replace );
 		$verdict  = $this->taken->recall( $asking );
 		if ( null === $verdict ) {
@@ -140,7 +143,7 @@ final class BuildCheck {
 			return Verdict::refused( CartRefusal::BuildRefused, $problems );
 		}
 		try {
-			( new Pricer() )->quote( $kit, $options, $assembly, $this->settings->terms()->discount, $this->kits->decimals() );
+			( new Pricer() )->quote( $kit, $options, $assembly, $this->settings->terms()->discount, ShopDecimals::of( $this->money ) );
 		} catch ( InvalidMoney ) {
 			return Verdict::refused( CartRefusal::NoPrice );
 		}
@@ -241,13 +244,14 @@ final class BuildCheck {
 
 	/**
 	 * A part's ID as a request gives it: a whole number of one or more, or the same as digits, as a form sends
-	 * it. Anything else is 0, which is no part.
+	 * it. Anything else is 0, which is no part. `\z`, not `$`, so digits with a trailing newline are not an ID, as
+	 * `Support\PositiveId::of()` reads one; a service may not call it (deptrac).
 	 *
 	 * @param mixed $sent What was sent.
 	 */
 	private static function id( mixed $sent ): int {
 		$text = is_int( $sent ) ? (string) $sent : $sent;
-		return is_string( $text ) && 1 === preg_match( '/^[1-9][0-9]{0,17}$/', $text ) ? (int) $text : 0;
+		return is_string( $text ) && 1 === preg_match( '/\A[1-9][0-9]{0,17}\z/', $text ) ? (int) $text : 0;
 	}
 
 	/**

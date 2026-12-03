@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Port\Uuids;
 
@@ -66,12 +67,13 @@ final class BuildCart {
 	 * @param Cart         $cart     The cart.
 	 * @param ShopSettings $settings The shop's settings, for the build discount.
 	 * @param Uuids        $uuids    Gives each build its identifier.
+	 * @param Money        $money    The shop's currency, for its decimals (C-64, from 1.7.0).
 	 */
-	public function __construct( Kits $kits, Cart $cart, ShopSettings $settings, Uuids $uuids ) {
+	public function __construct( Kits $kits, Cart $cart, ShopSettings $settings, Uuids $uuids, Money $money ) {
 		$this->taken   = new TakenBuilds();
-		$this->check   = new BuildCheck( $kits, $cart, $settings, $uuids, $this->taken );
+		$this->check   = new BuildCheck( $kits, $cart, $settings, $uuids, $this->taken, $money );
 		$this->attach  = new BuildAttach( $cart, $this->taken );
-		$this->pricing = new CartPricing( $kits, $settings );
+		$this->pricing = new CartPricing( $kits, $settings, $money );
 	}
 
 	/**

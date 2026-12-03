@@ -77,6 +77,56 @@ final class PreviousContainerTest extends TestCase {
 		return $methods;
 	}
 
+	/**
+	 * Whether each parameter both lists have takes what it took (D-1569).
+	 *
+	 * @param list<string> $is  The parameters' types now.
+	 * @param list<string> $was Their types in the previous release.
+	 */
+	private static function takesAll( array $is, array $was ): bool {
+		foreach ( array_slice( $was, 0, count( $is ) ) as $at => $type ) {
+			if ( ! self::accepts( $is[ $at ], $type ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Whether a parameter typed `$is` takes every value one typed `$was` took: no type takes all, `mixed` takes all,
+	 * and a union takes what each of its members takes, so a widened type, or `?Foo` written `Foo|null`, still
+	 * takes what the previous release's callers pass (D-1569).
+	 *
+	 * @param string $is  The parameter's type now, as reflection writes it.
+	 * @param string $was Its type in the previous release.
+	 */
+	private static function accepts( string $is, string $was ): bool {
+		$now = self::members( $is );
+		if ( array() === $now || in_array( 'mixed', $now, true ) ) {
+			return true;
+		}
+		$then = self::members( $was );
+		return array() !== $then && array() === array_diff( $then, $now );
+	}
+
+	/**
+	 * A type's members, lower case, without a leading backslash: `?Foo` is `foo` and `null`; none for no type.
+	 *
+	 * @param string $type The type, as reflection writes it.
+	 * @return list<string>
+	 */
+	private static function members( string $type ): array {
+		if ( '' === $type ) {
+			return array();
+		}
+		$nullable = str_starts_with( $type, '?' );
+		$members  = array_map( static fn( string $one ): string => strtolower( ltrim( trim( $one, '() ' ), '\\' ) ), explode( '|', ltrim( $type, '?' ) ) );
+		if ( $nullable ) {
+			$members[] = 'null';
+		}
+		return array_values( array_unique( $members ) );
+	}
+
 	// As graph.php's check: every service the previous release can be asked for (its list, and its bindings',
 	// factories' and hookables' keys) is built by its container from these classes, and each public method its
 	// callers use takes what they pass.
@@ -110,7 +160,7 @@ final class PreviousContainerTest extends TestCase {
 				$is = $now[ $name ] ?? null;
 				if ( null === $is ) {
 					$failed[] = sprintf( '%s::%s() is gone', $id, $name );
-				} elseif ( $is['needs'] > $was['needs'] || array_slice( $is['takes'], 0, count( $was['takes'] ) ) !== array_slice( $was['takes'], 0, count( $is['takes'] ) ) ) {
+				} elseif ( $is['needs'] > $was['needs'] || ! self::takesAll( $is['takes'], $was['takes'] ) ) {
 					$failed[] = sprintf( '%s::%s() took (%s) and takes (%s), needing %d', $id, $name, implode( ', ', $was['takes'] ), implode( ', ', $is['takes'] ), $is['needs'] );
 				}
 			}
@@ -118,6 +168,18 @@ final class PreviousContainerTest extends TestCase {
 		self::assertSame( array(), $failed, 'a class the previous release built keeps the constructor it can build; what this release adds comes through a with…() that Container::additions() calls (D-208)' );
 		self::assertSame( self::WOOCOMMERCE_BOUND, $unloaded, 'the classes left to npm run upgrade, which need WooCommerce to load' );
 		self::assertGreaterThan( 200, count( $ids ), 'the whole list asked' );
+	}
+
+	public function test_a_widened_or_rewritten_type_still_takes_what_the_previous_releases_callers_pass(): void {
+		$accepts = static fn( string $is, string $was ): bool => (bool) ( new \ReflectionMethod( self::class, 'accepts' ) )->invoke( null, $is, $was );
+		self::assertTrue( $accepts( 'int|string', 'int' ), 'a widened type takes what the narrower took (D-1569)' );
+		self::assertTrue( $accepts( 'Foo|null', '?Foo' ), 'and `Foo|null` is `?Foo`' );
+		self::assertTrue( $accepts( '?\\A\\Foo', 'A\\Foo' ), 'a nullable type takes its type' );
+		self::assertTrue( $accepts( '', 'int' ), 'no type takes all' );
+		self::assertTrue( $accepts( 'mixed', 'array' ), 'and so does mixed' );
+		self::assertFalse( $accepts( 'int', 'int|string' ), 'a narrowed type does not' );
+		self::assertFalse( $accepts( 'int', '' ), 'nor does a type where there was none' );
+		self::assertFalse( $accepts( 'string', 'int' ), 'nor another type' );
 	}
 
 	// D-1450: the previous release's code also builds its own value classes with `new`, from this release's classes,

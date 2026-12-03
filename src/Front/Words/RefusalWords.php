@@ -69,7 +69,7 @@ final class RefusalWords {
 				/* translators: %s: a slot's label, such as Trucks. */
 				return sprintf( __( '%s: the part chosen is not one this kit offers here.', 'creative-skateboard-builder' ), $label );
 			case Problem::PartSoldOut:
-				/* translators: %s: a slot's label, such as Trucks. */
+				/* translators: %s: a slot's label, such as Wheels. */
 				return sprintf( __( '%s: the part chosen is sold out.', 'creative-skateboard-builder' ), $label );
 			case Problem::PartShort:
 				/* translators: %s: a slot's label, such as Trucks. */

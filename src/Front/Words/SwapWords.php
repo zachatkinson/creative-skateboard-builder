@@ -47,10 +47,8 @@ final class SwapWords {
 			return sprintf( __( 'Step up: %1$s, %2$s more', 'creative-skateboard-builder' ), $name, $amount );
 		}
 		return $change < 0
-			/* translators: 1: a part's name. 2: an amount of money, such as $2.00. */
-			? sprintf( __( 'Step up: %1$s, %2$s less', 'creative-skateboard-builder' ), $name, $amount )
-			/* translators: %s: a part's name. */
-			: sprintf( __( 'Step up: %s, same price', 'creative-skateboard-builder' ), $name );
+			? sprintf( /* translators: 1: a part's name. 2: an amount of money, such as $2.00. */ __( 'Step up: %1$s, %2$s less', 'creative-skateboard-builder' ), $name, $amount )
+			: sprintf( /* translators: %s: a part's name. */ __( 'Step up: %s, same price', 'creative-skateboard-builder' ), $name );
 	}
 
 	/**
