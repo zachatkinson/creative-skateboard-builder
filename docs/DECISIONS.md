@@ -878,6 +878,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
 - [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
+- [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 
 ## The decisions
 
@@ -12295,5 +12296,17 @@ The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `Privac
 **Why:** a manual run is what D-1082 gives a job to prove itself on a branch, and the same site and build CI runs every spec on are what the map should measure.
 
 **Tests.** actionlint 1.7.12 and zizmor 1.32.0 (pedantic) pass on the workflow. The run itself is the coordinator's to dispatch.
+
+**Status:** Accepted.
+
+### D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held · 2026-12-02
+
+**Context.** The 1.6.0 audit's S14-13 (O14): `npm audit` found 8 advisories in the dev toolchain, 7 high and 1 moderate, so the weekly canary's `npm audit --audit-level=high` (`.github/workflows/canary.yml`, D-051) was red. Nothing of it ships. The high ones are `ws` (GHSA-37g9-w4hg-h9qr, below 7.5.14 and 8.23.0), reached through `@wordpress/env`'s Playground packages, `puppeteer-core`, `webpack-bundle-analyzer` and `webpack-dev-server`, and `http-proxy-middleware` (GHSA-hvp5-3mrg-q5hg); the moderate one is `fast-xml-parser` (GHSA-7cfw-w2rf-f3jc). `npm audit fix` alone also moved `@wordpress/env` from 12.2.0 to 12.3.0 to reach a newer `ws`.
+
+**Decision.** Two overrides in `package.json`, each bounded to the range the advisory names, hold `ws` at `^7.5.14` and `^8.23.0`; then `npm audit fix` moves `fast-xml-parser` to 5.12.1 and `http-proxy-middleware` to 4.2.2 within their own ranges. `@wordpress/env` stays at 12.2.0.
+
+**Why:** the overrides reach the fixed `ws` without changing the tool that starts every site, which a lane with no site cannot try, and a bounded override leaves `ws` free to move on once its parents ask for a fixed release, as the overrides before it do. `ws` 8.23.0 and 7.5.14 were published on 12 November 2026.
+
+**Tests.** `npm audit --audit-level=high` exits 1 before (8 vulnerabilities, 1 moderate and 7 high) and 0 after ("found 0 vulnerabilities"); `npm ls @wordpress/env` gives 12.2.0. `composer check`, `npm run check` and `bash tools/gates.sh` pass. The sites' runs are owed to the landing tree.
 
 **Status:** Accepted.

@@ -79,7 +79,9 @@
 		"serialize-javascript": "^7.1.4",
 		"smol-toml": "^1.9.1",
 		"source-map-loader": "^5.0.0",
-		"re2js": "2.8.7"
+		"re2js": "2.8.7",
+		"ws@>=7.0.0 <7.5.14": "^7.5.14",
+		"ws@>=8.0.0 <8.23.0": "^8.23.0"
 	},
 	"dependencies": {
 		"@wordpress/dataviews": "22.0.0",
