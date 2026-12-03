@@ -895,6 +895,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1235 · One reader of the failed background work](#d-1235--one-reader-of-the-failed-background-work--2026-12-02)
 - [D-1236 · One reader of the build's script files](#d-1236--one-reader-of-the-builds-script-files--2026-12-02)
 - [D-1237 · The admin kit's saved views and columns typed without casts](#d-1237--the-admin-kits-saved-views-and-columns-typed-without-casts--2026-12-02)
+- [D-1238 · One reader of what a form sent](#d-1238--one-reader-of-what-a-form-sent--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12673,6 +12674,25 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Deliberate break,** the `set` check inverted: `admin-form-views.test.ts:136` and `:155` fail.
 - **Mutation:** StrykerJS scores 100 % on `describe.ts`, `list-columns.ts` and `views.ts`, with 268 mutants killed.
 - **Restored:** `npm run check` passes, and `composer check` passes.
+
+### D-1238 · One reader of what a form sent · 2026-12-02
+
+**Context.** The cohesion review's C-34. Three classes read a field the browser sent: `KitEditor\Typed` for the Build tab's documents, `SettingsEditor::text()` for WooCommerce > Settings > Builder, and `AssemblyFields` (`:38`, `:66`), whose copy matches `Typed`'s word for word, docblock included.
+
+**Decision.**
+
+- `KitEditor\Typed` moves out of the kit editor as `Service\SentFields`, unchanged, and the Build tab's documents call it by its new name. It was new in 1.7.0, so no release names it.
+- `SettingsEditor` drops its own reader and reads each line through `SentFields::map()` and `SentFields::text()`.
+- `AssemblyFields` sits with lane 3, which is still working in `Service`. The coordinator moves it onto `SentFields` at X-1, and the reader's docblock names it as the caller still to move.
+
+**Reason.** One job per class (Zach, 2 Dec): there is one reader of what a form sent.
+
+**Evidence.**
+
+- **Red run:** `SentFieldsTest`, `Error: Class "…\Service\SentFields" not found`.
+- **Deliberate break,** `text()` no longer trimming: `SentFieldsTest.php:28`, `SettingsEditorTest.php:88` and `:231` fail.
+- **Mutation:** Infection scores 100 % on `SentFields` and `SettingsEditor`.
+- **Restored:** `composer check` passes.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

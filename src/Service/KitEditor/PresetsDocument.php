@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -36,14 +38,14 @@ final class PresetsDocument {
 				continue;
 			}
 			$picks = array();
-			foreach ( Typed::map( $row['picks'] ?? null ) as $slot => $part ) {
-				$ids = Typed::ids( array( $part ) );
+			foreach ( SentFields::map( $row['picks'] ?? null ) as $slot => $part ) {
+				$ids = SentFields::ids( array( $part ) );
 				if ( array() !== $ids ) {
 					$picks[ $slot ] = $ids[0];
 				}
 			}
-			$name        = Typed::text( $row, 'name' );
-			$description = Typed::text( $row, 'description' );
+			$name        = SentFields::text( $row, 'name' );
+			$description = SentFields::text( $row, 'description' );
 			if ( '' === $name && array() === $picks ) {
 				continue;
 			}
@@ -52,7 +54,7 @@ final class PresetsDocument {
 				$preset['description'] = $description;
 			}
 			// A rider photo, by its attachment's ID (D-252); anything else is kept as sent, for the schema to refuse.
-			$image = Typed::text( $row, 'image' );
+			$image = SentFields::text( $row, 'image' );
 			if ( '' !== $image ) {
 				$preset['image'] = ctype_digit( $image ) ? (int) $image : $image;
 			}

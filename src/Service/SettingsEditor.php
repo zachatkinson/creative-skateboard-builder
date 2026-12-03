@@ -86,9 +86,10 @@ final class SettingsEditor {
 		$number   = 0;
 		foreach ( $lines as $line ) {
 			++$number;
-			$attribute = self::text( $line, 'attribute' );
-			$spec      = self::text( $line, 'spec' );
-			$unit      = self::text( $line, 'unit' );
+			$row       = SentFields::map( $line );
+			$attribute = SentFields::text( $row, 'attribute' );
+			$spec      = SentFields::text( $row, 'spec' );
+			$unit      = SentFields::text( $row, 'unit' );
 			if ( '' === $attribute && '' === $spec ) {
 				continue;
 			}
@@ -149,13 +150,13 @@ final class SettingsEditor {
 	 * @return array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}, recommended_order: string}
 	 */
 	private static function terms( array $sent, string $separator, string $order ): array {
-		$rate    = self::text( $sent, 'rate' );
-		$ordered = self::text( $sent, 'recommended' );
+		$rate    = SentFields::text( $sent, 'rate' );
+		$ordered = SentFields::text( $sent, 'recommended' );
 		return array(
-			BuildTerms::DISCOUNT     => AssemblyFields::decimal( self::text( $sent, 'discount' ), $separator ),
-			BuildTerms::COUPONS      => self::text( $sent, 'coupons' ),
+			BuildTerms::DISCOUNT     => AssemblyFields::decimal( SentFields::text( $sent, 'discount' ), $separator ),
+			BuildTerms::COUPONS      => SentFields::text( $sent, 'coupons' ),
 			BuildTerms::RATE         => 1 === preg_match( '/\A\d{1,4}\z/', $rate ) ? (int) $rate : null,
-			BuildTerms::PROXY        => self::text( $sent, 'header' ),
+			BuildTerms::PROXY        => SentFields::text( $sent, 'header' ),
 			BuildTerms::KIT_DEFAULTS => array( 'assembly' => AssemblyFields::document( $sent, $separator ) ),
 			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,
 		);
@@ -224,16 +225,5 @@ final class SettingsEditor {
 			return self::UNIT_UNKNOWN;
 		}
 		return null === $key->unit() ? self::UNIT_NOT_MEASURE : null;
-	}
-
-	/**
-	 * One field of a line, trimmed; '' when the line or the field is not text.
-	 *
-	 * @param mixed  $line  The line.
-	 * @param string $field The field's name.
-	 */
-	private static function text( mixed $line, string $field ): string {
-		$value = is_array( $line ) ? ( $line[ $field ] ?? null ) : null;
-		return is_string( $value ) ? trim( $value ) : '';
 	}
 }
