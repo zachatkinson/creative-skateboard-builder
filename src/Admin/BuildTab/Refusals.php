@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Front\Words;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use WC_Admin_Meta_Boxes;
 
@@ -157,7 +156,7 @@ final class Refusals {
 		$fields = array();
 		foreach ( $problems as $problem ) {
 			if ( Codes::SETTINGS === $problem['document'] ) {
-				$fields[ KitEditor::fieldOf( $problem['path'] ) ] ??= $problem['path'];
+				$fields[ Codes::fieldOf( $problem['path'] ) ] ??= $problem['path'];
 			}
 		}
 		return $fields;
