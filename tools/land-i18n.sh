@@ -14,8 +14,9 @@
 # be up. `i18n:check-po` is `i18n:check` on the POT just made, not a second make-pot (S7, D-1535). It refuses staged
 # changes and changes under languages/, as the commit holds what the scripts made and nothing else; an untracked file
 # elsewhere stays out of it (G3). Where the files already match, it commits nothing. Its commit says the scripts made
-# it and ends with CBUILD_COMMIT_TRAILER (the agents' Co-Authored-By line unless set). CBUILD_COMPOSER and CBUILD_NPM
-# stand in for Composer and npm in tools/landing-selftest.sh, which needs no site.
+# it and ends with the Co-Authored-By lines of the commit it lands on, the last lane's (CBUILD_COMMIT_TRAILER instead,
+# when set). CBUILD_COMPOSER and CBUILD_NPM stand in for Composer and npm in tools/landing-selftest.sh, which needs no
+# site.
 set -euo pipefail
 # The pre-commit hook reads paths literally (GIT_LITERAL_PATHSPECS); this reads `:!languages` as git's exclusion.
 unset GIT_LITERAL_PATHSPECS
@@ -65,7 +66,7 @@ if git diff --cached --quiet; then
 	echo "land-i18n: the generated files already match the landed .po files. Nothing to commit."
 	exit 0
 fi
-trailer="${CBUILD_COMMIT_TRAILER-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>}"
+trailer="${CBUILD_COMMIT_TRAILER-$(git log -1 --format='%(trailers:key=Co-Authored-By)' | sed '/^$/d')}"
 body="Made by tools/land-i18n.sh (D-922): npm run build, then composer i18n:pot, i18n:po, i18n:compile and i18n:check-po in the browser site's container. The files are generated; /verify was not run for this commit."
 git commit -q -m "$subject" -m "$body" ${trailer:+-m "$trailer"}
 echo "land-i18n: $(git log -1 --format='%h %s')"

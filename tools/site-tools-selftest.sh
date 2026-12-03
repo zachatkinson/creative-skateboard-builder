@@ -132,6 +132,8 @@ printf '{}\n' > "$bz/composer.lock"
 printf 'tmp\nbin\n' > "$bz/.distignore"
 printf 'tmp/\nbin/\nbuild/\n' > "$bz/.gitignore"
 echo 'built' > "$bz/build/index.js"
+# No empty folder: build-zip.sh refuses a stage with one (D-1555).
+printf '<?php\n' > "$bz/src/Plugin.php"
 cat > "$bz/bin/npm" << 'STUB'
 #!/usr/bin/env bash
 echo "npm $*" >> "$BZ_LOG"

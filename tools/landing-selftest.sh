@@ -137,7 +137,7 @@ export CBUILD_STUB_LOG="$work/composer.log"
 npm_stub="$work/npm-stub.sh"
 printf '#!/usr/bin/env bash\necho "$2" >> "$CBUILD_STUB_LOG"\n[ "$2" != "${CBUILD_STUB_FAIL:-}" ]\n' > "$npm_stub"
 unset CBUILD_BUILT
-land() { CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" CBUILD_COMMIT_TRAILER='Co-Authored-By: Selftest <selftest@example.com>' bash tools/land-i18n.sh "$@"; }
+land() { CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" bash tools/land-i18n.sh "$@"; }
 git init -q -b main "$i18n"
 cd "$i18n"
 git config user.email selftest@example.com
@@ -160,7 +160,7 @@ git commit -qam "Lane one: the trucks' word"
 git switch -q main
 git switch -qc lane-two
 printf '\n#: c.php:1\nmsgid "Wheels"\nmsgstr "Roues"\n' >> languages/fr.po
-git commit -qam "Lane two: the wheels' word"
+git commit -qam "Lane two: the wheels' word" -m 'Co-Authored-By: Selftest <selftest@example.com>'
 git switch -q main
 git switch -qc landing
 check "two lane commits that each changed the .po cherry-pick with no conflict" "git cherry-pick lane-one lane-two >/dev/null 2>&1"
@@ -168,7 +168,7 @@ check "two lane commits that each changed the .po cherry-pick with no conflict" 
 check "land-i18n.sh passes on the landed tree" "land >/dev/null 2>&1"
 check "it builds, then runs i18n:pot, i18n:po, i18n:compile and the check of the POT it made, in that order (B2, S7)" "[ \"\$(tr '\n' ' ' < \"\$CBUILD_STUB_LOG\")\" = 'build i18n:pot i18n:po i18n:compile i18n:check-po ' ]"
 check "its commit is the i18n: commit" "[ \"\$(git log -1 --format=%s)\" = 'i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes' ]"
-check "its message says how it was made, and ends with the trailer (G3)" "grep -q 'Made by tools/land-i18n.sh' <<< \"\$(git log -1 --format=%B)\" && [ \"\$(git log -1 --format=%B | sed '/^\$/d' | tail -n 1)\" = 'Co-Authored-By: Selftest <selftest@example.com>' ]"
+check "its message says how it was made, and ends with the trailer of the commit it lands on (G3)" "grep -q 'Made by tools/land-i18n.sh' <<< \"\$(git log -1 --format=%B)\" && [ \"\$(git log -1 --format=%B | sed '/^\$/d' | tail -n 1)\" = 'Co-Authored-By: Selftest <selftest@example.com>' ]"
 check "its commit holds the generated files and nothing outside languages/" "[ -n \"\$(git diff --name-only HEAD~1 HEAD -- languages/fr.mo)\" ] && [ -z \"\$(git diff --name-only HEAD~1 HEAD -- . ':!languages')\" ]"
 fresh="$work/fresh"
 mkdir -p "$fresh/languages"

@@ -14827,13 +14827,13 @@ Red: each case's "did not print". Deliberate break: the cart hook test off, the 
 - **The build:** `npm run build` runs before `composer i18n:pot`, unless `CBUILD_BUILT=1` says the caller has just built (D-1528's flag). A failed build commits nothing.
 - **The check:** a new `composer i18n:check-po` runs `tools/i18n-check.php` on the POT the landing has just made, with no second `make-pot`. `i18n:check` stays as it was for `/verify`, which has no POT of its own to hand.
 - **What it refuses:** staged changes and changes under `languages/`. Anything else outside `languages/`, untracked files included, must be the same after the scripts as before, so the commit still holds the generated files alone.
-- **The message:** the commit's body says the script made it, from which commands, and that /verify was not run for it. It ends with `CBUILD_COMMIT_TRAILER`, the agents' Co-Authored-By line unless set (the self-test sets its own).
+- **The message:** the commit's body says the script made it, from which commands, and that /verify was not run for it. It ends with the Co-Authored-By lines of the commit it lands on, the last lane's, or `CBUILD_COMMIT_TRAILER` when set: the script names no address of its own, which gate 38 refuses in `tools/`.
 
 **Tests.** `tools/landing-selftest.sh`, with a stand-in for npm beside Composer's:
 
 - it builds first, then runs the four scripts in order, the check being `i18n:check-po`;
 - a failed build makes no POT and commits nothing;
-- the message names the script and ends with the trailer;
+- the message names the script and ends with the landed commit's trailer;
 - a staged change outside `languages/` is refused;
 - an untracked file elsewhere is no bar and stays out of the commit.
 
