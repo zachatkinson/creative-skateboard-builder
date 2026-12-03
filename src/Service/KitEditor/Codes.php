@@ -51,6 +51,27 @@ final class Codes {
 	public const WHEELBASE_RANGE = 'picture_wheelbase_range';
 
 	/**
+	 * A slot's units per build are not a whole number from 1 to `Slot::MAX_UNITS` (the 1.6.0 audit's S11-2, D-1193).
+	 *
+	 * @since 1.7.0
+	 */
+	public const UNITS_RANGE = 'slot_units_range';
+
+	/**
+	 * A kit has no slots, or more than `Slots::MAX` (the 1.6.0 audit's S11-2, D-1193).
+	 *
+	 * @since 1.7.0
+	 */
+	public const SLOTS_COUNT = 'kit_slots_count';
+
+	/**
+	 * A kit has more presets than `Kit::MAX_PRESETS` (the 1.6.0 audit's S11-2, D-1193).
+	 *
+	 * @since 1.7.0
+	 */
+	public const PRESETS_COUNT = 'kit_presets_count';
+
+	/**
 	 * A width guide's row names a deck width outside 5 to 12 in (#114).
 	 *
 	 * @since 1.2.0

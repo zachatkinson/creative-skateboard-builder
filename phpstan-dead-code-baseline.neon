@@ -31,24 +31,6 @@ parameters:
 			path: src/Adapter/WooPartRanks.php
 
 		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Errors\:\:isEmpty$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Admin/Form/Errors.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Table\:\:close$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Admin/Form/Table.php
-
-		-
-			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Table\:\:open$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: src/Admin/Form/Table.php
-
-		-
 			message: '#^Unused CreativeBranding\\SkateboardBuilder\\Container\:\:has$#'
 			identifier: shipmonk.deadMethod
 			count: 1

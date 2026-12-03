@@ -529,4 +529,21 @@ final class PartsTableTest extends IntegrationTestCase {
 		self::assertLessThanOrEqual( 2, count( $asked ), implode( "\n", $asked ) );
 		self::assertSame( 7500, $this->decks()[ $this->deck ]->price );
 	}
+
+	// The 1.6.0 audit's S12-12: forgetting products asked one post a product for its parent, and a scheduled sale hands
+	// it every product. Their posts are read in one query.
+	public function test_forgetting_many_products_reads_their_posts_in_one_query(): void {
+		global $wpdb;
+		$ids = array();
+		for ( $at = 0; $at < 6; ++$at ) {
+			$ids[] = $this->part( 'Deck ' . $at, '50' );
+		}
+		$kits = $this->service( Kits::class );
+		wp_cache_flush();
+		$before = $wpdb->num_queries;
+		$kits->forget( ...$ids );
+		$queries = $wpdb->num_queries - $before;
+		remove_action( 'shutdown', array( $kits, 'settle' ) );
+		self::assertLessThanOrEqual( 1, $queries, 'one query for six posts' );
+	}
 }

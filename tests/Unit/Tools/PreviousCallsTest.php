@@ -1,0 +1,173 @@
+<?php
+/**
+ * The previous release's services, narrowed to the methods its own code reaches across classes (C-57).
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Tools;
+
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * `tools/upgrade/calls.php` keeps a service's public method in `services.json` only when the previous release's own
+ * code can reach it from outside the class, so PreviousContainerTest and `npm run upgrade` pin what that release calls,
+ * not every public method it had (D-1271). The release is a small one in a temporary folder.
+ */
+#[Group( 'tools' )]
+final class PreviousCallsTest extends TestCase {
+
+	private const TARGET = 'Plug\\Sub\\Target';
+	private const OTHER  = 'Plug\\Other';
+
+	/**
+	 * The release's methods on each service before the narrowing: every one listed as graph.php's reflection lists it.
+	 */
+	private const LISTED = array(
+		self::TARGET => array( 'viaObject', 'viaNullsafe', 'viaAlias', 'viaCallback', 'viaArray', 'viaString', 'viaTemplate', 'viaVariableStatic', 'onThis', 'onThisNullsafe', 'onSelf', 'onStatic', 'onParent', 'selfNamed', 'viaVendor', 'neverCalled', '__invoke' ),
+		self::OTHER  => array( 'viaAlias', 'nothing' ),
+	);
+
+	/**
+	 * The folder that holds the small release, removed after each test.
+	 *
+	 * @var string
+	 */
+	private string $release = '';
+
+	protected function tearDown(): void {
+		if ( '' !== $this->release ) {
+			exec( 'rm -rf ' . escapeshellarg( $this->release ) );
+		}
+	}
+
+	/**
+	 * Writes the small release and its reflected list, runs the tool alone on them, and gives back what it wrote.
+	 *
+	 * @param array<string, string> $files Each file's path in the release and its code.
+	 * @return array{0: int, 1: string, 2: string}
+	 */
+	private function narrow( array $files ): array {
+		$this->release = sys_get_temp_dir() . '/cbuild-calls-' . bin2hex( random_bytes( 6 ) );
+		foreach ( $files as $path => $code ) {
+			$file = $this->release . '/source/' . $path;
+			if ( ! is_dir( dirname( $file ) ) ) {
+				mkdir( dirname( $file ), 0777, true );
+			}
+			file_put_contents( $file, $code );
+		}
+		$listed = array();
+		foreach ( self::LISTED as $class => $methods ) {
+			foreach ( $methods as $method ) {
+				$listed[ $class ][ $method ] = array(
+					'needs' => 0,
+					'takes' => array(),
+				);
+			}
+		}
+		$list = $this->release . '/services.json';
+		file_put_contents( $list, (string) json_encode( $listed, JSON_PRETTY_PRINT ) );
+		$command = 'php ' . escapeshellarg( dirname( __DIR__, 3 ) . '/tools/upgrade/calls.php' ) . ' ' . escapeshellarg( $this->release . '/source' ) . ' ' . escapeshellarg( $list ) . ' 2>&1';
+		exec( $command, $lines, $code );
+		return array( $code, implode( "\n", $lines ), (string) file_get_contents( $list ) );
+	}
+
+	/**
+	 * The small release: a caller in src/, a template, a library in vendor/, and the service itself.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function release(): array {
+		return array(
+			'creative-skateboard-builder.php' => "<?php\n",
+			'src/Caller.php'                  => <<<'PHP'
+				<?php
+				namespace Plug;
+
+				use Plug\Sub\Target as T;
+				use function strlen;
+
+				final class Caller {
+					public function run( object $x, ?object $y, string $class ): void {
+						$x->viaObject();
+						$y?->viaNullsafe();
+						T::viaAlias();
+						$class::viaVariableStatic();
+						$this->onThis();
+						$this?->onThisNullsafe();
+						self::onSelf();
+						static::onStatic();
+						parent::onParent();
+						add_action( 'init', array( $x, 'viaCallback' ) );
+						$hooks = array( 'first' => [ Other::class, 'viaArray' ] );
+						$named = 'Plug\Sub\Target::viaString';
+						$fn    = function () use ( $x ) {
+							return strlen( 'never' );
+						};
+					}
+				}
+				PHP,
+			'src/Sub/Target.php'              => <<<'PHP'
+				<?php
+				namespace Plug\Sub;
+
+				final class Target {
+					public static function selfNamed(): void {
+						Target::selfNamed();
+					}
+				}
+				PHP,
+			'templates/view.php'              => "<p><?php echo \$view->viaTemplate(); ?></p>\n",
+			'vendor/lib/Library.php'          => "<?php\n\$x->viaVendor();\n\\Plug\\Sub\\Target::viaVendor();\n",
+		);
+	}
+
+	public function test_what_the_release_reaches_from_outside_the_class_is_kept_and_nothing_else(): void {
+		[ $code, $said, $written ] = $this->narrow( self::release() );
+		self::assertSame( 0, $code, $said );
+		$kept = json_decode( $written, true );
+		self::assertIsArray( $kept );
+		self::assertSame(
+			array( 'viaObject', 'viaNullsafe', 'viaAlias', 'viaCallback', 'viaArray', 'viaString', 'viaTemplate', 'viaVariableStatic', '__invoke' ),
+			array_keys( (array) $kept[ self::TARGET ] ),
+			'a call on another object, a nullsafe call, a template\'s call, a static call through use ... as, a static call on a variable class, callback names and magic methods'
+		);
+		self::assertSame( array(), $kept[ self::OTHER ], 'a static call through an alias keeps the method on that class alone' );
+	}
+
+	public function test_a_call_on_this_through_self_static_or_parent_by_the_class_itself_or_in_vendor_is_not_kept(): void {
+		[ , , $written ] = $this->narrow( self::release() );
+		$kept            = (array) json_decode( $written, true );
+		foreach ( array( 'onThis', 'onThisNullsafe', 'onSelf', 'onStatic', 'onParent', 'selfNamed', 'viaVendor', 'neverCalled' ) as $method ) {
+			self::assertArrayNotHasKey( $method, (array) $kept[ self::TARGET ], $method );
+		}
+	}
+
+	public function test_it_writes_the_list_as_graph_php_does_so_upgrade_sh_compares_it_byte_for_byte(): void {
+		[ , , $written ] = $this->narrow( self::release() );
+		self::assertSame( (string) json_encode( json_decode( $written, true ), JSON_PRETTY_PRINT ), $written );
+		self::assertStringEndsNotWith( "\n", $written );
+	}
+
+	public function test_a_missing_source_or_list_is_refused(): void {
+		$command = 'php ' . escapeshellarg( dirname( __DIR__, 3 ) . '/tools/upgrade/calls.php' ) . ' ' . escapeshellarg( sys_get_temp_dir() . '/cbuild-no-such-release' ) . ' 2>&1';
+		exec( $command, $lines, $code );
+		self::assertSame( 1, $code );
+		self::assertStringContainsString( 'Usage:', implode( "\n", $lines ) );
+	}
+
+	// The committed fixture is 1.6.0's list as calls.php narrows it (`php tools/upgrade/calls.php <git archive v1.6.0>
+	// tests/Fixtures/previous-release/services.json`). 1.6.0's Builder and CompareView call BuilderView::changedWords and
+	// its BuildTab and Refusals call KitEditor::fieldOf; KitEditor::keyFrom was reached only through self::.
+	public function test_the_committed_fixture_keeps_what_1_6_0_calls_and_drops_what_it_reached_only_from_inside(): void {
+		$known  = (array) json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/Fixtures/previous-release/services.json' ), true );
+		$editor = (array) $known['CreativeBranding\\SkateboardBuilder\\Service\\KitEditor'];
+		self::assertArrayHasKey( 'fieldOf', $editor );
+		self::assertArrayHasKey( 'changedWords', (array) $known['CreativeBranding\\SkateboardBuilder\\Front\\BuilderView'] );
+		self::assertArrayHasKey( 'consider', (array) $known['CreativeBranding\\SkateboardBuilder\\Service\\BuildCart'] );
+		self::assertArrayNotHasKey( 'keyFrom', $editor );
+	}
+}

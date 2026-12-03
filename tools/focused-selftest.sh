@@ -26,7 +26,7 @@ ${uses}final class $1 extends IntegrationTestCase {}"
 }
 
 mkdir -p "$work/tools"
-cp "$here/focused.sh" "$here/ports.sh" "$work/tools/"
+cp "$here/focused.sh" "$here/ports.sh" "$here/browser-map.sh" "$here/browser-map.mjs" "$work/tools/"
 php_class src/Front/BuilderPage.php Front "final class BuilderPage { public function render(): void { new Helper(); require CBUILD_PATH . 'templates/builder/builder.php'; } }"
 php_class src/Front/Helper.php Front 'final class Helper {}'
 php_class src/Admin/CheckScreen.php Admin "final class CheckScreen { public function render(): void { include CBUILD_PATH . 'templates/admin/check.php'; } }"
@@ -86,6 +86,30 @@ file tests/e2e/smoke.spec.ts "import { test } from './support/test';
 test( 'loads', async () => { await go( '#builder' ); } );"
 file assets/src/builder/three/stage.ts 'export const stage = 1;'
 file assets/src/builder/ar-view.ts 'export const ar = 1;'
+file assets/src/builder/nav.ts 'export const nav = 1;'
+file assets/src/builder/store-state.ts 'export const state = 1;'
+# The browser map (W5-cov): the 3D view and AR reach the 3D spec whole; the steps' module reaches the cart's whole, a
+# spec that is gone, and two of the builder's ten tests by title (D-1247); the bar reaches six of the ten, more than
+# half; money.ts one more. The shared roots run whole. later.ts is mapped, but not yet in the repository.
+file assets/src/builder/bar.ts 'export const bar = 1;'
+file assets/src/builder/money.ts 'export const money = 1;'
+file tools/browser-map.json '{
+	"whole": [ "assets/src/builder/store-state.ts", "assets/src/builder/view.ts" ],
+	"specs": { "tests/e2e/3d.spec.ts": 3, "tests/e2e/builder.spec.ts": 10, "tests/e2e/cart.spec.ts": 2 },
+	"declared": { "tests/e2e/builder.spec.ts": 2 },
+	"modules": {
+		"assets/src/builder/ar-view.ts": { "tests/e2e/3d.spec.ts": "whole" },
+		"assets/src/builder/bar.ts": { "tests/e2e/builder.spec.ts": [ "a > b", "c", "d", "e", "f", "g" ] },
+		"assets/src/builder/later.ts": { "tests/e2e/cart.spec.ts": "whole" },
+		"assets/src/builder/money.ts": { "tests/e2e/builder.spec.ts": [ "x.y (z)" ] },
+		"assets/src/builder/nav.ts": {
+			"tests/e2e/builder.spec.ts": [ "Steps > picks a deck", "opens the builder" ],
+			"tests/e2e/cart.spec.ts": "whole",
+			"tests/e2e/gone.spec.ts": "whole"
+		},
+		"assets/src/builder/three/stage.ts": { "tests/e2e/3d.spec.ts": "whole" }
+	}
+}'
 file assets/src/types/state.d.ts 'export type State = object;'
 file assets/src/builder/view.ts "import type { State } from '../types/state';"
 file assets/src/admin/settle.ts 'export const settle = 1;'
@@ -144,11 +168,55 @@ check 'edit templates/admin/check.php "<p></p>"' \
 	'+ bash tools/integration.sh --filter CheckScreenTest' "$pw $words tests/e2e/check.spec.ts"
 check 'edit assets/src/builder/view.ts "// changed"' \
 	'+ npm run build' "$builder" '!tools/integration.sh'
-# D-1199: the 3D view and AR run their own specs and smoke's, not the builder's whole set.
+# W5-cov: a module the browser map maps runs the specs it names and smoke's, not the builder's whole set; D-1199's 3D
+# view and AR are such modules. A spec the map names that is gone is left out.
 check 'edit assets/src/builder/three/stage.ts "// changed"' \
 	'+ npm run build' "$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts' '!cart.spec.ts'
 check 'edit assets/src/builder/ar-view.ts "// changed"' \
 	"$pw tests/e2e/3d.spec.ts tests/e2e/smoke.spec.ts" '!builder.spec.ts'
+check 'edit assets/src/builder/nav.ts "// changed"' \
+	"$pw tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
+	"$pw tests/e2e/builder.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder)$'\' \
+	'  browser tests/e2e/cart.spec.ts  (assets/src/builder/nav.ts reaches most of its tests (tools/browser-map.json))' \
+	'  browser tests/e2e/builder.spec.ts, the tests the map names  (assets/src/builder/nav.ts reaches these tests (tools/browser-map.json), and 1 more)' \
+	'!gone.spec.ts'
+# D-1247: the -g holds a named test, under its describe block too, and no test whose title only starts with one, nor
+# one of another spec. Each title is matched as Playwright matches it: a fresh RegExp( -g, 'gi' ) on the project, the
+# spec and the titles, spaced.
+edit assets/src/builder/nav.ts '// changed'
+expr="$(bash tools/focused.sh --dry-run | sed -n "s/^+ .* -g '\(.*\)'$/\1/p")"
+git reset -q --hard
+count=$((count + 1))
+if ! node -e '
+	const g = ( title ) => new RegExp( process.argv[ 1 ], "gi" ).test( title );
+	process.exit( g( " chromium-desktop builder.spec.ts opens the builder" )
+		&& g( " chromium-phone builder.spec.ts Steps picks a deck" )
+		&& ! g( " chromium-desktop builder.spec.ts opens the builder twice" )
+		&& ! g( " chromium-desktop cart.spec.ts opens the builder" ) ? 0 : 1 );' "$expr"; then
+	echo "focused self-test: the map's -g '${expr}' matches the wrong tests"
+	status=1
+fi
+# More than half a spec's tests, or a -g past the limit, runs the spec whole; two modules' tests are one -g.
+check 'edit assets/src/builder/bar.ts "// changed"' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/smoke.spec.ts" '  browser tests/e2e/builder.spec.ts  (the changes reach 6 of its 10 tests: run whole)' '! -g '
+check 'edit assets/src/builder/nav.ts "// changed"; edit assets/src/builder/money.ts "// changed"' \
+	"$pw tests/e2e/builder.spec.ts -g "\'' builder\.spec\.ts (?:Steps (?:> )?picks a deck|opens the builder|x\.y \(z\))$'\'
+check 'edit assets/src/builder/nav.ts "// changed"; export CBUILD_GREP_LIMIT=10' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
+	'  browser tests/e2e/builder.spec.ts  (its tests'"'"' titles pass the 10-character limit of a -g: run whole)' '! -g '
+unset CBUILD_GREP_LIMIT
+# D-1250: a spec that declares more tests than when the map was made runs whole, its new test with it.
+check 'edit assets/src/builder/nav.ts "// changed"; printf "\ntest( %s, async () => {} );\n" "\"a new test\"" >> tests/e2e/builder.spec.ts' \
+	"$pw tests/e2e/builder.spec.ts tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts" \
+	'  browser tests/e2e/builder.spec.ts  (it declares more tests than when the browser map was made: run whole)' '! -g '
+# A changed test's title and the map's tests run in one -g.
+check 'edit assets/src/builder/money.ts "// changed"; sed -i.bak "s/go( 1 )/go( 2 )/" tests/e2e/builder.spec.ts && rm tests/e2e/builder.spec.ts.bak' \
+	"$pw tests/e2e/builder.spec.ts -g "\''picks a deck \(the 8\.25\)| builder\.spec\.ts (?:x\.y \(z\))$'\'
+# A shared root, a module the map doesn't know, and a new one the map already names run the builder's whole set.
+check 'edit assets/src/builder/store-state.ts "// changed"' "$builder" '!3d.spec.ts'
+check 'file assets/src/builder/fresh.ts "export const fresh = 1;"' "$builder"
+check 'file assets/src/builder/later.ts "export const later = 1;"' "$builder"
+check 'edit assets/src/builder/nav.ts "// changed"; rm tools/browser-map.json' "$builder"
 check 'edit assets/src/admin/settle.ts "// changed"' \
 	'+ npm run build' "$pw tests/e2e/build-tab.spec.ts"
 # A new module nothing imports yet: grep finds no importer, which must not end the run (D-581).

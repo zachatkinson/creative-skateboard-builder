@@ -76,6 +76,30 @@ final class SpecWriter {
 		'table' => 0,
 		'size'  => '',
 	) ): SpecDraft {
+		[ $fields, $problems ] = self::figures( $sent, $stored, $separator );
+		$range                 = self::range( $fields, $stored );
+		if ( null !== $range ) {
+			[ $fields, $problems[] ] = $range;
+		}
+		[ $table, $size, $problem ] = null === $named ? array( $naming['table'], $naming['size'], null ) : $this->named( $named );
+		if ( null !== $problem ) {
+			[ $table, $size ] = array( $naming['table'], $naming['size'] );
+			$problems[]       = $problem;
+		}
+		return new SpecDraft( $fields, $table, $size, $problems );
+	}
+
+	/**
+	 * The part's figures after what was sent: each sent one read as the index reads it, one that does not read left as
+	 * it was with its problem, a blank one removed, and what a newer version wrote under a key this one does not know
+	 * left where it is.
+	 *
+	 * @param array<string, string> $sent      What was typed, by spec key.
+	 * @param array<string, string> $stored    The part's own values now.
+	 * @param string                $separator The shop's decimal separator.
+	 * @return array{0: array<string, string>, 1: list<array{key: string, code: string, text: string}>}
+	 */
+	private static function figures( array $sent, array $stored, string $separator ): array {
 		$fields   = array();
 		$problems = array();
 		foreach ( SpecKey::cases() as $key ) {
@@ -83,63 +107,78 @@ final class SpecWriter {
 			$text = trim( $sent[ $key->value ] ?? $kept );
 			if ( isset( $sent[ $key->value ] ) && '' !== $text ) {
 				$reading = Reading::typed( $key, $text, Origin::Field, '', $separator );
-				if ( $reading instanceof Reading ) {
-					$text = $reading->text;
-				} else {
+				if ( ! $reading instanceof Reading ) {
 					$problems[] = array(
 						'key'  => $key->value,
 						'code' => $reading->reason,
 						'text' => $text,
 					);
-					$text       = $kept;
 				}
+				$text = $reading instanceof Reading ? $reading->text : $kept;
 			}
 			if ( '' !== $text ) {
 				$fields[ $key->value ] = $text;
 			}
 		}
-
 		foreach ( $stored as $name => $text ) {
 			// What a newer version wrote under a key this one does not know is left where it is.
 			if ( null === SpecKey::tryFrom( $name ) && '' !== trim( $text ) ) {
 				$fields[ $name ] = trim( $text );
 			}
 		}
+		return array( $fields, $problems );
+	}
 
-		if ( self::reversed( $fields[ SpecKey::DeckMin->value ] ?? '', $fields[ SpecKey::DeckMax->value ] ?? '' ) ) {
-			$problems[] = array(
-				'key'  => SpecKey::DeckMin->value,
-				'code' => self::RANGE,
-				'text' => $fields[ SpecKey::DeckMin->value ] . "\t" . $fields[ SpecKey::DeckMax->value ],
-			);
-			// Both go back to what was stored: there is no telling which of the two was mistyped.
-			foreach ( array( SpecKey::DeckMin->value, SpecKey::DeckMax->value ) as $end ) {
-				if ( '' === trim( $stored[ $end ] ?? '' ) ) {
-					unset( $fields[ $end ] );
-				} else {
-					$fields[ $end ] = trim( $stored[ $end ] );
-				}
+	/**
+	 * Where the narrowest deck is wider than the widest: both ends back to what was stored, since there is no telling
+	 * which of the two was mistyped, and the problem; null where the range reads.
+	 *
+	 * @param array<string, string> $fields The figures after what was sent.
+	 * @param array<string, string> $stored The part's own values now.
+	 * @return array{0: array<string, string>, 1: array{key: string, code: string, text: string}}|null
+	 */
+	private static function range( array $fields, array $stored ): ?array {
+		if ( ! self::reversed( $fields[ SpecKey::DeckMin->value ] ?? '', $fields[ SpecKey::DeckMax->value ] ?? '' ) ) {
+			return null;
+		}
+		$problem = array(
+			'key'  => SpecKey::DeckMin->value,
+			'code' => self::RANGE,
+			'text' => $fields[ SpecKey::DeckMin->value ] . "\t" . $fields[ SpecKey::DeckMax->value ],
+		);
+		foreach ( array( SpecKey::DeckMin->value, SpecKey::DeckMax->value ) as $end ) {
+			if ( '' === trim( $stored[ $end ] ?? '' ) ) {
+				unset( $fields[ $end ] );
+			} else {
+				$fields[ $end ] = trim( $stored[ $end ] );
 			}
 		}
-		$table = $naming['table'];
-		$size  = $naming['size'];
-		if ( null !== $named ) {
-			$asked   = trim( $named['size'] );
-			$found   = $this->tables->find( $named['table'] )[ $named['table'] ] ?? null;
-			$problem = $this->refused( $named['table'], $asked, $found );
-			if ( null === $problem ) {
-				$table = $named['table'];
-				// Under the chart's own name for the size: a spreadsheet writes Venture's 5.0 as 5 (D-091).
-				$size = $found?->named( $asked )->size ?? $asked;
-			} else {
-				$problems[] = array(
+		return array( $fields, $problem );
+	}
+
+	/**
+	 * The chart and size asked for, under the chart's own name for the size, and null; or what is wrong with them.
+	 *
+	 * @param array{table: int, size: string} $named The table and the size sent.
+	 * @return array{0: int, 1: string, 2: array{key: string, code: string, text: string}|null}
+	 */
+	private function named( array $named ): array {
+		$asked   = trim( $named['size'] );
+		$found   = $this->tables->find( $named['table'] )[ $named['table'] ] ?? null;
+		$problem = $this->refused( $named['table'], $asked, $found );
+		if ( null !== $problem ) {
+			return array(
+				0,
+				'',
+				array(
 					'key'  => self::TABLE,
 					'code' => $problem,
 					'text' => $asked,
-				);
-			}
+				),
+			);
 		}
-		return new SpecDraft( $fields, $table, $size, $problems );
+		// Under the chart's own name for the size: a spreadsheet writes Venture's 5.0 as 5 (D-091).
+		return array( $named['table'], $found?->named( $asked )->size ?? $asked, null );
 	}
 
 	/**

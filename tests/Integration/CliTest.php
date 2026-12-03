@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Cli\CheckCommand;
 use CreativeBranding\SkateboardBuilder\Cli\ReindexCommand;
 use CreativeBranding\SkateboardBuilder\Cli\SpecsCommand;
+use CreativeBranding\SkateboardBuilder\Hooks\CliCommands;
 use CreativeBranding\SkateboardBuilder\Hooks\CliHooks;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
@@ -101,6 +102,41 @@ final class CliTest extends IntegrationTestCase {
 			return $stopped->getMessage();
 		}
 		self::fail( 'The command did not exit 1.' );
+	}
+
+	// S12-8, D-1113: every WP-CLI call built the three commands' graphs, a host's `wp cron event run` each minute
+	// among them. They are built and added only on a call that may name them.
+	public function test_wp_cli_is_given_the_commands_only_on_a_call_that_may_name_them(): void {
+		$built    = array();
+		$commands = new CliCommands(
+			function () use ( &$built ): SpecsCommand {
+				$built[] = 'specs';
+				return $this->service( SpecsCommand::class );
+			},
+			function () use ( &$built ): CheckCommand {
+				$built[] = 'check';
+				return $this->service( CheckCommand::class );
+			},
+			function () use ( &$built ): ReindexCommand {
+				$built[] = 'reindex';
+				return $this->service( ReindexCommand::class );
+			}
+		);
+		foreach ( array( array( 'cron', 'event', 'run' ), array( 'plugin', 'list' ) ) as $call ) {
+			WP_CLI::$commands  = array();
+			WP_CLI::$arguments = $call;
+			$commands->register();
+			self::assertSame( array(), WP_CLI::$commands, implode( ' ', $call ) );
+		}
+		self::assertSame( array(), $built, 'nothing built' );
+		foreach ( array( array( 'cbuild', 'check' ), array( 'help', 'cbuild' ), array( 'cli', 'has-command', 'cbuild specs' ), array() ) as $call ) {
+			WP_CLI::$commands  = array();
+			WP_CLI::$arguments = $call;
+			$commands->register();
+			self::assertSame( array( 'cbuild specs', 'cbuild check', 'cbuild reindex' ), array_keys( WP_CLI::$commands ), implode( ' ', $call ) );
+		}
+		self::assertInstanceOf( SpecsCommand::class, WP_CLI::$commands['cbuild specs'] );
+		WP_CLI::$arguments = array( 'cbuild' );
 	}
 
 	public function test_wp_cli_is_given_the_three_commands(): void {
@@ -315,6 +351,8 @@ final class CliTest extends IntegrationTestCase {
 		$import = self::wp( 'cbuild', 'specs', 'import', '/tmp/cbuild-not-there.csv', '--dry-run' );
 		self::assertSame( 1, $import['code'] );
 		self::assertStringContainsString( 'Error: There is no file at /tmp/cbuild-not-there.csv.', $import['err'] );
+		$has = self::wp( 'cli', 'has-command', 'cbuild specs' );
+		self::assertSame( 0, $has['code'], $has['err'] );
 		$check = self::wp( 'cbuild', 'check', '--format=count' );
 		self::assertContains( $check['code'], array( 0, 1 ), $check['err'] );
 		self::assertSame( 0 === (int) $check['out'] ? 0 : 1, $check['code'], 'non-zero exactly when it finds anything' );

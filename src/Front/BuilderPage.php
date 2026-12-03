@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
-use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
+use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -254,7 +254,7 @@ final class BuilderPage {
 		wp_enqueue_script_module( self::MODULE );
 		wp_enqueue_style( self::STYLE );
 		// A build added here without a page load shows in the page's Mini-Cart, grouped (D-158).
-		ShowHooks::styles();
+		CartAssets::styles();
 	}
 
 	/**

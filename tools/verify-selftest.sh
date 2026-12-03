@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # tools/verify.sh's own rules (D-567), without running a gate:
-# - the browser step before a commit is the whole run for a change to the builder's script, a template, a stylesheet,
-#   the browser tests' support or Playwright's config, and the focused tests for anything else;
+# - the browser step before a commit is the whole run for a change to a builder module the browser map doesn't map to
+#   its specs, a template, a stylesheet, the browser tests' support or Playwright's config, and the focused tests for
+#   anything else (W5-cov);
 # - a second run on one lane's sites refuses while the first still runs, and leaves the first's lock alone;
 # - focused.sh --browser-only exits 3 for a change it can't map, so verify.sh runs the whole browser step;
 # - --split refuses a tree with changes, and a partner checkout with changes of its own, before any gate (D-570).
@@ -12,19 +13,37 @@ check() {
 	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
 }
 
-for file in assets/src/builder/view.ts templates/builder/card.php assets/src/builder/style.scss tests/e2e/support/lock.ts playwright.config.ts assets/src/admin/form.css; do
+work="$(mktemp -d)"
+# A browser map of its own, so the cases hold whatever the measured map says (W5-cov): the 3D view and AR map to their
+# specs, as nav.ts does to one test by its title; view.ts is a shared root, run whole; bar.ts is in neither list.
+export CBUILD_BROWSER_MAP="$work/browser-map.json"
+printf '%s\n' '{
+	"whole": [ "assets/src/builder/view.ts" ],
+	"modules": {
+		"assets/src/builder/ar-view.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/nav.ts": { "tests/e2e/builder.spec.ts": [ "Steps > picks a deck" ] },
+		"assets/src/builder/qr-dialog.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/three-view.ts": { "tests/e2e/3d.spec.ts": "whole" },
+		"assets/src/builder/three/ar/webxr.ts": { "tests/e2e/ar.spec.ts": "whole" },
+		"assets/src/builder/three/stage.ts": { "tests/e2e/3d.spec.ts": "whole" }
+	}
+}' > "$CBUILD_BROWSER_MAP"
+
+for file in assets/src/builder/view.ts assets/src/builder/bar.ts assets/src/builder/fresh.ts templates/builder/card.php assets/src/builder/style.scss tests/e2e/support/lock.ts playwright.config.ts assets/src/admin/form.css; do
 	check "a change to $file runs the browser step whole" '[ "$(bash tools/verify.sh --browser src/Plugin.php "$file")" = full ]'
 done
-# D-1199: the 3D view and AR run their own specs; anything else of the builder's alongside runs the whole step.
-for file in assets/src/builder/three/stage.ts assets/src/builder/three/ar/webxr.ts assets/src/builder/ar-view.ts assets/src/builder/three-view.ts assets/src/builder/qr-dialog.ts; do
+# The builder's modules the map maps run the focused tests, D-1199's 3D view and AR among them; beside a module it
+# doesn't map, the whole step.
+for file in assets/src/builder/three/stage.ts assets/src/builder/three/ar/webxr.ts assets/src/builder/ar-view.ts assets/src/builder/three-view.ts assets/src/builder/qr-dialog.ts assets/src/builder/nav.ts; do
 	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
 done
-check "a 3D change with the rest of the script runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/nav.ts)" = full ]'
+check "two mapped modules run the focused tests" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/nav.ts)" = focused ]'
+check "a mapped module with one the map doesn't map runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/bar.ts)" = full ]'
+check "with no map, every builder module runs the browser step whole" '[ "$(CBUILD_BROWSER_MAP="$work/none.json" bash tools/verify.sh --browser assets/src/builder/nav.ts)" = full ]'
 for file in src/Admin/Form/Field.php tests/e2e/builder.spec.ts assets/src/admin/build-tab.ts docs/SPEC.md; do
 	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
 done
 
-work="$(mktemp -d)"
 sleep 30 &
 holder=$!
 trap 'kill "$holder" 2> /dev/null || true; wait "$holder" 2> /dev/null || true; rm -rf "$work"' EXIT
@@ -42,7 +61,7 @@ check "and runs no gate" '! grep -q "^== " "$work/second.log"'
 # A tree with a change to composer.json, which focused.sh can't map, and this checkout's focused.sh.
 tree="$work/tree"
 git worktree add -q --detach "$tree" HEAD
-cp tools/focused.sh "$tree/tools/focused.sh"
+cp tools/focused.sh tools/browser-map.sh "$tree/tools/"
 echo ' ' >> "$tree/composer.json"
 set +e
 ( cd "$tree" && bash tools/focused.sh --dry-run --browser-only > "$work/focused.log" 2>&1 )
@@ -57,7 +76,8 @@ check "focused.sh --browser-only exits 3 for a change it can't map" '[ "$code" =
 a="$work/a"
 b="$work/b"
 git worktree add -q --detach "$a" HEAD
-cp tools/verify.sh "$a/tools/verify.sh"
+cp tools/verify.sh tools/browser-map.sh "$a/tools/"
+git -C "$a" add tools/verify.sh tools/browser-map.sh
 git -C "$a" -c user.name=selftest -c user.email=selftest@example.com commit -q -a --allow-empty -m "selftest: this checkout's verify.sh" --no-verify
 git worktree add -q --detach "$b" "$(git -C "$a" rev-parse HEAD)"
 echo ' ' >> "$b/README.md"

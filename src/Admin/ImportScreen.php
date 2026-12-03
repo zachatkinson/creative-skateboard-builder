@@ -13,17 +13,16 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Admin\Import\Cells;
+use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
+use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -209,88 +208,31 @@ final class ImportScreen {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Chooses what is shown and changes nothing.
-		$notice = self::notice( isset( $_GET['notice'] ) && is_string( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '' );
-		$failed = false;
 		// An import left running with no job, by a request that died or a deactivation, gets its job back here.
-		if ( $this->import->resume() ) {
-			$notice = __( 'The import had stopped part way and has been started again from where it was.', 'creative-skateboard-builder' );
-		}
-		$state  = $this->import->state();
-		$status = $state->status ?? '';
-		if ( ImportState::FAILED === $status ) {
-			$failed = true;
-			$notice = __( 'The import stopped: a batch failed four times. The parts before it were written. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' );
-		}
-		$problems = array_map( Sentences::fileRefused( ... ), $this->refused );
-		if ( array() !== $problems ) {
-			$failed = true;
-			$notice = __( 'The file was not read. Nothing has changed.', 'creative-skateboard-builder' );
-		}
+		$resumed             = $this->import->resume();
+		$state               = $this->import->state();
+		$status              = $state->status ?? '';
+		$problems            = array_map( Sentences::fileRefused( ... ), $this->refused );
+		[ $notice, $failed ] = self::said( $resumed, $status, array() !== $problems );
 
-		$counts  = array(
-			'rows'    => $state->total ?? 0,
-			'done'    => min( $state->cursor ?? 0, $state->total ?? 0 ),
-			'changed' => $state->changed ?? 0,
-			'same'    => $state->same ?? 0,
-			'refused' => 0,
-		);
-		$wrong   = array();
-		$changes = array();
-		$rows    = array();
-		if ( null !== $state && ImportState::WAITING === $status ) {
-			$summary           = SpecImport::summary( $this->import->plan( $state, 0, $state->total ) );
-			$wrong             = $summary['refused'];
-			$counts['changed'] = count( $summary['changed'] );
-			$counts['same']    = $summary['same'];
-			foreach ( $wrong as $left ) {
-				$rows[ $left['row'] ] = true;
-			}
-			foreach ( $summary['changed'] as $row ) {
-				$part = '' === $row['name'] ? $row['sku'] : $row['name'];
-				foreach ( $row['changes'] as $change ) {
-					$changes[] = array(
-						'row'    => $row['row'],
-						'part'   => $part,
-						'column' => self::column( $change['key'] ),
-						'from'   => self::shown( $change['key'], $change['from'] ),
-						'to'     => self::shown( $change['key'], $change['to'] ),
-					);
-				}
-			}
-		} else {
-			$wrong = $state->refused ?? array();
-			foreach ( $wrong as $left ) {
-				$rows[ $left['row'] ] = true;
-			}
-		}
-		$counts['refused'] = count( $rows );
-		$listed            = array();
-		foreach ( array_slice( $wrong, 0, self::SHOWN ) as $entry ) {
-			$listed[] = array(
+		$report  = ImportReport::of( $state, $this->import );
+		$counts  = $report->counts;
+		$listed  = array_map(
+			static fn( array $entry ): array => array(
 				'row'     => $entry['row'],
 				'part'    => $entry['part'],
-				'column'  => self::column( $entry['key'] ),
+				'column'  => Cells::column( $entry['key'] ),
 				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
-			);
-		}
-		// The kit's tables carry every row the page has, up to their limit, and page them (D-631).
-		$tables  = array_map(
-			static fn( Table $table ): Table => $table->beyond() > 0
-				/* translators: %s: how many more rows a list has than it shows. */
-				? $table->footnote( sprintf( _n( 'And %s more.', 'And %s more.', $table->beyond(), 'creative-skateboard-builder' ), number_format_i18n( $table->beyond() ) ) )
-				: $table,
-			array(
-				'changes' => self::changesTable( $changes ),
-				'wrong'   => self::wrongTable( $wrong ),
-			)
+			),
+			array_slice( $report->wrong, 0, self::SHOWN )
 		);
+		$tables  = ReportTables::of( $report );
 		$more    = array(
-			'wrong'   => count( $wrong ) - count( $listed ),
-			'changes' => max( 0, count( $changes ) - self::SHOWN ),
+			'wrong'   => count( $report->wrong ) - count( $listed ),
+			'changes' => max( 0, count( $report->changes ) - self::SHOWN ),
 		);
 		$wrong   = $listed;
-		$changes = array_slice( $changes, 0, self::SHOWN );
+		$changes = array_slice( $report->changes, 0, self::SHOWN );
 		$token   = $state->token ?? '';
 		$mine    = get_current_user_id() === ( $state->by ?? 0 );
 		$tabs    = BuilderHooks::tabs( BuilderHooks::TAB_IMPORT );
@@ -306,6 +248,29 @@ final class ImportScreen {
 		$matched = $this->key;
 		$part    = self::FILE_PART;
 		include CBUILD_PATH . 'templates/admin/import.php';
+	}
+
+	/**
+	 * What the tab says above the import, and whether it is of something refused: a file not read, then an import that
+	 * stopped, then one started again, then the notice the address asks for.
+	 *
+	 * @param bool   $resumed Whether an import that had stopped was started again in this request.
+	 * @param string $status  The import's status, '' for none.
+	 * @param bool   $refused Whether the file sent was not read.
+	 * @return array{0: string, 1: bool}
+	 */
+	private static function said( bool $resumed, string $status, bool $refused ): array {
+		if ( $refused ) {
+			return array( __( 'The file was not read. Nothing has changed.', 'creative-skateboard-builder' ), true );
+		}
+		if ( ImportState::FAILED === $status ) {
+			return array( __( 'The import stopped: a batch failed four times. The parts before it were written. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ), true );
+		}
+		if ( $resumed ) {
+			return array( __( 'The import had stopped part way and has been started again from where it was.', 'creative-skateboard-builder' ), false );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Chooses what is shown and changes nothing.
+		return array( self::notice( isset( $_GET['notice'] ) && is_string( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '' ), false );
 	}
 
 	/**
@@ -357,123 +322,6 @@ final class ImportScreen {
 					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'A row for each part and a column for each spec. Start from the export, which has a row for every part.', 'creative-skateboard-builder' ) ),
 			)
 		)->failed( $errors );
-	}
-
-	/**
-	 * What a waiting import would change, as the kit's table: filtered by spec and searched by part (D-631).
-	 *
-	 * @param list<array{row: int, part: string, column: string, from: string, to: string}> $changes The changes.
-	 */
-	private static function changesTable( array $changes ): Table {
-		$specs = array_values( array_unique( array_column( $changes, 'column' ) ) );
-		sort( $specs );
-		$rows = array();
-		foreach ( $changes as $at => $change ) {
-			$rows[] = array(
-				'id'   => (string) $at,
-				'row'  => (string) $change['row'],
-				'part' => $change['part'],
-				'spec' => $change['column'],
-				'from' => $change['from'],
-				'to'   => $change['to'],
-			);
-		}
-		return Table::of(
-			'cbuild-changes',
-			__( 'What would change', 'creative-skateboard-builder' ),
-			array(
-				'row'  => __( 'Row', 'creative-skateboard-builder' ),
-				'part' => __( 'Part', 'creative-skateboard-builder' ),
-				'spec' => __( 'Spec', 'creative-skateboard-builder' ),
-				'from' => __( 'Now', 'creative-skateboard-builder' ),
-				'to'   => __( 'After', 'creative-skateboard-builder' ),
-			)
-		)
-			->numbered( 'row' )
-			// The part as the title at every width, as core's tables have one (D-1000).
-			->titled( 'part' )
-			// A phone shows the part, the spec under it, and Now and After (D-792).
-			->narrow( 'part', 'spec', array( 'from', 'to' ) )
-			->searched( array( 'part' ), __( 'Search by part', 'creative-skateboard-builder' ) )
-			->filtered( 'spec', array_combine( $specs, $specs ) )
-			->paged( 50 )
-			->empty( __( 'No change matches.', 'creative-skateboard-builder' ) )
-			->listed( $rows );
-	}
-
-	/**
-	 * The rows that cannot be read, as the kit's table: filtered by column (D-631).
-	 *
-	 * @param list<array{row: int, part: string, key: string, code: string, text: string}> $wrong The problems.
-	 */
-	private static function wrongTable( array $wrong ): Table {
-		$rows    = array();
-		$columns = array();
-		foreach ( $wrong as $at => $entry ) {
-			$column             = self::column( $entry['key'] );
-			$columns[ $column ] = $column;
-			$rows[]             = array(
-				'id'      => (string) $at,
-				'row'     => (string) $entry['row'],
-				'part'    => $entry['part'],
-				'column'  => $column,
-				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
-			);
-		}
-		ksort( $columns );
-		return Table::of(
-			'cbuild-wrong',
-			__( 'Rows that cannot be read', 'creative-skateboard-builder' ),
-			array(
-				'row'     => __( 'Row', 'creative-skateboard-builder' ),
-				'part'    => __( 'Part', 'creative-skateboard-builder' ),
-				'column'  => __( 'Column', 'creative-skateboard-builder' ),
-				'problem' => __( 'What is wrong', 'creative-skateboard-builder' ),
-			)
-		)
-			->numbered( 'row' )
-			->titled( 'part' )
-			->sized( 'problem', '16rem', '24rem' )
-			// A phone shows the part, what is wrong under it, and the column (D-792).
-			->narrow( 'part', 'problem', array( 'column' ) )
-			->filtered( 'column', $columns )
-			->paged( 50 )
-			->empty( __( 'No row matches.', 'creative-skateboard-builder' ) )
-			->listed( $rows );
-	}
-
-	/**
-	 * A column's name as a person reads it.
-	 *
-	 * @param string $name The column.
-	 */
-	private static function column( string $name ): string {
-		$key = SpecKey::tryFrom( $name );
-		if ( null !== $key ) {
-			return Labels::spec( $key );
-		}
-		$columns = array(
-			SpecSheet::ID    => __( 'ID', 'creative-skateboard-builder' ),
-			SpecSheet::SKU   => __( 'SKU', 'creative-skateboard-builder' ),
-			SpecSheet::TABLE => __( 'Maker\'s chart', 'creative-skateboard-builder' ),
-			SpecSheet::SIZE  => __( 'Size in the chart', 'creative-skateboard-builder' ),
-			SpecSheet::LAYER => __( 'Layer image', 'creative-skateboard-builder' ),
-		);
-		return $columns[ $name ] ?? $name;
-	}
-
-	/**
-	 * A value as a person reads it, and a word for none.
-	 *
-	 * @param string $name The column.
-	 * @param string $text The value.
-	 */
-	private static function shown( string $name, string $text ): string {
-		if ( '' === $text ) {
-			return __( 'Nothing', 'creative-skateboard-builder' );
-		}
-		$key = SpecKey::tryFrom( $name );
-		return null === $key ? $text : Labels::value( $key, $text );
 	}
 
 	/**

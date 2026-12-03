@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
-use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
@@ -105,7 +104,7 @@ final class FindingRows {
 			'name'  => '' === $row['name'] ? $row['about'] : $row['name'],
 			'sku'   => $row['sku'],
 			'link'  => $row['link'],
-			'says'  => Sentences::finding( $finding, $this->slot( $finding ) ),
+			'says'  => FindingSentence::of( $finding, $this->slot( $finding ) ),
 			'part'  => $finding->part,
 		);
 	}

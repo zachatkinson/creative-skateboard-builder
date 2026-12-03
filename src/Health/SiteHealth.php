@@ -354,71 +354,91 @@ final class SiteHealth implements Hookable {
 		if ( ! is_array( $info ) ) {
 			return $info;
 		}
+		$info[ self::SECTION ] = array(
+			'label'  => __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ),
+			'fields' => array(
+				'version' => array(
+					'label' => __( 'Version', 'creative-skateboard-builder' ),
+					'value' => CBUILD_VERSION,
+				),
+				'schema'  => array(
+					'label' => __( 'Database version', 'creative-skateboard-builder' ),
+					'value' => ( $this->migrations )()->schemaVersion(),
+				),
+			) + $this->settingsInfo() + $this->stateInfo(),
+		);
+		return $info;
+	}
+
+	/**
+	 * The shop's settings, as the Info tab lists them.
+	 *
+	 * @return array<string, array{label: string, value: mixed, debug?: mixed}>
+	 */
+	private function settingsInfo(): array {
 		$settings = ( $this->settings )();
 		$order    = array();
 		foreach ( $settings->sourceOrder()->origins as $origin ) {
 			$order[] = Labels::source( $origin );
 		}
-		$terms                 = $settings->terms();
-		$written               = $terms->toArray();
-		$index                 = ( $this->health )()->index();
-		$jobs                  = ( $this->health )()->jobs();
-		$info[ self::SECTION ] = array(
-			'label'  => __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ),
-			'fields' => array(
-				'version'    => array(
-					'label' => __( 'Version', 'creative-skateboard-builder' ),
-					'value' => CBUILD_VERSION,
-				),
-				'schema'     => array(
-					'label' => __( 'Database version', 'creative-skateboard-builder' ),
-					'value' => ( $this->migrations )()->schemaVersion(),
-				),
-				'order'      => array(
-					'label' => __( 'Which source wins', 'creative-skateboard-builder' ),
-					'value' => implode( ', ', $order ),
-					'debug' => implode( ', ', array_column( $settings->sourceOrder()->origins, 'value' ) ),
-				),
-				'mapping'    => array(
-					'label' => __( 'Attributes mapped to specs', 'creative-skateboard-builder' ),
-					'value' => count( $settings->attributeMapping() ),
-				),
-				'discount'   => array(
-					'label' => __( 'Build discount (%)', 'creative-skateboard-builder' ),
-					'value' => Cast::str( $written[ BuildTerms::DISCOUNT ] ),
-				),
-				'coupons'    => array(
-					'label' => __( 'A fixed product discount coupon applies to', 'creative-skateboard-builder' ),
-					'value' => BuildTerms::ON_PARTS === $terms->fixedCoupons ? __( 'The kit and every part', 'creative-skateboard-builder' ) : __( 'The kit alone', 'creative-skateboard-builder' ),
-					'debug' => $terms->fixedCoupons,
-				),
-				'rate'       => array(
-					'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
-					'value' => $terms->rateLimit,
-				),
-				// A header's name, never an address.
-				'proxy'      => array(
-					'label' => __( 'Trusted proxy header', 'creative-skateboard-builder' ),
-					'value' => '' === $terms->proxyHeader ? __( 'None', 'creative-skateboard-builder' ) : $terms->proxyHeader,
-					'debug' => $terms->proxyHeader,
-				),
-				'assembly'   => array(
-					'label' => __( 'A new kit starts with assembly chosen', 'creative-skateboard-builder' ),
-					'value' => true === ( $terms->assembly['default_on'] ?? false ) ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' ),
-					'debug' => true === ( $terms->assembly['default_on'] ?? false ),
-				),
-				'index'      => array(
-					'label' => __( 'Specs index', 'creative-skateboard-builder' ),
-					'value' => Labels::index( $index['code'] ),
-					'debug' => $index['code'],
-				),
-				'failedJobs' => array(
-					'label' => __( 'Failed background jobs', 'creative-skateboard-builder' ),
-					'value' => $jobs['failed'],
-				),
+		$terms   = $settings->terms();
+		$written = $terms->toArray();
+		return array(
+			'order'    => array(
+				'label' => __( 'Which source wins', 'creative-skateboard-builder' ),
+				'value' => implode( ', ', $order ),
+				'debug' => implode( ', ', array_column( $settings->sourceOrder()->origins, 'value' ) ),
+			),
+			'mapping'  => array(
+				'label' => __( 'Attributes mapped to specs', 'creative-skateboard-builder' ),
+				'value' => count( $settings->attributeMapping() ),
+			),
+			'discount' => array(
+				'label' => __( 'Build discount (%)', 'creative-skateboard-builder' ),
+				'value' => Cast::str( $written[ BuildTerms::DISCOUNT ] ),
+			),
+			'coupons'  => array(
+				'label' => __( 'A fixed product discount coupon applies to', 'creative-skateboard-builder' ),
+				'value' => BuildTerms::ON_PARTS === $terms->fixedCoupons ? __( 'The kit and every part', 'creative-skateboard-builder' ) : __( 'The kit alone', 'creative-skateboard-builder' ),
+				'debug' => $terms->fixedCoupons,
+			),
+			'rate'     => array(
+				'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
+				'value' => $terms->rateLimit,
+			),
+			// A header's name, never an address.
+			'proxy'    => array(
+				'label' => __( 'Trusted proxy header', 'creative-skateboard-builder' ),
+				'value' => '' === $terms->proxyHeader ? __( 'None', 'creative-skateboard-builder' ) : $terms->proxyHeader,
+				'debug' => $terms->proxyHeader,
+			),
+			'assembly' => array(
+				'label' => __( 'A new kit starts with assembly chosen', 'creative-skateboard-builder' ),
+				'value' => true === ( $terms->assembly['default_on'] ?? false ) ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' ),
+				'debug' => true === ( $terms->assembly['default_on'] ?? false ),
 			),
 		);
-		return $info;
+	}
+
+	/**
+	 * The specs index and the background jobs, as the Info tab lists them.
+	 *
+	 * @return array<string, array{label: string, value: mixed, debug?: mixed}>
+	 */
+	private function stateInfo(): array {
+		$index = ( $this->health )()->index();
+		$jobs  = ( $this->health )()->jobs();
+		return array(
+			'index'      => array(
+				'label' => __( 'Specs index', 'creative-skateboard-builder' ),
+				'value' => Labels::index( $index['code'] ),
+				'debug' => $index['code'],
+			),
+			'failedJobs' => array(
+				'label' => __( 'Failed background jobs', 'creative-skateboard-builder' ),
+				'value' => $jobs['failed'],
+			),
+		);
 	}
 
 	/**

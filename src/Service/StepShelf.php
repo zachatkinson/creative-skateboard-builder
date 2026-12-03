@@ -10,10 +10,12 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Listing;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Query;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
@@ -21,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Shelved;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Port\Ranking;
@@ -94,16 +97,38 @@ final class StepShelf {
 		$slot    = $current->slot->key;
 		$offered = $current->options->offered;
 		$ids     = array_map( static fn( $option ): int => $option->part->id, $offered );
-		$facts   = $this->looks->looks( $ids );
-
-		$brands = array();
+		$brands  = array();
 		foreach ( $offered as $option ) {
 			if ( '' !== $option->part->brand ) {
 				$brands[] = $option->part->brand;
 			}
 		}
-		$brands = array() === $brands ? array() : $this->cards->brands( array_values( array_unique( $brands ) ) );
+		$brands                               = array() === $brands ? array() : $this->cards->brands( array_values( array_unique( $brands ) ) );
+		[ $shelved, $names, $labels, $sizes ] = $this->shelve( $slot, $offered, $this->looks->looks( $ids ), $brands );
+		$text                                 = mb_substr( trim( $query->query ), 0, ShelfQuery::QUERY );
+		$ask                                  = $this->ask( $state, $query, $current, $text, $ids );
+		$width                                = null === $ask->width ? '' : Shelf::named( $ask->width );
+		// In the shop's Recommended order (D-661), read on each listing, so a change shows on the next.
+		$listing = ( new Shelf( $this->sizes, $this->settings->terms()->recommendedOrder ) )->of( $state->kit, $slot, $build, $offered, $current->picked, $current->leads, $shelved, $ask );
+		$named   = array();
+		foreach ( $listing->groups as $group ) {
+			if ( isset( $labels[ $group->name ] ) && Shelf::BRAND !== $group->name ) {
+				$named[] = $group->name;
+			}
+		}
+		return new ShelfView( $listing, $labels, $sizes, $text, in_array( $query->sort, ShelfAsk::SORTS, true ) ? $query->sort : ShelfAsk::SORTS[0], $width, $this->looks->attributes( $named ), $names, $this->hidden( $ask, $listing, $current, $brands ) );
+	}
 
+	/**
+	 * Each part the step offers as the shelf holds it, with the products' names, the values' labels and the sizes.
+	 *
+	 * @param string                $slot    The step's slot.
+	 * @param list<Option>          $offered The parts the step offers.
+	 * @param array<int, LookFact>  $facts   What is known of each part's look, by ID.
+	 * @param array<string, string> $brands  The brands' names, by slug.
+	 * @return array{array<int, Shelved>, array<int, string>, array<string, array<string, string>>, array<string, Measure>}
+	 */
+	private function shelve( string $slot, array $offered, array $facts, array $brands ): array {
 		// The attribute the shop mapped to the slot's size is the size, not a choice.
 		$spec  = SlotSize::spec( $slot );
 		$sized = array();
@@ -112,7 +137,6 @@ final class StepShelf {
 				$sized[] = $map->attribute;
 			}
 		}
-
 		$shelved = array();
 		$names   = array();
 		$labels  = array( Shelf::BRAND => $brands );
@@ -145,8 +169,20 @@ final class StepShelf {
 			$names[ $fact->product ]      = $fact->name;
 			$shelved[ $option->part->id ] = new Shelved( $fact->product, $fact->photo, $fact->layer, $choices, $attributes, $words, $own, $fact->featured, $fact->sales, $fact->created, $fact->name, $fact->menuOrder );
 		}
+		return array( $shelved, $names, $labels, $sizes );
+	}
 
-		$text      = mb_substr( trim( $query->query ), 0, ShelfQuery::QUERY );
+	/**
+	 * What the shelf is asked: the width, the chips, the search, ranked by a search engine where the kit allows it,
+	 * the sort and the page.
+	 *
+	 * @param State      $state   The build's state.
+	 * @param ShelfQuery $query   What the route asks.
+	 * @param StateStep  $current The step.
+	 * @param string     $text    The search, trimmed and cut to its length.
+	 * @param list<int>  $ids     The parts the step offers.
+	 */
+	private function ask( State $state, ShelfQuery $query, StateStep $current, string $text, array $ids ): ShelfAsk {
 		$ranked    = null;
 		$corrected = null;
 		// A kit whose Search is its own never asks a search engine (D-255); one that allows it asks where one answers.
@@ -158,8 +194,8 @@ final class StepShelf {
 			}
 		}
 		// A deck the build holds brings its width, as a preset, a link or a saved build does, and skips the question.
-		$held  = SlotKey::DECK === $slot ? $current->picked?->part->specs->measure( SpecKey::DeckWidth ) : null;
-		$ask   = new ShelfAsk(
+		$held = SlotKey::DECK === $current->slot->key ? $current->picked?->part->specs->measure( SpecKey::DeckWidth ) : null;
+		return new ShelfAsk(
 			Shelf::read( $query->width ) ?? $held,
 			$query->chips,
 			$this->folding->fold( $text ),
@@ -169,11 +205,18 @@ final class StepShelf {
 			max( 0, $query->from ),
 			max( 1, $query->shown )
 		);
-		$width = null === $ask->width ? '' : Shelf::named( $ask->width );
-		// In the shop's Recommended order (D-661), read on each listing, so a change shows on the next.
-		$listing = ( new Shelf( $this->sizes, $this->settings->terms()->recommendedOrder ) )->of( $state->kit, $slot, $build, $offered, $current->picked, $current->leads, $shelved, $ask );
-		// A search that finds nothing to list, here or in another width: how many of the parts that don't fit match it,
-		// for "2 trucks match, but they don't fit" (spec: Search, when nothing is found).
+	}
+
+	/**
+	 * A search that finds nothing to list, here or in another width: how many of the parts that don't fit match it,
+	 * for "2 trucks match, but they don't fit" (spec: Search, when nothing is found).
+	 *
+	 * @param ShelfAsk              $ask     What the shelf was asked.
+	 * @param Listing               $listing What it lists.
+	 * @param StateStep             $current The step.
+	 * @param array<string, string> $brands  The brands' names, by slug.
+	 */
+	private function hidden( ShelfAsk $ask, Listing $listing, StateStep $current, array $brands ): int {
 		$hidden = 0;
 		if ( '' !== $ask->query && array() === $listing->looks && array() === $listing->soldOut && array() === $listing->elsewhere ) {
 			$parts = array_map( static fn( $option ) => $option->part, $current->options->hidden );
@@ -185,12 +228,6 @@ final class StepShelf {
 				}
 			}
 		}
-		$named = array();
-		foreach ( $listing->groups as $group ) {
-			if ( isset( $labels[ $group->name ] ) && Shelf::BRAND !== $group->name ) {
-				$named[] = $group->name;
-			}
-		}
-		return new ShelfView( $listing, $labels, $sizes, $text, in_array( $query->sort, ShelfAsk::SORTS, true ) ? $query->sort : ShelfAsk::SORTS[0], $width, $this->looks->attributes( $named ), $names, $hidden );
+		return $hidden;
 	}
 }

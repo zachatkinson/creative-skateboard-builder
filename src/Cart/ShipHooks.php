@@ -10,10 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildPackages;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -55,8 +55,8 @@ final class ShipHooks implements Hookable {
 			return $packages;
 		}
 		$builds = array();
-		foreach ( WC()->cart->get_cart() as $item ) {
-			$build = Build::read( $item[ Options::CART_BUILD ] ?? null );
+		foreach ( ShopCart::items() as $item ) {
+			$build = LineRoles::build( $item );
 			if ( null === $build ) {
 				continue;
 			}

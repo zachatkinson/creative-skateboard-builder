@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
 use WC_Product;
 use WP_REST_Request;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -248,8 +249,7 @@ final class CartHooks implements Hookable {
 		$product = is_array( $item ) ? ( $item['data'] ?? null ) : null;
 		$build   = is_array( $item ) ? Build::read( $item[ Options::CART_BUILD ] ?? null ) : null;
 		if ( $product instanceof WC_Product && null !== $build && Options::PRODUCT_TYPE_KIT === $product->get_type() ) {
-			$decimals = wc_get_price_decimals();
-			$product->set_price( wc_format_decimal( ( $this->builds )()->fee( $build ) / 10 ** $decimals, $decimals ) );
+			$product->set_price( MinorUnits::to( ( $this->builds )()->fee( $build ), wc_get_price_decimals() ) );
 		}
 		return $item;
 	}

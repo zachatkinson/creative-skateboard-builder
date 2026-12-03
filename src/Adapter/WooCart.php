@@ -15,11 +15,11 @@ use CreativeBranding\SkateboardBuilder\Port\CartLine;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
-use WC_Customer;
 use WC_Product;
 use WC_Product_Variation;
 use WC_Session;
 use WC_Session_Handler;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -184,11 +184,7 @@ final class WooCart implements Cart {
 	 */
 	public function shopper(): void {
 		// Nobody is asked for where no shown price depends on where they are (Cowork's review of milestone 5, D-139).
-		if ( ( get_object_vars( WC() )['customer'] ?? null ) instanceof WC_Customer || ! WooPartCards::byAddress() ) {
-			return;
-		}
-		WC()->initialize_session();
-		WC()->customer = new WC_Customer( get_current_user_id(), true );
+		Shopper::ensure( WooPartCards::byAddress() );
 	}
 
 	/**
@@ -211,8 +207,6 @@ final class WooCart implements Cart {
 	 * The cart, where this request has one.
 	 */
 	private static function cart(): ?WC_Cart {
-		// The property is null on a request with no cart, though WooCommerce declares it a cart: read as it is.
-		$cart = get_object_vars( WC() )['cart'] ?? null;
-		return $cart instanceof WC_Cart ? $cart : null;
+		return ShopCart::held();
 	}
 }

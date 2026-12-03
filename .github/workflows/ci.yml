@@ -81,6 +81,8 @@ jobs:
           BASE: ${{ github.base_ref }}
           DRAFT: ${{ github.event.pull_request.draft }}
           PR: ${{ github.event.pull_request.number }}
+          # A manual run's part, read by the coverage map's parts below; passed by env, never pasted into the script.
+          CBUILD_PART: ${{ inputs.part }}
           GH_TOKEN: ${{ github.token }}
         run: |
           full=true
@@ -162,6 +164,20 @@ jobs:
             "$(part updates chromium 'npm run upgrade:all')"
             "$(part visual '' 'bash tools/visual.sh')"
           )
+          # The browser map's coverage run (W5-cov, D-1244), only on a manual run whose part names it:
+          #   gh workflow run ci.yml --ref <branch> -f job=browsers -f part='coverage map'
+          # chromium-desktop and chromium-phone, each in two shards, built with source maps and CBUILD_COVERAGE_MAP=1.
+          # Each part uploads its records, which `node tools/browser-map.mjs <folders>` makes the map from. A manual
+          # run of the browsers job without that part runs as before, with no rebuild and no source maps.
+          case "${GITHUB_EVENT_NAME}:${CBUILD_PART:-}" in
+            workflow_dispatch:*'coverage map'*)
+              for project in desktop phone; do
+                for shard in 1 2; do
+                  parts+=("$(part "coverage map, ${project} ${shard}" chromium "WP_DEVTOOL=source-map npm run build && CBUILD_COVERAGE_MAP=1 npm run test:e2e -- --project=chromium-${project} --shard=${shard}/2")")
+                done
+              done
+              ;;
+          esac
           {
             echo "legs=$(printf '%s\n' "${legs[@]}" | jq -sc .)"
             echo "parts=$(printf '%s\n' "${parts[@]}" | jq -sc .)"
@@ -245,7 +261,12 @@ jobs:
       - run: composer lint
       - run: composer analyse
       - run: composer arch
+      # Gate 32 asks GitHub, through gh, whether each quarantine's issue is still open, and fails here if it can't
+      # (D-1253). The workflow's token is read-only, and the repository's issues are public.
       - run: composer gates
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
       - name: Unit tests with the domain's coverage floors (100 % of src/Domain's lines and branches)
         run: composer test:coverage
       - run: composer api:check
@@ -694,6 +715,14 @@ jobs:
           retention-days: 14
           name: browser-newest-${{ strategy.job-index }}
           path: test-results
+      # A coverage part's records (W5-cov, D-1244), whether or not every test passed: a test that failed still ran code.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ env.CBUILD_PASSED != 'true' && !cancelled() && startsWith(matrix.part, 'coverage map') }}
+        with:
+          retention-days: 14
+          name: coverage-map-${{ strategy.job-index }}
+          path: tmp/coverage-map
+          if-no-files-found: error
       - name: WordPress's debug log
         if: ${{ env.CBUILD_PASSED != 'true' && (failure()) }}
         run: npx wp-env run cli -- bash -c 'cat wp-content/debug.log 2>/dev/null || true'

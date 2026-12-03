@@ -120,7 +120,7 @@ final class PresetCheck {
 		try {
 			$kit = ScratchKit::of( $inForce[ Codes::SLOTS ], $presets, $inForce[ Codes::RULES ] ?? null );
 		} catch ( InvalidDocument $refused ) {
-			return array( DocumentProblems::problem( $key, $refused->reason->value, $refused->path ) );
+			return array( DocumentProblems::problem( $key, DocumentProblems::code( $key, $refused ), $refused->path ) );
 		}
 
 		$found     = array();

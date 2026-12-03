@@ -316,8 +316,8 @@ final class KitEditorTest extends TestCase {
 				'slots document_out_of_range slots[1].label',
 				'slots document_out_of_range slots[2].label',
 				'slots document_wrong_type slots[3].units',
-				'slots document_out_of_range slots[4].units',
-				'slots document_out_of_range slots[5].units',
+				'slots ' . Codes::UNITS_RANGE . ' slots[4].units',
+				'slots ' . Codes::UNITS_RANGE . ' slots[5].units',
 				'slots document_out_of_range slots[6].help',
 			),
 			self::problems( $draft )
@@ -360,11 +360,11 @@ final class KitEditorTest extends TestCase {
 				'units' => '1',
 			);
 		}
-		self::assertSame( array( 'slots document_out_of_range slots' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'twenty at most' );
+		self::assertSame( array( 'slots ' . Codes::SLOTS_COUNT . ' slots' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'twenty at most' );
 
 		$sent          = self::sent();
 		$sent['slots'] = array();
-		self::assertSame( array( 'slots document_out_of_range slots' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'and one at least' );
+		self::assertSame( array( 'slots ' . Codes::SLOTS_COUNT . ' slots' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'and one at least' );
 	}
 
 	public function test_the_rules_take_the_shops_decimal_separator_and_a_fraction_and_a_box_left_empty_is_off(): void {
@@ -1285,7 +1285,7 @@ final class KitEditorTest extends TestCase {
 		for ( $n = 0; $n < 7; $n++ ) {
 			$sent['presets'][] = self::preset( array(), 'Preset ' . $n );
 		}
-		self::assertSame( array( 'presets document_out_of_range presets' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'six at most' );
+		self::assertSame( array( 'presets ' . Codes::PRESETS_COUNT . ' presets' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'six at most' );
 	}
 
 	public function test_a_preset_with_a_part_that_is_sold_out_is_saved_since_stock_comes_and_goes(): void {

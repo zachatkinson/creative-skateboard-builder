@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Abilities;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 
@@ -172,7 +172,7 @@ final class CatalogueCheckAbility implements Hookable {
 				'spec'    => $finding->spec,
 				// An object though empty, so it is `{}` as JSON and never `[]`.
 				'values'  => (object) $finding->values,
-				'message' => Sentences::finding( $finding ),
+				'message' => FindingSentence::of( $finding ),
 			);
 		}
 		return array(

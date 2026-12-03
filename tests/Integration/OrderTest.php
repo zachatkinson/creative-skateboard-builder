@@ -546,6 +546,13 @@ final class OrderTest extends CartTestCase {
 		self::assertSame( 'Grip: <a href="#">Grip</a>', apply_filters( 'woocommerce_order_item_name', '<a href="#">Grip</a>', $build['parts']['grip'], true ) );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
 		self::assertSame( 'Complete', apply_filters( 'woocommerce_order_item_name', 'Complete', $build['item'], true ), 'the kit keeps its name' );
+
+		// The 1.6.0 audit's S4-18 (D-1214): a part whose `_cbuild_parent` names an item gone is named from its build's
+		// kit, as the coupon finds it.
+		$grip = $build['parts']['grip'];
+		$grip->update_meta_data( '_cbuild_parent', '999999' );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		self::assertSame( 'Grip: Grip', apply_filters( 'woocommerce_order_item_name', 'Grip', $grip, true ) );
 	}
 
 	public function test_woocommerce_takes_each_parts_stock_and_none_of_the_kits(): void {

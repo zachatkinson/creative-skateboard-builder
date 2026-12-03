@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -66,6 +65,13 @@ final class BuildCart {
 	private array $replacing = array();
 
 	/**
+	 * What the cart charges for a build's lines, from the same kits and settings.
+	 *
+	 * @var CartPricing
+	 */
+	private CartPricing $pricing;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.5.0
@@ -75,7 +81,9 @@ final class BuildCart {
 	 * @param ShopSettings $settings The shop's settings, for the build discount.
 	 * @param Uuids        $uuids    Gives each build its identifier.
 	 */
-	public function __construct( private Kits $kits, private Cart $cart, private ShopSettings $settings, private Uuids $uuids ) {}
+	public function __construct( private Kits $kits, private Cart $cart, private ShopSettings $settings, private Uuids $uuids ) {
+		$this->pricing = new CartPricing( $kits, $settings );
+	}
 
 	/**
 	 * Whether a build of a kit may go to the cart.
@@ -216,11 +224,12 @@ final class BuildCart {
 	 * settings, rounded half up to the minor unit as the builder's total rounds it.
 	 *
 	 * @since 0.5.0
+	 * @api The previous release's container (PreviousContainerTest, D-208); `CartPricing` is its home (D-1212).
 	 *
 	 * @param int $price The shop's price, in minor units.
 	 */
 	public function charged( int $price ): int {
-		return Pricer::discounted( $price, $this->settings->terms()->discount );
+		return $this->pricing->charged( $price );
 	}
 
 	/**
@@ -229,6 +238,7 @@ final class BuildCart {
 	 * the discount comes off once however often the totals are worked out.
 	 *
 	 * @since 0.5.0
+	 * @api The previous release's container (PreviousContainerTest, D-208); `CartPricing` is its home (D-1212).
 	 *
 	 * @param string                     $now      The price the line's product says now.
 	 * @param array{string, string}|null $given    The price asked and the price given the last time, or null.
@@ -237,10 +247,7 @@ final class BuildCart {
 	 *                                    the same.
 	 */
 	public function repriced( string $now, ?array $given, int $decimals ): array {
-		$asked   = null !== $given && $given[1] === $now ? $given[0] : $now;
-		$minor   = (int) round( (float) $asked * 10 ** $decimals );
-		$charged = $this->charged( $minor );
-		return array( $asked, $charged === $minor ? null : number_format( $charged / 10 ** $decimals, $decimals, '.', '' ) );
+		return $this->pricing->repriced( $now, $given, $decimals );
 	}
 
 	/**
@@ -251,6 +258,7 @@ final class BuildCart {
 	 * build earns it nothing the shop's coupon denies it. WooCommerce answers both exclusions (D-1165).
 	 *
 	 * @since 0.5.0
+	 * @api The previous release's container (PreviousContainerTest, D-208); `CartPricing` is its home (D-1212).
 	 *
 	 * @param bool $fixed  Whether it is a fixed product coupon, whose amount comes off each item.
 	 * @param bool $part   Whether it takes the part as a product of its own.
@@ -259,10 +267,7 @@ final class BuildCart {
 	 * @param bool $barred Whether it leaves the part itself out, its lists of what it takes aside.
 	 */
 	public function couponTakes( bool $fixed, bool $part, bool $kit, bool $left, bool $barred ): bool {
-		if ( $left || $barred || ( $fixed && BuildTerms::ON_PARTS !== $this->settings->terms()->fixedCoupons ) ) {
-			return false;
-		}
-		return $part || $kit;
+		return $this->pricing->couponTakes( $fixed, $part, $kit, $left, $barred );
 	}
 
 	/**
@@ -288,16 +293,12 @@ final class BuildCart {
 	 * build, and nothing where it does not, or where the kit no longer reads or its fee has no minor unit.
 	 *
 	 * @since 0.5.0
+	 * @api The previous release's container (PreviousContainerTest, D-208); `CartPricing` is its home (D-1212).
 	 *
 	 * @param Build $build The build.
 	 */
 	public function fee( Build $build ): int {
-		$kit = $build->assembly ? $this->kits->kit( $build->kit ) : null;
-		try {
-			return $kit?->assembly->fee( $this->kits->decimals() ) ?? 0;
-		} catch ( InvalidMoney ) {
-			return 0;
-		}
+		return $this->pricing->fee( $build );
 	}
 
 	/**
@@ -409,11 +410,16 @@ final class BuildCart {
 	}
 
 	/**
-	 * Whether a request asks for assembly: true, 1, or the words a form or a query sends for yes.
+	 * Whether a request asks for assembly: true, 1, or the words a form or a query sends for yes, in any case and
+	 * with spaces around, as `Support\Cast::bool()` reads them. The services may not depend on `Support` (deptrac),
+	 * so `BuildCartTest` holds the two to one answer (the 1.6.0 audit's S2-23, D-1212).
 	 *
 	 * @param mixed $sent What was sent.
 	 */
 	private static function flag( mixed $sent ): bool {
-		return in_array( $sent, array( true, 1, '1', 'true', 'yes', 'on' ), true );
+		if ( is_bool( $sent ) || is_int( $sent ) ) {
+			return true === $sent || 1 === $sent;
+		}
+		return is_string( $sent ) && in_array( strtolower( trim( $sent ) ), array( '1', 'yes', 'true', 'on' ), true );
 	}
 }

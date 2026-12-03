@@ -16,6 +16,7 @@ use WC_Customer;
 use WC_Shipping_Flat_Rate;
 use WC_Shipping_Free_Shipping;
 use WC_Shipping_Zones;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -72,7 +73,7 @@ final class WooShippingZones implements ShippingZones {
 			)
 		);
 		$decimals = wc_get_price_decimals();
-		$minor    = static fn ( float $amount ): int => (int) round( $amount * 10 ** $decimals );
+		$minor    = static fn ( float $amount ): int => MinorUnits::from( $amount, $decimals );
 		$free     = false;
 		$from     = null;
 		$flat     = null;
@@ -98,22 +99,13 @@ final class WooShippingZones implements ShippingZones {
 	}
 
 	/**
-	 * The shopper's customer: the request's, or the session's where the shopper has one.
+	 * The shopper's customer: the request's, or the session's where the shopper is signed in or has a session.
 	 */
 	private static function customer(): ?WC_Customer {
-		$customer = get_object_vars( WC() )['customer'] ?? null;
-		if ( $customer instanceof WC_Customer ) {
-			return $customer;
-		}
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, asked as its session handler asks it.
 		$cookie = Cast::str( apply_filters( 'woocommerce_cookie', 'wp_woocommerce_session_' . COOKIEHASH ) );
 		// Only whether the shopper has a session: WooCommerce reads and checks the cookie itself.
-		if ( ! is_user_logged_in() && ! isset( $_COOKIE[ $cookie ] ) ) { // phpcs:ignore WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___COOKIE -- the state route is never cached (D-148).
-			return null;
-		}
-		WC()->initialize_session();
-		WC()->customer = new WC_Customer( get_current_user_id(), true );
-		return WC()->customer;
+		return Shopper::ensure( is_user_logged_in() || isset( $_COOKIE[ $cookie ] ) ); // phpcs:ignore WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___COOKIE -- the state route is never cached (D-148).
 	}
 
 	/**

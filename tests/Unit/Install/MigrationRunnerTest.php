@@ -50,6 +50,14 @@ final class MigrationRunnerTest extends TestCase {
 		return new MigrationRunner( new MigrationRegistry( ...$migrations ), $this->store, $this->clock, $this->logger, $this->queue );
 	}
 
+	// S12-8, D-1113: the install's hooks ask whether the schema is behind before a runner is built.
+	public function test_a_store_is_behind_until_it_holds_the_codes_version(): void {
+		$store = new InMemoryMigrationStore();
+		self::assertTrue( MigrationRunner::behind( $store ) );
+		$store->version = MigrationRegistry::VERSION;
+		self::assertFalse( MigrationRunner::behind( $store ) );
+	}
+
 	public function test_a_migration_runs_once(): void {
 		$m      = new CountingMigration();
 		$runner = $this->runner( $m );

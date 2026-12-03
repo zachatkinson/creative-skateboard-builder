@@ -513,4 +513,12 @@ final class CatalogueCheckTest extends TestCase {
 		self::assertSame( 'layer_missing', substr( (string) end( $lines ), 0, 13 ) );
 	}
 
+	// The 1.6.0 audit's S2-20: a slot's parts are read once a run, not again for the layers and for the shared cards.
+	public function test_each_slot_of_each_kit_has_its_parts_read_once(): void {
+		$this->kits->add( 5, KitDocuments::kit(), self::stocked() );
+		$this->kits->add( 6, KitDocuments::kit(), self::stocked() );
+		$this->check->run();
+		self::assertNotSame( array(), $this->kits->candidatesAsked );
+		self::assertSame( array_values( array_unique( $this->kits->candidatesAsked ) ), $this->kits->candidatesAsked );
+	}
 }

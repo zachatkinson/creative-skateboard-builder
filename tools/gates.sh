@@ -27,6 +27,8 @@
 #      no longer than it lists (D-895, D-1062).
 #  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
 #  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
+#  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252).
+#  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -334,7 +336,8 @@ fi
 # counted from its keyword to its closing brace (tools/gate-size.php). One that must stay over for now is listed in
 # tools/size-allowed.txt with its lines and the decision that says why; it may shrink and never grow, and its line
 # comes out once it is under its ceiling or gone. In the repository, a listed file that is gone is stale too; the
-# self-test's tree holds a snippet alone.
+# self-test's tree holds a snippet alone. The TypeScript is held to the same ceilings by tools/gate-size-ts.mjs in npm
+# run check, which has the compiler this job does not install (D-1117).
 if [ -d src ]; then
 	whole=0
 	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then whole=1; fi
@@ -388,6 +391,58 @@ if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
 		fi
 	else
 		echo "Gate 30 skipped: ${i18n_base} is not in this history, so no commit can be read against it."
+	fi
+fi
+
+# 31. SECURITY.md's citations lead somewhere (the 1.6.0 audit's S14-3, O17; D-1252). Its walks are kept from release to
+# release, so each cites a class, a method or a function, never a line, which drifts with the next commit above it;
+# and each path, Class::method() and `name()` in `path` it cites is still there (tools/gate-security-cites.php). In the
+# repository the files are git's; the self-test's tree, which is no repository, gives its own.
+security_docs=()
+for doc in SECURITY.md docs/SECURITY.md; do
+	if [ -f "$doc" ]; then security_docs+=( "$doc" ); fi
+done
+if [ "${#security_docs[@]}" -gt 0 ]; then
+	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+		cited_from="$(git ls-files)"
+	else
+		cited_from="$(find . -type f ! -path './.git/*' | sed 's|^\./||')"
+	fi
+	hits="$(php "$tools/gate-security-cites.php" "${security_docs[@]}" <<<"$cited_from")"
+	if [ -n "$hits" ]; then
+		echo "Gate 31: SECURITY.md cites a line, or something that is no longer there; cite the class, method or function where it is now:"; echo "$hits"; status=1
+	fi
+fi
+
+# 32. A quarantine whose issue is closed (the 1.6.0 audit's S9-6; D-1253). A flaky test is quarantined with an issue
+# the same day (CLAUDE.md: Tests), and the quarantine ends with the issue; one left behind checks nothing and says it
+# does. tools/gate-exempts.php lists the issues each quarantine in tests/ cites, and GitHub is asked about each through
+# gh (CBUILD_GH stands in for it in the self-test, so no test reaches the network). Anything but OPEN fails. Where
+# GitHub can't be asked, offline or signed out, the gate says so and passes, but not under CI, which gives gh its token.
+if [ -d tests ]; then
+	quarantines="$(php "$tools/gate-exempts.php" tests)"
+	if [ -n "$quarantines" ]; then
+		read -ra gh_cli <<<"${CBUILD_GH:-gh}"
+		hits=""
+		unasked=""
+		while read -r issue where; do
+			state="$("${gh_cli[@]}" issue view "$issue" --json state --jq .state 2> /dev/null || true)"
+			case "$state" in
+				OPEN) ;;
+				'') unasked+=" #${issue} (${where})" ;;
+				*) hits+="#${issue} is ${state}: ${where}"$'\n' ;;
+			esac
+		done <<<"$quarantines"
+		if [ -n "$hits" ]; then
+			echo "Gate 32: a quarantine cites an issue that is not open; run the check again and take the quarantine off, or open an issue for what still fails:"; printf '%s' "$hits"; status=1
+		fi
+		if [ -n "$unasked" ]; then
+			if [ -n "${CI:-}" ]; then
+				echo "Gate 32: GitHub could not be asked about${unasked}; give gh its token."; status=1
+			else
+				echo "Gate 32 skipped: GitHub could not be asked about${unasked}."
+			fi
+		fi
 	fi
 fi
 

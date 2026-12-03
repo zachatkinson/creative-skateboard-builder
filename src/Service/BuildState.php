@@ -27,6 +27,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\Quote;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
@@ -93,24 +94,64 @@ final class BuildState {
 			$this->logger->hourly( 'kit_unread_' . $id, Logger::WARNING, 'A kit\'s settings do not read, so the builder cannot open it. Save its Build tab; the Catalogue check lists it.', array( 'kit' => $id ) );
 			return null;
 		}
-		$engine     = FitEngine::standard();
-		$clearance  = new RiserClearance( $engine );
+		$engine                 = FitEngine::standard();
+		[ $candidates, $parts ] = $this->candidates( $id, $kit );
+		$refused                = array();
+		$picked                 = self::found( $picks, $parts, $refused );
+		$walked                 = self::walk( $engine, $kit, $picked, $candidates, $step, $left );
+		[ $validation, $quote, $estimate, $presets, $discount ] = $this->priced( $engine, $id, $kit, $walked, $parts, $assembly );
+		$keys = $kit->slots->keys();
+		return new State(
+			$id,
+			$kit,
+			$walked['steps'],
+			null !== $step && ( State::REVIEW === $step || null !== $kit->slots->get( $step ) ) ? $step : ( $walked['first'] ?? $keys[ count( $keys ) - 1 ] ),
+			$refused,
+			$validation,
+			null === $previous ? null : self::changes( $engine, $kit, $picked, self::found( $previous, $parts ), $candidates ),
+			$quote,
+			$discount,
+			$presets,
+			$estimate
+		);
+	}
+
+	/**
+	 * Each slot's parts, from what is kept of each part: reading them from the shop loads every product (D-116).
+	 *
+	 * @param int $id  The kit product's ID.
+	 * @param Kit $kit The kit.
+	 * @return array{array<string, list<Part>>, array<string, array<int, Part>>} The parts as listed, and by ID.
+	 */
+	private function candidates( int $id, Kit $kit ): array {
 		$candidates = array();
 		$parts      = array();
 		foreach ( $kit->slots->all() as $slot ) {
-			// From what is kept of each part: reading them from the shop loads every product (D-116).
 			$candidates[ $slot->key ] = $this->kits->offered( $id, $slot );
 			$parts[ $slot->key ]      = array();
 			foreach ( $candidates[ $slot->key ] as $part ) {
 				$parts[ $slot->key ][ $part->id ] = $part;
 			}
 		}
-		$refused = array();
-		$picked  = self::found( $picks, $parts, $refused );
+		return array( $candidates, $parts );
+	}
 
-		// Two builds go through the steps (D-213). The one counted holds the picks alone: each slot's parts are held
-		// against it, and it is what is validated and priced. The one estimated adds each slot's recommendation, made
-		// against the picks and the recommendations before it, so the board they make together fits.
+	/**
+	 * The steps, walked in the kit's order. Two builds go through them (D-213). The one counted holds the picks
+	 * alone: each slot's parts are held against it, and it is what is validated and priced. The one estimated adds
+	 * each slot's recommendation, made against the picks and the recommendations before it, so the board they make
+	 * together fits.
+	 *
+	 * @param FitEngine                 $engine     The fit engine.
+	 * @param Kit                       $kit        The kit.
+	 * @param Picks                     $picked     The picks found among the slots' parts.
+	 * @param array<string, list<Part>> $candidates Each slot's parts.
+	 * @param string|null               $step       The step asked for.
+	 * @param list<string>              $left       The optional slots the shopper left empty.
+	 * @return array{steps: list<StateStep>, counted: Picks, estimated: Picks, recommends: bool, started: bool, first: string|null}
+	 */
+	private static function walk( FitEngine $engine, Kit $kit, Picks $picked, array $candidates, ?string $step, array $left ): array {
+		$clearance   = new RiserClearance( $engine );
 		$recommender = new Recommender( $engine );
 		$counted     = Picks::none();
 		$estimated   = Picks::none();
@@ -148,7 +189,24 @@ final class BuildState {
 			// A later slot recommends a part once every slot the kit requires before it has one, picked or recommended.
 			$started = $started && ( null !== $part || null !== $recommended || ! $slot->required );
 		}
+		return compact( 'steps', 'counted', 'estimated', 'recommends', 'started', 'first' );
+	}
 
+	/**
+	 * The build validated and priced, its estimate, and each preset as the build it starts.
+	 *
+	 * @param FitEngine                                                                                                            $engine   The fit engine.
+	 * @param int                                                                                                                  $id       The kit product's ID.
+	 * @param Kit                                                                                                                  $kit      The kit.
+	 * @param array{steps: list<StateStep>, counted: Picks, estimated: Picks, recommends: bool, started: bool, first: string|null} $walked The steps walked.
+	 * @param array<string, array<int, Part>>                                                                                      $parts    Each slot's parts, by ID.
+	 * @param bool|null                                                                                                            $assembly Whether the link asks for assembly.
+	 * @return array{Validation, Quote, Quote|null, list<PresetState>, int} With the discount it was priced with.
+	 *
+	 * @throws InvalidMoney When the build cannot be priced in the shop's currency settings.
+	 */
+	private function priced( FitEngine $engine, int $id, Kit $kit, array $walked, array $parts, ?bool $assembly ): array {
+		[ 'counted' => $counted, 'estimated' => $estimated, 'recommends' => $recommends, 'started' => $started ] = $walked;
 		$validator  = new BuildValidator( $engine );
 		$ids        = array_map( 'array_keys', $parts );
 		$validation = $validator->validate( $kit, $counted, $ids );
@@ -177,20 +235,7 @@ final class BuildState {
 			$this->logger->hourly( 'no_price_' . $id, Logger::ERROR, 'A build could not be priced in the shop\'s currency settings.', array( 'kit' => $id ) );
 			throw $unpriced;
 		}
-		$keys = $kit->slots->keys();
-		return new State(
-			$id,
-			$kit,
-			$steps,
-			null !== $step && ( State::REVIEW === $step || null !== $kit->slots->get( $step ) ) ? $step : ( $first ?? $keys[ count( $keys ) - 1 ] ),
-			$refused,
-			$validation,
-			null === $previous ? null : self::changes( $engine, $kit, $picked, self::found( $previous, $parts ), $candidates ),
-			$quote,
-			$discount,
-			$presets,
-			$estimate
-		);
+		return array( $validation, $quote, $estimate, $presets, $discount );
 	}
 
 	/**

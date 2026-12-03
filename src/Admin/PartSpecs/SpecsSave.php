@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\SpecsMeta;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -65,17 +66,7 @@ final class SpecsSave {
 			Chart::named( $chart ),
 			StoredSpecs::named( $product->get_meta( Options::META_SPEC_TABLE, true ) )
 		);
-		$kept  = StoredSpecs::kept( $draft->fields, $draft->table, $draft->size );
-		foreach ( array(
-			Options::META_SPECS      => $kept['fields'],
-			Options::META_SPEC_TABLE => $kept['named'],
-		) as $key => $value ) {
-			if ( null === $value ) {
-				$product->delete_meta_data( $key );
-			} else {
-				$product->update_meta_data( $key, $value );
-			}
-		}
+		SpecsMeta::put( $product, StoredSpecs::kept( $draft->fields, $draft->table, $draft->size ) );
 		$refused = array();
 		foreach ( $draft->problems as $problem ) {
 			$words = ProblemWords::of( $problem['key'], $problem['code'], $problem['text'] );
