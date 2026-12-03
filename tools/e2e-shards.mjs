@@ -1,0 +1,297 @@
+// Splits each browser project's spec files into shards, one CI job each, and checks that the shards ran the whole
+// project once (D-1479), as tools/integration-shards.php does for the integration suite (D-323).
+//
+// Playwright's own --shard=i/n can't size a shard: it splits by count of tests, a file at a time, and builder.spec.ts
+// holds two thirds of a project's tests but under half its time, so the shard that holds it ran 22 to 28 minutes at
+// any n. Here each file is weighed by its seconds in tools/e2e-shards.json, and the files go, heaviest first, to the
+// shard with the least time so far (a tie to the lower shard, equal weights in name order). A project runs the files
+// listed for it, and any spec file no project lists and tools/visual.sh doesn't run, at the project's median, so a
+// spec added later lands in a shard without anyone listing it. Within a shard Playwright runs the files in name order,
+// as the whole project does.
+//
+//   node tools/e2e-shards.mjs count <project>       the project's number of shards
+//   node tools/e2e-shards.mjs filters <project> <k>  shard k's files, as Playwright's anchored file filters
+//   node tools/e2e-shards.mjs plan                   every project's shards and estimated minutes; fails unless each
+//                                                    file of a project is in exactly one of its shards, none empty
+//   node tools/e2e-shards.mjs verify <dir> [--motion=<project>]... <project>...
+//       Reads each shard job's folder, <dir>/<artifact>/{meta,report,list}.json (or <dir> itself, where
+//       download-artifact put a lone artifact), and fails unless every shard of each
+//       project named is there once, every one listed the same tests, each of those tests ran in exactly one shard
+//       with none failed or flaky, and no shard ran a test the list doesn't hold. It prints each project's passed,
+//       skipped and failed counts. Each project named by --motion= must have kept a motion trace in some shard (D-306).
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const fail = ( message ) => {
+	process.stderr.write( `${ message }\n` );
+	process.exit( 1 );
+};
+
+const config = JSON.parse( readFileSync( 'tools/e2e-shards.json', 'utf8' ) );
+
+/** Every spec file under tests/e2e, in name order. */
+const specs = () =>
+	readdirSync( 'tests/e2e', { recursive: true, withFileTypes: true } )
+		.filter(
+			( entry ) =>
+				entry.isFile() &&
+				entry.name.endsWith( '.spec.ts' ) &&
+				! entry.parentPath.includes( '__snapshots__' )
+		)
+		.map( ( entry ) =>
+			join( entry.parentPath, entry.name ).split( '\\' ).join( '/' )
+		)
+		.sort();
+
+/**
+ * A project's shard count, or a failure naming the projects there are.
+ *
+ * @param {string} project The Playwright project.
+ */
+const count = ( project ) => {
+	const n = config.shards[ project ];
+	if ( ! Number.isInteger( n ) || n < 1 || ! config.seconds[ project ] ) {
+		fail(
+			`tools/e2e-shards.json has no shard count and times for "${ project }". The projects are: ${ Object.keys( config.shards ).join( ', ' ) }.`
+		);
+	}
+	return n;
+};
+
+/**
+ * The project's shards: for each, from 1, its files in name order and its estimated seconds.
+ *
+ * @param {string} project The Playwright project.
+ */
+const split = ( project ) => {
+	const n = count( project );
+	const own = config.seconds[ project ];
+	const listed = new Set( [
+		...config.elsewhere,
+		...Object.values( config.seconds ).flatMap( Object.keys ),
+	] );
+	const known = Object.values( own ).sort( ( a, b ) => a - b );
+	const mid = Math.floor( known.length / 2 );
+	const median =
+		known.length % 2
+			? known[ mid ]
+			: ( known[ mid - 1 ] + known[ mid ] ) / 2;
+	const items = specs()
+		.filter( ( file ) => file in own || ! listed.has( file ) )
+		.map( ( file ) => [ file, own[ file ] ?? median ] )
+		.sort( ( a, b ) => b[ 1 ] - a[ 1 ] || a[ 0 ].localeCompare( b[ 0 ] ) );
+	const shards = Array.from( { length: n }, () => ( {
+		files: [],
+		seconds: 0,
+	} ) );
+	for ( const [ file, seconds ] of items ) {
+		const to = shards.reduce(
+			( best, shard, k ) =>
+				shard.seconds < shards[ best ].seconds ? k : best,
+			0
+		);
+		shards[ to ].files.push( file );
+		shards[ to ].seconds += seconds;
+	}
+	shards.forEach( ( shard, k ) => {
+		if ( ! shard.files.length ) {
+			fail(
+				`${ project }'s shard ${ k + 1 } has no spec file: lower its count in tools/e2e-shards.json.`
+			);
+		}
+		shard.files.sort();
+	} );
+	return shards;
+};
+
+/**
+ * Each test of a JSON report, by its project, file, place and titles, with its status.
+ *
+ * @param {string} path The report.
+ */
+const tests = ( path ) => {
+	const found = new Map();
+	const walk = ( suite, titles ) => {
+		for ( const spec of suite.specs ?? [] ) {
+			for ( const test of spec.tests ) {
+				const key = [
+					test.projectName,
+					`${ spec.file }:${ spec.line }:${ spec.column }`,
+					...titles,
+					spec.title,
+				].join( ' › ' );
+				const last = test.results.at( -1 )?.status;
+				found.set( key, { status: test.status, last } );
+			}
+		}
+		for ( const child of suite.suites ?? [] ) {
+			walk( child, [ ...titles, child.title ] );
+		}
+	};
+	const report = JSON.parse( readFileSync( path, 'utf8' ) );
+	if ( report.errors?.length ) {
+		fail(
+			`${ path } holds errors: ${ report.errors.map( ( e ) => e.message ).join( '; ' ) }`
+		);
+	}
+	for ( const suite of report.suites ?? [] ) {
+		walk( suite, [] );
+	}
+	return found;
+};
+
+const verify = ( dir, projects, traced ) => {
+	const errors = [];
+	// download-artifact puts each artifact in a folder of its name, but a lone match straight into <dir>.
+	const folders = [
+		dir,
+		...readdirSync( dir, { withFileTypes: true } )
+			.filter( ( entry ) => entry.isDirectory() )
+			.map( ( entry ) => join( dir, entry.name ) ),
+	];
+	const metas = folders.flatMap( ( folder ) => {
+		try {
+			return [
+				{
+					folder,
+					...JSON.parse(
+						readFileSync( join( folder, 'meta.json' ), 'utf8' )
+					),
+				},
+			];
+		} catch {
+			return [];
+		}
+	} );
+	for ( const project of projects ) {
+		const n = count( project );
+		const mine = metas.filter( ( meta ) => meta.project === project );
+		const shardsSeen = mine.map( ( meta ) => meta.shard ).sort();
+		const wanted = Array.from( { length: n }, ( _, k ) => k + 1 );
+		if ( shardsSeen.join() !== wanted.join() ) {
+			errors.push(
+				`${ project }: the shards that finished and uploaded are [${ shardsSeen.join( ', ' ) }], not 1 to ${ n }.`
+			);
+			continue;
+		}
+		const lists = mine.map( ( meta ) =>
+			[ ...tests( join( meta.folder, 'list.json' ) ).keys() ]
+				.filter( ( key ) => key.startsWith( `${ project } › ` ) )
+				.sort()
+		);
+		if (
+			lists.some(
+				( list ) => list.join( '\n' ) !== lists[ 0 ].join( '\n' )
+			)
+		) {
+			errors.push( `${ project }: the shards listed different tests.` );
+			continue;
+		}
+		const ran = new Map();
+		for ( const meta of mine ) {
+			for ( const [ key, test ] of tests(
+				join( meta.folder, 'report.json' )
+			) ) {
+				if ( ran.has( key ) ) {
+					errors.push(
+						`${ key } ran in shards ${ ran.get( key ).shard } and ${ meta.shard }.`
+					);
+				}
+				ran.set( key, { ...test, shard: meta.shard } );
+			}
+		}
+		const listed = new Set( lists[ 0 ] );
+		const counts = { passed: 0, skipped: 0, failed: 0 };
+		for ( const key of listed ) {
+			const test = ran.get( key );
+			if ( ! test ) {
+				errors.push( `${ key } ran in no shard.` );
+			} else if ( test.status === 'skipped' ) {
+				counts.skipped++;
+			} else if ( test.status === 'expected' && test.last === 'passed' ) {
+				counts.passed++;
+			} else {
+				counts.failed++;
+				errors.push(
+					`${ key }: ${ test.status } (${ test.last }) in shard ${ test.shard }.`
+				);
+			}
+		}
+		for ( const key of ran.keys() ) {
+			if ( ! listed.has( key ) ) {
+				errors.push(
+					`${ key } ran, but the project's list doesn't hold it.`
+				);
+			}
+		}
+		const traces = mine.reduce(
+			( sum, meta ) => sum + ( meta.motion ?? 0 ),
+			0
+		);
+		const motion = traced.includes( project );
+		if ( motion && traces === 0 ) {
+			errors.push(
+				`${ project }: no shard kept a motion trace in tmp/motion-traces.`
+			);
+		}
+		console.log(
+			`${ project }: ${ n } shards, ${ listed.size } tests: ${ counts.passed } passed, ${ counts.skipped } skipped, ${ counts.failed } failed${ motion ? `; ${ traces } motion traces` : '' }.`
+		);
+	}
+	if ( errors.length ) {
+		fail( errors.join( '\n' ) );
+	}
+};
+
+const [ command, ...args ] = process.argv.slice( 2 );
+if ( command === 'count' && args.length === 1 ) {
+	console.log( count( args[ 0 ] ) );
+} else if ( command === 'filters' && args.length === 2 ) {
+	const shards = split( args[ 0 ] );
+	const shard = shards[ Number( args[ 1 ] ) - 1 ];
+	if ( ! /^[1-9]\d*$/.test( args[ 1 ] ) || ! shard ) {
+		fail(
+			`There is no shard "${ args[ 1 ] }"; ${ args[ 0 ] }'s are 1 to ${ shards.length }.`
+		);
+	}
+	for ( const file of shard.files ) {
+		console.log( `/${ file.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }$` );
+	}
+} else if ( command === 'plan' && args.length === 0 ) {
+	for ( const project of Object.keys( config.shards ) ) {
+		const shards = split( project );
+		const files = specs().filter( ( file ) =>
+			shards.some( ( shard ) => shard.files.includes( file ) )
+		);
+		const placed = shards.flatMap( ( shard ) => shard.files );
+		if (
+			placed.length !== new Set( placed ).size ||
+			placed.length !== files.length
+		) {
+			fail( `${ project }'s shards don't hold each of its files once.` );
+		}
+		console.log(
+			`${ project }: ${ shards
+				.map(
+					( shard, k ) =>
+						`shard ${ k + 1 } about ${ ( shard.seconds / 60 ).toFixed( 1 ) } min (${ shard.files.length } files)`
+				)
+				.join( ', ' ) }`
+		);
+	}
+} else if ( command === 'verify' && args.length >= 2 ) {
+	const traced = args
+		.filter( ( arg ) => arg.startsWith( '--motion=' ) )
+		.map( ( arg ) => arg.slice( '--motion='.length ) );
+	const [ dir, ...projects ] = args.filter(
+		( arg ) => ! arg.startsWith( '--motion=' )
+	);
+	if ( traced.some( ( project ) => ! projects.includes( project ) ) ) {
+		fail( 'A --motion= project must be one of the projects verified.' );
+	}
+	verify( dir, projects, traced );
+} else {
+	fail(
+		'Usage: node tools/e2e-shards.mjs count <project> | filters <project> <k> | plan | verify <dir> [--motion=<project>]... <project>...'
+	);
+}

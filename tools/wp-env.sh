@@ -88,7 +88,9 @@ versions() {
 }
 # Under CI, a start that fails on a download is tried again: wp-env fetches WordPress and the pinned plugins from
 # wordpress.org on each job's first start, and twenty jobs at once from GitHub's addresses meet its rate limit and
-# timeouts (#179, D-565). Three tries in all, 20 then 60 s apart. Any other failure, our own, fails at once.
+# timeouts (#179, D-565). Since the browser shards (D-1479) some forty jobs start a site at once, and each pulls its
+# images from Docker Hub, whose token and registry calls time out the same way ("TLS handshake timeout", run
+# 47176763975) or meet its pull limit. Three tries in all, 20 then 60 s apart. Any other failure, our own, fails at once.
 if [ "start" = "${1:-}" ] && [ -n "${CI:-}" ]; then
 	read -r -a waits <<< "${CBUILD_WP_ENV_WAITS:-20 60}"
 	log="$(mktemp)"
@@ -103,7 +105,7 @@ if [ "start" = "${1:-}" ] && [ -n "${CI:-}" ]; then
 			versions
 			exit $?
 		fi
-		if [ "$try" -ge 3 ] || ! grep -Eq 'RequestError|HTTPError: Response code (429|5[0-9][0-9])|ETIMEDOUT|ECONNRESET|EAI_AGAIN' "$log"; then
+		if [ "$try" -ge 3 ] || ! grep -Eq 'RequestError|HTTPError: Response code (429|5[0-9][0-9])|ETIMEDOUT|ECONNRESET|EAI_AGAIN|TLS handshake timeout|toomanyrequests|i/o timeout' "$log"; then
 			exit "$code"
 		fi
 		wait="${waits[$((try - 1))]:-60}"

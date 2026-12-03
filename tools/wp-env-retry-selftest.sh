@@ -2,7 +2,7 @@
 # tools/wp-env.sh's start, with a stand-in for wp-env (CBUILD_WP_ENV_COMMAND) and no wait (CBUILD_WP_ENV_WAITS), in a
 # copy of the script and its configs so no override file is written into this checkout.
 # The retry of a start that fails on a download (#179, D-565):
-# - under CI, a 429 or a timeout is tried again, up to three tries in all, and a start that then succeeds succeeds;
+# - under CI, a 429 or a timeout, wordpress.org's or Docker Hub's (D-1479), is tried again, up to three tries in all, and a start that then succeeds succeeds;
 # - three download failures fail;
 # - a failure that is no download's (our own) is not tried again;
 # - outside CI nothing is tried again.
@@ -75,6 +75,9 @@ check "a 429 is tried again, and the start then succeeds" '[ "$code" = 0 ] && [ 
 
 run timeout true '1 RequestError' "1 AggregateError [ETIMEDOUT]: connect" '0 Done!'
 check "a timeout is tried again, up to the third try" '[ "$code" = 0 ] && [ "$runs" = 3 ]'
+
+run pull true '1 Error response from daemon: failed to resolve reference "docker.io/library/mariadb:lts": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout' '0 Done!'
+check "an image pull that times out at Docker Hub is tried again (D-1479)" '[ "$code" = 0 ] && [ "$runs" = 2 ]'
 
 run thrice true '1 HTTPError: Response code 503 (Service Unavailable)' '1 HTTPError: Response code 502 (Bad Gateway)' '1 RequestError' '0 Done!'
 check "three download failures fail, with no fourth try" '[ "$code" != 0 ] && [ "$runs" = 3 ]'
