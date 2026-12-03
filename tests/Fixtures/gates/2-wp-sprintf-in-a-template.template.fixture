@@ -1,0 +1,4 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+?>
+<p><?php echo esc_html( wp_sprintf( '%l', $parts ) ); ?></p>

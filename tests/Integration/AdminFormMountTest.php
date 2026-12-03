@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
+use CreativeBranding\SkateboardBuilder\Admin\Form\TableMount;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -71,7 +72,7 @@ final class AdminFormMountTest extends IntegrationTestCase {
 				)
 			);
 		$server = '<table class="widefat"><tr><td>Katie</td></tr></table>';
-		$html   = Mount::table( $table ) . $server . Mount::close();
+		$html   = TableMount::open( $table ) . $server . Mount::close();
 
 		$dom = new DOMDocument();
 		self::assertTrue( $dom->loadHTML( '<!doctype html><html><body>' . $html . '</body></html>', LIBXML_NOERROR ) );

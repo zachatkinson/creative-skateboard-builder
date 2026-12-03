@@ -116,8 +116,7 @@ final class TabForm {
 			->editedBy(
 				RowEdits::of()
 					->words( '', '', '', '' )
-					/* translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are. */
-					->fixed( __( '%1$s is now source %2$d of %3$d.', 'creative-skateboard-builder' ) )
+					->fixed( /* translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are. */ __( '%1$s is now source %2$d of %3$d.', 'creative-skateboard-builder' ) )
 			)
 			->listed( array_map( static fn( string $name ): array => array( 'source' => $name ), $order ) );
 		return Field::rows( $rows, Controls::ORDER, __( 'Which source wins', 'creative-skateboard-builder' ) )

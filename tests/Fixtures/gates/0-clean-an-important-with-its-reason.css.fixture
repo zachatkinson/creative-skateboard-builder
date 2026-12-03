@@ -1,0 +1,6 @@
+/* A comment that says !important is not one. */
+.cbuild-kit p.form-field {
+	/* WooCommerce pads the field with an !important of its own (assets/css/admin.css). */
+	padding: 6px 12px !important;
+	width: 100% !important; /* Select2 sets the width in its style attribute. */
+}

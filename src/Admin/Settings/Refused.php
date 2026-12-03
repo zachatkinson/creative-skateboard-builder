@@ -123,8 +123,7 @@ final readonly class Refused {
 			foreach ( $words as $said ) {
 				$mapping[] = 0 === $line
 					? $said
-					/* translators: 1: the line's number in the attribute mapping, 2: what is wrong with it. */
-					: sprintf( __( 'Line %1$d: %2$s', 'creative-skateboard-builder' ), $line, $said );
+					: sprintf( /* translators: 1: the line's number in the attribute mapping, 2: what is wrong with it. */ __( 'Line %1$d: %2$s', 'creative-skateboard-builder' ), $line, $said );
 			}
 		}
 		if ( array() !== $mapping ) {

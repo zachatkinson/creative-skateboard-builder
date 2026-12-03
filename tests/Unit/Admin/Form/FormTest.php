@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\FieldId;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
@@ -99,7 +100,13 @@ final class FormTest extends TestCase {
 		yield 'an id that starts as a slug and goes on as none' => array( static fn() => Field::of( 'lead-days', 'x', 'X', 'text' ), 'lead-days' );
 		yield 'an empty input name' => array( static fn() => Field::of( 'x', '', 'X', 'text' ), 'name' );
 		yield 'an empty label' => array( static fn() => Field::of( 'x', 'x', ' ', 'text' ), 'label' );
-		yield 'a type DataForm has not' => array( static fn() => Field::of( 'x', 'x', 'X', 'colour' ), 'type' );
+		yield 'a drawn part with an id that is no slug' => array( static fn() => Field::drawn( 'Fit', 'X', 'fit-control' ), 'Fit' );
+		yield 'a drawn part with no label' => array( static fn() => Field::drawn( 'fit', ' ', 'fit-control' ), 'label' );
+		yield 'words with an id that is no slug' => array( static fn() => Field::says( 'Says', 'X', 'Words.' ), 'Says' );
+		yield 'words with no label' => array( static fn() => Field::says( 'says', '', 'Words.' ), 'label' );
+		yield 'a list with no input name' => array( static fn() => Field::rows( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), '', 'Guide' ), 'name' );
+		yield 'a list with no label' => array( static fn() => Field::rows( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), 'g', '' ), 'label' );
+		yield 'a type DataForm has not' =>array( static fn() => Field::of( 'x', 'x', 'X', 'colour' ), 'type' );
 		yield 'a control DataForm has not' => array( static fn() => Field::of( 'x', 'x', 'X', 'text' )->control( 'slider' ), 'control' );
 		yield 'a minimum over the maximum' => array( static fn() => Field::of( 'x', 'x', 'X', 'integer' )->rules( min: 5, max: 4 ), 'min' );
 		yield 'a card with no fields' => array( static fn() => Card::of( 'c', 'C', array() ), 'field' );
@@ -119,6 +126,21 @@ final class FormTest extends TestCase {
 			static fn() => Form::of( 'f', array( Field::of( 'a', 'a', 'A', 'text' )->visibleWhen( 'z', array( '1' ) ) ), array() ),
 			'z',
 		);
+	}
+
+	/**
+	 * One rule says what a field's, a list's column's or a range's id may be, and the field, the table and the list each
+	 * ask it, with no field made only to check an id (the cohesion review's C-60).
+	 */
+	public function test_one_rule_says_which_ids_a_field_a_column_or_a_range_may_take(): void {
+		foreach ( array( 'a', 'lead_days', 'x2' ) as $slug ) {
+			self::assertTrue( FieldId::is( $slug ), $slug );
+		}
+		foreach ( array( '', 'Lead', 'lead-days', '2x', '_x', 'lead days', "lead\n" ) as $other ) {
+			self::assertFalse( FieldId::is( $other ), $other );
+		}
+		self::assertSame( 'says', Field::says( 'says', 'Says', 'Words.' )->id );
+		self::assertSame( '', Field::says( 'says', 'Says', 'Words.' )->name );
 	}
 
 	/**

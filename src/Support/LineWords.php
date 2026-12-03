@@ -32,7 +32,7 @@ final class LineWords {
 	 * @param string $name  The part's name, which may be a link.
 	 */
 	public static function named( string $label, string $name ): string {
-		/* translators: 1: a slot's label, such as Deck; 2: the product's name, which may be a link. */
+		/* translators: 1: a slot's label, such as Deck. 2: the part's name. */
 		return sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, $name );
 	}
 

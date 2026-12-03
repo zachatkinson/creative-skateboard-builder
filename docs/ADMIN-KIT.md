@@ -121,7 +121,7 @@ The kit draws a list as a DataViews table with each column, and nothing else: no
 
 ## A table of records
 
-What a screen lists and nobody edits in place, such as an import's changes or the Catalogue check's findings, is a `Table` (D-630). The screen prints its own table between `Mount::table( $table )` and `Mount::close()` (D-1229), which is the page with no script; the script draws a DataViews table of the same rows in front of it and hides the server's.
+What a screen lists and nobody edits in place, such as an import's changes or the Catalogue check's findings, is a `Table` (D-630). The screen prints its own table between `TableMount::open( $table )` and `Mount::close()` (D-1229, D-1503), which is the page with no script; the script draws a DataViews table of the same rows in front of it and hides the server's.
 
 ```php
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
@@ -133,7 +133,7 @@ $table = Table::of( 'cbuild-changes', __( 'What would change', 'creative-skatebo
     ->paged( 50 )
     ->listed( $rows ); // Each row an `id` and a value for each column; listed last.
 
-echo Mount::table( $table );
+echo TableMount::open( $table );
 // The server's own table, and its "And N more." where it cuts the rows.
 echo Mount::close();
 ```
@@ -171,7 +171,7 @@ Every table the kit draws, a list's among them, wraps its cells, titles and head
 ## Budgets and checks
 
 - **Budgets:** what a screen's page downloads as it loads, the shared script and the screen's own added together, is held to 170 kB with Brotli (`tools/budget.mjs`, D-681), and each of them, and each part loaded later, to the same line on its own; the kit's stylesheet to the stylesheets' 10 kB. The budget prints each page with every part it can load later as well, measured and not held.
-- **The shared script:** `tools/admin-chunks.cjs` names the six screens' entries; webpack puts each module all of them hold in `build/admin/kit.js`, beside `kit.css`, and leaves a module only some hold in each of theirs. A new screen is a line there, in `webpack.config.js`' entries and in `Assets::SCREENS`.
+- **The shared script:** `tools/admin-chunks.cjs` names the six screens' entries; webpack puts each module all of them hold in `build/admin/kit.js`, beside `kit.css`, and leaves a module only some hold in each of theirs. A new screen is a line there, in `webpack.config.js`' entries and in `KitAssets::SCREENS`.
 - **Parts loaded once drawn:** DataViews' date controls, its layouts but the table, and a filter's search are chunks of their own (`build/admin/kit-dates.js`, `kit-layouts.js`, `kit-search.js`), loaded the first time a screen draws one (`tools/admin-chunks.cjs`, D-680). A screen needs nothing for it: they load from the screen's own script. A new part to defer is a line in `LATER`, and `tests/js/admin-chunks.test.ts` checks that DataViews still imports it where it is stood in.
 - **Private APIs:** `npm run private-apis` (in `npm run check`) fails if a bundled package reaches a private WordPress API beyond `@wordpress/ui`'s one fallback.
 - **The kit's own page:** `tests/e2e/admin-kit.spec.ts` runs the whole contract on a fixture page of its own.

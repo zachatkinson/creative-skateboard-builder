@@ -127,6 +127,7 @@ final class RowsTest extends TestCase {
 		yield 'a range from a column to itself' => array( static fn(): Rows => self::guide()->range( 'widths', 'Widths', 'to', 'to', 'Reversed.', self::spans() ), 'from one column to another' );
 		yield 'a range named as a column' => array( static fn(): Rows => self::guide()->range( 'size', 'Widths', 'from', 'to', 'Reversed.', self::spans() ), 'the id of a column' );
 		yield 'a range with an id that is no slug' => array( static fn(): Rows => self::guide()->range( 'Deck range', 'Widths', 'from', 'to', 'Reversed.', self::spans() ), 'is not' );
+		yield 'a range with no label' => array( static fn(): Rows => self::guide()->range( 'widths', ' ', 'from', 'to', 'Reversed.', self::spans() ), 'with a label' );
 		yield 'a range of a column carried' => array( static fn(): Rows => self::guide()->carries( array( 'to' ) )->range( 'widths', 'Widths', 'from', 'to', 'Reversed.', self::spans() ), 'carried' );
 		yield 'a column carried that a range shows' => array( static fn(): Rows => self::guide()->range( 'widths', 'Widths', 'from', 'to', 'Reversed.', self::spans() )->carries( array( 'from' ) ), 'carried' );
 		yield 'a column carried that a range ends on' => array( static fn(): Rows => self::guide()->range( 'widths', 'Widths', 'from', 'to', 'Reversed.', self::spans() )->carries( array( 'to' ) ), 'carried' );

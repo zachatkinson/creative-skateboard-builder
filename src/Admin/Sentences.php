@@ -210,10 +210,8 @@ final class Sentences {
 			/* translators: 1: a field's name. 2: a product's name. 3: a slot's label. */
 			Codes::NOT_IN_SLOT => sprintf( __( '%1$s: %2$s is not a part the %3$s slot takes, or it cannot be bought now.', 'creative-skateboard-builder' ), $field, $part, $slot ),
 			Codes::BLOCKED => MessageCode::SpecMissing->value === ( $values['message'] ?? '' )
-				/* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. */
-				? sprintf( __( '%1$s: %2$s lacks a spec that the rule "%3$s" reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $rule )
-				/* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. 4: a preset's name. */
-				: sprintf( __( '%1$s: %2$s does not fit the other parts of "%4$s". The rule "%3$s" does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $rule, $preset ),
+				? sprintf( /* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. */ __( '%1$s: %2$s lacks a spec that the rule "%3$s" reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $rule )
+				: sprintf( /* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. 4: a preset's name. */ __( '%1$s: %2$s does not fit the other parts of "%4$s". The rule "%3$s" does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $rule, $preset ),
 			/* translators: %s: a field's name. */
 			DocumentError::WrongType->value => sprintf( __( '%s: this is not a value the field takes.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a section's name. */

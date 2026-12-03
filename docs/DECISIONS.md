@@ -546,6 +546,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-513 · In French a smart swap is a remplacement, not an échange](#d-513--in-french-a-smart-swap-is-a-remplacement-not-an-échange--2026-11-26)
 - [D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView](#d-1143--a-part-with-no-name-is-said-by-sentences-of-its-own-and-the-change-panels-words-have-one-home-in-changesview--2026-12-02)
 - [D-1321 · A measure typed with the unit's sign the admin shows reads as its unit](#d-1321--a-measure-typed-with-the-units-sign-the-admin-shows-reads-as-its-unit--2026-12-03)
+- [D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate](#d-1500--each-meaning-of-a-string-carries-one-translators-comment-and-make-pots-translators-warnings-fail-a-gate--2026-12-03)
 
 ### Performance
 
@@ -672,6 +673,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-519 · The test themes get fixed menus and widget areas, and the visual run starts on a reset site](#d-519--the-test-themes-get-fixed-menus-and-widget-areas-and-the-visual-run-starts-on-a-reset-site--2026-11-27)
 - [D-527 · The axe states test brings a control cut by the stacked bar or stage into view before each check](#d-527--the-axe-states-test-brings-a-control-cut-by-the-stacked-bar-or-stage-into-view-before-each-check--2026-11-27)
 - [D-529 · The 3D tests' walk to the cart waits for what each press promises](#d-529--the-3d-tests-walk-to-the-cart-waits-for-what-each-press-promises--2026-11-27)
+- [D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it](#d-1501--each-important-in-the-plugins-stylesheets-carries-its-reason-beside-it-and-gate-34-holds-it--2026-12-03)
+- [D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there](#d-1502--gate-31-reads-the-living-documents-the-paths-and-the-plugins-members-they-cite-are-there--2026-12-03)
+- [D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0](#d-1503--a-tables-mount-opens-through-tablemount-as-the-admins-templates-call-it-by-name-and-mount-shipped-in-160--2026-12-03)
 
 ### Releases and the repository
 
@@ -14361,5 +14365,72 @@ No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only
 **Context.** D-1351 moved two option names to `Support\StoredNames`, which `uninstall.php` loads itself below the floors (D-043), and wrote its constants typed (`public const string`), syntax from PHP 8.3. On PHP 7.4 the uninstall then died on a parse error: the zip lifecycle's "uninstall it on PHP 7.4, below the floor" failed on both legs of run 47112172331 (ec602778), "Error: There has been a critical error on this website", and `php -l src/Support/StoredNames.php` fails on `php:7.4-cli`. CI's 7.4 parse step listed its files by hand and never had StoredNames.
 
 **Decision.** StoredNames' constants are untyped, as `Options`' are. CI's 7.4 step lints every `src/` file `uninstall.php` requires, read from `uninstall.php` itself, so a class added there is checked with no second list to keep. Any class `uninstall.php` loads stays parseable on PHP 7.4: no typed constants, enums, readonly, or other syntax newer than 7.4.
+
+**Status:** Accepted.
+
+### D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate · 2026-12-03
+
+**Context.** The 1.6.0 audit's S10-3 (X-1). `wp i18n make-pot` gave 41 warnings: strings with placeholders whose `translators:` comment it could not see, and msgids carrying different comments in different places. 20 were in the admin, the cart, WP-CLI, the order and `Support`. A comment it can't see stands on its own line before a ternary's `? sprintf(` or `: sprintf(`, or before a chained `->fixed(` or `->ordered(`, so it belongs to the branch or the call and not to the gettext call.
+
+**Decision.**
+
+- Each such comment moves inside the call, just before `__()`, `_n()` or `_x()`, where make-pot reads it.
+- Where one msgid means different things, each meaning gets its own context. `%1$s: %2$s` for a field's or a spec's label and why it was refused (`Form\Labelled`, `SpecTables\ChartWords`) is `_x( …, 'a label and why it was refused' )` with one comment. `%1$s, %2$s` for a rule and one of its settings (`BuildTab\Refusals`) is `_x( …, 'a rule and one of its settings' )`. French gets both entries.
+- Where one msgid means one thing, its places share one comment. `Support\LineWords` and `Order\WorkshopWords` say "1: a slot's label, such as Deck. 2: the part's name." `Cli\SpecsCommand` says what `templates/admin/import.php` says, "%s: a number of parts."
+- `"%s"`, a preset's name in quotes (`BuildTab\Slots`), stays a msgid. French quotes with « », so the quotes need translating, and make-pot's "without translatable content" is not a translators warning.
+- `tools/i18n-translators.sh` reads make-pot's output and fails on either translators warning. `tools/i18n-translators-selftest.sh` runs in `composer gates`. It is turned on in `composer i18n:check` once the front's strings are done (the front's and the templates' 21 warnings are with the lead).
+
+**Why:** a translator reading a placeholder with no comment guesses what fills it, and a msgid with two comments shows them only one meaning. A context costs one `.po` entry. A shared comment costs nothing.
+
+**Tests.** Red: `tools/i18n-translators.sh` on make-pot's output at 1d84d0cd listed 20 strings in these folders, among them `Slot: %s` (`Slots.php:97`) and `%1$s: %2$s` with 6 comments (`Labelled.php:37`). After the change it lists none of them. The self-test fails a missing comment from a file and from standard input, and different comments. It passes a string without translatable content and clean output. Deliberate break: without the different-comments pattern, the self-test failed "one msgid with different comments fails".
+
+**Status:** Accepted.
+
+### D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it · 2026-12-03
+
+**Context.** The 1.6.0 audit's AUDIT.md section 2 asks that each `!important` say which rule it outweighs. L2-29 moved the Build tab's two into `assets/src/inline/admin-build-tab.css`, each under a block comment on its rule, a few lines from the declaration. The builder's stylesheet has none.
+
+**Decision.** The reason sits on the declaration's line or the line before, so it can't drift from the declaration it explains. Gate 34 reads every `.css` and `.scss` under `assets/src` and refuses an `!important` with no comment on its line, and no comment line ending or standing just before it. A comment's own mention of `!important` is not one. The Build tab's padding and width now carry their reasons on the line before, with their decisions (D-136, D-387). AUDIT.md section 2 points at the stylesheet and names the gate. The two `!important` rules printed from PHP strings, `PageHooks` and `SavedBuildHooks`, are front's code, and the gate does not read PHP.
+
+**Why:** a reason a few lines away is a reason that can be left behind when a declaration moves. A gate on the line before is a grep a reviewer can trust.
+
+**Tests.** Red: gate 34 on the tree said `assets/src/inline/admin-build-tab.css:35: padding: 6px 12px !important;` and `:68: width: 100% !important;`. The self-test rejects a declaration with no comment, and an `.scss` rule under a block comment that ends before its selector. It passes the reason on the same line and on the line before, and a comment that says `!important`. Deliberate break: without the same-line check, the clean snippet was rejected.
+
+**Status:** Accepted.
+
+### D-1502 · Gate 31 reads the living documents: the paths and the plugin's members they cite are there · 2026-12-03
+
+**Context.** Gate 31 (D-1252) held SECURITY.md's citations alone. The other documents a reader acts on also cite paths and members, and the splits of this milestone moved many of them. A scan found three that no longer led anywhere: `Assets::SCREENS` in ADMIN-KIT.md (the class is `KitAssets`), `StartButton::FOLLOW` in AUDIT.md (the script is `Inline::START_FOLLOW`), and `ChangePlanner::closest()` in SPEC-CONFIGURATOR.md (moved to `ClosestPart`).
+
+**Decision.**
+
+- **What it reads.** Gate 31 now also reads `CLAUDE.md`, `README.md`, `readme.txt` and `docs/*.md`. It leaves out the history: `docs/DECISIONS.md` and `docs/AUDIT-*.md`. `CHANGELOG.md`, `docs/reviews/`, `docs/research/` and `changelog.d/` are not on its list either. A history says what was, and a citation there is right when it was written.
+- **Paths.** Each path in backticks or a link that starts with `src/`, `assets/src/`, `tools/`, `templates/` or `tests/` must lead to a tracked file or folder. A trailing `:line` is dropped. A path with a placeholder or a pattern in it (`<name>`, `*`) names many and is left alone.
+- **Members.** Each `` `Class::member` `` whose class the plugin declares must name a method it declares, or a constant or an enum case it has. The class is found by its namespace, `CreativeBranding\SkateboardBuilder` or none, as a file under `src/`, or by its bare name. A name in capitals, or one the class holds as a constant, is a constant. `::class` and properties are left alone.
+- **A moved class.** A class cited with a namespace where none is, while a class of that name is elsewhere in `src/`, is reported.
+- **Not the plugin's.** A class the plugin doesn't declare, such as WooCommerce's, WordPress's or a browser's, is left alone. So is a line number: these documents may point at a line of WordPress's own source.
+- **The fixes.** The three citations now name `KitAssets::SCREENS`, `Inline::START_FOLLOW` and "a `closest()` of `ChangePlanner`'s own".
+- **The code.** The scanner is `tools/gate-security-cites.php`'s `cbuild_cites_living()`, given the documents after `--living`. SECURITY.md keeps its stricter rules.
+
+**Why:** a document that sends a reader to a method that is gone costs them the search, and the audit already found 16 such in SECURITY.md alone.
+
+**Tests.** Red: on the tree, the scan printed `docs/ADMIN-KIT.md:174: Assets declares no SCREENS`, `docs/AUDIT.md:115: StartButton declares no FOLLOW` and `docs/SPEC-CONFIGURATOR.md:185: ChangePlanner declares no closest()`. With gate 31 as it was, the self-test said "gate 31 did not reject" each of `31-a-path-gone`, `31-a-method-gone`, `31-a-constant-gone` and `31-a-class-moved`. The clean snippets pass two things. The first is the plugin's own path, folder, method (bare and namespaced) and constant, beside WooCommerce's, a browser's, `::class`, a placeholder path and a WordPress `file:line`. The second is the same gone citations in DECISIONS.md. Deliberate break: with `cbuild_cites_living()` returning at once, the four were not rejected.
+
+**Status:** Accepted.
+
+### D-1503 · A table's mount opens through TableMount, as the admin's templates call it by name and Mount shipped in 1.6.0 · 2026-12-03
+
+**Context.** The gate audit found that `templates/admin/check.php` and `templates/admin/import-list.php` call `Admin\Form\Mount::table()`. That static method is new in 1.7.0 (D-1229), and 1.6.0's `Mount` has only `close()`, `controlId()`, `menu()`, `open()` and `words()`. A request that began on 1.6.0, with 1.6.0's `Mount` loaded, can include 1.7.0's template after the update swaps the files, and the call then stops the page. This is the break D-1351 guards against in `src/`, but `PreviousMembersTest` doesn't read the templates.
+
+**Decision.**
+
+- `Admin\Form\TableMount::open( Table )` starts a table's mount. `Mount::close()` still ends it, since 1.6.0 had it.
+- The box both mounts share is `Admin\Form\MountShell::open()`, which was `Mount`'s private `shell()`.
+- `Mount` loses `table()` and `shell()` and gains nothing.
+- Both templates, `AdminFormMountTest`, ADMIN-KIT.md and SECURITY.md name `TableMount::open()`.
+
+**Why:** a member a template reaches by name is reached as surely as one a class reaches, and the fix is the one D-1351 sets: new behaviour goes on a new class.
+
+**Tests.** Red: `TemplateMembersTest::test_no_admin_template_calls_a_static_member_the_previous_releases_class_lacks` failed with `check.php reaches Admin\Form\Mount::table()` and `import-list.php reaches Admin\Form\Mount::table()`. The test reads the admin's templates. Read over every template, it also reports `templates/builder/step.php reaching Front\BuildLink::WIDTH`, which is the front's, so PreviousMembersTest's reading of `templates/` is the gate agent's. Deliberate break: `check.php` calling `Mount::table()` again made the test fail on it.
 
 **Status:** Accepted.

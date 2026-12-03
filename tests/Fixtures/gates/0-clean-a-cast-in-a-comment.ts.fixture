@@ -1,0 +1,2 @@
+// The cast below is in a comment: value as unknown as string.
+export const one = 1;

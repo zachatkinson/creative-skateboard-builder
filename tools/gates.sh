@@ -3,6 +3,7 @@
 #   1. SQL outside src/Repository/ and src/Install/, and SQL built from strings anywhere.
 #   2. Banned functions.
 #   3. Any reading of the time outside Adapter\SystemClock (times go through Port\Clock, in UTC).
+#   Gates 1, 2 and 3 read templates/ as well as the code (S8-4).
 #   4. A file without declare( strict_types=1 ).
 #   5. An outbound request anywhere but Updates\HttpManifestSource (and the package download in Updates\Updater).
 #   6. WordPress or WooCommerce in src/Domain.
@@ -27,8 +28,11 @@
 #      no longer than it lists (D-895, D-1062).
 #  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
 #  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
-#  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252).
+#  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252); in
+#      CLAUDE.md, the readmes and docs/ but the history, a path, method or constant of the plugin's that is not (D-1502).
 #  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
+#  33. A cast through unknown in the plugin's TypeScript (S5-3).
+#  34. An !important in the plugin's stylesheets without its reason in a comment beside it (D-1501).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -39,10 +43,13 @@ cd "${CBUILD_GATES_ROOT:-$tools/..}"
 status=0
 main=creative-skateboard-builder.php
 php_files=(src "$main" uninstall.php)
+# Gates 1 to 3 read the templates too: a template runs PHP as a class does (S8-4). A comment there can follow `<?php`.
+gate_files=(src templates "$main" uninstall.php)
+comment='^[^:]+:[0-9]+:\s*(<\?php\s+)?(\*|//|#)'
 
 # 1. The database outside src/Repository/ and src/Install/: $wpdb by either name (Support\Tables reads its prefix and
 # nothing else), and wpdb's reading methods on any variable, so an alias does not slip by.
-hits="$(grep -rnE '\$wpdb|\$GLOBALS\[\s*.wpdb.\s*\]|->(get_results|get_row|get_var|get_col)\(' "${php_files[@]}" --include='*.php' | grep -vE '^src/(Repository|Install)/' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Support/Tables\.php:[0-9]+:\s*(global \$wpdb;|return \$wpdb->prefix )' || true)"
+hits="$(grep -rnE '\$wpdb|\$GLOBALS\[\s*.wpdb.\s*\]|->(get_results|get_row|get_var|get_col)\(' "${gate_files[@]}" --include='*.php' | grep -vE '^src/(Repository|Install)/' | grep -vE "$comment" | grep -vE '^src/Support/Tables\.php:[0-9]+:\s*(global \$wpdb;|return \$wpdb->prefix )' || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 1: direct SQL outside src/Repository/ and src/Install/:"; echo "$hits"; status=1
 fi
@@ -55,7 +62,7 @@ fi
 
 # 1c. The database's clock in a statement: times come from Port\Clock and are bound as values. Matched in capitals, as
 # SQL is written here.
-hits="$(grep -rnE '(^|[^A-Za-z_])(NOW|CURDATE|CURTIME|SYSDATE|UTC_TIMESTAMP|UTC_DATE|UTC_TIME|UNIX_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP)\s*\(\s*\)|(^|[^A-Za-z_])CURRENT_(TIMESTAMP|DATE|TIME)([^A-Za-z_]|$)' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+hits="$(grep -rnE '(^|[^A-Za-z_])(NOW|CURDATE|CURTIME|SYSDATE|UTC_TIMESTAMP|UTC_DATE|UTC_TIME|UNIX_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP)\s*\(\s*\)|(^|[^A-Za-z_])CURRENT_(TIMESTAMP|DATE|TIME)([^A-Za-z_]|$)' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 1c: the database's clock in SQL; bind a time from Port\\Clock:"; echo "$hits"; status=1
 fi
@@ -63,7 +70,7 @@ fi
 # 2. Banned functions. Flushing the whole object cache, or its run-time copy, empties every other plugin's entries with
 # the builder's: the builder changes a key, or flushes its own group where the cache can (D-066). A list is joined by
 # Front\Words::joined() in the plugin's own words; wp_sprintf()'s %l takes WordPress's translation of them (D-460).
-hits="$(grep -rnE '(^|[^a-zA-Z_>$])(eval|extract|unserialize|maybe_unserialize|query_posts|create_function|base64_decode|exec|shell_exec|system|passthru|popen|proc_open|var_dump|print_r|var_export|error_log|wp_cache_flush|wp_cache_flush_runtime|wp_sprintf|wp_sprintf_l)\s*\(' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+hits="$(grep -rnE '(^|[^a-zA-Z_>$])(eval|extract|unserialize|maybe_unserialize|query_posts|create_function|base64_decode|exec|shell_exec|system|passthru|popen|proc_open|var_dump|print_r|var_export|error_log|wp_cache_flush|wp_cache_flush_runtime|wp_sprintf|wp_sprintf_l)\s*\(' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 2: banned function:"; echo "$hits"; status=1
 fi
@@ -72,7 +79,7 @@ fi
 # now (wp_date(), date_i18n(), human_time_diff()), the request's start time, and a date object made from "now", which
 # is what a bare constructor gives. Admin\SiteTime's one wp_date(), on the Clock's moment it is given, writes it in
 # the site's formats and reads no time (D-653).
-hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
+hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
 if [ -n "$hits" ]; then
 	echo "Gate 3: a clock call outside Adapter\\SystemClock; use Port\\Clock:"; echo "$hits"; status=1
 fi
@@ -398,19 +405,30 @@ fi
 # release, so each cites a class, a method or a function, never a line, which drifts with the next commit above it;
 # and each path, Class::method() and `name()` in `path` it cites is still there (tools/gate-security-cites.php). In the
 # repository the files are git's; the self-test's tree, which is no repository, gives its own.
+# The living documents are read too: CLAUDE.md, the readmes and docs/*.md but the history (DECISIONS.md, the AUDIT-*
+# reports; CHANGELOG.md, docs/reviews/, docs/research/ and changelog.d/ are not among them). Each path under src/,
+# assets/src/, tools/, templates/ or tests/ they cite is there, and each `Class::member` of the plugin's own names a
+# method or a constant its class has (D-1502).
 security_docs=()
 for doc in SECURITY.md docs/SECURITY.md; do
 	if [ -f "$doc" ]; then security_docs+=( "$doc" ); fi
 done
-if [ "${#security_docs[@]}" -gt 0 ]; then
+living_docs=()
+for doc in CLAUDE.md README.md readme.txt docs/*.md; do
+	case "$doc" in
+		docs/DECISIONS.md | docs/AUDIT-*.md) ;;
+		*) if [ -f "$doc" ]; then living_docs+=( "$doc" ); fi ;;
+	esac
+done
+if [ "${#security_docs[@]}" -gt 0 ] || [ "${#living_docs[@]}" -gt 0 ]; then
 	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
 		cited_from="$(git ls-files)"
 	else
 		cited_from="$(find . -type f ! -path './.git/*' | sed 's|^\./||')"
 	fi
-	hits="$(php "$tools/gate-security-cites.php" "${security_docs[@]}" <<<"$cited_from")"
+	hits="$(php "$tools/gate-security-cites.php" ${security_docs[@]+"${security_docs[@]}"} --living ${living_docs[@]+"${living_docs[@]}"} <<<"$cited_from")"
 	if [ -n "$hits" ]; then
-		echo "Gate 31: SECURITY.md cites a line, or something that is no longer there; cite the class, method or function where it is now:"; echo "$hits"; status=1
+		echo "Gate 31: a document cites something that is no longer there, or SECURITY.md a line; cite the path, class, method or constant where it is now:"; echo "$hits"; status=1
 	fi
 fi
 
@@ -443,6 +461,33 @@ if [ -d tests ]; then
 				echo "Gate 32 skipped: GitHub could not be asked about${unasked}."
 			fi
 		fi
+	fi
+fi
+
+# 33. A cast through unknown in the plugin's TypeScript: a shape the code reads is described in its type, or the
+# state route's schema, so the compiler checks it (the 1.6.0 audit's S5-3). Comments are left out.
+if [ -d assets/src ]; then
+	hits="$(grep -rnE '\bas[[:space:]]+unknown[[:space:]]+as\b' assets/src --include='*.ts' --include='*.tsx' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//)' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 33: a cast through unknown; describe the shape in its type:"; echo "$hits"; status=1
+	fi
+fi
+
+# 34. An !important in the plugin's stylesheets without its reason in a comment on its line or the line before: each
+# one is against a rule nothing less outweighs, and says which (docs/AUDIT.md section 2, D-1501). A comment's own
+# mention of !important is not one.
+if [ -d assets/src ]; then
+	hits="$(find assets/src \( -name '*.css' -o -name '*.scss' \) -type f -print0 | sort -z | xargs -0 awk '
+		FNR == 1 { before = "" }
+		{
+			line = $0
+			if (line ~ /!important/ && line !~ /^[[:space:]]*(\/\*|\*|\/\/)/ && line !~ /\/\*|\/\// && before !~ /^[[:space:]]*(\/\*|\*|\/\/)|\*\/[[:space:]]*$/) {
+				print FILENAME ":" FNR ": " line
+			}
+			before = line
+		}' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 34: an !important without its reason in a comment on its line or the line before:"; echo "$hits"; status=1
 	fi
 fi
 

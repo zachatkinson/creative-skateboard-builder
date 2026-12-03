@@ -99,15 +99,7 @@ final class Field {
 	 * @throws InvalidArgumentException A description that cannot be drawn.
 	 */
 	public static function of( string $id, string $name, string $label, string $type ): self {
-		if ( 1 !== preg_match( '/^[a-z][a-z0-9_]*$/', $id ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'A field id is a slug; "%s" is not.', $id ) ) );
-		}
-		if ( '' === $name ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs an input name.', $id ) ) );
-		}
-		if ( '' === trim( $label ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs a label.', $id ) ) );
-		}
+		self::named( $id, $name, $label );
 		if ( ! in_array( $type, self::TYPES, true ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" has the type "%s", which DataForm has not.', $id, $type ) ) );
 		}
@@ -131,7 +123,8 @@ final class Field {
 		if ( '' === $control ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs the id of what the server drew.', $id ) ) );
 		}
-		$made          = new self( self::of( $id, $control, $label, 'text' )->id, '', $label, 'text' );
+		self::named( $id, $control, $label );
+		$made          = new self( $id, '', $label, 'text' );
 		$made->control = $control;
 		return $made->with( 'control', 'drawn' )->with( 'drawn', $control );
 	}
@@ -149,7 +142,8 @@ final class Field {
 	 * @throws InvalidArgumentException A description that cannot be drawn.
 	 */
 	public static function says( string $id, string $label, string $words ): self {
-		$made        = new self( self::of( $id, $id, $label, 'text' )->id, '', $label, 'text' );
+		self::named( $id, $id, $label );
+		$made        = new self( $id, '', $label, 'text' );
 		$made->value = $words;
 		return $made->with( 'readOnly', true );
 	}
@@ -169,7 +163,7 @@ final class Field {
 	 * @throws InvalidArgumentException A list that cannot be drawn.
 	 */
 	public static function rows( Rows $rows, string $name, string $label ): self {
-		self::of( $rows->id, $name, $label, 'text' );
+		self::named( $rows->id, $name, $label );
 		$made       = new self( $rows->id, $name, $label, RowsType::NAME );
 		$made->rows = $rows;
 		return $made;
@@ -373,6 +367,27 @@ final class Field {
 			'type'  => $this->type,
 			'value' => $this->value,
 		) + ( $this->rows?->toArray() ?? array() ) + $this->extra;
+	}
+
+	/**
+	 * Refuses a field whose id is no slug, or that has no input name or no label.
+	 *
+	 * @param string $id    Its id.
+	 * @param string $name  Its input name.
+	 * @param string $label Its label.
+	 *
+	 * @throws InvalidArgumentException A description that cannot be drawn.
+	 */
+	private static function named( string $id, string $name, string $label ): void {
+		if ( ! FieldId::is( $id ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'A field id is a slug; "%s" is not.', $id ) ) );
+		}
+		if ( '' === $name ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs an input name.', $id ) ) );
+		}
+		if ( '' === trim( $label ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs a label.', $id ) ) );
+		}
 	}
 
 	/**

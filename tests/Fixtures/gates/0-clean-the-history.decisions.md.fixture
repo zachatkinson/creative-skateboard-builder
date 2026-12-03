@@ -1,0 +1,3 @@
+# Decisions
+
+It was `Probe::gone()` in `src/Support/Gone.php`.

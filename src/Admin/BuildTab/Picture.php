@@ -97,8 +97,10 @@ final class Picture {
 			->editedBy(
 				RowEdits::of()
 					->words( '', '', __( 'No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save.', 'creative-skateboard-builder' ), '' )
-					/* translators: 1: a slot's label, such as Deck. 2: its new place among the picture's layers, from the bottom. 3: how many layers there are. */
-					->fixed( __( '%1$s is now layer %2$d of %3$d, from the bottom.', 'creative-skateboard-builder' ) )
+					->fixed(
+						/* translators: 1: a slot's label, such as Deck. 2: its new place among the picture's layers, from the bottom. 3: how many layers there are. */
+						__( '%1$s is now layer %2$d of %3$d, from the bottom.', 'creative-skateboard-builder' )
+					)
 			)
 			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) );
 		$fields = array(
@@ -113,8 +115,11 @@ final class Picture {
 				CardTitles::of( Codes::PICTURE ),
 				array() === $drawn['order']
 					? __( 'None yet', 'creative-skateboard-builder' )
-					/* translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks". */
-					: sprintf( __( 'From the bottom: %s', 'creative-skateboard-builder' ), Words::joined( array_map( static fn( string $slot ): string => $drawn['labels'][ $slot ], $drawn['order'] ) ) )
+					: sprintf(
+						/* translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks". */
+						__( 'From the bottom: %s', 'creative-skateboard-builder' ),
+						Words::joined( array_map( static fn( string $slot ): string => $drawn['labels'][ $slot ], $drawn['order'] ) )
+					)
 			),
 		);
 		return array(

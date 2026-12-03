@@ -203,7 +203,9 @@ final class Rows {
 	 * @throws InvalidArgumentException A range that cannot be drawn.
 	 */
 	public function range( string $id, string $label, string $from, string $to, string $message, array $words, string $separator = '.' ): self {
-		Field::of( $id, $id, $label, 'text' );
+		if ( ! FieldId::is( $id ) || '' === trim( $label ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" is not a slug with a label.', $id, $this->id ) ) );
+		}
 		if ( in_array( $id, $this->columns, true ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" has the id of a column.', $id, $this->id ) ) );
 		}

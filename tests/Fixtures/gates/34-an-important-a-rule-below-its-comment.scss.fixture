@@ -1,0 +1,8 @@
+/*
+ * A block comment, then a rule: the reason is not on the line before the declaration.
+ */
+.cbuild {
+	.cbuild-card {
+		width: 100% !important;
+	}
+}

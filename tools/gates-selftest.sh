@@ -15,10 +15,11 @@ for fixture in "$fixtures"/*.fixture; do
 	name="$(basename "$fixture" .fixture)"
 	gate="${name%%-*}"
 	root="$(mktemp -d)"
-	mkdir -p "$root/src/Support" "$root/languages"
+	mkdir -p "$root/src/Support" "$root/languages" "$root/templates"
 	printf '<?php\ndeclare( strict_types=1 );\n' > "$root/creative-skateboard-builder.php"
 	printf '<?php\ndeclare( strict_types=1 );\n' > "$root/uninstall.php"
 	case "$name" in
+		*.template) mkdir -p "$root/templates/admin"; cp "$fixture" "$root/templates/admin/probe.php" ;;
 		*.pot) cp "$fixture" "$root/languages/creative-skateboard-builder.pot" ;;
 		*.po) cp "$fixture" "$root/languages/creative-skateboard-builder-fr_CA.po" ;;
 		*.yml) mkdir -p "$root/.github/workflows"; cp "$fixture" "$root/.github/workflows/release.yml" ;;
@@ -31,13 +32,22 @@ for fixture in "$fixtures"/*.fixture; do
 		*.gitattributes) cp "$fixture" "$root/.gitattributes" ;;
 		*.distignore) cp "$fixture" "$root/.distignore" ;;
 		*.readme.txt) cp "$fixture" "$root/readme.txt" ;;
-		# SECURITY.md's walks, beside a class whose one method, held(), they may cite (gate 31).
-		*.SECURITY.md)
-			mkdir -p "$root/docs"; cp "$fixture" "$root/docs/SECURITY.md"
-			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
+		# SECURITY.md's walks, a living document or the decisions, beside a class whose one method, held(), and one
+		# constant, KEPT, they may cite (gate 31).
+		*.SECURITY.md | *.living.md | *.decisions.md)
+			mkdir -p "$root/docs"
+			case "$name" in
+				*.SECURITY.md) cp "$fixture" "$root/docs/SECURITY.md" ;;
+				*.living.md) cp "$fixture" "$root/docs/PROBE.md" ;;
+				*) cp "$fixture" "$root/docs/DECISIONS.md" ;;
+			esac
+			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic const KEPT = 1;\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
 			;;
 		*.sh) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/probe.sh" ;;
 		*.spec.ts) mkdir -p "$root/tests/e2e"; cp "$fixture" "$root/tests/e2e/probe.spec.ts" ;;
+		*.ts) mkdir -p "$root/assets/src/admin"; cp "$fixture" "$root/assets/src/admin/probe.ts" ;;
+		*.css) mkdir -p "$root/assets/src/inline"; cp "$fixture" "$root/assets/src/inline/probe.css" ;;
+		*.scss) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.scss" ;;
 		*) cp "$fixture" "$root/src/Support/Probe.php" ;;
 	esac
 	code=0

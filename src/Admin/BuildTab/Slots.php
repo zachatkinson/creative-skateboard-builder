@@ -93,8 +93,7 @@ final class Slots {
 			'id'     => $id,
 			// The empty row is the way to add a slot, so it says so, and stays last with no Move buttons (the walkthrough
 			// of M15, finding 15; D-774).
-			/* translators: %s: a slot's label, such as Trucks. */
-			'legend' => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : sprintf( __( 'Slot: %s', 'creative-skateboard-builder' ), '' === $label ? $key : $label ),
+			'legend' => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : sprintf( /* translators: %s: a slot's label, such as Trucks. */ __( 'Slot: %s', 'creative-skateboard-builder' ), '' === $label ? $key : $label ),
 			'moves'  => ! $new,
 			// Each slot is a closed card headed by its label and how many a build takes (the admin styling research's
 			// Should 5, D-1065).

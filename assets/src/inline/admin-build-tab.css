@@ -25,13 +25,14 @@
 	padding: 12px;
 }
 
-/*
- * `!important`: WooCommerce pads a panel's field as `padding:5px 20px 5px 162px!important`
- * (`.woocommerce_options_panel p.form-field`, assets/css/admin.css, 11.3.1), for the label's column this tab drops; only
- * another `!important` takes it back.
- */
 .cbuild-kit p.form-field {
 	margin: 0;
+
+	/*
+	 * `!important`: WooCommerce pads a panel's field as `padding:5px 20px 5px 162px!important`
+	 * (`.woocommerce_options_panel p.form-field`, assets/css/admin.css, 11.3.1), for the label's column this tab drops;
+	 * only another `!important` takes it back (D-136).
+	 */
 	padding: 6px 12px !important;
 }
 
@@ -59,12 +60,10 @@
 	box-sizing: border-box;
 }
 
-/*
- * The full width is for every field but a list that takes one option. `!important`: Select2 sets its box's width in
- * its style attribute, which no selector outranks.
- */
+/* The full width is for every field but a list that takes one option. */
 .cbuild-kit p.form-field .short:not(select:not([multiple])),
 .cbuild-kit p.form-field .select2-container {
+	/* `!important`: Select2 sets its box's width in its style attribute, which no selector outranks (D-387). */
 	width: 100% !important;
 }
 

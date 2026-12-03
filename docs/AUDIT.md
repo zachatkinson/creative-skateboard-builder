@@ -112,8 +112,8 @@ The commands are in `CLAUDE.md`. The fast gates run on every commit through `ver
 The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 
 - **SQL on WordPress's tables:** `ProductMetaRepository` reads `postmeta`, joined to `posts` for a variation's parent, to prime WooCommerce's own meta cache for several products at once (D-202). Gate 22 holds the list in `tools/core-tables-allowed.txt` (D-800).
-- **jQuery on the front end:** the Start button on a variable part's page follows WooCommerce's `found_variation` and `reset_data`, which jQuery alone sends (`StartButton::FOLLOW`, D-1202).
-- **`!important`:** four rules, each against a rule nothing less outweighs. The Build tab's field padding and full width, against WooCommerce's own `!important` and Select2's inline width (`BuildTab`, D-136, D-387); a kit's page widening a block column, whose width is an inline style (`PageHooks`, D-174); My builds' narrow rows, against WooCommerce's `shop_table_responsive` cells (`SavedBuildHooks`, D-528).
+- **jQuery on the front end:** the Start button on a variable part's page follows WooCommerce's `found_variation` and `reset_data`, which jQuery alone sends (`StartButton`, its script `Inline::START_FOLLOW`, D-1202).
+- **`!important`:** four rules, each against a rule nothing less outweighs. The Build tab's field padding and full width, against WooCommerce's own `!important` and Select2's inline width (`assets/src/inline/admin-build-tab.css`, D-136, D-387); a kit's page widening a block column, whose width is an inline style (`PageHooks`, D-174); My builds' narrow rows, against WooCommerce's `shop_table_responsive` cells (`SavedBuildHooks`, D-528). Each in a stylesheet under `assets/src` carries its reason in a comment on its line or the line before, and gate 34 refuses one that does not (D-1501). The two printed from PHP, `PageHooks` and `SavedBuildHooks`, are outside the gate.
 
 **Checked automatically:** PHPStan's banned calls, the grep gates, PHPCS (VIP rules), Plugin Check, and query counts in the integration tests (a page or route costs a fixed number of queries whatever the number of options).
 

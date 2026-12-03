@@ -78,10 +78,8 @@ final class Refusals {
 		if ( array() === $verdict->problems ) {
 			return array(
 				CartRefusal::KitNotFound === $verdict->refusal
-					/* translators: %s: a kit's name, such as Build a complete. */
-					? sprintf( __( '%s is no longer sold. Remove it from your cart to check out.', 'creative-skateboard-builder' ), $name )
-					/* translators: %s: a kit's name, such as Build a complete. */
-					: sprintf( __( '%s cannot be bought as it is now. Remove it from your cart to check out.', 'creative-skateboard-builder' ), $name ),
+					? sprintf( /* translators: %s: a kit's name, such as Build a complete. */ __( '%s is no longer sold. Remove it from your cart to check out.', 'creative-skateboard-builder' ), $name )
+					: sprintf( /* translators: %s: a kit's name, such as Build a complete. */ __( '%s cannot be bought as it is now. Remove it from your cart to check out.', 'creative-skateboard-builder' ), $name ),
 			);
 		}
 		/* translators: %s: a kit's name, such as Build a complete. */

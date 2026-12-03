@@ -36,8 +36,7 @@ final class OfferedWords {
 		}
 		$said = 0 === $offered
 			? __( 'None of the parts picked was kept out, so nothing changed.', 'creative-skateboard-builder' )
-			/* translators: %s: a number of parts. */
-			: sprintf( _n( '%s part is offered in the builder again.', '%s parts are offered in the builder again.', $offered, 'creative-skateboard-builder' ), number_format_i18n( $offered ) );
+			: sprintf( /* translators: %s: a number of parts. */ _n( '%s part is offered in the builder again.', '%s parts are offered in the builder again.', $offered, 'creative-skateboard-builder' ), number_format_i18n( $offered ) );
 		if ( $left > 0 ) {
 			$said .= ' ' . sprintf(
 				/* translators: 1: a number of parts, 2: the most parts one press offers, such as 100. */
