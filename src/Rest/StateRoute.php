@@ -118,18 +118,19 @@ final class StateRoute implements Hookable {
 	 * Where a failure the route did not expect is logged (1.7.0, S12-9): none in a copy an earlier release's container
 	 * built, which answers it all the same.
 	 *
-	 * @var Logger|null
+	 * @var (Closure(): Logger)|null
 	 */
-	private ?Logger $logger = null;
+	private ?Closure $logger = null;
 
 	/**
 	 * The same, logging a failure it did not expect (S12-9, D-1120). Only this release's container calls it (D-208).
+	 * The log is built when a failure first needs it, so the route builds nothing more at boot.
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Logger $logger The plugin's log.
+	 * @param Closure(): Logger $logger The plugin's log, when first asked for.
 	 */
-	public function withLogger( Logger $logger ): self {
+	public function withLogger( Closure $logger ): self {
 		$copy         = clone $this;
 		$copy->logger = $logger;
 		return $copy;
@@ -396,7 +397,7 @@ final class StateRoute implements Hookable {
 	 * @param Throwable $failure What failed.
 	 */
 	private function unavailable( int $kit, Throwable $failure ): WP_Error {
-		$this->logger?->hourly(
+		$this->logger?->__invoke()->hourly(
 			'route_' . $kit,
 			Logger::ERROR,
 			'The state route could not answer.',
