@@ -299,6 +299,7 @@ final class SavedBuildHooks implements Hookable {
 			'uuid' => $gone->uuid,
 			'name' => ( $this->view )()->name( $gone ),
 		);
+		$start   = array() === $rows ? ( $this->view )()->start() : null;
 		require CBUILD_PATH . 'templates/account/my-builds.php';
 	}
 

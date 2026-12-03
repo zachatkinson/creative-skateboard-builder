@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\Builder;
+use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
@@ -555,6 +556,28 @@ final class SavedBuildsPageTest extends CartTestCase {
 			remove_action( 'wp_enqueue_scripts', $dequeue, 100 );
 			$GLOBALS['wp_styles'] = $kept; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored.
 		}
+	}
+
+	/**
+	 * The 1.6.0 audit's S11-21: My builds with nothing saved says what to do next, with a link to the builder, the first
+	 * a visitor may see by menu order; with no such kit, it says so with no link.
+	 */
+	public function test_my_builds_with_none_saved_links_to_a_builder_a_visitor_may_see(): void {
+		wp_set_current_user( $this->ana );
+		$dom  = new \DOMXPath( self::html( $this->page() ) );
+		$link = $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]//a/@href' );
+		self::assertSame( 1, $link->length, 'one link in the empty state' );
+		self::assertSame( $this->service( BuilderAddress::class )->of( $this->kit ), html_entity_decode( (string) $link->item( 0 )?->nodeValue ) );
+
+		wp_update_post(
+			array(
+				'ID'          => $this->kit,
+				'post_status' => 'draft',
+			)
+		);
+		$dom = new \DOMXPath( self::html( $this->page() ) );
+		self::assertSame( 1, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]' )->length );
+		self::assertSame( 0, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]//a' )->length, 'no kit, no link' );
 	}
 
 	/**

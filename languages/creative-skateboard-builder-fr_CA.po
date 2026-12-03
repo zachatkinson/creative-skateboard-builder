@@ -6550,3 +6550,7 @@ msgstr "%1$s %2$s"
 msgctxt "a kit's line: its assembly, then Edit build"
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
+
+#: templates/account/my-builds.php:49
+msgid "Start a build"
+msgstr "Commencer un montage"
