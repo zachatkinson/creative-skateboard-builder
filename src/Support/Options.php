@@ -96,14 +96,6 @@ final class Options {
 	public const SETTINGS = 'cbuild_settings';
 
 	/**
-	 * The user option, on each site, that holds when the customer's saved builds were last erased, in UTC seconds, so
-	 * Undo can refuse a build deleted before (S9-1, D-1105). Forgotten once no copy kept for Undo can predate it.
-	 *
-	 * @since 1.7.0
-	 */
-	public const ERASED = 'cbuild_erased';
-
-	/**
 	 * Settings keys: which attribute feeds which spec, and which source wins where two disagree (D-026).
 	 *
 	 * @since 0.3.0
@@ -136,15 +128,6 @@ final class Options {
 	public const ORDER_CHILDREN = '_cbuild_children';
 	public const ORDER_SLOT     = '_cbuild_slot';
 	public const ORDER_SNAPSHOT = '_cbuild_snapshot';
-
-	/**
-	 * The kit's item's two lines for people, from 1.7.0 under keys that are codes and worded as they are shown: whether
-	 * the build is assembled (`yes` or `no`), and the build as placed. The order screen lists them, so they are not
-	 * among `orderItemKeys()`, which it hides; 1.6.0 and before wrote them under the words "Assembly" and "Build" in the
-	 * shop's language (S10-5, D-1177).
-	 */
-	public const ORDER_ASSEMBLY = '_cbuild_line_assembly';
-	public const ORDER_TOLD     = '_cbuild_line_build';
 
 	/**
 	 * What `_cbuild_role` holds: the kit's item, or a part's.
@@ -339,14 +322,6 @@ final class Options {
 	public const CHECK_FRESH = 'cbuild_check_fresh';
 
 	/**
-	 * Why the last composed picture could not be drawn, one of PictureFiles' reasons, until one is drawn (S12-2,
-	 * D-1108). Not autoloaded; it names no shopper.
-	 *
-	 * @since 1.7.0
-	 */
-	public const PICTURE_FAILED = 'cbuild_picture_failed';
-
-	/**
 	 * Every fixed-name option, per site.
 	 *
 	 * @since 0.1.0
@@ -354,7 +329,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, self::PICTURE_FAILED );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, StoredNames::PICTURE_FAILED );
 	}
 
 	/**
@@ -419,17 +394,6 @@ final class Options {
 			'layout'   => self::META_KIT_LAYOUT,
 			'settings' => self::META_KIT_SETTINGS,
 		);
-	}
-
-	/**
-	 * Every class docs/HOOKS.md promises a theme, in the cart and in the builder.
-	 *
-	 * @since 0.6.0
-	 *
-	 * @return list<string>
-	 */
-	public static function cssClasses(): array {
-		return ThemeClasses::all();
 	}
 
 	/**

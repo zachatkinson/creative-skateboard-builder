@@ -109,8 +109,9 @@ restore() {
 }
 trap restore EXIT
 
-# A PHP error naming the copy, counted in the site's debug log.
-errors() { wp eval '$log = WP_CONTENT_DIR . "/debug.log"; echo is_readable( $log ) ? preg_match_all( "#PHP (Fatal|Warning|Deprecated|Notice)[^\n]*cbuild-zip#", (string) file_get_contents( $log ) ) : 0;' | tail -n 1; }
+# A PHP error naming the copy, or a database error on one of the plugin's tables, counted in the site's debug log: a
+# queue runner the old release started keeps writing for up to 30 seconds after the update (D-378, D-1350).
+errors() { wp eval '$log = WP_CONTENT_DIR . "/debug.log"; echo is_readable( $log ) ? preg_match_all( "#PHP (Fatal|Warning|Deprecated|Notice)[^\n]*cbuild-zip|WordPress database error[^\n]*cbuild_#", (string) file_get_contents( $log ) ) : 0;' | tail -n 1; }
 
 # No queue runner in the middle of a batch. Action Scheduler's WP-CLI runner will not start while another batch holds a
 # claim, of any group, one being the limit (WooCommerce 11.3.1, packages/action-scheduler/classes/WP_CLI/
@@ -129,13 +130,15 @@ settle() {
 	done
 }
 # The plugin's jobs, run as the queue runs them, until none is left: with `due`, those due now; with `all`, the waiting
-# ones too, as the queue will run them once they are due (D-378). Each round waits for a runner in the middle of a batch,
-# then runs every action listed: `action list` gives five unless asked for every one (as_get_scheduled_actions(),
+# ones too, as the queue will run them once they are due (D-378), up to half a day on: the daily pruning of the
+# composed pictures, which a build added to the cart queues, queues its next run a day on each time it runs (S14-8,
+# D-1350). Each round waits for a runner in the middle of a batch, then runs every action listed: `action list` gives five unless asked for every one (as_get_scheduled_actions(),
 # packages/action-scheduler/functions.php:433), and a job can queue the next (D-427).
 jobs() {
 	local ids='' round=0
 	local when=()
-	[ "$1" = all ] || when=(--date=now --date_compare='<=')
+	when=(--date=now --date_compare='<=')
+	[ "$1" = all ] && when=(--date='+12 hours' --date_compare='<=')
 	while :; do
 		settle
 		ids="$(wp action-scheduler action list --group="$slug" --status=pending ${when[@]+"${when[@]}"} --per_page=-1 --field=id --format=ids | tail -n 1)"
@@ -177,7 +180,7 @@ case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
 # The list names the WooCommerce methods the old release calls, so it is the newest pair's: on the oldest
 # (.wp-env.override.json, npm run env:oldest) WooCommerce 11.2 lacks 11.3's customs methods, and it is not checked (D-1023).
 if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
-	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt and tmp/upgrade/services.json to its services.json, and run the unit suite (D-880)"
+	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt and tmp/upgrade/services.json to its services.json, rebuild its constructions.json and members.json with php tools/upgrade/calls.php (D-1450, D-1351), and run the unit suite (D-880)"
 fi
 for kind in admin cron cli; do
 	wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
@@ -236,17 +239,22 @@ user="${saved#saved:}"; [ "$user" = none ] && user=0
 layer="$(wp eval-file "$here/tools/upgrade/seed.php" layer | tail -n 1)"
 case "$layer" in layer:*) ;; *) fail "the grip with a layer image was not made on $from: $layer" ;; esac
 layer="${layer#layer:}"; [ "$layer" = none ] && layer=0
+# A build placed through the old release's own cart and checkout, from 0.5.0 (S14-8, O7): the update must read the
+# order's build as the old release wrote it.
+placed="$(wp eval-file "$here/tools/upgrade/seed.php" placed | tail -n 1)"
+case "$placed" in placed:[0-9]*|placed:none) ;; *) fail "the build was not placed through $from's cart: $placed" ;; esac
+placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
 # The old release's jobs, not waited for: a runner a page request started may still be working through them when the
 # update comes, as on a shop, and the update must hold against it (D-378). WP-CLI's runner does nothing while it does.
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
-echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer"
+echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed"
 before="$(errors)"
 [ "$clean" = 1 ] || wp plugin deactivate "$copy" >/dev/null
 page="$(node tools/upgrade/upload.mjs "tmp/upgrade/$upload")"
 echo "$page" | grep -E 'updated successfully|critical error' | sed 's/^/   /' || true
 case "$page" in *"critical error"*) fail "the update page ended in a critical error" ;; esac
 case "$page" in *"Plugin updated successfully"*) ;; *) fail "the update page did not say the plugin was updated" ;; esac
-[ "$(errors)" = "$before" ] || fail "the update logged a PHP error naming the plugin ($before before, $(errors) after)"
+[ "$(errors)" = "$before" ] || fail "the update logged a PHP error naming the plugin or a database error on its tables ($before before, $(errors) after)"
 if [ "$clean" = 0 ]; then
 	wp plugin activate "$copy" >/dev/null
 	jobs due
@@ -262,7 +270,10 @@ echo "   version|status|schema: $state; no zip left in uploads."
 # few minutes on, past any runner the old release started (D-378), so every waiting job is run, as the queue will once
 # they are due, and only once the old release's runner has let go of its batch (D-427).
 jobs all
-read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user" "$layer" | tail -n 1)"
+read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user" "$layer" "$placed" | tail -n 1)"
+# The specs index keeps its source columns, for 1.8.0 to drop, and its rows (D-1344).
+index="$(wp eval 'global $wpdb; $t = $wpdb->prefix . "cbuild_specs"; echo implode( ",", $wpdb->get_col( "SHOW COLUMNS FROM $t" ) ), "|", (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );' | tail -n 1)"
+case "$index" in "part_id,spec,number,text,source,source_ref,indexed_at|0" | "part_id,spec,number,text,source,source_ref,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,source,source_ref,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
 case "$read" in read:*) ;; *) fail "after the update, the shop's data did not read: $read" ;; esac
 # Every preset is priced, and the old release's saved build is listed.
 # Every kit the old release read, this one reads too.
@@ -284,11 +295,19 @@ else
 fi
 # The update leaves no part without its resized copies, and the old release's grip has its own (#129, D-373).
 case "$read" in *"parts missing copies 0"*) ;; *) fail "after the update, a part has no resized copies of its layer image: $read" ;; esac
+[ "$placed" = 0 ] || case "$read" in *"placed builds 1, out of place 0"*) ;; *) fail "after the update, the build $from's cart placed did not read as one build: $read" ;; esac
 [ "$layer" = 0 ] || case "$read" in *"layer copies 0,"*) fail "after the update, $from's grip has no resized copies: $read" ;; esac
 failed="$(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --format=count 2>/dev/null | tail -n 1)"
 case "$failed" in ''|*[!0-9]*) fail "the plugin's failed jobs could not be counted: '$failed'" ;; esac
-[ "$failed" = 0 ] || fail "after the update, $failed of the plugin's jobs failed"
-[ "$(errors)" = "$before" ] || fail "the jobs after the update logged a PHP error naming the plugin"
+if [ "$failed" != 0 ]; then
+	# Which, and why: each failed job's hook and arguments, and the log Action Scheduler kept of it.
+	wp_said action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --fields=id,hook,args >&2
+	for one in $(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --field=id --format=ids | tail -n 1); do
+		wp_said action-scheduler action logs "$one" >&2
+	done
+	fail "after the update, $failed of the plugin's jobs failed"
+fi
+[ "$(errors)" = "$before" ] || fail "the jobs after the update logged a PHP error naming the plugin or a database error on its tables"
 noise
 echo "   after: $read; no failed job."
 if [ "$clean" = 1 ]; then

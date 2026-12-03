@@ -590,11 +590,15 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$indexer = $this->service( \CreativeBranding\SkateboardBuilder\Service\SpecIndexer::class );
 		$indexer->index( $deck->get_id() );
 		$indexer->index( $wheel->get_id() );
-		$index = $this->service( \CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository::class );
-		$rows  = static fn( int $part ): array => array_combine(
-			array_map( static fn( $row ): string => $row->key->value, $index->rowsOf( $part ) ),
-			array_map( static fn( $row ): array => array( $row->text, $row->origin->value ), $index->rowsOf( $part ) )
-		);
+		$index = $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecIndex::class );
+		// What the index was written from, with where each value came from: the index keeps no source (D-1344).
+		$rows = static function ( int $part ) use ( $indexer ): array {
+			$kept = $indexer->resolve( $part )[ $part ]->resolution->rows();
+			return array_combine(
+				array_map( static fn( $row ): string => $row->key->value, $kept ),
+				array_map( static fn( $row ): array => array( $row->text, $row->origin->value ), $kept )
+			);
+		};
 		$deckRows = $rows( $deck->get_id() );
 		self::assertSame( array( '7.2500', 'field' ), $deckRows['nose_length'] );
 		self::assertSame( array( '21', 'field' ), $deckRows['kick_angle'] );

@@ -249,7 +249,7 @@ final class ShareHooks implements Hookable {
 	 * @return array{title: string, description: string, url: string, image: array{src: string, width: int, height: int, type: string}|null, waiting: bool}|null
 	 */
 	private function card(): ?array {
-		$sent = BuildLink::sent();
+		$sent = RequestedBuild::sent();
 		$post = is_singular() && is_array( $sent ) && array() !== $sent ? get_queried_object() : null;
 		$kit  = $post instanceof WP_Post ? $this->place->kit( $post->ID, $post->post_type ) : 0;
 		if ( ! $post instanceof WP_Post || $kit < 1 ) {
@@ -257,7 +257,7 @@ final class ShareHooks implements Hookable {
 		}
 		$key = $post->ID . "\n" . wp_json_encode( $sent );
 		if ( ! array_key_exists( $key, $this->cards ) ) {
-			$this->cards[ $key ] = ( $this->page )()->card( $kit, BuildLink::requested(), (string) get_permalink( $post ), ( $this->card )() ) ?? false;
+			$this->cards[ $key ] = ( $this->page )()->card( $kit, RequestedBuild::link(), (string) get_permalink( $post ), ( $this->card )() ) ?? false;
 		}
 		return false === $this->cards[ $key ] ? null : $this->cards[ $key ];
 	}

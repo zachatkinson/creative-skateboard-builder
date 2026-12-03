@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Cli;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -90,7 +91,7 @@ final class CheckCommand {
 		}
 		// A thing to fix by the rule the Catalogue check and Site Health count by (the 1.6.0 audit's S3-4, D-1168): what
 		// is listed beside them, a part the shop keeps out among it, is said and is no failure.
-		$fixes = count( Health::toFix( $found ) );
+		$fixes = count( ThingsToFix::among( $found ) );
 		if ( 0 === $fixes ) {
 			if ( 'table' === $format ) {
 				WP_CLI::success( __( 'The check found nothing to fix.', 'creative-skateboard-builder' ) );

@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
-use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Install\Activator;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
@@ -72,10 +71,7 @@ final class InstallHooks implements Hookable {
 	 * @since 0.8.0
 	 */
 	public function networkFile(): void {
-		if ( ! is_multisite() || wp_doing_ajax() || ! current_user_can( 'manage_network_plugins' ) ) {
-			return;
-		}
-		NetworkFile::ensure();
+		NetworkFile::ensureForNetworkAdmin();
 	}
 
 	/**
@@ -97,9 +93,7 @@ final class InstallHooks implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function askWhenOwed(): void {
-		if ( Activator::owesReindex() && Sites::hasQueueTables() ) {
-			Activator::settle( true, ( $this->reindex )() );
-		}
+		Activator::settleOwed( $this->reindex );
 	}
 
 	/**

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 
@@ -49,6 +50,6 @@ final class ProblemWords {
 		}
 		$spec = SpecKey::tryFrom( $key );
 		/* translators: 1: a spec's name. 2: why what was sent was refused, a sentence. */
-		return sprintf( __( '%1$s was not saved: %2$s', 'creative-skateboard-builder' ), null === $spec ? $key : Labels::spec( $spec ), Sentences::specProblem( $code, $text ) );
+		return sprintf( __( '%1$s was not saved: %2$s', 'creative-skateboard-builder' ), null === $spec ? $key : Labels::spec( $spec ), SpecProblem::sentence( $code, $text ) );
 	}
 }

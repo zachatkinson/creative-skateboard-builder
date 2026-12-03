@@ -67,7 +67,7 @@ final class SavedBuildsTest extends TestCase {
 		$this->logger = new FakeLogger();
 		$this->kits   = $kits;
 		$this->money  = new FakeMoney();
-		$this->builds = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger() ), new CountingUuids(), $this->clock, $this->logger, $this->money );
+		$this->builds = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, $this->logger, $this->money );
 	}
 
 	public function test_a_complete_build_is_kept_with_its_picks_in_step_order_and_its_name(): void {
@@ -130,7 +130,7 @@ final class SavedBuildsTest extends TestCase {
 	// D-254 and D-208: a build kept without prices, as an earlier release's container keeps one, still names what
 	// changed, with no price then to set beside a price now.
 	public function test_a_build_kept_without_prices_reopens_with_what_changed_and_no_prices(): void {
-		$plain = new SavedBuilds( $this->store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ), new CountingUuids(), $this->clock, $this->logger );
+		$plain = new SavedBuilds( $this->store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, $this->logger );
 		$saved = $plain->save( self::ANA, self::KIT, self::COMPLETE, false, '' );
 		self::assertNull( $plain->find( self::ANA, $saved['uuid'] )?->prices );
 

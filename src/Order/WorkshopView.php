@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
@@ -207,26 +206,9 @@ final class WorkshopView {
 	private function labels( OrderedBuild $build ): array {
 		$labels = array();
 		foreach ( $build->picks as $slot => $pick ) {
-			$labels[ $slot ] = self::label( $this->kits, $build->kit, $slot, $pick->label );
+			$labels[ $slot ] = OrderSlotLabel::of( $this->kits, $build->kit, $slot, $pick->label );
 		}
 		return $labels;
-	}
-
-	/**
-	 * A slot's label on an order, wherever the order names it: the kit's now, through the slot label filter in the
-	 * language in force, or the one sold where the kit has no such slot. The build's description and each part's line
-	 * both ask it, so an email in French names the deck one way (the 1.6.0 audit's S4-1).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param Kits   $kits The shop's kits.
-	 * @param int    $kit  The kit product's ID, 0 where the snapshot does not say.
-	 * @param string $slot The slot's key.
-	 * @param string $sold The label it had when the order was placed.
-	 */
-	public static function label( Kits $kits, int $kit, string $slot, string $sold ): string {
-		$current = $kit > 0 ? $kits->kit( $kit )?->slots->get( $slot ) : null;
-		return null === $current ? $sold : StateAnswer::label( $current->label, $slot, $kit );
 	}
 
 	/**

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
@@ -62,11 +63,11 @@ final class WheelGuideCard {
 			$groups[] = Cards::group(
 				$id . '-' . $style->value,
 				array(
-					$this->fields->field( $id . '-' . $style->value . '-from', $name . '[' . $style->value . '][from]', Labels::labelled( self::label( 'from' ), Labels::sign( Unit::Millimetre ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
+					$this->fields->field( $id . '-' . $style->value . '-from', $name . '[' . $style->value . '][from]', UnitLabel::of( self::label( 'from' ), Labels::sign( Unit::Millimetre ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
 					$this->fields->field(
 						$id . '-' . $style->value . '-to',
 						$name . '[' . $style->value . '][to]',
-						Labels::labelled( self::label( 'to' ), Labels::sign( Unit::Millimetre ) ),
+						UnitLabel::of( self::label( 'to' ), Labels::sign( Unit::Millimetre ) ),
 						'text',
 						Cards::measure( $row['to'] ?? '' ),
 						/* translators: 1: the smallest wheel size the builder recommends, such as 50 mm. 2: the largest, such as 54 mm. */

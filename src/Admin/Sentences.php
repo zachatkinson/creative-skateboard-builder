@@ -18,9 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
@@ -120,34 +118,7 @@ final class Sentences {
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
 			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
 			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
-			default => self::layer( $code, $text ) ?? self::specProblem( $code, $text ),
-		};
-	}
-
-	/**
-	 * Why a spec's value was refused, as one sentence that names what was sent: the same on the import, in WP-CLI, on
-	 * Part specs and on Spec tables, each of which puts its own field's name before it where it has one (the 1.6.0
-	 * audit's S3-6, D-1167).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $code The domain's code: a `MeasureError` or a `SpecError`.
-	 * @param string $text What was sent.
-	 */
-	public static function specProblem( string $code, string $text ): string {
-		return match ( $code ) {
-			/* translators: %s: what was sent for a spec. */
-			MeasureError::Malformed->value => sprintf( __( '"%s" is not a measurement. Use a number, or a fraction such as 8 1/4.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what was sent for a spec. */
-			MeasureError::ZeroDenominator->value => sprintf( __( '"%s" has a fraction that divides by zero.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what was sent for a spec. */
-			MeasureError::Negative->value => sprintf( __( '"%s" is below zero.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what was sent for a spec. */
-			SpecError::NotPositive->value => sprintf( __( '"%s" must be more than 0.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what was sent for a spec. */
-			SpecError::TooMany->value => sprintf( __( '"%s" is too large a number.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what was sent for a spec. */
-			default => sprintf( __( '"%s" is not a value this field takes.', 'creative-skateboard-builder' ), $text ),
+			default => self::layer( $code, $text ) ?? SpecProblem::sentence( $code, $text ),
 		};
 	}
 

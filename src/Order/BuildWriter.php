@@ -149,7 +149,7 @@ final class BuildWriter {
 		$item->update_meta_data( Options::ORDER_BUILD, $build->id );
 		$item->update_meta_data( Options::ORDER_ROLE, Options::ROLE_KIT );
 		$item->update_meta_data( Options::ORDER_SNAPSHOT, $snapshot );
-		$item->update_meta_data( Options::ORDER_ASSEMBLY, $build->assembly ? 'yes' : 'no' );
-		$item->update_meta_data( Options::ORDER_TOLD, implode( wp_get_list_item_separator(), $told ) );
+		$item->update_meta_data( LineKeys::ASSEMBLY, $build->assembly ? 'yes' : 'no' );
+		$item->update_meta_data( LineKeys::TOLD, implode( wp_get_list_item_separator(), $told ) );
 	}
 }

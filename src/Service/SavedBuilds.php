@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -192,36 +191,7 @@ final class SavedBuilds {
 	 * @param SavedBuild $build The build, the customer's own.
 	 */
 	public function changed( SavedBuild $build ): ?Reopened {
-		$check = $this->builds->check( $build->kit, $build->picks );
-		if ( null === $check ) {
-			return null;
-		}
-		try {
-			$state = $this->builds->of( $build->kit, $check->picks, null, State::REVIEW, $build->assembly );
-		} catch ( InvalidMoney ) {
-			return null;
-		}
-		if ( null === $state ) {
-			return null;
-		}
-		$currency = null === $this->money ? '' : $this->money->currency();
-		$changed  = array_map( static fn( $change ): string => $change->slot, $check->changes );
-		$prices   = array();
-		foreach ( $state->quote->lines as $line ) {
-			$then = in_array( $line->slot, $changed, true ) ? null : $build->prices?->of( $line->slot, $currency );
-			if ( null !== $then && $then !== $line->total ) {
-				$prices[] = array(
-					'slot' => $line->slot,
-					'part' => $line->part,
-					'then' => $then,
-					'now'  => $line->total,
-				);
-			}
-		}
-		if ( ! $check->changed() && array() === $prices ) {
-			return null;
-		}
-		return new Reopened( $build, $check, $state, $prices, $build->prices?->total( $currency ) );
+		return $this->check()->changed( $build );
 	}
 
 	/**
@@ -340,6 +310,13 @@ final class SavedBuilds {
 	}
 
 	/**
+	 * What compares a saved build with the shop as it is now.
+	 */
+	private function check(): SavedBuildCheck {
+		return new SavedBuildCheck( $this->builds, $this->money );
+	}
+
+	/**
 	 * The build's state where the builder would send it to the cart, or null when it would send none.
 	 *
 	 * @param int          $kit      The kit.
@@ -347,12 +324,7 @@ final class SavedBuilds {
 	 * @param bool         $assembly Assembly.
 	 */
 	private function counted( int $kit, array $picks, bool $assembly ): ?State {
-		try {
-			$state = $this->builds->of( $kit, $picks, null, State::REVIEW, $assembly );
-		} catch ( InvalidMoney ) {
-			// Logged by the state.
-			return null;
-		}
+		$state = $this->check()->priced( $kit, $picks, $assembly );
 		if ( null === $state || ! $state->ready() ) {
 			return null;
 		}

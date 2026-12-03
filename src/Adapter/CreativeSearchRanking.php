@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Ranking;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\PositiveId;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -61,8 +62,8 @@ final class CreativeSearchRanking implements Ranking {
 		}
 		$ids = array();
 		foreach ( $answer['ids'] as $given ) {
-			// From 1.7.1 an id may come as a string of digits (Cast::id, S2-14).
-			$id = Cast::id( $given );
+			// From 1.7.1 an id may come as a string of digits (PositiveId::of, S2-14).
+			$id = PositiveId::of( $given );
 			if ( $id > 0 ) {
 				$ids[] = $id;
 			}

@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
+use CreativeBranding\SkateboardBuilder\Front\RangeWords;
 use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Front\Words\CardWords;
 use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
@@ -414,8 +415,8 @@ final class WordsTest extends TestCase {
 	}
 
 	public function test_a_range_is_written_in_one_pattern_for_sizes_and_widths(): void {
-		self::assertSame( '7 to 8', Words::between( '7', '8' ) );
-		self::assertSame( Words::between( Words::measure( Measure::inches( 75000 ) ), Words::measure( Measure::inches( 80000 ) ) ), Words::span( new Span( Measure::inches( 75000 ), Measure::inches( 80000 ) ) ) );
+		self::assertSame( '7 to 8', RangeWords::of( '7', '8' ) );
+		self::assertSame( RangeWords::of( Words::measure( Measure::inches( 75000 ) ), Words::measure( Measure::inches( 80000 ) ) ), Words::span( new Span( Measure::inches( 75000 ), Measure::inches( 80000 ) ) ) );
 	}
 
 	public function test_a_part_in_the_box_is_labelled_with_its_slot_and_what_it_has_of_a_brand_and_a_size(): void {

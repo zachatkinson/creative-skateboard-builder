@@ -157,6 +157,8 @@ interface Kits {
 	 * How many decimals the shop's prices have: the minor units every part's price is in.
 	 *
 	 * @since 0.4.0
+	 * @api A currency fact, which `Money::decimals()` now gives (C-64): kept while the last callers move, and removed
+	 *      at X-1.
 	 */
 	public function decimals(): int;
 

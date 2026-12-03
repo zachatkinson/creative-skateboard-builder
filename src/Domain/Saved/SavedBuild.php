@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Domain\Saved;
 
 use DateTimeImmutable;
+use DateTimeZone;
 
 /**
  * One row of `{prefix}cbuild_builds` (spec: Data model, Saved builds): the customer's picks under a UUID, with the
@@ -55,5 +56,27 @@ final readonly class SavedBuild {
 	 */
 	public function with( int $kit, array $picks, bool $assembly, string $name, DateTimeImmutable $at, ?SavedPrices $prices = null ): self {
 		return new self( $this->uuid, $this->user, $kit, $picks, $assembly, $name, $this->created, $at, $prices ?? $this->prices );
+	}
+
+	/**
+	 * As a plain array, as the table's columns and the Undo copy keep it: the times in UTC to the second (C-80, D-1128).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array{uuid: string, user: int, kit: int, picks: array<string, int>, assembly: bool, name: string, created: string, updated: string, prices: array{currency: string, lines: array<string, int>, total: int}|null}
+	 */
+	public function toArray(): array {
+		$utc = new DateTimeZone( 'UTC' );
+		return array(
+			'uuid'     => $this->uuid,
+			'user'     => $this->user,
+			'kit'      => $this->kit,
+			'picks'    => $this->picks,
+			'assembly' => $this->assembly,
+			'name'     => $this->name,
+			'created'  => $this->created->setTimezone( $utc )->format( KeptBuild::MOMENT ),
+			'updated'  => $this->updated->setTimezone( $utc )->format( KeptBuild::MOMENT ),
+			'prices'   => $this->prices?->toArray(),
+		);
 	}
 }

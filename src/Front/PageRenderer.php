@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layer;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
-use CreativeBranding\SkateboardBuilder\Port\PictureRenderer;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,9 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @internal
  *
  * @phpstan-type Drawn array{slot: string, part: int, x: int, y: int, width: int, height: int, image: array{src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}}
- * @implements PictureRenderer<array{width: int, height: int, layers: list<Drawn>, top: list<Drawn>}>
  */
-final class PageRenderer implements PictureRenderer {
+final class PageRenderer {
 
 	/**
 	 * Draw the layout.

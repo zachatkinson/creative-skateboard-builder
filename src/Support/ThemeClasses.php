@@ -212,6 +212,7 @@ final class ThemeClasses {
 	 * Every class docs/HOOKS.md promises a theme, in the cart and in the builder, in the order HOOKS.md gives them.
 	 *
 	 * @since 1.6.0
+	 * @api tools/api-surface.php calls it by name for the API snapshot.
 	 *
 	 * @return list<string>
 	 */

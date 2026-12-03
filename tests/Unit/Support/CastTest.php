@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\PositiveId;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -130,12 +131,12 @@ final class CastTest extends TestCase {
 
 	// The 1.6.0 audit's S2-14: one rule for a positive ID. `$` matched before a trailing newline in one copy.
 	public function test_an_id_is_a_positive_whole_number_or_its_digits_and_nothing_else(): void {
-		self::assertSame( 12, Cast::id( 12 ) );
-		self::assertSame( 12, Cast::id( '12' ) );
-		self::assertSame( 0, Cast::id( "12\n" ), 'a trailing newline is not an ID' );
-		self::assertSame( 123456789012345678, Cast::id( '123456789012345678' ) );
+		self::assertSame( 12, PositiveId::of( 12 ) );
+		self::assertSame( 12, PositiveId::of( '12' ) );
+		self::assertSame( 0, PositiveId::of( "12\n" ), 'a trailing newline is not an ID' );
+		self::assertSame( 123456789012345678, PositiveId::of( '123456789012345678' ) );
 		foreach ( array( 0, -3, '0', '012', '-3', '1.5', 1.5, ' 12', '1234567890123456789', '', null, true, array( 12 ) ) as $not ) {
-			self::assertSame( 0, Cast::id( $not ), var_export( $not, true ) );
+			self::assertSame( 0, PositiveId::of( $not ), var_export( $not, true ) );
 		}
 	}
 }

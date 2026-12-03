@@ -23,6 +23,38 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.7.0
  */
 final class OptionPage {
+
+	/**
+	 * How many options, and hidden parts, the route's answer lists for a step: 24 of each, as `schema/state.json` and
+	 * HOOKS.md have said since 0.4.0, so a plugin that reads them is not handed more. The builder's own cards are the
+	 * shelf's, 30 a page (D-244); the two differ on purpose (the options audit's M1, D-604).
+	 *
+	 * @since 1.7.0 From 0.4.0 to 1.6.0, `StateAnswer::SHOWN`.
+	 */
+	public const int SHOWN = 24;
+
+	/**
+	 * How many a page of a step's list is: SHOWN, or as many as the address has asked for since (C-73, D-1347).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param BuildLink $link The build's address.
+	 */
+	public static function size( BuildLink $link ): int {
+		return max( self::SHOWN, $link->shown );
+	}
+
+	/**
+	 * How many the next page shows, or null where the list ends on this one or the address may ask for no more.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $matching How many the list holds.
+	 * @param int $page     How many this page is.
+	 */
+	public static function more( int $matching, int $page ): ?int {
+		return $matching > $page && $page < BuildLink::MOST ? min( BuildLink::MOST, $page + self::SHOWN ) : null;
+	}
 	/**
 	 * The options a step offers that match the address's brand and size, where it names them.
 	 *

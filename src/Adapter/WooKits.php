@@ -9,25 +9,19 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotSources;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
+use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\KitType;
-use CreativeBranding\SkateboardBuilder\Support\NotOffered;
-use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\PartRank;
-use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -88,11 +82,25 @@ final class WooKits implements Kits {
 	private array $finds = array();
 
 	/**
+	 * The attribute values each slot's sources ask for, by slug, read once a request beside `$finds` (C-65).
+	 *
+	 * @var array<string, array<string, list<string>>>
+	 */
+	private array $slugged = array();
+
+	/**
 	 * Reads several products' meta in one query, for "Not offered in the builder" (1.2.0); null in a container of 1.1.0.
 	 *
 	 * @var ProductMeta|null
 	 */
 	private ?ProductMeta $meta = null;
+
+	/**
+	 * What a price depends on beside the part, which the slots' parts and the rows are kept for.
+	 *
+	 * @var PriceContext
+	 */
+	private PriceContext $prices;
 
 	/**
 	 * Constructor.
@@ -106,7 +114,8 @@ final class WooKits implements Kits {
 	 * @param Clock           $clock    The time.
 	 */
 	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, PartFacts $facts, private Clock $clock ) {
-		$this->kept = new KeptPartFacts( $facts );
+		$this->kept   = new KeptPartFacts( $facts );
+		$this->prices = new WooPriceContext();
 	}
 
 	/**
@@ -131,6 +140,19 @@ final class WooKits implements Kits {
 	public function withMeta( ProductMeta $meta ): self {
 		$copy       = clone $this;
 		$copy->meta = $meta;
+		return $copy;
+	}
+
+	/**
+	 * A copy that asks this for what a price depends on. Called only from the container's additions (D-208).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param PriceContext $prices What a price depends on beside the part.
+	 */
+	public function withPrices( PriceContext $prices ): self {
+		$copy         = clone $this;
+		$copy->prices = $prices;
 		return $copy;
 	}
 
@@ -221,7 +243,7 @@ final class WooKits implements Kits {
 	 */
 	public function offered( int $kit, Slot $slot ): array {
 		if ( null !== $this->held ) {
-			$key = $kit . '|' . $slot->key . '|' . WooPartCards::context();
+			$key = $kit . '|' . $slot->key . '|' . $this->prices->key();
 			if ( ! isset( $this->held[ $key ] ) ) {
 				$this->held[ $key ] = $this->offeredNow( $slot );
 			}
@@ -265,7 +287,7 @@ final class WooKits implements Kits {
 			return array();
 		}
 		$now  = $this->clock->now()->getTimestamp();
-		$kept = $this->kept->fresh( WooPartCards::context(), $now, $ids, fn( array $missing ): array => $this->says( $now, ...$missing ) );
+		$kept = $this->kept->fresh( $this->prices->key(), $now, $ids, fn( array $missing ): array => $this->says( $now, ...$missing ) );
 		return WooSlotParts::of( $sources, $found, $kept );
 	}
 
@@ -342,7 +364,7 @@ final class WooKits implements Kits {
 			return;
 		}
 		$wanted = array_values( $wanted );
-		$this->kept->keep( WooPartCards::context(), $wanted, $this->says( $this->clock->now()->getTimestamp(), ...$wanted ) );
+		$this->kept->keep( $this->prices->key(), $wanted, $this->says( $this->clock->now()->getTimestamp(), ...$wanted ) );
 	}
 
 	/**
@@ -402,10 +424,13 @@ final class WooKits implements Kits {
 		$keys  = array();
 		foreach ( $kits as $kit ) {
 			foreach ( $kit->slots->all() as $slot ) {
-				$sources                 = $slot->sources;
-				$finds                   = wp_cache_get_last_changed( 'terms' ) . (string) wp_json_encode( WooSourceFinds::narrowing( $sources ) );
-				$this->finds[ $finds ] ??= WooSourceFinds::found( $sources );
-				if ( in_array( $product, $sources->products, true ) || in_array( $owner, $sources->products, true ) || ( array() !== WooSourceFinds::narrowing( $sources ) && WooSourceFinds::holdsTo( $own, WooSourceFinds::slugged( $sources->attributes ) ) && in_array( $owner, $this->finds[ $finds ], true ) ) ) {
+				$sources   = $slot->sources;
+				$narrowing = WooSourceFinds::narrowing( $sources );
+				// What the sources find and the values they ask for, read once a request for each narrowing.
+				$finds                     = wp_cache_get_last_changed( 'terms' ) . (string) wp_json_encode( $narrowing );
+				$this->finds[ $finds ]   ??= array() === $narrowing ? array() : WooSourceFinds::found( $sources );
+				$this->slugged[ $finds ] ??= array() === $narrowing ? array() : WooSlotParts::slugged( $sources->attributes );
+				if ( WooSlotParts::takes( $sources, $product, $owner, $own, $this->finds[ $finds ], $this->slugged[ $finds ] ) ) {
 					$keys[ $slot->key ] = $slot->key;
 				}
 			}
@@ -417,6 +442,7 @@ final class WooKits implements Kits {
 	 * How many decimals the shop's prices have.
 	 *
 	 * @since 0.4.0
+	 * @api `Money::decimals()` gives it now (C-64); removed at X-1.
 	 */
 	public function decimals(): int {
 		return wc_get_price_decimals();

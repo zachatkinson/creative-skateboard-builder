@@ -11,11 +11,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\SpecTables;
 
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\SizesField;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\RangeWords;
 use PHPUnit\Framework\TestCase;
 
 /**
- * X-1 (D-1295): the deck range's column says its two ends in the builder's one range pattern, written in `Words` alone.
+ * X-1 (D-1295): the deck range's column says its two ends in the builder's one range pattern, written in `RangeWords` alone.
  * C-58: a figure's choices and a label with its unit are each made in one place, for the kit's columns and the form
  * with no script alike.
  */
@@ -23,7 +23,7 @@ final class SizesFieldTest extends TestCase {
 
 	public function test_the_deck_range_is_said_in_the_one_range_pattern_written_in_words_alone(): void {
 		$field = SizesField::of( array() )['field']->toArray();
-		self::assertSame( Words::between( '%1$s', '%2$s' ), $field['range']['words']['both'] ?? null );
+		self::assertSame( RangeWords::of( '%1$s', '%2$s' ), $field['range']['words']['both'] ?? null );
 		$root    = dirname( __DIR__, 4 ) . '/';
 		$written = array();
 		foreach ( array( 'src', 'templates' ) as $folder ) {
@@ -33,7 +33,7 @@ final class SizesFieldTest extends TestCase {
 				}
 			}
 		}
-		self::assertSame( array( 'src/Front/Words.php' ), $written, 'the range pattern is written once' );
+		self::assertSame( array( 'src/Front/RangeWords.php' ), $written, 'the range pattern is written once' );
 	}
 
 	public function test_a_figures_choices_and_a_label_with_its_unit_are_each_made_once(): void {

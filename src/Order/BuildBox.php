@@ -35,13 +35,6 @@ final class BuildBox {
 	public const string ID = 'cbuild-build';
 
 	/**
-	 * The capability that sees a build on an order and prints its tickets (spec: Admin, the capability table).
-	 *
-	 * @since 0.8.0
-	 */
-	public const string CAPABILITY = 'edit_shop_orders';
-
-	/**
 	 * The style handle of the box's few rules.
 	 *
 	 * @since 0.8.0

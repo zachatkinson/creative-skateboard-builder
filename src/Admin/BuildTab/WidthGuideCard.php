@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
@@ -208,11 +209,11 @@ final class WidthGuideCard {
 			$id,
 			array(
 				$this->fields->field( $id . '-shoe', $name . '[shoe]', self::label( 'shoe' ), 'text', Cards::text( $row, 'shoe' ), array( 'max' => SizeGuide::MAX_SHOE ) ),
-				$this->fields->field( $id . '-from', $name . '[from]', Labels::labelled( self::label( 'from' ), Labels::sign( Unit::Inch ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
+				$this->fields->field( $id . '-from', $name . '[from]', UnitLabel::of( self::label( 'from' ), Labels::sign( Unit::Inch ) ), 'text', Cards::measure( $row['from'] ?? '' ) ),
 				$this->fields->field(
 					$id . '-to',
 					$name . '[to]',
-					Labels::labelled( self::label( 'to' ), Labels::sign( Unit::Inch ) ),
+					UnitLabel::of( self::label( 'to' ), Labels::sign( Unit::Inch ) ),
 					'text',
 					Cards::measure( $row['to'] ?? '' ),
 					array( 'note' => __( 'Leave it empty for that width and wider.', 'creative-skateboard-builder' ) )

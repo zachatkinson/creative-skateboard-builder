@@ -123,6 +123,19 @@ final class NetworkFile {
 	}
 
 	/**
+	 * Write the file where a network admin is in wp-admin and it is missing or out of date, as after an update (#8,
+	 * D-220): never on admin-ajax.php and for no one else, so no visitor's request writes a file that runs (Cowork's
+	 * 0.8.0 review, F5; D-226). Nothing on a single site, and no read of the file for anyone else (S3-9, D-1130).
+	 *
+	 * @since 1.7.0
+	 */
+	public static function ensureForNetworkAdmin(): void {
+		if ( is_multisite() && ! wp_doing_ajax() && current_user_can( 'manage_network_plugins' ) ) {
+			self::ensure();
+		}
+	}
+
+	/**
 	 * Remove the file, if it is the plugin's.
 	 *
 	 * @since 0.8.0

@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\FindingParts;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -56,7 +58,7 @@ final readonly class Findings {
 	 */
 	public static function of( array $found ): self {
 		return new self(
-			Health::toFix( $found ),
+			ThingsToFix::among( $found ),
 			self::coded( $found, CatalogueCheck::LAYER_MISSING ),
 			self::grouped( array_values( array_filter( $found, static fn( CheckFinding $finding ): bool => $finding->isSceneOnly() ) ) ),
 			self::coded( $found, CatalogueCheck::LOOK_SHARED ),
@@ -102,7 +104,7 @@ final readonly class Findings {
 	 * @since 1.7.0
 	 */
 	public function unlaid(): int {
-		return CheckFinding::parts( $this->layers );
+		return FindingParts::count( $this->layers );
 	}
 
 	/**

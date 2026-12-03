@@ -220,7 +220,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 				$this->real->failed( $reason );
 			}
 		};
-		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ) ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ) );
+		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ) );
 		$health              = new SiteHealth(
 			fn (): Health => $this->service( Health::class ),
 			fn (): ShopSettings => $this->service( ShopSettings::class ),

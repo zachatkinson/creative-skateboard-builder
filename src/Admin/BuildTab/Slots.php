@@ -116,8 +116,8 @@ final class Slots {
 	 */
 	public static function form(): array {
 		return array(
-			'fields' => array( Field::drawn( 'slots', self::title(), Cards::IDS . '-' . Codes::SLOTS ) ),
-			'card'   => Card::of( 'slots_card', self::title(), array( 'slots' ) ),
+			'fields' => array( Field::drawn( 'slots', CardTitles::of( Codes::SLOTS ), Cards::IDS . '-' . Codes::SLOTS ) ),
+			'card'   => Card::of( 'slots_card', CardTitles::of( Codes::SLOTS ), array( 'slots' ) ),
 		);
 	}
 
@@ -151,7 +151,7 @@ final class Slots {
 			$fields[] = $this->fields->field(
 				$id . '-key',
 				$name . '[kind]',
-				self::label( 'key' ),
+				ControlLabels::slot( 'key' ),
 				'select',
 				in_array( $key, SlotsDocument::KINDS, true ) ? $key : '',
 				array(
@@ -164,7 +164,7 @@ final class Slots {
 		$fields[] = $this->fields->field(
 			$id . '-label',
 			$name . '[label]',
-			self::label( 'label' ),
+			ControlLabels::slot( 'label' ),
 			'text',
 			Cards::text( $row, 'label' ),
 			array(
@@ -176,7 +176,7 @@ final class Slots {
 		$fields[] = $this->fields->field(
 			$id . '-question',
 			$name . '[question]',
-			self::label( 'question' ),
+			ControlLabels::slot( 'question' ),
 			'text',
 			$question,
 			array(
@@ -185,12 +185,12 @@ final class Slots {
 				'note' => sprintf( __( 'The heading of the slot\'s step, %d characters at most. Left empty, the builder asks in its own words, such as "Choose your deck".', 'creative-skateboard-builder' ), KitSettings::MAX_QUESTION ),
 			)
 		);
-		$fields[] = $this->fields->field( $id . '-help', $name . '[help]', self::label( 'help' ), 'textarea', Cards::text( $row, 'help' ), array( 'max' => Slot::MAX_HELP ) );
-		$fields[] = $this->fields->field( $id . '-required', $name . '[required]', self::label( 'required' ), 'checkbox', true === ( $row['required'] ?? false ) ? '1' : '' );
+		$fields[] = $this->fields->field( $id . '-help', $name . '[help]', ControlLabels::slot( 'help' ), 'textarea', Cards::text( $row, 'help' ), array( 'max' => Slot::MAX_HELP ) );
+		$fields[] = $this->fields->field( $id . '-required', $name . '[required]', ControlLabels::slot( 'required' ), 'checkbox', true === ( $row['required'] ?? false ) ? '1' : '' );
 		$fields[] = $this->fields->field(
 			$id . '-units',
 			$name . '[units]',
-			self::label( 'units' ),
+			ControlLabels::slot( 'units' ),
 			'text',
 			Cards::text( $row, 'units' ),
 			array( 'note' => __( 'How many a build takes: 2 trucks, 4 wheels, 8 bearings. The builder adds as many of the part as cover it.', 'creative-skateboard-builder' ) )
@@ -211,7 +211,7 @@ final class Slots {
 			$this->fields->field(
 				$id . '-sources-categories',
 				$name . '[categories][]',
-				self::label( 'sources.categories' ),
+				ControlLabels::slot( 'sources.categories' ),
 				'search',
 				Cards::terms( $sources['categories'] ?? null ),
 				array(
@@ -228,7 +228,7 @@ final class Slots {
 			$fields[] = $this->fields->field(
 				$id . '-sources-brands',
 				$name . '[brands][]',
-				self::label( 'sources.brands' ),
+				ControlLabels::slot( 'sources.brands' ),
 				'search',
 				Cards::terms( $sources['brands'] ?? null ),
 				array(
@@ -259,7 +259,7 @@ final class Slots {
 			$this->fields->field(
 				$id . '-sources-products',
 				$name . '[products][]',
-				self::label( 'sources.products' ),
+				ControlLabels::slot( 'sources.products' ),
 				'search',
 				Cards::products( $sources['products'] ?? null ),
 				array(
@@ -274,7 +274,7 @@ final class Slots {
 			$this->fields->field(
 				$id . '-default',
 				$name . '[default]',
-				self::label( 'default' ),
+				ControlLabels::slot( 'default' ),
 				'search',
 				Cards::products( array( $row['default'] ?? null ) ),
 				array(
@@ -380,38 +380,5 @@ final class Slots {
 			);
 		}
 		return $more;
-	}
-
-	/**
-	 * A slot field's label, said once for the tab, the admin kit and a save's notices (the cohesion review's C-88, D-1226).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $key The field's key, as its path in the card's document ends.
-	 */
-	public static function label( string $key ): string {
-		return match ( $key ) {
-			'key' => __( 'Kind of part', 'creative-skateboard-builder' ),
-			'label' => __( 'Label', 'creative-skateboard-builder' ),
-			'question' => __( 'Question', 'creative-skateboard-builder' ),
-			'help' => __( 'Help text', 'creative-skateboard-builder' ),
-			'required' => __( 'A build must have one', 'creative-skateboard-builder' ),
-			'units' => __( 'Units per build', 'creative-skateboard-builder' ),
-			'default' => __( 'Default part', 'creative-skateboard-builder' ),
-			'sources.categories' => __( 'Categories', 'creative-skateboard-builder' ),
-			'sources.brands' => __( 'Brands', 'creative-skateboard-builder' ),
-			'sources.products' => __( 'Products', 'creative-skateboard-builder' ),
-			default => __( 'Attribute values', 'creative-skateboard-builder' ),
-		};
-	}
-
-	/**
-	 * The card's title, said once for its section, its card and a save's notices (the cohesion review's C-88 and
-	 * C-91, D-1226).
-	 *
-	 * @since 1.7.0
-	 */
-	public static function title(): string {
-		return __( 'Slots', 'creative-skateboard-builder' );
 	}
 }

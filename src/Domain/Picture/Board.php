@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 
 use function intdiv;
+use function max;
 
 /**
  * The sizes and places the 2D picture (`Layout`) and the 3D scene (`Domain\Scene\Scene`) both draw from, so the two
@@ -120,6 +121,17 @@ final readonly class Board {
 		public int $wheelWidth,
 		public array $assumed
 	) {}
+
+	/**
+	 * How far each wheel's centre is from the deck's centre line, across it: the wheel's outer face at the axle's end,
+	 * and none past the middle where a wheel is wider than its axle. The picture and the scene both place the wheels
+	 * by it (S1-9, D-1121).
+	 *
+	 * @since 1.7.0
+	 */
+	public function wheelSide(): int {
+		return intdiv( max( $this->axle, $this->wheelWidth ) - $this->wheelWidth, 2 );
+	}
 
 	/**
 	 * The board of the picks so far, or null before a deck with a width is picked. The kit's picture settings anchor

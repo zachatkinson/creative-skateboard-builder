@@ -301,9 +301,9 @@ The rest of this milestone's items are added here as each lands.
 
 ### Index sources
 
-Where a spec's value came from, as the specs index's `source` column holds it. `source_ref` says what in that source. Which source wins where two disagree is the shop's setting; the order below is the default.
+Where a spec's value can come from, as the shop's source order names it, and as the Catalogue check's findings say. The reference says what in that source. Which source wins where two disagree is the shop's setting; the order below is the default. Until 1.7.0 the specs index kept both in its `source` and `source_ref` columns; 1.7.0 no longer reads or writes them, and 1.8.0 drops them (D-1344).
 
-| Source | Since | What it is | `source_ref` |
+| Source | Since | What it is | Reference |
 | --- | --- | --- | --- |
 | `table` | 0.3.0 | The spec table and size the part names: a maker's chart. | The table and the size. |
 | `field` | 0.3.0 | The part's own Part specs field. | Empty, or `parent` when a variation takes its parent's value. |
@@ -541,6 +541,7 @@ Its refusals are REST errors, each with `code`, `message` and `data.status`:
 | `cbuild_kit_not_found` | 0.4.0 | 404 | There is no such kit, or it is one a visitor may not see: a draft, a private kit or one behind a password. The answer is the same for all of them and for everyone. |
 | `cbuild_rate_limited` | 0.4.0 | 429 | The address has asked more often this minute than the setting `rate_limit` allows. `Retry-After` gives the seconds left of the minute. |
 | `cbuild_no_price` | 0.4.0 | 500 | The shop's currency has more decimals than a build can be priced in: more than eight. |
+| `cbuild_unavailable` | 1.7.0 | 500 | The route failed in a way it did not expect. The failure is logged, once an hour for each kit, in WooCommerce's log under `creative-skateboard-builder`, and the answer says nothing of it (`@since 1.7.0`, S12-9, D-1120). |
 
 ### Filters
 

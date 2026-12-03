@@ -11,8 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,16 +27,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.6.0
  */
 final class Rules {
-
-	/**
-	 * The field a notice of the rules' section leads to (C-92).
-	 */
-	public const FIRST = 'r1_on';
-
-	/**
-	 * The risers' list, which a refused riser is summed up on.
-	 */
-	public const RISERS = 'r3_risers';
 
 	/**
 	 * How many empty rows the riser suggestions end with.
@@ -78,7 +70,7 @@ final class Rules {
 				'r6',
 				array(
 					$switch( 'r6' ),
-					$this->fields->field( $id . '-r6-check_length', Cards::FIELD . '[rules][r6][check_length]', self::label( 'check_length' ), 'checkbox', true === ( $r6['check_length'] ?? false ) ? '1' : '' ),
+					$this->fields->field( $id . '-r6-check_length', Cards::FIELD . '[rules][r6][check_length]', ControlLabels::rule( 'check_length' ), 'checkbox', true === ( $r6['check_length'] ?? false ) ? '1' : '' ),
 				),
 			),
 			array(
@@ -118,11 +110,11 @@ final class Rules {
 		}
 		$fields[] = Field::says(
 			'rules_said',
-			self::title(),
+			CardTitles::of( Codes::RULES ),
 			/* translators: 1: how many of the rules are checked. 2: how many rules there are, 6. */
 			sprintf( _n( '%1$d of %2$d rule checked', '%1$d of %2$d rules checked', count( self::KEYS ), 'creative-skateboard-builder' ), $on, count( self::KEYS ) )
 		);
-		$card = Card::of( 'rules_card', self::title(), array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length' ) )
+		$card = Card::of( 'rules_card', CardTitles::of( Codes::RULES ), array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length' ) )
 			->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )
 			->closed( 'rules_said' );
 		return array(
@@ -182,9 +174,9 @@ final class Rules {
 	 */
 	private function first( array $r1 ): array {
 		return array(
-			$this->text( 'r1', 'range_tolerance', Labels::labelled( self::label( 'range_tolerance' ), Labels::sign( Unit::Inch ) ), $r1['range_tolerance'] ?? '', __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ),
-			$this->text( 'r1', 'axle_fit', Labels::labelled( self::label( 'axle_fit' ), Labels::sign( Unit::Inch ) ), $r1['axle_fit'] ?? '', __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ),
-			$this->text( 'r1', 'axle_warn', Labels::labelled( self::label( 'axle_warn' ), Labels::sign( Unit::Inch ) ), $r1['axle_warn'] ?? '', __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r1', 'range_tolerance', UnitLabel::of( ControlLabels::rule( 'range_tolerance' ), Labels::sign( Unit::Inch ) ), $r1['range_tolerance'] ?? '', __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r1', 'axle_fit', UnitLabel::of( ControlLabels::rule( 'axle_fit' ), Labels::sign( Unit::Inch ) ), $r1['axle_fit'] ?? '', __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r1', 'axle_warn', UnitLabel::of( ControlLabels::rule( 'axle_warn' ), Labels::sign( Unit::Inch ) ), $r1['axle_warn'] ?? '', __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ),
 		);
 	}
 
@@ -197,18 +189,18 @@ final class Rules {
 	private function third( array $r3 ): array {
 		$limits = is_array( $r3['limits'] ?? null ) ? $r3['limits'] : array();
 		$third  = array(
-			$this->text( 'r3', 'limits.low', Labels::labelled( self::label( 'limits.low' ), Labels::sign( Unit::Millimetre ) ), $limits['low'] ?? '', __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ),
-			$this->text( 'r3', 'limits.mid', Labels::labelled( self::label( 'limits.mid' ), Labels::sign( Unit::Millimetre ) ), $limits['mid'] ?? '' ),
-			$this->text( 'r3', 'limits.high', Labels::labelled( self::label( 'limits.high' ), Labels::sign( Unit::Millimetre ) ), $limits['high'] ?? '' ),
+			$this->text( 'r3', 'limits.low', UnitLabel::of( ControlLabels::rule( 'limits.low' ), Labels::sign( Unit::Millimetre ) ), $limits['low'] ?? '', __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ),
+			$this->text( 'r3', 'limits.mid', UnitLabel::of( ControlLabels::rule( 'limits.mid' ), Labels::sign( Unit::Millimetre ) ), $limits['mid'] ?? '' ),
+			$this->text( 'r3', 'limits.high', UnitLabel::of( ControlLabels::rule( 'limits.high' ), Labels::sign( Unit::Millimetre ) ), $limits['high'] ?? '' ),
 		);
 		$risers = Cards::rows( $r3, 'risers' );
 		$spare  = min( RuleSettings::MAX_RISER_STEPS, count( $risers ) + self::SPARE );
 		for ( $at = 0; $at < $spare; ++$at ) {
 			$row = $risers[ $at ] ?? array();
 			/* translators: %d: a row's number. */
-			$third[] = $this->text( 'r3', 'risers.' . $at . '.over', Labels::labelled( sprintf( __( 'Suggestion %d: for a wheel over the limit by up to', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Millimetre ) ), $row['over'] ?? '' );
+			$third[] = $this->text( 'r3', 'risers.' . $at . '.over', UnitLabel::of( sprintf( __( 'Suggestion %d: for a wheel over the limit by up to', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Millimetre ) ), $row['over'] ?? '' );
 			/* translators: %d: a row's number. */
-			$third[] = $this->text( 'r3', 'risers.' . $at . '.riser', Labels::labelled( sprintf( __( 'Suggestion %d: the riser to suggest', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Inch ) ), $row['riser'] ?? '' );
+			$third[] = $this->text( 'r3', 'risers.' . $at . '.riser', UnitLabel::of( sprintf( __( 'Suggestion %d: the riser to suggest', 'creative-skateboard-builder' ), $at + 1 ), Labels::sign( Unit::Inch ) ), $row['riser'] ?? '' );
 		}
 		return $third;
 	}
@@ -228,12 +220,12 @@ final class Rules {
 		$on          = $key . '_on';
 		return match ( $key ) {
 			'r1'    => array(
-				Cards::when( Cards::typed( 'r1_range', 'rules.r1.range_tolerance', self::label( 'range_tolerance' ), $rule['range_tolerance'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ), $on ),
-				Cards::when( Cards::typed( 'r1_fit', 'rules.r1.axle_fit', self::label( 'axle_fit' ), $rule['axle_fit'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ), $on ),
-				Cards::when( Cards::typed( 'r1_warn', 'rules.r1.axle_warn', self::label( 'axle_warn' ), $rule['axle_warn'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ), $on ),
+				Cards::when( Cards::typed( 'r1_range', 'rules.r1.range_tolerance', ControlLabels::rule( 'range_tolerance' ), $rule['range_tolerance'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ), $on ),
+				Cards::when( Cards::typed( 'r1_fit', 'rules.r1.axle_fit', ControlLabels::rule( 'axle_fit' ), $rule['axle_fit'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ), $on ),
+				Cards::when( Cards::typed( 'r1_warn', 'rules.r1.axle_warn', ControlLabels::rule( 'axle_warn' ), $rule['axle_warn'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ), $on ),
 			),
 			'r3'    => self::clearance( $rule, $inches, $millimetres ),
-			'r6'    => array( Cards::when( Cards::toggle( 'r6_length', 'rules.r6.check_length', self::label( 'check_length' ), Cards::ticked( $rule['check_length'] ?? false ) ), $on ) ),
+			'r6'    => array( Cards::when( Cards::toggle( 'r6_length', 'rules.r6.check_length', ControlLabels::rule( 'check_length' ), Cards::ticked( $rule['check_length'] ?? false ) ), $on ) ),
 			default => array(),
 		};
 	}
@@ -259,16 +251,16 @@ final class Rules {
 			}
 		}
 		return array(
-			Cards::when( Cards::typed( 'r3_low', 'rules.r3.limits.low', self::label( 'limits.low' ), $limits['low'] ?? '' )->suffix( $millimetres )->help( /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' ),
-			Cards::when( Cards::typed( 'r3_mid', 'rules.r3.limits.mid', self::label( 'limits.mid' ), $limits['mid'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
-			Cards::when( Cards::typed( 'r3_high', 'rules.r3.limits.high', self::label( 'limits.high' ), $limits['high'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
+			Cards::when( Cards::typed( 'r3_low', 'rules.r3.limits.low', ControlLabels::rule( 'limits.low' ), $limits['low'] ?? '' )->suffix( $millimetres )->help( /* translators: A field's help, 140 characters at most. */ __( 'Used where a truck gives no figure of its own.', 'creative-skateboard-builder' ) ), 'r3_on' ),
+			Cards::when( Cards::typed( 'r3_mid', 'rules.r3.limits.mid', ControlLabels::rule( 'limits.mid' ), $limits['mid'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
+			Cards::when( Cards::typed( 'r3_high', 'rules.r3.limits.high', ControlLabels::rule( 'limits.high' ), $limits['high'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
 			Cards::when(
 				Field::rows(
 					Rows::of(
 						'r3_risers',
 						array(
-							Field::of( 'over', '[over]', self::label( 'over' ), 'text' )->suffix( $millimetres )->rules( required: true ),
-							Field::of( 'riser', '[riser]', self::label( 'riser' ), 'text' )->suffix( $inches )->rules( required: true ),
+							Field::of( 'over', '[over]', ControlLabels::rule( 'over' ), 'text' )->suffix( $millimetres )->rules( required: true ),
+							Field::of( 'riser', '[riser]', ControlLabels::rule( 'riser' ), 'text' )->suffix( $inches )->rules( required: true ),
 						),
 						RuleSettings::MAX_RISER_STEPS
 					)->editedBy( self::riserEdits() )->listed( $risers ),
@@ -304,36 +296,5 @@ final class Rules {
 					__( 'The suggestion for %1$s is now %2$d of %3$d.', 'creative-skateboard-builder' )
 				)
 			);
-	}
-
-	/**
-	 * A rule setting's label, said once for the tab, the admin kit and a save's notices (the cohesion review's C-88, D-1226).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $key The field's key, as its path in the card's document ends.
-	 */
-	public static function label( string $key ): string {
-		return match ( $key ) {
-			'range_tolerance' => __( 'Allowed outside the maker\'s deck range', 'creative-skateboard-builder' ),
-			'axle_fit' => __( 'With no range: the axle fits within', 'creative-skateboard-builder' ),
-			'axle_warn' => __( 'With no range: the axle warns within', 'creative-skateboard-builder' ),
-			'limits.low' => __( 'Largest wheel on a low truck', 'creative-skateboard-builder' ),
-			'limits.mid' => __( 'Largest wheel on a mid truck', 'creative-skateboard-builder' ),
-			'limits.high' => __( 'Largest wheel on a high truck', 'creative-skateboard-builder' ),
-			'over' => __( 'For a wheel over the limit by up to', 'creative-skateboard-builder' ),
-			'riser' => __( 'The riser to suggest', 'creative-skateboard-builder' ),
-			default => __( 'Check the sheet\'s length as well as its width', 'creative-skateboard-builder' ),
-		};
-	}
-
-	/**
-	 * The card's title, said once for its section, its card and a save's notices (the cohesion review's C-88 and
-	 * C-91, D-1226).
-	 *
-	 * @since 1.7.0
-	 */
-	public static function title(): string {
-		return __( 'Rules', 'creative-skateboard-builder' );
 	}
 }

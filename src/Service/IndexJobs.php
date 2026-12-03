@@ -110,6 +110,8 @@ final class IndexJobs implements Reindex {
 	 * code, which makes no copy for a part it never drew (D-378).
 	 *
 	 * @since 0.8.0
+	 * @api 1.6.0's `RenditionsMigration`, loaded before the update, calls it on this release's index
+	 *      (PreviousContainerTest, D-1271).
 	 *
 	 * @return int How many parts' jobs were asked for.
 	 */

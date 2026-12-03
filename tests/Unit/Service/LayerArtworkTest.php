@@ -77,7 +77,7 @@ final class LayerArtworkTest extends TestCase {
 		$layers->attachments = array( 100 => 10 );
 		$art                 = new LayerArtwork( $layers, new InMemoryLayerRenditions() );
 		self::assertSame( array(), $art->of( Layout::of( Parts::picks( array( SlotKey::DECK => $deck ) ) ), array( SlotKey::DECK => $deck ) ) );
-		self::assertSame( array(), $art->of( new Layout( 0, 0, array(), array() ), array() ) );
+		self::assertSame( array(), $art->of( new Layout( 0, 0, array() ), array() ) );
 	}
 
 	public function test_a_layer_is_drawn_only_from_the_part_handed_in_for_its_slot(): void {

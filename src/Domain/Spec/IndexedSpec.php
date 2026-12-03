@@ -31,7 +31,18 @@ final readonly class IndexedSpec {
 	public function __construct(
 		public SpecKey $key,
 		public string $text,
+		/**
+		 * The source it came from, which nothing here reads since 1.7.0 (D-1344).
+		 *
+		 * @api 1.6.0's SpecIndexRepository writes it (`src/Repository/SpecIndexRepository.php:71` at v1.6.0), and its
+		 *      code may run on this class in the update's request (D-208, D-1450).
+		 */
 		public Origin $origin,
+		/**
+		 * What in that source, which nothing here reads since 1.7.0 (D-1344).
+		 *
+		 * @api 1.6.0's SpecIndexRepository writes it, as `$origin` (D-208, D-1450).
+		 */
 		public string $ref = ''
 	) {}
 }

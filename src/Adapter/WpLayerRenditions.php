@@ -66,7 +66,7 @@ final class WpLayerRenditions implements LayerRenditions {
 		// The file and type WpLayerFile reads: an AVIF an output format mapping put under a PNG attachment is an AVIF.
 		$layer = WpLayerFile::of( $attachment );
 		$stem  = $this->stem( $attachment );
-		$where = self::where();
+		$where = UploadsFolder::of( self::FOLDER );
 		if ( null === $layer || null === $stem || null === $where || array() === $sizes || ! wp_mkdir_p( $where['dir'] ) ) {
 			return;
 		}
@@ -101,7 +101,7 @@ final class WpLayerRenditions implements LayerRenditions {
 	 */
 	public function sources( int $attachment, array $sizes ): array {
 		$stem  = $this->stem( $attachment );
-		$where = self::where();
+		$where = UploadsFolder::of( self::FOLDER );
 		if ( null === $stem || null === $where ) {
 			return array();
 		}
@@ -130,7 +130,7 @@ final class WpLayerRenditions implements LayerRenditions {
 	 * @param int $attachment The image's attachment ID.
 	 */
 	public function forget( int $attachment ): void {
-		$where = self::where();
+		$where = UploadsFolder::of( self::FOLDER );
 		if ( null !== $where ) {
 			$this->clear( $where['dir'], $attachment, null );
 		}
@@ -227,7 +227,7 @@ final class WpLayerRenditions implements LayerRenditions {
 	 * @param string $path The file.
 	 */
 	private static function isRendition( string $path ): bool {
-		$where = self::where();
+		$where = UploadsFolder::of( self::FOLDER );
 		return null !== $where
 			&& wp_normalize_path( dirname( $path ) ) === wp_normalize_path( $where['dir'] )
 			&& 1 === preg_match( '/^\d+-[0-9a-f]{20}-\d+x\d+\.(' . implode( '|', array_map( 'preg_quote', array_values( Renditions::TYPES ) ) ) . ')$/', wp_basename( $path ) );
@@ -285,21 +285,5 @@ final class WpLayerRenditions implements LayerRenditions {
 	 */
 	private static function name( int $attachment, string $stem, array $size, string $extension ): string {
 		return $attachment . '-' . $stem . '-' . $size[0] . 'x' . $size[1] . '.' . $extension;
-	}
-
-	/**
-	 * The folder, on disk and as a URL, or null when the uploads folder is not known.
-	 *
-	 * @return array{dir: string, url: string}|null
-	 */
-	private static function where(): ?array {
-		$uploads = wp_get_upload_dir();
-		if ( ! is_string( $uploads['basedir'] ?? null ) || '' === $uploads['basedir'] || ! is_string( $uploads['baseurl'] ?? null ) ) {
-			return null;
-		}
-		return array(
-			'dir' => $uploads['basedir'] . '/' . self::FOLDER,
-			'url' => $uploads['baseurl'] . '/' . self::FOLDER,
-		);
 	}
 }

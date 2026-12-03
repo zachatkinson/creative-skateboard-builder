@@ -17,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 use function array_filter;
@@ -27,11 +27,7 @@ use function array_map;
 use function array_values;
 use function array_slice;
 use function count;
-use function explode;
 use function in_array;
-use function preg_match;
-use function rtrim;
-use function str_pad;
 use function strnatcasecmp;
 use function usort;
 
@@ -80,41 +76,6 @@ final class Shelf {
 	public function __construct( private SizePicker $sizes, private string $order ) {}
 
 	/**
-	 * A size's name as named() writes it and read() reads it, anchored, with no trailing newline: the state route's
-	 * `width` pattern is this (S3-3).
-	 *
-	 * @since 1.7.0
-	 */
-	public const string NAMED = '^([0-9]{1,3}(?:\\.[0-9]{1,4})?)(in|mm)(?!\n)$';
-
-	/**
-	 * A size as the chips and the route name it: `8.25in`, `54mm`.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param Measure $size The size.
-	 */
-	public static function named( Measure $size ): string {
-		return rtrim( rtrim( $size->decimal(), '0' ), '.' ) . $size->unit->value;
-	}
-
-	/**
-	 * A size from its name, as named() writes it, or null when the text is not one (S3-3).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param string $named The name: `8.25in`, `54mm`.
-	 */
-	public static function read( string $named ): ?Measure {
-		if ( 1 !== preg_match( '/' . self::NAMED . '/', $named, $parts ) ) {
-			return null;
-		}
-		// Digits alone, so the length is whole ten-thousandths and never negative.
-		[ $whole, $fraction ] = explode( '.', $parts[1] . '.' );
-		return Measure::of( (int) $whole * 10000 + (int) str_pad( $fraction, 4, '0' ), Unit::from( $parts[2] ) );
-	}
-
-	/**
 	 * The step's listing.
 	 *
 	 * @since 1.0.0
@@ -142,7 +103,7 @@ final class Shelf {
 		$counted = self::counted( $looks, $width );
 		$always  = null === $chip ? array( self::BRAND ) : array( self::BRAND, $chip->value );
 		// The brands with the most looks first, so those a desktop shows before "N more" are the step's biggest (#98).
-		$groups = Chips::groups( array_values( array_filter( $found, static fn( Facets $look ): bool => isset( $counted[ $look->key ] ) ) ), $always, $ask->chosen, array( self::BRAND ) );
+		$groups = Chips::groups( array_values( array_filter( $found, static fn( Facets $look ): bool => isset( $counted[ $look->key ] ) ) ), $always, $ask->chosen, array( self::BRAND ), self::folded( $shelved ) );
 		$left   = array_flip( array_map( static fn( Facets $look ): string => $look->key, Chips::filter( $found, $ask->chosen ) ) );
 		$shown  = array_values( array_filter( $looks, static fn( Look $look ): bool => isset( $left[ $look->key ] ) ) );
 
@@ -223,7 +184,7 @@ final class Shelf {
 	 * @return array<string, int>
 	 */
 	private static function counted( array $looks, ?Measure $width ): array {
-		return array_flip( array_map( static fn( Look $look ): string => $look->key, array_filter( $looks, static fn( Look $look ): bool => null === $width || in_array( self::named( $width ), array_map( self::named( ... ), $look->sizes( SpecKey::DeckWidth ) ), true ) ) ) );
+		return array_flip( array_map( static fn( Look $look ): string => $look->key, array_filter( $looks, static fn( Look $look ): bool => null === $width || in_array( SizeName::of( $width ), array_map( SizeName::of( ... ), $look->sizes( SpecKey::DeckWidth ) ), true ) ) ) );
 	}
 
 	/**
@@ -291,13 +252,29 @@ final class Shelf {
 		if ( 1 === count( $chosen ) ) {
 			foreach ( $looks as $look ) {
 				foreach ( $look->sizes( $spec ) as $size ) {
-					if ( self::named( $size ) === $chosen[0] ) {
+					if ( SizeName::of( $size ) === $chosen[0] ) {
 						return $size;
 					}
 				}
 			}
 		}
 		return $recommended?->part->specs->measure( $spec );
+	}
+
+	/**
+	 * The chips' values' names, folded, by facet and value, from every part shelved (S1-15).
+	 *
+	 * @param array<int, Shelved> $shelved What the shelf knows of each part.
+	 * @return array<string, array<string, string>>
+	 */
+	private static function folded( array $shelved ): array {
+		$folded = array();
+		foreach ( $shelved as $one ) {
+			foreach ( $one->folded as $facet => $values ) {
+				$folded[ $facet ] = ( $folded[ $facet ] ?? array() ) + $values;
+			}
+		}
+		return $folded;
 	}
 
 	/**
@@ -359,8 +336,8 @@ final class Shelf {
 		$count = array();
 		foreach ( $looks as $look ) {
 			foreach ( $look->sizes( $spec ) as $size ) {
-				$sizes[ self::named( $size ) ]   = $size;
-				$count[ self::named( $size ) ] ??= 0;
+				$sizes[ SizeName::of( $size ) ]   = $size;
+				$count[ SizeName::of( $size ) ] ??= 0;
 			}
 			// The widths it is in stock in, each once.
 			$stocked = array();
@@ -371,7 +348,7 @@ final class Shelf {
 			}
 			$inStock = new Look( $look->key, $look->product, $stocked );
 			foreach ( $inStock->sizes( $spec ) as $size ) {
-				++$count[ self::named( $size ) ];
+				++$count[ SizeName::of( $size ) ];
 			}
 		}
 		$widths = array();

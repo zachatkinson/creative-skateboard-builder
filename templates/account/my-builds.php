@@ -18,6 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 ?>
 <?php if ( null !== $said ) : ?>
 	<p class="cbuild-compare__said"><?php echo esc_html( $said ); ?></p>
@@ -35,7 +36,7 @@ use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 			echo esc_html( sprintf( __( '%s is deleted.', 'creative-skateboard-builder' ), $undo['name'] ) );
 			echo ' ';
 			/* translators: %s: a number of minutes, such as 15. */
-			echo esc_html( sprintf( _n( 'You can undo this for %s minute.', 'You can undo this for %s minutes.', SavedBuildHooks::UNDO_MINUTES, 'creative-skateboard-builder' ), number_format_i18n( SavedBuildHooks::UNDO_MINUTES ) ) );
+			echo esc_html( sprintf( _n( 'You can undo this for %s minute.', 'You can undo this for %s minutes.', UndoStore::MINUTES, 'creative-skateboard-builder' ), number_format_i18n( UndoStore::MINUTES ) ) );
 			?>
 		</p>
 		<button type="submit" class="button" aria-label="<?php /* translators: %s: the deleted build's name. */ echo esc_attr( sprintf( __( 'Undo deleting %s', 'creative-skateboard-builder' ), $undo['name'] ) ); ?>"><?php esc_html_e( 'Undo', 'creative-skateboard-builder' ); ?></button>

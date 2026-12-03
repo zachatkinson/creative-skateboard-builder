@@ -47,16 +47,16 @@ final class RefusalPlaces {
 		}
 		// The lists and the sections, by the start their controls share, each on the field its card names.
 		$homes += array(
-			Cards::IDS . '-rules-r3-risers'           => Rules::RISERS,
-			Cards::IDS . '-picture-layers'            => Picture::FIRST,
+			Cards::IDS . '-rules-r3-risers'           => NoticeFields::RISERS,
+			Cards::IDS . '-picture-layers'            => NoticeFields::PICTURE,
 			Cards::IDS . '-' . Cards::GUIDE . '-rows' => WidthGuideCard::ROWS,
 			Cards::IDS . '-' . Cards::GUIDE           => WidthGuideCard::FIRST,
 			Cards::IDS . '-' . Cards::WHEELS          => WheelGuideCard::FIRST,
-			Cards::IDS . '-' . Codes::RULES           => Rules::FIRST,
-			Cards::IDS . '-' . Codes::ASSEMBLY        => Assembly::FIRST,
-			Cards::IDS . '-' . Codes::PICTURE         => Picture::FIRST,
-			Cards::IDS . '-' . Codes::LAYOUT          => Layout::FIRST,
-			Cards::IDS . '-' . Codes::SETTINGS        => Layout::FIRST,
+			Cards::IDS . '-' . Codes::RULES           => NoticeFields::RULES,
+			Cards::IDS . '-' . Codes::ASSEMBLY        => NoticeFields::ASSEMBLY,
+			Cards::IDS . '-' . Codes::PICTURE         => NoticeFields::PICTURE,
+			Cards::IDS . '-' . Codes::LAYOUT          => NoticeFields::LAYOUT,
+			Cards::IDS . '-' . Codes::SETTINGS        => NoticeFields::LAYOUT,
 		);
 		// The longest start first, so a list's row is summed up on the list and not on its section.
 		$controls = array_keys( $homes );

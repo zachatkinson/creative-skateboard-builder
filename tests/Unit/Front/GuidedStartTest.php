@@ -45,14 +45,14 @@ final class GuidedStartTest extends TestCase {
 	private static function recommended( array $sent, ?callable $answer = null ): array {
 		$kits = new InMemoryKits();
 		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$state = ( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, array(), null, SlotKey::DECK );
+		$state = ( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, SlotKey::DECK );
 		self::assertNotNull( $state );
 		$asked = array();
 		$GLOBALS['cbuild_test_filters']['cbuild_guided_start'] = static function ( array $recommended, array $answers, int $kit ) use ( &$asked, $answer ): mixed {
 			$asked[] = array( $recommended, $answers, $kit );
 			return null === $answer ? $recommended : $answer( $recommended );
 		};
-		$made = ( new GuidedStart( $kits, new InMemoryPartCards(), new FakeMoney() ) )->of( $state, GuideAnswers::read( $sent ) );
+		$made = ( new GuidedStart( new InMemoryPartCards(), new FakeMoney() ) )->of( $state, GuideAnswers::read( $sent ) );
 		return array(
 			'asked'  => $asked,
 			'shoe'   => $made['shoe'],

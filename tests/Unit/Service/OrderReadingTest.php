@@ -88,7 +88,6 @@ final class OrderReadingTest extends TestCase {
 	public function test_an_order_as_the_checkout_wrote_it_reads_as_its_build_by_slot_and_matches(): void {
 		$reading = OrderReading::of( self::order() );
 		self::assertSame( array(), $reading->mismatches );
-		self::assertTrue( $reading->has() );
 		self::assertCount( 1, $reading->builds );
 		$build = $reading->builds[0];
 		self::assertSame( array( 'a', 11, self::KIT, 1, true, true ), array( $build->id, $build->item, $build->kit, $build->boards, $build->assembly, $build->read ) );
@@ -173,16 +172,15 @@ final class OrderReadingTest extends TestCase {
 		$reading = OrderReading::of( array( new OrderLine( 51, self::KIT, 1, 'Complete', '', '', '', true, null ), new OrderLine( 52, 7, 1, 'Wax', '', '', '', false, null ) ) );
 		self::assertSame( array(), $reading->builds );
 		self::assertSame( array( array( Mismatch::KIT_WITHOUT_BUILD, '', '', 51, 0, 0, 'Complete' ) ), self::told( $reading ) );
-		self::assertTrue( $reading->has(), 'the box shows, to say so' );
 		self::assertSame( 0, $reading->toAssemble() );
 		self::assertSame( $reading->mismatches, $reading->about( '' ) );
 	}
 
 	public function test_an_order_with_no_build_has_nothing_to_show(): void {
 		$reading = OrderReading::of( array( new OrderLine( 52, 7, 1, 'Wax', '', '', '', false, null ) ) );
-		self::assertFalse( $reading->has() );
 		self::assertSame( array(), $reading->builds );
-		self::assertFalse( OrderReading::of( array() )->has() );
+		self::assertSame( array(), OrderReading::of( array() )->builds );
+		self::assertSame( array(), $reading->mismatches );
 	}
 
 	public function test_parts_whose_kit_line_was_removed_are_read_as_a_build_from_the_lines_with_the_mismatch(): void {

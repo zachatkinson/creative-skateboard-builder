@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly as AssemblyCard;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
@@ -194,7 +194,7 @@ final class Terms {
 	 */
 	private static function leadTime(): array {
 		return array(
-			'label' => AssemblyCard::timeLabel(),
+			'label' => AssemblyFields::timeLabel(),
 			'type'  => 'text',
 			'note'  => __( 'How long putting a build together takes, such as 2 business days. The review says it after "Assembly time:".', 'creative-skateboard-builder' ),
 			'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ),

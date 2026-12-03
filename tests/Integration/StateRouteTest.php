@@ -32,6 +32,7 @@ use WC_Product_Simple;
 use WP_Locale_Switcher;
 use WP_REST_Request;
 use WP_REST_Response;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * `GET cbuild/v1/kits/<id>/state` (spec: How it fits; Security; French and other languages). Milestone 4's plan, the
@@ -404,6 +405,42 @@ final class StateRouteTest extends IntegrationTestCase {
 		$assembled = $this->answer( array( 'assembly' => 'true' ) );
 		self::assertTrue( $assembled['total']['assembly'] );
 		self::assertFalse( $this->answer( array( 'assembly' => 'false' ) )['total']['assembly'] );
+	}
+
+	// The 1.6.0 audit's S12-9 (D-1120): a throw the route did not expect was a bare 500 with no log line. It is answered
+	// `cbuild_unavailable` and logged once, and a build the shop's currency cannot price keeps its own answer.
+	public function test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once(): void {
+		$unpriced = static function (): never {
+			throw \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney::because( \CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError::TooManyDecimals );
+		};
+		add_filter( 'cbuild_price_context', $unpriced );
+		try {
+			$refused = $this->ask();
+		} finally {
+			remove_filter( 'cbuild_price_context', $unpriced );
+		}
+		self::assertSame( array( 500, 'cbuild_no_price' ), array( $refused->get_status(), $refused->get_data()['code'] ?? null ), 'InvalidMoney keeps its answer' );
+
+		$broken = static function (): never {
+			throw new \RuntimeException( 'A plugin of the shop broke.' );
+		};
+		add_filter( 'cbuild_price_context', $broken );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		try {
+			$first  = $this->ask();
+			$second = $this->ask();
+		} finally {
+			remove_filter( 'cbuild_price_context', $broken );
+		}
+		foreach ( array( $first, $second ) as $answer ) {
+			self::assertSame( 500, $answer->get_status() );
+			self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
+			self::assertSame( 'The builder could not answer just now. Try again in a moment.', $answer->get_data()['message'] ?? null, 'nothing of the failure' );
+		}
+		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		self::assertCount( 1, $logged, 'logged once' );
+		self::assertStringContainsString( 'A plugin of the shop broke.', $logged[0] );
+		self::assertSame( 200, $this->ask()->get_status(), 'and answered again once the failure is gone' );
 	}
 
 	public function test_a_build_link_is_answered_with_the_view_the_page_would_show(): void {
@@ -1038,7 +1075,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		) : null;
 		if ( $three ) {
 			$kit = wc_get_product( $this->kit );
-			$kit->setDocument( Options::META_KIT_SETTINGS, $settings );
+			StoredKit::write( $kit, Options::META_KIT_SETTINGS, $settings );
 			$kit->save();
 		}
 		$decks = (int) wp_get_object_terms( $this->parts['deck 8.0'], 'product_cat', array( 'fields' => 'ids' ) )[0];
@@ -1272,6 +1309,11 @@ final class StateRouteTest extends IntegrationTestCase {
 
 	public function test_nothing_kept_for_the_limit_names_an_address(): void {
 		global $wpdb;
+		// Only this test's rows: a test that commits, as those on the real tables do, can leave a count whose two
+		// minutes have passed, which get_transient() then reads as gone.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- as below.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_cbuild_rate_' ) . '%', $wpdb->esc_like( '_transient_timeout_cbuild_rate_' ) . '%' ) );
+		wp_cache_flush();
 		$this->terms( 10 );
 		$this->statuses( 3 );
 

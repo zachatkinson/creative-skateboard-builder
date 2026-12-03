@@ -9,9 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
@@ -67,12 +65,12 @@ final class SpecIndexRepository implements SpecIndex {
 		$args   = array( Tables::specs() );
 		$kept   = array( Tables::specs(), $partId );
 		foreach ( $rows as $row ) {
-			$values[] = SpecKind::Choice === $row->key->kind() ? '(%d, %s, NULL, %s, %s, %s, %s)' : '(%d, %s, %s, NULL, %s, %s, %s)';
-			array_push( $args, $partId, $row->key->value, $row->text, $row->origin->value, $row->ref, $when );
+			$values[] = SpecKind::Choice === $row->key->kind() ? '(%d, %s, NULL, %s, %s)' : '(%d, %s, %s, NULL, %s)';
+			array_push( $args, $partId, $row->key->value, $row->text, $when );
 			$kept[] = $row->key->value;
 		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one group per row, each of the two literals above.
-		$wpdb->query( $wpdb->prepare( 'REPLACE INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES ' . implode( ', ', $values ), $args ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The literal statement below, then only placeholders: one group per row, each of the two literals above.
+		$wpdb->query( $wpdb->prepare( self::REPLACE . implode( ', ', $values ), $args ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %s per spec kept.
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id = %d AND spec NOT IN (' . self::marks( '%s', count( $rows ) ) . ')', $kept ) );
 	}
@@ -128,76 +126,6 @@ final class SpecIndexRepository implements SpecIndex {
 	}
 
 	/**
-	 * One part's rows, with their sources, in the order of the spec keys. A row this version cannot read (a key or a
-	 * source a newer version wrote) is passed over, as `Specs::fromIndex()` passes over it.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param int $partId The part.
-	 * @return list<IndexedSpec>
-	 */
-	public function rowsOf( int $partId ): array {
-		global $wpdb;
-		$found = $wpdb->get_results( $wpdb->prepare( 'SELECT spec, number, text, source, source_ref FROM %i WHERE part_id = %d', Tables::specs(), $partId ), ARRAY_A );
-		$rows  = array();
-		foreach ( self::rows( $found ) as $row ) {
-			$key    = SpecKey::tryFrom( Cast::str( $row['spec'] ?? null ) );
-			$origin = Origin::tryFrom( Cast::str( $row['source'] ?? null ) );
-			$text   = self::text( $row );
-			if ( null !== $key && null !== $origin && null !== $text ) {
-				$rows[ $key->value ] = new IndexedSpec( $key, $text, $origin, Cast::str( $row['source_ref'] ?? null ) );
-			}
-		}
-		$ordered = array();
-		foreach ( SpecKey::cases() as $key ) {
-			if ( isset( $rows[ $key->value ] ) ) {
-				$ordered[] = $rows[ $key->value ];
-			}
-		}
-		return $ordered;
-	}
-
-	/**
-	 * The parts whose measure for a spec is from one value to another, smallest first.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param SpecKey $key   A measure's key.
-	 * @param Measure $from  The least.
-	 * @param Measure $to    The most.
-	 * @param int     $limit How many at most.
-	 * @return list<int>
-	 */
-	public function partsBetween( SpecKey $key, Measure $from, Measure $to, int $limit ): array {
-		global $wpdb;
-		$unit = $key->unit();
-		if ( null === $unit ) {
-			return array();
-		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is the constant below, a literal with placeholders.
-		return self::ids( $wpdb->get_col( $wpdb->prepare( self::BETWEEN, Tables::specs(), $key->value, $from->to( $unit )->decimal(), $to->to( $unit )->decimal(), $limit ) ) );
-	}
-
-	/**
-	 * The parts whose choice for a spec is this one, by ID.
-	 *
-	 * @since 0.3.0
-	 *
-	 * @param SpecKey $key    A choice's key.
-	 * @param string  $choice The value.
-	 * @param int     $limit  How many at most.
-	 * @return list<int>
-	 */
-	public function partsWith( SpecKey $key, string $choice, int $limit ): array {
-		global $wpdb;
-		if ( SpecKind::Choice !== $key->kind() ) {
-			return array();
-		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is the constant below, a literal with placeholders.
-		return self::ids( $wpdb->get_col( $wpdb->prepare( self::WITH, Tables::specs(), $key->value, $choice, $limit ) ) );
-	}
-
-	/**
 	 * The parts the index holds anything for, after a part ID, by ID.
 	 *
 	 * @since 0.3.0
@@ -216,9 +144,13 @@ final class SpecIndexRepository implements SpecIndex {
 	 * The candidate queries and the reindex's walk, named so the benchmark can ask the database for the plan of the very statements
 	 * that run.
 	 */
-	public const BETWEEN = 'SELECT part_id FROM %i WHERE spec = %s AND number BETWEEN %s AND %s ORDER BY number, part_id LIMIT %d';
-	public const WITH    = 'SELECT part_id FROM %i WHERE spec = %s AND text = %s ORDER BY part_id LIMIT %d';
-	public const AFTER   = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
+	public const AFTER = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
+
+	/**
+	 * The write's head: every column but the two source columns, unused from 1.7.0, whose empty defaults fill them
+	 * (D-1344).
+	 */
+	private const string REPLACE = 'REPLACE INTO %i (part_id, spec, number, text, indexed_at) VALUES ';
 
 	/**
 	 * What a query returned, as rows.

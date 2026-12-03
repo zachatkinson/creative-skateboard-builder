@@ -386,22 +386,25 @@ $sample_kit  = new KitProduct( $sample_post instanceof WP_Post ? $sample_post->I
 $sample_kit->set_name( 'Sample complete' );
 $sample_kit->set_slug( 'sample-complete' );
 $sample_kit->set_status( 'publish' );
-$sample_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$sample_kit,
 	'_cbuild_slots',
 	array(
 		'schema_version' => 1,
 		'slots'          => $sample_slots,
 	)
 );
-$sample_kit->setDocument( '_cbuild_rules', RuleSettings::DEFAULTS );
-$sample_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $sample_kit, '_cbuild_rules', RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$sample_kit,
 	'_cbuild_presets',
 	array(
 		'schema_version' => 1,
 		'presets'        => array(),
 	)
 );
-$sample_kit->setDocument(
+\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+	$sample_kit,
 	'_cbuild_assembly',
 	array(
 		'schema_version' => 1,

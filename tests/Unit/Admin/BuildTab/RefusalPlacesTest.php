@@ -9,13 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\NoticeFields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Refusals;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
@@ -33,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 final class RefusalPlacesTest extends TestCase {
 
 	public function test_a_sections_refusal_is_summed_up_on_the_field_its_card_names_first(): void {
-		$ids    = array( Rules::FIRST, Rules::RISERS, Assembly::FIRST, Picture::FIRST, Layout::FIRST, WidthGuideCard::FIRST, WidthGuideCard::ROWS, WheelGuideCard::FIRST, 'own' );
+		$ids    = array( NoticeFields::RULES, NoticeFields::RISERS, NoticeFields::ASSEMBLY, NoticeFields::PICTURE, NoticeFields::LAYOUT, WidthGuideCard::FIRST, WidthGuideCard::ROWS, WheelGuideCard::FIRST, 'own' );
 		$fields = array_map( static fn( string $id ): Field => Field::of( $id, '[' . $id . ']', $id, 'text' ), $ids );
 		$fields = array_map( static fn( Field $field ): Field => 'own' === $field->id ? $field->at( 'cbuild-own-control' ) : $field, $fields );
 		$form   = Form::of( 'f', $fields, array( Card::of( 'c', 'C', $ids ) ) );
@@ -64,13 +61,13 @@ final class RefusalPlacesTest extends TestCase {
 		);
 		self::assertSame(
 			array(
-				Rules::FIRST         => 'said of ' . Codes::RULES,
-				Assembly::FIRST      => 'said of ' . Codes::ASSEMBLY,
-				Picture::FIRST       => 'said of ' . Codes::PICTURE,
-				Layout::FIRST        => 'said of ' . Codes::LAYOUT,
+				NoticeFields::RULES         => 'said of ' . Codes::RULES,
+				NoticeFields::ASSEMBLY      => 'said of ' . Codes::ASSEMBLY,
+				NoticeFields::PICTURE       => 'said of ' . Codes::PICTURE,
+				NoticeFields::LAYOUT        => 'said of ' . Codes::LAYOUT,
 				WidthGuideCard::FIRST  => 'said of ' . Cards::GUIDE,
 				WheelGuideCard::FIRST => 'said of ' . Cards::WHEELS,
-				Rules::RISERS        => 'all of rules-r3-risers-2-height',
+				NoticeFields::RISERS        => 'all of rules-r3-risers-2-height',
 				WidthGuideCard::ROWS   => 'all of ' . Cards::GUIDE . '-rows-1',
 				'own'                => 'said of own',
 			),
@@ -80,22 +77,22 @@ final class RefusalPlacesTest extends TestCase {
 	}
 
 	public function test_a_list_is_summed_up_whole_and_the_settings_on_the_layout(): void {
-		$form = Form::of( 'f', array( Field::of( Picture::FIRST, '[l]', 'L', 'text' ), Field::of( Layout::FIRST, '[s]', 'S', 'text' ) ), array( Card::of( 'c', 'C', array( Picture::FIRST, Layout::FIRST ) ) ) );
+		$form = Form::of( 'f', array( Field::of( NoticeFields::PICTURE, '[l]', 'L', 'text' ), Field::of( NoticeFields::LAYOUT, '[s]', 'S', 'text' ) ), array( Card::of( 'c', 'C', array( NoticeFields::PICTURE, NoticeFields::LAYOUT ) ) ) );
 		$one  = static fn( string $at ): array => array(
 			'field' => Cards::IDS . '-' . $at,
 			'text'  => 'all of ' . $at,
 			'said'  => 'said of ' . $at,
 		);
-		self::assertSame( array( Picture::FIRST => 'said of picture-layers' ), RefusalPlaces::onForm( $form, array( $one( 'picture-layers' ) ) )->toArray(), 'the list itself: its words without its name' );
-		self::assertSame( array( Layout::FIRST => 'said of ' . Codes::SETTINGS ), RefusalPlaces::onForm( $form, array( $one( Codes::SETTINGS ) ) )->toArray() );
+		self::assertSame( array( NoticeFields::PICTURE => 'said of picture-layers' ), RefusalPlaces::onForm( $form, array( $one( 'picture-layers' ) ) )->toArray(), 'the list itself: its words without its name' );
+		self::assertSame( array( NoticeFields::LAYOUT => 'said of ' . Codes::SETTINGS ), RefusalPlaces::onForm( $form, array( $one( Codes::SETTINGS ) ) )->toArray() );
 		self::assertSame( array(), RefusalPlaces::onForm( $form, array( $one( Codes::RULES . 'x' ), $one( 'elsewhere' ) ) )->toArray(), 'a start only where a hyphen follows it' );
 	}
 
 	public function test_a_refusal_is_summed_up_once_on_the_longest_start_it_has(): void {
 		$own  = Field::of( 'own', '[own]', 'Own', 'text' )->at( Cards::IDS . '-' . Codes::RULES );
-		$form = Form::of( 'f', array( $own, Field::of( Rules::RISERS, '[r]', 'R', 'text' ) ), array( Card::of( 'c', 'C', array( 'own', Rules::RISERS ) ) ) );
+		$form = Form::of( 'f', array( $own, Field::of( NoticeFields::RISERS, '[r]', 'R', 'text' ) ), array( Card::of( 'c', 'C', array( 'own', NoticeFields::RISERS ) ) ) );
 		self::assertSame(
-			array( Rules::RISERS => 'a riser' ),
+			array( NoticeFields::RISERS => 'a riser' ),
 			RefusalPlaces::onForm(
 				$form,
 				array(

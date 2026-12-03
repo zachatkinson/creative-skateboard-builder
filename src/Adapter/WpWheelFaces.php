@@ -82,7 +82,7 @@ final class WpWheelFaces implements WheelFaces {
 	 * @since 1.5.0
 	 *
 	 * @param int $part The wheel part's product ID.
-	 * @return array{url: string, x: int, y: int, size: int, tread: string}|null
+	 * @return array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}|null
 	 */
 	public function of( int $part ): ?array {
 		$attachment = (int) get_post_thumbnail_id( $part );
@@ -98,7 +98,8 @@ final class WpWheelFaces implements WheelFaces {
 			set_transient( $key, $kept, self::KEEP );
 		}
 		if ( ! isset( $kept['x'], $kept['y'], $kept['size'], $kept['tread'] ) || ! is_int( $kept['x'] ) || ! is_int( $kept['y'] ) || ! is_int( $kept['size'] ) || ! is_string( $kept['tread'] ) ) {
-			return null;
+			// Why, as the domain or the reading said it; a kept answer that is neither is no face either.
+			return array( 'refused' => is_string( $kept['refused'] ?? null ) ? $kept['refused'] : WheelFace::NOT_ONE_WHEEL );
 		}
 		return array(
 			'url'   => $url,

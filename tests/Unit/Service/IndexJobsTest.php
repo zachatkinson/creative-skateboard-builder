@@ -174,7 +174,7 @@ final class IndexJobsTest extends TestCase {
 		$this->parts( 7 );
 		$this->jobs->indexPart( 7 );
 		$once = $this->index->rows;
-		self::assertEquals( array( new IndexedSpec( SpecKey::DeckWidth, '8.0007', Origin::Field ) ), $this->index->rowsOf( 7 ) );
+		self::assertEquals( array( new IndexedSpec( SpecKey::DeckWidth, '8.0007', Origin::Field ) ), $this->index->held( 7 ) );
 		$this->jobs->indexPart( 7 );
 		self::assertEquals( $once, $this->index->rows );
 		self::assertSame( array(), $this->logger->lines );

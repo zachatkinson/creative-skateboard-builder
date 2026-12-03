@@ -75,7 +75,7 @@ final class OrderLineWords {
 	 * @param mixed $meta  The meta, with its stored key.
 	 */
 	public static function displayValue( mixed $value, mixed $meta = null ): mixed {
-		if ( ! is_object( $meta ) || ! isset( $meta->key ) || Options::ORDER_ASSEMBLY !== $meta->key ) {
+		if ( ! is_object( $meta ) || ! isset( $meta->key ) || LineKeys::ASSEMBLY !== $meta->key ) {
 			return $value;
 		}
 		return 'yes' === $value ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' );
@@ -164,7 +164,7 @@ final class OrderLineWords {
 		if ( ! is_string( $name ) || ! $item instanceof WC_Order_Item_Product || Options::ROLE_PART !== $item->get_meta( Options::ORDER_ROLE ) ) {
 			return $name;
 		}
-		$kit   = OrderLines::kitOf( $item );
+		$kit   = PartKitItem::of( $item );
 		$sold  = null === $kit ? array() : Cast::map( $kit->get_meta( Options::ORDER_SNAPSHOT ) );
 		$slot  = Cast::str( $item->get_meta( Options::ORDER_SLOT ) );
 		$label = Cast::str( Cast::map( Cast::map( $sold['picks'] ?? null )[ $slot ] ?? null )['label'] ?? null );
@@ -172,7 +172,7 @@ final class OrderLineWords {
 			return $name;
 		}
 		// The label the build's description gives the slot, in the language the order is shown in (S4-1).
-		$label = WorkshopView::label( ( $this->kits )(), Cast::int( $sold['kit'] ?? null ), $slot, $label );
+		$label = OrderSlotLabel::of( ( $this->kits )(), Cast::int( $sold['kit'] ?? null ), $slot, $label );
 		return LineWords::named( esc_html( $label ), $name );
 	}
 
@@ -185,7 +185,7 @@ final class OrderLineWords {
 	 * @param 'Assembly'|'Build' $word The key's word in English.
 	 */
 	private static function named( string $key, string $word ): bool {
-		$code = 'Build' === $word ? Options::ORDER_TOLD : Options::ORDER_ASSEMBLY;
+		$code = 'Build' === $word ? LineKeys::TOLD : LineKeys::ASSEMBLY;
 		return in_array( $key, array( $word, $code, self::words()[ $code ] ), true );
 	}
 
@@ -196,8 +196,8 @@ final class OrderLineWords {
 	 */
 	private static function words(): array {
 		return array(
-			Options::ORDER_ASSEMBLY => __( 'Assembly', 'creative-skateboard-builder' ),
-			Options::ORDER_TOLD     => __( 'Build', 'creative-skateboard-builder' ),
+			LineKeys::ASSEMBLY => __( 'Assembly', 'creative-skateboard-builder' ),
+			LineKeys::TOLD     => __( 'Build', 'creative-skateboard-builder' ),
 		);
 	}
 

@@ -60,12 +60,11 @@ final class Schema {
 
 	/**
 	 * The full CREATE TABLE set as one string, dbDelta style. The specs index: one row per part and spec, the value
-	 * as a number or a short text, where it came from and when. Saved builds: a customer's picks under a UUID.
+	 * as a number or a short text, and when it was read; its source columns are unused from 1.7.0, each with an
+	 * empty default, and dropped in 1.8.0 (D-1344). Saved builds: a customer's picks under a UUID.
 	 * Parts, from 0.4.0: one row per part and price context, what the shop says of it beside its specs (D-116).
-	 *
-	 * @since 0.1.0
 	 */
-	public static function sql(): string {
+	private static function sql(): string {
 		global $wpdb;
 		$charset = $wpdb->get_charset_collate();
 		$specs   = Tables::specs();
@@ -78,7 +77,7 @@ CREATE TABLE {$specs} (
   spec varchar(32) NOT NULL,
   number decimal(10,4) NULL,
   text varchar(64) NULL,
-  source varchar(16) NOT NULL,
+  source varchar(16) NOT NULL DEFAULT '',
   source_ref varchar(191) NOT NULL DEFAULT '',
   indexed_at datetime NOT NULL,
   PRIMARY KEY  (part_id,spec),

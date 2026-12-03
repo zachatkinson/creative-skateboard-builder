@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Import;
 
-use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,7 +38,7 @@ final class Cells {
 			SpecSheet::SIZE  => __( 'Size in the chart', 'creative-skateboard-builder' ),
 			SpecSheet::LAYER => __( 'Layer image', 'creative-skateboard-builder' ),
 		);
-		return $columns[ $name ] ?? Labels::specNamed( $name );
+		return $columns[ $name ] ?? SpecByName::label( $name );
 	}
 
 	/**
@@ -53,6 +53,6 @@ final class Cells {
 		if ( '' === $text ) {
 			return __( 'Nothing', 'creative-skateboard-builder' );
 		}
-		return Labels::valueNamed( $name, $text );
+		return SpecByName::value( $name, $text );
 	}
 }

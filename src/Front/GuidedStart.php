@@ -12,12 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\InvalidMeasure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\GuidedBuilds;
@@ -43,11 +42,10 @@ final readonly class GuidedStart {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param Kits      $kits  The kits, for the shop's decimals.
 	 * @param PartCards $cards The parts' cards, for a build's picture.
 	 * @param Money     $money Writes an amount as the shop does.
 	 */
-	public function __construct( private Kits $kits, private PartCards $cards, private Money $money ) {}
+	public function __construct( private PartCards $cards, private Money $money ) {}
 
 	/**
 	 * What the answers recommend at a build's start.
@@ -84,10 +82,10 @@ final readonly class GuidedStart {
 			apply_filters(
 				'cbuild_guided_start',
 				array(
-					'width'  => null === $width ? '' : Shelf::named( $width ),
+					'width'  => null === $width ? '' : SizeName::of( $width ),
 					'wheels' => array(
-						'from' => null === $wheels ? '' : Shelf::named( $wheels->from ),
-						'to'   => null === $wheels?->to ? '' : Shelf::named( $wheels->to ),
+						'from' => null === $wheels ? '' : SizeName::of( $wheels->from ),
+						'to'   => null === $wheels?->to ? '' : SizeName::of( $wheels->to ),
 					),
 				),
 				array(
@@ -103,7 +101,7 @@ final readonly class GuidedStart {
 		$from   = self::size( $sizes['from'] ?? null );
 		$wheels = null === $from ? null : new Span( $from, self::size( $sizes['to'] ?? null ) );
 
-		$made = ( new GuidedBuilds( $this->kits, $this->cards, $this->money ) )->of( $state, $width, $wheels, $answers->budget );
+		$made = ( new GuidedBuilds( null, $this->cards, $this->money ) )->of( $state, $width, $wheels, $answers->budget );
 		return array(
 			'shoe'   => null === $row ? '' : $row['shoe'],
 			'width'  => $width,

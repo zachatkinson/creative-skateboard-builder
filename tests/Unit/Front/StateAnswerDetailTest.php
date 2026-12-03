@@ -119,7 +119,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 * @param array<string, int> $picks The picks.
 	 */
 	private function state( array $picks = array(), ?string $step = null ): State {
-		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -128,7 +128,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 * An answer with nothing given it by the container.
 	 */
 	private function bare(): StateAnswer {
-		return new StateAnswer( $this->cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
+		return new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
 	}
 
 	/**
@@ -433,7 +433,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 */
 	private function reopened( bool $soldOut ): Reopened {
 		$store = new InMemorySavedBuilds();
-		$saved = new SavedBuilds( $store, new BuildState( $this->kits, $this->settings, new FakeLogger() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney() );
+		$saved = new SavedBuilds( $store, new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney() );
 		$at    = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, self::PARK, false, '', $at, $at, new SavedPrices( 'CAD', array( SlotKey::DECK => 6000, SlotKey::TRUCKS => 5000 ), 30000 ) ) );
 		if ( $soldOut ) {

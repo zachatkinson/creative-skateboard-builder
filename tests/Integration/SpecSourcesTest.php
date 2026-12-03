@@ -403,18 +403,27 @@ final class SpecSourcesTest extends IntegrationTestCase {
 				new IndexedSpec( SpecKey::DeckWidth, '8.3750', Origin::Field ),
 				new IndexedSpec( SpecKey::DeckLength, '32.0000', Origin::Field ),
 			),
-			$index->rowsOf( $first ),
+			$sourced[ $first ]->resolution->rows(),
 			'the field before the attribute'
 		);
-		self::assertEquals( array( new IndexedSpec( SpecKey::DeckWidth, '8.5000', Origin::Attribute, 'pa_width' ) ), $index->rowsOf( $second ) );
+		self::assertEquals( array( new IndexedSpec( SpecKey::DeckWidth, '8.5000', Origin::Attribute, 'pa_width' ) ), $sourced[ $second ]->resolution->rows() );
+		self::assertSame(
+			array(
+				'deck_width'  => '8.3750',
+				'deck_length' => '32.0000',
+			),
+			$index->specsOf( $first )[ $first ]->toIndex(),
+			'and the index holds what was kept'
+		);
+		self::assertSame( array( 'deck_width' => '8.5000' ), $index->specsOf( $second )[ $second ]->toIndex() );
 		self::assertCount( 1, $sourced[ $first ]->resolution->disagreements );
 		self::assertSame( '8.2500', $sourced[ $first ]->resolution->disagreements[0]->others[0]->text );
 		self::assertSame( array(), $sourced[ $second ]->resolution->disagreements );
 
 		$variations[1]->delete( true );
 		$indexer->index( $first, $second );
-		self::assertSame( array(), $index->rowsOf( $second ), 'a deleted part leaves the index' );
-		self::assertCount( 2, $index->rowsOf( $first ) );
+		self::assertArrayNotHasKey( $second, $index->specsOf( $second ), 'a deleted part leaves the index' );
+		self::assertCount( 2, $index->specsOf( $first )[ $first ]->toIndex() );
 	}
 
 	public function test_a_batch_is_loaded_in_a_few_queries_not_one_per_part(): void {

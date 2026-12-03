@@ -9775,7 +9775,7 @@ function settingKept( option: string, key: string, value: string ): void {
 	runPhp(
 		`$k = wc_get_product( ${
 			fixture().kit
-		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value }; $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value }; \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -9789,7 +9789,7 @@ function settingPutBack( option: string, key: string ): void {
 	runPhp(
 		`$k = wc_get_product( ${
 			fixture().kit
-		} ); $o = get_option( '${ option }' ); if ( is_array( $o ) ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } $k->setDocument( '_cbuild_settings', $d ); $k->save(); } delete_option( '${ option }' );`
+		} ); $o = get_option( '${ option }' ); if ( is_array( $o ) ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save(); } delete_option( '${ option }' );`
 	);
 }
 
@@ -9812,7 +9812,7 @@ function cardSwitches( picks: boolean | null, ratings: boolean | null ): void {
 		) } ${ set(
 			'ratings',
 			ratings
-		) } $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+		) } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -9835,7 +9835,7 @@ function reviewSwitches( save: boolean | null, link: boolean | null ): void {
 		) } ${ set(
 			'build_link',
 			link
-		) } $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+		) } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -9853,7 +9853,7 @@ function assemblyChoice( choice: string | null ): void {
 			null === choice
 				? "unset( $d['assembly'] );"
 				: `$d['assembly'] = '${ choice }';`
-		} $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+		} \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -9872,7 +9872,7 @@ function slotQuestions( questions: Record< string, string > | null ): void {
 				: `$d['slot_questions'] = json_decode( '${ JSON.stringify(
 						questions
 					) }', true );`
-		} $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+		} \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10770,7 +10770,7 @@ test.describe( "A kit's Show on its parts' pages", () => {
 				on
 			) } ) { unset( $d['start_button'] ); } else { $d['start_button'] = ${ JSON.stringify(
 				on
-			) }; } $k->setDocument( '_cbuild_settings', $d ); $k->save(); }`
+			) }; } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save(); }`
 		);
 
 	test.afterAll( () => startButton( null ) );
@@ -10812,7 +10812,7 @@ test.describe( "A kit's Builder page", () => {
 		runPhp(
 			`$k = wc_get_product( ${ fixture().kit } ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); $u = ${ JSON.stringify(
 				url
-			) }; if ( null === $u ) { unset( $d['builder_page'] ); } else { $d['builder_page'] = url_to_postid( $u ); } $k->setDocument( '_cbuild_settings', $d ); $k->save();`
+			) }; if ( null === $u ) { unset( $d['builder_page'] ); } else { $d['builder_page'] = url_to_postid( $u ); } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
 		);
 
 	test.afterAll( () => builderPage( null ) );

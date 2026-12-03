@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Finds the products a slot's categories, brands and attribute values take, in one read of the term relationships
- * for each taxonomy, and holds a variation to the values asked for (D-101, D-116, S4-5).
+ * for each taxonomy (D-101, D-116, S4-5). Holding a variation to the values asked for is `WooSlotParts`' (C-66).
  *
  * @since 1.7.0
  */
@@ -84,50 +84,5 @@ final class WooSourceFinds {
 			}
 		}
 		return $narrow;
-	}
-
-	/**
-	 * Whether a variation's own values are among those asked for. One that takes any value of an attribute is, and
-	 * so is a product that is no variation, which has no values of its own.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param array<string, string>       $own        The variation's own values, by taxonomy.
-	 * @param array<string, list<string>> $attributes The attribute values asked for, by taxonomy and slug.
-	 */
-	public static function holdsTo( array $own, array $attributes ): bool {
-		foreach ( $attributes as $taxonomy => $slugs ) {
-			if ( ! in_array( $own[ $taxonomy ] ?? '', array( '', ...$slugs ), true ) ) {
-				return false;
-			}
-		}
-		return true;
-	}
-
-	/**
-	 * The attribute values asked for, by slug: one read for each attribute, however many variations are held to
-	 * them (S12-4). One that asks for no value is left out, and takes any.
-	 *
-	 * @since 1.7.0
-	 *
-	 * @param list<array{taxonomy: string, terms: list<int>}> $attributes The attribute values asked for.
-	 * @return array<string, list<string>> By taxonomy.
-	 */
-	public static function slugged( array $attributes ): array {
-		$slugged = array();
-		foreach ( $attributes as $attribute ) {
-			if ( array() !== $attribute['terms'] ) {
-				$slugs                             = get_terms(
-					array(
-						'taxonomy'   => $attribute['taxonomy'],
-						'include'    => $attribute['terms'],
-						'fields'     => 'id=>slug',
-						'hide_empty' => false,
-					)
-				);
-				$slugged[ $attribute['taxonomy'] ] = Cast::strings( $slugs );
-			}
-		}
-		return $slugged;
 	}
 }

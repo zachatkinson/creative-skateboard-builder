@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -343,7 +344,7 @@ final class Builder {
 			}
 		}
 		$width = $picked?->part->specs->measure( SpecKey::DeckWidth );
-		if ( null === $this->shelf || null === $picked || null === $width || '' === $link->shelf->width || Shelf::named( $width ) === $link->shelf->width ) {
+		if ( null === $this->shelf || null === $picked || null === $width || '' === $link->shelf->width || SizeName::of( $width ) === $link->shelf->width ) {
 			return null;
 		}
 		$view = $this->shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( $link->shelf->width, shown: Shelf::MOST ) );

@@ -64,15 +64,14 @@ final readonly class Layout {
 	 * @since 0.2.0
 	 * @since 0.8.0 The top.
 	 *
-	 * @param int           $width   The board across, wheels included.
-	 * @param int           $height  The board along.
-	 * @param list<Layer>   $layers  The layers seen from underneath, from the bottom of the stack.
-	 * @param list<SpecKey> $assumed The specs a usual value stood in for.
-	 * @param list<Layer>   $top     The layers seen from the top, from the bottom of the stack, in the same places:
-	 *                               the board is turned over about its length, and every place on it is the same either
-	 *                               way up.
+	 * @param int         $width   The board across, wheels included.
+	 * @param int         $height  The board along.
+	 * @param list<Layer> $layers  The layers seen from underneath, from the bottom of the stack.
+	 * @param list<Layer> $top     The layers seen from the top, from the bottom of the stack, in the same places:
+	 *                             the board is turned over about its length, and every place on it is the same either
+	 *                             way up.
 	 */
-	public function __construct( public int $width, public int $height, public array $layers, public array $assumed, public array $top = array() ) {}
+	public function __construct( public int $width, public int $height, public array $layers, public array $top = array() ) {}
 
 	/**
 	 * The layout of the picks so far. Nothing is laid out until a deck with a width is picked. From 0.7.0 the kit's
@@ -86,7 +85,7 @@ final readonly class Layout {
 	public static function of( Picks $picks, ?PictureSettings $settings = null ): self {
 		$frame = Board::of( $picks, $settings );
 		if ( null === $frame ) {
-			return new self( 0, 0, array(), array() );
+			return new self( 0, 0, array() );
 		}
 		$wide   = $frame->width;
 		$long   = $frame->length;
@@ -109,7 +108,7 @@ final readonly class Layout {
 			$top[] = new Layer( SlotKey::GRIP, $grip->id, 0, 0, $sheet[0], $sheet[1] );
 		}
 		$top = array( ...$top, ...self::bolts( $picks->part( SlotKey::HARDWARE ), $frame ) );
-		return new self( max( $wide, $across ), $long, $layers, $frame->assumed, $top );
+		return new self( max( $wide, $across ), $long, $layers, $top );
 	}
 
 	/**
@@ -182,7 +181,7 @@ final readonly class Layout {
 	private static function wheels( Board $frame ): array {
 		$layers = array();
 		if ( null !== $frame->wheels ) {
-			$side = intdiv( $frame->axle - $frame->wheelWidth, 2 );
+			$side = $frame->wheelSide();
 			foreach ( array( $frame->out, -$frame->out ) as $y ) {
 				foreach ( array( -$side, $side ) as $x ) {
 					$layers[] = new Layer( SlotKey::WHEELS, $frame->wheels->id, $x, $y, $frame->wheelWidth, $frame->wheel );

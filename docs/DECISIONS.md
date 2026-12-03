@@ -513,6 +513,16 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-215 · Yoast's `og:url` is handed the build link in the form its urldecode() gives back](#d-215--yoasts-ogurl-is-handed-the-build-link-in-the-form-its-urldecode-gives-back--2026-11-17)
 - [D-410 · A kit's page and the Builder page print no Product markup, with WooCommerce's or Yoast's, and need no new filter](#d-410--a-kits-page-and-the-builder-page-print-no-product-markup-with-woocommerces-or-yoasts-and-need-no-new-filter--2026-11-25)
 - [D-1135 · A build's page says noindex through Rank Math's, SEOPress's and All in One SEO's own filters](#d-1135--a-builds-page-says-noindex-through-rank-maths-seopresss-and-all-in-one-seos-own-filters--2026-12-02)
+- [D-1342 · A size's address name and words have one writer](#d-1342--a-sizes-address-name-and-words-have-one-writer--2026-12-02)
+- [D-1343 · Guided builds keep the three-argument constructor 1.6.0 builds them with](#d-1343--guided-builds-keep-the-three-argument-constructor-160-builds-them-with--2026-12-03)
+- [D-1344 · The specs index stops using its source columns, and 1.8.0 drops them](#d-1344--the-specs-index-stops-using-its-source-columns-and-180-drops-them--2026-12-03)
+- [D-1345 · A kit's documents are written through StoredKit alone](#d-1345--a-kits-documents-are-written-through-storedkit-alone--2026-12-03)
+- [D-1346 · A part's rank is read only from the part as the kits read it](#d-1346--a-parts-rank-is-read-only-from-the-part-as-the-kits-read-it--2026-12-03)
+- [D-1347 · A step's page size and next page are OptionPage's](#d-1347--a-steps-page-size-and-next-page-are-optionpages--2026-12-03)
+- [D-1348 · A preset's tile picture is PresetTile's](#d-1348--a-presets-tile-picture-is-presettiles--2026-12-03)
+- [D-1349 · A specs index write fits the table whatever version its request read (withdrawn)](#d-1349--a-specs-index-write-fits-the-table-whatever-version-its-request-read-withdrawn--2026-12-03)
+- [D-1350 · The update check places a build through the old release's cart](#d-1350--the-update-check-places-a-build-through-the-old-releases-cart--2026-12-03)
+- [D-1351 · A release adds no constant or static method to a class the previous release shipped](#d-1351--a-release-adds-no-constant-or-static-method-to-a-class-the-previous-release-shipped--2026-12-03)
 
 ### Languages
 
@@ -845,6 +855,23 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1116 · WooKits answers the Kits port, and four pieces do its reading](#d-1116--wookits-answers-the-kits-port-and-four-pieces-do-its-reading--2026-12-02)
 - [D-1117 · Gate 27 reads the TypeScript, in npm run check, with no allow list](#d-1117--gate-27-reads-the-typescript-in-npm-run-check-with-no-allow-list--2026-12-02)
 - [D-1118 · The services' long methods are cut at their phases](#d-1118--the-services-long-methods-are-cut-at-their-phases--2026-12-02)
+- [D-1119 · A part's card and look are kept by one reader, by part and by price context in both caches](#d-1119--a-parts-card-and-look-are-kept-by-one-reader-by-part-and-by-price-context-in-both-caches--2026-12-02)
+- [D-1120 · The state route answers a failure it did not expect with cbuild_unavailable, logged once an hour a kit](#d-1120--the-state-route-answers-a-failure-it-did-not-expect-with-cbuild_unavailable-logged-once-an-hour-a-kit--2026-12-02)
+- [D-1121 · The picture and the scene place the wheels by one rule, Board::wheelSide()](#d-1121--the-picture-and-the-scene-place-the-wheels-by-one-rule-boardwheelside--2026-12-02)
+- [D-1122 · Names and chips are ordered by the name search folds](#d-1122--names-and-chips-are-ordered-by-the-name-search-folds--2026-12-02)
+- [D-1123 · The domain measures a SceneShape and the edge writes the contract's shape](#d-1123--the-domain-measures-a-sceneshape-and-the-edge-writes-the-contracts-shape--2026-12-02)
+- [D-1124 · The wheel faces port says why a photo gives no face](#d-1124--the-wheel-faces-port-says-why-a-photo-gives-no-face--2026-12-02)
+- [D-1125 · What is kept of a part forgets its variations too, and the uploads folder and plain text have one home each](#d-1125--what-is-kept-of-a-part-forgets-its-variations-too-and-the-uploads-folder-and-plain-text-have-one-home-each--2026-12-02)
+- [D-1126 · The parts table's look and card columns are left alone while their migration waits](#d-1126--the-parts-tables-look-and-card-columns-are-left-alone-while-their-migration-waits--2026-12-02)
+- [D-1127 · The build request's schema and refusals have one home, Rest\BuildArguments](#d-1127--the-build-requests-schema-and-refusals-have-one-home-restbuildarguments--2026-12-02)
+- [D-1128 · My builds' hooks only register: the forms, Undo's rules and a saved build's array each have their own home](#d-1128--my-builds-hooks-only-register-the-forms-undos-rules-and-a-saved-builds-array-each-have-their-own-home--2026-12-02)
+- [D-1129 · Options::cssClasses() goes, and three install statics are private, as the update check freed them](#d-1129--optionscssclasses-goes-and-three-install-statics-are-private-as-the-update-check-freed-them--2026-12-02)
+- [D-1130 · Install, privacy export and option-cache logic leave the hooks and the repository's copies](#d-1130--install-privacy-export-and-option-cache-logic-leave-the-hooks-and-the-repositorys-copies--2026-12-02)
+- [D-1131 · The shop's decimals are Money's, and the answers write amounts through Amounts](#d-1131--the-shops-decimals-are-moneys-and-the-answers-write-amounts-through-amounts--2026-12-02)
+- [D-1132 · The composed picture is drawn by PictureRaster, and WpPictureFiles keeps the folder](#d-1132--the-composed-picture-is-drawn-by-pictureraster-and-wppicturefiles-keeps-the-folder--2026-12-02)
+- [D-1133 · What changed in a saved build is SavedBuildCheck's](#d-1133--what-changed-in-a-saved-build-is-savedbuildchecks--2026-12-02)
+- [D-1134 · Whether swaps are offered is SwapsOffer's](#d-1134--whether-swaps-are-offered-is-swapsoffers--2026-12-02)
+- [D-1341 · Whether a slot takes a product is WooSlotParts' rule, read once a request](#d-1341--whether-a-slot-takes-a-product-is-wooslotparts-rule-read-once-a-request--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -913,6 +940,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1236 · One reader of the build's script files](#d-1236--one-reader-of-the-builds-script-files--2026-12-02)
 - [D-1237 · The admin kit's saved views and columns typed without casts](#d-1237--the-admin-kits-saved-views-and-columns-typed-without-casts--2026-12-02)
 - [D-1238 · One reader of what a form sent](#d-1238--one-reader-of-what-a-form-sent--2026-12-02)
+- [D-1441 · A size's name is a measure's, in SizeName](#d-1441--a-sizes-name-is-a-measures-in-sizename--2026-12-02)
+- [D-1442 · What a budget covers is a class of its own, Budget](#d-1442--what-a-budget-covers-is-a-class-of-its-own-budget--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -935,9 +964,17 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
+- [D-1477 · CI's static job installs the npm packages, which the gates' focused self-test needs](#d-1477--cis-static-job-installs-the-npm-packages-which-the-gates-focused-self-test-needs--2026-12-03)
 - [D-1475 · A function's cognitive complexity is at most 15, held by PHPStan and ESLint](#d-1475--a-functions-cognitive-complexity-is-at-most-15-held-by-phpstan-and-eslint--2026-12-03)
 - [D-1476 · The cognitive complexity limit starts at today's worst and drops to 15 at X-1](#d-1476--the-cognitive-complexity-limit-starts-at-todays-worst-and-drops-to-15-at-x-1--2026-12-03)
 - [D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them](#d-1443--the-dead-code-detector-keeps-its-usages-in-phpstans-result-cache-so-a-mutants-analysis-cannot-lose-them--2026-12-02)
+- [D-1444 · The log port keeps the three levels the plugin logs at](#d-1444--the-log-port-keeps-the-three-levels-the-plugin-logs-at--2026-12-03)
+- [D-1445 · What the previous release calls is marked @api, and the index's two unused queries go](#d-1445--what-the-previous-release-calls-is-marked-api-and-the-indexs-two-unused-queries-go--2026-12-03)
+- [D-1446 · Four service members only tests read go, and the order box's unused capability constant](#d-1446--four-service-members-only-tests-read-go-and-the-order-boxs-unused-capability-constant--2026-12-03)
+- [D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone](#d-1447--the-pictures-renderer-port-and-its-composed-implementation-go-the-pages-renderer-stands-alone--2026-12-03)
+- [D-1448 · A layout no longer carries what its board assumed](#d-1448--a-layout-no-longer-carries-what-its-board-assumed--2026-12-03)
+- [D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with](#d-1449--a-settings-draft-keeps-the-four-argument-constructor-160-builds-it-with--2026-12-03)
+- [D-1450 · The update check holds the constructors of the classes the previous release builds with new](#d-1450--the-update-check-holds-the-constructors-of-the-classes-the-previous-release-builds-with-new--2026-12-03)
 
 ## The decisions
 
@@ -12150,6 +12187,304 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 
 **Tests.** Unchanged. Infection on `BuildState`, `StepShelf` and `MigrationRunner`: 100 % covered MSI, the two timeouts at `MigrationRunner`'s cursor loop as before.
 
+### D-1119 · A part's card and look are kept by one reader, by part and by price context in both caches · 2026-12-02
+
+**Context.** L3-20: `WooPartCards::cards()` (116 lines) and `WooPartLooks::looks()` (83) were on the size list since D-1062, and the 1.6.0 audit found them one algorithm written twice (S4-6): prime the parts' posts, read each from the object cache against its stamp, then from the parts table, then from the shop, and keep what was read in both. A look was kept by part alone in the object cache and by price context in the table. And the price context was a static on `WooPartCards`, called from three adapters (S4-7).
+
+**Decision.** Three pieces, each one job:
+
+- `Adapter\PartPosts`: finds which IDs are parts, their posts and their parents' read in two queries, and gives a part's stamp.
+- `Adapter\KeptByStamp`: keeps a part's card or look for each price context while its stamp holds, in the object cache and then the parts table, and reads the rest from the shop through the closure it is handed. Both caches are keyed by part, then by context: a part's object cache entry holds the last four contexts' values, the newest first, for a look as for a card. A look kept for one language is no longer shown in another, at the cost of a look read once for each context, as a card is. `forget()` drops a part's card and look in both.
+- `Port\PriceContext`, answered by `Adapter\WooPriceContext`: what a shown price depends on, `cbuild_price_context` unchanged. `WooPartCards`, `WooPartLooks` and `WooKits` build it in their constructors and take the container's through `withPrices()` (D-208), so a 1.6.0 container builds them as before.
+
+`cards()` and `looks()` each ask the reader and order what it gives; `fresh()` reads what missed from the shop. `WooPartCards::stamp()`, `::context()` and `::byAddress()` and `WooPartLooks::key()` stay as delegates marked `@api`, since a 1.6.0 container's callers use them (`PreviousContainerTest`); `WooCart` (lane 2's) calls `byAddress()` until X-1 moves it to the port. `WooPartCards::CONTEXTS` is `KeptByStamp::CONTEXTS`. Both size-list lines and the jscpd clone are gone.
+
+**Tests.** `WooPartLooksTest::test_a_looks_entry_holds_one_look_for_each_price_context_as_a_cards_does`, red first. S13-7: `WooPartCardsTest::test_the_hooks_are_the_ones_woocommerce_fires` asserts the card is still kept after the hooks are handed what names no product, in place of `assertTrue( true )`. The rest unchanged.
+
+### D-1120 · The state route answers a failure it did not expect with cbuild_unavailable, logged once an hour a kit · 2026-12-02
+
+**Context.** The 1.6.0 audit's S12-9: `Rest\StateRoute` caught `InvalidMoney` alone. Any other throw, a plugin's filter among them, reached WordPress as a bare 500 with no line in the plugin's log.
+
+**Decision.** `limited()`, the boundary every request passes through, catches what is left and answers `cbuild_unavailable`, a 500 in the language asked for, saying nothing of the failure: "The builder could not answer just now. Try again in a moment." The failure is logged through the `Logger` port's `hourly()`, keyed by the kit, as `BuilderPage` logs a builder that could not be shown: a broken route on a busy builder would otherwise write a line on every pick. The line holds the kit, the exception's class and its message. `InvalidMoney` is caught where it was, so `cbuild_no_price` keeps its answer. The logger comes through `withLogger()` (D-208); a copy a 1.6.0 container built answers the same and logs nothing. The code is in HOOKS.md's table and `api-surface.json`'s `rest_error_codes`.
+
+**Tests.** `StateRouteTest::test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once`, red first: a filter that throws `InvalidMoney` keeps `cbuild_no_price`; one that throws anything else is answered `cbuild_unavailable` twice and logged once.
+
+### D-1121 · The picture and the scene place the wheels by one rule, Board::wheelSide() · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-9: `Board` promises that the 2D picture and the 3D scene never disagree, yet each worked out the wheels' sideways offset alone: `Layout` with `intdiv( axle - wheelWidth, 2 )`, which goes negative where a wheel is wider than its axle, and `Scene` with `Rounding::halfUp( max( axle, wide ) - wide, 2 )` on micrometres. With a mistyped axle the picture crossed the wheels past the centre line while the scene stacked them on it.
+
+**Decision.** `Board::wheelSide()` is the one rule: half the axle's overhang past the wheel, in the board's ten-thousandths of a millimetre, and none where the wheel is wider than its axle. `Layout` places each wheel by it and `Scene` turns it into micrometres as it turns every other length. On every real board the scene's places are unchanged: `SceneTest`'s exact places hold.
+
+**Tests.** `SceneTest::test_the_picture_and_the_scene_put_the_wheels_the_same_way_across_the_deck`, red first on a wheel wider than its axle.
+
+### D-1122 · Names and chips are ordered by the name search folds · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-15: `Shelf` ordered the cards' last key, the product's name, and `Chips` ordered a group's values with `strnatcasecmp`, which folds ASCII case alone, so in a French catalogue "Élan" came after "Zero". Folding is the adapter's (`Port\TextFolding`), so the domain cannot fold for itself.
+
+**Decision.** `Service\StepShelf` hands the domain what search already folds: `Shelved::$name` is the product's name folded, and `Shelved::$folded`, new and empty by default, holds each chip value's name folded, by facet and value, the brand's among them. `Shelf` gathers them for `Chips::groups()`, which orders a group's values by the folded name, else by the value as before. The ranked brand chips still come most carried first, the folded name breaking a tie.
+
+**Tests.** `StepShelfTest::test_names_and_chips_are_ordered_by_their_folded_names_so_an_accent_sorts_with_its_letter`, red first; each half broken alone turns it red.
+
+### D-1125 · What is kept of a part forgets its variations too, and the uploads folder and plain text have one home each · 2026-12-02
+
+**Context.** The cohesion review's C-105, C-106 and C-67, folded into L3-20 (D-1119). After D-1119, `WooPartCards::settle()` still found a part's variations itself before it asked `KeptByStamp` to forget them, so what is kept and what forgets it lived in two classes. `WpPictureFiles::folder()` and `WpLayerRenditions::where()` were the same method under two names, and `html_entity_decode( wp_strip_all_tags() )` was written out in the cards, the looks, `ShopMoney::plain()` and the privacy export. `WooKits` imported seven classes it no longer used.
+
+**Decision.** `KeptByStamp::forget()` forgets a part's variations with it, so the cards adapter only gathers what moved and hands it on. `Adapter\UploadsFolder::of( $sub )` says where one of the plugin's uploads folders is, and both file stores read it; jscpd's baseline loses their clone. `Support\PlainText::of()` turns WordPress's markup into plain text, and the four lane 3 copies call it; `ShopMoney::plain()` stays, since it is a port's answer, and delegates. The unused imports are gone. `WooPartCards::stamp()`, `byAddress()` and `context()` and `WooPartLooks::key()` stay as `@api` delegates while 1.6.0's fixture pins them; they go with C-57's caller-only comparison. The admin's three copies (CardSummaries, Assembly, EditLink) and the front's two (PageTitle, ReviewView) are other lanes' files; they move to `PlainText` with their lanes' items.
+
+**Tests.** No test changes: the adapters' integration tests (58) and the unit suite stay green. Breaking `forget()` so it leaves the variations turns `WooPartCardsTest::test_a_variation_has_its_own_name_and_price_and_its_parents_photo_where_it_has_none` red.
+
+### D-1126 · The parts table's look and card columns are left alone while their migration waits · 2026-12-02
+
+**Context.** The 1.6.0 audit's S13-12: a site updated from before 1.0.0 runs its migrations in the background, so its first requests come while `cbuild_parts` has no `look` or `card` column. The state route read and wrote both on every ask, and each was a database error: five on one kit's two asks.
+
+**Decision.** `PartFactsRepository` leaves the two columns alone until the schema's version reaches 7, the version 1.0.0's last migration (`PartsLooksMigration`, D-289) raised it to. Until then `kept()` holds nothing, `keep()` and `clear()` do nothing, and `replace()` writes the facts without them, so a part's look and card are read from the shop each time, as before 1.0.0. The version comes through the `MigrationStore` port, given by `withSchema()` (D-208); it is an autoloaded option, so the check asks the database nothing. A copy built by 1.6.0's container has no store and takes the columns as there, as it did. A first install runs the whole schema at once, so its columns are there a moment before the version says so; it reads looks afresh for that moment and no more.
+
+**Tests.** `MigrationTest::test_the_state_route_answers_with_no_database_error_while_a_migration_waits`, red first: with the columns dropped and the version at 6, the route answers 200 twice with no new error in `$EZSQL_ERROR`.
+
+### D-1123 · The domain measures a SceneShape and the edge writes the contract's shape · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-8: `Domain\Scene\Scene::of()` returned the route's `view.scene` itself, the deck's empty `texture`, the trucks' `color` and the wheels' `texture` and `color` included. Those keys are the edge's to fill from photos, so the domain wrote a shape it knew nothing about, and any change to the contract reached into the domain.
+
+**Decision.** `Scene::of()` returns a `Domain\Scene\SceneShape`, a readonly value of what the domain measures: the assumed specs, and each part's sizes and places in micrometres and tenths of a degree, with the grip as its part's ID. `Front\SceneView\SceneContract::of()` writes it in the contract's shape, adding the empty textures and colours in the keys' existing order, and `SceneView` fills them as before. The schema, `cbuild_scene`'s argument and the 3D view see the same answer.
+
+**Tests.** `SceneTest::test_the_domain_measures_a_scene_shape_and_leaves_the_textures_and_colours_to_the_edge`, red first ("Class SceneShape does not exist"). `SceneTest`'s exact scenes now read through `SceneContract`, so the contract's shape is still checked key by key.
+
+### D-1124 · The wheel faces port says why a photo gives no face · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-11: `WheelFace` refuses a photo with its reason (`not_square`, `not_face_on` and the rest), and `WpWheelFaces` refuses a file it will not decode (`too_large`, `unsized`, `unreadable`) and keeps that answer, yet the `WheelFaces` port answered null for all of them. Nothing could tell the shop why a wheel showed no face in the 3D view.
+
+**Decision.** `WheelFaces::of()` answers `array{refused: string}` where the part's photo gives no face, with the domain's code or the adapter's, and null only where the part has no photo. A kept answer that is neither a face nor a refusal is `not_one_wheel`. `SceneView::face()` keeps only a whole face, so the 3D view is as before. Lane 2's Catalogue check (L2-23) words the codes for the shop.
+
+**Tests.** `WheelFacesTest`'s refusals now name their reason, red first (four failures, "Failed asserting that null is identical to Array ( 'refused' => ... )"). `SceneViewTest::test_the_wheels_have_no_face_where_their_photo_gives_none_or_their_picture_is_held_back` adds a refused face, which gives no face and no colour.
+
+### D-1127 · The build request's schema and refusals have one home, Rest\BuildArguments · 2026-12-02
+
+**Context.** The cohesion review's C-108: `Rest\StateRoute` answered the state and also owned the build request's schema (`KEY`, `LOCALE`, `CHIP`, `picks`, `arguments`, `build`, `shelving`) and its refusals (`tooMany`, `unknownSlot`), which the build abilities borrowed from the route. `cbuild_no_price` was built at three places and `cbuild_kit_not_found` at three.
+
+**Decision.** `Rest\BuildArguments` says what a request may ask of a build, as a schema, and words each refusal: `all()`, `picks()`, `tooMany()`, `unknownSlot()`, `noKit()`, `noPrice()` and `unavailable()`. The route and `BuildAbility` read it. `StateRoute::arguments()` stays as a one-line delegate: the API snapshot reads the route's arguments through it, and 1.6.0 called it. The 1.7.0 statics the route had (`tooMany`, `unknownSlot`, `picks`) were never released, so they move without a delegate. The route is 430 lines from 583.
+
+**Tests.** No behaviour changes: `composer api:check` holds the route's arguments' digest, and the route's and the abilities' integration tests stay green.
+
+### D-1128 · My builds' hooks only register: the forms, Undo's rules and a saved build's array each have their own home · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-9 and the cohesion review's C-78, C-79 and C-80: `Front\SavedBuildHooks` registered My builds' hooks, and it also held three other jobs. It answered the forms: it read `$_POST`, checked nonces, called `SavedBuilds` and worded the notices. It held Undo's rules: the 15-minute window, the one offer and the erasure check, all against the WooCommerce session. And it had its own `SavedBuild` serialiser, a copy of `SavedBuildRepository`'s. A copy whose time did not parse was returned as none but left in the session, and the "most kept" and "could not be saved just now" notices were written out two and three times.
+
+**Decision.**
+
+- `Domain\Saved\SavedBuild::toArray()` and `fromArray()` keep a build as a plain array, with times in UTC to the second. `fromArray()` refuses anything that is not whole by answering null, as `SavedPrices::fromArray()` does. The repository reads its rows through `fromArray()` and writes its times from `toArray()`.
+- `Port\ShopperSession` keeps a value for the shopper between requests, and `Adapter\WooShopperSession` answers it from `WC()->session`.
+- `Service\UndoStore` keeps the build just deleted and holds Undo's rules: `keep()`, `take()`, `offer()` and `drop()`. A copy that does not read, or has no time, is dropped as it is read, and a view of My builds with nothing kept writes nothing to the session. It keeps the copy under `cbuild_deleted` in 1.6.0's flat shape, so a copy made before the update still reads.
+- `Front\SavedBuildForms` answers the forms and says each notice once.
+- `SavedBuildHooks` registers the hooks. `answer()` is a one-line delegate, which 1.6.0 called. It is given the session through `withSession()` (D-208), lazily, so a request builds nothing more at boot. A copy built by 1.6.0's container offers no Undo. `fields()`, which C-79 moves to `CompareView`, stays for lane 1's L1-16.
+
+**Tests.** `UndoStoreTest` covers Undo's rules with a Clock double: one offer to the customer who deleted the build, fifteen minutes to the second, no Undo after an erasure, a copy that does not read dropped, and no write with nothing kept. `SavedBuildTest::test_a_build_is_kept_as_a_plain_array_and_read_back_only_when_whole` covers the serialiser. Both were red first, and the saved builds' integration tests stay green.
+
+### D-1129 · Options::cssClasses() goes, and three install statics are private, as the update check freed them · 2026-12-02
+
+**Context.** The cohesion review's C-110 and the C-57 narrowing (D-1271). The 1.6.0 fixture no longer pins `Support\Options::cssClasses()`, a delegate to `ThemeClasses::all()` that only `OptionsTest` called and the dead-code baseline excused. It also freed three statics that only their own class calls: `Install\Schema::sql()`, `Uninstaller::deletePreferences()` and `Uninstaller::deleteUploads()`.
+
+**Decision.** `cssClasses()` is deleted, with its baseline line, and `OptionsTest` reads `ThemeClasses::all()`, which the API tool calls by name (`@api`). The three statics are private. The rest of lane 3's freed list is left for now and named in the lane's report. `cartKeys()` and `settingsKeys()` stay because the API tool reads them by name. `KitProduct::setDocument()` stays as the tests' helper. `IndexJobs::requestRenditions()` and `BuildLink::isClean()` stay because 1.6.0 still calls them.
+
+**Tests.** No behaviour changes. `OptionsTest` keeps its assertions against `ThemeClasses::all()`, and `composer analyse` passes with one baseline entry fewer.
+
+### D-1130 · Install, privacy export and option-cache logic leave the hooks and the repository's copies · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-9 and S7-6, and S2-7 (L3-24). Undo's rules left the hooks in D-1128, but three hook bodies still held logic. `InstallHooks::networkFile()` checked who may write the network file, and `InstallHooks::askWhenOwed()` checked the reindex mark and the queue's tables. `PrivacyHooks::export()` wrote each saved build's export item, its prices and part names, inside the hook class. S2-7 found two copies of one cache drop: `MigrationRepository::forgetCached()` and `Adapter\FreshOption::read()`'s first lines. It also found three copies of one `SELECT option_value` in the repository.
+
+**Decision.**
+
+- `Install\NetworkFile::ensureForNetworkAdmin()` holds the rule: on a network, not on admin-ajax.php, and only for someone who may manage network plugins. `Install\Activator::settleOwed(Closure)` asks for an owed reindex once the queue is there, and builds the reindex only then. Each hook now makes one call.
+- The export item has its own class, `Privacy\SavedBuildExport`, with one job: one saved build as an export item. `PrivacyHooks::export()` finds the user and the builds and hands each build over.
+- `Support\OptionCache::forget()` is the one cache drop, and `FreshOption` and `MigrationRepository` both use it. The repository's three reads of an option's row go through one private `read()`.
+
+**Tests.** `OptionCacheTest` (integration) has three cases. Another process rewrites the reindex state around the options API, or adds it after the cache noted it missing, or takes the migrations' lock. Each read must see the table. With `forget()` emptied, the first two fail. It also runs under `test:integration:object-cache`, where the cache outlives the request. `PrivacyTest`, `InstallHooksTest` and `MigrationTest` keep the hooks' behaviour.
+
+### D-1131 · The shop's decimals are Money's, and the answers write amounts through Amounts · 2026-12-02
+
+**Context.** The cohesion review's C-64 and C-71. `Kits::decimals()` puts a currency fact on the kits port, and `Money::settings()` already has it. Because of that, `ReopenedAnswer` took Money and Kits only to write amounts again as `StateAnswer\Amounts` does. `StateAnswer`, `GuidedStart` and `GuidedBuilds` held Kits for this one number alone. The Lead approved the plan on 2 Dec.
+
+**Decision.**
+
+- `Port\Money::decimals()` gives the number (`ShopMoney`: WooCommerce's setting, never below none). `settings()['decimals']` reads it too.
+- Lane 3's callers move to it: `BuildState` (a fourth, autowired constructor argument), `GuidedBuilds`, and `StateAnswer`'s amounts. `ReopenedAnswer` is built with an `Amounts` (C-71).
+- `StateAnswer` and `GuidedStart` drop Kits. `GuidedBuilds` keeps a kits argument it no longer reads, because 1.6.0's `GuidedStart` builds it with `new` (D-1343).
+- `Kits::decimals()` stays as an `@api` method for lanes 1 and 2 (CompareView, MyBuildsView, BuildCart, CartPricing). The Lead moves those callers and deletes it at X-1.
+
+**Tests.** The unit tests that change the shop's decimals set them on `FakeMoney`. With `BuildState` and `GuidedBuilds` fixed at two decimals, three fail: "Failed asserting that 1500 is identical to 15", "20000 is identical to 200" and "priced". `ShopMoneyTest` reads 3 and 0 from WooCommerce's setting.
+
+### D-1132 · The composed picture is drawn by PictureRaster, and WpPictureFiles keeps the folder · 2026-12-02
+
+**Context.** The cohesion review's C-107. `Adapter\WpPictureFiles` drew pictures with GD or Imagick: choosing the library, blurring a layer, and writing at quality 82. It also kept the pictures folder (addresses, use, pruning, writability, the last failure). The two jobs shared nothing but the path the drawing was written to.
+
+**Decision.** `Adapter\PictureRaster` draws. It chooses the library (`library()`), draws a composition to the path it is given (`draw()`), and holds `LIBRARIES`, `QUALITY`, the blur's cells and the layer types. `WpPictureFiles` keeps the folder. It gathers the layers' files, asks the raster to draw to a temporary name, and moves the file into place. Its `library()` stays a one-line call to the raster, because the `PictureFiles` port has it. `WpPictureFiles::LIBRARIES` now points at the raster's list, and its unused `QUALITY` is gone.
+
+**Tests.** `PictureFilesTest::test_the_raster_draws_to_the_path_it_is_given_with_the_library_named`: each library draws 120 by 63 WebP to a temporary path, and nothing appears in the pictures folder. The existing drawing, AVIF, blur and folder cases are unchanged.
+
+### D-1133 · What changed in a saved build is SavedBuildCheck's · 2026-12-02
+
+**Context.** The cohesion review's C-109. `Service\SavedBuilds` stores saved builds, and it also worked out what changed since a build was saved (`changed()`, used by `reopened()`). Two of its methods (`changed()` and `counted()`) each priced a build today with the same catch for `InvalidMoney`. `BuildState::check()` had its own copy of the state's loop over each slot's offered parts.
+
+**Decision.**
+
+- `Service\SavedBuildCheck` has one job: a saved build against the shop as it is now. `changed()` names what is gone, sold out or no longer fitting, and each new price with the totals then and now. `priced()` gives the build's state at its review, priced today, or none where the kit does not read or the currency cannot price it.
+- `SavedBuilds::changed()` stays a one-line call. 1.6.0's container calls it and `reopened()`, as the services fixture records. `counted()` prices through `priced()`.
+- `BuildState::check()`, which 1.6.0 also calls, reads the offered parts through the state's own `candidates()`.
+- Lane 1's `CompareView` and `MyBuildsView` still price with their own catch. `priced()` is there for them to call at X-1.
+
+**Tests.** `SavedBuildCheckTest`: a build priced at its review, and none for a missing kit or a currency with 99 decimals. A new truck price is named, then and now, and an unchanged build is none. With the catch removed, both fail with `InvalidMoney: price_decimals_over_eight`. Infection reaches 100 % on the class. `SavedBuildsTest` keeps the reopen cases.
+
+### D-1134 · Whether swaps are offered is SwapsOffer's · 2026-12-02
+
+**Context.** The cohesion review's C-70. `Front\StateAnswer\SwapsAnswer` carried the smart swaps into the answer. It also decided whether they are offered at all: a slot to swap, the kit's switch, then `cbuild_swaps`. The review suggested `BuildSwaps::offers()`, but `BuildSwaps` is a service, and deptrac keeps WordPress, and so the filter, out of the service layer.
+
+**Decision.** `Front\StateAnswer\SwapsOffer::wanted()` holds the decision, and the filter's name and arguments do not change. `SwapsAnswer` only carries the swaps it is given. `StateAnswer` asks `SwapsOffer` before it works out any swaps.
+
+**Tests.** `StateAnswerTest::test_swaps_are_offered_where_a_slot_can_swap_and_the_plugin_answers_true` covers three cases: a whole build at its review is offered swaps, the deck step of an empty build is not, and a plugin answering `1` turns them off. With a loose truth test in place of `true ===`, the last case fails. The existing filter tests still pass.
+
+### D-1341 · Whether a slot takes a product is WooSlotParts' rule, read once a request · 2026-12-02
+
+**Context.** The cohesion review's C-65 and C-66. `WooKits::slotsOf()` had its own copy of the rule for when a slot takes a product, which `WooSlotParts::of()` also holds. On every call, for every slot, it worked out the slot's narrowing twice and read each attribute's slugs with `get_terms`. `WooSourceFinds` held `holdsTo()` and `slugged()`, which hold a variation to the values asked for. That is the parts' rule, not finding products.
+
+**Decision.**
+
+- `WooSlotParts::takes()` is the one rule: the product or its owner is named, or the sources find the owner and a variation's own values are among those asked for.
+- `holdsTo()` and `slugged()` move to `WooSlotParts`.
+- `slotsOf()` works out each slot's narrowing once. It keeps what the sources find and the slugs they ask for once a request, keyed by the narrowing and the terms' last change, and reads neither where there is no narrowing.
+
+**Tests.** `WooKitsTest::test_a_variable_product_gives_its_variations_and_each_is_narrowed_by_its_own_value` asks for the slots of three variations of one narrowed kit: the 149, the 139 and one of any size. They give trucks, none and trucks, and `pa_size`'s slugs are read once. With the slugs read again on each call, as before, the test fails: "Failed asserting that 3 is identical to 1".
+
+### D-1342 · A size's address name and words have one writer · 2026-12-02
+
+**Context.** The cohesion review's C-69. `StateAnswer\ShelfAnswer` and `StateAnswer\SizeWords` each wrote a size twice over: as the address names it (`SizeName::of()`) and as a person reads it (`Words::measure()`). Each also had its own copy of the rule that bolts and risers are said in fractions.
+
+**Decision.** `SizeWords::measured()` writes a slot's size as `{value, text}`. `SizeWords::sized()` and the shelf's chips and widths use it.
+
+**Tests.** `SizeWordsTest`: a deck at 8.25 is `8.25in` and `8.25″`, bolts at ⅞ and risers at ⅛ are fractions, and the same ⅞ on a deck is `0.875″`. With bolts left out of the fraction rule, the bolts case fails. The shelf and answer tests are unchanged.
+
+### D-1343 · Guided builds keep the three-argument constructor 1.6.0 builds them with · 2026-12-03
+
+**Context.** D-1131 took Kits out of `Service\GuidedBuilds`, on the reading that only the plugin builds it. But 1.6.0's `GuidedStart` builds it with `new` and three arguments, the kits first (`src/Front/GuidedStart.php:106` at v1.6.0). In the update's request that code can run on this release's class (D-208), so the cards would land in the kits' place and the request would end in a TypeError. D-1450's check of the classes 1.6.0 builds with `new` found it after partner 3's merge.
+
+**Decision.** `GuidedBuilds` takes `( ?Kits $kits, PartCards $cards, Money $money )` again. Nothing reads the kits: the decimals stay Money's (D-1131). The property is public and `@api`, as D-1449 keeps `SettingsDraft`'s, so the dead-code detector leaves it alone. This release's callers, `Front\GuidedStart` and the unit test, pass null. D-1131's other moves stand: `StateAnswer` and `GuidedStart` are autowired, and `ReopenedAnswer` and `BuildState` passed the check.
+
+**Tests.** With the two-argument constructor, `PreviousContainerTest::test_each_class_the_previous_release_builds_with_new_takes_the_arguments_it_passes` fails: "...Service\GuidedBuilds was built with 3 arguments and its constructor takes 2 to 2". With the three, it passes, and so do `GuidedBuildsTest` and the guided start's tests.
+
+### D-1344 · The specs index stops using its source columns, and 1.8.0 drops them · 2026-12-03
+
+**Context.** The specs index, `{prefix}cbuild_specs`, kept where each value came from (`source`) and what in that source (`source_ref`). Only `SpecIndex::rowsOf()` read them, and nothing in `src/` called it: the Part specs panel and the Catalogue check read the sources themselves through `SpecIndexer::resolve()`. The index is derived, so the columns held nothing that can't be read again. Zach approved dropping them on 3 Dec. The first version of this decision dropped them in 1.7.0's migration. The update check then met D-378's race: a queue runner 1.6.0 started keeps writing the columns for up to 30 seconds after the update, and its writes failed (D-1350). Asked to choose, Zach answered on 3 Dec, by the Lead's message: drop them in 1.8.0, expand and contract.
+
+**Decision.**
+
+- 1.7.0 neither reads nor writes `source` or `source_ref`. `SpecIndexRepository::replace()` names every other column, and `rowsOf()` stays gone from the port, the repository and the in-memory fake, with its dead-code baseline entries. The fake keeps a `held()` reader for the unit tests. `IndexedSpec` keeps its four arguments, because 1.6.0 builds it with four (D-1450).
+- The columns stay in the table, and in the `CREATE TABLE` of a site installed on 1.7.0, so every 1.7.0 site has the same shape, which 1.6.0's code still runs on. Each has an empty default. 1.6.0's `source` had none, so `Install\Migrations\SpecSourcesMigration` (`schema_4`) runs the schema again: dbDelta() sets a changed default (`wp-admin/includes/upgrade.php:3216` to `:3221`, WordPress 7.1.5) and leaves every row as it is. That default is why `MigrationRegistry::VERSION` still goes from 8 to 9. Until the migration runs, a 1.7.0 row leaves `source` out on a column with no default, and WordPress's own SQL mode fills it with an empty text: wpdb takes the strict modes off every connection (`wp-includes/class-wpdb.php:644` to `:648`).
+- `Schema::drop()` and `SpecIndexRepository::withSchema()` go, unused. 1.8.0's migration drops both columns on every site, in M18's plan.
+- HOOKS.md's index sources table, PRIVACY.md's row for the table and SPEC.md's data model say the columns are unused from 1.7.0 and dropped in 1.8.0. `npm run upgrade` checks the columns are still there after the update and the table still has rows, and it counts database errors on the plugin's tables again (D-1350).
+
+**Tests.** `MigrationTest::test_a_site_on_1_6_0_keeps_the_spec_index_source_columns_and_1_7_0_writes_neither` builds 1.6.0's table, with its rows, at version 8. It writes a part while the migration waits, runs the migration, and has a 1.6.0 queue runner write its row with a source. Then it writes a part as 1.7.0, and reads every row back. It checks that the columns and their empty defaults are there, that no statement 1.7.0 sent names either column, and that 1.6.0's rows keep their sources. Against the drop it failed at "written with the table as it is" (`MigrationTest.php:267`): the row had the source `field`. `SpecIndexRepositoryTest::test_a_write_names_no_source_column_and_the_table_takes_it_under_strict_mode` writes in `STRICT_ALL_TABLES`. Against the drop it failed at "each column as its default left it" (line 92), the row holding `attribute` and `pa_width`. With `source`'s default taken out of the schema, the migration test fails at "each with an empty default".
+
+### D-1345 · A kit's documents are written through StoredKit alone · 2026-12-03
+
+**Context.** `Adapter\KitProduct::setDocument()` was one line, `StoredKit::write( $this, $key, $document )`, and nothing in `src/` called it. The tab and the editor write a kit's documents through `Support\StoredKit` (D-099's "one way to store a document"). Its callers were 74 test and fixture sites: 13 integration tests, `KitFactory`, the browser fixtures `shop.php` and `sample-shop.php`, and three specs' WP-CLI snippets. The dead-code baseline listed it, and the Lead's list after partner 3's merge gave it to lane 3. 1.6.0 defines it but calls it nowhere, so no update's request reaches it.
+
+**Decision.** Every caller writes through `StoredKit::write( $kit, $key, $document )`, which does the same thing, and the method and its baseline entry go. The specs' snippets name the class in full, with their backslashes doubled inside the template strings, as their other class names are. Seven baseline entries are left.
+
+**Tests.** With the method back and its baseline entry gone, `composer analyse` fails: "189 Unused CreativeBranding\SkateboardBuilder\Adapter\KitProduct::setDocument". With the callers moved and the method removed, analysis is clean, and the 13 integration tests pass (301 tests). The browser fixtures run in this commit's /verify.
+
+### D-1346 · A part's rank is read only from the part as the kits read it · 2026-12-03
+
+**Context.** `Port\PartRanks::ranks( int ...$parts )` loaded products by ID to read their ranks. Since D-434 the builder asks `of( Part ...$parts )` with the rank each part was read with, and nothing in `src/` called `ranks()`. Only `PartRankTest`'s helper did, and two unit tests' doubles implemented it. 1.6.0's container calls `of()` alone (`tests/Fixtures/previous-release/services.json`). The dead-code baseline listed it on the port and the adapter, and the Lead's list after partner 3's merge gave both to lane 3.
+
+**Decision.** `PartRankTest` reads ranks as the builder does: the parts asked about are offered in a kit's wheels slot, read through `Kits::offered()`, and their ranks asked through `of()`, in the order asked. The helper first checks that each one is offered. `ranks()` goes from the port and from `WooPartRanks`, along with the products and meta it needed, so the adapter's constructor takes nothing. 1.6.0 builds it by autowiring, never with `new`. Both baseline entries go, and six are left.
+
+**Tests.** With the helper moved and `ranks()` kept, `composer analyse` without the two entries fails: "49 Unused CreativeBranding\SkateboardBuilder\Adapter\WooPartRanks::ranks" and "34 Unused CreativeBranding\SkateboardBuilder\Port\PartRanks::ranks". With it removed, analysis is clean. `PartRankTest` passes through the kits (5 tests), and so do the unit tests of the state answer, the builder and the containers.
+
+### D-1347 · A step's page size and next page are OptionPage's · 2026-12-03
+
+**Context.** The cohesion review's C-73. `Front\StateAnswer\OptionPage` picks which of a step's options the answer lists (S3-8). But `StateAnswer` still worked out how many a page is (`max( SHOWN, $link->shown )`) and how many the next page shows. It also held the 24 they page by.
+
+**Decision.** `OptionPage::SHOWN` (24, with D-604's reason in its docblock), `OptionPage::size( BuildLink )` and `OptionPage::more( int $matching, int $page )` hold the paging. `StateAnswer` calls them. `StateAnswer::SHOWN` goes: nothing outside `StateAnswer` named it, in this release or in 1.6.0, and removals need no ask while only the demo runs the plugin. The route's answer and the schema are as they were.
+
+**Tests.** New `OptionPageTest`. Before the move it failed with "Call to undefined method ...OptionPage::more()" and "Undefined constant ...OptionPage::SHOWN". After the move it passes, and so do `StateAnswerTest` and `BuilderTest` (141 tests). With `more()`'s cap at the most taken out, it fails: "up to the most: Failed asserting that 514 is identical to 500".
+
+### D-1348 · A preset's tile picture is PresetTile's · 2026-12-03
+
+**Context.** The cohesion review's C-74. `Front\StateAnswer\PresetAnswers` carries the kit's presets into the answer. Choosing each tile's picture sat beside that: the rider photo, else the composed picture at the cart's square, else the first part's photo, and whether it is drawn. That made two jobs in one class, and the fallback to the first part's photo was spread over the answer's array.
+
+**Decision.** New `Front\StateAnswer\PresetTile( PartCards, ?Closure $pictures )` with `of( $kit, $picks, $image, $begun, $cards ): array{image, drawn}`. It owns the whole choice: the rider photo, the composed picture, and the first part's large photo or card picture. A tile not shown, or one on a build begun, asks for no picture (D-252, D-461), and a first part with no photo is drawn (D-282). `PresetAnswers` builds one per answer and writes its two values. `PresetAnswers::first()` stays where it is, since `NamedParts` reads it too. Both classes are new in 1.7.0, so no earlier container builds them.
+
+**Tests.** New `PresetTileTest`, four cases. Before the split it failed with "Class ...PresetTile not found". After the split it passes, and so do the state answer's and builder's preset tests (195 tests). Infection on `PresetTile` and `OptionPage` killed all 58 mutants. With the rider photo's branch taken out, "the rider photo it names comes first" fails: the expected `rider.jpg` is not the tile.
+
+### D-1349 · A specs index write fits the table whatever version its request read (withdrawn) · 2026-12-03
+
+**Context.** The update check of 3 Dec, from 1.6.0 to this release, logged 28 lines of "WordPress database error Unknown column 'source' in 'INSERT INTO'". They came from `cbuild_reindex` in an Action Scheduler queue runner's request. That request had read `cbuild_db_version`, 8, before another request ran the first version of D-1344's migration, which dropped the columns. `SpecIndexRepository` therefore kept writing them.
+
+**Decision, withdrawn the same day.** A write the table refused was made again in the other shape, with the source columns or without, and the shape that worked was kept for the rest of the request. Since Zach's answer (D-1344), 1.7.0 drops neither column, and a 1.7.0 write names neither, so it can't meet a table it doesn't fit. The retry, `SpecIndexRepository::$sourced`, its private `write()` and the version it read went as dead code, with `test_a_write_fits_the_table_whatever_version_the_request_read`. D-1344's tests hold the write's one shape now.
+
+### D-1350 · The update check places a build through the old release's cart · 2026-12-03
+
+**Context.** The 1.6.0 audit's S14-8 (O7): the order `npm run upgrade` seeds on the old release is written line by line with `wc_create_order()` (`tools/upgrade/seed.php`), so no build in it passed through the old release's cart and order hooks. The update was never checked against an order those hooks wrote.
+
+**Decision.**
+
+- `seed.php placed`, from 0.5.0, places one ready build of a kit the old release reads, as a shopper places one. It sends the add-to-cart form's `cbuild[picks]`, which the old release's cart hooks judge, add as the kit's line and a line for each part, and tie together. Then `WC()->checkout()->create_order()` writes the order through its order hooks, and the order is set to processing. It prints `placed:<order>`, or `placed:none` before 0.5.0 or where no preset adds. Anything else fails the run.
+- After the update, `seed.php read` takes that order as its fifth argument and reads it with this release's `OrderLines::read()`. `upgrade.sh` fails unless it reads "placed builds 1, out of place 0".
+- Placing the build queues the daily pruning of composed pictures, which queues its next run a day on each time it runs. `jobs all` ran every pending job whatever its date, so it never emptied the queue: "the plugin's jobs still queue more after 20 rounds". `all` now runs the jobs due within twelve hours. `due` is as it was.
+- A failed job is now named with its hook, its arguments and Action Scheduler's log of it.
+- **Counting the database's errors.** `errors()` counts "WordPress database error" lines on the plugin's tables, beside PHP errors naming the copy. When the first version of D-1344 dropped the source columns in 1.7.0, one run in three failed on 77 lines of "Unknown column 'source'". They came from an async queue runner that started on 1.6.0's files and was still indexing when the first admin page of 1.7.0 ran the migration inline: D-378's race, met by a schema change that no code in 1.7.0 can stop. Zach answered on 3 Dec: drop the columns in 1.8.0 (D-1344). With them kept, the count holds, and the 30-second race is covered by the check.
+
+**Tests.** The harness is the test. Before the jobs window it failed with "the plugin's jobs still queue more after 20 rounds: 1524". One later run failed with "after the update, 1 of the plugin's jobs failed", before failed jobs were named, and that hasn't come back. Two runs since pass, with "placed order 481 ... placed builds 1, out of place 0; no failed job". With the read made to count one line out of place, the run fails at the new check.
+
+### D-1351 · A release adds no constant or static method to a class the previous release shipped · 2026-12-03
+
+**Context.** After the merge of milestone 17's lanes, `npm run upgrade` failed. Action Scheduler job `cbuild_compose_picture` stopped with "Undefined constant CreativeBranding\SkateboardBuilder\Support\Options::PICTURE_FAILED". A queue runner 1.6.0 started kept running after the update (D-378). It had already loaded 1.6.0's `Options` at boot, then loaded 1.7.0's `WpPictureFiles` from the new files, which reads a constant 1.6.0's `Options` lacks. A picture job is not retried (D-427), so the job failed. This is likely the old unexplained "1 job failed". D-1450 closed the opposite direction, the old release's code building this release's classes. Nothing held this one.
+
+**Decision.** A release adds no constant and no static method to a class the previous release shipped. A new member goes on a new class, named for its one job. `docs/STANDARDS.md` states the rule under PHP.
+
+- **The fixture.** `tools/upgrade/calls.php` takes a fourth argument and writes `tests/Fixtures/previous-release/members.json`: each class 1.6.0 declared, with its constants and its methods. An enum's `cases()`, `from()` and `tryFrom()` count among its methods.
+- **The check.** `tests/Unit/PreviousMembersTest` reads `src/` with the same tokenizer and lists every `Name::CONST` and `Name::m(` that reaches a 1.6.0 class from another class. It fails on each member that 1.6.0's class lacks. Its message quotes the rule and this decision.
+- **Boot-only classes.** A class the previous release loads at boot in every request is exempt, because this release's copy of it never runs in a request that began on the old release. The check lists each with its proof:
+  - `InstallHooks`, `PriceHooks` and `OrderHooks`: 1.6.0 registers them in `Scope::Everywhere` (`src/Container.php:542`, `:558` and `:565` at v1.6.0), and `Plugin::boot()` builds them in every request.
+  - `ServiceWiring`: only this release's `Container` reads it, and a request that began on 1.6.0 holds 1.6.0's `Container`.
+  - `Uninstaller` is not exempt. `wpmu_drop_tables` calls it, so it can load late.
+- **The first run found 33 reaches, not 5.** The 4 classes above account for 9. The other 24 move, each area in its own commit:
+  - **Constants.**
+    - `PICTURE_FAILED` and `ERASED` go on `Support\StoredNames`, the option names this release added.
+    - `ComposedPictures::HEALTH_FAILED` goes on `Service\PictureHealth`.
+    - `Options::REST_NAMESPACE` becomes `Rest\RestNamespace::NAME`. Site Health and the builder's page move to it at X-1.
+    - `Uuids::PATTERN` becomes `Support\UuidPattern::PATTERN`. `SavedBuildForms` reads it, and `CompareView` now reads it instead of its own copy of the pattern (S3-15).
+    - `SOURCE_META` stays on `Options`, because only boot-only classes read it. `ORDER_ASSEMBLY` and `ORDER_TOLD` stayed too until lane 2 moved their writing out of `OrderHooks`; they then became `Order\LineKeys::ASSEMBLY` and `::TOLD`.
+  - **Admin.**
+    - `Labels::labelled` becomes `Admin\UnitLabel::of`.
+    - `Sentences::specProblem` becomes `Admin\SpecProblem::sentence`.
+    - `Health::toFix` becomes `Service\ThingsToFix::among`.
+    - The Assembly card's field descriptions, `label()` and `timeLabel()` go to `Admin\BuildTab\AssemblyFields`.
+    - `SiteTime::day` moves into `ChartList`, its one caller, and reads `SiteTime::said()`.
+  - **Support.** `Cast::id` becomes `Support\PositiveId::of`.
+  - **Domain.**
+    - `Pricer::cost` becomes `Domain\Pricing\PartCost::of`.
+    - `BearingRule::fills` becomes `Domain\Rule\BearingSlot::filled`.
+    - `SavedBuild::fromArray` becomes `Domain\Saved\KeptBuild::read`.
+    - `Pricer` and `BearingRule` keep their 1.6.0 members.
+  - **Front, after merging the lead's branch.** Lane 1's code added 8 more reaches.
+    - `BuildLink::requested()` and `::sent()` become `Front\RequestedBuild::link()` and `::sent()`. `BuilderPage`, `PageHooks`, `ShareHooks` and `KitRedirect` call them.
+    - `Words::between()` becomes `Front\RangeWords::of()`.
+  - **Lane 2's stack, after merging the lead's branch again.** It added 39 more reaches. The scanner now also reads a callback, `array( Name::class, 'm' )`, as a static call.
+    - **Order.** `BuildWriter` and `OrderLineWords` now write and read the two lines, so the keys go on `Order\LineKeys`. `OrderLines::kitOf()` becomes `Order\PartKitItem::of()`, and `WorkshopView::label()` becomes `Order\OrderSlotLabel::of()`.
+    - **Check and import.** `Labels::specNamed()` and `::valueNamed()` become `Admin\SpecByName::label()` and `::value()`, read by `FindingSentence` and `Import\Cells`. `CheckFinding::parts()` becomes `Service\FindingParts::count()`, read by `Findings` and `Health`.
+    - **Build tab.** One class names the cards and another their controls, because they have different readers: `BuildTab` reads only the titles for its sections, and only the cards and a save's notices read the controls' labels.
+      - The six cards' `title()` become `Admin\BuildTab\CardTitles::of()`, by the document a card edits. `Refusals` loses its own copy of that match.
+      - The new `label()` of `Slots`, `Rules`, `Presets`, `Picture` and `Page` become `ControlLabels::slot()`, `::rule()`, `::preset()`, `::picture()` and `::page()`. `Layout::label()` stays, as 1.6.0 had it.
+      - The `FIRST` and `RISERS` constants go on `NoticeFields`, read by `RefusalPlaces` and its test.
+      - `Save::fromPost()` becomes `PostedTab::read()`, with the cleaning it uses, and `Save::kept()` becomes `KeptRefusal::take()`.
+      - `Refusals::typedOver()`, `::unoffered()` and `::unsized()` become `SaveNotices`'.
+- **The end of `OWED`.** With the Build tab's moves, nothing is owed, and the check holds `src/` with the four boot-only classes alone.
+- **Moving a method.** A method with two or more callers moves to a new class, never copied into each caller. One reader can name a constant locally.
+- **Until each move lands.** The check's `OWED` list holds what is still to move. It fails both on a reach not listed and on an entry already moved, and it is gone once the last move lands.
+- **Static methods in the other direction.** `calls.php` already pins the static methods the previous release calls on this release's classes (`Name::m(` and `'Name::m'`, D-1271). This check adds the static methods this release calls on the previous release's classes.
+- **Not covered.** An instance method this release calls on an object the previous release built from its own class is not checked here. `npm run upgrade` still meets that case on a site.
+
+**Tests.** The first run listed `adapter\wppicturefiles reaches support\options::PICTURE_FAILED` among the 33. Each move takes its lines out of `OWED`, first as a red run, then as the move. `npm run upgrade` runs twice on the result and has no failed job.
+
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 
 **Context.** This is M17's L2-24, with the 1.6.0 audit's S4-13: the plugin turned a decimal amount into whole minor units, or back, in five places with two formatters:
@@ -12829,6 +13164,30 @@ All three actions classes join the screens in Infection's list of request-bound 
 
 **Status:** Accepted.
 
+### D-1441 · A size's name is a measure's, in SizeName · 2026-12-02
+
+**Context.** The cohesion review of M17 (C-111): a size's name (`8.25in`, `54mm`), written by `Shelf::named()`, read by `Shelf::read()` and matched by `Shelf::NAMED`, sat on the shelf, which lists a step. Nine other files used it: the chips' index, the step's shelf service, the state route's `width` pattern, the guided start, the remembered width and the state answer's sizes.
+
+**Decision.** `Domain\Measure\SizeName` holds the name: `PATTERN`, `of()` and `read()`, each as it was. The shelf's three members are gone, and every caller names `SizeName`. They were never in `docs/HOOKS.md` or the API snapshot, so this is no public rename. The sort policy the review named as optional (a `ShelfOrder`) stays in the shelf: it is how the shelf lists, its one job. Infection's two allowed cast mutants of `Shelf::read()` move with it to `SizeName.php`.
+
+**Why:** a measure's text form belongs with the measure, so the state route, the build link and the chips read one codec that no listing change can move.
+
+**Tests.** `SizeNameTest`: the names, and S3-3's round trip, moved from `ShelfTest` unchanged. Behaviour does not change, so no red run. Deliberate break: `of()` without its inner `rtrim( ..., '0' )` fails `SizeNameTest::test_a_size_is_named_with_no_trailing_zeros_and_its_unit` ("Failed asserting that two strings are identical."), with two `StepShelfTest` cases and one `BuilderShelfTest` case.
+
+**Status:** Accepted.
+
+### D-1442 · What a budget covers is a class of its own, Budget · 2026-12-02
+
+**Context.** The cohesion review of M17 (C-113): `ReadyBuilds::affordable()` read the ready builds' totals against a shopper's budget. `ReadyBuilds` chooses the builds' parts; keeping those a budget covers is a second job, and its only caller, `GuidedBuilds`, calls it after the builds are priced.
+
+**Decision.** `Domain\Guide\Budget::covers( totals, budget )` holds the rule as it was: every build at or under the budget, else the cheapest alone, the first of two as cheap, and every build where there is no budget (D-401). `ReadyBuilds::affordable()` is gone; `GuidedBuilds` calls `Budget::covers()` on the same line. It was never in `docs/HOOKS.md` or the API snapshot. The whole amount's turn into minor units stays in `GuidedBuilds`, which lane 3 owns (S2-19's decimals and D-1211's `MinorUnits` are its).
+
+**Why:** one job a class (the split-to-cohesion rule Zach set on 2 December), and the budget rule can change without touching how parts are chosen.
+
+**Tests.** `BudgetTest` holds `ReadyBuildsTest`'s budget case, moved unchanged. Behaviour does not change, so no red run. Deliberate break: `<=` to `<` in `covers()` fails `BudgetTest::test_a_budget_keeps_the_builds_it_covers_or_the_cheapest_where_it_covers_none` at BudgetTest.php:22, "a build at the budget is in it", "Failed asserting that two arrays are identical."
+
+**Status:** Accepted.
+
 ### D-1245 · The coverage fixture leaves out a test's stand-in for a builder script, and reads the build's own text from disk · 2026-12-02
 
 **Context.** CI's coverage run 47020155117 (at a0224728) failed three tests out of 1,000 on D-1241's check that a script was built with a source map. `tests/e2e/3d.spec.ts`'s "an error thrown in the view goes back to the board", on both projects, serves its own `three.js` through `page.route()`. One phone test in `tests/e2e/builder.spec.ts`, "a variable deck's button opens the variation chosen in its form", was given a `view.js` without the map's comment. A failed check also left the test's record unwritten.
@@ -13350,6 +13709,106 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 
 **Status:** Accepted.
 
+### D-1444 · The log port keeps the three levels the plugin logs at · 2026-12-03
+
+**Context.** M17's F-0a (Zach, 2 Dec) and the dead-code baseline (D-1196). `Port\Logger` named all eight of PSR-3's levels. The plugin logs at `ERROR`, `WARNING` and `INFO` only, so the detector listed `EMERGENCY`, `ALERT`, `CRITICAL`, `NOTICE` and `DEBUG` as unused, and the baseline held them.
+
+**Decision.** The five go. `Adapter\WooCommerceLogger` still hands WooCommerce's logger the level as a string, so a level comes back as one constant when code first logs at it. Nothing outside the plugin reads the constants: the port is not in `docs/HOOKS.md` or the API snapshot.
+
+**Why:** a constant nobody uses is a choice the reader has to rule out each time a line is logged. The baseline is to be empty by 1.7.0 (D-1196), and a level kept for later is what it was written down to clear.
+
+**Tests.** Red: with the five lines out of `phpstan-dead-code-baseline.neon`, `composer analyse:src` reported `src/Port/Logger.php:23:Unused CreativeBranding\SkateboardBuilder\Port\Logger::EMERGENCY`, and the same for `ALERT` (:24), `CRITICAL` (:25), `NOTICE` (:28) and `DEBUG` (:30). Green with the constants deleted.
+
+**Status:** Accepted.
+
+### D-1445 · What the previous release calls is marked @api, and the index's two unused queries go · 2026-12-03
+
+**Context.** M17's F-0: the dead-code baseline (D-1196) is to be empty by 1.7.0. Of its entries in the port, the repositories, the install code, the container and the abilities, three kinds were left. Some members have no caller in this release but are in `tests/Fixtures/previous-release/services.json`, which D-1271 narrowed to what 1.6.0 calls from outside each class: in the request that replaces the plugin's files, 1.6.0's classes already loaded still call them. Two queries, `SpecIndex::partsBetween()` and `::partsWith()`, had no caller but their own contract tests. A static factory, `MigrationState::pending()`, was called by tests alone. And the three abilities each named themselves twice, once in `NAME` and once in the string they registered.
+
+**Decision.**
+
+- Marked `@api`, each with the reason, which the detector's `apiPhpDoc` provider reads: `Container::set()` and `::has()`, `Port\MigrationStore::state()` and `Repository\MigrationRepository::state()`, `Install\Migrations\MigrationRegistry::keys()`, and `Port\Reindex::requestRenditions()` with `Service\IndexJobs::requestRenditions()`. 1.6.0's `RenditionsMigration` calls the last on the new `IndexJobs`. The others are pinned by D-1271's match by name, which keeps more than it must on purpose, and PreviousContainerTest fails without them.
+- `partsBetween()` and `partsWith()` go from the port, the repository (with their two statements) and the in-memory index, with their two contract cases. The table's `spec_number` and `spec_text` keys, which served them, stay: changing a table after milestone 1 is Zach's to approve, and a key nothing reads costs a little on each write only. `SpecIndexRepositoryTest`'s check that every read uses an index now explains the three reads left.
+- `MigrationState::pending()` goes. The tests build a pending state with the constructor.
+- Each ability registers under `self::NAME`. `tools/api-surface.php` reads the name from the constant where an ability registers under it, so the API snapshot still lists the three.
+
+**Why:** an `@api` mark says why a member with no caller stays, at the member, where a baseline line says nothing. A query or a factory only its own tests call is code to keep correct for no reader.
+
+**Tests.** Red for each deletion with its baseline lines out: `composer analyse:src` reported the member unused (the commits quote the lines). Green after, with each line gone from the baseline. The contract cases left run on both the repository and the in-memory index.
+
+**Status:** Accepted.
+
+### D-1446 · Four service members only tests read go, and the order box's unused capability constant · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). Four baseline entries in the services and the order box had no caller in `src/`: `KitDraft::refuses()`, `OrderReading::has()` and `PartRenditions::unrendered()`, which tests alone called, and `BuildBox::CAPABILITY`, which the box spelled out as `'edit_shop_orders'` in its two checks instead. None is in the previous release's list (D-1271) or in `docs/HOOKS.md`.
+
+**Decision.**
+
+- `KitDraft::refuses()` goes with its one test. The draft's `refused` keys, which the Build tab's save reads, are what the test above it already holds.
+- `OrderReading::has()` goes. The order box decides from its view's builds and problems; the reading's tests assert its builds and mismatches instead.
+- `PartRenditions::unrendered()` goes. It was `count()` of `unrenderedParts()`, which Site Health and the update call, and its note on Site Health's direct test moves to that method. Its tests count `unrenderedParts()`.
+- `BuildBox::CAPABILITY` goes. Checking it in place of the literal makes WordPress's coding standard warn that it cannot tell the capability (`WordPress.WP.Capabilities.Undetermined`), which the lint refuses, so the two checks keep `'edit_shop_orders'`, as `TicketPage` and `OrdersList` do.
+
+**Why:** a member only its own test reaches holds the test to code no shopper or owner runs. A constant the class it names does not read is the same value written twice, and only the literal satisfies the lint.
+
+**Tests.** Red, with the four lines out of the baseline, `composer analyse:src` reported each unused (the commit quotes them). Green after, with the lines gone.
+
+**Status:** Accepted.
+
+### D-1447 · The picture's renderer port and its composed implementation go; the page's renderer stands alone · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). D-195 and D-196 made `Port\PictureRenderer` the one interface for drawing a layout, with `Front\PageRenderer` for the page and `Service\ComposedRenderer` for the composed picture. Since then the composed pictures call `Domain\Picture\Composition::of()` directly, and every caller of the page's renderer names `PageRenderer`. Nothing built `ComposedRenderer`, and nothing called through the port, so the baseline held `PictureRenderer::render()` and `ComposedRenderer::render()`. Neither is in the previous release's list (D-1271) or the public API: both were `@internal`.
+
+**Decision.** `Port\PictureRenderer` and `Service\ComposedRenderer` are deleted, and `PageRenderer` no longer implements the port (one line in lane 1's file, outside the files lane 1 has in flight). `ComposedRendererTest` becomes `PictureDrawingsTest`: the same check that one layout drawn both ways puts each layer at the same share of the board, with `Composition::of()` in place of the renderer that only wrapped it. `docs/PICTURE.md` says so. A 3D or other third drawing, when it comes, can bring an interface back with its second caller.
+
+**Why:** an interface with one implementation anyone calls, and a class nothing builds, are two more names for the reader to rule out. The test that holds the two drawings together keeps its value without them.
+
+**Tests.** Red, with the two lines out of the baseline: `composer analyse:src` reported `src/Port/PictureRenderer.php:40:Unused ...Port\PictureRenderer::render` and `src/Service/ComposedRenderer.php:49:Unused ...Service\ComposedRenderer::render`. Green after the deletion, with the lines gone; `PictureDrawingsTest` and `PageRendererTest` pass.
+
+**Status:** Accepted.
+
+### D-1448 · A layout no longer carries what its board assumed · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). `Domain\Picture\Layout::$assumed` was a copy of `Board::$assumed`, written by `Layout::of()` and read by no code: the 3D scene reads the board's own list, and the page and the composed picture read only the layers. The baseline held it as a property never read. `Layout` is internal: it is not in `docs/HOOKS.md` or the API snapshot, and 1.6.0 builds it only inside the class (D-1271's check covers no value object, and `git grep 'new Layout(' v1.6.0` finds no other caller of this one).
+
+**Decision.** `Layout` loses `$assumed`. Its constructor is `( width, height, layers, top = array() )`. `LayoutTest`'s thirteen assertions of what was assumed read `Board::of()` from the same picks through a helper, and `PictureSettingsTest`'s one reads it directly, so each case still holds the same list in the same order. The layouts the tests build by hand drop the empty fourth argument; where a fifth gave the top, it is now the fourth.
+
+**Why:** a property only its own tests read is a second answer to keep in step with the first.
+
+**Tests.** Red, with its line out of the baseline: `composer analyse:src` reported `src/Domain/Picture/Layout.php:75:Property ...Domain\Picture\Layout::$assumed is never read`. Green after, with the line gone; `composer test:coverage` holds the domain at 100 % of lines and branches.
+
+**Status:** Accepted.
+
+### D-1449 · A settings draft keeps the four-argument constructor 1.6.0 builds it with · 2026-12-03
+
+**Context.** M17's F-0 (D-1196). `Service\SettingsDraft` carries the mapping lines that read and the built terms as well as the order and the problems. The settings screen reads only the order and the problems, so the dead-code baseline held `$mapping` and `$terms` as never read. A first pass removed both, which narrowed the constructor to two arguments. But 1.6.0's own `SettingsEditor` builds the draft with four (`new SettingsDraft( $mapping, $sources, $problems, $built )`, `src/Service/SettingsEditor.php:135` at v1.6.0). In the request that replaces the files, its code can still run on this release's class (D-208), and then `$mapping` would land in `order` and throw a TypeError mid-update.
+
+**Decision.** `SettingsDraft` keeps `( mapping, order, problems, terms = null )`, and `SettingsEditor::submit()` still fills all four. The two promoted properties carry `@api` with that reason, which the dead-code detector honours, so their baseline lines stay out. The next release that no shop updates from 1.6.0 to can drop them. D-1450 makes PreviousContainerTest catch this kind of change.
+
+**Why:** a broken update holds the tag, and two unread properties cost nothing.
+
+**Tests.** `composer analyse:src` passes with the two baseline lines gone and the `@api` marks in place. With the two-argument constructor, D-1450's test fails "SettingsDraft was built with 4 arguments and its constructor takes 2 to 2".
+
+**Status:** Accepted.
+
+### D-1450 · The update check holds the constructors of the classes the previous release builds with new · 2026-12-03
+
+**Context.** PreviousContainerTest (D-208, D-880) and `npm run upgrade` check that the previous release's container builds each of its services from this release's classes, and that the public methods its code calls take what it passes (D-1271). A value class that release builds itself with `new` is no service, so nothing checked its constructor. D-1449's first pass narrowed `SettingsDraft` to two arguments while 1.6.0's `SettingsEditor` builds it with four, and every gate passed. In the update's request, the old code may run on the new class, and a constructor that no longer takes what it passes throws mid-update.
+
+**Decision.** `tools/upgrade/calls.php` records each `new Name(` the release writes, resolved through the file's namespace and `use` lines, with how many arguments it passes. Given a third argument, it writes `tests/Fixtures/previous-release/constructions.json`: each class of the release's own built from outside itself, with every count. It leaves out `new self`, `new static`, a class naming itself inside itself (that is its own old code), a call that unpacks its arguments (no count to read), anonymous classes, and classes the release does not declare. 1.6.0 builds 139 such classes. A new PreviousContainerTest case fails when one is gone or its constructor needs more arguments than a count, or declares fewer. `upgrade.sh`'s message for stale fixtures says to rebuild the file too. It does not check that the file is fresh, since the upgrade run calls no host PHP.
+
+The first run found three more constructors that changed since 1.6.0, each also on a path 1.6.0's code can take:
+
+- `Domain\Fit\Swapper`: 1.6.0's `BuildSwaps` passes the engine alone (`src/Service/BuildSwaps.php:102` at v1.6.0), and S1-2 made `$discount` required. It now defaults to 0, which is no discount, as 1.6.0 priced.
+- `Domain\Fit\ChangeList`: 1.6.0's `ChangePlanner` passes the build as it was first (`:59`, `:87`), and D-1210 removed `$before`. It is back as the first parameter, marked `@api` with that reason, and `ChangePlanner` passes it.
+- `Domain\Fit\HiddenGroup`: 1.6.0's `SlotOptions` passes the first finding fourth (`:56`), and D-1210 removed `$example`. It is back as an optional fourth parameter, marked `@api`. This release passes three, and a fourth argument from 1.6.0 lands on it.
+
+**Why:** the update's request is the one D-208 guards, and the services' check could not see this kind of break. The counts come from the release's code, so no hand-kept list goes stale.
+
+**Tests.** Red: with 5227a743's two-argument `SettingsDraft`, the new case failed "...Service\SettingsDraft was built with 4 arguments and its constructor takes 2 to 2", and also reported `ChangeList` (4 against 3 to 3), `HiddenGroup` (4 against 3 to 3) and `Swapper` (1 against 2 to 2). Green after D-1449 and the three fixes. `PreviousCallsTest` covers the constructions: a trailing comma, nested brackets, a `use` alias, a relative name, `new self`, `new static`, the class naming itself, an unpacked call, an anonymous class and an undeclared class. `SwapperTest` builds a swapper with the engine alone.
+
+**Status:** Accepted.
+
 ### D-1473 · A builder module the map doesn't map inherits its mapped importers' tests; `tools/browser-map-refresh.sh` makes the map again · 2026-12-03
 
 **Context.** Every split adds modules the map has never measured, and until a coverage run each ran the whole builder set before a commit (D-1242). Partner 1's five modules did, until D-1250's remaking.
@@ -13429,5 +13888,13 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** every method under 60 lines and one statement of membership. A class per card would have split one description across three classes and still named the cards in each.
 
 **Tests.** `TermsTest`: the terms come in the cards' order, each once. Red: "Failed asserting that two arrays are identical" at TermsTest.php:23.
+
+**Status:** Accepted.
+
+### D-1477 · CI's static job installs the npm packages, which the gates' focused self-test needs · 2026-12-03
+
+**Context.** `composer gates` runs `tools/focused-selftest.sh`. Since the browser map landed (W5-cov, D-1473), a module the map doesn't know inherits its importers' tests through `tools/browser-inherit.mjs`, which imports `typescript`. CI's static job set up PHP and Composer alone, so the import failed, the module fell back to the builder's whole set, and the self-test failed on 1f20d43a: "'edit assets/src/builder/split.ts \"// changed\"' did not print '+ npx playwright test --project=chromium-desktop --project=chromium-phone tests/e2e/cart.spec.ts tests/e2e/smoke.spec.ts'" (run 47096455903, job 144218617505). Every checkout where the gates ran before had `node_modules`, so no local run saw it.
+
+**Decision.** The static job sets up Node from `.nvmrc` with npm's cache and runs `npm ci` before its first check, so the gates run where their tools are installed. The self-test is not weakened, and no case is skipped when TypeScript is missing.
 
 **Status:** Accepted.

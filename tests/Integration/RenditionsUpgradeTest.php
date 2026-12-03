@@ -30,7 +30,7 @@ final class RenditionsUpgradeTest extends CartTestCase {
 		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
 		$deck->save();
 		self::work();
-		self::assertSame( 0, $this->service( PartRenditions::class )->unrendered(), 'the save made them' );
+		self::assertSame( 0, count( $this->service( PartRenditions::class )->unrenderedParts() ), 'the save made them' );
 		// What 0.7.0-rc.1 left: the copies gone.
 		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
 			wp_delete_file( (string) $file );
@@ -65,12 +65,12 @@ final class RenditionsUpgradeTest extends CartTestCase {
 
 		self::assertSame( 0, self::work(), 'not due in the update\'s request (D-378)' );
 		self::workAll();
-		self::assertSame( 0, $this->service( PartRenditions::class )->unrendered(), 'made, with nobody saving the part' );
+		self::assertSame( 0, count( $this->service( PartRenditions::class )->unrenderedParts() ), 'made, with nobody saving the part' );
 	}
 
 	public function test_read_every_part_again_makes_the_missing_copies(): void {
 		$this->service( Reindex::class )->requestReindex();
 		self::work();
-		self::assertSame( 0, $this->service( PartRenditions::class )->unrendered() );
+		self::assertSame( 0, count( $this->service( PartRenditions::class )->unrenderedParts() ) );
 	}
 }
