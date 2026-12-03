@@ -909,6 +909,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1290 · The builder's head comes before its stage in the markup](#d-1290--the-builders-head-comes-before-its-stage-in-the-markup--2026-12-03)
 - [D-1291 · The builder's stylesheet decides each value once, and its gutters follow the builder's direction](#d-1291--the-builders-stylesheet-decides-each-value-once-and-its-gutters-follow-the-builders-direction--2026-12-03)
 - [D-1292 · The builder's TypeScript minors: the count's shape, the kit search, the type names and the last casts](#d-1292--the-builders-typescript-minors-the-counts-shape-the-kit-search-the-type-names-and-the-last-casts--2026-12-03)
+- [D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry](#d-1294--the-3d-views-off-page-canvases-are-offscreencanvas-so-gate-14-can-read-its-entry--2026-12-03)
 
 ## The decisions
 
@@ -12685,6 +12686,18 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why.** S5-13: a total that counts in one shape and lands in another reads as a mistake, and a count that only fades loses nothing. S5-12: a kit chooser that offers a truck leaves an empty preview with no word why. The rest: each fact in one place, and types the compiler checks rather than asserts.
 
 **Tests.** `motion.test.ts` "changes at once where the server writes the total another way than the frames would"; `block.test.ts` for the kits' search and the toggle; `generated-types.test.ts`; `three-materials.test.ts` "the usual maple"; `three-ar-webxr.test.ts` "says failed where the browser has no XR".
+
+**Status:** Accepted.
+
+### D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry · 2026-12-03
+
+**Context.** The 1.6.0 audit's S5-5, code half (L1-8): gate 14 refuses `createElement(` in the builder's front scripts, and `three/index.ts` made its off-page canvases with `document.createElement( 'canvas' )`, one to read the shop's maple with and one for each image drawn over its part's colour. The gate skipped every `index.ts` by name, the editor's block's among them, so the 3D and AR entries passed unread.
+
+**Decision.** The sheets are `OffscreenCanvas`, made with no element, so nothing in `three/index.ts` or `three/ar/index.ts` matches gates 14 or 15 (checked with each gate's own pattern) and L3-27 can name the editor's `index.ts` by path. Where a browser has no `OffscreenCanvas`, `sheet()` gives none: the maple is the usual one and each image goes on its part as it is, as where a canvas has no 2D pen today. `maple()` and `images()` take `OffscreenCanvas | null`. No marker is needed.
+
+**Why.** Every engine the builder supports draws a 2D `OffscreenCanvas`: Chrome and Firefox long since, Safari from 16.4. three takes one as a texture's image (`WebGLTextures`), and both AR exporters copy one (`GLTFExporter.js:1503`, `USDZExporter.js:400`, three as installed). The fallback is the one the code already had for a canvas with no pen.
+
+**Tests.** `three-open.test.ts` "makes its sheets off the page with no element, for the maple and for each image" and "puts the image itself on its part, in the usual maple, where the browser has no OffscreenCanvas"; the browser's texture, maple and AR tests on chromium, webkit and firefox desktop.
 
 **Status:** Accepted.
 

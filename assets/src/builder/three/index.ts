@@ -96,9 +96,13 @@ function compiling( renderer: WebGLRenderer ): Pick< Needs, 'compile' > {
 export function open( opening: Opening ): Opened {
 	const { canvas } = opening;
 	const view = windowOf( canvas );
-	// Canvases off the page, to read a colour with and to draw images on: the chunk's own, made here (gate 14).
-	const sheet = (): HTMLCanvasElement =>
-		view.document.createElement( 'canvas' );
+	// Canvases off the page, to read a colour with and to draw images on: no element, so gate 14 reads the chunk as it
+	// reads the rest of the builder (S5-5). A browser without OffscreenCanvas has the usual maple and the images as
+	// they are.
+	const sheet = (): OffscreenCanvas | null =>
+		'function' === typeof OffscreenCanvas
+			? new OffscreenCanvas( 1, 1 )
+			: null;
 	const shade = maple( canvas, view, sheet() );
 	const renderer = webgl( canvas );
 	const shown = stage( {
