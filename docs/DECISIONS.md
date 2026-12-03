@@ -503,6 +503,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1344 · The specs index drops its source columns](#d-1344--the-specs-index-drops-its-source-columns--2026-12-03)
 - [D-1345 · A kit's documents are written through StoredKit alone](#d-1345--a-kits-documents-are-written-through-storedkit-alone--2026-12-03)
 - [D-1346 · A part's rank is read only from the part as the kits read it](#d-1346--a-parts-rank-is-read-only-from-the-part-as-the-kits-read-it--2026-12-03)
+- [D-1347 · A step's page size and next page are OptionPage's](#d-1347--a-steps-page-size-and-next-page-are-optionpages--2026-12-03)
 
 ### Languages
 
@@ -12286,6 +12287,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `PartRankTest` reads ranks as the builder does: the parts asked about are offered in a kit's wheels slot, read through `Kits::offered()`, and their ranks asked through `of()`, in the order asked. The helper first checks that each one is offered. `ranks()` goes from the port and from `WooPartRanks`, along with the products and meta it needed, so the adapter's constructor takes nothing. 1.6.0 builds it by autowiring, never with `new`. Both baseline entries go, and six are left.
 
 **Tests.** With the helper moved and `ranks()` kept, `composer analyse` without the two entries fails: "49 Unused CreativeBranding\SkateboardBuilder\Adapter\WooPartRanks::ranks" and "34 Unused CreativeBranding\SkateboardBuilder\Port\PartRanks::ranks". With it removed, analysis is clean. `PartRankTest` passes through the kits (5 tests), and so do the unit tests of the state answer, the builder and the containers.
+
+### D-1347 · A step's page size and next page are OptionPage's · 2026-12-03
+
+**Context.** The cohesion review's C-73. `Front\StateAnswer\OptionPage` picks which of a step's options the answer lists (S3-8). But `StateAnswer` still worked out how many a page is (`max( SHOWN, $link->shown )`) and how many the next page shows. It also held the 24 they page by.
+
+**Decision.** `OptionPage::SHOWN` (24, with D-604's reason in its docblock), `OptionPage::size( BuildLink )` and `OptionPage::more( int $matching, int $page )` hold the paging. `StateAnswer` calls them. `StateAnswer::SHOWN` goes: nothing outside `StateAnswer` named it, in this release or in 1.6.0, and removals need no ask while only the demo runs the plugin. The route's answer and the schema are as they were.
+
+**Tests.** New `OptionPageTest`. Before the move it failed with "Call to undefined method ...OptionPage::more()" and "Undefined constant ...OptionPage::SHOWN". After the move it passes, and so do `StateAnswerTest` and `BuilderTest` (141 tests). With `more()`'s cap at the most taken out, it fails: "up to the most: Failed asserting that 514 is identical to 500".
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

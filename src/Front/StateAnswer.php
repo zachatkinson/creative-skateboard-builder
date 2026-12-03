@@ -74,15 +74,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class StateAnswer {
 
 	/**
-	 * How many options, and hidden parts, the route's answer lists for a step: 24 of each, as `schema/state.json` and
-	 * HOOKS.md have said since 0.4.0, so a plugin that reads them is not handed more. The builder's own cards are the
-	 * shelf's, 30 a page (D-244); the two differ on purpose (the options audit's M1, D-604).
-	 *
-	 * @since 0.4.0
-	 */
-	public const int SHOWN = 24;
-
-	/**
 	 * How many lines other plugins may put under the total.
 	 *
 	 * @since 0.6.0
@@ -248,7 +239,7 @@ final class StateAnswer {
 			$labels[ $step->slot->key ] = self::label( $step->slot->label, $step->slot->key, $state->id );
 			$current                    = $step->slot->key === $state->step ? $step : $current;
 		}
-		$page     = max( self::SHOWN, $link->shown );
+		$page     = OptionPage::size( $link );
 		$all      = $current->options->offered ?? array();
 		$matching = OptionPage::matching( $state->step, $all, $link );
 		// The part the step counts is one of those offered, or a pick that is hidden: it is listed with its own kind.
@@ -279,7 +270,7 @@ final class StateAnswer {
 			'hidden'   => array_map( $listed, $hidden ),
 			'filters'  => StepFilters::of( $state->step, $all, $brands, $link ),
 			'matching' => count( $matching ),
-			'more'     => count( $matching ) > $page && $page < BuildLink::MOST ? min( BuildLink::MOST, $page + self::SHOWN ) : null,
+			'more'     => OptionPage::more( count( $matching ), $page ),
 		) + $this->rest( $state, $link, compact( 'view', 'current', 'counted', 'labels', 'cards', 'brands', 'amounts', 'swaps', 'listed', 'options' ) );
 	}
 
