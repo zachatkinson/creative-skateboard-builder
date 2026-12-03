@@ -68,4 +68,8 @@ final class OneOwnerTest extends TestCase {
 	public function test_the_assembly_line_is_worded_by_line_words(): void {
 		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), "/__\\( 'Assembly: (?:not added|free|%s)'/" ), 'C-90: through Support\\LineWords' );
 	}
+
+	public function test_the_owners_words_and_a_parts_size_are_asked_of_their_own_classes(): void {
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), '/StateAnswer::(?:sizeName|size|label|text)\\(/' ), 'C-72: StateAnswer\\OwnerWords and StateAnswer\\SizeWords' );
+	}
 }

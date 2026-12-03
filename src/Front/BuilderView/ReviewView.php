@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -109,7 +109,7 @@ final class ReviewView {
 		$picks     = array_merge( FormFields::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ), array( FormFields::pair( BuildLink::PARAM . '[assembly]', $on ? '1' : '0' ) ) );
 		$fields    = array_merge( array( FormFields::pair( 'add-to-cart', (string) $state->id ) ), $picks );
 		$replacing = '' !== $link->replace;
-		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
+		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : OwnerWords::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
 		$ready     = Cast::bool( $answer['ready'] ?? null );
 		return array(
 			'ready'      => $ready,

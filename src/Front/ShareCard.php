@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
@@ -110,12 +111,12 @@ final class ShareCard {
 				$named[] = wp_strip_all_tags( $cards[ $part->id ]['name'] ?? '' );
 				continue;
 			}
-			$size    = SlotKey::DECK === $slot ? '' : ( StateAnswer::size( $slot, $part )['text'] ?? '' );
+			$size    = SlotKey::DECK === $slot ? '' : ( SizeWords::size( $slot, $part )['text'] ?? '' );
 			$named[] = NameWords::branded( $brand, $size );
 		}
 		$named = array_values( array_filter( $named, static fn( string $said ): bool => '' !== $said ) );
 		$deck  = $counted[ SlotKey::DECK ] ?? null;
-		$width = null === $deck ? '' : ( StateAnswer::size( SlotKey::DECK, $deck )['text'] ?? '' );
+		$width = null === $deck ? '' : ( SizeWords::size( SlotKey::DECK, $deck )['text'] ?? '' );
 		return NameWords::complete( $width, $named );
 	}
 

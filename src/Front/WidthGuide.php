@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -110,7 +111,7 @@ final class WidthGuide {
 			$rows[] = array(
 				// The owner's words, which no translation file holds: a translation plugin answers them, as it does the
 				// kit's other texts.
-				'shoe' => StateAnswer::text( $row->shoe, self::SHOE, $kit, (string) $at ),
+				'shoe' => OwnerWords::text( $row->shoe, self::SHOE, $kit, (string) $at ),
 				'from' => $row->from,
 				'to'   => $row->to,
 			);
