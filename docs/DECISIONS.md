@@ -695,6 +695,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1574 · A PHPStan run that says nothing fails](#d-1574--a-phpstan-run-that-says-nothing-fails--2026-12-03)
 - [D-1563 · The shopper's scripts are held to one template per piece and no words, the cart's too](#d-1563--the-shoppers-scripts-are-held-to-one-template-per-piece-and-no-words-the-carts-too--2026-12-03)
 - [D-1575 · Gate 34 reads the reason above a wrapped selector](#d-1575--gate-34-reads-the-reason-above-a-wrapped-selector--2026-12-03)
+- [D-1559 · The previous release's members are held across src/ and every template, inherited members and callbacks included](#d-1559--the-previous-releases-members-are-held-across-src-and-every-template-inherited-members-and-callbacks-included--2026-12-03)
 
 ### Releases and the repository
 
@@ -14720,5 +14721,22 @@ A format held in a constant is not read by the gate; `Domain\Saved\KeptBuild::MO
 **Why:** the reason belongs beside the rule it excuses, and where Prettier puts the selector's lines is not the author's choice.
 
 **Tests.** Red: with a reason above a four-line selector, the self-test said "the clean snippet was rejected: ... probe.css:6: margin: 0 !important;". With the change it passes, and `34-a-reason-above-the-rule-before` (a reason above one rule, an `!important` in the next) and both earlier snippets are still rejected. The tree is clean. Deliberate break: the comment before the selector never counted, and the clean snippet was rejected again.
+
+**Status:** Accepted.
+
+### D-1559 · The previous release's members are held across src/ and every template, inherited members and callbacks included · 2026-12-03
+
+**Context.** The M17 gate audit found three gaps in the check that this release's code reaches only what the previous release's classes have (D-1351). `PreviousMembersTest` walked `src/` alone (B4), though the previous release's own scan reads `templates/`, and a template is included at render time against whichever class the request already loaded; it found three such reaches. The scanner missed a static callback written as a string (`'B\Card::label'`), with a trailing comma (`array( Card::class, 'title', )`), or joined (`Card::class . '::name'`) (B5). And it listed only the members a class declares, so `Child::INHERITED` from a parent, an interface or a trait would read as missing (F5).
+
+**Decision.**
+
+- **The scanner** (`cbuild_calls_members_in()`) reads those three callback forms as static calls. A call through a variable holding the class name (`$c::kind()`) names no class and stays unread.
+- **Inherited members.** It records what each class extends, implements and uses; `cbuild_calls_members()` folds the members of each such class of the release's into its list, so `members.json`, written again from v1.6.0, holds them.
+- **The test** reads `src/` and all of `templates/`, through the same token scanner as the previous release's scan, which resolves `use` lines, aliases and full names. A fixture test proves a template's reach of a member the previous release lacked is reported. The X-1 fixes for `Admin\Form\Mount::table()` and `Front\BuildLink::WIDTH` have landed, so it is green.
+- **One test, not three.** The X-1 lanes' `tests/Unit/TemplateMembersTest.php` (the front's, D-1482) and `tests/Unit/Admin/Form/TemplateMembersTest.php` (the admin's, D-1503) each read part of `templates/` with a regular expression; both are deleted, as this test reads every template with the scanner, which holds both forms they read.
+
+**Why:** a template runs in the same request as the classes, and a callback runs as a call; the rule is about what the code reaches, however it is written.
+
+**Tests.** Red: `test_a_callback_names_a_static_call_as_the_scanner_reads_it` failed with the three new forms missing from the list, `test_a_class_has_the_members_it_inherits_from_the_releases_own_classes` failed with an empty list against `array( 'made', 'own', 'size' )`, and the template fixture test failed until `missing()` took folders. `members.json` written again from `git archive v1.6.0` gained 29 inherited members over ten classes, and the live test is green on `src/` and `templates/`. Deliberate break on the merged test: a template `templates/zz-probe.php` reading `BuildLink::WIDTH` through a `use` line and calling `\CreativeBranding\SkateboardBuilder\Admin\Form\Mount::table()` by its full name failed it with `zz-probe.php reaches admin\form\mount::table()` and `zz-probe.php reaches front\buildlink::WIDTH`.
 
 **Status:** Accepted.
