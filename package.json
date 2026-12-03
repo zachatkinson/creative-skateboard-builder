@@ -49,6 +49,7 @@
 		"@types/three": "0.187.0",
 		"@wordpress/env": "^12.2.0",
 		"@wordpress/scripts": "^37.2.0",
+		"eslint-plugin-sonarjs": "^4.2.3",
 		"jscpd": "^5.4.3",
 		"jsdom": "^31.0.1",
 		"json-schema-to-typescript": "^16.0.0",
