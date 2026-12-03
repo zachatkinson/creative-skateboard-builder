@@ -683,6 +683,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
+- [D-1553 · hook-env's self-test reads the self-tests for the line that clears git's variables, and runs none of them](#d-1553--hook-envs-self-test-reads-the-self-tests-for-the-line-that-clears-gits-variables-and-runs-none-of-them--2026-12-03)
 
 ### Releases and the repository
 
@@ -14541,5 +14542,17 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 **Why:** the same answer in 0.06 s, and a cost that no longer grows with the milestone.
 
 **Tests.** Red: gate 30 alone, the old loop over this branch's 450 commits, took 15.1 s here (10.6 s in the audit), and the one pass 0.26 s, listing the same nothing. The self-test's three gate-30 cases (a lane's `.mo` refused, the `.po` alone, a merge, the floor and the `i18n:` commit passed, no base skipped) pass on the new code. Deliberate break: with the awk's `i18n:` test dropped, the self-test said "gate 30 rejected the .po alone, a merge, the floor's commit or the i18n: commit".
+
+**Status:** Accepted.
+
+### D-1553 · hook-env's self-test reads the self-tests for the line that clears git's variables, and runs none of them · 2026-12-03
+
+**Context.** `tools/hook-env-selftest.sh` (D-1048) ran each self-test that calls `git init` a second time, under a sacrificial `GIT_DIR`, and threw their results away. The M17 gate audit (R1, S2) timed it at 62.8 s of `composer gates`' 179 s. The risk it guards is closed where it arose: each such self-test clears git's variables on its first lines, and the hook runs its readers under `env -u GIT_DIR …`. Its selection also missed the two self-tests that call `git worktree add`, `pre-commit-selftest.sh` and `verify-selftest.sh`, neither of which cleared the variables.
+
+**Decision.** The self-test reads instead of running. Each `tools/*-selftest.sh` that calls `git init`, `git clone` or `git worktree` (with or without `-C`) must hold the line `unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES` before its first such call. The hook-line check stays. `pre-commit-selftest.sh` and `verify-selftest.sh` gain the line; both `cd` to the checkout first, so git still finds it. `CBUILD_HOOK_ENV_DIR` points the check at another folder, which its own cases use.
+
+**Why:** the line is the protection, and a read of it costs nothing; a second run of eight self-tests cost a minute of every `composer gates`.
+
+**Tests.** Red: the static check on the tree said `FAILED: tools/pre-commit-selftest.sh clears git's variables before its first git init, clone or worktree (line 24)` and the same of `verify-selftest.sh` (line 63). Its own cases refuse a self-test with no `unset` line and one with the line after its `git init`, and pass one with the line first. Deliberate break: with the order test dropped, the "line after" case passed and was reported.
 
 **Status:** Accepted.

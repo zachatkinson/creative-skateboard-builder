@@ -8,6 +8,8 @@
 # Skipped, saying so, where the hook's own tools are not installed: CI's static job installs Composer's and not npm's,
 # and there the hook stops at its first staged Markdown before any reader runs (D-1041).
 set -euo pipefail
+# A hook's git variables would point its worktree commands at the index of the commit being made (D-1048, D-1553).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 cd "$(dirname "$0")/.."
 here="$PWD"
 for tool in node_modules/.bin/prettier node_modules/.bin/markdownlint-cli2 vendor/bin/phpunit; do
