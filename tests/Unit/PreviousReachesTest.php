@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\MethodSignatures;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PreviousReaches;
 use PHPUnit\Framework\TestCase;
 
@@ -32,6 +33,12 @@ final class PreviousReachesTest extends TestCase {
 		$fixture = self::fixture();
 		self::assertGreaterThan( 1000, count( $fixture['members'] ), 'the previous release\'s reaches' );
 		self::assertSame( array(), PreviousReaches::unanswered( $fixture['members'] ), self::RULE );
+	}
+
+	public function test_a_method_both_releases_have_takes_the_same_arguments_in_both(): void {
+		$fixture = self::fixture();
+		self::assertGreaterThan( 1000, count( $fixture['signatures'] ), 'the previous release\'s public methods' );
+		self::assertSame( array(), MethodSignatures::unfit( $fixture['signatures'], MethodSignatures::of( dirname( __DIR__, 2 ) ) ), 'Either release\'s code calls a method both have on either\'s copy of its class across an update, so it needs as many arguments in both, each of the same type; one that must change goes on a class of its own, and the old one stays as @api (D-208, D-1614).' );
 	}
 
 	public function test_the_fixture_is_what_the_previous_release_reaches(): void {
@@ -199,7 +206,7 @@ final class PreviousReachesTest extends TestCase {
 	/**
 	 * The fixture.
 	 *
-	 * @return array{release: string, members: array<string, list<string>>, templates: list<array{template: string, from: string, variables: list<string>}>}
+	 * @return array{release: string, members: array<string, list<string>>, templates: list<array{template: string, from: string, variables: list<string>}>, signatures: array<string, string>}
 	 */
 	private static function fixture(): array {
 		$fixture = json_decode( (string) file_get_contents( PreviousReaches::FIXTURE ), true );

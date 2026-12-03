@@ -45,18 +45,19 @@ final class PreviousReaches {
 	private const BUILT_IN = array( 'array', 'bool', 'callable', 'false', 'float', 'int', 'iterable', 'mixed', 'never', 'null', 'object', 'parent', 'self', 'static', 'string', 'true', 'void' );
 
 	/**
-	 * The fixture for the release in a folder: its version, its reaches (`of()`) and its template includes
-	 * (`TemplateScopes::of()`).
+	 * The fixture for the release in a folder: its version, its reaches (`of()`), its template includes
+	 * (`TemplateScopes::of()`) and its public methods' signatures (`MethodSignatures::of()`).
 	 *
 	 * @param string $root    The release's folder.
 	 * @param string $release Its version.
-	 * @return array{release: string, members: array<string, list<string>>, templates: list<array{template: string, from: string, variables: list<string>}>}
+	 * @return array{release: string, members: array<string, list<string>>, templates: list<array{template: string, from: string, variables: list<string>}>, signatures: array<string, string>}
 	 */
 	public static function fixture( string $root, string $release ): array {
 		return array(
-			'release'   => $release,
-			'members'   => self::of( $root ),
-			'templates' => TemplateScopes::of( $root ),
+			'release'    => $release,
+			'members'    => self::of( $root ),
+			'templates'  => TemplateScopes::of( $root ),
+			'signatures' => MethodSignatures::of( $root ),
 		);
 	}
 
@@ -73,6 +74,7 @@ final class PreviousReaches {
 			$named[ strtolower( $class ) ] = $class;
 		}
 		$reaches = array();
+		$fluent  = self::fluent( $root );
 		foreach ( cbuild_calls_files( $root ) as $file ) {
 			$code  = (string) file_get_contents( $file );
 			$where = substr( $file, strlen( rtrim( $root, '/' ) ) + 1 );
@@ -80,7 +82,7 @@ final class PreviousReaches {
 			foreach ( cbuild_calls_members_in( $code )['reached'] as $reach ) {
 				$found[] = array( $reach['from'], $reach['class'], $reach['member'] . ( $reach['method'] ? '()' : '' ), '::' );
 			}
-			foreach ( self::calls( $code ) as $call ) {
+			foreach ( self::calls( $code, $fluent ) as $call ) {
 				$found[] = array( $call['from'], $call['class'], $call['method'] . '()', '->' );
 			}
 			foreach ( $found as [ $from, $class, $member, $how ] ) {
@@ -172,11 +174,16 @@ final class PreviousReaches {
 	 * Each instance method one file's code calls on a typed property of its class, `$this->prop->m(`, or on a typed
 	 * parameter of the function it is in, `$param->m(`, the type one of the plugin's classes.
 	 *
-	 * @param string $code The file's code.
+	 * A call's chain is followed while each method returns its own class, `Field::rows( … )->listed( … )->words( … )`,
+	 * from a static call or from one of those, each link a call on that class.
+	 *
+	 * @param string                      $code   The file's code.
+	 * @param array<string, list<string>> $fluent Each class's methods that return the class (`self` or `static`),
+	 *                                            lower case, as `fluent()` reads them.
 	 * @return list<array{from: string, class: string, method: string}> The classes lower case; `from` is '' outside a
 	 *     class.
 	 */
-	public static function calls( string $code ): array {
+	public static function calls( string $code, array $fluent = array() ): array {
 		$tokens  = array_values( array_filter( PhpToken::tokenize( $code ), static fn( PhpToken $t ): bool => ! $t->isIgnorable() && ! $t->is( array( T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_INLINE_HTML ) ) ) );
 		$count   = count( $tokens );
 		$space   = '';
@@ -254,12 +261,15 @@ final class PreviousReaches {
 				$sixth  = $tokens[ $i + 5 ] ?? null;
 				$on     = null;
 				$name   = null;
+				$at     = 0;
 				if ( '$this' === $token->text && null !== $third && $third->is( T_STRING ) && null !== $fourth && $fourth->is( $arrow ) && cbuild_calls_named( $fifth ) && null !== $sixth && $sixth->is( '(' ) ) {
 					$on   = $props[ $third->text ] ?? null;
 					$name = $fifth;
+					$at   = $i + 4;
 				} elseif ( '$this' !== $token->text && cbuild_calls_named( $third ) && null !== $fourth && $fourth->is( '(' ) ) {
 					$on   = self::typed( $scopes, $token->text );
 					$name = $third;
+					$at   = $i + 2;
 				}
 				if ( null !== $on && null !== $name ) {
 					$calls[] = array(
@@ -267,10 +277,79 @@ final class PreviousReaches {
 						'class'  => $on,
 						'method' => $name->text,
 					);
+					$calls   = array_merge( $calls, self::chain( $tokens, $at + 1, $on, $name->text, $fluent, $class ?? '' ) );
 				}
+			} elseif ( $token->is( array( T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE, T_STATIC ) ) && null !== $next && $next->is( T_DOUBLE_COLON ) && cbuild_calls_named( $tokens[ $i + 2 ] ?? null ) && ( $tokens[ $i + 3 ] ?? null )?->is( '(' ) ) {
+				$on    = in_array( strtolower( $token->text ), array( 'self', 'static' ), true ) ? $class : cbuild_calls_resolve( $token, $space, $uses );
+				$calls = null === $on ? $calls : array_merge( $calls, self::chain( $tokens, $i + 3, $on, $tokens[ $i + 2 ]->text, $fluent, $class ?? '' ) );
 			}
 		}
 		return $calls;
+	}
+
+	/**
+	 * The calls a chain makes after one call on a class, while each returns that class.
+	 *
+	 * @param list<PhpToken>              $tokens The file's tokens.
+	 * @param int                         $open   The first call's `(`.
+	 * @param string                      $on     Its class, lower case.
+	 * @param string                      $method Its method.
+	 * @param array<string, list<string>> $fluent As `calls()` takes it.
+	 * @param string                      $from   The class the chain is in, or ''.
+	 * @return list<array{from: string, class: string, method: string}>
+	 */
+	private static function chain( array $tokens, int $open, string $on, string $method, array $fluent, string $from ): array {
+		$calls = array();
+		$close = self::closing( $tokens, $open );
+		while ( in_array( strtolower( $method ), $fluent[ $on ] ?? array(), true ) && ( $tokens[ $close + 1 ] ?? null )?->is( array( T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR ) ) && cbuild_calls_named( $tokens[ $close + 2 ] ?? null ) && ( $tokens[ $close + 3 ] ?? null )?->is( '(' ) ) {
+			$method  = $tokens[ $close + 2 ]->text;
+			$calls[] = array(
+				'from'   => $from,
+				'class'  => $on,
+				'method' => $method,
+			);
+			$close   = self::closing( $tokens, $close + 3 );
+		}
+		return $calls;
+	}
+
+	/**
+	 * The `)` that closes a `(`, or the last token.
+	 *
+	 * @param list<PhpToken> $tokens The file's tokens.
+	 * @param int            $open   The `(`.
+	 */
+	private static function closing( array $tokens, int $open ): int {
+		$count = count( $tokens );
+		for ( $depth = 0, $i = $open; $i < $count; $i++ ) {
+			$depth += $tokens[ $i ]->is( '(' ) ? 1 : ( $tokens[ $i ]->is( ')' ) ? -1 : 0 );
+			if ( 0 === $depth ) {
+				return $i;
+			}
+		}
+		return $count - 1;
+	}
+
+	/**
+	 * Each class's methods that return the class itself, `: self` or `: static`, read from a release's files.
+	 *
+	 * @param string $root The release's folder.
+	 * @return array<string, list<string>> Lower case.
+	 */
+	public static function fluent( string $root ): array {
+		$fluent = array();
+		foreach ( cbuild_calls_files( $root ) as $file ) {
+			$code  = (string) file_get_contents( $file );
+			$space = preg_match( '/^namespace\s+([^;]+);/m', $code, $m ) ? $m[1] . '\\' : '';
+			if ( ! preg_match( '/^(?:final\s+|abstract\s+|readonly\s+)*class\s+(\w+)/m', $code, $named ) ) {
+				continue;
+			}
+			preg_match_all( '/function\s+(\w+)\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*:\s*\??(?:self|static)\b/', $code, $methods );
+			if ( array() !== $methods[1] ) {
+				$fluent[ strtolower( $space . $named[1] ) ] = array_map( 'strtolower', $methods[1] );
+			}
+		}
+		return $fluent;
 	}
 
 	/**

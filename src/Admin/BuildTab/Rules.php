@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
+use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows, RowsField};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
@@ -255,7 +255,7 @@ final class Rules {
 			Cards::when( Cards::typed( 'r3_mid', 'rules.r3.limits.mid', ControlLabels::rule( 'limits.mid' ), $limits['mid'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
 			Cards::when( Cards::typed( 'r3_high', 'rules.r3.limits.high', ControlLabels::rule( 'limits.high' ), $limits['high'] ?? '' )->suffix( $millimetres ), 'r3_on' ),
 			Cards::when(
-				Field::rows(
+				RowsField::of(
 					Rows::of(
 						'r3_risers',
 						array(

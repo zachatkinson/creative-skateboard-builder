@@ -613,6 +613,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1611 · A template gives a default to each variable the previous release's caller does not set](#d-1611--a-template-gives-a-default-to-each-variable-the-previous-releases-caller-does-not-set--2026-12-03)
 - [D-1612 · A constant or static method new on a class the previous release shipped is reached from another class, or goes on a class of its own](#d-1612--a-constant-or-static-method-new-on-a-class-the-previous-release-shipped-is-reached-from-another-class-or-goes-on-a-class-of-its-own--2026-12-03)
 - [D-1613 · EmailHooks' alias stays for the update checks alone, with the right reason](#d-1613--emailhooks-alias-stays-for-the-update-checks-alone-with-the-right-reason--2026-12-03)
+- [D-1614 · Field keeps 1.6.0's list calls and signature, and its new calls go on classes of their own](#d-1614--field-keeps-160s-list-calls-and-signature-and-its-new-calls-go-on-classes-of-their-own--2026-12-03)
 
 ### Tooling, CI and tests
 
@@ -15506,6 +15507,23 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Context.** The second pass's ADMIN-2. `src/Order/EmailHooks.php` aliases `CustomerOrderHooks` (C-98) for 1.6.0's container, which builds `new Order\EmailHooks( … )`. The verifier confirmed that no request reaches it: 1.6.0 registers EmailHooks in `Scope::Everywhere` (`src/Container.php:567` at v1.6.0), so `Plugin::boot()` loads 1.6.0's own class in every request before a file is replaced, and `loaded.json` lists it. The comment's reason, that 1.6.0's code may run on this release's class in the update's request, was wrong.
 
 **Decision.** The alias stays, with its comment corrected: only the update checks reach it. `PreviousContainerTest` and `tools/upgrade/graph.php`'s services pass build each of 1.6.0's services from this release's classes whatever a request had loaded, and neither reads `boot-only.json`. With the file gone, `PreviousContainerTest` failed "Order\EmailHooks is gone" and "is not built: Class ... not found", and `npm run upgrade`'s graph would fail the same way. `tools/upgrade/` is the pipeline agent's, so its exemption, and the alias's removal with `WorkshopWords::ticketSpecs()` through the never-loaded route, are listed for the lead.
+
+**Status:** Accepted.
+
+### D-1614 · Field keeps 1.6.0's list calls and signature, and its new calls go on classes of their own · 2026-12-03
+
+**Context.** The landing's update test (cc5224f5), which now opens 1.6.0's admin screens before the swap (B11, D-1540), failed: "Admin\Form\Field is loaded in the admin request, so its never-loaded exemption does not hold" (D-1352). The exemption said no request loads 1.6.0's `Field` before the swap, so 1.7.0's `helpWhereFits()` was safe; a 1.6.0 admin screen loads it. Checking every method, not just the exemption's two, found three breaks. 1.7.0's code calls `helpWhereFits()`, which 1.6.0's `Field` lacks. 1.7.0's `Field::rows()` took a `Rows` where 1.6.0's took an id, columns and a limit, so either release's call on the other's copy fails with a TypeError; no check compared parameters. And 1.6.0's screens chain 13 list methods on `Field::rows()`'s result (`listed()`, `words()`, `ordered()`, `distinct()`, `fixed()`, `carries()`, `narrow()`, `titled()`, `headed()`, `figures()`, `linking()`, `compact()`, `range()`), which 1.7.0 moved to `Rows`. `PreviousReachesTest` read calls on typed variables only, not a chain on a static call's result, so it did not see them.
+
+**Decision.**
+
+- `never-loaded.json` is empty, so `PreviousMethodsRule` and `PreviousMembersTest` judge `Field` like any other class. Red: PHPStan's three `cbuild.previousMethod` errors on `Field::helpWhereFits()` (`InBuilderForm.php:45`, `SpecsForm.php:130` and `:136`).
+- `helpWhereFits()` moves to `Admin\Form\FittedHelp::on()`, which calls only 1.6.0's `help()` and `HELP_LIMIT`.
+- `Field::rows()` takes 1.6.0's parameters again, as `@api`, and makes its `Rows` itself. The 13 list methods and `ROWS_LIMIT` come back as `@api` delegates to `Rows`, `RowEdits` and `RowsTable`. This release's screens make a list's field with `Admin\Form\RowsField::of( Rows, name, label )`, which replays the list through those 1.6.0 calls in the order the list holds them, so it draws with either release's `Field`. `RowsFieldTest` holds that its output is what 1.6.0's chain makes. `Rows` gives its column fields, edits and table for the replay; it is new in 1.7.0.
+- `PreviousReachesTest` follows a call chain while each method returns its own class (`: self` or `: static` in the release's source). That is its red: 13 `Admin\Form\Field->…()` reaches from 1.6.0's `SettingsPage`, `SpecTablesScreen` and the Build tab's `Guides`, `Picture` and `Rules`.
+- The fixture holds 1.6.0's public methods' signatures (`tests/Support/MethodSignatures.php`), and a new case requires each method both releases have to need as many arguments in both, each of the same type. A parameter added at the end with a default stays safe. Red: "admin\form\field::rows took (string, string, string, array, int), needing 5, and takes (rows, string, string), needing 3", the only one.
+- `loaded.json` gains the 42 classes the run noted, mostly `Admin\BuildTab\*` and `RequestUploads`.
+
+**Consequences.** A class may hold `@api` members for the previous release that are longer than its own: `Field` is 589 lines with them. They go in 1.8.0 once `reaches.json` is 1.7.0's.
 
 **Status:** Accepted.
 

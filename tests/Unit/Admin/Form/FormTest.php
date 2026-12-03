@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\FieldId;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
@@ -104,8 +105,8 @@ final class FormTest extends TestCase {
 		yield 'a drawn part with no label' => array( static fn() => Field::drawn( 'fit', ' ', 'fit-control' ), 'label' );
 		yield 'words with an id that is no slug' => array( static fn() => Field::says( 'Says', 'X', 'Words.' ), 'Says' );
 		yield 'words with no label' => array( static fn() => Field::says( 'says', '', 'Words.' ), 'label' );
-		yield 'a list with no input name' => array( static fn() => Field::rows( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), '', 'Guide' ), 'name' );
-		yield 'a list with no label' => array( static fn() => Field::rows( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), 'g', '' ), 'label' );
+		yield 'a list with no input name' => array( static fn() => RowsField::of( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), '', 'Guide' ), 'name' );
+		yield 'a list with no label' => array( static fn() => RowsField::of( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), 'g', '' ), 'label' );
 		yield 'a type DataForm has not' =>array( static fn() => Field::of( 'x', 'x', 'X', 'colour' ), 'type' );
 		yield 'a control DataForm has not' => array( static fn() => Field::of( 'x', 'x', 'X', 'text' )->control( 'slider' ), 'control' );
 		yield 'a minimum over the maximum' => array( static fn() => Field::of( 'x', 'x', 'X', 'integer' )->rules( min: 5, max: 4 ), 'min' );
@@ -305,7 +306,7 @@ final class FormTest extends TestCase {
 			$says->toArray(),
 			"a closed card's summary: words, read-only, with no control to write to"
 		);
-		$guide = Field::rows( Rows::of( 'guide', self::columns(), 12 ), 'cbuild[guide]', 'Width guide' )->visibleWhen( 'plugins', array( 'false' ) );
+		$guide = RowsField::of( Rows::of( 'guide', self::columns(), 12 ), 'cbuild[guide]', 'Width guide' )->visibleWhen( 'plugins', array( 'false' ) );
 		$card  = Card::of( 'rules', 'Rules', array( 'slots' ) )->help( 'Quantities are always checked.' )->closed( 'rules_on' );
 		$form  = Form::of( 'f', array( $drawn, $says, Field::of( 'plugins', 'p', 'Use the rows', 'boolean' ), $guide ), array( $card ) );
 

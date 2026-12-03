@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows};
+use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows, RowsField};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -104,7 +104,7 @@ final class Picture {
 			)
 			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) );
 		$fields = array(
-			Field::rows( $layers, Cards::name( 'picture.layers' ), ControlLabels::picture( 'layers' ) )
+			RowsField::of( $layers, Cards::name( 'picture.layers' ), ControlLabels::picture( 'layers' ) )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'The bottom layer is drawn first. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ) )
 				->at( Cards::at( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) ),
 			Cards::typed( 'wheelbase', 'picture.wheelbase', ControlLabels::picture( 'wheelbase' ), is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' )

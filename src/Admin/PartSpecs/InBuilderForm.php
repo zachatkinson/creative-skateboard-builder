@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\FittedHelp;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Support\NotOffered;
 use CreativeBranding\SkateboardBuilder\Support\PartRank;
@@ -42,7 +43,7 @@ final class InBuilderForm {
 		$fields = array();
 		$set    = false;
 		if ( null !== $offer ) {
-			$fields[] = Field::of( 'not_offered', $offer['name'], $offer['label'], 'boolean' )->value( $offer['checked'] ? '1' : '' )->at( $offer['id'] )->helpWhereFits( $offer['note'] );
+			$fields[] = FittedHelp::on( Field::of( 'not_offered', $offer['name'], $offer['label'], 'boolean' )->value( $offer['checked'] ? '1' : '' )->at( $offer['id'] ), $offer['note'] );
 			$set      = $offer['checked'];
 		}
 		if ( null !== $rank ) {

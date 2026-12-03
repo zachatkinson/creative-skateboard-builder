@@ -13,6 +13,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
@@ -69,7 +70,7 @@ final class RowsTest extends TestCase {
 					array( 'size' => '10', 'from' => '8.25' ),
 				)
 			);
-		$array = Field::rows( $rows, 'cbuild[guide]', 'Width guide' )->help( 'Which board widths suit each shoe size.' )->toArray();
+		$array = RowsField::of( $rows, 'cbuild[guide]', 'Width guide' )->help( 'Which board widths suit each shoe size.' )->toArray();
 		self::assertSame( 'guide', $array['id'] );
 		self::assertSame( 'rows', $array['type'] );
 		self::assertSame( 'cbuild[guide]', $array['name'] );
@@ -113,11 +114,11 @@ final class RowsTest extends TestCase {
 		yield 'a limit over a hundred' => array( static fn(): Rows => Rows::of( 'g', self::columns(), 101 ), 'at most 100 rows' );
 		yield 'a column named twice' => array( static fn(): Rows => Rows::of( 'g', array( Field::of( 'a', '[a]', 'A', 'text' ), Field::of( 'a', '[b]', 'B', 'text' ) ), 3 ), 'the column &quot;a&quot; twice' );
 		yield 'a column posted outside its row' => array( static fn(): Rows => Rows::of( 'g', array( Field::of( 'a', 'a', 'A', 'text' ) ), 3 ), 'posted inside its row' );
-		yield 'a list in a list' => array( static fn(): Rows => Rows::of( 'g', array( Field::rows( Rows::of( 'h', self::columns(), 2 ), '[h]', 'H' ) ), 3 ), 'a list inside a list' );
+		yield 'a list in a list' => array( static fn(): Rows => Rows::of( 'g', array( RowsField::of( Rows::of( 'h', self::columns(), 2 ), '[h]', 'H' ) ), 3 ), 'a list inside a list' );
 		yield 'a column shown by no other column' => array( static fn(): Rows => Rows::of( 'g', array( Field::of( 'a', '[a]', 'A', 'text' )->visibleWhen( 'b', array( 'x' ) ) ), 3 ), 'shown by &quot;b&quot;, which is no other column' );
 		yield 'a column shown by itself' => array( static fn(): Rows => Rows::of( 'g', array( Field::of( 'a', '[a]', 'A', 'text' )->visibleWhen( 'a', array( 'x' ) ) ), 3 ), 'shown by &quot;a&quot;, which is no other column' );
-		yield 'a list whose id is no slug' => array( static fn(): Field => Field::rows( Rows::of( 'Guide', self::columns(), 3 ), 'g', 'G' ), 'is not' );
-		yield 'a list with no label' => array( static fn(): Field => Field::rows( self::guide(), 'g', ' ' ), 'needs a label' );
+		yield 'a list whose id is no slug' => array( static fn(): Field => RowsField::of( Rows::of( 'Guide', self::columns(), 3 ), 'g', 'G' ), 'is not' );
+		yield 'a list with no label' => array( static fn(): Field => RowsField::of( self::guide(), 'g', ' ' ), 'needs a label' );
 		yield 'rows kept apart by a column the list has not' => array( static fn(): Rows => self::guide()->editedBy( RowEdits::of()->distinct( array( 'size', 'colour' ), 'Twice.' ) ), 'no column &quot;colour&quot;' );
 		yield 'rows kept apart by no column' => array( static fn(): RowEdits => RowEdits::of()->distinct( array(), 'Twice.' ), 'by one column at least' );
 		yield 'a row with a column the list has not' => array( static fn(): Rows => self::guide()->listed( array( array( 'size' => '8', 'colour' => 'red' ) ) ), 'no column &quot;colour&quot;' );
@@ -272,7 +273,7 @@ final class RowsTest extends TestCase {
 	}
 
 	public function test_a_list_of_rows_is_a_field_of_its_form(): void {
-		$guide = Field::rows( Rows::of( 'guide', self::columns(), 3 ), 'cbuild[guide]', 'Width guide' );
+		$guide = RowsField::of( Rows::of( 'guide', self::columns(), 3 ), 'cbuild[guide]', 'Width guide' );
 		$form  = Form::of( 'f', array( $guide ), array( Card::of( 'c', 'C', array( 'guide' ) ) ) );
 		self::assertSame( 'rows', $form->toArray()['fields'][0]['type'] );
 		self::assertSame( 'Width guide', $form->failed( Errors::none()->with( 'guide', 'Sizes overlap.' ) )->refusals()[0]['label'] );

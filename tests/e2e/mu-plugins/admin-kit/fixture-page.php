@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
@@ -113,7 +114,7 @@ function cbuild_e2e_kit_page(): void {
 			Field::of( 'assembly', 'cbuild[assembly]', 'Offer assembly', 'boolean' )->value( $values['assembly'] ),
 			Field::of( 'unit', 'cbuild[unit]', 'Unit', 'text' )->control( 'select' )->choices( array( 'mm' => 'Millimetres', 'in' => 'Inches' ) )->value( $values['unit'] ),
 			Field::of( 'note', 'cbuild[note]', 'Note for inches', 'text' )->visibleWhen( 'unit', array( 'in' ) )->value( $values['note'] ),
-			Field::rows(
+			RowsField::of(
 				Rows::of(
 					'guide',
 					array(
