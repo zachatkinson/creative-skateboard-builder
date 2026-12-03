@@ -863,6 +863,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it](#d-1204--vitest-runs-its-tests-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 - [D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it](#d-1205--phpunits-unit-suite-runs-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 - [D-1211 · Money turns into minor units and back in one place](#d-1211--money-turns-into-minor-units-and-back-in-one-place--2026-12-02)
+- [D-1212 · The cart's prices for a build are worked out by a class of their own](#d-1212--the-carts-prices-for-a-build-are-worked-out-by-a-class-of-their-own--2026-12-02)
 
 ## The decisions
 
@@ -11946,3 +11947,19 @@ Decimals below none count as none. It is in the domain, not `Support`, because t
 **Reason.** S4-13: one conversion, tested at none, two and three decimals.
 
 **Evidence.** Red run: `MinorUnitsTest`, `Error: Class "CreativeBranding\SkateboardBuilder\Support\MinorUnits" not found`. Deliberate break, decimals below none passed straight through: `MinorUnitsTest::test_an_amount_is_turned_into_minor_units_and_back@decimals below nothing`. Restored: 11 cases, the unit suite (2,761), and 263 integration tests (Cart, Price, Shipping, Money, Kits, Order) pass. Infection on the class: 100 % (20 of 20 killed).
+
+### D-1212 · The cart's prices for a build are worked out by a class of their own · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S2-23. `Service\BuildCart` added builds to the cart and also priced the cart's lines: `charged()`, `repriced()` (with float maths), `couponTakes()` and `fee()`. Its `flag()` read a request's yes like `Support\Cast::bool()`, but without the trim and the lower case, so the two could disagree.
+
+**Decision.** `Service\CartPricing` (kits and settings) says what the cart charges for a build's lines, and the four methods move there. `repriced()` works in minor units through `MinorUnits` (D-1211).
+
+The previous release's container and its hooks call the four on `BuildCart` (D-208). So `BuildCart` keeps them as one-line `@api` delegates to a `CartPricing` it makes from the kits and settings it already takes. Its constructor is unchanged, so the previous container still builds it.
+
+`flag()` now reads as `Cast::bool()` does: true, 1, or "1", "yes", "true" or "on" in any case with spaces around. The services may not depend on `Support` (deptrac), so it cannot call `Cast::bool()`. `BuildCartTest` holds the two to the same answer, with " Yes ", "TRUE" and "on" plus a newline. `BuildCart` is 426 lines and `CartPricing` 112.
+
+**Reason.** S2-23: one class adds builds, one prices them, and a request's yes reads one way.
+
+**Evidence.** Red runs: `CartPricingTest`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\CartPricing" not found`; `BuildCartTest::test_assembly_is_what_the_request_says_and_the_kits_default_when_it_says_nothing`, `' Yes '`, `Failed asserting that false is true.` Deliberate break, `repriced()` asking the line's price each time: `CartPricingTest::test_a_lines_price_is_the_shops_less_the_discount_taken_once_however_often_it_is_asked`, CartPricingTest.php:71. Restored: 50 unit tests (with the container tests) and 125 integration tests (Cart, Price, Coupon, Again, KeptLooks) pass, and Infection on both classes is 100 %.
+
+One problem was not caused by this change: the integration filter widened with `Container` fails `CartInvariantTest` and `CartPriceTest` (404s) on HEAD's code too. That is a test-order effect of that filter alone; the tests pass alone and in the full suite.

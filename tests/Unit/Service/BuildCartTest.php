@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
+use CreativeBranding\SkateboardBuilder\Service\CartPricing;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -38,7 +39,7 @@ final class BuildCartTest extends TestCase {
 	/**
 	 * A build of the usual kit that fits: an 8.5 deck on 149s with 54 mm wheels.
 	 */
-	private const PICKS = array(
+	public const PICKS = array(
 		'deck'     => 103,
 		'trucks'   => 149,
 		'wheels'   => 302,
@@ -50,7 +51,7 @@ final class BuildCartTest extends TestCase {
 	/**
 	 * How many of each one build takes: every part here is sold as the set a build needs.
 	 */
-	private const QUANTITIES = array(
+	public const QUANTITIES = array(
 		'deck'     => 1,
 		'trucks'   => 1,
 		'wheels'   => 1,
@@ -136,7 +137,7 @@ final class BuildCartTest extends TestCase {
 
 	public function test_assembly_is_what_the_request_says_and_the_kits_default_when_it_says_nothing(): void {
 		self::assertFalse( $this->consider()->build?->assembly );
-		foreach ( array( true, 1, '1', 'true', 'yes', 'on' ) as $yes ) {
+		foreach ( array( true, 1, '1', 'true', 'yes', 'on', ' Yes ', 'TRUE', "on\n" ) as $yes ) {
 			self::assertTrue( $this->consider( array(), array( 'assembly' => $yes ) )->build?->assembly, var_export( $yes, true ) );
 		}
 		foreach ( array( false, 0, '0', '', 'no', 'off', null, array(), 2 ) as $no ) {
@@ -452,68 +453,21 @@ final class BuildCartTest extends TestCase {
 		self::assertArrayHasKey( $old, $this->cart->lines() );
 	}
 
-	public function test_the_kits_line_costs_the_assembly_fee_and_nothing_without_assembly(): void {
-		$fee = Shop::kit()->assembly->fee( 2 );
-		self::assertGreaterThan( 0, $fee, 'the fixture kit charges for assembly' );
-		$with    = new Build( 'a', self::KIT, self::PICKS, self::QUANTITIES, true );
-		$without = new Build( 'b', self::KIT, self::PICKS, self::QUANTITIES, false );
-		self::assertSame( $fee, $this->builds->fee( $with ) );
-		self::assertSame( 0, $this->builds->fee( $without ) );
-		self::assertSame( 0, $this->builds->fee( new Build( 'c', 9, self::PICKS, self::QUANTITIES, true ) ), 'a kit that no longer reads' );
 
-		$this->kits->decimals = 0;
-		self::assertSame( Shop::kit()->assembly->fee( 0 ), $this->builds->fee( $with ), "in the shop's own minor units" );
-		$this->kits->decimals = 9;
-		self::assertSame( 0, $this->builds->fee( $with ), 'a fee with no such minor unit' );
-	}
 
-	public function test_a_part_is_charged_the_shops_price_less_the_build_discount(): void {
-		self::assertSame( 7000, $this->builds->charged( 7000 ), 'no discount unless the shop sets one' );
-		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '7.5' ) );
-		self::assertSame( 6475, $this->builds->charged( 7000 ) );
-		self::assertSame( 924, $this->builds->charged( 999 ), '924.075, to the minor unit' );
-		self::assertSame( 19, $this->builds->charged( 20 ), '18.5, half up' );
-	}
 
-	// The auditor's finding 1 on milestone 5: this arithmetic was in the hook, where no unit test or mutant reached it.
-	public function test_a_lines_price_is_the_shops_less_the_discount_taken_once_however_often_it_is_asked(): void {
-		self::assertSame( array( '70', null ), $this->builds->repriced( '70', null, 2 ), 'no discount: the price asked, and nothing to give' );
-		self::assertSame( array( '80', null ), $this->builds->repriced( '70', array( '80', '70' ), 2 ), 'a discount the shop has taken away: the price asked comes back' );
 
-		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10' ) );
+	// The previous release's container calls these on BuildCart (D-208): each answers as CartPricing does.
+	public function test_the_carts_prices_asked_of_the_build_service_are_cart_pricings(): void {
+		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10', BuildTerms::COUPONS => BuildTerms::ON_PARTS ) );
+		$pricing               = new CartPricing( $this->kits, $this->settings );
+		$build                 = new Build( 'a', self::KIT, self::PICKS, self::QUANTITIES, true );
+		self::assertSame( $pricing->charged( 7000 ), $this->builds->charged( 7000 ) );
+		self::assertSame( 6300, $this->builds->charged( 7000 ) );
 		self::assertSame( array( '70', '63.00' ), $this->builds->repriced( '70', null, 2 ) );
-		self::assertSame( array( '70', '63.00' ), $this->builds->repriced( '63.00', array( '70', '63.00' ), 2 ), 'asked again: the discount comes off the price asked, not off what was given' );
-		self::assertSame( array( '63.00', '56.70' ), $this->builds->repriced( '63.00', null, 2 ), 'a price nobody gave is the shop\'s own' );
-		self::assertSame( array( '75', '67.50' ), $this->builds->repriced( '75', array( '70', '63.00' ), 2 ), 'the shop\'s price moved since: the new one is the one asked' );
-		self::assertSame( array( '9.99', '8.99' ), $this->builds->repriced( '9.99', null, 2 ), '8.991, to the minor unit' );
-		self::assertSame( array( '0.15', '0.14' ), $this->builds->repriced( '0.15', null, 2 ), '13.5, half up' );
-		self::assertSame( array( '1234.5', '1111.050' ), $this->builds->repriced( '1234.5', null, 3 ), 'in the currency\'s own decimals, with no thousands mark' );
-		self::assertSame( array( '700', '630' ), $this->builds->repriced( '700', null, 0 ) );
-		self::assertSame( array( '0', null ), $this->builds->repriced( '0', null, 2 ), 'nothing off nothing' );
-		self::assertSame( array( '19.999', '18.00' ), $this->builds->repriced( '19.999', null, 2 ), 'a price finer than the currency is rounded before the discount' );
-		self::assertSame( array( '19.991', '17.99' ), $this->builds->repriced( '19.991', null, 2 ), 'to the nearest, down as well as up' );
-		self::assertSame( array( '', null ), $this->builds->repriced( '', null, 2 ), 'a product with no price is given none' );
-	}
-
-	public function test_a_coupon_reaches_a_part_through_its_kit_and_a_fixed_one_where_the_setting_says(): void {
-		// Not a fixed product coupon: fixed, part, kit, the kit left out, the part itself left out. Left out is
-		// WooCommerce's answer with the coupon's lists of what it takes cleared (D-1165), so a part the coupon does
-		// not name but does not leave out either is taken through its kit.
-		self::assertTrue( $this->builds->couponTakes( false, true, false, false, false ), 'one for the part itself' );
-		self::assertTrue( $this->builds->couponTakes( false, false, true, false, false ), 'one for the kit, which leaves out nothing of the part' );
-		self::assertFalse( $this->builds->couponTakes( false, false, false, false, false ) );
-		self::assertFalse( $this->builds->couponTakes( false, true, true, true, false ), 'the kit left out takes its parts with it' );
-		self::assertFalse( $this->builds->couponTakes( false, false, true, false, true ), 'a part the coupon leaves out is left out, though the coupon takes its kit' );
-
-		self::assertFalse( $this->builds->couponTakes( true, true, true, false, false ), 'a fixed product coupon stays on the kit\'s line' );
-		$this->settings->terms = BuildTerms::read( array( BuildTerms::COUPONS => BuildTerms::ON_PARTS ) );
-		self::assertTrue( $this->builds->couponTakes( true, false, true, false, false ), 'unless the shop sends it to the parts' );
-		self::assertTrue( $this->builds->couponTakes( true, true, false, false, false ) );
-		self::assertFalse( $this->builds->couponTakes( true, false, false, false, false ) );
-		self::assertFalse( $this->builds->couponTakes( true, true, true, true, false ) );
-		self::assertFalse( $this->builds->couponTakes( true, false, true, false, true ), 'and so is one a fixed product coupon leaves out' );
-		$this->settings->terms = BuildTerms::read( array( BuildTerms::COUPONS => BuildTerms::ON_KIT ) );
-		self::assertFalse( $this->builds->couponTakes( true, true, true, false, false ) );
+		self::assertTrue( $this->builds->couponTakes( true, false, true, false, false ) );
+		self::assertSame( $pricing->fee( $build ), $this->builds->fee( $build ) );
+		self::assertGreaterThan( 0, $this->builds->fee( $build ) );
 	}
 
 	public function test_a_stored_build_reads_back_and_anything_else_does_not(): void {
