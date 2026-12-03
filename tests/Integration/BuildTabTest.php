@@ -473,7 +473,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		$sent                      = self::form();
 		$sent['slots'][0]['units'] = '0';
 		$this->send( $kit, $sent );
-		self::assertStringContainsString( 'The Deck slot, Units per build: this is more than the kit takes, or less.', self::notices()[1] );
+		self::assertStringContainsString( 'The Deck slot, Units per build: type a whole number from 1 to 99.', self::notices()[1] );
 
 		$typist = get_current_user_id();
 		$this->as( 'shop_manager' );

@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WP_Error;
 use WC_Product;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -200,7 +201,7 @@ final class LineHooks implements Hookable {
 	 * @since 0.5.0
 	 */
 	public function check(): void {
-		$cart = WC()->cart->get_cart();
+		$cart = ShopCart::items();
 		$any  = false;
 		foreach ( $cart as $item ) {
 			$any = $any || '' !== self::key( $item );
@@ -234,7 +235,7 @@ final class LineHooks implements Hookable {
 	 * @param string $key The line's cart key.
 	 */
 	private static function ours( string $key ): bool {
-		return '' !== self::key( WC()->cart->get_cart_item( $key ) );
+		return '' !== self::key( ShopCart::item( $key ) );
 	}
 
 	/**

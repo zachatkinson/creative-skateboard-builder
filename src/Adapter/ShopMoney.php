@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Money;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,7 +33,7 @@ final class ShopMoney implements Money {
 	 * @param int $decimals How many decimals the minor unit is.
 	 */
 	public function text( int $amount, int $decimals ): string {
-		return self::plain( wc_price( $amount / 10 ** $decimals ) );
+		return self::plain( wc_price( (float) MinorUnits::to( $amount, $decimals ) ) );
 	}
 
 	/**

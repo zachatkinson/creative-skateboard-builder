@@ -849,6 +849,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1183 · A list of the admin kit is its own description: what it holds, how it is edited and how its table draws it](#d-1183--a-list-of-the-admin-kit-is-its-own-description-what-it-holds-how-it-is-edited-and-how-its-table-draws-it--2026-12-02)
 - [D-1184 · The Catalogue check's screen answers WordPress alone, its lists, rows, table, last run and offer each a class of their own](#d-1184--the-catalogue-checks-screen-answers-wordpress-alone-its-lists-rows-table-last-run-and-offer-each-a-class-of-their-own--2026-12-02)
 - [D-1185 · The Spec tables screen answers WordPress alone, its list, words, refusal, rows and forms each a class of their own](#d-1185--the-spec-tables-screen-answers-wordpress-alone-its-list-words-refusal-rows-and-forms-each-a-class-of-their-own--2026-12-02)
+- [D-1186 · A chart's typed rows are read apart from where the chart is saved](#d-1186--a-charts-typed-rows-are-read-apart-from-where-the-chart-is-saved--2026-12-02)
+- [D-1187 · A part's draft is read in three steps: its figures, its range and the chart it names](#d-1187--a-parts-draft-is-read-in-three-steps-its-figures-its-range-and-the-chart-it-names--2026-12-02)
+- [D-1188 · The Info tab's section is written from the settings and the plugin's state apart](#d-1188--the-info-tabs-section-is-written-from-the-settings-and-the-plugins-state-apart--2026-12-02)
+- [D-1189 · The Import tab's screen answers WordPress alone, its report, tables and cells each a class of their own](#d-1189--the-import-tabs-screen-answers-wordpress-alone-its-report-tables-and-cells-each-a-class-of-their-own--2026-12-02)
+- [D-1190 · The Catalogue check reads each slot's parts once a run, and says each kind of finding from its own method](#d-1190--the-catalogue-check-reads-each-slots-parts-once-a-run-and-says-each-kind-of-finding-from-its-own-method--2026-12-02)
+- [D-1191 · Each finding of the Catalogue check ends with what fixes it, said by a class of its own](#d-1191--each-finding-of-the-catalogue-check-ends-with-what-fixes-it-said-by-a-class-of-its-own--2026-12-02)
+- [D-1192 · A row of a specs import is read by a class of its own](#d-1192--a-row-of-a-specs-import-is-read-by-a-class-of-its-own--2026-12-02)
+- [D-1193 · An out-of-range kit setting names its own field's bound](#d-1193--an-out-of-range-kit-setting-names-its-own-fields-bound--2026-12-02)
+- [D-1194 · The admin form's three dead-code entries: one deleted, two kept for the templates](#d-1194--the-admin-forms-three-dead-code-entries-one-deleted-two-kept-for-the-templates--2026-12-02)
 - [D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names](#d-1195--a-matrix-job-in-ci-starts-on-code-that-passed-and-skips-its-steps-so-the-required-checks-find-their-names--2026-12-02)
 - [D-1196 · ShipMonk's dead-code detector in composer analyse, with a baseline of today's 61 findings](#d-1196--shipmonks-dead-code-detector-in-composer-analyse-with-a-baseline-of-todays-61-findings--2026-12-02)
 - [D-1197 · The full run's two longest jobs split: the oldest leg's phone engine, and rtl apart from Chromium's tablet](#d-1197--the-full-runs-two-longest-jobs-split-the-oldest-legs-phone-engine-and-rtl-apart-from-chromiums-tablet--2026-12-02)
@@ -860,6 +869,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1203 · French puts a no-break space before ? and ; and a curly apostrophe, and the check holds both](#d-1203--french-puts-a-no-break-space-before--and--and-a-curly-apostrophe-and-the-check-holds-both--2026-12-02)
 - [D-1204 · Vitest runs its tests in a new order each time, with the seed printed to replay it](#d-1204--vitest-runs-its-tests-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
 - [D-1205 · PHPUnit's unit suite runs in a new order each time, with the seed printed to replay it](#d-1205--phpunits-unit-suite-runs-in-a-new-order-each-time-with-the-seed-printed-to-replay-it--2026-12-02)
+- [D-1211 · Money turns into minor units and back in one place](#d-1211--money-turns-into-minor-units-and-back-in-one-place--2026-12-02)
+- [D-1212 · The cart's prices for a build are worked out by a class of their own](#d-1212--the-carts-prices-for-a-build-are-worked-out-by-a-class-of-their-own--2026-12-02)
+- [D-1213 · The shopper's session and customer are made in one place](#d-1213--the-shoppers-session-and-customer-are-made-in-one-place--2026-12-02)
+- [D-1214 · A part's kit on an order is found one way](#d-1214--a-parts-kit-on-an-order-is-found-one-way--2026-12-02)
+- [D-1215 · What an order keeps of a build is gathered by the service, not the hook](#d-1215--what-an-order-keeps-of-a-build-is-gathered-by-the-service-not-the-hook--2026-12-02)
+- [D-1216 · The cart is reached one null-safe way, and a line's role read one way](#d-1216--the-cart-is-reached-one-null-safe-way-and-a-lines-role-read-one-way--2026-12-02)
+- [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
+- [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
+- [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
 
 ## The decisions
 
@@ -11538,6 +11556,153 @@ Deliberate breaks, each restored:
 
 Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Table` has no row actions with a confirm and no empty state yet, so the list keeps its own script.
 
+### D-1186 · A chart's typed rows are read apart from where the chart is saved · 2026-12-02
+
+**Context.** M17's L2-23 and the cohesion rule (Zach, 2 Dec). `SpecTableEditor::save()` (74 lines, on `tools/size-allowed.txt`) both read a chart's typed rows, figure by figure, and saved the chart.
+
+**Decision.** `Service\TypedChart` reads a chart's typed rows into the rows a chart holds and the problems, by row from 1 and field, with `SpecTableEditor`'s codes: each figure as the index reads it, a row with nothing in it no row, and the most rows checked. `SpecTableEditor::save()` (12 lines) checks the name, saves the chart whole when nothing is wrong, and returns the draft. Its `isDay()` moves with the rows. The size line leaves the list.
+
+**Reason.** One sentence a class: the editor saves charts whole or not at all, and the typed chart is read apart from where it is saved.
+
+**Evidence.** Red runs, before the class: `TypedChartTest::test_a_chart_typed_is_read_into_its_rows_and_what_is_wrong_by_row_and_field`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\TypedChart" not found`; and with its line off the list, `tools/gate-size.php`: `src/Service/SpecTableEditor.php::SpecTableEditor::save: 74 lines, over the 60 a method may have`. Deliberate break, the duplicate size not checked: the test's problems lose `size_duplicate`. The integration suites for the Spec tables and the import pass unchanged (38 tests).
+
+### D-1187 · A part's draft is read in three steps: its figures, its range and the chart it names · 2026-12-02
+
+**Context.** M17's L2-23. `SpecWriter::draft()` (69 lines, on `tools/size-allowed.txt`) read the figures sent, put a reversed deck range back, and checked the chart and size a part names, in one method. The class has one job: it checks what is sent for one part.
+
+**Decision.** `draft()` (13 lines) puts three private steps together: `figures()` reads the figures sent and keeps the keys a newer version wrote, `range()` puts both ends of a reversed range back to what was stored with its problem, and `named()` gives the chart and size asked for under the chart's own name, or the problem. The draft is the same for every input. The size line leaves the list.
+
+**Reason.** Each step is one thing the class checks, and each reads apart.
+
+**Evidence.** Red run, its line off the list: `tools/gate-size.php`, `src/Service/SpecWriter.php::SpecWriter::draft: 69 lines, over the 60 a method may have`. Deliberate break, a refused chart not keeping the one the part named: `SpecWriterTest::test_a_name_that_leads_nowhere_is_refused_and_the_old_one_kept` fails with `-    0 => 1,` `+    0 => 0,`. Restored: the unit suites for the writer, the import and Part specs (68 tests) and the integration suites for Part specs and the import (50 tests) pass unchanged.
+
+### D-1188 · The Info tab's section is written from the settings and the plugin's state apart · 2026-12-02
+
+**Context.** M17's L2-23. `SiteHealth::info()` (70 lines, on `tools/size-allowed.txt`) read the settings, the index and the jobs, and wrote every field of the Info tab's section in one method.
+
+**Decision.** `info()` (19 lines) writes the section: the version and the database version, then `settingsInfo()` (the shop's settings) and `stateInfo()` (the specs index and the failed jobs). The fields, their order and their values are unchanged. The size line leaves the list.
+
+S3-18's adoption, the Catalogue check's sentences joined through L1-9's translatable joiner (`SiteHealth.php:330`, `:339`), waits for that joiner: L1-9 is not on this branch.
+
+**Reason.** Each method says one part of the section.
+
+**Evidence.** Red run, its line off the list: `tools/gate-size.php`, `src/Health/SiteHealth.php::SiteHealth::info: 70 lines, over the 60 a method may have`. Deliberate break, `stateInfo()` left out: `SiteHealthTest::test_the_info_tab_lists_the_versions_and_settings_and_nothing_private` fails with `Failed asserting that two arrays are identical.`, SiteHealthTest.php:418. Restored: the 14 Site Health tests pass.
+
+### D-1189 · The Import tab's screen answers WordPress alone, its report, tables and cells each a class of their own · 2026-12-02
+
+**Context.** M17's L2-23 and the cohesion rule (Zach, 2 Dec). `ImportScreen::render()` (102 lines, on `tools/size-allowed.txt`) worked out the tab's notice, counted what the import in hand does, made each change a row, listed the rows that cannot be read and footnoted the kit's tables. The screen also held both tables and named the sheet's columns.
+
+**Decision.** `ImportScreen` answers WordPress's requests for the tab: the export, the file sent, the confirm and the page. `render()` is 45 lines, and `said()` gives its notice: a file not read, then an import that stopped, then one started again, then the notice the address asks for. Its pieces, under `Admin\Import\`:
+
+- `ImportReport` counts what the import in hand does: a waiting one from what it would do now, any other from what it did. It lists each change and each row that cannot be read, and counts a row once however many of its cells are wrong.
+- `ReportTables` describes the changes and the rows that cannot be read as the kit's tables, each with how many more there are.
+- `Cells` names a sheet's column and says a value in it.
+
+Three imports `ImportScreen` never used (`MeasureError`, `SpecKey`, `SpecWriter`) go. The size line leaves the list.
+
+**Reason.** One sentence a class.
+
+**Evidence.** Red run, `tools/gate-size.php` on the screen as it was with its line off the list: `src/Admin/ImportScreen.php::ImportScreen::render: 102 lines, over the 60 a method may have`. The integration suite did not catch a row counted once per cell, so `ImportScreenTest::test_a_row_with_two_cells_that_cannot_be_read_is_one_row_left_out` was added. Deliberate break, `count( $wrong )` for the rows: it fails with `Failed asserting that '<div class="wrap">…' contains "1 row cannot be read, and would be left out."`. Restored: the 23 Import tests pass.
+
+### D-1190 · The Catalogue check reads each slot's parts once a run, and says each kind of finding from its own method · 2026-12-02
+
+**Context.** M17's L2-23. `CatalogueCheck::kit()` (62 lines, on `tools/size-allowed.txt`) checked every part of every slot, each slot's stock and each preset in one method. With it the 1.6.0 audit's S2-20: `kit()`, `layers()` and `shared()` each asked `Kits::candidates()` for every slot, so a run read each slot's parts three times.
+
+**Decision.** `run()` reads each kit's slots once (`slots()`), and passes them to `kit()`, `layers()` and `shared()`. `kit()` (21 lines) checks each slot's stock and puts the parts' findings and the presets' together. `part()` says what one part lacks, and `presets()` says what keeps each preset from the cart. The findings and their order are unchanged. The size line leaves the list.
+
+S1-11's finding, a wheel photo's refusal reaching the Catalogue check with a sentence, waits for L3-22 to carry the code through the port. L3-22 is not on this branch.
+
+**Reason.** A slot's parts are the same for the three checks within one run. Each method says one kind of finding.
+
+**Evidence.** Red run: `CatalogueCheckTest::test_each_slot_of_each_kit_has_its_parts_read_once`, `Failed asserting that two arrays are identical.`, CatalogueCheckTest.php:522, before `slots()`. Also `tools/gate-size.php` on the class as it was, with its line off the list: `src/Service/CatalogueCheck.php::CatalogueCheck::kit: 62 lines, over the 60 a method may have`. Deliberate break, `layers()` reading the slots again: the same failure. Restored: the 23 unit tests and 50 integration tests (Catalogue check, Site Health, abilities) pass.
+
+### D-1191 · Each finding of the Catalogue check ends with what fixes it, said by a class of its own · 2026-12-02
+
+**Context.** M17's L2-23. `Sentences::finding()` (83 lines, on `tools/size-allowed.txt`) said every finding of the Catalogue check in one switch. With it the 1.6.0 audit's S11-9: most findings said what was wrong and stopped, for example "The slot "Trucks" has nothing in stock.", while a few (a chart gone, a layer image missing, a kit that does not read) also said what fixes it.
+
+**Decision.** `Admin\Check\FindingSentence` says a finding: what is wrong, then what fixes it, each sentence one msgid. `of()` sends each code to the method for its kind: `sources()`, `work()`, `slot()`, `assumed()`, `keptOut()` or `preset()`, each under 30 lines. Every finding now ends with its action:
+
+- A source: correct the one that is wrong, or clear it.
+- A size not in its chart: choose another, or add it under Spec tables.
+- A slot: give it a category with parts, or restock one of its parts, on the kit's Build tab under Slots.
+- A spec: fill it in on the part's Part specs.
+- Shared photos: give each variation its own photo, to show each as a card.
+- A part kept out: untick it.
+- A preset: choose another part, or parts that fit, under Presets.
+- Failed jobs: find the reason in the logs, then read every part again.
+
+The French for each is in `languages/creative-skateboard-builder-fr_CA.po`. `FindingRows`, the Catalogue check ability and `wp cbuild check` call it. `Sentences::finding()` stays as an `@api` delegate, since the previous release's container reads it (`PreviousContainerTest`). `Sentences::ids()` is public for the shared-photo sentence. The size line leaves the list.
+
+S11-2, the field's own bound in a kit's out-of-range sentence, is not done here.
+
+**Reason.** S11-9: each sentence names the problem and the fix. One class says the Catalogue check's findings.
+
+**Evidence.** Red runs, against the code before: `CheckScreenTest::test_each_findings_fix_goes_where_it_is_fixed`, `Failed asserting that null is identical to Array &0 (`, CheckScreenTest.php:841 (the row's sentence with its action not found); `FindingSentenceTest`, `Error: Class "CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence" not found`. Deliberate break, the missing spec's action left off: `-'Axle width is missing, so the part is not offered in the slot "trucks". Fill it in on its Part specs.'`. Restored: 29 unit tests, and 59 integration tests (Catalogue check, Site Health, abilities, CLI) pass.
+
+### D-1192 · A row of a specs import is read by a class of its own · 2026-12-02
+
+**Context.** M17's L2-23. `SpecImport::plan()` (104 lines, on `tools/size-allowed.txt`) did four things for each row of a specs file:
+
+- matched its part;
+- refused what was wrong with the match;
+- read its cells, chart and size;
+- listed what it would change.
+
+With it, half of the 1.6.0 audit's S2-15: the failed batch's log line passed `'error'` as a literal, not `Logger::ERROR`. The other half, in `IndexJobs`, is lane 3's L3-23.
+
+**Decision.** `plan()` puts a page of rows together in 21 lines. `held()` reads the parts the page's keys name. `written()` drafts the cells of a row whose part matched.
+
+`Service\SpecRow` reads one row against what its part holds:
+
+- `key()` and `cell()`;
+- `matched()`, which part it names and what is wrong with that;
+- `asking()`, the chart and size it asks for;
+- `changes()`, what it would change.
+
+`SpecRow` keeps the statics `SpecImport` held. The codes stay on `SpecImport`, where `Sentences` and the CLI read them. The size line leaves the list, and the class is 524 lines with `SpecRow` at 175.
+
+**Reason.** One job per class (Zach, 2 Dec): `SpecImport` runs an import, and `SpecRow` reads a row of it.
+
+**Evidence.** Red run, the size gate with the line taken out: `src/Service/SpecImport.php::SpecImport::plan: 104 lines, over the 60 a method may have`. After the split the whole class was 630 lines, over the 600 a class may have, which is why `SpecRow` holds the row reading. Deliberate break, the SKU check of a row matched by ID made false: `SpecImportTest::test_matched_by_id_a_sku_that_is_another_parts_refuses_the_row`, `Failed asserting that two arrays are identical.`, SpecImportTest.php:305. Restored: 55 unit tests and 73 integration tests (Import, Specs) pass. `Logger::ERROR` is `'error'`, so the log line is unchanged.
+
+### D-1193 · An out-of-range kit setting names its own field's bound · 2026-12-02
+
+**Context.** The 1.6.0 audit's S11-2 is part of M17's L2-23. Every `OutOfRange` problem with a kit's setting gave every limit there is: "A slot takes 1 to 99 units, a kit 20 slots and 6 presets, and text no more than its field allows." It did not give the limit of the field in question. An owner who typed 0 in Units per build had to work out which limit applied.
+
+**Decision.** `KitEditor\Codes` names three bounds of their own:
+
+- `UNITS_RANGE`: a slot's units per build;
+- `SLOTS_COUNT`: none, or more than `Slots::MAX`;
+- `PRESETS_COUNT`: more than `Kit::MAX_PRESETS`.
+
+`DocumentProblems::code()` picks them by the document and the path, as it already does for the wheelbase and the guides' sizes. It is now public, so the slots' rows (`rows()`) and the presets (`PresetCheck`) are named through it too. Each has its sentence:
+
+- "%1$s: type a whole number from 1 to %2$d."
+- "%1$s: a kit takes 1 to %2$d slots."
+- "%1$s: a kit takes %2$d presets at most. Remove one to add another."
+
+Any other out-of-range field, such as text too long or a choice the field does not offer, gets "%s: the field does not take this. Shorten it, or choose one the field offers." The codes are internal: they are not in `docs/HOOKS.md` or the API snapshot. The French for the four sentences is in fr_CA.po.
+
+**Reason.** S11-2: name the limit of the field the owner typed in, and nothing else.
+
+**Evidence.** Red run, the new codes named before they existed: `KitEditorTest::test_each_thing_wrong_with_a_slot_is_named_with_its_field_and_no_slot_is_saved`, `Error: Undefined constant ...\KitEditor\Codes::UNITS_RANGE`. Also in that red run, `SentencesTest::test_each_problem_with_a_kits_setting_has_its_sentence_and_names_its_field` failed. Deliberate break, the units line taken out of `code()`: `+    3 => 'slots document_out_of_range slots[4].units'`. Restored: 51 unit tests pass, and 258 integration tests pass (BuildTab, KitEditor, Kit), with `BuildTabTest` reading "The Deck slot, Units per build: type a whole number from 1 to 99."
+
+### D-1194 · The admin form's three dead-code entries: one deleted, two kept for the templates · 2026-12-02
+
+**Context.** This is the coordinator's step after L2-23. The dead-code baseline (D-1196) held three of lane 2's admin form members:
+
+- `Form\Errors::isEmpty()`;
+- `Form\Table::open()`;
+- `Form\Table::close()`.
+
+**Decision.** `Errors::isEmpty()` is deleted. No code calls it, only `FormTest`, which now checks that `Errors::none()` holds no message through `toArray()`. Pre-release, a removal needs no ask (Zach, 2 Dec); `isEmpty()` is not in `docs/HOOKS.md` or the API snapshot.
+
+`Table::open()` and `Table::close()` are live. `templates/admin/check.php` and `templates/admin/import.php` call them by name around the server's table, and the detector reads `src/` alone. So each is marked `@api` with that reason, as D-1196 says for a member used by name. The three entries leave `phpstan-dead-code-baseline.neon`.
+
+**Reason.** The baseline is to be empty by 1.7.0 (Zach, 2 Dec). A member is deleted when it is dead, and kept with its reason when only the detector cannot see its caller.
+
+**Evidence.** Red run, the baseline's lines out with the classes as they were: `Unused ...\Admin\Form\Errors::isEmpty`, `Unused ...\Admin\Form\Table::open`, `Unused ...\Admin\Form\Table::close`, `[ERROR] Found 3 errors`. With the change: `[OK] No errors`.
+
 ### D-1195 · A matrix job in CI starts on code that passed, and skips its steps, so the required checks find their names · 2026-12-02
 
 **Context.** #199, milestone 16's pull request, passed the full CI run on 75b367d0. Its last push, 03443714, held docs alone, and D-188's scope job found the code had passed already, so it ran nothing heavy: the `integration` and `browsers` jobs were skipped whole. A matrix job skipped whole reports one check under its unexpanded name, `Browser (${{ matrix.part }})`, never the names its matrix would give, so 14 of main's 22 required checks (`Browser (firefox, phone)`, `Integration (oldest)`, `Plugin Check, the zip, browser (newest)` and the rest) never appeared, and the ruleset held the merge ("the base branch policy prohibits the merge"). Manual runs of each job on the same commit don't help: their checks are on the commit but not in the pull request's own suites, which is what the ruleset reads (`statusCheckRollup` listed five required checks, none of the matrix's).
@@ -11872,3 +12037,215 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Left.** S13-12, a `MigrationTest` case that asks the shop while a migration waits with a column held back, is not built.
 
 **Tests.** Unchanged. Infection on `BuildState`, `StepShelf` and `MigrationRunner`: 100 % covered MSI, the two timeouts at `MigrationRunner`'s cursor loop as before.
+
+### D-1211 · Money turns into minor units and back in one place · 2026-12-02
+
+**Context.** This is M17's L2-24, with the 1.6.0 audit's S4-13: the plugin turned a decimal amount into whole minor units, or back, in five places with two formatters:
+
+- `Cart\CartHooks::priced()` (`wc_format_decimal`);
+- `Adapter\ShopMoney::text()`;
+- `Adapter\WooKits::minor()`;
+- `Adapter\WooShippingZones`;
+- `Service\BuildCart::repriced()` (`number_format`).
+
+A currency of no or three decimals was handled by five copies.
+
+**Decision.** `Domain\Pricing\MinorUnits` has two methods, and all five places now call them:
+
+- `from( string|float, int )`: whole minor units, rounded half away from zero, and none for anything not numeric.
+- `to( int, int )`: a decimal amount with the currency's decimals and a point, as WooCommerce stores a price.
+
+Decimals below none count as none. It is in the domain, not `Support`, because the services may not depend on `Support` (deptrac) and the class needs nothing of WordPress. `ShopMoney` passes `to()`'s amount to `wc_price()` as a float, as its stub asks. `Privacy\PrivacyHooks` has a sixth copy, but it is lane 3's, so it waits for X-1. The commit also drops the `SlotKey` import that `CatalogueCheck` no longer uses (since D-1190).
+
+**Reason.** S4-13: one conversion, tested at none, two and three decimals.
+
+**Evidence.** Red run: `MinorUnitsTest`, `Error: Class "CreativeBranding\SkateboardBuilder\Support\MinorUnits" not found`. Deliberate break, decimals below none passed straight through: `MinorUnitsTest::test_an_amount_is_turned_into_minor_units_and_back@decimals below nothing`. Restored: 11 cases, the unit suite (2,761), and 263 integration tests (Cart, Price, Shipping, Money, Kits, Order) pass. Infection on the class: 100 % (20 of 20 killed).
+
+### D-1212 · The cart's prices for a build are worked out by a class of their own · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S2-23. `Service\BuildCart` added builds to the cart and also priced the cart's lines: `charged()`, `repriced()` (with float maths), `couponTakes()` and `fee()`. Its `flag()` read a request's yes like `Support\Cast::bool()`, but without the trim and the lower case, so the two could disagree.
+
+**Decision.** `Service\CartPricing` (kits and settings) says what the cart charges for a build's lines, and the four methods move there. `repriced()` works in minor units through `MinorUnits` (D-1211).
+
+The previous release's container and its hooks call the four on `BuildCart` (D-208). So `BuildCart` keeps them as one-line `@api` delegates to a `CartPricing` it makes from the kits and settings it already takes. Its constructor is unchanged, so the previous container still builds it.
+
+`flag()` now reads as `Cast::bool()` does: true, 1, or "1", "yes", "true" or "on" in any case with spaces around. The services may not depend on `Support` (deptrac), so it cannot call `Cast::bool()`. `BuildCartTest` holds the two to the same answer, with " Yes ", "TRUE" and "on" plus a newline. `BuildCart` is 426 lines and `CartPricing` 112.
+
+**Reason.** S2-23: one class adds builds, one prices them, and a request's yes reads one way.
+
+**Evidence.** Red runs: `CartPricingTest`, `Error: Class "CreativeBranding\SkateboardBuilder\Service\CartPricing" not found`; `BuildCartTest::test_assembly_is_what_the_request_says_and_the_kits_default_when_it_says_nothing`, `' Yes '`, `Failed asserting that false is true.` Deliberate break, `repriced()` asking the line's price each time: `CartPricingTest::test_a_lines_price_is_the_shops_less_the_discount_taken_once_however_often_it_is_asked`, CartPricingTest.php:71. Restored: 50 unit tests (with the container tests) and 125 integration tests (Cart, Price, Coupon, Again, KeptLooks) pass, and Infection on both classes is 100 %.
+
+One problem was not caused by this change: the integration filter widened with `Container` fails `CartInvariantTest` and `CartPriceTest` (404s) on HEAD's code too. That is a test-order effect of that filter alone; the tests pass alone and in the full suite.
+
+### D-1213 · The shopper's session and customer are made in one place · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S4-11. Two adapters each made the shopper's session and customer, as `wc_load_cart()` makes them, behind different guards:
+
+- `WooCart::shopper()` made them where a shown price goes by address;
+- `WooShippingZones::customer()` made them where the shopper is signed in or has a session cookie.
+
+A change in how WooCommerce makes the customer needed two edits.
+
+**Decision.** `Adapter\Shopper::ensure( bool $needed )` returns the customer WooCommerce loaded. Where it loaded none, it makes the session and the customer if the caller needs them, and returns none if not. It never makes the cart (D-138). Each adapter keeps its own guard and passes it as `$needed`: `WooPartCards::byAddress()` in one, the sign-in or the cookie in the other. `WooCart` loses its `WC_Customer` import.
+
+**Reason.** S4-11: one maker of the shopper, with each caller saying when it needs one.
+
+**Evidence.** Red run: `ShopperTest::test_a_customer_is_made_only_where_needed_and_one_loaded_is_kept`, `Error: Class "CreativeBranding\SkateboardBuilder\Adapter\Shopper" not found`. Deliberate break, the `$needed` guard taken out: a customer made for a guest with no session, `Failed asserting that WC_Customer Object ... is null`, ShopperTest.php:31. Restored: 118 integration tests pass (Shopper, Delivery, CartPrice, StateRoute, CartAdd), with `DeliveryTest`'s guest with no session and `CartPriceTest`'s route that makes no cart.
+
+### D-1214 · A part's kit on an order is found one way · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S4-18. A part's kit item on an order was found two ways:
+
+- `Cart\PriceHooks::kitItem()` tried the item `_cbuild_parent` names, then the kit's item of the same build;
+- `Order\OrderHooks::name()` tried `_cbuild_parent` alone.
+
+So where `_cbuild_parent` was stale, the coupon found the kit and the item's name lost its slot.
+
+**Decision.** `Order\OrderLines::kitOf()` finds it, with `PriceHooks::kitItem()`'s fallback, and the coupon and `OrderHooks::name()` both call it. `kitItem()` is removed, and so are `PriceHooks`' unused `Cast` and `WC_Order` imports.
+
+**Reason.** S4-18: one way to find a part's kit on an order.
+
+**Evidence.** Red run: in `OrderTest::test_a_part_is_named_with_its_slot_wherever_the_order_lists_it`, a grip whose `_cbuild_parent` names item 999999 gives `-'Grip: Grip'` and `+'Grip'`, at OrderTest.php:555. Deliberate break, `kitOf()` without the same-build fallback: the same assertion fails at :555. Restored: 105 integration tests pass (Order, Coupon, Price, Workshop, Email).
+
+### D-1215 · What an order keeps of a build is gathered by the service, not the hook · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S4-17. `Order\OrderHooks::kit()` gathered everything inside a hook callback:
+
+- each slot's label through the translation filter;
+- the parts' names and SKUs from the cart;
+- the lead time and the returns notice;
+- the assembly days.
+
+It then called `OrderBuilds::snapshot()` and wrote the item. A hook is meant to hold no logic, and the gathering could not be tested without WooCommerce.
+
+**Decision.** `Service\OrderBuilds::sold( Build, array $products, Closure $said )` gathers what the kit's item keeps and returns the snapshot:
+
+- the labels from the kit's slots, with a slot the kit no longer has kept by its key;
+- the names and SKUs the hook hands in;
+- the kit's texts, said only where the kit has them, through `$said`;
+- the assembly days.
+
+The hook reads the cart's products (WooCommerce's `WC_Product`, which the service may not touch). It answers `$said` with `StateAnswer::label()` and `::text()`, the filters a translation plugin answers. It then words the Build line and writes the meta. `snapshot()` stays public, for the previous release's container and for `sold()`.
+
+**Reason.** S4-17: the hook reads, calls one service method and writes; the service gathers and can be tested without WordPress.
+
+**Evidence.** Red run: `OrderBuildsTest::test_a_build_is_sold_with_the_owners_words_as_the_shopper_read_them`, `Error: Call to undefined method ...\Service\OrderBuilds::sold()`. Deliberate break, a kit's empty text said all the same: that test fails at OrderBuildsTest.php:77 ("no text said where the kit has none"). Restored: 9 unit tests and 75 integration tests pass (Order, Email, Workshop, Ticket, translation), and Infection on `OrderBuilds` is 100 %.
+
+### D-1216 · The cart is reached one null-safe way, and a line's role read one way · 2026-12-02
+
+**Context.** This is M17's L2-24, with the 1.6.0 audit's S4-3. The cart's classes decided a line's role their own ways:
+
+- `isset` of the parent's build in `PriceHooks`;
+- `Build::read()` on the line in `ShipHooks`, `ThumbnailHooks` and `AgainHooks`;
+- `Build::read()` on the parent in the coupon.
+
+They also reached the cart three ways: `WooCart::cart()`, its copies in `PriceHooks` and `OrderHooks`, and an unguarded `WC()->cart->`, which is null on a request with no cart.
+
+**Decision.**
+
+- **The cart:** `Support\ShopCart` is the one null-safe way to reach it. `held()` is the cart or null, `items()` its items, and `item( key )` one line; no cart reads as empty. `WooCart`, `OrderHooks`, `PriceHooks`, `LineHooks` and `ShipHooks` use it.
+- **A line's role:** `Cart\LineRoles` reads it. `build()` is a kit line's build, `kit()` a part's kit line (from the lines handed in, or the cart), and `role()` is kit, part or none. `PriceHooks` (prices, the coupon, the count), `ShipHooks`, `ThumbnailHooks` and `AgainHooks` use it. `ShowHooks` adopts both in its split (D-1217).
+- **Two departures from the audit's suggestion:**
+  - `WooCart::read()` is not made the shared reader. It is an adapter, and the cart's hook classes (Presentation) may not depend on adapters (deptrac). `ShopCart` is in `Support`, which both may use. `LineRoles` is in `Cart`, because it reads `Service\Build`, which `Support` may not.
+  - `LineHooks::key()` keeps its own test, any of the plugin's keys, on purpose. It finds a build that has come apart, a part whose kit is gone, which a role reader rightly calls none.
+- **Behaviour:** a part whose kit line's build no longer reads is now no part for the prices and the count, as the verify pass noted the session never holds one (`CartHooks::linePurchasable`).
+
+**Reason.** S4-3: one role, read one way, and one cart that is never assumed.
+
+**Evidence.**
+
+- **Red run:** `LineRolesTest::test_each_line_is_read_as_its_builds_kit_or_part_and_a_missing_cart_as_empty`, `Error: Class "CreativeBranding\SkateboardBuilder\Support\ShopCart" not found`.
+- **Deliberate break,** `kit()` taking any parent line: the same test, `Failed asserting that two strings are identical.`, LineRolesTest.php:54 ("a part whose kit line carries no build is of none").
+- **Restored:** 190 integration tests pass over the cart, prices, coupons, again, shipping, thumbnails, lines, orders and delivery, and with them `CartLinesTest`'s 9.
+
+### D-1217 · The carts' showing of a build is six classes, each with one job · 2026-12-02
+
+**Context.** M17's L2-24, with the 1.6.0 audit's S4-4 and three smaller findings.
+
+- **S4-4:** `Cart\ShowHooks` (601 lines) had five jobs: the assets, the Store API's extension and schema, the classic cart's filters, the Edit build link and the assembly wording.
+- **S4-14:** it wrote the integration's name as a literal beside `ShowHooks::SPACE`, and so did `LinesIntegration`.
+- **S4-15:** it joined "Part of" and the assembly-and-link entry by concatenation.
+- **S2-26:** it wrote `cbuild-part__slot` where `ThemeClasses::CLASS_PART_SLOT` exists, and restated `Options::cartItemFields()` in its schema.
+
+**Decision.** Each piece in `Cart` has one job:
+
+| Class | Job |
+| --- | --- |
+| `BuildLine` | Says what a line is of a build, through `LineRoles` (D-1216) and the slot's label as the shopper reads it; also `named()`. |
+| `CartAssets` | Puts the styles and the blocks' script in the page where the cart holds a build (`HANDLE`, `styles()`). |
+| `CartLineExtension` | The Store API's fields under `SPACE`. Its schema walks `Options::cartItemFields()`, and the parent line is here too. |
+| `ClassicLines` | The classic cart's price, name, row, quantity and remove filters. |
+| `ItemData` | A line's item data: a part's "Part of", or the kit's entries. |
+| `EditLink` | A kit's assembly and its Edit build link. |
+
+`ShowHooks` attaches the hooks. Each callback stays a one-line method there, because the previous release's container attaches this class (D-208); `styles()` and `schema()` are marked `@api` for it. It goes from 601 lines to 306.
+
+`ShowHooks::SPACE` and `::HANDLE` are removed: nothing in `src` reads them now, and a removal needs no ask before an outside shop runs the plugin. The names are `CartLineExtension::SPACE` and `CartAssets::HANDLE`, which `LinesIntegration`, `CartAssets::integrate()` and `BuilderPage` use (S4-14).
+
+S4-15's patterns are `_x( '%1$s %2$s' )`, each with its own context and translators comment, and French entries in fr_CA.po:
+
+- "a part is part of: its kit, then its slot";
+- "a kit's line: its assembly, then Edit build".
+
+The slot's span uses `CLASS_PART_SLOT` (S2-26). The space before the slot is now outside its span. Where a row hides the slot, a trailing space is left, which no browser draws.
+
+**Reason.** One job per class (Zach, 2 Dec), and sentences a translator can order.
+
+**Evidence.**
+
+- **Red run:** `CartShowTest::test_the_schema_names_every_key_the_store_api_gives`, `Error: Class "CreativeBranding\SkateboardBuilder\Cart\CartLineExtension" not found`. In the same run, `test_a_lines_item_data_is_put_together_by_patterns_a_translator_can_order` and the two tests of the slot's span failed.
+- **Deliberate break,** "Part of" joined by concatenation again: `-'(Trucks) Complete'` / `+'Complete (Trucks)'`, CartShowTest.php:186.
+- **Restored:** 192 integration tests pass (CartShow, BuilderPage, Cart, LineRoles, Order, Price), and analysis is clean with no new dead-code entry.
+
+### D-1218 · The admin templates' repeated markup is three partials · 2026-12-02
+
+**Context.** M17's L2-25, the 1.6.0 audit's S6-5. The admin templates wrote three pieces of markup more than once:
+
+- a control's `aria-describedby` and `aria-invalid`, 19 times over seven templates, in two orders and two shapes;
+- a build's parts table, on the Build box and the assembly ticket;
+- the import's two lists of rows, the rows that cannot be read and what would change.
+
+The duplication baseline held four clones of them.
+
+**Decision.** Three partials, each required from the templates as `order-board.php` already is:
+
+| Partial | Job |
+| --- | --- |
+| `templates/admin/field.php` | Prints a control's `aria-describedby` (from `$cbuild_describes`, its note's and problem's IDs) and `aria-invalid` (from `$cbuild_invalid`) inside its tag. |
+| `templates/admin/parts-table.php` | Draws a build's parts table; the caller names its class, its last two headings, which specs it lists and whether a part with none says "No specs". |
+| `templates/admin/import-list.php` | Draws one of the import's lists: its heading, the kit's mount, a row of text cells each, and "And N more". |
+
+The 19 controls in `build-tab.php`, the three settings templates, `spec-table.php`, `spec-tables.php` and `import.php` use `field.php`. The label and the note are not in it: each template already writes them once, and their places differ (the build tab's checkbox labels after its box, the settings' notes in a table cell).
+
+The attributes now come in one order, `aria-describedby` then `aria-invalid`. Six integration regexes that matched the other order now match this one, as strictly. Settings' `$cbuild_said` is renamed `$cbuild_describes`, the partial's name.
+
+The four baseline clones are gone, and the baseline is updated so they cannot come back.
+
+**Reason.** A control tied to its words one way cannot drift from the rest, and the audit's DRY dimension (D-895).
+
+**Evidence.**
+
+- **Red run:** `AdminPartialsTest::test_every_admin_control_is_tied_to_its_words_through_one_partial`, `Failed asserting that file ".../templates/admin/field.php" exists.` In the same run, the parts table's test failed (`0 is identical to 1`, AdminPartialsTest.php:46) and the import's (`0 is identical to 2`, :53).
+- **Deliberate break,** `field.php` never printing `aria-invalid`: three SettingsPageTest tests and SpecTablesScreenTest failed, the first at SettingsPageTest.php:179.
+- **Restored:** 234 integration tests pass over the Build tab, the settings, the spec tables, the import, the part panel, the orders, the ticket and the check. The gate reads 15 clones, down from 19.
+
+### D-1219 · The Builder page's hook sends what a request service says · 2026-12-02
+
+**Context.** M17's L2-26, the admin half of the 1.6.0 audit's S3-9. `BuilderHooks::load()` (`src/Admin/BuilderHooks.php:163-182`) chose the tab's screen, decided whether the request was for the spec sheet or a form, and sent the result, all inside the hook's callback. Only the screens' own methods could be tested; the choice between them could not.
+
+**Decision.** `Admin\BuilderRequest` says what a request to the Builder page leads to:
+
+- `screen()` returns the tab's screen: Spec tables unless the address asks for the import or the check.
+- `answer( $screen )` returns `array{file, next}`: the sheet when the import's export was asked for; otherwise, once the screen has acted on a form that was sent, the address to go to. Neither means the page draws.
+
+`BuilderHooks::load()` loads the styles, then sends what `answer()` returns: the file through a private `send()`, or the redirect. `render()` draws `screen()`. `BuilderHooks`' constructor keeps its three closures, as the previous release's container passes them (D-208), and makes the `BuilderRequest` from them.
+
+The rest of S3-9 is L3-24's: `SavedBuildHooks`' Undo, `InstallHooks` and `PrivacyHooks::export`.
+
+**Reason.** No logic in hook callbacks (`docs/AUDIT.md`, the "hooks call services" rule in `CLAUDE.md`), so the page's choices are tested without sending headers or stopping PHP.
+
+**Evidence.**
+
+- **Red run:** `BuilderRequestTest::test_the_address_chooses_the_screen_spec_tables_unless_another_tab_is_asked_for`, `Error: Class "CreativeBranding\SkateboardBuilder\Admin\BuilderRequest" not found`.
+- **Deliberate break,** `answer()` never giving the import's file: `Failed asserting that '' starts with "\xEF\xBB\xBFid,sku,name,"`, BuilderRequestTest.php:63.
+- **Restored:** the Builder page's integration tests pass, with the import's, the check's and the spec tables' screens (969 tests, 16 skipped as before).

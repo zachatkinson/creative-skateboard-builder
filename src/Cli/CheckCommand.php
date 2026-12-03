@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cli;
 
-use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use WP_CLI;
@@ -82,7 +82,7 @@ final class CheckCommand {
 				'kit'     => $finding->kit,
 				'slot'    => $finding->slot,
 				'spec'    => $finding->spec,
-				'message' => Sentences::finding( $finding ),
+				'message' => FindingSentence::of( $finding ),
 			);
 		}
 		if ( array() !== $items || 'table' !== $format ) {

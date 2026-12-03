@@ -4,8 +4,6 @@
 # gone, so the list only shrinks. A new one fails the gate until it is split, or decided and listed here.
 src/Adapter/WooPartCards.php::WooPartCards::cards 116 D-1062 over its ceiling as the gate began
 src/Adapter/WooPartLooks.php::WooPartLooks::looks 83 D-1062 over its ceiling as the gate began
-src/Admin/ImportScreen.php::ImportScreen::render 102 D-1062 over its ceiling as the gate began
-src/Admin/Sentences.php::Sentences::finding 83 D-1062 over its ceiling as the gate began
 src/Front/BuildLink.php::BuildLink::query 64 D-1062 over its ceiling as the gate began
 src/Front/Builder.php::Builder::show 105 D-1062 over its ceiling as the gate began
 src/Front/BuilderPage.php::BuilderPage::render 95 D-1062 over its ceiling as the gate began
@@ -13,8 +11,3 @@ src/Front/CompareView.php::CompareView::of 81 D-1062 over its ceiling as the gat
 src/Front/StartButton.php::StartButton::place 77 D-1062 over its ceiling as the gate began
 src/Front/Words.php::Words 779 D-1062 over its ceiling as the gate began
 src/Front/Words.php::Words::finding 87 D-1062 over its ceiling as the gate began
-src/Health/SiteHealth.php::SiteHealth::info 70 D-1062 over its ceiling as the gate began
-src/Service/CatalogueCheck.php::CatalogueCheck::kit 62 D-1062 over its ceiling as the gate began
-src/Service/SpecImport.php::SpecImport::plan 104 D-1062 over its ceiling as the gate began
-src/Service/SpecTableEditor.php::SpecTableEditor::save 74 D-1062 over its ceiling as the gate began
-src/Service/SpecWriter.php::SpecWriter::draft 69 D-1062 over its ceiling as the gate began

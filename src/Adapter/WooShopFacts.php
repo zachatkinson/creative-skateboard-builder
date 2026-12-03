@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
@@ -175,7 +176,7 @@ final class WooShopFacts {
 	 * @param WC_Product $part The part.
 	 */
 	private static function minor( WC_Product $part ): int {
-		return (int) round( Cast::float( wc_get_price_to_display( $part ) ) * 10 ** wc_get_price_decimals() );
+		return MinorUnits::from( Cast::float( wc_get_price_to_display( $part ) ), wc_get_price_decimals() );
 	}
 
 	/**

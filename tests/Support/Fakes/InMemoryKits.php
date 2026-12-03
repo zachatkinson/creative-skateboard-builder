@@ -143,7 +143,15 @@ final class InMemoryKits implements Kits {
 		return $this->found[ implode( ',', $sources->categories ) ] ?? array();
 	}
 
+	/**
+	 * The slots each kit's parts were asked for, each time, as kit:slot.
+	 *
+	 * @var list<string>
+	 */
+	public array $candidatesAsked = array();
+
 	public function candidates( int $kit, string $slot ): array {
+		$this->candidatesAsked[] = $kit . ':' . $slot;
 		return $this->parts[ $kit ][ $slot ] ?? array();
 	}
 

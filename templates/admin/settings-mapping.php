@@ -68,9 +68,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						list="cbuild-attributes"
 						maxlength="<?php echo esc_attr( (string) $max ); ?>"
 						autocomplete="off"
-						<?php if ( array() !== $cbuild_wrong ) : ?>
-							aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-						<?php endif; ?>
+						<?php
+						$cbuild_invalid   = array() !== $cbuild_wrong;
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+						require __DIR__ . '/field.php';
+						?>
 					/>
 				</p>
 				<p>
@@ -78,9 +80,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<select
 						id="<?php echo esc_attr( $cbuild_id . '-spec' ); ?>"
 						name="cbuild_mapping[<?php echo esc_attr( (string) $cbuild_index ); ?>][spec]"
-						<?php if ( array() !== $cbuild_wrong ) : ?>
-							aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-						<?php endif; ?>
+						<?php
+						$cbuild_invalid   = array() !== $cbuild_wrong;
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+						require __DIR__ . '/field.php';
+						?>
 					>
 						<option value=""><?php esc_html_e( 'No spec', 'creative-skateboard-builder' ); ?></option>
 						<?php foreach ( $specs as $cbuild_key => $cbuild_label ) : ?>
@@ -93,9 +97,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<select
 						id="<?php echo esc_attr( $cbuild_id . '-unit' ); ?>"
 						name="cbuild_mapping[<?php echo esc_attr( (string) $cbuild_index ); ?>][unit]"
-						<?php if ( isset( $units_at[ $cbuild_number ] ) ) : ?>
-							aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-						<?php endif; ?>
+						<?php
+						$cbuild_invalid   = isset( $units_at[ $cbuild_number ] );
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+						require __DIR__ . '/field.php';
+						?>
 					>
 						<option value=""><?php esc_html_e( 'The spec\'s own', 'creative-skateboard-builder' ); ?></option>
 						<?php foreach ( $units as $cbuild_key => $cbuild_label ) : ?>

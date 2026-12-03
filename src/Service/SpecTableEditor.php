@@ -10,13 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
-use DateTimeImmutable;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -99,73 +94,11 @@ final class SpecTableEditor {
 		if ( ! isset( $this->tables->all()[ $id ] ) ) {
 			return new TableDraft( $id, array( self::problem( 0, self::NAME, self::TABLE_MISSING ) ) );
 		}
-		$problems = array();
+		$typed    = TypedChart::read( $rows, $separator );
 		$problem  = $this->nameRefused( trim( $name ), $id );
-		if ( null !== $problem ) {
-			$problems[] = $problem;
-		}
-		$kept  = array();
-		$sizes = array();
-		$line  = 0;
-		foreach ( $rows as $row ) {
-			++$line;
-			$row   = is_array( $row ) ? $row : array();
-			$specs = is_array( $row['specs'] ?? null ) ? $row['specs'] : array();
-			$text  = static fn( mixed $value ): string => is_string( $value ) ? trim( $value ) : '';
-			$size  = $text( $row[ self::SIZE ] ?? null );
-			$from  = $text( $row[ self::SOURCE ] ?? null );
-			$read  = $text( $row[ self::READ ] ?? null );
-
-			$values = array();
-			foreach ( SpecKey::cases() as $key ) {
-				$typed = $text( $specs[ $key->value ] ?? null );
-				if ( '' === $typed ) {
-					continue;
-				}
-				$reading = Reading::typed( $key, $typed, Origin::Table, '', $separator );
-				if ( $reading instanceof Reading ) {
-					$values[ $key->value ] = $reading->text;
-				} else {
-					$values[ $key->value ] = $typed;
-					$problems[]            = self::problem( $line, $key->value, $reading->reason );
-				}
-			}
-			if ( '' === $size && '' === $from && '' === $read && array() === $values ) {
-				continue;
-			}
-			// Only where both read: a figure that did not is named above, and is not a width to compare.
-			$ends = array_column( array_filter( $problems, static fn( array $problem ): bool => $problem['row'] === $line ), 'field' );
-			if ( ! in_array( SpecKey::DeckMin->value, $ends, true ) && ! in_array( SpecKey::DeckMax->value, $ends, true )
-				&& SpecWriter::reversed( $values[ SpecKey::DeckMin->value ] ?? '', $values[ SpecKey::DeckMax->value ] ?? '' ) ) {
-				$problems[] = self::problem( $line, SpecKey::DeckMin->value, self::RANGE );
-			}
-
-			if ( '' === $size ) {
-				$problems[] = self::problem( $line, self::SIZE, self::SIZE_MISSING );
-			} elseif ( strlen( $size ) > TableRow::MAX_SIZE ) {
-				$problems[] = self::problem( $line, self::SIZE, self::SIZE_LONG );
-			} elseif ( in_array( $size, $sizes, true ) ) {
-				$problems[] = self::problem( $line, self::SIZE, self::SIZE_DUPLICATE );
-			}
-			$sizes[] = $size;
-			if ( strlen( $from ) > TableRow::MAX_SOURCE ) {
-				$problems[] = self::problem( $line, self::SOURCE, self::SOURCE_LONG );
-			}
-			if ( '' !== $read && ! self::isDay( $read ) ) {
-				$problems[] = self::problem( $line, self::READ, self::DATE_INVALID );
-			}
-			$kept[] = array(
-				'size'    => $size,
-				'specs'   => $values,
-				'source'  => $from,
-				'read_on' => $read,
-			);
-		}
-		if ( count( $kept ) > self::MAX_ROWS ) {
-			$problems[] = self::problem( 0, self::SIZE, self::TOO_MANY );
-		}
+		$problems = null === $problem ? $typed->problems : array( $problem, ...$typed->problems );
 		if ( array() === $problems ) {
-			$this->tables->update( $id, trim( $name ), SpecTable::read( $kept ) );
+			$this->tables->update( $id, trim( $name ), SpecTable::read( $typed->rows ) );
 		}
 		return new TableDraft( $id, $problems );
 	}
@@ -216,16 +149,6 @@ final class SpecTableEditor {
 	 */
 	private static function folded( string $name ): string {
 		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $name ) : strtolower( $name );
-	}
-
-	/**
-	 * Whether a text is a day of the calendar, written year-month-day.
-	 *
-	 * @param string $text The text.
-	 */
-	private static function isDay( string $text ): bool {
-		$day = DateTimeImmutable::createFromFormat( '!Y-m-d', $text );
-		return false !== $day && $day->format( 'Y-m-d' ) === $text;
 	}
 
 	/**

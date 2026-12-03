@@ -11,6 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use Automattic\WooCommerce\Blocks\Integrations\IntegrationRegistry;
 use CreativeBranding\SkateboardBuilder\Cart\LinesIntegration;
+use CreativeBranding\SkateboardBuilder\Cart\CartLineExtension;
+use CreativeBranding\SkateboardBuilder\Cart\LineRoles;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
+use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
 use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
@@ -46,10 +50,10 @@ final class CartShowTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
-		wp_dequeue_style( ShowHooks::HANDLE );
-		wp_dequeue_script( ShowHooks::HANDLE );
+		wp_dequeue_style( CartAssets::HANDLE );
+		wp_dequeue_script( CartAssets::HANDLE );
 		// The handle as the integration registered it, with no file, for the next test.
-		wp_deregister_script( ShowHooks::HANDLE );
+		wp_deregister_script( CartAssets::HANDLE );
 		( new LinesIntegration() )->initialize();
 		parent::tear_down();
 	}
@@ -139,7 +143,7 @@ final class CartShowTest extends CartTestCase {
 				array(
 					'key'     => 'Part of',
 					'value'   => 'Complete (Trucks)',
-					'display' => '<span class="cbuild-part">Complete<span class="cbuild-part__slot"> (Trucks)</span></span>',
+					'display' => '<span class="cbuild-part">Complete <span class="cbuild-part__slot">(Trucks)</span></span>',
 					'raw_key' => 'cbuild_slot',
 				),
 			),
@@ -149,13 +153,39 @@ final class CartShowTest extends CartTestCase {
 	}
 
 	public function test_the_schema_names_every_key_the_store_api_gives(): void {
-		$schema = ShowHooks::schema();
+		$schema = CartLineExtension::schema();
 		self::assertSame( Options::cartItemFields(), array_keys( $schema ) );
+		self::assertSame( $schema, ShowHooks::schema(), 'as the previous release\'s container asks it (D-208)' );
 		foreach ( $schema as $field ) {
 			self::assertSame( 'string', $field['type'] );
 			self::assertTrue( $field['readonly'] );
 			self::assertNotSame( '', $field['description'] );
 		}
+	}
+
+	// The 1.6.0 audit's S4-15 and S2-26 (D-1217): what a part is part of, and a kit's assembly with its link, are each
+	// one pattern a translator can order, and the slot's span is the theme's class.
+	public function test_a_lines_item_data_is_put_together_by_patterns_a_translator_can_order(): void {
+		[ 'kit' => $kit, 'trucks' => $trucks ] = $this->lines();
+		$asked = array();
+		$order = static function ( string $said, string $text, string $context, string $domain ) use ( &$asked ): string {
+			if ( 'creative-skateboard-builder' === $domain && '%1$s %2$s' === $text ) {
+				$asked[] = $context;
+				return '%2$s %1$s';
+			}
+			return $said;
+		};
+		add_filter( 'gettext_with_context', $order, 10, 4 );
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+			$data = apply_filters( 'woocommerce_get_item_data', array(), $trucks[1] );
+		} finally {
+			remove_filter( 'gettext_with_context', $order, 10 );
+		}
+		self::assertSame( array( 'a part is part of: its kit, then its slot' ), $asked );
+		self::assertSame( '(Trucks) Complete', $data[0]['value'] );
+		self::assertSame( '<span class="' . ThemeClasses::CLASS_PART . '"><span class="' . ThemeClasses::CLASS_PART_SLOT . '">(Trucks)</span> Complete</span>', $data[0]['display'] );
+		self::assertNotNull( LineRoles::build( $kit[1] ) );
 	}
 
 	public function test_a_classic_cart_names_indents_and_locks_a_part(): void {
@@ -191,7 +221,7 @@ final class CartShowTest extends CartTestCase {
 
 		$data = wc_get_formatted_cart_item_data( $trucks[1] );
 		self::assertStringContainsString( 'Part of', $data );
-		self::assertStringContainsString( '<span class="cbuild-part">Complete<span class="cbuild-part__slot"> (Trucks)</span></span>', $data );
+		self::assertStringContainsString( '<span class="cbuild-part">Complete <span class="cbuild-part__slot">(Trucks)</span></span>', $data );
 		// A row whose name says its slot hides it after the kit's name (Cowork minor 11); the Mini-Cart's, which
 		// runs no line filter, keeps it.
 		$styles = implode( '', (array) wp_styles()->get_data( 'cbuild-cart', 'after' ) );
@@ -358,9 +388,9 @@ final class CartShowTest extends CartTestCase {
 		apply_filters( 'render_block_woocommerce/cart', '<div></div>' );
 		apply_filters( 'render_block_woocommerce/checkout', '<div></div>' );
 		// phpcs:enable
-		self::assertFalse( wp_style_is( ShowHooks::HANDLE ) );
+		self::assertFalse( wp_style_is( CartAssets::HANDLE ) );
 		$this->show()->lines();
-		self::assertFalse( wp_scripts()->registered[ ShowHooks::HANDLE ]->src, 'the blocks wait on a handle that prints nothing' );
+		self::assertFalse( wp_scripts()->registered[ CartAssets::HANDLE ]->src, 'the blocks wait on a handle that prints nothing' );
 	}
 
 	public function test_a_part_whose_kits_line_is_gone_is_shown_as_any_product(): void {
@@ -372,22 +402,22 @@ final class CartShowTest extends CartTestCase {
 	}
 
 	public function test_the_styles_go_in_the_page_with_a_cart_and_the_script_comes_before_the_blocks_own(): void {
-		self::assertFalse( wp_style_is( ShowHooks::HANDLE ), 'nothing before a cart is on the page' );
+		self::assertFalse( wp_style_is( CartAssets::HANDLE ), 'nothing before a cart is on the page' );
 		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as it applies them to a block.
 		self::assertSame( '<div></div>', apply_filters( 'render_block_woocommerce/mini-cart', '<div></div>' ) );
-		self::assertTrue( wp_style_is( ShowHooks::HANDLE ) );
-		self::assertFalse( wp_styles()->registered[ ShowHooks::HANDLE ]->src, 'the styles are in the page, and no file is asked for' );
-		$styles = wp_styles()->get_data( ShowHooks::HANDLE, 'after' );
+		self::assertTrue( wp_style_is( CartAssets::HANDLE ) );
+		self::assertFalse( wp_styles()->registered[ CartAssets::HANDLE ]->src, 'the styles are in the page, and no file is asked for' );
+		$styles = wp_styles()->get_data( CartAssets::HANDLE, 'after' );
 		self::assertCount( 1, $styles );
 		self::assertStringContainsString( '.wc-block-cart-items__row:has(.cbuild-part)>:first-child', $styles[0] );
 		self::assertStringContainsString( 'border-inline-start:1.5em solid transparent', $styles[0] );
-		self::assertFalse( wp_script_is( ShowHooks::HANDLE ), 'the Mini-Cart brings no script' );
+		self::assertFalse( wp_script_is( CartAssets::HANDLE ), 'the Mini-Cart brings no script' );
 
-		wp_dequeue_style( ShowHooks::HANDLE );
+		wp_dequeue_style( CartAssets::HANDLE );
 		self::assertSame( '<div></div>', apply_filters( 'render_block_woocommerce/cart', '<div></div>' ) );
 		// phpcs:enable
-		self::assertTrue( wp_style_is( ShowHooks::HANDLE ) );
-		self::assertCount( 1, wp_styles()->get_data( ShowHooks::HANDLE, 'after' ), 'the styles are put in the page once' );
+		self::assertTrue( wp_style_is( CartAssets::HANDLE ) );
+		self::assertCount( 1, wp_styles()->get_data( CartAssets::HANDLE, 'after' ), 'the styles are put in the page once' );
 
 		// Cowork's review, blocker 1: the script is a dependency of each block's own, so it runs before the block
 		// draws (D-173), and it has its file where the cart holds a build.
@@ -395,13 +425,13 @@ final class CartShowTest extends CartTestCase {
 		foreach ( array( 'cart_block', 'checkout_block' ) as $block ) {
 			$registry = new IntegrationRegistry();
 			$registry->initialize( $block );
-			self::assertSame( array( ShowHooks::HANDLE ), array_values( $registry->get_all_registered_script_handles() ), $block );
+			self::assertSame( array( CartAssets::HANDLE ), array_values( $registry->get_all_registered_script_handles() ), $block );
 		}
-		self::assertTrue( wp_script_is( ShowHooks::HANDLE, 'registered' ) );
+		self::assertTrue( wp_script_is( CartAssets::HANDLE, 'registered' ) );
 		$this->show()->lines();
-		self::assertStringEndsWith( 'build/cart/lines.js', strtok( (string) wp_scripts()->registered[ ShowHooks::HANDLE ]->src, '?' ) );
-		self::assertSame( array( 'wc-blocks-checkout', 'wp-hooks', 'wp-data' ), wp_scripts()->registered[ ShowHooks::HANDLE ]->deps, 'and WordPress\'s hooks and data, for the removal notice (Cowork\'s recheck, N5)' );
-		self::assertTrue( (bool) wp_scripts()->get_data( ShowHooks::HANDLE, 'group' ), 'in the footer' );
+		self::assertStringEndsWith( 'build/cart/lines.js', strtok( (string) wp_scripts()->registered[ CartAssets::HANDLE ]->src, '?' ) );
+		self::assertSame( array( 'wc-blocks-checkout', 'wp-hooks', 'wp-data' ), wp_scripts()->registered[ CartAssets::HANDLE ]->deps, 'and WordPress\'s hooks and data, for the removal notice (Cowork\'s recheck, N5)' );
+		self::assertTrue( (bool) wp_scripts()->get_data( CartAssets::HANDLE, 'group' ), 'in the footer' );
 	}
 
 	/**

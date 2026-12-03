@@ -91,7 +91,7 @@ final class DocumentProblems {
 			try {
 				$read( $row );
 			} catch ( InvalidDocument $refused ) {
-				$found[] = self::problem( $key, $refused->reason->value, $refused->path );
+				$found[] = self::problem( $key, self::code( $key, $refused ), $refused->path );
 			}
 		}
 		return $found;
@@ -150,17 +150,22 @@ final class DocumentProblems {
 
 	/**
 	 * The code a refusal is named by. Only the settings document has a width guide and an assembly time, so neither
-	 * needs a check of the key.
+	 * needs a check of the key. A count, or a slot's units, out of range is named by its own bound (S11-2, D-1193).
+	 *
+	 * @since 1.7.0
 	 *
 	 * @param string          $key     The document's name.
 	 * @param InvalidDocument $refused What the domain refused.
 	 */
-	private static function code( string $key, InvalidDocument $refused ): string {
+	public static function code( string $key, InvalidDocument $refused ): string {
 		return match ( true ) {
 			'lead_days' === $refused->path => DocumentError::OutOfRange === $refused->reason ? Codes::LEAD_DAYS_RANGE : Codes::LEAD_DAYS_FORM,
 			Codes::SETTINGS === $key && DocumentError::Duplicate === $refused->reason && str_starts_with( $refused->path, 'width_guide' ) => Codes::GUIDE_SHOE_TWICE,
 			DocumentError::OutOfRange !== $refused->reason => $refused->reason->value,
 			Codes::PICTURE === $key => Codes::WHEELBASE_RANGE,
+			Codes::SLOTS === $key && Codes::SLOTS === $refused->path => Codes::SLOTS_COUNT,
+			Codes::PRESETS === $key && Codes::PRESETS === $refused->path => Codes::PRESETS_COUNT,
+			Codes::SLOTS === $key && (bool) preg_match( '/\Aslots\[\d+\]\.units\z/', $refused->path ) => Codes::UNITS_RANGE,
 			(bool) preg_match( '/\Awidth_guide\.rows\[\d+\]\.(from|to)\z/', $refused->path ) => Codes::GUIDE_WIDTH,
 			(bool) preg_match( '/\Awheel_guide\.rows\[\d+\]\.(from|to)\z/', $refused->path ) => Codes::WHEEL_SIZE,
 			default => $refused->reason->value,

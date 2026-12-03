@@ -206,8 +206,7 @@ final class FormTest extends TestCase {
 		$array = $form->failed( $errors )->toArray();
 		self::assertSame( array( 'b' => 'Use letters only.' ), $array['errors'] );
 		self::assertTrue( $array['cards'][1]['open'], 'a closed card with an error opens' );
-		self::assertTrue( Errors::none()->isEmpty() );
-		self::assertFalse( $errors->isEmpty() );
+		self::assertSame( array(), Errors::none()->toArray() );
 	}
 
 	public function test_a_form_warns_before_the_page_is_left_unless_its_page_warns_itself(): void {

@@ -492,6 +492,8 @@ final class Table {
 	 * The mount's start, with the table's description.
 	 *
 	 * @since 1.5.0
+	 * @api Called by name from `templates/admin/check.php` and `templates/admin/import.php`, which the dead-code
+	 *      detector does not read (D-1196, D-1194).
 	 */
 	public function open(): string {
 		// JSON_HEX_TAG writes < and > as < and >, so no row's words can end the script early.
@@ -507,6 +509,8 @@ final class Table {
 	 * The mount's end.
 	 *
 	 * @since 1.5.0
+	 * @api Called by name from `templates/admin/check.php` and `templates/admin/import.php`, which the dead-code
+	 *      detector does not read (D-1196, D-1194).
 	 */
 	public static function close(): string {
 		return '</div></div>';

@@ -188,7 +188,7 @@ final class SpecImport {
 		if ( SpecSheet::SKU === $key ) {
 			$skus = array();
 			foreach ( $rows as $row ) {
-				$skus[] = self::key( $row[ $map['columns'][ $key ] ] ?? '', $key );
+				$skus[] = SpecRow::key( $row[ $map['columns'][ $key ] ] ?? '', $key );
 			}
 			$found = $this->parts->bySku( ...array_unique( array_filter( $skus, static fn( string $sku ): bool => '' !== $sku ) ) );
 		}
@@ -306,108 +306,86 @@ final class SpecImport {
 	 *         A row is counted from 2: the heading is row 1.
 	 */
 	public function plan( ImportState $state, int $from, int $count ): array {
-		$cell = static fn( array $row, string $column ): ?string => isset( $state->columns[ $column ] ) ? ( $row[ $state->columns[ $column ] ] ?? '' ) : null;
 		$keys = array();
 		foreach ( $state->rows as $row ) {
-			$keys[] = self::key( (string) $cell( $row, $state->key ), $state->key );
+			$keys[] = SpecRow::key( (string) SpecRow::cell( $state, $row, $state->key ), $state->key );
 		}
-		$often = array_count_values( $keys );
-		$rows  = array_slice( $state->rows, $from, $count );
-		$asked = array_filter( array_slice( $keys, $from, $count ), static fn( string $key ): bool => '' !== $key );
+		$often          = array_count_values( $keys );
+		$rows           = array_slice( $state->rows, $from, $count );
+		[ $ids, $held ] = $this->held( $state, array_slice( $keys, $from, $count ) );
+		$layers         = $this->layers( $state, $rows, array_slice( $keys, $from, $count ), $ids );
+		$charts         = $this->tables->all();
+		$plan           = array();
+		foreach ( $rows as $at => $row ) {
+			$key      = $keys[ $from + $at ];
+			$part     = $ids[ $key ] ?? 0;
+			$now      = $held[ $part ] ?? null;
+			$problems = SpecRow::matched( $state, $row, $key, $often[ $key ] ?? 0, $now );
+			$plan[]   = null === $now || array() !== $problems
+				? self::outcome( $from + $at, $part, $now, $problems )
+				: $this->written( $state, $row, $from + $at, $part, $now, $charts, $layers );
+		}
+		return $plan;
+	}
+
+	/**
+	 * The part each key names, and what those parts hold: by SKU, only a product that still has the SKU (D-208).
+	 *
+	 * @param ImportState  $state The import.
+	 * @param list<string> $keys  The rows' keys.
+	 * @return array{0: array<string, int>, 1: array<int, array{sku: string, name: string, fields: array<string, string>, table: int, size: string}>}
+	 */
+	private function held( ImportState $state, array $keys ): array {
+		$asked = array_filter( $keys, static fn( string $key ): bool => '' !== $key );
 		$ids   = SpecSheet::SKU === $state->key ? array_intersect_key( $state->found, array_flip( $asked ) ) : array_combine( $asked, array_map( 'intval', $asked ) );
 		$held  = $this->parts->read( ...array_values( $ids ) );
 		if ( SpecSheet::SKU === $state->key ) {
 			// A product that has since lost the SKU is no longer the row's.
 			$ids = array_filter( $ids, static fn( int $id, string $sku ): bool => ( $held[ $id ]['sku'] ?? null ) === $sku, ARRAY_FILTER_USE_BOTH );
 		}
+		return array( $ids, $held );
+	}
 
-		$layers = $this->layers( $state, $rows, array_slice( $keys, $from, $count ), $ids );
-		$charts = $this->tables->all();
-		$named  = array();
-		foreach ( $charts as $id => $chart ) {
-			$named[ $chart['name'] ][] = $id;
+	/**
+	 * What a row would write to the part it names: its specs, its chart and size, and its layer image.
+	 *
+	 * @param ImportState                                                                               $state  The import.
+	 * @param list<string>                                                                              $row    The row.
+	 * @param int                                                                                       $at     The row, from 0.
+	 * @param int                                                                                       $part   The part's ID.
+	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string} $now What the part holds.
+	 * @param array<int, array{name: string, table: mixed}>                                             $charts The charts, by ID.
+	 * @param LayerColumn|null                                                                          $layers The layer image column, or null.
+	 * @return array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}
+	 */
+	private function written( ImportState $state, array $row, int $at, int $part, array $now, array $charts, ?LayerColumn $layers ): array {
+		$sent = array();
+		foreach ( SpecSheet::specs() as $spec ) {
+			$typed = SpecRow::cell( $state, $row, $spec );
+			if ( null !== $typed ) {
+				$sent[ $spec ] = $typed;
+			}
 		}
-
-		$plan = array();
-		foreach ( $rows as $at => $row ) {
-			$key      = $keys[ $from + $at ];
-			$part     = $ids[ $key ] ?? 0;
-			$now      = $held[ $part ] ?? null;
-			$problems = array();
-			if ( '' === $key ) {
-				$problems[] = self::problem( $state->key, self::KEY_MISSING, (string) $cell( $row, $state->key ) );
-			} elseif ( $often[ $key ] > 1 ) {
-				$problems[] = self::problem( $state->key, self::KEY_TWICE, $key );
-			} elseif ( null === $now ) {
-				$problems[] = self::problem( $state->key, self::PART_MISSING, $key );
-			}
-			$sku = $cell( $row, SpecSheet::SKU ) ?? '';
-			if ( null !== $now && SpecSheet::ID === $state->key && '' !== $sku && $sku !== $now['sku'] ) {
-				$problems[] = self::problem( SpecSheet::SKU, self::SKU_MISMATCH, $sku );
-			}
-			if ( null === $now || array() !== $problems ) {
-				$plan[] = self::outcome( $from + $at, $part, $now, $problems );
-				continue;
-			}
-
-			$sent = array();
-			foreach ( SpecSheet::specs() as $spec ) {
-				$typed = $cell( $row, $spec );
-				if ( null !== $typed ) {
-					$sent[ $spec ] = $typed;
-				}
-			}
-			$chart = $cell( $row, SpecSheet::TABLE );
-			$size  = $cell( $row, SpecSheet::SIZE );
-			$table = $now['table'];
-			if ( null !== $chart && '' !== $chart ) {
-				$found = $named[ $chart ] ?? array();
-				$table = 1 === count( $found ) ? $found[0] : $now['table'];
-				if ( 1 !== count( $found ) ) {
-					$problems[] = self::problem( SpecSheet::TABLE, array() === $found ? self::TABLE_UNKNOWN : self::TABLE_TWICE, $chart );
-				}
-			} elseif ( '' === $chart ) {
-				$table = 0;
-			}
-			$naming = array(
-				'table' => $now['table'],
-				'size'  => $now['size'],
-			);
-			$asking = null === $chart && null === $size ? null : array(
-				'table' => $table,
-				'size'  => $size ?? $now['size'],
-			);
-			$draft  = $this->writer->draft( $sent, $now['fields'], $state->separator, $asking, $naming );
-
-			$changes = array();
-			foreach ( array_unique( array( ...array_keys( $now['fields'] ), ...array_keys( $draft->fields ) ) ) as $spec ) {
-				$was = $now['fields'][ $spec ] ?? '';
-				$is  = $draft->fields[ $spec ] ?? '';
-				if ( $was !== $is ) {
-					$changes[] = self::change( $spec, $was, $is );
-				}
-			}
-			if ( $draft->table !== $now['table'] ) {
-				$changes[] = self::change( SpecSheet::TABLE, $charts[ $now['table'] ]['name'] ?? '', $charts[ $draft->table ]['name'] ?? '' );
-			}
-			if ( $draft->size !== $now['size'] ) {
-				$changes[] = self::change( SpecSheet::SIZE, $now['size'], $draft->size );
-			}
-			// Without the layer images, as a 0.9.0 container builds this class, the column is passed over (D-208).
-			$own               = $layers?->own( $part );
-			[ $layer, $wrong ] = null === $layers ? array( self::KEEP_LAYER, array() ) : $layers->asked( (string) $cell( $row, SpecSheet::LAYER ), $part );
-			if ( self::KEEP_LAYER !== $layer && null !== $layers && null !== $own ) {
-				$changes[] = self::change( SpecSheet::LAYER, $layers->fileName( $own['own'] ), $layers->fileName( $layer ) );
-			}
-			$outcome            = self::outcome( $from + $at, $part, $now, array( ...$problems, ...$draft->problems, ...$wrong ) );
-			$outcome['layer']   = $layer;
-			$outcome['fields']  = $draft->fields;
-			$outcome['table']   = $draft->table;
-			$outcome['size']    = $draft->size;
-			$outcome['changes'] = $changes;
-			$plan[]             = $outcome;
+		[ $asking, $problems ] = SpecRow::asking( $state, $row, $now, $charts );
+		$naming                = array(
+			'table' => $now['table'],
+			'size'  => $now['size'],
+		);
+		$draft                 = $this->writer->draft( $sent, $now['fields'], $state->separator, $asking, $naming );
+		$changes               = SpecRow::changes( $now, $draft, $charts );
+		// Without the layer images, as a 0.9.0 container builds this class, the column is passed over (D-208).
+		$own               = $layers?->own( $part );
+		[ $layer, $wrong ] = null === $layers ? array( self::KEEP_LAYER, array() ) : $layers->asked( (string) SpecRow::cell( $state, $row, SpecSheet::LAYER ), $part );
+		if ( self::KEEP_LAYER !== $layer && null !== $layers && null !== $own ) {
+			$changes[] = SpecRow::change( SpecSheet::LAYER, $layers->fileName( $own['own'] ), $layers->fileName( $layer ) );
 		}
-		return $plan;
+		$outcome            = self::outcome( $at, $part, $now, array( ...$problems, ...$draft->problems, ...$wrong ) );
+		$outcome['layer']   = $layer;
+		$outcome['fields']  = $draft->fields;
+		$outcome['table']   = $draft->table;
+		$outcome['size']    = $draft->size;
+		$outcome['changes'] = $changes;
+		return $outcome;
 	}
 
 	/**
@@ -439,7 +417,7 @@ final class SpecImport {
 			$failed = $state->failed( $now );
 			$this->store->save( $failed->toArray() );
 			$this->logger->log(
-				'error',
+				Logger::ERROR,
 				'A batch of the specs import failed.',
 				array(
 					'row'      => $state->cursor + 2,
@@ -521,19 +499,6 @@ final class SpecImport {
 	}
 
 	/**
-	 * A key cell as rows are matched by it: an ID as its number, a SKU as it is, and '' for a cell that is neither.
-	 *
-	 * @param string $text   The cell.
-	 * @param string $column The key column.
-	 */
-	private static function key( string $text, string $column ): string {
-		if ( SpecSheet::SKU === $column ) {
-			return $text;
-		}
-		return ctype_digit( $text ) ? ltrim( $text, '0' ) : '';
-	}
-
-	/**
 	 * A row's outcome before its cells are read.
 	 *
 	 * @param int                                                                                            $at       The row, from 0.
@@ -554,38 +519,6 @@ final class SpecImport {
 			'layer'    => self::KEEP_LAYER,
 			'changes'  => array(),
 			'problems' => $problems,
-		);
-	}
-
-	/**
-	 * A problem.
-	 *
-	 * @param string $key  The column.
-	 * @param string $code The code.
-	 * @param string $text What the cell held.
-	 * @return array{key: string, code: string, text: string}
-	 */
-	private static function problem( string $key, string $code, string $text ): array {
-		return array(
-			'key'  => $key,
-			'code' => $code,
-			'text' => $text,
-		);
-	}
-
-	/**
-	 * A change.
-	 *
-	 * @param string $key  The column.
-	 * @param string $from What the part holds.
-	 * @param string $to   What it would hold.
-	 * @return array{key: string, from: string, to: string}
-	 */
-	private static function change( string $key, string $from, string $to ): array {
-		return array(
-			'key'  => $key,
-			'from' => $from,
-			'to'   => $to,
 		);
 	}
 }
