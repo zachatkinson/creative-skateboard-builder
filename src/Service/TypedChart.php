@@ -134,7 +134,7 @@ final readonly class TypedChart {
 			if ( '' === $typed ) {
 				continue;
 			}
-			$reading               = Reading::typed( $key, $typed, Origin::Table, '', $separator );
+			$reading               = Reading::typed( $key, null === $key->unit() ? $typed : UnitSigns::marked( $typed ), Origin::Table, '', $separator );
 			$values[ $key->value ] = $reading instanceof Reading ? $reading->text : $typed;
 			if ( ! $reading instanceof Reading ) {
 				$problems[] = self::problem( $line, $key->value, $reading->reason );

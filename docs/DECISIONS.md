@@ -542,6 +542,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-460 · A list is joined in the plugin's own words, never WordPress's translation of them](#d-460--a-list-is-joined-in-the-plugins-own-words-never-wordpresss-translation-of-them--2026-11-26)
 - [D-513 · In French a smart swap is a remplacement, not an échange](#d-513--in-french-a-smart-swap-is-a-remplacement-not-an-échange--2026-11-26)
 - [D-1143 · A part with no name is said by sentences of its own, and the change panel's words have one home in ChangesView](#d-1143--a-part-with-no-name-is-said-by-sentences-of-its-own-and-the-change-panels-words-have-one-home-in-changesview--2026-12-02)
+- [D-1321 · A measure typed with the unit's sign the admin shows reads as its unit](#d-1321--a-measure-typed-with-the-units-sign-the-admin-shows-reads-as-its-unit--2026-12-03)
 
 ### Performance
 
@@ -14050,5 +14051,30 @@ Mount asks `with()` and Refusals asks `without()`.
 - Mount and Refusals both ask it.
 
 The form, Build tab, import, Part specs and size charts integration tests pass unchanged. Red: `Class "…\Form\Labelled" not found`.
+
+**Status:** Accepted.
+
+### D-1321 · A measure typed with the unit's sign the admin shows reads as its unit · 2026-12-03
+
+**Context.** The 1.6.0 audit's S10-9 (L2-28). The admin draws a unit's sign after a measure's field, in the site's language (`Labels::sign()`, D-802): "po" for inches in French. The parser knows `"`, `in` and `mm`, so a French owner who typed "8,25 po" was refused.
+
+**Decision.** `Service\UnitSigns` (new in 1.7.0) holds the sign's two msgids, and `Labels::sign()` now asks it. `marked()` turns a translated sign at the end of a typed measure into its unit's own mark, so "8,25 po" becomes "8,25 in". It allows any space or a no-break space before the sign, and any case. A sign alone, a sign that is not at the end, and a sign that is its mark (English) are left alone.
+
+It is asked at each of the three places a typed measure comes in, before the parser:
+
+- `SentFields::measure()`, for the Build tab's fields;
+- `SpecWriter`, for a part's specs, for keys with a unit;
+- `TypedChart`, for a maker's chart, for keys with a unit.
+
+`inMarks( $text, $signs )` takes the signs as an argument, so a unit run checks the French case without translations.
+
+What is refused is still said with the text as typed.
+
+**Tests.**
+
+- `UnitSignsTest` (unit): the French cases and the English no-op.
+- `UnitSignsTest` (integration, with a `gettext_with_context` filter for French): "8,25 po" through the Build tab's fields, a part's specs, which store what "8,25" stores, and a maker's chart.
+
+Red: "Failed asserting that two strings are identical" at `UnitSignsTest.php:44`.
 
 **Status:** Accepted.

@@ -126,7 +126,7 @@ final class SpecWriter {
 		if ( '' === $text ) {
 			return '';
 		}
-		$reading = Reading::typed( $key, $text, Origin::Field, '', $separator );
+		$reading = Reading::typed( $key, null === $key->unit() ? $text : UnitSigns::marked( $text ), Origin::Field, '', $separator );
 		if ( $reading instanceof Reading ) {
 			return $reading->text;
 		}

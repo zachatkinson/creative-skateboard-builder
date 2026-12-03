@@ -123,7 +123,7 @@ final class SentFields {
 	 * @param string $separator The shop's decimal separator.
 	 */
 	public static function measure( string $text, Unit $unit, string $separator ): string {
-		$read = MeasureParser::read( $text, $unit, $separator );
+		$read = MeasureParser::read( UnitSigns::marked( $text ), $unit, $separator );
 		if ( null === $read ) {
 			return $text;
 		}
