@@ -2,8 +2,7 @@
  * Counts the bar's total from its old amount to its new, frame by frame, as a moment (D-257).
  */
 import { TIMES } from './motion';
-import { money } from './money';
-import type { Currency } from '../types/state';
+import { money, type Currency } from './money';
 
 /** What lands the count running at once, while one runs. */
 let counting: ( () => void ) | undefined;

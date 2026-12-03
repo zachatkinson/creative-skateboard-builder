@@ -2,7 +2,10 @@
  * Writes an amount in minor units as the shop writes a price, in plain text (D-257).
  */
 
-import type { Currency } from '../types/state';
+import type { CbuildState } from '../types/state';
+
+/** The shop's way of writing a price, as the state route's schema describes it (S5-3). */
+export type Currency = CbuildState[ 'currency' ];
 
 /**
  * An amount in minor units, written as `wc_price()` writes it, in plain text: for the counting total's in-between

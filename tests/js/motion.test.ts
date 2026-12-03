@@ -14,8 +14,7 @@ import {
 import { carted, close, measured } from '../../assets/src/builder/boxes';
 import { count } from '../../assets/src/builder/count';
 import { cut } from '../../assets/src/builder/cut';
-import { money } from '../../assets/src/builder/money';
-import type { Currency } from '../../assets/src/types/state';
+import { money, type Currency } from '../../assets/src/builder/money';
 import {
 	FADE,
 	TIMES,
