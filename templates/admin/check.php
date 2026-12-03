@@ -168,7 +168,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<form method="post" action="<?php echo esc_url( $back ); ?>">
 			<?php // The page's first form holds the field with the id; an id is not repeated. ?>
 			<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $nonce ) ); ?>" />
-			<?php echo $table->open(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
+			<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::table( $table ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
 	<?php endif; ?>
 	<?php foreach ( $ran ? $cbuild_lists : array() as list( $cbuild_id, $cbuild_heading, $cbuild_intro, $cbuild_rows, $cbuild_more, $cbuild_column ) ) : ?>
 		<?php
@@ -236,7 +236,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php endif; ?>
 	<?php endforeach; ?>
 	<?php if ( null !== $table ) : ?>
-			<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Table::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
+			<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
 		</form>
 	<?php endif; ?>
 	<h2><?php esc_html_e( 'Read every part again', 'creative-skateboard-builder' ); ?></h2>

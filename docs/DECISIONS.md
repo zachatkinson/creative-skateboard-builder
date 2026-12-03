@@ -886,6 +886,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1226 · Each Build-tab card says its labels and its title once](#d-1226--each-build-tab-card-says-its-labels-and-its-title-once--2026-12-02)
 - [D-1227 · The Build tab draws, the save reads what it needs, and a new kit's defaults have a class](#d-1227--the-build-tab-draws-the-save-reads-what-it-needs-and-a-new-kits-defaults-have-a-class--2026-12-02)
 - [D-1228 · Each Builder tab's form is acted on apart from its page](#d-1228--each-builder-tabs-form-is-acted-on-apart-from-its-page--2026-12-02)
+- [D-1229 · Mount prints a table's mount as it prints a form's](#d-1229--mount-prints-a-tables-mount-as-it-prints-a-forms--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
@@ -12472,6 +12473,25 @@ All three actions classes join the screens in Infection's list of request-bound 
 - **Red run:** `ScreenActionsTest`, three errors: `Class "…\Admin\Check\CheckActions" not found`, then the same for `ChartActions` and `ImportActions`.
 - **Deliberate break,** `ImportActions` answering a refused file without its key: `ScreenActionsTest.php:97` fails, "kept when the file is refused (#202)".
 - **Restored:** the unit tests pass, and so do 979 integration tests over the three screens, BuilderRequest and the builder.
+
+### D-1229 · Mount prints a table's mount as it prints a form's · 2026-12-02
+
+**Context.** The cohesion review's C-46. `Admin\Form\Table` described a DataViews table and also printed its mount. `open()` copied `Mount::open()`'s JSON encoding, its `'{}'` fallback and its shell of a box, a script and a box for the server's controls. `close()` was the same as `Mount::close()`.
+
+**Decision.**
+
+- `Mount::table($table)` opens a table's mount, and `Mount::close()` ends both kinds.
+- `Mount::open()` and `Mount::table()` share one private `shell()`, which writes the box, the description as JSON and the server's box, named `cbuild-form` or `cbuild-table`.
+- `Table::open()` and `Table::close()` are gone. `templates/admin/check.php` and `templates/admin/import-list.php` call `Mount`.
+- The markup is unchanged, byte for byte.
+
+**Reason.** One job per class (Zach, 2 Dec): Table describes a table, and Mount prints every mount.
+
+**Evidence.**
+
+- **Red run:** `AdminFormMountTest::test_a_tables_mount_holds_its_description_and_the_servers_table_as_it_was`, `Error: Call to undefined method …\Admin\Form\Mount::table()`.
+- **Deliberate break,** `shell()` writing the form's summary after the script: `AdminFormMountTest.php:108` fails.
+- **Restored:** 63 integration tests over the mounts, the Catalogue check and the import pass.
 
 ### D-1241 · The browser map is measured from Chromium's coverage of the builder's script, through the build's source maps · 2026-12-02
 

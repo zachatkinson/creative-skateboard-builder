@@ -121,7 +121,7 @@ The kit draws a list as a DataViews table with each column, and nothing else: no
 
 ## A table of records
 
-What a screen lists and nobody edits in place, such as an import's changes or the Catalogue check's findings, is a `Table` (D-630). The screen prints its own table between `$table->open()` and `Table::close()`, which is the page with no script; the script draws a DataViews table of the same rows in front of it and hides the server's.
+What a screen lists and nobody edits in place, such as an import's changes or the Catalogue check's findings, is a `Table` (D-630). The screen prints its own table between `Mount::table( $table )` and `Mount::close()` (D-1229), which is the page with no script; the script draws a DataViews table of the same rows in front of it and hides the server's.
 
 ```php
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
@@ -133,9 +133,9 @@ $table = Table::of( 'cbuild-changes', __( 'What would change', 'creative-skatebo
     ->paged( 50 )
     ->listed( $rows ); // Each row an `id` and a value for each column; listed last.
 
-echo $table->open();
+echo Mount::table( $table );
 // The server's own table, and its "And N more." where it cuts the rows.
-echo Table::close();
+echo Mount::close();
 ```
 
 - `of( id, label, columns )`: the label names the table's region.

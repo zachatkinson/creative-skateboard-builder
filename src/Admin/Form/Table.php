@@ -489,34 +489,6 @@ final class Table {
 	}
 
 	/**
-	 * The mount's start, with the table's description.
-	 *
-	 * @since 1.5.0
-	 * @api Called by name from `templates/admin/check.php` and `templates/admin/import.php`, which the dead-code
-	 *      detector does not read (D-1196, D-1194).
-	 */
-	public function open(): string {
-		// JSON_HEX_TAG writes < and > as < and >, so no row's words can end the script early.
-		$json = wp_json_encode( $this->toArray(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES );
-		return sprintf(
-			'<div class="cbuild-table" data-cbuild-table="%1$s"><script type="application/json" class="cbuild-table__description">%2$s</script><div class="cbuild-table__server">',
-			esc_attr( $this->id ),
-			false === $json ? '{}' : $json
-		);
-	}
-
-	/**
-	 * The mount's end.
-	 *
-	 * @since 1.5.0
-	 * @api Called by name from `templates/admin/check.php` and `templates/admin/import.php`, which the dead-code
-	 *      detector does not read (D-1196, D-1194).
-	 */
-	public static function close(): string {
-		return '</div></div>';
-	}
-
-	/**
 	 * Refuses a column the table has not.
 	 *
 	 * @param string $column The column's id.
