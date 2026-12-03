@@ -48,7 +48,7 @@ function chooser(
 		__nextHasNoMarginBottom: true,
 		label: __( 'Kit', 'creative-skateboard-builder' ),
 		help: __(
-			'The builder kit this block sells. Type to search the shop’s kits.',
+			"The builder kit this block sells. Type to search the shop's kits.",
 			'creative-skateboard-builder'
 		),
 		value: attributes.kit > 0 ? String( attributes.kit ) : null,
@@ -73,11 +73,11 @@ function heading( { attributes, setAttributes }: EditProps ) {
 	return el( ToggleControl, {
 		__nextHasNoMarginBottom: true,
 		label: __(
-			'Show the kit’s name as the page’s heading',
+			"Show the kit's name as the page's heading",
 			'creative-skateboard-builder'
 		),
 		help: __(
-			'For a page with no title of its own. The name is then the page’s main heading.',
+			"For a page with no title of its own. The name is then the page's main heading.",
 			'creative-skateboard-builder'
 		),
 		checked: true === attributes.title,

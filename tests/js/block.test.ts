@@ -75,7 +75,7 @@ describe( 'the Builder block', () => {
 			__next40pxDefaultSize: true,
 			__nextHasNoMarginBottom: true,
 			label: 'Kit',
-			help: 'The builder kit this block sells. Type to search the shop’s kits.',
+			help: "The builder kit this block sells. Type to search the shop's kits.",
 			value: null,
 			options: [],
 		} );
@@ -205,7 +205,7 @@ describe( 'the Builder block', () => {
 		const [ toggle ] = find( edit( 7, true ).render(), 'ToggleControl' );
 		expect( toggle?.props.checked ).toBe( true );
 		expect( toggle?.props.label ).toBe(
-			'Show the kit’s name as the page’s heading'
+			"Show the kit's name as the page's heading"
 		);
 		const change = toggle?.props.onChange as ( on: boolean ) => void;
 		change( false );

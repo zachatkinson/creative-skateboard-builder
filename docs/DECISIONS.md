@@ -556,6 +556,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate](#d-1500--each-meaning-of-a-string-carries-one-translators-comment-and-make-pots-translators-warnings-fail-a-gate--2026-12-03)
 - [D-1580 · The front's and the templates' translators comments are done, and the translators gate runs in `composer i18n:check`](#d-1580--the-fronts-and-the-templates-translators-comments-are-done-and-the-translators-gate-runs-in-composer-i18ncheck--2026-12-03)
 - [D-1790 · In French the shop is « la boutique », never « le magasin »](#d-1790--in-french-the-shop-is--la-boutique--never--le-magasin---2026-12-03)
+- [D-1791 · English strings write the straight apostrophe and "Media Library", and the i18n check refuses the others](#d-1791--english-strings-write-the-straight-apostrophe-and-media-library-and-the-i18n-check-refuses-the-others--2026-12-03)
 
 ### Performance
 
@@ -15774,5 +15775,22 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - One word for one English word, as D-513 holds « remplacement » for a smart swap.
 
 French is not read by a person (D-260), so the i18n checks hold the change.
+
+**Status:** Accepted.
+
+### D-1791 · English strings write the straight apostrophe and "Media Library", and the i18n check refuses the others · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-13, the 1.6.0 audit's S11-15, planned for M17's X-1 and not done. Eleven English msgids had a curly apostrophe ("the build’s picture", "doesn’t", "can’t") among more than a thousand with the straight one, and one said "in the media library" where eight said "Media Library". Nothing checked either.
+
+**Decision.**
+
+- **The straight apostrophe** in every English string: the eleven in `PrivacyHooks`, `Presets`, `EmptySearch`, `three.php`, `three-ar.php` and the block's `index.ts` change, and the `.po`'s msgids with them, so their French stays matched. French keeps its curly one (D-1203).
+- **"Media Library"**, capitalized, as WordPress names the screen in its own menu and modal. The Presets' Photo note changes.
+- **The check.** `cbuild_english_copy()` in `tools/i18n-lib.php` refuses either slip in a msgid or msgid_plural. `composer i18n:check` (and `i18n:check-po` at landing) runs it on the POT made from the code. `EnglishCopyTest` runs it on the shipped `.po`'s msgids in the unit suite, as `FrenchTypographyTest` does for the French.
+- **Not gate 8.** The plan said gate 8, the POT's copy gate. A lane's POT is the one the last landing made (D-922), so a rule in gate 8 would fail every lane's `composer gates` from the commit that fixes the code until the landing. The i18n check reads the POT made from the code, and the unit test reads the `.po`, which the lane edits.
+
+**Why:** the straight apostrophe is what nearly every English string already writes, so the change is eleven strings, not a thousand. "Media Library" is WordPress's own name for the screen the note sends the shop to.
+
+**Tests.** Red: `EnglishCopyTest::test_the_shipped_strings_keep_the_english_copy_rules`, "Failed asserting that two arrays are identical.", its first line '"A rider photo for its tile, by its ID in the media library. Without one, the tile shows the build’s picture." has a curly apostrophe'. Deliberate break: "can’t" put back in the 3D view's msgid failed it with that string.
 
 **Status:** Accepted.

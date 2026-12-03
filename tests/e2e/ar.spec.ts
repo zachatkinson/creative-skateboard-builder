@@ -266,7 +266,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await expect( dialog ).toBeVisible();
 		await expect(
 			dialog.getByRole( 'img', {
-				name: 'A QR code for this build’s link',
+				name: "A QR code for this build's link",
 			} )
 		).toHaveAttribute( 'src', /^data:image\/svg\+xml;base64,/ );
 		await expect(
@@ -353,11 +353,11 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		);
 		await open( page, fixture().three.page );
 		await expect( page.locator( '.cbuild-3d__ar-failed' ) ).toHaveText(
-			'The board can’t be shown at real size on this device.'
+			"The board can't be shown at real size on this device."
 		);
 		await expect( button( page ) ).toBeHidden();
 		await expect( page.locator( '.cbuild__status' ) ).toHaveText(
-			'The board can’t be shown at real size on this device.'
+			"The board can't be shown at real size on this device."
 		);
 	} );
 
@@ -754,12 +754,12 @@ test.describe( 'See it at real size (milestone 16)', () => {
 				await expect(
 					page.locator( '.cbuild-3d__ar-failed' )
 				).toHaveText(
-					'The board can’t be shown at real size on this device.'
+					"The board can't be shown at real size on this device."
 				);
 				await expect( button( page ) ).toBeHidden();
 				// Heard once, and the focus on the view the hidden button belonged to (the review's A3).
 				await expect( page.locator( '.cbuild__status' ) ).toHaveText(
-					'The board can’t be shown at real size on this device.'
+					"The board can't be shown at real size on this device."
 				);
 				await expect(
 					page.locator( '.cbuild-3d__canvas' )

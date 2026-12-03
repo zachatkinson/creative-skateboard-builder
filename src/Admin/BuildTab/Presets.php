@@ -162,7 +162,7 @@ final class Presets {
 				'text',
 				Cards::text( $row, 'image' ),
 				array(
-					'note'   => __( 'A rider photo for its tile, by its ID in the media library. Without one, the tile shows the build’s picture.', 'creative-skateboard-builder' ),
+					'note'   => __( 'A rider photo for its tile, by its ID in the Media Library. Without one, the tile shows the build\'s picture.', 'creative-skateboard-builder' ),
 					'choose' => array(
 						'title'   => __( 'Choose a photo', 'creative-skateboard-builder' ),
 						'label'   => sprintf(

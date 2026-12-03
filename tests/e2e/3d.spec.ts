@@ -226,7 +226,7 @@ async function onward( page: Page, name: string, step: RegExp ) {
 async function flat( page: Page ) {
 	await expect( page.locator( '.cbuild-3d__failed' ) ).toBeVisible();
 	await expect( page.locator( '.cbuild-3d__failed' ) ).toHaveText(
-		'The 3D view can’t be shown here, so the board is drawn flat.'
+		"The 3D view can't be shown here, so the board is drawn flat."
 	);
 	await expect( page.locator( '.cbuild-3d__stage' ) ).toBeHidden();
 	await expect(

@@ -708,7 +708,7 @@ msgstr[0] "%d modèle prêt"
 msgstr[1] "%d modèles prêts"
 
 #: src/Admin/BuildTab/Presets.php:165
-msgid "A rider photo for its tile, by its ID in the media library. Without one, the tile shows the build’s picture."
+msgid "A rider photo for its tile, by its ID in the Media Library. Without one, the tile shows the build's picture."
 msgstr "Une photo de rider pour sa tuile, par son ID dans la médiathèque. Sans photo, la tuile montre l’illustration du montage."
 
 #: src/Admin/BuildTab/Presets.php:167
@@ -3532,8 +3532,8 @@ msgstr "%1$s existe en %2$s."
 #. translators: %s: how many parts match the search.
 #: src/Front/BuilderView/EmptySearch.php:66
 #, php-format
-msgid "%s part matches, but it doesn’t fit your build."
-msgid_plural "%s parts match, but they don’t fit your build."
+msgid "%s part matches, but it doesn't fit your build."
+msgid_plural "%s parts match, but they don't fit your build."
 msgstr[0] "%s pièce correspond, mais elle ne va pas avec votre montage."
 msgstr[1] "%s pièces correspondent, mais elles ne vont pas avec votre montage."
 
@@ -5550,7 +5550,7 @@ msgid "A link to a build holds only the parts picked, and nothing about you. A p
 msgstr "Un lien vers un montage contient seulement les pièces choisies, et rien sur vous. Une image d’un montage contient seulement les images des pièces."
 
 #: src/Privacy/PrivacyHooks.php:201
-msgid "When you use See it at real size, your phone shows the board through its camera. The camera’s picture stays on your phone: this site doesn’t receive, keep or send it."
+msgid "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
 msgstr "Quand vous utilisez La voir en vraie grandeur, votre téléphone montre la planche par sa caméra. L’image de la caméra reste sur votre téléphone : ce site ne la reçoit pas, ne la garde pas et ne l’envoie pas."
 
 #: src/Privacy/SavedBuildExport.php:44
@@ -6258,7 +6258,7 @@ msgid "Shows a code to open this build on your phone."
 msgstr "Affiche un code pour ouvrir ce montage sur votre téléphone."
 
 #: templates/builder/three-ar.php:35
-msgid "The graphic isn’t shown at real size, as its image is on another site."
+msgid "The graphic isn't shown at real size, as its image is on another site."
 msgstr "Le graphisme n’est pas montré en vraie grandeur, car son image est sur un autre site."
 
 #: templates/builder/three-ar.php:35
@@ -6274,7 +6274,7 @@ msgid "Scan with your phone to see this board at real size."
 msgstr "Balayez le code avec votre téléphone pour voir cette planche en vraie grandeur."
 
 #: templates/builder/three-ar.php:41
-msgid "A QR code for this build’s link"
+msgid "A QR code for this build's link"
 msgstr "Un code QR pour le lien de ce montage"
 
 #: templates/builder/three-ar.php:49
@@ -6308,7 +6308,7 @@ msgid "Exit"
 msgstr "Quitter"
 
 #: templates/builder/three-ar.php:63
-msgid "The board can’t be shown at real size on this device."
+msgid "The board can't be shown at real size on this device."
 msgstr "La planche ne peut pas être montrée en vraie grandeur sur cet appareil."
 
 #: templates/builder/three-open.php:21
@@ -6401,19 +6401,19 @@ msgid "Zoom out"
 msgstr "Zoom arrière"
 
 #: templates/builder/three.php:77
-msgid "The 3D view can’t be shown here, so the board is drawn flat."
+msgid "The 3D view can't be shown here, so the board is drawn flat."
 msgstr "La vue 3D ne peut pas s’afficher ici, la planche est donc montrée à plat."
 
 #: build/builder/index.js:1
-msgid "The builder kit this block sells. Type to search the shop’s kits."
+msgid "The builder kit this block sells. Type to search the shop's kits."
 msgstr "L’ensemble du configurateur que ce bloc vend. Tapez pour chercher parmi les ensembles de la boutique."
 
 #: build/builder/index.js:1
-msgid "Show the kit’s name as the page’s heading"
+msgid "Show the kit's name as the page's heading"
 msgstr "Afficher le nom de l’ensemble comme titre de la page"
 
 #: build/builder/index.js:1
-msgid "For a page with no title of its own. The name is then the page’s main heading."
+msgid "For a page with no title of its own. The name is then the page's main heading."
 msgstr "Pour une page sans titre propre. Le nom devient alors le titre principal de la page."
 
 #: build/builder/index.js:1
