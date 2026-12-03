@@ -208,4 +208,51 @@ git worktree remove --force "$work/g"
 rm -rf "$work/cbuild-lane-3.lock"
 check "a bare run on a held lane refuses, naming the holder, and runs no gate (B6)" '[ "$lane_held" = 75 ] && grep -q "lane 3 is held by process .*npm run upgrade" "$work/lane-held.log" && ! grep -q "^== " "$work/lane-held.log"'
 
+# B3 (D-1523): integration.sh installs its own toolchain again when tools/integration/composer.lock changed since its
+# last install, and not otherwise. Stand-ins for Composer and npx note their calls; the toolchain looks installed.
+toolchain="$work/toolchain"
+mkdir -p "$toolchain/tools/integration/vendor/bin" "$toolchain/bin"
+cp tools/integration.sh tools/ports.sh "$toolchain/tools/"
+cp tools/integration/composer.lock "$toolchain/tools/integration/"
+touch "$toolchain/tools/integration/vendor/bin/phpunit"
+printf '#!/usr/bin/env bash\necho "composer $*" >> "%s"\n' "$work/toolchain.log" > "$toolchain/bin/composer"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$toolchain/bin/npx"
+chmod +x "$toolchain/bin/composer" "$toolchain/bin/npx"
+toolchain_run() { ( cd "$toolchain" && PATH="$toolchain/bin:$PATH" bash tools/integration.sh ) > /dev/null 2>&1; }
+toolchain_run
+toolchain_run
+echo '{ "changed": true }' >> "$toolchain/tools/integration/composer.lock"
+toolchain_run
+check "integration.sh installs its toolchain once, then again when its lock changes (B3)" '[ "$(grep -c "install --working-dir=tools/integration" "$work/toolchain.log" 2> /dev/null)" = 2 ]'
+
+# S1 (D-1524): coverage-all.sh reuses the unit report coverage.sh made of this very tree, and runs the unit suite again
+# once the tree changes. A stand-in php notes each run of PHPUnit and writes its report; the integration half is a
+# stand-in too.
+cov="$work/cov"
+git init -q "$cov"
+mkdir -p "$cov/tools" "$cov/bin"
+cp tools/coverage-all.sh tools/coverage-driver.sh "$cov/tools/"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$cov/tools/integration.sh"
+cat > "$cov/bin/php" << 'STUB'
+#!/usr/bin/env bash
+case "$*" in
+	-m) echo pcov ;;
+	-r*) echo 8.5.0 ;;
+	*vendor/bin/phpunit*) echo "phpunit" >> "$CBUILD_STUB_LOG"; echo '<coverage/>' > tmp/coverage.xml ;;
+esac
+exit 0
+STUB
+chmod +x "$cov/bin/php"
+printf 'tmp/\n' > "$cov/.gitignore"
+( cd "$cov" && git add -A && git -c user.name=selftest -c user.email=selftest@example.com commit -qm base )
+cov_run() { ( cd "$cov" && PATH="$cov/bin:$PATH" CBUILD_STUB_LOG="$work/cov.log" bash tools/coverage-all.sh ) > /dev/null 2>&1; }
+# What coverage.sh leaves: the report, and the tree's key.
+( cd "$cov" && mkdir -p tmp && echo '<coverage/>' > tmp/coverage.xml && PATH="$cov/bin:$PATH" bash -c 'source tools/coverage-driver.sh; unit_key' > tmp/coverage.key ) || true
+cov_run
+# shellcheck disable=SC2034 # read by check's eval.
+cov_same="$(grep -c phpunit "$work/cov.log" 2> /dev/null || true)"
+echo changed > "$cov/changed.txt"
+cov_run
+check "coverage-all.sh reuses the unit report of the same tree, and runs the suite once the tree changes (S1)" '[ "${cov_same:-0}" = 0 ] && [ "$(grep -c phpunit "$work/cov.log")" = 1 ]'
+
 exit "$fail"

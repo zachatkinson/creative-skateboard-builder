@@ -17,9 +17,18 @@ cd "$(dirname "$0")/.."
 mkdir -p tmp
 # shellcheck source=tools/coverage-driver.sh
 source tools/coverage-driver.sh
-# A report left by an earlier run must not stand in for one this run failed to write.
-rm -f tmp/coverage.xml tmp/coverage-integration.xml tmp/coverage-bootstrap.json
-php "${lines[@]}" vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --exclude-group benchmark --coverage-clover tmp/coverage.xml --no-output
+# A report left by an earlier run must not stand in for one this run failed to write: the unit report is reused only
+# when tools/coverage.sh made it from this very tree, with this PHP and driver (S1, D-1524), and the integration
+# suite's never.
+rm -f tmp/coverage-integration.xml tmp/coverage-bootstrap.json
+key="$(unit_key)"
+if [ -s tmp/coverage.xml ] && [ "$(cat tmp/coverage.key 2> /dev/null)" = "$key" ]; then
+	echo "The unit suite's report of this tree (tmp/coverage.xml, from composer test:coverage) is reused."
+else
+	rm -f tmp/coverage.xml tmp/coverage.key
+	php "${lines[@]}" vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --exclude-group benchmark --coverage-clover tmp/coverage.xml --no-output
+	echo "$key" > tmp/coverage.key
+fi
 if [ -n "${CBUILD_COVERAGE_SHARDS:-}" ]; then
 	shards="$(php tools/integration-shards.php count)"
 	reports=()

@@ -684,6 +684,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1521 · A failing browser step keeps its traces, the focused one included, and a failing gate keeps none](#d-1521--a-failing-browser-step-keeps-its-traces-the-focused-one-included-and-a-failing-gate-keeps-none--2026-12-03)
 - [D-1522 · --full fails when either site is down, and --split's other half runs on its sites made fresh](#d-1522----full-fails-when-either-site-is-down-and---splits-other-half-runs-on-its-sites-made-fresh--2026-12-03)
 - [D-1525 · A bare /verify takes its lane's lock, and the shell locks clear a dead holder's lock under a clearer's lock](#d-1525--a-bare-verify-takes-its-lanes-lock-and-the-shell-locks-clear-a-dead-holders-lock-under-a-clearers-lock--2026-12-03)
+- [D-1523 · The integration toolchain is installed again when its lock changes, and the unit report is made once a /verify](#d-1523--the-integration-toolchain-is-installed-again-when-its-lock-changes-and-the-unit-report-is-made-once-a-verify--2026-12-03)
 - [D-1550 · ci-pick's self-test keeps its errors in a file of its own](#d-1550--ci-picks-self-test-keeps-its-errors-in-a-file-of-its-own--2026-12-03)
 - [D-1551 · CBUILD_GATES_ONLY runs one gate, and the gates' self-test runs each snippet's gate alone](#d-1551--cbuild_gates_only-runs-one-gate-and-the-gates-self-test-runs-each-snippets-gate-alone--2026-12-03)
 - [D-1552 · Gate 30 reads the history in one pass](#d-1552--gate-30-reads-the-history-in-one-pass--2026-12-03)
@@ -14584,6 +14585,19 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
 - `CBUILD_LOCK_PAUSE`, set only by `tools/lane-selftest.sh`, holds a waiter between judging the holder gone and clearing its lock.
 
 **Tests.** `tools/lane-selftest.sh`: two waiters on one dead holder's lock, the second held until the first has taken the lane, note their starts and ends, which must not interleave. `tools/verify-selftest.sh`: a stand-in run on lane 3's port, with lane 3's lock held by a live process, refuses with the holder's command and runs no gate. Red: "FAILED: two waiters on one dead holder's lock take the lane one after the other (B7)", against the old lane.sh with the same pause, and "FAILED: a bare run on a held lane refuses, naming the holder, and runs no gate (B6)".
+
+**Status:** Accepted.
+
+### D-1523 · The integration toolchain is installed again when its lock changes, and the unit report is made once a /verify · 2026-12-03
+
+**Context.** The M17 pipeline audit's B3 and S1. `tools/integration/` is a Composer project of its own (PHPUnit 9.6 and the polyfills, D-020), and `integration.sh` installed it only when `vendor/bin/phpunit` was missing, while `/verify` reinstalls only when the main `composer.lock` or `package-lock.json` changes: a checkout moved to a branch with a new toolchain lock kept its old packages. And every `/verify` ran the unit suite with line coverage twice, once in `coverage.sh` and again in `coverage-all.sh`, which deleted the first report and made the same one (45 s each).
+
+**Decision.**
+
+- `integration.sh` keeps `tools/integration/composer.lock`'s digest in `tools/integration/vendor/.cbuild-lock` and runs `composer install --working-dir=tools/integration` whenever the two differ, so every caller (`/verify`, `focused.sh`, the variants) gets it, not `/verify` alone. Its output is no longer quiet (D-1520).
+- `coverage-driver.sh`'s `unit_key()` names a tree: the commit, the diff against it, the untracked files' digests, the PHP version and the driver's flags. `coverage.sh` writes it to `tmp/coverage.key` after its unit run, and `coverage-all.sh` reuses `tmp/coverage.xml` when the key is this tree's; otherwise it removes both and runs the suite, as before. The integration suite's report is never reused.
+
+**Tests.** `tools/verify-selftest.sh`: `integration.sh` with stand-ins for Composer and npx installs once, not on a second run, and again once its lock changes; `coverage-all.sh` with a stand-in php runs no unit suite beside a report of the same tree, and one once a file changes. Red: "FAILED: integration.sh installs its toolchain once, then again when its lock changes (B3)" and "FAILED: coverage-all.sh reuses the unit report of the same tree, and runs the suite once the tree changes (S1)".
 
 **Status:** Accepted.
 
