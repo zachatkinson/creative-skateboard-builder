@@ -476,6 +476,17 @@ final class ShelfTest extends TestCase {
 		self::assertSame( array( 'shorty', 'mob' ), array_map( static fn( Chip $chip ): string => $chip->value, $listing->groups[0]->chips ) );
 	}
 
+	// S1-15 (D-1122): a facet's values are ordered by their names folded, gathered from every part shelved.
+	public function test_a_facets_values_are_ordered_by_the_names_folded_from_every_part(): void {
+		[ $parts, $shelved ] = self::wheels();
+		$with                = static fn( Shelved $one, array $folded ): Shelved => new Shelved( $one->product, $one->photo, $one->layer, $one->choices, $one->facets, $one->words, $one->own, $one->featured, $one->sales, $one->created, $one->name, $one->menuOrder, $folded );
+		$shelved[301]        = $with( $shelved[301], array( 'pa_colour' => array( 'mint' => 'mint' ), Shelf::BRAND => array( 'spitfire' => 'aardvark' ) ) );
+		$shelved[304]        = $with( $shelved[304], array( Shelf::BRAND => array( 'bones' => 'bones' ) ) );
+		$listing             = self::list( SlotKey::WHEELS, $parts, $shelved );
+		self::assertSame( Shelf::BRAND, $listing->groups[0]->name );
+		self::assertSame( array( 'spitfire', 'bones' ), array_map( static fn( Chip $chip ): string => $chip->value, $listing->groups[0]->chips ), 'two looks each, so Spitfire, named Aardvark by the first part, comes before Bones, named by the fourth' );
+	}
+
 	public function test_a_part_the_shelf_knows_nothing_of_is_left_off(): void {
 		[ $parts, $shelved ] = self::wheels();
 		unset( $shelved[304] );
