@@ -106,7 +106,7 @@ $button-inline: 0.625rem;
 	}
 }
 
-$board-places: ".cbuild-board:not(.cbuild-board--bar), .cbuild-picture__empty, .cbuild-picture--hero .cbuild-picture__items";
+$board-places: ".cbuild-board, .cbuild-picture__empty, .cbuild-picture--hero .cbuild-picture__items";
 
 // The builder's named breakpoints (D-1298), the one place their widths are written. Each is the builder's own width
 // (its container, cbuild) or, ending in "-screen", the screen's, where the rule is about the page, not the builder.

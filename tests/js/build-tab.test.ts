@@ -13,7 +13,9 @@ import { field, find, open } from '../../assets/src/admin/build-link';
 import { heading, headings } from '../../assets/src/admin/build-headings';
 import {
 	edges,
+	LIST,
 	move,
+	ROW,
 	rows,
 	type Query,
 } from '../../assets/src/admin/build-rows';
@@ -1227,5 +1229,15 @@ describe( 'adds', () => {
 			words.dispatchEvent( new MouseEvent( 'click', { bubbles: true } ) )
 		).not.toThrow();
 		expect( shown() ).toEqual( [ 'a|7|', '||' ] );
+	} );
+} );
+
+// M17's second pass, ADMIN-9 (D-1637): the headings copied the rows' two selectors.
+describe( 'the rows\u2019 selectors', () => {
+	it( 'are written once, in build-rows, for the headings too', () => {
+		expect( [ LIST, ROW ] ).toEqual( [
+			'.cbuild-kit-rows',
+			'.cbuild-kit-row',
+		] );
 	} );
 } );

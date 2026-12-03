@@ -27,7 +27,7 @@
 	display: grid;
 }
 
-:where(.cbuild__stage) :where(.cbuild-board:not(.cbuild-board--bar)) {
+:where(.cbuild__stage) :where(.cbuild-board) {
 	--cbuild-board-size: 100%;
 
 	grid-row: 3;
@@ -118,7 +118,7 @@
 @include cbuild-at(stacked) {
 	/* As long as the stage is wide, less its edges, at most 32rem, and never thicker on its side than its row is
 	   high, so it stays whole above the button on a phone held sideways too. */
-	:where(.cbuild__stage) :where(.cbuild-board:not(.cbuild-board--bar)) {
+	:where(.cbuild__stage) :where(.cbuild-board) {
 		--cbuild-board-size: min(
 			calc(100cqi - 3rem),
 			32rem,
@@ -270,7 +270,7 @@
 			grid-area: 1 / 2 / -1 / 3;
 		}
 
-		:where(.cbuild__stage) :where(.cbuild-board:not(.cbuild-board--bar)) {
+		:where(.cbuild__stage) :where(.cbuild-board) {
 			/* Beside the board: the words' 13rem with the strip's padding, 16rem, and the gap. No custom property for
 			   them, so none joins the public API. */
 			--cbuild-board-size: min(

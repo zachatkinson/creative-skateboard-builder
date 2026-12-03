@@ -39,6 +39,23 @@ if ( ! function_exists( 'get_post_field' ) ) {
 		return 'menu_order' === $field ? ( $GLOBALS['cbuild_test_menu_order'][ $post ] ?? 0 ) : '';
 	}
 }
+if ( ! function_exists( 'esc_attr' ) ) {
+	function esc_attr( string $text ): string {
+		return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
+	}
+}
+if ( ! function_exists( 'esc_html_e' ) ) {
+	function esc_html_e( string $text, string $domain = 'default' ): void {
+		echo esc_html( $text );
+	}
+}
+if ( ! function_exists( 'selected' ) ) {
+	function selected( mixed $selected, mixed $current = true ): string {
+		$said = (string) $selected === (string) $current ? " selected='selected'" : '';
+		echo $said; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A fixed attribute, as WordPress prints it.
+		return $said;
+	}
+}
 if ( ! function_exists( 'apply_filters' ) ) {
 	function apply_filters( string $hook, $value, ...$args ) {
 		// A unit test answers a filter by putting a callable under the hook's name.

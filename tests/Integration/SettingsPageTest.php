@@ -205,7 +205,8 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'pa_old', $mapping );
 		self::assertStringContainsString( 'Choose the spec this attribute feeds, or clear the line.', $mapping );
 		self::assertSame( 2, substr_count( $mapping, 'aria-invalid="true"' ), 'the attribute and the spec of the line that is wrong' );
-		self::assertSame( 2, substr_count( $mapping, 'aria-describedby="cbuild-mapping-problem-2"' ) );
+		self::assertSame( 1, substr_count( $mapping, 'aria-describedby="cbuild-mapping-problem-2 cbuild-mapping-help"' ), 'the attribute, with the help (D-1637)' );
+		self::assertSame( 1, substr_count( $mapping, 'aria-describedby="cbuild-mapping-problem-2"' ), 'the spec' );
 		self::assertSame( 1, substr_count( $mapping, 'id="cbuild-mapping-problem-2"' ) );
 		self::assertSame( 5, substr_count( $mapping, '[attribute]"' ), 'the two sent and three blank' );
 		// Issue #19: the order's problem is the order's to show, and no id is on the page twice.

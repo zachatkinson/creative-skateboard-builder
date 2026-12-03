@@ -1010,6 +1010,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1634 · The plugin's own code calls the words' new homes, and a unit test refuses an import nothing uses](#d-1634--the-plugins-own-code-calls-the-words-new-homes-and-a-unit-test-refuses-an-import-nothing-uses--2026-12-03)
 - [D-1635 · Translated sentences and phrases are joined through patterns, and Compare's and a refused change's words say what is so](#d-1635--translated-sentences-and-phrases-are-joined-through-patterns-and-compares-and-a-refused-changes-words-say-what-is-so--2026-12-03)
 - [D-1636 · The kits' order and the chips' limits are written once, and the classes 1.7.0 adds carry their @since](#d-1636--the-kits-order-and-the-chips-limits-are-written-once-and-the-classes-170-adds-carry-their-since--2026-12-03)
+- [D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board](#d-1637--the-build-tabs-row-selectors-are-written-once-the-mappings-help-describes-its-lines-and-the-stylesheets-drop-the-bars-board--2026-12-03)
 
 ## The decisions
 
@@ -14623,5 +14624,35 @@ My builds' list and compare rules were a PHP string on `SavedBuildHooks` (`STYLE
   - `KitOrder` with `arsort()` failed both of its cases.
   - `BuildLink` keeping 20 of its own, with `ChipLimits::VALUES` at 19, failed `ChipLimitsTest`: "Failed asserting that actual size 20 matches expected size 19."
   - The three classes without `@since` failed `ClassSinceTest`.
+
+**Status:** Accepted.
+
+### D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board · 2026-12-03
+
+**Context.** The M17 second pass's ADMIN-9, ADMIN-10 and FRONT-4.
+
+- **ADMIN-9.** The C-102 split copied `LIST` and `ROW` into `build-headings.ts`.
+- **ADMIN-10.** The attribute mapping's help (`cbuild-mapping-help`) and its whole-mapping problem (`cbuild-mapping-problem`) had ids nothing referenced.
+- **FRONT-4.** D-1139 took the bar's board out of `bar.php`. The stylesheets kept `:not(.cbuild-board--bar)` on every stage board, and `builder.spec.ts` kept it in a locator.
+
+**Decision.**
+
+- **The selectors.** `build-rows.ts` exports `LIST` and `ROW`, and `build-headings.ts` imports them.
+- **The mapping.** Each line's Attribute, its first control, is described by its own problem, then the whole mapping's problem where there is one, then the help. The help is long, so it describes one control a line, not all three. The Spec and Unit keep only the line's problem.
+- **The stylesheets.** `_tokens.scss`' `$board-places` and `_picture.scss`' three stage rules name `.cbuild-board` alone, and the e2e locator does too. Each sits inside `:where()`, so no rule's specificity changes.
+- **A test.** `StylesheetClassesTest` refuses a `cbuild-` class the builder's stylesheets name that no template, PHP class or script writes, beside three modifiers the code builds from a constant.
+
+**Why:** one home for each selector, ids a screen reader reaches, and no rule for markup that is gone.
+
+**Tests.**
+
+- **Red.**
+  - The Vitest case "the rows' selectors are written once" failed: `LIST` was undefined.
+  - `MappingWordsTest`'s two cases failed with "Failed asserting that two strings are identical."
+  - `StylesheetClassesTest` listed 'cbuild-board--bar'.
+- **Integration and browser, for the lead.** `SettingsPageTest::test_a_line_that_is_wrong_saves_nothing_and_is_shown_again_with_what_is_wrong` now expects the attribute's described-by with the help. The e2e locator at `builder.spec.ts:6853` is changed.
+- **Deliberate breaks.**
+  - The help left off the Attribute failed both `MappingWordsTest` cases.
+  - `:not(.cbuild-board--bar)` put back in `_picture.scss` failed `StylesheetClassesTest`.
 
 **Status:** Accepted.

@@ -32,6 +32,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
+		<?php
+		// The help, and the problem with the whole mapping, describe each line's first control, after its own problem (the
+		// M17 second pass's ADMIN-10, D-1637).
+		$cbuild_mapping_words = isset( $problems[0] ) ? 'cbuild-mapping-problem cbuild-mapping-help' : 'cbuild-mapping-help';
+		?>
 		<datalist id="cbuild-attributes">
 			<?php foreach ( $attributes as $cbuild_name => $cbuild_label ) : ?>
 				<option value="<?php echo esc_attr( $cbuild_name ); ?>" label="<?php echo esc_attr( $cbuild_label ); ?>"></option>
@@ -70,7 +75,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						autocomplete="off"
 						<?php
 						$cbuild_invalid   = array() !== $cbuild_wrong;
-						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note . ' ' . $cbuild_mapping_words : $cbuild_mapping_words;
 						require __DIR__ . '/field.php';
 						?>
 					/>

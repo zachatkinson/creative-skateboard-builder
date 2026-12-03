@@ -6850,7 +6850,7 @@ test.describe( 'The board on the stage', () => {
 							?.getBoundingClientRect();
 						const board = [
 							...document.querySelectorAll< HTMLElement >(
-								'.cbuild__stage .cbuild-board:not(.cbuild-board--bar)'
+								'.cbuild__stage .cbuild-board'
 							),
 						]
 							.find( ( one ) => one.offsetParent !== null )
