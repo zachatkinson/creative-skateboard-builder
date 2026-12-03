@@ -30,10 +30,10 @@ final readonly class SettingsDraft {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param list<AttributeMap>                   $mapping  The lines that read.
-	 * @param SourceOrder|null                     $order    The order, null when it is not one.
-	 * @param list<array{code: string, line: int}> $problems What is wrong.
-	 * @param BuildTerms|null                      $terms    The terms, null when none were sent or one is wrong.
+	 * @param list<AttributeMap>                                   $mapping  The lines that read.
+	 * @param SourceOrder|null                                     $order    The order, null when it is not one.
+	 * @param list<array{code: string, line: int, field?: string}> $problems What is wrong: a term's problem names its field.
+	 * @param BuildTerms|null                                      $terms    The terms, null when none were sent or one is wrong.
 	 */
 	public function __construct( public array $mapping, public ?SourceOrder $order, public array $problems, public ?BuildTerms $terms = null ) {}
 

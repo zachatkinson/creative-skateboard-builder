@@ -188,13 +188,13 @@ final class SettingsEditorTest extends TestCase {
 	);
 
 	/**
-	 * The problems of the terms, as code@line.
+	 * The problems of the terms, as code@line, and the field each is on (the cohesion review's C-40).
 	 *
 	 * @param array<string, mixed> $terms The fields that differ from the ones with nothing wrong.
 	 * @return list<string>
 	 */
 	private function wrong( array $terms ): array {
-		return array_map( static fn( array $problem ): string => $problem['code'] . '@' . $problem['line'], $this->editor->submit( array(), self::ORDER, $terms + self::TERMS, ',' )->problems );
+		return array_map( static fn( array $problem ): string => $problem['code'] . '@' . $problem['line'] . ' ' . ( $problem['field'] ?? '' ), $this->editor->submit( array(), self::ORDER, $terms + self::TERMS, ',' )->problems );
 	}
 
 	public function test_the_terms_are_saved_with_the_mapping_as_the_settings_write_them(): void {
@@ -231,7 +231,7 @@ final class SettingsEditorTest extends TestCase {
 		self::assertSame( 'menu_order', $this->settings->terms()->recommendedOrder );
 		$this->editor->submit( array(), self::ORDER, self::TERMS, ',' );
 		self::assertSame( 'menu_order', $this->settings->terms()->recommendedOrder, 'none sent: kept' );
-		self::assertSame( array( 'recommended_order_unknown@0' ), $this->wrong( array( 'recommended' => 'newest' ) ) );
+		self::assertSame( array( 'recommended_order_unknown@0 recommended' ), $this->wrong( array( 'recommended' => 'newest' ) ) );
 		self::assertSame( 'menu_order', $this->settings->terms()->recommendedOrder, 'nothing saved' );
 		self::assertSame( array(), $this->wrong( array( 'recommended' => ' best_selling ' ) ), 'as typed, trimmed' );
 		self::assertSame( 'best_selling', $this->settings->terms()->recommendedOrder );
@@ -278,24 +278,24 @@ final class SettingsEditorTest extends TestCase {
 	 * @return iterable<string, array{array<string, mixed>, list<string>}>
 	 */
 	public static function wrongTerms(): iterable {
-		yield 'a discount of everything' => array( array( 'discount' => '100' ), array( 'discount_invalid@0' ) );
-		yield 'a discount in words' => array( array( 'discount' => 'five' ), array( 'discount_invalid@0' ) );
-		yield 'a discount with three places' => array( array( 'discount' => '5,125' ), array( 'discount_invalid@0' ) );
+		yield 'a discount of everything' => array( array( 'discount' => '100' ), array( 'discount_invalid@0 discount' ) );
+		yield 'a discount in words' => array( array( 'discount' => 'five' ), array( 'discount_invalid@0 discount' ) );
+		yield 'a discount with three places' => array( array( 'discount' => '5,125' ), array( 'discount_invalid@0 discount' ) );
 		yield 'a discount that is no text' => array( array( 'discount' => array( '5' ) ), array() );
-		yield 'coupons somewhere else' => array( array( 'coupons' => 'cart' ), array( 'coupons_invalid@0' ) );
-		yield 'no coupons choice' => array( array( 'coupons' => '' ), array( 'coupons_invalid@0' ) );
-		yield 'a rate below the least' => array( array( 'rate' => '9' ), array( 'rate_invalid@0' ) );
-		yield 'a rate above the most' => array( array( 'rate' => '6001' ), array( 'rate_invalid@0' ) );
-		yield 'a rate with a point' => array( array( 'rate' => '120.5' ), array( 'rate_invalid@0' ) );
-		yield 'a rate with a sign' => array( array( 'rate' => '+120' ), array( 'rate_invalid@0' ) );
-		yield 'a rate too long to be a number' => array( array( 'rate' => '00000000000000000000120' ), array( 'rate_invalid@0' ) );
-		yield 'no rate' => array( array( 'rate' => '' ), array( 'rate_invalid@0' ) );
-		yield 'a header with a space' => array( array( 'header' => 'X Real IP' ), array( 'header_invalid@0' ) );
-		yield 'a header as PHP names it' => array( array( 'header' => 'HTTP_X_REAL_IP' ), array( 'header_invalid@0' ) );
-		yield 'a fee in words' => array( array( 'fee' => 'free' ), array( 'fee_invalid@0' ) );
-		yield 'a fee with five places' => array( array( 'fee' => '1,00001' ), array( 'fee_invalid@0' ) );
-		yield 'a long lead time' => array( array( 'lead_time' => str_repeat( 'a', 201 ) ), array( 'lead_time_long@0' ) );
-		yield 'a long returns notice' => array( array( 'returns_notice' => str_repeat( 'a', 1001 ) ), array( 'returns_notice_long@0' ) );
+		yield 'coupons somewhere else' => array( array( 'coupons' => 'cart' ), array( 'coupons_invalid@0 coupons' ) );
+		yield 'no coupons choice' => array( array( 'coupons' => '' ), array( 'coupons_invalid@0 coupons' ) );
+		yield 'a rate below the least' => array( array( 'rate' => '9' ), array( 'rate_invalid@0 rate' ) );
+		yield 'a rate above the most' => array( array( 'rate' => '6001' ), array( 'rate_invalid@0 rate' ) );
+		yield 'a rate with a point' => array( array( 'rate' => '120.5' ), array( 'rate_invalid@0 rate' ) );
+		yield 'a rate with a sign' => array( array( 'rate' => '+120' ), array( 'rate_invalid@0 rate' ) );
+		yield 'a rate too long to be a number' => array( array( 'rate' => '00000000000000000000120' ), array( 'rate_invalid@0 rate' ) );
+		yield 'no rate' => array( array( 'rate' => '' ), array( 'rate_invalid@0 rate' ) );
+		yield 'a header with a space' => array( array( 'header' => 'X Real IP' ), array( 'header_invalid@0 header' ) );
+		yield 'a header as PHP names it' => array( array( 'header' => 'HTTP_X_REAL_IP' ), array( 'header_invalid@0 header' ) );
+		yield 'a fee in words' => array( array( 'fee' => 'free' ), array( 'fee_invalid@0 fee' ) );
+		yield 'a fee with five places' => array( array( 'fee' => '1,00001' ), array( 'fee_invalid@0 fee' ) );
+		yield 'a long lead time' => array( array( 'lead_time' => str_repeat( 'a', 201 ) ), array( 'lead_time_long@0 lead_time' ) );
+		yield 'a long returns notice' => array( array( 'returns_notice' => str_repeat( 'a', 1001 ) ), array( 'returns_notice_long@0 returns_notice' ) );
 		yield 'every field wrong' => array(
 			array(
 				'discount' => '-1',
@@ -304,7 +304,7 @@ final class SettingsEditorTest extends TestCase {
 				'header'   => 'X:Y',
 				'fee'      => '-1',
 			),
-			array( 'discount_invalid@0', 'coupons_invalid@0', 'rate_invalid@0', 'header_invalid@0', 'fee_invalid@0' ),
+			array( 'discount_invalid@0 discount', 'coupons_invalid@0 coupons', 'rate_invalid@0 rate', 'header_invalid@0 header', 'fee_invalid@0 fee' ),
 		);
 	}
 

@@ -126,11 +126,8 @@ final class SettingsEditor {
 			$stored = self::terms( $terms, $separator, $this->settings->terms()->recommendedOrder );
 			$wrong  = self::wrong( $stored );
 			$built  = array() === $wrong ? BuildTerms::read( $stored ) : null;
-			foreach ( $wrong as $code ) {
-				$problems[] = array(
-					'code' => $code,
-					'line' => 0,
-				);
+			foreach ( $wrong as $code => $field ) {
+				$problems[] = compact( 'code', 'field' ) + array( 'line' => 0 );
 			}
 		}
 		$draft = new SettingsDraft( $mapping, $sources, $problems, $built );
@@ -163,35 +160,36 @@ final class SettingsEditor {
 	}
 
 	/**
-	 * What is wrong with the terms, a code for each field the domain does not take.
+	 * What is wrong with the terms: for each field the domain does not take, its code and the field it is on (the
+	 * cohesion review's C-40).
 	 *
 	 * @param array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}, recommended_order: string} $stored The terms as the settings would write them.
-	 * @return list<string>
+	 * @return array<string, string> Each code, and the field it is on.
 	 */
 	private static function wrong( array $stored ): array {
 		$wrong = array();
 		if ( null === BuildTerms::discountFrom( $stored[ BuildTerms::DISCOUNT ] ) ) {
-			$wrong[] = self::DISCOUNT_INVALID;
+			$wrong[ self::DISCOUNT_INVALID ] = 'discount';
 		}
 		if ( null === BuildTerms::couponsFrom( $stored[ BuildTerms::COUPONS ] ) ) {
-			$wrong[] = self::COUPONS_INVALID;
+			$wrong[ self::COUPONS_INVALID ] = 'coupons';
 		}
 		if ( null === BuildTerms::rateFrom( $stored[ BuildTerms::RATE ] ) ) {
-			$wrong[] = self::RATE_INVALID;
+			$wrong[ self::RATE_INVALID ] = 'rate';
 		}
 		if ( null === BuildTerms::orderFrom( $stored[ BuildTerms::ORDER ] ) ) {
-			$wrong[] = self::ORDER_UNKNOWN;
+			$wrong[ self::ORDER_UNKNOWN ] = 'recommended';
 		}
 		if ( null === BuildTerms::headerFrom( $stored[ BuildTerms::PROXY ] ) ) {
-			$wrong[] = self::HEADER_INVALID;
+			$wrong[ self::HEADER_INVALID ] = 'header';
 		}
 		try {
 			Assembly::fromDocument( $stored[ BuildTerms::KIT_DEFAULTS ]['assembly'] );
 		} catch ( InvalidDocument $refused ) {
-			$wrong[] = match ( $refused->path ) {
-				'lead_time'      => self::LEAD_TIME_LONG,
-				'returns_notice' => self::RETURNS_LONG,
-				default          => self::FEE_INVALID,
+			$wrong += match ( $refused->path ) {
+				'lead_time'      => array( self::LEAD_TIME_LONG => 'lead_time' ),
+				'returns_notice' => array( self::RETURNS_LONG => 'returns_notice' ),
+				default          => array( self::FEE_INVALID => 'fee' ),
 			};
 		}
 		return $wrong;
