@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Quote;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -56,8 +57,9 @@ final class BuildState {
 	 * @param Kits         $kits     The shop's kits and each slot's parts.
 	 * @param ShopSettings $settings The shop's settings, for the build discount.
 	 * @param Logger       $logger   Where a kit that does not read, and a build that cannot be priced, are written.
+	 * @param Money        $money    The shop's currency, for its decimals (C-64, from 1.7.0).
 	 */
-	public function __construct( private Kits $kits, private ShopSettings $settings, private Logger $logger ) {}
+	public function __construct( private Kits $kits, private ShopSettings $settings, private Logger $logger, private Money $money ) {}
 
 	/**
 	 * Whether a visitor may see this kit: published, with no password (D-112).
@@ -211,7 +213,7 @@ final class BuildState {
 		$ids        = array_map( 'array_keys', $parts );
 		$validation = $validator->validate( $kit, $counted, $ids );
 		$discount   = $this->settings->terms()->discount;
-		$decimals   = $this->kits->decimals();
+		$decimals   = $this->money->decimals();
 		$pricer     = new Pricer();
 		$presets    = array();
 		try {

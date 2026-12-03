@@ -840,6 +840,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1128 · My builds' hooks only register: the forms, Undo's rules and a saved build's array each have their own home](#d-1128--my-builds-hooks-only-register-the-forms-undos-rules-and-a-saved-builds-array-each-have-their-own-home--2026-12-02)
 - [D-1129 · Options::cssClasses() goes, and three install statics are private, as the update check freed them](#d-1129--optionscssclasses-goes-and-three-install-statics-are-private-as-the-update-check-freed-them--2026-12-02)
 - [D-1130 · Install, privacy export and option-cache logic leave the hooks and the repository's copies](#d-1130--install-privacy-export-and-option-cache-logic-leave-the-hooks-and-the-repositorys-copies--2026-12-02)
+- [D-1131 · The shop's decimals are Money's, and the answers write amounts through Amounts](#d-1131--the-shops-decimals-are-moneys-and-the-answers-write-amounts-through-amounts--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12167,6 +12168,19 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - `Support\OptionCache::forget()` is the one cache drop, and `FreshOption` and `MigrationRepository` both use it. The repository's three reads of an option's row go through one private `read()`.
 
 **Tests.** `OptionCacheTest` (integration) has three cases. Another process rewrites the reindex state around the options API, or adds it after the cache noted it missing, or takes the migrations' lock. Each read must see the table. With `forget()` emptied, the first two fail. It also runs under `test:integration:object-cache`, where the cache outlives the request. `PrivacyTest`, `InstallHooksTest` and `MigrationTest` keep the hooks' behaviour.
+
+### D-1131 · The shop's decimals are Money's, and the answers write amounts through Amounts · 2026-12-02
+
+**Context.** The cohesion review's C-64 and C-71. `Kits::decimals()` puts a currency fact on the kits port, and `Money::settings()` already has it. Because of that, `ReopenedAnswer` took Money and Kits only to write amounts again as `StateAnswer\Amounts` does. `StateAnswer`, `GuidedStart` and `GuidedBuilds` held Kits for this one number alone. The Lead approved the plan on 2 Dec.
+
+**Decision.**
+
+- `Port\Money::decimals()` gives the number (`ShopMoney`: WooCommerce's setting, never below none). `settings()['decimals']` reads it too.
+- Lane 3's callers move to it: `BuildState` (a fourth, autowired constructor argument), `GuidedBuilds`, and `StateAnswer`'s amounts. `ReopenedAnswer` is built with an `Amounts` (C-71).
+- `StateAnswer`, `GuidedStart` and `GuidedBuilds` drop Kits. All three are autowired or built by the plugin alone, so no 1.6.0 container builds them with the old arguments.
+- `Kits::decimals()` stays as an `@api` method for lanes 1 and 2 (CompareView, MyBuildsView, BuildCart, CartPricing). The Lead moves those callers and deletes it at X-1.
+
+**Tests.** The unit tests that change the shop's decimals set them on `FakeMoney`. With `BuildState` and `GuidedBuilds` fixed at two decimals, three fail: "Failed asserting that 1500 is identical to 15", "20000 is identical to 200" and "priced". `ShopMoneyTest` reads 3 and 0 from WooCommerce's setting.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
@@ -123,7 +124,7 @@ final class StepShelfTest extends TestCase {
 	}
 
 	private function state( string $step, array $picks = array() ): State {
-		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}

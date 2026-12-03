@@ -48,6 +48,16 @@ final class ShopMoney implements Money {
 	}
 
 	/**
+	 * How many decimals the shop's prices have, as WooCommerce's setting and its filter give them; never fewer than
+	 * none.
+	 *
+	 * @since 1.7.0
+	 */
+	public function decimals(): int {
+		return max( 0, wc_get_price_decimals() );
+	}
+
+	/**
 	 * How the shop writes a price, from WooCommerce's own settings and their filters (WooCommerce 11.3.0,
 	 * includes/wc-core-functions.php:716, includes/wc-formatting-functions.php:522, 550, 560 and 571). The symbol is
 	 * plain text: WooCommerce gives it as an HTML entity, and the separators as the shop typed them (#87).
@@ -61,7 +71,7 @@ final class ShopMoney implements Money {
 		return array(
 			'code'               => $code,
 			'symbol'             => html_entity_decode( get_woocommerce_currency_symbol( $code ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
-			'decimals'           => max( 0, wc_get_price_decimals() ),
+			'decimals'           => $this->decimals(),
 			// Plain text as the symbol is: WooCommerce keeps a separator as the shop typed it, entities and all, and
 			// writes the format's space as one, for HTML (D-290, #87).
 			'decimal_separator'  => html_entity_decode( wc_get_price_decimal_separator(), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),

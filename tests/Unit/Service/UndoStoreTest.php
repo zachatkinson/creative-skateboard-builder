@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
@@ -48,7 +49,7 @@ final class UndoStoreTest extends TestCase {
 		$this->session = new InMemoryShopperSession();
 		$this->clock   = new FakeClock();
 		$this->store   = new InMemorySavedBuilds();
-		$saved         = new SavedBuilds( $this->store, new BuildState( new InMemoryKits(), new InMemoryShopSettings(), new FakeLogger() ), new CountingUuids(), $this->clock, new FakeLogger() );
+		$saved         = new SavedBuilds( $this->store, new BuildState( new InMemoryKits(), new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, new FakeLogger() );
 		$this->undo    = new UndoStore( $this->session, $this->clock, static fn(): SavedBuilds => $saved );
 	}
 

@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
-use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -31,10 +29,9 @@ final class ReopenedAnswer {
 	 * @since 1.7.0
 	 *
 	 * @param PartCards $cards What a card shows of a part.
-	 * @param Money     $money Writes an amount as the shop does.
-	 * @param Kits      $kits  The shop's kits, for the currency's decimals.
+	 * @param Amounts   $amounts Writes an amount as the shop does, in its decimals (C-71).
 	 */
-	public function __construct( private PartCards $cards, private Money $money, private Kits $kits ) {}
+	public function __construct( private PartCards $cards, private Amounts $amounts ) {}
 
 	/**
 	 * A saved build as it reopens, for "Your build has changed" (D-254): each pick that changed with its reason and
@@ -54,10 +51,9 @@ final class ReopenedAnswer {
 				$ids[] = $change->closest;
 			}
 		}
-		$cards    = $this->cards->cards( array_values( array_unique( $ids ) ) );
-		$decimals = $this->kits->decimals();
-		$label    = static fn( string $slot ): string => OwnerWords::label( $state->kit->slots->get( $slot )->label ?? $slot, $slot, $state->id );
-		$changes  = array();
+		$cards   = $this->cards->cards( array_values( array_unique( $ids ) ) );
+		$label   = static fn( string $slot ): string => OwnerWords::label( $state->kit->slots->get( $slot )->label ?? $slot, $slot, $state->id );
+		$changes = array();
 		foreach ( $reopened->check->changes as $change ) {
 			$changes[] = array(
 				'slot'    => $change->slot,
@@ -78,15 +74,15 @@ final class ReopenedAnswer {
 				'label' => $label( $price['slot'] ),
 				'part'  => $price['part'],
 				'name'  => $cards[ $price['part'] ]['name'] ?? '',
-				'then'  => $this->money->text( $price['then'], $decimals ),
-				'now'   => $this->money->text( $price['now'], $decimals ),
+				'then'  => $this->amounts->text( $price['then'] ),
+				'now'   => $this->amounts->text( $price['now'] ),
 			);
 		}
 		return array(
 			'changes' => $changes,
 			'prices'  => $prices,
-			'then'    => null === $reopened->then ? null : $this->money->text( $reopened->then, $decimals ),
-			'now'     => $this->money->text( $state->quote->total, $decimals ),
+			'then'    => null === $reopened->then ? null : $this->amounts->text( $reopened->then ),
+			'now'     => $this->amounts->text( $state->quote->total ),
 			'picks'   => $reopened->check->picks,
 			'first'   => $reopened->check->changes[0]->slot ?? ( $reopened->prices[0]['slot'] ?? State::REVIEW ),
 		);

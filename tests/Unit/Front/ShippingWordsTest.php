@@ -54,6 +54,10 @@ final class ShippingWordsTest extends TestCase {
 				return 'JPY';
 			}
 
+			public function decimals(): int {
+				return 0;
+			}
+
 			public function settings(): array {
 				return array(
 					'code'               => 'JPY',

@@ -39,7 +39,10 @@ final class GuidedBuildsTest extends TestCase {
 
 	private InMemoryPartCards $cards;
 
+	private FakeMoney $money;
+
 	protected function setUp(): void {
+		$this->money = new FakeMoney();
 		$this->kits  = new InMemoryKits();
 		$this->cards = new InMemoryPartCards();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
@@ -51,7 +54,7 @@ final class GuidedBuildsTest extends TestCase {
 	 * @param array<string, int> $picks The picks.
 	 */
 	private function state( array $picks = array(), string $step = SlotKey::DECK ): State {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -63,7 +66,7 @@ final class GuidedBuildsTest extends TestCase {
 	 * @return array{budget: int|null, over: bool, builds: list<array<string, mixed>>}
 	 */
 	private function builds( ?Measure $width = null, ?int $budget = null, ?PartCards $cards = null ): array {
-		return ( new GuidedBuilds( $this->kits, $cards ?? $this->cards, new FakeMoney() ) )->of( $this->state(), $width, null, $budget );
+		return ( new GuidedBuilds( $cards ?? $this->cards, $this->money ) )->of( $this->state(), $width, null, $budget );
 	}
 
 	/**
@@ -127,7 +130,7 @@ final class GuidedBuildsTest extends TestCase {
 		self::assertSame( array( 3, 3, 3 ), array( $within['fit'], $at['fit'], $over['fit'] ), 'F40 (#163): every build that fits, whatever the budget keeps' );
 		self::assertSame( array( array( 'budget', self::complete( 101, 139, 301 ), '$167.00', 16700, '$17.00' ) ), self::made( $over ) );
 
-		$this->kits->decimals = 0;
+		$this->money->decimals = 0;
 		self::assertSame( 200, $this->builds( null, 200 )['budget'], 'a currency with no decimals' );
 	}
 

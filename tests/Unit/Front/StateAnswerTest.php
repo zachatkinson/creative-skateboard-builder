@@ -108,7 +108,10 @@ final class StateAnswerTest extends TestCase {
 		unset( $GLOBALS['cbuild_test_filters'] );
 	}
 
+	private FakeMoney $money;
+
 	protected function setUp(): void {
+		$this->money = new FakeMoney();
 		$this->layers     = new InMemoryLayerImages();
 		$this->renditions = new InMemoryLayerRenditions();
 		$this->kits     = new InMemoryKits();
@@ -126,9 +129,9 @@ final class StateAnswerTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function answer( array $picks = array(), ?string $step = null, ?array $previous = null, ?bool $assembly = null, ?BuildLink $link = null, bool $artwork = true ): array {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger ) )->of( self::KIT, $picks, $previous, $step, $assembly );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, $picks, $previous, $step, $assembly );
 		self::assertNotNull( $state );
-		$answer = new StateAnswer( $this->cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
+		$answer = new StateAnswer( $this->cards, $this->money, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
 		$drawn = $answer->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) );
 		// Without artwork, the answer withArtwork() was called on, as 0.6.0's container's is: a copy took the artwork.
 		return ( $artwork ? $drawn : $answer )->of( $state, $link );
@@ -142,7 +145,7 @@ final class StateAnswerTest extends TestCase {
 	 * @return array<string, mixed>|null
 	 */
 	private function shelf( array $picks = array(), ?string $step = null, ?BuildLink $link = null, array $looks = array(), ?ShelfQuery $query = null ): ?array {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		$facts = new InMemoryPartLooks();
 		foreach ( Shop::parts() as $parts ) {
@@ -157,7 +160,7 @@ final class StateAnswerTest extends TestCase {
 				return strtolower( $text );
 			}
 		};
-		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
+		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
 			->withShelf( new StepShelf( $facts, $this->cards, new FakeRanking(), $folding, $this->settings ) )
 			->of( $state, $link, $query );
 		self::assertArrayHasKey( 'shelf', $answer );
@@ -201,10 +204,10 @@ final class StateAnswerTest extends TestCase {
 	 * times nothing, as an earlier release's container builds it (#125, D-365).
 	 */
 	public function test_with_phases_times_a_copy_and_leaves_the_answer_it_was_called_on_untimed(): void {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
 		self::assertNotNull( $state );
 		$phases = new Phases( new FakeClock() );
-		$plain  = new StateAnswer( $this->cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
+		$plain  = new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
 		$timed  = $plain->withPhases( $phases );
 		$plain->of( $state );
 		self::assertSame( array(), $phases->took(), 'the answer withPhases() was called on times nothing' );
@@ -444,9 +447,9 @@ final class StateAnswerTest extends TestCase {
 		);
 		$this->cards->photos[81] = $photo;
 		$asked                   = array();
-		$state                   = ( new BuildState( $this->kits, $this->settings, $this->logger ) )->of( self::KIT, array(), null, null, null );
+		$state                   = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array(), null, null, null );
 		self::assertNotNull( $state );
-		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
+		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
 			->withPictures(
 				static function ( int $kit, array $picks ) use ( &$asked ): ?string {
 					$asked[] = $picks;
@@ -483,7 +486,7 @@ final class StateAnswerTest extends TestCase {
 		$this->cards->layered = array();
 
 		$asked = array();
-		$on    = ( new BuildState( $this->kits, $this->settings, $this->logger ) )->of( self::KIT, array( SlotKey::DECK => 101 ), null, null, null );
+		$on    = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array( SlotKey::DECK => 101 ), null, null, null );
 		self::assertNotNull( $on );
 		$answer->of( $on );
 		self::assertSame( array(), $asked, 'a build begun shows no presets, and asks for none' );
@@ -830,7 +833,7 @@ final class StateAnswerTest extends TestCase {
 	}
 
 	public function test_money_is_written_in_the_shops_own_decimals(): void {
-		$this->kits->decimals = 0;
+		$this->money->decimals = 0;
 		$answer               = $this->answer( array( SlotKey::DECK => 103 ) );
 		self::assertSame( self::money( 7000, '$7,000' ), $answer['total']['lines'][0]['price'] );
 	}
@@ -1317,7 +1320,7 @@ final class StateAnswerTest extends TestCase {
 			13 => new ImageFacts( 'image/png', 432, 1626, true ),
 			14 => new ImageFacts( 'image/png', 432, 1626, true ),
 		);
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger ) )->of( self::KIT, array(), null, SlotKey::DECK );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array(), null, SlotKey::DECK );
 		self::assertNotNull( $state );
 		$facts = new InMemoryPartLooks();
 		foreach ( $parts[ SlotKey::DECK ] as $part ) {
@@ -1328,7 +1331,7 @@ final class StateAnswerTest extends TestCase {
 				return strtolower( $text );
 			}
 		};
-		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
+		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
 			->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) )
 			->withShelf( new StepShelf( $facts, $this->cards, new FakeRanking(), $folding, $this->settings ) );
 		$link   = BuildLink::read(
@@ -1663,7 +1666,7 @@ final class StateAnswerTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function swapping( array $picks, string $step, array $ranks = array() ): array {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger ) )->of( self::KIT, $picks, null, $step, null );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, $picks, null, $step, null );
 		self::assertNotNull( $state );
 		$ranked = new class( $ranks ) implements PartRanks {
 			/**
@@ -1687,7 +1690,7 @@ final class StateAnswerTest extends TestCase {
 				return $this->ranks( ...array_map( static fn( Part $part ): int => $part->id, $parts ) );
 			}
 		};
-		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranked ) );
+		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranked ) );
 		$of     = $answer->of( $state, null );
 		$of['asked'] = $ranked->asked;
 		return $of;

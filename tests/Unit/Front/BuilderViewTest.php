@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -86,7 +87,7 @@ final class BuilderViewTest extends TestCase {
 	 */
 	private function view( array $answer, string $step, ?BuildLink $link = null ): array {
 		$link ??= new BuildLink( array(), null, $step );
-		$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, $step );
+		$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $step );
 		self::assertNotNull( $state );
 		return ( new BuilderView() )->of( $state->at( $step ), $answer + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), null );
 	}
@@ -309,7 +310,7 @@ final class BuilderViewTest extends TestCase {
 	// photo (D-282). That picture is marked drawn, as the card's is, so a plugin that flags the layer image alone finds
 	// it; a photo is not, and a part's classes are merged either way (D-309).
 	public function test_a_guide_tile_showing_a_decks_layer_image_is_marked_drawn_and_a_photo_is_not(): void {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, array(), null, SlotKey::DECK );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, SlotKey::DECK );
 		self::assertNotNull( $state );
 		$image = array(
 			'src'    => 'https://shop.test/deck.png',
@@ -722,7 +723,7 @@ final class BuilderViewTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function reopened( array $changes ): array {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, array(), null, State::REVIEW );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
 		$view = array(
 			'isStep'    => true,
@@ -823,7 +824,7 @@ final class BuilderViewTest extends TestCase {
 			$kit              = Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() + array( 'stickers' => array() ) );
 		}
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, $link->step );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $link->step );
 		self::assertNotNull( $state );
 		return GuideView::guide( $state, array( 'currency' => array( 'symbol' => '$' ) ), $link, self::BASE, $recommended );
 	}
@@ -935,7 +936,7 @@ final class BuilderViewTest extends TestCase {
 	// #134: the builder is at its start on the kit's first step with nothing picked and no ready build.
 	public function test_the_builder_is_at_its_start_on_the_first_step_with_nothing_picked_and_no_ready_build(): void {
 		$at = function ( BuildLink $link ): bool {
-			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, $link->step );
+			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $link->step );
 			self::assertNotNull( $state );
 			return PresetsView::atStart( $state, $link );
 		};
@@ -1223,7 +1224,7 @@ final class BuilderViewTest extends TestCase {
 			),
 			ChangesView::changedWords( $reopened )
 		);
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, array(), null, State::REVIEW );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
 		$view = ChangesView::reopened(
 			array(),
@@ -1245,7 +1246,7 @@ final class BuilderViewTest extends TestCase {
 			$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() );
 			$link ??= new BuildLink( array( SlotKey::DECK => 101 ), null, State::REVIEW );
-			$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, State::REVIEW );
+			$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, State::REVIEW );
 			self::assertNotNull( $state );
 			$view = ( new BuilderView() )->of( $state->at( State::REVIEW ), $answer + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), null );
 			self::assertIsArray( $view['review'] );
@@ -1289,7 +1290,7 @@ final class BuilderViewTest extends TestCase {
 			$slots = KitDocuments::slots();
 			$kit   = Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() );
-			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, (string) $link->step );
+			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, (string) $link->step );
 			self::assertNotNull( $state );
 			// The answer's total counts the deck picked, as the route's does.
 			$lines = array();
