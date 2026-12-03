@@ -31,6 +31,7 @@
 #  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252).
 #  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
 #  33. A cast through unknown in the plugin's TypeScript (S5-3).
+#  34. An !important in the plugin's stylesheets without its reason in a comment beside it (D-1501).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -457,6 +458,24 @@ if [ -d assets/src ]; then
 	hits="$(grep -rnE '\bas[[:space:]]+unknown[[:space:]]+as\b' assets/src --include='*.ts' --include='*.tsx' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//)' || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 33: a cast through unknown; describe the shape in its type:"; echo "$hits"; status=1
+	fi
+fi
+
+# 34. An !important in the plugin's stylesheets without its reason in a comment on its line or the line before: each
+# one is against a rule nothing less outweighs, and says which (docs/AUDIT.md section 2, D-1501). A comment's own
+# mention of !important is not one.
+if [ -d assets/src ]; then
+	hits="$(find assets/src \( -name '*.css' -o -name '*.scss' \) -type f -print0 | sort -z | xargs -0 awk '
+		FNR == 1 { before = "" }
+		{
+			line = $0
+			if (line ~ /!important/ && line !~ /^[[:space:]]*(\/\*|\*|\/\/)/ && line !~ /\/\*|\/\// && before !~ /^[[:space:]]*(\/\*|\*|\/\/)|\*\/[[:space:]]*$/) {
+				print FILENAME ":" FNR ": " line
+			}
+			before = line
+		}' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 34: an !important without its reason in a comment on its line or the line before:"; echo "$hits"; status=1
 	fi
 fi
 

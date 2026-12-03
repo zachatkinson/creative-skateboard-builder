@@ -673,6 +673,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-519 · The test themes get fixed menus and widget areas, and the visual run starts on a reset site](#d-519--the-test-themes-get-fixed-menus-and-widget-areas-and-the-visual-run-starts-on-a-reset-site--2026-11-27)
 - [D-527 · The axe states test brings a control cut by the stacked bar or stage into view before each check](#d-527--the-axe-states-test-brings-a-control-cut-by-the-stacked-bar-or-stage-into-view-before-each-check--2026-11-27)
 - [D-529 · The 3D tests' walk to the cart waits for what each press promises](#d-529--the-3d-tests-walk-to-the-cart-waits-for-what-each-press-promises--2026-11-27)
+- [D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it](#d-1501--each-important-in-the-plugins-stylesheets-carries-its-reason-beside-it-and-gate-34-holds-it--2026-12-03)
 
 ### Releases and the repository
 
@@ -14378,5 +14379,17 @@ No member is added to a 1.6.0 class (D-1351): CheckScreen and BuildBox gain only
 **Why:** a translator reading a placeholder with no comment guesses what fills it, and a msgid with two comments shows them only one meaning. A context costs one `.po` entry. A shared comment costs nothing.
 
 **Tests.** Red: `tools/i18n-translators.sh` on make-pot's output at 1d84d0cd listed 20 strings in these folders, among them `Slot: %s` (`Slots.php:97`) and `%1$s: %2$s` with 6 comments (`Labelled.php:37`). After the change it lists none of them. The self-test fails a missing comment from a file and from standard input, and different comments. It passes a string without translatable content and clean output. Deliberate break: without the different-comments pattern, the self-test failed "one msgid with different comments fails".
+
+**Status:** Accepted.
+
+### D-1501 · Each !important in the plugin's stylesheets carries its reason beside it, and gate 34 holds it · 2026-12-03
+
+**Context.** The 1.6.0 audit's AUDIT.md section 2 asks that each `!important` say which rule it outweighs. L2-29 moved the Build tab's two into `assets/src/inline/admin-build-tab.css`, each under a block comment on its rule, a few lines from the declaration. The builder's stylesheet has none.
+
+**Decision.** The reason sits on the declaration's line or the line before, so it can't drift from the declaration it explains. Gate 34 reads every `.css` and `.scss` under `assets/src` and refuses an `!important` with no comment on its line, and no comment line ending or standing just before it. A comment's own mention of `!important` is not one. The Build tab's padding and width now carry their reasons on the line before, with their decisions (D-136, D-387). AUDIT.md section 2 points at the stylesheet and names the gate. The two `!important` rules printed from PHP strings, `PageHooks` and `SavedBuildHooks`, are front's code, and the gate does not read PHP.
+
+**Why:** a reason a few lines away is a reason that can be left behind when a declaration moves. A gate on the line before is a grep a reviewer can trust.
+
+**Tests.** Red: gate 34 on the tree said `assets/src/inline/admin-build-tab.css:35: padding: 6px 12px !important;` and `:68: width: 100% !important;`. The self-test rejects a declaration with no comment, and an `.scss` rule under a block comment that ends before its selector. It passes the reason on the same line and on the line before, and a comment that says `!important`. Deliberate break: without the same-line check, the clean snippet was rejected.
 
 **Status:** Accepted.
