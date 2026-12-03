@@ -880,6 +880,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1219 · The Builder page's hook sends what a request service says](#d-1219--the-builder-pages-hook-sends-what-a-request-service-says--2026-12-02)
 - [D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held](#d-1251--the-dev-toolchains-advisories-are-fixed-by-bounded-overrides-with-wp-env-held--2026-12-02)
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
+- [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
 
 ## The decisions
 
@@ -12328,5 +12329,17 @@ It runs in `tools/gates.sh`, so in `composer check`, `composer gates` and CI's s
 **Why:** a walk says what was checked and where; a citation that no longer leads to the code is a check nobody can repeat. Holding each citation to the tree means a lane that moves a cited method finds out in its own `composer check` and points SECURITY.md at the new home in the same commit. SECURITY.md is lane 3's file in M17, so a lane 1 or lane 2 split that moves a cited method asks lane 3, or leaves it to the landing tree.
 
 **Tests.** `tests/Fixtures/gates/31-*.SECURITY.md.fixture`: a line number, a gone file, a gone method and a gone function are each refused, and `0-clean-security.SECURITY.md.fixture`, which cites a method that is there, a WooCommerce class and a built file, passes. Red first: with the fixtures in and the gate not, the self-test says "gate 31 did not reject" each of the four. Deliberate breaks: the gate's report taken out, the same four; SECURITY.md before 0d145dba put back, eleven refusals; SECURITY.md before 8a708979, 46 line numbers.
+
+**Status:** Accepted.
+
+### D-1253 · Gate 32 refuses a quarantine whose issue is not open · 2026-12-02
+
+**Context.** The 1.6.0 audit's S9-6: `tests/e2e/part-specs.spec.ts` left axe's `target-size` out of a variation's Part specs for #22 (D-117), and #22 had been closed since 14 November. A quarantine that outlives its issue checks nothing and says it does. L2-16 (25ec425b) took that one off; the gate half is L3-27's.
+
+**Decision.** Gate 32: `tools/gate-exempts.php` reads every test under `tests/` (the gates' fixtures left out) for an exemption: a constant named `QUARANTINED` or `EXEMPT…`, which is how a call of axe() is given the rules it leaves out; Playwright's or Vitest's `skip`, `fixme`, `fail` and `todo`; PHPUnit's `markTestSkipped()` and `markTestIncomplete()`. Its text is the statement to its closing bracket and the comment lines just above it. Where that text says it is a quarantine ("quarantined", `QUARANTINED`), each issue it cites (`#` and a number) is looked up with `gh issue view`, and anything but `OPEN` fails the gate. Where GitHub can't be asked, offline or signed out, the gate says "Gate 32 skipped" and passes, except under CI, where it fails; CI's static job gives `composer gates` the workflow's read-only token and the repository's name.
+
+**Why:** CLAUDE.md quarantines a flaky test "with an issue the same day", so the issue is the quarantine's end date, and the gate holds it to one. A skip for what a browser can't do (`3d.spec.ts`'s no-WebGL skip, whose comment cites #173, the pull request that found it) is no quarantine, so it is read only when it says it is one. Only a cited issue is asked about, so a run with no quarantine reaches nothing; today the one quarantine, `builder.spec.ts`'s #177, is open. The self-test stands in for gh (`CBUILD_GH`), so no test reaches the network.
+
+**Tests.** `tests/Fixtures/gates/32-a-quarantine-of-a-closed-issue.spec.ts.fixture` (#22's own shape, a `QUARANTINED` constant under its comment) and `32-a-skip-quarantined-for-a-closed-issue.spec.ts.fixture` are refused; `0-clean-quarantine-of-an-open-issue.spec.ts.fixture`, a quarantine of the open #177 beside a no-WebGL skip citing the closed #22, passes. With GitHub out of reach the gate is skipped outside CI and fails under it. Red first: with the fixtures in and the gate not, the self-test says "gate 32 did not reject" both snippets, "did not say it was skipped" and "passed under CI". The scanner on `part-specs.spec.ts` before 25ec425b finds `22 …:280`.
 
 **Status:** Accepted.

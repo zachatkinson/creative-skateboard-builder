@@ -28,6 +28,7 @@
 #  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
 #  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
 #  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252).
+#  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -410,6 +411,38 @@ if [ "${#security_docs[@]}" -gt 0 ]; then
 	hits="$(php "$tools/gate-security-cites.php" "${security_docs[@]}" <<<"$cited_from")"
 	if [ -n "$hits" ]; then
 		echo "Gate 31: SECURITY.md cites a line, or something that is no longer there; cite the class, method or function where it is now:"; echo "$hits"; status=1
+	fi
+fi
+
+# 32. A quarantine whose issue is closed (the 1.6.0 audit's S9-6; D-1253). A flaky test is quarantined with an issue
+# the same day (CLAUDE.md: Tests), and the quarantine ends with the issue; one left behind checks nothing and says it
+# does. tools/gate-exempts.php lists the issues each quarantine in tests/ cites, and GitHub is asked about each through
+# gh (CBUILD_GH stands in for it in the self-test, so no test reaches the network). Anything but OPEN fails. Where
+# GitHub can't be asked, offline or signed out, the gate says so and passes, but not under CI, which gives gh its token.
+if [ -d tests ]; then
+	quarantines="$(php "$tools/gate-exempts.php" tests)"
+	if [ -n "$quarantines" ]; then
+		read -ra gh_cli <<<"${CBUILD_GH:-gh}"
+		hits=""
+		unasked=""
+		while read -r issue where; do
+			state="$("${gh_cli[@]}" issue view "$issue" --json state --jq .state 2> /dev/null || true)"
+			case "$state" in
+				OPEN) ;;
+				'') unasked+=" #${issue} (${where})" ;;
+				*) hits+="#${issue} is ${state}: ${where}"$'\n' ;;
+			esac
+		done <<<"$quarantines"
+		if [ -n "$hits" ]; then
+			echo "Gate 32: a quarantine cites an issue that is not open; run the check again and take the quarantine off, or open an issue for what still fails:"; printf '%s' "$hits"; status=1
+		fi
+		if [ -n "$unasked" ]; then
+			if [ -n "${CI:-}" ]; then
+				echo "Gate 32: GitHub could not be asked about${unasked}; give gh its token."; status=1
+			else
+				echo "Gate 32 skipped: GitHub could not be asked about${unasked}."
+			fi
+		fi
 	fi
 fi
 

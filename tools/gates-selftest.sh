@@ -7,6 +7,10 @@ tools="$(cd "$(dirname "$0")" && pwd)"
 fixtures="$tools/../tests/Fixtures/gates"
 status=0
 count=0
+# gh, as gate 32 asks it about an issue, stood in for: #22 is closed and #177 open, and any other can't be asked. No
+# snippet reaches the network.
+gh_stub="$(mktemp -d)"
+printf '#!/usr/bin/env bash\ncase "$3" in 22) echo CLOSED ;; 177) echo OPEN ;; *) exit 1 ;; esac\n' > "$gh_stub/gh.sh"
 for fixture in "$fixtures"/*.fixture; do
 	name="$(basename "$fixture" .fixture)"
 	gate="${name%%-*}"
@@ -33,10 +37,11 @@ for fixture in "$fixtures"/*.fixture; do
 			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
 			;;
 		*.sh) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/probe.sh" ;;
+		*.spec.ts) mkdir -p "$root/tests/e2e"; cp "$fixture" "$root/tests/e2e/probe.spec.ts" ;;
 		*) cp "$fixture" "$root/src/Support/Probe.php" ;;
 	esac
 	code=0
-	out="$(CBUILD_GATES_ROOT="$root" bash "$tools/gates.sh" 2>&1)" || code=$?
+	out="$(CBUILD_GATES_ROOT="$root" CBUILD_GH="bash $gh_stub/gh.sh" bash "$tools/gates.sh" 2>&1)" || code=$?
 	rm -rf "$root"
 	count=$((count + 1))
 	if [ "$gate" = 0 ]; then
@@ -47,6 +52,24 @@ for fixture in "$fixtures"/*.fixture; do
 		echo "Gates self-test: gate ${gate} did not reject ${name}."; status=1
 	fi
 done
+# Gate 32 with GitHub out of reach: a quarantine of #404, which the stand-in can't answer, is said and passed outside
+# CI, and refused under it.
+root="$(mktemp -d)"
+mkdir -p "$root/src" "$root/tests/e2e"
+printf '<?php\ndeclare( strict_types=1 );\n' > "$root/creative-skateboard-builder.php"
+printf '<?php\ndeclare( strict_types=1 );\n' > "$root/uninstall.php"
+printf "test.skip( true, 'Quarantined (#404).' );\n" > "$root/tests/e2e/probe.spec.ts"
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GH="bash $gh_stub/gh.sh" CI='' bash "$tools/gates.sh" 2>&1)" || true
+if ! grep -q '^Gate 32 skipped: GitHub could not be asked about #404 ' <<<"$out" || ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 32 did not say it was skipped with GitHub out of reach:"; echo "$out"; status=1
+fi
+code=0
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GH="bash $gh_stub/gh.sh" CI=true bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -eq 0 ] || ! grep -q '^Gate 32: GitHub could not be asked about #404 ' <<<"$out"; then
+	echo "Gates self-test: gate 32 passed under CI with GitHub out of reach."; status=1
+fi
+count=$((count + 2))
+rm -rf "$root" "$gh_stub"
 # The runs that measure the domain, and the benchmark, must fail when there is nothing for them to measure (D-062).
 empty="$(mktemp -d)"
 for run in analyse-domain infection coverage; do
