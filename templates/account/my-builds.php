@@ -9,7 +9,7 @@
  * @var list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}> $rows
  * @var string $action Where the forms post: this page.
  * @var array{uuid: string, name: string}|null $undo The build just deleted, which Undo puts back from the server's copy (D-231).
- * @var array{action: string, fields: array<string, string>}|null $compare Where the compare's form is sent, with the fields that keep its address's query; null where there is no compare (#136).
+ * @var array{action: string, fields: array<string, string>}|null $compare Where the compare's form is sent, by GET so it works without JavaScript, with the fields that keep its address's query; null where there is no compare or fewer than two builds (#136, D-411).
  * @var string|null $said Why a compare asked for was not shown, or null.
  * @var string|null $start With nothing saved, the builder the empty state links to; null where no kit is open (S11-21).
  */
@@ -18,9 +18,6 @@ defined( 'ABSPATH' ) || exit;
 
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
-
-// A box a build and one Compare button, sent by GET to this page, so it works without JavaScript (#136, D-411).
-$cbuild_compare = null !== $compare && count( $rows ) > 1;
 ?>
 <?php if ( null !== $said ) : ?>
 	<p class="cbuild-compare__said"><?php echo esc_html( $said ); ?></p>
@@ -32,7 +29,7 @@ $cbuild_compare = null !== $compare && count( $rows ) > 1;
 		<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::UUID ); ?>" value="<?php echo esc_attr( $undo['uuid'] ); ?>">
 		<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::NONCE ); ?>" value="<?php echo esc_attr( wp_create_nonce( SavedBuildHooks::RESTORE . '_' . $undo['uuid'] ) ); ?>">
 		<?php // Its own sentence, since a theme can move WooCommerce's notice far from it (Cowork's review of 0.9.0, F1). ?>
-		<p class="cbuild-my-builds__gone">
+		<p class="cbuild-my-builds__deleted">
 			<?php
 			/* translators: %s: the deleted build's name. */
 			echo esc_html( sprintf( __( '%s is deleted.', 'creative-skateboard-builder' ), $undo['name'] ) );
@@ -86,7 +83,7 @@ $cbuild_compare = null !== $compare && count( $rows ) > 1;
 			<td data-title="<?php esc_attr_e( 'Saved', 'creative-skateboard-builder' ); ?>"><?php echo esc_html( $cbuild_row['saved'] ); ?></td>
 			<td data-title="<?php esc_attr_e( 'Actions', 'creative-skateboard-builder' ); ?>">
 				<?php /* With the actions, not the build's header cell, which WooCommerce's small-screen styles hide on a phone. */ ?>
-				<?php if ( $cbuild_compare ) : ?>
+				<?php if ( null !== $compare ) : ?>
 					<span class="cbuild-my-builds__pick">
 						<input type="checkbox" id="<?php echo esc_attr( $cbuild_id . '-compare' ); ?>" name="<?php echo esc_attr( CompareView::PARAM ); ?>[]" value="<?php echo esc_attr( $cbuild_row['uuid'] ); ?>" form="cbuild-compare" aria-label="<?php /* translators: %s: the saved build's name. */ echo esc_attr( sprintf( __( 'Compare %s', 'creative-skateboard-builder' ), $cbuild_row['name'] ) ); ?>">
 						<label for="<?php echo esc_attr( $cbuild_id . '-compare' ); ?>"><?php esc_html_e( 'Compare', 'creative-skateboard-builder' ); ?></label>
@@ -119,7 +116,7 @@ $cbuild_compare = null !== $compare && count( $rows ) > 1;
 	</tbody>
 </table>
 </div>
-	<?php if ( $cbuild_compare && null !== $compare ) : ?>
+	<?php if ( null !== $compare ) : ?>
 		<form id="cbuild-compare" class="cbuild-my-builds__compare" method="get" action="<?php echo esc_url( $compare['action'] ); ?>">
 			<?php foreach ( $compare['fields'] as $cbuild_key => $cbuild_value ) : ?>
 				<input type="hidden" name="<?php echo esc_attr( $cbuild_key ); ?>" value="<?php echo esc_attr( $cbuild_value ); ?>">

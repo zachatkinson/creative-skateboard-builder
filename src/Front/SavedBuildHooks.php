@@ -291,9 +291,10 @@ final class SavedBuildHooks implements Hookable {
 				return;
 			}
 		}
-		$rows    = ( $this->view )()->rows( get_current_user_id() );
-		$action  = self::url();
-		$compare = null === $this->compare ? null : self::fields( $action );
+		$rows   = ( $this->view )()->rows( get_current_user_id() );
+		$action = self::url();
+		// One Compare button and a box a build, only where there are two builds to compare (#136, D-411; S6-18).
+		$compare = null === $this->compare || count( $rows ) < 2 ? null : self::fields( $action );
 		$gone    = $this->offered();
 		$undo    = null === $gone ? null : array(
 			'uuid' => $gone->uuid,
