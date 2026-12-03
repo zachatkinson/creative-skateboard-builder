@@ -49,11 +49,7 @@ final class WooSlotParts {
 		// What the sources find, and then what they name: a named product is not narrowed.
 		foreach ( array( array( $found, self::slugged( $sources->attributes ) ), array( $sources->products, array() ) ) as [ $ids, $attributes ] ) {
 			foreach ( $ids as $id ) {
-				foreach ( $variations[ $id ] ?? array() as $variation ) {
-					if ( self::holdsTo( $variation->attributes, $attributes ) ) {
-						$chosen[ $variation->id ] = $variation;
-					}
-				}
+				$chosen = self::narrowed( $variations[ $id ] ?? array(), $attributes ) + $chosen;
 				if ( isset( $facts[ $id ] ) ) {
 					$chosen[ $id ] = $facts[ $id ];
 				}
@@ -67,6 +63,23 @@ final class WooSlotParts {
 			$parts[] = new Part( $id, $fact->brand, Specs::fromIndex( $fact->specs ), $fact->price, $fact->inStock, $fact->stock, $fact->rank );
 		}
 		return $parts;
+	}
+
+	/**
+	 * A product's variations whose own values are among those asked for, by ID.
+	 *
+	 * @param list<PartFact>              $variations The product's variations.
+	 * @param array<string, list<string>> $attributes The values asked for, by taxonomy.
+	 * @return array<int, PartFact>
+	 */
+	private static function narrowed( array $variations, array $attributes ): array {
+		$kept = array();
+		foreach ( $variations as $variation ) {
+			if ( self::holdsTo( $variation->attributes, $attributes ) ) {
+				$kept[ $variation->id ] = $variation;
+			}
+		}
+		return $kept;
 	}
 
 	/**
