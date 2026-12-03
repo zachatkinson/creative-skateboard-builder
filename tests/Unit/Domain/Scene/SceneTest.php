@@ -284,6 +284,34 @@ final class SceneTest extends TestCase {
 		self::assertSame( array( -1, 1, -1, 1 ), array_map( static fn( array $place ): int => $place[1] <=> 0, $wheels['places'] ), 'each pair\'s left first' );
 	}
 
+	/**
+	 * Wheels as wide as usual, and wider than their axle.
+	 *
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function sides(): iterable {
+		yield 'the usual wheel' => array( '32', '144' );
+		yield 'an odd width' => array( '33.3', '139' );
+		yield 'wider than its axle' => array( '250', '139' );
+	}
+
+	// The 1.6.0 audit's S1-9 (D-1121): the picture halved the axle's overhang with intdiv and no floor, the scene with
+	// halfUp and a floor, so a wheel wider than its axle crossed the centre line in 2D alone. Board::wheelSide() is the
+	// one rule.
+	#[DataProvider( 'sides' )]
+	public function test_the_picture_and_the_scene_put_the_wheels_the_same_way_across_the_deck( string $width, string $size ): void {
+		$picks  = self::whole( array( SlotKey::TRUCKS => Parts::indy( $size ), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54', 'wheel_width' => $width ), 303 ) ) );
+		$drawn  = array_values( array_filter( Layout::of( $picks )->layers, static fn( $layer ): bool => SlotKey::WHEELS === $layer->slot ) );
+		$places = self::part( self::scene( $picks ), 'wheels' )['places'];
+		self::assertIsArray( $places );
+		self::assertCount( 4, $drawn );
+		foreach ( $drawn as $at => $layer ) {
+			self::assertIsArray( $places[ $at ] );
+			self::assertSame( (int) round( $layer->x / 10 ), $places[ $at ][1], 'wheel ' . $at );
+			self::assertGreaterThanOrEqual( 0, ( 0 === $at % 2 ? -1 : 1 ) * $layer->x, 'wheel ' . $at . ' stays on its own side of the centre line' );
+		}
+	}
+
 	// The audit's F9: the axle's height is measured once, here, and the trucks and the wheels are drawn from it alike.
 	public function test_changing_the_trucks_height_alone_moves_the_trucks_and_the_wheels_alike(): void {
 		$low  = self::scene( self::whole() );

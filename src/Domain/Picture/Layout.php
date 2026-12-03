@@ -182,7 +182,7 @@ final readonly class Layout {
 	private static function wheels( Board $frame ): array {
 		$layers = array();
 		if ( null !== $frame->wheels ) {
-			$side = intdiv( $frame->axle - $frame->wheelWidth, 2 );
+			$side = $frame->wheelSide();
 			foreach ( array( $frame->out, -$frame->out ) as $y ) {
 				foreach ( array( -$side, $side ) as $x ) {
 					$layers[] = new Layer( SlotKey::WHEELS, $frame->wheels->id, $x, $y, $frame->wheelWidth, $frame->wheel );

@@ -830,6 +830,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1118 · The services' long methods are cut at their phases](#d-1118--the-services-long-methods-are-cut-at-their-phases--2026-12-02)
 - [D-1119 · A part's card and look are kept by one reader, by part and by price context in both caches](#d-1119--a-parts-card-and-look-are-kept-by-one-reader-by-part-and-by-price-context-in-both-caches--2026-12-02)
 - [D-1120 · The state route answers a failure it did not expect with cbuild_unavailable, logged once an hour a kit](#d-1120--the-state-route-answers-a-failure-it-did-not-expect-with-cbuild_unavailable-logged-once-an-hour-a-kit--2026-12-02)
+- [D-1121 · The picture and the scene place the wheels by one rule, Board::wheelSide()](#d-1121--the-picture-and-the-scene-place-the-wheels-by-one-rule-boardwheelside--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -12061,6 +12062,14 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 **Decision.** `limited()`, the boundary every request passes through, catches what is left and answers `cbuild_unavailable`, a 500 in the language asked for, saying nothing of the failure: "The builder could not answer just now. Try again in a moment." The failure is logged through the `Logger` port's `hourly()`, keyed by the kit, as `BuilderPage` logs a builder that could not be shown: a broken route on a busy builder would otherwise write a line on every pick. The line holds the kit, the exception's class and its message. `InvalidMoney` is caught where it was, so `cbuild_no_price` keeps its answer. The logger comes through `withLogger()` (D-208); a copy a 1.6.0 container built answers the same and logs nothing. The code is in HOOKS.md's table and `api-surface.json`'s `rest_error_codes`.
 
 **Tests.** `StateRouteTest::test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once`, red first: a filter that throws `InvalidMoney` keeps `cbuild_no_price`; one that throws anything else is answered `cbuild_unavailable` twice and logged once.
+
+### D-1121 · The picture and the scene place the wheels by one rule, Board::wheelSide() · 2026-12-02
+
+**Context.** The 1.6.0 audit's S1-9: `Board` promises that the 2D picture and the 3D scene never disagree, yet each worked out the wheels' sideways offset alone: `Layout` with `intdiv( axle - wheelWidth, 2 )`, which goes negative where a wheel is wider than its axle, and `Scene` with `Rounding::halfUp( max( axle, wide ) - wide, 2 )` on micrometres. With a mistyped axle the picture crossed the wheels past the centre line while the scene stacked them on it.
+
+**Decision.** `Board::wheelSide()` is the one rule: half the axle's overhang past the wheel, in the board's ten-thousandths of a millimetre, and none where the wheel is wider than its axle. `Layout` places each wheel by it and `Scene` turns it into micrometres as it turns every other length. On every real board the scene's places are unchanged: `SceneTest`'s exact places hold.
+
+**Tests.** `SceneTest::test_the_picture_and_the_scene_put_the_wheels_the_same_way_across_the_deck`, red first on a wheel wider than its axle.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

@@ -205,7 +205,6 @@ final class Scene {
 	 * @return array{part: int, diameter: int, width: int, contact: int, texture: null, color: null, places: list<array{int, int, int}>}
 	 */
 	private static function wheels( Board $board, Part $wheels, int $under ): array {
-		$axle = self::um( $board->axle );
 		$wide = self::um( $board->wheelWidth );
 		return array(
 			'part'     => $wheels->id,
@@ -214,7 +213,7 @@ final class Scene {
 			'contact'  => intdiv( $wide, 2 ),
 			'texture'  => null,
 			'color'    => null,
-			'places'   => self::places( self::um( $board->out ), Rounding::halfUp( max( $axle, $wide ) - $wide, 2 ), $under ),
+			'places'   => self::places( self::um( $board->out ), self::um( $board->wheelSide() ), $under ),
 		);
 	}
 
