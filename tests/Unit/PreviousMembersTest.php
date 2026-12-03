@@ -51,7 +51,6 @@ final class PreviousMembersTest extends TestCase {
 	 */
 	private const OWED = array(
 		'adapter\\creativesearchranking reaches support\\cast::id()',
-		'adapter\\wppicturefiles reaches support\\options::PICTURE_FAILED',
 		'admin\\buildtab\\guides reaches admin\\labels::labelled()',
 		'admin\\buildtab\\picture reaches admin\\labels::labelled()',
 		'admin\\buildtab\\refusals reaches admin\\buildtab\\assembly::label()',
@@ -66,12 +65,7 @@ final class PreviousMembersTest extends TestCase {
 		'domain\\fit\\swapper reaches domain\\pricing\\pricer::cost()',
 		'domain\\guide\\readybuilds reaches domain\\pricing\\pricer::cost()',
 		'domain\\guide\\readybuilds reaches domain\\rule\\bearingrule::fills()',
-		'front\\savedbuildforms reaches port\\uuids::PATTERN',
-		'health\\sitehealth reaches service\\composedpictures::HEALTH_FAILED',
-		'install\\uninstaller reaches support\\options::ERASED',
 		'repository\\savedbuildrepository reaches domain\\saved\\savedbuild::fromArray()',
-		'repository\\savedbuildrepository reaches support\\options::ERASED',
-		'rest\\stateroute reaches support\\options::REST_NAMESPACE',
 		'service\\undostore reaches domain\\saved\\savedbuild::fromArray()',
 		'support\\kittype reaches support\\cast::id()',
 	);

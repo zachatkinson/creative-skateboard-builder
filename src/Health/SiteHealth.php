@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
+use CreativeBranding\SkateboardBuilder\Service\PictureHealth;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
@@ -256,7 +257,7 @@ final class SiteHealth implements Hookable {
 		if ( ComposedPictures::HEALTH_UNWRITABLE === $verdict['code'] ) {
 			return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make wp-content/uploads writable by the web server.', 'creative-skateboard-builder' ), '' );
 		}
-		if ( ComposedPictures::HEALTH_FAILED === $verdict['code'] ) {
+		if ( PictureHealth::FAILED === $verdict['code'] ) {
 			return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn.', 'creative-skateboard-builder' ), '' );
 		}
 		// Cowork's M7 review, F2: a part whose layer image has no resized copy is drawn from the full-size file (D-209).

@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
+use CreativeBranding\SkateboardBuilder\Service\PictureHealth;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
@@ -296,7 +297,7 @@ final class ComposedPicturesTest extends TestCase {
 		$this->files->refuse = PictureFiles::MOVE_FAILED;
 		$this->pictures->compose( self::KIT, self::STREET );
 		self::assertSame( PictureFiles::MOVE_FAILED, $this->files->failure );
-		self::assertSame( array( 'status' => Health::RECOMMENDED, 'code' => ComposedPictures::HEALTH_FAILED ), $this->pictures->health() );
+		self::assertSame( array( 'status' => Health::RECOMMENDED, 'code' => PictureHealth::FAILED ), $this->pictures->health() );
 		$this->files->writable = false;
 		self::assertSame( ComposedPictures::HEALTH_UNWRITABLE, $this->pictures->health()['code'], 'the folder is said first' );
 		$this->files->writable = true;

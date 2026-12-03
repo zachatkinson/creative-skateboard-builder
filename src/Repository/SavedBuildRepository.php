@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -143,7 +143,7 @@ final class SavedBuildRepository implements SavedBuildStore {
 	 * @param int $user The customer's user ID.
 	 */
 	public function erased( int $user ): ?int {
-		$at = get_user_option( Options::ERASED, $user );
+		$at = get_user_option( StoredNames::ERASED, $user );
 		return is_numeric( $at ) ? (int) $at : null;
 	}
 
@@ -157,10 +157,10 @@ final class SavedBuildRepository implements SavedBuildStore {
 	 */
 	public function markErased( int $user, ?int $at ): void {
 		if ( null === $at ) {
-			delete_user_option( $user, Options::ERASED );
+			delete_user_option( $user, StoredNames::ERASED );
 			return;
 		}
-		update_user_option( $user, Options::ERASED, $at );
+		update_user_option( $user, StoredNames::ERASED, $at );
 	}
 
 	/**

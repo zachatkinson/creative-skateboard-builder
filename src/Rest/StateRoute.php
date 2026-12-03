@@ -29,7 +29,6 @@ use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use Throwable;
 use WP_Error;
 use WP_REST_Request;
@@ -159,7 +158,7 @@ final class StateRoute implements Hookable {
 	 */
 	public function routes(): void {
 		register_rest_route(
-			Options::REST_NAMESPACE,
+			RestNamespace::NAME,
 			'/kits/(?P<id>[1-9][0-9]{0,17})/state',
 			array(
 				'methods'             => 'GET',
@@ -405,7 +404,7 @@ final class StateRoute implements Hookable {
 	 * @return mixed
 	 */
 	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
-		if ( $response instanceof WP_REST_Response && $request instanceof WP_REST_Request && 1 === preg_match( '#^/' . Options::REST_NAMESPACE . '/kits/[^/]+/state$#', $request->get_route() ) ) {
+		if ( $response instanceof WP_REST_Response && $request instanceof WP_REST_Request && 1 === preg_match( '#^/' . RestNamespace::NAME . '/kits/[^/]+/state$#', $request->get_route() ) ) {
 			$response->header( 'Cache-Control', 'no-store' );
 			$response->header( 'X-Robots-Tag', 'noindex' );
 		}

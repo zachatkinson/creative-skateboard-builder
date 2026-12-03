@@ -17,7 +17,7 @@
  *   cart item fields      Support\Options;
  *   tables                Support\Tables;
  *   site transients       Support\Options::siteTransients();
- *   REST routes           register_rest_route( 'cbuild/v1' or Options::REST_NAMESPACE, ... );
+ *   REST routes           register_rest_route( 'cbuild/v1' or RestNamespace::NAME, ... );
  *   abilities             wp_register_ability();
  *   WP-CLI commands       WP_CLI::add_command(), and each command's arguments and flags, from the OPTIONS of its
  *                         doc comment, which is what WP-CLI itself reads them from;
@@ -254,6 +254,9 @@ function cbuild_api_source_const( string $file, string $name ): array {
 }
 
 $cbuild_php     = cbuild_api_php_files( $cbuild_root );
+// Options::names() lists an option this release added, whose name is on StoredNames (D-1351): loaded first, as no
+// autoloader runs here.
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\StoredNames' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
 // The classes a theme may style live in their own class from 1.6.0 (D-1094).
 $cbuild_theme = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\ThemeClasses' );
@@ -297,7 +300,7 @@ $cbuild_surface = array(
 	'order_item_keys'   => cbuild_api_list( $cbuild_options, 'orderItemKeys' ),
 	'cart_item_fields'  => cbuild_api_list( $cbuild_options, 'cartItemFields' ),
 	'settings_keys'     => cbuild_api_list( $cbuild_options, 'settingsKeys' ),
-	'rest_routes'       => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|Options::REST_NAMESPACE|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
+	'rest_routes'       => array_map( static fn( string $r ): string => 'cbuild/v1/' . ltrim( $r, '/' ), cbuild_api_matches( $cbuild_php, "/register_rest_route\\(\\s*(?:self::NAMESPACE|RestNamespace::NAME|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" ) ),
 	'rest_error_codes'  => cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*)'(cbuild_[a-z0-9_]+)'/" ),
 	'abilities'         => cbuild_api_abilities( $cbuild_php ),
 	'cli_commands'      => cbuild_api_matches( $cbuild_php, "/WP_CLI::add_command\\(\\s*'([^']+)'/" ),
@@ -408,7 +411,7 @@ if ( is_file( $cbuild_root . '/src/Service/SpecSheet.php' ) ) {
 $cbuild_route_args = array();
 foreach ( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ) as $cbuild_route_file ) {
 	$cbuild_route_class = 'CreativeBranding\\SkateboardBuilder\\Rest\\' . basename( $cbuild_route_file, '.php' );
-	$cbuild_route_paths = cbuild_api_matches( array( $cbuild_route_file ), "/register_rest_route\\(\\s*(?:self::NAMESPACE|Options::REST_NAMESPACE|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" );
+	$cbuild_route_paths = cbuild_api_matches( array( $cbuild_route_file ), "/register_rest_route\\(\\s*(?:self::NAMESPACE|RestNamespace::NAME|'cbuild\\/v1')\\s*,\\s*'([^']+)'/" );
 	if ( array() === $cbuild_route_paths || ! is_file( $cbuild_root . '/vendor/autoload.php' ) || ! method_exists( $cbuild_route_class, 'arguments' ) ) {
 		continue;
 	}

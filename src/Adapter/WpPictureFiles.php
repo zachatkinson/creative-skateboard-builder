@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -179,7 +180,7 @@ final class WpPictureFiles implements PictureFiles {
 	 * @since 1.7.0
 	 */
 	public function failure(): string {
-		$kept = get_option( Options::PICTURE_FAILED, '' );
+		$kept = get_option( StoredNames::PICTURE_FAILED, '' );
 		return is_string( $kept ) ? $kept : '';
 	}
 
@@ -195,10 +196,10 @@ final class WpPictureFiles implements PictureFiles {
 			return;
 		}
 		if ( '' === $reason ) {
-			delete_option( Options::PICTURE_FAILED );
+			delete_option( StoredNames::PICTURE_FAILED );
 			return;
 		}
-		update_option( Options::PICTURE_FAILED, $reason, false );
+		update_option( StoredNames::PICTURE_FAILED, $reason, false );
 	}
 
 	/**

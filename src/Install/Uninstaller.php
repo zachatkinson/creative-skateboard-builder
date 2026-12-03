@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -118,7 +119,7 @@ final class Uninstaller {
 	 */
 	public static function deleteErased(): void {
 		global $wpdb;
-		delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . Options::ERASED, '', true );
+		delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . StoredNames::ERASED, '', true );
 	}
 
 	/**

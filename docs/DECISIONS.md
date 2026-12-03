@@ -12347,8 +12347,8 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
   - **Constants.**
     - `PICTURE_FAILED` and `ERASED` go on `Support\StoredNames`, the option names this release added.
     - `ComposedPictures::HEALTH_FAILED` goes on `Service\PictureHealth`.
-    - `Options::REST_NAMESPACE` is named in `StateRoute`, its one reader.
-    - `Uuids::PATTERN` is named in `SavedBuildForms`, its one reader.
+    - `Options::REST_NAMESPACE` becomes `Rest\RestNamespace::NAME`. Site Health and the builder's page move to it at X-1.
+    - `Uuids::PATTERN` becomes `Support\UuidPattern::PATTERN`. `SavedBuildForms` reads it, and `CompareView` now reads it instead of its own copy of the pattern (S3-15).
     - `ORDER_ASSEMBLY`, `ORDER_TOLD` and `SOURCE_META` stay on `Options`, because only boot-only classes read them.
   - **Admin.**
     - `Labels::labelled` becomes `Admin\UnitLabel::of`.

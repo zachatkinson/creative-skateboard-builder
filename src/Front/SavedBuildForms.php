@@ -10,10 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Port\Uuids;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\UuidPattern;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -144,7 +144,7 @@ final class SavedBuildForms {
 	 */
 	private static function uuid(): string {
 		$uuid = isset( $_POST[ SavedBuildHooks::UUID ] ) && is_string( $_POST[ SavedBuildHooks::UUID ] ) ? sanitize_text_field( wp_unslash( $_POST[ SavedBuildHooks::UUID ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce names the UUID and is checked with it.
-		return 1 === preg_match( Uuids::PATTERN, $uuid ) ? $uuid : '';
+		return 1 === preg_match( UuidPattern::PATTERN, $uuid ) ? $uuid : '';
 	}
 
 	/**

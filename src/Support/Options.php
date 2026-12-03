@@ -55,14 +55,6 @@ final class Options {
 	public const CACHE_GROUP = 'cbuild';
 
 	/**
-	 * The REST API's namespace: the state route's, and every address of it the plugin writes (S3-22). Site Health and
-	 * the builder's page move to it at X-1.
-	 *
-	 * @since 1.7.0
-	 */
-	public const string REST_NAMESPACE = 'cbuild/v1';
-
-	/**
 	 * The plugin's scope in core's preferences (`@wordpress/preferences`), which core keeps in each user's
 	 * `{prefix}persisted_preferences` meta: the admin's saved table views, under `<scope>/<screen>` (D-580).
 	 *
@@ -102,14 +94,6 @@ final class Options {
 	 * @since 0.3.0
 	 */
 	public const SETTINGS = 'cbuild_settings';
-
-	/**
-	 * The user option, on each site, that holds when the customer's saved builds were last erased, in UTC seconds, so
-	 * Undo can refuse a build deleted before (S9-1, D-1105). Forgotten once no copy kept for Undo can predate it.
-	 *
-	 * @since 1.7.0
-	 */
-	public const ERASED = 'cbuild_erased';
 
 	/**
 	 * Settings keys: which attribute feeds which spec, and which source wins where two disagree (D-026).
@@ -347,14 +331,6 @@ final class Options {
 	public const CHECK_FRESH = 'cbuild_check_fresh';
 
 	/**
-	 * Why the last composed picture could not be drawn, one of PictureFiles' reasons, until one is drawn (S12-2,
-	 * D-1108). Not autoloaded; it names no shopper.
-	 *
-	 * @since 1.7.0
-	 */
-	public const PICTURE_FAILED = 'cbuild_picture_failed';
-
-	/**
 	 * Every fixed-name option, per site.
 	 *
 	 * @since 0.1.0
@@ -362,7 +338,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, self::PICTURE_FAILED );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, StoredNames::PICTURE_FAILED );
 	}
 
 	/**
