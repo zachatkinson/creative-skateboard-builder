@@ -12,16 +12,10 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
-use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopperSession;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -50,8 +44,8 @@ final class UndoStoreTest extends TestCase {
 		$this->session = new InMemoryShopperSession();
 		$this->clock   = new FakeClock();
 		$this->store   = new InMemorySavedBuilds();
-		$saved         = new SavedBuilds( $this->store, new BuildState( new InMemoryKits(), new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), $this->clock, new FakeLogger() );
-		$this->undo    = new UndoStore( $this->session, $this->clock, static fn(): SavedBuilds => $saved );
+		$erased        = new ErasedBuilds( $this->store, $this->store, $this->clock );
+		$this->undo    = new UndoStore( $this->session, $this->clock, static fn(): ErasedBuilds => $erased );
 	}
 
 	private static function build( int $user = self::ANA ): SavedBuild {

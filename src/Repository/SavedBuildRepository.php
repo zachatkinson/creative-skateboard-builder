@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Repository;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
+use CreativeBranding\SkateboardBuilder\Port\ErasureMarks;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
@@ -30,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 0.8.0
  */
-final class SavedBuildRepository implements SavedBuildStore {
+final class SavedBuildRepository implements SavedBuildStore, ErasureMarks {
 
 	/**
 	 * Where the picks document keeps the prices (D-254).

@@ -5,11 +5,7 @@
 	"CreativeBranding\\SkateboardBuilder\\Port\\PictureFiles::failed",
 	"CreativeBranding\\SkateboardBuilder\\Port\\PictureFiles::failure",
 	"CreativeBranding\\SkateboardBuilder\\Port\\Reindex::requestRenditionsAfter",
-	"CreativeBranding\\SkateboardBuilder\\Port\\SavedBuildStore::erased",
-	"CreativeBranding\\SkateboardBuilder\\Port\\SavedBuildStore::markErased",
 	"CreativeBranding\\SkateboardBuilder\\Service\\BuildState::isPublic",
 	"CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions::unrenderedAfter",
-	"CreativeBranding\\SkateboardBuilder\\Service\\RateLimit::waitFor",
-	"CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::erase",
-	"CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds::erasedSince"
+	"CreativeBranding\\SkateboardBuilder\\Service\\RateLimit::waitFor"
 ]

@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Install\Activator;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
@@ -118,6 +119,22 @@ final class PrivacyTest extends CartTestCase {
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ben ) );
 		self::assertFalse( call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 )['items_removed'], 'nothing left the second time' );
+	}
+
+	// D-1352: the eraser as 1.6.0's container builds it, without ErasedBuilds, deletes the builds as 1.6.0 did and
+	// notes no erasure; as 1.7.0's builds it, it notes when.
+	public function test_the_eraser_built_as_the_previous_release_builds_it_deletes_the_builds_and_notes_nothing(): void {
+		$this->save( $this->ana, 'Street' );
+		$saved = fn (): SavedBuilds => $this->service( SavedBuilds::class );
+		$old   = new PrivacyHooks( $saved );
+		self::assertTrue( $old->erase( 'shopper+1@example.com' )['items_removed'] );
+		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
+		self::assertFalse( get_user_option( 'cbuild_erased', $this->ana ), 'no erasure noted' );
+		$this->save( $this->ana, 'Park' );
+		$now = new PrivacyHooks( $saved, fn (): ErasedBuilds => $this->service( ErasedBuilds::class ) );
+		self::assertTrue( $now->erase( 'shopper+1@example.com' )['items_removed'] );
+		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
+		self::assertIsNumeric( get_user_option( 'cbuild_erased', $this->ana ), 'the erasure noted for Undo' );
 	}
 
 	/**

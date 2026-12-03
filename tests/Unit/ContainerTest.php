@@ -156,7 +156,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 43, 39, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names (D-1352) aside' );
+		self::assertSame( array( 44, 39, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names and the erasure marks (D-1352) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the

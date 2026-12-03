@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Sites;
@@ -44,9 +45,12 @@ final class PrivacyHooks implements Hookable {
 	 *
 	 * @since 0.8.0
 	 *
-	 * @param Closure(): SavedBuilds $saved The customer's builds, built when a tool or a deletion asks.
+	 * @param Closure(): SavedBuilds         $saved  The customer's builds, built when a tool or a deletion asks.
+	 * @param (Closure(): ErasedBuilds)|null $erased @since 1.7.0. Erases a customer's builds and notes when. Null only
+	 *                                              while a 1.6.0 container builds it, which deletes them as 1.6.0
+	 *                                              did (D-1352).
 	 */
-	public function __construct( private Closure $saved ) {}
+	public function __construct( private Closure $saved, private ?Closure $erased = null ) {}
 
 	/**
 	 * Attach hooks.
@@ -137,7 +141,7 @@ final class PrivacyHooks implements Hookable {
 	 */
 	public function erase( string $email, int $page = 1 ): array {
 		$user    = get_user_by( 'email', $email );
-		$removed = $user instanceof WP_User && $page < 2 && ( $this->saved )()->erase( $user->ID ) > 0;
+		$removed = $user instanceof WP_User && $page < 2 && ( null === $this->erased ? ( $this->saved )()->forget( $user->ID ) : ( $this->erased )()->erase( $user->ID ) ) > 0;
 		return array(
 			'items_removed'  => $removed,
 			'items_retained' => false,

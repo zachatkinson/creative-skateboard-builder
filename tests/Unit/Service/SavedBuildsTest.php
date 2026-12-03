@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
@@ -355,23 +356,23 @@ final class SavedBuildsTest extends TestCase {
 		$this->builds->save( self::BEN, self::KIT, self::COMPLETE, true, 'Ben' );
 		$deleted = $this->clock->now()->getTimestamp();
 		$this->clock->advance( 60 );
-		self::assertSame( 1, $this->builds->erase( self::ANA ) );
+		self::assertSame( 1, ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( self::ANA ) );
 		self::assertSame( array(), $this->builds->of( self::ANA ) );
 		self::assertCount( 1, $this->builds->of( self::BEN ), 'no one else\'s' );
 		$erased = $this->clock->now()->getTimestamp();
 		self::assertSame( $erased, $this->store->erased( self::ANA ) );
 
-		self::assertTrue( $this->builds->erasedSince( self::ANA, $deleted ), 'deleted before the erasure' );
-		self::assertTrue( $this->builds->erasedSince( self::ANA, $erased ), 'in the same second' );
-		self::assertFalse( $this->builds->erasedSince( self::BEN, $deleted ), 'never erased' );
+		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $deleted ), 'deleted before the erasure' );
+		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $erased ), 'in the same second' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::BEN, $deleted ), 'never erased' );
 		self::assertSame( $erased, $this->store->erased( self::ANA ), 'kept while a copy may predate it' );
-		self::assertFalse( $this->builds->erasedSince( self::ANA, $erased + 1 ), 'deleted after it' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $erased + 1 ), 'deleted after it' );
 		self::assertNull( $this->store->erased( self::ANA ), 'and forgotten then' );
 
-		self::assertSame( 0, $this->builds->erase( 0 ), 'no one signed in' );
+		self::assertSame( 0, ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( 0 ), 'no one signed in' );
 		self::assertNull( $this->store->erased( 0 ) );
 		$this->store->markErased( 0, 5 );
-		self::assertFalse( $this->builds->erasedSince( 0, 0 ), 'user 0 owns nothing' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( 0, 0 ), 'user 0 owns nothing' );
 	}
 
 	// The 1.6.0 audit's S7-1 (D-1104): a kit no visitor may see takes no saved build, saved again or new.

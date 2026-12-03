@@ -10,12 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
+use CreativeBranding\SkateboardBuilder\Port\ErasureMarks;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 
 /**
  * The table as a list of rows, by UUID, with each read and change named for its owner as the repository's are.
  */
-final class InMemorySavedBuilds implements SavedBuildStore {
+final class InMemorySavedBuilds implements SavedBuildStore, ErasureMarks {
 
 	/**
 	 * The rows, by UUID.

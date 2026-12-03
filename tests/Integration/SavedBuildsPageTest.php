@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\SaveBuildState;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
@@ -374,7 +375,8 @@ final class SavedBuildsPageTest extends CartTestCase {
 			( new SavedBuildHooks(
 				fn(): SavedBuilds => $this->service( SavedBuilds::class ),
 				fn(): MyBuildsView => $this->service( MyBuildsView::class ),
-				$clock
+				$clock,
+				fn(): ErasedBuilds => $this->service( ErasedBuilds::class )
 			) )->withSession( fn(): \CreativeBranding\SkateboardBuilder\Port\ShopperSession => $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopperSession::class ) )
 		);
 		try {
@@ -393,6 +395,38 @@ final class SavedBuildsPageTest extends CartTestCase {
 			self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 			// The auditor's 1.0.0 should-fix P2: and the copy is out of the session, read past its 15 minutes.
 			self::assertNull( WC()->session->get( 'cbuild_deleted' ), 'the build is not kept past its Undo' );
+		} finally {
+			$this->container()->set( SavedBuildHooks::class, $hooks );
+		}
+	}
+
+	// D-1352: My builds as 1.6.0's container builds it, without ErasedBuilds, deletes a build and offers no Undo, as
+	// 1.6.0 did not.
+	public function test_my_builds_built_as_the_previous_release_builds_it_deletes_and_offers_no_undo(): void {
+		$hooks = $this->service( SavedBuildHooks::class );
+		$this->container()->set(
+			SavedBuildHooks::class,
+			( new SavedBuildHooks(
+				fn(): SavedBuilds => $this->service( SavedBuilds::class ),
+				fn(): MyBuildsView => $this->service( MyBuildsView::class ),
+				new FakeClock()
+			) )->withSession( fn(): \CreativeBranding\SkateboardBuilder\Port\ShopperSession => $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopperSession::class ) )
+		);
+		try {
+			WC()->initialize_session();
+			wp_set_current_user( $this->ana );
+			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Street setup' ) );
+			$build = $this->service( SavedBuilds::class )->of( $this->ana )[0];
+			$this->post(
+				array(
+					SavedBuildHooks::FIELD => SavedBuildHooks::DELETE,
+					SavedBuildHooks::UUID  => $build->uuid,
+					SavedBuildHooks::NONCE => wp_create_nonce( SavedBuildHooks::DELETE . '_' . $build->uuid ),
+				)
+			);
+			self::assertSame( array( 'The build is deleted.' ), self::notices() );
+			self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ), 'gone from the table' );
+			self::assertStringNotContainsString( 'cbuild-my-builds__undo', $this->page(), 'no Undo' );
 		} finally {
 			$this->container()->set( SavedBuildHooks::class, $hooks );
 		}
