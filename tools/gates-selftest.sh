@@ -39,6 +39,9 @@ for fixture in "$fixtures"/*.fixture; do
 			;;
 		*.sh) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/probe.sh" ;;
 		*.spec.ts) mkdir -p "$root/tests/e2e"; cp "$fixture" "$root/tests/e2e/probe.spec.ts" ;;
+		*.ts) mkdir -p "$root/assets/src/admin"; cp "$fixture" "$root/assets/src/admin/probe.ts" ;;
+		*.css) mkdir -p "$root/assets/src/inline"; cp "$fixture" "$root/assets/src/inline/probe.css" ;;
+		*.scss) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.scss" ;;
 		*) cp "$fixture" "$root/src/Support/Probe.php" ;;
 	esac
 	code=0

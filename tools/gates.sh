@@ -30,6 +30,7 @@
 #  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
 #  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252).
 #  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
+#  33. A cast through unknown in the plugin's TypeScript (S5-3).
 # Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -447,6 +448,15 @@ if [ -d tests ]; then
 				echo "Gate 32 skipped: GitHub could not be asked about${unasked}."
 			fi
 		fi
+	fi
+fi
+
+# 33. A cast through unknown in the plugin's TypeScript: a shape the code reads is described in its type, or the
+# state route's schema, so the compiler checks it (the 1.6.0 audit's S5-3). Comments are left out.
+if [ -d assets/src ]; then
+	hits="$(grep -rnE '\bas[[:space:]]+unknown[[:space:]]+as\b' assets/src --include='*.ts' --include='*.tsx' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//)' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 33: a cast through unknown; describe the shape in its type:"; echo "$hits"; status=1
 	fi
 fi
 
