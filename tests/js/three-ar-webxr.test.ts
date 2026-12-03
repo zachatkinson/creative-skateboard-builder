@@ -435,6 +435,16 @@ describe( 'WebXR', () => {
 		} );
 	} );
 
+	// S5-3: the browser's navigator.xr is read as it is, so a page whose browser has none says it failed, as a throw does.
+	it( 'says failed where the browser has no XR, and asks nothing', () => {
+		const { xr, needs, requestSession } = open( { xr: undefined } );
+		expect( xr.press() ).toBe( false );
+		expect( needs.failed ).toHaveBeenCalledExactlyOnceWith(
+			new Error( 'cbuild-ar-xr' )
+		);
+		expect( requestSession ).not.toHaveBeenCalled();
+	} );
+
 	it( 'says a session asked for where the system throws failed, and lets the shopper ask again', () => {
 		const why = new TypeError( 'gone' );
 		const { xr, needs } = open( {
@@ -779,6 +789,23 @@ describe( 'WebXR', () => {
 		expect( made.back ).toHaveBeenCalledTimes( 1 );
 		expect( made.made.xr.enabled ).toBe( false );
 		expect( made.needs.ended ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// S5-11: a throw while the granted session is set up, before three has it, ends the session and says why.
+	it( 'ends the session and says it failed where the board can’t be copied into its room', async () => {
+		const why = new Error( 'no clone' );
+		const shown = board();
+		shown.clone = () => {
+			throw why;
+		};
+		const made = open( { board: () => shown } );
+		made.xr.press();
+		await made.grant();
+		expect( made.session.end ).toHaveBeenCalledTimes( 1 );
+		expect( made.needs.failed ).toHaveBeenCalledWith( why );
+		expect( made.needs.opened ).not.toHaveBeenCalled();
+		expect( made.made.xr.enabled ).toBe( false );
+		expect( made.xr.press() ).toBe( true );
 	} );
 
 	it( 'ends the session and says it failed where the browser gives no hit test', async () => {

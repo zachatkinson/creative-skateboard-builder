@@ -1,5 +1,5 @@
 /**
- * AR's export (M16): one root for Quick Look and WebXR, made from the 3D view's own board (D-900, D-904).
+ * AR's export (M16): makes the one root Quick Look and WebXR share, from the 3D view's own board (D-900, D-904).
  *
  * - **The root:** a copy of the board at rest, turned from the scene's z up to three's y up as the stage turns it,
  *   scaled from millimetres to metres, and lifted by its lowest point, the wheels' bottom or the deck's, so that point
@@ -10,8 +10,8 @@
  *   and a graphic another host refuses never arrives (D-592). So every map the copy meets can be exported, and a part
  *   whose texture was asked for and isn't drawn is already in its colour: the export names its slot in `missing`, for
  *   the line beside the button (D-905, D-912).
- * - **The USDZ:** three's `USDZExporter` with Quick Look's options, 2048-pixel textures so the deck's rendition stays
- *   whole, on a horizontal plane.
+ *
+ * Quick Look's USDZ is written from it in `quicklook.ts`.
  */
 import {
 	Box3,
@@ -22,19 +22,9 @@ import {
 	type MeshStandardMaterial,
 	type Object3D,
 } from 'three';
-import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
+import { asked, bare } from '../materials';
 import type { Slot } from '../scene';
 import { upright } from '../world';
-
-/** The exporter's options (D-905). */
-export const EXPORT = {
-	quickLookCompatible: true,
-	maxTextureSize: 2048,
-	ar: {
-		anchoring: { type: 'plane' },
-		planeAnchoring: { alignment: 'horizontal' },
-	},
-} as const;
 
 /**
  * What the export makes: its root, the slots whose texture was asked for and isn't drawn, and a way to give back what
@@ -52,7 +42,9 @@ export interface Made {
  *
  * @param texture The texture.
  */
-function canvasCopy( texture: DataTexture ): CanvasTexture | null {
+function canvasCopy(
+	texture: DataTexture
+): CanvasTexture< OffscreenCanvas > | null {
 	const { data, width, height } = texture.image as {
 		data: Uint8Array;
 		width: number;
@@ -70,7 +62,7 @@ function canvasCopy( texture: DataTexture ): CanvasTexture | null {
 	const pixels = context.createImageData( width, height );
 	pixels.data.set( data );
 	context.putImageData( pixels, 0, 0 );
-	const copy = new CanvasTexture( canvas as unknown as HTMLCanvasElement );
+	const copy = new CanvasTexture( canvas );
 	copy.colorSpace = texture.colorSpace;
 	copy.wrapS = texture.wrapS;
 	copy.flipY = texture.flipY;
@@ -87,12 +79,7 @@ function exportable(
 	material: MeshStandardMaterial,
 	made: { dispose: () => void }[]
 ): MeshStandardMaterial {
-	// Cloned with its userData set aside: three copies userData through JSON, and the part's texture kept there would
-	// be drawn to a data URL for nothing.
-	const kept = material.userData;
-	material.userData = {};
-	const copy = material.clone();
-	material.userData = kept;
+	const copy = bare( material );
 	made.push( copy );
 	if ( material.map instanceof DataTexture ) {
 		copy.map = canvasCopy( material.map );
@@ -129,7 +116,7 @@ export function missing( board: Object3D ): Slot[] {
 		}
 		// Every part's mesh has one material (parts.ts).
 		const material = object.material as MeshStandardMaterial;
-		if ( material.userData.texture && ! material.map ) {
+		if ( asked( material ) && ! material.map ) {
 			found.add( slotOf( object ) );
 		}
 	} );
@@ -173,17 +160,4 @@ export function exportRoot( board: Object3D ): Made {
 			}
 		},
 	};
-}
-
-/**
- * The USDZ of a root, for Quick Look.
- *
- * @param root The export's root.
- */
-export async function usdz( root: Group ): Promise< ArrayBuffer > {
-	const bytes = await new USDZExporter().parseAsync( root, EXPORT );
-	return bytes.buffer.slice(
-		bytes.byteOffset,
-		bytes.byteOffset + bytes.byteLength
-	) as ArrayBuffer;
 }

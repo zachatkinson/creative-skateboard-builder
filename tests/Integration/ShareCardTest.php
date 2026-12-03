@@ -145,8 +145,8 @@ final class ShareCardTest extends CartTestCase {
 
 		define( 'CBUILD_TEST_OTHER_SEO', '1' );
 		self::assertSame( array(), $this->head( array_map( 'strval', $this->picks() ), $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ), 'another SEO plugin prints its own tags, and the plugin no second set' );
-		self::assertSame( 'other', $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) )->seoPlugin() );
-		self::assertNull( $this->hooks()->seoPlugin(), 'none in this site' );
+		self::assertSame( 'other', ( new \ReflectionMethod( ShareHooks::class, 'seoPlugin' ) )->invoke( $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ) );
+		self::assertNull( ( new \ReflectionMethod( ShareHooks::class, 'seoPlugin' ) )->invoke( $this->hooks() ), 'none in this site' );
 	}
 
 	public function test_a_build_links_page_is_kept_out_of_page_caches_while_its_card_falls_back_and_not_after(): void {
@@ -165,7 +165,7 @@ final class ShareCardTest extends CartTestCase {
 		self::work();
 		$made = $this->hooks();
 		$this->head( $build, $made );
-		self::assertFalse( $made->keptUncached(), 'with its picture, the page caches as any other' );
+		self::assertFalse( ( new \ReflectionMethod( $made, 'keptUncached' ) )->invoke( $made ), 'with its picture, the page caches as any other' );
 		self::assertSame( 0, $sent );
 
 		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
@@ -174,7 +174,7 @@ final class ShareCardTest extends CartTestCase {
 		$falls = $this->hooks();
 		$tags  = $this->head( $build, $falls );
 		self::assertSame( array( (string) wp_get_attachment_url( $this->layer ) ), $tags['og:image'], 'the card falls back' );
-		self::assertTrue( $falls->keptUncached() );
+		self::assertTrue( ( new \ReflectionMethod( $falls, 'keptUncached' ) )->invoke( $falls ) );
 		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
 		self::assertSame( headers_sent() ? 0 : 1, $sent, 'the no-cache headers, where they can still be sent' );
 	}
@@ -195,7 +195,7 @@ final class ShareCardTest extends CartTestCase {
 		);
 		$never = $this->hooks();
 		$this->head( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ), $never );
-		self::assertFalse( $never->keptUncached() );
+		self::assertFalse( ( new \ReflectionMethod( $never, 'keptUncached' ) )->invoke( $never ) );
 		self::assertSame( 0, $sent );
 		self::assertFalse( as_has_scheduled_action( Options::JOB_COMPOSE_PICTURE, null, Options::QUEUE_GROUP ) );
 	}

@@ -128,14 +128,9 @@ export function build(
 	after: Layer[],
 	quiet: boolean
 ): void {
-	if ( ! board ) {
-		return;
-	}
-	const drawn = layersOf( board );
-	for ( const cue of cues( before, after ) ) {
-		const element = drawn[ cue.index ];
+	eachCue( board, before, after, ( element, cue ) => {
 		const layer = after[ cue.index ];
-		if ( element && layer ) {
+		if ( layer ) {
 			play(
 				element,
 				cue.moment,
@@ -143,6 +138,32 @@ export function build(
 				quiet,
 				cue.delay
 			);
+		}
+	} );
+}
+
+/**
+ * Each cue between two boards with the drawn layer it moves, for the moments and the outlines alike (S5-10).
+ *
+ * @param board  The board's element, or none.
+ * @param before Its layers before.
+ * @param after  Its layers now, in the order they are drawn.
+ * @param run    Told each drawn layer a cue moves, and the cue.
+ */
+function eachCue(
+	board: Element | null,
+	before: Layer[],
+	after: Layer[],
+	run: ( element: Element, cue: Cue ) => void
+): void {
+	if ( ! board ) {
+		return;
+	}
+	const drawn = layersOf( board );
+	for ( const cue of cues( before, after ) ) {
+		const element = drawn[ cue.index ];
+		if ( element ) {
+			run( element, cue );
 		}
 	}
 }
@@ -187,14 +208,9 @@ export function outline(
 	after: Layer[],
 	quiet: boolean
 ): void {
-	if ( ! board ) {
-		return;
-	}
-	const drawn = layersOf( board );
-	for ( const cue of cues( before, after ) ) {
-		const layer = drawn[ cue.index ];
-		if ( ! layer || 'function' !== typeof layer.animate ) {
-			continue;
+	eachCue( board, before, after, ( layer ) => {
+		if ( 'function' !== typeof layer.animate ) {
+			return;
 		}
 		if ( ! quiet ) {
 			play(
@@ -207,7 +223,7 @@ export function outline(
 				'none',
 				'::after'
 			);
-			continue;
+			return;
 		}
 		window.clearTimeout( held.get( layer ) );
 		layer.setAttribute( 'data-outlined', '' );
@@ -230,7 +246,7 @@ export function outline(
 				);
 			}, TIMES.outline - FADE )
 		);
-	}
+	} );
 }
 
 /**

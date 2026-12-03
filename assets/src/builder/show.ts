@@ -7,12 +7,13 @@ import { crossOver, moments, priced, removes } from './moments';
 import { measured } from './boxes';
 import { cut } from './cut';
 import type { Move } from './navigate';
-import { forgetFold } from './press-undo';
+import { forgetUndo } from './press-undo';
 import { root } from './root';
 import { say } from './say';
 import type { Config, Shown, State } from './shape';
 import { steady } from './steady';
 import { forgetSide, sided } from './turn';
+import { tell } from './tell';
 
 /**
  * Tell the page the builder has drawn a view (#143, D-376): `cbuild:rendered`, bubbling, with the kit and the step as
@@ -22,14 +23,13 @@ import { forgetSide, sided } from './turn';
  * @param view    The view drawn.
  */
 export function rendered( builder: Element | null, view: Shown ): void {
-	builder?.dispatchEvent(
-		new CustomEvent( 'cbuild:rendered', {
-			bubbles: true,
-			detail: {
-				kit: view.kit,
-				step: true === view.isReview ? 'review' : view.step.slot,
-			},
-		} )
+	tell(
+		'cbuild:rendered',
+		{
+			kit: view.kit,
+			step: true === view.isReview ? 'review' : view.step.slot,
+		},
+		builder
 	);
 }
 
@@ -85,7 +85,7 @@ export function show(
 	const was = photos( before, shown );
 	// A deck drawn at its press, and a fold made at it, are the view's to confirm or put back from now (D-357).
 	forgetSwap();
-	forgetFold();
+	forgetUndo();
 	const change = changing(
 		state,
 		config,

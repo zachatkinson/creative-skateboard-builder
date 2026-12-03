@@ -805,6 +805,19 @@ describe( 'See it at real size', () => {
 			// Said inside the dialog, as showModal() makes everything outside it inert (the review's A4).
 			expect( state.ar.copied ).toBe( 'Link copied.' );
 			expect( state.status ).toBe( '' );
+			// S9-11: pressed again, the dialog's status is emptied and says it again on the next frame.
+			const frames: FrameRequestCallback[] = [];
+			const frame = vi
+				.spyOn( window, 'requestAnimationFrame' )
+				.mockImplementation( ( run ) => frames.push( run ) );
+			await actions.arCopy();
+			expect(
+				state.ar.copied,
+				'emptied, so the region hears a change'
+			).toBe( '' );
+			frames.forEach( ( run ) => run( 0 ) );
+			expect( state.ar.copied ).toBe( 'Link copied.' );
+			frame.mockRestore();
 			written.mockRejectedValue( new Error( 'refused' ) );
 			const field = document.querySelector< HTMLInputElement >(
 				'.cbuild-3d__qr-link'
@@ -1078,6 +1091,30 @@ describe( 'See it at real size', () => {
 			// Told once the builder has gone, it throws nothing.
 			reset();
 			expect( () => xrNeeds().denied() ).not.toThrow();
+		} );
+
+		// S9-11: a polite region says nothing when its words are set to what it holds, so the camera declined a
+		// second time empties it and says the words again on the next frame.
+		it( 'says to allow the camera again where the shopper declines it a second time', async () => {
+			const frames: FrameRequestCallback[] = [];
+			const frame = vi
+				.spyOn( window, 'requestAnimationFrame' )
+				.mockImplementation( ( run ) => frames.push( run ) );
+			page();
+			await actions.three();
+			await settle();
+			xrNeeds().denied();
+			const words =
+				'Allow this site to use the camera to see the board at real size, then try again.';
+			expect( state.status ).toBe( words );
+			xrNeeds().denied();
+			expect(
+				state.status,
+				'emptied, so the region hears a change'
+			).toBe( '' );
+			frames.forEach( ( run ) => run( 0 ) );
+			expect( state.status ).toBe( words );
+			frame.mockRestore();
 		} );
 
 		it( 'gives the focus back to the button when the session ends', async () => {

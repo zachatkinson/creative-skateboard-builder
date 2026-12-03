@@ -4,14 +4,10 @@
  * scene's are compiled before the lighting goes on, so no frame stops to compile them.
  */
 import type { PerspectiveCamera, Scene as World, Texture } from 'three';
-import type { Drawing, Needs } from './needs';
+import { windowOf, type Drawing, type Needs, type Staging } from './needs';
 
 /** What the lighting tells the stage, and asks of it. */
-export interface Lit {
-	/** Whether the stage has closed. */
-	closed: () => boolean;
-	/** Ask for a frame. */
-	invalidate: () => void;
+export interface Lit extends Staging {
 	/** Close the stage, and say why. */
 	fail: ( why: unknown ) => void;
 }
@@ -33,7 +29,7 @@ export function lighting(
 	camera: PerspectiveCamera,
 	stage: Lit
 ): { light: () => void; close: () => void } {
-	const view = renderer.domElement.ownerDocument.defaultView ?? window;
+	const view = windowOf( renderer.domElement );
 	let lit: { texture: Texture; dispose: () => void } | null = null;
 	let waiting = 0;
 	let idle = false;

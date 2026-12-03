@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShelfView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShowMore;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -50,7 +50,7 @@ final class ShelfCountWordsTest extends IntegrationTestCase {
 	}
 
 	public function test_the_old_lists_show_more_counts_through_n(): void {
-		$more = ShelfView::more(
+		$more = ShowMore::more(
 			array(
 				'matching' => 25,
 				'more'     => 48,
@@ -62,7 +62,7 @@ final class ShelfCountWordsTest extends IntegrationTestCase {
 	}
 
 	public function test_the_shelfs_show_more_counts_through_n(): void {
-		$more = ShelfView::page(
+		$more = ShowMore::page(
 			array(
 				'matching' => 44,
 				'more'     => 30,

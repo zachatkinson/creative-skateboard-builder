@@ -48,7 +48,7 @@ final class ReviewView {
 	 */
 	public static function review( State $state, array $answer, BuildLink $link, callable $url, array $steps, array $counted, array $lines, callable $label, array $summary, array $swaps = array() ): array {
 		return array(
-			'heading'   => __( 'Check your build', 'creative-skateboard-builder' ),
+			'heading'   => self::heading(),
 			'items'     => ReviewRows::rows( $state, $answer, $link, $url, $steps, $counted, $lines, $label, $swaps ),
 			// Under the parts, for a rider who wants risers when nothing asks for them (spec: The review, D-246).
 			'addRisers' => array(
@@ -61,7 +61,7 @@ final class ReviewView {
 
 	/**
 	 * All said before Add to cart (spec: Review and add to cart), in the summary's own words: assembly with its lead
-	 * time, the arrival, the total and the returns notice. A kit that never assembles says nothing of assembly at the
+	 * time, the arrival, the total and, for a build the shop will assemble, the returns notice. A kit that never assembles says nothing of assembly at the
 	 * review: no line, no fee, no notice (B6, D-651). The summary asked the kit's rule (#204).
 	 *
 	 * @param array<string, mixed> $answer  The state's answer.
@@ -70,11 +70,14 @@ final class ReviewView {
 	 */
 	private static function before( array $answer, array $summary ): array {
 		$texts = Cast::map( $answer['texts'] ?? null );
-		$lead  = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null ) ? Cast::str( $texts['lead_time'] ?? null ) : '';
+		// The lead time and the returns notice are about an assembled build alone: said where the build will be
+		// assembled, the shopper's choice or the kit's Always, as the order's snapshot keeps them (D-1288).
+		$on   = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
+		$lead = $on ? Cast::str( $texts['lead_time'] ?? null ) : '';
 		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
 		$lead   = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
 		$said   = Cast::bool( $summary['hasAssembly'] ?? null );
-		$notice = $said ? Cast::str( $texts['returns_notice'] ?? null ) : '';
+		$notice = $on ? Cast::str( $texts['returns_notice'] ?? null ) : '';
 		return array(
 			'assembly'    => Cast::str( $summary['assembly'] ?? null ),
 			'hasAssembly' => $said,
@@ -103,8 +106,8 @@ final class ReviewView {
 	 */
 	private static function cart( State $state, array $answer, BuildLink $link, callable $url, array $counted, array $summary ): array {
 		$on        = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
-		$picks     = array_merge( FormFields::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ), array( self::field( BuildLink::PARAM . '[assembly]', $on ? '1' : '0' ) ) );
-		$fields    = array_merge( array( self::field( 'add-to-cart', (string) $state->id ) ), $picks );
+		$picks     = array_merge( FormFields::fields( BuildLink::PARAM . '[picks]', $counted, array(), $state->kit->slots->keys() ), array( FormFields::pair( BuildLink::PARAM . '[assembly]', $on ? '1' : '0' ) ) );
+		$fields    = array_merge( array( FormFields::pair( 'add-to-cart', (string) $state->id ) ), $picks );
 		$replacing = '' !== $link->replace;
 		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : StateAnswer::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
 		$ready     = Cast::bool( $answer['ready'] ?? null );
@@ -112,8 +115,8 @@ final class ReviewView {
 			'ready'      => $ready,
 			'action'     => $url( $link ),
 			// From Edit build: the add takes the place of the build in the cart it came from (D-157).
-			'fields'     => $replacing ? array_merge( $fields, array( self::field( BuildLink::PARAM . '[replace]', $link->replace ) ) ) : $fields,
-			'saveFields' => array_merge( array( self::field( SavedBuildHooks::KIT, (string) $state->id ) ), $picks ),
+			'fields'     => $replacing ? array_merge( $fields, array( FormFields::pair( BuildLink::PARAM . '[replace]', $link->replace ) ) ) : $fields,
+			'saveFields' => array_merge( array( FormFields::pair( SavedBuildHooks::KIT, (string) $state->id ) ), $picks ),
 			// From Edit build the add takes the place of the build in the cart, and says so (spec: Review and add to
 			// cart, "Saving there replaces the build"; Cowork's review, should-fix 7).
 			// From 1.5.0 a plugin words Add to cart through `cbuild_kit_text`'s `add_to_cart`; Save changes keeps its words,
@@ -167,7 +170,7 @@ final class ReviewView {
 	 * @param string $total The build's total, as the shop writes money.
 	 * @return array{action: string, title: string, price: string}
 	 */
-	public static function banner( string $add, int $kit, string $total ): array {
+	private static function banner( string $add, int $kit, string $total ): array {
 		$plain = static fn( string $text ): string => html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		return array(
 			'action' => $plain( $add ),
@@ -177,16 +180,9 @@ final class ReviewView {
 	}
 
 	/**
-	 * A field of the form.
-	 *
-	 * @param string $name  Its name.
-	 * @param string $value Its value.
-	 * @return array{name: string, value: string}
+	 * The review's heading, which the page's heading says too while the review is shown.
 	 */
-	private static function field( string $name, string $value ): array {
-		return array(
-			'name'  => $name,
-			'value' => $value,
-		);
+	public static function heading(): string {
+		return __( 'Check your build', 'creative-skateboard-builder' );
 	}
 }

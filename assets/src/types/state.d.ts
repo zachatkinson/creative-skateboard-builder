@@ -741,7 +741,12 @@ export interface CbuildState {
 			 * The answer's `currency`, as it is.
 			 */
 			currency: {
-				[k: string]: unknown;
+				code: string;
+				symbol: string;
+				decimals: number;
+				decimal_separator: string;
+				thousand_separator: string;
+				format: string;
 			};
 		};
 		/**

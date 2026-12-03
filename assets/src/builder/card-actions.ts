@@ -2,14 +2,16 @@
  * A part's card in the store: a pointer resting on a deck's card fetches its board image, and a pick is marked,
  * foretold and asked at once (D-308).
  */
+import { getElement } from '@wordpress/interactivity';
 import { chosen, foretell } from './pick-mark';
 import { swap } from './board-swap';
 import { cut } from './cut';
-import { fetchBoard, pointedAt } from './board-image';
+import { fetchBoard, preloadOf } from './board-image';
 import { fields } from './forms';
 import { narrows, nav, picks } from './nav';
 import { root } from './root';
 import { state } from './store-state';
+import { tell } from './tell';
 
 /**
  * How long, in ms, a pointer rests on a deck's card before its board's image is fetched: one passing over the shelf
@@ -35,7 +37,12 @@ export const cardActions = {
 	 */
 	point( event: PointerEvent ): void {
 		window.clearTimeout( resting );
-		const preload = pointedAt( state );
+		const preload = preloadOf(
+			state.view,
+			getElement().ref?.querySelector< HTMLInputElement >(
+				'input[type=radio]'
+			)?.value
+		);
 		if ( 'pointerdown' === event.type ) {
 			pressed = performance.now();
 			fetchBoard( preload );
@@ -67,16 +74,11 @@ export const cardActions = {
 		root?.setAttribute( 'data-picked', '' );
 		swap( state.view, input.value );
 		state.missing = '';
-		root?.dispatchEvent(
-			new CustomEvent( 'cbuild:pick', {
-				bubbles: true,
-				detail: {
-					kit: state.view.kit,
-					slot: state.view.step.slot,
-					part: Number( input.value ),
-				},
-			} )
-		);
+		tell( 'cbuild:pick', {
+			kit: state.view.kit,
+			slot: state.view.step.slot,
+			part: Number( input.value ),
+		} );
 		picks();
 		// A press, a tap or a click is one pick, asked at once; the arrows wait for the last (D-308).
 		const byPress = performance.now() - pressed < PRESSED;

@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Front\SaveBuildState;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -473,9 +474,9 @@ final class SavedBuildsPageTest extends CartTestCase {
 
 		// Opened: the page's Save build updates it, for her alone.
 		$_GET[ MyBuildsView::PARAM ] = $uuid;
-		self::assertSame( $uuid, $this->service( BuilderPage::class )->account()['saved'] );
+		self::assertSame( $uuid, ( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of()['saved'] );
 		wp_set_current_user( $this->ben );
-		self::assertSame( '', $this->service( BuilderPage::class )->account()['saved'], 'another customer\'s page ignores it' );
+		self::assertSame( '', ( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of()['saved'], 'another customer\'s page ignores it' );
 		wp_set_current_user( 0 );
 		self::assertSame(
 			array(
@@ -484,7 +485,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 				'nonce'    => '',
 				'saved'    => '',
 			),
-			$this->service( BuilderPage::class )->account(),
+			( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of(),
 			'nothing of a customer\'s on a page a cache may keep'
 		);
 
@@ -597,7 +598,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 	 */
 	public function test_a_signed_in_builder_page_holding_a_nonce_is_kept_out_of_page_caches(): void {
 		wp_set_current_user( $this->ana );
-		self::assertNotSame( '', $this->service( BuilderPage::class )->account()['nonce'] );
+		self::assertNotSame( '', ( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of()['nonce'] );
 		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && true === constant( 'DONOTCACHEPAGE' ) );
 	}
 

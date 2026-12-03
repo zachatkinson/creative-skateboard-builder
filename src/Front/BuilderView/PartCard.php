@@ -1,6 +1,6 @@
 <?php
 /**
- * A part's card on a step's shelf (S14-1, D-1142).
+ * A part's card on a step's shelf (S14-1, D-1144).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\CardWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -35,8 +35,7 @@ final readonly class PartCard {
 	 *
 	 * @param State                                      $state   The build's state, on the step.
 	 * @param array<string, int>                         $counted The picks as the total counts them.
-	 * @param array{fits: string, recommended: string}   $against What the step's parts were checked against, as labels.
-	 * @param array{0: string, 1: string}                $asked   The width asked on the deck step, as its argument and its button say it, or empty.
+	 * @param CardFit                                    $fit     What a card says of its stock and fit, on this step.
 	 * @param array<int, string>                         $builds  The ready builds' names, by their places among the kit's.
 	 * @param array<string, list<array<string, string>>> $swaps   Each slot's smart swaps' controls (#135).
 	 * @param bool                                       $picking Whether the cards say which ready builds pick them.
@@ -45,8 +44,7 @@ final readonly class PartCard {
 	private function __construct(
 		private State $state,
 		private array $counted,
-		private array $against,
-		private array $asked,
+		private CardFit $fit,
 		private array $builds,
 		private array $swaps,
 		private bool $picking,
@@ -64,13 +62,6 @@ final readonly class PartCard {
 	 * @param array<string, list<array<string, string>>> $swaps Each slot's smart swaps' controls (#135).
 	 */
 	public static function for( State $state, array $answer, array $counted, array $about, array $swaps ): self {
-		$slot  = $state->step;
-		$width = SlotKey::DECK === $slot ? '' : self::deckWidth( $answer );
-		// What the step's parts were checked against, as a fitting part's two labels.
-		$against = self::against( Cast::strings( Cast::map( $about[ $slot ] ?? null )['against'] ?? null ), $width, static fn( string $key ): string => Cast::str( Cast::map( $about[ $key ] ?? null )['label'] ?? $key ) );
-		// The width asked, for a picked deck its look is not made in, whose card says so (#81).
-		$shelf = Cast::map( $answer['shelf'] ?? null );
-		$asked = array( ShelfView::shown( $shelf ), ShelfView::shown( $shelf, 'text' ) );
 		// The ready builds' names, by their places among the kit's, for a card a ready build picks (#137, D-392).
 		$builds = array();
 		foreach ( Cast::items( $answer['presets'] ?? null ) as $preset ) {
@@ -79,7 +70,7 @@ final readonly class PartCard {
 		}
 		// The kit's switches for the cards' picks and ratings, and a plugin's answer, asked once a step (D-409). A rating
 		// comes only while WooCommerce's star ratings are on, which the card asks itself (D-392).
-		return new self( $state, $counted, $against, $asked, $builds, $swaps, Shown::picks( $state->id, $state->kit->settings ), Shown::ratings( $state->id, $state->kit->settings ) );
+		return new self( $state, $counted, CardFit::for( $state, $answer, $about ), $builds, $swaps, Shown::picks( $state->id, $state->kit->settings ), Shown::ratings( $state->id, $state->kit->settings ) );
 	}
 
 	/**
@@ -129,11 +120,11 @@ final readonly class PartCard {
 			'hasDelta' => '' !== $change,
 			'also'     => $also,
 			'hasAlso'  => '' !== $also,
-		) + $this->fitting( $option, $card, $checked, $size ) + $this->said( $option, $card ) + array(
-			'classes' => PartClasses::classes( $this->state->id, $slot, $id, $fit, $available, $checked ),
+		) + $this->fit->of( $option, $card, $checked, $size ) + $this->said( $option, $card ) + array(
+			'classes' => self::classes( $this->state->id, $slot, $id, $fit, $available, $checked ),
 			// From 1.1.0: the board's image, fetched as the shopper points at a deck's card (D-308).
-			'preload' => BoardPicture::preload( $board ),
-		) + ( BoardPicture::drawn( $board ) ?? array( 'drawn' => false ) + CardImage::image( $card['image'] ?? null ) );
+			'preload' => DeckThumbnail::preload( $board ),
+		) + ( DeckThumbnail::drawn( $board ) ?? array( 'drawn' => false ) + AnswerImage::image( $card['image'] ?? null ) );
 	}
 
 	/**
@@ -192,7 +183,7 @@ final readonly class PartCard {
 				$others[] = $text;
 			}
 		}
-		return array() === $others && array() !== $look ? Words::only( $size ) : Words::also( $others );
+		return array() === $others && array() !== $look ? CardWords::only( $size ) : CardWords::also( $others );
 	}
 
 	/**
@@ -238,45 +229,6 @@ final readonly class PartCard {
 	}
 
 	/**
-	 * The card's stock and fit: its label, its notes, and whether the step recommends it.
-	 *
-	 * @param array<string, mixed> $option  The part, as the answer offers it.
-	 * @param array<string, mixed> $card    The part's card, as the answer has it.
-	 * @param bool                 $checked Whether the card is the step's pick.
-	 * @param string               $size    The part's size, as a person reads it.
-	 * @return array<string, mixed>
-	 */
-	private function fitting( array $option, array $card, bool $checked, string $size ): array {
-		$fit   = Cast::str( $option['fit'] ?? null );
-		$notes = array();
-		$short = '';
-		foreach ( Cast::items( $option['messages'] ?? null ) as $message ) {
-			$message = Cast::map( $message );
-			$short   = '' === $short ? Cast::str( $message['short'] ?? null ) : $short;
-			// A spec the owner left out and the rule assumed is the owner's to fix, and the catalogue check says so. A card
-			// that fits keeps quiet about it; one that warns or is blocked says it, since it may be the reason.
-			if ( 'fits' === $fit && 'fits' === Cast::str( $message['severity'] ?? null ) ) {
-				continue;
-			}
-			$notes[] = array( 'text' => Cast::str( $message['text'] ?? null ) );
-		}
-		if ( $checked && '' !== $this->asked[0] && SlotKey::DECK === $this->state->step && Cast::str( Cast::map( $option['size'] ?? null )['value'] ?? null ) !== $this->asked[0] ) {
-			/* translators: 1: the picked deck's width, such as 8.25″. 2: the width asked, such as 8.5″. */
-			$notes[] = array( 'text' => sprintf( __( 'Picked in %1$s. Not made in %2$s.', 'creative-skateboard-builder' ), $size, $this->asked[1] ) );
-		}
-		return array(
-			'stock'         => Cast::str( $card['stock'] ?? null ),
-			'stockClass'    => 'cbuild-card__stock cbuild-card__stock--' . sanitize_html_class( Cast::str( $card['stock_class'] ?? null ) ),
-			// A warning with a short label of its own says it on the card, as "Needs ⅛″ risers with your trucks".
-			'fit'           => 'warn' === $fit && '' !== $short ? $short : self::fit( $fit, $this->against['fits'] ),
-			'fitClass'      => 'cbuild-card__fit cbuild-card__fit--' . sanitize_html_class( $fit ),
-			'notes'         => $notes,
-			'recommended'   => Cast::bool( $option['recommended'] ?? null ),
-			'recommendedAs' => $this->against['recommended'],
-		);
-	}
-
-	/**
 	 * Which ready builds pick the part, and its rating, each said on the card where it has one and the kit shows it
 	 * (#137, D-392, D-409).
 	 *
@@ -292,7 +244,7 @@ final readonly class PartCard {
 				$picks[] = $named;
 			}
 		}
-		$pickedFor = Words::pickedFor( $picks );
+		$pickedFor = CardWords::pickedFor( $picks );
 		$rating    = $this->rates && isset( $card['rating'] ) ? Cast::map( $card['rating'] ) : array();
 		$rated     = Cast::str( $rating['text'] ?? null );
 		return array(
@@ -300,76 +252,29 @@ final readonly class PartCard {
 			'hasPickedFor' => '' !== $pickedFor,
 			// A star and the short score are seen; the sentence is said (D-393).
 			'rated'        => $rated,
-			'score'        => '' === $rated ? '' : Words::score( Cast::float( $rating['average'] ?? null ), Cast::int( $rating['count'] ?? null ) ),
+			'score'        => '' === $rated ? '' : CardWords::score( Cast::float( $rating['average'] ?? null ), Cast::int( $rating['count'] ?? null ) ),
 			'hasRating'    => '' !== $rated,
 		);
 	}
 
 	/**
-	 * The width of the deck the build counts, as a person reads it, or an empty string. The picture holds each part
-	 * the total counts, with its size.
+	 * A card's classes, as another plugin would have them.
 	 *
-	 * @param array<string, mixed> $answer The state's answer.
+	 * @param int    $kit       The kit product's ID.
+	 * @param string $slot      The slot's key.
+	 * @param int    $part      The part's ID.
+	 * @param string $fit       The option's fit.
+	 * @param bool   $available Whether the shop can supply it.
+	 * @param bool   $checked   Whether the build counts it.
 	 */
-	private static function deckWidth( array $answer ): string {
-		$sizes = array();
-		foreach ( Cast::items( Cast::map( $answer['picture'] ?? null )['items'] ?? null ) as $item ) {
-			$item                                        = Cast::map( $item );
-			$sizes[ Cast::str( $item['slot'] ?? null ) ] = Cast::str( $item['size'] ?? null );
+	private static function classes( int $kit, string $slot, int $part, string $fit, bool $available, bool $checked ): string {
+		$classes = array( 'cbuild-card', 'cbuild-card--' . sanitize_html_class( $fit ) );
+		if ( ! $available ) {
+			$classes[] = 'cbuild-card--sold-out';
 		}
-		return $sizes[ SlotKey::DECK ] ?? '';
-	}
-
-	/**
-	 * What a step's parts were checked against, as a fitting part's labels: the deck by its width, "Fits your 8.25″
-	 * deck", and other slots by their labels inside a sentence, "Fits your trucks and risers". Each case is a sentence
-	 * of its own, so a translation can give each its own determiner (Cowork's review of 0.9.0, #65). Where the parts
-	 * were checked against nothing picked before them, no fit label and plain "Recommended" (Cowork's review,
-	 * should-fix 5; spec: A step, P9).
-	 *
-	 * @param list<string>             $slots The slots' keys.
-	 * @param string                   $width The deck's width, or empty.
-	 * @param callable(string): string $label A slot's label.
-	 * @return array{fits: string, recommended: string}
-	 */
-	private static function against( array $slots, string $width, callable $label ): array {
-		if ( array( SlotKey::DECK ) === $slots && '' !== $width ) {
-			return array(
-				/* translators: %s: a deck's width, such as 8.25″. */
-				'fits'        => sprintf( __( 'Fits your %s deck', 'creative-skateboard-builder' ), $width ),
-				/* translators: %s: a deck's width, such as 8.25″. */
-				'recommended' => sprintf( __( 'Recommended for your %s deck', 'creative-skateboard-builder' ), $width ),
-			);
+		if ( $checked ) {
+			$classes[] = 'cbuild-card--chosen';
 		}
-		if ( array() === $slots ) {
-			return array(
-				'fits'        => '',
-				'recommended' => __( 'Recommended', 'creative-skateboard-builder' ),
-			);
-		}
-		$parts = Words::joined( array_map( static fn( string $slot ): string => Words::inSentence( $label( $slot ) ), $slots ) );
-		return array(
-			/* translators: %s: the parts picked before, such as "trucks and risers". */
-			'fits'        => sprintf( __( 'Fits your %s', 'creative-skateboard-builder' ), $parts ),
-			/* translators: %s: the parts picked before, such as "trucks and risers". */
-			'recommended' => sprintf( __( 'Recommended for your %s', 'creative-skateboard-builder' ), $parts ),
-		);
-	}
-
-	/**
-	 * A card's fit label (spec: A step). A part that fits says what it was checked against, and nothing where it was
-	 * checked against nothing; one that warns or is blocked says so shortly, and its notes say why.
-	 *
-	 * @param string $fit     The option's fit: `fits`, `warn` or `block`.
-	 * @param string $against A fitting part's label ("Fits your 8.25″ deck"), or empty.
-	 */
-	private static function fit( string $fit, string $against ): string {
-		if ( 'warn' === $fit ) {
-			return __( 'Fits, with a note', 'creative-skateboard-builder' );
-		}
-		if ( 'block' === $fit ) {
-			return __( 'Does not fit', 'creative-skateboard-builder' );
-		}
-		return $against;
+		return PartClasses::flagged( $classes, $kit, $slot, $part );
 	}
 }

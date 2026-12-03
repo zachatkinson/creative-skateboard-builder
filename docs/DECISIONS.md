@@ -73,6 +73,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-086 · The product screen's script is built TypeScript](#d-086--the-product-screens-script-is-built-typescript--2026-11-10)
 - [D-296 · Each piece of the builder is an Interactivity region of its own, and the root none](#d-296--each-piece-of-the-builder-is-an-interactivity-region-of-its-own-and-the-root-none--2026-11-20)
 - [D-302 · The store asks the state route for its view alone](#d-302--the-store-asks-the-state-route-for-its-view-alone--2026-11-23)
+- [D-1146 · What the plugin prints inline is built from assets/src/inline/ to a PHP file that returns it](#d-1146--what-the-plugin-prints-inline-is-built-from-assetssrcinline-to-a-php-file-that-returns-it--2026-12-02)
 
 ### Fit rules and pricing in the domain
 
@@ -328,6 +329,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-510 · On a phone the bar's buttons stay beside the total, Next's words breaking inside it](#d-510--on-a-phone-the-bars-buttons-stay-beside-the-total-nexts-words-breaking-inside-it--2026-11-26)
 - [D-512 · Next's press shows what its answer will: the deck step's width line goes, and the first step's bar takes the next step's Back](#d-512--nexts-press-shows-what-its-answer-will-the-deck-steps-width-line-goes-and-the-first-steps-bar-takes-the-next-steps-back--2026-11-26)
 - [D-521 · The turn's buttons hold their place from the first paint, so the board keeps its size as the store starts](#d-521--the-turns-buttons-hold-their-place-from-the-first-paint-so-the-board-keeps-its-size-as-the-store-starts--2026-11-27)
+- [D-1386 · What covers the page's edges is measured in clearance.ts; bar.ts fits the bar into the theme](#d-1386--what-covers-the-pages-edges-is-measured-in-clearancets-barts-fits-the-bar-into-the-theme--2026-12-02)
+- [D-1387 · A deck card's board image is found by one preloadOf()](#d-1387--a-deck-cards-board-image-is-found-by-one-preloadof--2026-12-02)
+- [D-1388 · steady.ts keeps the shopper's control in place, summarise() and steadyPress() with it](#d-1388--steadyts-keeps-the-shoppers-control-in-place-summarise-and-steadypress-with-it--2026-12-02)
+- [D-1389 · press-undo.ts's names say undo](#d-1389--press-undotss-names-say-undo--2026-12-02)
+- [D-1390 · The builder's cbuild events are dispatched by one tell()](#d-1390--the-builders-cbuild-events-are-dispatched-by-one-tell--2026-12-02)
+- [D-1391 · Copying a link is copy-actions.ts's own](#d-1391--copying-a-link-is-copy-actionstss-own--2026-12-02)
+- [D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing](#d-1392--the-state-routes-protocol-is-route-clienttss-the-navigator-keeps-the-timing--2026-12-02)
 
 ### Accessibility
 
@@ -440,6 +448,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-518 · The 3D view's Side place: level with the deck's edge, turned 17 degrees toward the nose](#d-518--the-3d-views-side-place-level-with-the-decks-edge-turned-17-degrees-toward-the-nose--2026-11-26)
 - [D-520 · Every Yoast test runs wherever Yoast's tests run, from one filter](#d-520--every-yoast-test-runs-wherever-yoasts-tests-run-from-one-filter--2026-11-27)
 - [D-530 · The 3D view's places are held to their framing by the pixels a shopper sees](#d-530--the-3d-views-places-are-held-to-their-framing-by-the-pixels-a-shopper-sees--2026-11-27)
+- [D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera](#d-1381--the-3d-stage-puts-itself-together-frames-schedules-its-drawing-and-the-director-fits-its-camera--2026-12-02)
+- [D-1382 · The 3D parts' surfaces are materials.ts's, and the texture asked for a part is read by name](#d-1382--the-3d-parts-surfaces-are-materialstss-and-the-texture-asked-for-a-part-is-read-by-name--2026-12-02)
+- [D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ](#d-1383--quick-looks-usdz-is-written-in-quicklookts-named-for-the-usdz--2026-12-02)
+- [D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone](#d-1384--the-3d-canvass-input-gates-are-inputtss-stepsts-is-the-cameras-steps-alone--2026-12-02)
+- [D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup](#d-1385--the-3d-stages-pieces-share-one-callback-base-one-progress-and-one-window-lookup--2026-12-02)
 
 ### Cart, checkout and orders
 
@@ -788,6 +801,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1060 · Infection leaves out the Cart and Checkout blocks' integration, which only loads with WooCommerce](#d-1060--infection-leaves-out-the-cart-and-checkout-blocks-integration-which-only-loads-with-woocommerce--2026-12-01)
 - [D-1061 · The Build tab is a class a card, with its save and its wording apart](#d-1061--the-build-tab-is-a-class-a-card-with-its-save-and-its-wording-apart--2026-12-01)
 - [D-1142 · BuilderView is split by piece into src/Front/BuilderView/, a job each](#d-1142--builderview-is-split-by-piece-into-srcfrontbuilderview-a-job-each--2026-12-02)
+- [D-1144 · ShelfView and PartCard are split until each piece has one job](#d-1144--shelfview-and-partcard-are-split-until-each-piece-has-one-job--2026-12-02)
+- [D-1145 · Words is split by seam into Front\\Words\\, a job each, with its old methods kept as delegates](#d-1145--words-is-split-by-seam-into-frontwords-a-job-each-with-its-old-methods-kept-as-delegates--2026-12-02)
 - [D-1062 · Gate 27 holds a class to 600 lines and a method to 60, with the ones over listed to shrink](#d-1062--gate-27-holds-a-class-to-600-lines-and-a-method-to-60-with-the-ones-over-listed-to-shrink--2026-12-01)
 - [D-1063 · The admin styling research's Should items 1 to 4, as built](#d-1063--the-admin-styling-researchs-should-items-1-to-4-as-built--2026-12-01)
 - [D-1064 · The admin styling research's Could items 1 to 3 are not built in M16](#d-1064--the-admin-styling-researchs-could-items-1-to-3-are-not-built-in-m16--2026-12-01)
@@ -911,6 +926,21 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1252 · Gate 31 holds SECURITY.md's citations to the tree, not only its line numbers](#d-1252--gate-31-holds-securitymds-citations-to-the-tree-not-only-its-line-numbers--2026-12-02)
 - [D-1253 · Gate 32 refuses a quarantine whose issue is not open](#d-1253--gate-32-refuses-a-quarantine-whose-issue-is-not-open--2026-12-02)
 - [D-1271 · The update's check pins only the methods the previous release calls from outside each class](#d-1271--the-updates-check-pins-only-the-methods-the-previous-release-calls-from-outside-each-class--2026-12-02)
+- [D-1281 · A deck's small image is DeckThumbnail's, and the board's picture keeps the stage's board](#d-1281--a-decks-small-image-is-deckthumbnails-and-the-boards-picture-keeps-the-stages-board--2026-12-02)
+- [D-1282 · What changed is put in words by ChangedWords, and one class says which panel the page shows](#d-1282--what-changed-is-put-in-words-by-changedwords-and-one-class-says-which-panel-the-page-shows--2026-12-02)
+- [D-1283 · A search's words live with the search, and two pieces are named for what they do](#d-1283--a-searchs-words-live-with-the-search-and-two-pieces-are-named-for-what-they-do--2026-12-02)
+- [D-1284 · Where a kit's page sends a visitor is KitRedirect's, and the block's wrapper is BlockWrapper's](#d-1284--where-a-kits-page-sends-a-visitor-is-kitredirects-and-the-blocks-wrapper-is-blockwrappers--2026-12-02)
+- [D-1285 · Save build's state is SaveBuildState's, and the request's build is read by BuildLink](#d-1285--save-builds-state-is-savebuildstates-and-the-requests-build-is-read-by-buildlink--2026-12-02)
+- [D-1286 · The rail makes the page's heading and title, and the address says whether the build is at its start](#d-1286--the-rail-makes-the-pages-heading-and-title-and-the-address-says-whether-the-build-is-at-its-start--2026-12-02)
+- [D-1287 · A problem's words, a form's field and a Back link are each made once](#d-1287--a-problems-words-a-forms-field-and-a-back-link-are-each-made-once--2026-12-02)
+- [D-1288 · The review shows the returns notice only for a build the shop will assemble](#d-1288--the-review-shows-the-returns-notice-only-for-a-build-the-shop-will-assemble--2026-12-02)
+- [D-1289 · AR's share link is its own module, and the 3D view and AR fail through one sequence](#d-1289--ars-share-link-is-its-own-module-and-the-3d-view-and-ar-fail-through-one-sequence--2026-12-02)
+- [D-1290 · The stage's title names its region and is no heading, so the h1 is the page's first heading](#d-1290--the-stages-title-names-its-region-and-is-no-heading-so-the-h1-is-the-pages-first-heading--2026-12-03)
+- [D-1291 · The builder's stylesheet decides each value once, and its gutters follow the builder's direction](#d-1291--the-builders-stylesheet-decides-each-value-once-and-its-gutters-follow-the-builders-direction--2026-12-03)
+- [D-1292 · The builder's TypeScript minors: the count's shape, the kit search, the type names and the last casts](#d-1292--the-builders-typescript-minors-the-counts-shape-the-kit-search-the-type-names-and-the-last-casts--2026-12-03)
+- [D-1293 · Two sentences are joined by a translatable pattern, ListWords::sentences()](#d-1293--two-sentences-are-joined-by-a-translatable-pattern-listwordssentences--2026-12-03)
+- [D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry](#d-1294--the-3d-views-off-page-canvases-are-offscreencanvas-so-gate-14-can-read-its-entry--2026-12-03)
+- [D-1295 · One range pattern and one pair of price words (S3-19, S3-20)](#d-1295--one-range-pattern-and-one-pair-of-price-words-s3-19-s3-20--2026-12-03)
 - [D-1411 · The lane self-test's TERM case checks the sleep it started, by its PID](#d-1411--the-lane-self-tests-term-case-checks-the-sleep-it-started-by-its-pid--2026-12-02)
 - [D-1412 · A TERM that comes before lane.sh has noted its command's PID is held and acted on, so no command outlives its lane](#d-1412--a-term-that-comes-before-lanesh-has-noted-its-commands-pid-is-held-and-acted-on-so-no-command-outlives-its-lane--2026-12-02)
 - [D-1474 · Every milestone audit reads the whole codebase, for the release and for cohesion, beside the diff](#d-1474--every-milestone-audit-reads-the-whole-codebase-for-the-release-and-for-cohesion-beside-the-diff--2026-12-03)
@@ -11321,7 +11351,7 @@ Each plugin keeps its own policy on a noindex page's canonical, as D-147 kept Yo
 - `ReviewView`: the review before the cart. `ReviewRows`: its rows, a slot each. `SummaryView`: the build's summary, with the total's one line the review and the bar both say. `ThreeSwitches`: what the kit offers of the 3D view. `SwapsView`: the smart swaps. `ChangesView`: the one panel that says which picks a change, or the time since a build was saved, has left behind. `BarView`: the phone's bar.
 - `PartClasses`: what another plugin adds to a part's classes, read by every piece.
 
-Logic written twice is written once: the change panel's shape and its closest-fit words (`ChangesView::panel()`, `::closest()`, `::reason()`), "Total: %s" (`SummaryView::total()`), "Back: %s" (`StepWords::back()`), the width the shelf has selected (`ShelfView::shown()`), Show more's shape for the list and the shelf (`ShelfView::button()`), a tile's fields (`FormFields::flat()`), Sort's orders (read from `ShelfAsk::SORTS`, S3-17), and `BoardPicture`'s sources, layer keys and frame. The step's and the review's form IDs move to `FormFields`, so `BarView` no longer reads `BuilderView`, which calls it; nothing outside the plugin named them. `BuilderView` keeps `guide()`, `atStart()`, `changedWords()` and `reopened()` as `@api` delegates, as the previous release's container keeps every public method it has (D-208). Every line `BuilderView` had in `tools/size-allowed.txt` leaves it.
+Logic written twice is written once: the change panel's shape and its closest-fit words (`ChangesView::panel()`, `::closest()`, `::reason()`), "Total: %s" (`SummaryView::total()`), "Back: %s" (`StepWords::back()`), the width the shelf has selected (`ShelfView::shown()`), Show more's shape for the list and the shelf (`ShelfView::button()`), a tile's fields (`FormFields::flat()`), Sort's orders (read from `ShelfAsk::SORTS`, S3-17), and `BoardPicture`'s sources, layer keys and frame. The step's and the review's form IDs move to `FormFields`, so `BarView` no longer reads `BuilderView`, which calls it; nothing outside the plugin named them. `BuilderView` keeps `guide()`, `atStart()`, `changedWords()` and `reopened()` as `@api` delegates, as the previous release's container keeps every public method it has (D-208). Every line `BuilderView` had in `tools/size-allowed.txt` leaves it. Corrected by D-1144: `ShelfView` and `PartCard` are split further, and `ShelfView::shown()` and `::button()` are `WidthQuestion::shown()` and `ShowMore::button()`.
 
 **Tests.** The unit and integration suites unchanged in what they assert, but for the tests that reach a private method by reflection, which name its new class, and sixteen served builder pages (the fixture's builder, drawer, shelf, widths and 3D pages, at each step and with each kind of build) compared byte for byte, nonces aside, after each step.
 
@@ -11334,6 +11364,58 @@ Logic written twice is written once: the change panel's shape and its closest-fi
 **Decision.** A part with no name has a sentence of its own for each reason: "%s: the part chosen is no longer in the shop.", "%s: the part chosen is sold out." (the msgid `Words::problem()` already says) and "%s: the part chosen no longer fits.", in `ChangesView::unnamed()`; "a part" leaves the plugin. S3-11 is met in `ChangesView`, not in `Words`: the split of `BuilderView` (D-1142) put both paths into the one panel, whose `reason()` and `closest()` each path now calls, so the sentences have one home already. They are the change panel's words and no other piece says them, while `Words` is the class L1-10 cuts down by seam; a home there would grow the class the plan shrinks and make the panel reach across for its own sentences.
 
 **Tests.** `BuilderViewTest::test_a_changed_part_with_no_name_is_said_by_a_sentence_of_its_own` for each reason, and the reopened build's test with the new words.
+
+**Status:** Accepted.
+
+### D-1144 · ShelfView and PartCard are split until each piece has one job · 2026-12-02
+
+**Context.** D-1142 left `ShelfView` at 465 lines and `PartCard` at 375. Zach, 2 December: a class is done when its one responsibility is said in one sentence with no "and", not when it is under 600 lines. `ShelfView` held the old list's filters, Show more for the list and the shelf, the deck's width question with its guide, the chips with their N more and the phone's Filters button, and the shelf's search, Sort and fold. `PartCard` held, beside the card, what the card says of its fit: the labels of what the step was checked against, the deck's width the build counts, the fit label and the notes.
+
+**Decision.** Each is a piece of its own in `Front\BuilderView`, its methods moved as they were:
+
+- `FiltersView`: the old list's filters, a group of buttons for each brand and size its parts have.
+- `ShowMore`: Show more, the button that lists the next page of a step's parts or looks, with how many are shown; its `button()` is the one shape for the list and the shelf.
+- `WidthQuestion`: the deck step's width question, with its guide by shoe size; `shown()` is the width the shelf has selected, read by the cards, the search and the step.
+- `ChipsView`: the shelf's chips, a group a facet, with the brand row's N more and the phone's Filters button.
+- `ShelfView`: the shelf's tools in a step's form, as many as its offered looks call for; it puts the width question, search, the chips, Sort and the fold together, with search's hint and Sort's options.
+- `CardFit`: what a part's card says of its fit, made once a step by `CardFit::for()`; `PartCard` holds one and is left with the card itself.
+
+Nothing outside the plugin named these: they are new in 1.7.0.
+
+**Tests.** The unit suite unchanged, `ShelfCountWordsTest` naming `ShowMore`, and 44 served builder pages (four fixture kits, each at its start, the deck step with and without a width, a search, Show more, the next steps, Sort, the review and the grip step) compared byte for byte, nonces aside, before and after.
+
+**Status:** Accepted.
+
+### D-1145 · Words is split by seam into Front\\Words\\, a job each, with its old methods kept as delegates · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-8: `Front\Words` was 779 lines, over gate 27's 600 only through `tools/size-allowed.txt` (D-1062), and its `finding()` 87 lines, over 60. M17's L1-10 asks for it by seam. Zach, 2 December: a class is done when its one job is said in one sentence with no "and" (D-1144). The previous release's container builds `Words` and checks each public method it had (`PreviousContainerTest`, D-208), and the admin, the cart, Site Health, privacy and the state route, in other lanes' files, call `Words::` until X-1.
+
+**Decision.** The words move as they were into `Front\Words\`, a final class a job:
+
+- `FindingWords`: what the fit rules found, as words: a finding's sentence, a card's short label, the risers step's reason and how many parts a reason hides. `finding()` hands each finding to a method for the part it is about (`trucks()`, `wheels()`, `bolts()`, `bearings()`, `grip()`), each under 60 lines.
+- `RefusalWords`: why a build or a pick cannot go on (`refusal()`, `problem()`, `named()`).
+- `PriceWords`: what a part does to the total (`delta()`, `change()`).
+- `CardWords`: the lines a part's card says beside its fit and its price (`also()`, `only()`, `pickedFor()`, `rating()`, `score()`).
+- `SwapWords`: a smart swap's words (`swap()`, `swapped()`).
+- `ListWords`: several values said together, as the page's language joins them (`either()`, `joined()`).
+- `NameWords`: how a part, a slot or a build is named (`boxed()`, `branded()`, `complete()`, `built()`, `inSentence()`).
+- `GuideWords`: the guided start's words (`style()`, `wheelsFor()`, `tier()`, `tierLine()`).
+
+`Words` keeps its own job, a length or a range of them as a person reads it (`measure()`, `span()`). Every method that moved keeps a delegate in `Words` that says nothing of its own, marked `@api` for the previous release's container; the builder's view calls the pieces. `Words` and `Words::finding` leave `tools/size-allowed.txt`. The plan's seams are kept where each held one job; its `RatingWords` was three (ratings, names and lists) and its `ChangeWords` two (the total and a card's lines), so they are split the same way. `Admin\Labels` is still read for a finding's values (S3-14 is not part of L1-10).
+
+**Tests.** The unit and integration suites unchanged in what they assert, naming the class each method is in now; `tests/Support/no-mbstring.php` answers `function_exists()` in the new namespace too, so `NameWords::inSentence()` is still read without mbstring. `PreviousContainerTest` passes with the delegates.
+
+**Status:** Accepted.
+
+### D-1146 · What the plugin prints inline is built from assets/src/inline/ to a PHP file that returns it · 2026-12-02
+
+**Context.** The 1.6.0 audit's S3-10: `StartButton.php` held about 2 kB of script in PHP strings, the start button's match to Add to cart and its jQuery that follows a variation, outside ESLint, tsc, Vitest and StrykerJS; S6-28 and S3-23 name eleven `STYLES` constants outside Stylelint. M17's L1-15 asks for one build step that lanes 2 and 3 use for the stylesheets. The page must still get them inline, with no file to ask for (D-377), and the match script must hold no "<": a block theme's texturizer takes a "<" and a later ">" in a script for a tag and mangles what follows.
+
+**Decision.** Sources live in `assets/src/inline/`: a script as TypeScript whose one export is the empty `export {};` its tests import it by, which the build drops and past which it refuses any import or export, and a stylesheet as CSS. A webpack plugin in the scripts' configuration, `tools/inline-assets.cjs`, writes each to `build/inline/<file>.php`, a file behind the direct-access guard that returns the text as one line: TypeScript's `transpileModule()` takes the types and comments out and changes nothing else, and the build wraps the line in a function called at once, so a script's names stay its own on the page as they are its module's in its tests and the code that runs is the code tested (gate 27's TypeScript half then reads each function on its own), and a script with a "<" once built fails the build; a stylesheet loses its comments and the spaces a browser does not need. `Support\Inline::text()` returns a file's text by a constant naming it, read with `require` so the opcode cache keeps it (gate 5 bars `file_get_contents()` in `src/`), and an empty string where the build has not written it, as a page with no script. `Support\Inline` is in `src/Support` because the admin's and the order screens' stylesheets, lanes 2 and 3, read it too; it is a new file, no lane's. The start button is the first user: `start-match.ts`, `start-follow.ts` and `start.css`, with Vitest cases for each and for the step; the stylesheet builds to the rules the PHP constant held, byte for byte.
+
+**Consequence.** `--cbuild-start-words` and `--cbuild-start-ink`, which the match script has set since 1.3.0, are now in TypeScript the API's scan reads, so HOOKS.md lists them from 1.7.0.
+
+**Why.** One build step keeps the inline code under the same checks as the rest at no cost on the page, and a PHP file needs no read of a file at run time.
 
 **Status:** Accepted.
 
@@ -12745,6 +12827,8 @@ Over the 73 mapped modules, the median pick is 80 tests (331 by spec) and the me
 
 **Tests.** `tests/js/browser-map.test.ts`: the declarations counted, a describe, a step and a comment left out; a spec that grew named, one the same or gone not. `tools/focused-selftest.sh`: a new test in a spec the map names by title runs the spec whole. With the comparison turned round, that case printed its `-g`.
 
+**Made again, 3 December.** From run 47043805092 on `m17-map` (lane 1's b7f5ef24), 1,002 records, with `declared`. Partner 1's new modules are mapped, not whole: `three/frames.ts`, `three/materials.ts` and `three/input.ts` pick `3d` and `ar` whole and 2 tests of `board-view` (81 tests a project with smoke's 5, of the builder set's 436); `route-client.ts` picks 149, by title in `builder`, `3d`, `guide` and `board-view` with `shelf` whole; `tell.ts`, which every step's events go through, reaches most of each spec and picks 426. `share-link.ts` picks 9 tests of `ar`. `three/needs.ts` is mapped now, so 10 modules run whole. The median pick is 81 tests. One desktop test failed in the run on its layout timing ("moves nothing as the pictures load"); its record was written.
+
 **Status:** Accepted.
 
 ### D-1251 · The dev toolchain's advisories are fixed by bounded overrides, with wp-env held · 2026-12-02
@@ -12809,15 +12893,332 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 
 **Status:** Accepted.
 
-### D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them · 2026-12-02
+### D-1281 · A deck's small image is DeckThumbnail's, and the board's picture keeps the stage's board · 2026-12-02
 
-**Context.** Every lane met "Internal error: DCD cache file not found for hash … Please clear the PHPStan result cache" from `composer analyse` and from Infection's static-analysis step, and cleared `tmp/cache/phpstan*` by hand. The two configs already have separate tmpDirs (`tmp/cache/phpstan`, `tmp/cache/phpstan-domain`), so they were not sharing a cache. The cause is in shipmonk/dead-code-detector 1.4.2. With `cache.offloadCollectorData` at its default, true, each file's collected usages are written to `<tmpDir>/dcd/<hash>.dat` and the result cache keeps only the hash (`Cache/UsageCacheStorage.php:46-73`). After every analysis `DeadCodeRule::processNode()` calls `gc()` (`Rule/DeadCodeRule.php:207`), which deletes each file that run did not read (`UsageCacheStorage.php:113-148`). Infection checks each domain mutant with `phpstan-domain.neon`, `--tmp-file` and `--instead-of`. That run saves no result cache, but it still runs the rule, so its `gc()` deletes the unmutated class's usages file while the saved result cache still names it. The next analysis then stops. An editor running PHPStan the same way does it to `phpstan.neon`.
+**Context.** The cohesion review (W5-0, W5-1) found BoardPicture doing two jobs (C-2): the board's layers for the stage, and a deck's small image on a card or review row. `board()` also kept a `$fixed` height that only the bar's board used, and the bar stopped drawing a board with S6-3 (C-8). Some helpers were public but only their own class called them.
 
-**Decision.** Both configs set `shipmonkDeadCode.cache.offloadCollectorData: false`, the detector's own switch. The usages stay inside PHPStan's result cache, which a run with `--tmp-file` never writes, so no file is left for `gc()` to delete. The caches are not wiped on any run. A warm domain analysis took 2.2 s with the setting against 2.9 s before. The domain's result cache grows from 1.7 MB to 2.5 MB; src's is 13 MB with it. `tools/dcd-cache-selftest.sh` runs each config as a lane does, in a tmpDir of its own: analysed, then a mutant of `ReadyBuilds` with one more constant read analysed with `--tmp-file` and `--instead-of`, then analysed again. `composer gates` runs its `phpstan-domain.neon` case (about 5 s), the path Infection takes in every lane. The `phpstan.neon` case analyses all of `src/` three times (about 35 s), so it runs only when the script is called with no argument.
+**Decision.** `DeckThumbnail` takes `CARD_DECK`, `preload()` and `drawn()`. `ImageSources::sets()` reads an image's srcsets by type for both classes. `BoardPicture` keeps the stage's board and top. Its `board()` loses `$fixed`, `sizes()` gives only the picture's `sizes`, and `sheet`, `placed`, `address`, `url` and `decimal` become private. Helpers called only inside their own class become private too: `RailView::place`, `StatusLine::said`, `ShelfView::hint`, `ChipsView::rest`, `ReviewView::banner` and `StepWords::question`. Tests reach them through `ReflectionMethod`.
 
-**Why:** the fix belongs where the files are lost, and the detector names this setting for it. Wiping the cache would slow every lane's analysis, and a separate tmpDir for Infection would still let concurrent mutant runs collect each other's files.
+**Why.** One job per class, by Zach's rule of 2 December. None of these classes was in 1.6.0, so the change needs no deprecation.
 
-**Tests.** Red, both configs at `offloadCollectorData: true`: `bash tools/dcd-cache-selftest.sh` printed "FAIL: phpstan-domain.neon: the analysis after a mutant's lost the dead-code detector's cache (D-1443)", and the same for `phpstan.neon`, exit 1. Green with the setting: "ok" for both, "every case holds."
+**Status:** Accepted.
+
+### D-1282 · What changed is put in words by ChangedWords, and one class says which panel the page shows · 2026-12-02
+
+**Context.** The cohesion review's C-6 found ChangesView doing two jobs. It built the change panel, and it also wrote what changed in words for "Your build has changed" and My builds' compare. C-11 found the page's three flags (step, change panel, review) set in two places: `BuilderView::shows()`, and by hand in `ChangesView::reopened()`.
+
+**Decision.** `ChangedWords` takes `of()` (formerly `changedWords()`), `reason()`, `unnamed()` and `closest()`. ChangesView keeps the panel. `ShownPanel::of()` sets the three flags for both places. `BuilderView::changedWords()`, which 1.6.0 calls, stays as a delegate to `ChangedWords::of()`.
+
+**Why.** One job per class, and one place that decides which of the three the page shows, so the flags cannot disagree.
+
+**Status:** Accepted.
+
+### D-1283 · A search's words live with the search, and two pieces are named for what they do · 2026-12-02
+
+**Context.** The cohesion review's C-3 found StepWords holding a search's words as well as a step's: `noMatch()` (what a search that finds nothing says) and `searchLabel()` (the search box's name). Their only callers were SearchFound and ShelfView. C-12 found two names that said less than their classes do. SearchFound builds the empty-search message, not what was found. CardImage reads any image from the answer for the picture, the presets and the review rows, not only for a card.
+
+**Decision.** `noMatch()` moves into SearchFound, now named `EmptySearch`, as a private method. `searchLabel()` moves into ShelfView as a private method. `CardImage` is renamed `AnswerImage`. StepWords keeps a step's question, its empty reasons, what is missing, and Back. D-1142's list of pieces stands as written, and this entry updates it.
+
+**Why.** Each class holds the words of what it builds, and each name says what the class does. None of these classes was in 1.6.0.
+
+**Status:** Accepted.
+
+### D-1284 · Where a kit's page sends a visitor is KitRedirect's, and the block's wrapper is BlockWrapper's · 2026-12-02
+
+**Context.** The cohesion review's C-81 found PageHooks doing more than hook. It decided where a visitor on a kit's page is sent: it read `$_GET` and `QUERY_STRING` and merged CarriedArgs. It also merged the block wrapper's attributes into the builder's root through the HTML API. C-82 found the same two lines, `is_singular( 'product' )` and then `place->kit( get_queried_object_id() )`, four times in the class.
+
+**Decision.** `KitRedirect::of( $kit )` decides where the visitor goes and reads the request. PageHooks makes one with its address, which is null in a copy an earlier release's container built, so D-208 holds. `BlockWrapper::wrap()` puts the block's classes and style on the root. One private `ownKit()` answers which kit's own page this is. PageHooks' constructor and `withAddress()` stay as 1.6.0's container calls them. The address fallback in other lanes' files waits for the lead.
+
+**Why.** A hook class only hooks, and each rule has one owner.
+
+**Status:** Accepted.
+
+### D-1285 · Save build's state is SaveBuildState's, and the request's build is read by BuildLink · 2026-12-02
+
+**Context.** The cohesion review's C-83 found BuilderPage doing two jobs besides rendering. It worked out Save build's state: the user, the nonce, `DONOTCACHEPAGE`, and the saved build in the address checked against its owner. It also read the build in the request for PageHooks and ShareHooks.
+
+**Decision.** `SaveBuildState::of()` works out Save build's state, from the page's SavedBuilds, which is null in a container that predates them (D-208). `BuildLink::requested()` and `BuildLink::sent()` read the request. 1.6.0's hooks call `BuilderPage::requested()` and `::sent()`, so both stay as one-line delegates until the update check's fixture is 1.7.0's, as C-9 and C-85 leave `BuilderView`'s four and `BuildLink::isClean()`.
+
+**Why.** The renderer renders, and the address's reading lives with the address.
+
+**Status:** Accepted.
+
+### D-1286 · The rail makes the page's heading and title, and the address says whether the build is at its start · 2026-12-02
+
+**Context.** The cohesion review's C-4 found the page's heading and title made in two places. RailView made the title ("Step 2 of 7: Trucks") under the key `heading`, and `BuilderView::titled()` turned it into the shown heading and added "Error: ". "Check your build" was also written twice, in BuilderView and in ReviewView. C-7 found `PresetsView::atStart()` answering a question about the address, not about presets: is the build at its start, with no picks and no preset?
+
+**Decision.** `RailView::titled()` makes the heading, the count and the title, and the rail's key is now `title`. `ReviewView::heading()` writes "Check your build" once. `BuildLink::atStart( State )` answers whether the build is at its start. `BuilderView::atStart()`, which 1.6.0 calls, delegates to it.
+
+**Why.** Each rule has one owner.
+
+**Status:** Accepted.
+
+### D-1287 · A problem's words, a form's field and a Back link are each made once · 2026-12-02
+
+**Context.** The cohesion review's C-13 found four small repeats in BuilderView's pieces:
+
+- the loop that turns a part's messages into reasons, in ChangesView and HiddenParts;
+- "name a problem by its code, else by its message", in ErrorsView and PresetsView;
+- the form's name-and-value field, in ReviewView and FormFields;
+- the Back link to a step, in StepView and BarView.
+
+**Decision.** `ProblemText::reasons()` and `ProblemText::of()` take the first two. `FormFields::pair()` makes a field, and FormFields' own build fields go through it. `StepView::backTo()` makes a Back link to a step, and both the step's Back and the bar's Back use it, the bar's for the last step and for the step ahead.
+
+**Why.** One of each, so the words and the fields cannot drift apart.
+
+**Status:** Accepted.
+
+### D-1288 · The review shows the returns notice only for a build the shop will assemble · 2026-12-02
+
+**Context.** A kit's `returns_notice` is for "an assembled complete can't be returned". Its admin help, at Settings/Terms.php:154 and BuildTab/Assembly.php:169, says it is "Shown at the review to a shopper who chooses assembly". But `ReviewView::before()` showed it whenever the review spoke of assembly at all, which is every kit that doesn't say Never. So a shopper who left assembly off still saw it. The lead found this by checking the plugin against the owner's answers.
+
+**Decision.** The review shows the notice only for a build that will be assembled: the shopper chose assembly, or the kit says Always. The answer's `total.assembly` gives that, from `Kit::assembled()` and so `AssemblyChoice::decides()`. The lead time already reads it, and the order's snapshot keeps the notice by the same flag (`$build->assembly`, OrderBuilds.php:135). The review asks that one rule, not a second copy. The unit test that pinned the notice for a shopper with assembly off is corrected to the owner's intent.
+
+**Why.** The notice is about returning an assembled board, and the owner's help text says who sees it.
+
+**Status:** Accepted.
+
+### D-1289 · AR's share link is its own module, and the 3D view and AR fail through one sequence · 2026-12-02
+
+**Context.** Partner 1's TypeScript cohesion work skipped four findings in lane 1's files:
+
+- C-23: ar-view.ts ran AR's session and also made the build's share link. qr-dialog.ts imported ar-view for that link, so `pressAr()` had to take the dialog opener as a parameter to avoid an import cycle.
+- C-29: `realised()` and `resetAr()` were exported, but only their own file calls them.
+- C-30's tail: `cbuild:ar` and `cbuild:3d-failed` built their own CustomEvent.
+- C-31: three-view's `fell()` and ar-view's `unrealised()` ran the same failure sequence.
+
+**Decision.** `share-link.ts` holds `shareable()`. qr-dialog imports it, and ar-view imports both, so `pressAr( state )` opens the dialog itself. `realised()` and `resetAr()` are module-private. Both events go through `tell()`, each with its full `cbuild:` name as a literal for the API check. `failure.ts`'s `fail( state, failure )` runs the shared sequence in order: read whether focus was inside, fall, say it, tell the page, and send focus back where the view says. `failed()` and `focusIn()` become private to failure.ts.
+
+**Why.** One job per module, and one failure sequence for both views.
+
+**Status:** Accepted.
+
+### D-1290 · The stage's title names its region and is no heading, so the h1 is the page's first heading · 2026-12-03
+
+**Context.** S9-12 (the 1.6.0 audit): `templates/builder/builder.php` put the stage, with the picture's h3 "Your board", before the panel's head, which holds the page's h1 where the builder holds it. A screen reader met "Your board" as the page's first heading, before the product's name, against WCAG 1.3.2 (meaningful sequence) and 2.4.6 (headings and labels).
+
+**Decision.** First (53bc4c4c) the head moved out of the panel to be the layout's first piece, in a grid row of its own over the panel on a desktop. The first full browser run over it failed #131's four card counts on chromium-desktop (`builder.spec.ts:11680`, `:11716`, kadence and twentytwentyfive: "whole wheels cards in a screen", expected at least 6, received 4): the head's row came out of the panel's height, where before it scrolled away with the step. So that move is reverted: the head is back at the top of the panel's body, and the desktop's geometry and the visual baseline are as before 53bc4c4c. The cause is settled instead. The stage's title was never a section heading: nothing under it is headed by it (the QR dialog's own h3 heads the dialog alone), and it only named the figure. It stays an `h3` for its look, which each theme styles, with `role="none"`, so it is no heading to assistive tech; the stage is a `<section aria-labelledby="cbuild-picture-heading">`, a region named "Your board", and the figure keeps the same name. The h1 is the page's first heading, the board is reached from the landmarks, and the markup's, focus and reading order are unchanged.
+
+**Why.** Moving the head cost the panel the room #131 holds it to, and putting the panel before the stage would split the focus order from the visual order on a desktop (WCAG 2.4.3). A title that names a region does its job without a heading, and an `h3` with `role="none"` (allowed on h1 to h6 by ARIA in HTML) keeps the theme's look, where a `<p>` would not.
+
+**Tests.** `BuilderPageTest::test_the_builders_h1_is_its_first_heading_and_the_stage_is_a_named_region`: the first heading not marked none, outside a dialog, is the h1, and the stage is a section named "Your board". `builder.spec.ts` "turns with Underside and Top…": a region named "Your board", and no heading of that name. #131's counts, axe on every state, and the moment-cart desktop baseline restored from before 53bc4c4c, not remade.
+
+**Status:** Accepted.
+
+### D-1291 · The builder's stylesheet decides each value once, and its gutters follow the builder's direction · 2026-12-03
+
+**Context.** The 1.6.0 audit's stylesheet minors in `assets/src/builder/style.scss` (L1-18). S6-8: the page's gutter expression five times, the panel's `(100% - 40rem) / 2` three times, and the board's height twice. S10-11: the gutter mapped the inline start to the theme's left padding in either direction, though WordPress's root padding is physical. S6-10: a dead focus rule for More, and the chips' ring band 4 px against everyone else's 6 px. S6-11: a selector no template prints and an orphan comment. S6-12: the visually-hidden block three times. S6-13: `0.55`, `44px`, `4px`, a duration fallback and the AR overlay's `#fff` written beside the properties that hold them, and the chosen card's selector pair written five times.
+
+**Decision.**
+
+- **Public, on `.cbuild`:** `--cbuild-focus-ring` (6px), `--cbuild-dim` (0.55), `--cbuild-measure` (40rem), `--cbuild-gutter-start` and `--cbuild-gutter-end`, each in docs/HOOKS.md from 1.7.0. Every `--cbuild-*` the stylesheet defines is public API (`tools/api-surface.php`), and each is a value a theme can sensibly want to set.
+- **The gutters** are worked out once from the theme's root padding, and `.cbuild:dir(rtl)` swaps them, so the start takes the right padding right to left. `:dir()` follows the builder's own direction, not only the page's.
+- **Source-only repeats** are Sass: `$panel-inset` for the panel's padding and the two insets that line up with it, `$chosen` for the chosen card's selector pair, and `%cbuild-hidden`, extended by the three hidden pieces. The skip link keeps its own rule: it is hidden only until focused, and has no `position` or `white-space` of its own to share.
+- **The board's height** is one `--cbuild-board-size`, set on the board and on the outline shown before a deck is picked. The outline keeps `1 / 4`: the verifier found no ratio exists before a deck (S6-8's second scenario refuted).
+- **The layer's ring** is `calc(var(--cbuild-radius) / 2)`, 4 px as before at the default radius. The overlay's words are white once, on the overlay; the tip inherits it. White stays a literal: it is paired with the overlay's own dark plate, not a theme colour.
+- **Deleted:** `.cbuild .cbuild-chips__more:focus-visible`, which the doubled ring always outweighed, `.cbuild-step__legend` and the orphan comment.
+
+**Why.** Each value decided once. A theme with uneven root padding now gets the right side in either direction. The other rules render as they did, except that the chips' band is 6 px, as on every control (WCAG 2.4.7 and 2.4.11, D-229).
+
+**Tests.** `builder.spec.ts`'s "keeps a theme's left and right padding on their own sides, in either direction": red in the rtl project before the swap (`48px 20px`), green in every project after. Stylelint, `npm run budget` (8.5 kB of the styles' 10 kB) and the browser set at /verify.
+
+**Status:** Accepted.
+
+### D-1292 · The builder's TypeScript minors: the count's shape, the kit search, the type names and the last casts · 2026-12-03
+
+**Context.** The 1.6.0 audit's TypeScript minors in the builder (L1-19), and S5-3's last casts. S5-13: the counting total's frames were written by the plugin's own formatter, which applies none of WooCommerce's price filters, so a shop that trims zeros counted "$118.00 … $119.97" and landed on "$120". S5-12: the block's kit search listed every product, and its `title` attribute had no control. S5-14: two generated interfaces were both `CbuildSettings`, and eight of the ten type files are imported by no script. S5-8: the usual maple is written in the stylesheet and in the 3D view. S5-3: five `as unknown as` casts were left in `assets/src/builder`.
+
+**Decision.**
+
+- **S5-13: the count runs only where it lands in its own shape.** `count()` compares what its frames would write for the new total with the server's own string, and changes the total at once where they differ. No route change: the server's string is the test, so any filter or currency plugin that changes the shape turns the count off, and the rest keep it.
+- **S5-12: the Store API's products route with `type=cbuild_kit`,** the search WooCommerce's own product pickers use, published products only. `/wp/v2/product` can't filter by product type: WooCommerce registers `product_type` as a private taxonomy with no REST field (`includes/class-wc-post-types.php:66-81`, WooCommerce 11.3.1), and the Store API lists the type in its `type` argument from `wc_get_product_types()` (`src/StoreApi/Routes/V1/Products.php:247-253`). A `ToggleControl` sets `title`: "Show the kit's name as the page's heading".
+- **S5-14:** the kit document's schema is titled `cbuild_kit_settings`, so its type is `CbuildKitSettings`, and `tests/js/generated-types.test.ts` holds each document's interface name apart. The eight unread type files stay generated: `npm run types` makes one from each schema in `schema/`, so a script that comes to read a stored document (the admin's, or another plugin's) has its type, and CI's check that the tree is unchanged keeps each in step with its schema.
+- **S5-8:** the z-up turn was already one `upright()` (`three/world.ts`), used by the stage and AR's export. The maple stays written twice, as the stylesheet's fallback and as `COLOURS.maple`: docs/HOOKS.md lets a theme set `--cbuild-maple` on `.cbuild` or above it, and a default set on `.cbuild` would hide one set above. A test in `three-materials.test.ts` ties the two.
+- **S5-3:** `view.money.currency` is described in `schema/state.json` with the answer's own `currency`'s six fields, written out rather than as a `$ref`: the state route's tests validate answers through WordPress's REST schema validator, which reads no `$ref` (it reported a key `urrency`). `money.ts`'s `Currency` is `CbuildState['currency']`, the generated type, and its hand copy goes. `environment()` takes three's `WebGLRenderer`, which the chunk's entry holds and hands it, and the stage's narrower `Drawing` no longer stands in for it. AR's ply canvas is typed as the `OffscreenCanvas` it is. `navigator.xr` is read as the browser types it, possibly missing, and `press()` says it failed where there is none. No `as unknown as` is left in `assets/src/builder` or `assets/src/inline`: the inline script's jQuery lookup (`inline/start-follow.ts:28`) narrows as `Window & { jQuery?: Query }`. The admin's two (`admin/form/views.ts`, `list-columns.ts`) are lane 2's; L3-27's gate waits on them.
+
+**Why.** S5-13: a total that counts in one shape and lands in another reads as a mistake, and a count that only fades loses nothing. S5-12: a kit chooser that offers a truck leaves an empty preview with no word why. The rest: each fact in one place, and types the compiler checks rather than asserts.
+
+**Tests.** `motion.test.ts` "changes at once where the server writes the total another way than the frames would"; `block.test.ts` for the kits' search and the toggle; `generated-types.test.ts`; `three-materials.test.ts` "the usual maple"; `three-ar-webxr.test.ts` "says failed where the browser has no XR".
+
+**Status:** Accepted.
+
+### D-1293 · Two sentences are joined by a translatable pattern, ListWords::sentences() · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-18 (L1-9): translated sentences were joined with `' '` in code: the empty search's two (`BuilderView.php:1612-1614` then, `BuilderView/EmptySearch.php` since the split) and Site Health's (`SiteHealth.php:274` to `:280`, `:333`, `:342`). A language that puts no space between sentences, as Chinese and Japanese do, couldn't take it out. The status line already joined its two through a translatable `%1$s %2$s` (`StatusLine.php:61`).
+
+**Decision.** One joiner, `ListWords::sentences( $first, $second )`, through that same msgid with one translators comment ("a sentence … the sentence after it"), so the French entry already there serves it. The empty search and the status line call it now. Site Health is lane 2's file and adopts it in L2-23; nothing there changes here.
+
+**Why.** A sentence's join is the translation's call, as a list's is (D-460). Reusing the status line's msgid keeps one string for one job, and its French is unchanged.
+
+**Tests.** `SentenceJoinTest`: English keeps its space; a translation of `%1$s %2$s` as `%1$s%2$s` joins the empty search's sentences with none.
+
+**Status:** Accepted.
+
+### D-1294 · The 3D view's off-page canvases are OffscreenCanvas, so gate 14 can read its entry · 2026-12-03
+
+**Context.** The 1.6.0 audit's S5-5, code half (L1-8): gate 14 refuses `createElement(` in the builder's front scripts, and `three/index.ts` made its off-page canvases with `document.createElement( 'canvas' )`, one to read the shop's maple with and one for each image drawn over its part's colour. The gate skipped every `index.ts` by name, the editor's block's among them, so the 3D and AR entries passed unread.
+
+**Decision.** The sheets are `OffscreenCanvas`, made with no element, so nothing in `three/index.ts` or `three/ar/index.ts` matches gates 14 or 15 (checked with each gate's own pattern) and L3-27 can name the editor's `index.ts` by path. Where a browser has no `OffscreenCanvas`, `sheet()` gives none: the maple is the usual one and each image goes on its part as it is, as where a canvas has no 2D pen today. `maple()` and `images()` take `OffscreenCanvas | null`. No marker is needed.
+
+**Why.** Every engine the builder supports draws a 2D `OffscreenCanvas`: Chrome and Firefox long since, Safari from 16.4. three takes one as a texture's image (`WebGLTextures`), and both AR exporters copy one (`GLTFExporter.js:1503`, `USDZExporter.js:400`, three as installed). The fallback is the one the code already had for a canvas with no pen.
+
+**Tests.** `three-open.test.ts` "makes its sheets off the page with no element, for the maple and for each image" and "puts the image itself on its part, in the usual maple, where the browser has no OffscreenCanvas"; the browser's texture, maple and AR tests on chromium, webkit and firefox desktop.
+
+**Status:** Accepted.
+
+### D-1295 · One range pattern and one pair of price words (S3-19, S3-20) · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-19 and S3-20 (item 6 of lane 1's brief, the L1-10 leftovers): `WidthGuide::between()` and `Words::span()` each wrote "%1$s to %2$s" with its own translators comment, and `PriceWords::change()` repeated `delta()`'s "Same price" and "Included" with their contexts.
+
+**Decision.** `Words::between( $from, $to )` (`@since 1.7.0`) is the one range pattern: `Words::span()` and the width guide's rows and shoe sizes call it, and `WidthGuide::between()` goes. `PriceWords::change()` keeps its own two ("+%s over your pick", "%s less") and hands every other kind to `delta()`. The admin's sizes field (`Admin/SpecTables/SizesField.php:87`) writes the same msgid for its own column; it is lane 2's file and is left to it. The msgids, and so the French, are unchanged.
+
+**Why.** One string written in one place: a translator's comment or a fix to either reaches every range and every card.
+
+**Tests.** `WordsTest`: "a range is written in one pattern for sizes and widths" and "a card's change against the pick says the same price and included as the delta does".
+
+**Status:** Accepted.
+
+### D-1381 · The 3D stage puts itself together; Frames schedules its drawing and the Director fits its camera · 2026-12-02
+
+**Context.** C-14 (the M17 cohesion review): `three/stage.ts` put the stage together and also ran the on-demand frame scheduler (the shown, lent, frame, visible, waiting, ready and measured fields, the observers, `invalidate`, `draw`, `bring`, `lend` and the compile gate), sized the canvas, and held the camera's fit rule, the only reason it read `shapes.ts`. C-19: `pixels.ts` had one caller, the sizing.
+
+**Decision.** `three/frames.ts`'s `Frames` schedules the stage's drawing for the canvas: a frame on demand while the canvas shows, one asked for out of sight held until it shows, nothing before the first scene, once closed or while AR's session has the renderer (D-906), the first frame held for the compile (F48), and a new size of the canvas at the capped pixel ratio as one more thing that asks for a frame. `pixels.ts`'s `ratio()` and `RATIO` move into it. The stage hands it what a frame draws, what lands a trick out of sight and what takes a new shape; `opened()` says whether a scene is the first. `Director.fit( deck )` holds the fit rule, the deck's length or its width where that is the more, and `Director.shape( aspect, shown )` takes the canvas's shape and sends the camera again where the shopper hasn't moved it. Stage keeps the parts, the camera, the player, the lighting and the listeners together. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); the scheduler and the sizing meet in `invalidate`, so they stay one piece, and the fit rule is the camera's.
+
+**Tests.** `tests/js/three-stage.test.ts`'s stage cases run unchanged through the stage; two new `Director.fit` cases hold the length and the width rule. StrykerJS on `frames.ts`, `stage.ts` and `director.ts`: every mutant killed but one, marked equivalent (a failure has closed the frames, so `draw` returning true asks for nothing); a third new case, a renderer given back after the stage has closed, kills the last.
+
+**Status:** Accepted.
+
+### D-1382 · The 3D parts' surfaces are materials.ts's, and the texture asked for a part is read by name · 2026-12-02
+
+**Context.** C-15, C-16 and C-20 (the M17 cohesion review): `three/parts.ts` built each slot's group and also made the materials, the ply stripes and the texture-arrival protocol. The texture asked for a part waits on its material's `userData.texture` until its image arrives (F1); that key was written in `parts.ts`, read in `dispose.ts` and `ar/export.ts`, and set aside and put back around a clone in `ar/export.ts`, with no name. `dispose.ts` had one caller, `assembly.ts`.
+
+**Decision.** `three/materials.ts` makes each part's surface: `Textures`, `COLOURS`, `rgb()`, `stripes()`, `material()` and `textured()` move there from `parts.ts`, which builds the groups alone. It names the convention: `asked( material )` is the texture asked for it, whether or not its image has arrived, and `bare( material )` is a copy without it, the material keeping its own. `dispose()` gives the GPU back for the assembly that takes parts off, so it moves into `assembly.ts` and reads `asked()`; `ar/export.ts` calls `asked()` and `bare()`. `parts.ts` keeps `TRUCK` and `BOLT`, which are sizes. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); a convention three files share is one module's, by name.
+
+**Tests.** `tests/js/three-materials.test.ts`: `asked()` before and after the image arrives, and for a part that asked for none; `bare()` copies without the texture and leaves the material its own. The other 3D tests import from the new homes. StrykerJS on `materials.ts`, `assembly.ts`, `parts.ts` and `ar/export.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1383 · Quick Look's USDZ is written in quicklook.ts, named for the USDZ · 2026-12-02
+
+**Context.** C-17 (the M17 cohesion review): `three/ar/export.ts` made the root AR shares and also wrote Quick Look's USDZ (`usdz()` and the exporter's options, `EXPORT`), whose one production caller is `quicklook.ts`. Two different interfaces were both named `Made`, in `export.ts` and `quicklook.ts`.
+
+**Decision.** `usdz()` and `EXPORT` move into `quicklook.ts`. Its export is named for what it is: the `Usdz` interface (the bytes, and the slots left out) and `usdzOf( board )`, which was `made()`. `export.ts` makes the shared root alone, and keeps its `Made` (the root, what it left out, and its `dispose`), which WebXR's room uses too. Neither name is public API: both live in the AR chunk. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); a name says what the thing is, not that it was made.
+
+**Tests.** `tests/js/three-ar-export.test.ts` and `three-ar-quicklook.test.ts` import from the new homes, and `made`'s case is `usdzOf`'s. StrykerJS on `quicklook.ts` and `export.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone · 2026-12-02
+
+**Context.** C-18 (the M17 cohesion review): `three/steps.ts` mapped a camera step to a controls call and also put the canvas's key and wheel listeners on (`keyed()`, called only by the stage). The wheel's gate is an input gate like `touch.ts`'s `fingers()`.
+
+**Decision.** `touch.ts` becomes `input.ts`, which gates the shopper's input on the canvas ahead of the controls: the keys, the wheel and the fingers. `keyed()` and its key map move there. `steps.ts` keeps `KEYS`, `Step` and `steps()`, what a turn, a tilt or a zoom does to the controls, for the keys and the buttons alike. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); the three listeners share one reason to change, how the canvas takes a shopper's hand.
+
+**Tests.** `tests/js/three-stage.test.ts` imports `SWIPE` from `input.ts`; the cases run unchanged. StrykerJS on `input.ts` and `steps.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup · 2026-12-02
+
+**Context.** C-21 and C-22 (the M17 cohesion review): `{ closed, invalidate }` was written out in `assembly.ts`, `lighting.ts` and `player.ts`; a move's and a trick's clamped progress were each worked out in `director.ts` and `player.ts`; `ownerDocument.defaultView ?? window` was in `stage.ts`, `lighting.ts` and `index.ts`; `index.ts`'s `Opened` restated `stage.ts`'s `Staged`. `Director.placed()` was public with one caller, the director itself.
+
+**Decision.** `needs.ts` gives `Staging`, what each piece asks of the stage, which `Assembled` is and `Lit` and `Played` extend, and `windowOf( canvas )`. `director.ts` gives `progress( now, start, duration )`, from 0 to 1, which the director's move and the player's trick both read; it sits beside `ease()` because a trick is a move of the board. `Opened` is `Staged & { gl }`. `placed()` is private. Behaviour is unchanged.
+
+**Why:** one fact, one place (Zach, 2 Dec).
+
+**Tests.** `tests/js/three-stage.test.ts`: `progress()` before the start, part way and past the end. StrykerJS on `director.ts`, `player.ts`, `needs.ts` and `lighting.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1386 · What covers the page's edges is measured in clearance.ts; bar.ts fits the bar into the theme · 2026-12-02
+
+**Context.** C-24 (the M17 cohesion review): `bar.ts` fitted the phone bar into the theme and also measured what sits over a control for the scroll padding: `OVER`, `above()`, `size()` and `stage()`, the last of which measures the stage's foot, not the bar. `clearance.ts`'s `measure()` was their main caller.
+
+**Decision.** The four move into `clearance.ts`, which keeps the control in focus clear of what covers the page's edges: it keeps their sizes on the page for the scroll padding and brings a control they cover into view. `bar.ts` keeps `unclip()`, `taken()` and `fit()`. `phone-actions.ts` takes `size()` from `clearance.ts`. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec).
+
+**Tests.** `tests/js/bar.test.ts` imports the four from `clearance.ts`; its cases run unchanged.
+
+**Status:** Accepted.
+
+### D-1387 · A deck card's board image is found by one preloadOf() · 2026-12-02
+
+**Context.** C-25 (the M17 cohesion review): `board-image.ts`'s `pointedAt()` and `board-swap.ts`'s `swap()` each found a card's board image with the same `options.find( … )?.preload`, and `pointedAt()` also read the card's radio through the store's `getElement()`, inside the image cache.
+
+**Decision.** `board-image.ts`'s `preloadOf( view, value )` finds it, none for anything in the list that is no card; `swap()` calls it, and the card's action in `card-actions.ts` reads its own radio and calls it. `pointedAt()` is gone, and `board-image.ts` no longer reads the store's element. Behaviour is unchanged.
+
+**Why:** one fact, one place; the image cache needs no store.
+
+**Tests.** `tests/js/board-image.test.ts`: a card's image by its value, none for a value no card has or a list with no card, and nothing else in the list mistaken for one. StrykerJS on `board-image.ts`, `board-swap.ts` and `card-actions.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1388 · steady.ts keeps the shopper's control in place, summarise() and steadyPress() with it · 2026-12-02
+
+**Context.** C-26 and C-27 (the M17 cohesion review): `press-fold.ts`'s `summarise()`, which hands focus to a folded summary after any view on the same step, used none of the fold's state, and `steady.ts` was its one caller. `held-control.ts` noted the control under a press and also kept WebKit from focusing a pressed button's ancestor (`steadyPress()`); its header said "and".
+
+**Decision.** Both move into `steady.ts`, which keeps the control the shopper is on where it was on the screen: through a view on the same step, and through a press WebKit would otherwise scroll away. `held-control.ts` notes the control under a press alone, and `builder-callbacks.ts` takes `steadyPress()` from `steady.ts`. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec).
+
+**Tests.** The store's cases run unchanged. StrykerJS on `steady.ts`, `held-control.ts` and `press-fold.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1389 · press-undo.ts's names say undo · 2026-12-02
+
+**Context.** C-28 (the M17 cohesion review): `press-undo.ts` holds the undo for both `press-fold.ts` and `press-onward.ts`, but its names said "fold" (`unfold`, `forgetFold`, `unfolded`), and its `hold` shared a name with `store-state.ts`'s.
+
+**Decision.** `holdUndo()`, `forgetUndo()` and `undoPress()`, and the variable `undo`. None is public API. Behaviour is unchanged.
+
+**Why:** a name that hides the job (the review's "name").
+
+**Tests.** `tests/js/press-contract.test.ts` calls `forgetUndo()`.
+
+**Status:** Accepted.
+
+### D-1390 · The builder's cbuild events are dispatched by one tell() · 2026-12-02
+
+**Context.** C-30 (the M17 cohesion review): five copies of `root?.dispatchEvent( new CustomEvent( 'cbuild:…', { bubbles: true, detail } ) )`, in `ar-view.ts`, `card-actions.ts`, `cart-actions.ts`, `show.ts` and `three-view.ts`.
+
+**Decision.** `tell.ts`'s `tell( name, detail, from = root )` dispatches them. The name is given in full, `'cbuild:pick'` and the like, typed `` `cbuild:${ string }` ``, so each stays a literal that `tools/api-surface.php` finds as a DOM event of the public API. `card-actions.ts` (`cbuild:pick`), `cart-actions.ts` (`cbuild:added`) and `show.ts` (`cbuild:rendered`, from the builder it is handed) use it. `ar-view.ts` (`cbuild:ar`) and `three-view.ts` (`cbuild:3d-failed`) are lane 1's files while View in 2D and View in AR are built, and take it when lane 1 next touches them. The events, their names and their details are unchanged, as `docs/HOOKS.md` sets them out. WooCommerce's `wc-blocks_added_to_cart` is not the builder's and keeps its own dispatch.
+
+**Why:** one fact, one place.
+
+**Tests.** `tests/js/tell.test.ts`: the event's name, its detail, that it bubbles, from the builder by default and from the element handed, and nothing without one. StrykerJS on `tell.ts`, `card-actions.ts`, `cart-actions.ts` and `show.ts`: 100 %.
+
+**Status:** Accepted.
+
+### D-1391 · Copying a link is copy-actions.ts's own · 2026-12-02
+
+**Context.** C-32 (the M17 cohesion review): `clipboard.ts` (27 lines) held `copied()`, whose one caller was `copy-actions.ts`, and no test imported it.
+
+**Decision.** `copied()` folds into `copy-actions.ts` as a module function. Behaviour is unchanged.
+
+**Why:** a module too thin to hold a job of its own (the review's "fold").
+
+**Tests.** The store's Copy link cases run unchanged.
+
+**Status:** Accepted.
+
+### D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing · 2026-12-02
+
+**Context.** C-33 (the M17 cohesion review, a judgement call): `navigate.ts`'s `Navigator` scheduled moves and also spoke the state route's protocol: the address a move asks at (`route()`), what an answer means (`viewOf()`), the rate limit's refusal (`Limited`, `limited()`) and the request itself with its 429 (`ask()`).
+
+**Decision.** `route-client.ts` speaks the protocol: `Route` (the endpoint, the post, the language and the fetch, which the navigator's `Deps` extends), `route()`, `viewOf()`, `Limited`, `limited()` and `ask( to, fields, signal, limit )`. `Navigator` keeps when to ask: the wait after a pick, the slow state, the answer asked ahead and its freshness, the limit, the hold for pictures, and history. Behaviour is unchanged.
+
+**Why:** one job each (Zach, 2 Dec); the protocol changes with the route's schema, the timing with the spec's Performance section.
+
+**Tests.** `tests/js/navigate.test.ts` runs unchanged through the navigator.
 
 **Status:** Accepted.
 
@@ -12840,6 +13241,18 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Why:** setting the PID before the handler can act cannot be done in one step in bash, since `$!` exists only once the background command has started. Holding the stop keeps the trap's one job (end the command, then free the lane) and puts no `kill` on an empty PID.
 
 **Check.** `tools/lane-selftest.sh`'s case "a TERM before the command's PID is noted still ends it, then frees the lane": `CBUILD_LANE_PAUSE=2`, a TERM once the command has written its PID, then at most ten seconds for lane.sh to end. Red on the old handler (with the pause alone added): `FAILED: a TERM before the command's PID is noted still ends it, then frees the lane`. A deliberate break, the check after `child=$!` taken out, failed it again, since the held stop was never acted on. Restored, green.
+
+**Status:** Accepted.
+
+### D-1443 · The dead-code detector keeps its usages in PHPStan's result cache, so a mutant's analysis cannot lose them · 2026-12-02
+
+**Context.** Every lane met "Internal error: DCD cache file not found for hash … Please clear the PHPStan result cache" from `composer analyse` and from Infection's static-analysis step, and cleared `tmp/cache/phpstan*` by hand. The two configs already have separate tmpDirs (`tmp/cache/phpstan`, `tmp/cache/phpstan-domain`), so they were not sharing a cache. The cause is in shipmonk/dead-code-detector 1.4.2. With `cache.offloadCollectorData` at its default, true, each file's collected usages are written to `<tmpDir>/dcd/<hash>.dat` and the result cache keeps only the hash (`Cache/UsageCacheStorage.php:46-73`). After every analysis `DeadCodeRule::processNode()` calls `gc()` (`Rule/DeadCodeRule.php:207`), which deletes each file that run did not read (`UsageCacheStorage.php:113-148`). Infection checks each domain mutant with `phpstan-domain.neon`, `--tmp-file` and `--instead-of`. That run saves no result cache, but it still runs the rule, so its `gc()` deletes the unmutated class's usages file while the saved result cache still names it. The next analysis then stops. An editor running PHPStan the same way does it to `phpstan.neon`.
+
+**Decision.** Both configs set `shipmonkDeadCode.cache.offloadCollectorData: false`, the detector's own switch. The usages stay inside PHPStan's result cache, which a run with `--tmp-file` never writes, so no file is left for `gc()` to delete. The caches are not wiped on any run. A warm domain analysis took 2.2 s with the setting against 2.9 s before. The domain's result cache grows from 1.7 MB to 2.5 MB; src's is 13 MB with it. `tools/dcd-cache-selftest.sh` runs each config as a lane does, in a tmpDir of its own: analysed, then a mutant of `ReadyBuilds` with one more constant read analysed with `--tmp-file` and `--instead-of`, then analysed again. `composer gates` runs its `phpstan-domain.neon` case (about 5 s), the path Infection takes in every lane. The `phpstan.neon` case analyses all of `src/` three times (about 35 s), so it runs only when the script is called with no argument.
+
+**Why:** the fix belongs where the files are lost, and the detector names this setting for it. Wiping the cache would slow every lane's analysis, and a separate tmpDir for Infection would still let concurrent mutant runs collect each other's files.
+
+**Tests.** Red, both configs at `offloadCollectorData: true`: `bash tools/dcd-cache-selftest.sh` printed "FAIL: phpstan-domain.neon: the analysis after a mutant's lost the dead-code detector's cache (D-1443)", and the same for `phpstan.neon`, exit 1. Green with the setting: "ok" for both, "every case holds."
 
 **Status:** Accepted.
 
@@ -12940,6 +13353,25 @@ The first run found three more constructors that changed since 1.6.0, each also 
 **Why:** the update's request is the one D-208 guards, and the services' check could not see this kind of break. The counts come from the release's code, so no hand-kept list goes stale.
 
 **Tests.** Red: with 5227a743's two-argument `SettingsDraft`, the new case failed "...Service\SettingsDraft was built with 4 arguments and its constructor takes 2 to 2", and also reported `ChangeList` (4 against 3 to 3), `HiddenGroup` (4 against 3 to 3) and `Swapper` (1 against 2 to 2). Green after D-1449 and the three fixes. `PreviousCallsTest` covers the constructions: a trailing comma, nested brackets, a `use` alias, a relative name, `new self`, `new static`, the class naming itself, an unpacked call, an anonymous class and an undeclared class. `SwapperTest` builds a swapper with the engine alone.
+
+**Status:** Accepted.
+
+### D-1473 · A builder module the map doesn't map inherits its mapped importers' tests; `tools/browser-map-refresh.sh` makes the map again · 2026-12-03
+
+**Context.** Every split adds modules the map has never measured, and until a coverage run each ran the whole builder set before a commit (D-1242). Partner 1's five modules did, until D-1250's remaking.
+
+**Decision.** `tools/browser-inherit.mjs` gives a module that isn't in the map's `modules`, a new one included, the tests of every mapped module that imports it. It follows the imports up through modules the map doesn't map, and joins the tests by spec, a spec whole winning over its titles. focused.sh picks them with smoke's, and verify.sh leaves the module out of its whole run. The imports are read with TypeScript's own `ts.preProcessFile()` (static imports, re-exports and `import()`, a folder by its `index.ts`), so no dependency is added. The module runs the whole set, as before, when:
+
+- it is a shared root or a file of types;
+- it, or an unmapped importer on the way, runs code as it loads: a call, a store, a listener, an element defined or a binding made by a call at its top level (`loadsWithEffects()`, a reading that says yes more often than it must; 9 of the 86 modules today, the shared root `view.ts` among them);
+- a shared root imports it;
+- no mapped module imports it.
+
+`bash tools/browser-map-refresh.sh <branch>` dispatches the coverage parts on the pushed branch, waits, downloads the four parts' records into `tmp/coverage-runs-<run>`, rewrites the map and checks it. The checkout must stand on the branch's pushed head, as `declared` is counted from its files. A run that ends red still makes the map when all four parts uploaded. It commits nothing: the picks are reviewed first. The landing runs it after a stack that adds or splits modules, or adds browser tests.
+
+**Why:** code a test reaches in a module is called from an importer's functions, so the test reaches that importer. Code that runs as the module loads is the exception: no importer's function calls it.
+
+**Tests.** `tests/js/browser-inherit.test.ts`: the imports read, the effects found and not found (a call inside a function or a method is not one), the tests inherited through an unmapped module, and each case that inherits none. `tools/focused-selftest.sh`: a split module inherits its importer's picks, a module run as it loads runs the whole set, and so does a module nothing imports. Deliberate breaks: with the effects check off, the effect case printed its `-g`; with the fallback off, the split module's case lost its picks. The helper's refusals (no branch, a branch not on origin) were run; the dispatch was not, as this lane dispatches no workflow.
 
 **Status:** Accepted.
 

@@ -5,7 +5,8 @@
 import { fit } from './bar';
 import { getElement } from '@wordpress/interactivity';
 import { measure, reveal } from './clearance';
-import { press, release, steadyPress } from './held-control';
+import { press, release } from './held-control';
+import { steadyPress } from './steady';
 import { scrollReady } from './early-scroll';
 import { rendered } from './show';
 import { root, rooted } from './root';

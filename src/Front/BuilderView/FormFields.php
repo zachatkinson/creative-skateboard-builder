@@ -146,8 +146,19 @@ final class FormFields {
 	 * @return array{name: string, value: string}
 	 */
 	private static function field( string $key, string $value ): array {
+		return self::pair( BuildLink::PARAM . '[' . $key . ']', $value );
+	}
+
+	/**
+	 * A field of a form, by its name and value.
+	 *
+	 * @param string $name  Its name.
+	 * @param string $value Its value.
+	 * @return array{name: string, value: string}
+	 */
+	public static function pair( string $name, string $value ): array {
 		return array(
-			'name'  => BuildLink::PARAM . '[' . $key . ']',
+			'name'  => $name,
 			'value' => $value,
 		);
 	}

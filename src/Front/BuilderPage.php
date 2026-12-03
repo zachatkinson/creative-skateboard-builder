@@ -106,40 +106,6 @@ final class BuilderPage {
 	}
 
 	/**
-	 * Save build's part of the store's state: whether a customer is signed in, where the form posts, its nonce, and
-	 * the saved build the page was opened from where it is theirs. Nothing of a customer's for a visitor signed out,
-	 * whose page a cache may keep.
-	 *
-	 * @since 0.8.0
-	 *
-	 * @return array{signedIn: bool, action: string, nonce: string, saved: string}
-	 */
-	public function account(): array {
-		$user = get_current_user_id();
-		if ( null === $this->saved || $user < 1 ) {
-			return array(
-				'signedIn' => false,
-				'action'   => '',
-				'nonce'    => '',
-				'saved'    => '',
-			);
-		}
-		// The page now holds this customer's nonce. WordPress sends them no-cache headers (wp-includes/class-wp.php:443);
-		// a page cache that reads only this constant is told too (spec: Security).
-		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The page caches' own constant, which they read by this name.
-		}
-		$sent = isset( $_GET[ MyBuildsView::PARAM ] ) && is_string( $_GET[ MyBuildsView::PARAM ] ) ? sanitize_text_field( wp_unslash( $_GET[ MyBuildsView::PARAM ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read and checked against its owner, nothing changed.
-		return array(
-			'signedIn' => true,
-			'action'   => SavedBuildHooks::url(),
-			'nonce'    => wp_create_nonce( SavedBuildHooks::SAVE ),
-			// Honoured only for its owner (spec: Security; D-217).
-			'saved'    => null === $this->saved->find( $user, $sent ) ? '' : $sent,
-		);
-	}
-
-	/**
 	 * The builder's markup for a kit, or an empty string where there is none to show.
 	 *
 	 * @since 0.6.0
@@ -165,62 +131,15 @@ final class BuilderPage {
 				// builder the theme's title and form (PageHooks::kitLayout()), so it says so here (spec: Resilience, S12-1).
 				return self::failed( $titled ? get_the_title( $kit ) : '', __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' ) );
 			}
-			wp_interactivity_state(
-				self::STORE,
-				array(
-					'view'    => $shown['view'],
-					// Said by the store after a pick, never on load: the page has just been read out.
-					'status'  => '',
-					'pending' => false,
-					// Set by the store once Add to cart has put the build in the cart without a page load (D-155).
-					'added'   => false,
-					// Set by the store where the browser has a clipboard to write to (D-156).
-					'canCopy' => false,
-					// Save build, for a signed-in customer (D-217).
-					'account' => $this->account(),
-					// Set by the store, which turns the board over with the button by it; without the script the
-					// step's own side is shown (#46).
-					'canTurn' => false,
-					// Whether the turn's two buttons show: once the store runs, and not while the 3D view is open, whose
-					// own Top and Underside move its camera (D-522). The store works it out; the server's page has neither.
-					'turns'   => false,
-					// Set by the store once it runs: the shelf's chips and Sort then send themselves, and their Apply
-					// buttons, for a page with no script, are hidden (D-266).
-					'live'    => false,
-					// Set by the store once a turn is seen, so the board turns where motion is allowed, never on load.
-					'turning' => false,
-					// What a press of the step's dimmed Next says is missing, set by the store (#100). The store dims
-					// Next itself once it runs, so without the script nothing is dimmed and the form is sent as before.
-					'missing' => '',
-				)
-			);
-			// Where the store asks for the next view: the state route, for this page, in its language (D-148), and the
-			// page's title around the step.
-			wp_interactivity_config(
-				self::STORE,
-				array(
-					// Where Add to cart sends the build with JavaScript: the Store API's cart (D-155).
-					'cart'     => rest_url( 'wc/store/v1/cart' ),
-					'endpoint' => rest_url( 'cbuild/v1/kits/' . $kit . '/state' ),
-					'page'     => is_singular() ? get_queried_object_id() : 0,
-					'locale'   => determine_locale(),
-					// What goes around each step in the page's title (D-149).
-					'title'    => PageTitle::around( PageTitle::base() ),
-					// What the step says when the route has not answered within the store's limit (D-364).
-					'late'     => __( 'The shop did not answer in time. Try again in a moment.', 'creative-skateboard-builder' ),
-				)
-			);
-			// The block's own render enqueues it; the kit's page has no block.
-			wp_enqueue_script_module( self::MODULE );
-			wp_enqueue_style( self::STYLE );
-			// A build added here without a page load shows in the page's Mini-Cart, grouped (D-158).
-			CartAssets::styles();
+			$this->publish( $kit, $shown['view'] );
 			// The panel's head: a way back to the shop for a theme whose header has none, and the h1 where the builder
 			// takes the theme's title's place (spec: Where it renders).
 			$head = array(
 				'shop'  => (string) wc_get_page_permalink( 'shop' ),
 				'title' => $titled ? get_the_title( $kit ) : '',
 			);
+			// The root's classes, from the kit's layout (S6-18).
+			$root = self::root( $shown['view'] );
 			ob_start();
 			require CBUILD_PATH . 'templates/builder/builder.php';
 			$html = (string) ob_get_clean();
@@ -242,6 +161,84 @@ final class BuilderPage {
 			);
 			return self::failed( $titled ? get_the_title( $kit ) : '', $failure->getMessage() );
 		}
+	}
+
+	/**
+	 * Give the page the builder's store: its state, with the view the server drew, and where it asks for the next one;
+	 * then its script and styles.
+	 *
+	 * @param int                  $kit  The kit product's ID.
+	 * @param array<string, mixed> $view The view the server drew.
+	 */
+	private function publish( int $kit, array $view ): void {
+		wp_interactivity_state(
+			self::STORE,
+			array(
+				'view'    => $view,
+				// Said by the store after a pick, never on load: the page has just been read out.
+				'status'  => '',
+				'pending' => false,
+				// Set by the store once Add to cart has put the build in the cart without a page load (D-155).
+				'added'   => false,
+				// Set by the store where the browser has a clipboard to write to (D-156).
+				'canCopy' => false,
+				// Save build, for a signed-in customer (D-217).
+				'account' => ( new SaveBuildState( $this->saved ) )->of(),
+				// Set by the store, which turns the board over with the button by it; without the script the
+				// step's own side is shown (#46).
+				'canTurn' => false,
+				// Whether the turn's two buttons show: once the store runs, and not while the 3D view is open, whose
+				// own Top and Underside move its camera (D-522). The store works it out; the server's page has neither.
+				'turns'   => false,
+				// Set by the store once it runs: the shelf's chips and Sort then send themselves, and their Apply
+				// buttons, for a page with no script, are hidden (D-266).
+				'live'    => false,
+				// Set by the store once a turn is seen, so the board turns where motion is allowed, never on load.
+				'turning' => false,
+				// What a press of the step's dimmed Next says is missing, set by the store (#100). The store dims
+				// Next itself once it runs, so without the script nothing is dimmed and the form is sent as before.
+				'missing' => '',
+			)
+		);
+		// Where the store asks for the next view: the state route, for this page, in its language (D-148), and the
+		// page's title around the step.
+		wp_interactivity_config(
+			self::STORE,
+			array(
+				// Where Add to cart sends the build with JavaScript: the Store API's cart (D-155).
+				'cart'     => rest_url( 'wc/store/v1/cart' ),
+				'endpoint' => rest_url( 'cbuild/v1/kits/' . $kit . '/state' ),
+				'page'     => is_singular() ? get_queried_object_id() : 0,
+				'locale'   => determine_locale(),
+				// What goes around each step in the page's title (D-149).
+				'title'    => PageTitle::around( PageTitle::base() ),
+				// What the step says when the route has not answered within the store's limit (D-364).
+				'late'     => __( 'The shop did not answer in time. Try again in a moment.', 'creative-skateboard-builder' ),
+			)
+		);
+		// The block's own render enqueues it; the kit's page has no block.
+		wp_enqueue_script_module( self::MODULE );
+		wp_enqueue_style( self::STYLE );
+		// A build added here without a page load shows in the page's Mini-Cart, grouped (D-158).
+		CartAssets::styles();
+	}
+
+	/**
+	 * The builder's root classes, from the kit's layout: the stage's side, the board's size and its motion.
+	 *
+	 * @param array<string, mixed> $view The view the server drew.
+	 */
+	private static function root( array $view ): string {
+		$layout = Cast::map( $view['layout'] ?? null );
+		$class  = 'cbuild';
+		foreach ( array(
+			'stageRight' => 'cbuild--stage-right',
+			'balanced'   => 'cbuild--balanced',
+			'subtle'     => 'cbuild--subtle',
+		) as $key => $modifier ) {
+			$class .= true === ( $layout[ $key ] ?? null ) ? ' ' . $modifier : '';
+		}
+		return $class;
 	}
 
 	/**
@@ -327,23 +324,23 @@ final class BuilderPage {
 	}
 
 	/**
-	 * The build in the address of this request. A GET's query is read and nothing is changed by it, so no nonce is
-	 * asked for: a build link is shared, and each ID in it is checked by the state before anything is shown.
+	 * The build in the address of this request, as `BuildLink::requested()` reads it. 1.6.0's hooks call it here, so it
+	 * stays until the update check's fixture is 1.7.0's (C-83, D-1285).
 	 *
 	 * @since 0.6.0
+	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).
 	 */
 	public static function requested(): BuildLink {
-		return BuildLink::read( self::sent() );
+		return BuildLink::requested();
 	}
 
 	/**
-	 * What this request sent under `cbuild`, as text, unread: for a page that passes a build on to the builder's own,
-	 * which reads it there.
+	 * What this request sent under `cbuild`, as `BuildLink::sent()` reads it. Kept as `requested()` is.
 	 *
 	 * @since 0.6.0
+	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).
 	 */
 	public static function sent(): mixed {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- as requested() says.
-		return isset( $_GET[ BuildLink::PARAM ] ) ? map_deep( wp_unslash( $_GET[ BuildLink::PARAM ] ), 'sanitize_text_field' ) : null;
+		return BuildLink::sent();
 	}
 }

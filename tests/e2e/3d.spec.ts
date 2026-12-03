@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
+import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import { expect, test, Page, SITE } from './support/test';
 
@@ -233,24 +234,21 @@ async function flat( page: Page ) {
 	await onward( page, 'Builder test bearings', /hardware/i );
 	await onward( page, 'Builder test bolts 1', /grip/i );
 	await onward( page, 'Builder test grip', /check your build/i );
-	await page
-		.locator( '.cbuild' )
-		.getByRole( 'button', { name: 'Add to cart' } )
-		.click();
-	await expect
-		.poll( async () => {
-			const cart = await (
-				await page.request.get( '/wp-json/wc/store/v1/cart' )
-			).json();
-			return cart.items.map( ( item: { name: string } ) => item.name );
-		} )
-		.toEqual(
-			expect.arrayContaining( [
-				'Builder test deck 8.0',
-				'Builder test bearings',
-				'Builder test grip',
-			] )
-		);
+	// The add's own answer, then the cart read once: a fixed wait for the cart failed under load (#224).
+	expect(
+		await addedToCart( page, () =>
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Add to cart' } )
+				.click()
+		)
+	).toEqual(
+		expect.arrayContaining( [
+			'Builder test deck 8.0',
+			'Builder test bearings',
+			'Builder test grip',
+		] )
+	);
 }
 
 /**

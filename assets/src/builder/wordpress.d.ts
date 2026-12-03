@@ -59,8 +59,8 @@ declare module '@wordpress/blocks' {
 		settings: { edit: ( props: EditProps ) => unknown; save: () => null }
 	): unknown;
 	export interface EditProps {
-		attributes: { kit: number };
-		setAttributes: ( next: { kit: number } ) => void;
+		attributes: { kit: number; title?: boolean };
+		setAttributes: ( next: { kit?: number; title?: boolean } ) => void;
 	}
 }
 declare module '@wordpress/element' {
@@ -104,6 +104,7 @@ declare module '@wordpress/block-editor' {
 declare module '@wordpress/components' {
 	export const PanelBody: unknown;
 	export const ComboboxControl: unknown;
+	export const ToggleControl: unknown;
 	export const Placeholder: unknown;
 	/* The admin kit's list (M15, assets/src/admin/form/list.ts). */
 	export const Button: unknown;

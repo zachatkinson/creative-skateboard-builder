@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -110,12 +111,12 @@ final class ShareCard {
 				continue;
 			}
 			$size    = SlotKey::DECK === $slot ? '' : ( StateAnswer::size( $slot, $part )['text'] ?? '' );
-			$named[] = Words::branded( $brand, $size );
+			$named[] = NameWords::branded( $brand, $size );
 		}
 		$named = array_values( array_filter( $named, static fn( string $said ): bool => '' !== $said ) );
 		$deck  = $counted[ SlotKey::DECK ] ?? null;
 		$width = null === $deck ? '' : ( StateAnswer::size( SlotKey::DECK, $deck )['text'] ?? '' );
-		return Words::complete( $width, $named );
+		return NameWords::complete( $width, $named );
 	}
 
 	/**

@@ -2,7 +2,7 @@
  * Folds the width question at a width's press, as its answer will, until the answer comes or the route's limit puts it
  * back (F20, #118; D-356).
  */
-import { hold } from './press-undo';
+import { holdUndo } from './press-undo';
 import { root } from './root';
 import type { Shown } from './shape';
 
@@ -40,7 +40,7 @@ export function folding(
 	}
 	return () => {
 		// A press the rate limit or the store's limit stops asks the question again, with the width it pressed (D-364).
-		hold( refolding( known, width, button ) );
+		holdUndo( refolding( known, width, button ) );
 		fold( known, width, pressed );
 	};
 }
@@ -176,29 +176,4 @@ function refold( builder: HTMLElement, kept: boolean ): void {
 				pick.open = true === line.hidden;
 			}
 		} );
-}
-
-/**
- * A control the view folds away, as a width once chosen is, hands focus to its fold's summary: the line that now says
- * the width, with Change (the spec reviewer's M10 minor M1). Not where the view has put focus elsewhere already, as
- * Skip in Help me choose's questions does (F35, D-516).
- *
- * @param builder The builder's element.
- * @param anchor  The control.
- * @param focused Whether it had focus before the view changed.
- */
-export function summarise(
-	builder: HTMLElement,
-	anchor: HTMLElement,
-	focused: boolean
-): void {
-	const now = builder.ownerDocument.activeElement;
-	const shut =
-		focused && ( now === anchor || now === builder.ownerDocument.body )
-			? anchor.closest( 'details:not([open])' )
-			: null;
-	const summary = shut?.querySelector< HTMLElement >( ':scope > summary' );
-	if ( summary && ! summary.hidden ) {
-		summary.focus();
-	}
 }

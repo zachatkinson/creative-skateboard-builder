@@ -8,6 +8,7 @@ import { folding } from './press-fold';
 import { onward } from './press-onward';
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { narrowed, narrows, nav } from './nav';
+import { sayAgain } from './say-again';
 import { state } from './store-state';
 import { steady } from './steady';
 
@@ -36,19 +37,9 @@ function missed(): void {
 		( state.view.bar as NonNullable< typeof state.view.bar > ).next
 			.missing ?? '';
 	state.missing = missing;
-	// Heard once, in the builder's one status region; the words beside Next are its description. A second press would
-	// set the words the region already holds, which a polite region does not say again: it is emptied, and the words
-	// come back on the next frame unless something else has spoken.
-	if ( state.status !== missing ) {
-		state.status = missing;
-		return;
-	}
-	state.status = '';
-	window.requestAnimationFrame( () => {
-		if ( '' === state.status ) {
-			state.status = missing;
-		}
-	} );
+	// Heard once, in the builder's one status region, and again at a second press; the words beside Next are its
+	// description.
+	sayAgain( state, 'status', missing );
 }
 
 export const formActions = {

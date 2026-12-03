@@ -945,6 +945,11 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-board-size` | 0.7.0 | The board's height in the picture. The layers' `sizes` assume the default, so a board drawn much larger may fetch a smaller rendition than the screen could use | `min(60vh, 36rem)` |
 | `--cbuild-3d-ground` | 1.4.0 | The 3D view's ground, behind the board: its canvas is clear, so this shows through it (D-500) | `--cbuild-ground` |
 | `--cbuild-maple` | 1.5.0 | **@since 1.5.0** (the options audit's L3, D-601). The deck's maple where nothing covers it: the flat board's top before a grip, and in the 3D view the deck's top without a grip and the ground under its graphic. Set it where the builder can read it, on `.cbuild` or above, as the other properties. The 3D view reads it once as it opens, as an opaque colour; a translucent one, or one the browser can't read, draws the usual. A deck's edge stays in its plies. | `#dcbf8f` |
+| `--cbuild-focus-ring` | 1.7.0 | **@since 1.7.0** (the 1.6.0 audit's S6-10, D-1291). The width of the light band around the focus ring, on every control the builder rings, the size chips' as the rest | `6px` |
+| `--cbuild-dim` | 1.7.0 | **@since 1.7.0** (S6-13, D-1291). The opacity of what can't be used now: a dimmed Next, a sold-out size, the board while a pick's picture is on its way | `0.55` |
+| `--cbuild-measure` | 1.7.0 | **@since 1.7.0** (S6-8, D-1291). On a desktop, the widest the panel's words run, in the middle of the panel; the bar's line under it keeps to the same column | `40rem` |
+| `--cbuild-gutter-start` | 1.7.0 | **@since 1.7.0** (S6-8, S10-11, D-1291). Full width and stacked, the space at the builder's start: the theme's root padding on that side (the right one, right to left), never under 16 px. A theme sets it for another gutter | `max(1rem, var(--wp--style--root--padding-left, 0px))`, the right padding right to left |
+| `--cbuild-gutter-end` | 1.7.0 | **@since 1.7.0** (S6-8, S10-11, D-1291). The same at the builder's end | `max(1rem, var(--wp--style--root--padding-right, 0px))`, the left padding right to left |
 
 From 0.7.0 the builder sets these on the board and its layers, for a theme's rules to read; a theme does not set them (D-195):
 
@@ -956,6 +961,8 @@ From 0.7.0 the builder sets these on the board and its layers, for a theme's rul
 | `--cbuild-layer-width` | 0.7.0 | Its width, as a share of the board's |
 | `--cbuild-layer-height` | 0.7.0 | Its height, as a share of the board's |
 | `--cbuild-bar-size` | 1.0.0 | On the page's root, with JavaScript: the bar's height while it sticks over the page, which the page's scroll padding reads so focus stays clear of it (D-272) |
+| `--cbuild-start-words` | 1.7.0 | On "Build a complete with this deck" (`.cbuild-start__link`), with JavaScript: the words it takes where the theme's own do not read on its fill (#149, D-416). Set from 1.3.0, listed from 1.7.0, when its script came under the API's scan (L1-15) |
+| `--cbuild-start-ink` | 1.7.0 | On the same button: the colour of the outline it takes where the theme draws it as Add to cart's twin (#149, D-416). Set from 1.3.0, listed from 1.7.0 |
 
 From 1.1.0 the builder's motion (spec: Milestone 11; D-256, D-305). Each moment moves `transform` and `opacity` alone, and is cut short by the shopper's next press or pick:
 

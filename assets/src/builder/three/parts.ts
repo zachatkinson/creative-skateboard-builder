@@ -1,23 +1,17 @@
 /**
  * Each part of the scene as a three.js group of its own (M14, #139), in the scene's axes and in millimetres, so a part
  * change swaps one group and nothing else. The geometry is generated from the sizes in shapes.ts; no model file is
- * loaded. A part with a texture draws it, one without draws its colour, and a texture that fails to load leaves the
- * colour showing.
+ * loaded. The surfaces are materials.ts's.
  */
 import {
 	BoxGeometry,
 	BufferGeometry,
 	CylinderGeometry,
-	DataTexture,
 	Float32BufferAttribute,
 	Group,
 	LatheGeometry,
 	Mesh,
-	MeshStandardMaterial,
-	RepeatWrapping,
-	SRGBColorSpace,
 	Vector2,
-	type Texture,
 } from 'three';
 import {
 	edge,
@@ -31,30 +25,13 @@ import {
 	type Face,
 } from './shapes';
 import type { Scene, Slot } from './scene';
-
-/**
- * What a part asks for its textures: the texture at an address, handed to `use` once its image has arrived, or null
- * where there is none to draw. Where the image fails, `use` is never called. The image is drawn over `under`, the
- * part's colour, so its transparent pixels show the part, not the colour they store (F46, D-588).
- */
-export interface Textures {
-	load: (
-		url: string | null | undefined,
-		use: ( texture: Texture ) => void,
-		under: string
-	) => Texture | null;
-}
-
-/** The colours of a part with no texture, and of the parts that never have one. */
-export const COLOURS = {
-	maple: '#dcbf8f',
-	grip: '#26272b',
-	truck: '#b8bcc2',
-	wheel: '#f4f1ea',
-	bolt: '#2f3034',
-	riser: '#1f2023',
-	ply: [ '#e7cf9f', '#c9a26a' ],
-} as const;
+import {
+	COLOURS,
+	material,
+	stripes,
+	textured,
+	type Textures,
+} from './materials';
 
 /** A baseplate's thickness, and the hanger's and the axle's radii, in millimetres: shapes simplified. */
 export const TRUCK = { plate: 6, hanger: 9, axle: 4 } as const;
@@ -76,87 +53,6 @@ export function geometry( shape: Face ): BufferGeometry {
 	made.setAttribute( 'uv', new Float32BufferAttribute( shape.uvs, 2 ) );
 	made.setIndex( shape.triangles );
 	made.computeVertexNormals();
-	return made;
-}
-
-/**
- * The plies' stripes for the deck's edge: a band a ply, two maple tones in turn, one pixel wide and repeated along it.
- *
- * @param plies How many plies.
- */
-export function stripes( plies: number ): DataTexture {
-	const count = Math.max( 1, Math.round( plies ) );
-	const data = new Uint8Array( count * 4 );
-	for ( let at = 0; at < count; at++ ) {
-		const tone = COLOURS.ply[ at % 2 ] ?? COLOURS.maple;
-		data.set( [ ...rgb( tone ), 255 ], at * 4 );
-	}
-	const texture = new DataTexture( data, 1, count );
-	texture.colorSpace = SRGBColorSpace;
-	texture.wrapS = RepeatWrapping;
-	texture.needsUpdate = true;
-	return texture;
-}
-
-/**
- * A colour's red, green and blue, from `#rrggbb`.
- *
- * @param hex The colour.
- */
-export function rgb( hex: string ): [ number, number, number ] {
-	const channel = ( at: number ): number =>
-		Number.parseInt( hex.slice( at, at + 2 ), 16 );
-	return [ channel( 1 ), channel( 3 ), channel( 5 ) ];
-}
-
-/**
- * A material in a texture that is ready, or in the colour where there is none.
- *
- * @param texture   The part's texture, or null.
- * @param colour    The colour without one.
- * @param roughness How rough the surface is.
- * @param metalness How metal it is.
- */
-function material(
-	texture: Texture | null,
-	colour: string,
-	roughness: number,
-	metalness = 0
-): MeshStandardMaterial {
-	return new MeshStandardMaterial( {
-		color: null === texture ? colour : 0xffffff,
-		map: texture,
-		roughness,
-		metalness,
-	} );
-}
-
-/**
- * A material in a part's colour, which takes the part's texture once its image arrives (F1): until then, and where it
- * fails, the colour shows, where a map with no image would draw black. The texture is kept on the material, so it is
- * given back with it whether or not its image came.
- *
- * @param textures  Where the texture comes from.
- * @param url       The texture's address, or none.
- * @param colour    The part's colour.
- * @param roughness How rough the surface is.
- */
-function textured(
-	textures: Textures,
-	url: string | null | undefined,
-	colour: string,
-	roughness: number
-): MeshStandardMaterial {
-	const made = material( null, colour, roughness );
-	made.userData.texture = textures.load(
-		url,
-		( arrived ) => {
-			made.map = arrived;
-			made.color.set( '#ffffff' );
-			made.needsUpdate = true;
-		},
-		colour
-	);
 	return made;
 }
 

@@ -322,12 +322,13 @@
                 "chips": {
                     "shown": false,
                     "groups": [],
-                    "apply": "Apply",
+                    "apply": "Apply filters",
                     "toggle": "Filters"
                 },
                 "sort": {
                     "shown": false,
                     "label": "Sort",
+                    "apply": "Apply sort",
                     "name": "cbuild[_sort]",
                     "options": [
                         {
@@ -752,12 +753,13 @@
                 "chips": {
                     "shown": false,
                     "groups": [],
-                    "apply": "Apply",
+                    "apply": "Apply filters",
                     "toggle": "Filters"
                 },
                 "sort": {
                     "shown": false,
                     "label": "Sort",
+                    "apply": "Apply sort",
                     "name": "cbuild[_sort]",
                     "options": [
                         {

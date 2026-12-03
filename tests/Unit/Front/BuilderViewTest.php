@@ -18,7 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -758,7 +758,7 @@ final class BuilderViewTest extends TestCase {
 			'reason'  => $reason,
 			'closest' => null,
 		);
-		$words  = ChangesView::changedWords(
+		$words  = ChangedWords::of(
 			array(
 				'changes' => array( $change( 'gone' ), $change( 'sold_out' ), $change( 'blocked' ) ),
 				'prices'  => array(),
@@ -938,7 +938,7 @@ final class BuilderViewTest extends TestCase {
 		$at = function ( BuildLink $link ): bool {
 			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $link->step );
 			self::assertNotNull( $state );
-			return PresetsView::atStart( $state, $link );
+			return $link->atStart( $state );
 		};
 		self::assertTrue( $at( new BuildLink() ) );
 		self::assertTrue( $at( new BuildLink( array(), null, SlotKey::DECK ) ) );
@@ -1222,7 +1222,7 @@ final class BuilderViewTest extends TestCase {
 				),
 				'totals'  => 'Total: $184.00 when you saved, $189.00 now',
 			),
-			ChangesView::changedWords( $reopened )
+			ChangedWords::of( $reopened )
 		);
 		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );

@@ -10,9 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
@@ -87,7 +87,7 @@ final class ReviewRows {
 	private static function photo( int $kit, string $slot, ?int $part, bool $wrong, array $thumbnails ): array {
 		$own   = $wrong ? array( ThemeClasses::CLASS_REVIEW_ITEM, ThemeClasses::CLASS_REVIEW_ITEM . '--wrong' ) : array( ThemeClasses::CLASS_REVIEW_ITEM );
 		$added = null === $part ? array() : PartClasses::added( $kit, $slot, $part );
-		$photo = null !== $part && isset( $thumbnails[ $slot ] ) ? $thumbnails[ $slot ] : CardImage::image( null );
+		$photo = null !== $part && isset( $thumbnails[ $slot ] ) ? $thumbnails[ $slot ] : AnswerImage::image( null );
 		$marks = true === ( $photo['drawn'] ?? null ) ? array( ThemeClasses::CLASS_REVIEW_PHOTO, ThemeClasses::CLASS_REVIEW_DRAWN ) : array( ThemeClasses::CLASS_REVIEW_PHOTO );
 		unset( $photo['drawn'] );
 		return array(
@@ -121,7 +121,7 @@ final class ReviewRows {
 			'swaps'        => array(),
 			'hasSwaps'     => false,
 			'photoClasses' => ThemeClasses::CLASS_REVIEW_PHOTO,
-		) + CardImage::image( null );
+		) + AnswerImage::image( null );
 	}
 
 	/**
@@ -136,7 +136,7 @@ final class ReviewRows {
 			'url'    => $url,
 			'text'   => __( 'Change', 'creative-skateboard-builder' ),
 			/* translators: %s: a slot's label, such as Trucks. */
-			'change' => sprintf( __( 'Change %s', 'creative-skateboard-builder' ), Words::inSentence( $label ) ),
+			'change' => sprintf( __( 'Change %s', 'creative-skateboard-builder' ), NameWords::inSentence( $label ) ),
 		);
 	}
 
@@ -153,11 +153,11 @@ final class ReviewRows {
 		$thumbnails = array();
 		foreach ( Cast::items( $picture['items'] ?? null ) as $item ) {
 			$item = Cast::map( $item );
-			$thumbnails[ Cast::str( $item['slot'] ?? null ) ] = CardImage::image( $item['image'] ?? null );
+			$thumbnails[ Cast::str( $item['slot'] ?? null ) ] = AnswerImage::image( $item['image'] ?? null );
 		}
 		foreach ( Cast::items( $picture['layers'] ?? null ) as $layer ) {
 			$layer = Cast::map( $layer );
-			$drawn = SlotKey::DECK === Cast::str( $layer['slot'] ?? null ) ? BoardPicture::drawn( array( 'layers' => array( $layer ) ) ) : null;
+			$drawn = SlotKey::DECK === Cast::str( $layer['slot'] ?? null ) ? DeckThumbnail::drawn( array( 'layers' => array( $layer ) ) ) : null;
 			if ( null !== $drawn ) {
 				// Kept, so the row marks it drawn as the card is (D-398).
 				$thumbnails[ SlotKey::DECK ] = $drawn;

@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\SwapWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -66,7 +66,7 @@ final class SwapsView {
 			$control = array(
 				'id'   => 'board' === $kind ? $board['id'] : 'cbuild-swap-' . $slot . '-' . $kind,
 				'url'  => $url( $to->undoing( $link->picks ) ),
-				'text' => Words::swap( $kind, $name, Cast::int( $change['amount'] ?? null ), Cast::str( $change['text'] ?? null ) ),
+				'text' => SwapWords::swap( $kind, $name, Cast::int( $change['amount'] ?? null ), Cast::str( $change['text'] ?? null ) ),
 			);
 			if ( 'board' === $kind ) {
 				$board = array( 'shown' => true ) + $control;
@@ -103,7 +103,7 @@ final class SwapsView {
 		}
 		return array(
 			'shown' => array() !== $changed,
-			'text'  => array() === $changed ? '' : Words::swapped( $changed ),
+			'text'  => array() === $changed ? '' : SwapWords::swapped( $changed ),
 			'undo'  => array(
 				'url'  => array() === $changed ? '' : $url( $back ),
 				'text' => __( 'Undo swap', 'creative-skateboard-builder' ),

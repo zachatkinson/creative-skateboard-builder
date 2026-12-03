@@ -2,9 +2,9 @@
  * The QR dialog a desktop offers for a phone (D-1046): the build's link at once, and its code once the encoder's chunk
  * is in.
  */
-import { shareable } from './ar-view';
 import { root } from './root';
 import type { State } from './shape';
+import { shareable } from './share-link';
 
 /**
  * Open the QR dialog on a desktop (D-1046): the link at once, then its code once the encoder's chunk is in. A code that

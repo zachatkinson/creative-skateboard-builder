@@ -12,12 +12,12 @@ import {
 	SRGBColorSpace,
 	WebGLRenderer,
 } from 'three';
-import type { Place, Renderer } from '../picture';
+import type { Place } from '../picture';
 import { environment } from './environment';
 import { images } from './images';
 import { maple } from './maple';
-import type { Drawing, Needs } from './needs';
-import { stage } from './stage';
+import { windowOf, type Needs } from './needs';
+import { stage, type Staged } from './stage';
 import { TRICKS } from './tricks';
 
 export { TRICKS as tricks };
@@ -49,11 +49,7 @@ export interface Opening {
  * The 3D view's renderer, with its board for AR's export (M16, D-904), and for WebXR's session its WebGL renderer and
  * the stage's lend of it (D-906).
  */
-export type Opened = Renderer & {
-	board: () => Object3D;
-	lend: () => () => void;
-	gl: WebGLRenderer;
-};
+export type Opened = Staged & { gl: WebGLRenderer };
 
 /**
  * A WebGL 2 renderer on the canvas, transparent, in sRGB, and tone mapped so a graphic keeps its colours.
@@ -99,14 +95,18 @@ function compiling( renderer: WebGLRenderer ): Pick< Needs, 'compile' > {
  */
 export function open( opening: Opening ): Opened {
 	const { canvas } = opening;
-	const view = canvas.ownerDocument.defaultView ?? window;
-	// Canvases off the page, to read a colour with and to draw images on: the chunk's own, made here (gate 14).
-	const sheet = (): HTMLCanvasElement =>
-		view.document.createElement( 'canvas' );
+	const view = windowOf( canvas );
+	// Canvases off the page, to read a colour with and to draw images on: no element, so gate 14 reads the chunk as it
+	// reads the rest of the builder (S5-5). A browser without OffscreenCanvas has the usual maple and the images as
+	// they are.
+	const sheet = (): OffscreenCanvas | null =>
+		'function' === typeof OffscreenCanvas
+			? new OffscreenCanvas( 1, 1 )
+			: null;
 	const shade = maple( canvas, view, sheet() );
 	const renderer = webgl( canvas );
 	const shown = stage( {
-		renderer: renderer as unknown as Drawing,
+		renderer,
 		reduced: opening.reduced,
 		opens: opening.opens,
 		maple: shade,
@@ -116,7 +116,7 @@ export function open( opening: Opening ): Opened {
 			.deviceMemory,
 		texture: images( view, sheet ),
 		...compiling( renderer ),
-		environment,
+		environment: () => environment( renderer ),
 	} );
 	// A test reads the frames and the memory through the page's probe, which only a browser test turns on.
 	if (

@@ -1,6 +1,6 @@
 {
 	"$schema": "http://json-schema.org/draft-04/schema#",
-	"title": "cbuild_settings",
+	"title": "cbuild_kit_settings",
 	"description": "A kit's settings from 1.2.0 on, stored in the _cbuild_settings product meta (D-354). A kit with none, or a setting left out, has the default. A setting this release does not know is let through, so a later release can add one here and a rollback to this one still reads the kit. A new kit setting goes here, never as a new key in an older document.",
 	"type": "object",
 	"additionalProperties": true,

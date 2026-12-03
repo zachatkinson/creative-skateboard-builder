@@ -21,6 +21,7 @@ import {
 	themeHeader,
 	watchShifts,
 } from './support/held';
+import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import { login } from './support/login';
 
@@ -1522,31 +1523,26 @@ test.describe( 'The builder with JavaScript', () => {
 		await expect( heading( page ) ).toHaveText(
 			'Step 8 of 8: Check your build'
 		);
-		// The review's own, or the phone bar's where the review's is hidden: one at each width (P11).
-		await page
-			.locator( '.cbuild' )
-			.getByRole( 'button', { name: 'Add to cart' } )
-			.click();
-		await expect
-			.poll( async () => {
-				const cart = await (
-					await page.request.get( '/wp-json/wc/store/v1/cart' )
-				).json();
-				return cart.items.map(
-					( item: { name: string } ) => item.name
-				);
-			} )
-			.toEqual(
-				expect.arrayContaining( [
-					'Builder test kit',
-					'Builder test deck 8.0',
-					'Builder test trucks 139',
-					'Builder test wheels 58',
-					'Builder test risers 1/4',
-					'Builder test bearings',
-					'Builder test grip',
-				] )
-			);
+		// The review's own, or the phone bar's where the review's is hidden: one at each width (P11). The add's own
+		// answer, then the cart, not a 5 s poll (#225).
+		expect(
+			await addedToCart( page, () =>
+				page
+					.locator( '.cbuild' )
+					.getByRole( 'button', { name: 'Add to cart' } )
+					.click()
+			)
+		).toEqual(
+			expect.arrayContaining( [
+				'Builder test kit',
+				'Builder test deck 8.0',
+				'Builder test trucks 139',
+				'Builder test wheels 58',
+				'Builder test risers 1/4',
+				'Builder test bearings',
+				'Builder test grip',
+			] )
+		);
 	} );
 
 	test( "puts focus on each new step's heading, says the step in the title, and says each pick once", async ( {
@@ -6922,6 +6918,15 @@ test.describe( 'The board turned over', () => {
 		await expect(
 			picture( page ).getByRole( 'group', { name: 'Your board' } )
 		).toBeVisible();
+		// S9-12 (D-1290): the board is a region named by its title, which is no heading, so the page's h1 comes first.
+		await expect(
+			page.getByRole( 'region', { name: 'Your board' } )
+		).toBeVisible();
+		await expect(
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'heading', { name: 'Your board' } )
+		).toHaveCount( 0 );
 		/**
 		 * Which side the buttons say is shown, to assistive tech, and whether each looks it.
 		 */
@@ -8642,6 +8647,44 @@ test.describe( 'The full-width builder on a theme', () => {
 			} );
 		}
 	}
+
+	// S10-11: a theme's root padding is physical, left and right in either direction, so right to left the builder's
+	// start takes the right padding. A theme whose two differ kept them on the wrong sides in the rtl project.
+	test( 'keeps a theme’s left and right padding on their own sides, in either direction', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( PHONE );
+		await page.goto( '/product/builder-test-kit/' );
+		await expect(
+			page.locator( '.cbuild[class~="alignfull"]' )
+		).toHaveCount( 1 );
+		// Set where the builder reads them, over the theme's own on the page's body.
+		await page.locator( '.cbuild' ).evaluate( ( builder: HTMLElement ) => {
+			builder.style.setProperty(
+				'--wp--style--root--padding-left',
+				'20px'
+			);
+			builder.style.setProperty(
+				'--wp--style--root--padding-right',
+				'48px'
+			);
+		} );
+		const sides = await page.evaluate( () =>
+			[ '.cbuild__body', '.cbuild__stage', '.cbuild-bar' ].map(
+				( selector ) => {
+					const style = getComputedStyle(
+						document.querySelector( selector )!
+					);
+					return `${ selector }: ${ style.paddingLeft } ${ style.paddingRight }`;
+				}
+			)
+		);
+		expect( sides ).toEqual( [
+			'.cbuild__body: 20px 48px',
+			'.cbuild__stage: 20px 48px',
+			'.cbuild-bar: 20px 48px',
+		] );
+	} );
 } );
 
 test.describe( 'Every control a name of its own (P11)', () => {
@@ -9125,6 +9168,27 @@ test.describe( 'Who decides assembly (B6)', () => {
 				'An assembled board comes back as parts.'
 			);
 		}
+	} );
+
+	// D-1288: the returns notice is about an assembled build alone. A shopper who leaves assembly off is not told it,
+	// and taking assembly off at the review takes the notice with it.
+	test( 'the shopper: the returns notice only while the build is assembled', async ( {
+		page,
+	} ) => {
+		assemblyChoice( null );
+		const notice = page.locator( '.cbuild-review__notice' );
+		await page.goto( full( '0' ) );
+		await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+		await expect( notice ).toBeHidden();
+		await page.goto( full( '1' ) );
+		await expect( notice ).toHaveText(
+			'An assembled board comes back as parts.'
+		);
+		await toggle( page ).click();
+		await expect(
+			page.locator( '.cbuild-review__assembly > p' )
+		).toHaveText( 'Assembly: not added' );
+		await expect( notice ).toBeHidden();
 	} );
 
 	test( 'never: nothing of assembly, its fee, its lead time or the returns notice, whatever the link asks', async ( {

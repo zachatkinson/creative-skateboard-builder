@@ -14,7 +14,8 @@ import { root } from './root';
 import type { State } from './shape';
 import { arChanged, real, unreal } from './ar-view';
 import { state as stored } from './store-state';
-import { failed, focusIn } from './failure';
+import { fail } from './failure';
+import { tell } from './tell';
 
 /**
  * The picture's renderer (SPEC: Ready for 3D): the 2D board's, which the template draws, until the 3D view opens.
@@ -59,30 +60,25 @@ export type Fall = 'load' | 'webgl' | 'lost' | 'error';
  * @param why    What failed, for the console.
  */
 function fell( state: State, reason: Fall, why: unknown ): void {
-	const within = focusIn( '.cbuild-3d__stage' );
-	flatten( state );
-	state.three.failed = true;
-	failed(
-		state,
-		'.cbuild-3d__failed',
-		`The 3D view stopped (${ reason }).`,
-		why
-	);
-	root?.dispatchEvent(
-		new CustomEvent( 'cbuild:3d-failed', {
-			bubbles: true,
-			detail: { kit: state.view.kit, reason },
-		} )
-	);
-	if ( within ) {
-		window.requestAnimationFrame( () => {
-			// Where the board opens in 3D there is no View in 3D: the picture takes it (D-690).
-			(
-				root?.querySelector< HTMLElement >( '.cbuild-3d__open' ) ??
-				root?.querySelector< HTMLElement >( '.cbuild-picture' )
-			)?.focus();
-		} );
-	}
+	fail( state, {
+		inside: '.cbuild-3d__stage',
+		fall: () => {
+			flatten( state );
+			state.three.failed = true;
+		},
+		said: '.cbuild-3d__failed',
+		warning: `The 3D view stopped (${ reason }).`,
+		why,
+		told: () => tell( 'cbuild:3d-failed', { kit: state.view.kit, reason } ),
+		back: () =>
+			window.requestAnimationFrame( () => {
+				// Where the board opens in 3D there is no View in 3D: the picture takes it (D-690).
+				(
+					root?.querySelector< HTMLElement >( '.cbuild-3d__open' ) ??
+					root?.querySelector< HTMLElement >( '.cbuild-picture' )
+				)?.focus();
+			} ),
+	} );
 }
 
 /**

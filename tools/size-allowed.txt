@@ -2,10 +2,3 @@
 # One a line: <file>::<Class> or <file>::<Class>::<method>, its lines when listed, the decision that says why, and the
 # reason in a few words. A listed one may shrink and never grow, and its line comes out once it is under its ceiling or
 # gone, so the list only shrinks. A new one fails the gate until it is split, or decided and listed here.
-src/Front/BuildLink.php::BuildLink::query 64 D-1062 over its ceiling as the gate began
-src/Front/Builder.php::Builder::show 105 D-1062 over its ceiling as the gate began
-src/Front/BuilderPage.php::BuilderPage::render 95 D-1062 over its ceiling as the gate began
-src/Front/CompareView.php::CompareView::of 81 D-1062 over its ceiling as the gate began
-src/Front/StartButton.php::StartButton::place 77 D-1062 over its ceiling as the gate began
-src/Front/Words.php::Words 779 D-1062 over its ceiling as the gate began
-src/Front/Words.php::Words::finding 87 D-1062 over its ceiling as the gate began

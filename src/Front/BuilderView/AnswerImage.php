@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.7.0
  */
-final class CardImage {
+final class AnswerImage {
 
 	/**
 	 * A photo as the template binds it: every field there, and whether there is one.

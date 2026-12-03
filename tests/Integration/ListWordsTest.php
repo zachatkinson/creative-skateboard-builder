@@ -9,7 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\SwapWords;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_Locale_Switcher;
 
@@ -33,10 +34,10 @@ final class ListWordsTest extends IntegrationTestCase {
 	);
 
 	public function test_two_and_three_items_are_joined_in_english_with_no_comma_before_and(): void {
-		self::assertSame( 'Swapped: wheels and hardware.', Words::swapped( array( 'Wheels', 'Hardware' ) ) );
-		self::assertSame( 'Swapped: wheels, bearings and hardware.', Words::swapped( array( 'Wheels', 'Bearings', 'Hardware' ) ), 'no comma before "and"' );
-		self::assertSame( 'wheels', Words::joined( array( 'wheels' ) ) );
-		self::assertSame( '', Words::joined( array() ) );
+		self::assertSame( 'Swapped: wheels and hardware.', SwapWords::swapped( array( 'Wheels', 'Hardware' ) ) );
+		self::assertSame( 'Swapped: wheels, bearings and hardware.', SwapWords::swapped( array( 'Wheels', 'Bearings', 'Hardware' ) ), 'no comma before "and"' );
+		self::assertSame( 'wheels', ListWords::joined( array( 'wheels' ) ) );
+		self::assertSame( '', ListWords::joined( array() ) );
 	}
 
 	public function test_two_and_three_items_are_joined_in_the_plugins_french_not_cores(): void {
@@ -48,8 +49,8 @@ final class ListWordsTest extends IntegrationTestCase {
 		self::assertTrue( switch_to_locale( 'fr_CA' ) );
 		self::assertTrue( load_textdomain( 'creative-skateboard-builder', CBUILD_PATH . 'languages/creative-skateboard-builder-fr_CA.mo', 'fr_CA' ) );
 		try {
-			$two   = Words::swapped( array( 'Roues', 'Quincaillerie' ) );
-			$three = Words::swapped( array( 'Roues', 'Roulements', 'Quincaillerie' ) );
+			$two   = SwapWords::swapped( array( 'Roues', 'Quincaillerie' ) );
+			$three = SwapWords::swapped( array( 'Roues', 'Roulements', 'Quincaillerie' ) );
 		} finally {
 			unload_textdomain( 'creative-skateboard-builder' );
 			restore_previous_locale();

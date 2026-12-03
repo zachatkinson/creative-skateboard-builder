@@ -19,19 +19,21 @@ import {
 } from 'three';
 import {
 	BOLT,
-	COLOURS,
 	TRUCK,
 	bolts,
 	deck,
 	drawnFrom,
 	geometry,
 	part,
-	rgb,
 	risers,
-	stripes,
 	trucks,
 	wheels,
 } from '../../assets/src/builder/three/parts';
+import {
+	COLOURS,
+	rgb,
+	stripes,
+} from '../../assets/src/builder/three/materials';
 import {
 	face,
 	photoUv,

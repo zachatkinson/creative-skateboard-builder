@@ -1,5 +1,6 @@
 /**
- * What the 3D view's stage needs to open: a renderer to draw with, the parts' textures, and whom it tells.
+ * What the 3D view's stage needs to open: a renderer to draw with, the parts' textures, and whom it tells. Its pieces
+ * ask it the same two things, `Staging` (C-21).
  */
 import type { Object3D, PerspectiveCamera, Texture } from 'three';
 import type { Place } from '../picture';
@@ -15,6 +16,25 @@ export interface Drawing {
 	setPixelRatio: ( ratio: number ) => void;
 	setSize: ( width: number, height: number, style?: boolean ) => void;
 	dispose: () => void;
+}
+
+/** What each of the stage's pieces asks of it: whether it has closed, and a frame. */
+export interface Staging {
+	/** Whether the stage has closed. */
+	closed: () => boolean;
+	/** Ask for a frame. */
+	invalidate: () => void;
+}
+
+/**
+ * The window a canvas is drawn in: its page's own, or the script's where the page has none.
+ *
+ * @param canvas The canvas.
+ */
+export function windowOf(
+	canvas: HTMLCanvasElement
+): Window & typeof globalThis {
+	return canvas.ownerDocument.defaultView ?? window;
 }
 
 export interface Needs {

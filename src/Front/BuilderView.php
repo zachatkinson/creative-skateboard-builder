@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ErrorsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
@@ -20,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\PictureView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\RailView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ReviewView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShownPanel;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StatusLine;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\StepWords;
@@ -54,7 +56,7 @@ final class BuilderView {
 	 *
 	 * @since 1.3.0
 	 * @api The previous release's container builds this class during an update and keeps its public methods
-	 *      (PreviousContainerTest, D-208); the builder itself calls PresetsView (D-1142).
+	 *      (PreviousContainerTest, D-208); the builder itself calls GuideView (D-1142).
 	 *
 	 * @param State                     $state       The build's state.
 	 * @param array<string, mixed>      $answer      The state's answer, for the shop's currency.
@@ -68,7 +70,7 @@ final class BuilderView {
 	}
 
 	/**
-	 * Whether the builder is at its start, as `PresetsView::atStart()` says.
+	 * Whether the builder is at its start, as `BuildLink::atStart()` says.
 	 *
 	 * @since 1.3.0
 	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
@@ -77,7 +79,7 @@ final class BuilderView {
 	 * @param BuildLink $link  The address.
 	 */
 	public static function atStart( State $state, BuildLink $link ): bool {
-		return PresetsView::atStart( $state, $link );
+		return $link->atStart( $state );
 	}
 
 	/**
@@ -120,7 +122,7 @@ final class BuilderView {
 			'clean'  => $base,
 			'action' => $action,
 			'carry'  => $carry,
-		) + self::titled( $state, $rail, $review, array() !== $errors ) + self::shows( $panel, $review ) + array(
+		) + RailView::titled( $state, $rail, $review, array() !== $errors ) + ShownPanel::of( $panel, $review ) + array(
 			'layout'   => self::layout( $state ),
 			'status'   => $status,
 			'errors'   => ErrorsView::shown( $errors ),
@@ -142,40 +144,6 @@ final class BuilderView {
 			'bar'      => BarView::bar( $summary, $step, $shown, $review, $panel, BarView::back( $review, $step, $steps, $link, $url, $label ) ),
 			'picture'  => $picture,
 			'review'   => $shown,
-		);
-	}
-
-	/**
-	 * The page's heading, the step's count, and the document's title, which says Error first where something keeps
-	 * the build from going on.
-	 *
-	 * @param State                                               $state  The build's state.
-	 * @param array{name: string, heading: string, count: string} $rail The step rail's words.
-	 * @param bool                                                $review Whether the review is shown.
-	 * @param bool                                                $wrong  Whether there are errors.
-	 * @return array{heading: string, count: string, title: string}
-	 */
-	private static function titled( State $state, array $rail, bool $review, bool $wrong ): array {
-		return array(
-			'heading' => $review ? __( 'Check your build', 'creative-skateboard-builder' ) : StepWords::asked( $state, $rail['name'] ),
-			'count'   => $rail['count'],
-			/* translators: %s: the page's heading, such as "Step 2 of 7: Trucks". */
-			'title'   => $wrong ? sprintf( __( 'Error: %s', 'creative-skateboard-builder' ), $rail['heading'] ) : $rail['heading'],
-		);
-	}
-
-	/**
-	 * Which of the step, the change panel and the review the page shows.
-	 *
-	 * @param bool $panel  Whether the change panel shows.
-	 * @param bool $review Whether the state is at the review.
-	 * @return array{isStep: bool, isChanges: bool, isReview: bool}
-	 */
-	private static function shows( bool $panel, bool $review ): array {
-		return array(
-			'isStep'    => ! $panel && ! $review,
-			'isChanges' => $panel,
-			'isReview'  => ! $panel && $review,
 		);
 	}
 
@@ -244,7 +212,7 @@ final class BuilderView {
 	}
 
 	/**
-	 * What changed in a saved build, in words, as `ChangesView::changedWords()` says it.
+	 * What changed in a saved build, in words, as `ChangedWords::of()` says it.
 	 *
 	 * @since 1.3.0
 	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
@@ -253,7 +221,7 @@ final class BuilderView {
 	 * @return array{changes: list<array{slot: string, text: string, closest: string}>, prices: list<array{slot: string, text: string}>, totals: string}
 	 */
 	public static function changedWords( array $reopened ): array {
-		return ChangesView::changedWords( $reopened );
+		return ChangedWords::of( $reopened );
 	}
 
 	/**

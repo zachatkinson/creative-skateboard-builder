@@ -20,6 +20,14 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
 use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\CardWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\GuideWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\SwapWords;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -209,7 +217,7 @@ final class WordsTest extends TestCase {
 	 */
 	#[DataProvider( 'findings' )]
 	public function test_a_finding_is_a_sentence_with_its_values_in_it( MessageCode $code, array $values, string $sentence ): void {
-		self::assertSame( $sentence, Words::finding( new Finding( RuleId::R1, Severity::Block, $code, Source::Maker, array( 'deck' ), $values ) ) );
+		self::assertSame( $sentence, FindingWords::finding( new Finding( RuleId::R1, Severity::Block, $code, Source::Maker, array( 'deck' ), $values ) ) );
 	}
 
 	public function test_every_code_has_a_sentence_of_its_own(): void {
@@ -222,17 +230,17 @@ final class WordsTest extends TestCase {
 
 	// F14 (#99): a deck's compact card says the one width its look is made in, and nothing where it has no width.
 	public function test_a_look_in_one_size_is_only_in_that_size(): void {
-		self::assertSame( array( 'Only in 8.25″', '' ), array( Words::only( '8.25″' ), Words::only( '' ) ) );
+		self::assertSame( array( 'Only in 8.25″', '' ), array( CardWords::only( '8.25″' ), CardWords::only( '' ) ) );
 	}
 
 	// Cowork's 1.2.0 review, F31 (#148, D-399): a deck's other widths take one line of its card. One or two are named; past
 	// two they are counted, so a deck sold in seven widths says six in a few words, not three lines of them.
 	public function test_a_decks_other_widths_are_named_up_to_two_and_counted_past_two(): void {
-		self::assertSame( '', Words::also( array() ) );
-		self::assertSame( 'Also in 8″', Words::also( array( '8″' ) ) );
-		self::assertSame( 'Also in 8″ and 8.5″', Words::also( array( '8″', '8.5″' ) ) );
-		self::assertSame( 'Also in 3 other widths', Words::also( array( '8″', '8.5″', '8.75″' ) ) );
-		self::assertSame( 'Also in 6 other widths', Words::also( array( '7.75″', '8″', '8.125″', '8.25″', '8.38″', '8.75″' ) ) );
+		self::assertSame( '', CardWords::also( array() ) );
+		self::assertSame( 'Also in 8″', CardWords::also( array( '8″' ) ) );
+		self::assertSame( 'Also in 8″ and 8.5″', CardWords::also( array( '8″', '8.5″' ) ) );
+		self::assertSame( 'Also in 3 other widths', CardWords::also( array( '8″', '8.5″', '8.75″' ) ) );
+		self::assertSame( 'Also in 6 other widths', CardWords::also( array( '7.75″', '8″', '8.125″', '8.25″', '8.38″', '8.75″' ) ) );
 	}
 
 	// #137 (D-392): a part a ready build picks says which, by the builds' names as the site's language lists them, and
@@ -240,7 +248,7 @@ final class WordsTest extends TestCase {
 	public function test_a_part_a_ready_build_picks_says_which(): void {
 		self::assertSame(
 			array( 'Picked for Street', 'Picked for Street and Cruiser', 'Picked for Street, Park and Cruiser', '' ),
-			array( Words::pickedFor( array( 'Street' ) ), Words::pickedFor( array( 'Street', 'Cruiser' ) ), Words::pickedFor( array( 'Street', 'Park', 'Cruiser' ) ), Words::pickedFor( array() ) )
+			array( CardWords::pickedFor( array( 'Street' ) ), CardWords::pickedFor( array( 'Street', 'Cruiser' ) ), CardWords::pickedFor( array( 'Street', 'Park', 'Cruiser' ) ), CardWords::pickedFor( array() ) )
 		);
 	}
 
@@ -261,7 +269,7 @@ final class WordsTest extends TestCase {
 	public function test_a_rating_is_said_out_of_five_with_its_count( float $average, int $count, string $decimal, string $said ): void {
 		$GLOBALS['cbuild_test_decimal'] = $decimal;
 		try {
-			self::assertSame( $said, Words::rating( $average, $count ) );
+			self::assertSame( $said, CardWords::rating( $average, $count ) );
 		} finally {
 			unset( $GLOBALS['cbuild_test_decimal'] );
 		}
@@ -284,7 +292,7 @@ final class WordsTest extends TestCase {
 	public function test_a_rating_is_shown_short_beside_its_stars( float $average, int $count, string $decimal, string $shown ): void {
 		$GLOBALS['cbuild_test_decimal'] = $decimal;
 		try {
-			self::assertSame( $shown, Words::score( $average, $count ) );
+			self::assertSame( $shown, CardWords::score( $average, $count ) );
 		} finally {
 			unset( $GLOBALS['cbuild_test_decimal'] );
 		}
@@ -296,8 +304,8 @@ final class WordsTest extends TestCase {
 		$GLOBALS['cbuild_test_decimal']       = ',';
 		$GLOBALS['cbuild_test_price_decimal'] = '.';
 		try {
-			self::assertSame( '4,5 (2)', Words::score( 4.5, 2 ) );
-			self::assertSame( '4,5 out of 5, 2 reviews', Words::rating( 4.5, 2 ) );
+			self::assertSame( '4,5 (2)', CardWords::score( 4.5, 2 ) );
+			self::assertSame( '4,5 out of 5, 2 reviews', CardWords::rating( 4.5, 2 ) );
 		} finally {
 			unset( $GLOBALS['cbuild_test_decimal'], $GLOBALS['cbuild_test_price_decimal'] );
 		}
@@ -306,7 +314,7 @@ final class WordsTest extends TestCase {
 	public function test_a_spec_this_version_does_not_know_is_named_as_it_came(): void {
 		self::assertSame(
 			'kingpin_angle is not filled in for this part, so its fit cannot be checked.',
-			Words::finding( new Finding( RuleId::R1, Severity::Block, MessageCode::SpecMissing, Source::None, array( 'deck' ), array( 'spec' => 'kingpin_angle' ) ) )
+			FindingWords::finding( new Finding( RuleId::R1, Severity::Block, MessageCode::SpecMissing, Source::None, array( 'deck' ), array( 'spec' => 'kingpin_angle' ) ) )
 		);
 	}
 
@@ -335,12 +343,12 @@ final class WordsTest extends TestCase {
 
 	#[DataProvider( 'reasons' )]
 	public function test_a_hidden_count_says_how_many_and_why( MessageCode $code, string $one, string $nine ): void {
-		self::assertSame( $one, Words::hidden( $code, 1 ) );
-		self::assertSame( $nine, Words::hidden( $code, 9 ) );
+		self::assertSame( $one, FindingWords::hidden( $code, 1 ) );
+		self::assertSame( $nine, FindingWords::hidden( $code, 9 ) );
 	}
 
 	public function test_a_count_is_written_as_the_language_writes_numbers(): void {
-		self::assertSame( '1,234 parts hidden: the bolts would be too short.', Words::hidden( MessageCode::BoltsTooShort, 1234 ) );
+		self::assertSame( '1,234 parts hidden: the bolts would be too short.', FindingWords::hidden( MessageCode::BoltsTooShort, 1234 ) );
 	}
 
 	/**
@@ -357,7 +365,7 @@ final class WordsTest extends TestCase {
 
 	#[DataProvider( 'problems' )]
 	public function test_a_problem_names_its_slot( Problem $problem, string $sentence ): void {
-		self::assertSame( $sentence, Words::problem( $problem, 'Trucks' ) );
+		self::assertSame( $sentence, RefusalWords::problem( $problem, 'Trucks' ) );
 	}
 
 	public function test_every_problem_has_a_sentence_of_its_own(): void {
@@ -379,7 +387,7 @@ final class WordsTest extends TestCase {
 
 	#[DataProvider( 'refusals' )]
 	public function test_a_refusal_says_what_was_not_done( CartRefusal $refusal, string $sentence ): void {
-		self::assertSame( $sentence, Words::refusal( $refusal ) );
+		self::assertSame( $sentence, RefusalWords::refusal( $refusal ) );
 	}
 
 	public function test_every_refusal_has_a_sentence_of_its_own_under_its_own_code(): void {
@@ -387,42 +395,57 @@ final class WordsTest extends TestCase {
 	}
 
 	public function test_a_price_change_is_said_with_its_sign_or_as_the_same_price_or_included(): void {
-		self::assertSame( '+$12.00', Words::delta( 'more', '$12.00' ) );
-		self::assertSame( '−$5.00', Words::delta( 'less', '$5.00' ), 'A minus sign, not a hyphen.' );
+		self::assertSame( '+$12.00', PriceWords::delta( 'more', '$12.00' ) );
+		self::assertSame( '−$5.00', PriceWords::delta( 'less', '$5.00' ), 'A minus sign, not a hyphen.' );
 		// Cowork's review, should-fix 8 (Zach: "Same price"): Free read as no charge.
-		self::assertSame( 'Same price', Words::delta( 'free', '$0.00' ) );
-		self::assertSame( 'Included', Words::delta( 'included', '$0.00' ) );
-		self::assertSame( '', Words::delta( 'none', '$0.00' ) );
+		self::assertSame( 'Same price', PriceWords::delta( 'free', '$0.00' ) );
+		self::assertSame( 'Included', PriceWords::delta( 'included', '$0.00' ) );
+		self::assertSame( '', PriceWords::delta( 'none', '$0.00' ) );
+	}
+
+	public function test_a_cards_change_against_the_pick_says_the_same_price_and_included_as_the_delta_does(): void {
+		self::assertSame( '+$12.00 over your pick', PriceWords::change( 'more', '$12.00' ) );
+		self::assertSame( '$8.00 less', PriceWords::change( 'less', '$8.00' ) );
+		// S3-20 (D-1295): one pair of words for both.
+		foreach ( array( 'free', 'included', 'none' ) as $kind ) {
+			self::assertSame( PriceWords::delta( $kind, '$0.00' ), PriceWords::change( $kind, '$0.00' ), $kind );
+		}
+		self::assertSame( 'Same price', PriceWords::change( 'free', '$0.00' ) );
+	}
+
+	public function test_a_range_is_written_in_one_pattern_for_sizes_and_widths(): void {
+		self::assertSame( '7 to 8', Words::between( '7', '8' ) );
+		self::assertSame( Words::between( Words::measure( Measure::inches( 75000 ) ), Words::measure( Measure::inches( 80000 ) ) ), Words::span( new Span( Measure::inches( 75000 ), Measure::inches( 80000 ) ) ) );
 	}
 
 	public function test_a_part_in_the_box_is_labelled_with_its_slot_and_what_it_has_of_a_brand_and_a_size(): void {
-		self::assertSame( 'Wheels: Retna, 54 mm', Words::boxed( 'Wheels', 'Retna', '54 mm' ) );
-		self::assertSame( 'Wheels: Retna', Words::boxed( 'Wheels', 'Retna', '' ) );
-		self::assertSame( 'Wheels: 54 mm', Words::boxed( 'Wheels', '', '54 mm' ) );
-		self::assertSame( 'Wheels', Words::boxed( 'Wheels', '', '' ) );
+		self::assertSame( 'Wheels: Retna, 54 mm', NameWords::boxed( 'Wheels', 'Retna', '54 mm' ) );
+		self::assertSame( 'Wheels: Retna', NameWords::boxed( 'Wheels', 'Retna', '' ) );
+		self::assertSame( 'Wheels: 54 mm', NameWords::boxed( 'Wheels', '', '54 mm' ) );
+		self::assertSame( 'Wheels', NameWords::boxed( 'Wheels', '', '' ) );
 	}
 
 	public function test_the_build_is_said_in_one_sentence_or_as_nothing_chosen(): void {
-		self::assertSame( 'Nothing is chosen yet.', Words::built( array() ) );
-		self::assertSame( 'The build so far: Deck: A deck.', Words::built( array( array( 'Deck', 'A deck' ) ) ) );
+		self::assertSame( 'Nothing is chosen yet.', NameWords::built( array() ) );
+		self::assertSame( 'The build so far: Deck: A deck.', NameWords::built( array( array( 'Deck', 'A deck' ) ) ) );
 		// Cowork's review, minor 15: names hold commas of their own, so each part is said by its slot.
 		self::assertSame(
 			'The build so far: Deck: Philly\'s, Rascals - 8.00″; Trucks: Test trucks 139; Wheels: Blotto, Blue (54mm, 101A).',
-			Words::built( array( array( 'Deck', 'Philly\'s, Rascals - 8.00″' ), array( 'Trucks', 'Test trucks 139' ), array( 'Wheels', 'Blotto, Blue (54mm, 101A)' ) ) )
+			NameWords::built( array( array( 'Deck', 'Philly\'s, Rascals - 8.00″' ), array( 'Trucks', 'Test trucks 139' ), array( 'Wheels', 'Blotto, Blue (54mm, 101A)' ) ) )
 		);
 	}
 
 	public function test_a_slots_label_starts_small_inside_a_sentence_unless_it_is_written_in_capitals(): void {
 		// Cowork's review, minors 5 and 14: "Change Deck", "Fits your Trucks".
-		self::assertSame( 'deck', Words::inSentence( 'Deck' ) );
-		self::assertSame( 'grip tape', Words::inSentence( 'Grip tape' ) );
-		self::assertSame( 'HZRD', Words::inSentence( 'HZRD' ), 'A name in capitals is kept.' );
-		self::assertSame( 'X', Words::inSentence( 'X' ) );
-		self::assertSame( 'éclat', Words::inSentence( 'Éclat' ) );
-		self::assertSame( '', Words::inSentence( '' ) );
-		self::assertSame( 'XLarge', Words::inSentence( 'XLarge' ), 'read by its second letter alone' );
-		self::assertSame( 'ÉCOLE', Words::inSentence( 'ÉCOLE' ), 'a capital after an accented one' );
-		self::assertSame( 'aéro', Words::inSentence( 'Aéro' ), 'an accented small letter is a small letter' );
+		self::assertSame( 'deck', NameWords::inSentence( 'Deck' ) );
+		self::assertSame( 'grip tape', NameWords::inSentence( 'Grip tape' ) );
+		self::assertSame( 'HZRD', NameWords::inSentence( 'HZRD' ), 'A name in capitals is kept.' );
+		self::assertSame( 'X', NameWords::inSentence( 'X' ) );
+		self::assertSame( 'éclat', NameWords::inSentence( 'Éclat' ) );
+		self::assertSame( '', NameWords::inSentence( '' ) );
+		self::assertSame( 'XLarge', NameWords::inSentence( 'XLarge' ), 'read by its second letter alone' );
+		self::assertSame( 'ÉCOLE', NameWords::inSentence( 'ÉCOLE' ), 'a capital after an accented one' );
+		self::assertSame( 'aéro', NameWords::inSentence( 'Aéro' ), 'an accented small letter is a small letter' );
 	}
 
 	// #72: without mbstring the case changes are PHP's own, so a letter outside ASCII keeps its case, as WpTextFolding
@@ -430,69 +453,69 @@ final class WordsTest extends TestCase {
 	public function test_without_mbstring_a_label_changes_only_its_ascii_letters(): void {
 		$GLOBALS['cbuild_test_no_mbstring'] = true;
 		try {
-			self::assertSame( 'deck', Words::inSentence( 'Deck' ) );
-			self::assertSame( 'HZRD', Words::inSentence( 'HZRD' ) );
-			self::assertSame( 'Éclat', Words::inSentence( 'Éclat' ), 'its capital is not an ASCII letter' );
-			self::assertSame( 'Aéro', Words::inSentence( 'Aéro' ), 'nor is its second letter, so it reads as a capital' );
+			self::assertSame( 'deck', NameWords::inSentence( 'Deck' ) );
+			self::assertSame( 'HZRD', NameWords::inSentence( 'HZRD' ) );
+			self::assertSame( 'Éclat', NameWords::inSentence( 'Éclat' ), 'its capital is not an ASCII letter' );
+			self::assertSame( 'Aéro', NameWords::inSentence( 'Aéro' ), 'nor is its second letter, so it reads as a capital' );
 		} finally {
 			unset( $GLOBALS['cbuild_test_no_mbstring'] );
 		}
-		self::assertSame( 'éclat', Words::inSentence( 'Éclat' ), 'and with it, as before' );
+		self::assertSame( 'éclat', NameWords::inSentence( 'Éclat' ), 'and with it, as before' );
 	}
 
 	// Spec: A step, Sold out, "A preset or link that holds one names it".
 	public function test_a_problem_about_a_part_names_the_part(): void {
-		self::assertSame( 'Wheels: Retna is sold out.', Words::named( Problem::PartSoldOut, 'Wheels', 'Retna' ) );
-		self::assertSame( 'Wheels: the shop has fewer of Retna than a build takes.', Words::named( Problem::PartShort, 'Wheels', 'Retna' ) );
-		self::assertSame( 'Wheels: Retna is no longer offered here.', Words::named( Problem::PartNotInSlot, 'Wheels', 'Retna' ) );
-		self::assertSame( 'Wheels: the part chosen does not fit the rest of the build.', Words::named( Problem::PartBlocked, 'Wheels', 'Retna' ), 'one with no sentence of its own says the slot\'s' );
-		self::assertSame( 'Wheels: the part chosen is sold out.', Words::named( Problem::PartSoldOut, 'Wheels', '' ), 'and one with no name' );
+		self::assertSame( 'Wheels: Retna is sold out.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', 'Retna' ) );
+		self::assertSame( 'Wheels: the shop has fewer of Retna than a build takes.', RefusalWords::named( Problem::PartShort, 'Wheels', 'Retna' ) );
+		self::assertSame( 'Wheels: Retna is no longer offered here.', RefusalWords::named( Problem::PartNotInSlot, 'Wheels', 'Retna' ) );
+		self::assertSame( 'Wheels: the part chosen does not fit the rest of the build.', RefusalWords::named( Problem::PartBlocked, 'Wheels', 'Retna' ), 'one with no sentence of its own says the slot\'s' );
+		self::assertSame( 'Wheels: the part chosen is sold out.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', '' ), 'and one with no name' );
 	}
 
 	public function test_a_part_on_the_share_card_is_named_by_its_brand_and_its_size_or_either_alone(): void {
-		self::assertSame( "Retna 54\u{00A0}mm", Words::branded( 'Retna', "54\u{00A0}mm" ) );
-		self::assertSame( 'Rascals', Words::branded( 'Rascals', '' ) );
-		self::assertSame( '8.5″', Words::branded( '', '8.5″' ) );
-		self::assertSame( '', Words::branded( '', '' ) );
+		self::assertSame( "Retna 54\u{00A0}mm", NameWords::branded( 'Retna', "54\u{00A0}mm" ) );
+		self::assertSame( 'Rascals', NameWords::branded( 'Rascals', '' ) );
+		self::assertSame( '8.5″', NameWords::branded( '', '8.5″' ) );
+		self::assertSame( '', NameWords::branded( '', '' ) );
 	}
 
 	public function test_a_complete_on_the_share_card_is_named_by_its_decks_width_and_its_parts(): void {
-		self::assertSame( '8.25″ complete: Rascals, Independent 8.5″ and Retna 54 mm', Words::complete( '8.25″', array( 'Rascals', 'Independent 8.5″', 'Retna 54 mm' ) ) );
-		self::assertSame( '8.25″ complete: Rascals', Words::complete( '8.25″', array( 'Rascals' ) ) );
-		self::assertSame( '8.25″ complete', Words::complete( '8.25″', array() ) );
-		self::assertSame( 'Complete: Rascals and Retna 54 mm', Words::complete( '', array( 'Rascals', 'Retna 54 mm' ) ) );
-		self::assertSame( 'A complete', Words::complete( '', array() ) );
+		self::assertSame( '8.25″ complete: Rascals, Independent 8.5″ and Retna 54 mm', NameWords::complete( '8.25″', array( 'Rascals', 'Independent 8.5″', 'Retna 54 mm' ) ) );
+		self::assertSame( '8.25″ complete: Rascals', NameWords::complete( '8.25″', array( 'Rascals' ) ) );
+		self::assertSame( '8.25″ complete', NameWords::complete( '8.25″', array() ) );
+		self::assertSame( 'Complete: Rascals and Retna 54 mm', NameWords::complete( '', array( 'Rascals', 'Retna 54 mm' ) ) );
+		self::assertSame( 'A complete', NameWords::complete( '', array() ) );
 	}
 
 	// #135 (D-397): what each swap does to the total, said on its control, and what one swapped, said after it.
 	public function test_a_swap_says_what_it_does_to_the_total_and_after_it_what_it_swapped(): void {
-		self::assertSame( 'Same board for $3.00 less', Words::swap( 'board', '', -300, '$3.00' ) );
-		self::assertSame( 'For less: Retna 52 mm, $2.00 less', Words::swap( 'less', 'Retna 52 mm', -200, '$2.00' ) );
-		self::assertSame( 'Step up: Bones 54 mm, $1.50 more', Words::swap( 'better', 'Bones 54 mm', 150, '$1.50' ) );
-		self::assertSame( 'Step up: Bones 54 mm, $0.50 less', Words::swap( 'better', 'Bones 54 mm', -50, '$0.50' ) );
-		self::assertSame( 'Step up: Bones 54 mm, same price', Words::swap( 'better', 'Bones 54 mm', 0, '$0.00' ) );
-		self::assertSame( 'Swapped: wheels.', Words::swapped( array( 'Wheels' ) ) );
+		self::assertSame( 'Same board for $3.00 less', SwapWords::swap( 'board', '', -300, '$3.00' ) );
+		self::assertSame( 'For less: Retna 52 mm, $2.00 less', SwapWords::swap( 'less', 'Retna 52 mm', -200, '$2.00' ) );
+		self::assertSame( 'Step up: Bones 54 mm, $1.50 more', SwapWords::swap( 'better', 'Bones 54 mm', 150, '$1.50' ) );
+		self::assertSame( 'Step up: Bones 54 mm, $0.50 less', SwapWords::swap( 'better', 'Bones 54 mm', -50, '$0.50' ) );
+		self::assertSame( 'Step up: Bones 54 mm, same price', SwapWords::swap( 'better', 'Bones 54 mm', 0, '$0.00' ) );
+		self::assertSame( 'Swapped: wheels.', SwapWords::swapped( array( 'Wheels' ) ) );
 		// The slots as the page's language joins a list, each in its sentence's case, not run together with commas.
-		self::assertSame( 'Swapped: wheels and hardware.', Words::swapped( array( 'Wheels', 'Hardware' ) ) );
-		self::assertSame( 'Swapped: wheels, hardware and bearings.', Words::swapped( array( 'Wheels', 'Hardware', 'Bearings' ) ) );
+		self::assertSame( 'Swapped: wheels and hardware.', SwapWords::swapped( array( 'Wheels', 'Hardware' ) ) );
+		self::assertSame( 'Swapped: wheels, hardware and bearings.', SwapWords::swapped( array( 'Wheels', 'Hardware', 'Bearings' ) ) );
 	}
 
 	// Milestone 13's walkthrough (D-460): a list joined in the plugin's own words, never core's. In French,
 	// tests/Integration/ListWordsTest.php.
 	public function test_a_list_is_one_item_alone_two_joined_by_and_and_more_by_commas_and_the_last_and(): void {
-		self::assertSame( '', Words::joined( array() ) );
-		self::assertSame( 'wheels', Words::joined( array( 'wheels' ) ) );
-		self::assertSame( 'wheels and hardware', Words::joined( array( 'wheels', 'hardware' ) ) );
-		self::assertSame( 'wheels, bearings and hardware', Words::joined( array( 'wheels', 'bearings', 'hardware' ) ) );
-		self::assertSame( 'deck, wheels, bearings and hardware', Words::joined( array( 'deck', 'wheels', 'bearings', 'hardware' ) ) );
-		self::assertSame( '8″, 8.5″ or 9″', Words::either( array( '8″', '8.5″', '9″' ) ), 'the choice takes the same separator' );
+		self::assertSame( '', ListWords::joined( array() ) );
+		self::assertSame( 'wheels', ListWords::joined( array( 'wheels' ) ) );
+		self::assertSame( 'wheels and hardware', ListWords::joined( array( 'wheels', 'hardware' ) ) );
+		self::assertSame( 'wheels, bearings and hardware', ListWords::joined( array( 'wheels', 'bearings', 'hardware' ) ) );
+		self::assertSame( 'deck, wheels, bearings and hardware', ListWords::joined( array( 'deck', 'wheels', 'bearings', 'hardware' ) ) );
+		self::assertSame( '8″, 8.5″ or 9″', ListWords::either( array( '8″', '8.5″', '9″' ) ), 'the choice takes the same separator' );
 	}
 
 	// #134: each build Help me choose recommends is named by its tier, with a line on how its parts were chosen.
 	public function test_each_tier_of_a_recommended_build_has_its_name_and_its_line(): void {
 		$words = array();
 		foreach ( Tier::cases() as $tier ) {
-			$words[ $tier->value ] = array( Words::tier( $tier ), Words::tierLine( $tier ) );
+			$words[ $tier->value ] = array( GuideWords::tier( $tier ), GuideWords::tierLine( $tier ) );
 		}
 		self::assertSame(
 			array(
@@ -510,7 +533,7 @@ final class WordsTest extends TestCase {
 		$span  = new Span( self::mm( '53' ), self::mm( '56' ) );
 		$words = array();
 		foreach ( RidingStyle::cases() as $style ) {
-			$words[ $style->value ] = Words::wheelsFor( $style, $span );
+			$words[ $style->value ] = GuideWords::wheelsFor( $style, $span );
 		}
 		self::assertSame(
 			array(

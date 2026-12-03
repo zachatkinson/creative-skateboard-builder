@@ -34,7 +34,7 @@ final class RailView {
 	 * @param string $label  The step's label.
 	 * @param string $pick   The part picked in a step done, or empty.
 	 */
-	public static function place( int $number, int $at, string $label, string $pick ): string {
+	private static function place( int $number, int $at, string $label, string $pick ): string {
 		if ( $number < $at ) {
 			return '' === $pick
 				/* translators: %s: a step's label, such as Risers, done with nothing picked. */
@@ -60,7 +60,7 @@ final class RailView {
 	 * @param BuildLink                           $link    The address.
 	 * @param callable(BuildLink): string         $url     An address on the builder's page.
 	 * @param callable(string): string            $label   A slot's label.
-	 * @return array{name: string, heading: string, count: string, progress: list<array<string, mixed>>}
+	 * @return array{name: string, title: string, count: string, progress: list<array<string, mixed>>}
 	 */
 	public static function rail( State $state, array $steps, array $counted, array $lines, BuildLink $link, callable $url, callable $label ): array {
 		$review = State::REVIEW === $state->step;
@@ -68,7 +68,7 @@ final class RailView {
 		$at     = array_flip( $all )[ $state->step ];
 		$name   = $review ? __( 'Review', 'creative-skateboard-builder' ) : $label( $state->step );
 		/* translators: 1: the step's number. 2: how many steps there are. 3: the step's name, such as Trucks. */
-		$heading = sprintf( __( 'Step %1$s of %2$s: %3$s', 'creative-skateboard-builder' ), number_format_i18n( $at + 1 ), number_format_i18n( count( $all ) ), $name );
+		$title = sprintf( __( 'Step %1$s of %2$s: %3$s', 'creative-skateboard-builder' ), number_format_i18n( $at + 1 ), number_format_i18n( count( $all ) ), $name );
 		// The heading shows the step's question and is read with its count; the title keeps the count and the name (D-269).
 		/* translators: 1: the step's number. 2: how many steps there are. Read before the step's question. */
 		$count = sprintf( __( 'Step %1$s of %2$s:', 'creative-skateboard-builder' ), number_format_i18n( $at + 1 ), number_format_i18n( count( $all ) ) );
@@ -95,9 +95,28 @@ final class RailView {
 
 		return array(
 			'name'     => $name,
-			'heading'  => $heading,
+			'title'    => $title,
 			'count'    => $count,
 			'progress' => $progress,
+		);
+	}
+
+	/**
+	 * The page's heading, the step's count, and the document's title, which says Error first where something keeps
+	 * the build from going on.
+	 *
+	 * @param State                                             $state  The build's state.
+	 * @param array{name: string, title: string, count: string} $rail   The step rail's words.
+	 * @param bool                                              $review Whether the review is shown.
+	 * @param bool                                              $wrong  Whether there are errors.
+	 * @return array{heading: string, count: string, title: string}
+	 */
+	public static function titled( State $state, array $rail, bool $review, bool $wrong ): array {
+		return array(
+			'heading' => $review ? ReviewView::heading() : StepWords::asked( $state, $rail['name'] ),
+			'count'   => $rail['count'],
+			/* translators: %s: the page's heading, such as "Step 2 of 7: Trucks". */
+			'title'   => $wrong ? sprintf( __( 'Error: %s', 'creative-skateboard-builder' ), $rail['title'] ) : $rail['title'],
 		);
 	}
 }

@@ -1,19 +1,20 @@
 /**
  * Makes the room's environment map the 3D view is lit by once its first frame is drawn (D-492).
  */
-import { PMREMGenerator, type WebGLRenderer } from 'three';
+import { PMREMGenerator, type Texture, type WebGLRenderer } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import type { Drawing, Needs } from './needs';
 
 /**
- * The room's environment map, prefiltered on the renderer, and what gives it back.
+ * The room's environment map, prefiltered on the renderer, and what gives it back. It takes three's own renderer, which
+ * the chunk's entry holds, not the stage's narrower `Drawing` (S5-3).
  *
- * @param drawing The 3D view's renderer.
+ * @param renderer The 3D view's renderer.
  */
-export const environment: NonNullable< Needs[ 'environment' ] > = (
-	drawing: Drawing
-) => {
-	const generator = new PMREMGenerator( drawing as unknown as WebGLRenderer );
+export function environment( renderer: WebGLRenderer ): {
+	texture: Texture;
+	dispose: () => void;
+} {
+	const generator = new PMREMGenerator( renderer );
 	const room = new RoomEnvironment();
 	const target = generator.fromScene( room, 0.04 );
 	room.dispose();
@@ -24,4 +25,4 @@ export const environment: NonNullable< Needs[ 'environment' ] > = (
 			generator.dispose();
 		},
 	};
-};
+}

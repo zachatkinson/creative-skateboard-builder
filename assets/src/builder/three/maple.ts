@@ -12,7 +12,7 @@
  */
 export function colour(
 	said: string,
-	pen: Pick< CanvasRenderingContext2D, 'fillStyle' > | null
+	pen: Pick< OffscreenCanvasRenderingContext2D, 'fillStyle' > | null
 ): string | undefined {
 	if ( ! pen ) {
 		return undefined;
@@ -35,15 +35,15 @@ export function colour(
  *
  * @param canvas The 3D view's canvas.
  * @param view   Its window.
- * @param reader A new canvas, off the page, whose pen reads the colour.
+ * @param reader A new canvas, off the page, whose pen reads the colour, or none where the browser can't make one.
  */
 export function maple(
 	canvas: HTMLCanvasElement,
 	view: Window,
-	reader: HTMLCanvasElement
+	reader: OffscreenCanvas | null
 ): string | undefined {
 	return colour(
 		view.getComputedStyle( canvas ).getPropertyValue( '--cbuild-maple' ),
-		reader.getContext( '2d' )
+		reader?.getContext( '2d' ) ?? null
 	);
 }

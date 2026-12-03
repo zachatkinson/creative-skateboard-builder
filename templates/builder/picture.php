@@ -20,7 +20,8 @@ defined( 'ABSPATH' ) || exit;
 $cbuild_first = true === ( $shown['view']['three']['first'] ?? false );
 ?>
 <figure class="cbuild-picture<?php echo $cbuild_first ? ' cbuild-picture--first' : ''; ?>" id="cbuild-picture" tabindex="-1" aria-labelledby="cbuild-picture-heading" data-wp-class--cbuild-picture--top="state.view.picture.turned" data-wp-class--cbuild-picture--turning="state.turning" data-wp-class--cbuild-picture--hero="state.view.picture.hero" data-wp-class--cbuild-picture--drawing="state.drawing" data-wp-class--cbuild-picture--3d="state.three.open"<?php echo $cbuild_first ? ' data-wp-class--cbuild-picture--flat="state.three.failed"' : ''; ?> data-wp-bind--aria-busy="state.drawing">
-	<h3 class="cbuild-picture__heading" id="cbuild-picture-heading" data-wp-text="state.view.picture.heading"></h3>
+	<?php // The picture's title, which names the stage and the figure: an h3 for its look in every theme, but no heading, so the page's first heading is the h1 (S9-12, D-1290). ?>
+	<h3 class="cbuild-picture__heading" id="cbuild-picture-heading" role="none" data-wp-text="state.view.picture.heading"></h3>
 	<?php // The side shown, under the heading; the caption says it with the build, so it is not read twice. A deck's photo in the board's place shows no side (#82). ?>
 	<p class="cbuild-picture__side" aria-hidden="true" data-wp-bind--hidden="state.view.picture.hero"><span data-wp-bind--hidden="state.view.picture.turned" data-wp-text="state.view.picture.side.under"></span><span data-wp-bind--hidden="!state.view.picture.turned" data-wp-text="state.view.picture.side.top"></span></p>
 	<?php // Until a part is picked: where the board will be, and what to do. ?>

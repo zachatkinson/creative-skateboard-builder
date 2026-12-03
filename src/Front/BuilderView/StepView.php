@@ -12,7 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -46,11 +47,11 @@ final class StepView {
 		$step                 = $about[ $slot ] ?? array();
 		$shelf                = isset( $answer['shelf'] ) ? Cast::map( $answer['shelf'] ) : null;
 		[ $options, $folded ] = self::cards( PartCard::for( $state, $answer, $counted, $about, $swaps ), $answer, $shelf );
-		$found                = SearchFound::found( $shelf ?? array(), $slot, $options );
-		$width                = ShelfView::shown( $shelf ?? array() );
+		$found                = EmptySearch::found( $shelf ?? array(), $slot, $options );
+		$width                = WidthQuestion::shown( $shelf ?? array() );
 		// Where the step has filters or Show more, the step the form is on, so that they keep the shopper on it and Next,
 		// which names the next, leaves them behind (D-150).
-		$on = null !== $shelf || ShelfView::filters( $answer, $slot )['shown'] || null !== ( $answer['more'] ?? null );
+		$on = null !== $shelf || FiltersView::filters( $answer, $slot )['shown'] || null !== ( $answer['more'] ?? null );
 		return array(
 			'slot'    => $slot,
 			'legend'  => Cast::str( $step['label'] ?? $slot ),
@@ -65,13 +66,13 @@ final class StepView {
 			'compact'   => SlotKey::DECK === $slot,
 			'options'   => $options,
 			'hidden'    => HiddenParts::of( $answer, $step ),
-			'filters'   => null === $shelf ? ShelfView::filters( $answer, $slot ) : ShelfView::filters( array(), '' ),
-			'more'      => null === $shelf ? ShelfView::more( $answer, count( $options ) ) : ShelfView::page( $shelf, count( $options ), $link ),
+			'filters'   => null === $shelf ? FiltersView::filters( $answer, $slot ) : FiltersView::filters( array(), '' ),
+			'more'      => null === $shelf ? ShowMore::more( $answer, count( $options ) ) : ShowMore::page( $shelf, count( $options ), $link ),
 			'shelf'     => ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide ),
 			// The deck step asking its width lists nothing yet, and says nothing is missing; a search that lists nothing
 			// says so itself, so the fit rule is not given as the reason (#83).
 			'empty'     => array() === $options && ! ( null !== $shelf && SlotKey::DECK === $slot && '' === $link->shelf->width ) && true !== $found['shown'],
-			'emptyText' => StepWords::nothing( $link, SlotKey::DECK === $slot ? ShelfView::shown( $shelf ?? array(), 'text' ) : '' ),
+			'emptyText' => StepWords::nothing( $link, SlotKey::DECK === $slot ? WidthQuestion::shown( $shelf ?? array(), 'text' ) : '' ),
 			'found'     => $found,
 			'leave'     => self::leave( $state, Cast::bool( $step['required'] ?? null ), $counted, Cast::map( $lines[ $slot ] ?? null ) ),
 		) + self::moves( $state, $link, $url, $steps, $about, isset( $counted[ $slot ] ) ) + array(
@@ -99,12 +100,12 @@ final class StepView {
 			'tail'      => array(),
 			'options'   => array(),
 			'hidden'    => HiddenParts::of( array(), array() ),
-			'filters'   => ShelfView::filters( array(), '' ),
-			'more'      => ShelfView::more( array(), 0 ),
+			'filters'   => FiltersView::filters( array(), '' ),
+			'more'      => ShowMore::more( array(), 0 ),
 			'shelf'     => ShelfView::shelf( array(), '', array(), $kit ),
 			'empty'     => false,
 			'emptyText' => '',
-			'found'     => SearchFound::found( array(), '', array() ),
+			'found'     => EmptySearch::found( array(), '', array() ),
 			'leave'     => array(
 				'shown'   => false,
 				'id'      => '',
@@ -161,7 +162,7 @@ final class StepView {
 		$lead = '';
 		foreach ( SlotKey::RISERS === $slot ? $state->steps : array() as $held ) {
 			foreach ( $held->counted()->findings ?? array() as $finding ) {
-				$lead = '' === $lead ? Words::riserLead( $finding ) : $lead;
+				$lead = '' === $lead ? FindingWords::riserLead( $finding ) : $lead;
 			}
 		}
 		return array(
@@ -187,7 +188,7 @@ final class StepView {
 			'id'      => 'cbuild-' . $state->id . '-' . $slot . '-none',
 			'label'   => SlotKey::RISERS === $slot ? __( 'No risers', 'creative-skateboard-builder' ) : __( 'None', 'creative-skateboard-builder' ),
 			'checked' => ! $required && ! isset( $counted[ $slot ] ),
-			'delta'   => Words::delta( isset( $counted[ $slot ] ) ? 'less' : 'included', Cast::str( $line['amount'] ?? null ) ),
+			'delta'   => PriceWords::delta( isset( $counted[ $slot ] ) ? 'less' : 'included', Cast::str( $line['amount'] ?? null ) ),
 		);
 	}
 
@@ -209,11 +210,7 @@ final class StepView {
 		$next  = $steps[ $place + 1 ] ?? State::REVIEW;
 		$back  = $place > 0 ? $steps[ $place - 1 ] : null;
 		return array(
-			'back' => array(
-				'shown' => null !== $back,
-				'url'   => null === $back ? '' : $url( $link->at( $back ) ),
-				'text'  => null === $back ? '' : StepWords::back( Cast::str( $about[ $back ]['label'] ?? $back ) ),
-			),
+			'back' => self::backTo( $back, $link, $url, null === $back ? '' : Cast::str( $about[ $back ]['label'] ?? $back ) ),
 			'next' => array(
 				'value'   => $next,
 				/* translators: %s: the next step's name, such as Wheels. */
@@ -223,6 +220,23 @@ final class StepView {
 				'ready'   => ! Cast::bool( $step['required'] ?? null ) || $picked,
 				'missing' => StepWords::missing( $slot, Cast::str( $step['label'] ?? $slot ) ),
 			),
+		);
+	}
+
+	/**
+	 * Back to a step: shown with its address and its words where there is a step to go back to.
+	 *
+	 * @param string|null                 $to    The step to go back to, or null for none.
+	 * @param BuildLink                   $link  The address of what is shown.
+	 * @param callable(BuildLink): string $url   Makes an address.
+	 * @param string                      $label The step's label.
+	 * @return array{shown: bool, url: string, text: string}
+	 */
+	public static function backTo( ?string $to, BuildLink $link, callable $url, string $label ): array {
+		return array(
+			'shown' => null !== $to,
+			'url'   => null === $to ? '' : $url( $link->at( $to ) ),
+			'text'  => null === $to ? '' : StepWords::back( $label ),
 		);
 	}
 }

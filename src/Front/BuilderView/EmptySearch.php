@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.7.0
  */
-final class SearchFound {
+final class EmptySearch {
 
 	/**
 	 * What a search that lists nothing says, and the way on (spec: Search, "When nothing is found"): the widths its
@@ -48,17 +48,19 @@ final class SearchFound {
 				'label' => sprintf( __( 'Show %s decks', 'creative-skateboard-builder' ), Cast::str( $width['text'] ?? null ) ),
 			);
 		}
-		$asked  = ShelfView::shown( $shelf, 'text' );
+		$asked  = WidthQuestion::shown( $shelf, 'text' );
 		$hidden = Cast::int( $shelf['hidden_matching'] ?? null );
 		// Parts that match but don't fit are said only where no other width has the search's matches.
 		$why = $shown && array() === $elsewhere && $hidden > 0;
 		if ( ! $shown ) {
 			$text = '';
 		} elseif ( array() !== $elsewhere ) {
-			/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
-			$text = sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query ) . ' '
+			$text = ListWords::sentences(
+				/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
+				sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query ),
 				/* translators: 1: what the shopper searched for. 2: deck widths, such as 8″ or 8.5″. */
-				. sprintf( __( '%1$s comes in %2$s.', 'creative-skateboard-builder' ), $query, Words::either( array_column( $elsewhere, 'text' ) ) );
+				sprintf( __( '%1$s comes in %2$s.', 'creative-skateboard-builder' ), $query, ListWords::either( array_column( $elsewhere, 'text' ) ) )
+			);
 		} elseif ( $why ) {
 			/* translators: %s: how many parts match the search. */
 			$text = sprintf( _n( '%s part matches, but it doesn’t fit your build.', '%s parts match, but they don’t fit your build.', $hidden, 'creative-skateboard-builder' ), number_format_i18n( $hidden ) );
@@ -66,7 +68,7 @@ final class SearchFound {
 			/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
 			$text = sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query );
 		} else {
-			$text = StepWords::noMatch( $slot, $query );
+			$text = self::noMatch( $slot, $query );
 		}
 		return array(
 			'shown'     => $shown,
@@ -82,6 +84,36 @@ final class SearchFound {
 				'text'  => __( 'Clear search', 'creative-skateboard-builder' ),
 				'name'  => BuildLink::PARAM . '[_q]',
 			),
+		);
+	}
+
+	/**
+	 * "No decks match Rascals.", in the step's own words.
+	 *
+	 * @param string $slot  The step's slot.
+	 * @param string $query What the shopper searched for.
+	 */
+	private static function noMatch( string $slot, string $query ): string {
+		return sprintf(
+			match ( $slot ) {
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::DECK     => __( 'No decks match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::TRUCKS   => __( 'No trucks match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::WHEELS   => __( 'No wheels match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::BEARINGS => __( 'No bearings match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::RISERS   => __( 'No risers match %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::HARDWARE => __( 'No hardware matches %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				SlotKey::GRIP     => __( 'No grip tape matches %s.', 'creative-skateboard-builder' ),
+				/* translators: %s: what the shopper searched for. */
+				default           => __( 'No parts match %s.', 'creative-skateboard-builder' ),
+			},
+			$query
 		);
 	}
 }

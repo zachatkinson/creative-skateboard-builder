@@ -43,14 +43,15 @@ source tools/browser-map.sh
 # The changed files that make a commit's browser step the whole run.
 whole_browser='^(assets/src/builder/|templates/|tests/e2e/support/|playwright\.config\.ts$)|\.(s?css)$'
 
-# A builder module the browser map maps to its specs (tools/browser-map.json, W5-cov) leaves the whole run to
-# focused.sh's pick, D-1199's 3D view and AR among them. A shared root, a module the map runs whole or doesn't know,
+# A builder module the browser map maps to its specs (tools/browser-map.json, W5-cov), or one that inherits its mapped
+# importers' (D-1473), leaves the whole run to focused.sh's pick, D-1199's 3D view and AR among them. A shared root, a module the map runs whole or doesn't know,
 # the templates, the styles and the tests' support still run the whole step.
 browser_for() {
 	local file
 	for file in "$@"; do
 		case "$file" in
-			assets/src/builder/*.ts) [ -n "$(browser_map_specs "$file")" ] && continue ;;
+			assets/src/builder/*.ts)
+				{ [ -n "$(browser_map_specs "$file")" ] || [ -n "$(browser_map_inherited "$file")" ]; } && continue ;;
 		esac
 		if printf '%s\n' "$file" | grep -qE "$whole_browser"; then
 			echo full

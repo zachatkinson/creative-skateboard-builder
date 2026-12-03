@@ -20,14 +20,20 @@ import {
 	type Scene as World,
 } from 'three';
 import { FOV, aim, distance } from '../../assets/src/builder/three/aim';
-import { MOVE, ease } from '../../assets/src/builder/three/director';
+import {
+	Director,
+	MOVE,
+	ease,
+	progress as progressAt,
+} from '../../assets/src/builder/three/director';
+import { ends, mm } from '../../assets/src/builder/three/shapes';
 import { KEYS } from '../../assets/src/builder/three/steps';
-import { RATIO, ratio } from '../../assets/src/builder/three/pixels';
-import { dispose } from '../../assets/src/builder/three/dispose';
-import { SWIPE } from '../../assets/src/builder/three/touch';
+import { RATIO, ratio } from '../../assets/src/builder/three/frames';
+import { dispose } from '../../assets/src/builder/three/assembly';
+import { SWIPE } from '../../assets/src/builder/three/input';
 import type { Drawing, Needs } from '../../assets/src/builder/three/needs';
 import { stage } from '../../assets/src/builder/three/stage';
-import { COLOURS } from '../../assets/src/builder/three/parts';
+import { COLOURS } from '../../assets/src/builder/three/materials';
 import { scene } from './support/scene';
 
 type Seen = ( entries: { isIntersecting: boolean }[] ) => void;
@@ -293,6 +299,48 @@ describe( 'distance', () => {
 			6
 		);
 		expect( distance( 800, 0.5 ) ).toBeGreaterThan( distance( 800, 1 ) );
+	} );
+} );
+
+describe( 'progress', () => {
+	it( 'is none before the start, its share part way, and whole past the end (C-21)', () => {
+		expect( progressAt( 100, 200, 500 ) ).toBe( 0 );
+		expect( progressAt( 200, 200, 500 ) ).toBe( 0 );
+		expect( progressAt( 450, 200, 500 ) ).toBe( 0.5 );
+		expect( progressAt( 700, 200, 500 ) ).toBe( 1 );
+		expect( progressAt( 900, 200, 500 ) ).toBe( 1 );
+	} );
+} );
+
+describe( 'Director.fit', () => {
+	/**
+	 * A director on a real camera; fitting reads only the deck.
+	 */
+	function director(): Director {
+		return new Director(
+			new PerspectiveCamera(),
+			{} as ConstructorParameters< typeof Director >[ 1 ],
+			window,
+			() => false,
+			() => undefined
+		);
+	}
+
+	it( 'fits the camera to the deck’s length, end to end (C-14)', () => {
+		const directed = director();
+		const deck = scene().deck;
+		directed.fit( deck );
+		const { nose, tail } = ends( deck );
+		expect( directed.length ).toBeCloseTo( nose - tail, 6 );
+		expect( directed.length ).toBeCloseTo( mm( deck.length ), 6 );
+	} );
+
+	it( 'fits the camera to the deck’s width where that is the more (C-14)', () => {
+		const directed = director();
+		const deck = scene().deck;
+		deck.width = ( deck.length ?? 0 ) * 2;
+		directed.fit( deck );
+		expect( directed.length ).toBeCloseTo( mm( deck.width ), 6 );
 	} );
 } );
 
@@ -1072,6 +1120,19 @@ describe( 'stage', () => {
 		const late = shown.lend();
 		late();
 		expect( frames() ).toBe( 2 );
+	} );
+
+	it( 'sizes nothing and draws nothing for a renderer given back after the stage has closed (D-906, C-14)', () => {
+		const { shown, frames, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		const back = shown.lend();
+		shown.close();
+		const sized = renderer.sizes.length;
+		back();
+		frame();
+		expect( renderer.sizes ).toHaveLength( sized );
+		expect( frames() ).toBe( 1 );
 	} );
 
 	it( 'draws no frame already asked for once its renderer is lent (D-906)', () => {

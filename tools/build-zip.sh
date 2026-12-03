@@ -33,6 +33,14 @@ fi
 for built in $(grep -rhoE "'build/[a-z0-9/-]+'" src | tr -d "'" | sort -u); do
 	files="$built.js $built.asset.php"
 	case "$built" in
+		build/inline/)
+			# What the plugin prints inline (Support\Inline, D-1146): each source in assets/src/inline/, built to a PHP
+			# file that returns it.
+			files=""
+			for source in assets/src/inline/*; do
+				files="$files build/inline/${source##*/}.php"
+			done
+			;;
 		*/)
 			files="${built}block.json"
 			# shellcheck disable=SC2013 # the grep matches [a-z0-9-]+ names only, so a word is a whole name.

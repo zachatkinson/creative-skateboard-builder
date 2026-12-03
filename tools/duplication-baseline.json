@@ -1,26 +1,20 @@
 {
 	"clones": [
-		"assets/src/builder/style.scss <-> assets/src/builder/style.scss (10 lines)",
-		"assets/src/builder/three/tricks.ts <-> assets/src/builder/three/tricks.ts (18 lines)",
 		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/ClosestPart.php (16 lines)",
 		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/RiserClearance.php (16 lines)",
 		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/SizePicker.php (16 lines)",
 		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/Swapper.php (16 lines)",
 		"src/Domain/Fit/RiserClearance.php <-> src/Domain/Fit/SizePicker.php (17 lines)",
 		"src/Domain/Fit/SizePicker.php <-> src/Domain/Guide/ReadyBuilds.php (9 lines)",
-		"src/Domain/Picture/Board.php <-> src/Domain/Picture/Layout.php (16 lines)",
-		"templates/builder/step.php <-> templates/builder/step.php (8 lines)"
+		"src/Domain/Picture/Board.php <-> src/Domain/Picture/Layout.php (16 lines)"
 	],
 	"reasons": {
-		"assets/src/builder/style.scss <-> assets/src/builder/style.scss (10 lines)": "A pressed button's look, for the board's sides and for the 3D view's Open, marked alike on purpose; one rule each, so a theme can reach either.",
-		"assets/src/builder/three/tricks.ts <-> assets/src/builder/three/tricks.ts (18 lines)": "The kickflip's and heelflip's keyframes, the same rise with the roll the other way: data, not logic.",
 		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/ClosestPart.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
 		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/RiserClearance.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
 		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/SizePicker.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
 		"src/Domain/Fit/ChangePlanner.php <-> src/Domain/Fit/Swapper.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
 		"src/Domain/Fit/RiserClearance.php <-> src/Domain/Fit/SizePicker.php (17 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
 		"src/Domain/Fit/SizePicker.php <-> src/Domain/Guide/ReadyBuilds.php (9 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
-		"src/Domain/Picture/Board.php <-> src/Domain/Picture/Layout.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share.",
-		"templates/builder/step.php <-> templates/builder/step.php (8 lines)": "A part card's head, for the card and the sold-out card; cut by L1-14 (S6-4, a partial)."
+		"src/Domain/Picture/Board.php <-> src/Domain/Picture/Layout.php (16 lines)": "The file's head: the strict_types line, the namespace and the same use statements, which no code can share."
 	}
 }

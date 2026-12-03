@@ -16,6 +16,8 @@ const [
 const { KIT, kitScripts, Later } = require( './tools/admin-chunks.cjs' );
 // The npm packages each build bundles, recorded in tmp/bundled/ for the npm SBOM (#206).
 const { Bundled } = require( './tools/bundled-packages.cjs' );
+// What the plugin prints inline, built from assets/src/inline/ to build/inline/<file>.php (L1-15, S3-10).
+const { Inline } = require( './tools/inline-assets.cjs' );
 
 const ADMIN = {
 	// The Cart and Checkout blocks' line filters and the carts' styles (milestone 5): a classic script too, since
@@ -76,7 +78,12 @@ module.exports = [
 				},
 			},
 		},
-		plugins: [ ...scripts.plugins, new Later(), new Bundled( 'scripts' ) ],
+		plugins: [
+			...scripts.plugins,
+			new Later(),
+			new Bundled( 'scripts' ),
+			new Inline(),
+		],
 		entry: async () => ( {
 			...( blocks ? await scripts.entry() : {} ),
 			...ADMIN,

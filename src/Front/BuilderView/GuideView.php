@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -58,7 +59,7 @@ final class GuideView {
 			'offered' => $offered,
 			// At the start, until a width is pressed: that is the shopper's own answer, and the decks need the room.
 			// Builds asked for stay with the width they bring (D-404).
-			'shown'   => $offered && PresetsView::atStart( $state, $link ) && ( '' === $link->shelf->width || null !== $recommended ),
+			'shown'   => $offered && $link->atStart( $state ) && ( '' === $link->shelf->width || null !== $recommended ),
 			'asked'   => $offered && null !== $recommended,
 			'summary' => null === $recommended ? __( 'Help me choose', 'creative-skateboard-builder' ) : __( 'Change your answers', 'creative-skateboard-builder' ),
 			'intro'   => __( 'Answer what you know and leave the rest. Each answer is optional.', 'creative-skateboard-builder' ),
@@ -88,7 +89,7 @@ final class GuideView {
 		foreach ( WidthGuide::structured( $state->id, $state->kit->settings->guide ) as $at => $row ) {
 			$shoes[] = self::choice( (string) $at, $row['shoe'], $at === $answers->shoe );
 		}
-		$styles = array_map( static fn( RidingStyle $style ): array => self::choice( $style->value, Words::style( $style ), $style === $answers->style ), RidingStyle::cases() );
+		$styles = array_map( static fn( RidingStyle $style ): array => self::choice( $style->value, GuideWords::style( $style ), $style === $answers->style ), RidingStyle::cases() );
 		return array(
 			'shoe'   => array(
 				'shown'   => array() !== $shoes,
@@ -193,7 +194,7 @@ final class GuideView {
 			$reasons[] = null === $answers->style
 				/* translators: %s: wheel sizes, such as 50 mm to 54 mm. */
 				? sprintf( __( 'Wheels of %s.', 'creative-skateboard-builder' ), Words::span( $wheels ) )
-				: Words::wheelsFor( $answers->style, $wheels );
+				: GuideWords::wheelsFor( $answers->style, $wheels );
 		}
 		return $reasons;
 	}
@@ -249,8 +250,8 @@ final class GuideView {
 			$state,
 			new BuildLink( $picks, null, State::REVIEW ),
 			$build['image'] ?? null,
-			Words::tier( $tier ),
-			Words::tierLine( $tier ),
+			GuideWords::tier( $tier ),
+			GuideWords::tierLine( $tier ),
 			Cast::str( $build['total'] ?? null ),
 			/* translators: %s: an amount of money, such as $12.00. */
 			'' === $over ? array() : array( array( 'text' => sprintf( __( 'Over your budget by %s.', 'creative-skateboard-builder' ), $over ) ) ),

@@ -41,8 +41,8 @@ export interface Lent {
 
 /** What the store gives WebXR's half. */
 export interface Needs {
-	/** The browser's `navigator.xr`. */
-	xr: Pick< XRSystem, 'requestSession' >;
+	/** The browser's `navigator.xr`, which a browser without WebXR doesn't have. */
+	xr: Pick< XRSystem, 'requestSession' > | undefined;
 	/** The server's overlay, the DOM overlay's root. */
 	overlay: HTMLElement;
 	/** The 3D view's renderer. */
@@ -165,7 +165,11 @@ class Immersion implements WebXr {
 		try {
 			// Asked at once, inside the press: the browser grants an immersive session only with the shopper's
 			// activation (D-906).
-			request = needs.xr.requestSession( 'immersive-ar', {
+			const { xr } = needs;
+			if ( ! xr ) {
+				throw new Error( 'cbuild-ar-xr' );
+			}
+			request = xr.requestSession( 'immersive-ar', {
 				requiredFeatures: [ 'hit-test', 'dom-overlay' ],
 				optionalFeatures: [ 'anchors' ],
 				domOverlay: { root: needs.overlay },
@@ -228,7 +232,8 @@ class Immersion implements WebXr {
 
 	/**
 	 * A session was granted: begin it on the lent renderer, with a room for the board, once it has its overlay and
-	 * there is a board.
+	 * there is a board. A throw while it is set up ends the session and says why (S5-11): once lent, the session's
+	 * end gives everything back.
 	 *
 	 * @param session The session.
 	 */
@@ -242,13 +247,17 @@ class Immersion implements WebXr {
 		if ( ! board ) {
 			return;
 		}
-		const drawn = room( board );
-		const now = new Held( session, drawn );
-		const set = this.lent( now, drawn );
-		const source = await this.hits( now, set );
-		if ( source ) {
-			this.draw( now, drawn, source );
-			this.needs.opened();
+		try {
+			const drawn = room( board );
+			const now = new Held( session, drawn );
+			const set = this.lent( now, drawn );
+			const source = await this.hits( now, set );
+			if ( source ) {
+				this.draw( now, drawn, source );
+				this.needs.opened();
+			}
+		} catch ( why ) {
+			this.refused( session, why );
 		}
 	};
 

@@ -1251,7 +1251,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 	public function test_the_kits_page_sends_a_visitor_to_the_builders_page_with_the_build(): void {
 		$hooks = new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) );
 		$this->go_to( get_permalink( $this->kit ) );
-		self::assertNull( $hooks->elsewhere(), 'The builder is on the kit\'s page.' );
+		self::assertNull( ( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks ), 'The builder is on the kit\'s page.' );
 
 		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
 		add_filter( 'cbuild_builder_url', static fn(): string => (string) get_permalink( $page ) );
@@ -1261,11 +1261,11 @@ final class BuilderPageTest extends IntegrationTestCase {
 		);
 		self::assertSame(
 			add_query_arg( array( 'cbuild' => array( 'deck' => (string) $this->parts['deck 8.5'], 'step' => 'trucks' ) ), (string) get_permalink( $page ) ),
-			$hooks->elsewhere()
+			( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks )
 		);
 
 		$this->go_to( get_permalink( $this->parts['deck 8.0'] ) );
-		self::assertNull( $hooks->elsewhere(), 'A product that is no kit stays where it is.' );
+		self::assertNull( ( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks ), 'A product that is no kit stays where it is.' );
 		remove_all_filters( 'cbuild_builder_url' );
 	}
 
@@ -1348,5 +1348,26 @@ final class BuilderPageTest extends IntegrationTestCase {
 		add_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_price', 10 );
 		remove_all_filters( 'woocommerce_get_price_html' );
 		remove_all_actions( 'body_class' );
+	}
+
+	// S9-12 (WCAG 1.3.2 and 2.4.6): where the builder holds the page's h1, the h1 is the first heading a screen reader
+	// meets, and the board is reached as a named region, not by a heading before it (D-1290). An element whose role is
+	// none is no heading, and a closed dialog's is not read.
+	public function test_the_builders_h1_is_its_first_heading_and_the_stage_is_a_named_region(): void {
+		$hooks = new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) );
+		unregister_block_type( PageHooks::BLOCK );
+		$hooks->block();
+		$this->go_to( get_permalink( $this->kit ) );
+		$dom   = self::dom( do_blocks( '<!-- wp:creative-skateboard-builder/builder {"title":true} /-->' ) );
+		$found = $dom->query( '((//h1|//h2|//h3|//h4|//h5|//h6)[not(@role="none" or @role="presentation")][not(ancestor::dialog)])[1]' );
+		self::assertNotFalse( $found );
+		$first = $found->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $first );
+		self::assertSame( 'h1', $first->tagName, 'the first heading: ' . trim( $first->textContent ) );
+		$stage = $dom->query( '//section[contains(concat(" ",@class," ")," cbuild__stage ")]' )->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $stage, 'The stage is a section, a region once named.' );
+		$name = $dom->query( '//*[@id="' . $stage->getAttribute( 'aria-labelledby' ) . '"]' )->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $name, 'Named by an element on the page.' );
+		self::assertSame( 'Your board', trim( $name->textContent ) );
 	}
 }

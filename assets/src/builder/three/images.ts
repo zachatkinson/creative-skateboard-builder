@@ -37,11 +37,11 @@ export function source(
  * What loads a texture for the stage, on a page.
  *
  * @param view  The page's window.
- * @param sheet A new canvas to draw an image on, off the page.
+ * @param sheet A new canvas to draw an image on, off the page, or none where the browser can't make one.
  */
 export function images(
 	view: Window,
-	sheet: () => HTMLCanvasElement
+	sheet: () => OffscreenCanvas | null
 ): Needs[ 'texture' ] {
 	const loader = new ImageLoader();
 	const page = view.location.href;
@@ -60,15 +60,15 @@ export function images(
 		texture.anisotropy = 4;
 		loader.load( from.url, ( image ) => {
 			const drawn = sheet();
-			drawn.width = image.naturalWidth || image.width;
-			drawn.height = image.naturalHeight || image.height;
-			const pen = drawn.getContext( '2d' );
-			if ( pen ) {
+			const pen = drawn?.getContext( '2d' ) ?? null;
+			if ( drawn && pen ) {
+				drawn.width = image.naturalWidth || image.width;
+				drawn.height = image.naturalHeight || image.height;
 				pen.fillStyle = under;
 				pen.fillRect( 0, 0, drawn.width, drawn.height );
 				pen.drawImage( image, 0, 0, drawn.width, drawn.height );
 			}
-			texture.image = pen ? drawn : image;
+			texture.image = drawn && pen ? drawn : image;
 			texture.needsUpdate = true;
 			arrived();
 		} );

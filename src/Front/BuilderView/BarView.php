@@ -44,16 +44,16 @@ final class BarView {
 		// On a step with no Back of its own, the first, the Back the next step shows, which goes back here: the store
 		// shows it at Next's press, so it doesn't come in with the answer a second late and move Next (#152, D-512).
 		$ahead = null === $last && '' !== $slot && ! Cast::bool( $own['shown'] ?? null );
+		$shown = null === $last ? $own : StepView::backTo( $last, $link, $url, $label( $last ) );
+		$next  = StepView::backTo( $ahead ? $slot : null, $link, $url, $ahead ? $label( $slot ) : '' );
 		return array(
-			'shown' => null !== $last || Cast::bool( $own['shown'] ?? null ),
-			'url'   => null === $last ? Cast::str( $own['url'] ?? null ) : $url( $link->at( $last ) ),
+			'shown' => Cast::bool( $shown['shown'] ?? null ),
+			'url'   => Cast::str( $shown['url'] ?? null ),
 			'text'  => __( 'Back', 'creative-skateboard-builder' ),
-			/* translators: %s: a step's name, such as Deck. */
-			'label' => null === $last ? Cast::str( $own['text'] ?? null ) : StepWords::back( $label( $last ) ),
+			'label' => Cast::str( $shown['text'] ?? null ),
 			'ahead' => array(
-				'url'   => $ahead ? $url( $link->at( $slot ) ) : '',
-				/* translators: %s: a step's name, such as Deck. */
-				'label' => $ahead ? StepWords::back( $label( $slot ) ) : '',
+				'url'   => $next['url'],
+				'label' => $next['text'],
 			),
 		);
 	}

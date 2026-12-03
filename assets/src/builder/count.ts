@@ -17,7 +17,10 @@ export function landCount(): void {
 
 /**
  * Count a total from the old amount to the new: each frame written by `show`, and the last the server's own string.
- * Where moments only fade, or the browser has no frames, the total changes at once. Cut short, it lands at once.
+ * Where moments only fade, or the browser has no frames, the total changes at once. Cut short, it lands at once. The
+ * frames are written from the shop's settings, not through WooCommerce's filters, so where the server's string isn't
+ * what they would write for it (a shop that trims zeros, a plugin that reformats prices), the total changes at once
+ * too, never counting in another shape than it lands in (S5-13).
  *
  * @param from     The amount before, in minor units.
  * @param to       The amount now.
@@ -38,6 +41,7 @@ export function count(
 	if (
 		quiet ||
 		from === to ||
+		money( to, currency ) !== last ||
 		'function' !== typeof window.requestAnimationFrame
 	) {
 		show( last );
