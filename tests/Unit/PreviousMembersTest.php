@@ -82,12 +82,6 @@ final class PreviousMembersTest extends TestCase {
 		'admin\\check\\findingsentence reaches admin\\labels::valueNamed()',
 		'admin\\import\\cells reaches admin\\labels::specNamed()',
 		'admin\\import\\cells reaches admin\\labels::valueNamed()',
-		'order\\buildwriter reaches support\\options::ORDER_ASSEMBLY',
-		'order\\buildwriter reaches support\\options::ORDER_TOLD',
-		'order\\orderlinewords reaches order\\orderlines::kitOf()',
-		'order\\orderlinewords reaches order\\workshopview::label()',
-		'order\\orderlinewords reaches support\\options::ORDER_ASSEMBLY',
-		'order\\orderlinewords reaches support\\options::ORDER_TOLD',
 		'service\\health reaches service\\checkfinding::parts()',
 	);
 

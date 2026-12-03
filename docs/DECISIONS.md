@@ -12450,7 +12450,7 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
     - `ComposedPictures::HEALTH_FAILED` goes on `Service\PictureHealth`.
     - `Options::REST_NAMESPACE` becomes `Rest\RestNamespace::NAME`. Site Health and the builder's page move to it at X-1.
     - `Uuids::PATTERN` becomes `Support\UuidPattern::PATTERN`. `SavedBuildForms` reads it, and `CompareView` now reads it instead of its own copy of the pattern (S3-15).
-    - `ORDER_ASSEMBLY`, `ORDER_TOLD` and `SOURCE_META` stay on `Options`, because only boot-only classes read them.
+    - `SOURCE_META` stays on `Options`, because only boot-only classes read it. `ORDER_ASSEMBLY` and `ORDER_TOLD` stayed too until lane 2 moved their writing out of `OrderHooks`; they then became `Order\LineKeys::ASSEMBLY` and `::TOLD`.
   - **Admin.**
     - `Labels::labelled` becomes `Admin\UnitLabel::of`.
     - `Sentences::specProblem` becomes `Admin\SpecProblem::sentence`.
@@ -12466,6 +12466,8 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
   - **Front, after merging the lead's branch.** Lane 1's code added 8 more reaches.
     - `BuildLink::requested()` and `::sent()` become `Front\RequestedBuild::link()` and `::sent()`. `BuilderPage`, `PageHooks`, `ShareHooks` and `KitRedirect` call them.
     - `Words::between()` becomes `Front\RangeWords::of()`.
+  - **Lane 2's stack, after merging the lead's branch again.** It added 39 more reaches. The scanner now also reads a callback, `array( Name::class, 'm' )`, as a static call.
+    - **Order.** `BuildWriter` and `OrderLineWords` now write and read the two lines, so the keys go on `Order\LineKeys`. `OrderLines::kitOf()` becomes `Order\PartKitItem::of()`, and `WorkshopView::label()` becomes `Order\OrderSlotLabel::of()`.
 - **Moving a method.** A method with two or more callers moves to a new class, never copied into each caller. One reader can name a constant locally.
 - **Until each move lands.** The check's `OWED` list holds what is still to move. It fails both on a reach not listed and on an entry already moved, and it is gone once the last move lands.
 - **Static methods in the other direction.** `calls.php` already pins the static methods the previous release calls on this release's classes (`Name::m(` and `'Name::m'`, D-1271). This check adds the static methods this release calls on the previous release's classes.

@@ -11,3 +11,4 @@
 - For developers: `Support\Cast::id()` moves to `Support\PositiveId::of()`, a class of its own, and `PreviousMembersTest` lists no reach still to move (D-1351).
 - For developers: `BuildLink::requested()` and `BuildLink::sent()` move to `Front\RequestedBuild::link()` and `::sent()`, and `Words::between()` to `Front\RangeWords::of()` (D-1351).
 - For developers: `PreviousMembersTest` also reads a callback, `array( Name::class, 'method' )`, as the static call it makes later (D-1351).
+- For developers: the order lines' keys move to `Order\LineKeys`, `OrderLines::kitOf()` to `Order\PartKitItem::of()` and `WorkshopView::label()` to `Order\OrderSlotLabel::of()` (D-1351).

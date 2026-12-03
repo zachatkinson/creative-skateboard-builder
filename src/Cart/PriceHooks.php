@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
-use CreativeBranding\SkateboardBuilder\Order\OrderLines;
+use CreativeBranding\SkateboardBuilder\Order\PartKitItem;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
@@ -128,7 +128,7 @@ final class PriceHooks implements Hookable {
 			// item (includes/class-wc-discounts.php:115, includes/abstracts/abstract-wc-order.php:1950).
 			// WC_Coupon::is_valid_for_product() is declared to take a cart item's array, so the kit's own answer is
 			// asked with none.
-			$kit  = OrderLines::kitOf( $values )?->get_product();
+			$kit  = PartKitItem::of( $values )?->get_product();
 			$line = array();
 		} else {
 			$line = LineRoles::kit( $values );
