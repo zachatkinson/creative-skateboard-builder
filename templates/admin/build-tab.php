@@ -154,12 +154,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 											<?php if ( $cbuild_field['max'] > 0 ) : ?>
 												maxlength="<?php echo esc_attr( (string) $cbuild_field['max'] ); ?>"
 											<?php endif; ?>
-											<?php if ( '' !== $cbuild_describes ) : ?>
-												aria-describedby="<?php echo esc_attr( $cbuild_describes ); ?>"
-											<?php endif; ?>
-											<?php if ( '' !== $cbuild_field['error'] ) : ?>
-												aria-invalid="true"
-											<?php endif; ?>
+											<?php
+											$cbuild_invalid = '' !== $cbuild_field['error'];
+											require __DIR__ . '/field.php';
+											?>
 										><?php echo esc_textarea( $cbuild_field['value'] ); ?></textarea>
 									<?php elseif ( 'checkbox' === $cbuild_field['type'] ) : ?>
 										<?php if ( isset( $cbuild_field['unticked'] ) ) : ?>
@@ -173,12 +171,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 											name="<?php echo esc_attr( $cbuild_field['name'] ); ?>"
 											value="1"
 											<?php checked( '1', $cbuild_field['value'] ); ?>
-											<?php if ( '' !== $cbuild_describes ) : ?>
-												aria-describedby="<?php echo esc_attr( $cbuild_describes ); ?>"
-											<?php endif; ?>
-											<?php if ( '' !== $cbuild_field['error'] ) : ?>
-												aria-invalid="true"
-											<?php endif; ?>
+											<?php
+											$cbuild_invalid = '' !== $cbuild_field['error'];
+											require __DIR__ . '/field.php';
+											?>
 										/>
 										<label for="<?php echo esc_attr( $cbuild_field['id'] ); ?>"><?php echo esc_html( $cbuild_field['label'] ); ?></label>
 									<?php elseif ( 'text' === $cbuild_field['type'] ) : ?>
@@ -192,12 +188,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 											<?php if ( $cbuild_field['max'] > 0 ) : ?>
 												maxlength="<?php echo esc_attr( (string) $cbuild_field['max'] ); ?>"
 											<?php endif; ?>
-											<?php if ( '' !== $cbuild_describes ) : ?>
-												aria-describedby="<?php echo esc_attr( $cbuild_describes ); ?>"
-											<?php endif; ?>
-											<?php if ( '' !== $cbuild_field['error'] ) : ?>
-												aria-invalid="true"
-											<?php endif; ?>
+											<?php
+											$cbuild_invalid = '' !== $cbuild_field['error'];
+											require __DIR__ . '/field.php';
+											?>
 										/>
 									<?php else : ?>
 										<select
@@ -210,12 +204,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 											<?php foreach ( $cbuild_field['data'] as $cbuild_name => $cbuild_value ) : ?>
 												data-<?php echo esc_attr( $cbuild_name ); ?>="<?php echo esc_attr( $cbuild_value ); ?>"
 											<?php endforeach; ?>
-											<?php if ( '' !== $cbuild_describes ) : ?>
-												aria-describedby="<?php echo esc_attr( $cbuild_describes ); ?>"
-											<?php endif; ?>
-											<?php if ( '' !== $cbuild_field['error'] ) : ?>
-												aria-invalid="true"
-											<?php endif; ?>
+											<?php
+											$cbuild_invalid = '' !== $cbuild_field['error'];
+											require __DIR__ . '/field.php';
+											?>
 										>
 											<?php if ( 'search' === $cbuild_field['type'] ) : ?>
 												<?php if ( ! $cbuild_field['multiple'] ) : ?>

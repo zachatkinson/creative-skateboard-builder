@@ -176,7 +176,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		);
 		$mapping = self::drawn( $page, 'mappingField' );
 		self::assertStringContainsString( 'This spec is not a length, so it has no unit.', $mapping );
-		self::assertMatchesRegularExpression( '/id="cbuild-mapping-2-unit"\s+name="cbuild_mapping\[1\]\[unit\]"\s+aria-invalid="true" aria-describedby="cbuild-mapping-problem-2"/', $mapping );
+		self::assertMatchesRegularExpression( '/id="cbuild-mapping-2-unit"\s+name="cbuild_mapping\[1\]\[unit\]"\s+aria-describedby="cbuild-mapping-problem-2"\s+aria-invalid="true"/', $mapping );
 		self::assertDoesNotMatchRegularExpression( '/id="cbuild-mapping-1-unit"[^>]*aria-invalid/', $mapping );
 		self::assertSame( 3, substr_count( $mapping, 'aria-invalid="true"' ), 'the line\'s attribute, spec and unit' );
 	}

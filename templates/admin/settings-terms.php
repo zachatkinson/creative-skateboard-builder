@@ -17,15 +17,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 foreach ( $rows as $cbuild_row ) :
-	$cbuild_id      = is_string( $cbuild_row['id'] ) ? $cbuild_row['id'] : '';
-	$cbuild_name    = is_string( $cbuild_row['name'] ) ? $cbuild_row['name'] : '';
-	$cbuild_label   = is_string( $cbuild_row['label'] ) ? $cbuild_row['label'] : '';
-	$cbuild_value   = is_string( $cbuild_row['value'] ) ? $cbuild_row['value'] : '';
-	$cbuild_note    = is_string( $cbuild_row['note'] ) ? $cbuild_row['note'] : '';
-	$cbuild_problem = is_string( $cbuild_row['problem'] ) ? $cbuild_row['problem'] : '';
-	$cbuild_max     = is_int( $cbuild_row['max'] ?? null ) ? $cbuild_row['max'] : 0;
-	$cbuild_options = is_array( $cbuild_row['options'] ?? null ) ? $cbuild_row['options'] : array();
-	$cbuild_said    = trim( ( '' !== $cbuild_note ? $cbuild_id . '-note ' : '' ) . ( '' !== $cbuild_problem ? $cbuild_id . '-problem' : '' ) );
+	$cbuild_id        = is_string( $cbuild_row['id'] ) ? $cbuild_row['id'] : '';
+	$cbuild_name      = is_string( $cbuild_row['name'] ) ? $cbuild_row['name'] : '';
+	$cbuild_label     = is_string( $cbuild_row['label'] ) ? $cbuild_row['label'] : '';
+	$cbuild_value     = is_string( $cbuild_row['value'] ) ? $cbuild_row['value'] : '';
+	$cbuild_note      = is_string( $cbuild_row['note'] ) ? $cbuild_row['note'] : '';
+	$cbuild_problem   = is_string( $cbuild_row['problem'] ) ? $cbuild_row['problem'] : '';
+	$cbuild_max       = is_int( $cbuild_row['max'] ?? null ) ? $cbuild_row['max'] : 0;
+	$cbuild_options   = is_array( $cbuild_row['options'] ?? null ) ? $cbuild_row['options'] : array();
+	$cbuild_describes = trim( ( '' !== $cbuild_note ? $cbuild_id . '-note ' : '' ) . ( '' !== $cbuild_problem ? $cbuild_id . '-problem' : '' ) );
 	?>
 	<tr>
 		<th scope="row" class="titledesc"><label for="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_label ); ?></label></th>
@@ -34,12 +34,10 @@ foreach ( $rows as $cbuild_row ) :
 				<select
 					id="<?php echo esc_attr( $cbuild_id ); ?>"
 					name="<?php echo esc_attr( $cbuild_name ); ?>"
-					<?php if ( '' !== $cbuild_said ) : ?>
-						aria-describedby="<?php echo esc_attr( $cbuild_said ); ?>"
-					<?php endif; ?>
-					<?php if ( '' !== $cbuild_problem ) : ?>
-						aria-invalid="true"
-					<?php endif; ?>
+					<?php
+					$cbuild_invalid = '' !== $cbuild_problem;
+					require __DIR__ . '/field.php';
+					?>
 				>
 					<?php foreach ( $cbuild_options as $cbuild_key => $cbuild_option ) : ?>
 						<option value="<?php echo esc_attr( (string) $cbuild_key ); ?>" <?php selected( $cbuild_value, (string) $cbuild_key ); ?>><?php echo esc_html( is_string( $cbuild_option ) ? $cbuild_option : '' ); ?></option>
@@ -54,12 +52,10 @@ foreach ( $rows as $cbuild_row ) :
 					class="large-text"
 					rows="4"
 					maxlength="<?php echo esc_attr( (string) $cbuild_max ); ?>"
-					<?php if ( '' !== $cbuild_said ) : ?>
-						aria-describedby="<?php echo esc_attr( $cbuild_said ); ?>"
-					<?php endif; ?>
-					<?php if ( '' !== $cbuild_problem ) : ?>
-						aria-invalid="true"
-					<?php endif; ?>
+					<?php
+					$cbuild_invalid = '' !== $cbuild_problem;
+					require __DIR__ . '/field.php';
+					?>
 				><?php echo esc_textarea( $cbuild_value ); ?></textarea>
 			<?php else : ?>
 				<input
@@ -72,12 +68,10 @@ foreach ( $rows as $cbuild_row ) :
 					<?php if ( 'numeric' === ( $cbuild_row['mode'] ?? '' ) ) : ?>
 						inputmode="numeric"
 					<?php endif; ?>
-					<?php if ( '' !== $cbuild_said ) : ?>
-						aria-describedby="<?php echo esc_attr( $cbuild_said ); ?>"
-					<?php endif; ?>
-					<?php if ( '' !== $cbuild_problem ) : ?>
-						aria-invalid="true"
-					<?php endif; ?>
+					<?php
+					$cbuild_invalid = '' !== $cbuild_problem;
+					require __DIR__ . '/field.php';
+					?>
 				/>
 			<?php endif; ?>
 			<?php if ( '' !== $cbuild_note ) : ?>

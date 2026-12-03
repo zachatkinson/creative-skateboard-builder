@@ -68,9 +68,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				value="<?php echo esc_attr( $name ); ?>"
 				maxlength="<?php echo esc_attr( (string) $limits['name'] ); ?>"
 				autocomplete="off"
-				<?php if ( isset( $wrong[0]['name'] ) ) : ?>
-					aria-invalid="true" aria-describedby="cbuild-chart-problem"
-				<?php endif; ?>
+				<?php
+				$cbuild_invalid   = isset( $wrong[0]['name'] );
+				$cbuild_describes = $cbuild_invalid ? 'cbuild-chart-problem' : '';
+				require __DIR__ . '/field.php';
+				?>
 			/>
 		</p>
 
@@ -113,9 +115,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						value="<?php echo esc_attr( $cbuild_row['size'] ); ?>"
 						maxlength="<?php echo esc_attr( (string) $limits['size'] ); ?>"
 						autocomplete="off"
-						<?php if ( isset( $cbuild_bad['size'] ) ) : ?>
-							aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-						<?php endif; ?>
+						<?php
+						$cbuild_invalid   = isset( $cbuild_bad['size'] );
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+						require __DIR__ . '/field.php';
+						?>
 					/>
 				</span>
 				<?php foreach ( $columns as $cbuild_key => $cbuild_column ) : ?>
@@ -130,17 +134,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 								name="<?php echo esc_attr( $cbuild_name . '[specs][' . $cbuild_key . ']' ); ?>"
 								value="<?php echo esc_attr( $cbuild_value ); ?>"
 								autocomplete="off"
-								<?php if ( isset( $cbuild_bad[ $cbuild_key ] ) ) : ?>
-									aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-								<?php endif; ?>
+								<?php
+								$cbuild_invalid   = isset( $cbuild_bad[ $cbuild_key ] );
+								$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+								require __DIR__ . '/field.php';
+								?>
 							/>
 						<?php else : ?>
 							<select
 								id="<?php echo esc_attr( $cbuild_id . '-' . $cbuild_key ); ?>"
 								name="<?php echo esc_attr( $cbuild_name . '[specs][' . $cbuild_key . ']' ); ?>"
-								<?php if ( isset( $cbuild_bad[ $cbuild_key ] ) ) : ?>
-									aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-								<?php endif; ?>
+								<?php
+								$cbuild_invalid   = isset( $cbuild_bad[ $cbuild_key ] );
+								$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+								require __DIR__ . '/field.php';
+								?>
 							>
 								<option value=""><?php esc_html_e( 'Not set', 'creative-skateboard-builder' ); ?></option>
 								<?php foreach ( $cbuild_column['choices'] as $cbuild_choice => $cbuild_label ) : ?>
@@ -160,9 +168,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						value="<?php echo esc_attr( $cbuild_row['source'] ); ?>"
 						maxlength="<?php echo esc_attr( (string) $limits['source'] ); ?>"
 						autocomplete="off"
-						<?php if ( isset( $cbuild_bad['source'] ) ) : ?>
-							aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-						<?php endif; ?>
+						<?php
+						$cbuild_invalid   = isset( $cbuild_bad['source'] );
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+						require __DIR__ . '/field.php';
+						?>
 					/>
 				</span>
 				<span class="cbuild-field">
@@ -172,9 +182,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						id="<?php echo esc_attr( $cbuild_id . '-read' ); ?>"
 						name="<?php echo esc_attr( $cbuild_name . '[read_on]' ); ?>"
 						value="<?php echo esc_attr( $cbuild_row['read_on'] ); ?>"
-						<?php if ( isset( $cbuild_bad['read_on'] ) ) : ?>
-							aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-						<?php endif; ?>
+						<?php
+						$cbuild_invalid   = isset( $cbuild_bad['read_on'] );
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+						require __DIR__ . '/field.php';
+						?>
 					/>
 				</span>
 				<?php foreach ( $cbuild_row['specs'] as $cbuild_key => $cbuild_value ) : ?>

@@ -868,7 +868,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1214 · A part's kit on an order is found one way](#d-1214--a-parts-kit-on-an-order-is-found-one-way--2026-12-02)
 - [D-1215 · What an order keeps of a build is gathered by the service, not the hook](#d-1215--what-an-order-keeps-of-a-build-is-gathered-by-the-service-not-the-hook--2026-12-02)
 - [D-1216 · The cart is reached one null-safe way, and a line's role read one way](#d-1216--the-cart-is-reached-one-null-safe-way-and-a-lines-role-read-one-way--2026-12-02)
-- [D-1217 · The carts' showing of a build is five classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-five-classes-each-with-one-job--2026-12-02)
+- [D-1217 · The carts' showing of a build is six classes, each with one job](#d-1217--the-carts-showing-of-a-build-is-six-classes-each-with-one-job--2026-12-02)
+- [D-1218 · The admin templates' repeated markup is three partials](#d-1218--the-admin-templates-repeated-markup-is-three-partials--2026-12-02)
 
 ## The decisions
 
@@ -12050,7 +12051,7 @@ They also reached the cart three ways: `WooCart::cart()`, its copies in `PriceHo
 - **Deliberate break,** `kit()` taking any parent line: the same test, `Failed asserting that two strings are identical.`, LineRolesTest.php:54 ("a part whose kit line carries no build is of none").
 - **Restored:** 190 integration tests pass over the cart, prices, coupons, again, shipping, thumbnails, lines, orders and delivery, and with them `CartLinesTest`'s 9.
 
-### D-1217 · The carts' showing of a build is five classes, each with one job · 2026-12-02
+### D-1217 · The carts' showing of a build is six classes, each with one job · 2026-12-02
 
 **Context.** M17's L2-24, with the 1.6.0 audit's S4-4 and three smaller findings.
 
@@ -12088,3 +12089,35 @@ The slot's span uses `CLASS_PART_SLOT` (S2-26). The space before the slot is now
 - **Red run:** `CartShowTest::test_the_schema_names_every_key_the_store_api_gives`, `Error: Class "CreativeBranding\SkateboardBuilder\Cart\CartLineExtension" not found`. In the same run, `test_a_lines_item_data_is_put_together_by_patterns_a_translator_can_order` and the two tests of the slot's span failed.
 - **Deliberate break,** "Part of" joined by concatenation again: `-'(Trucks) Complete'` / `+'Complete (Trucks)'`, CartShowTest.php:186.
 - **Restored:** 192 integration tests pass (CartShow, BuilderPage, Cart, LineRoles, Order, Price), and analysis is clean with no new dead-code entry.
+
+### D-1218 · The admin templates' repeated markup is three partials · 2026-12-02
+
+**Context.** M17's L2-25, the 1.6.0 audit's S6-5. The admin templates wrote three pieces of markup more than once:
+
+- a control's `aria-describedby` and `aria-invalid`, 19 times over seven templates, in two orders and two shapes;
+- a build's parts table, on the Build box and the assembly ticket;
+- the import's two lists of rows, the rows that cannot be read and what would change.
+
+The duplication baseline held four clones of them.
+
+**Decision.** Three partials, each required from the templates as `order-board.php` already is:
+
+| Partial | Job |
+| --- | --- |
+| `templates/admin/field.php` | Prints a control's `aria-describedby` (from `$cbuild_describes`, its note's and problem's IDs) and `aria-invalid` (from `$cbuild_invalid`) inside its tag. |
+| `templates/admin/parts-table.php` | Draws a build's parts table; the caller names its class, its last two headings, which specs it lists and whether a part with none says "No specs". |
+| `templates/admin/import-list.php` | Draws one of the import's lists: its heading, the kit's mount, a row of text cells each, and "And N more". |
+
+The 19 controls in `build-tab.php`, the three settings templates, `spec-table.php`, `spec-tables.php` and `import.php` use `field.php`. The label and the note are not in it: each template already writes them once, and their places differ (the build tab's checkbox labels after its box, the settings' notes in a table cell).
+
+The attributes now come in one order, `aria-describedby` then `aria-invalid`. Six integration regexes that matched the other order now match this one, as strictly. Settings' `$cbuild_said` is renamed `$cbuild_describes`, the partial's name.
+
+The four baseline clones are gone, and the baseline is updated so they cannot come back.
+
+**Reason.** A control tied to its words one way cannot drift from the rest, and the audit's DRY dimension (D-895).
+
+**Evidence.**
+
+- **Red run:** `AdminPartialsTest::test_every_admin_control_is_tied_to_its_words_through_one_partial`, `Failed asserting that file ".../templates/admin/field.php" exists.` In the same run, the parts table's test failed (`0 is identical to 1`, AdminPartialsTest.php:46) and the import's (`0 is identical to 2`, :53).
+- **Deliberate break,** `field.php` never printing `aria-invalid`: three SettingsPageTest tests and SpecTablesScreenTest failed, the first at SettingsPageTest.php:179.
+- **Restored:** 234 integration tests pass over the Build tab, the settings, the spec tables, the import, the part panel, the orders, the ticket and the check. The gate reads 15 clones, down from 19.

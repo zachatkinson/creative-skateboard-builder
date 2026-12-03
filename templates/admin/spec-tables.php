@@ -108,9 +108,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				name="cbuild_name"
 				value="<?php echo esc_attr( $name ); ?>"
 				autocomplete="off"
-				<?php if ( '' !== $problem ) : ?>
-					aria-invalid="true" aria-describedby="cbuild-name-problem"
-				<?php endif; ?>
+				<?php
+				$cbuild_invalid   = '' !== $problem;
+				$cbuild_describes = $cbuild_invalid ? 'cbuild-name-problem' : '';
+				require __DIR__ . '/field.php';
+				?>
 			/>
 		</p>
 		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Two closing tags. ?>

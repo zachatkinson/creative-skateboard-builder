@@ -127,77 +127,48 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php endif; ?>
 
 	<?php if ( array() !== $wrong ) : ?>
-		<h3 id="cbuild-wrong"><?php esc_html_e( 'Rows that cannot be read', 'creative-skateboard-builder' ); ?></h3>
-		<?php echo $tables['wrong']->open(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
-		<div class="cbuild-scroll" role="region" aria-labelledby="cbuild-wrong" tabindex="0">
-			<table class="widefat striped">
-				<thead>
-					<tr>
-						<th scope="col"><?php esc_html_e( 'Row', 'creative-skateboard-builder' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Part', 'creative-skateboard-builder' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Column', 'creative-skateboard-builder' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'What is wrong', 'creative-skateboard-builder' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php foreach ( $wrong as $cbuild_problem ) : ?>
-						<tr>
-							<td><?php echo esc_html( number_format_i18n( $cbuild_problem['row'] ) ); ?></td>
-							<td><?php echo esc_html( $cbuild_problem['part'] ); ?></td>
-							<td><?php echo esc_html( $cbuild_problem['column'] ); ?></td>
-							<td><?php echo esc_html( $cbuild_problem['problem'] ); ?></td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-		</div>
-		<?php if ( $more['wrong'] > 0 ) : ?>
-			<p>
-				<?php
-				/* translators: %s: how many more rows a list has than it shows. */
-				echo esc_html( sprintf( _n( 'And %s more.', 'And %s more.', $more['wrong'], 'creative-skateboard-builder' ), number_format_i18n( $more['wrong'] ) ) );
-				?>
-			</p>
-		<?php endif; ?>
-		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Table::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
+		<?php
+		$cbuild_list = array(
+			'id'      => 'cbuild-wrong',
+			'heading' => __( 'Rows that cannot be read', 'creative-skateboard-builder' ),
+			'table'   => $tables['wrong'],
+			'columns' => array(
+				__( 'Row', 'creative-skateboard-builder' ),
+				__( 'Part', 'creative-skateboard-builder' ),
+				__( 'Column', 'creative-skateboard-builder' ),
+				__( 'What is wrong', 'creative-skateboard-builder' ),
+			),
+			'rows'    => array_map(
+				static fn ( array $cbuild_problem ): array => array( number_format_i18n( $cbuild_problem['row'] ), $cbuild_problem['part'], $cbuild_problem['column'], $cbuild_problem['problem'] ),
+				$wrong
+			),
+			'more'    => $more['wrong'],
+		);
+		require __DIR__ . '/import-list.php';
+		?>
 	<?php endif; ?>
 
 	<?php if ( array() !== $changes ) : ?>
-		<h3 id="cbuild-changes"><?php esc_html_e( 'What would change', 'creative-skateboard-builder' ); ?></h3>
-		<?php echo $tables['changes']->open(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
-		<div class="cbuild-scroll" role="region" aria-labelledby="cbuild-changes" tabindex="0">
-			<table class="widefat striped">
-				<thead>
-					<tr>
-						<th scope="col"><?php esc_html_e( 'Row', 'creative-skateboard-builder' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Part', 'creative-skateboard-builder' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Spec', 'creative-skateboard-builder' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Now', 'creative-skateboard-builder' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'After', 'creative-skateboard-builder' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php foreach ( $changes as $cbuild_change ) : ?>
-						<tr>
-							<td><?php echo esc_html( number_format_i18n( $cbuild_change['row'] ) ); ?></td>
-							<td><?php echo esc_html( $cbuild_change['part'] ); ?></td>
-							<td><?php echo esc_html( $cbuild_change['column'] ); ?></td>
-							<td><?php echo esc_html( $cbuild_change['from'] ); ?></td>
-							<td><?php echo esc_html( $cbuild_change['to'] ); ?></td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-		</div>
-		<?php if ( $more['changes'] > 0 ) : ?>
-			<p>
-				<?php
-				/* translators: %s: how many more rows a list has than it shows. */
-				echo esc_html( sprintf( _n( 'And %s more.', 'And %s more.', $more['changes'], 'creative-skateboard-builder' ), number_format_i18n( $more['changes'] ) ) );
-				?>
-			</p>
-		<?php endif; ?>
-		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Table::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
+		<?php
+		$cbuild_list = array(
+			'id'      => 'cbuild-changes',
+			'heading' => __( 'What would change', 'creative-skateboard-builder' ),
+			'table'   => $tables['changes'],
+			'columns' => array(
+				__( 'Row', 'creative-skateboard-builder' ),
+				__( 'Part', 'creative-skateboard-builder' ),
+				__( 'Spec', 'creative-skateboard-builder' ),
+				__( 'Now', 'creative-skateboard-builder' ),
+				__( 'After', 'creative-skateboard-builder' ),
+			),
+			'rows'    => array_map(
+				static fn ( array $cbuild_change ): array => array( number_format_i18n( $cbuild_change['row'] ), $cbuild_change['part'], $cbuild_change['column'], $cbuild_change['from'], $cbuild_change['to'] ),
+				$changes
+			),
+			'more'    => $more['changes'],
+		);
+		require __DIR__ . '/import-list.php';
+		?>
 	<?php endif; ?>
 
 	<?php if ( 'running' === $status && array() !== $problems ) : ?>
@@ -224,9 +195,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						id="cbuild-file"
 						name="<?php echo esc_attr( $file ); ?>"
 						accept=".csv,text/csv"
-						<?php if ( array() !== $problems ) : ?>
-							aria-invalid="true" aria-describedby="cbuild-file-problem"
-						<?php endif; ?>
+						<?php
+						$cbuild_invalid   = array() !== $problems;
+						$cbuild_describes = $cbuild_invalid ? 'cbuild-file-problem' : '';
+						require __DIR__ . '/field.php';
+						?>
 					/>
 				</p>
 				<?php if ( array() !== $problems ) : ?>
