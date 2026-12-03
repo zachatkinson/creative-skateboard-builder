@@ -825,6 +825,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1113 · The container's lists live in src/Wiring/, read once a request, and what boots waits for its first ask](#d-1113--the-containers-lists-live-in-srcwiring-read-once-a-request-and-what-boots-waits-for-its-first-ask--2026-12-02)
 - [D-1114 · One writer puts a part's kept specs on its meta](#d-1114--one-writer-puts-a-parts-kept-specs-on-its-meta--2026-12-02)
 - [D-1115 · The state route's answer is written by one piece a part, and StateAnswer puts them together](#d-1115--the-state-routes-answer-is-written-by-one-piece-a-part-and-stateanswer-puts-them-together--2026-12-02)
+- [D-1116 · WooKits answers the Kits port, and four pieces do its reading](#d-1116--wookits-answers-the-kits-port-and-four-pieces-do-its-reading--2026-12-02)
 - [D-1165 · WooCommerce says what a coupon leaves out of a build](#d-1165--woocommerce-says-what-a-coupon-leaves-out-of-a-build--2026-12-02)
 - [D-1166 · A preset's fit sentences name the rule as the Rules card does](#d-1166--a-presets-fit-sentences-name-the-rule-as-the-rules-card-does--2026-12-02)
 - [D-1167 · One sentence for a spec's refused value, framed by each surface](#d-1167--one-sentence-for-a-specs-refused-value-framed-by-each-surface--2026-12-02)
@@ -11769,6 +11770,22 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 `StateAnswer::reopened()`, `size()`, `sizeName()`, `label()` and `text()` stay, each one line that calls its piece: the previous release's callers use them (PreviousContainerTest's `services.json`), and their callers in this release are lane 1's and lane 2's files (`Front/*`, `Cart/*`, `Order/*`), which lane 3 does not edit. Moving those callers to the pieces is for the landing tree. The answer is the same byte for byte: no test changed, and only the order the owner's texts are asked in through their filters moved: the kit's texts, then the presets', then the steps' help.
 
 **Tests.** `StateAnswerTest`, `StateAnswerDetailTest`, `BuilderTest`, `BuilderShelfTest` and `StateRouteTest` unchanged. Two cases the split's mutants showed missing: `test_a_link_to_a_ready_build_with_two_parts_gone_names_each` and `test_a_build_with_nothing_to_swap_asks_no_plugin_about_swaps`. Infection on the pieces: 99 % MSI; the one mutant left, `SlotSize::spec( $slot )?->value` in `ShelfAnswer::groups()`, was in `StateAnswer::shelf()` before, and only a slot with no size spec reaches it.
+
+### D-1116 · WooKits answers the Kits port, and four pieces do its reading · 2026-12-02
+
+**Context.** L3-19 (S4-5): `Adapter\WooKits` was 781 lines, on the size list since D-1062, with four jobs the 1.6.0 audit named: reading kits, finding a slot's parts, keeping the parts' rows, and reading the shop's facts.
+
+**Decision.** `WooKits` answers the `Kits` port from WooCommerce, 421 lines: each public method is the port's, `withMeta()` (D-208) or `isPublic()`, and it holds the request's slot parts while work is done together. Its constructor is 1.6.0's, and builds the rows' keeper from the `PartFacts` it is given. The pieces, each one job:
+
+- `WooKitReading`: reads a kit product's documents into its kit, each checked against its schema.
+- `WooSourceFinds`: finds the products a slot's categories, brands and attribute values take, and holds a variation to the values asked for. It holds the brand taxonomy's name.
+- `WooSlotParts`: turns what is known of those products into the slot's parts.
+- `WooShopFacts`: reads what the shop says now of products, as the rows kept of them; whether a part may be sold, its brand, price and stock are its private parts. It is made for each read, so the copy `withMeta()` makes reads the meta together.
+- `KeptPartFacts`: keeps the parts' rows: what moved is forgotten once, and a row missing or past its hour is read again. `WooKits::settle()` stays the `shutdown` callback, as `PartsTableTest` reads it.
+
+The plan put `slotsOf()` and `isPublic()` with the reader and `decimals()` with the shop's facts; they are the port's, so they stay on `WooKits`. `warm()` now reads the shop before what moved is forgotten, not after: forgetting deletes rows and reads none, so the rows written are the same.
+
+**Tests.** `WooKitsTest`, `PartsTableTest`, `KeptLooksTest` and the state route's benchmark unchanged.
 
 ### D-1207 · What a press makes before its answer is held to the server's answer by shared JSON fixtures · 2026-12-02
 
