@@ -71,7 +71,7 @@ final class WooSlotParts {
 
 	/**
 	 * Whether a slot takes a product: it, or the product it is a variation of, is named; or the slot's categories,
-	 * brands and attributes find its owner, and a variation's own values are among those asked for (C-65, D-1135).
+	 * brands and attributes find its owner, and a variation's own values are among those asked for (C-65, D-1341).
 	 *
 	 * @since 1.7.0
 	 *

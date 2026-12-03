@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The cohesion review's C-69 (D-1136): a size's address name and words have one writer, the shelf's chips and
+ * The cohesion review's C-69 (D-1342): a size's address name and words have one writer, the shelf's chips and
  * widths and a part's own size alike.
  */
 final class SizeWordsTest extends TestCase {

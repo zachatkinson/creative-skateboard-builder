@@ -289,7 +289,7 @@ final class WooKitsTest extends IntegrationTestCase {
 		$named                        = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
 		self::assertSame( array( $v139, $v149, $any ), $this->ids( $named, 'trucks' ), 'a variation named, and a parent named for all of its own' );
 
-		// C-65 (D-1135): which slots take a variation is the parts' own rule, and the values asked for are read once a
+		// C-65 (D-1341): which slots take a variation is the parts' own rule, and the values asked for are read once a
 		// request, however often a product's slots are asked.
 		$reads = 0;
 		$count = static function ( array $args ) use ( &$reads ): array {

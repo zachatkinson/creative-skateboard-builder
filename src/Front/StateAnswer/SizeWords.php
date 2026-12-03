@@ -81,7 +81,7 @@ final class SizeWords {
 
 	/**
 	 * A size of a slot's parts: how the address names it, as `8.25in` or `54mm`, and how a person reads it, bolts and
-	 * risers in fractions (spec: Numbers and units; C-69, D-1136).
+	 * risers in fractions (spec: Numbers and units; C-69, D-1342).
 	 *
 	 * @since 1.7.0
 	 *
