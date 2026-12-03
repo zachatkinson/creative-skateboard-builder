@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
@@ -51,7 +52,7 @@ final class ActionSchedulerQueue implements Queue {
 		if ( ! function_exists( 'as_enqueue_async_action' ) ) {
 			return;
 		}
-		as_enqueue_async_action( $hook, $args, Options::QUEUE_GROUP, true );
+		as_enqueue_async_action( $hook, $args, $this->group( $hook ), true );
 	}
 
 	/**
@@ -67,7 +68,7 @@ final class ActionSchedulerQueue implements Queue {
 		if ( ! function_exists( 'as_schedule_single_action' ) ) {
 			return;
 		}
-		as_schedule_single_action( $timestamp, $hook, $args, Options::QUEUE_GROUP, true );
+		as_schedule_single_action( $timestamp, $hook, $args, $this->group( $hook ), true );
 	}
 
 	/**
@@ -82,7 +83,7 @@ final class ActionSchedulerQueue implements Queue {
 		if ( ! function_exists( 'as_enqueue_async_action' ) ) {
 			return;
 		}
-		as_enqueue_async_action( $hook, $args, Options::QUEUE_GROUP, false );
+		as_enqueue_async_action( $hook, $args, $this->group( $hook ), false );
 	}
 
 	/**
@@ -98,7 +99,7 @@ final class ActionSchedulerQueue implements Queue {
 		if ( ! function_exists( 'as_schedule_single_action' ) ) {
 			return;
 		}
-		as_schedule_single_action( $timestamp, $hook, $args, Options::QUEUE_GROUP, false );
+		as_schedule_single_action( $timestamp, $hook, $args, $this->group( $hook ), false );
 	}
 
 	/**
@@ -112,7 +113,7 @@ final class ActionSchedulerQueue implements Queue {
 		if ( ! function_exists( 'as_has_scheduled_action' ) ) {
 			return false;
 		}
-		return as_has_scheduled_action( $hook, null, Options::QUEUE_GROUP );
+		return as_has_scheduled_action( $hook, null, $this->group( $hook ) );
 	}
 
 	/**
@@ -150,14 +151,14 @@ final class ActionSchedulerQueue implements Queue {
 			array(
 				'hook'     => $hook,
 				'args'     => $args,
-				'group'    => Options::QUEUE_GROUP,
+				'group'    => $this->group( $hook ),
 				'status'   => \ActionScheduler_Store::STATUS_PENDING,
 				'per_page' => 1,
 			),
 			'ids'
 		);
 		if ( array() === $waiting ) {
-			as_enqueue_async_action( $hook, $args, Options::QUEUE_GROUP, false );
+			as_enqueue_async_action( $hook, $args, $this->group( $hook ), false );
 		}
 	}
 
@@ -182,7 +183,7 @@ final class ActionSchedulerQueue implements Queue {
 			array(
 				'hook'         => $hook,
 				'args'         => $args,
-				'group'        => Options::QUEUE_GROUP,
+				'group'        => $this->group( $hook ),
 				'status'       => \ActionScheduler_Store::STATUS_PENDING,
 				'date'         => $this->clock->now()->getTimestamp(),
 				'date_compare' => '>',
@@ -191,7 +192,7 @@ final class ActionSchedulerQueue implements Queue {
 			'ids'
 		);
 		if ( array() === $waiting ) {
-			as_schedule_single_action( $timestamp, $hook, $args, Options::QUEUE_GROUP, false );
+			as_schedule_single_action( $timestamp, $hook, $args, $this->group( $hook ), false );
 		}
 	}
 
@@ -238,7 +239,7 @@ final class ActionSchedulerQueue implements Queue {
 			as_get_scheduled_actions(
 				array(
 					'hook'     => $hook,
-					'group'    => Options::QUEUE_GROUP,
+					'group'    => $this->group( $hook ),
 					'status'   => \ActionScheduler_Store::STATUS_PENDING,
 					'per_page' => $upTo,
 				),
@@ -259,7 +260,19 @@ final class ActionSchedulerQueue implements Queue {
 	 */
 	public function recurringUnique( int $first, int $interval, string $hook ): void {
 		if ( function_exists( 'as_schedule_recurring_action' ) ) {
-			as_schedule_recurring_action( $first, $interval, $hook, array(), Options::QUEUE_GROUP, true );
+			as_schedule_recurring_action( $first, $interval, $hook, array(), $this->group( $hook ), true );
 		}
+	}
+
+	/**
+	 * The group an action is filed in: the plugin's, but for the import's expiry, which has one of its own. 1.6.0 has
+	 * no callback for it and counts every failed action of the plugin's group in Site Health, so an expiry left pending
+	 * by a rollback inside its hour would show there as a failed job (UPD-3, D-1767). `failed()` counts the plugin's
+	 * group alone.
+	 *
+	 * @param string $hook The action.
+	 */
+	private function group( string $hook ): string {
+		return ImportExpiry::JOB === $hook ? ImportExpiry::GROUP : Options::QUEUE_GROUP;
 	}
 }

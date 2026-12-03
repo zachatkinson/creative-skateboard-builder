@@ -31,4 +31,19 @@ final class ImportExpiry {
 	 * @since 1.7.0
 	 */
 	public const JOB = 'cbuild_import_expiry';
+
+	/**
+	 * The Action Scheduler group the job is filed in: not the plugin's, which 1.6.0's Site Health counts the failed
+	 * actions of, and where 1.6.0 has no callback for it after a rollback (UPD-3, D-1767).
+	 *
+	 * @since 1.7.0
+	 */
+	public const GROUP = 'creative-skateboard-builder-expiry';
+
+	/**
+	 * How long a waiting import is kept, in seconds: an hour. The job runs a second after (D-1584).
+	 *
+	 * @since 1.7.0
+	 */
+	public const KEEP = 3600;
 }

@@ -1080,6 +1080,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1764 · AR's Share works the page's address out from the build's link when a cached page has no `page` · 2026-12-03](#d-1764--ars-share-works-the-pages-address-out-from-the-builds-link-when-a-cached-page-has-no-page--2026-12-03)
 - [D-1765 · A delete the saved builds' table refuses is logged as a refused write is · 2026-12-03](#d-1765--a-delete-the-saved-builds-table-refuses-is-logged-as-a-refused-write-is--2026-12-03)
 - [D-1766 · The state route's once-an-hour failure mark is keyed by the failure's class, not the kit named · 2026-12-03](#d-1766--the-state-routes-once-an-hour-failure-mark-is-keyed-by-the-failures-class-not-the-kit-named--2026-12-03)
+- [D-1767 · The import's expiry job is filed in an Action Scheduler group of its own · 2026-12-03](#d-1767--the-imports-expiry-job-is-filed-in-an-action-scheduler-group-of-its-own--2026-12-03)
+- [D-1768 · The update and each activation queue a waiting import's expiry where none waits · 2026-12-03](#d-1768--the-update-and-each-activation-queue-a-waiting-imports-expiry-where-none-waits--2026-12-03)
 
 ## The decisions
 
@@ -15847,5 +15849,32 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** The mark is `route_<md5 of the failure's class>`: one row for each kind of failure, whatever a visitor names. The log line keeps `kit`, `class` and `error`, so the kit asked about is still in it. A throw inside the limiter is still not counted against the address, as there is no limiter to count with; the rows it can write are now bounded by the classes that fail. PRIVACY.md's `cbuild_logged_<what>` row names it.
 
 **Tests.** Red: `StateRouteTest::test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named`, "one mark for the failure, not one for each ID a visitor names. Failed asserting that 3 is identical to 1." `test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once` still holds.
+
+**Status:** Accepted.
+
+### D-1767 · The import's expiry job is filed in an Action Scheduler group of its own · 2026-12-03
+
+**Context.** The release audit's UPD-3. 1.7.0 files `cbuild_import_expiry` in the plugin's group. Rolled back to 1.6.0 by a file swap inside the hour after a file was read, a pending expiry has no callback (1.6.0 never had the hook), Action Scheduler marks it failed (`ActionScheduler_Action.php:67-71`), and 1.6.0's `ActionSchedulerQueue::failed()` counts every failed action in the plugin's group, so its Site Health reports a failed background job. STANDARDS puts background work in the `creative-skateboard-builder` group.
+
+**Decision.** The expiry goes in `creative-skateboard-builder-expiry`, `Port\ImportExpiry::GROUP` (a 1.7.0 class, so a new constant may go on it, D-1351). `ActionSchedulerQueue` picks the group by the hook in one private place, so every caller, 1.6.0's `SpecImport` built by 1.6.0's container among them, files it there with no new port. `failed()` still counts the plugin's group alone, so 1.7.0's Site Health does not count a failed expiry either: the job only forgets a waiting import, and `SpecImport::state()` forgets it on the next read whatever the job did. `cancelAll()` passes no group, so deactivation cancels it as before; `Uninstaller::deleteJobs()` and `deleteJobsBySql()` delete both groups, and `uninstall.php` loads `Port/ImportExpiry.php` on the path below the floors (plain PHP 7.4: `php -l` on `php:7.4-cli` passes). The one exception to STANDARDS' group, recorded here.
+
+**Not chosen.** An upgrade notice in readme.txt: it tells a shop of the false notice; the group keeps it from showing.
+
+**Tests.** Red: `ActivationTest::test_the_expiry_is_filed_in_a_group_the_previous_releases_failed_count_does_not_read`, "Failed asserting that two strings are identical" (the plugin's group); `UninstallTest::test_delete_jobs_removes_the_import_expirys_group_too`, "its group gone. Failed asserting that 1 is identical to 0".
+
+**Status:** Accepted.
+
+### D-1768 · The update and each activation queue a waiting import's expiry where none waits · 2026-12-03
+
+**Context.** The release audit's SEC-10 and UPD-2. PRIVACY.md promises a waiting import, with its sender's user ID, goes "an hour and a second after its file was read at most" (D-1584). Only `SpecImport::read()` queued the expiry. Deactivation cancels it, and 1.6.0 had no such job, so an import waiting through a deactivation, or left waiting by 1.6.0 when the site updated, kept the ID until someone opened the Import screen or ran the CLI.
+
+**Decision.** `Install\ImportExpiryOwed::ensure()` queues `cbuild_import_expiry` where an import is in hand and none is pending: at its hour and a second, or now where that has passed. It reads the stored array's `at` alone, as `src/Install` reaches no service (deptrac); an import of any status gets the job, and the job's `SpecImport::state()` forgets only a waiting one past its hour. Two callers:
+
+- **The update:** `Install\Migrations\ImportExpiryMigration` (`import_expiry_1`), so `MigrationRegistry::VERSION` goes from 9 to 10. No table changes.
+- **Each activation:** `Activator::site()`, once the migrations have run, where the site has its queue.
+
+The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names, so both layers read one number.
+
+**Tests.** Red: `ActivationTest::test_an_import_waiting_through_a_deactivation_gets_its_expiry_again_on_activation` and `test_the_update_queues_the_expiry_of_an_import_1_6_0_left_waiting_at_once_when_its_hour_has_passed`, each "Failed asserting that actual size 0 matches expected size 1."
 
 **Status:** Accepted.

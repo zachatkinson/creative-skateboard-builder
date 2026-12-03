@@ -45,7 +45,7 @@ final class SpecImport {
 	public const BATCH     = 100;
 	public const MAX_ROWS  = 5000;
 	public const MAX_BYTES = 2097152;
-	public const KEEP      = 3600;
+	public const KEEP      = ImportExpiry::KEEP;
 
 	/**
 	 * Seconds before a failed batch's first retry; each later one waits twice as long.

@@ -171,6 +171,14 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertCount( $theirLogs, \ActionScheduler::logger()->get_logs( $theirs ), 'and its logs' );
 	}
 
+	public function test_delete_jobs_removes_the_import_expirys_group_too(): void {
+		as_schedule_single_action( time() + 3600, \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::GROUP );
+		Uninstaller::deleteJobs();
+		global $wpdb;
+		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE slug = %s', $wpdb->prefix . 'actionscheduler_groups', \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::GROUP ) ), 'its group gone' ); // phpcs:ignore
+		self::assertSame( array(), as_get_scheduled_actions( array( 'hook' => \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, 'status' => '', 'per_page' => 5 ), 'ids' ), 'and its action' );
+	}
+
 	public function test_uninstall_with_woocommerce_deactivated_removes_the_actions_too(): void {
 		if ( ! self::hasWpCli() ) {
 			self::markTestSkipped( 'Needs wp on the path (wp-env).' );

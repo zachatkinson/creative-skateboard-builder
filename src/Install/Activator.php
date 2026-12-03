@@ -58,6 +58,10 @@ final class Activator {
 		if ( in_array( $result, array( RunResult::Finished, RunResult::NotNeeded ), true ) ) {
 			self::settle( Sites::hasQueueTables(), Plugin::container()->get( Reindex::class ) );
 		}
+		// Deactivation cancelled every job, a waiting import's expiry with them: it is queued again (SEC-10, D-1768).
+		if ( Sites::hasQueueTables() ) {
+			Plugin::container()->get( ImportExpiryOwed::class )->ensure();
+		}
 	}
 
 	/**
