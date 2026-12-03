@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WP_Privacy_Policy_Content;
@@ -296,10 +297,17 @@ final class PrivacyTest extends CartTestCase {
 					wpmu_delete_user( $this->ana );
 					self::assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $builds ) ), 'the account\'s builds on the other site' );
 
+					// The release audit's UPD-4 (D-1770): an erasure's time is kept per site, under the site's prefix.
+					update_user_meta( $this->ben, $wpdb->get_blog_prefix( $site ) . StoredNames::ERASED, 1_800_000_000 );
+					update_user_meta( $this->ben, $wpdb->get_blog_prefix( 1 ) . StoredNames::ERASED, 1_800_000_000 );
 					wp_delete_site( $site );
 					foreach ( Tables::all() as $table ) {
 						self::assertNull( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->get_blog_prefix( $site ) . Tables::PREFIX . $table ) ), $table . ' outlived its site' );
 					}
+					wp_cache_delete( $this->ben, 'user_meta' );
+					self::assertSame( '', get_user_meta( $this->ben, $wpdb->get_blog_prefix( $site ) . StoredNames::ERASED, true ), 'the erasure\'s time outlived its site' );
+					self::assertSame( '1800000000', (string) get_user_meta( $this->ben, $wpdb->get_blog_prefix( 1 ) . StoredNames::ERASED, true ), 'another site\'s stays' );
+					delete_user_meta( $this->ben, $wpdb->get_blog_prefix( 1 ) . StoredNames::ERASED );
 				}
 			);
 		} finally {

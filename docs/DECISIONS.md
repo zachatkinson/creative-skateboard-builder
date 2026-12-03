@@ -1083,6 +1083,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1767 · The import's expiry job is filed in an Action Scheduler group of its own · 2026-12-03](#d-1767--the-imports-expiry-job-is-filed-in-an-action-scheduler-group-of-its-own--2026-12-03)
 - [D-1768 · The update and each activation queue a waiting import's expiry where none waits · 2026-12-03](#d-1768--the-update-and-each-activation-queue-a-waiting-imports-expiry-where-none-waits--2026-12-03)
 - [D-1769 · The eraser reports a deleted build's copy kept in the customer's session · 2026-12-03](#d-1769--the-eraser-reports-a-deleted-builds-copy-kept-in-the-customers-session--2026-12-03)
+- [D-1770 · Deleting a network's site deletes its customers' erasure times · 2026-12-03](#d-1770--deleting-a-networks-site-deletes-its-customers-erasure-times--2026-12-03)
 
 ## The decisions
 
@@ -15887,5 +15888,15 @@ The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names,
 **Decision.** Corrects D-1105's "What the eraser reports" line; the rest of D-1105 stands, the session row still left alone for the reasons it gives. `ErasedBuilds::copyKept()` asks a new port, `Port\StoredSessions`, whether the customer's stored session holds `cbuild_deleted`. Its adapter, `Adapter\WooStoredSessions`, reads it through WooCommerce's own `WC_Session_Handler::get_session()` with the user ID as the key (WooCommerce 11.3.1, `includes/class-wc-session-handler.php:694-723`), so no SQL is added; Undo's drop leaves the key null, which counts as nothing kept. Where a copy is held, the eraser reports `items_retained => true` with one message: "A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored." The eraser 1.6.0's container builds, without `ErasedBuilds`, reports as before (D-1352).
 
 **Tests.** Red: `PrivacyTest::test_the_eraser_reports_a_deleted_builds_copy_kept_in_the_customers_session`, "the copy in the session. Failed asserting that false is true." Deliberate break (the adapter counting a dropped key): "a session with no copy. Failed asserting that true is false." Unit: `SavedBuildsTest::test_a_deleted_builds_copy_kept_in_the_customers_session_is_reported`.
+
+**Status:** Accepted.
+
+### D-1770 · Deleting a network's site deletes its customers' erasure times · 2026-12-03
+
+**Context.** The release audit's UPD-4. An erasure's time is a user option, `{prefix}cbuild_erased`, kept under each site's prefix (D-1105). Deleting a site on a network drops the plugin's tables through the must-use file's `wpmu_drop_tables`, but core's `wp_uninitialize_site()` only takes each user's capabilities away (`remove_user_from_blog()`), so every customer's time for that site stayed in usermeta, where nothing reads it again. PRIVACY.md marks it personal.
+
+**Decision.** The must-use file (`NetworkFile::content()`) also hooks `wp_delete_site`, which WordPress 7.1.5 fires once the site's row is gone (`wp-includes/ms-site.php:283`), and deletes that meta key for every user with `delete_metadata( 'user', 0, <the site's prefix>cbuild_erased, '', true )`. It is in the must-use file, not the plugin's hooks, as a network deletes sites from its admin, where the plugin need not be loaded (D-220). The file's content changes, so `NetworkFile::inPlace()` is false on a network until a network admin's next wp-admin view rewrites it (D-226, D-1130). PRIVACY.md's row adds the site's deletion.
+
+**Tests.** Red (multisite leg): `PrivacyTest::test_a_network_drops_a_deleted_sites_tables_and_a_deleted_accounts_builds_without_the_plugin`, "the erasure's time outlived its site. Failed asserting that two strings are identical." Another site's time stays.
 
 **Status:** Accepted.
