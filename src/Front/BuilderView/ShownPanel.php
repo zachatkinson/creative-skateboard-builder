@@ -22,6 +22,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ShownPanel {
 
 	/**
+	 * The change panel shown, and neither the step nor the review, whatever step the build is at.
+	 *
+	 * @return array{isStep: bool, isChanges: bool, isReview: bool}
+	 */
+	public static function changes(): array {
+		return array(
+			'isStep'    => false,
+			'isChanges' => true,
+			'isReview'  => false,
+		);
+	}
+
+	/**
 	 * Which of the step, the change panel and the review the page shows.
 	 *
 	 * @param bool $panel  Whether the change panel shows.

@@ -39,12 +39,20 @@ final class ShowMore {
 		$more = null === $more ? null : min( Cast::int( $more ), $matching );
 		// None of none is not said: the step says why it lists nothing (#124).
 		return self::button(
-			$more,
-			null === $more ? 0 : $more - $listed,
+			null === $more ? null : array( $more, $more - $listed ),
 			/* translators: 1: how many parts are listed. 2: how many match. */
 			0 === $matching ? '' : sprintf( _n( '%1$s of %2$s part shown', '%1$s of %2$s parts shown', $matching, 'creative-skateboard-builder' ), number_format_i18n( $listed ), number_format_i18n( $matching ) ),
 			''
 		);
+	}
+
+	/**
+	 * No Show more: a step that lists nothing.
+	 *
+	 * @return array{shown: bool, name: string, value: string, text: string, count: string, added: string}
+	 */
+	public static function none(): array {
+		return self::button( null, '', '' );
 	}
 
 	/**
@@ -64,8 +72,7 @@ final class ShowMore {
 		$added = $listed - min( $shown - Shelf::SHOWN, $matching );
 		// "Showing 0 of 0" is not said: the step says why it lists nothing (#124).
 		return self::button(
-			null === $more ? null : $shown + Shelf::SHOWN,
-			min( Shelf::SHOWN, $matching - $listed ),
+			null === $more ? null : array( $shown + Shelf::SHOWN, min( Shelf::SHOWN, $matching - $listed ) ),
 			/* translators: 1: how many looks are listed. 2: how many match. */
 			0 === $matching ? '' : sprintf( _n( 'Showing %1$s of %2$s', 'Showing %1$s of %2$s', $matching, 'creative-skateboard-builder' ), number_format_i18n( $listed ), number_format_i18n( $matching ) ),
 			/* translators: 1: how many Show more added. 2: how many are listed. 3: how many match. No noun: decks, wheels and so on (#84). */
@@ -77,21 +84,33 @@ final class ShowMore {
 	 * The Show more button, for the old list and the shelf alike: the value it asks for, its words, how many are shown
 	 * of how many match, and what the last one added.
 	 *
-	 * @param int|null $value  What the button asks the link for, or null where there is no more.
-	 * @param int      $more   How many more it lists.
-	 * @param string   $count  How many are shown of how many match, or empty.
-	 * @param string   $added  What the last Show more added, or empty.
+	 * @param array{0: int, 1: int}|null $next  What the button asks the link for and how many more it lists, or null
+	 *                                         where there is no more.
+	 * @param string                     $count How many are shown of how many match, or empty.
+	 * @param string                     $added What the last Show more added, or empty.
 	 * @return array{shown: bool, name: string, value: string, text: string, count: string, added: string}
 	 */
-	private static function button( ?int $value, int $more, string $count, string $added ): array {
-		return array(
-			'shown' => null !== $value,
+	private static function button( ?array $next, string $count, string $added ): array {
+		$none = array(
+			'shown' => false,
 			'name'  => BuildLink::PARAM . '[_shown]',
-			'value' => null === $value ? '' : (string) $value,
-			/* translators: %s: how many more the button lists: parts, or looks on the shelf. No noun (#84). */
-			'text'  => null === $value ? '' : sprintf( _n( 'Show %s more', 'Show %s more', $more, 'creative-skateboard-builder' ), number_format_i18n( $more ) ),
+			'value' => '',
+			'text'  => '',
 			'count' => $count,
 			'added' => $added,
+		);
+		if ( null === $next ) {
+			return $none;
+		}
+		[ $value, $more ] = $next;
+		return array_replace(
+			$none,
+			array(
+				'shown' => true,
+				'value' => (string) $value,
+				/* translators: %s: how many more the button lists: parts, or looks on the shelf. No noun (#84). */
+				'text'  => sprintf( _n( 'Show %s more', 'Show %s more', $more, 'creative-skateboard-builder' ), number_format_i18n( $more ) ),
+			)
 		);
 	}
 }
