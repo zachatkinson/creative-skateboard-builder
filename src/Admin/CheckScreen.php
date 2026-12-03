@@ -155,19 +155,10 @@ final class CheckScreen {
 		$kits      = $this->kits->all();
 		$found     = Findings::of( $all );
 		$listed    = new FindingRows( $kits, self::url() );
-		$rows      = self::shown( $listed, $found->fixes );
-		$more      = count( $found->fixes ) - count( $rows );
+		$lists     = $found->listed( $listed->of( ... ), self::SHOWN );
 		$count     = count( $found->fixes );
-		$bare      = self::shown( $listed, $found->layers );
-		$past      = count( $found->layers ) - count( $bare );
 		$unlaid    = $found->unlaid();
-		$scene     = self::shown( $listed, $found->scenes );
-		$drawn     = count( $found->scenes ) - count( $scene );
-		$alike     = self::shown( $listed, $found->looks );
-		$beyond    = count( $found->looks ) - count( $alike );
-		$kept      = self::shown( $listed, $found->out );
-		$aside     = count( $found->out ) - count( $kept );
-		$table     = $ran && array() !== $all ? FindingsTable::of( $found->all(), $listed ) : null;
+		$table     = $ran && array() !== $all ? FindingsTable::of( $found, $listed ) : null;
 		$others    = $found->others();
 		$tabs      = BuilderHooks::tabs( BuilderHooks::TAB_CHECK );
 		$nonce     = self::NONCE;
@@ -182,17 +173,6 @@ final class CheckScreen {
 		$offer     = FindingsTable::OFFER;
 		$elsewhere = ImageHost::elsewhere( $kits );
 		include CBUILD_PATH . 'templates/admin/check.php';
-	}
-
-	/**
-	 * A list's rows, as far as the page lists them.
-	 *
-	 * @param FindingRows        $listed   Makes the rows.
-	 * @param list<CheckFinding> $findings The list's findings.
-	 * @return list<array{kit: string, about: string, name: string, sku: string, link: string, says: string, part: int}>
-	 */
-	private static function shown( FindingRows $listed, array $findings ): array {
-		return $listed->of( array_slice( $findings, 0, self::SHOWN ) );
 	}
 
 	/**

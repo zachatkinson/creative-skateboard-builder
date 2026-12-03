@@ -189,6 +189,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-608 · Settings on the admin kit: four cards, a fixed list for the sources, a column shown by another, rows kept apart](#d-608--settings-on-the-admin-kit-four-cards-a-fixed-list-for-the-sources-a-column-shown-by-another-rows-kept-apart--2026-11-28)
 - [D-609 · The Build tab on the admin kit: Slots and Presets as the server draws them, the rest DataForm's, plain rule names, tricks shown as the 3D view is ticked](#d-609--the-build-tab-on-the-admin-kit-slots-and-presets-as-the-server-draws-them-the-rest-dataforms-plain-rule-names-tricks-shown-as-the-3d-view-is-ticked--2026-11-29)
 - [D-620 · The admin kit draws a unit after a field, a read-only field with its source, and a kit once it is ready](#d-620--the-admin-kit-draws-a-unit-after-a-field-a-read-only-field-with-its-source-and-a-kit-once-it-is-ready--2026-11-29)
+- [D-1319 · The Catalogue check's lists are named once, by Findings](#d-1319--the-catalogue-checks-lists-are-named-once-by-findings--2026-12-03)
 
 ### Kits and their settings
 
@@ -14004,5 +14005,26 @@ So the finding is met, except for the deletion, which waits for the release afte
 - `part-specs.spec.ts` (chromium-desktop): the panel still loads DataForm once opened.
 
 Red: "Failed asserting that two arrays are identical" (the loader's dependencies).
+
+**Status:** Accepted.
+
+### D-1319 · The Catalogue check's lists are named once, by Findings · 2026-12-03
+
+**Context.** The cohesion review's C-59. `Check\FindingsTable` re-derived the partition that `Check\Findings` makes: its own `kind()` read `isSceneOnly()` and the codes. `CheckScreen::render()` repeated `shown()` and a count of what it left out, five times, and passed ten variables to the template.
+
+**Decision.**
+
+- `Findings` (new in 1.7.0) names its lists: `FIXES`, `LAYERS`, `SCENES`, `LOOKS` and `OUT`.
+- `lists()` gives each list by its name, in the tab's order, and `all()` merges them.
+- `listed( $rows, $most )` gives each list's rows as far as the page lists them, and how many more it holds. It takes the row maker as a closure, so it needs no site.
+- `FindingsTable::of()` takes the Findings and names each finding's kind by its list. Only the things to fix are told apart by code: two sources that disagree, or a part kept out.
+- The screen asks once, and `templates/admin/check.php` reads `$lists`.
+
+**Tests.** `FindingsTest`:
+
+- The lists' names and order, each list's rows and count, that only the rows listed are made, and `all()`'s order.
+- FindingsTable names no partition code, and the screen asks `listed()` once and slices nothing.
+
+The integration suite's Catalogue check tests pass unchanged. Red: `Call to undefined method …\Findings::listed()`, and FindingsTable still naming `LOOK_SHARED`.
 
 **Status:** Accepted.
