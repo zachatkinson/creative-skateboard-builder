@@ -150,11 +150,11 @@ table.cbuild-my-builds.shop_table_responsive tbody tr th[scope="row"] {
 		display: block;
 	}
 
-	/* `!important`: WooCommerce's small-screen table right-aligns each cell as `text-align:right!important`. */
 	.cbuild-my-builds__frame
 		table.cbuild-my-builds.shop_table_responsive
 		tr
 		td {
+		/* `!important`: WooCommerce's small-screen table right-aligns each cell as `text-align:right!important`. */
 		text-align: start !important;
 	}
 
