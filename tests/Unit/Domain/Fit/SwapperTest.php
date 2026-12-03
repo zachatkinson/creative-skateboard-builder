@@ -107,10 +107,25 @@ final class SwapperTest extends TestCase {
 	}
 
 	// D-1450: 1.6.0's BuildSwaps builds a swapper with the engine alone, and in the update's request its code may run
-	// on this class (D-208). Built so, it prices with no discount.
+	// on this class (D-208). Built so, it prices with no discount: at 0.01 % off, 50.01 and 50.00 both cost 50.00; at
+	// 0.01 % on, two packs of two at 50.00 cost 100.02 and one of four at 100.00 costs 100.01.
 	public function test_built_with_the_engine_alone_as_1_6_0_builds_it_it_takes_no_discount(): void {
-		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( self::wheel( 311, 999 ) ) );
-		self::assertSame( array( 'less' => 311 ), self::offered( ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ) );
+		$swapper                = new Swapper( FitEngine::standard() );
+		[ $build, $candidates ] = self::build( self::wheel( 300, 5001 ), array( self::wheel( 311, 5000 ) ) );
+		self::assertSame( array( 'less' => 311 ), self::offered( $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'a cent less is less' );
+		[ $build, $candidates ] = self::build( self::pack( 300, 5000, 2 ), array( self::pack( 311, 10000, 4 ) ) );
+		self::assertSame( array(), self::offered( $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'the same total is not less' );
+	}
+
+	/**
+	 * A wheel sold in packs of the size given.
+	 *
+	 * @param int $id    The part's ID.
+	 * @param int $price The pack's price, in minor units.
+	 * @param int $size  How many wheels a pack holds.
+	 */
+	private static function pack( int $id, int $price, int $size ): Part {
+		return Parts::of( array( 'wheel_diameter' => '54', 'set_size' => $size ), $id, $price, '', true );
 	}
 
 	public function test_better_follows_price_where_the_slot_has_no_ranks(): void {
