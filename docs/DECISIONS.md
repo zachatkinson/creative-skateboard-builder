@@ -521,6 +521,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1349 · A specs index write fits the table whatever version its request read (withdrawn)](#d-1349--a-specs-index-write-fits-the-table-whatever-version-its-request-read-withdrawn--2026-12-03)
 - [D-1350 · The update check places a build through the old release's cart](#d-1350--the-update-check-places-a-build-through-the-old-releases-cart--2026-12-03)
 - [D-1351 · A release adds no constant or static method to a class the previous release shipped](#d-1351--a-release-adds-no-constant-or-static-method-to-a-class-the-previous-release-shipped--2026-12-03)
+- [D-1352 · A release adds no method its code calls on an object of a class the previous release shipped](#d-1352--a-release-adds-no-method-its-code-calls-on-an-object-of-a-class-the-previous-release-shipped--2026-12-03)
 
 ### Languages
 
@@ -12482,6 +12483,24 @@ The same holds two schema builders: `StateRoute::arguments()` (84 lines) joins `
 - **Not covered.** An instance method this release calls on an object the previous release built from its own class is not checked here. `npm run upgrade` still meets that case on a site.
 
 **Tests.** The first run listed `adapter\wppicturefiles reaches support\options::PICTURE_FAILED` among the 33. Each move takes its lines out of `OWED`, first as a red run, then as the move. `npm run upgrade` runs twice on the result and has no failed job.
+
+### D-1352 · A release adds no method its code calls on an object of a class the previous release shipped · 2026-12-03
+
+**Context.** D-1351 held this release's constants and static methods to the previous release's classes. It left one door open: an instance method this release calls on an object of a class 1.6.0 shipped. A request that began on 1.6.0 builds its objects from the classes it already loaded, so `$build->toArray()` on 1.6.0's `SavedBuild`, which had only `__construct` and `with`, stops with "Call to undefined method".
+
+**Decision.** A release adds no method that its code calls on an object of a class the previous release shipped. The method goes on a new class, named for its one job, and the rule is in `docs/STANDARDS.md`.
+
+- **The check.** PHPStan's `tools/phpstan/PreviousMethodsRule` reads each method call's receiver type. It reports a call when the type is a class or interface `members.json` lists and the method is not among that class's 1.6.0 methods.
+  - A method declared outside the plugin, such as WooCommerce's, passes.
+  - So does a method a 1.6.0 ancestor or interface of the class had.
+  - Its message quotes the rule and these decisions.
+  - `PreviousMethodsRuleTest` runs it on a fixture with PHPStan's `RuleTestCase`.
+- **One allow-list.** The boot-only classes and their proofs move from `PreviousMembersTest` to `tests/Fixtures/previous-release/boot-only.json`, which both checks read.
+  - Every `src/Wiring` class joins it. `src/Wiring` is new in 1.7.0, and only this release's `Container` reads it (`Container.php:45` and `:201`). A request that began on 1.6.0 holds 1.6.0's `Container`, so the wiring never runs there.
+- **The first run found 117 calls.** About 60 were the wiring's. The other 27 methods move, each area in its own commit. Until each lands, `owed-methods.json` holds what is still to move, and it is gone once the last lands.
+- **The cache.** PHPStan's result cache does not see a change to the JSON files. After changing them locally, run `vendor/bin/phpstan clear-result-cache`. CI starts without a cache.
+
+**Evidence.** Red run on `src/`, before any move: 117 errors with the identifier `cbuild.previousMethod`, among them `SavedBuildRepository.php:98` and `UndoStore.php:66`, both on `SavedBuild::toArray()`.
 
 ### D-1211 · Money turns into minor units and back in one place · 2026-12-02
 

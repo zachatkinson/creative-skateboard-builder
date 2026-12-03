@@ -7,6 +7,7 @@
 	<file>src/</file>
 	<file>templates/</file>
 	<file>tools/phpstan-bootstrap.php</file>
+	<file>tools/phpstan/</file>
 
 	<exclude-pattern>vendor/</exclude-pattern>
 	<exclude-pattern>node_modules/</exclude-pattern>
