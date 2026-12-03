@@ -206,6 +206,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-409 · Three switches in the Build tab: Help me choose, the cards' ready-build picks and their ratings](#d-409--three-switches-in-the-build-tab-help-me-choose-the-cards-ready-build-picks-and-their-ratings--2026-11-25)
 - [D-474 · The 3D view is off until a kit turns it on, and its trick buttons show only then](#d-474--the-3d-view-is-off-until-a-kit-turns-it-on-and-its-trick-buttons-show-only-then--2026-11-26)
 - [D-476 · The 3D view is on for a new kit, and off for a kit saved before 1.4.0](#d-476--the-3d-view-is-on-for-a-new-kit-and-off-for-a-kit-saved-before-140--2026-11-26)
+- [D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them](#d-1312--the-settings-tabs-terms-are-described-one-to-a-method-in-the-order-cards-holds-them--2026-12-03)
 
 ### The state route and the public API
 
@@ -13416,5 +13417,17 @@ The files read are the release's main files, `src/` and `templates/`: what both 
 **Tests.** `builder.spec.ts`, "the cart's answer a second late shifts nothing on the page": the add-item answer held a second, the page's end in view, every shift counted, the page's own among them. Red: `the cart's layout shift: 0.000 (outside the builder, not counted: +1200 ms 0.013 [wp-block-group 677→733])`, chromium-phone.
 
 **Left:** the same check with the state route's answers held a second also finds the picks of a step shifting when their answer lands: wheels 0.017 and a swap 0.015 on a phone (the picked card grows by "Included" and its "For less" line), and No risers 0.133 (the answer moves on to the next step). They are filed with #228, which stays open.
+
+**Status:** Accepted.
+
+### D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them · 2026-12-03
+
+**Context.** The cohesion review's C-39. `Settings\Terms` described its nine terms in `pricing()`, `requests()` and `kits()`, one method a card, so which card holds which term was said in Terms as well as in `Cards::all()`, and the two could drift: `described()` listed the terms pricing, requests, kits, while the cards hold them pricing, kits, requests. The finding asked for one flat `described()`, and its note warned that a flat table of nine terms would pass the 60-line method limit.
+
+**Decision.** Each term is described by a private method of its own (`discount()`, `coupons()`, `recommended()`, `defaultOn()`, `fee()`, `leadTime()`, `returnsNotice()`, `rate()`, `header()`), each under 20 lines. `described()` maps each term's name to its method and walks `Cards::all()`, so the order and the membership are the cards' alone. Terms keeps one job, the terms' description and the two shapes the tab's forms read it in (`rows()` for the page with no script, `field()` for the admin kit, D-1175); reading the stored terms back (`shown()`) leaves it (C-41).
+
+**Why:** every method under 60 lines and one statement of membership. A class per card would have split one description across three classes and still named the cards in each.
+
+**Tests.** `TermsTest`: the terms come in the cards' order, each once. Red: "Failed asserting that two arrays are identical" at TermsTest.php:23.
 
 **Status:** Accepted.
