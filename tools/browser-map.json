@@ -1,91 +1,442 @@
 {
 	"about": "Made by tools/browser-map.mjs from a Chromium coverage run (W5-cov). Read by tools/focused.sh.",
-	"tests": 0,
+	"tests": 997,
 	"whole": [
-		"assets/src/builder/ar-actions.ts",
-		"assets/src/builder/ar-offered.ts",
-		"assets/src/builder/ar-view.ts",
-		"assets/src/builder/bar.ts",
-		"assets/src/builder/board-image.ts",
-		"assets/src/builder/board-moments.ts",
-		"assets/src/builder/board-swap.ts",
-		"assets/src/builder/boxes.ts",
-		"assets/src/builder/builder-callbacks.ts",
-		"assets/src/builder/card-actions.ts",
-		"assets/src/builder/cart-actions.ts",
-		"assets/src/builder/cart.ts",
-		"assets/src/builder/chip-actions.ts",
-		"assets/src/builder/chips.ts",
-		"assets/src/builder/clearance.ts",
-		"assets/src/builder/clipboard.ts",
-		"assets/src/builder/copy-actions.ts",
-		"assets/src/builder/count.ts",
-		"assets/src/builder/cut.ts",
-		"assets/src/builder/early-press.ts",
-		"assets/src/builder/early-scroll.ts",
-		"assets/src/builder/failure.ts",
-		"assets/src/builder/form-actions.ts",
-		"assets/src/builder/forms.ts",
-		"assets/src/builder/held-control.ts",
 		"assets/src/builder/index.ts",
 		"assets/src/builder/kit-search.ts",
-		"assets/src/builder/link-actions.ts",
-		"assets/src/builder/moments.ts",
-		"assets/src/builder/money.ts",
-		"assets/src/builder/motion.ts",
 		"assets/src/builder/name.ts",
-		"assets/src/builder/nav.ts",
-		"assets/src/builder/navigate.ts",
-		"assets/src/builder/phone-actions.ts",
-		"assets/src/builder/pick-mark.ts",
-		"assets/src/builder/picture.ts",
-		"assets/src/builder/press-fold.ts",
-		"assets/src/builder/press-onward.ts",
-		"assets/src/builder/press-undo.ts",
-		"assets/src/builder/qr-dialog.ts",
-		"assets/src/builder/qr.ts",
 		"assets/src/builder/reset.ts",
 		"assets/src/builder/root.ts",
-		"assets/src/builder/row.ts",
-		"assets/src/builder/say.ts",
 		"assets/src/builder/shape.ts",
-		"assets/src/builder/show.ts",
-		"assets/src/builder/steady.ts",
 		"assets/src/builder/store-state.ts",
-		"assets/src/builder/three-actions.ts",
-		"assets/src/builder/three-view.ts",
-		"assets/src/builder/three/aim.ts",
-		"assets/src/builder/three/ar/declined.ts",
-		"assets/src/builder/three/ar/export.ts",
-		"assets/src/builder/three/ar/fragment.ts",
-		"assets/src/builder/three/ar/held.ts",
 		"assets/src/builder/three/ar/index.ts",
-		"assets/src/builder/three/ar/quicklook.ts",
-		"assets/src/builder/three/ar/room.ts",
-		"assets/src/builder/three/ar/webxr.ts",
-		"assets/src/builder/three/assembly.ts",
-		"assets/src/builder/three/director.ts",
-		"assets/src/builder/three/dispose.ts",
-		"assets/src/builder/three/environment.ts",
-		"assets/src/builder/three/images.ts",
-		"assets/src/builder/three/index.ts",
-		"assets/src/builder/three/lighting.ts",
-		"assets/src/builder/three/maple.ts",
 		"assets/src/builder/three/needs.ts",
-		"assets/src/builder/three/parts.ts",
-		"assets/src/builder/three/pixels.ts",
-		"assets/src/builder/three/player.ts",
-		"assets/src/builder/three/scene.ts",
-		"assets/src/builder/three/shapes.ts",
-		"assets/src/builder/three/stage.ts",
-		"assets/src/builder/three/steps.ts",
-		"assets/src/builder/three/touch.ts",
-		"assets/src/builder/three/tricks.ts",
-		"assets/src/builder/three/world.ts",
-		"assets/src/builder/turn-actions.ts",
-		"assets/src/builder/turn.ts",
 		"assets/src/builder/view.ts",
 		"assets/src/builder/wordpress.d.ts"
 	],
-	"modules": {}
+	"modules": {
+		"assets/src/builder/ar-actions.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/ar-offered.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/ar-view.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/bar.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/focus.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/board-image.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/board-moments.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/board-swap.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/boxes.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/builder.spec.ts"
+		],
+		"assets/src/builder/builder-callbacks.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/focus.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/card-actions.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/cart-actions.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/builder.spec.ts"
+		],
+		"assets/src/builder/cart.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/builder.spec.ts"
+		],
+		"assets/src/builder/chip-actions.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/chips.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/clearance.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/focus.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/clipboard.ts": [
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/builder.spec.ts"
+		],
+		"assets/src/builder/copy-actions.ts": [
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/builder.spec.ts"
+		],
+		"assets/src/builder/count.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/cut.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/early-press.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/early-scroll.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/focus.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/failure.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/form-actions.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/focus.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/forms.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/held-control.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/link-actions.ts": [
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/moments.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/money.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/motion.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/nav.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/navigate.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/phone-actions.ts": [
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/builder.spec.ts"
+		],
+		"assets/src/builder/pick-mark.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/picture.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/press-fold.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/press-onward.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/press-undo.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/qr-dialog.ts": [
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/qr.ts": [
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/row.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/say.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/show.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/focus.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/steady.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/three-actions.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three-view.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/focus.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/three/aim.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/ar/declined.ts": [
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/three/ar/export.ts": [
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/three/ar/fragment.ts": [
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/three/ar/held.ts": [
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/three/ar/quicklook.ts": [
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/three/ar/room.ts": [
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/three/ar/webxr.ts": [
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/three/assembly.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/director.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/dispose.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts"
+		],
+		"assets/src/builder/three/environment.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/images.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/index.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/lighting.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/maple.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/parts.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/pixels.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/player.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/scene.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/shapes.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/stage.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/steps.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/touch.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/tricks.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/three/world.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts"
+		],
+		"assets/src/builder/turn-actions.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/ar.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/focus.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		],
+		"assets/src/builder/turn.ts": [
+			"tests/e2e/3d.spec.ts",
+			"tests/e2e/board-view.spec.ts",
+			"tests/e2e/builder.spec.ts",
+			"tests/e2e/guide.spec.ts",
+			"tests/e2e/shelf.spec.ts"
+		]
+	}
 }

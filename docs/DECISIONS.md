@@ -11837,3 +11837,25 @@ Not done here: S6-1, the list rebuilt on `Table::of()` and `table-view.ts`. `Tab
 **Tests.** `tests/js/e2e-coverage.test.ts`'s "from a build on disk" cases: the build's own script with its text or none, a stand-in left out, a build made without maps refused, and a missing map named. With the stand-in check off, "leaves out a test's stand-in for the script" fails: "expected [ 'assets/src/builder/a.ts' ] to deeply equal []".
 
 **Status:** Accepted.
+
+### D-1246 · The browser map is the one CI's coverage run 47020155117 measured · 2026-12-02
+
+**Context.** D-1244's manual run of the four coverage parts at a0224728 wrote 997 records: chromium-desktop and chromium-phone, every spec but `visual`. The three tests D-1245 names wrote none. Their specs, `3d.spec.ts` and `builder.spec.ts`, are in the map through their other tests on both projects.
+
+**Decision.** `tools/browser-map.json` is `node tools/browser-map.mjs tmp/coverage-runs` on that run's artifacts. It maps 73 modules and runs 11 whole:
+
+- the five shared roots;
+- `wordpress.d.ts`, which holds types alone;
+- five modules no test ran a function of: `index.ts` (the block editor's script), `kit-search.ts`, `reset.ts`, `three/needs.ts` and `three/ar/index.ts`.
+
+A mapped module picks from 1 to 7 specs, 3 at the median, and smoke's beside them. The builder's whole set is 8 specs.
+
+- Every module under `three/` picks `3d`, `ar` and `board-view`. `three/ar/*`, `qr.ts` and `qr-dialog.ts` pick `ar` alone.
+- The store's shared modules (`nav.ts`, `turn.ts`, `press-*`, `forms.ts` and the like) pick `builder` with `3d`, `board-view`, `guide` and `shelf`.
+- `cart`, `french`, `smoke` and the admin's specs reach no builder module: their pages don't load its script, or run only its top level.
+
+**Why:** these are the specs the tests ran each module's code in. The run is a full chromium-desktop and chromium-phone pass, the same projects the focused step runs.
+
+**Tests.** `npm run browser-map` passes on the map. focused.sh's dry run on a change to `three/stage.ts` picks `3d`, `ar`, `board-view` and `smoke`.
+
+**Status:** Accepted.
