@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
+use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -207,6 +209,14 @@ final class FindingSentenceTest extends TestCase {
 			'a variation its product keeps out'      => array(
 				new CheckFinding( 'part_not_offered', 11, values: array( 'from' => 'product' ) ),
 				'Not offered in the builder is ticked on its product\'s Part specs, so no kit offers it or the product\'s other variations. Untick it there to offer them.',
+			),
+			'a part with no layer image'             => array(
+				$finding( CatalogueCheck::LAYER_MISSING, 'decks' ),
+				'It has no layer image, so the picture shows its labelled photo in the slot "decks". Add one on its Part specs, under Picture.',
+			),
+			'variations that share a photo'          => array(
+				new CheckFinding( CatalogueCheck::LOOK_SHARED, 11, 7, 'decks', values: array( 'parts' => '11,12' ) ),
+				'Its variations ' . Sentences::ids( '11,12' ) . ' share a photo, so the builder shows them as one card in the slot "decks" and asks for the rest after the pick. To show each as a card of its own, give each its own photo.',
 			),
 			'a code with no sentence'                => array( $finding( 'something_new', 'decks', 'deck_width' ), 'something_new' ),
 		);
