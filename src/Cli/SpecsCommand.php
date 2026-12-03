@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cli;
 
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\Files;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
@@ -147,7 +148,7 @@ final class SpecsCommand {
 		}
 		$state = $this->import->state();
 		if ( array() !== $why || null === $state ) {
-			WP_CLI::error( implode( ' ', array_map( static fn( string $code ): string => self::whyNot( $code, $path, $key ), $why ) ) );
+			WP_CLI::error( ListWords::sentencesOf( array_map( static fn( string $code ): string => self::whyNot( $code, $path, $key ), $why ) ) );
 		}
 
 		if ( $dry ) {

@@ -559,6 +559,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1580 · The front's and the templates' translators comments are done, and the translators gate runs in `composer i18n:check`](#d-1580--the-fronts-and-the-templates-translators-comments-are-done-and-the-translators-gate-runs-in-composer-i18ncheck--2026-12-03)
 - [D-1790 · In French the shop is « la boutique », never « le magasin »](#d-1790--in-french-the-shop-is--la-boutique--never--le-magasin---2026-12-03)
 - [D-1791 · English strings write the straight apostrophe and "Media Library", and the i18n check refuses the others](#d-1791--english-strings-write-the-straight-apostrophe-and-media-library-and-the-i18n-check-refuses-the-others--2026-12-03)
+- [D-1794 · A list of translated sentences is joined pair by pair through the two-sentence pattern](#d-1794--a-list-of-translated-sentences-is-joined-pair-by-pair-through-the-two-sentence-pattern--2026-12-03)
 
 ### Performance
 
@@ -15830,5 +15831,21 @@ The change panel's sentences (`ChangedWords`) keep theirs: the panel offers the 
 **Why:** GOV.UK's error message guidance, which the spec's error summary follows, says to tell the user how to fix it; the builder links each error to its step, and the sentence now says what to do there. In the cart the lead sentence says to use Edit build first, so the action reads as what to do in the builder.
 
 **Tests.** Red: `WordsTest::test_a_problem_names_its_slot` (six cases) and `test_a_problem_about_a_part_names_the_part`, "Failed asserting that two strings are identical." with -'Wheels: Retna is sold out. Choose another part.'. The other unit tests that quote a problem follow. Deliberate break: the sold-out sentence without its action failed `WordsTest`. For the lead's site run: `BuilderPageTest`, `StateRouteTest`, `OrderAgainTest`, `CartAddTest`, `CartLinesTest` and `builder.spec.ts`.
+
+**Status:** Accepted.
+
+### D-1794 · A list of translated sentences is joined pair by pair through the two-sentence pattern · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-2 (should-fix) and UX-3 (should-fix). D-1293 made `ListWords::sentences()` the one way two translated sentences are put side by side, and D-1635 moved every join it named. Seven were left: six lists joined by `implode( ' ', … )` (the order-again notice, the Store API's refusal message, the import's problems, the Settings mapping's lines, a maker's chart's rows and the CLI's import error) and My builds' Undo notice, which echoed a space between its two sentences. `JoinedSentencesTest` matched neither form.
+
+**Decision.**
+
+- **`ListWords::sentencesOf( list )`** joins any number of sentences pair by pair through `sentences()`. None gives an empty string, one gives itself. The class is new in 1.7.0, so the method breaks no request begun on 1.6.0 (D-1351).
+- **The seven** go through it, the Undo notice as one `esc_html()` of the pair.
+- **The test.** `JoinedSentencesTest` also refuses `implode( ' ', …)` in `src` and `templates`, but where the file or the line is about classes, a `data-cbuild-` attribute's tokens or `$wpdb`, and in the domain, whose search words are no sentence; and a line that only echoes a space.
+
+**Why:** CLAUDE.md's "no concatenated sentences". A language that writes no space between sentences takes it out of the one pattern.
+
+**Tests.** Red: `JoinedSentencesTest::test_no_translation_is_joined_by_a_space_written_in_php`, "Failed asserting that two arrays are identical.", listing 'src/Admin/Settings/Refused.php:130' to 'templates/account/my-builds.php:44' (seven lines). `WordsTest::test_sentences_are_joined_pair_by_pair_through_the_pattern` holds the helper. Deliberate break: the order-again notice joined with `implode( ' ', … )` again failed it at 'src/Cart/AgainHooks.php:278'.
 
 **Status:** Accepted.

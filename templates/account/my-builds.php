@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 
 // 1.6.0's page() sets no `$start` and passes the compare whatever the count, and a request that began on it can
@@ -39,11 +40,16 @@ $cbuild_compare = null !== $compare && count( $rows ) > 1 ? $compare : null;
 		<?php // Its own sentence, since a theme can move WooCommerce's notice far from it (Cowork's review of 0.9.0, F1). ?>
 		<p class="cbuild-my-builds__deleted">
 			<?php
-			/* translators: %s: the deleted build's name. */
-			echo esc_html( sprintf( __( '%s is deleted.', 'creative-skateboard-builder' ), $undo['name'] ) );
-			echo ' ';
-			/* translators: %s: a number of minutes, such as 15. */
-			echo esc_html( sprintf( _n( 'You can undo this for %s minute.', 'You can undo this for %s minutes.', UndoStore::MINUTES, 'creative-skateboard-builder' ), number_format_i18n( UndoStore::MINUTES ) ) );
+			echo esc_html(
+				ListWords::sentencesOf(
+					array(
+						/* translators: %s: the deleted build's name. */
+						sprintf( __( '%s is deleted.', 'creative-skateboard-builder' ), $undo['name'] ),
+						/* translators: %s: a number of minutes, such as 15. */
+						sprintf( _n( 'You can undo this for %s minute.', 'You can undo this for %s minutes.', UndoStore::MINUTES, 'creative-skateboard-builder' ), number_format_i18n( UndoStore::MINUTES ) ),
+					)
+				)
+			);
 			?>
 		</p>
 		<button type="submit" class="button" aria-label="<?php /* translators: %s: the deleted build's name. */ echo esc_attr( sprintf( __( 'Undo deleting %s', 'creative-skateboard-builder' ), $undo['name'] ) ); ?>"><?php esc_html_e( 'Undo', 'creative-skateboard-builder' ); ?></button>

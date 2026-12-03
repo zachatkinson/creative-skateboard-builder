@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportActions;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
@@ -185,7 +186,7 @@ final class ImportScreen {
 			ImportState::RUNNING => self::STEP_IMPORT,
 		)[ $status ] ?? self::STEP_CHOOSE;
 		$steps   = self::steps();
-		$choose  = self::form( $this->key, implode( ' ', $problems ) );
+		$choose  = self::form( $this->key, ListWords::sentencesOf( $problems ) );
 		$matched = $this->key;
 		$part    = self::FILE_PART;
 		include CBUILD_PATH . 'templates/admin/import.php';

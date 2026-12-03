@@ -35,7 +35,12 @@ final class JoinedSentencesTest extends TestCase {
 					$before = 1 === preg_match( "/' ' \\. (?:__|_n|_x|sprintf)\\(/", $line );
 					$after  = 1 === preg_match( "/(?:__|_n|_x)\\([^;]*\\) \\. ' '/", $line );
 					$echoed = 1 === preg_match( '/_e\\( \'[^\']*\', \'creative-skateboard-builder\' \\); \\?>\\s*<\\?php echo/', $line );
-					if ( $before || $after || $echoed ) {
+					// A list joined by a space (the 1.7.0 audit's UX-2, D-1794): only a class list, a data attribute's tokens
+					// or SQL may be, and the domain's search words, which are no sentence.
+					$listed = 1 === preg_match( "/implode\\( ' ',/", $line ) && 0 === preg_match( '/class|data-cbuild-|\\$wpdb/i', $name . ' ' . $line ) && ! str_starts_with( $name, 'src/Domain/' );
+					// A space echoed on its own between two printed translations (UX-3).
+					$spaced = 1 === preg_match( "/^\\s*echo ' ';\\s*$/", $line );
+					if ( $before || $after || $echoed || $listed || $spaced ) {
 						$joined[] = $name . ':' . ( $number + 1 );
 					}
 				}

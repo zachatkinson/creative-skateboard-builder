@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
@@ -163,7 +164,7 @@ final class LineHooks implements Hookable {
 		}
 		return new WP_Error(
 			$verdict->refusal->value ?? CartRefusal::BuildRefused->value,
-			implode( ' ', $this->refusals->sentences( self::kit( $item ), $verdict ) ),
+			ListWords::sentencesOf( $this->refusals->sentences( self::kit( $item ), $verdict ) ),
 			array(
 				'status'   => 400,
 				'problems' => Refusals::problems( $verdict ),

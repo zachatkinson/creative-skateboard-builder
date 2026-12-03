@@ -512,6 +512,13 @@ final class WordsTest extends TestCase {
 		self::assertSame( '8″, 8.5″ or 9″', ListWords::either( array( '8″', '8.5″', '9″' ) ), 'the choice takes the same separator' );
 	}
 
+	// The 1.7.0 audit's UX-2 (D-1794): a list of sentences goes through the two-sentence pattern, pair by pair.
+	public function test_sentences_are_joined_pair_by_pair_through_the_pattern(): void {
+		self::assertSame( '', ListWords::sentencesOf( array() ) );
+		self::assertSame( 'One.', ListWords::sentencesOf( array( 'One.' ) ) );
+		self::assertSame( 'One. Two. Three.', ListWords::sentencesOf( array( 'One.', 'Two.', 'Three.' ) ) );
+	}
+
 	// #134: each build Help me choose recommends is named by its tier, with a line on how its parts were chosen.
 	public function test_each_tier_of_a_recommended_build_has_its_name_and_its_line(): void {
 		$words = array();

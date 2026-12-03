@@ -63,6 +63,22 @@ final class ListWords {
 	}
 
 	/**
+	 * Sentences, one after the other, each pair as `sentences()` puts two (the 1.7.0 audit's UX-2, D-1794): a list of
+	 * them is never joined by a space written in PHP. None gives an empty string.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param list<string> $sentences The sentences, translated, in order.
+	 */
+	public static function sentencesOf( array $sentences ): string {
+		$joined = array_shift( $sentences ) ?? '';
+		foreach ( $sentences as $sentence ) {
+			$joined = self::sentences( $joined, $sentence );
+		}
+		return $joined;
+	}
+
+	/**
 	 * Values in a line: one alone, two in the pattern given, more by the list's separator and the last two in the
 	 * pattern.
 	 *
