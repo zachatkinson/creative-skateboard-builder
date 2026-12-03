@@ -32,7 +32,7 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
 
 - `composer install && npm ci`
 - `composer lint`: PHPCS with WordPress-Extra, WordPress-Docs, WordPress-VIP-Go and PHPCompatibilityWP (8.5-), zero warnings
-- `composer analyse`: PHPStan 2, level 9 on `src/` and level 10 on `src/Domain`, with the WordPress and WooCommerce stubs, the strict, deprecation and disallowed-calls rules, ShipMonk's dead-code detector, which fails on unused public code, its baseline (`phpstan-dead-code-baseline.neon`) to be cleared in M17 and kept empty (D-1196), and `tomasvotruba/cognitive-complexity`, at most 15 a function or method, the class rule off (D-1475; an interim ceiling at today's worst until X-1, D-1476)
+- `composer analyse`: PHPStan 2, level 9 on `src/` and level 10 on `src/Domain`, with the WordPress and WooCommerce stubs, the strict, deprecation and disallowed-calls rules, ShipMonk's dead-code detector, which fails on unused public code, its baseline (`phpstan-dead-code-baseline.neon`) to be cleared in M17 and kept empty (D-1196), and `tomasvotruba/cognitive-complexity`, at most 15 a function or method, the class rule off (D-1475; an interim ceiling at today's worst until X-1, D-1476). It runs through `tools/phpstan/analyse.sh`, which fails a run that exits 0 having read no rule (D-1574)
 - `composer arch`: deptrac's layers
 - `composer gates`: `tools/gates.sh`. It checks:
   - SQL outside repositories;
@@ -48,6 +48,11 @@ It is the agency's showpiece, built to the twelve-dimension audit in `docs/AUDIT
   - a commit since `origin/main` not headed `i18n:` that carries the POT, a `.mo`, a `.l10n.php` or `languages/*.json` (D-922, D-1080);
   - ShellCheck 0.11.0 on every tracked shell script, with `.shellcheckrc` (`tools/shellcheck.sh`, pinned as actionlint is; D-467);
   - a job of `release.yml` that holds the token and runs anything but `gh`, and the release plan's cases.
+  - a living document citing a path or a plugin member that isn't there (gate 31, D-1502);
+  - a cast through `unknown` in the plugin's TypeScript (gate 33), and an `!important` without its reason beside it or before its rule (gate 34, D-1501, D-1575);
+  - any entry in the size list or the dead-code baseline (gate 35, D-1571);
+  - em dashes and exclamation marks in tracked Markdown, a shop's name in shipped code, and an address in the tests and tools outside example.com, .org or .net (gates 36 to 38, D-1572);
+  - a translator comment missing or differing for a string with placeholders (`tools/i18n-translators.sh`, D-1500).
 - `composer test:unit`: PHPUnit 13, no WordPress
 - `composer test:coverage`: unit tests with the domain's floors: 100 % of lines and branches in `src/Domain` (Xdebug's path coverage, since pcov measures lines only)
 - `composer test:coverage:all`: the unit and integration suites' line coverage merged, with the floor: 95 % of all of `src/`, each file's direct-access guard left out (D-050, D-061). Needs the integration site, which `npm run env:start` starts with Xdebug in coverage mode. `CBUILD_COVERAGE_DRIVER=pcov` runs the integration half with pcov and Xdebug off (`tools/pcov.sh` builds it into the cli container), about 2.7 times faster, and /verify uses it; `=xdebug` forces Xdebug on both halves (D-312). In CI the integration suite runs in three shards (`tools/integration-shards.php`), and `CBUILD_COVERAGE_SHARDS=<folder>` merges their reports in place of a run of the suite (D-323)
