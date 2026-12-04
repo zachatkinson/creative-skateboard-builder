@@ -239,7 +239,7 @@ test.describe( 'A build in the Cart block', () => {
 			'a part that no longer fits',
 			'trucks',
 			'Trucks',
-			'the part chosen does not fit the rest of the build.',
+			'does not fit the rest of the build. Choose another part, or change the parts it does not fit.',
 			"$p->update_meta_data( '_cbuild_specs', array( 'deck_min' => '9.0000', 'deck_max' => '9.5000' ) + (array) $p->get_meta( '_cbuild_specs' ) );",
 		],
 	] as const ) {
@@ -261,8 +261,10 @@ test.describe( 'A build in the Cart block', () => {
 				await expect( notice ).toContainText(
 					/cannot be bought as it is now\. Use Edit build to change it, or remove it to check out\./
 				);
-				await expect( notice ).toContainText( `${ label }: ` );
-				await expect( notice ).toContainText( said );
+				// Each part is named, sold out or no longer fitting (F1, #239, D-2006).
+				await expect( notice ).toContainText(
+					`${ label }: ${ name } ${ said }`
+				);
 				await expect( notice ).not.toContainText( 'Please remove it' );
 				// The ways on it names are on the kit's line: Edit build, and remove.
 				const kit = page.locator(
