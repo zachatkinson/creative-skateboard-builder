@@ -95,7 +95,7 @@ final readonly class Findings {
 		return new self(
 			ThingsToFix::among( $found ),
 			self::coded( $found, CatalogueCheck::LAYER_MISSING ),
-			self::grouped( array_values( array_filter( $found, static fn( CheckFinding $finding ): bool => SceneOnly::is( $finding ) ) ) ),
+			self::grouped( array_filter( $found, static fn( CheckFinding $finding ): bool => SceneOnly::is( $finding ) ) ),
 			self::coded( $found, CatalogueCheck::LOOK_SHARED ),
 			self::coded( $found, CatalogueCheck::NOT_OFFERED ),
 		);
@@ -183,13 +183,13 @@ final readonly class Findings {
 	 * The sizes only the 3D view assumes, one finding for each part in each kit's slot, naming every size it leaves out
 	 * (F52, D-633).
 	 *
-	 * @param list<CheckFinding> $found The findings, each one size.
+	 * @param array<CheckFinding> $found The findings, each one size, by any keys: only their order is read.
 	 * @return list<CheckFinding>
 	 */
 	private static function grouped( array $found ): array {
 		$groups = array();
 		foreach ( $found as $finding ) {
-			$at                       = $finding->part . ' ' . $finding->kit . ' ' . $finding->slot;
+			$at                       = implode( '|', array( $finding->part, $finding->kit, $finding->slot ) );
 			$groups[ $at ]          ??= array(
 				'finding' => $finding,
 				'specs'   => array(),
