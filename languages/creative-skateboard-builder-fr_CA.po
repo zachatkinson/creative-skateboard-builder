@@ -1168,8 +1168,8 @@ msgstr "Là où la caméra se place chaque fois que la vue 3D s’ouvre. Les cli
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:268
-msgid "On phones that can, a button in the 3D view shows the board in the room at its real size."
-msgstr "Sur les téléphones qui le permettent, un bouton dans la vue 3D montre la planche dans la pièce, en vraie grandeur."
+msgid "On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone."
+msgstr "Sur un téléphone qui le permet, un bouton de la vue 3D montre la planche en vraie grandeur. Sur ordinateur, un code l’ouvre sur téléphone."
 
 #: src/Admin/BuildTab/Switches.php:279
 msgid "The build, as Reset view shows it"
