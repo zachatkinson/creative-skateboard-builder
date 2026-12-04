@@ -1090,6 +1090,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1774 · Many parts' slots come from one read of the products, and the drawn parts are listed by ID · 2026-12-03](#d-1774--many-parts-slots-come-from-one-read-of-the-products-and-the-drawn-parts-are-listed-by-id--2026-12-03)
 - [D-1775 · Site Health's pictures test is asynchronous, under the ID 1.6.0 gave it · 2026-12-03](#d-1775--site-healths-pictures-test-is-asynchronous-under-the-id-160-gave-it--2026-12-03)
 - [D-1776 · A product's page tries each kit's first slot alone, the kits read once · 2026-12-03](#d-1776--a-products-page-tries-each-kits-first-slot-alone-the-kits-read-once--2026-12-03)
+- [D-1777 · A picture job prunes the folder first only when its count is at the cap · 2026-12-03](#d-1777--a-picture-job-prunes-the-folder-first-only-when-its-count-is-at-the-cap--2026-12-03)
 
 ## The decisions
 
@@ -15979,5 +15980,15 @@ The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names,
 **Decision.** `Port\PartSlots` (D-1774) gains `takenBy( $product, ...$sources )`, whether each slot's sources take the product, with it loaded once, and `publicOf( ...$kits )`, `isPublic()` for many kits in one read. `PartSlotsOf::starting()` takes each kit's first slot where the kit shows the button, keeps the public kits and asks `takenBy()` once; `StartButton::taking()` calls it where the kits are `PartSlots` and keeps its loop for any other (`StartButton` shipped in 1.6.0 and takes no new static, D-1351). The order of the kits, and so which one places the button, is unchanged.
 
 **Tests.** Red: `StartButtonTest::test_a_decks_page_asks_no_more_of_the_database_however_many_kits_and_slots_there_are`, four kits more of every slot, "Failed asserting that 47 is identical to 33." Now the four kits add four queries, WooCommerce's read of each kit's own meta, which reading the kits costs any page; with the new path turned off, "four kits more cost their own reading and nothing else. Failed asserting that 47 is equal to 37 or is less than 37."
+
+**Status:** Accepted.
+
+### D-1777 · A picture job prunes the folder first only when its count is at the cap · 2026-12-03
+
+**Context.** The release audit's PERF-10 and SPEC-8, the 1.6.0 audit's S12-11 ("`prune()` only when due or over a size marker"), planned in L3-25 and not built. D-205 made each `cbuild_compose_picture` job prune before it draws, so a script walking build links cannot fill the folder past its 200 MB cap between daily prunes. That prune globs the folder and stats every file, about 25,000 at the cap, on every job.
+
+**Decision.** The folder's size is counted where it changes. `WpPictureFiles::prune()` writes what it keeps to `cbuild_picture_bytes` (`Support\StoredNames::PICTURE_BYTES`, not autoloaded, deleted on uninstall with the plugin's options), and each picture `draw()` moves into place adds its file's size, where a count exists. The count is read through the new `Port\PictureBytes` (`PictureFiles` shipped in 1.6.0, D-1352). `ComposedPictures::compose()` prunes first only when the count is at `MOST_BYTES` or there is none yet; files that keep no count prune before every job, as before. So D-205's cap holds at every job as it did, and the 30-day expiry that also ran at each job is left to the daily `cbuild_prune_pictures`, which superseded that part of D-205: a picture unshown for 30 days is deleted within a day of its time, not at the next job. A file deleted by hand leaves the count high until the next prune, which then corrects it; that errs toward pruning.
+
+**Tests.** Red: `ComposedPicturesTest::test_a_job_lists_the_folder_only_when_its_count_says_it_is_at_its_cap`, "under the cap: no folder listed. Failed asserting that two arrays are identical." (the prune before every job put back). `PictureFilesTest` holds the count kept by a prune and grown by a drawing; D-205's test still holds the prune before the drawing where none is counted.
 
 **Status:** Accepted.

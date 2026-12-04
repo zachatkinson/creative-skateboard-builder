@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
+use CreativeBranding\SkateboardBuilder\Port\PictureBytes;
 use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -28,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 0.7.0
  */
-final class WpPictureFiles implements PictureFiles, PictureFailure {
+final class WpPictureFiles implements PictureFiles, PictureFailure, PictureBytes {
 
 	/**
 	 * The folder in the uploads folder.
@@ -100,7 +101,22 @@ final class WpPictureFiles implements PictureFiles, PictureFailure {
 			wp_delete_file( $temporary );
 			return self::MOVE_FAILED;
 		}
+		// The folder's count, where a prune has made one, grows by what was drawn (D-1777).
+		$bytes = $this->bytes();
+		if ( null !== $bytes ) {
+			update_option( StoredNames::PICTURE_BYTES, $bytes + (int) filesize( $path ), false );
+		}
 		return null;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.7.0
+	 */
+	public function bytes(): ?int {
+		$bytes = get_option( StoredNames::PICTURE_BYTES, null );
+		return is_numeric( $bytes ) ? max( 0, (int) $bytes ) : null;
 	}
 
 	/**
@@ -172,6 +188,7 @@ final class WpPictureFiles implements PictureFiles, PictureFailure {
 			$total -= $bytes;
 			++$gone;
 		}
+		update_option( StoredNames::PICTURE_BYTES, $total, false );
 		return $gone;
 	}
 

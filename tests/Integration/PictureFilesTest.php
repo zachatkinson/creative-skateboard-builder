@@ -252,6 +252,17 @@ final class PictureFilesTest extends IntegrationTestCase {
 		self::assertSame( 4, $files->prune( $month, 250 ), 'a and the half-written file, unused for 30 days; then f and c, the oldest, to get under 250 bytes' );
 		self::assertSame( array( 'd.jpg', 'e.webp' ), array_map( 'basename', array_map( 'strval', (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) ) ) );
 		self::assertSame( 0, $files->prune( $month, 250 ), 'nothing more to do' );
+		// S12-11 (D-1777): the prune counts what it keeps, and each picture drawn after adds its bytes.
+		self::assertSame( 200, $files->bytes() );
+		$composition = self::composition( new Canvas( 1200, 630, 'image/webp' ) );
+		self::assertNull( $files->draw( $composition ) );
+		clearstatcache();
+		$drawn = (int) filesize( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/' . $composition->name() );
+		self::assertGreaterThan( 0, $drawn );
+		self::assertSame( 200 + $drawn, $files->bytes(), 'the count grows by the picture drawn' );
+		delete_option( \CreativeBranding\SkateboardBuilder\Support\StoredNames::PICTURE_BYTES );
+		self::assertNull( $files->bytes(), 'none counted: unknown' );
+		wp_delete_file( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/' . $composition->name() );
 	}
 
 	public function test_a_picture_shown_is_touched_at_most_once_a_day_and_the_folder_is_writable(): void {

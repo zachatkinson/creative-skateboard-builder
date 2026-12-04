@@ -338,6 +338,19 @@ final class ComposedPicturesTest extends TestCase {
 		self::assertSame( array( 'prune', 'draw', 'draw', 'draw' ), $this->files->order, 'the cap first, then the drawing' );
 	}
 
+	// The release audit's PERF-10 and SPEC-8 (S12-11, D-1777): each job listed and stat'ed the whole folder before it
+	// drew. The folder's count, kept by each prune and each picture drawn, says when it is at its cap.
+	public function test_a_job_lists_the_folder_only_when_its_count_says_it_is_at_its_cap(): void {
+		$this->layers->attachments = array( 101 => 10 );
+		$this->files->bytes        = 200 * 1024 * 1024 - 1;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertSame( array(), $this->files->pruned, 'under the cap: no folder listed' );
+
+		$this->files->bytes = 200 * 1024 * 1024;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertCount( 1, $this->files->pruned, 'at the cap: pruned first' );
+	}
+
 	// The audit of milestone 7, should-fix: a picture that could not be drawn was written nowhere.
 	public function test_a_picture_that_cannot_be_drawn_is_logged_hourly_with_the_kit_and_the_reason(): void {
 		$this->files->refuse = PictureFiles::LAYER_UNREADABLE;

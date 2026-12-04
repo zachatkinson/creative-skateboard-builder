@@ -329,7 +329,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, StoredNames::PICTURE_FAILED );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, StoredNames::PICTURE_FAILED, StoredNames::PICTURE_BYTES );
 	}
 
 	/**

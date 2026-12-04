@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\PictureBytes;
 use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
@@ -273,8 +274,9 @@ final class ComposedPictures {
 	 */
 	public function compose( int $kit, array $picks ): int {
 		$compositions = $this->compositions( $kit, $picks );
-		if ( array() !== $compositions ) {
-			// The folder's cap holds before each job draws, not only once a day (the audit of milestone 7).
+		if ( array() !== $compositions && $this->full() ) {
+			// The folder's cap holds before each job draws, not only once a day (the audit of milestone 7, D-205); the
+			// folder is listed only when its count says it is at the cap, or no prune has counted it (S12-11, D-1777).
 			$this->prune();
 		}
 		$there = 0;
@@ -450,6 +452,23 @@ final class ComposedPictures {
 	 */
 	public function prune(): int {
 		return $this->files->prune( $this->clock->now()->getTimestamp() - self::KEPT_DAYS * self::DAY, self::MOST_BYTES );
+	}
+
+	/**
+	 * Whether the folder is at its cap, by the count its files keep, or no prune has counted it yet; files that keep no
+	 * count, as 1.6.0's, are listed before every job, as they were (D-1777).
+	 */
+	private function full(): bool {
+		$counted = $this->counted();
+		$bytes   = null === $counted ? null : $counted->bytes();
+		return null === $bytes || $bytes >= self::MOST_BYTES;
+	}
+
+	/**
+	 * The pictures' files as what counts the folder's bytes, where they do.
+	 */
+	private function counted(): ?PictureBytes {
+		return $this->files instanceof PictureBytes ? $this->files : null;
 	}
 
 	/**
