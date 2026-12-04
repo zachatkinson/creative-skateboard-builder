@@ -7,7 +7,7 @@
 #   .mo, .l10n.php and JSON made again from them, alone, in its i18n: commit, which gate 30 accepts (D-922);
 # - the changelog's fragments are checked, and assembled into [Unreleased] or a release with its compare link;
 # - tools/handback.sh runs every step on a lane's diff, red when one is, and runs or names each command CI's static, js
-#   and mutation jobs run (W0-2, D-1832).
+#   and mutation jobs run (W0-2, D-1832), and focused.sh's landing mode runs it against origin/main (W0-3, D-1836).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -384,6 +384,17 @@ check "every command CI's static, js and mutation jobs run, the handback runs or
 awk '{ print } /^      - run: composer api:check$/ { print "      - run: composer api:new" }' .github/workflows/ci.yml > "$work/ci-drifted.yml"
 check "a step added to CI's static job that the handback doesn't run is found" "[ \"\$(drift '$work/ci-drifted.yml')\" = 'composer api:new' ]"
 check "every command the handback names as not run has its reason" "bash tools/handback.sh --steps | awk -F '\t' '\$1 == \"not\" && \$3 == \"\" { bad = 1 } END { exit bad }'"
+
+# The landing runs the handback (W0-3, D-1836): focused.sh's landing mode hands the landing tree to it, against
+# origin/main unless given a base, so the domain's coverage and composer infection:diff run before the push.
+cd "$root"
+printf '#!/usr/bin/env bash\necho "handback $*" >> "$CBUILD_STUB_LOG"\n' > "$work/handback-stub.sh"
+: > "$hb_log"
+check "focused.sh --landing runs the handback against origin/main" "CBUILD_HANDBACK='bash $work/handback-stub.sh' bash tools/focused.sh --landing > /dev/null 2>&1 && [ \"\$(cat '$hb_log')\" = 'handback origin/main' ]"
+: > "$hb_log"
+check "and against the base it is given" "CBUILD_HANDBACK='bash $work/handback-stub.sh' bash tools/focused.sh --landing m18 > /dev/null 2>&1 && [ \"\$(cat '$hb_log')\" = 'handback m18' ]"
+: > "$hb_log"
+check "--landing with --dry-run or --browser-only is refused, with nothing run" "! CBUILD_HANDBACK='bash $work/handback-stub.sh' bash tools/focused.sh --landing --dry-run > /dev/null 2>&1 && ! CBUILD_HANDBACK='bash $work/handback-stub.sh' bash tools/focused.sh --browser-only --landing > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 
 if [ "$fail" -ne 0 ]; then
 	echo "Landing selftest: FAILED"

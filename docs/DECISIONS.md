@@ -786,6 +786,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1833 · The handback's Infection run builds its coverage each time and reuses none · 2026-12-04](#d-1833--the-handbacks-infection-run-builds-its-coverage-each-time-and-reuses-none--2026-12-04)
 - [D-1834 · A red step doesn't stop the handback, so one run shows every red line · 2026-12-04](#d-1834--a-red-step-doesnt-stop-the-handback-so-one-run-shows-every-red-line--2026-12-04)
 - [D-1835 · The handback fails on an untracked file left under tests/ · 2026-12-04](#d-1835--the-handback-fails-on-an-untracked-file-left-under-tests--2026-12-04)
+- [D-1836 · The landing tree runs the handback against origin/main, through focused.sh --landing · 2026-12-04](#d-1836--the-landing-tree-runs-the-handback-against-originmain-through-focusedsh---landing--2026-12-04)
 
 ### Releases and the repository
 
@@ -16928,5 +16929,15 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Decision.** `InlineTest` records each folder it makes and removes it in `tearDown()` when it is empty, since another process's test may still have a file there. After every step, the handback lists the untracked files under `tests/`. Any one fails it, with the file named on the line "nothing left in tests/". The tree is clean when the handback starts, so whatever is there, a step made. Ignored files are not its business: `tmp/` and the build's output are where the tools write.
 
 **Evidence.** Red: `InlineTest::test_the_folders_it_made_go_with_its_files`, "…/tests/Support/unbuilt-plugin/build/inline is left behind, empty". Red: `tools/landing-selftest.sh`, "FAILED: a step that leaves an untracked file under tests/ fails the handback, which names the file", before the check.
+
+**Status:** Accepted.
+
+### D-1836 · The landing tree runs the handback against origin/main, through focused.sh --landing · 2026-12-04
+
+**Context.** Milestone 17's landing ran `focused.sh` on a lane before its push, as the memory "landing runs focused integration" asks, but not what CI's static and mutation jobs run. The domain's branch coverage and 164 escaped Infection mutants on the changed lines were found only in the final CI round (W0-3).
+
+**Decision.** `bash tools/lane.sh <n> bash tools/focused.sh --landing [<base-ref>]` runs the handback (D-1832) on the landing tree against `origin/main`, or the base given. So the landing's push follows the same block the lanes hand back: the focused tests, `composer test:coverage`, `composer infection:diff`, StrykerJS's diff run and `composer i18n:check`, among the rest. It is a mode of `focused.sh` because the landing already runs it there. The handback calls `focused.sh` without the flag, so the two don't loop. `--landing` takes no other option. It doesn't fetch: the lead fetches `origin` first, so the base is main as CI will see it.
+
+**Evidence.** Red: `tools/landing-selftest.sh`, "FAILED: focused.sh --landing runs the handback against origin/main", and "FAILED: and against the base it is given", before the mode.
 
 **Status:** Accepted.
