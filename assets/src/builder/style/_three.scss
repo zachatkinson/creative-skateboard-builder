@@ -113,10 +113,9 @@
 :where(.cbuild-3d__frame) {
 	position: relative;
 
-	/* Its floor is a short screen's (F5, D-1855): on a desktop's stage 720 px high, with See it at real size under the
-	   canvas and the camera's rows under it, a 16rem floor ran the canvas over the rows under its own and took their
-	   presses. */
-	min-block-size: 10rem;
+	/* The frame is its row, no more, so the canvas, which fills it, never lies over the rows under it and takes their
+	   presses (F5, D-1855). Its floor is the row's, on a desktop (D-2004). */
+	min-block-size: 0;
 	border-radius: calc(var(--cbuild-radius) / 2);
 	background: var(--cbuild-3d-ground, var(--cbuild-ground));
 }
@@ -388,6 +387,9 @@
 // The picture laid out for the 3D view from the first paint, in the stage (S5-10: written once).
 $first: ".cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)";
 
+// The board's row's floor on a desktop, a short screen's (D-2004).
+$three-floor: 10rem;
+
 // The camera's rows under the frame, in order: See it at real size first, so a phone shows it with the board (F5,
 // D-1855).
 $camera-rows: ar, note, keys, places, tricks, moves;
@@ -534,6 +536,29 @@ $camera-rows: ar, note, keys, places, tricks, moves;
 			:where(#{$first}) :where(.cbuild-picture__controls) {
 				grid-area: 3 / 1;
 			}
+		}
+	}
+}
+
+/* On a desktop the stage's height is the screen's, and the camera's rows take what their words need: more rows in
+   French, or with a theme's larger text. The board's row takes the rest, and never less than a short screen's 10rem.
+   The floor is the row's, not the frame's: a frame taller than its row ran the canvas over the rows under it, which
+   lost their presses to it (F5, D-1855). Where the rows and the floor need more than the stage has, the picture's
+   row grows to hold them and the stage scrolls (D-2004). */
+@include cbuild-at(wide) {
+	:where(.cbuild-3d__stage:not([hidden])) {
+		grid-template-rows: minmax($three-floor, 1fr) auto auto auto auto;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--3d) {
+		grid-template-rows: auto auto minmax(min-content, 1fr) auto auto;
+	}
+
+	@media (scripting: enabled) {
+		:where(#{$first}) {
+			grid-template-rows:
+				auto auto minmax($three-floor, 1fr)
+				auto auto auto auto auto auto auto;
 		}
 	}
 }

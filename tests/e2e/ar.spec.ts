@@ -659,32 +659,75 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await expect( button( page ) ).toBeInViewport();
 	} );
 
-	// F5 (D-1855): with the button under the canvas, a desktop's stage 720 px high ran the canvas's 16rem frame over it,
-	// and the press went to the canvas; it had run over the scale note and the keys' line before. The frame takes no
-	// more than its row, so nothing under it is covered.
-	test( 'on a desktop 720 px high, the canvas runs over nothing under it, and the button takes its press', async ( {
+	// F5 (D-1855, D-2004): with the button under the canvas, a desktop's stage 720 px high ran the canvas's frame over
+	// it, and the press went to the canvas; in French, whose longer labels wrap into more rows, it did again under a
+	// lower floor. The frame is its row and no more, in any language and at any text size: it ends at or above the
+	// first of the camera's rows, and the point at the button's centre is the button's. Asked in the plugin's French
+	// (the rtl project keeps its own locale and direction), then again with a theme's text a quarter larger.
+	test( 'on a desktop 720 px high, in French or at a larger text size, the canvas runs over nothing under it, and the button takes its press', async ( {
 		page,
 	}, info ) => {
 		test.skip(
-			! info.project.name.endsWith( '-desktop' ),
-			'The desktop projects hold the stage beside the panel.'
+			( page.viewportSize()?.width ?? 0 ) < 1024,
+			'The desktop widths hold the stage beside the panel.'
 		);
 		await page.setViewportSize( { width: 1280, height: 720 } );
-		await open( page, fixture().three.page );
-		await expect( button( page ) ).toBeVisible();
-		const frame = await page.locator( '.cbuild-3d__frame' ).boundingBox();
-		for ( const under of [
-			'.cbuild-3d__ar',
-			'.cbuild-3d__note',
-			'.cbuild-3d__keys',
-		] ) {
-			const box = await page.locator( under ).boundingBox();
+		await page.setExtraHTTPHeaders(
+			'rtl' === info.project.name
+				? { 'x-cbuild-e2e-translated': '1' }
+				: {
+						'x-cbuild-e2e-locale': 'fr_CA',
+						'x-cbuild-e2e-translated': '1',
+					}
+		);
+		await page.goto( build( fixture().three.page ) );
+		test.skip(
+			! ( await page.evaluate(
+				() =>
+					!! document.createElement( 'canvas' ).getContext( 'webgl2' )
+			) ),
+			'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
+		);
+		await page.locator( '.cbuild-3d__open' ).click();
+		const ar = page.locator( '.cbuild-3d__ar-button' );
+		await expect( ar ).toBeVisible();
+		for ( const size of [ '', '125%' ] ) {
+			await page.evaluate( ( fontSize ) => {
+				document.documentElement.style.fontSize = fontSize;
+			}, size );
+			await ar.scrollIntoViewIfNeeded();
+			const measured = await page.evaluate( () => {
+				const box = ( selector: string ) =>
+					document.querySelector( selector )!.getBoundingClientRect();
+				const pressed = box( '.cbuild-3d__ar-button' );
+				const hit = document.elementFromPoint(
+					pressed.left + pressed.width / 2,
+					pressed.top + pressed.height / 2
+				);
+				return {
+					frame: box( '.cbuild-3d__frame' ).bottom,
+					canvas: box( '.cbuild-3d__canvas' ).bottom,
+					row: box( '.cbuild-3d__ar' ).top,
+					hit: hit?.closest( '.cbuild-3d__ar-button' )
+						? 'the button'
+						: ( hit?.className ?? 'nothing' ),
+				};
+			} );
+			const at = size || 'the theme’s own size';
 			expect(
-				frame!.y + frame!.height,
-				`the frame over ${ under }`
-			).toBeLessThanOrEqual( box!.y + 0.5 );
+				measured.frame,
+				`the frame over the camera’s first row, text at ${ at }`
+			).toBeLessThanOrEqual( measured.row + 0.5 );
+			expect(
+				measured.canvas,
+				`the canvas past its frame, text at ${ at }`
+			).toBeLessThanOrEqual( measured.frame + 0.5 );
+			expect(
+				measured.hit,
+				`what the button’s centre is, text at ${ at }`
+			).toBe( 'the button' );
+			await ar.click( { trial: true, timeout: 5000 } );
 		}
-		await button( page ).click( { trial: true, timeout: 5000 } );
 	} );
 
 	// The privacy risk's check (M16.md, Privacy): opening AR sends nothing anywhere a page without it doesn't, but its
