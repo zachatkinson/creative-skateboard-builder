@@ -147,9 +147,20 @@ focused_step() {
 	fi
 	rm -f "$out"
 }
+# A lane commits only its .po; the landing makes the POT and the compiled files (D-922). So the check reads them made
+# in the tree as tools/land-i18n.sh makes them, and languages/ is put back as the commit holds it (D-1837).
+i18n_step() {
+	local code=0
+	"${composer[@]}" i18n:pot && "${composer[@]}" i18n:po && "${composer[@]}" i18n:compile && "${composer[@]}" i18n:check \
+		|| code=$?
+	git checkout -q -- languages
+	git clean -qfd -- languages
+	return "$code"
+}
 command_of() { # <command>: runs it as CI does, on this change
 	case "$1" in
 		"composer infection:diff") CBUILD_DIFF_BASE="$from" "${composer[@]}" infection:diff ;;
+		"composer i18n:check") i18n_step ;;
 		"composer "*) "${composer[@]}" "${1#composer }" ;;
 		"npm run types") types_step ;;
 		"npm run mutate:js") "${npm[@]}" run mutate:js -- --diff "$from" ;;
