@@ -750,6 +750,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1576 · The Stylelint rules' test lints in process](#d-1576--the-stylelint-rules-test-lints-in-process--2026-12-03)
 - [D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer](#d-1660--ci-runs-the-full-set-before-a-merge-a-local---full-runs-only-to-reproduce-a-ci-failure-or-when-ci-cannot-answer--2026-12-03)
 - [D-1661 · A self-test case that needs a browser runs in the job that has one, and the static job says it left it out](#d-1661--a-self-test-case-that-needs-a-browser-runs-in-the-job-that-has-one-and-the-static-job-says-it-left-it-out--2026-12-03)
+- [D-1662 · Zach's three calls for 1.7.0: the required browser checks follow the sharded jobs, the demo's three settings, and "Builder kit"](#d-1662--zachs-three-calls-for-170-the-required-browser-checks-follow-the-sharded-jobs-the-demos-three-settings-and-builder-kit--2026-12-03)
 - [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 - [D-1706 · The changelog's check refuses a fragment holding a control byte](#d-1706--the-changelogs-check-refuses-a-fragment-holding-a-control-byte--2026-12-03)
@@ -16185,3 +16186,15 @@ An ESLint rule refuses `@wordpress/dataviews` in a screen's own module (`assets/
 All are new classes, so no 1.6.0 class gains a member (D-1351). PHPStan's disallowed calls keep each step in its one place: `Products::parentsOf()` outside `OwnedParts`, `new WP_Filesystem_Direct` outside `LocalDisk`, and `wp_json_file_decode()` outside `SchemaFile` are refused.
 
 **Why.** The audit asked for one helper per pair, with a check that holds it. jscpd no longer finds these copies at 70 tokens, so the disallowed-calls rules are the check: they name the one place in the message they fail with.
+
+### D-1662 · Zach's three calls for 1.7.0: the required browser checks follow the sharded jobs, the demo's three settings, and "Builder kit" · 2026-12-03
+
+**Context.** Three calls were Zach's at the merge: D-1197's change to the required checks, the demo's settings after the update, and RA-D's one name for the kit (D-1799). On 3 Dec, at about 21:40, he took the lead's recommendation on all three ("ill go with tyour recomendations for all 3").
+
+**Decision.**
+
+- **The required checks.** The main branch's ruleset (27576433) drops "Browser (rtl, chromium tablet)", which no job has reported since D-1197 split it, and requires "Browser (rtl)", "Browser (chromium tablet)" and "Browser (oldest, webkit phone)" in its place, each from GitHub Actions (integration 15368). It requires 24 checks now. The lead made the change through the rulesets API; without it, #218 could not have merged, because the old name never reports.
+- **The demo's three settings,** made by Zach in the demo's wp-admin after it updates to 1.7.0, since nothing here touches the demo: the build discount at 10, the returns notice on, and assembly not preselected.
+- **"Builder kit"** is the kit's one name everywhere, as D-1799 decided.
+
+**Status:** Accepted.
