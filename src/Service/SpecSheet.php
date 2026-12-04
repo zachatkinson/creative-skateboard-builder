@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\BushingColour;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -53,14 +54,14 @@ final class SpecSheet {
 	}
 
 	/**
-	 * The spec keys.
+	 * The spec keys: the rules' and, from 1.8.0, `bushing_colour`, which the 3D view alone reads (D-2011).
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return list<string>
 	 */
 	public static function specs(): array {
-		return array_map( static fn( SpecKey $key ): string => $key->value, SpecKey::cases() );
+		return array( ...array_map( static fn( SpecKey $key ): string => $key->value, SpecKey::cases() ), BushingColour::KEY );
 	}
 
 	/**

@@ -12,8 +12,10 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\BushingColour;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
+use CreativeBranding\SkateboardBuilder\Words\BushingWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,7 +51,8 @@ final class ProblemWords {
 			return sprintf( __( 'Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s.', 'creative-skateboard-builder' ), ...Sentences::ends( $text ) );
 		}
 		$spec = SpecKey::tryFrom( $key );
+		$name = BushingColour::KEY === $key ? BushingWords::name() : $key;
 		/* translators: 1: a spec's name. 2: why what was sent was refused, a sentence. */
-		return sprintf( __( '%1$s was not saved: %2$s', 'creative-skateboard-builder' ), null === $spec ? $key : Labels::spec( $spec ), SpecProblem::sentence( $code, $text ) );
+		return sprintf( __( '%1$s was not saved: %2$s', 'creative-skateboard-builder' ), null === $spec ? $name : Labels::spec( $spec ), SpecProblem::sentence( $code, $text ) );
 	}
 }

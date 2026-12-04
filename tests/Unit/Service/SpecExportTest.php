@@ -41,8 +41,8 @@ final class SpecExportTest extends TestCase {
 	public function test_the_columns_are_the_keys_the_name_the_chart_and_every_spec(): void {
 		$columns = SpecSheet::columns();
 		self::assertSame( array( 'id', 'sku', 'name', 'spec_table', 'spec_size', 'layer_image' ), array_slice( $columns, 0, 6 ) );
-		self::assertSame( array_map( static fn( SpecKey $key ): string => $key->value, SpecKey::cases() ), array_slice( $columns, 6, -1 ) );
-		self::assertSame( 'pack_wheels', $columns[ count( $columns ) - 1 ], 'last, from 1.8.0, so no older column moves (D-1902)' );
+		self::assertSame( array_map( static fn( SpecKey $key ): string => $key->value, SpecKey::cases() ), array_slice( $columns, 6, -2 ) );
+		self::assertSame( array( 'bushing_colour', 'pack_wheels' ), array_slice( $columns, -2 ), 'both from 1.8.0, after every older column, so none moves: the bushings\' colour, the last spec (D-2011), then the pack (D-1902)' );
 		self::assertSame( array( $columns ), Csv::parse( $this->export->header() ) );
 	}
 

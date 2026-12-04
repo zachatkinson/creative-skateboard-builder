@@ -141,6 +141,7 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'faces', static fn( object $earlier ): object => $earlier->withFaces( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelFaces::class ) ) ),
 				// 1.8.0's: the parts' colours (D-1953).
 				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'colours', static fn( object $earlier ): object => $earlier->withColours( $container->get( \CreativeBranding\SkateboardBuilder\Port\PartColours::class ) ) ),
+				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'bushings', static fn( object $earlier ): object => $earlier->withBushings( $container->get( \CreativeBranding\SkateboardBuilder\Port\BushingColours::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPackFaces::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen::class, 'names', static fn( object $earlier ): object => $earlier->withNames( $container->get( \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Admin\CheckScreen::class, 'runs', static fn( object $earlier ): object => $earlier->withRuns( $container->get( \CreativeBranding\SkateboardBuilder\Port\CheckRuns::class ) ) ),
@@ -169,7 +170,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 52, 41, 35 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954) and the Store API cart\'s check (D-2007) aside' );
+		self::assertSame( array( 53, 41, 35 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007) and the bushings\' colours (D-2011) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the

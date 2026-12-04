@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneContract;
 use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneTextures;
+use CreativeBranding\SkateboardBuilder\Port\BushingColours;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartColours;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
@@ -101,6 +102,26 @@ final class SceneView {
 	}
 
 	/**
+	 * The trucks' bushings' colour, from their spec (D-2011). Without it the bushings have none.
+	 *
+	 * @var BushingColours|null
+	 */
+	private ?BushingColours $bushings = null;
+
+	/**
+	 * This view, with the trucks' bushings in the colour their `bushing_colour` spec names (D-2011).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param BushingColours $bushings The bushings' colours.
+	 */
+	public function withBushings( BushingColours $bushings ): self {
+		$view           = clone $this;
+		$view->bushings = $bushings;
+		return $view;
+	}
+
+	/**
 	 * This view, with the wheels' faces read from their photos.
 	 *
 	 * @since 1.5.0
@@ -135,7 +156,7 @@ final class SceneView {
 			return null;
 		}
 		$art   = $this->artwork->of( Layout::of( $picks, $state->kit->picture ), $counted );
-		$scene = ( new SceneTextures( $this->layers, $this->faces, $art, $state->id, $this->colours, $this->packs ) )->onto( SceneContract::of( $shape ), $counted );
+		$scene = ( new SceneTextures( $this->layers, $this->faces, $art, $state->id, $this->colours, $this->packs, $this->bushings ) )->onto( SceneContract::of( $shape ), $counted );
 		/**
 		 * Filters the 3D view's scene of a build: every part's size and place, in whole micrometres from the trucks'
 		 * midpoint on the deck's top face, and its textures. It answers after the domain, so a plugin may change a

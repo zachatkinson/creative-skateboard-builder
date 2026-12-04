@@ -859,6 +859,12 @@ export interface CbuildState {
 				 */
 				color: string | null;
 				finish?: PartFinish;
+				/**
+				 * From 1.8.0 (D-2011): the bushings' colour, `#rrggbb`, the shade `Domain\Scene\Bushings` gives the trucks' `bushing_colour` spec, or null where they name none and the view draws its usual urethane. `cbuild_scene` may give its own.
+				 */
+				bushings?: {
+					color: string | null;
+				};
 			};
 			wheels: null | {
 				part: number;

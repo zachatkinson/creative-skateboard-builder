@@ -128,7 +128,12 @@ export function trucks( scene: Scene ): Group | null {
 		hanger: finished( given.color, given.finish, COLOURS.truck ),
 		// The baseplate is always raw metal (D-1953), the finish a part with none is drawn in.
 		baseplate: finished( given.baseplate.color, null, COLOURS.baseplate ),
-		bushings: material( null, COLOURS.bushing, 0.7 ),
+		// The bushings in the colour the trucks' spec names, the usual urethane where none (D-2011).
+		bushings: material(
+			null,
+			given.bushings?.color ?? COLOURS.bushing,
+			0.7
+		),
 		steel: material( null, COLOURS.steel, 0.3, 0.9 ),
 	};
 	for ( const centre of given.centres ) {

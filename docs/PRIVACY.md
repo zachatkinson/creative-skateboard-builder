@@ -80,6 +80,7 @@ The plugin sets no cookie of its own, sends nothing about a shopper anywhere, an
 
 **1.8.0 stores nothing new about a person.**
 
+- **A truck's bushing colour** (`bushing_colour`, D-2011) is kept in its `_cbuild_specs` meta with the other specs and is not indexed: the shop's catalogue, about no one, removed by uninstall with the rest.
 - **A mixed wheel pack** (D-1901) is its `_cbuild_pack` meta: the wheel products it lists, up to four IDs in order, and the "Mixed pack" tick, the shop's own choice, which uninstall removes too.
 - **The 3D view's controls** (D-1951), `trick_ollie`, `trick_kickflip`, `trick_heelflip`, `trick_shove_it`, `trick_360_flip`, `view_zoom`, `view_pan`, `view_top`, `view_under`, `view_side` and `view_graphic`, are keys in a kit's `_cbuild_settings`, the shop's own choices, each a boolean.
 - **A part's colour and a pack's faces** for the 3D view are read from the shop's own photos and kept in transients (the table below): a finish and a colour, or each face's box and tread colour. Nothing of the shopper's.

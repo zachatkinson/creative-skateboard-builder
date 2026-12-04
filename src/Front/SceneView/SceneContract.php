@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-type Shape array{
  *     assumed: list<string>,
  *     deck: array{part: int, width: int, length: int, wheelbase: int, nose: int, tail: int, concave: int, kick: int, thickness: int, plies: int, holes: array{pattern: string, spacing: int, columns: int, points: list<Point>}, texture: array{top: null, bottom: null}},
- *     trucks: array{part: int, axle: int, height: int, hanger: int, baseplate: array{length: int, width: int, color: null}, holes: list<Point>, centres: list<array{int, int, int}>, color: null, finish: null}|null,
+ *     trucks: array{part: int, axle: int, height: int, hanger: int, baseplate: array{length: int, width: int, color: null}, holes: list<Point>, centres: list<array{int, int, int}>, color: null, finish: null, bushings: array{color: null}}|null,
  *     wheels: array{part: int, diameter: int, width: int, contact: int, texture: null, color: null, places: list<array{int, int, int}>, faces: array{}}|null,
  *     risers: array{part: int, thickness: int}|null,
  *     bolts: array{part: int, length: int, points: list<Point>, color: null, finish: null}|null,
@@ -85,13 +85,14 @@ final class SceneContract {
 	}
 
 	/**
-	 * The trucks, with their hanger's colour and finish and their baseplate's colour empty (L3-3, D-1953).
+	 * The trucks, with their hanger's colour and finish, their baseplate's colour and their bushings' colour empty (L3-3,
+	 * D-1953, D-2011).
 	 *
 	 * @param Trucks $trucks The domain's trucks.
-	 * @return array{part: int, axle: int, height: int, hanger: int, baseplate: array{length: int, width: int, color: null}, holes: list<Point>, centres: list<array{int, int, int}>, color: null, finish: null}
+	 * @return array{part: int, axle: int, height: int, hanger: int, baseplate: array{length: int, width: int, color: null}, holes: list<Point>, centres: list<array{int, int, int}>, color: null, finish: null, bushings: array{color: null}}
 	 */
 	private static function trucks( array $trucks ): array {
 		$trucks['baseplate'] += array( 'color' => null );
-		return $trucks + self::UNCOLOURED;
+		return $trucks + self::UNCOLOURED + array( 'bushings' => array( 'color' => null ) );
 	}
 }

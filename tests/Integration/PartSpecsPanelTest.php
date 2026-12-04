@@ -269,7 +269,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/name="cbuild_specs\[set_size\]"\s+value="8"/', $panel );
 		self::assertStringContainsString( '<option value="new_school"  selected=\'selected\'>New school</option>', $panel );
 		self::assertStringContainsString( '<option value="0"  selected=\'selected\'>No</option>', $panel );
-		self::assertSame( 5, substr_count( $panel, '<option value="">Not set</option>' ), 'three choices and two flags: spacers built in, and bearings included (D-246)' );
+		self::assertSame( 6, substr_count( $panel, '<option value="">Not set</option>' ), 'three choices, two flags (spacers built in, and bearings included, D-246) and the bushings\' colour (D-2011)' );
 
 		self::assertSame( 10, substr_count( $panel, '<details' ), 'a group per kind of part, the Picture (0.7.0) and the Rank (1.3.0)' );
 		self::assertSame( 3, substr_count( $panel, '<details open>' ), 'open where the part has a value: deck, bearings and sets' );
@@ -278,6 +278,27 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<option value=""  selected=\'selected\'>None</option>', $panel );
 		self::assertStringNotContainsString( 'Leave as it is', $panel );
 		self::assertStringNotContainsString( 'In use:', $panel, 'every value in use is the part\'s own' );
+	}
+
+	// D-2011: the trucks' group ends with the bushings' colour, a list of its ten colours, and its save stores the
+	// colour's value whatever its case and refuses one it is not, named, linked to its field, as any spec's.
+	public function test_the_trucks_bushing_colour_is_a_list_its_save_stores_and_refuses_what_it_is_not(): void {
+		$product = self::simple( array( 'bushing_colour' => 'red' ) );
+		$panel   = $this->panel( $product );
+		self::assertSame( 1, substr_count( $panel, '<label for="cbuild-spec-bushing-colour">Bushing colour</label>' ) );
+		self::assertSame( 1, substr_count( $panel, 'name="cbuild_specs[bushing_colour]"' ) );
+		self::assertStringContainsString( '<option value="red"  selected=\'selected\'>Red</option>', $panel );
+		self::assertSame( 10, preg_match_all( '/<option value="(black|white|grey|red|orange|yellow|green|blue|purple|pink)"/', $panel ) );
+		self::assertLessThan( strpos( $panel, 'cbuild-spec-bushing-colour' ), strpos( $panel, 'cbuild-spec-axle-diameter' ), 'the trucks\' last field' );
+
+		$this->as( 'shop_manager' );
+		$saved = $this->send( $product, array( 'bushing_colour' => ' Blue ' ) );
+		self::assertSame( array( 'bushing_colour' => 'blue' ), $saved->get_meta( Options::META_SPECS, true ) );
+		$saved = $this->send( $product, array( 'bushing_colour' => 'teal' ) );
+		self::assertSame( array( 'bushing_colour' => 'blue' ), $saved->get_meta( Options::META_SPECS, true ), 'kept as it was' );
+		self::assertSame( array( '<a href="#cbuild-spec-bushing-colour">Bushing colour was not saved: &quot;teal&quot; is not a value this field takes.</a>' ), \WC_Admin_Meta_Boxes::$meta_box_errors );
+		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
+		self::assertSame( '', $this->send( $product, array( 'bushing_colour' => '' ) )->get_meta( Options::META_SPECS, true ), 'blank removes it, and the meta it was alone in' );
 	}
 
 	public function test_a_value_from_somewhere_else_is_shown_beneath_its_field_with_where_it_comes_from(): void {
@@ -785,7 +806,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		list( $parent, $variation ) = self::variable();
 		self::assertSame( array(), self::sent( $this->fields( $variation ) ), 'a variation with no specs' );
 		self::assertSame( array(), self::sent( $this->panel( $parent ) ), 'and its parent' );
-		self::assertSame( 29, substr_count( $this->fields( $variation ), ' disabled' ), 'every field is still drawn: 27 specs from 1.4.0, the layer image and the rank' );
+		self::assertSame( 30, substr_count( $this->fields( $variation ), ' disabled' ), 'every field is still drawn: 27 specs from 1.4.0, the bushings\' colour from 1.8.0 (D-2011), the layer image and the rank' );
 
 		$variation->update_meta_data( Options::META_SPECS, array( 'wheel_diameter' => '54.0000' ) );
 		$variation->save();

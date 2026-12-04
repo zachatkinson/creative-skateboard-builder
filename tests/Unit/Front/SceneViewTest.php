@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBushingColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePartColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
@@ -314,6 +315,26 @@ final class SceneViewTest extends TestCase {
 		self::assertSame( array( null, null ), array( $none['trucks']['finish'], $none['trucks']['color'] ), 'no reader' );
 		self::assertSame( array( 'part' => 501, 'color' => null, 'finish' => null ), $none['bearings'] );
 		self::assertSame( PartColour::RAW, $none['trucks']['baseplate']['color'] );
+	}
+
+	// D-2011 (m18-notes, 3D realism 2): the bushings in the colour the trucks' `bushing_colour` spec names, and null,
+	// the view's usual urethane, where they name none or there is no reader, as a view a 1.7.0 container built has.
+	public function test_the_bushings_take_the_colour_the_trucks_spec_names(): void {
+		$bushings         = new FakeBushingColours();
+		$bushings->fields = array( 144 => array( 'bushing_colour' => 'red' ) );
+		$view             = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withBushings( $bushings );
+		$scene            = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		self::assertIsArray( $scene );
+		self::assertSame( array( 'color' => '#c8312f' ), $scene['trucks']['bushings'], 'red urethane' );
+		self::assertSame( array( 144 ), $bushings->asked, 'the trucks alone asked' );
+
+		$bushings->fields = array();
+		$plain            = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		self::assertIsArray( $plain );
+		self::assertSame( array( 'color' => null ), $plain['trucks']['bushings'], 'none named' );
+
+		$none = $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		self::assertSame( array( 'color' => null ), $none['trucks']['bushings'], 'no reader' );
 	}
 
 	// L3-5 (m18-notes, 3D realism 4; D-1954): a pack of four wheels gives each wheel its own face, in the scene's

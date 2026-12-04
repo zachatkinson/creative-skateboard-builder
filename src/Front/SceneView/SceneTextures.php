@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
+use CreativeBranding\SkateboardBuilder\Port\BushingColours;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartColours;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
@@ -50,8 +51,9 @@ final readonly class SceneTextures {
 	 * @param int                  $kit     The kit product's ID.
 	 * @param PartColours|null     $colours The parts' colours from their photos, or none (from 1.8.0, D-1953).
 	 * @param WheelPackFaces|null  $packs   A wheel pack's four faces, or none (from 1.8.0, D-1954).
+	 * @param BushingColours|null  $bushings The trucks' bushings' colour, or none (from 1.8.0, D-2011).
 	 */
-	public function __construct( private ComposedLayers $layers, private ?WheelFaces $faces, private array $art, private int $kit, private ?PartColours $colours = null, private ?WheelPackFaces $packs = null ) {}
+	public function __construct( private ComposedLayers $layers, private ?WheelFaces $faces, private array $art, private int $kit, private ?PartColours $colours = null, private ?WheelPackFaces $packs = null, private ?BushingColours $bushings = null ) {}
 
 	/**
 	 * The scene with its textures, and the wheels' face and tread colour where their photo gives them.
@@ -79,8 +81,9 @@ final readonly class SceneTextures {
 
 	/**
 	 * The scene with the hanger, the bolts' heads and the bearings in the colours their photos show, and the
-	 * baseplate raw metal (L3-3, L3-4, D-1953). A part whose photo gives none keeps none, and the view draws its usual
-	 * colour; `cbuild_scene`, after this, may give its own.
+	 * baseplate raw metal (L3-3, L3-4, D-1953), and the bushings in the colour the trucks' spec names (D-2011). A part
+	 * whose photo or spec gives none keeps none, and the view draws its usual colour; `cbuild_scene`, after this, may
+	 * give its own.
 	 *
 	 * @param array<string, mixed> $scene The scene, its textures on.
 	 * @return array<string, mixed>
@@ -94,6 +97,9 @@ final readonly class SceneTextures {
 		}
 		if ( is_array( $scene['trucks'] ?? null ) && is_array( $scene['trucks']['baseplate'] ?? null ) ) {
 			$scene['trucks']['baseplate']['color'] = PartColour::RAW;
+		}
+		if ( null !== $this->bushings && is_array( $scene['trucks'] ?? null ) && is_int( $scene['trucks']['part'] ?? null ) ) {
+			$scene['trucks']['bushings'] = $this->bushings->of( $scene['trucks']['part'] );
 		}
 		return $scene;
 	}

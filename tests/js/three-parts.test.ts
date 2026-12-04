@@ -361,6 +361,29 @@ describe( 'trucks', () => {
 		);
 	} );
 
+	// D-2011: the bushings in the colour the trucks' `bushing_colour` spec names, the usual urethane where none, as
+	// a scene from before 1.8.0 has.
+	it( 'draws the bushings in the colour the scene gives, and the usual urethane where none', () => {
+		const given = scene();
+		given.trucks!.bushings = { color: '#2f6cc8' };
+		const blue = meshes( trucks( given ) ).filter(
+			( mesh ) => 'bushing' === mesh.name
+		);
+		expect( blue ).toHaveLength( 4 );
+		for ( const bushing of blue ) {
+			expect( look( bushing ).color.getHexString() ).toBe( '2f6cc8' );
+			expect( look( bushing ).metalness ).toBe( 0 );
+		}
+		given.trucks!.bushings = { color: null };
+		expect(
+			look( named( trucks( given ) ).bushing ).color.getHexString()
+		).toBe( COLOURS.bushing.slice( 1 ) );
+		delete given.trucks!.bushings;
+		expect(
+			look( named( trucks( given ) ).bushing ).color.getHexString()
+		).toBe( COLOURS.bushing.slice( 1 ) );
+	} );
+
 	// L1-8 (D-1953, D-1860): the hanger, the baseplate and their finish from the scene, the usual colours where none.
 	it( 'takes the hanger’s and the baseplate’s colours from the scene, and draws each finish', () => {
 		const given = scene();

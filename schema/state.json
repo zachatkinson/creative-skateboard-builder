@@ -968,7 +968,15 @@
 													"items": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 }
 												},
 												"color": { "description": "The hanger's colour: from 1.8.0 (D-1953), the trucks' photo's.", "$ref": "#/definitions/partColour" },
-												"finish": { "$ref": "#/definitions/partFinish" }
+												"finish": { "$ref": "#/definitions/partFinish" },
+												"bushings": {
+													"description": "From 1.8.0 (D-2011): the bushings' colour, `#rrggbb`, the shade `Domain\\Scene\\Bushings` gives the trucks' `bushing_colour` spec, or null where they name none and the view draws its usual urethane. `cbuild_scene` may give its own.",
+													"type": "object",
+													"required": ["color"],
+													"properties": {
+														"color": { "type": ["string", "null"] }
+													}
+												}
 											}
 										}
 									]

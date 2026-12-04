@@ -1929,6 +1929,21 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( array( $view['scene']['deck'], $view['scene']['trucks'] ), array( $kept['deck'], $kept['trucks'] ), 'the domain\'s kept' );
 	}
 
+	// D-2011 (m18-notes, 3D realism 2): the trucks' bushings in the colour their `bushing_colour` spec names, read
+	// whatever its case, the schema's `trucks.bushings`; none where the trucks name none, so the view keeps its own.
+	public function test_the_scenes_bushings_are_the_colour_the_trucks_spec_names(): void {
+		$on        = array( 'schema_version' => 1, 'view_3d' => true );
+		$whole     = $this->whole( null, null, $on );
+		$this->kit = $whole['kit'];
+		$review    = array( 'cbuild' => array( 'step' => 'review' ) + array_map( 'strval', $whole['picks'] ) );
+		self::assertSame( array( 'color' => null ), $this->answer( $review )['view']['scene']['trucks']['bushings'], 'none named' );
+
+		$trucks = wc_get_product( $whole['picks']['trucks'] );
+		$trucks->update_meta_data( Options::META_SPECS, array( 'bushing_colour' => 'Blue' ) + (array) $trucks->get_meta( Options::META_SPECS, true ) );
+		$trucks->save();
+		self::assertSame( array( 'color' => '#2f6cc8' ), $this->answer( $review )['view']['scene']['trucks']['bushings'], 'blue urethane' );
+	}
+
 	/**
 	 * A set of wheels in the whole kit's wheels category, indexed.
 	 *
