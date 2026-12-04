@@ -685,7 +685,7 @@ msgstr "À partir du bas : %s"
 
 #: src/Admin/BuildTab/Presets.php:63
 msgid "The presets a shopper can start from, under \"Start from a ready build\". A preset with a part that is gone, sold out or no longer fits is left out, and the Catalogue check lists it. Off, the presets are kept as they are."
-msgstr "Les modèles prêts dont un client peut partir, sous « Partir d’un modèle prêt ». Un modèle prêt dont une pièce n’est plus offerte, est épuisée ou ne convient plus est retiré, et la Vérification du catalogue le signale. Désactivé, les modèles prêts sont gardés tels quels."
+msgstr "Les modèles prêts dont un client peut partir, sous « Partir d’un modèle prêt ». Un modèle prêt dont une pièce n’est plus offerte, est en rupture de stock ou ne convient plus est retiré, et la Vérification du catalogue le signale. Désactivé, les modèles prêts sont gardés tels quels."
 
 #. translators: %d: a preset's number, 1 to 6.
 #: src/Admin/BuildTab/Presets.php:72
@@ -3448,7 +3448,7 @@ msgstr "%1$s : %2$s n’est plus en boutique."
 #: src/Front/BuilderView/ChangedWords.php:78
 #, php-format
 msgid "%1$s: %2$s is sold out."
-msgstr "%1$s : %2$s n’est plus en stock."
+msgstr "%1$s : %2$s est en rupture de stock."
 
 #. translators: 1: a slot's label, such as Trucks. 2: a part's name.
 #: src/Front/BuilderView/ChangedWords.php:80
@@ -3466,7 +3466,7 @@ msgstr "%s : la pièce choisie n’est plus en boutique."
 #: src/Front/BuilderView/ChangedWords.php:96
 #, php-format
 msgid "%s: the part chosen is sold out."
-msgstr "%s : la pièce choisie est épuisée."
+msgstr "%s : la pièce choisie est en rupture de stock."
 
 #. translators: %s: a slot's label, such as Trucks.
 #: src/Front/BuilderView/ChangedWords.php:98
@@ -3819,7 +3819,7 @@ msgstr "%1$s, %2$s"
 #: src/Front/BuilderView/PartCard.php:216
 #, php-format
 msgid "%s, sold out"
-msgstr "%s, épuisé"
+msgstr "%s, en rupture de stock"
 
 #. translators: %s: a look's name, such as Retna Cruiser, Mint.
 #: src/Front/BuilderView/PartCard.php:225
@@ -5116,31 +5116,31 @@ msgstr "%s : rien n’est encore choisi. Choisissez une pièce."
 #: src/Front/Words/RefusalWords.php:71
 #, php-format
 msgid "%s: the part chosen is not one this kit offers here. Choose another part."
-msgstr "%s : la pièce choisie ne fait pas partie de celles que cet ensemble offre ici. Choisissez-en une autre."
+msgstr "%s : la pièce choisie ne fait pas partie de celles que cet ensemble offre ici. Choisissez une autre pièce."
 
 #. translators: %s: a slot's label, such as Wheels.
 #: src/Front/Words/RefusalWords.php:74
 #, php-format
 msgid "%s: the part chosen is sold out. Choose another part."
-msgstr "%s : la pièce choisie est épuisée. Choisissez-en une autre."
+msgstr "%s : la pièce choisie est en rupture de stock. Choisissez une autre pièce."
 
 #. translators: %s: a slot's label, such as Trucks.
 #: src/Front/Words/RefusalWords.php:77
 #, php-format
 msgid "%s: the shop has fewer of the part chosen than a build takes. Choose another part."
-msgstr "%s : la boutique a moins d’exemplaires de la pièce choisie qu’il n’en faut pour un montage. Choisissez-en une autre."
+msgstr "%s : la boutique a moins d’exemplaires de la pièce choisie qu’il n’en faut pour un montage. Choisissez une autre pièce."
 
 #. translators: %s: a slot's label, such as Trucks.
 #: src/Front/Words/RefusalWords.php:80
 #, php-format
 msgid "%s: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit."
-msgstr "%s : la pièce choisie n’est pas compatible avec le reste du montage. Choisissez-en une autre, ou changez les pièces avec lesquelles elle n’est pas compatible."
+msgstr "%s : la pièce choisie n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
 
 #. translators: 1: a slot's label, such as Wheels. 2: a part's name.
 #: src/Front/Words/RefusalWords.php:100
 #, php-format
 msgid "%1$s: %2$s is sold out. Choose another part."
-msgstr "%1$s : %2$s n’est plus en stock. Choisissez une autre pièce."
+msgstr "%1$s : %2$s est en rupture de stock. Choisissez une autre pièce."
 
 #. translators: 1: a slot's label, such as Wheels. 2: a part's name.
 #: src/Front/Words/RefusalWords.php:102
