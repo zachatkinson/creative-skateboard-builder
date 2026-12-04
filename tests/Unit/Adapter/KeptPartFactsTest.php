@@ -89,7 +89,7 @@ final class KeptPartFactsTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_actions'] );
+		unset( $GLOBALS['cbuild_test_actions'], $GLOBALS['cbuild_test_post_parents'], $GLOBALS['cbuild_test_primed'] );
 	}
 
 	public function test_a_copy_with_a_queue_asks_for_the_refill_and_the_rows_it_was_made_from_do_not(): void {
@@ -118,6 +118,26 @@ final class KeptPartFactsTest extends TestCase {
 		$kept->settle();
 		self::assertCount( 1, $this->rows->aged, 'the second settle has nothing left to do' );
 		self::assertSame( array(), $this->facts->calls, 'and nothing to delete' );
+	}
+
+	public function test_what_moved_is_deleted_with_its_parent_once_and_not_again_where_every_row_is(): void {
+		$GLOBALS['cbuild_test_post_parents'] = array( 6 => 5, 8 => 1 );
+		$kept                                = new KeptPartFacts( $this->facts, $this->clock, $this->rows );
+		$kept->forget( 6, 7, 8 );
+		$kept->forget( 6 );
+		self::assertSame( array( array( array( $kept, 'settle' ), 10, 0 ) ), $GLOBALS['cbuild_test_actions']['shutdown'] ?? null, 'settled when the request ends, once' );
+		self::assertSame( array( array( array( 6, 7, 8 ), false, false ), array( array( 6 ), false, false ) ), $GLOBALS['cbuild_test_primed'] ?? null, 'the posts read for their parents, with no terms or meta' );
+		$kept->settle();
+		self::assertSame( array( 'forget 6,5,7,8,1' ), $this->facts->calls, 'each variation and its parent, each once, the first post too' );
+
+		$this->facts->calls = array();
+		$kept->forget( 7 );
+		$kept->forget();
+		self::assertCount( 3, $GLOBALS['cbuild_test_primed'], 'no post read for every row' );
+		$kept->settle();
+		self::assertSame( array( 'forgetAll' ), $this->facts->calls, 'every row, and the product moved with them' );
+		$kept->settle();
+		self::assertSame( array( 'forgetAll' ), $this->facts->calls, 'once' );
 	}
 
 	public function test_with_no_clock_or_no_rows_to_age_every_row_is_deleted_as_before_1_7_0(): void {

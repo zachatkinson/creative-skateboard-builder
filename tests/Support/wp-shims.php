@@ -210,6 +210,17 @@ if ( ! function_exists( 'has_action' ) ) {
 		return false;
 	}
 }
+// Each priming of the posts' caches, kept, and each post's parent, which a test sets by ID: for Adapter\KeptPartFacts.
+if ( ! function_exists( '_prime_post_caches' ) ) {
+	function _prime_post_caches( array $ids, bool $update_term_cache = true, bool $update_meta_cache = true ): void {
+		$GLOBALS['cbuild_test_primed'][] = array( $ids, $update_term_cache, $update_meta_cache );
+	}
+}
+if ( ! function_exists( 'wp_get_post_parent_id' ) ) {
+	function wp_get_post_parent_id( $post = null ) {
+		return $GLOBALS['cbuild_test_post_parents'][ $post ] ?? 0;
+	}
+}
 if ( ! function_exists( 'wp_getimagesize' ) ) {
 	function wp_getimagesize( string $filename, ?array &$image_info = null ) {
 		return $GLOBALS['cbuild_test_image_sizes'][ $filename ] ?? false;
