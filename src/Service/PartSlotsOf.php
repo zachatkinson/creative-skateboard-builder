@@ -43,9 +43,9 @@ final class PartSlotsOf {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Kits      $kits  The kits.
-	 * @param list<int> $parts Products' and variations' IDs.
-	 * @param list<Kit> $every The kits read.
+	 * @param Kits       $kits  The kits.
+	 * @param array<int> $parts Products' and variations' IDs, by any keys: only the IDs are read.
+	 * @param list<Kit>  $every The kits read.
 	 * @return array<int, list<string>> By part, every part asked for.
 	 */
 	public static function each( Kits $kits, array $parts, array $every ): array {

@@ -448,8 +448,8 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param list<int> $parts   Products' and variations' IDs.
-	 * @param Kit       ...$kits The kits.
+	 * @param array<int> $parts   Products' and variations' IDs.
+	 * @param Kit        ...$kits The kits.
 	 * @return array<int, list<string>>
 	 */
 	public function slotsOfEach( array $parts, Kit ...$kits ): array {
