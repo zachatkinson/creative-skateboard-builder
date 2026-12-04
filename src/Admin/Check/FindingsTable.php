@@ -42,6 +42,11 @@ final class FindingsTable {
 	public const OFFER = 'cbuild-offer';
 
 	/**
+	 * A mixed pack whose faces fall back (D-1903).
+	 */
+	private const KIND_PACK = 'pack';
+
+	/**
 	 * The kind of every finding in a list but the things to fix.
 	 */
 	private const LIST_KINDS = array(
@@ -49,6 +54,7 @@ final class FindingsTable {
 		Findings::SCENES => self::KIND_SCENE,
 		Findings::LOOKS  => self::KIND_SHARED,
 		Findings::OUT    => self::KIND_KEPT,
+		Findings::PACKS  => self::KIND_PACK,
 	);
 
 	/**
@@ -66,6 +72,7 @@ final class FindingsTable {
 			self::KIND_SCENE    => __( 'Sizes the 3D view assumes', 'creative-skateboard-builder' ),
 			self::KIND_SHARED   => __( 'Shares a card', 'creative-skateboard-builder' ),
 			self::KIND_KEPT     => __( 'Kept out on purpose', 'creative-skateboard-builder' ),
+			self::KIND_PACK     => __( 'Pack with plain faces', 'creative-skateboard-builder' ),
 		);
 	}
 

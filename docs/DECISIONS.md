@@ -196,6 +196,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1319 · The Catalogue check's lists are named once, by Findings](#d-1319--the-catalogue-checks-lists-are-named-once-by-findings--2026-12-03)
 - [D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates](#d-1323--the-catalogue-checks-offered-sentence-and-the-build-boxs-problems-are-made-before-their-templates--2026-12-03)
 - [D-1820 · The catalogue and the specs sheet page the shop with one query, which differs only on the variable type](#d-1820--the-catalogue-and-the-specs-sheet-page-the-shop-with-one-query-which-differs-only-on-the-variable-type--2026-12-03)
+- [D-1901 · A wheel's Mixed pack card: WooCommerce's own sortable product search and a tick, saved in its product save to `_cbuild_pack` · 2026-12-04](#d-1901--a-wheels-mixed-pack-card-woocommerces-own-sortable-product-search-and-a-tick-saved-in-its-product-save-to-_cbuild_pack--2026-12-04)
+- [D-1902 · The specs sheet's `pack_wheels` column names a pack's wheels by SKU, or `id:` and an ID, as WooCommerce's own CSV does · 2026-12-04](#d-1902--the-specs-sheets-pack_wheels-column-names-a-packs-wheels-by-sku-or-id-and-an-id-as-woocommerces-own-csv-does--2026-12-04)
+- [D-1903 · The Catalogue check lists a mixed pack whose faces fall back, apart and not as a fix · 2026-12-04](#d-1903--the-catalogue-check-lists-a-mixed-pack-whose-faces-fall-back-apart-and-not-as-a-fix--2026-12-04)
 
 ### Kits and their settings
 
@@ -16957,5 +16960,61 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Why:** the rule D-1610 sets holds a member while any release a shop updates from reaches it, and 1.7.0 reaches these. Removing them would let a request that began on 1.7.0 stop on "Call to undefined method" or a `TypeError` mid-update.
 
 **For lane 3 or the landing:** `PreviousReaches` misses a call on a local variable assigned from a static call (`$field = Field::rows( … ); $field->carries( … )`), so the 1.7.0 fixture will not list `listed()`, `carries()` and `range()`. The removal would still be refused by the methods `RowsField` reaches through its typed parameters, but the reader is weaker than D-1614 says.
+
+**Status:** Accepted.
+
+### D-1901 · A wheel's Mixed pack card: WooCommerce's own sortable product search and a tick, saved in its product save to `_cbuild_pack` · 2026-12-04
+
+**Context.** Milestone 18's L2-3 (`docs/reviews/M18.md`): a wheel product sold as a mixed pack names the wheels in it, so the 3D view can give each wheel its own face (lane 3's L3-5). The stored shape was agreed between lanes 2 and 3 in the lanes' brief: post meta `_cbuild_pack`, `array{ wheels: list<int>, mixed: bool }`, the wheels up to four product IDs in order, empty when none, and `mixed` the "Mixed pack" tick. Checked in the lane's site, WooCommerce 11.3.1: `woocommerce_admin_process_product_object` is fired with the product before it is saved (`includes/admin/meta-boxes/class-wc-meta-box-product-data.php:447`); the Linked Products tab's Grouped products field is a `wc-product-search` select with `data-sortable="true"` and `data-exclude` the product's own ID (`views/html-product-data-linked-products.php:28`); `wc-enhanced-select.js` keeps a sortable multiselect in the order chosen and dragged, and only a select that isn't sortable alphabetical (`assets/js/admin/wc-enhanced-select.js:201`, `:228`); `WC_Data::update_meta_data()` is at `includes/abstracts/abstract-wc-data.php:519`.
+
+**Decision.**
+
+- **Where.** A card of its own, **Mixed pack**, on a product's Part specs tab, after the specs and the Picture and before "In the builder", which stays last (D-621). It shows where a kit's wheels slot takes the product, or where the product holds a pack, so one can be taken off a part no kit takes now. Not on a variation: a pack is a product. Shut unless the product holds a pack.
+- **The control.** "Wheels in this pack" is WooCommerce's own product search, drawn by the server as the Grouped products field is: `wc-product-search`, `multiple`, `data-sortable="true"`, `data-action="woocommerce_json_search_products_and_variations"` and `data-exclude` the pack's own ID, so the search never offers the pack and the order is the one chosen or dragged. The admin kit shows it as the server drew it, through `Field::drawn()`, as the Build tab's Slots and Presets show WooCommerce's searches (D-609), and the tick as its toggle written back to the server's box, from one PHP description (`Admin\PartSpecs\PackForm`, D-830). No TypeScript is added. With no script, the select holds the listed wheels, which can be taken off, and the tick.
+- **The save.** `Admin\PartSpecs\PackSave`, called by the panel's save in that hook, so the pack goes in with the product's own save, for who may edit products, under WooCommerce's nonce. A hidden field, `cbuild_pack`, says the card was sent, since an empty multiselect and an unticked box send nothing: with it, nothing listed and no tick takes the pack off; without it, as another plugin's save, the pack is left.
+- **The rule, one for the panel and the sheet** (`Service\PackWheels`): the wheels asked, in order and each once; each must be a published product that a kit's wheels slot takes (a variation's product published too); never the pack itself; four at most. A refused wheel takes no place of the four, the rest are kept, and each refusal is named in WooCommerce's notice with a link to the field (`Admin\PackWords`, which the import's results say too).
+- **The stored shape** is written and read only through `Support\PackMeta`: `KEY`, `read()` (positive IDs, in order, once each, four at most; ticked only by `true`), `holds()` and `put()`, which takes the meta off a pack that says nothing. The key is on a class of its own, as D-1351 asks of a new constant. `Port\WheelPacks` and `Adapter\WooWheelPacks` answer which parts are published wheel parts, the packs held, every pack with its gallery's count, and a sheet's names. Lane 3 reads the meta for the faces through its own port, and may read it with `PackMeta::read()`.
+- **An earlier release's container** builds the panel without `withPacks()`, and the card is then not drawn, so nothing is shown that the request can't save (D-208).
+- `Options::metaKeys()` names the key, so uninstall removes it, and `uninstall.php` loads `PackMeta`.
+
+**Why:** the shop already knows WooCommerce's linked-products search, which keeps order and refuses the product itself, and the admin kit already shows such a search as the server drew it; one rule held in one place serves the panel and the sheet alike.
+
+**Tests.** `PackWheelsTest` (unit) and `WheelPackTest` (integration). Red: `PackWheelsTest::test_the_pack_itself_is_refused_even_where_it_is_a_wheel_part`, "Class CreativeBranding\SkateboardBuilder\Service\PackWheels not found" at `PackWheelsTest.php:57`; `WheelPackTest::test_the_wheels_are_saved_in_order_with_the_tick_and_what_cannot_be_listed_is_refused`, "Call to undefined method …PartSpecsPanel::withPacks()" at `WheelPackTest.php:97`.
+
+**Status:** Accepted.
+
+### D-1902 · The specs sheet's `pack_wheels` column names a pack's wheels by SKU, or `id:` and an ID, as WooCommerce's own CSV does · 2026-12-04
+
+**Context.** L2-3 asks for a `pack_wheels` column in the CSV import. WooCommerce's own product CSV names a linked product by its SKU, or `id:` and its ID where it has none, in a list separated by commas (`includes/export/class-wc-product-csv-exporter.php:478` to `:484`, WooCommerce 11.3.1).
+
+**Decision.**
+
+- `pack_wheels` is the sheet's last column, after the specs, so a column's place in an older sheet does not move, and a sheet without it leaves every pack as it is. `SpecSheet::columns()` names it from `Service\PackColumn::NAME`.
+- **The export** writes a pack's wheels as WooCommerce does: each SKU, or `id:` and the ID, separated by a comma and a space; empty for a product that lists none.
+- **The import** reads the same, a name at a time, trimmed. An empty cell leaves the pack as it is, as an empty `layer_image` leaves a product's image. The "Mixed pack" tick is the panel's alone and is kept. Each name must name a product (else `part_missing`, as an unknown row key is said), and the wheels are held to `PackWheels`; any problem refuses the row whole, as a spec's does. A change is shown as "from" and "to" in the sheet's own names, and written through the product (`WheelPacks::write()`), after its specs.
+- A page of rows reads its packs, its names and which wheels are wheel parts together (`PackColumn::page()`), as `LayerColumn` reads a page's images (D-1178).
+- `ImportPlan`, `SpecImport` and `SpecExport` take the packs through `withPacks()`, which only this release's container calls (D-208): built by 1.7.0's, the column is passed over.
+- A SKU that holds a comma can't be named in the column; such a product is named by `id:`.
+
+**Why:** the shop's own export round-trips, and a manager who knows WooCommerce's CSV knows how to name a product here.
+
+**Tests.** `WheelPackTest::test_the_sheets_pack_wheels_column_lists_wheels_by_sku_or_id_and_the_export_writes_it`. Red, with the panel's test: "Class …Support\PackMeta not found" at `WheelPackTest.php:150`, before any of the column was written.
+
+**Status:** Accepted.
+
+### D-1903 · The Catalogue check lists a mixed pack whose faces fall back, apart and not as a fix · 2026-12-04
+
+**Context.** L2-3: "The Catalogue check lists a pack whose faces fall back." The order of the faces' sources is lane 3's domain rule (L3-5), not yet written. The lead's brief for wave 1: a pack falls back where the tick or the list is set, but no listed product or gallery photo would give a face, read from the stored meta and the gallery's count.
+
+**Decision.**
+
+- `Service\PackFaces::findings()` lists each product that holds a pack where no wheel it lists is a published wheel part now, and the tick is off or the gallery holds no photo. The finding, `pack_faces_fall_back`, is about the pack's product. Lane 3's rule refines "falls back" later; this one reads only what the meta and the gallery's count say.
+- `CatalogueCheck::withPacks()` adds them after every other finding. The tab shows them in a list of their own, **Packs with plain faces**, after the parts kept out; the kit's table gives them the kind "Pack with plain faces". The row links to the pack's "Wheels in this pack" field.
+- They are said, not counted as a fix (`ThingsToFix`): the pack is offered and drawn, with plain faces, as a part with no layer image is (D-211). Site Health and WP-CLI count as the tab does.
+- A request that began on 1.7.0, whose `Findings` has no packs, draws the template with an empty list (D-1611).
+
+**Why:** the shop sees which packs the 3D view will show with plain faces, and how to fix each, without its count of things to fix going up for a part that sells as it is.
+
+**Tests.** `WheelPackTest::test_the_catalogue_check_lists_a_pack_whose_faces_fall_back_apart_and_not_as_a_fix`. Red: "Class …Support\PackMeta not found", before `PackFaces`.
 
 **Status:** Accepted.

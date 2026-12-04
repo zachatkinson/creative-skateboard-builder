@@ -257,6 +257,8 @@ $cbuild_php     = cbuild_api_php_files( $cbuild_root );
 // Options::names() lists an option this release added, whose name is on StoredNames (D-1351): loaded first, as no
 // autoloader runs here.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\StoredNames' );
+// Options::metaKeys() lists the mixed pack's key, which is on PackMeta from 1.8.0 (D-1901).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\PackMeta' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
 // The upkeep jobs' group and names (D-1773): the ports it names are loaded first, as there is no autoloader here.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' );

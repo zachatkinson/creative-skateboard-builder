@@ -42,14 +42,14 @@ final class SpecSheet {
 	public const LAYER = 'layer_image';
 
 	/**
-	 * Every column, in the order an export writes them.
+	 * Every column, in the order an export writes them: `pack_wheels` last, from 1.8.0 (D-1902).
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return list<string>
 	 */
 	public static function columns(): array {
-		return array( self::ID, self::SKU, self::NAME, self::TABLE, self::SIZE, self::LAYER, ...self::specs() );
+		return array( self::ID, self::SKU, self::NAME, self::TABLE, self::SIZE, self::LAYER, ...self::specs(), PackColumn::NAME );
 	}
 
 	/**

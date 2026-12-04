@@ -81,6 +81,7 @@
         "_cbuild_layer",
         "_cbuild_layout",
         "_cbuild_not_offered",
+        "_cbuild_pack",
         "_cbuild_picture",
         "_cbuild_presets",
         "_cbuild_rank",
@@ -368,7 +369,8 @@
         "tail_length",
         "concave_depth",
         "kick_angle",
-        "wheel_width"
+        "wheel_width",
+        "pack_wheels"
     ],
     "ability_schemas": {
         "creative-skateboard-builder/catalogue-check": "3419ea03a7f81096029e2247d2914dc5a7132729e9c34b442d4e911a49e15c32",

@@ -117,7 +117,7 @@ final class Sentences {
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
 			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
 			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
-			default => self::layer( $code, $text ) ?? SpecProblem::sentence( $code, $text ),
+			default => self::layer( $code, $text ) ?? PackWords::problem( $code, $text ) ?? SpecProblem::sentence( $code, $text ),
 		};
 	}
 
