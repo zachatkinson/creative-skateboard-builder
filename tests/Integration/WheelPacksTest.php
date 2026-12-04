@@ -1,0 +1,152 @@
+<?php
+/**
+ * A wheel pack's four faces, read on real WordPress.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Adapter\WpWheelPacks;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
+use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use WC_Product_Simple;
+
+/**
+ * L3-5 (m18-notes, 3D realism 4; D-1954): a pack of four wheels, one product, gives each wheel its face from the
+ * wheels listed in its `_cbuild_pack`, its gallery where it is ticked as mixed, or its featured photo split two by two
+ * or in a row; a wheel with no pack meta gives none. The photos are drawn here, each wheel face-on on white.
+ */
+final class WheelPacksTest extends IntegrationTestCase {
+
+	private const RED = array( 200, 30, 40 );
+
+	private const BLUE = array( 30, 80, 200 );
+
+	private const GREEN = array( 40, 160, 60 );
+
+	private const YELLOW = array( 230, 200, 30 );
+
+	/**
+	 * A photo of wheels face-on on white, each in its own cell of the grid.
+	 *
+	 * @param list<array{int, int, int}> $treads Each wheel's tread, in reading order.
+	 * @param int                        $across Cells across.
+	 * @param int                        $down   Cells down.
+	 * @return int The attachment's ID.
+	 */
+	private static function photo( array $treads, int $across = 1, int $down = 1 ): int {
+		$cell  = 400;
+		$image = imagecreatetruecolor( $cell * $across, $cell * $down );
+		self::assertNotFalse( $image );
+		imagefill( $image, 0, 0, (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		foreach ( $treads as $at => $tread ) {
+			$x = ( $at % $across ) * $cell + 200;
+			$y = intdiv( $at, $across ) * $cell + 200;
+			imagefilledellipse( $image, $x, $y, 350, 350, (int) imagecolorallocate( $image, ...$tread ) );
+			imagefilledellipse( $image, $x, $y, 210, 210, (int) imagecolorallocate( $image, 60, 60, 60 ) );
+			imagefilledellipse( $image, $x, $y, 70, 70, (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		}
+		$path = sys_get_temp_dir() . '/cbuild-pack-' . wp_generate_password( 8, false ) . '.png';
+		imagepng( $image, $path );
+		$photo = (int) self::factory()->attachment->create_upload_object( $path );
+		unlink( $path );
+		return $photo;
+	}
+
+	/**
+	 * A wheel product with this featured photo, gallery and pack meta.
+	 *
+	 * @param int        $photo   The featured photo, or 0.
+	 * @param list<int>  $gallery The gallery's photos.
+	 * @param mixed      $pack    The `_cbuild_pack` meta, or null for none.
+	 * @return int The product's ID.
+	 */
+	private static function wheels( int $photo, array $gallery = array(), mixed $pack = null ): int {
+		$product = new WC_Product_Simple();
+		$product->set_name( 'Wheels ' . wp_generate_password( 4, false ) );
+		$product->set_image_id( $photo );
+		$product->set_gallery_image_ids( $gallery );
+		if ( null !== $pack ) {
+			$product->update_meta_data( WheelPacks::META, $pack );
+		}
+		return $product->save();
+	}
+
+	/**
+	 * The faces' treads, in order, each named for the drawn colour it is nearest: WordPress's resized file shifts a
+	 * channel by a step or two.
+	 *
+	 * @param list<array{url: string, x: int, y: int, w: int, h: int, tread: string}> $faces The faces.
+	 * @return list<string>
+	 */
+	private static function treads( array $faces ): array {
+		$named = array(
+			'red'    => self::RED,
+			'blue'   => self::BLUE,
+			'green'  => self::GREEN,
+			'yellow' => self::YELLOW,
+		);
+		$treads = array();
+		foreach ( $faces as $face ) {
+			$rgb      = array_map( 'hexdec', str_split( substr( $face['tread'], 1 ), 2 ) );
+			$far      = array_map( static fn( array $drawn ): int => (int) array_sum( array_map( static fn( int|float $a, int $b ): int => abs( (int) $a - $b ), $rgb, $drawn ) ), $named );
+			$treads[] = (string) array_search( min( $far ), $far, true );
+			self::assertLessThan( 40, min( $far ), $face['tread'] . ' is near a drawn colour' );
+		}
+		return $treads;
+	}
+
+	public function test_the_container_reads_the_packs_with_the_adapter(): void {
+		self::assertInstanceOf( WpWheelPacks::class, $this->service( WheelPacks::class ) );
+	}
+
+	public function test_a_pack_takes_its_listed_wheels_faces_and_two_kinds_take_turns(): void {
+		$red   = self::wheels( self::photo( array( self::RED ) ) );
+		$blue  = self::wheels( self::photo( array( self::BLUE ) ) );
+		$green = self::wheels( self::photo( array( self::GREEN ) ) );
+		$gold  = self::wheels( self::photo( array( self::YELLOW ) ) );
+		$packs = $this->service( WheelPacks::class );
+		$pack  = self::wheels( self::photo( array( self::RED ) ), array(), array( 'wheels' => array( $red, $blue, $green, $gold ), 'mixed' => true ) );
+		$faces = $packs->faces( $pack );
+		self::assertSame( array( 'red', 'blue', 'green', 'yellow' ), self::treads( $faces ) );
+		self::assertSame( wp_get_attachment_image_url( (int) get_post_thumbnail_id( $blue ), 'medium_large' ), $faces[1]['url'], 'each its own photo' );
+		self::assertSame( $faces[1]['w'], $faces[1]['h'], 'a single wheel\'s box is square' );
+		self::assertSame( array( 'red', 'blue', 'red', 'blue' ), self::treads( $packs->faces( self::wheels( 0, array(), array( 'wheels' => array( $red, (string) $blue, 'x', -3 ), 'mixed' => false ) ) ) ), 'two kinds take turns; what is no wheel is passed over' );
+	}
+
+	public function test_a_mixed_pack_takes_its_gallery_and_a_grid_photo_is_split(): void {
+		$packs   = $this->service( WheelPacks::class );
+		$gallery = array( self::photo( array( self::BLUE ) ), self::photo( array( self::YELLOW ) ), self::photo( array( self::RED ) ), self::photo( array( self::GREEN ) ) );
+		self::assertSame( array( 'blue', 'yellow', 'red', 'green' ), self::treads( $packs->faces( self::wheels( 0, $gallery, array( 'wheels' => array(), 'mixed' => true ) ) ) ) );
+		self::assertSame( array(), $packs->faces( self::wheels( 0, $gallery, array( 'wheels' => array(), 'mixed' => false ) ) ), 'not ticked as mixed: its gallery is other photos' );
+
+		$square = self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 );
+		$split  = $packs->faces( self::wheels( $square, array(), array( 'wheels' => array(), 'mixed' => true ) ) );
+		self::assertSame( array( 'red', 'blue', 'green', 'yellow' ), self::treads( $split ) );
+		self::assertSame( array_fill( 0, 4, wp_get_attachment_image_url( $square, 'medium_large' ) ), array_column( $split, 'url' ), 'one photo, four boxes' );
+		self::assertLessThan( 5000, $split[0]['w'], 'a quarter of the photo' );
+		self::assertGreaterThanOrEqual( 5000, $split[3]['x'] );
+		$row = $packs->faces( self::wheels( self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 4, 1 ), array(), array( 'wheels' => array(), 'mixed' => false ) ) );
+		self::assertSame( array( 'red', 'blue', 'green', 'yellow' ), self::treads( $row ), 'a row of four' );
+	}
+
+	public function test_a_wheel_with_no_pack_or_a_pack_nothing_reads_gives_none_and_the_split_is_kept(): void {
+		$packs = $this->service( WheelPacks::class );
+		$one   = self::photo( array( self::RED ) );
+		self::assertSame( array(), $packs->faces( self::wheels( $one ) ), 'no pack meta' );
+		self::assertSame( array(), $packs->faces( self::wheels( $one, array(), 'not a pack' ) ), 'meta that is no pack' );
+		self::assertSame( array(), $packs->faces( self::wheels( 0, array(), array( 'mixed' => true ) ) ), 'nothing to read' );
+		self::assertSame( array(), $packs->faces( 999999 ), 'no product' );
+		self::assertSame( array(), ( new WpWheelPacks( $this->service( \CreativeBranding\SkateboardBuilder\Port\WheelFaces::class ), new \CreativeBranding\SkateboardBuilder\Adapter\PhotoFaces(), array(), 100 ) )->faces( self::wheels( self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 ), array(), array( 'wheels' => array() ) ) ), 'over the cap, not decoded' );
+
+		$square = self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 );
+		$pack   = self::wheels( $square, array(), array( 'wheels' => array() ) );
+		self::assertCount( 4, $packs->faces( $pack ) );
+		$reader = new WpWheelPacks( $this->service( \CreativeBranding\SkateboardBuilder\Port\WheelFaces::class ), new \CreativeBranding\SkateboardBuilder\Adapter\PhotoFaces(), array() );
+		self::assertCount( 4, $reader->faces( $pack ), 'kept: no library is needed to answer again' );
+		self::assertSame( array(), $reader->faces( self::wheels( self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 ), array(), array( 'wheels' => array() ) ) ), 'a new photo with no library: none' );
+	}
+}

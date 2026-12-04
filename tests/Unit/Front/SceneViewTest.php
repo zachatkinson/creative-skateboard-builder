@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePartColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelPacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
@@ -313,6 +314,51 @@ final class SceneViewTest extends TestCase {
 		self::assertSame( array( null, null ), array( $none['trucks']['finish'], $none['trucks']['color'] ), 'no reader' );
 		self::assertSame( array( 'part' => 501, 'color' => null, 'finish' => null ), $none['bearings'] );
 		self::assertSame( PartColour::RAW, $none['trucks']['baseplate']['color'] );
+	}
+
+	// L3-5 (m18-notes, 3D realism 4; D-1954): a pack of four wheels gives each wheel its own face, in the scene's
+	// places' order; a wheel that is no pack gives none and keeps its one face. The faces are held back with the photo
+	// where `cbuild_composed_layer` holds the picture back, and a texture a plugin gives clears them as it clears the face.
+	public function test_a_wheel_packs_four_faces_go_on_the_scene_and_are_held_back_with_its_picture(): void {
+		$four         = array(
+			array( 'url' => 'https://example.com/orange.jpg', 'x' => 625, 'y' => 625, 'w' => 8750, 'h' => 8750, 'tread' => '#f08a24' ),
+			array( 'url' => 'https://example.com/purple.jpg', 'x' => 600, 'y' => 610, 'w' => 8800, 'h' => 8800, 'tread' => '#7a3cc8' ),
+			array( 'url' => 'https://example.com/blue.jpg', 'x' => 625, 'y' => 625, 'w' => 8750, 'h' => 8750, 'tread' => '#1e50c8' ),
+			array( 'url' => 'https://example.com/grey.jpg', 'x' => 625, 'y' => 625, 'w' => 8750, 'h' => 8750, 'tread' => '#8a8a8a' ),
+		);
+		$packs        = new FakeWheelPacks();
+		$packs->faces = array( 302 => $four );
+		$view         = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withPacks( $packs );
+		$state        = $this->state( array( 'schema_version' => 1, 'view_3d' => true ) );
+		$scene        = $view->of( $state );
+		self::assertIsArray( $scene );
+		self::assertSame( $four, $scene['wheels']['faces'] );
+		self::assertNull( $scene['wheels']['face'], 'no single face without a reader' );
+		self::assertSame( array( 302 ), $packs->asked );
+
+		$packs->faces = array();
+		self::assertSame( array(), $view->of( $state )['wheels']['faces'] ?? null, 'no pack: none' );
+
+		$packs->faces          = array( 302 => $four );
+		$this->layers->answers = array( 302 => array( '3d' => 'blurred' ) );
+		self::assertSame( array(), $view->of( $state )['wheels']['faces'] ?? null, 'held back with the layer' );
+		self::assertSame( array( 302, 302 ), $packs->asked, 'and not read' );
+
+		$this->layers->answers                          = array();
+		$GLOBALS['cbuild_test_filters']['cbuild_scene'] = static function ( array $scene ): array {
+			$scene['wheels']['texture'] = 'https://example.com/urethane.webp';
+			return $scene;
+		};
+		self::assertSame( array(), $view->of( $state )['wheels']['faces'] ?? null, "the plugin's texture is drawn, not the pack's photos" );
+
+		$GLOBALS['cbuild_test_filters']['cbuild_scene'] = static function ( array $scene ): array {
+			$scene['wheels']['texture'] = 'https://example.com/urethane.webp';
+			$scene['wheels']['faces']   = array( array( 'url' => 'https://example.com/theirs.jpg', 'x' => 0, 'y' => 0, 'w' => 10000, 'h' => 10000, 'tread' => '#000000' ) );
+			return $scene;
+		};
+		self::assertSame( 'https://example.com/theirs.jpg', $view->of( $state )['wheels']['faces'][0]['url'] ?? null, 'faces the plugin gives itself are kept' );
+		unset( $GLOBALS['cbuild_test_filters']['cbuild_scene'] );
+		self::assertSame( array(), $this->scene( $state )['wheels']['faces'], 'no packs reader: none' );
 	}
 
 	public function test_a_scene_with_no_faces_given_has_none(): void {

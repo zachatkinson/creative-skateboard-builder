@@ -33,7 +33,7 @@ final class SceneContractTest extends TestCase {
 		self::assertSame( array( 'part' => 144, 'axle' => 209550, 'baseplate' => array( 'length' => 76200, 'width' => 63500, 'color' => null ), 'color' => null, 'finish' => null ), $scene['trucks'] );
 		self::assertSame( $bolts + array( 'color' => null, 'finish' => null ), $scene['bolts'] );
 		self::assertSame( array( 'part' => 501, 'color' => null, 'finish' => null ), $scene['bearings'] );
-		self::assertSame( array( 'part' => 302, 'diameter' => 54000, 'width' => 32000, 'contact' => 20000, 'texture' => null, 'color' => null, 'places' => array( array( 1, 2, 3 ) ) ), $scene['wheels'] );
+		self::assertSame( array( 'part' => 302, 'diameter' => 54000, 'width' => 32000, 'contact' => 20000, 'texture' => null, 'color' => null, 'places' => array( array( 1, 2, 3 ) ), 'faces' => array() ), $scene['wheels'], 'a pack\'s faces, from 1.8.0 (L3-5, D-1954): none' );
 		self::assertSame( array( 'part' => 606, 'texture' => null ), $scene['grip'] );
 		self::assertNull( $scene['risers'] );
 		$none = SceneContract::of( new SceneShape( array(), $deck, null, null, null, null, null ) );

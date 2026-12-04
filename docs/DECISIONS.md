@@ -484,6 +484,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup](#d-1385--the-3d-stages-pieces-share-one-callback-base-one-progress-and-one-window-lookup--2026-12-02)
 - [D-1480 · My builds and the share card ask for a build's picture through wanted()](#d-1480--my-builds-and-the-share-card-ask-for-a-builds-picture-through-wanted--2026-12-03)
 - [D-1953 · The hanger, bearings and bolts take the colour their photos show, named raw, black, gold or a colour · 2026-12-04](#d-1953--the-hanger-bearings-and-bolts-take-the-colour-their-photos-show-named-raw-black-gold-or-a-colour--2026-12-04)
+- [D-1954 · A wheel pack's four faces come from its listed wheels, its gallery or its photo split, in that order · 2026-12-04](#d-1954--a-wheel-packs-four-faces-come-from-its-listed-wheels-its-gallery-or-its-photo-split-in-that-order--2026-12-04)
 
 ### Cart, checkout and orders
 
@@ -17007,5 +17008,20 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 - **Not in this:** the bushings' colour from a `bushing_colour` spec. Adding a case to `SpecKey`, which 1.7.0 loads before the update swaps the files, is a constant new on a previous release's class: PreviousMembersTest and PreviousReachesTest (D-1351, D-1612) refuse it whichever way it is reached, and the brief stops a lane short of changing those tests. Left to Zach, with the scene ready to carry it.
 
 **Tests.** Red: `PartColourTest`, "Class `PartColour` not found" (PartColourTest.php:102); `SceneViewTest::test_the_hanger_bearings_and_bolts_take_their_photos_colours_and_the_baseplate_is_raw`, "Call to undefined method SceneView::withColours()" (SceneViewTest.php:295). `PartColoursTest` draws the photos in wp-env: raw, black, gold and blue trucks, JPEG and PNG.
+
+**Status:** Accepted.
+
+### D-1954 · A wheel pack's four faces come from its listed wheels, its gallery or its photo split, in that order · 2026-12-04
+
+**Context.** M18's realism notes, item 4 (Zach, 2 Dec): a pack of four wheels stays one product, one SKU, price and stock, while its wheels may differ. The demo's three packs: Gel Party and Dark Party, whose four wheels are each sold on their own too, and Partners in Crime, whose four wheels are four gallery photos. Each pack's own photo is a fanned stack, which no split reads. Lane 2 writes `_cbuild_pack` (`array{wheels: list<int>, mixed: bool}`, L2-3, D-1901 to D-1903); this lane reads it for the 3D view. Plan item L3-5.
+
+**Decision.**
+
+- **The order, in the domain** (`Domain\Scene\PackFaces`): the listed wheels, each its own featured photo's face; where the pack is ticked as mixed and has four gallery photos or more, its first four; its featured photo, split; none, and the wheels take the pack's own face as before. A source that gives some faces and not all is passed over whole, so no wheel is drawn plain beside three with faces. Fewer than four listed wheels take turns (two kinds put one of each on each truck, the way a shop pairs them), more than four are cut to four, and the gallery is read only for a pack ticked as mixed, since any other product's gallery is other views of the same wheels.
+- **The split** (`Domain\Scene\GridSplit`): a photo square within 3 % (as `WheelFace` holds a single wheel's) is read two by two, one four times as wide as it is high within 3 % as a row of four, each cell at 64 samples as a single wheel's photo is, and every cell must give a face. Its boxes are in ten-thousandths of the whole photo's width and height, so `w` and `h` differ for a row.
+- **The reading** (`Port\WheelPacks`, `Adapter\WpWheelPacks`): the product's meta through WooCommerce's CRUD, its gallery's IDs, and the listed wheels through the `WheelFaces` port, read only when the domain asks. A gallery photo is read as a featured one is, by `Adapter\PhotoFaces`, split from `WpWheelFaces` (whose `of()` now delegates to it, unchanged: the same transients and the same cap), so no method is new on a class 1.7.0 shipped (D-1352). The split's answer is kept 30 days by the photo's ID, file and the file's time, as a wheel's face is. `_cbuild_pack` is named once, `Port\WheelPacks::META`, and lane 2's code reads that constant.
+- **The contract:** `wheels.faces`, a list of four `{url, x, y, w, h, tread}` in the scene's `places` order (front left, front right, back left, back right), empty where the wheels are no pack. It is held back with the photo where `cbuild_composed_layer` holds the wheels' picture back, and cleared, as `face` is, where `cbuild_scene` changes the wheels' texture and leaves the faces as the domain read them (D-806). The 3D view's drawing of four faces is lane 1's. `schema/state.json`'s description of `faces` goes to the landing as a patch, with D-1953's.
+
+**Tests.** Red: `PackFacesTest` and `GridSplitTest`, "Class `GridSplit` not found" (GridSplitTest.php:50, :63); `SceneViewTest::test_a_wheel_packs_four_faces_go_on_the_scene_and_are_held_back_with_its_picture`, "Call to undefined method SceneView::withPacks()" (SceneViewTest.php:331). `WheelPacksTest` draws the packs in wp-env: listed singles, two kinds taking turns, a mixed gallery, a square and a row split, and none for a wheel with no pack. Infection kills every mutant of the two domain classes. Deliberate break: reading the gallery whether or not the pack is ticked failed "not ticked as mixed: its gallery is other photos".
 
 **Status:** Accepted.

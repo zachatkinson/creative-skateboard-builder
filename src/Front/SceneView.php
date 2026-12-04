@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneTextures;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartColours;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
@@ -80,6 +81,26 @@ final class SceneView {
 	}
 
 	/**
+	 * A wheel pack's four faces (L3-5). Without them a pack's wheels take its own face.
+	 *
+	 * @var WheelPacks|null
+	 */
+	private ?WheelPacks $packs = null;
+
+	/**
+	 * This view, with a wheel pack's four faces, one a wheel (L3-5, D-1954).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelPacks $packs The packs' faces.
+	 */
+	public function withPacks( WheelPacks $packs ): self {
+		$view        = clone $this;
+		$view->packs = $packs;
+		return $view;
+	}
+
+	/**
 	 * This view, with the wheels' faces read from their photos.
 	 *
 	 * @since 1.5.0
@@ -114,7 +135,7 @@ final class SceneView {
 			return null;
 		}
 		$art   = $this->artwork->of( Layout::of( $picks, $state->kit->picture ), $counted );
-		$scene = ( new SceneTextures( $this->layers, $this->faces, $art, $state->id, $this->colours ) )->onto( SceneContract::of( $shape ), $counted );
+		$scene = ( new SceneTextures( $this->layers, $this->faces, $art, $state->id, $this->colours, $this->packs ) )->onto( SceneContract::of( $shape ), $counted );
 		/**
 		 * Filters the 3D view's scene of a build: every part's size and place, in whole micrometres from the trucks'
 		 * midpoint on the deck's top face, and its textures. It answers after the domain, so a plugin may change a
@@ -141,8 +162,10 @@ final class SceneView {
 	private static function theirTexture( array $ours, array $theirs ): array {
 		$before = is_array( $ours['wheels'] ?? null ) ? $ours['wheels'] : array();
 		$after  = $theirs['wheels'] ?? null;
-		if ( is_array( $after ) && ( $after['face'] ?? null ) === ( $before['face'] ?? null ) && ( $after['texture'] ?? null ) !== ( $before['texture'] ?? null ) ) {
+		if ( is_array( $after ) && ( $after['face'] ?? null ) === ( $before['face'] ?? null ) && ( $after['faces'] ?? null ) === ( $before['faces'] ?? null ) && ( $after['texture'] ?? null ) !== ( $before['texture'] ?? null ) ) {
+			// A pack's faces too, from 1.8.0 (D-1954), as its one face.
 			$after['face']    = null;
+			$after['faces']   = array();
 			$theirs['wheels'] = $after;
 		}
 		return $theirs;
