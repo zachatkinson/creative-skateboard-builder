@@ -797,6 +797,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1835 · The handback fails on an untracked file left under tests/ · 2026-12-04](#d-1835--the-handback-fails-on-an-untracked-file-left-under-tests--2026-12-04)
 - [D-1836 · The landing tree runs the handback against origin/main, through focused.sh --landing · 2026-12-04](#d-1836--the-landing-tree-runs-the-handback-against-originmain-through-focusedsh---landing--2026-12-04)
 - [D-1837 · The handback's i18n check reads the POT and compiled files made in the tree, as the landing makes them · 2026-12-04](#d-1837--the-handbacks-i18n-check-reads-the-pot-and-compiled-files-made-in-the-tree-as-the-landing-makes-them--2026-12-04)
+- [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
 
 ### Releases and the repository
 
@@ -17091,3 +17092,15 @@ The handback's i18n step now runs `composer i18n:pot`, `i18n:po` and `i18n:compi
 **Checks.** On lane 3 the lifecycle passes: `11|3|4|2|1` after the install, `none|0|0|0|1` after each uninstall. The deliberate break, an uninstaller that clears only the main group, fails it: "the site is not clean before the install: none|0|0|1|1". Step 1 uninstalls the checkout's copy with the same code and leaves the purge behind.
 
 **Sources.** #234; `src/Install/QueueGroups.php:34`; `src/Install/Uninstaller.php:192`, `:216`.
+
+### D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04
+
+**Context.** #235: in a loaded landing tree, `tools/verify-selftest.sh` failed its two B1 cases only, "--full with the sites down fails" and "both sites down skip their steps". Run alone it passed.
+
+**Cause.** The cases expect no site on :9995 and :9996, and the next case serves :9995 with Python's file server. The ports were fixed. A self-test running in another tree at the same moment, as `composer check` does in every lane, can have its own :9995 up while this run expects it down. Nothing listens afterwards, as the issue saw, because each run stops its server. Load only widens the window.
+
+**Red run.** With a server on :9995 for the whole run, the self-test fails exactly those two cases: "FAILED: --full with the sites down fails, naming them (B1)" and "FAILED: before a commit, both sites down skip their steps, saying so".
+
+**Fix.** Each run chooses its four pairs of stand-in ports at random from 20000 to 59999. A pair is taken only where both ports bind on 127.0.0.1. The expected messages name the chosen ports. With :9995 taken, all 40 cases pass. The lock case's :9990 stays, as its lock lives in the run's own `TMPDIR`.
+
+**Sources.** #235; `tools/verify-selftest.sh` B1 and B5 (D-1522), S5 (D-1536).

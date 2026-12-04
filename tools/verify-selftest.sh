@@ -59,6 +59,30 @@ cleanup() {
 	rm -rf "$work"
 }
 trap cleanup EXIT
+# The stand-in sites' ports, chosen free for this run: two ports a pair, each pair's second the integration site's. A
+# self-test in another tree, run beside this one, serves its own pair, so fixed ports let its site answer where this
+# run's must be down (#235, D-1959).
+free_pairs() { # <how many>
+	python3 - "$1" <<'PY'
+import random, socket, sys
+taken = set()
+while len(taken) < 2 * int(sys.argv[1]):
+	port = random.randrange(20000, 60000, 2)
+	if port in taken:
+		continue
+	free = True
+	for one in (port, port + 1):
+		with socket.socket() as probe:
+			try:
+				probe.bind(("127.0.0.1", one))
+			except OSError:
+				free = False
+	if free:
+		taken.update((port, port + 1))
+		print(port)
+PY
+}
+read -r up_port down_port half_port side_port <<< "$(free_pairs 4 | tr '\n' ' ')"
 mkdir "$work/cbuild-verify-9990.lock"
 echo "$holder" > "$work/cbuild-verify-9990.lock/pid"
 set +e
@@ -94,11 +118,11 @@ git -C "$a" -c user.name=selftest -c user.email=selftest@example.com commit -q -
 git worktree add -q --detach "$b" "$(git -C "$a" rev-parse HEAD)"
 echo ' ' >> "$b/README.md"
 set +e
-( cd "$a" && TMPDIR="$work" CBUILD_PORT=9991 bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-b.log" 2>&1
+( cd "$a" && TMPDIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-b.log" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 split_b=$?
 echo ' ' >> "$a/README.md"
-( cd "$a" && TMPDIR="$work" CBUILD_PORT=9991 bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-a.log" 2>&1
+( cd "$a" && TMPDIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-a.log" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 split_a=$?
 ( cd "$a" && bash tools/verify.sh --full --split 2 ) > /dev/null 2>&1
@@ -131,7 +155,7 @@ stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
 	local dir="$1" log="$2"
 	shift 2
 	set +e
-	( cd "$dir" && TMPDIR="$work" CBUILD_PORT="${stub_port:-9993}" CBUILD_TESTS_PORT="$(( ${stub_port:-9993} + 1 ))" bash tools/verify.sh "$@" ) > "$log" 2>&1
+	( cd "$dir" && TMPDIR="$work" CBUILD_PORT="${stub_port:-$up_port}" CBUILD_TESTS_PORT="$(( ${stub_port:-$up_port} + 1 ))" bash tools/verify.sh "$@" ) > "$log" 2>&1
 	echo $?
 	set -e
 }
@@ -162,8 +186,8 @@ check "a gate's failure keeps no browser traces (F5)" '[ "$gate" = 1 ] && [ "$ke
 # F4 (D-1521): a failing focused browser step keeps its traces, as the whole step does.
 stub_tree "$work/e"
 printf '%s\n' '#!/usr/bin/env bash' 'mkdir -p test-results/new && echo new > test-results/new/trace.zip' 'echo "1 failed"' 'exit 1' > "$work/e/tools/focused.sh"
-serve 9993
-serve 9994
+serve "$up_port"
+serve "$(( up_port + 1 ))"
 # shellcheck disable=SC2034 # read by check's eval.
 focused="$(stub_run "$work/e" "$work/focused-fail.log")"
 # shellcheck disable=SC2034 # read by check's eval.
@@ -176,22 +200,22 @@ check "a failing focused browser step keeps its traces (F4)" '[ "$focused" = 1 ]
 stub_tree "$work/f"
 export CBUILD_STUB_LOG="$work/stub.log"
 # shellcheck disable=SC2034 # read by check's eval.
-full_down="$(stub_port=9995 stub_run "$work/f" "$work/full-down.log" --full)"
-check "--full with the sites down fails, naming them (B1)" '[ "$full_down" = 1 ] && grep -q "^FAILED: --full runs on the lane.s two sites, and the browser site on :9995 and the integration site on :9996 is down" "$work/full-down.log"'
+full_down="$(stub_port="$down_port" stub_run "$work/f" "$work/full-down.log" --full)"
+check "--full with the sites down fails, naming them (B1)" '[ "$full_down" = 1 ] && grep -q "^FAILED: --full runs on the lane.s two sites, and the browser site on :$down_port and the integration site on :$(( down_port + 1 )) is down" "$work/full-down.log"'
 # shellcheck disable=SC2034 # read by check's eval.
-both_down="$(stub_port=9995 stub_run "$work/f" "$work/both-down.log")"
-check "before a commit, both sites down skip their steps, saying so" '[ "$both_down" = 0 ] && grep -q "^VERIFIED, but wp-env is down on :9995 and :9996" "$work/both-down.log"'
-serve 9995
+both_down="$(stub_port="$down_port" stub_run "$work/f" "$work/both-down.log")"
+check "before a commit, both sites down skip their steps, saying so" '[ "$both_down" = 0 ] && grep -q "^VERIFIED, but wp-env is down on :$down_port and :$(( down_port + 1 ))" "$work/both-down.log"'
+serve "$down_port"
 # shellcheck disable=SC2034 # read by check's eval.
-one_down="$(stub_port=9995 stub_run "$work/f" "$work/one-down.log")"
-check "before a commit, one site down fails, naming it" '[ "$one_down" = 1 ] && grep -q "^FAILED: the integration site on :9996 is down" "$work/one-down.log"'
+one_down="$(stub_port="$down_port" stub_run "$work/f" "$work/one-down.log")"
+check "before a commit, one site down fails, naming it" '[ "$one_down" = 1 ] && grep -q "^FAILED: the integration site on :$(( down_port + 1 )) is down" "$work/one-down.log"'
 # B5 (D-1522): the half cleans and starts its sites before its browsers. Its sites never answer here, so it stops
 # there, naming them.
 : > "$CBUILD_STUB_LOG"
 # shellcheck disable=SC2034 # read by check's eval.
-half="$(stub_port=9997 stub_run "$work/f" "$work/half.log" --half chromium-phone)"
+half="$(stub_port="$half_port" stub_run "$work/f" "$work/half.log" --half chromium-phone)"
 git worktree remove --force "$work/f"
-check "--half builds, cleans and starts its sites, then checks them (B5)" '[ "$half" = 1 ] && [ "$(tr "\n" " " < "$CBUILD_STUB_LOG")" = "build env:clean env:start " ] && grep -q "^FAILED: the browser site on :9997 and the integration site on :9998 is down after its start" "$work/half.log"'
+check "--half builds, cleans and starts its sites, then checks them (B5)" '[ "$half" = 1 ] && [ "$(tr "\n" " " < "$CBUILD_STUB_LOG")" = "build env:clean env:start " ] && grep -q "^FAILED: the browser site on :$half_port and the integration site on :$(( half_port + 1 )) is down after its start" "$work/half.log"'
 unset CBUILD_STUB_LOG
 
 # B6 (D-1525): a bare run on a lane's ports takes that lane's lock, so it refuses while another command holds the lane,
@@ -215,11 +239,11 @@ stub_tree "$work/s5"
 jq '.scripts.lint = "for i in $(seq 1 100); do [ -f tmp/js-started ] && exit 0; sleep 0.1; done; echo the lint ran alone >&2; exit 1"' "$work/s5/composer.json" > "$work/s5/c.json" && mv "$work/s5/c.json" "$work/s5/composer.json"
 jq '.scripts.types = "touch tmp/js-started"' "$work/s5/package.json" > "$work/s5/p.json" && mv "$work/s5/p.json" "$work/s5/package.json"
 # shellcheck disable=SC2034 # read by check's eval.
-side="$(stub_port=9991 stub_run "$work/s5" "$work/side.log")"
+side="$(stub_port="$side_port" stub_run "$work/s5" "$work/side.log")"
 check "the static steps' two groups run side by side (S5)" '[ "$side" = 0 ] && grep -q "^VERIFIED, but wp-env is down" "$work/side.log"'
 jq '.scripts.check = "printf \"the js: check found a fault\\n\" >&2; exit 1"' "$work/s5/package.json" > "$work/s5/p.json" && mv "$work/s5/p.json" "$work/s5/package.json"
 # shellcheck disable=SC2034 # read by check's eval.
-js_fail="$(stub_port=9991 stub_run "$work/s5" "$work/js-fail.log")"
+js_fail="$(stub_port="$side_port" stub_run "$work/s5" "$work/js-fail.log")"
 check "and a failure in the JavaScript group fails the run with its own reason (S5)" '[ "$js_fail" = 1 ] && grep -q "the js: check found a fault" "$work/js-fail.log" && grep -q "^FAILED: npm run check" "$work/js-fail.log" && ! grep -q "^VERIFIED" "$work/js-fail.log"'
 git worktree remove --force "$work/s5"
 
