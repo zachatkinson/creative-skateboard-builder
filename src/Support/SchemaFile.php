@@ -31,7 +31,12 @@ final class SchemaFile {
 	 * @return array<mixed>|null
 	 */
 	public static function read( string $file ): ?array {
-		$schema = wp_json_file_decode( CBUILD_PATH . 'schema/' . $file, array( 'associative' => true ) );
+		$path = CBUILD_PATH . 'schema/' . $file;
+		// WordPress warns of a file that is not there; a missing schema is said as none, and its reader refuses.
+		if ( ! is_readable( $path ) ) {
+			return null;
+		}
+		$schema = wp_json_file_decode( $path, array( 'associative' => true ) );
 		return is_array( $schema ) ? $schema : null;
 	}
 }
