@@ -176,6 +176,12 @@ final class ThreeViewTest extends IntegrationTestCase {
 		}
 	}
 
+	// F6 (#216): an address reads left to right, so the QR dialog's link field shows its start in a right-to-left page.
+	public function test_the_qr_dialogs_link_reads_left_to_right_in_any_language(): void {
+		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );
+		self::assertMatchesRegularExpression( '~<input class="cbuild-3d__qr-link" id="cbuild-3d-qr-link" type="url" dir="ltr" readonly~', $html );
+	}
+
 	// Board view (1.5.0, #156, D-690): each view in the server's view and its templates. The 3D view is offered for the
 	// 3D view and both; only the 3D view opens first, with no View in 3D, its stage laid out from the first paint and
 	// gone only where the view has fallen back, and its picture marked so the stylesheet lays it out for the view.

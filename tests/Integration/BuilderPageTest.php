@@ -656,6 +656,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertNotNull( $link );
 		self::assertTrue( $link->hasAttribute( 'readonly' ) );
 		self::assertSame( 'url', $link->getAttribute( 'type' ) );
+		self::assertSame( 'ltr', $link->getAttribute( 'dir' ), 'An address reads left to right, so a right-to-left page shows its start (F6, #216).' );
 		$url = wp_interactivity_state( BuilderPage::STORE )['view']['review']['link'];
 		self::assertStringContainsString( 'cbuild%5Bstep%5D=review', $url );
 		self::assertSame( $url, $link->getAttribute( 'value' ), 'The review\'s shared link (D-157).' );

@@ -41,7 +41,7 @@ if ( true !== ( $shown['view']['three']['ar'] ?? false ) ) {
 		<img class="cbuild-3d__qr-code" alt="<?php esc_attr_e( 'A QR code for this build\'s link', 'creative-skateboard-builder' ); ?>" width="200" height="200" hidden data-wp-bind--hidden="!state.ar.qr" data-wp-bind--src="state.ar.qr">
 		<p class="cbuild-3d__qr-share">
 			<label for="cbuild-3d-qr-link"><?php esc_html_e( 'Link to this build', 'creative-skateboard-builder' ); ?></label>
-			<input class="cbuild-3d__qr-link" id="cbuild-3d-qr-link" type="url" readonly data-wp-bind--value="state.ar.link">
+			<input class="cbuild-3d__qr-link" id="cbuild-3d-qr-link" type="url" dir="ltr" readonly data-wp-bind--value="state.ar.link">
 			<button class="cbuild-button" type="button" data-wp-on--click="actions.arCopy"><?php esc_html_e( 'Copy link', 'creative-skateboard-builder' ); ?></button>
 		</p>
 		<?php // The dialog's own status: a modal dialog makes the builder's status, outside it, inert (D-1073). ?>

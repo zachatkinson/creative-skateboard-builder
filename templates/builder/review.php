@@ -65,7 +65,7 @@ defined( 'ABSPATH' ) || exit;
 	<?php // From 1.5.0 the kit may leave the build's link out (the options audit's S2, D-650). ?>
 	<div class="cbuild-share" data-wp-bind--hidden="!state.view.review.shares">
 		<label class="cbuild-share__label" for="cbuild-share-link" data-wp-text="state.view.review.share"></label>
-		<input class="cbuild-share__link" id="cbuild-share-link" type="url" readonly data-wp-bind--value="state.view.review.link">
+		<input class="cbuild-share__link" id="cbuild-share-link" type="url" dir="ltr" readonly data-wp-bind--value="state.view.review.link">
 		<button class="cbuild-button cbuild-share__copy" type="button" data-wp-bind--hidden="!state.canCopy" data-wp-on--click="actions.copy" data-wp-text="state.view.review.copy"></button>
 	</div>
 	<?php // Save build (D-217): a form to My builds for a signed-in customer, with no script of its own; a link to sign in, which comes back here, for anyone else. From 1.5.0 the kit may leave both out (S1, D-650). ?>
