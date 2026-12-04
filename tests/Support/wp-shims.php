@@ -193,6 +193,23 @@ if ( ! function_exists( 'wp_get_attachment_metadata' ) ) {
 		return $GLOBALS['cbuild_test_attachment_meta'][ $attachment ] ?? false;
 	}
 }
+// The actions added, by hook, for Adapter\KeptPartFacts' one shutdown settle: a test reads and clears them.
+if ( ! function_exists( 'add_action' ) ) {
+	function add_action( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+		$GLOBALS['cbuild_test_actions'][ $hook_name ][] = array( $callback, $priority );
+		return true;
+	}
+}
+if ( ! function_exists( 'has_action' ) ) {
+	function has_action( string $hook_name, callable|false $callback = false ): bool|int {
+		foreach ( $GLOBALS['cbuild_test_actions'][ $hook_name ] ?? array() as [ $added, $priority ] ) {
+			if ( false === $callback || $added === $callback ) {
+				return false === $callback ? true : $priority;
+			}
+		}
+		return false;
+	}
+}
 if ( ! function_exists( 'wp_getimagesize' ) ) {
 	function wp_getimagesize( string $filename, ?array &$image_info = null ) {
 		return $GLOBALS['cbuild_test_image_sizes'][ $filename ] ?? false;
