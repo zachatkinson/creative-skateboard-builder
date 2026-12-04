@@ -1245,6 +1245,27 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( $sizes, array( $reviewed( false ), $reviewed( true ) ), 'the review, 4 wheels or 16' );
 		$wheels( 45 );
 		self::assertSame( $sizes, array( $reviewed( false ), $reviewed( true ) ), 'the review, 4 wheels or 46' );
+		if ( ! $three ) {
+			return;
+		}
+		// The release audit's PERF-6 (D-1778): the wheels picked with a photo of their face, as a shop's are. The
+		// scene's face is read from the photo: warm, that costs the answer nothing; cold, one query for the face kept for
+		// the photo, where its post, its meta and the reading were three; none with an object cache.
+		$photo   = LayerFiles::wheel();
+		$product = wc_get_product( $whole['picks']['wheels'] );
+		$product->set_image_id( $photo );
+		$product->save();
+		$settled();
+		self::assertNotNull( $this->answer( $review )['view']['scene']['wheels']['face'] ?? null, 'the wheels\' face is drawn from their photo' );
+		$without = array( $reviewed( false ), $reviewed( true ) );
+		$product = wc_get_product( $whole['picks']['wheels'] );
+		$product->set_image_id( 0 );
+		$product->save();
+		$settled();
+		self::assertNull( $this->answer( $review )['view']['scene']['wheels']['face'] ?? null, 'no photo, no face' );
+		[ $warm, $cold ] = array( $reviewed( false ), $reviewed( true ) );
+		self::assertSame( $warm, $without[0], 'the face costs a warm review no query' );
+		self::assertSame( $cold + 1, $without[1], 'and a cold one the face kept for its photo alone' );
 	}
 
 	/**
