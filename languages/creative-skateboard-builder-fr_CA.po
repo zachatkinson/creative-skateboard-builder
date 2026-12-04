@@ -4284,6 +4284,14 @@ msgstr "Le montage n’a pas pu être enregistré pour le moment. Veuillez rées
 msgid "My builds"
 msgstr "Mes montages"
 
+#: src/Privacy/PrivacyHooks.php:151
+msgid "A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored."
+msgstr "Un montage enregistré que ce client a supprimé récemment reste dans sa session de boutique jusqu’à la fin de celle-ci. Il ne peut plus être restauré."
+
+#: src/Updates/Updater.php:234
+msgid "The Creative Skateboard Builder update did not match its published checksum, so it was not installed. Check for updates again, then update."
+msgstr "La mise à jour de Creative Skateboard Builder ne correspondait pas à sa somme de contrôle publiée, alors elle n’a pas été installée. Vérifiez de nouveau les mises à jour, puis mettez à jour."
+
 #. translators: %s: the province, state or country the build ships to.
 #: src/Front/ShippingWords.php:51
 #, php-format
