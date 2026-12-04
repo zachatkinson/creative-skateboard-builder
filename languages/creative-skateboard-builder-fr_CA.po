@@ -6501,3 +6501,19 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: templates/builder/three-ar.php:39
+msgid "Shows a code to open the builder on your phone."
+msgstr "Affiche un code pour ouvrir le configurateur sur votre téléphone."
+
+#: templates/builder/three-ar.php:44
+msgid "Scan with your phone to open the builder there, then build your board to see it at real size."
+msgstr "Balayez le code avec votre téléphone pour y ouvrir le configurateur, puis montez votre planche pour la voir en vraie grandeur."
+
+#: templates/builder/three-ar.php:45
+msgid "A QR code for the builder's link"
+msgstr "Un code QR pour le lien du configurateur"
+
+#: templates/builder/three-ar.php:47
+msgid "Link to the builder"
+msgstr "Lien vers le configurateur"
