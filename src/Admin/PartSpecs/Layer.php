@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {

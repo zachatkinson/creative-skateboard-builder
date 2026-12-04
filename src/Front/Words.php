@@ -17,14 +17,14 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
-use CreativeBranding\SkateboardBuilder\Front\Words\CardWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\GuideWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\SwapWords;
+use CreativeBranding\SkateboardBuilder\Words\CardWords;
+use CreativeBranding\SkateboardBuilder\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Words\GuideWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\NameWords;
+use CreativeBranding\SkateboardBuilder\Words\PriceWords;
+use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
+use CreativeBranding\SkateboardBuilder\Words\SwapWords;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A length, or a range of them, as a person reads it.
  *
- * The builder's other words are in `Front\Words\`, a piece a job (D-1145). Each method that moved keeps a delegate
+ * The builder's other words are in `Words\`, a piece a job (D-1145, D-2001). Each method that moved keeps a delegate
  * here, marked `@api`, which says nothing of its own: the previous release's container builds this class with every
  * method it had (D-208), and the plugin's own code calls the pieces, which `WordsDelegatesTest` holds (DIFF-4).
  *

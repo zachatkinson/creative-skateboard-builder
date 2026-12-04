@@ -1,6 +1,6 @@
 <?php
 /**
- * Why a build or a pick cannot go on, as a sentence (S3-8, D-1145).
+ * `Words\RefusalWords`, kept at its 1.7.0 name.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -11,98 +11,59 @@ namespace CreativeBranding\SkateboardBuilder\Front\Words;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
+use CreativeBranding\SkateboardBuilder\Words\RefusalWords as Moved;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Why a build or a pick cannot go on, as a sentence.
+ * `Words\RefusalWords` at the name 1.7.0 gave it.
  *
  * @since 1.7.0
+ *
+ * @deprecated 1.8.0 Use `Words\RefusalWords` (SPEC-12, D-2001). It stays, each method asking the moved class,
+ *             for 1.7.0's callers (`tests/Fixtures/previous-release/reaches.json`): a request that began on
+ *             1.7.0 can still reach it while the files are replaced (D-208). 1.9.0 removes it.
  */
 final class RefusalWords {
 
 	/**
-	 * Why the cart refuses a build for a reason that is not one of the build's own problems, as a sentence.
+	 * `Words\RefusalWords::refusal()`.
 	 *
 	 * @since 0.5.0
+	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
 	 *
 	 * @param CartRefusal $refusal The refusal.
 	 */
 	public static function refusal( CartRefusal $refusal ): string {
-		switch ( $refusal ) {
-			case CartRefusal::NoBuild:
-				return __( 'Choose the parts for this build first, then add it to the cart.', 'creative-skateboard-builder' );
-			case CartRefusal::KitNotFound:
-				return __( 'This build is no longer sold. Nothing was added to the cart.', 'creative-skateboard-builder' );
-			case CartRefusal::BuildRefused:
-				return __( 'This build cannot be sold as it is. Nothing was added to the cart.', 'creative-skateboard-builder' );
-			case CartRefusal::NoPrice:
-				return __( 'This build cannot be priced at the moment. Nothing was added to the cart.', 'creative-skateboard-builder' );
-			case CartRefusal::NotAdded:
-				return __( 'One of the parts could not be added, so nothing of the build was. Check the parts and add the build again.', 'creative-skateboard-builder' );
-			case CartRefusal::PartLocked:
-				return __( 'A part of a build comes in the quantity the build needs. Change the quantity of the build instead.', 'creative-skateboard-builder' );
-			case CartRefusal::BuildIncomplete:
-				return __( 'A build in your cart had lost one of its parts and was removed. Add the build again.', 'creative-skateboard-builder' );
-		}
+		return Moved::refusal( $refusal );
 	}
 
 	/**
-	 * What keeps a build from the cart, or a pick from being taken, as a sentence that ends with what to do (S11-8,
-	 * D-1793).
+	 * `Words\RefusalWords::problem()`.
 	 *
 	 * @since 0.4.0
+	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
 	 *
 	 * @param Problem $problem The problem.
 	 * @param string  $label   The slot's label, or its key as sent where the kit has no such slot.
 	 */
 	public static function problem( Problem $problem, string $label ): string {
-		switch ( $problem ) {
-			case Problem::SlotUnknown:
-				/* translators: %s: a slot's key, as the request sent it. */
-				return sprintf( __( 'This kit has no slot called "%s". Start the build again.', 'creative-skateboard-builder' ), $label );
-			case Problem::SlotEmpty:
-				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( '%s: nothing is chosen yet. Choose a part.', 'creative-skateboard-builder' ), $label );
-			case Problem::PartNotInSlot:
-				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( '%s: the part chosen is not one this kit offers here. Choose another part.', 'creative-skateboard-builder' ), $label );
-			case Problem::PartSoldOut:
-				/* translators: %s: a slot's label, such as Wheels. */
-				return sprintf( __( '%s: the part chosen is sold out. Choose another part.', 'creative-skateboard-builder' ), $label );
-			case Problem::PartShort:
-				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( '%s: the shop has fewer of the part chosen than a build takes. Choose another part.', 'creative-skateboard-builder' ), $label );
-			case Problem::PartBlocked:
-				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( '%s: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', 'creative-skateboard-builder' ), $label );
-		}
+		return Moved::problem( $problem, $label );
 	}
 
 	/**
-	 * A problem with the part it is about named, where it has one (spec: A step, Sold out: "A preset or link that
-	 * holds one names it"). A problem about no part says what `problem()` says.
+	 * `Words\RefusalWords::named()`.
 	 *
 	 * @since 0.6.0
+	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
 	 *
 	 * @param Problem $problem The problem.
 	 * @param string  $label   The slot's label, such as Wheels.
 	 * @param string  $name    The part's name, or empty.
 	 */
 	public static function named( Problem $problem, string $label, string $name ): string {
-		if ( '' === $name ) {
-			return self::problem( $problem, $label );
-		}
-		return match ( $problem ) {
-			/* translators: 1: a slot's label, such as Wheels. 2: a part's name. */
-			Problem::PartSoldOut   => sprintf( __( '%1$s: %2$s is sold out. Choose another part.', 'creative-skateboard-builder' ), $label, $name ),
-			/* translators: 1: a slot's label, such as Wheels. 2: a part's name. */
-			Problem::PartShort     => sprintf( __( '%1$s: the shop has fewer of %2$s than a build takes. Choose another part.', 'creative-skateboard-builder' ), $label, $name ),
-			/* translators: 1: a slot's label, such as Trucks. 2: a part's name. */
-			Problem::PartNotInSlot => sprintf( __( '%1$s: %2$s is no longer offered here. Choose another part.', 'creative-skateboard-builder' ), $label, $name ),
-			default                => self::problem( $problem, $label ),
-		};
+		return Moved::named( $problem, $label, $name );
 	}
 }

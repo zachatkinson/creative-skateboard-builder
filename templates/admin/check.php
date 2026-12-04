@@ -94,7 +94,7 @@ $cbuild_found['packs'] ??= array(
 			/* translators: %s: a number of findings. */
 			$cbuild_result = sprintf( _n( 'The check found %s thing to fix.', 'The check found %s things to fix.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) );
 			if ( $others > 0 ) {
-				$cbuild_result = \CreativeBranding\SkateboardBuilder\Front\Words\ListWords::sentences(
+				$cbuild_result = \CreativeBranding\SkateboardBuilder\Words\ListWords::sentences(
 					$cbuild_result,
 					sprintf(
 						/* translators: %s: a number of findings. */

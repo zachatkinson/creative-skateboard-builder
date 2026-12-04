@@ -14,7 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
-use CreativeBranding\SkateboardBuilder\Front\Words\GuideWords;
+use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 

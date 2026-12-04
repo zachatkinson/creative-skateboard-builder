@@ -82,7 +82,7 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	public function test_the_assembly_line_is_worded_by_line_words(): void {
-		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), "/__\\( 'Assembly: (?:not added|free|%s)'/", 'LineWords.php' ), 'C-90: through Front\\Words\\LineWords' );
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart', 'Words' ), "/__\\( 'Assembly: (?:not added|free|%s)'/", 'LineWords.php' ), 'C-90: through Words\\LineWords' );
 	}
 
 	public function test_the_owners_words_and_a_parts_size_are_asked_of_their_own_classes(): void {
@@ -132,10 +132,10 @@ final class OneOwnerTest extends TestCase {
 				$found[] = basename( $file );
 			}
 		}
-		self::assertSame( array( 'Requirements.php' ), $found, 'COH-7: Support is helpers with no domain knowledge (docs/STANDARDS.md); a line\'s words are Front\\Words\\LineWords. Requirements says the plugin cannot run, before anything else loads.' );
+		self::assertSame( array( 'Requirements.php' ), $found, 'COH-7: Support is helpers with no domain knowledge (docs/STANDARDS.md); a line\'s words are Words\\LineWords. Requirements says the plugin cannot run, before anything else loads.' );
 	}
 
 	public function test_the_front_imports_nothing_of_the_admin(): void {
-		self::assertSame( array(), self::writers( array( 'Front' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Front\\Words\\SpecWords, which Admin\\Labels asks' );
+		self::assertSame( array(), self::writers( array( 'Front', 'Words' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Words\\SpecWords, which Admin\\Labels asks' );
 	}
 }

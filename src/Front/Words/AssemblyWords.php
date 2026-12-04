@@ -1,6 +1,6 @@
 <?php
 /**
- * The assembly time as the shopper reads it, after its label.
+ * `Words\AssemblyWords`, kept at its 1.7.0 name.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -9,27 +9,32 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\Words;
 
+use CreativeBranding\SkateboardBuilder\Words\AssemblyWords as Moved;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * The assembly time as the shopper reads it: the review's line and the order emails' say it through one pattern
- * (WALK-2, D-1804).
+ * `Words\AssemblyWords` at the name 1.7.0 gave it.
  *
  * @since 1.7.0
+ *
+ * @deprecated 1.8.0 Use `Words\AssemblyWords` (SPEC-12, D-2001). It stays, each method asking the moved class,
+ *             for 1.7.0's callers (`tests/Fixtures/previous-release/reaches.json`): a request that began on
+ *             1.7.0 can still reach it while the files are replaced (D-208). 1.9.0 removes it.
  */
 final class AssemblyWords {
 
 	/**
-	 * The shop's assembly time after its label, as "Assembly time: 2 business days"; nothing for none.
+	 * `Words\AssemblyWords::said()`.
 	 *
 	 * @since 1.7.0
+	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
 	 *
 	 * @param string $lead The time, in the owner's words.
 	 */
 	public static function said( string $lead ): string {
-		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
-		return '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
+		return Moved::said( $lead );
 	}
 }

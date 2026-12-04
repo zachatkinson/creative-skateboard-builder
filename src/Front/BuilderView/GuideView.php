@@ -20,7 +20,7 @@ use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Front\Words;
-use CreativeBranding\SkateboardBuilder\Front\Words\GuideWords;
+use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;

@@ -10,10 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
+use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Front\Words\LineWords;
+use CreativeBranding\SkateboardBuilder\Words\LineWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

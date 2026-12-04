@@ -7,9 +7,9 @@
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front\Words;
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
 
-use CreativeBranding\SkateboardBuilder\Front\Words\LineWords;
+use CreativeBranding\SkateboardBuilder\Words\LineWords;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
-use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
+use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;

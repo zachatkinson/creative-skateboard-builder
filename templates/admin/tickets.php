@@ -43,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<p>
 				<?php
 				/* translators: %s: the order numbers, as a list, such as "1042, 1043 and 1050". */
-				echo esc_html( sprintf( _n( 'Order %s has no build to print.', 'Orders %s have no build to print.', count( $skipped ), 'creative-skateboard-builder' ), \CreativeBranding\SkateboardBuilder\Front\Words\ListWords::joined( $skipped ) ) );
+				echo esc_html( sprintf( _n( 'Order %s has no build to print.', 'Orders %s have no build to print.', count( $skipped ), 'creative-skateboard-builder' ), \CreativeBranding\SkateboardBuilder\Words\ListWords::joined( $skipped ) ) );
 				?>
 			</p>
 		<?php endif; ?>
