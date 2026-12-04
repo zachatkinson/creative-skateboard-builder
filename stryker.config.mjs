@@ -41,6 +41,8 @@ export default {
 		'!tests/e2e/support/coverage.ts',
 		'!tests/e2e/support/reached.ts',
 		'!tests/e2e/support/source-map.ts',
+		// And the lookup of localhost, which tests/js/e2e-loopback.test.ts imports (#226, D-1600).
+		'!tests/e2e/support/loopback.ts',
 	],
 	thresholds: { high: 100, low: 98, break: 98 },
 	coverageAnalysis: 'perTest',

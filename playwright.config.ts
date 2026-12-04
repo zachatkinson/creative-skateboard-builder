@@ -2,6 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { SITE } from './tests/e2e/support/site';
+import { answerLocalhost } from './tests/e2e/support/loopback';
+
+// The test's own reads of the site (page.request, request.newContext()) find localhost as the browser does, without
+// the system's resolver, which on a loaded Mac answered it after 5 s (#226, D-1600). Every worker loads this file.
+answerLocalhost();
 
 /**
  * Three engines at desktop and phone widths, then JavaScript off, fr_CA, right to left and the visual snapshots

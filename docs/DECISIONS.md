@@ -739,6 +739,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1576 · The Stylelint rules' test lints in process](#d-1576--the-stylelint-rules-test-lints-in-process--2026-12-03)
 - [D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer](#d-1660--ci-runs-the-full-set-before-a-merge-a-local---full-runs-only-to-reproduce-a-ci-failure-or-when-ci-cannot-answer--2026-12-03)
 - [D-1661 · A self-test case that needs a browser runs in the job that has one, and the static job says it left it out](#d-1661--a-self-test-case-that-needs-a-browser-runs-in-the-job-that-has-one-and-the-static-job-says-it-left-it-out--2026-12-03)
+- [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 
 ### Releases and the repository
@@ -15757,5 +15758,15 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** Without Playwright's Chromium the case prints "skipped: … the update's job runs it" and the self-test holds. CI's job for Plugin Check, the zip and the update, which installs Chromium and runs `upload.mjs` for real, runs the self-test again with `CBUILD_REQUIRE_BROWSER=1`, under which a missing Chromium fails it rather than skipping.
 
 **Why:** installing a browser in the static job would add its minutes to every run for one case; the update's job has one already. The flag keeps the case from skipping unseen where it must run, as D-1566 holds a missing tool under CI.
+
+**Status:** Accepted.
+
+### D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver · 2026-12-03
+
+**Context.** Issue #226: a Store API cart read sent from a browser test (`page.request`) beside an add took 10,048 ms, while the page's own reads at the same moment took 29 to 60 ms. A timing must-use plugin on lane 2's browser site logged every Store API request's phases. Over about 80 runs of `builder.spec.ts`'s state-route fallback with the read sent beside the add, under three workers and 14 CPU-bound processes, the server took 37 to 130 ms a request and the read never passed 260 ms. The read sent beside the add carries no WooCommerce session cookie, which the add makes, so it has no session row to wait on. WooCommerce 11.3.1's only waiting lock, `OrderController::lock_order()` (src/StoreApi/Utilities/OrderController.php:217), is taken by checkout and remove-item alone. A reused keep-alive socket idle for 4.9 to 5.15 s against Apache's `KeepAliveTimeout 5` never stalled. Playwright 1.65.1's request context looks a host up through its `dualStackLookup` (lib/coreBundle.js:9925), which asks `dns.promises.lookup()` for IPv6 and IPv4 and waits for both. Chromium, Firefox and WebKit answer `localhost` themselves (RFC 6761, section 6.3). A probe beside a loaded browser run on this Mac (macOS 27, Node 24.22.2) made 3,602 lookups and reads in 12 minutes. Five lookups of `localhost` took 5,001 to 5,003 ms, the system resolver's timeout, and three request-context reads took 5,048 to 5,060 ms. Connections to `::1` and `127.0.0.1` never passed 29 ms.
+
+**Decision.** `tests/e2e/support/loopback.ts`'s `answerLocalhost()` wraps `dns.promises.lookup()` in the test runner's process. It answers `localhost` and the names under it from `::1` and `127.0.0.1`, by family and in Node's result order, without asking the system. Every other name goes to the lookup as before. `playwright.config.ts` calls it, and every worker loads that file. `tests/js/e2e-loopback.test.ts` gives the system's lookup a double that waits 3 s for `localhost`, as the resolver did, and holds a request context's read under 1 s.
+
+**Why:** the slowness was the test runner's alone. A shopper's browser never asks the resolver for `localhost`, so nothing a shop would see is hidden, and the server's own time is unchanged and measured by the benchmarks. Using `127.0.0.1` in the site's address would split the browser's cookies from the test's reads, which share them by host. No timeout is lengthened and no read retried. CI's Linux runners read `/etc/hosts` without the stall, so the change is for local runs, and it is the same there.
 
 **Status:** Accepted.
