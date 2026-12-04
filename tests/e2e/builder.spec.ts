@@ -4285,8 +4285,9 @@ test.describe( "The builder's styles", () => {
 			page.locator( '.cbuild' ).evaluate( ( root ) => {
 				const found: string[] = [];
 				for ( const node of root.querySelectorAll< HTMLElement >(
-					// "Back to the shop" and "Sign in to save this build" too (#86).
-					'button, select, input[type="search"], summary, .cbuild-chip, .cbuild-progress__link, .cbuild-card__page, .cbuild__back, .cbuild-save__sign-in a'
+					// "Back to the shop" and "Sign in to save this build" too (#86), and every link the builder draws on its
+					// own line: a part that does not fit, See why, Back, the error summary's (the 1.7.0 audit's UX-12).
+					'button, select, input[type="search"], summary, .cbuild-chip, .cbuild-progress__link, .cbuild-card__page, .cbuild__back, .cbuild-save__sign-in a, .cbuild-hidden__name, .cbuild-found__why, .cbuild-step__back, .cbuild-errors a, .cbuild-swap, .cbuild-guide__skip'
 				) ) {
 					const box = node.getBoundingClientRect();
 					if (
@@ -4322,6 +4323,29 @@ test.describe( "The builder's styles", () => {
 			'Step 7 of 7: Check your build'
 		);
 		expect( await small(), 'the review' ).toEqual( [] );
+		// The error summary, asked past an empty step by a link.
+		await page.goto( linkTo( { step: 'trucks' } ) );
+		await expect(
+			page.locator( '.cbuild-errors a' ).first()
+		).toBeVisible();
+		expect( await small(), 'the error summary' ).toEqual( [] );
+		// The parts that do not fit, open.
+		await page.goto( linkTo( { deck: id( 'builder-test-deck-8-5' ) } ) );
+		const hidden = page.locator( '.cbuild-hidden' );
+		await hidden.locator( 'summary' ).click();
+		const part = hidden.locator( '.cbuild-hidden__name' ).first();
+		await expect( part ).toBeVisible();
+		expect( await small(), 'the parts that do not fit' ).toEqual( [] );
+		// A search that finds only a part that does not fit, with See why.
+		await page.goto(
+			linkTo( {
+				deck: id( 'builder-test-deck-8-5' ),
+				step: 'trucks',
+				_q: ( ( await part.textContent() ) ?? '' ).trim(),
+			} )
+		);
+		await expect( page.locator( '.cbuild-found__why' ) ).toBeVisible();
+		expect( await small(), 'a search with See why' ).toEqual( [] );
 	} );
 
 	// ROADMAP, milestone 10: "200 % zoom" (the spec reviewer's M10 minor M8). A 1,280 px screen at 200 % is 640 CSS

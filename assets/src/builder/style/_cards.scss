@@ -230,12 +230,15 @@ $-deck-block: 7rem;
 	min-block-size: 1.5rem;
 }
 
-/* A link on its own line in the card: a phone's 44 px target (spec: Targets), its words still small. */
+/* A link on its own line: a phone's 44 px target (spec: Targets), its words still small. A card's page, a swap and its
+   undo; and a part that does not fit, and See why (the 1.7.0 audit's UX-12, D-1806). */
 @include cbuild-at(phone) {
 	:where(
 		.cbuild-card__page,
 		.cbuild-swap:not(.cbuild-button),
-		.cbuild-swapped__undo
+		.cbuild-swapped__undo,
+		.cbuild-hidden__name,
+		.cbuild-found__why
 	) {
 		display: inline-flex;
 		align-items: center;

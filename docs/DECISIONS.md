@@ -353,6 +353,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1801 · The old step panel's slide has its own property, so the right-to-left stylesheet turns neither keyframe](#d-1801--the-old-step-panels-slide-has-its-own-property-so-the-right-to-left-stylesheet-turns-neither-keyframe--2026-12-03)
 - [D-1802 · In forced colours View in 3D pressed has a Highlight border, and a disabled trick is in GrayText](#d-1802--in-forced-colours-view-in-3d-pressed-has-a-highlight-border-and-a-disabled-trick-is-in-graytext--2026-12-03)
 - [D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline](#d-1803--the-error-summary-and-the-catalogue-checks-lists-are-h2s-and-a-test-reads-each-pages-outline--2026-12-03)
+- [D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test](#d-1806--a-phones-44-pixel-targets-for-the-links-on-lines-of-their-own-each-state-opened-in-the-test--2026-12-03)
 
 ### Accessibility
 
@@ -16012,5 +16013,17 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** a name and a number that touch read as one word; wrapping keeps both whole at any width, where truncating the name would hide which slot the card is.
 
 **Tests.** Red: `build-tab.spec.ts`, "at a phone's width each slot's name and count stand apart", in chromium-desktop and chromium-phone: -Array [] +"Hardware: 3 px"; the test then measured the gap left to right in the rtl project too, and reads it by the page's direction. Deliberate break: the rule as it was, no wrap and a name free to shrink, is the red run; the wrap alone or the minimum alone passed it.
+
+**Status:** Accepted.
+
+### D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-12. A11Y.md said the phone's 44 pixel test covered the parts that don't fit, but it never opened them; it never showed the error summary or a search with See why either. No rule sized `.cbuild-hidden__name` or `.cbuild-found__why` (axe's 24 pixel target-size, which runs on the error summary and the hidden parts, has WCAG's spacing exception).
+
+**Decision.** The phone test measures every link the builder draws on its own line, `.cbuild-hidden__name`, `.cbuild-found__why`, `.cbuild-step__back`, the error summary's links, `.cbuild-swap` and `.cbuild-guide__skip`, besides its controls, and opens the error summary, the parts that do not fit and a search that finds only one, with See why. The two it found short, `.cbuild-hidden__name` (181 by 26) and `.cbuild-found__why` (69 by 26), take `--cbuild-target` on a phone, in the same rule as a card's page link; Back and the error summary's links already had 44 pixels. A11Y.md names them.
+
+**Why:** the spec's "Targets: 44 px on a phone", which A11Y.md claims for these links.
+
+**Tests.** Red: `builder.spec.ts`, "gives every control a target of at least 44 CSS pixels on a phone", on chromium-phone, "the parts that do not fit", +"cbuild-hidden__name 181x26" +"cbuild-hidden__name 182x26". Deliberate breaks: `.cbuild-hidden__name` out of the rule failed it the same way; `.cbuild-found__why` out failed "a search with See why", +"cbuild-found__why 69x26", in chromium-phone, webkit-phone and firefox-phone.
 
 **Status:** Accepted.
