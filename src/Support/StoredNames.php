@@ -31,6 +31,14 @@ final class StoredNames {
 	public const PICTURE_FAILED = 'cbuild_picture_failed';
 
 	/**
+	 * How many bytes the composed pictures' folder holds, as the last prune counted it and each picture drawn since
+	 * added to it, so a job prunes before it draws only when the folder is at its cap (S12-11, D-1777). Not autoloaded.
+	 *
+	 * @since 1.7.0
+	 */
+	public const PICTURE_BYTES = 'cbuild_picture_bytes';
+
+	/**
 	 * The user option, on each site, that holds when the customer's saved builds were last erased, in UTC seconds, so
 	 * Undo can refuse a build deleted before (S9-1, D-1105). Forgotten once no copy kept for Undo can predate it.
 	 *

@@ -56,4 +56,25 @@ final class LayerFiles {
 		unlink( $path );
 		return (int) $id;
 	}
+
+	/**
+	 * A photo of one wheel, face on, on white, in the Media Library: a red tread round a grey hub, the face the 3D
+	 * view reads from a wheel's photo (D-807).
+	 *
+	 * @param int $across The wheel's width in the photo, of 800.
+	 * @param int $down   Its height.
+	 * @return int The attachment's ID.
+	 */
+	public static function wheel( int $across = 700, int $down = 700 ): int {
+		$image = imagecreatetruecolor( 800, 800 );
+		imagefill( $image, 0, 0, (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		imagefilledellipse( $image, 400, 400, $across, $down, (int) imagecolorallocate( $image, 200, 30, 40 ) );
+		imagefilledellipse( $image, 400, 400, intdiv( $across * 6, 10 ), intdiv( $down * 6, 10 ), (int) imagecolorallocate( $image, 60, 60, 60 ) );
+		imagefilledellipse( $image, 400, 400, intdiv( $across, 5 ), intdiv( $down, 5 ), (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		$path = sys_get_temp_dir() . '/cbuild-wheel-' . wp_generate_password( 8, false ) . '.jpeg';
+		imagejpeg( $image, $path, 90 );
+		$id = ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
+		unlink( $path );
+		return (int) $id;
+	}
 }

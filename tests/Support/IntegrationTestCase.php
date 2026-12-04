@@ -328,7 +328,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 			as_get_scheduled_actions(
 				array(
 					'hook'     => $hook,
-					'group'    => Options::QUEUE_GROUP,
+					'group'    => in_array( $hook, \CreativeBranding\SkateboardBuilder\Port\Upkeep::jobs(), true ) ? \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP : Options::QUEUE_GROUP,
 					'status'   => \ActionScheduler_Store::STATUS_PENDING,
 					'per_page' => 50,
 				),

@@ -51,6 +51,24 @@ final class SavedBuildTest extends TestCase {
 		}
 	}
 
+	// SEC-13 (D-1771): from 1.7.0 the decimals go with the prices; one saved before has none.
+	public function test_the_decimals_are_kept_with_the_prices_where_known(): void {
+		$prices = new SavedPrices( 'JPY', array( 'deck' => 6000 ), 6900, 0 );
+		self::assertSame( array( 'currency' => 'JPY', 'lines' => array( 'deck' => 6000 ), 'total' => 6900, 'decimals' => 0 ), $prices->toArray() );
+		self::assertSame( 0, SavedPrices::fromArray( $prices->toArray() )?->decimals );
+		self::assertSame( 3, SavedPrices::fromArray( array( 'currency' => 'BHD', 'total' => 1, 'decimals' => 3 ) )?->decimals );
+		self::assertNull( ( new SavedPrices( 'CAD', array(), 0 ) )->decimals, 'saved before 1.7.0' );
+		foreach ( array(
+			'none'     => array( 'currency' => 'CAD', 'total' => 1 ),
+			'text'     => array( 'currency' => 'CAD', 'total' => 1, 'decimals' => '2' ),
+			'negative' => array( 'currency' => 'CAD', 'total' => 1, 'decimals' => -1 ),
+		) as $why => $kept ) {
+			$read = SavedPrices::fromArray( $kept );
+			self::assertNotNull( $read, $why );
+			self::assertNull( $read->decimals, $why );
+		}
+	}
+
 	public function test_a_price_is_compared_only_in_the_currency_it_was_kept_in(): void {
 		$prices = new SavedPrices( 'CAD', array( 'deck' => 6000 ), 6900 );
 		self::assertSame( 6000, $prices->of( 'deck', 'CAD' ) );

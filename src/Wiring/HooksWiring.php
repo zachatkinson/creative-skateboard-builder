@@ -31,6 +31,7 @@ use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\KitVisibility;
+use CreativeBranding\SkateboardBuilder\Service\PartsUpkeepJobs;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedSources;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
@@ -58,7 +59,7 @@ final class HooksWiring {
 		return array(
 			// The kit's class is an adapter's, which a Hookable may not name.
 			KitHooks::class       => static fn( Container $c ): object => new KitHooks( KitProduct::class, new KitVisibility( Options::PRODUCT_TYPE_KIT, self::kitIds( $c ) ) ),
-			IndexHooks::class     => static fn( Container $c ): object => new IndexHooks( $c->lazy( IndexJobs::class ), $c->get( SavedSources::class ) ),
+			IndexHooks::class     => static fn( Container $c ): object => new IndexHooks( $c->lazy( IndexJobs::class ), $c->get( SavedSources::class ), $c->lazy( PartsUpkeepJobs::class ) ),
 			// The kits answer for what is kept of their parts: one object under both ports (S2-19, D-1823).
 			KitCache::class       => static fn( Container $c ): object => $c->get( Kits::class ),
 			CardHooks::class      => static fn( Container $c ): object => new CardHooks( $c->lazy( PartCards::class ), $c->lazy( KitCache::class ), $c->lazy( CheckRuns::class ) ),

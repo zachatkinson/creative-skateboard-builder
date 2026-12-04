@@ -36,6 +36,8 @@ final class UndoStoreTest extends TestCase {
 
 	private FakeClock $clock;
 
+	private \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions $sessions;
+
 	private InMemorySavedBuilds $store;
 
 	private UndoStore $undo;
@@ -43,8 +45,9 @@ final class UndoStoreTest extends TestCase {
 	protected function setUp(): void {
 		$this->session = new InMemoryShopperSession();
 		$this->clock   = new FakeClock();
+		$this->sessions = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions();
 		$this->store   = new InMemorySavedBuilds();
-		$erased        = new ErasedBuilds( $this->store, $this->store, $this->clock );
+		$erased        = new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions );
 		$this->undo    = new UndoStore( $this->session, $this->clock, static fn(): ErasedBuilds => $erased );
 	}
 

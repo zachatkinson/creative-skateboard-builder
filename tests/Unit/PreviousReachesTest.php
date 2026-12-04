@@ -211,7 +211,7 @@ final class PreviousReachesTest extends TestCase {
 	private static function fixture(): array {
 		$fixture = json_decode( (string) file_get_contents( PreviousReaches::FIXTURE ), true );
 		self::assertIsArray( $fixture );
-		/** @var array{release: string, members: array<string, list<string>>, templates: list<array{template: string, from: string, variables: list<string>}>} $fixture */
+		/** @var array{release: string, members: array<string, list<string>>, templates: list<array{template: string, from: string, variables: list<string>}>, signatures: array<string, string>, types: array<string, array<string, string>>} $fixture */
 		return $fixture;
 	}
 }

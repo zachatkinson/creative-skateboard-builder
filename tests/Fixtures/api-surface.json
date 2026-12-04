@@ -48,6 +48,7 @@
         "cbuild_import_state",
         "cbuild_migration_lock",
         "cbuild_migrations",
+        "cbuild_picture_bytes",
         "cbuild_picture_failed",
         "cbuild_reindex_owed",
         "cbuild_reindex_state",
@@ -68,8 +69,11 @@
         "cbuild_index_part",
         "cbuild_migrate",
         "cbuild_prune_pictures",
+        "cbuild_purge_parts",
+        "cbuild_refill_parts",
         "cbuild_reindex"
     ],
+    "upkeep_group": "creative-skateboard-builder-upkeep",
     "queue_group": "creative-skateboard-builder",
     "log_source": "creative-skateboard-builder",
     "meta_keys": [
@@ -132,7 +136,8 @@
     ],
     "rest_routes": [
         "cbuild/v1/kits/(?P<id>[1-9][0-9]{0,17})/state",
-        "cbuild/v1/site-health/catalogue-check"
+        "cbuild/v1/site-health/catalogue-check",
+        "cbuild/v1/site-health/composed-pictures"
     ],
     "rest_error_codes": [
         "cbuild_kit_not_found",

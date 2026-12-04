@@ -57,7 +57,7 @@ final class Additions {
 			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) ) ),
 			self::adds( Service\SpecImport::class, static fn( Service\SpecImport $import, Container $c ): object => $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ), $c->get( Port\NamedLayers::class ) ) ),
 			self::adds( Service\SpecExport::class, static fn( Service\SpecExport $export, Container $c ): object => $export->withLayers( $c->get( Port\PartLayers::class ) ) ),
-			self::adds( Adapter\WooKits::class, static fn( Adapter\WooKits $kits, Container $c ): object => $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) ) ),
+			self::adds( Adapter\WooKits::class, static fn( Adapter\WooKits $kits, Container $c ): object => $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) )->withQueue( $c->get( Port\Queue::class ) ) ),
 			// 1.7.0: what a price depends on, as a port (S4-7, D-1119).
 			self::adds( Adapter\WooPartCards::class, static fn( Adapter\WooPartCards $cards, Container $c ): object => $cards->withPrices( $c->get( Port\PriceContext::class ) ) ),
 			self::adds( Adapter\WooPartLooks::class, static fn( Adapter\WooPartLooks $looks, Container $c ): object => $looks->withPrices( $c->get( Port\PriceContext::class ) ) ),

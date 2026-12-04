@@ -99,6 +99,34 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertSame( array( 'refused' => 'unreadable' ), ( new WpWheelFaces() )->of( $unread ), 'and that answer is kept for the file too' );
 	}
 
+	// The release audit's PERF-6 (D-1778): within the hour a photo's answer is read in one query, with no post or meta
+	// of the photo's; a file written over in place is read again at once, and the photo's own answer moves with it.
+	public function test_within_the_hour_the_answer_costs_one_query_and_a_file_written_over_is_read_again(): void {
+		$part = self::wheel();
+		self::assertRedWheel( ( new WpWheelFaces() )->of( $part ) );
+		// As a new request finds it: the photo's post and meta not read, and the kept answer, where transients are
+		// options, not in memory. With a persistent object cache it is in the cache, and costs no query.
+		$photo = (int) get_post_thumbnail_id( $part );
+		clean_post_cache( $photo );
+		wp_cache_delete( '_transient_cbuild_wheel_face_seen_' . $photo, 'options' );
+		wp_cache_delete( '_transient_timeout_cbuild_wheel_face_seen_' . $photo, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		global $wpdb;
+		$before = $wpdb->num_queries;
+		self::assertRedWheel( ( new WpWheelFaces( array() ) )->of( $part ) );
+		self::assertSame( wp_using_ext_object_cache() ? 0 : 1, $wpdb->num_queries - $before, 'the answer kept for the photo, alone' );
+
+		$file = (string) get_attached_file( (int) get_post_thumbnail_id( $part ) );
+		$meta = wp_get_attachment_metadata( (int) get_post_thumbnail_id( $part ) );
+		$read = is_array( $meta ) && isset( $meta['sizes']['medium']['file'] ) ? dirname( $file ) . '/' . $meta['sizes']['medium']['file'] : $file;
+		$grey = imagecreatetruecolor( 300, 300 );
+		imagefill( $grey, 0, 0, (int) imagecolorallocate( $grey, 128, 128, 128 ) );
+		imagejpeg( $grey, $read );
+		touch( $read, time() + 60 );
+		clearstatcache();
+		self::assertArrayHasKey( 'refused', (array) ( new WpWheelFaces() )->of( $part ), 'the file written over is read again: no wheel in it' );
+	}
+
 	// M15's audit: with no medium size the whole photo would be decoded in the shopper's request. A photo over the
 	// pixel cap is not decoded, and a photo that can't be read, or is too large, is logged once for its file (D-807).
 	public function test_a_photo_over_the_pixel_cap_is_not_decoded_and_each_refusal_is_logged_once(): void {

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\PreviousReaches;
 use CreativeBranding\SkateboardBuilder\Tests\Support\TemplateScopes;
+use CreativeBranding\SkateboardBuilder\Tests\Support\TemplateTypes;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,6 +38,38 @@ final class PreviousTemplateScopesTest extends TestCase {
 			}
 		}
 		self::assertSame( array(), array_values( array_unique( $unset ) ), 'A template gives a default (`$x ?? …`, `isset()`) to each variable the previous release\'s caller does not set, as that caller may include it in the request that replaces the files (D-1611, D-208).' );
+	}
+
+	public function test_a_template_takes_each_variable_with_the_type_and_keys_the_previous_release_passes(): void {
+		$fixture = json_decode( (string) file_get_contents( PreviousReaches::FIXTURE ), true );
+		self::assertIsArray( $fixture );
+		/** @var array<string, array<string, string>> $types */
+		$types = (array) ( $fixture['types'] ?? array() );
+		self::assertGreaterThan( 10, count( $types ), 'the previous release\'s templates\' types' );
+		self::assertSame( array(), TemplateTypes::narrowed( dirname( __DIR__, 2 ), $types ), 'A template says (`@var`) it takes each variable as the previous release\'s caller passes it, every member of its type and every key of its array shape, a key the old caller lacks optional (`key?:`) and read with a default, as that caller may include it in the request that replaces the files (D-1762, D-1611).' );
+	}
+
+	public function test_a_type_is_taken_by_a_wider_one_and_a_shape_by_one_whose_new_keys_are_optional(): void {
+		$takes = static fn( string $new, string $old ): bool => TemplateTypes::takes( TemplateTypes::parse( $new ), TemplateTypes::parse( $old ) );
+		self::assertTrue( $takes( 'string|int|null', 'int|null' ), 'a wider union' );
+		self::assertFalse( $takes( 'string', 'int|null' ), 'a narrower one' );
+		self::assertTrue( $takes( '?int', 'int|null' ), 'a nullable is a union with null' );
+		self::assertTrue( $takes( 'mixed', 'list<int>' ), 'mixed takes anything' );
+		self::assertTrue( $takes( 'list<array{a: int, b?: string}>', 'list<array{a: int}>' ), 'a new key, optional' );
+		self::assertFalse( $takes( 'list<array{a: int, b: string}>', 'list<array{a: int}>' ), 'a new key the old caller lacks, required' );
+		self::assertFalse( $takes( 'list<array{b: string}>', 'list<array{a: int, b: string}>' ), 'an old key gone' );
+		self::assertFalse( $takes( 'array{a: string}', 'array{a: int}' ), 'an old key\'s type narrowed' );
+		self::assertFalse( $takes( 'array{a: int}', 'array{a?: int}' ), 'an old optional key made required' );
+		self::assertTrue( $takes( 'array{a: array{x: int, y?: int}}', 'array{a: array{x: int}}' ), 'nested shapes' );
+		self::assertFalse( $takes( 'array<string, int>', 'array<string, string>' ), 'a generic\'s argument' );
+		self::assertSame(
+			array(
+				'$charts' => 'list<array{id: int, read_on: string}>',
+				'$back'   => 'string',
+			),
+			TemplateTypes::declared( "<?php\n/**\n * Page.\n *\n * @var list<array{id: int, read_on: string}> \$charts The charts.\n * @var string                              \$back   Its address.\n */\n/** @var int \$later */" ),
+			'the first docblock\'s @var lines, each type up to its variable'
+		);
 	}
 
 	public function test_an_include_carries_its_functions_variables_and_its_parent_templates(): void {

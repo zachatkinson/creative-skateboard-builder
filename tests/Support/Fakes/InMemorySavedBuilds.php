@@ -55,7 +55,7 @@ final class InMemorySavedBuilds implements SavedBuildStore, ErasureMarks {
 	}
 
 	public function delete( int $user, string $uuid ): bool {
-		if ( null === $this->find( $user, $uuid ) ) {
+		if ( $this->refuse || null === $this->find( $user, $uuid ) ) {
 			return false;
 		}
 		unset( $this->rows[ $uuid ] );

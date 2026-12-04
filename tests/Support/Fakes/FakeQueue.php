@@ -62,13 +62,20 @@ final class FakeQueue implements Queue {
 	public array $plain = array();
 
 	/**
+	 * The arguments enqueue() was last called with, by hook.
+	 *
+	 * @var array<string, array<mixed>>
+	 */
+	public array $args = array();
+
+	/**
 	 * Queue, whatever is pending or running.
 	 *
 	 * @param string               $hook Hook.
 	 * @param array<string, mixed> $args Arguments.
 	 */
 	public function enqueue( string $hook, array $args = array() ): void {
-		unset( $args );
+		$this->args[ $hook ]    = $args;
 		$this->plain[ $hook ]   = ( $this->plain[ $hook ] ?? 0 ) + 1;
 		$this->pending[ $hook ] = true;
 	}

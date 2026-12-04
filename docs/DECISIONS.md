@@ -1102,6 +1102,25 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1741 · The real log's entry is read back whole](#d-1741--the-real-logs-entry-is-read-back-whole--2026-12-03)
 - [D-1742 · The unit suite's text shims answer as WordPress does](#d-1742--the-unit-suites-text-shims-answer-as-wordpress-does--2026-12-03)
 - [D-1743 · The builder's words read nothing of the admin's, and deptrac holds it](#d-1743--the-builders-words-read-nothing-of-the-admins-and-deptrac-holds-it--2026-12-03)
+- [D-1760 · The updater hashes an earlier filter's file for its own package, asks the source to forget, and names one user agent · 2026-12-03](#d-1760--the-updater-hashes-an-earlier-filters-file-for-its-own-package-asks-the-source-to-forget-and-names-one-user-agent--2026-12-03)
+- [D-1761 · Every decode of a layer image or a wheel photo is held to one pixel cap, and the wheel photos use the layers' libraries · 2026-12-03](#d-1761--every-decode-of-a-layer-image-or-a-wheel-photo-is-held-to-one-pixel-cap-and-the-wheel-photos-use-the-layers-libraries--2026-12-03)
+- [D-1762 · The template check holds each variable's type and array keys as the previous release passes them · 2026-12-03](#d-1762--the-template-check-holds-each-variables-type-and-array-keys-as-the-previous-release-passes-them--2026-12-03)
+- [D-1763 · A composed picture draws nothing when the deck has no layer image · 2026-12-03](#d-1763--a-composed-picture-draws-nothing-when-the-deck-has-no-layer-image--2026-12-03)
+- [D-1764 · AR's Share works the page's address out from the build's link when a cached page has no `page` · 2026-12-03](#d-1764--ars-share-works-the-pages-address-out-from-the-builds-link-when-a-cached-page-has-no-page--2026-12-03)
+- [D-1765 · A delete the saved builds' table refuses is logged as a refused write is · 2026-12-03](#d-1765--a-delete-the-saved-builds-table-refuses-is-logged-as-a-refused-write-is--2026-12-03)
+- [D-1766 · The state route's once-an-hour failure mark is keyed by the failure's class, not the kit named · 2026-12-03](#d-1766--the-state-routes-once-an-hour-failure-mark-is-keyed-by-the-failures-class-not-the-kit-named--2026-12-03)
+- [D-1767 · The import's expiry job is filed in an Action Scheduler group of its own · 2026-12-03](#d-1767--the-imports-expiry-job-is-filed-in-an-action-scheduler-group-of-its-own--2026-12-03)
+- [D-1768 · The update and each activation queue a waiting import's expiry where none waits · 2026-12-03](#d-1768--the-update-and-each-activation-queue-a-waiting-imports-expiry-where-none-waits--2026-12-03)
+- [D-1769 · The eraser reports a deleted build's copy kept in the customer's session · 2026-12-03](#d-1769--the-eraser-reports-a-deleted-builds-copy-kept-in-the-customers-session--2026-12-03)
+- [D-1770 · Deleting a network's site deletes its customers' erasure times · 2026-12-03](#d-1770--deleting-a-networks-site-deletes-its-customers-erasure-times--2026-12-03)
+- [D-1771 · A build's saved prices keep the decimals they were in · 2026-12-03](#d-1771--a-builds-saved-prices-keep-the-decimals-they-were-in--2026-12-03)
+- [D-1772 · A term edit moves the Catalogue check and the parts table only in a product's taxonomies · 2026-12-03](#d-1772--a-term-edit-moves-the-catalogue-check-and-the-parts-table-only-in-a-products-taxonomies--2026-12-03)
+- [D-1773 · A term edit ages the parts table's rows and a job refills them; a daily job purges unread rows · 2026-12-03](#d-1773--a-term-edit-ages-the-parts-tables-rows-and-a-job-refills-them-a-daily-job-purges-unread-rows--2026-12-03)
+- [D-1774 · Many parts' slots come from one read of the products, and the drawn parts are listed by ID · 2026-12-03](#d-1774--many-parts-slots-come-from-one-read-of-the-products-and-the-drawn-parts-are-listed-by-id--2026-12-03)
+- [D-1775 · Site Health's pictures test is asynchronous, under the ID 1.6.0 gave it · 2026-12-03](#d-1775--site-healths-pictures-test-is-asynchronous-under-the-id-160-gave-it--2026-12-03)
+- [D-1776 · A product's page tries each kit's first slot alone, the kits read once · 2026-12-03](#d-1776--a-products-page-tries-each-kits-first-slot-alone-the-kits-read-once--2026-12-03)
+- [D-1777 · A picture job prunes the folder first only when its count is at the cap · 2026-12-03](#d-1777--a-picture-job-prunes-the-folder-first-only-when-its-count-is-at-the-cap--2026-12-03)
+- [D-1778 · The wheels' face is kept for the hour by photo; an idle spell's cost is measured and stated · 2026-12-03](#d-1778--the-wheels-face-is-kept-for-the-hour-by-photo-an-idle-spells-cost-is-measured-and-stated--2026-12-03)
 - [D-1825 · Sign in comes back to the build through a `redirect` field on WooCommerce's form, for a builder's address alone](#d-1825--sign-in-comes-back-to-the-build-through-a-redirect-field-on-woocommerces-form-for-a-builders-address-alone--2026-12-03)
 - [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
 - [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
@@ -3878,7 +3897,7 @@ Spec, Data model: `_cbuild_picture`, "the slots' layer order, and any anchor the
 
 **Tests.** `ComposedPicturesTest`: `test_a_pages_asks_take_at_most_their_share_of_the_queue_and_the_cart_keeps_the_rest`, `test_a_job_with_something_to_draw_holds_the_folder_to_its_cap_before_drawing`, `test_a_picture_that_cannot_be_drawn_is_logged_hourly_with_the_kit_and_the_reason`, `test_a_ready_review_offering_its_link_asks_for_its_picture_once_and_nothing_else_does`. `ShareCardTest`: `test_the_reviews_answer_asks_for_the_picture_so_a_shared_links_first_unfurl_can_be_it`, `test_until_the_picture_is_made_the_decks_photo_stands_in_before_its_layer`. `PictureFilesTest` asserts each reason. **Red runs:** "Undefined constant ...ComposedPictures::PAGE_MOST"; "Call to undefined method ...ComposedPictures::offered()"; the cap and the log, "Failed asserting that two arrays are identical." (`ComposedPicturesTest.php:208`, `:216`); the route, "the review offers the link, and asks for its picture / Failed asserting that actual size 0 matches expected size 1."; the photo, "Failed asserting that two arrays are identical." (`ShareCardTest.php:209`). **Deliberate breaks:** each fix taken out alone fails its own test at the same line.
 
-**Status:** Accepted.
+**Status:** Accepted; superseded in part by D-1777 (1.7.0): a job prunes first only when the folder's count is at its cap, and the 30-day expiry is the daily prune's.
 
 ### D-206 · The phone bar's contents sit at its foot · 2026-11-16
 
@@ -11396,7 +11415,7 @@ Corrected by D-1700: Zach moved the signature to milestone 18 on 3 December, so 
 
 **Why not the session row or a transient.** Deleting the row from the eraser races: an active session writes its `_data` back with `ON DUPLICATE KEY UPDATE` the next time it changes (`class-wc-session-handler.php:587-599`), and it would end the customer's cart too. Moving the copy to a per-user transient would rest Undo on storage WordPress may drop at any time, against STANDARDS.md ("transients are for caches that can vanish, never for state"). The verifier's note on S9-1 named the per-user time as the fix that holds.
 
-**What the eraser reports.** What it removed: the rows. The session's copy stays until it is next read or the session ends, but can't be brought back, so it is not reported retained. PRIVACY.md:86, :89 and the `cbuild_deleted` row say so, and add the option's row. D-231 carries a "Corrected by" line.
+**What the eraser reports.** What it removed: the rows. The session's copy stays until it is next read or the session ends, but can't be brought back, so it is not reported retained. PRIVACY.md:86, :89 and the `cbuild_deleted` row say so, and add the option's row. D-231 carries a "Corrected by" line. Corrected by D-1769: WordPress asks what is kept, not what can be restored, so from 1.7.0 the copy is reported retained, with a note, where the customer's stored session holds one.
 
 **Tests.** `PrivacyTest::test_an_erasure_stops_undo_bringing_back_a_build_deleted_before_it`: delete, erase, send Undo; nothing comes back and the copy is out of the session; a build deleted after the erasure still comes back.
 
@@ -15805,6 +15824,18 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 
 **Status:** Accepted.
 
+### D-1662 · Zach's three calls for 1.7.0: the required browser checks follow the sharded jobs, the demo's three settings, and "Builder kit" · 2026-12-03
+
+**Context.** Three calls were Zach's at the merge: D-1197's change to the required checks, the demo's settings after the update, and RA-D's one name for the kit (D-1799). On 3 Dec, at about 21:40, he took the lead's recommendation on all three ("ill go with tyour recomendations for all 3").
+
+**Decision.**
+
+- **The required checks.** The main branch's ruleset (27576433) drops "Browser (rtl, chromium tablet)", which no job has reported since D-1197 split it, and requires "Browser (rtl)", "Browser (chromium tablet)" and "Browser (oldest, webkit phone)" in its place, each from GitHub Actions (integration 15368). It requires 24 checks now. The lead made the change through the rulesets API; without it, #218 could not have merged, because the old name never reports.
+- **The demo's three settings,** made by Zach in the demo's wp-admin after it updates to 1.7.0, since nothing here touches the demo: the build discount at 10, the returns notice on, and assembly not preselected.
+- **"Builder kit"** is the kit's one name everywhere, as D-1799 decided.
+
+**Status:** Accepted.
+
 ### D-1700 · The signed manifest moves to milestone 18; the updater's three minors are fixed in milestone 17 · 2026-12-03
 
 **Context.** D-1100 planned the manifest's Ed25519 signature for milestone 17 (L3-13, the 1.6.0 audit's S8-3), with the key pair made with Zach on 3 December. The 1.7.0 release audit (SPEC-1) found none of it built, `src/Updates/` unchanged since v1.6.0, and no record that it had moved. M17.md placed three minors in L3-13 beside it: S8-2 (`Updater::verify()` passes an earlier `upgrader_pre_download` reply through unhashed), S3-21 (`forceCheck` through the interface, and one user-agent constant) and S11-16 (the next step after a failed update, "Check for updates again").
@@ -16065,6 +16096,235 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 
 **Status:** Accepted.
 
+### D-1760 · The updater hashes an earlier filter's file for its own package, asks the source to forget, and names one user agent · 2026-12-03
+
+**Context.** The release audit's SPEC-2 and SEC-3: the 1.6.0 audit's S8-2, S3-21 and S11-16 were planned inside L3-13 (`docs/reviews/M17.md:187`), and L3-13 was deferred to milestone 18 for the signing key (Zach, 3 Dec). None of the three needs the key. `Updater::verify()` returned a file an earlier `upgrader_pre_download` filter gave for this plugin's own package without hashing it (`Updater.php:209`); `forceCheck()` called the static `HttpManifestSource::flush()` past the `ManifestSource` the updater holds; the user agent was written twice (`Updater.php:64`, `HttpManifestSource.php:88`); and a checksum mismatch named no next step.
+
+**Decision.**
+
+- **S8-2.** When the package is this plugin's and an earlier filter answered with a readable path, `verify()` holds that file to the manifest's SHA-256 as it holds its own download: updates off refuses it, an unknown package refuses it, and a mismatch deletes it and refuses it. A refusal (`WP_Error`) or any other answer an earlier filter gave is still its own, and a sibling's package is still left alone. No second download is made.
+- **S3-21.** Check again goes through the source: `Updates\ManifestCache::forget()`, a new interface beside `ManifestSource`, which `HttpManifestSource` implements. A new interface, not a method on `ManifestSource`, since 1.6.0 shipped that interface and a request that began on it holds its copy (D-1352). `register()` hooks `checkAgain()`, an instance method; the static `forceCheck()` and `flush()` stay as `@api` for 1.6.0 (D-1610). The user agent is `Updates\ReleaseAgent::NAME`, a new class, as no constant goes on a class 1.6.0 shipped (D-1351).
+- **S11-16.** The mismatch ends "Check for updates again, then update.", as the unknown package's message does.
+- **L3-13 itself**, the signed manifest (S8-3), stays deferred to milestone 18 for the key, as Zach decided on 3 Dec; these three are no longer part of it.
+
+**Tests.** Red: `UpdaterTest::test_a_file_an_earlier_filter_gave_for_this_plugins_package_is_checked_against_its_sha256`, "Failed asserting that '/tmp/cbuild-mf8i7s.tmp' is an instance of class "WP_Error""; `test_check_again_forgets_the_manifest_through_the_source`, "Failed asserting that 0 is identical to 1"; `test_a_package_is_checked_against_its_sha256_before_install`, "... so it was not installed.' ends with "Check for updates again, then update."". The old "another filter's answer is kept" assertion now keeps a refusal, not a path.
+
+**Status:** Accepted.
+
+### D-1761 · Every decode of a layer image or a wheel photo is held to one pixel cap, and the wheel photos use the layers' libraries · 2026-12-03
+
+**Context.** The release audit's SPEC-7, SEC-4 and PERF-9: the 1.6.0 audit's S8-1 and S4-9 (L3-21) were not built. `WpLayerFile::gd()` and `::imagick()` decoded a layer image with no size check, while only `WpWheelFaces::read()` held D-807's 4,096 by 4,096 cap. The composed-picture job, the renditions and the upload's corner check reach those decoders. A PNG is not scaled by WordPress's big-image threshold, and running out of memory in a job is a fatal no catch holds. `WpWheelFaces` kept its own `array( 'gd', 'imagick' )` and its own Imagick decode.
+
+**Decision.**
+
+- **The cap.** `Adapter\PixelCap` (new, as no constant goes on a 1.6.0 class, D-1351) holds `MOST`, 4,096 by 4,096, and `holds()`: the file's header gives a size (`wp_getimagesize()`) and it is no more than the cap. `WpLayerFile::gd()` and `::imagick()` ask it before either library reads a file, so every caller is held. A file whose header gives no size is not decoded, as D-1090 decided for wheel photos; `WpLayerImages::facts()` already refuses such a file at upload.
+- **What a refused file does.** The decoder answers null, as for a file it can't read: the picture job fails and logs its failure as before, and the upload check leaves the corners unknown. No new refusal code or copy: a layer image that large is a staff upload the 1.6.0 audit ruled "not a security item" (AUDIT-1.6.0.md:113).
+- **One cap, one list.** `WpWheelFaces::MOST_PIXELS` stays, as 1.6.0 shipped it, with `PixelCap::MOST` as its value. Its default libraries are `WpLayerFile::LIBRARIES`, and its Imagick read decodes a PNG, WebP or AVIF through `WpLayerFile::imagick()`, keeping only the JPEG read, which layers never take.
+
+**Tests.** Red: `PixelCapTest::test_a_layer_file_over_the_cap_or_of_no_known_size_is_not_decoded`, "over the cap, as its header says, refused before GD reads it. Failed asserting that an instance of class GdImage is null." Break: the check taken out of `gd()`, and the same failure.
+
+**Status:** Accepted.
+
+### D-1762 · The template check holds each variable's type and array keys as the previous release passes them · 2026-12-03
+
+**Context.** The release audit's DIFF-1, DIFF-2 and DIFF-3. D-1611's check held a template to the names of the variables 1.6.0's caller sets, not their types. 1.7.0's `templates/admin/check.php` read `$offered` as the sentence, where 1.6.0's `CheckScreen` passes `int|null` (so a request that began on 1.6.0 showed an empty notice, or a bare count), and `templates/admin/spec-tables.php` read `$cbuild_chart['read']`, a key 1.6.0's `SpecTablesScreen` never sets ("Undefined array key", an empty cell).
+
+**Decision.**
+
+- **The check.** `tests/Support/TemplateTypes` reads each template's first docblock (`@var <type> $name`), and `reaches.json` holds the previous release's under `types`, made by `write-previous-reaches.php` with the rest (D-1610). `PreviousTemplateScopesTest` fails where this release's template no longer takes a type as 1.6.0 passes it: each member of the old union must be in the new one (`mixed` takes anything); an array shape keeps each old key with a type that takes the old one, an old optional key stays optional, and a key the old shape lacked is optional (`key?:`), so the template reads it with a default; `list<…>` and other generics take their arguments the same way. A template's docblock is its contract with its caller, and the old one is the old caller's.
+- **The fixes, each a default from the old caller's values.** `check.php` takes `string|int|null $offered` and words a count with `Admin\Check\OfferedWords::said()`, from 1.6.0's `$left` and `$most`. `spec-tables.php` takes `read?: string` and falls back to `read_on`. Each default goes once the previous release is 1.7.0 (`m17-x1-moves.md`).
+- **What it cannot see.** A variable no 1.6.0 docblock typed, and a type the docblock got wrong. Sixteen 1.6.0 templates type their variables, every admin one among them.
+
+**Tests.** Red: `PreviousTemplateScopesTest::test_a_template_takes_each_variable_with_the_type_and_keys_the_previous_release_passes` with `'templates/admin/check.php: $offered takes string, not int|null'` and `'templates/admin/spec-tables.php: $charts takes list<array{… read_on: string, read: string, …}>, not …'`. `PreviousTemplatesTest` renders both with 1.6.0's variables: with the old templates it failed "Failed asserting that '<div class="wrap">…' does not contain "notice-success"" and on the warning "Undefined array key "read"".
+
+**Status:** Accepted.
+
+### D-1763 · A composed picture draws nothing when the deck has no layer image · 2026-12-03
+
+**Context.** WALK-1, from the release's walkthrough: a build saved with a deck and trucks that have no layer image and wheels that have one got a composed picture of the four wheels on white (480 by 480, `pictures/<hash>.webp`). D-303 settled that "a truck drawn on no deck says nothing, so nothing is drawn until the deck is", and the builder's stage does so; `Domain\Picture\Composition::of()` skipped each part with no art and drew the rest. 1.6.0 did the same: `Composition.php` is unchanged since v1.6.0, the same loop with its `continue`.
+
+**Decision.** `Composition::of()` places nothing unless the layout's deck has art. An empty composition is not drawn (`ComposedPictures::drawings()`), so My builds, the cart and the emails show their placeholder or the deck's photo, as for a build with nothing to draw. The same holds where another plugin leaves the deck out of one use's picture (D-309): Mature Content's emails had the trucks and wheels on white, and now have no composed picture, as the deck is the board.
+
+**Tests.** Red: `CompositionTest::test_a_board_whose_deck_has_no_art_draws_nothing_however_many_other_parts_have`, "a truck or a wheel drawn on no deck says nothing, so nothing is drawn until the deck is (D-303, WALK-1). Failed asserting that two arrays are identical." `ComposedPicturesTest::test_each_parts_layer_is_drawn_as_the_filter_answers_for_each_use` now expects two pictures, the emails' left undrawn.
+
+**Status:** Accepted.
+
+### D-1764 · AR's Share works the page's address out from the build's link when a cached page has no `page` · 2026-12-03
+
+**Context.** The release audit's UPD-1. 1.7.0's `shareable()` returns `review.page` where the kit offers no link, a field new in 1.7.0 (D-1136). The script module keeps its path across releases, so a page cache can serve 1.6.0's HTML and state with 1.7.0's script, and AR's Share and the QR dialog then sent `undefined`. It needs a first render cached at the review step, Link to this build off, and AR or the QR dialog opened before any route request, which replaces the view.
+
+**Decision.** Where `page` is missing, `shareable()` works the address out from `review.link`'s origin and path, as 1.6.0's `view.ts` did, the same kind of guard as `navigate.ts`'s for a page cached before the config had its fields. It goes once the previous release is 1.7.0.
+
+**Tests.** Red: `share-link.test.ts`, "works the page's address out from the link on a page 1.6.0 rendered, which has no page", Expected "<https://shop.example/build/>", Received undefined.
+
+**Status:** Accepted.
+
+### D-1765 · A delete the saved builds' table refuses is logged as a refused write is · 2026-12-03
+
+**Context.** The release audit's DIFF-6. My builds tells a customer whose Delete the table refused that it could not be changed, and `SavedBuildForms::change()` says "it is in the log", but only `SavedBuilds::put()` logged. A refused Rename went through `put()`; a refused Delete left no line of the plugin's own.
+
+**Decision.** `SavedBuilds::delete()` logs "A saved build could not be deleted." at `Logger::ERROR` with the UUID alone, as the milestone 8 audit set for a refused write, when the store refuses and the build is still the customer's. A UUID that is not theirs is no refusal and logs nothing.
+
+**Tests.** Red: `SavedBuildsTest::test_a_delete_the_table_refuses_is_logged_and_one_of_no_build_of_theirs_is_not`, "Failed asserting that two arrays are identical" (no line). The in-memory store's `refuse` now refuses a delete too.
+
+**Status:** Accepted.
+
+### D-1766 · The state route's once-an-hour failure mark is keyed by the failure's class, not the kit named · 2026-12-03
+
+**Context.** The release audit's SEC-7. D-1120 logs a failure the route did not expect once an hour "for the kit", with `hourly( 'route_' . $kit )`. The ID is the request's, matched only by the route's pattern, and a failure in the rate limiter or the kit's own read comes before `isPublic()` checks it. On a site with no persistent object cache, each ID named while the route failed wrote a `_transient_cbuild_logged_route_<id>` row, which D-119 avoids for the limiter's own rows.
+
+**Decision.** The mark is `route_<md5 of the failure's class>`: one row for each kind of failure, whatever a visitor names. The log line keeps `kit`, `class` and `error`, so the kit asked about is still in it. A throw inside the limiter is still not counted against the address, as there is no limiter to count with; the rows it can write are now bounded by the classes that fail. PRIVACY.md's `cbuild_logged_<what>` row names it.
+
+**Tests.** Red: `StateRouteTest::test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named`, "one mark for the failure, not one for each ID a visitor names. Failed asserting that 3 is identical to 1." `test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once` still holds.
+
+**Status:** Accepted.
+
+### D-1767 · The import's expiry job is filed in an Action Scheduler group of its own · 2026-12-03
+
+**Context.** The release audit's UPD-3. 1.7.0 files `cbuild_import_expiry` in the plugin's group. Rolled back to 1.6.0 by a file swap inside the hour after a file was read, a pending expiry has no callback (1.6.0 never had the hook), Action Scheduler marks it failed (`ActionScheduler_Action.php:67-71`), and 1.6.0's `ActionSchedulerQueue::failed()` counts every failed action in the plugin's group, so its Site Health reports a failed background job. STANDARDS puts background work in the `creative-skateboard-builder` group.
+
+**Decision.** The expiry goes in `creative-skateboard-builder-upkeep`, `Port\Upkeep::GROUP` (a 1.7.0 class, so a new constant may go on it, D-1351), with the parts table's upkeep jobs (D-1773). The group was first named `creative-skateboard-builder-expiry` for this job alone, and renamed before anything shipped, once D-1773 put two more jobs in it; `Port\Upkeep::jobs()` lists the group's jobs. `ActionSchedulerQueue` picks the group by the hook in one private place, so every caller, 1.6.0's `SpecImport` built by 1.6.0's container among them, files it there with no new port. `failed()` still counts the plugin's group alone, so 1.7.0's Site Health does not count a failed expiry either: the job only forgets a waiting import, and `SpecImport::state()` forgets it on the next read whatever the job did. `cancelAll()` passes no group, so deactivation cancels it as before; `Uninstaller::deleteJobs()` and `deleteJobsBySql()` delete both groups, and `uninstall.php` loads `Port/Upkeep.php`, with the two ports it names, on the path below the floors (plain PHP 7.4: `php -l` on `php:7.4-cli` passes). The one exception to STANDARDS' group, recorded here.
+
+**Not chosen.** An upgrade notice in readme.txt: it tells a shop of the false notice; the group keeps it from showing.
+
+**Tests.** Red: `ActivationTest::test_the_expiry_is_filed_in_a_group_the_previous_releases_failed_count_does_not_read`, "Failed asserting that two strings are identical" (the plugin's group); `UninstallTest::test_delete_jobs_removes_the_import_expirys_group_too`, "its group gone. Failed asserting that 1 is identical to 0".
+
+**Status:** Accepted.
+
+### D-1768 · The update and each activation queue a waiting import's expiry where none waits · 2026-12-03
+
+**Context.** The release audit's SEC-10 and UPD-2. PRIVACY.md promises a waiting import, with its sender's user ID, goes "an hour and a second after its file was read at most" (D-1584). Only `SpecImport::read()` queued the expiry. Deactivation cancels it, and 1.6.0 had no such job, so an import waiting through a deactivation, or left waiting by 1.6.0 when the site updated, kept the ID until someone opened the Import screen or ran the CLI.
+
+**Decision.** `Install\UpkeepOwed::ensure()` (first named `ImportExpiryOwed`; renamed when D-1773 gave it the parts table's daily purge too) queues `cbuild_import_expiry` where an import is in hand and none is pending: at its hour and a second, or now where that has passed. It reads the stored array's `at` alone, as `src/Install` reaches no service (deptrac); an import of any status gets the job, and the job's `SpecImport::state()` forgets only a waiting one past its hour. Two callers:
+
+- **The update:** `Install\Migrations\UpkeepMigration` (`upkeep_1`, first named `import_expiry_1`), so `MigrationRegistry::VERSION` goes from 9 to 10. No table changes.
+- **Each activation:** `Activator::site()`, once the migrations have run, where the site has its queue.
+
+The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names, so both layers read one number.
+
+**Tests.** Red: `ActivationTest::test_an_import_waiting_through_a_deactivation_gets_its_expiry_again_on_activation` and `test_the_update_queues_the_expiry_of_an_import_1_6_0_left_waiting_at_once_when_its_hour_has_passed`, each "Failed asserting that actual size 0 matches expected size 1."
+
+**Status:** Accepted.
+
+### D-1769 · The eraser reports a deleted build's copy kept in the customer's session · 2026-12-03
+
+**Context.** The release audit's SEC-11. D-1105 left a deleted build's copy in the customer's WooCommerce session until it is next read or the session ends (7 days for a signed-in customer, renewed while they visit), and reported nothing retained because the copy can't be brought back. WordPress's eraser contract asks whether personal data is kept, not whether it can be restored: core's tools show `items_retained` and the eraser's messages on the request's page (`wp-admin/includes/privacy-tools.php`, `wp_privacy_process_personal_data_erasure_page()`).
+
+**Decision.** Corrects D-1105's "What the eraser reports" line; the rest of D-1105 stands, the session row still left alone for the reasons it gives. `ErasedBuilds::copyKept()` asks a new port, `Port\StoredSessions`, whether the customer's stored session holds `cbuild_deleted`. Its adapter, `Adapter\WooStoredSessions`, reads it through WooCommerce's own `WC_Session_Handler::get_session()` with the user ID as the key (WooCommerce 11.3.1, `includes/class-wc-session-handler.php:694-723`), so no SQL is added; Undo's drop leaves the key null, which counts as nothing kept. Where a copy is held, the eraser reports `items_retained => true` with one message: "A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored." The eraser 1.6.0's container builds, without `ErasedBuilds`, reports as before (D-1352).
+
+**Tests.** Red: `PrivacyTest::test_the_eraser_reports_a_deleted_builds_copy_kept_in_the_customers_session`, "the copy in the session. Failed asserting that false is true." Deliberate break (the adapter counting a dropped key): "a session with no copy. Failed asserting that true is false." Unit: `SavedBuildsTest::test_a_deleted_builds_copy_kept_in_the_customers_session_is_reported`.
+
+**Status:** Accepted.
+
+### D-1770 · Deleting a network's site deletes its customers' erasure times · 2026-12-03
+
+**Context.** The release audit's UPD-4. An erasure's time is a user option, `{prefix}cbuild_erased`, kept under each site's prefix (D-1105). Deleting a site on a network drops the plugin's tables through the must-use file's `wpmu_drop_tables`, but core's `wp_uninitialize_site()` only takes each user's capabilities away (`remove_user_from_blog()`), so every customer's time for that site stayed in usermeta, where nothing reads it again. PRIVACY.md marks it personal.
+
+**Decision.** The must-use file (`NetworkFile::content()`) also hooks `wp_delete_site`, which WordPress 7.1.5 fires once the site's row is gone (`wp-includes/ms-site.php:283`), and deletes that meta key for every user with `delete_metadata( 'user', 0, <the site's prefix>cbuild_erased, '', true )`. It is in the must-use file, not the plugin's hooks, as a network deletes sites from its admin, where the plugin need not be loaded (D-220). The file's content changes, so `NetworkFile::inPlace()` is false on a network until a network admin's next wp-admin view rewrites it (D-226, D-1130). PRIVACY.md's row adds the site's deletion.
+
+**Tests.** Red (multisite leg): `PrivacyTest::test_a_network_drops_a_deleted_sites_tables_and_a_deleted_accounts_builds_without_the_plugin`, "the erasure's time outlived its site. Failed asserting that two strings are identical." Another site's time stays.
+
+**Status:** Accepted.
+
+### D-1771 · A build's saved prices keep the decimals they were in · 2026-12-03
+
+**Context.** The release audit's SEC-13. `SavedPrices` keeps minor units and a currency, not how many decimals those units were. The export divided by the decimals of the request (`wc_get_price_decimals()`), so a build saved in a currency of no decimals under a currency switcher (D-278) and exported in a shop of two showed a hundredth of its price, against PRIVACY.md's "in the currency it was saved in". WooCommerce has no lookup of a currency's decimals by its code, so they must be kept.
+
+**Decision.** `SavedPrices` takes `?int $decimals` as an optional fourth argument (`@since 1.7.0`), which `SavedBuilds` fills from `Money::settings()['decimals']`, the decimals the quote's minor units were in. `toArray()` writes it into the `_prices` JSON beside the currency only where known, and `fromArray()` reads it where it is a whole number of zero or more. No column or table changes: the picks document already holds `_prices` (D-278). 1.6.0's `fromArray()` reads the keys it knows and leaves this one, and a 1.6.0 caller of the constructor with three arguments still works (D-1352). The export divides by the saved decimals and passes them to `wc_price()`; a build saved before 1.7.0 has none and is read in the shop's decimals now, as before. My builds compares prices only in the same currency, which is unchanged.
+
+**Tests.** Red: `PrivacyTest::test_the_exporter_scales_the_prices_by_the_decimals_they_were_saved_in`, "Undefined property: …SavedPrices::$decimals". Deliberate break (the export reading the shop's decimals): "the whole yen amount. Failed asserting that two strings are identical." Unit: `SavedBuildTest::test_the_decimals_are_kept_with_the_prices_where_known`.
+
+**Status:** Accepted.
+
+### D-1772 · A term edit moves the Catalogue check and the parts table only in a product's taxonomies · 2026-12-03
+
+**Context.** The release audit's PERF-2. `CardHooks::term()` runs on `edited_term` and `delete_term` for every taxonomy. It marked the Catalogue check's last run out of date and built the Kits service whatever the taxonomy, so editing a blog category, a tag or a menu made the check say "The catalogue has changed since this run". D-790's rule is "once anything a finding reads may have moved", and no finding reads such a term.
+
+**Decision.** `term()` returns at once unless the taxonomy is `product_cat`, the brand taxonomy (`BrandTaxonomy::NAME`) or an attribute's (`pa_*`). A product category marks the check out of date, as a slot reads its categories (the verifier's correction: a deleted category can empty a slot), and leaves the parts table, which holds no category. A brand or an attribute does both, as before. `product_tag` and shipping classes are read by no finding and no row.
+
+**Tests.** Red: `CardHooksTermTest::test_only_a_product_category_a_brand_or_an_attribute_term_moves_anything`, "the check reads no such term. Failed asserting that 7 is identical to 0."
+
+**Status:** Accepted.
+
+### D-1773 · A term edit ages the parts table's rows and a job refills them; a daily job purges unread rows · 2026-12-03
+
+**Context.** The release audit's PERF-1, SPEC-9 and PERF-11, the 1.6.0 audit's S12-3 and S12-10, which M17's plan put in L3-25 and no commit built. A brand's or an attribute's term edit ran `PartFactsRepository::forgetAll()`, `DELETE FROM` the whole parts table: every row in every price context, with its look and card (D-289), so the next visitors paid the cold read (739 ms and 120 queries at 2,000 parts, BENCHMARK.md). And rows were never deleted but by that: every price context ever asked (a tax rate or a decimals change starts a new one) kept its rows for good.
+
+**Decision.**
+
+- **Age, don't delete.** `WooKits::termMoved()` asks `KeptPartFacts::ageAll()`, which at the request's end (C-68) sets every row read after two hours ago back to two hours ago (`PartRows::age()`, one `UPDATE`), past the most any row is believed (an hour and 59 minutes, D-116), so each is read again before it is used, and keeps its look and card. `cbuild_parts_changed` with no part named still deletes every row, as before: it says nothing of what moved, so the looks and cards go too.
+- **Refill in the background.** The same step queues `cbuild_refill_parts` with `after` 0 (`enqueueDistinct`, so a refill under way walks on and a new one starts from the first part). `Service\PartsUpkeepJobs::refill()` lists 200 parts of its own price context whose rows were read two hours ago or more (`PartRows::readBy()`, by the primary key), reads them through `Kits::warm()` as the index's job does (issue #28), and queues the next 200 while a run is full. A part no slot offers is passed over and stays aged, for the purge. Rows of another price context are read by the first request that needs them, as an hour-old row is.
+- **Purge daily.** `cbuild_purge_parts` runs daily from a day after the update's step (`upkeep_1`) or an activation (`Install\UpkeepOwed`, `recurringUnique`), and deletes rows read more than a day ago, 200 to a statement and 50 statements at most a run. A row any request uses is read again within two hours, so a day unread means no request needed it. No index on `read_at`: the table holds parts times price contexts, and a daily scan of it is cheap, so no table change.
+- **Where they live.** The names and numbers are `Port\PartsUpkeep` (a 1.7.0 class; `Support\Options` takes no new constant, D-1351); the row methods are the new `Port\PartRows`, beside `PartFacts`, which 1.6.0 has (D-1352), and `PartFactsRepository` implements both. The jobs are attached by `IndexHooks`, beside the jobs that write rows, through a new optional constructor closure, so no hookable more is built at boot. Both are in `creative-skateboard-builder-upkeep` (D-1767), cancelled on deactivation and deleted on uninstall; 1.6.0 after a rollback has no callback for them and does not count them.
+- **Public.** Both are scheduled actions in HOOKS.md and the API snapshot, which from 1.7.0 also lists `Port\Upkeep::jobs()` and the group.
+
+**Not chosen.** A background refresh of every ageing row (PERF-3): it would read the whole catalogue every hour on a quiet shop to spare one slow request after an idle spell; D-116 chose the table over a refresh. The refill covers rows aged by a term edit and any older than two hours when it runs.
+
+**Tests.** Red: `PartsTableTest::test_a_brand_edit_ages_every_row_keeps_its_look_and_the_refill_reads_them_again`, "the row is kept. Failed asserting that an array has the key 13." (the delete put back); `PartsTableTest::test_the_daily_purge_deletes_the_rows_no_request_has_read_for_a_day`, "Failed asserting that two arrays are identical." (the purge's delete matching nothing). `PartsUpkeepJobsTest` (unit) holds the batches and the cursor; `ActivationTest` holds the purge queued once and cancelled on deactivation.
+
+**Status:** Accepted.
+
+### D-1774 · Many parts' slots come from one read of the products, and the drawn parts are listed by ID · 2026-12-03
+
+**Context.** The release audit's PERF-12, PERF-7 and half of PERF-4. `WooKits::slotsOf()` loads its one product, a `wc_get_products` query each, and `LayerNeeds::of()` (the import's plan and jobs) and `PartRenditions::missing()` (Site Health's pictures test and each reindex batch) called it once a part: D-1178's "What is left" named it, about 2 s of an import's 2,000 rows. And `RenditionBatch::after()`, the renditions' update step, ran `DrawnParts::of()`, every drawn slot's `candidates()`, loading the whole drawn catalogue on each run to choose its 200, so the step's work grew with the square of the catalogue.
+
+**Decision.** A new port, `Port\PartSlots` (1.7.0; `Kits` shipped in 1.6.0 and takes no new method, D-1352), which `WooKits` implements:
+
+- `slotsOfEach( $parts, ...$kits )` loads every part in one `Products::load()` and works out each one's slots as `slotsOf()` does, through one private method both share.
+- `found( $sources )` lists the IDs a slot's sources find, the products it names and their variations (one query of IDs, no post loaded), whatever their status.
+
+`Service\PartSlotsOf` asks whether the kits a service holds are `PartSlots` and falls back to a part at a time where they are not (a fake, or a graph 1.6.0's container built), so no constructor changes. `LayerNeeds::of()` and `PartRenditions::missing()` take every part's slots in one go. `DrawnParts::ids()` lists the drawn slots' IDs in order without loading a product, and `RenditionBatch::after()` reads it, so a run loads only its batch. A part that may not be sold (a draft) is now listed by the update step too, and its renditions made, as a save would make them; `DrawnParts::of()`, which Site Health counts from, still lists only what the kits offer.
+
+**Not chosen.** Reading the specs' sources a batch at a time for the import's plan: they cost a query a part of their own, which PERF-12 did not raise; the plan's product reads are what changed.
+
+**Tests.** `RenditionsUpgradeTest::test_the_pictures_test_asks_no_more_of_the_database_however_many_drawn_parts_have_no_copies`, 5 drawn parts against 50, each fix broken in turn: "the same queries for 5 drawn parts and for 50. Failed asserting that 126 is identical to 81." (the pictures test's slots a part at a time); "a run of the update loads as many posts for 5 drawn parts as for 50. Failed asserting that 60 is identical to 15." (`DrawnParts::of()`); "the import's plan reads the products as often for 5 parts as for 50. Failed asserting that 54 is identical to 9." (`LayerNeeds` a part at a time).
+
+**Status:** Accepted.
+
+### D-1775 · Site Health's pictures test is asynchronous, under the ID 1.6.0 gave it · 2026-12-03
+
+**Context.** The release audit's PERF-4. `cbuild_pictures` was a direct test (D-209, D-372), so it ran on every load of Tools > Site Health and in WordPress's weekly check, and it reads every drawn part of every kit and each one's layer image. D-093 and D-094 made the Catalogue check asynchronous for that reason: "a test that read every part on each visit to the page would be the wrong cost". D-209 chose direct only so that no image file is opened, and never weighed the products read.
+
+**Decision.** The test moves to `$tests['async']` under the same ID, `cbuild_pictures` (public since 0.7.0), with `has_rest`, its own route `cbuild/v1/site-health/composed-pictures` (`GET`, `view_site_health_checks`, as the Catalogue check's) and `async_direct_test` for the weekly check. Its results and wording are unchanged. The route's path is written out in both places, as `SiteHealth` shipped in 1.6.0 and takes no new constant (D-1351). With D-1774 its own cost no longer grows a query a part.
+
+**Tests.** `SiteHealthTest::test_site_health_gains_two_direct_tests_and_two_async_ones_and_keeps_its_own` and the route's test, now for both routes.
+
+**Status:** Accepted.
+
+### D-1776 · A product's page tries each kit's first slot alone, the kits read once · 2026-12-03
+
+**Context.** The release audit's PERF-8, the half of the 1.6.0 audit's S12-7 M17 did not build ("return early off the first slot's categories"). To choose the kit of "Build a complete with this deck", `StartButton::taking()` asked `isPublic()` of each kit, which loads it again although `all()` just did, and `slotsOf()`, which loads the product again for each kit and tries every slot of it, though only the first slot counts.
+
+**Decision.** `Port\PartSlots` (D-1774) gains `takenBy( $product, ...$sources )`, whether each slot's sources take the product, with it loaded once, and `publicOf( ...$kits )`, `isPublic()` for many kits in one read. `PartSlotsOf::starting()` takes each kit's first slot where the kit shows the button, keeps the public kits and asks `takenBy()` once; `StartButton::taking()` calls it where the kits are `PartSlots` and keeps its loop for any other (`StartButton` shipped in 1.6.0 and takes no new static, D-1351). The order of the kits, and so which one places the button, is unchanged.
+
+**Tests.** Red: `StartButtonTest::test_a_decks_page_asks_no_more_of_the_database_however_many_kits_and_slots_there_are`, four kits more of every slot, "Failed asserting that 47 is identical to 33." Now the four kits add four queries, WooCommerce's read of each kit's own meta, which reading the kits costs any page; with the new path turned off, "four kits more cost their own reading and nothing else. Failed asserting that 47 is equal to 37 or is less than 37."
+
+**Status:** Accepted.
+
+### D-1777 · A picture job prunes the folder first only when its count is at the cap · 2026-12-03
+
+**Context.** The release audit's PERF-10 and SPEC-8, the 1.6.0 audit's S12-11 ("`prune()` only when due or over a size marker"), planned in L3-25 and not built. D-205 made each `cbuild_compose_picture` job prune before it draws, so a script walking build links cannot fill the folder past its 200 MB cap between daily prunes. That prune globs the folder and stats every file, about 25,000 at the cap, on every job.
+
+**Decision.** The folder's size is counted where it changes. `WpPictureFiles::prune()` writes what it keeps to `cbuild_picture_bytes` (`Support\StoredNames::PICTURE_BYTES`, not autoloaded, deleted on uninstall with the plugin's options), and each picture `draw()` moves into place adds its file's size, where a count exists. The count is read through the new `Port\PictureBytes` (`PictureFiles` shipped in 1.6.0, D-1352). `ComposedPictures::compose()` prunes first only when the count is at `MOST_BYTES` or there is none yet; files that keep no count prune before every job, as before. So D-205's cap holds at every job as it did, and the 30-day expiry that also ran at each job is left to the daily `cbuild_prune_pictures`, which superseded that part of D-205: a picture unshown for 30 days is deleted within a day of its time, not at the next job. A file deleted by hand leaves the count high until the next prune, which then corrects it; that errs toward pruning.
+
+**Tests.** Red: `ComposedPicturesTest::test_a_job_lists_the_folder_only_when_its_count_says_it_is_at_its_cap`, "under the cap: no folder listed. Failed asserting that two arrays are identical." (the prune before every job put back). `PictureFilesTest` holds the count kept by a prune and grown by a drawing; D-205's test still holds the prune before the drawing where none is counted.
+
+**Status:** Accepted.
+
+### D-1778 · The wheels' face is kept for the hour by photo; an idle spell's cost is measured and stated · 2026-12-03
+
+**Context.** Two of the release audit's findings on the state route's cost. PERF-6: with the 3D view on and wheels counted, `WpWheelFaces::of()` read the photo's post, its meta (for the file and its time) and the kept reading on every answer, three queries cold, and neither the benchmark nor `StateRouteTest` gave wheels a photo; `BENCHMARK.md`'s "the scene asks no query of its own" went untested since M15. PERF-3: a parts-table row is believed for one to two hours (D-116), so the first request into a step after an idle spell reads every candidate from the shop, and no benchmark measured it; v0.6.0's section of `BENCHMARK.md` says that cost is paid only after `cbuild_parts_changed` or in a new price context.
+
+**Decision.**
+
+- **The wheels' face.** `WpWheelFaces` keeps each photo's answer, with its address, the file read and the file's time, under `cbuild_wheel_face_seen_<attachment ID>` for an hour. Within it, an answer is that transient alone, one query with no object cache and none with one, and the file's time is checked on disk: a file written over in place is read again at once. A photo edited in the Media Library is saved under a new file name, so its face follows within the hour, as a parts-table row does. Past the hour, the photo's post and meta are read and the 30-day reading keyed by file and time (D-807) is used as before, so no photo is decoded again for this. Not chosen: the face in the parts table's look, which would decode photos in whatever request refills a row and change what the look holds for every part to serve one slot.
+- **The benchmark.** `StateRouteBenchmarkTest` gains the wheels step with the 3D view on and wheels with a photo picked, held to the same budgets. Red, before the face was kept by photo: "The state route's queries, the wheels step with the 3D view on and wheels with a photo picked, cold. Failed asserting that 47 is equal to 45 or is less than 45." With it, 45 cold and 20 warm.
+- **An idle spell.** No background refresh of ageing rows (D-1773's "Not chosen"; D-116 chose the table over one, with Zach). The benchmark ages every row by two hours and prints the first request after, not held to the budget, as the request with nothing kept is not, and holds the request after it. Measured on lane 1 with other lanes busy: 780 ms and 112 queries, the same as nothing kept (795 ms, 112), once per idle spell per price context. So D-116's cost of a first request is paid after `cbuild_parts_changed` with no part named, in a new price context, and on the first request into a kit's steps after two hours with none; v0.6.0's sentence in `BENCHMARK.md` describes that release, and the v1.7.0 section states this.
+
+**Tests.** `WheelFacesTest::test_within_the_hour_the_answer_costs_one_query_and_a_file_written_over_is_read_again`; with the hour's answer skipped, "the answer kept for the photo, alone. Failed asserting that 6 is identical to 1."; with the file's time not checked, "the file written over is read again: no wheel in it. Failed asserting that an array has the key 'refused'." `StateRouteTest::test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has`, 3D view on, now gives the picked wheels a photo: the face costs a warm review nothing and a cold one one query; with the hour's answer skipped, "and a cold one the face kept for its photo alone. Failed asserting that 41 is identical to 36."
+
+**Status:** Accepted.
+
 ### D-1820 · The catalogue and the specs sheet page the shop with one query, which differs only on the variable type · 2026-12-03
 
 **Context.** The 1.6.0 audit's S4-10, left without a commit in milestone 17 (the 1.7.0 release audit). `WooPartCatalogue::page()` and `WooPartSpecs::page()` each wrote the same `wc_get_products()` query, and `Products::load()` a third copy of its type list, so a fix to one (the statuses asked for, say) would miss the others. The two pages differ on `variable`: the catalogue leaves the variable type out, the specs sheet keeps it.
@@ -16186,15 +16446,3 @@ An ESLint rule refuses `@wordpress/dataviews` in a screen's own module (`assets/
 All are new classes, so no 1.6.0 class gains a member (D-1351). PHPStan's disallowed calls keep each step in its one place: `Products::parentsOf()` outside `OwnedParts`, `new WP_Filesystem_Direct` outside `LocalDisk`, and `wp_json_file_decode()` outside `SchemaFile` are refused.
 
 **Why.** The audit asked for one helper per pair, with a check that holds it. jscpd no longer finds these copies at 70 tokens, so the disallowed-calls rules are the check: they name the one place in the message they fail with.
-
-### D-1662 · Zach's three calls for 1.7.0: the required browser checks follow the sharded jobs, the demo's three settings, and "Builder kit" · 2026-12-03
-
-**Context.** Three calls were Zach's at the merge: D-1197's change to the required checks, the demo's settings after the update, and RA-D's one name for the kit (D-1799). On 3 Dec, at about 21:40, he took the lead's recommendation on all three ("ill go with tyour recomendations for all 3").
-
-**Decision.**
-
-- **The required checks.** The main branch's ruleset (27576433) drops "Browser (rtl, chromium tablet)", which no job has reported since D-1197 split it, and requires "Browser (rtl)", "Browser (chromium tablet)" and "Browser (oldest, webkit phone)" in its place, each from GitHub Actions (integration 15368). It requires 24 checks now. The lead made the change through the rulesets API; without it, #218 could not have merged, because the old name never reports.
-- **The demo's three settings,** made by Zach in the demo's wp-admin after it updates to 1.7.0, since nothing here touches the demo: the build discount at 10, the returns notice on, and assembly not preselected.
-- **"Builder kit"** is the kit's one name everywhere, as D-1799 decided.
-
-**Status:** Accepted.

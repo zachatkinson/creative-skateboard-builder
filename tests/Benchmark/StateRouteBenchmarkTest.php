@@ -244,14 +244,21 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		$swapping = array(
 			'review' => array( $picked, 'review' ),
 			'truck'  => array( array( 'trucks' => $ids['trucks'][30] ), 'trucks' ),
+			'face'   => array( array( 'wheels' => $ids['wheels'][30] ), 'wheels' ),
 		);
+		// The release audit's PERF-6 (D-1778): with the 3D view on and wheels picked, the scene reads the wheels' face
+		// from their photo, as a shop's wheels have one.
+		$wheel = wc_get_product( $ids['wheels'][30] );
+		$wheel->set_image_id( LayerFiles::wheel() );
+		$wheel->save();
 		$ask      = static function ( int $deck, bool $move = false, bool $narrow = false, string $swap = '', ?int $on = null ) use ( $kit, $narrowed, $swapping ): array {
 			$on    ??= $kit;
 			$request = new WP_REST_Request( 'GET', "/cbuild/v1/kits/{$on}/state" );
 			[ $more, $step ] = $swapping[ $swap ] ?? array( array(), '' );
 			if ( '' !== $swap ) {
 				// As a swap's link or the review's own reaches the route: the build's own fields, every pick and the step.
-				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) );
+				// The wheels with their photo ask as a move does, with the page, so the answer carries the view and its scene.
+				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) + ( 'face' === $swap ? array( 'page' => $on ) : array() ) );
 			} else {
 				$request->set_query_params(
 					( $move ? array(
@@ -319,6 +326,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		self::assertSame( 'review', $review['step'] ?? null, 'the review is the step answered' );
 		self::assertNotSame( array(), $review['swaps'], 'the review offers swaps' );
 		self::assertNotSame( array(), $ask( $ids['deck'][0], false, false, 'truck' )[2]['swaps'], 'the picked truck offers its swaps' );
+		self::assertNotNull( $ask( $ids['deck'][0], false, false, 'face', $three )[2]['view']['scene']['wheels']['face'] ?? null, 'the wheels\' face is read from their photo' );
 		$shapes = array(
 			'plain'    => array( false, false, '' ),
 			'move'     => array( true, false, '' ),
@@ -326,9 +334,10 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'review'   => array( false, false, 'review' ),
 			'truck'    => array( false, false, 'truck' ),
 			'three'    => array( true, false, '' ),
+			'face'     => array( false, false, 'face' ),
 		);
 		foreach ( $shapes as $shape => [ $move, $narrow, $swap ] ) {
-			$on = 'three' === $shape ? $three : $kit;
+			$on = in_array( $shape, array( 'three', 'face' ), true ) ? $three : $kit;
 			// Each shape from an address of its own: the runs are as many requests as one address may make in a minute.
 			$_SERVER['REMOTE_ADDR'] = array(
 				'plain'    => '203.0.113.7',
@@ -337,6 +346,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				'review'   => '203.0.113.13',
 				'truck'    => '203.0.113.15',
 				'three'    => '203.0.113.17',
+				'face'     => '203.0.113.19',
 			)[ $shape ];
 			// The parts table as a shop's is between changes: each deck's answer asked once, so its looks and cards are
 			// kept beside their facts, as the facts were by the first answer (D-289). "Cold" empties the object cache
@@ -365,6 +375,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					'review'   => 'the review with six slots picked and their swaps, ',
 					'truck'    => 'the trucks step with a truck picked and its swaps, ',
 					'three'    => 'a move with the 3D view on, ',
+					'face'     => 'the wheels step with the 3D view on and wheels with a photo picked, ',
 				)[ $shape ] . $run;
 				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $name, $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
 				self::assertLessThanOrEqual( self::QUERIES[ $run ] + ( 'review' === $shape ? self::REVIEW_QUERIES : 0 ), max( $queries ), "The state route's queries, {$name}." );
@@ -390,6 +401,21 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'state route, the first request after one part moves: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', self::p95( $times ), $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $moved ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['moved'], max( $moved ), 'The state route\'s queries, after one part moves.' );
 		self::assertLessThan( self::limit(), self::p95( $times ), 'The state route, after one part moves.' );
+
+		// The release audit's PERF-3 (D-1778): a row is believed for one to two hours (D-116), so on a quiet shop the
+		// first request into a step after two idle hours reads every candidate again. Not held to the budget, as the
+		// request with nothing kept below is not; printed so that it is known, and the request after it is held.
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.21';
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The benchmark ages every row by two hours, as an idle spell would.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = read_at - %d', \CreativeBranding\SkateboardBuilder\Support\Tables::parts(), 2 * HOUR_IN_SECONDS ) );
+		wp_cache_flush();
+		[ $took, $asked ] = $ask( $ids['deck'][0] );
+		self::say( sprintf( 'state route, the first request after two idle hours, every row aged: %.1f ms, %d queries', $took, $asked ) );
+		wp_cache_flush();
+		[ $took, $asked ] = $ask( $ids['deck'][0] );
+		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, the request after the aged rows were read again.' );
+		self::assertLessThan( self::limit(), $took, 'The state route, the request after the aged rows were read again.' );
 
 		// Not held to the budget, and printed so that it is known: the first request in a price context no one has
 		// asked in, or after a plugin says every part changed, reads every part from the shop.

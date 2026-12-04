@@ -50,9 +50,9 @@ final class RenditionBatch implements RenditionBatches {
 	 *                                            when no part is left after the batch.
 	 */
 	public function after( int $after, int $most ): array {
-		$offered = array_values( array_filter( DrawnParts::of( $this->kits ), static fn( int $part ): bool => $part > $after ) );
-		sort( $offered );
-		$batch = array_slice( $offered, 0, max( 1, $most ) );
+		// The IDs alone, in order: only the batch's parts are loaded (PERF-7, D-1774).
+		$offered = array_values( array_filter( DrawnParts::ids( $this->kits ), static fn( int $part ): bool => $part > $after ) );
+		$batch   = array_slice( $offered, 0, max( 1, $most ) );
 		return array(
 			'queued' => self::queue( $this->queue, $this->clock, array() === $batch ? array() : $this->renditions->missing( ...$batch ) ),
 			'last'   => count( $offered ) > count( $batch ) ? $batch[ count( $batch ) - 1 ] : null,

@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * sends nothing about the site beyond what any https request carries: the user agent names only the plugin
  * (docs/PRIVACY.md). The one outbound request the plugin makes (CLAUDE.md; tools/gates.sh, gate 5).
  */
-final class HttpManifestSource implements ManifestSource {
+final class HttpManifestSource implements ManifestSource, ManifestCache {
 
 	private const TTL     = 12 * HOUR_IN_SECONDS;
 	private const RETRY   = HOUR_IN_SECONDS;
@@ -56,14 +56,24 @@ final class HttpManifestSource implements ManifestSource {
 	 * @since 0.1.0
 	 */
 	public function fresh(): ?Manifest {
-		self::flush();
+		$this->forget();
 		return $this->latest();
 	}
 
 	/**
 	 * Forget the cached manifest (Dashboard > Updates > Check again).
 	 *
+	 * @since 1.7.0
+	 */
+	public function forget(): void {
+		delete_site_transient( Options::UPDATE_MANIFEST );
+	}
+
+	/**
+	 * Forget the cached manifest, as 1.6.0's `Updater::forceCheck()` asks it; `forget()` is the source's own.
+	 *
 	 * @since 0.1.0
+	 * @api
 	 */
 	public static function flush(): void {
 		delete_site_transient( Options::UPDATE_MANIFEST );
@@ -85,7 +95,7 @@ final class HttpManifestSource implements ManifestSource {
 				'redirection'         => 0,
 				'limit_response_size' => 65536,
 				// WordPress's default user agent names the site; this one names only the plugin.
-				'user-agent'          => 'Creative Skateboard Builder/' . CBUILD_VERSION,
+				'user-agent'          => ReleaseAgent::NAME,
 				'headers'             => array( 'Accept' => 'application/json' ),
 			)
 		);

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install;
 
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
@@ -60,7 +61,7 @@ final class NetworkFile {
 		return '<?php' . "\n"
 			. '/**' . "\n"
 			. ' * Plugin Name: Creative Skateboard Builder, network deletions' . "\n"
-			. ' * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin\'s tables, and deleting an account deletes its saved builds on every site, even where the plugin is not loaded. Removed when the plugin is deleted.' . "\n"
+			. ' * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin\'s tables and its customers\' erasure times, and deleting an account deletes its saved builds on every site, even where the plugin is not loaded. Removed when the plugin is deleted.' . "\n"
 			. ' */' . "\n\n"
 			. "defined( 'ABSPATH' ) || exit;\n\n"
 			. "add_filter(\n"
@@ -88,6 +89,16 @@ final class NetworkFile {
 			. "\t\t\tif ( 1 === preg_match( '/\\A' . preg_quote( \$wpdb->base_prefix, '/' ) . '(\\d+_)?" . Tables::PREFIX . Tables::BUILDS . "\\z/', (string) \$table ) ) {\n"
 			. "\t\t\t\t\$wpdb->query( \$wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', \$table, (int) \$user_id ) );\n"
 			. "\t\t\t}\n"
+			. "\t\t}\n"
+			. "\t}\n"
+			. ");\n\n"
+			. "add_action(\n"
+			. "\t'wp_delete_site',\n"
+			. "\tstatic function ( \$site ) {\n"
+			. "\t\tglobal \$wpdb;\n"
+			. "\t\t// Each customer's erasure time on the site deleted, kept under its prefix; nothing reads it once the site is gone.\n"
+			. "\t\tif ( \$site instanceof WP_Site ) {\n"
+			. "\t\t\tdelete_metadata( 'user', 0, \$wpdb->get_blog_prefix( (int) \$site->id ) . '" . StoredNames::ERASED . "', '', true );\n"
 			. "\t\t}\n"
 			. "\t}\n"
 			. ");\n";

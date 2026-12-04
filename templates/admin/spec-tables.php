@@ -4,7 +4,7 @@
  *
  * @package CreativeBranding\SkateboardBuilder
  *
- * @var list<array{id: int, name: string, sizes: int, parts: int, read_on: string, read: string, url: string, delete: string, question: string, lose: string}> $charts The charts, by name.
+ * @var list<array{id: int, name: string, sizes: int, parts: int, read_on: string, read?: string, url: string, delete: string, question: string, lose: string}> $charts The charts, by name.
  * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Form $adding The form that adds a chart, for the admin kit.
  * @var string                                             $notice  What happened, '' when nothing did.
  * @var bool                                               $failed  Whether the notice is of something refused.
@@ -65,6 +65,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<th scope="row"><a href="<?php echo esc_url( $cbuild_chart['url'] ); ?>"><?php echo esc_html( $cbuild_chart['name'] ); ?></a></th>
 								<td><?php echo esc_html( number_format_i18n( $cbuild_chart['sizes'] ) ); ?></td>
 								<td><?php echo esc_html( number_format_i18n( $cbuild_chart['parts'] ) ); ?></td>
+								<?php // 1.6.0's SpecTablesScreen gives `read_on` alone (D-1762, D-1611). ?>
 								<td><?php echo esc_html( $cbuild_chart['read'] ?? $cbuild_chart['read_on'] ); ?></td>
 								<td>
 									<a class="button-link button-link-delete" href="<?php echo esc_url( $cbuild_chart['delete'] ); ?>">

@@ -52,6 +52,8 @@ final class SavedBuildsTest extends TestCase {
 
 	private FakeClock $clock;
 
+	private \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions $sessions;
+
 	private SavedBuilds $builds;
 
 	private FakeLogger $logger;
@@ -65,6 +67,7 @@ final class SavedBuildsTest extends TestCase {
 		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
 		$this->store  = new InMemorySavedBuilds();
 		$this->clock  = new FakeClock();
+		$this->sessions = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSessions();
 		$this->logger = new FakeLogger();
 		$this->kits   = $kits;
 		$this->money  = new FakeMoney();
@@ -329,6 +332,31 @@ final class SavedBuildsTest extends TestCase {
 	}
 
 	/**
+	 * The release audit's DIFF-6: a delete the table refuses is logged as a refused write is, by the UUID alone, and
+	 * My builds' "it is in the log" holds for Delete as for Rename. A UUID that is not theirs is no refusal.
+	 */
+	public function test_a_delete_the_table_refuses_is_logged_and_one_of_no_build_of_theirs_is_not(): void {
+		$kept                = $this->builds->save( self::ANA, self::KIT, self::COMPLETE, true, 'Street' );
+		$this->store->refuse = true;
+		self::assertFalse( $this->builds->delete( self::ANA, $kept['uuid'] ) );
+		self::assertSame(
+			array(
+				array(
+					'level'   => 'error',
+					'message' => 'A saved build could not be deleted.',
+					'context' => array( 'uuid' => $kept['uuid'] ),
+				),
+			),
+			array_map( static fn( array $line ): array => array( 'level' => $line['level'], 'message' => $line['message'], 'context' => $line['context'] ), $this->logger->lines )
+		);
+		$this->store->refuse = false;
+		self::assertFalse( $this->builds->delete( self::ANA, '00000000-0000-4000-8000-000000000000' ) );
+		self::assertCount( 1, $this->logger->lines, 'a build that is not theirs: nothing refused, nothing logged' );
+		self::assertTrue( $this->builds->delete( self::ANA, $kept['uuid'] ) );
+		self::assertCount( 1, $this->logger->lines );
+	}
+
+	/**
 	 * No one is user 0: a row the table holds for it, as a row left by a deleted account might, is never found, listed,
 	 * changed or forgotten, and a build with no UUID is never looked up. User 1, the site's first account, is a customer
 	 * like any other.
@@ -356,25 +384,35 @@ final class SavedBuildsTest extends TestCase {
 		$this->builds->save( self::BEN, self::KIT, self::COMPLETE, true, 'Ben' );
 		$deleted = $this->clock->now()->getTimestamp();
 		$this->clock->advance( 60 );
-		self::assertSame( 1, ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( self::ANA ) );
+		self::assertSame( 1, ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->erase( self::ANA ) );
 		self::assertSame( array(), $this->builds->of( self::ANA ) );
 		self::assertCount( 1, $this->builds->of( self::BEN ), 'no one else\'s' );
 		$erased = $this->clock->now()->getTimestamp();
 		self::assertSame( $erased, $this->store->erased( self::ANA ) );
 
-		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $deleted ), 'deleted before the erasure' );
-		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $erased ), 'in the same second' );
-		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::BEN, $deleted ), 'never erased' );
+		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::ANA, $deleted ), 'deleted before the erasure' );
+		self::assertTrue( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::ANA, $erased ), 'in the same second' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::BEN, $deleted ), 'never erased' );
 		self::assertSame( $erased, $this->store->erased( self::ANA ), 'kept while a copy may predate it' );
-		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( self::ANA, $erased + 1 ), 'deleted after it' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( self::ANA, $erased + 1 ), 'deleted after it' );
 		self::assertNull( $this->store->erased( self::ANA ), 'and forgotten then' );
 
-		self::assertSame( 0, ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( 0 ), 'no one signed in' );
-		( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->erase( 1 );
+		self::assertSame( 0, ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->erase( 0 ), 'no one signed in' );
+		( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->erase( 1 );
 		self::assertNotNull( $this->store->erased( 1 ), 'the first user is a customer too' );
 		self::assertNull( $this->store->erased( 0 ) );
 		$this->store->markErased( 0, 5 );
-		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock ) )->since( 0, 0 ), 'user 0 owns nothing' );
+		self::assertFalse( ( new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions ) )->since( 0, 0 ), 'user 0 owns nothing' );
+	}
+
+	public function test_a_deleted_builds_copy_kept_in_the_customers_session_is_reported(): void {
+		$erased = new ErasedBuilds( $this->store, $this->store, $this->clock, $this->sessions );
+		self::assertFalse( $erased->copyKept( self::ANA ), 'no session' );
+		$this->sessions->sessions[ self::ANA ] = array( 'cbuild_deleted' => null );
+		self::assertFalse( $erased->copyKept( self::ANA ), 'Undo dropped it' );
+		$this->sessions->sessions[ self::ANA ] = array( 'cbuild_deleted' => array( 'uuid' => 'c0ffee' ) );
+		self::assertTrue( $erased->copyKept( self::ANA ) );
+		self::assertFalse( $erased->copyKept( self::BEN ), 'only theirs' );
 	}
 
 	// The 1.6.0 audit's S7-1 (D-1104): a kit no visitor may see takes no saved build, saved again or new.

@@ -19,8 +19,11 @@ use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
+use CreativeBranding\SkateboardBuilder\Port\PartRows;
+use CreativeBranding\SkateboardBuilder\Port\PartSlots;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
+use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -46,7 +49,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 0.4.0
  */
-final class WooKits implements Kits, KitCache {
+final class WooKits implements Kits, KitCache, PartSlots {
 
 	/**
 	 * The most kits a shop's list holds.
@@ -116,7 +119,7 @@ final class WooKits implements Kits, KitCache {
 	 * @param Clock           $clock    The time.
 	 */
 	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, PartFacts $facts, private Clock $clock ) {
-		$this->kept   = new KeptPartFacts( $facts );
+		$this->kept   = new KeptPartFacts( $facts, $clock, $facts instanceof PartRows ? $facts : null );
 		$this->prices = new WooPriceContext();
 	}
 
@@ -155,6 +158,20 @@ final class WooKits implements Kits, KitCache {
 	public function withPrices( PriceContext $prices ): self {
 		$copy         = clone $this;
 		$copy->prices = $prices;
+		return $copy;
+	}
+
+	/**
+	 * A copy whose term edits queue the refill of the rows they age (PERF-1, D-1773). Called only from the container's
+	 * additions (D-208).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param Queue $queue The queue.
+	 */
+	public function withQueue( Queue $queue ): self {
+		$copy       = clone $this;
+		$copy->kept = $this->kept->withQueue( $queue );
 		return $copy;
 	}
 
@@ -381,8 +398,10 @@ final class WooKits implements Kits, KitCache {
 	}
 
 	/**
-	 * A term was edited or deleted. A brand's slug is in each row and a variation's attribute values are too;
-	 * which products a category holds is asked of the shop each time, and needs nothing forgotten.
+	 * A term was edited or deleted. A brand's slug is in each row and a variation's attribute values are too, in any
+	 * price context: every row is aged, keeping its look and card, read again by the next request that needs it and by
+	 * a background refill (PERF-1, D-1773), not deleted. Which products a category holds is asked of the shop each
+	 * time, and needs nothing forgotten.
 	 *
 	 * @since 0.4.0
 	 *
@@ -390,7 +409,10 @@ final class WooKits implements Kits, KitCache {
 	 */
 	public function termMoved( string $taxonomy ): void {
 		if ( BrandTaxonomy::NAME === $taxonomy || str_starts_with( $taxonomy, 'pa_' ) ) {
-			$this->forget();
+			if ( null !== $this->held ) {
+				$this->held = array();
+			}
+			$this->kept->ageAll();
 		}
 	}
 
@@ -418,12 +440,120 @@ final class WooKits implements Kits, KitCache {
 	 */
 	public function slotsOf( int $product, Kit ...$kits ): array {
 		$part = array() === $kits ? null : ( $this->products->load( $product )[ $product ] ?? null );
-		if ( null === $part ) {
+		return null === $part ? array() : $this->slotsTaking( $product, $part, $kits );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param list<int> $parts   Products' and variations' IDs.
+	 * @param Kit       ...$kits The kits.
+	 * @return array<int, list<string>>
+	 */
+	public function slotsOfEach( array $parts, Kit ...$kits ): array {
+		$loaded = array() === $kits ? array() : $this->products->load( ...$parts );
+		$slots  = array();
+		foreach ( $parts as $product ) {
+			$part              = $loaded[ $product ] ?? null;
+			$slots[ $product ] = null === $part ? array() : $this->slotsTaking( $product, $part, $kits );
+		}
+		return $slots;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param SlotSources $sources A slot's sources.
+	 * @return list<int>
+	 */
+	public function found( SlotSources $sources ): array {
+		$found = array_values( array_unique( array( ...WooSourceFinds::found( $sources ), ...$sources->products ) ) );
+		if ( array() === $found ) {
 			return array();
 		}
-		$owner = $part->is_type( 'variation' ) ? $part->get_parent_id() : $product;
-		$own   = $part->is_type( 'variation' ) ? array_map( Cast::str( ... ), Cast::map( $part->get_attributes() ) ) : array();
-		$keys  = array();
+		// A variable product stands for its variations, which are the parts: their IDs in one query, no post loaded.
+		$variations = ( new \WP_Query(
+			array(
+				'post_type'       => 'product_variation',
+				'post_parent__in' => $found,
+				'post_status'     => 'any',
+				'fields'          => 'ids',
+				'posts_per_page'  => self::MAX_PARTS * 10, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- IDs alone, bounded by what the slot's sources find.
+				'orderby'         => 'ID',
+				'order'           => 'ASC',
+				'no_found_rows'   => true,
+			)
+		) )->posts;
+		return array_values( array_unique( array( ...$found, ...array_map( Cast::int( ... ), is_array( $variations ) ? $variations : array() ) ) ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int         $product    The product's or variation's ID.
+	 * @param SlotSources ...$sources The slots' sources.
+	 * @return list<bool>
+	 */
+	public function takenBy( int $product, SlotSources ...$sources ): array {
+		$part = array() === $sources ? null : ( $this->products->load( $product )[ $product ] ?? null );
+		if ( null === $part ) {
+			return array_fill( 0, count( $sources ), false );
+		}
+		[ $owner, $own ] = self::owned( $product, $part );
+		$taken           = array();
+		foreach ( $sources as $one ) {
+			$taken[] = $this->takes( $one, $product, $owner, $own );
+		}
+		return $taken;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int ...$kits Kit products' IDs.
+	 * @return list<int>
+	 */
+	public function publicOf( int ...$kits ): array {
+		$public = array();
+		foreach ( $this->products->load( ...$kits ) as $id => $product ) {
+			if ( $product instanceof KitProduct && 'publish' === $product->get_status() && '' === $product->get_post_password() ) {
+				$public[] = $id;
+			}
+		}
+		return $public;
+	}
+
+	/**
+	 * The product whose terms a loaded product or variation is found by, and a variation's own attribute values.
+	 *
+	 * @param int         $product The product's or variation's ID.
+	 * @param \WC_Product $part    It, loaded.
+	 * @return array{int, array<string, string>}
+	 */
+	private static function owned( int $product, \WC_Product $part ): array {
+		$variation = $part->is_type( 'variation' );
+		return array( $variation ? $part->get_parent_id() : $product, $variation ? array_map( Cast::str( ... ), Cast::map( $part->get_attributes() ) ) : array() );
+	}
+
+	/**
+	 * The keys of the slots, in these kits, that take a loaded product or variation.
+	 *
+	 * @param int         $product The product's or variation's ID.
+	 * @param \WC_Product $part    It, loaded.
+	 * @param array<Kit>  $kits    The kits.
+	 * @return list<string>
+	 */
+	private function slotsTaking( int $product, \WC_Product $part, array $kits ): array {
+		[ $owner, $own ] = self::owned( $product, $part );
+		$keys            = array();
 		foreach ( $kits as $kit ) {
 			foreach ( $kit->slots->all() as $slot ) {
 				if ( $this->takes( $slot->sources, $product, $owner, $own ) ) {

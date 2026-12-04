@@ -365,6 +365,8 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		$cursor    = Cursor::start();
 		$batches   = array();
 		do {
+			// Each run a request of its own, as the update's are: nothing of the last kept in memory.
+			wp_cache_flush();
 			[ $took, $queries, $cursor ] = self::timed( static fn() => $migration->run( $cursor ) );
 			$batches[]                   = array( $took, $queries );
 		} while ( $cursor instanceof Cursor && ! $cursor->done );
@@ -374,6 +376,10 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::assertSame( self::PARTS, $queued, 'each drawn part once' );
 		self::assertGreaterThanOrEqual( self::PARTS / RenditionsRunSize::PARTS, count( $batches ), 'a batch a run' );
 		self::assertLessThan( self::REQUEST, max( $times ), 'a run is one request of the update\'s' );
+		// The release audit's PERF-7 (D-1774): each run read every drawn part to choose its batch, so the update's work
+		// grew with the square of the catalogue. A full run past the first asks no more than the first.
+		$full = array_slice( array_column( $batches, 1 ), 0, -1 );
+		self::assertLessThanOrEqual( $full[0], max( array_slice( $full, 1 ) ), 'a later run asks no more than the first' );
 		as_unschedule_all_actions( IndexJobs::JOB_PART );
 	}
 }

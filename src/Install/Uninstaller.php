@@ -188,20 +188,10 @@ final class Uninstaller {
 		}
 		if ( class_exists( 'ActionScheduler' ) && \ActionScheduler::is_initialized() ) {
 			$store = \ActionScheduler::store();
-			do {
-				$ids = $store->query_actions(
-					array(
-						'group'    => Options::QUEUE_GROUP,
-						'status'   => '',
-						'per_page' => 500,
-					)
-				);
-				$ids = is_array( $ids ) ? $ids : array();
-				foreach ( $ids as $id ) {
-					$store->delete_action( is_scalar( $id ) ? (string) $id : '' );
-				}
-				$more = count( $ids ) === 500;
-			} while ( $more );
+			// The plugin's group and the import's expiry's, which has one of its own (D-1767).
+			foreach ( QueueGroups::all() as $group ) {
+				QueueGroups::clear( $store, $group );
+			}
 		}
 		// The store deletes actions and their logs, never a group's own row, so the SQL always finishes the job; with
 		// no Action Scheduler loaded it does all of it.
@@ -209,8 +199,9 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Delete the group's actions, their logs and the group row from Action Scheduler's tables, when the tables exist.
-	 * The one place the plugin writes another plugin's tables (D-024).
+	 * Delete each of the plugin's groups' actions, their logs and the group row from Action Scheduler's tables, when
+	 * the tables exist: its own group and, from 1.7.0, the import's expiry's (D-1767). The one place the plugin writes
+	 * another plugin's tables (D-024).
 	 *
 	 * @since 0.1.0
 	 */
@@ -222,19 +213,21 @@ final class Uninstaller {
 		if ( ! Sites::hasQueueTables() ) {
 			return;
 		}
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall; nothing to cache.
-		$groupId = $wpdb->get_var( $wpdb->prepare( 'SELECT group_id FROM %i WHERE slug = %s', $groups, Options::QUEUE_GROUP ) );
-		if ( ! is_numeric( $groupId ) ) {
-			return;
+		foreach ( QueueGroups::all() as $group ) {
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall; nothing to cache.
+			$groupId = $wpdb->get_var( $wpdb->prepare( 'SELECT group_id FROM %i WHERE slug = %s', $groups, $group ) );
+			if ( ! is_numeric( $groupId ) ) {
+				continue;
+			}
+			$wpdb->query( $wpdb->prepare( 'DELETE l FROM %i l INNER JOIN %i a ON a.action_id = l.action_id WHERE a.group_id = %d', $logs, $actions, (int) $groupId ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE group_id = %d', $actions, (int) $groupId ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE group_id = %d', $groups, (int) $groupId ) );
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// Action Scheduler keeps a group's ID in the object cache for ten minutes (4.1.0 in WooCommerce 11.2.2,
+			// classes/data-stores/ActionScheduler_DBStore.php:15, :344). On a persistent cache a reinstall inside that
+			// time would file its actions under the row just deleted, where nothing finds them by group.
+			wp_cache_delete( $group, 'action_scheduler_groups' );
 		}
-		$wpdb->query( $wpdb->prepare( 'DELETE l FROM %i l INNER JOIN %i a ON a.action_id = l.action_id WHERE a.group_id = %d', $logs, $actions, (int) $groupId ) );
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE group_id = %d', $actions, (int) $groupId ) );
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE group_id = %d', $groups, (int) $groupId ) );
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		// Action Scheduler keeps a group's ID in the object cache for ten minutes (4.1.0 in WooCommerce 11.2.2,
-		// classes/data-stores/ActionScheduler_DBStore.php:15, :344). On a persistent cache a reinstall inside that
-		// time would file its actions under the row just deleted, where nothing finds them by group.
-		wp_cache_delete( Options::QUEUE_GROUP, 'action_scheduler_groups' );
 	}
 
 	/**

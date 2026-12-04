@@ -443,6 +443,27 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( 200, $this->ask()->get_status(), 'and answered again once the failure is gone' );
 	}
 
+	// The release audit's SEC-7: the once-an-hour mark was keyed by the kit ID the request named, before it is checked,
+	// so while the route failed each ID asked wrote an options row of its own. It is keyed by the failure's class.
+	public function test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named(): void {
+		$route = Plugin::container()->get( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class );
+		$fail  = new \ReflectionMethod( $route, 'unavailable' );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		foreach ( array( 900000001, 900000002, 900000003 ) as $kit ) {
+			$fail->invoke( $route, $kit, new \RuntimeException( 'The limiter broke.' ) );
+		}
+		// The marks' rows are counted where transients are options; with a persistent object cache they are in the
+		// cache, and the one line logged for three IDs is what shows one mark.
+		if ( ! wp_using_ext_object_cache() ) {
+			global $wpdb;
+			$marks = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_cbuild_logged_route' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test reads the marks' rows.
+			self::assertSame( 1, $marks, 'one mark for the failure, not one for each ID a visitor names' );
+		}
+		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		self::assertCount( 1, $logged );
+		self::assertStringContainsString( '900000001', $logged[0], 'the kit asked about stays in the line' );
+	}
+
 	public function test_a_build_link_is_answered_with_the_view_the_page_would_show(): void {
 		// Plain permalinks, where a form must carry the page's own ID: a multisite's site may have others.
 		$this->set_permalink_structure( '' );
@@ -1228,6 +1249,33 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( $sizes, array( $reviewed( false ), $reviewed( true ) ), 'the review, 4 wheels or 16' );
 		$wheels( 45 );
 		self::assertSame( $sizes, array( $reviewed( false ), $reviewed( true ) ), 'the review, 4 wheels or 46' );
+		if ( ! $three ) {
+			return;
+		}
+		// The release audit's PERF-6 (D-1778): the wheels picked with a photo of their face, as a shop's are. The
+		// scene's face is read from the photo: warm, that costs the answer nothing; cold, one query for the face kept for
+		// the photo, where its post, its meta and the reading were three; none with an object cache.
+		$photo   = LayerFiles::wheel();
+		$product = wc_get_product( $whole['picks']['wheels'] );
+		$product->set_image_id( $photo );
+		$product->save();
+		$settled();
+		self::assertNotNull( $this->answer( $review )['view']['scene']['wheels']['face'] ?? null, 'the wheels\' face is drawn from their photo' );
+		$without = array( $reviewed( false ), $reviewed( true ) );
+		$product = wc_get_product( $whole['picks']['wheels'] );
+		$product->set_image_id( 0 );
+		$product->save();
+		$settled();
+		self::assertNull( $this->answer( $review )['view']['scene']['wheels']['face'] ?? null, 'no photo, no face' );
+		[ $warm, $cold ] = array( $reviewed( false ), $reviewed( true ) );
+		self::assertSame( $warm, $without[0], 'the face costs a warm review no query' );
+		if ( wp_using_ext_object_cache() ) {
+			// With a persistent object cache, "cold" empties the whole cache, the kept face with it: at most the photo's
+			// post and meta are read again, which a shop's cache holds between requests.
+			self::assertLessThanOrEqual( $cold + 2, $without[1], 'and a cold one, its cache emptied, the photo\'s post and meta at most' );
+		} else {
+			self::assertSame( $cold + 1, $without[1], 'and a cold one the face kept for its photo alone' );
+		}
 	}
 
 	/**

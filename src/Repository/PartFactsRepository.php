@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
+use CreativeBranding\SkateboardBuilder\Port\PartRows;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 
@@ -30,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 0.4.0
  */
-final class PartFactsRepository implements PartFacts {
+final class PartFactsRepository implements PartFacts, PartRows {
 
 	/**
 	 * How many rows one INSERT writes.
@@ -174,6 +175,51 @@ final class PartFactsRepository implements PartFacts {
 	public function forgetAll(): void {
 		global $wpdb;
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', Tables::parts() ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $until The time, in UTC seconds.
+	 */
+	public function age( int $until ): void {
+		global $wpdb;
+		// One statement, whatever the table holds; looks and cards stay (D-289, D-1773).
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = %d WHERE read_at > %d', Tables::parts(), $until, $until ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string $context The price context.
+	 * @param int    $until   The time, in UTC seconds.
+	 * @param int    $after   The last part listed before; 0 for the first.
+	 * @param int    $most    How many at most.
+	 * @return list<int>
+	 */
+	public function readBy( string $context, int $until, int $after, int $most ): array {
+		global $wpdb;
+		// The primary key, (part_id, context), walks the parts in order.
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT part_id FROM %i WHERE part_id > %d AND context = %s AND read_at <= %d ORDER BY part_id LIMIT %d', Tables::parts(), $after, $context, $until, max( 1, $most ) ) );
+		return array_values( array_map( static fn( mixed $id ): int => Cast::int( $id ), $ids ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param int $before The time, in UTC seconds.
+	 * @param int $most   How many at most.
+	 */
+	public function purge( int $before, int $most ): int {
+		global $wpdb;
+		$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE read_at < %d ORDER BY part_id LIMIT %d', Tables::parts(), $before, max( 1, $most ) ) );
+		return is_int( $deleted ) ? $deleted : 0;
 	}
 
 	/**

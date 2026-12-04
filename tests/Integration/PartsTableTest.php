@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Hooks\IndexHooks;
+use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
@@ -289,6 +290,49 @@ final class PartsTableTest extends IntegrationTestCase {
 		wp_update_term( $this->category, 'product_cat', array( 'name' => 'Decks' ) );
 		$this->decks();
 		self::assertSame( array(), $this->read );
+	}
+
+	// The release audit's PERF-1 and SPEC-9 (S12-3, D-1773): a brand's or an attribute's term edit deleted every row in
+	// every price context, with its look and card, and the next visitors read the catalogue again. The rows are aged
+	// instead, and read again in the background.
+	public function test_a_brand_edit_ages_every_row_keeps_its_look_and_the_refill_reads_them_again(): void {
+		$brand = self::factory()->term->create(
+			array(
+				'taxonomy' => 'product_brand',
+				'slug'     => 'indy',
+			)
+		);
+		wp_set_object_terms( $this->deck, array( $brand ), 'product_brand' );
+		$this->decks();
+		$facts   = $this->service( PartFacts::class );
+		$context = WooPartCards::context();
+		$facts->keep( $context, 'look', array( $this->deck => array( 'kept' => 'look' ) ) );
+		as_unschedule_all_actions( PartsUpkeep::REFILL );
+
+		wp_update_term( $brand, 'product_brand', array( 'slug' => 'independent' ) );
+		$this->rows();
+
+		self::assertArrayHasKey( $this->deck, $facts->of( $context, $this->deck ), 'the row is kept' );
+		self::assertSame( array( 'kept' => 'look' ), $facts->kept( $context, $this->deck )[ $this->deck ]['look'] ?? null, 'with its look' );
+		self::assertCount( 1, self::pendingJobs( PartsUpkeep::REFILL ), 'the refill is queued' );
+		$this->watch();
+		do_action( PartsUpkeep::REFILL, 0 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
+		self::assertSame( array( $this->deck ), $this->read, 'read again in the background' );
+		self::assertSame( 'independent', $this->decks()[ $this->deck ]->brand );
+		self::assertSame( array( $this->deck ), $this->read, 'and not by the visitor' );
+	}
+
+	// The release audit's PERF-11 and SPEC-9 (S12-10, D-1773): rows were kept for every price context ever asked.
+	public function test_the_daily_purge_deletes_the_rows_no_request_has_read_for_a_day(): void {
+		global $wpdb;
+		$other = $this->part( 'Deck 8.5', '65' );
+		$this->decks();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test ages a row, as time would.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = %d WHERE part_id = %d', \CreativeBranding\SkateboardBuilder\Support\Tables::parts(), time() - DAY_IN_SECONDS - 60, $other ) );
+
+		do_action( PartsUpkeep::PURGE ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
+
+		self::assertSame( array( $this->deck ), array_keys( $this->service( PartFacts::class )->of( WooPartCards::context(), $this->deck, $other ) ) );
 	}
 
 	public function test_the_second_answer_loads_no_part_and_is_the_first(): void {

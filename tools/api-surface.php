@@ -258,6 +258,10 @@ $cbuild_php     = cbuild_api_php_files( $cbuild_root );
 // autoloader runs here.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\StoredNames' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
+// The upkeep jobs' group and names (D-1773): the ports it names are loaded first, as there is no autoloader here.
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' );
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\PartsUpkeep' );
+$cbuild_upkeep = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\Upkeep' );
 // The classes a theme may style live in their own class from 1.6.0 (D-1094).
 $cbuild_theme = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\ThemeClasses' );
 $cbuild_tables  = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Tables' );
@@ -290,8 +294,9 @@ $cbuild_surface = array(
 	'options'           => cbuild_api_list( $cbuild_options, 'names' ),
 	'site_transients'   => cbuild_api_list( $cbuild_options, 'siteTransients' ),
 	'tables'            => $cbuild_tables_list,
-	// A job this release added is named on a class of its own, as 1.6.0's Options takes no new constant (D-1351, D-1705).
-	'scheduled_actions' => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'jobs' ), array_filter( array( cbuild_api_const( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' ), 'JOB' ) ) ) ) ),
+	// From 1.7.0 the upkeep jobs, filed in a group of their own, are listed beside the rest (D-1773).
+	'scheduled_actions' => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'jobs' ), cbuild_api_list( $cbuild_upkeep, 'jobs' ) ) ),
+	'upkeep_group'      => cbuild_api_const( $cbuild_upkeep, 'GROUP' ),
 	'queue_group'       => cbuild_api_const( $cbuild_options, 'QUEUE_GROUP' ),
 	'log_source'        => cbuild_api_const( $cbuild_options, 'LOG_SOURCE' ),
 	'meta_keys'         => cbuild_api_list( $cbuild_options, 'metaKeys' ),

@@ -139,6 +139,38 @@ final class StartButtonTest extends IntegrationTestCase {
 		self::assertSame( $few, $count() );
 	}
 
+	// The release audit's PERF-8 (S12-7, D-1776): choosing the kit read each kit again to ask whether it is public, and
+	// loaded the product again for each kit to try every slot of it, where only the first slot counts.
+	public function test_a_decks_page_asks_no_more_of_the_database_however_many_kits_and_slots_there_are(): void {
+		$count = function (): int {
+			$this->shown( $this->deck );
+			wp_cache_flush();
+			global $wpdb;
+			$before = $wpdb->num_queries;
+			$html   = $this->shown( $this->deck );
+			self::assertStringContainsString( '>Build a complete with this deck</a>', $html );
+			return $wpdb->num_queries - $before;
+		};
+		$few   = $count();
+		$slots = KitDocuments::slots();
+		foreach ( $slots['slots'] as $at => $slot ) {
+			$slots['slots'][ $at ]['sources'] = array( 'categories' => array( self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) ) ) );
+		}
+		$slots['slots'][0]['sources'] = array( 'categories' => wp_get_object_terms( $this->deck, 'product_cat', array( 'fields' => 'ids' ) ) );
+		for ( $i = 0; $i < 4; ++$i ) {
+			$kit = KitFactory::kit( 'Complete ' . $i, array( Options::META_KIT_SLOTS => $slots ) )->get_id();
+			wp_update_post(
+				array(
+					'ID'         => $kit,
+					'menu_order' => 10 + $i,
+				)
+			);
+		}
+		// Reading the kits themselves, which every kit's page does, costs WooCommerce one read of each kit's meta: that is
+		// all a kit adds. Before, each kit was loaded again for isPublic() and the deck again for every slot of it.
+		self::assertLessThanOrEqual( $few + 4, $count(), 'four kits more cost their own reading and nothing else' );
+	}
+
 	// #115: a kit's Show on its parts' pages off leaves it out when the button picks its kit. Another kit that offers
 	// the deck still places it, the lowest menu order first; with every kit off there is none.
 	public function test_a_kit_turned_off_is_skipped_and_the_next_kit_by_menu_order_places_the_button(): void {

@@ -16,7 +16,7 @@
  * @var string                                                               $when  When the findings shown were made, as a sentence, or ''.
  * @var bool                                                                 $stale Whether they are the last run's and the catalogue changed since (D-790).
  * @var int                                                                  $others How many of the table's rows its Kind filter leaves out as it opens.
- * @var string                                                               $offered What this request's press of "Offer in the builder again" did, or ''.
+ * @var string|int|null                                                      $offered What this request's press of "Offer in the builder again" did, or ''; 1.6.0's CheckScreen gives how many parts it offered, or null (D-1762).
  * @var string                                                               $elsewhere The other host the 3D view's images are on, or ''.
  * @var string                                                               $offer The id of the button that offers the parts picked again.
  * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Table|null             $table The kit's table of every finding, or null with none.
@@ -85,8 +85,13 @@ $cbuild_found = $lists ?? array(
 			</p>
 		</div>
 	<?php endif; ?>
-	<?php if ( '' !== $offered ) : ?>
-		<div class="notice notice-success inline" role="status"><p><?php echo esc_html( $offered ); ?></p></div>
+	<?php
+	// 1.6.0's CheckScreen gives `$offered` as how many parts it offered, or null, with `$left` and `$most`, and a
+	// request that began on it can include this template once the files are replaced (D-1762, D-1611).
+	$cbuild_offered = is_string( $offered ) ? $offered : \CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords::said( $offered, $left ?? 0, $most ?? 0 );
+	?>
+	<?php if ( '' !== $cbuild_offered ) : ?>
+		<div class="notice notice-success inline" role="status"><p><?php echo esc_html( $cbuild_offered ); ?></p></div>
 	<?php endif; ?>
 
 	<?php if ( $asked ) : ?>

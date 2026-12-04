@@ -14,7 +14,16 @@ export function shareable( state: State ): string {
 	if ( ! review ) {
 		return window.location.href;
 	}
+	if ( false !== review.shares ) {
+		return review.link;
+	}
 	// Without the build's link, the builder page's address as the server writes it: on plain permalinks its query is
-	// the page (`?page_id=N`), which the link's origin and path alone lose (S5-6, D-1136).
-	return false === review.shares ? review.page : review.link;
+	// the page (`?page_id=N`), which the link's origin and path alone lose (S5-6, D-1136). A page a cache kept from
+	// 1.6.0 has no `page`: its address is worked out from the link, as 1.6.0 did (D-1764).
+	const page: string | undefined = review.page;
+	if ( undefined !== page ) {
+		return page;
+	}
+	const at = new URL( review.link, window.location.href );
+	return at.origin + at.pathname;
 }

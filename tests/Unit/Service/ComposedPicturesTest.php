@@ -338,6 +338,19 @@ final class ComposedPicturesTest extends TestCase {
 		self::assertSame( array( 'prune', 'draw', 'draw', 'draw' ), $this->files->order, 'the cap first, then the drawing' );
 	}
 
+	// The release audit's PERF-10 and SPEC-8 (S12-11, D-1777): each job listed and stat'ed the whole folder before it
+	// drew. The folder's count, kept by each prune and each picture drawn, says when it is at its cap.
+	public function test_a_job_lists_the_folder_only_when_its_count_says_it_is_at_its_cap(): void {
+		$this->layers->attachments = array( 101 => 10 );
+		$this->files->bytes        = 200 * 1024 * 1024 - 1;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertSame( array(), $this->files->pruned, 'under the cap: no folder listed' );
+
+		$this->files->bytes = 200 * 1024 * 1024;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertCount( 1, $this->files->pruned, 'at the cap: pruned first' );
+	}
+
 	// The audit of milestone 7, should-fix: a picture that could not be drawn was written nowhere.
 	public function test_a_picture_that_cannot_be_drawn_is_logged_hourly_with_the_kit_and_the_reason(): void {
 		$this->files->refuse = PictureFiles::LAYER_UNREADABLE;
@@ -391,19 +404,20 @@ final class ComposedPicturesTest extends TestCase {
 				ComposedPictures::EMAIL => ComposedLayers::LEFT_OUT,
 			),
 		);
-		self::assertSame( 3, $this->pictures->compose( self::KIT, self::STREET ) );
+		self::assertSame( 2, $this->pictures->compose( self::KIT, self::STREET ), 'the emails\' leaves the deck out, so it draws nothing: wheels on no deck say nothing (D-303, D-1763)' );
 		$drawn = array();
 		foreach ( $this->files->drawn as $composition ) {
 			$drawn[ $composition->canvas->width ] = array_map( static fn( $placement ): array => array( $placement->attachment, $placement->blurred ), $composition->placements );
 		}
 		self::assertSame( array( array( 10, false ), array( 30, false ), array( 30, false ), array( 30, false ), array( 30, false ) ), $drawn[480], 'the cart\'s: as it is' );
 		self::assertSame( array( array( 10, true ), array( 30, false ), array( 30, false ), array( 30, false ), array( 30, false ) ), $drawn[1200], 'the share card\'s: the deck blurred' );
-		self::assertSame( array( array( 30, false ), array( 30, false ), array( 30, false ), array( 30, false ) ), $drawn[600], 'the emails\': the deck left out' );
+		self::assertArrayNotHasKey( 600, $drawn, 'the emails\': the deck left out, and so the rest' );
 		self::assertContains( array( 101, SlotKey::DECK, self::KIT, ComposedPictures::SHARE ), $this->answers->asked, 'asked with the part, its slot, the kit and the use' );
 		self::assertContains( array( 301, SlotKey::WHEELS, self::KIT, ComposedPictures::CART ), $this->answers->asked );
-		foreach ( array_keys( ComposedPictures::CANVASES ) as $use ) {
+		foreach ( array( ComposedPictures::CART, ComposedPictures::SHARE ) as $use ) {
 			self::assertNotNull( $this->pictures->url( self::KIT, self::STREET, $use ), 'found by the name it was drawn with: ' . $use );
 		}
+		self::assertNull( $this->pictures->url( self::KIT, self::STREET, ComposedPictures::EMAIL ), 'none drawn for the emails' );
 		self::assertTrue( $this->pictures->shown( self::KIT, SlotKey::DECK, 101, ComposedPictures::CART ) );
 		self::assertFalse( $this->pictures->shown( self::KIT, SlotKey::DECK, 101, ComposedPictures::SHARE ), 'the deck\'s own photo is no stand-in for a share card that blurs it (#106)' );
 		self::assertFalse( $this->pictures->shown( self::KIT, SlotKey::DECK, 101, ComposedPictures::EMAIL ) );

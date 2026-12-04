@@ -85,8 +85,17 @@ final class SavedBuildExport {
 		if ( null === $prices ) {
 			return array();
 		}
-		$decimals = max( 0, wc_get_price_decimals() );
-		$money    = static fn( int $amount ): string => PlainText::of( wc_price( $amount / 10 ** $decimals, array( 'currency' => $prices->currency ) ) );
+		// The decimals it was saved in, from 1.7.0; a build saved before kept none, and is read in the shop's now (D-1771).
+		$decimals = $prices->decimals ?? max( 0, wc_get_price_decimals() );
+		$money    = static fn( int $amount ): string => PlainText::of(
+			wc_price(
+				$amount / 10 ** $decimals,
+				array(
+					'currency' => $prices->currency,
+					'decimals' => $decimals,
+				)
+			)
+		);
 		$lines    = array();
 		foreach ( $prices->lines as $slot => $amount ) {
 			$part = $build->picks[ $slot ] ?? null;

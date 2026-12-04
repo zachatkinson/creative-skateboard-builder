@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WP_Privacy_Policy_Content;
@@ -100,6 +101,32 @@ final class PrivacyTest extends CartTestCase {
 		self::assertSame( array( 'Name', 'Kit', 'Parts', 'Assembly', 'Prices when saved', 'Total when saved', 'Saved first', 'Saved last' ), array_keys( $data ) );
 	}
 
+	// The release audit's SEC-13 (D-1771): saved under a currency of no decimals, a build's prices are exported with
+	// those decimals, not the ones the shop shows now.
+	public function test_the_exporter_scales_the_prices_by_the_decimals_they_were_saved_in(): void {
+		$yen  = static fn(): string => 'JPY';
+		$none = static fn(): int => 0;
+		add_filter( 'woocommerce_currency', $yen );
+		add_filter( 'wc_get_price_decimals', $none );
+		try {
+			$this->save( $this->ana, 'Street' );
+		} finally {
+			remove_filter( 'woocommerce_currency', $yen );
+			remove_filter( 'wc_get_price_decimals', $none );
+		}
+		self::assertSame( 2, wc_get_price_decimals(), 'the shop shows two now' );
+		$build = $this->service( SavedBuilds::class )->of( $this->ana )[0];
+		self::assertNotNull( $build->prices );
+		self::assertSame( 0, $build->prices->decimals, 'kept with the prices' );
+		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		$data      = array_column( call_user_func( $exporters['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 )['data'][0]['data'], 'value', 'name' );
+		self::assertSame(
+			html_entity_decode( wp_strip_all_tags( wc_price( $build->prices->total, array( 'currency' => 'JPY', 'decimals' => 0 ) ) ), ENT_QUOTES, 'UTF-8' ),
+			$data['Total when saved'] ?? null,
+			'the whole yen amount'
+		);
+	}
+
 	public function test_the_eraser_deletes_the_accounts_builds_and_keeps_no_one_elses(): void {
 		$this->save( $this->ana, 'Street' );
 		$this->save( $this->ana, 'Park' );
@@ -135,6 +162,34 @@ final class PrivacyTest extends CartTestCase {
 		self::assertTrue( $now->erase( 'shopper+1@example.com' )['items_removed'] );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 		self::assertIsNumeric( get_user_option( 'cbuild_erased', $this->ana ), 'the erasure noted for Undo' );
+	}
+
+	// The release audit's SEC-11 (D-1769): a build just deleted stays whole in the customer's stored session until it
+	// is next read or the session ends. WordPress asks whether data is kept, so the eraser says so, and says why.
+	public function test_the_eraser_reports_a_deleted_builds_copy_kept_in_the_customers_session(): void {
+		global $wpdb;
+		$this->save( $this->ana, 'Park' );
+		$this->save( $this->ben, 'Ben\'s' );
+		$sessions = $wpdb->prefix . 'woocommerce_sessions';
+		// As WooCommerce writes a session: each value serialized, then the whole (class-wc-session-handler.php, set()
+		// and save_data()), under the customer's user ID.
+		$wpdb->replace( $sessions, array( 'session_key' => (string) $this->ana, 'session_value' => serialize( array( 'cart' => '', 'cbuild_deleted' => serialize( array( 'uuid' => 'c0ffee', 'deleted' => time() ) ) ) ), 'session_expiry' => time() + 3600 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WooCommerce's own table and format, for the test.
+		$wpdb->replace( $sessions, array( 'session_key' => (string) $this->ben, 'session_value' => serialize( array( 'cart' => '', 'cbuild_deleted' => null ) ), 'session_expiry' => time() + 3600 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- As above; Undo's drop leaves the key null.
+		wp_cache_flush();
+		try {
+			$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
+			$erased  = call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 );
+			self::assertTrue( $erased['items_removed'] );
+			self::assertTrue( $erased['items_retained'], 'the copy in the session' );
+			self::assertSame( array( 'A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored.' ), $erased['messages'] );
+
+			$erased = call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+2@example.com', 1 );
+			self::assertTrue( $erased['items_removed'] );
+			self::assertFalse( $erased['items_retained'], 'a session with no copy' );
+			self::assertSame( array(), $erased['messages'] );
+		} finally {
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE session_key IN ( %s, %s )', $sessions, (string) $this->ana, (string) $this->ben ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test's rows.
+		}
 	}
 
 	/**
@@ -268,10 +323,17 @@ final class PrivacyTest extends CartTestCase {
 					wpmu_delete_user( $this->ana );
 					self::assertSame( '0', (string) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $builds ) ), 'the account\'s builds on the other site' );
 
+					// The release audit's UPD-4 (D-1770): an erasure's time is kept per site, under the site's prefix.
+					update_user_meta( $this->ben, $wpdb->get_blog_prefix( $site ) . StoredNames::ERASED, 1_800_000_000 );
+					update_user_meta( $this->ben, $wpdb->get_blog_prefix( 1 ) . StoredNames::ERASED, 1_800_000_000 );
 					wp_delete_site( $site );
 					foreach ( Tables::all() as $table ) {
 						self::assertNull( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->get_blog_prefix( $site ) . Tables::PREFIX . $table ) ), $table . ' outlived its site' );
 					}
+					wp_cache_delete( $this->ben, 'user_meta' );
+					self::assertSame( '', get_user_meta( $this->ben, $wpdb->get_blog_prefix( $site ) . StoredNames::ERASED, true ), 'the erasure\'s time outlived its site' );
+					self::assertSame( '1800000000', (string) get_user_meta( $this->ben, $wpdb->get_blog_prefix( 1 ) . StoredNames::ERASED, true ), 'another site\'s stays' );
+					delete_user_meta( $this->ben, $wpdb->get_blog_prefix( 1 ) . StoredNames::ERASED );
 				}
 			);
 		} finally {

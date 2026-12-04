@@ -26,7 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - the file is the attachment's, or the original WordPress kept beside it when the host reads that one's type and not
  *   the attachment's;
  * - GD reads PNG, WebP and, where PHP was built with it, AVIF; Imagick reads a type it has a coder for, named
- *   explicitly, so a file is never decoded as a type its name or first bytes merely suggest.
+ *   explicitly, so a file is never decoded as a type its name or first bytes merely suggest;
+ * - neither decodes a file over `PixelCap`'s pixels, or one whose header gives no size (S8-1, D-1761).
  *
  * @since 0.7.0
  */
@@ -114,7 +115,7 @@ final class WpLayerFile {
 
 	/**
 	 * A file read with GD, or null. A damaged file makes GD warn as well as fail; the failure is the answer, so the
-	 * warning is not shown.
+	 * warning is not shown. A file over the pixel cap is not read (D-1761).
 	 *
 	 * @since 0.7.0
 	 *
@@ -122,7 +123,7 @@ final class WpLayerFile {
 	 * @param string $type Its type.
 	 */
 	public static function gd( string $path, string $type ): ?GdImage {
-		if ( ! self::gdReads( $type ) ) {
+		if ( ! self::gdReads( $type ) || ! PixelCap::holds( $path ) ) {
 			return null;
 		}
 		set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Held for one decode, and put back below.
@@ -139,7 +140,7 @@ final class WpLayerFile {
 	}
 
 	/**
-	 * A file read with Imagick by its type's own coder, or null.
+	 * A file read with Imagick by its type's own coder, or null. A file over the pixel cap is not read (D-1761).
 	 *
 	 * @since 0.7.0
 	 *
@@ -147,7 +148,7 @@ final class WpLayerFile {
 	 * @param string $type Its type.
 	 */
 	public static function imagick( string $path, string $type ): ?Imagick {
-		if ( ! self::imagickReads( $type ) ) {
+		if ( ! self::imagickReads( $type ) || ! PixelCap::holds( $path ) ) {
 			return null;
 		}
 		try {
