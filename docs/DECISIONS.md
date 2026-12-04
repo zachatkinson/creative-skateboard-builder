@@ -781,6 +781,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1706 · The changelog's check refuses a fragment holding a control byte](#d-1706--the-changelogs-check-refuses-a-fragment-holding-a-control-byte--2026-12-03)
 - [D-1829 · #177, a card photo moved as the pictures load, did not reproduce in 70 runs: no change, the evidence on the issue](#d-1829--177-a-card-photo-moved-as-the-pictures-load-did-not-reproduce-in-70-runs-no-change-the-evidence-on-the-issue--2026-12-03)
 - [D-1830 · #93: every region is hydrated when the ready mark is missing, and the diagnostic now says whether the builder's init ran](#d-1830--93-every-region-is-hydrated-when-the-ready-mark-is-missing-and-the-diagnostic-now-says-whether-the-builders-init-ran--2026-12-03)
+- [D-1831 · The signed update manifest waits until Zach wants a signing key · 2026-12-04](#d-1831--the-signed-update-manifest-waits-until-zach-wants-a-signing-key--2026-12-04)
 
 ### Releases and the repository
 
@@ -16860,3 +16861,9 @@ Two causes are ruled out:
 - "shown": none of the builder's effects ran. Look at the effect queue.
 
 The issue stays open for the next sighting.
+
+### D-1831 · The signed update manifest waits until Zach wants a signing key · 2026-12-04
+
+Milestone 18's plan asked Zach to make the Ed25519 key pair that D-1100 and D-1700 sign the update manifest with. His answer, on 4 December: "not sure we want a signing key just yet".
+
+So milestone 18 doesn't build the signature. The manifest stays as 1.7.0 has it: fetched over HTTPS from the release's own host, with the zip checked against its SHA-256. D-1100's design, with a backup key proposed beside the main one, is kept for the milestone that builds it, and starts again with the key question to Zach.
