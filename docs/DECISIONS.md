@@ -643,6 +643,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1612 · A constant or static method new on a class the previous release shipped is reached from another class, or goes on a class of its own](#d-1612--a-constant-or-static-method-new-on-a-class-the-previous-release-shipped-is-reached-from-another-class-or-goes-on-a-class-of-its-own--2026-12-03)
 - [D-1613 · EmailHooks' alias stays for the update checks alone, with the right reason](#d-1613--emailhooks-alias-stays-for-the-update-checks-alone-with-the-right-reason--2026-12-03)
 - [D-1614 · Field keeps 1.6.0's list calls and signature, and its new calls go on classes of their own](#d-1614--field-keeps-160s-list-calls-and-signature-and-its-new-calls-go-on-classes-of-their-own--2026-12-03)
+- [D-1900 · Field's 1.6.0 list API stays in 1.8.0, because 1.7.0's own RowsField reaches it · 2026-12-04](#d-1900--fields-160-list-api-stays-in-180-because-170s-own-rowsfield-reaches-it--2026-12-04)
 
 ### Tooling, CI and tests
 
@@ -16939,5 +16940,22 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Decision.** `bash tools/lane.sh <n> bash tools/focused.sh --landing [<base-ref>]` runs the handback (D-1832) on the landing tree against `origin/main`, or the base given. So the landing's push follows the same block the lanes hand back: the focused tests, `composer test:coverage`, `composer infection:diff`, StrykerJS's diff run and `composer i18n:check`, among the rest. It is a mode of `focused.sh` because the landing already runs it there. The handback calls `focused.sh` without the flag, so the two don't loop. `--landing` takes no other option. It doesn't fetch: the lead fetches `origin` first, so the base is main as CI will see it.
 
 **Evidence.** Red: `tools/landing-selftest.sh`, "FAILED: focused.sh --landing runs the handback against origin/main", and "FAILED: and against the base it is given", before the mode.
+
+**Status:** Accepted.
+
+### D-1900 · Field's 1.6.0 list API stays in 1.8.0, because 1.7.0's own RowsField reaches it · 2026-12-04
+
+**Context.** D-1614 kept `Admin\Form\Field`'s 1.6.0 list API (`rows()` with 1.6.0's five parameters, the 13 list methods and `ROWS_LIMIT`) as `@api`, to go in 1.8.0 "once `reaches.json` is 1.7.0's"; the plan's L2-2 removes it. Two things stop that. First, the fixture at the wave base, daba2926, is still 1.6.0's: W0-1 has not landed, so `PreviousReachesTest` refuses every one of the removals today. Second, and for good: 1.7.0's own `RowsField::of()` draws each list through that API, so that its screens draw with either release's `Field` (D-1614). Read from `git archive v1.7.0` with `PreviousReaches::fixture()`, 1.7.0 reaches `Field::rows()` and `Field->compact()`, `distinct()`, `figures()`, `fixed()`, `headed()`, `linking()`, `narrow()`, `ordered()`, `titled()` and `words()`, all from `Admin\Form\RowsField`. It calls `listed()`, `carries()` and `range()` too, on the local variable `Field::rows()` returned, which the reader does not follow. Of the API, only `ROWS_LIMIT` is reached by no 1.7.0 class. And 1.7.0's `Field::rows()` takes 1.6.0's parameters, so `MethodSignatures` refuses `rows( Rows, … )` on 1.8.0's `Field` while 1.7.0 is a release a shop updates from.
+
+**Decision.**
+
+- L2-2 removes nothing in wave 1. The list API stays `@api` through 1.8.0.
+- `ROWS_LIMIT` may go once W0-1's 1.7.0 fixture is in. That is left for the landing, with C-60's cleanup of `Field.php`, `Errors.php` and `Table.php`, which waits for lane 3's D-1352. Lane 2 does not edit `Field.php` in this wave, so neither change meets lane 3's.
+- The API can go only in the release after one whose screens stop drawing lists through `Field`. While each release's `RowsField` replays a list through `Field`'s 1.6.0 calls, the next release's `Field` must keep them. The way out is a list added to `Form` by a class of its own, not by `Field`, in one release, and the list API removed in the next. That is a change to `Form`, which 1.7.0 reaches too, so it is planned with the next release's removals, not built here.
+- The `@api` docblocks in `Field.php` that say "It goes in 1.8.0" are corrected in the same landing commit as `ROWS_LIMIT`.
+
+**Why:** the rule D-1610 sets holds a member while any release a shop updates from reaches it, and 1.7.0 reaches these. Removing them would let a request that began on 1.7.0 stop on "Call to undefined method" or a `TypeError` mid-update.
+
+**For lane 3 or the landing:** `PreviousReaches` misses a call on a local variable assigned from a static call (`$field = Field::rows( … ); $field->carries( … )`), so the 1.7.0 fixture will not list `listed()`, `carries()` and `range()`. The removal would still be refused by the methods `RowsField` reaches through its typed parameters, but the reader is weaker than D-1614 says.
 
 **Status:** Accepted.
