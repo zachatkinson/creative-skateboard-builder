@@ -5041,6 +5041,58 @@ test.describe( 'Motion', () => {
 		await page.waitForLoadState( 'load' );
 	} );
 
+	// The 1.7.0 audit's UX-1 (D-1801): the old panel and the new one slide the same way, toward the page's start edge
+	// going on and toward its end going back, in a right-to-left page as in a left-to-right one.
+	test( "the old panel and the new one slide the same way, in the page's direction", async ( {
+		page,
+	} ) => {
+		const slides = await page.evaluate( () => {
+			const root = document.documentElement;
+			const probe = document.createElement( 'div' );
+			probe.style.cssText =
+				'position: fixed; top: 0; left: 50%; width: 10px; height: 10px';
+			document.body.append( probe );
+			const at = ( name: string, end: boolean ) => {
+				probe.style.animation = 'none';
+				const still = probe.getBoundingClientRect().left;
+				probe.style.animation = `${ name } 1000ms linear both paused`;
+				const [ animation ] = probe.getAnimations();
+				animation!.currentTime = end ? 1000 : 0;
+				const moved = probe.getBoundingClientRect().left - still;
+				probe.style.animation = 'none';
+				return moved;
+			};
+			const way = ( back: boolean ) => {
+				root.classList.toggle( 'cbuild-back', back );
+				const moves = {
+					in: at( 'cbuild-panel-in', false ),
+					out: at( 'cbuild-panel-out', true ),
+				};
+				root.classList.remove( 'cbuild-back' );
+				return moves;
+			};
+			const slid = {
+				rtl: 'rtl' === getComputedStyle( root ).direction,
+				on: way( false ),
+				back: way( true ),
+			};
+			probe.remove();
+			return slid;
+		} );
+		const start = slides.rtl ? 1 : -1;
+		expect(
+			slides.on,
+			'going on, both slide toward the start edge'
+		).toEqual( {
+			in: -16 * start,
+			out: 16 * start,
+		} );
+		expect( slides.back, 'going back, toward the end edge' ).toEqual( {
+			in: 16 * start,
+			out: -16 * start,
+		} );
+	} );
+
 	test( 'the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over', async ( {
 		page,
 	} ) => {

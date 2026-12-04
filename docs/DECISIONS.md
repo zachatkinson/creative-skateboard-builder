@@ -349,6 +349,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1792 · The guided start's builds are "Suggested builds"; a preset stays a ready build](#d-1792--the-guided-starts-builds-are-suggested-builds-a-preset-stays-a-ready-build--2026-12-03)
 - [D-1793 · Each problem with a build ends with what to do](#d-1793--each-problem-with-a-build-ends-with-what-to-do--2026-12-03)
 - [D-1799 · The kit is a "Builder kit" in the Site Editor too, and the page's own title is one object's state](#d-1799--the-kit-is-a-builder-kit-in-the-site-editor-too-and-the-pages-own-title-is-one-objects-state--2026-12-03)
+- [D-1801 · The old step panel's slide has its own property, so the right-to-left stylesheet turns neither keyframe](#d-1801--the-old-step-panels-slide-has-its-own-property-so-the-right-to-left-stylesheet-turns-neither-keyframe--2026-12-03)
 - [D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline](#d-1803--the-error-summary-and-the-catalogue-checks-lists-are-h2s-and-a-test-reads-each-pages-outline--2026-12-03)
 
 ### Accessibility
@@ -15973,5 +15974,17 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** a time on its own says nothing of what it is; the shopper reads the same words in the review and in the email.
 
 **Tests.** Red: `EmailNotesTest::test_the_assembly_time_is_said_as_the_review_says_it_and_each_note_once`, "Call to undefined method ...EmailNotes::sentences()". Deliberate break: the lead time printed without the pattern failed it, "Failed asserting that two arrays are identical." For the lead's site run: `OrderEmailTest` now expects "Assembly time: Assembled builds ship in 3 days." in the plain-text, HTML and shop's emails.
+
+**Status:** Accepted.
+
+### D-1801 · The old step panel's slide has its own property, so the right-to-left stylesheet turns neither keyframe · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-1. `cbuild-panel-out` slid to `translateX(calc(-1 * var(--cbuild-panel-shift, 16px)))`. The direction is already the custom property's (`:root[dir="rtl"]:not(.cbuild-back)` sets it to `-16px`), but rtlcss turns a `translateX()` written with `calc()` a second time, `calc(-1*(-1 * var(...)))`, and leaves `cbuild-panel-in`'s bare `var()` alone. In a right-to-left page the new panel came in moving right while the old one left moving left. An `rtl:ignore` comment does not reach rtlcss, as the minifier strips it first (D-203).
+
+**Decision.** `--cbuild-panel-away`, worked out on `:root` as `calc(-1 * var(--cbuild-panel-shift, 16px))`, is where the old panel goes; the keyframe reads it bare, `translateX(var(--cbuild-panel-away, -16px))`. rtlcss leaves a custom property's declaration and a bare `var()` as they are, so both keyframes are the same in the right-to-left stylesheet, and `--cbuild-panel-shift` alone turns them. `--cbuild-panel-shift` stays the property a theme sets; the new one is listed in HOOKS.md from 1.7.0.
+
+**Why:** the direction is said once, by the property the page's direction and the way it goes set; a second turn by the stylesheet's tool undid it.
+
+**Tests.** Red: `builder.spec.ts`, "the old panel and the new one slide the same way, in the page's direction", in the rtl project, "going on, both slide toward the start edge", -"out": 16 +"out": -16; it passed in chromium-desktop and chromium-phone. Deliberate break: the keyframe back to `calc(-1 * var(--cbuild-panel-shift, 16px))` failed it the same way. The built `style-index-rtl.css` now reads `translateX(var(--cbuild-panel-away,-16px))`.
 
 **Status:** Accepted.

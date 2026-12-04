@@ -124,11 +124,18 @@
 	}
 }
 
+/* The old panel leaves on the side the new one does not come from, so both move the same way: the opposite of the
+   shift, worked out on the root as a property, which the right-to-left stylesheet leaves as it is. Written in the
+   keyframe, rtlcss turned its sign a second time (UX-1, D-1801). */
 @keyframes cbuild-panel-out {
 	to {
 		opacity: 0;
-		transform: translateX(calc(-1 * var(--cbuild-panel-shift, 16px)));
+		transform: translateX(var(--cbuild-panel-away, -16px));
 	}
+}
+
+:root {
+	--cbuild-panel-away: calc(-1 * var(--cbuild-panel-shift, 16px));
 }
 
 /* Back, the other way; in a right-to-left page, the start edge is on the right. */
