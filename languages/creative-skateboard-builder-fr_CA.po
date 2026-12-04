@@ -6655,3 +6655,9 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: 1: a slot's label, such as Trucks. 2: a part's name.
+#: src/Words/RefusalWords.php:106
+#, php-format
+msgid "%1$s: %2$s does not fit the rest of the build. Choose another part, or change the parts it does not fit."
+msgstr "%1$s : %2$s n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
