@@ -47,7 +47,7 @@ final class ProductPages {
 				'return'  => 'ids',
 			)
 		);
-		return array_values( Cast::ints( $found ) );
+		return Cast::ints( $found );
 	}
 
 	/**
@@ -63,6 +63,6 @@ final class ProductPages {
 		if ( ! $variable ) {
 			$types = array_diff( $types, array( 'variable' ) );
 		}
-		return array_merge( array_values( $types ), array( 'variation' ) );
+		return array_merge( $types, array( 'variation' ) );
 	}
 }

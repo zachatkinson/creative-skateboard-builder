@@ -108,6 +108,15 @@ final class TableExtrasTest extends TestCase {
 		self::assertSame( self::charts()->toArray()['columns'], $described['columns'], 'the columns as the table gave them' );
 	}
 
+	public function test_each_step_leaves_the_table_it_was_called_on_as_it_was(): void {
+		$plain = TableExtras::of( self::charts() );
+		$plain->asks( 'f', 'x', array(), self::words() );
+		$plain->offers( 'Add a chart', '#cbuild-add' );
+		$plain->sortedBy( 'maker', array( '7' => 'a' ) );
+		$plain->headed( 'parts', 'Parts' );
+		self::assertSame( self::charts()->toArray(), $plain->toArray() );
+	}
+
 	public function test_with_nothing_more_the_description_is_the_tables_own(): void {
 		self::assertSame( self::charts()->toArray(), TableExtras::of( self::charts() )->toArray() );
 	}

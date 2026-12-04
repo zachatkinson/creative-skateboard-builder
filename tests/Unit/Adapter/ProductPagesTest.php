@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Adapter\ProductPages;
 use CreativeBranding\SkateboardBuilder\Adapter\Products;
 use CreativeBranding\SkateboardBuilder\Adapter\WooPartCatalogue;
 use CreativeBranding\SkateboardBuilder\Adapter\WooPartSpecs;
@@ -59,6 +60,11 @@ final class ProductPagesTest extends TestCase {
 			),
 			$asked['specs']
 		);
+	}
+
+	public function test_a_batch_loads_every_type_and_variations_with_the_variable_type_kept_or_not(): void {
+		self::assertSame( array( 'simple', 'grouped', 'external', 'variable', 'cbuild_kit', 'variation' ), ProductPages::types( true ) );
+		self::assertSame( array( 'simple', 'grouped', 'external', 'cbuild_kit', 'variation' ), ProductPages::types( false ), 'a list, numbered from 0' );
 	}
 
 	public function test_the_query_is_written_once(): void {

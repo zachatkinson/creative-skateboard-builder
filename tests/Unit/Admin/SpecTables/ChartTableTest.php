@@ -67,7 +67,25 @@ final class ChartTableTest extends TestCase {
 		self::assertSame( array( 'title' => 'maker' ), $described['titled'] ?? null );
 		self::assertSame( 'cbuild-chart-delete', $described['asks']['form'] ?? null );
 		self::assertSame( 'cbuild_table', $described['asks']['field'] ?? null );
-		self::assertSame( 'A deleted chart cannot be brought back.', $described['asks']['words']['gone'] ?? null );
+		self::assertSame(
+			array(
+				'label'   => 'Delete',
+				'gone'    => 'A deleted chart cannot be brought back.',
+				'confirm' => 'Delete the chart',
+				'keep'    => 'Keep it',
+			),
+			$described['asks']['words'] ?? null
+		);
+		self::assertTrue( $columns['maker']['search'] ?? null, 'searched by maker' );
+		self::assertSame( 'Search by maker', $described['search'] ?? null );
+		self::assertSame(
+			array(
+				'title'   => 'maker',
+				'columns' => array( 'parts' ),
+			),
+			$described['narrow'] ?? null,
+			"a phone's width shows the maker and the parts"
+		);
 		self::assertSame( 'cbuild-charts', $described['kept'] ?? null );
 	}
 
@@ -89,6 +107,9 @@ final class ChartTableTest extends TestCase {
 		$row = self::independent();
 		unset( $row['read'] );
 		self::assertSame( '2026-11-12', ChartTable::of( array( $row ) )->toArray()['rows'][0]['read'] ?? null );
-		self::assertSame( '', ChartTable::of( array( array( 'id' => 8 ) ) )->toArray()['rows'][0]['read'] ?? null );
+		$bare = ChartTable::of( array( array( 'id' => 8 ) ) )->toArray()['rows'][0] ?? array();
+		self::assertSame( '', $bare['read'] ?? null );
+		self::assertSame( '0', $bare['sizes'] ?? null, 'a row given no count counts none' );
+		self::assertSame( '0', $bare['parts'] ?? null );
 	}
 }

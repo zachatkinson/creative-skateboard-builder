@@ -93,9 +93,7 @@ final class TableExtras {
 		if ( '' === $form || '' === $field ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" asks before it posts a form, and needs the form and its field.', $this->table->id ) ) );
 		}
-		$copy        = clone $this;
-		$copy->asked = $rows;
-		return $copy->with(
+		$copy        = $this->with(
 			'asks',
 			array(
 				'form'     => $form,
@@ -105,6 +103,8 @@ final class TableExtras {
 				'words'    => $words,
 			)
 		);
+		$copy->asked = $rows;
+		return $copy;
 	}
 
 	/**
@@ -210,7 +210,7 @@ final class TableExtras {
 	 * @return array<mixed>
 	 */
 	private function rowOf( array $row ): array {
-		$id = is_scalar( $row['id'] ?? null ) ? (string) $row['id'] : '';
+		$id = is_string( $row['id'] ?? null ) ? $row['id'] : '';
 		foreach ( $this->sorts as $column => $values ) {
 			$row[ 'sort-' . $column ] = $values[ $id ] ?? '';
 		}
@@ -243,7 +243,9 @@ final class TableExtras {
 	private static function columns( array $described ): array {
 		$columns = array();
 		foreach ( is_array( $described['columns'] ?? null ) ? $described['columns'] : array() as $column ) {
-			$columns[] = (array) $column;
+			if ( is_array( $column ) ) {
+				$columns[] = $column;
+			}
 		}
 		return $columns;
 	}
