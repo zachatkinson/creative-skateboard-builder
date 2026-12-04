@@ -98,6 +98,15 @@ final class Rows {
 	}
 
 	/**
+	 * The most rows it holds.
+	 *
+	 * @since 1.7.0
+	 */
+	public function max(): int {
+		return $this->max;
+	}
+
+	/**
 	 * How the shop owner edits its rows.
 	 *
 	 * @since 1.7.0
