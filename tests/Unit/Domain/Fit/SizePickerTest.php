@@ -112,6 +112,16 @@ final class SizePickerTest extends TestCase {
 		self::assertSame( 402, self::pick( SlotKey::RISERS, $risers, self::rolling( '60' ) ), '⅜ in is nearer ½ in, and falls short' );
 	}
 
+	// S1-16 (D-1957): where the recommendation and the card's size both rank risers against the thickness the wheels ask
+	// for, they agree, covering first and then nearest. They would differ only on a riser with no thickness, which the
+	// recommendation puts last and this would not; the engine offers none, so no shopper sees it, and no shared
+	// `SizeRank::of()` is made for it.
+	public function test_a_riser_with_no_thickness_is_not_offered_so_the_ranks_agree_on_what_is(): void {
+		$risers = array( Parts::of( array( 'set_size' => 2 ), 401 ), Builds::riser( '0.125', 402 ) );
+		self::assertSame( 402, self::pick( SlotKey::RISERS, $risers, self::rolling( '60' ) ), '⅛ in falls short of ½ in, and is the one offered' );
+		self::assertNull( self::pick( SlotKey::RISERS, array( $risers[0] ), self::rolling( '60' ) ), 'no thickness: not offered' );
+	}
+
 	public function test_risers_nothing_asks_for_come_in_the_thinnest(): void {
 		$risers = array( Builds::riser( '0.25', 401 ), Builds::riser( '0.125', 402 ), Builds::riser( '0.5', 403 ) );
 		self::assertSame( 402, self::pick( SlotKey::RISERS, $risers, self::rolling( '54' ) ) );

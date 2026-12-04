@@ -97,6 +97,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-245 · Wheels that no riser in stock clears are hidden by the step, with the reason; R3 is unchanged](#d-245--wheels-that-no-riser-in-stock-clears-are-hidden-by-the-step-with-the-reason-r3-is-unchanged--2026-11-18)
 - [D-246 · Bearings: R5 kept, and wheels sold with bearings skip the step; risers as built, plus Add risers](#d-246--bearings-r5-kept-and-wheels-sold-with-bearings-skip-the-step-risers-as-built-plus-add-risers--2026-11-18)
 - [D-261 · How the build picks a look's size, where the spec leaves a tie](#d-261--how-the-build-picks-a-looks-size-where-the-spec-leaves-a-tie--2026-11-18)
+- [D-1957 · The recommender and the size picker keep their own rules; the engine already keeps bearings out · 2026-12-04](#d-1957--the-recommender-and-the-size-picker-keep-their-own-rules-the-engine-already-keeps-bearings-out--2026-12-04)
 
 ### Specs, the index and the Catalogue check
 
@@ -17069,3 +17070,13 @@ The handback's i18n step now runs `composer i18n:pot`, `i18n:po` and `i18n:compi
 - **S2-18 (D-1631), not yet.** `Support\LayerMeta`, `NotOffered`, `PartRank` and `StoredKit` stay. 1.7.0's own code reaches none of them (`reaches.json`), but `PreviousContainerTest` and `npm run upgrade`'s `graph.php check` ask 1.7.0's container for every class of its `src/` that the container can build, `services.json`, and a static-only class is buildable. Deleting the four would fail both with "Unknown service", though no 1.7.0 callback can ask for them. Narrowing those checks to the classes 1.7.0's code can ask for (a constructor's typed parameter, a `get()` it names, a hookable) is a change to the update checks, which the brief leaves to Zach. Meanwhile the tests, the browser fixtures and the e2e specs write a kit's documents through `Adapter\KitDocuments` and read a part's rank and tick through `Adapter\PartMeta`, so the four have no caller left in the repository but `DeprecatedCopiesTest`. The same check holds `Order\EmailHooks`' alias (D-1613).
 
 **Status:** Accepted.
+
+### D-1957 · The recommender and the size picker keep their own rules; the engine already keeps bearings out · 2026-12-04
+
+**Context.** The 1.6.0 audit's S1-16 found the rules for filling a slot and ranking sizes written in four places, and proposed `Slots::needs()` and one `SizeRank::of()`. 1.7.0 shared the bearings rule between the validator and the ready builds (`BearingSlot::filled()`). M18's L3-9 asked for the two pairs left, each decided by a check a shopper would see.
+
+**Recommender and the bearings slot: not shared.** Wheels sold with their bearings fill the Bearings slot (D-246). The recommender adds no bearings beside them, even the kit's default, because the engine blocks every bearing there (R5, `BearingsIncluded`) and the recommender takes only what fits. A `BearingSlot::filled()` of its own would decide fit a second time beside the engine, which CLAUDE.md's "one engine" rules out. `RecommenderTest::test_wheels_sold_with_their_bearings_get_no_bearings_recommended` holds it. Its deliberate break, with R5's block turned off, fails with "the wheels' own: Failed asserting that 501 is null."
+
+**SizePicker and the recommender's size rank: not shared.** They rank different things. The recommender ranks a slot's parts around the middle price, and puts a size the build asks for first. The size picker ranks one look's sizes against what the build needs: the deck's width, the usual bolt length, the smallest grip. They meet only on risers when the wheels ask for a thickness. There both put a riser that covers it first, then the nearest. They would differ only on a riser with no thickness, which the recommender puts last and the picker would not, and the engine offers no such riser. `SizePickerTest::test_a_riser_with_no_thickness_is_not_offered_so_the_ranks_agree_on_what_is` pins that. A `SizeRank::of()` would add a class and couple two ranks for a case no shopper meets.
+
+**Sources.** `src/Domain/Rule/BearingRule.php:112` (R5's block); `src/Domain/Fit/Recommender.php:144` and `src/Domain/Fit/SizePicker.php:86`; AUDIT-1.6.0 S1-16; D-246; D-1351 (no new statics on 1.7.0's classes).
