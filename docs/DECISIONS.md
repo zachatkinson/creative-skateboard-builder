@@ -1162,6 +1162,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1851 · Without the build's link, the QR dialog says the phone opens the builder · 2026-12-04](#d-1851--without-the-builds-link-the-qr-dialog-says-the-phone-opens-the-builder--2026-12-04)
 - [D-1852 · From a pick until its model is made, Quick Look's button is busy and opens nothing, and a pick costs one export · 2026-12-04](#d-1852--from-a-pick-until-its-model-is-made-quick-looks-button-is-busy-and-opens-nothing-and-a-pick-costs-one-export--2026-12-04)
 - [D-1853 · Quick Look's banner goes once its build is in the cart, until the build changes · 2026-12-04](#d-1853--quick-looks-banner-goes-once-its-build-is-in-the-cart-until-the-build-changes--2026-12-04)
+- [D-1855 · See it at real size comes just under the canvas, before the view's rows · 2026-12-04](#d-1855--see-it-at-real-size-comes-just-under-the-canvas-before-the-views-rows--2026-12-04)
 
 ## The decisions
 
@@ -16991,5 +16992,17 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Decision.** Once the unchanged build is in the cart, the banner goes: `offering()` sends none while `state.added` is set, and the add re-offers at once, so the fragment is rewritten on the model in hand without another export. A new view, which clears `added`, brings the banner back. Not "View cart": the tap is one event whose meaning Quick Look can't show beside the model, the page under it already says "The build is in your cart. View cart", and a banner whose tap leaves the page would end the AR session the shopper is in to open the cart. Without a banner Quick Look shows the board alone, as it does for a build that isn't ready.
 
 **Evidence.** Red: `three-ar-store.test.ts` "leaves the banner off once the build is in the cart, until a new view", "expected { action: 'Add to cart', …(2) } to be null". `ar.spec.ts` "leaves Quick Look's banner off once its tap has put the build in the cart" sends Apple's tap to the anchor, waits for the add's 201, and finds the fragment without `callToAction` (chromium-desktop and webkit-phone).
+
+**Status:** Accepted.
+
+### D-1855 · See it at real size comes just under the canvas, before the view's rows · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F5 (#215): on a phone, See it at real size came after the 3D view's three rows of buttons (the views, the tricks, turn and zoom: 14 buttons on a kit with tricks). In iPhone 13 emulation the canvas ended at 484 px, the phone bar covered 565 to 664, and the button sat at 863 to 907, out of sight as the view opened. 1.7.0 didn't move it.
+
+**Decision.** AR's block (`three-ar.php`) comes just after the canvas's frame, before the scale note, the keys line and the rows, at every width: in the markup, so the focus order follows the page (WCAG 2.2's 1.3.2 and 2.4.3), not by a phone's `order`. In the layout where the board opens in 3D, `$camera-rows` gains `ar` first, and AR's failure line shares its row, where the button it replaces was. The block keeps its place unseen until the button shows, as before (D-1031), so nothing under it moves; on a phone that offers no AR that place is an empty band under the canvas, as it was at the end of the rows. The action closest to the thing it acts on is the pattern the builder already uses for View in 3D under the board.
+
+**Evidence.** Red: `ThreeViewTest::test_see_it_at_real_size_comes_just_under_the_canvas_before_the_rows`, `id="cbuild-3d-scale"` "Failed asserting that 3231 is less than 472.". `ar.spec.ts` "is in sight above the phone bar with the board on a phone, just under the canvas, before the rows" passes on chromium-phone (Pixel 7) and webkit-phone (iPhone 14): with the board brought to the screen's top, the button is under the canvas, above the views' row and above the phone bar. The test page's long heading puts the canvas's end at the bar's top as it loads on a 664 px screen, so no place under the canvas is in sight there before a scroll; on the review's kit 44 the canvas ended at 484 px and the bar began at 565, room for the 44 px button. Putting the button over the canvas, as `<model-viewer>`'s default AR button is, would cover the board and the canvas's keyboard focus ring, and was not taken.
+
+**Also.** `tests/e2e/support/cart.ts` reads the cart at `/?rest_route=/wc/store/v1/cart`, which answers under plain permalinks too: F4's case failed on both phones when the file's plain-permalinks case had switched the site meanwhile ("Unexpected token '<', "<!DOCTYPE "... is not valid JSON").
 
 **Status:** Accepted.

@@ -627,6 +627,38 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		expect( box?.width ).toBeGreaterThanOrEqual( 44 );
 	} );
 
+	// F5 (#215, D-1855): on a phone the button sat after the view's rows of buttons, some 200 px under the phone bar
+	// with the whole board in sight. It is just under the canvas, before the rows, so the board in sight above the bar
+	// brings the button with it. (The test page's long heading puts the canvas's end at the bar's top as it loads on a
+	// 664 px screen, so the board is first brought to the screen's top, as a shopper scrolls to it.)
+	test( 'is in sight above the phone bar with the board on a phone, just under the canvas, before the rows', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			! info.project.name.endsWith( '-phone' ),
+			'The phone projects hold the phone bar.'
+		);
+		await quickLooks( page );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toBeVisible();
+		const canvas = page.locator( '.cbuild-3d__canvas' );
+		await canvas.evaluate( ( element ) =>
+			window.scrollBy( 0, element.getBoundingClientRect().top )
+		);
+		const shown = await button( page ).boundingBox();
+		const board = await canvas.boundingBox();
+		const rows = await page
+			.getByRole( 'group', { name: 'Views of the board' } )
+			.boundingBox();
+		const bar = await page.locator( '.cbuild-bar' ).boundingBox();
+		expect( shown!.y ).toBeGreaterThanOrEqual( board!.y + board!.height );
+		expect( shown!.y + shown!.height ).toBeLessThanOrEqual( rows!.y );
+		expect( shown!.y + shown!.height ).toBeLessThanOrEqual(
+			bar ? bar.y : page.viewportSize()!.height
+		);
+		await expect( button( page ) ).toBeInViewport();
+	} );
+
 	// The privacy risk's check (M16.md, Privacy): opening AR sends nothing anywhere a page without it doesn't, but its
 	// own script, and never the model; the USDZ is a blob: in the page's memory.
 	test( 'makes the same requests with Quick Look as without, but its own chunk', async ( {

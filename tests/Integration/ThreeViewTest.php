@@ -192,6 +192,18 @@ final class ThreeViewTest extends IntegrationTestCase {
 		self::assertDoesNotMatchRegularExpression( '~this build|this board~', $alone, 'nothing promises the build' );
 	}
 
+	// F5 (#215, D-1855): on a phone See it at real size sat after the view's three rows of buttons, below the fold. It
+	// comes just under the canvas, before the note and the rows.
+	public function test_see_it_at_real_size_comes_just_under_the_canvas_before_the_rows(): void {
+		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );
+		$at   = static fn( string $needle ): int => (int) strpos( $html, $needle );
+		self::assertGreaterThan( 0, $at( 'cbuild-3d__ar-button' ) );
+		self::assertGreaterThan( $at( 'class="cbuild-3d__canvas"' ), $at( 'cbuild-3d__ar-button' ) );
+		foreach ( array( 'id="cbuild-3d-scale"', 'id="cbuild-3d-keys"', 'class="cbuild-3d__places"', 'class="cbuild-3d__tricks"', 'class="cbuild-3d__moves"' ) as $after ) {
+			self::assertLessThan( $at( $after ), $at( 'cbuild-3d__ar-button' ), $after );
+		}
+	}
+
 	// F6 (#216): an address reads left to right, so the QR dialog's link field shows its start in a right-to-left page.
 	public function test_the_qr_dialogs_link_reads_left_to_right_in_any_language(): void {
 		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );

@@ -28,8 +28,10 @@ export async function addedToCart(
 	);
 	await press();
 	expect( ( await added ).status(), 'the add-item answer' ).toBe( 201 );
-	const cart = ( await (
-		await page.request.get( '/wp-json/wc/store/v1/cart' )
-	).json() ) as { items: { name: string }[] };
+	const cart =
+		( await // The query form answers under plain permalinks too, which another test in the file may have set meanwhile.
+		(
+			await page.request.get( '/?rest_route=/wc/store/v1/cart' )
+		).json() ) as { items: { name: string }[] };
 	return cart.items.map( ( item ) => item.name );
 }
