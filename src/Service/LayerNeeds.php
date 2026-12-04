@@ -53,12 +53,12 @@ final class LayerNeeds {
 	 */
 	public function of( int ...$parts ): array {
 		// Read on each call, not kept: one process runs many queued jobs, and a kit may change between them.
-		$kits  = array_column( $this->kits->all(), 'kit' );
-		$slots = array();
+		$kits = array_column( $this->kits->all(), 'kit' );
+		// Every part's slots in one product read where the kits can (PERF-12, D-1774).
+		$slots = PartSlotsOf::each( $this->kits, array_values( $parts ), array_values( $kits ) );
 		$drawn = array();
 		foreach ( $parts as $part ) {
-			$slots[ $part ] = $this->kits->slotsOf( $part, ...$kits );
-			$first          = array_values( array_intersect( Layout::DRAWN, $slots[ $part ] ) )[0] ?? null;
+			$first = array_values( array_intersect( Layout::DRAWN, $slots[ $part ] ) )[0] ?? null;
 			if ( null !== $first && $part > 0 ) {
 				$drawn[ $part ] = $first;
 			}

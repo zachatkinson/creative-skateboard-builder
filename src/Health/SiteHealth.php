@@ -29,11 +29,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Four tests on Tools > Site Health, and the section `SiteInfo` adds to its Info tab (C-96, D-1234). Three are
+ * Four tests on Tools > Site Health, and the section `SiteInfo` adds to its Info tab (C-96, D-1234). Two are
  * direct: the specs index up to date and no failed background job, each a saved place read and failed actions
- * counted; and whether composed pictures can be drawn and saved, from the host's libraries and the uploads folder
- * (D-198). The fourth runs the Catalogue check, which reads every part, so it is asynchronous: the page asks for it
- * over REST once it has drawn, and WordPress's weekly check calls it (D-094). Nothing here is about a person.
+ * counted. Two read every drawn part or every part, so they are asynchronous: the page asks for each over REST once
+ * it has drawn, and WordPress's weekly check calls it (D-094). One is whether composed pictures can be drawn and
+ * saved, from the host's libraries, the uploads folder and the drawn parts' layer images (D-198, from 1.7.0 async,
+ * PERF-4, D-1775); the other runs the Catalogue check. Nothing here is about a person.
  *
  * @since 0.3.0
  */
@@ -104,11 +105,22 @@ final class SiteHealth implements Hookable {
 				'permission_callback' => static fn(): bool => current_user_can( 'view_site_health_checks' ),
 			)
 		);
+		// From 1.7.0 the pictures' test, which reads every drawn part, is asked for over REST too (PERF-4, D-1775).
+		register_rest_route(
+			self::NAMESPACE,
+			'/site-health/composed-pictures',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'pictures' ),
+				'permission_callback' => static fn(): bool => current_user_can( 'view_site_health_checks' ),
+			)
+		);
 	}
 
 	/**
-	 * Add the tests. Three are direct: an option read and one indexed query each, or the host's libraries, a folder and
-	 * the drawn parts' stored image details, with no image file opened. The Catalogue check is not.
+	 * Add the tests. Two are direct: an option read and one indexed query each. The pictures' test, which reads the
+	 * drawn parts' stored image details, every one, and the Catalogue check are not (PERF-4, D-1775). The pictures'
+	 * test keeps its ID, `cbuild_pictures`, as 1.6.0 had it.
 	 *
 	 * @since 0.3.0
 	 *
@@ -119,18 +131,14 @@ final class SiteHealth implements Hookable {
 		if ( ! is_array( $tests ) ) {
 			return $tests;
 		}
-		$direct                        = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
-		$direct[ self::TEST_INDEX ]    = array(
+		$direct                     = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
+		$direct[ self::TEST_INDEX ] = array(
 			'label' => __( 'The skateboard builder\'s specs index', 'creative-skateboard-builder' ),
 			'test'  => array( $this, 'index' ),
 		);
-		$direct[ self::TEST_JOBS ]     = array(
+		$direct[ self::TEST_JOBS ]  = array(
 			'label' => __( 'The skateboard builder\'s background jobs', 'creative-skateboard-builder' ),
 			'test'  => array( $this, 'jobs' ),
-		);
-		$direct[ self::TEST_PICTURES ] = array(
-			'label' => __( 'The skateboard builder\'s composed pictures', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'pictures' ),
 		);
 		if ( is_multisite() ) {
 			$direct[ self::TEST_NETWORK ] = array(
@@ -145,6 +153,12 @@ final class SiteHealth implements Hookable {
 			'test'              => rest_url( self::NAMESPACE . self::ROUTE ),
 			'has_rest'          => true,
 			'async_direct_test' => array( $this, 'catalogue' ),
+		);
+		$async[ self::TEST_PICTURES ]  = array(
+			'label'             => __( 'The skateboard builder\'s composed pictures', 'creative-skateboard-builder' ),
+			'test'              => rest_url( self::NAMESPACE . '/site-health/composed-pictures' ),
+			'has_rest'          => true,
+			'async_direct_test' => array( $this, 'pictures' ),
 		);
 		$tests['async']                = $async;
 		return $tests;

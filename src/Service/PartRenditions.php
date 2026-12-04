@@ -104,11 +104,13 @@ final class PartRenditions {
 		if ( array() === $parts ) {
 			return array();
 		}
-		$kits    = $this->kitsAll();
-		$specs   = $this->index->specsOf( ...$parts );
+		$kits  = $this->kitsAll();
+		$specs = $this->index->specsOf( ...$parts );
+		// Every part's slots in one product read where the kits can, not a query a part (PERF-4, PERF-12, D-1774).
+		$slots   = PartSlotsOf::each( $this->kits, array_values( $parts ), array_values( $kits ) );
 		$missing = array();
 		foreach ( $parts as $part ) {
-			$drawn = $this->drawn( $part, $kits, $specs, true );
+			$drawn = $this->drawn( $part, $kits, $specs, true, $slots[ $part ] ?? null );
 			if ( null !== $drawn && array() === $this->renditions->sources( ...$drawn ) ) {
 				$missing[] = $part;
 			}
@@ -137,9 +139,10 @@ final class PartRenditions {
 	 * @param array<int, Specs> $specs  The parts' specs.
 	 * @param bool              $stored Whether to take the image's pixels from what the Media Library stored, opening
 	 *                                  no file, where making the renditions reads the file itself.
+	 * @param list<string>|null $slots  The keys of the slots that take the part, where read already.
 	 * @return array{0: int, 1: non-empty-list<array{int, int}>}|null
 	 */
-	private function drawn( int $part, array $kits, array $specs, bool $stored = false ): ?array {
+	private function drawn( int $part, array $kits, array $specs, bool $stored = false, ?array $slots = null ): ?array {
 		$image = $this->layers->attachment( $part );
 		$facts = null === $image ? null : ( $stored ? $this->layers->image( $image ) : $this->layers->facts( $image ) );
 		if ( null === $image || null === $facts ) {
@@ -147,7 +150,7 @@ final class PartRenditions {
 		}
 		[ $width, $height ] = is_array( $facts ) ? array( $facts['width'], $facts['height'] ) : array( $facts->width, $facts->height );
 		$sizes              = array();
-		foreach ( $this->kits->slotsOf( $part, ...$kits ) as $slot ) {
+		foreach ( $slots ?? $this->kits->slotsOf( $part, ...$kits ) as $slot ) {
 			array_push( $sizes, ...Renditions::drawn( $slot, $specs[ $part ] ?? Specs::none(), $width, $height ) );
 		}
 		$sizes = array_values( array_unique( $sizes, SORT_REGULAR ) );

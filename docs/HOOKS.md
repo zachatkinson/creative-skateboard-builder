@@ -450,7 +450,7 @@ It is annotated read-only and idempotent and shown in REST, so WordPress serves 
 
 ### Site Health
 
-Three direct tests and one asynchronous test on Tools > Site Health, and a section on its Info tab.
+Two direct tests and two asynchronous tests on Tools > Site Health, and a section on its Info tab. Until 1.7.0 `cbuild_pictures` was direct; it reads every drawn part, so from 1.7.0 the page asks for it over REST once it has drawn, under the same ID, and WordPress's weekly check calls it (D-1775).
 
 | Test | Since | Good | Recommended | Critical |
 | --- | --- | --- | --- | --- |
@@ -467,6 +467,7 @@ Three direct tests and one asynchronous test on Tools > Site Health, and a secti
 | Route | Since | Method | Who | Answers |
 | --- | --- | --- | --- | --- |
 | `cbuild/v1/site-health/catalogue-check` | 0.3.0 | `GET` | `view_site_health_checks`, as WordPress's own Site Health routes | The `cbuild_catalogue` test's result, in the shape Site Health takes: `label`, `status` (`good` or `recommended`), `badge` (`label`, `color`), `description`, `actions` and `test`. It reads and changes nothing, and is for Site Health's page; another caller wants the ability above, which gives the findings. |
+| `cbuild/v1/site-health/composed-pictures` | 1.7.0 | `GET` | `view_site_health_checks`, as WordPress's own Site Health routes | The `cbuild_pictures` test's result, in the same shape, `status` `good` or `recommended`. It reads and changes nothing, and is for Site Health's page (PERF-4, D-1775). |
 
 The Info tab's section `creative-skateboard-builder` lists the plugin's version, its database version, which source wins, how many attributes are mapped, the index's state and the count of failed jobs. None of it is marked private, and none of it is about a person.
 

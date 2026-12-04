@@ -44,6 +44,67 @@ final class RenditionsUpgradeTest extends CartTestCase {
 		parent::tear_down();
 	}
 
+	// The release audit's PERF-4 and PERF-12 (D-1774, D-1775): Site Health's pictures test loaded each layered part on
+	// its own to learn its slots, a product query a part, so its cost grew with the catalogue.
+	public function test_the_pictures_test_asks_no_more_of_the_database_however_many_drawn_parts_have_no_copies(): void {
+		global $wpdb;
+		$deck     = wc_get_product( $this->parts['deck'] );
+		$image    = (int) $deck->get_meta( Options::META_LAYER );
+		$category = wp_get_object_terms( $this->parts['deck'], 'product_cat', array( 'fields' => 'ids' ) );
+		$more     = function ( int $count ) use ( $image, $category ): void {
+			for ( $made = 0; $made < $count; $made++ ) {
+				$copy = new \WC_Product_Simple();
+				$copy->set_name( 'Deck ' . $made );
+				$copy->set_status( 'publish' );
+				$copy->set_regular_price( '70' );
+				$copy->update_meta_data( Options::META_SPECS, array( 'deck_width' => '8.5000', 'deck_length' => '32.0000', 'hole_pattern' => 'new_school' ) );
+				$copy->update_meta_data( Options::META_LAYER, (string) $image );
+				$copy->save();
+				wp_set_object_terms( $copy->get_id(), $category, 'product_cat' );
+				$this->service( \CreativeBranding\SkateboardBuilder\Service\SpecIndexer::class )->index( $copy->get_id() );
+			}
+		};
+		$asked    = function () use ( $wpdb ): array {
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$parts  = $this->service( PartRenditions::class )->unrenderedParts();
+			$counts = array( count( $parts ), $wpdb->num_queries - $before );
+			// The import's plan asks what each part's layer image must be: every part's slots from one read of the products,
+			// not a read a part (PERF-12). The specs' sources read on their own terms, so the reads of products are counted.
+			$loads = 0;
+			$load  = static function ( $query ) use ( &$loads ) {
+				++$loads;
+				return $query;
+			};
+			add_filter( 'woocommerce_product_data_store_cpt_get_products_query', $load );
+			$this->service( \CreativeBranding\SkateboardBuilder\Service\LayerNeeds::class )->of( ...$parts );
+			remove_filter( 'woocommerce_product_data_store_cpt_get_products_query', $load );
+			$counts[] = $loads;
+			// The renditions' update step reads two parts a run here, the deck and the trucks: only those are loaded, as
+			// posts WordPress reads whole, not every drawn product (PERF-7, D-1774).
+			wp_cache_flush();
+			$read = 0;
+			$spy  = static function ( $posts ) use ( &$read ) {
+				$read += is_array( $posts ) ? count( $posts ) : 0;
+				return $posts;
+			};
+			add_filter( 'posts_results', $spy );
+			$run = $this->service( \CreativeBranding\SkateboardBuilder\Service\RenditionBatch::class )->after( 0, 2 );
+			remove_filter( 'posts_results', $spy );
+			as_unschedule_all_actions( Options::JOB_INDEX_PART, array(), Options::QUEUE_GROUP );
+			return array( ...$counts, $run['queued'], $read );
+		};
+		$more( 4 );
+		[ $five, $few, $needs, $two, $batch ] = $asked();
+		$more( 45 );
+		[ $fifty, $many, $needs_again, $two_again, $batch_again ] = $asked();
+		self::assertSame( array( 5, 50 ), array( $five, $fifty ) );
+		self::assertSame( array( 1, 1 ), array( $two, $two_again ), 'of the first two drawn parts, the deck has no copies' );
+		self::assertSame( $few, $many, 'the same queries for 5 drawn parts and for 50' );
+		self::assertSame( $needs, $needs_again, 'the import\'s plan reads the products as often for 5 parts as for 50' );
+		self::assertSame( $batch, $batch_again, 'a run of the update loads as many posts for 5 drawn parts as for 50' );
+	}
+
 	public function test_the_update_from_0_7_0_makes_the_missing_copies_in_the_background(): void {
 		$runner = $this->service( MigrationRunner::class );
 		// A site at 0.7.0: every migration done but this release's.

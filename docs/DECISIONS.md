@@ -1087,6 +1087,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1771 · A build's saved prices keep the decimals they were in · 2026-12-03](#d-1771--a-builds-saved-prices-keep-the-decimals-they-were-in--2026-12-03)
 - [D-1772 · A term edit moves the Catalogue check and the parts table only in a product's taxonomies · 2026-12-03](#d-1772--a-term-edit-moves-the-catalogue-check-and-the-parts-table-only-in-a-products-taxonomies--2026-12-03)
 - [D-1773 · A term edit ages the parts table's rows and a job refills them; a daily job purges unread rows · 2026-12-03](#d-1773--a-term-edit-ages-the-parts-tables-rows-and-a-job-refills-them-a-daily-job-purges-unread-rows--2026-12-03)
+- [D-1774 · Many parts' slots come from one read of the products, and the drawn parts are listed by ID · 2026-12-03](#d-1774--many-parts-slots-come-from-one-read-of-the-products-and-the-drawn-parts-are-listed-by-id--2026-12-03)
+- [D-1775 · Site Health's pictures test is asynchronous, under the ID 1.6.0 gave it · 2026-12-03](#d-1775--site-healths-pictures-test-is-asynchronous-under-the-id-160-gave-it--2026-12-03)
+- [D-1776 · A product's page tries each kit's first slot alone, the kits read once · 2026-12-03](#d-1776--a-products-page-tries-each-kits-first-slot-alone-the-kits-read-once--2026-12-03)
 
 ## The decisions
 
@@ -15939,5 +15942,42 @@ The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names,
 **Not chosen.** A background refresh of every ageing row (PERF-3): it would read the whole catalogue every hour on a quiet shop to spare one slow request after an idle spell; D-116 chose the table over a refresh. The refill covers rows aged by a term edit and any older than two hours when it runs.
 
 **Tests.** Red: `PartsTableTest::test_a_brand_edit_ages_every_row_keeps_its_look_and_the_refill_reads_them_again`, "the row is kept. Failed asserting that an array has the key 13." (the delete put back); `PartsTableTest::test_the_daily_purge_deletes_the_rows_no_request_has_read_for_a_day`, "Failed asserting that two arrays are identical." (the purge's delete matching nothing). `PartsUpkeepJobsTest` (unit) holds the batches and the cursor; `ActivationTest` holds the purge queued once and cancelled on deactivation.
+
+**Status:** Accepted.
+
+### D-1774 · Many parts' slots come from one read of the products, and the drawn parts are listed by ID · 2026-12-03
+
+**Context.** The release audit's PERF-12, PERF-7 and half of PERF-4. `WooKits::slotsOf()` loads its one product, a `wc_get_products` query each, and `LayerNeeds::of()` (the import's plan and jobs) and `PartRenditions::missing()` (Site Health's pictures test and each reindex batch) called it once a part: D-1178's "What is left" named it, about 2 s of an import's 2,000 rows. And `RenditionBatch::after()`, the renditions' update step, ran `DrawnParts::of()`, every drawn slot's `candidates()`, loading the whole drawn catalogue on each run to choose its 200, so the step's work grew with the square of the catalogue.
+
+**Decision.** A new port, `Port\PartSlots` (1.7.0; `Kits` shipped in 1.6.0 and takes no new method, D-1352), which `WooKits` implements:
+
+- `slotsOfEach( $parts, ...$kits )` loads every part in one `Products::load()` and works out each one's slots as `slotsOf()` does, through one private method both share.
+- `found( $sources )` lists the IDs a slot's sources find, the products it names and their variations (one query of IDs, no post loaded), whatever their status.
+
+`Service\PartSlotsOf` asks whether the kits a service holds are `PartSlots` and falls back to a part at a time where they are not (a fake, or a graph 1.6.0's container built), so no constructor changes. `LayerNeeds::of()` and `PartRenditions::missing()` take every part's slots in one go. `DrawnParts::ids()` lists the drawn slots' IDs in order without loading a product, and `RenditionBatch::after()` reads it, so a run loads only its batch. A part that may not be sold (a draft) is now listed by the update step too, and its renditions made, as a save would make them; `DrawnParts::of()`, which Site Health counts from, still lists only what the kits offer.
+
+**Not chosen.** Reading the specs' sources a batch at a time for the import's plan: they cost a query a part of their own, which PERF-12 did not raise; the plan's product reads are what changed.
+
+**Tests.** `RenditionsUpgradeTest::test_the_pictures_test_asks_no_more_of_the_database_however_many_drawn_parts_have_no_copies`, 5 drawn parts against 50, each fix broken in turn: "the same queries for 5 drawn parts and for 50. Failed asserting that 126 is identical to 81." (the pictures test's slots a part at a time); "a run of the update loads as many posts for 5 drawn parts as for 50. Failed asserting that 60 is identical to 15." (`DrawnParts::of()`); "the import's plan reads the products as often for 5 parts as for 50. Failed asserting that 54 is identical to 9." (`LayerNeeds` a part at a time).
+
+**Status:** Accepted.
+
+### D-1775 · Site Health's pictures test is asynchronous, under the ID 1.6.0 gave it · 2026-12-03
+
+**Context.** The release audit's PERF-4. `cbuild_pictures` was a direct test (D-209, D-372), so it ran on every load of Tools > Site Health and in WordPress's weekly check, and it reads every drawn part of every kit and each one's layer image. D-093 and D-094 made the Catalogue check asynchronous for that reason: "a test that read every part on each visit to the page would be the wrong cost". D-209 chose direct only so that no image file is opened, and never weighed the products read.
+
+**Decision.** The test moves to `$tests['async']` under the same ID, `cbuild_pictures` (public since 0.7.0), with `has_rest`, its own route `cbuild/v1/site-health/composed-pictures` (`GET`, `view_site_health_checks`, as the Catalogue check's) and `async_direct_test` for the weekly check. Its results and wording are unchanged. The route's path is written out in both places, as `SiteHealth` shipped in 1.6.0 and takes no new constant (D-1351). With D-1774 its own cost no longer grows a query a part.
+
+**Tests.** `SiteHealthTest::test_site_health_gains_two_direct_tests_and_two_async_ones_and_keeps_its_own` and the route's test, now for both routes.
+
+**Status:** Accepted.
+
+### D-1776 · A product's page tries each kit's first slot alone, the kits read once · 2026-12-03
+
+**Context.** The release audit's PERF-8, the half of the 1.6.0 audit's S12-7 M17 did not build ("return early off the first slot's categories"). To choose the kit of "Build a complete with this deck", `StartButton::taking()` asked `isPublic()` of each kit, which loads it again although `all()` just did, and `slotsOf()`, which loads the product again for each kit and tries every slot of it, though only the first slot counts.
+
+**Decision.** `Port\PartSlots` (D-1774) gains `takenBy( $product, ...$sources )`, whether each slot's sources take the product, with it loaded once, and `publicOf( ...$kits )`, `isPublic()` for many kits in one read. `PartSlotsOf::starting()` takes each kit's first slot where the kit shows the button, keeps the public kits and asks `takenBy()` once; `StartButton::taking()` calls it where the kits are `PartSlots` and keeps its loop for any other (`StartButton` shipped in 1.6.0 and takes no new static, D-1351). The order of the kits, and so which one places the button, is unchanged.
+
+**Tests.** Red: `StartButtonTest::test_a_decks_page_asks_no_more_of_the_database_however_many_kits_and_slots_there_are`, four kits more of every slot, "Failed asserting that 47 is identical to 33." Now the four kits add four queries, WooCommerce's read of each kit's own meta, which reading the kits costs any page; with the new path turned off, "four kits more cost their own reading and nothing else. Failed asserting that 47 is equal to 37 or is less than 37."
 
 **Status:** Accepted.

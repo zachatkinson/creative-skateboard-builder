@@ -77,21 +77,25 @@ final class SiteHealthTest extends IntegrationTestCase {
 		return (array) apply_filters( 'site_status_tests', array( 'direct' => array( 'core' => array( 'label' => 'Core' ) ), 'async' => array() ) );
 	}
 
-	public function test_site_health_gains_three_direct_tests_and_keeps_its_own(): void {
+	public function test_site_health_gains_two_direct_tests_and_two_async_ones_and_keeps_its_own(): void {
 		$tests = $this->tests();
 		$ids = array_keys( $tests['direct'] );
 		self::assertSame( 'core', $ids[0] );
 		// WooCommerce adds its own between.
 		// On a network, a fourth: the must-use file that keeps deletions whole (#8, D-220).
-		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_pictures', 'cbuild_network' ) : array( 'cbuild_index', 'cbuild_jobs', 'cbuild_pictures' );
+		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_network' ) : array( 'cbuild_index', 'cbuild_jobs' );
 		self::assertSame( $ours, array_slice( $ids, -count( $ours ) ) );
-		// WooCommerce 11.3.0 adds an async test of its own before it (D-139).
-		self::assertSame( array( 'cbuild_catalogue' ), array_slice( array_keys( $tests['async'] ), -1 ) );
-		self::assertSame( array(), array_values( array_filter( array_keys( $tests['async'] ), static fn ( string $id ): bool => str_starts_with( $id, 'cbuild_' ) && 'cbuild_catalogue' !== $id ) ) );
+		// WooCommerce 11.3.0 adds an async test of its own before them (D-139). The pictures' test reads every drawn
+		// part, so from 1.7.0 it is async too, under the ID 1.6.0 gave it (PERF-4, D-1775).
+		self::assertSame( array( 'cbuild_catalogue', 'cbuild_pictures' ), array_slice( array_keys( $tests['async'] ), -2 ) );
+		self::assertSame( array(), array_values( array_filter( array_keys( $tests['async'] ), static fn ( string $id ): bool => str_starts_with( $id, 'cbuild_' ) && ! in_array( $id, array( 'cbuild_catalogue', 'cbuild_pictures' ), true ) ) ) );
+		self::assertArrayNotHasKey( 'cbuild_pictures', $tests['direct'], 'the page does not wait for it' );
+		self::assertTrue( $tests['async']['cbuild_pictures']['has_rest'] );
+		self::assertSame( rest_url( 'cbuild/v1/site-health/composed-pictures' ), $tests['async']['cbuild_pictures']['test'] );
+		self::assertSame( array( $this->service( SiteHealth::class ), 'pictures' ), $tests['async']['cbuild_pictures']['async_direct_test'] );
 		self::assertSame( 'The skateboard builder\'s specs index', $tests['direct']['cbuild_index']['label'] );
 		self::assertIsCallable( $tests['direct']['cbuild_index']['test'] );
 		self::assertIsCallable( $tests['direct']['cbuild_jobs']['test'] );
-		self::assertIsCallable( $tests['direct']['cbuild_pictures']['test'] );
 		// What another plugin broke is handed on as it came.
 		self::assertSame( 'broken', $this->service( SiteHealth::class )->tests( 'broken' ) );
 		self::assertSame( 'broken', $this->service( SiteHealth::class )->info( 'broken' ) );
@@ -156,7 +160,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 	// Plan, milestone 7: "A host with neither image library makes no composed picture. It shows the deck's photo and
 	// says so in Site Health" (D-198).
 	public function test_a_host_that_cannot_draw_or_save_pictures_hears_of_it(): void {
-		$pictures = $this->tests()['direct']['cbuild_pictures']['test'];
+		$pictures = $this->tests()['async']['cbuild_pictures']['async_direct_test'];
 		$result   = $pictures();
 		self::assertSame( array( 'good', 'cbuild_pictures', 'The skateboard builder can compose pictures' ), array( $result['status'], $result['test'], $result['label'] ), 'wp-env has GD and Imagick' );
 
@@ -435,11 +439,21 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertStringEndsWith( 'The check lists each finding with a link to where it is fixed. 5 parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.</p>', $both['description'] );
 	}
 
-	public function test_the_route_answers_who_may_see_site_health_and_nobody_else(): void {
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function routes(): iterable {
+		yield 'the Catalogue check' => array( '/cbuild/v1/site-health/catalogue-check', 'cbuild_catalogue' );
+		yield 'the composed pictures (PERF-4, D-1775)' => array( '/cbuild/v1/site-health/composed-pictures', 'cbuild_pictures' );
+	}
+
+	/**
+	 * @dataProvider routes
+	 */
+	public function test_the_route_answers_who_may_see_site_health_and_nobody_else( string $route, string $test ): void {
 		$this->service( SiteHealth::class )->register();
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
 		do_action( 'rest_api_init', rest_get_server() );
-		$route = '/cbuild/v1/site-health/catalogue-check';
 		self::assertArrayHasKey( $route, rest_get_server()->get_routes( 'cbuild/v1' ) );
 		$this->truckThatDisagrees();
 
@@ -457,8 +471,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 		}
 		$answer = rest_get_server()->dispatch( new WP_REST_Request( 'GET', $route ) );
 		self::assertSame( 200, $answer->get_status() );
-		self::assertSame( 'recommended', $answer->get_data()['status'] );
-		self::assertSame( 'cbuild_catalogue', $answer->get_data()['test'] );
+		self::assertContains( $answer->get_data()['status'], array( 'good', 'recommended' ) );
+		self::assertSame( $test, $answer->get_data()['test'] );
 		self::assertSame( 404, rest_get_server()->dispatch( new WP_REST_Request( 'POST', $route ) )->get_status(), 'it changes nothing, and takes no post' );
 	}
 

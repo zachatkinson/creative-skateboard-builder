@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Service\PartSlotsOf;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 
@@ -228,7 +229,13 @@ final class StartButton implements Hookable {
 	 * @return array<int, Slot>
 	 */
 	private static function taking( Kits $every, int $product ): array {
-		$kits = array();
+		$kits  = array();
+		$slots = PartSlotsOf::kits( $every );
+		if ( null !== $slots ) {
+			// Each kit's first slot alone, the kits asked whether they are public in one read and the product loaded once
+			// (PERF-8, D-1776): the kits were read again one by one, and every slot of each was tried.
+			return PartSlotsOf::starting( $slots, $every->all(), $product );
+		}
 		foreach ( $every->all() as $kit => $listed ) {
 			$read = $listed['kit'];
 			$slot = $read->slots->all()[0] ?? null;
