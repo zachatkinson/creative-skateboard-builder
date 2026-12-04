@@ -370,9 +370,18 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			const dialog = page.getByRole( 'dialog', {
 				name: 'See it at real size on your phone',
 			} );
+			// The words say the phone opens the builder, not this build (F3, D-1851).
 			await expect(
-				dialog.getByRole( 'textbox', { name: 'Link to this build' } )
+				dialog.getByRole( 'textbox', { name: 'Link to the builder' } )
 			).toHaveValue( `${ origin }/?page_id=${ id }` );
+			await expect( dialog ).toContainText(
+				'Scan with your phone to open the builder there, then build your board to see it at real size.'
+			);
+			await expect(
+				dialog.getByRole( 'img', {
+					name: "A QR code for the builder's link",
+				} )
+			).toBeVisible();
 		} finally {
 			wp( `rewrite structure '${ structure }'` );
 			keep( settings );

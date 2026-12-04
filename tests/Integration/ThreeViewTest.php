@@ -176,6 +176,22 @@ final class ThreeViewTest extends IntegrationTestCase {
 		}
 	}
 
+	// F3 (#213, D-1851): with Link to this build off, the code holds the builder page with no build, so the note, the
+	// dialog, the field and the code's name say the phone opens the builder, never "this build" or "this board".
+	public function test_the_qr_dialog_says_the_phone_opens_the_builder_where_the_kit_offers_no_build_link(): void {
+		$settings = array( 'view_3d' => true, 'board_view' => '3d' );
+		$sent     = array( 'deck' => (string) $this->deck );
+		$shared   = self::rendered( $this->view( $settings, $sent ) );
+		foreach ( array( 'Shows a code to open this build on your phone.', 'Scan with your phone to see this board at real size.', '>Link to this build</label>', 'alt="A QR code for this build&#039;s link"' ) as $said ) {
+			self::assertStringContainsString( $said, $shared, 'with the link: ' . $said );
+		}
+		$alone = self::rendered( $this->view( $settings + array( 'build_link' => false ), $sent ) );
+		foreach ( array( 'Shows a code to open the builder on your phone.', 'Scan with your phone to open the builder there, then build your board to see it at real size.', '>Link to the builder</label>', 'alt="A QR code for the builder&#039;s link"' ) as $said ) {
+			self::assertStringContainsString( $said, $alone, 'without the link: ' . $said );
+		}
+		self::assertDoesNotMatchRegularExpression( '~this build|this board~', $alone, 'nothing promises the build' );
+	}
+
 	// F6 (#216): an address reads left to right, so the QR dialog's link field shows its start in a right-to-left page.
 	public function test_the_qr_dialogs_link_reads_left_to_right_in_any_language(): void {
 		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );

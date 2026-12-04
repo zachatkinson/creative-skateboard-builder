@@ -1159,6 +1159,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
 - [D-1850 · AR's QR code and Quick Look's page carry the build at the step shown until it is ready · 2026-12-04](#d-1850--ars-qr-code-and-quick-looks-page-carry-the-build-at-the-step-shown-until-it-is-ready--2026-12-04)
+- [D-1851 · Without the build's link, the QR dialog says the phone opens the builder · 2026-12-04](#d-1851--without-the-builds-link-the-qr-dialog-says-the-phone-opens-the-builder--2026-12-04)
 
 ## The decisions
 
@@ -16952,5 +16953,15 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 `arLink` isn't in `schema/state.json` yet: lane 3 holds that file in wave 1, and `additionalProperties` lets it through. Lane 1 describes it there in wave 2, and `npm run types` then types it; until then the store reads it as `unknown` and checks it is a string.
 
 **Evidence.** Red: `BuilderTest::test_ars_link_opens_the_review_only_once_the_build_is_ready_and_the_step_shown_until_then`, "Undefined array key "arLink"". Red: `three-ar-store.test.ts` "sends the build as it stands, at the step the server gave AR, not the review's link", expected `…cbuild[step]=trucks`, received `…cbuild[step]=review`. `ar.spec.ts` "with a deck alone, the QR code opens the build on its trucks, with no error" opens the dialog's link and finds Trucks, with no error and no "Error" title.
+
+**Status:** Accepted.
+
+### D-1851 · Without the build's link, the QR dialog says the phone opens the builder · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F3 (#213): with a kit's Link to this build off, the QR code holds the builder page with no build in it (D-1046, D-1136), but the note said "Shows a code to open this build on your phone.", the dialog "Scan with your phone to see this board at real size." and its field "Link to this build". The phone opened an empty builder. The issue offers no button for such a kit, or words for it.
+
+**Decision.** The button stays, with words that say what the phone opens: the note "Shows a code to open the builder on your phone.", the dialog "Scan with your phone to open the builder there, then build your board to see it at real size.", the field "Link to the builder" and the code's name "A QR code for the builder's link". The template picks them by `view.review.shares`, which is the kit's and doesn't change in a visit, so the store binds nothing new. The button stays because the code still helps: the phone opens the kit's builder, where it offers See it at real size once a board is built, and a shop that keeps builds out of links has chosen that. Words that promise only what happens are WCAG 2.2's 3.3.2 and 2.4.6 (labels describe purpose) and GOV.UK's guidance to say what a link or button does. The Build tab's help for the switch (`Admin\BuildTab\Switches.php`, lane 2's) should say the QR code then opens the builder; that's flagged to lane 2 and the landing.
+
+**Evidence.** Red: `ThreeViewTest::test_the_qr_dialog_says_the_phone_opens_the_builder_where_the_kit_offers_no_build_link`, "without the link: Shows a code to open the builder on your phone. Failed asserting that '<div class="cbuild-3d"…' contains…". `ar.spec.ts`'s plain-permalinks case reads the new field, dialog line and code name.
 
 **Status:** Accepted.
