@@ -753,6 +753,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 - [D-1706 · The changelog's check refuses a fragment holding a control byte](#d-1706--the-changelogs-check-refuses-a-fragment-holding-a-control-byte--2026-12-03)
+- [D-1829 · #177, a card photo moved as the pictures load, did not reproduce in 70 runs: no change, the evidence on the issue](#d-1829--177-a-card-photo-moved-as-the-pictures-load-did-not-reproduce-in-70-runs-no-change-the-evidence-on-the-issue--2026-12-03)
+- [D-1830 · #93: every region is hydrated when the ready mark is missing, and the diagnostic now says whether the builder's init ran](#d-1830--93-every-region-is-hydrated-when-the-ready-mark-is-missing-and-the-diagnostic-now-says-whether-the-builders-init-ran--2026-12-03)
 
 ### Releases and the repository
 
@@ -1105,7 +1107,6 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
 - [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
-- [D-1829 · #177, a card photo moved as the pictures load, did not reproduce in 70 runs: no change, the evidence on the issue](#d-1829--177-a-card-photo-moved-as-the-pictures-load-did-not-reproduce-in-70-runs-no-change-the-evidence-on-the-issue--2026-12-03)
 
 ## The decisions
 
@@ -16208,3 +16209,25 @@ Two causes are ruled out:
 - **A photo hidden on an error.** No script does that; `hidden` binds only `hasImage`.
 
 **Decision.** No code or test changes, and the test still asks for no shift at all. The issue stays open, and the evidence is on it. Both failures came deep in a shard (test 393), so the next try runs the shard in order rather than the test alone. It should add each card's height before and after the pictures arrive to the failure message.
+
+### D-1830 · #93: every region is hydrated when the ready mark is missing, and the diagnostic now says whether the builder's init ran · 2026-12-03
+
+**Context.** #93 recurred on 3 Dec in firefox-phone, "No Product markup for a kit" on twentytwentyfive. All five sightings are Firefox, and each shows the same snapshot:
+
+- 34 yields, all resumed;
+- no errors;
+- the runtime ran;
+- no change to `data-ready`.
+
+**Evidence.**
+
+- **A normal load.** A load of the same kit page on twentytwentyfive in firefox-phone on lane 3 also counts 34 yields. The page has 17 top-level regions of its 24, and `hydrateRegions` yields twice for each (WordPress 7.1.5, `interactivity/debug.js:1911`). So in the failures, every region was hydrated, the bar among them (15th of 17). What failed is the bar's `data-wp-init="callbacks.ready"` effect, or its `getElement().ref`.
+- **How effects run.** Preact runs effects from one queue, flushed after a frame or 35 ms. If an effect throws, the flush stops and the rest of the queue waits for an effect that is queued first, which never comes. That would leave the mark unset, but it would also report an error, and the diagnostic counts none.
+- **No reproduction.** 60 loads at four workers did not reproduce it. In earlier tries, about 5,500 loads didn't either.
+
+**Decision.** No product change without a cause. `startSeen()` now reports `initSeen`, which says whether the builder's init callback ran and its step re-rendered: `state.live` hides the search's Go button, which the server shows.
+
+- "hidden" with no mark: init ran but the bar's `ready()` didn't. Look at the bar alone.
+- "shown": none of the builder's effects ran. Look at the effect queue.
+
+The issue stays open for the next sighting.
