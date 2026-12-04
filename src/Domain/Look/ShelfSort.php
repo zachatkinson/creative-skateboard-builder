@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Look;
 
 /**
  * The orders a step's Sort offers, the first the default: the shop's Recommended order, then by price either way,
- * then the newest first. `ShelfAsk::SORTS` keeps their values for 1.6.0's callers (the 1.6.0 audit's S1-12, D-1632).
+ * then the newest first. `ShelfAsk::SORTS` kept their values for 1.6.0's callers until 1.8.0 (the 1.6.0 audit's S1-12, D-1632, D-1956).
  *
  * @since 1.7.0
  */

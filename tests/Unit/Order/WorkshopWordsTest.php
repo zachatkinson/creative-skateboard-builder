@@ -53,9 +53,8 @@ final class WorkshopWordsTest extends TestCase {
 		self::assertSame( $sentence, WorkshopWords::mismatch( $mismatch, $label, $sold ) );
 	}
 
-	public function test_the_words_choose_no_spec_and_the_previous_releases_call_still_answers(): void {
+	public function test_the_words_choose_no_spec(): void {
 		self::assertArrayNotHasKey( 'TICKET_SPECS', ( new \ReflectionClass( WorkshopWords::class ) )->getConstants(), 'which specs the ticket shows is TicketSpecs\' job (C-97)' );
-		self::assertSame( TicketSpecs::of( 'trucks', 77 ), WorkshopWords::ticketSpecs( 'trucks', 77 ), '1.6.0\'s WorkshopView asks the words (D-208)' );
 	}
 
 	/**

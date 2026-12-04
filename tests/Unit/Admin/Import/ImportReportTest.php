@@ -35,7 +35,7 @@ final class ImportReportTest extends TestCase {
 
 	public function test_the_rows_that_cannot_be_read_are_worded_once(): void {
 		$tables  = new InMemorySpecTables();
-		$import  = new SpecImport( new InMemoryPartSpecs(), $tables, new SpecWriter( $tables ), new InMemoryImportStore(), new FakeQueue(), new FakeClock(), new FakeLogger() );
+		$import  = new SpecImport( new InMemoryPartSpecs(), $tables, new SpecWriter( $tables ), new InMemoryImportStore(), new FakeQueue(), new FakeClock(), new FakeLogger(), new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
 		$refused = array(
 			array(
 				'row'  => 4,

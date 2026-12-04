@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Look;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder;
@@ -71,24 +70,10 @@ final class Shelf {
 	 * @since 1.0.0
 	 *
 	 * @param SizePicker $sizes Picks a look's size where the build decides it.
-	 * @param string     $order The shop's Recommended order, one of `BuildTerms::ORDERS` (1.5.0, D-661); anything else
+	 * @param string     $order The shop's Recommended order, one of `RecommendedOrder`'s values (1.5.0, D-661); anything else
 	 *                          is best-selling first.
 	 */
 	public function __construct( private SizePicker $sizes, private string $order ) {}
-
-	/**
-	 * A size as the chips and the route name it: `8.25in`, `54mm`.
-	 *
-	 * @since 1.0.0
-	 * @since 1.7.0 Asks `Measure\SizeName::of()`, which writes the name now (C-111, D-1441).
-	 * @api 1.6.0's StepShelf, StateAnswer, Builder, BuilderView, GuidedStart and RememberedWidth call it, and a
-	 *      request that began on 1.6.0 still runs them on this release's Shelf (D-208, D-1610). It goes in 1.8.0.
-	 *
-	 * @param Measure $size The size.
-	 */
-	public static function named( Measure $size ): string {
-		return SizeName::of( $size );
-	}
 
 	/**
 	 * The step's listing.

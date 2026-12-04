@@ -25,7 +25,7 @@ final class MigrationRegistry {
 	/**
 	 * The schema version `cbuild_db_version` holds once every migration below is done.
 	 */
-	public const VERSION = '10';
+	public const VERSION = '11';
 
 	/**
 	 * The migrations, oldest first.
@@ -44,6 +44,7 @@ final class MigrationRegistry {
 		UnsizedRenditionsMigration::class,
 		SpecSourcesMigration::class,
 		UpkeepMigration::class,
+		SpecColumnsMigration::class,
 	);
 
 	/**

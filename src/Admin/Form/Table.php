@@ -423,32 +423,6 @@ final class Table {
 	}
 
 	/**
-	 * Words the script draws under the table, translated, such as how many rows it was not given (beyond()).
-	 *
-	 * @since 1.5.0
-	 * @since 1.7.0 The table writes its own count of the rows past the limit (`KitWords::more()`).
-	 * @api 1.6.0's ImportScreen calls it, and a request that began on 1.6.0 still runs it on this release's Table
-	 *      (D-208, D-1610). It goes in 1.8.0.
-	 *
-	 * @param string $words The words.
-	 */
-	public function footnote( string $words ): self {
-		return $this->with( 'footnote', $words );
-	}
-
-	/**
-	 * The mount's end.
-	 *
-	 * @since 1.5.0
-	 * @since 1.7.0 `Mount::close()`, which ends a form's mount and a table's.
-	 * @api 1.6.0's `templates/admin/check.php` and `import.php` call it, and a request that began on 1.6.0 can be
-	 *      running them when it loads this release's Table (D-208, D-1610). It goes in 1.8.0.
-	 */
-	public static function close(): string {
-		return Mount::close();
-	}
-
-	/**
 	 * How many rows were not carried, past ROWS_LIMIT.
 	 *
 	 * @since 1.5.0

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
@@ -21,8 +22,10 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePartColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelPacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
@@ -81,7 +84,7 @@ final class SceneViewTest extends TestCase {
 	 */
 	private function state( ?array $settings, array $picks = self::PICKS ): State {
 		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, $settings ), Shop::parts() );
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $picks, null, State::REVIEW );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, State::REVIEW );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -278,6 +281,84 @@ final class SceneViewTest extends TestCase {
 		$same = $view->of( $state );
 		self::assertIsArray( $same );
 		self::assertSame( 'https://example.com/wheel.jpg', $same['wheels']['face']['url'] ?? null, 'the texture left as it was, the face kept' );
+	}
+
+	// L3-3 and L3-4 (D-1953): the hanger, the bearings and the bolts take the colour their photos show, as the domain
+	// names it; the baseplate is raw metal; a part whose photo gives none, or with no reader, has none, and the view
+	// draws its usual colour.
+	public function test_the_hanger_bearings_and_bolts_take_their_photos_colours_and_the_baseplate_is_raw(): void {
+		$colours          = new FakePartColours();
+		$colours->colours = array(
+			144 => array( 'finish' => 'gold', 'color' => PartColour::GOLD ),
+			501 => array( 'finish' => 'colour', 'color' => '#c81e28' ),
+			601 => array( 'finish' => 'black', 'color' => PartColour::BLACK ),
+		);
+		$view  = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withColours( $colours );
+		$scene = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ), self::PICKS + array( SlotKey::BEARINGS => 501 ) ) );
+		self::assertIsArray( $scene );
+		self::assertSame( array( 'gold', PartColour::GOLD ), array( $scene['trucks']['finish'], $scene['trucks']['color'] ), 'the hanger' );
+		self::assertSame( PartColour::RAW, $scene['trucks']['baseplate']['color'], 'the baseplate, raw' );
+		self::assertSame( array( 'part' => 501, 'color' => '#c81e28', 'finish' => 'colour' ), $scene['bearings'] );
+		self::assertSame( array( 'black', PartColour::BLACK ), array( $scene['bolts']['finish'], $scene['bolts']['color'] ), 'the bolts\' heads' );
+		self::assertSame( array( 144, 601, 501 ), $colours->asked, 'each coloured part asked once' );
+
+		$colours->colours = array();
+		$plain            = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		self::assertIsArray( $plain );
+		self::assertSame( array( null, null ), array( $plain['trucks']['finish'], $plain['trucks']['color'] ), 'a photo that gives none' );
+		self::assertSame( PartColour::RAW, $plain['trucks']['baseplate']['color'] );
+		self::assertNull( $plain['bearings'], 'no bearings picked' );
+		self::assertSame( array( null, null ), array( $plain['bolts']['finish'], $plain['bolts']['color'] ) );
+
+		$none = $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ), self::PICKS + array( SlotKey::BEARINGS => 501 ) ) );
+		self::assertSame( array( null, null ), array( $none['trucks']['finish'], $none['trucks']['color'] ), 'no reader' );
+		self::assertSame( array( 'part' => 501, 'color' => null, 'finish' => null ), $none['bearings'] );
+		self::assertSame( PartColour::RAW, $none['trucks']['baseplate']['color'] );
+	}
+
+	// L3-5 (m18-notes, 3D realism 4; D-1954): a pack of four wheels gives each wheel its own face, in the scene's
+	// places' order; a wheel that is no pack gives none and keeps its one face. The faces are held back with the photo
+	// where `cbuild_composed_layer` holds the picture back, and a texture a plugin gives clears them as it clears the face.
+	public function test_a_wheel_packs_four_faces_go_on_the_scene_and_are_held_back_with_its_picture(): void {
+		$four         = array(
+			array( 'url' => 'https://example.com/orange.jpg', 'x' => 625, 'y' => 625, 'w' => 8750, 'h' => 8750, 'tread' => '#f08a24' ),
+			array( 'url' => 'https://example.com/purple.jpg', 'x' => 600, 'y' => 610, 'w' => 8800, 'h' => 8800, 'tread' => '#7a3cc8' ),
+			array( 'url' => 'https://example.com/blue.jpg', 'x' => 625, 'y' => 625, 'w' => 8750, 'h' => 8750, 'tread' => '#1e50c8' ),
+			array( 'url' => 'https://example.com/grey.jpg', 'x' => 625, 'y' => 625, 'w' => 8750, 'h' => 8750, 'tread' => '#8a8a8a' ),
+		);
+		$packs        = new FakeWheelPacks();
+		$packs->faces = array( 302 => $four );
+		$view         = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withPacks( $packs );
+		$state        = $this->state( array( 'schema_version' => 1, 'view_3d' => true ) );
+		$scene        = $view->of( $state );
+		self::assertIsArray( $scene );
+		self::assertSame( $four, $scene['wheels']['faces'] );
+		self::assertNull( $scene['wheels']['face'], 'no single face without a reader' );
+		self::assertSame( array( 302 ), $packs->asked );
+
+		$packs->faces = array();
+		self::assertSame( array(), $view->of( $state )['wheels']['faces'] ?? null, 'no pack: none' );
+
+		$packs->faces          = array( 302 => $four );
+		$this->layers->answers = array( 302 => array( '3d' => 'blurred' ) );
+		self::assertSame( array(), $view->of( $state )['wheels']['faces'] ?? null, 'held back with the layer' );
+		self::assertSame( array( 302, 302 ), $packs->asked, 'and not read' );
+
+		$this->layers->answers                          = array();
+		$GLOBALS['cbuild_test_filters']['cbuild_scene'] = static function ( array $scene ): array {
+			$scene['wheels']['texture'] = 'https://example.com/urethane.webp';
+			return $scene;
+		};
+		self::assertSame( array(), $view->of( $state )['wheels']['faces'] ?? null, "the plugin's texture is drawn, not the pack's photos" );
+
+		$GLOBALS['cbuild_test_filters']['cbuild_scene'] = static function ( array $scene ): array {
+			$scene['wheels']['texture'] = 'https://example.com/urethane.webp';
+			$scene['wheels']['faces']   = array( array( 'url' => 'https://example.com/theirs.jpg', 'x' => 0, 'y' => 0, 'w' => 10000, 'h' => 10000, 'tread' => '#000000' ) );
+			return $scene;
+		};
+		self::assertSame( 'https://example.com/theirs.jpg', $view->of( $state )['wheels']['faces'][0]['url'] ?? null, 'faces the plugin gives itself are kept' );
+		unset( $GLOBALS['cbuild_test_filters']['cbuild_scene'] );
+		self::assertSame( array(), $this->scene( $state )['wheels']['faces'], 'no packs reader: none' );
 	}
 
 	public function test_a_scene_with_no_faces_given_has_none(): void {

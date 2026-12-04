@@ -46,12 +46,12 @@ final class PrivacyHooks implements Hookable {
 	 *
 	 * @since 0.8.0
 	 *
-	 * @param Closure(): SavedBuilds         $saved  The customer's builds, built when a tool or a deletion asks.
-	 * @param (Closure(): ErasedBuilds)|null $erased @since 1.7.0. Erases a customer's builds and notes when. Null only
-	 *                                              while a 1.6.0 container builds it, which deletes them as 1.6.0
-	 *                                              did (D-1352).
+	 * @since 1.8.0 $erased is required (D-1956).
+	 *
+	 * @param Closure(): SavedBuilds  $saved  The customer's builds, built when a tool or a deletion asks.
+	 * @param Closure(): ErasedBuilds $erased @since 1.7.0. Erases a customer's builds and notes when.
 	 */
-	public function __construct( private Closure $saved, private ?Closure $erased = null ) {}
+	public function __construct( private Closure $saved, private Closure $erased ) {}
 
 	/**
 	 * Attach hooks.
@@ -142,10 +142,10 @@ final class PrivacyHooks implements Hookable {
 	 */
 	public function erase( string $email, int $page = 1 ): array {
 		$user    = get_user_by( 'email', $email );
-		$removed = $user instanceof WP_User && $page < 2 && ( null === $this->erased ? ( $this->saved )()->forget( $user->ID ) : ( $this->erased )()->erase( $user->ID ) ) > 0;
+		$removed = $user instanceof WP_User && $page < 2 && ( $this->erased )()->erase( $user->ID ) > 0;
 		// A build the customer deleted stays whole in their session until it is next read or the session ends. It can't
 		// be brought back past the erasure, but WordPress asks what is kept, so it is reported (SEC-11, D-1769).
-		$kept = $user instanceof WP_User && $page < 2 && null !== $this->erased && ( $this->erased )()->copyKept( $user->ID );
+		$kept = $user instanceof WP_User && $page < 2 && ( $this->erased )()->copyKept( $user->ID );
 		return array(
 			'items_removed'  => $removed,
 			'items_retained' => $kept,

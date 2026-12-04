@@ -79,23 +79,6 @@ final class WorkshopWords {
 	}
 
 	/**
-	 * The specs a ticket shows for a slot's part, as spec keys.
-	 *
-	 * @since 0.8.0
-	 * @deprecated 1.7.0 `TicketSpecs::of()` chooses them (C-97).
-	 *
-	 * @api 1.6.0's WorkshopView asks it (`src/Order/WorkshopView.php:124` at v1.6.0), and its code may run on this class
-	 *      in the update's request (D-208, D-1450); it goes once the previous release is 1.7.0.
-	 *
-	 * @param string $slot The slot's key.
-	 * @param int    $kit  The kit product's ID.
-	 * @return list<string>
-	 */
-	public static function ticketSpecs( string $slot, int $kit ): array {
-		return TicketSpecs::of( $slot, $kit );
-	}
-
-	/**
 	 * The steps a build's ticket lists, each with a tick box: for an assembled build, a step for what it has.
 	 *
 	 * @since 0.8.0

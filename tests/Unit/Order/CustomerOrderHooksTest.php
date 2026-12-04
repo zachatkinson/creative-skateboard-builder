@@ -14,13 +14,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * C-98: the class serves My account and the order-received page as well as the emails, so it is named for the
- * customer's order; 1.6.0's name is the same class. A part row's indent is one rule, with its side as a parameter.
+ * customer's order. A part row's indent is one rule, with its side as a parameter.
  */
 final class CustomerOrderHooksTest extends TestCase {
-
-	public function test_the_previous_releases_name_is_the_same_class(): void {
-		self::assertSame( CustomerOrderHooks::class, ( new \ReflectionClass( 'CreativeBranding\\SkateboardBuilder\\Order\\EmailHooks' ) )->getName() );
-	}
 
 	public function test_the_hooks_call_and_hold_no_logic(): void {
 		$code  = (string) file_get_contents( __DIR__ . '/../../../src/Order/CustomerOrderHooks.php' );

@@ -25,7 +25,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use WC_Product_Simple;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 
 /**
  * D-116. The state route's budget holds because a request loads no product to learn a slot's parts: what the shop
@@ -235,7 +235,7 @@ final class PartsTableTest extends IntegrationTestCase {
 			),
 		);
 		$kit                          = new \CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $this->kit );
-		StoredKit::write( $kit, Options::META_KIT_SLOTS, $slots );
+		StoredDocuments::write( $kit, Options::META_KIT_SLOTS, $slots );
 		$kit->save();
 		$this->watch();
 		self::assertSame( array( $second ), array_keys( $this->decks() ) );
@@ -485,7 +485,7 @@ final class PartsTableTest extends IntegrationTestCase {
 				$slots                        = KitDocuments::slots();
 				$slots['slots'][0]['sources'] = array( 'categories' => array( self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) ) ) );
 				$kit                          = new \CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $test->kit );
-				StoredKit::write( $kit, Options::META_KIT_SLOTS, $slots );
+				StoredDocuments::write( $kit, Options::META_KIT_SLOTS, $slots );
 				$kit->save();
 			},
 			$gone,

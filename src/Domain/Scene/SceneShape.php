@@ -39,6 +39,7 @@ final readonly class SceneShape {
 	 * @param Risers|null   $risers  The risers, when picked.
 	 * @param Bolts|null    $bolts   The bolts, when picked.
 	 * @param int|null      $grip    The grip's part, when picked.
+	 * @param int|null      $bearings The bearings' part, when picked (from 1.8.0, D-1953).
 	 */
 	public function __construct(
 		public array $assumed,
@@ -47,6 +48,7 @@ final readonly class SceneShape {
 		public ?array $wheels,
 		public ?array $risers,
 		public ?array $bolts,
-		public ?int $grip
+		public ?int $grip,
+		public ?int $bearings = null
 	) {}
 }

@@ -139,6 +139,9 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'scene', static fn( object $earlier ): object => $earlier->withScene( $container->get( \CreativeBranding\SkateboardBuilder\Front\SceneView::class ) ) ),
 				// 1.5.0's: the wheels' faces.
 				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'faces', static fn( object $earlier ): object => $earlier->withFaces( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelFaces::class ) ) ),
+				// 1.8.0's: the parts' colours (D-1953).
+				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'colours', static fn( object $earlier ): object => $earlier->withColours( $container->get( \CreativeBranding\SkateboardBuilder\Port\PartColours::class ) ) ),
+				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPackFaces::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen::class, 'names', static fn( object $earlier ): object => $earlier->withNames( $container->get( \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Admin\CheckScreen::class, 'runs', static fn( object $earlier ): object => $earlier->withRuns( $container->get( \CreativeBranding\SkateboardBuilder\Port\CheckRuns::class ) ) ),
 				// 1.8.0's: the mixed wheel packs (D-1901 to D-1903).
@@ -166,7 +169,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 50, 40, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823) and the wheel packs (D-1901) aside' );
+		self::assertSame( array( 52, 40, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953) and the wheel packs\' faces (D-1954) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -211,7 +214,7 @@ final class ContainerTest extends TestCase {
 	public function test_the_registry_is_built_from_its_classes(): void {
 		$registry = ( new Container() )->get( MigrationRegistry::class );
 		$keys     = $registry->keys();
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1' ), $keys );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5' ), $keys );
 	}
 
 	public function test_an_unknown_service_throws(): void {

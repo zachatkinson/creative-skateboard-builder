@@ -32,7 +32,7 @@ use WC_Product_Simple;
 use WP_Locale_Switcher;
 use WP_REST_Request;
 use WP_REST_Response;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 
 /**
  * `GET cbuild/v1/kits/<id>/state` (spec: How it fits; Security; French and other languages). Milestone 4's plan, the
@@ -1096,7 +1096,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		) : null;
 		if ( $three ) {
 			$kit = wc_get_product( $this->kit );
-			StoredKit::write( $kit, Options::META_KIT_SETTINGS, $settings );
+			StoredDocuments::write( $kit, Options::META_KIT_SETTINGS, $settings );
 			$kit->save();
 		}
 		$decks = (int) wp_get_object_terms( $this->parts['deck 8.0'], 'product_cat', array( 'fields' => 'ids' ) )[0];

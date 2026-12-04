@@ -54,10 +54,10 @@ final class SpecIndexRepositoryTest extends IntegrationTestCase {
 		$stored = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE part_id = 41 ORDER BY spec', Tables::specs() ), ARRAY_A ); // phpcs:ignore
 		self::assertSame(
 			array(
-				array( 'part_id' => '41', 'spec' => 'axle_width', 'number' => '8.5000', 'text' => null, 'source' => '', 'source_ref' => '', 'indexed_at' => '2026-11-10 14:30:00' ),
-				array( 'part_id' => '41', 'spec' => 'height_class', 'number' => null, 'text' => 'mid', 'source' => '', 'source_ref' => '', 'indexed_at' => '2026-11-10 14:30:00' ),
-				array( 'part_id' => '41', 'spec' => 'set_size', 'number' => '2.0000', 'text' => null, 'source' => '', 'source_ref' => '', 'indexed_at' => '2026-11-10 14:30:00' ),
-				array( 'part_id' => '41', 'spec' => 'spacers_built_in', 'number' => '0.0000', 'text' => null, 'source' => '', 'source_ref' => '', 'indexed_at' => '2026-11-10 14:30:00' ),
+				array( 'part_id' => '41', 'spec' => 'axle_width', 'number' => '8.5000', 'text' => null, 'indexed_at' => '2026-11-10 14:30:00' ),
+				array( 'part_id' => '41', 'spec' => 'height_class', 'number' => null, 'text' => 'mid', 'indexed_at' => '2026-11-10 14:30:00' ),
+				array( 'part_id' => '41', 'spec' => 'set_size', 'number' => '2.0000', 'text' => null, 'indexed_at' => '2026-11-10 14:30:00' ),
+				array( 'part_id' => '41', 'spec' => 'spacers_built_in', 'number' => '0.0000', 'text' => null, 'indexed_at' => '2026-11-10 14:30:00' ),
 			),
 			$stored,
 			'the time is stored in UTC whatever zone it was given in'
@@ -68,8 +68,8 @@ final class SpecIndexRepositoryTest extends IntegrationTestCase {
 		self::assertTrue( $specs->has( SpecKey::SpacersBuiltIn ), 'a flag that says no is still a spec the part has' );
 	}
 
-	// Zach, 3 Dec (D-1344): the source columns stay until 1.8.0, and no write names either. With their empty defaults a
-	// row needs no source, even on a database that refuses a row a column with no default is left out of.
+	// Zach, 3 Dec (D-1344): no write names a source column, and from 1.8.0 the table has none (D-1955), even on a
+	// database that refuses a row a column with no default is left out of.
 	public function test_a_write_names_no_source_column_and_the_table_takes_it_under_strict_mode(): void {
 		global $wpdb;
 		$at    = new DateTimeImmutable( '2026-12-03 07:35:46', new DateTimeZone( 'UTC' ) );
@@ -89,7 +89,7 @@ final class SpecIndexRepositoryTest extends IntegrationTestCase {
 			$wpdb->query( $wpdb->prepare( 'SET SESSION sql_mode = %s', $mode ) ); // phpcs:ignore
 		}
 		self::assertSame( array( 'deck_width' => '7.7500' ), $index->specsOf( 61 )[61]->toIndex() );
-		self::assertSame( array( array( '', '' ) ), $wpdb->get_results( $wpdb->prepare( 'SELECT source, source_ref FROM %i WHERE part_id = 61', Tables::specs() ), ARRAY_N ), 'each column as its default left it' ); // phpcs:ignore
+		self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'indexed_at' ), $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', Tables::specs() ) ), 'no source column' ); // phpcs:ignore
 		self::assertNotSame( array(), $sent );
 		foreach ( $sent as $query ) {
 			self::assertStringNotContainsString( 'source', $query );

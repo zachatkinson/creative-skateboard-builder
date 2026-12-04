@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Adapter\PhotoFaces;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -37,14 +38,14 @@ final class WpWheelFacesTest extends TestCase {
 	}
 
 	/**
-	 * The answer read() gives the photo, with no library to read it with, so it is a refusal; and what was logged.
+	 * The answer PhotoFaces' read() gives the photo, as WpWheelFaces reads a part's (D-1954), with no library to read it with, so it is a refusal; and what was logged.
 	 *
 	 * @param int        $most   The cap.
 	 * @param FakeLogger $log    Where a refusal is logged.
 	 * @return array<string, mixed>
 	 */
 	private static function read( int $most, FakeLogger $log ): array {
-		$answer = ( new ReflectionMethod( WpWheelFaces::class, 'read' ) )->invoke( new WpWheelFaces( array(), $log, $most ), 7, self::FILE );
+		$answer = ( new ReflectionMethod( PhotoFaces::class, 'read' ) )->invoke( new PhotoFaces( array(), $log, $most ), 7, self::FILE );
 		self::assertIsArray( $answer );
 		return $answer;
 	}
@@ -74,7 +75,7 @@ final class WpWheelFacesTest extends TestCase {
 		self::assertSame( array( 'refused' => WpWheelFaces::TOO_LARGE ), self::read( 199, $log ) );
 		self::assertSame( 200, $log->lines[0]['context']['pixels'] );
 
-		$quiet = ( new ReflectionMethod( WpWheelFaces::class, 'read' ) )->invoke( new WpWheelFaces( array(), null, 199 ), 7, self::FILE );
+		$quiet = ( new ReflectionMethod( PhotoFaces::class, 'read' ) )->invoke( new PhotoFaces( array(), null, 199 ), 7, self::FILE );
 		self::assertSame( array( 'refused' => WpWheelFaces::TOO_LARGE ), $quiet, 'with no logger, refused all the same' );
 	}
 

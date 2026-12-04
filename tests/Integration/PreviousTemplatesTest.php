@@ -12,78 +12,12 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
- * D-1611: a request that began on 1.6.0 runs 1.6.0's `SavedBuildHooks::page()`, `BuildBox` or `BuilderPage::render()`
- * and, once the files are replaced, includes this release's template. `PreviousTemplateScopesTest` holds the variables
- * by their names; these render the templates with 1.6.0's variables alone, as 1.6.0's callers set them (its source at
- * v1.6.0: `SavedBuildHooks.php:280`, `BuildBox.php:105`, `BuilderPage.php:215`). `PreviousTemplateScopesTest` holds their
- * types too; the Catalogue check and the Spec tables render here with 1.6.0's int `$offered` and charts (D-1762).
+ * D-1611: a request that began on 1.6.0 runs 1.6.0's screen and, once the files are replaced, includes this release's
+ * template. `PreviousTemplateScopesTest` holds the variables by their names and types; the Catalogue check and the Spec
+ * tables render here with 1.6.0's int `$offered` and charts (D-1762). My builds, the Build box and the builder read
+ * what 1.7.0's callers set, with no default for 1.6.0's (D-1956).
  */
 final class PreviousTemplatesTest extends IntegrationTestCase {
-
-	public function test_my_builds_from_the_previous_releases_page_shows_no_compare_beside_one_build_and_no_warning(): void {
-		$html = self::render(
-			'templates/account/my-builds.php',
-			array(
-				'rows'    => array(
-					array(
-						'uuid'    => '0b6f5a52-3c1e-4d8b-9f3a-2a1e6c7d8e9f',
-						'name'    => 'Street',
-						'picture' => null,
-						'photo'   => '',
-						'total'   => '$120.00',
-						'ready'   => true,
-						'saved'   => 'December 3, 2026',
-						'open'    => 'https://example.com/builder/',
-					),
-				),
-				'action'  => 'https://example.com/my-account/builds/',
-				'undo'    => null,
-				// 1.6.0 passes the compare's form whatever the count: its template counted the rows.
-				'compare' => array(
-					'action' => 'https://example.com/my-account/builds/',
-					'fields' => array(),
-				),
-				'said'    => null,
-			)
-		);
-		self::assertStringContainsString( 'Street', $html );
-		self::assertStringNotContainsString( 'cbuild-compare', $html, 'no Compare beside a single build (S6-18)' );
-	}
-
-	public function test_my_builds_from_the_previous_releases_page_with_nothing_saved_links_nowhere(): void {
-		$html = self::render(
-			'templates/account/my-builds.php',
-			array(
-				'rows'    => array(),
-				'action'  => 'https://example.com/my-account/builds/',
-				'undo'    => null,
-				'compare' => null,
-				'said'    => null,
-			)
-		);
-		self::assertStringContainsString( 'cbuild-my-builds__none', $html );
-		self::assertStringNotContainsString( 'Start a build', $html, '1.6.0 sets no start, as its empty state had no link' );
-	}
-
-	public function test_the_order_box_from_the_previous_releases_build_box_gathers_the_problems_itself(): void {
-		$html = self::render(
-			'templates/admin/order-build.php',
-			array(
-				'view'   => array(
-					'order'     => 1,
-					'number'    => '1',
-					'customer'  => '',
-					'note'      => '',
-					'problems'  => array( 'The order\'s own problem.' ),
-					'builds'    => array(),
-					'assembles' => false,
-				),
-				'print'  => '',
-				'refund' => '',
-			)
-		);
-		self::assertStringContainsString( 'The order&#039;s own problem.', $html, 'the order\'s problems, as 1.6.0\'s template gathered them' );
-	}
 
 	public function test_the_check_from_the_previous_releases_screen_says_what_its_count_offered_and_nothing_when_none(): void {
 		$none = self::render( 'templates/admin/check.php', self::checkScope( null, 0 ) );

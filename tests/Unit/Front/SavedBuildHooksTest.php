@@ -22,7 +22,7 @@ final class SavedBuildHooksTest extends TestCase {
 
 	public function test_hooks_given_the_session_are_a_copy_and_the_ones_before_are_left_as_they_were(): void {
 		$never = static fn(): never => throw new LogicException( 'nothing is read' );
-		$plain = new SavedBuildHooks( $never, $never, new FakeClock(), $never );
+		$plain = new SavedBuildHooks( $never, $never, new FakeClock(), $never, $never );
 		self::assertNotSame( $plain, $plain->withSession( $never ) );
 	}
 }

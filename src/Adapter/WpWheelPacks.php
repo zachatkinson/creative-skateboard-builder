@@ -1,0 +1,161 @@
+<?php
+/**
+ * A wheel pack's four faces, from the listed wheels, the gallery or the featured photo.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Adapter;
+
+use CreativeBranding\SkateboardBuilder\Domain\Scene\GridSplit;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
+use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
+use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
+use CreativeBranding\SkateboardBuilder\Support\PackMeta;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use WC_Product;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Reads a wheel part's `_cbuild_pack` and gives the domain each source of its faces, read only when the domain asks
+ * (`PackFaces`, D-1954): a listed wheel's face and a gallery photo's as `WpWheelFaces` reads a featured photo, kept as
+ * it keeps them, and the featured photo split by `GridSplit`, read once for each file it is and the answer kept for 30
+ * days, as a wheel's face is. A part with no pack meta is no pack, and nothing is read.
+ *
+ * @phpstan-type Face array{url: string, x: int, y: int, w: int, h: int, tread: string}
+ *
+ * @since 1.8.0
+ */
+final class WpWheelPacks implements WheelPackFaces {
+
+	/**
+	 * How long a split's answer is kept: a month, as a wheel's face is.
+	 */
+	private const int KEEP = 30 * 86400;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelFaces   $faces     The listed wheels' faces.
+	 * @param PhotoFaces   $photos    A gallery photo's face.
+	 * @param list<string> $libraries `gd`, `imagick`: the tests pass one to read with it alone.
+	 * @param int          $most      The most pixels a file split may hold: the tests pass a smaller cap.
+	 */
+	public function __construct( private WheelFaces $faces, private PhotoFaces $photos, private array $libraries = WpLayerFile::LIBRARIES, private int $most = PixelCap::MOST ) {}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param int $part The wheel part's product ID.
+	 * @return list<Face>
+	 */
+	public function faces( int $part ): array {
+		$product = wc_get_product( $part );
+		$pack    = $product instanceof WC_Product ? $product->get_meta( PackMeta::KEY, true ) : null;
+		if ( ! $product instanceof WC_Product || ! is_array( $pack ) ) {
+			return array();
+		}
+		return PackFaces::of(
+			self::ids( $pack['wheels'] ?? null ),
+			true === ( $pack['mixed'] ?? null ),
+			array_values( array_map( 'intval', $product->get_gallery_image_ids() ) ),
+			fn( int $wheel ): ?array => self::boxed( $this->faces->of( $wheel ) ),
+			fn( int $photo ): ?array => self::boxed( $this->photos->of( $photo ) ),
+			fn(): ?array => $this->split( Cast::int( $product->get_image_id() ) ),
+		);
+	}
+
+	/**
+	 * The listed wheels' IDs, each a positive whole number, in order.
+	 *
+	 * @param mixed $wheels What the meta holds.
+	 * @return list<int>
+	 */
+	private static function ids( mixed $wheels ): array {
+		return is_array( $wheels ) ? array_values( array_filter( array_map( 'intval', array_filter( $wheels, 'is_numeric' ) ), static fn( int $id ): bool => $id > 0 ) ) : array();
+	}
+
+	/**
+	 * A single wheel's face as a pack's: its square box as a width and a height.
+	 *
+	 * @param array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}|null $face The face, why there is none, or none.
+	 * @return Face|null
+	 */
+	private static function boxed( ?array $face ): ?array {
+		if ( ! isset( $face['url'], $face['x'], $face['y'], $face['size'], $face['tread'] ) ) {
+			return null;
+		}
+		return array(
+			'url'   => $face['url'],
+			'x'     => $face['x'],
+			'y'     => $face['y'],
+			'w'     => $face['size'],
+			'h'     => $face['size'],
+			'tread' => $face['tread'],
+		);
+	}
+
+	/**
+	 * The featured photo's four faces, split, or null where it is of neither shape, over the cap or of no known size,
+	 * unreadable, or a cell gives no face.
+	 *
+	 * @param int $attachment The featured photo's attachment ID, or 0 for none.
+	 * @return list<Face>|null
+	 */
+	private function split( int $attachment ): ?array {
+		$file = $attachment > 0 ? PhotoGrid::path( $attachment ) : null;
+		$url  = $attachment > 0 ? wp_get_attachment_image_url( $attachment, 'medium_large' ) : false;
+		if ( null === $file || false === $url ) {
+			return null;
+		}
+		$key  = Options::TRANSIENT_PREFIX . 'pack_split_' . md5( $attachment . '|' . $file . '|' . (string) filemtime( $file ) );
+		$kept = get_transient( $key );
+		if ( ! is_array( $kept ) ) {
+			$kept = array( 'faces' => $this->read( $attachment, $file ) );
+			set_transient( $key, $kept, self::KEEP );
+		}
+		$faces = is_array( $kept['faces'] ?? null ) ? $kept['faces'] : array();
+		$split = array();
+		foreach ( $faces as $face ) {
+			if ( ! is_array( $face ) || ! is_int( $face['x'] ?? null ) || ! is_int( $face['y'] ?? null ) || ! is_int( $face['w'] ?? null ) || ! is_int( $face['h'] ?? null ) || ! is_string( $face['tread'] ?? null ) ) {
+				return null;
+			}
+			$split[] = array(
+				'url'   => $url,
+				'x'     => $face['x'],
+				'y'     => $face['y'],
+				'w'     => $face['w'],
+				'h'     => $face['h'],
+				'tread' => $face['tread'],
+			);
+		}
+		return array() === $split ? null : $split;
+	}
+
+	/**
+	 * The split's boxes, read from the file, or none.
+	 *
+	 * @param int    $attachment The photo's attachment ID.
+	 * @param string $file       The file read.
+	 * @return list<array{x: int, y: int, w: int, h: int, tread: string}>
+	 */
+	private function read( int $attachment, string $file ): array {
+		[ $width, $height, $pixels ] = PhotoGrid::size( $attachment, $file );
+		$size                        = GridSplit::grid( $width, $height );
+		if ( null === $size || 0 === $pixels || $pixels > $this->most ) {
+			return array();
+		}
+		$grid = PhotoGrid::grid( $file, $this->libraries, $size[0], $size[1] );
+		return null === $grid ? array() : GridSplit::faces( $width, $height, $grid ) ?? array();
+	}
+}

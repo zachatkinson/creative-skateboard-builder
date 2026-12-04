@@ -24,7 +24,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 
 /**
  * Roadmap, milestone 8: "saved builds under My builds: save, rename, delete and open, with nonces; owner-only;
@@ -210,7 +210,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ana ) );
 		$product = wc_get_product( $this->kit );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		StoredKit::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
+		KitDocuments::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
 		$product->save();
 
 		$link = BuildLink::read( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ) );
@@ -404,7 +404,8 @@ final class SavedBuildsPageTest extends CartTestCase {
 				fn(): SavedBuilds => $this->service( SavedBuilds::class ),
 				fn(): MyBuildsView => $this->service( MyBuildsView::class ),
 				$clock,
-				fn(): ErasedBuilds => $this->service( ErasedBuilds::class )
+				fn(): ErasedBuilds => $this->service( ErasedBuilds::class ),
+				fn(): \CreativeBranding\SkateboardBuilder\Front\StartAddress => $this->service( \CreativeBranding\SkateboardBuilder\Front\StartAddress::class )
 			) )->withSession( fn(): \CreativeBranding\SkateboardBuilder\Port\ShopperSession => $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopperSession::class ) )
 		);
 		try {
@@ -423,38 +424,6 @@ final class SavedBuildsPageTest extends CartTestCase {
 			self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 			// The auditor's 1.0.0 should-fix P2: and the copy is out of the session, read past its 15 minutes.
 			self::assertNull( WC()->session->get( 'cbuild_deleted' ), 'the build is not kept past its Undo' );
-		} finally {
-			$this->container()->set( SavedBuildHooks::class, $hooks );
-		}
-	}
-
-	// D-1352: My builds as 1.6.0's container builds it, without ErasedBuilds, deletes a build and offers no Undo, as
-	// 1.6.0 did not.
-	public function test_my_builds_built_as_the_previous_release_builds_it_deletes_and_offers_no_undo(): void {
-		$hooks = $this->service( SavedBuildHooks::class );
-		$this->container()->set(
-			SavedBuildHooks::class,
-			( new SavedBuildHooks(
-				fn(): SavedBuilds => $this->service( SavedBuilds::class ),
-				fn(): MyBuildsView => $this->service( MyBuildsView::class ),
-				new FakeClock()
-			) )->withSession( fn(): \CreativeBranding\SkateboardBuilder\Port\ShopperSession => $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopperSession::class ) )
-		);
-		try {
-			WC()->initialize_session();
-			wp_set_current_user( $this->ana );
-			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Street setup' ) );
-			$build = $this->service( SavedBuilds::class )->of( $this->ana )[0];
-			$this->post(
-				array(
-					SavedBuildHooks::FIELD => SavedBuildHooks::DELETE,
-					SavedBuildHooks::UUID  => $build->uuid,
-					SavedBuildHooks::NONCE => wp_create_nonce( SavedBuildHooks::DELETE . '_' . $build->uuid ),
-				)
-			);
-			self::assertSame( array( 'The build is deleted.' ), self::notices() );
-			self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ), 'gone from the table' );
-			self::assertStringNotContainsString( 'cbuild-my-builds__undo', $this->page(), 'no Undo' );
 		} finally {
 			$this->container()->set( SavedBuildHooks::class, $hooks );
 		}
@@ -642,20 +611,6 @@ final class SavedBuildsPageTest extends CartTestCase {
 		$dom = new \DOMXPath( self::html( $this->page() ) );
 		self::assertSame( 1, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]' )->length );
 		self::assertSame( 0, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]//a' )->length, 'no kit, no link' );
-	}
-
-	// D-1352: built as 1.6.0's container builds it, with no start, the empty state links nowhere, as 1.6.0's.
-	public function test_my_builds_built_as_the_previous_release_builds_it_links_nowhere_with_none_saved(): void {
-		wp_set_current_user( $this->ana );
-		$hooks = $this->service( SavedBuildHooks::class );
-		$this->container()->set( SavedBuildHooks::class, new SavedBuildHooks( fn(): SavedBuilds => $this->service( SavedBuilds::class ), fn(): MyBuildsView => $this->service( MyBuildsView::class ), new FakeClock() ) );
-		try {
-			$dom = new \DOMXPath( self::html( $this->page() ) );
-			self::assertSame( 1, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]' )->length );
-			self::assertSame( 0, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]//a' )->length );
-		} finally {
-			$this->container()->set( SavedBuildHooks::class, $hooks );
-		}
 	}
 
 	/**

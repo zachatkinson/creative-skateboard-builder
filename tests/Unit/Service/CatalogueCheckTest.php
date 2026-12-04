@@ -74,7 +74,7 @@ final class CatalogueCheckTest extends TestCase {
 		$indexer         = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $this->source );
 		$this->layers    = new InMemoryLayerImages();
 		$this->looks     = new InMemoryPartLooks();
-		$this->check     = ( new CatalogueCheck( $this->kits, $this->catalogue, $indexer, $this->reindex, $this->import, $this->queue ) )->withLayers( $this->layers )->withLooks( $this->looks );
+		$this->check     = ( new CatalogueCheck( $this->kits, $this->catalogue, $indexer, $this->reindex, $this->import, $this->queue, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withLayers( $this->layers )->withLooks( $this->looks );
 	}
 
 	/**
@@ -357,7 +357,7 @@ final class CatalogueCheckTest extends TestCase {
 	public function test_a_check_built_without_layer_images_finds_no_missing_layer_and_the_rest_as_before(): void {
 		$this->kits->add( 5, KitDocuments::kit(), array( 'trucks' => array( Builds::truck( '159' ) ) ) + self::stocked() );
 		$this->layers->layered = array();
-		$plain = new CatalogueCheck( $this->kits, $this->catalogue, new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $this->source ), $this->reindex, $this->import, $this->queue );
+		$plain = new CatalogueCheck( $this->kits, $this->catalogue, new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $this->source ), $this->reindex, $this->import, $this->queue, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 		// withLayers() gives a copy: the check it was called on is still 0.6.0's.
 		$plain->withLayers( $this->layers );
 		$without = $plain->run();
@@ -404,7 +404,7 @@ final class CatalogueCheckTest extends TestCase {
 	// D-208: withLooks() gives a copy, so the check it was called on still says nothing of shared cards.
 	public function test_with_looks_gives_a_copy_and_leaves_the_check_it_was_called_on_as_it_was(): void {
 		$this->kits->add( 5, KitDocuments::kit(), self::stocked() );
-		$plain = new CatalogueCheck( $this->kits, $this->catalogue, new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $this->source ), $this->reindex, $this->import, $this->queue );
+		$plain = new CatalogueCheck( $this->kits, $this->catalogue, new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $this->source ), $this->reindex, $this->import, $this->queue, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 		self::assertNotSame( $plain, $plain->withLooks( $this->looks ) );
 		$plain->run();
 		self::assertSame( array(), $this->looks->asked );

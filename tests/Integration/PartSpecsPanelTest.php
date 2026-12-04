@@ -626,20 +626,20 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 		$tab = wc_get_product( $parent->get_id() );
 		self::assertSame( array( 'deck_width' => '8.2500' ), $tab->get_meta( Options::META_SPECS, true ) );
-		self::assertSame( 4, \CreativeBranding\SkateboardBuilder\Support\PartRank::own( $tab ) );
-		self::assertFalse( \CreativeBranding\SkateboardBuilder\Support\NotOffered::own( $tab ), 'the tab was sent unticked' );
+		self::assertSame( 4, \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $tab, null ) );
+		self::assertFalse( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $tab ), 'the tab was sent unticked' );
 		$row = wc_get_product( $variation->get_id() );
 		self::assertSame( '', $row->get_meta( Options::META_SPECS, true ), 'row 2 sent nothing; row 3 and the tab are not its' );
-		self::assertNull( \CreativeBranding\SkateboardBuilder\Support\PartRank::own( $row ) );
-		self::assertFalse( \CreativeBranding\SkateboardBuilder\Support\NotOffered::own( $row ) );
+		self::assertNull( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $row, null ) );
+		self::assertFalse( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $row ) );
 
 		$row = wc_get_product( $variation->get_id() );
 		$this->hooks()->saveVariation( $row, 3 );
 		$row->save();
 		$row = wc_get_product( $variation->get_id() );
 		self::assertSame( array( 'deck_width' => '9.0000' ), $row->get_meta( Options::META_SPECS, true ) );
-		self::assertSame( 7, \CreativeBranding\SkateboardBuilder\Support\PartRank::own( $row ) );
-		self::assertTrue( \CreativeBranding\SkateboardBuilder\Support\NotOffered::own( $row ) );
+		self::assertSame( 7, \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $row, null ) );
+		self::assertTrue( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $row ) );
 	}
 
 	public function test_a_variation_saves_its_own_row_of_fields_and_names_itself_in_a_notice(): void {

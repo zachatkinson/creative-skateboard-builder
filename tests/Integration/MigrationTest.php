@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\ReservedSlotKeysMigration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\SpecSourcesMigration;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\SpecColumnsMigration;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -158,7 +158,7 @@ final class MigrationTest extends IntegrationTestCase {
 				$wpdb->query( 'DROP TABLE IF EXISTS ' . $parts ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
-				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1' ), array_keys( $states ) );
+				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5' ), array_keys( $states ) );
 				$later  = array(
 					'schema_2'             => true,
 					'reserved_slot_keys_1' => true,
@@ -229,11 +229,11 @@ final class MigrationTest extends IntegrationTestCase {
 		);
 	}
 
-	// Zach, 3 Dec (D-1344): the specs index's `source` and `source_ref` stay until 1.8.0 drops them, expand and contract.
-	// 1.7.0 neither reads nor writes them, so a 1.6.0 queue runner still at work after the update writes rows the table
-	// takes (D-378), and 1.6.0 itself would still run on the table. The migration gives `source` an empty default, which
-	// 1.6.0's has not: until it runs, WordPress's own SQL mode fills the source a 1.7.0 row leaves out.
-	public function test_a_site_on_1_6_0_keeps_the_spec_index_source_columns_and_1_7_0_writes_neither(): void {
+	// Zach, 3 Dec (D-1344), expand and contract: 1.7.0 stopped reading and writing the specs index's `source` and
+	// `source_ref`, each with an empty default, and 1.8.0 drops them (L3-6, D-1955). dbDelta() never drops a column, so
+	// the migration does, those still there; every row is kept. A 1.7.0 queue runner still at work after the update
+	// names neither column, so its writes land before and after the drop.
+	public function test_a_site_on_1_7_0_loses_the_spec_index_source_columns_and_keeps_its_rows(): void {
 		global $wpdb;
 		$specs = Tables::specs();
 		$this->withRealTables(
@@ -241,66 +241,49 @@ final class MigrationTest extends IntegrationTestCase {
 				delete_option( Options::DB_VERSION );
 				delete_option( Options::MIGRATIONS );
 				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
-				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $specs ) ); // phpcs:ignore
+				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ), 'a new site never has them' ); // phpcs:ignore
 
-				// As 1.6.0 left the site: its table (v1.6.0's src/Install/Schema.php), a source with no default, and one
-				// part's rows kept.
+				// As 1.7.0 left the site: its table (v1.7.0's src/Install/Schema.php), each source with an empty default,
+				// and rows 1.6.0 wrote with their sources and 1.7.0 without.
 				$wpdb->query( 'DROP TABLE ' . $specs ); // phpcs:ignore
-				$wpdb->query( 'CREATE TABLE ' . $specs . " ( part_id bigint(20) unsigned NOT NULL, spec varchar(32) NOT NULL, number decimal(10,4) NULL, text varchar(64) NULL, source varchar(16) NOT NULL, source_ref varchar(191) NOT NULL DEFAULT '', indexed_at datetime NOT NULL, PRIMARY KEY  (part_id,spec), KEY spec_number (spec,number), KEY spec_text (spec,text) ) " . $wpdb->get_charset_collate() ); // phpcs:ignore
+				$wpdb->query( 'CREATE TABLE ' . $specs . " ( part_id bigint(20) unsigned NOT NULL, spec varchar(32) NOT NULL, number decimal(10,4) NULL, text varchar(64) NULL, source varchar(16) NOT NULL DEFAULT '', source_ref varchar(191) NOT NULL DEFAULT '', indexed_at datetime NOT NULL, PRIMARY KEY  (part_id,spec), KEY spec_number (spec,number), KEY spec_text (spec,text) ) " . $wpdb->get_charset_collate() ); // phpcs:ignore
 				$wpdb->query( $wpdb->prepare( "INSERT INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES (41, 'deck_width', 8.2500, NULL, 'attribute', 'pa_width', '2026-11-30 12:00:00'), (41, 'height_class', NULL, 'mid', 'field', '', '2026-11-30 12:00:00')", $specs ) ); // phpcs:ignore
+				$wpdb->query( $wpdb->prepare( "INSERT INTO %i (part_id, spec, number, text, indexed_at) VALUES (40, 'deck_width', 8.0000, NULL, '2026-12-04 08:00:00')", $specs ) ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
-				unset( $states['schema_4'] );
+				unset( $states['schema_5'] );
 				update_option( Options::MIGRATIONS, $states, false );
-				update_option( Options::DB_VERSION, '8', true );
+				update_option( Options::DB_VERSION, '10', true );
 
-				$sent  = array();
-				$watch = static function ( string $query ) use ( &$sent ): string {
-					$sent[] = $query;
-					return $query;
-				};
-				add_filter( 'query', $watch );
-				// While the migration waits, a part indexed then gets its rows, with no source named.
-				$at = new DateTimeImmutable( '2026-12-03 09:00:00', new DateTimeZone( 'UTC' ) );
+				// While the migration waits, a part indexed then gets its rows, the table as it is.
+				$at = new DateTimeImmutable( '2026-12-04 09:00:00', new DateTimeZone( 'UTC' ) );
 				$this->service( SpecIndex::class )->replace( 42, array( new IndexedSpec( SpecKey::DeckWidth, '8.5000', Origin::Field ) ), $at );
-				remove_filter( 'query', $watch );
-				self::assertSame( array( array( '', '' ) ), $wpdb->get_results( $wpdb->prepare( 'SELECT source, source_ref FROM %i WHERE part_id = 42', $specs ), ARRAY_N ), 'written with the table as it is' ); // phpcs:ignore
 
 				$runner = $this->service( MigrationRunner::class );
 				self::assertTrue( $runner->needed(), 'behind' );
 				self::assertSame( RunResult::Finished, $runner->run() );
-				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'source', 'source_ref', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ), 'the columns stay for 1.8.0' ); // phpcs:ignore
-				// MariaDB, wp-env's database, writes a text default as SQL does, quoted (''); MySQL 8.4 writes it bare (). Either is
-				// the empty default, and NULL (no default) is not.
-				$unquoted = static fn( array $row ): array => array( $row[0], null === $row[1] ? null : (string) preg_replace( "/^'(.*)'$/s", '$1', (string) $row[1] ) );
-				self::assertSame( array( array( 'source', '' ), array( 'source_ref', '' ) ), array_map( $unquoted, (array) $wpdb->get_results( 'SELECT COLUMN_NAME, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = \'' . $specs . "' AND COLUMN_NAME IN ( 'source', 'source_ref' ) ORDER BY ORDINAL_POSITION", ARRAY_N ) ), 'each with an empty default' ); // phpcs:ignore
+				self::assertSame( '', $wpdb->last_error, 'no database error' );
+				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ), 'both columns dropped' ); // phpcs:ignore
 				self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ) );
 				$after = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $after );
-				self::assertSame( $states, array_diff_key( $after, array( 'schema_4' => true ) ), 'the rest are as they were' );
+				self::assertSame( $states, array_diff_key( $after, array( 'schema_5' => true ) ), 'the rest are as they were' );
 				self::assertFalse( $runner->needed() );
 
-				// A 1.6.0 queue runner still at work writes its rows as it always did, and the table takes them.
-				self::assertSame( 1, $wpdb->query( $wpdb->prepare( "REPLACE INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES (44, 'deck_width', 8.0000, NULL, 'attribute', 'pa_width', '2026-12-03 09:00:00')", $specs ) ) ); // phpcs:ignore
-
-				add_filter( 'query', $watch );
+				// A 1.7.0 queue runner still at work writes as 1.7.0 did, naming neither column, and the table takes it.
+				self::assertSame( 1, $wpdb->query( $wpdb->prepare( "REPLACE INTO %i (part_id, spec, number, text, indexed_at) VALUES (44, 'deck_width', 8.0000, NULL, '2026-12-04 09:00:00')", $specs ) ) ); // phpcs:ignore
 				$this->service( SpecIndex::class )->replace( 43, array( new IndexedSpec( SpecKey::DeckWidth, '7.7500', Origin::Table, 'independent:129' ) ), $at );
-				remove_filter( 'query', $watch );
-				self::assertSame( array( array( '', '' ) ), $wpdb->get_results( $wpdb->prepare( 'SELECT source, source_ref FROM %i WHERE part_id = 43', $specs ), ARRAY_N ), 'a row 1.7.0 writes takes the default' ); // phpcs:ignore
-				self::assertNotSame( array(), $sent );
-				foreach ( $sent as $query ) {
-					self::assertStringNotContainsString( 'source', $query, 'no 1.7.0 write names either column' );
-				}
-				self::assertSame( array( 'attribute', 'field' ), $wpdb->get_col( $wpdb->prepare( 'SELECT source FROM %i WHERE part_id = 41 ORDER BY spec', $specs ) ), 'the rows 1.6.0 wrote keep theirs' ); // phpcs:ignore
 
 				// A fresh repository, so nothing it read before the migration answers for the table.
-				$read = ( new SpecIndexRepository() )->specsOf( 41, 42, 43, 44 );
-				self::assertSame( '8.2500', $read[41]->toIndex()['deck_width'] ?? null, 'the rows 1.6.0 wrote are read' );
+				$read = ( new SpecIndexRepository() )->specsOf( 40, 41, 42, 43, 44 );
+				self::assertSame( '8.0000', $read[40]->toIndex()['deck_width'] ?? null, 'the rows 1.7.0 wrote are read' );
+				self::assertSame( '8.2500', $read[41]->toIndex()['deck_width'] ?? null, 'and those 1.6.0 wrote' );
 				self::assertSame( 'mid', $read[41]->toIndex()['height_class'] ?? null );
 				self::assertSame( '8.5000', $read[42]->toIndex()['deck_width'] ?? null, 'and the one written while it waited' );
 				self::assertSame( '7.7500', $read[43]->toIndex()['deck_width'] ?? null );
 				self::assertSame( '8.0000', $read[44]->toIndex()['deck_width'] ?? null, 'and the old runner\'s' );
-				self::assertTrue( ( new SpecSourcesMigration() )->run( Cursor::start() )->done, 'a second run changes nothing' );
+				self::assertTrue( ( new SpecColumnsMigration() )->run( Cursor::start() )->done, 'a second run finds nothing to drop' );
+				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ) ); // phpcs:ignore
 			}
 		);
 	}

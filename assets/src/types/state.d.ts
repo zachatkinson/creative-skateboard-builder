@@ -7,6 +7,14 @@
  * @maxItems 2
  */
 export type ScenePoint = number[];
+/**
+ * From 1.8.0 (L3-3, D-1953): what the part's photo shows its metal to be: raw, black or gold, each drawn as metal in its own colour, or a colour, drawn in the photo's; null where the photo gives none.
+ */
+export type PartFinish = null | ('raw' | 'black' | 'gold' | 'colour');
+/**
+ * From 1.8.0 (L3-3, D-1953): the colour a part is drawn in, as `#rrggbb`, from its featured photo as `Domain\Scene\PartColour` names it, or null where the photo gives none and the view draws its usual colour. `cbuild_scene` may give its own.
+ */
+export type PartColour = string | null;
 
 /**
  * The answer of GET cbuild/v1/kits/<id>/state: the state of a build of a kit. Fields are added in minor versions and never renamed or removed within a major one, so a reader lets through a field it does not know.
@@ -829,6 +837,10 @@ export interface CbuildState {
 				baseplate: {
 					length: number;
 					width: number;
+					/**
+					 * From 1.8.0 (D-1953): raw metal, `PartColour::RAW`, whatever the hanger's finish.
+					 */
+					color?: string | null;
 				};
 				/**
 				 * The deck's eight holes, the same points.
@@ -838,7 +850,11 @@ export interface CbuildState {
 				 * From 1.4.0 (F9): each truck's axle's centre, x, y and z, the nose's first: between its rows of holes, on the centre line, at the height its wheels' `places` give. The view draws the trucks from these, so it measures nothing itself.
 				 */
 				centres: number[][];
+				/**
+				 * The hanger's colour: from 1.8.0 (D-1953), the trucks' photo's.
+				 */
 				color: string | null;
+				finish?: PartFinish;
 			};
 			wheels: null | {
 				part: number;
@@ -869,6 +885,19 @@ export interface CbuildState {
 				 * The four wheels' centres, x, y and z: the nose's pair first, each pair's left first. Each outer face is at its axle's end, and z is the axle's.
 				 */
 				places: number[][];
+				/**
+				 * From 1.8.0 (L3-5, D-1954): a pack of four wheels' faces, one a wheel in `places`' order, from the wheels listed in the pack, its gallery where it is ticked as mixed, or its photo split two by two or in a row; empty for wheels that are no pack, and held back with the wheels' layer as `face` is. Each is a photo's address at `medium_large`, the face's box in ten-thousandths of the photo's width (`x`, `w`) and height (`y`, `h`), and the tread's colour. Optional, so an answer of `cbuild_scene` made before 1.8.0 stays valid.
+				 *
+				 * @maxItems 4
+				 */
+				faces?: {
+					url: string;
+					x: number;
+					y: number;
+					w: number;
+					h: number;
+					tread: string;
+				}[];
 			};
 			risers: null | {
 				part: number;
@@ -881,6 +910,11 @@ export interface CbuildState {
 				 * A bolt in each of the deck's holes.
 				 */
 				points: ScenePoint[];
+				/**
+				 * The bolts' heads' colour, from the hardware's photo.
+				 */
+				color?: string | null;
+				finish?: PartFinish;
 			};
 			grip: null | {
 				part: number;
@@ -888,6 +922,14 @@ export interface CbuildState {
 				 * As the deck's.
 				 */
 				texture: string | null;
+			};
+			/**
+			 * From 1.8.0 (L3-3, D-1953): the bearings the build counts, drawn in the wheels' hubs in their photo's colour; null where none are picked, as where the wheels come with theirs. The plugin always sends it and 1.8.0's other colour keys; each is optional so an answer of `cbuild_scene` made before 1.8.0 stays valid, and a reader takes one left out as null.
+			 */
+			bearings?: null | {
+				part: number;
+				color: PartColour;
+				finish: PartFinish;
 			};
 		};
 		/**
@@ -903,7 +945,7 @@ export interface CbuildState {
 			 */
 			first: boolean;
 			/**
-			 * Whether the 3D view offers its trick buttons: only with the view.
+			 * Whether the 3D view offers its trick buttons: only with the view. From 1.8.0 false where the kit turns every trick off (D-1951).
 			 */
 			tricks: boolean;
 			/**
@@ -919,9 +961,30 @@ export interface CbuildState {
 			 */
 			veiled: boolean;
 			/**
-			 * From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know.
+			 * From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know, and from 1.8.0 for a view whose button the kit turns off (D-1951).
 			 */
 			opens: 'reset' | 'graphic' | 'top';
+			/**
+			 * From 1.8.0 (D-1951): the 3D view's controls the kit offers, each its own switch and on unless the kit turns it off. Turning and Reset view are always offered.
+			 */
+			controls: {
+				/**
+				 * The trick buttons offered, by value, in the order they show; none where the kit's Trick buttons are off.
+				 */
+				tricks: ('ollie' | 'kickflip' | 'heelflip' | 'pop-shove-it' | '360-flip')[];
+				/**
+				 * The view buttons offered but Reset view, by value, in the order they show.
+				 */
+				views: ('top' | 'under' | 'side' | 'graphic')[];
+				/**
+				 * Whether the view zooms: the wheel, a pinch and the zoom buttons.
+				 */
+				zoom: boolean;
+				/**
+				 * Whether the view pans: the board moved by dragging it.
+				 */
+				pan: boolean;
+			};
 		};
 		[k: string]: unknown;
 	};

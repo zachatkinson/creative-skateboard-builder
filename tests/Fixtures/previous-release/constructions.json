@@ -2,11 +2,23 @@
     "CreativeBranding\\SkateboardBuilder\\Abilities\\CatalogueCheckAbility": [
         1
     ],
-    "CreativeBranding\\SkateboardBuilder\\Abilities\\CheckBuildAbility": [
-        4
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptByStamp": [
+        1
     ],
-    "CreativeBranding\\SkateboardBuilder\\Abilities\\PriceBuildAbility": [
-        4
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptPartFacts": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\PictureRaster": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\Products": [
+        0
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPriceContext": [
+        0
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooShopFacts": [
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTabHooks": [
         1
@@ -16,9 +28,6 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Fields": [
         0,
-        1
-    ],
-    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Guides": [
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Layout": [
@@ -45,19 +54,115 @@
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Switches": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\WheelGuideCard": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\WidthGuideCard": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuilderRequest": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Check\\CheckActions": [
+        5
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Check\\CheckAnswer": [
+        1,
+        4,
+        5
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Check\\LastRun": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Check\\Offer": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Import\\ImportActions": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Import\\ImportAnswer": [
+        0,
+        1,
         3
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsHooks": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\Chart": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\Groups": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\InUseNotes": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\Layer": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\LayerNeeds": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\LayerSave": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PanelLookups": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\SpecsForm": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\SpecsSave": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\SettingsHooks": [
         1
     ],
-    "CreativeBranding\\SkateboardBuilder\\Cart\\AgainHooks": [
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\Refused": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\SpecTables\\ChartActions": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\SpecTables\\ChartAnswer": [
+        0,
+        1,
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\SpecTables\\ChartList": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\SpecTables\\Refusal": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\AgainHooks": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\BuildLine": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\CartAssets": [
+        0
+    ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\CartHooks": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\ClassicLines": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\ItemData": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\KitLineData": [
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\LineHooks": [
@@ -70,7 +175,7 @@
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\Refusals": [
-        1
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\ShowHooks": [
         1
@@ -105,7 +210,7 @@
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\HiddenGroup": [
-        4
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Option": [
         3
@@ -126,7 +231,7 @@
         4
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Swapper": [
-        1
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Validation": [
         2
@@ -174,8 +279,11 @@
     "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\ShelfLook": [
         4
     ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\ShelfStep": [
+        6
+    ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Shelved": [
-        12
+        13
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\Variant": [
         5
@@ -238,7 +346,10 @@
         4
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedPrices": [
-        3
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\SceneShape": [
+        7
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Disagreement": [
         2
@@ -265,11 +376,29 @@
     "CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers": [
         0
     ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\KitRedirect": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsPage": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\OwnTitle": [
+        0
+    ],
     "CreativeBranding\\SkateboardBuilder\\Front\\PageHooks": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\SaveBuildState": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildForms": [
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks": [
-        3
+        5
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\SceneView\\SceneTextures": [
+        4
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\ShareHooks": [
         3
@@ -280,23 +409,53 @@
     "CreativeBranding\\SkateboardBuilder\\Front\\StartButton": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\DeckBoards": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\OptionAnswer": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\PictureAnswer": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\PresetAnswers": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\PresetTile": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\ReopenedAnswer": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Health\\SiteHealth": [
         6
     ],
+    "CreativeBranding\\SkateboardBuilder\\Health\\SiteInfo": [
+        3
+    ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\CardHooks": [
         3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\CliCommands": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\ImportExpiryJob": [
+        1
     ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\ImportHooks": [
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\IndexHooks": [
-        2
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\InstallHooks": [
-        3
+        4
     ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\KitHooks": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\PartsUpkeepHooks": [
+        1
     ],
     "CreativeBranding\\SkateboardBuilder\\Hooks\\PictureHooks": [
         1
@@ -305,19 +464,28 @@
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\RenditionsMigration": [
-        2
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\SchemaMigration": [
         0
     ],
     "CreativeBranding\\SkateboardBuilder\\Install\\Migrations\\UnsizedRenditionsMigration": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\BuildWriter": [
         2
     ],
-    "CreativeBranding\\SkateboardBuilder\\Order\\EmailHooks": [
+    "CreativeBranding\\SkateboardBuilder\\Order\\CustomerOrderHooks": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\EmailPicture": [
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\OrderHooks": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Order\\OrderLineWords": [
+        1
     ],
     "CreativeBranding\\SkateboardBuilder\\Order\\WorkshopHooks": [
         3
@@ -340,13 +508,22 @@
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks": [
-        1
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Rest\\StateRoute": [
         9
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\Build": [
         5
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildAttach": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\BuildCheck": [
+        7
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\CartPricing": [
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\CheckFinding": [
         1,
@@ -356,7 +533,13 @@
         5,
         6
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\FailedWork": [
+        3
+    ],
     "CreativeBranding\\SkateboardBuilder\\Service\\GuidedBuilds": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\ImportPlan": [
         3
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\ImportState": [
@@ -365,16 +548,40 @@
     "CreativeBranding\\SkateboardBuilder\\Service\\KitDraft": [
         5
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\DocumentProblems": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\Notes": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\PresetCheck": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\SettingsAcceptance": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Service\\KitVisibility": [
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\LayerCheck": [
         3
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\LayerColumn": [
+        4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\LayerNeeds": [
+        2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\MinuteCount": [
+        3
+    ],
     "CreativeBranding\\SkateboardBuilder\\Service\\Mismatch": [
         2,
         3,
         7
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\OrderAgain": [
+        0
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\OrderLine": [
         9
@@ -392,11 +599,17 @@
     "CreativeBranding\\SkateboardBuilder\\Service\\Reopened": [
         5
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\SavedBuildCheck": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Service\\SavedSources": [
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\SettingsDraft": [
         4
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\SheetReader": [
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\ShelfQuery": [
         0,
@@ -408,6 +621,12 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\ShelfView": [
         9
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\ShopFit": [
+        0
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\SoldBuild": [
+        2
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\Sourced": [
         2
@@ -427,8 +646,14 @@
     "CreativeBranding\\SkateboardBuilder\\Service\\TableDraft": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\TakenBuilds": [
+        0
+    ],
     "CreativeBranding\\SkateboardBuilder\\Service\\Tidied": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\UndoStore": [
+        3
     ],
     "CreativeBranding\\SkateboardBuilder\\Support\\PluginException": [
         1

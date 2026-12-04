@@ -580,14 +580,4 @@ final class WooKits implements Kits, KitCache, PartSlots {
 		$this->slugged[ $finds ] ??= array() === $narrowing ? array() : WooSlotParts::slugged( $sources->attributes );
 		return WooSlotParts::takes( $sources, $product, $owner, $own, $this->finds[ $finds ], $this->slugged[ $finds ] );
 	}
-
-	/**
-	 * How many decimals the shop's prices have.
-	 *
-	 * @since 0.4.0
-	 * @api 1.6.0's classes call it, and this release asks `Service\ShopDecimals::of()` (C-64, D-1581).
-	 */
-	public function decimals(): int {
-		return wc_get_price_decimals();
-	}
 }

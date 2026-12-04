@@ -395,11 +395,11 @@
         "schema/kit-picture.json": "f5a644b1f0082bd93867dbc8ac74342730c47a8008128c32380a80485f9ef939",
         "schema/kit-presets.json": "fa1447fe7d550c544db2236d898f02ca63e5966023a875f73bbbd90dba4f66c3",
         "schema/kit-rules.json": "79f9a5c998a63c1ceee8ec7877096515dabd9e75c6116257874e1d4418242c45",
-        "schema/kit-settings.json": "b76068cd84a657951cb6212af11377eb48832ebaf797358a9365e792a3412631",
+        "schema/kit-settings.json": "402ea41f9152d408d7144662758db69483a1a0b71d1f0959e67936ca811678de",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
         "schema/settings.json": "ea8b62c5ca4acf855101e3f62bfa94c277f32595ed7de2304a4d08d9abe4b4b6",
-        "schema/state.json": "a1e04831a7bab1a0326ea9ed22272a7d5eed1913357689157a2afd62c5674ab4"
+        "schema/state.json": "aa24fb6313431f44236608e261135e87580d4f0f7987d060e1944c5f0c77abb5"
     },
     "spec_keys": [
         "deck_width",

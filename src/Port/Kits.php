@@ -153,17 +153,6 @@ interface Kits {
 	public function isPublic( int $kit ): bool;
 
 	/**
-	 * How many decimals the shop's prices have: the minor units every part's price is in.
-	 *
-	 * @since 0.4.0
-	 * @since 1.7.0 This release asks `Service\ShopDecimals::of()`, as a currency fact is the money's (C-64, D-1581).
-	 * @api 1.6.0's `BuildCart`, `BuildState`, `GuidedBuilds`, `StateAnswer`, `CompareView` and `MyBuildsView` call it
-	 *      (`tests/Fixtures/previous-release/members.json`), and a request that began on 1.6.0 still runs them on
-	 *      this release's adapter (D-208, D-1352). It goes once the previous release is 1.7.0.
-	 */
-	public function decimals(): int;
-
-	/**
 	 * Do a piece of work that reads many builds of the shop's kits, such as a customer's saved builds, holding each
 	 * slot's offered parts for its length, so the parts are read once however many builds share a slot. Nothing is
 	 * held past it.
