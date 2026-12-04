@@ -512,7 +512,11 @@ final class CartPriceTest extends CartTestCase {
 			// from here: the shopper's add above keeps their session before it answers (issue #108).
 			$kept = $sessions();
 			wp_set_current_user( 0 );
+			// As the visitor's own request starts: no customer and no session yet, so none an earlier test left in this
+			// process is read as theirs (L3-14's shuffled run, D-1960).
+			$session       = WC()->session;
 			WC()->customer = null;
+			WC()->session  = null;
 			$guest         = rest_get_server()->dispatch( $request );
 			self::assertSame( 20130, $guest->get_data()['total']['total']['amount'] );
 			// What WooCommerce does as the request ends, done here.
@@ -521,6 +525,7 @@ final class CartPriceTest extends CartTestCase {
 			self::assertSame( $kept, $sessions(), 'no session is stored for a visitor who only asked' );
 		} finally {
 			WC()->customer = $own;
+			WC()->session  = $session ?? WC()->session;
 		}
 	}
 
