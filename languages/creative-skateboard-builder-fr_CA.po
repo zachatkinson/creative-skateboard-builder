@@ -1174,10 +1174,6 @@ msgstr "Vue 3D : la planche s’ouvre en 3D"
 msgid "Both: the 2D picture with View in 3D"
 msgstr "Les deux : l’image 2D avec Voir en 3D"
 
-#: src/Admin/BuildTab/ThreeCard.php:94
-msgid "The 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. None plays until it is pressed."
-msgstr "La vue 3D propose des boutons qui jouent un ollie, un kickflip, un heelflip, un pop shove-it et un 360 flip. Aucun ne joue avant qu’on l’appuie."
-
 #. translators: A card's help, under its heading, 140 characters at most.
 #: src/Admin/BuildTab/ThreeCard.php:135
 msgid "Shown with the 3D view, chosen in Layout's Board view. Turning the board and Reset view are always there."
@@ -1283,16 +1279,16 @@ msgstr "Le graphisme, comme le montre Gros plan sur le graphisme"
 msgid "The top, as Top shows it"
 msgstr "Le dessus, comme le montre Dessus"
 
-#: src/Admin/BuildTab/ThreeCard.php:246
+#: src/Admin/BuildTab/ThreeCard.php:255
 msgid "No 3D view"
 msgstr "Pas de vue 3D"
 
-#: src/Admin/BuildTab/ThreeCard.php:249
+#: src/Admin/BuildTab/ThreeCard.php:258
 msgid "Every control on"
 msgstr "Toutes les commandes activées"
 
 #. translators: %d: how many of the 3D view's switches are off.
-#: src/Admin/BuildTab/ThreeCard.php:252
+#: src/Admin/BuildTab/ThreeCard.php:261
 #, php-format
 msgid "%d control off"
 msgid_plural "%d controls off"
