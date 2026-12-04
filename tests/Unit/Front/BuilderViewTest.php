@@ -260,6 +260,7 @@ final class BuilderViewTest extends TestCase {
 		self::assertTrue( $view['changes']['hasItems'] );
 		self::assertFalse( $view['changes']['hasPrices'], 'a change made now has no new prices' );
 		self::assertFalse( $view['changes']['hasTotals'] );
+		self::assertSame( array( 'This change affects parts you chose', 'Kept', 'No longer fits' ), array( $view['changes']['heading'], $view['changes']['keptHead'], $view['changes']['goneHead'] ), 'a change made now says what it kept and what no longer fits' );
 	}
 
 	/**
@@ -847,6 +848,7 @@ final class BuilderViewTest extends TestCase {
 		self::assertSame( array( 'Wheels: the part chosen is no longer in the shop.', 'Trucks: Indy no longer fits.' ), array_column( $view['changes']['items'], 'text' ) );
 		self::assertSame( array( false, true, false, true ), array( $view['changes']['hasKept'], $view['changes']['hasItems'], $view['changes']['hasPrices'], $view['changes']['hasTotals'] ) );
 		self::assertSame( 'Total now: $100.00', $view['changes']['totals'] );
+		self::assertSame( array( 'Your build has changed', '', 'Changed since you saved it' ), array( $view['changes']['heading'], $view['changes']['keptHead'], $view['changes']['goneHead'] ), 'a saved build reopened keeps nothing by a pick' );
 		self::assertSame( array( false, false, true ), array( $view['isStep'], $view['isReview'], $view['isChanges'] ) );
 
 		self::assertFalse( $this->reopened( array() )['changes']['hasItems'], 'a build changed only in price has no items' );
