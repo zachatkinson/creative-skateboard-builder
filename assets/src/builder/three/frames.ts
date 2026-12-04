@@ -94,9 +94,29 @@ export class Frames {
 		view.document.addEventListener( 'visibilitychange', this.shows );
 	}
 
-	/** Whether the canvas is on the screen, as far as the browser says. */
+	/**
+	 * Whether the canvas is on the screen: as the browser last said, and not off it now by its box. The observer says
+	 * the canvas left only at the browser's next frame, so a trick pressed as a scroll takes it away would otherwise
+	 * start out of sight and land unplayed (#238, D-2009). A box with no size, which a page not laid out gives, says
+	 * nothing, and the observer's word stands.
+	 */
 	get visible(): boolean {
-		return this.seeing;
+		return this.seeing && ! this.away();
+	}
+
+	/** Whether the canvas's box lies wholly off the screen now. */
+	private away(): boolean {
+		const { canvas, view } = this;
+		const box = canvas.getBoundingClientRect();
+		if ( 0 === box.width || 0 === box.height ) {
+			return false;
+		}
+		return (
+			box.bottom <= 0 ||
+			box.right <= 0 ||
+			box.top >= view.innerHeight ||
+			box.left >= view.innerWidth
+		);
 	}
 
 	/**

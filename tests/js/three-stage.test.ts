@@ -1874,6 +1874,93 @@ describe( 'play', () => {
 		await expect( played ).resolves.toBe( true );
 	} );
 
+	// #238 (D-2009): the observer says the canvas left the screen only at the browser's next frame. A trick pressed
+	// before then started out of sight, landed unplayed once the observer said so, and left the canvas off the screen.
+	it.each( [
+		[ 'above the screen', { top: -300, bottom: 0, left: 0, right: 300 } ],
+		[ 'below the screen', { top: 768, bottom: 1068, left: 0, right: 300 } ],
+		[ 'left of the screen', { top: 0, bottom: 300, left: -300, right: 0 } ],
+		[
+			'right of the screen',
+			{ top: 0, bottom: 300, left: 1024, right: 1324 },
+		],
+	] )(
+		'brings the canvas into view for a trick asked just after it went %s, before the observer says so',
+		async ( _where, box ) => {
+			const { shown, renderer, board } = open();
+			const scrolled = vi.fn();
+			renderer.domElement.scrollIntoView = scrolled;
+			shown.show( scene(), false );
+			frame();
+			renderer.domElement.getBoundingClientRect = () =>
+				( { ...box, width: 300, height: 300 } ) as DOMRect;
+			const played = shown.play( trick().trick );
+			await Promise.resolve();
+			await Promise.resolve();
+			expect( scrolled ).toHaveBeenCalledWith( {
+				block: 'nearest',
+				behavior: 'smooth',
+			} );
+			seen!( [ { isIntersecting: false } ] );
+			expect(
+				shown.probe().playing,
+				'still waiting to be seen once the observer says it is off'
+			).toBe( true );
+			vi.advanceTimersByTime( 400 );
+			seen!( [ { isIntersecting: true } ] );
+			frame();
+			vi.advanceTimersByTime( 450 );
+			frame();
+			expect(
+				board().position.z,
+				'from its start, once seen'
+			).toBeGreaterThan( 0 );
+			vi.advanceTimersByTime( 900 );
+			frame();
+			await expect( played ).resolves.toBe( true );
+		}
+	);
+
+	it.each( [
+		[ 'on the screen', { top: 0, bottom: 1, left: 0, right: 1 }, 300, 300 ],
+		[
+			'on the screen at its far edges',
+			{ top: 767, bottom: 1067, left: 1023, right: 1323 },
+			300,
+			300,
+		],
+		[
+			'off it with no width to measure',
+			{ top: -300, bottom: 0, left: 0, right: 300 },
+			0,
+			300,
+		],
+		[
+			'off it with no height to measure',
+			{ top: -300, bottom: 0, left: 0, right: 300 },
+			300,
+			0,
+		],
+	] )(
+		'plays a trick at once where the canvas is %s, as the observer last said',
+		async ( _where, box, width, height ) => {
+			const { shown, renderer, board } = open();
+			const scrolled = vi.fn();
+			renderer.domElement.scrollIntoView = scrolled;
+			shown.show( scene(), false );
+			frame();
+			renderer.domElement.getBoundingClientRect = () =>
+				( { ...box, width, height } ) as DOMRect;
+			shown.play( trick().trick );
+			await Promise.resolve();
+			await Promise.resolve();
+			vi.advanceTimersByTime( 450 );
+			frame();
+			expect( scrolled ).not.toHaveBeenCalled();
+			expect( board().position.z ).toBeGreaterThan( 0 );
+		}
+	);
+
 	it( 'lands a trick asked off the screen that never comes into view', async () => {
 		const { shown, renderer, board } = open();
 		renderer.domElement.scrollIntoView = vi.fn();

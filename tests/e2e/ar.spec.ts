@@ -86,6 +86,65 @@ async function quickLooks( page: Page ) {
 	} );
 }
 
+/**
+ * Let the test hold the making of a model (#237, D-2009). Three's exporter writes each texture through a canvas's
+ * `toBlob()` and waits for it, and the deck always has one, so while held no USDZ can be finished: what a press does
+ * meanwhile is what a press while the model is made does, however late the press comes. Released, each held write
+ * runs, and every later one at once. `calls` counts the writes held.
+ *
+ * @param page The page.
+ */
+async function makings( page: Page ) {
+	await page.addInitScript( () => {
+		const write = HTMLCanvasElement.prototype.toBlob;
+		const waiting: ( () => void )[] = [];
+		const hold = {
+			on: false,
+			calls: 0,
+			release: () => {
+				hold.on = false;
+				waiting.splice( 0 ).forEach( ( run ) => run() );
+			},
+		};
+		( window as Window & { cbuildHold?: typeof hold } ).cbuildHold = hold;
+		HTMLCanvasElement.prototype.toBlob = function (
+			...args: Parameters< HTMLCanvasElement[ 'toBlob' ] >
+		) {
+			if ( ! hold.on ) {
+				write.apply( this, args );
+				return;
+			}
+			hold.calls++;
+			waiting.push( () => write.apply( this, args ) );
+		};
+	} );
+}
+
+/**
+ * Hold the making of models, release it, or neither; how many writes it has held.
+ *
+ * @param page The page.
+ * @param on   Whether to hold, or null to leave it as it is.
+ */
+const hold = ( page: Page, on: boolean | null ): Promise< number > =>
+	page.evaluate( ( held ) => {
+		const made = (
+			window as Window & {
+				cbuildHold?: {
+					on: boolean;
+					calls: number;
+					release: () => void;
+				};
+			}
+		 ).cbuildHold!;
+		if ( true === held ) {
+			made.on = true;
+		} else if ( false === held ) {
+			made.release();
+		}
+		return made.calls;
+	}, on );
+
 const seen = ( page: Page ) =>
 	page.evaluate(
 		() =>
@@ -234,6 +293,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		page,
 	} ) => {
 		await quickLooks( page );
+		await makings( page );
 		await open( page, fixture().three.page );
 		await expect( button( page ) ).toBeVisible();
 		await expect( button( page ) ).toHaveAttribute(
@@ -243,6 +303,9 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
 		const first = await anchor.getAttribute( 'href' );
 		expect( first ).toMatch( /^blob:/ );
+		// #237 (D-2009): the next model waits until the press has landed. Unheld, a press slowed by the machine's load
+		// came after the model was made, and opened it.
+		await hold( page, true );
 		await page
 			.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
 			.check();
@@ -251,9 +314,18 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			'true'
 		);
 		await expect( anchor ).not.toHaveAttribute( 'href', /.+/ );
+		await expect
+			.poll( () => hold( page, null ), {
+				message: 'the next model under way, its making held',
+			} )
+			.toBeGreaterThan( 0 );
 		// Playwright waits for a button that says it is disabled; a shopper's press doesn't.
 		await button( page ).click( { force: true } );
 		expect( ( await seen( page ) ).clicked ).toBe( 0 );
+		expect( ( await seen( page ) ).made, 'no model made while held' ).toBe(
+			1
+		);
+		await hold( page, false );
 		await expect( button( page ) ).toHaveAttribute(
 			'aria-disabled',
 			'false'

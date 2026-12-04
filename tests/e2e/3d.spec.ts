@@ -1364,6 +1364,76 @@ test.describe( '3D view (milestone 14)', () => {
 		] );
 	} );
 
+	// #238 (D-2009): the browser tells the view the canvas left the screen only at its next frame. A trick pressed
+	// before then started where it could not be seen, and landed unplayed once the browser said so, the canvas
+	// left off the screen. Here the page scrolls the canvas away and the trick is pressed in the same task, so the
+	// press always comes first.
+	test( 'a trick pressed as the canvas leaves the screen brings it into view and plays there', async ( {
+		page,
+	} ) => {
+		await open( page );
+		const ollie = page
+			.getByRole( 'group', { name: 'Tricks' } )
+			.getByRole( 'button', { name: 'Ollie' } );
+		const watched = page.evaluate(
+			() =>
+				new Promise< { high: number; pressed: boolean } >( ( done ) => {
+					const canvas =
+						document.querySelector< HTMLElement >(
+							'.cbuild-3d__canvas'
+						)!;
+					const button = document.querySelector< HTMLElement >(
+						'.cbuild-3d__tricks .cbuild-button[value="ollie"]'
+					)!;
+					const view = window as Window & {
+						cbuildProbe?: { probe: () => { board: number[] } };
+					};
+					let high = 0;
+					let pressed = false;
+					const started = performance.now();
+					const watch = () => {
+						const box = canvas.getBoundingClientRect();
+						const seen =
+							box.bottom > 0 && box.top < window.innerHeight;
+						const rise = view.cbuildProbe!.probe().board[ 2 ]!;
+						if ( seen ) {
+							high = Math.max( high, rise );
+						}
+						const disabled =
+							'true' === button.getAttribute( 'aria-disabled' );
+						pressed ||= disabled;
+						if (
+							( pressed && ! disabled ) ||
+							performance.now() - started > 8000
+						) {
+							done( { high, pressed } );
+							return;
+						}
+						requestAnimationFrame( watch );
+					};
+					window.scrollBy(
+						0,
+						canvas.getBoundingClientRect().bottom + 1
+					);
+					button.click();
+					requestAnimationFrame( watch );
+				} )
+		);
+		await expect(
+			page.locator( '.cbuild-3d__canvas' ),
+			'the board brought back into view'
+		).toBeInViewport();
+		const { high, pressed } = await watched;
+		expect( pressed, 'the buttons said a trick played' ).toBe( true );
+		expect( high, 'the board rose where it could be seen' ).toBeGreaterThan(
+			100
+		);
+		await expect( ollie ).toHaveAttribute( 'aria-disabled', 'false' );
+		expect( ( await probe( page ) )!.board ).toEqual( [
+			0, 0, 0, 0, 0, 0,
+		] );
+	} );
+
 	test( 'with reduced motion, or Motion subtle, no trick is offered and none plays', async ( {
 		page,
 	} ) => {
