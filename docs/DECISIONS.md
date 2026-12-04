@@ -1105,6 +1105,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
 - [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
+- [D-1829 · #177, a card photo moved as the pictures load, did not reproduce in 70 runs: no change, the evidence on the issue](#d-1829--177-a-card-photo-moved-as-the-pictures-load-did-not-reproduce-in-70-runs-no-change-the-evidence-on-the-issue--2026-12-03)
 
 ## The decisions
 
@@ -16185,3 +16186,25 @@ An ESLint rule refuses `@wordpress/dataviews` in a screen's own module (`assets/
 All are new classes, so no 1.6.0 class gains a member (D-1351). PHPStan's disallowed calls keep each step in its one place: `Products::parentsOf()` outside `OwnedParts`, `new WP_Filesystem_Direct` outside `LocalDisk`, and `wp_json_file_decode()` outside `SchemaFile` are refused.
 
 **Why.** The audit asked for one helper per pair, with a check that holds it. jscpd no longer finds these copies at 70 tokens, so the disallowed-calls rules are the check: they name the one place in the message they fail with.
+
+### D-1829 · #177, a card photo moved as the pictures load, did not reproduce in 70 runs: no change, the evidence on the issue · 2026-12-03
+
+**Context.** L1-7 in M17's release audit: find the cause of #177 or record the evidence. Since 1 Dec, "moves nothing as the pictures load" failed twice in CI:
+
+- run 47043805092, the coverage map's desktop part, with a shift of 0.00068;
+- fr-ca, one shard, with 0.00021.
+
+Each time the one source was a card photo at the viewport's bottom edge. It moved 75 px (y 586 to 661) and 30 px down, with its 80 px box unchanged.
+
+**Evidence.** The photo spans the card's rows 1 to 4, centred, so a 75 px move with nothing else in view moving means its card grew about 150 px below the fold. That fits a sibling card in the same row growing and stretching the row. None of these reproduced it on lane 3 at 0cebad7c, and all 70 runs passed:
+
+- 10 runs as it stands;
+- 15 with the CPU slowed sixfold;
+- 15 on chromium-desktop and 15 on fr-ca, built with source maps and `CBUILD_COVERAGE_MAP=1`, as the job that failed was.
+
+Two causes are ruled out:
+
+- **A late web font.** Twenty Twenty-Five's Manrope is asked for at the first layout and holds the page's load, so it can't land between the ready mark and the pictures.
+- **A photo hidden on an error.** No script does that; `hidden` binds only `hasImage`.
+
+**Decision.** No code or test changes, and the test still asks for no shift at all. The issue stays open, and the evidence is on it. Both failures came deep in a shard (test 393), so the next try runs the shard in order rather than the test alone. It should add each card's height before and after the pictures arrive to the failure message.
