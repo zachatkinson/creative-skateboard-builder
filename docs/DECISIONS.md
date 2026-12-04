@@ -3864,7 +3864,7 @@ Spec, Data model: `_cbuild_picture`, "the slots' layer order, and any anchor the
 
 **Tests.** `ComposedPicturesTest`: `test_a_pages_asks_take_at_most_their_share_of_the_queue_and_the_cart_keeps_the_rest`, `test_a_job_with_something_to_draw_holds_the_folder_to_its_cap_before_drawing`, `test_a_picture_that_cannot_be_drawn_is_logged_hourly_with_the_kit_and_the_reason`, `test_a_ready_review_offering_its_link_asks_for_its_picture_once_and_nothing_else_does`. `ShareCardTest`: `test_the_reviews_answer_asks_for_the_picture_so_a_shared_links_first_unfurl_can_be_it`, `test_until_the_picture_is_made_the_decks_photo_stands_in_before_its_layer`. `PictureFilesTest` asserts each reason. **Red runs:** "Undefined constant ...ComposedPictures::PAGE_MOST"; "Call to undefined method ...ComposedPictures::offered()"; the cap and the log, "Failed asserting that two arrays are identical." (`ComposedPicturesTest.php:208`, `:216`); the route, "the review offers the link, and asks for its picture / Failed asserting that actual size 0 matches expected size 1."; the photo, "Failed asserting that two arrays are identical." (`ShareCardTest.php:209`). **Deliberate breaks:** each fix taken out alone fails its own test at the same line.
 
-**Status:** Accepted.
+**Status:** Accepted; superseded in part by D-1777 (1.7.0): a job prunes first only when the folder's count is at its cap, and the 30-day expiry is the daily prune's.
 
 ### D-206 · The phone bar's contents sit at its foot · 2026-11-16
 
