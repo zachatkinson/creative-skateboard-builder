@@ -54,7 +54,7 @@ final class SizesField {
 		$listed  = array();
 		$sent    = array();
 		foreach ( $rows as $number => $row ) {
-			if ( '' === $row['size'] . $row['source'] . $row['read_on'] . implode( '', $row['specs'] ) ) {
+			if ( '' === implode( '', array( $row['size'], $row['source'], $row['read_on'], ...$row['specs'] ) ) ) {
 				continue;
 			}
 			$values = array(
@@ -64,14 +64,14 @@ final class SizesField {
 			);
 			foreach ( $row['specs'] as $key => $value ) {
 				$values[ $key ] = $value;
-				if ( ! in_array( $key, $shown, true ) ) {
-					$carried[ $key ] = true;
+				if ( ! in_array( $key, $shown, true ) && ! in_array( $key, $carried, true ) ) {
+					$carried[] = $key;
 				}
 			}
 			$listed[]            = $values;
 			$sent[ $number + 1 ] = count( $listed );
 		}
-		foreach ( array_keys( $carried ) as $key ) {
+		foreach ( $carried as $key ) {
 			$columns[] = Field::of( $key, '[specs][' . $key . ']', $key, 'text' );
 		}
 
@@ -94,7 +94,7 @@ final class SizesField {
 				),
 				wc_get_price_decimal_separator()
 			)
-			->carries( array_keys( $carried ) )
+			->carries( $carried )
 			->drawnBy( self::table() )
 			->listed( $listed );
 		return array(
