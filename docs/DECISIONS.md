@@ -649,6 +649,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1614 · Field keeps 1.6.0's list calls and signature, and its new calls go on classes of their own](#d-1614--field-keeps-160s-list-calls-and-signature-and-its-new-calls-go-on-classes-of-their-own--2026-12-03)
 - [D-1950 · The previous release is 1.7.0, and its container's lists in src/Wiring/ are kept beside it · 2026-12-04](#d-1950--the-previous-release-is-170-and-its-containers-lists-in-srcwiring-are-kept-beside-it--2026-12-04)
 - [D-1955 · 1.8.0 drops the specs index's source columns with schema_5, the contract half of D-1344 · 2026-12-04](#d-1955--180-drops-the-specs-indexs-source-columns-with-schema_5-the-contract-half-of-d-1344--2026-12-04)
+- [D-1956 · 1.8.0 removes what 1.7.0 kept only for 1.6.0's code, one commit a decision · 2026-12-04](#d-1956--180-removes-what-170-kept-only-for-160s-code-one-commit-a-decision--2026-12-04)
 
 ### Tooling, CI and tests
 
@@ -17040,5 +17041,15 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 - **`npm run upgrade`** from the published 1.7.0 now holds the table to `part_id,spec,number,text,indexed_at` after the update, with its rows.
 
 **Tests.** Red: `MigrationTest::test_a_site_on_1_7_0_loses_the_spec_index_source_columns_and_keeps_its_rows`, "a new site never has them", the columns still there. Green: 1.7.0's table with rows 1.6.0 and 1.7.0 wrote, a write while the migration waits, the drop with no database error, a 1.7.0 runner's write after, every row read back, and a second run. It replaces 1.7.0's case for the expand half. `SpecIndexRepositoryTest` holds the table to no source column. `MigrationRegistryTest`, `ContainerTest` and `ActivationTest` list `schema_5`.
+
+**Status:** Accepted.
+
+### D-1956 · 1.8.0 removes what 1.7.0 kept only for 1.6.0's code, one commit a decision · 2026-12-04
+
+**Context.** Milestone 17 began several expand-and-contract changes and kept, in 1.7.0, what 1.6.0's code still reached in a request begun before the update replaced the files (D-208, D-1351, D-1352, D-1610). The previous release is now 1.7.0 (W0-1, D-1950), so that code is no longer updated from, and `docs/reviews/M17.md`, For M18, lists the contract halves. Plan item L3-8.
+
+**Decision.** Each removal goes in its own commit, with `PreviousReachesTest`, `PreviousMembersTest` and `PreviousContainerTest` green against 1.7.0's fixtures, so nothing 1.7.0's own code reaches goes. `tests/Unit/ContractedTest.php` holds each one gone.
+
+- **C-64 (D-1581).** `Port\Kits::decimals()` and `Adapter\WooKits::decimals()` go, with the fake's and `WooKitsTest`'s case. `Service\ShopDecimals::of()` gives the decimals; 1.7.0's code never called the kits port's.
 
 **Status:** Accepted.
