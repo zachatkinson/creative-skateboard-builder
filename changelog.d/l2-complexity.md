@@ -1,3 +1,0 @@
-### Changed
-
-- For developers: the admin's, the cart's and the order's functions read in named steps, each at a cognitive complexity of 15 or less, with nothing they do changed (D-1475): the order's reading (`OrderReading`), a kept import's state (`ImportState::fromArray()`), the shipping rates, the assembly tickets' page, an order put back in the cart, the workshop's ticket steps and view, a kit line's meta, the settings' save, the Build tab's slots and presets, the Layer image field, the admin kit's form, the Part specs panel, the presets document, a build's check and attach, a spec chart's form and a part's figures.

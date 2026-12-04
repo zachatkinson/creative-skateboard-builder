@@ -137,7 +137,12 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 * Once a customer's personal data is erased, Undo on My builds can no longer bring back a build they deleted before.
 * Lead time is now called Assembly time on the Build tab and in Settings.
 * The phone bar no longer holds a hidden photo of the deck with a link to the picture, since the board stays in view at every width.
-* Fixes from the 1.6.0 audit, listed in CHANGELOG.md.
+* Sign in to save this build goes to the shop's My account page and comes back to the same build.
+* A problem with a build names the part and says what to do next.
+* The kit product type is called Builder kit, and the guided start offers Suggested builds.
+* When a brand or an attribute changes, the builder keeps its parts and refreshes them in the background rather than reading them all again on the next visit.
+* Site Health checks the composed pictures in the background, and the import, the renditions update and Site Health each load the shop's parts once.
+* Fixes from the 1.6.0 audit and the 1.7.0 release audit, listed in CHANGELOG.md.
 
 = 1.6.0 =
 * See it at real size: on an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size in Quick Look, with an Add to cart banner where the build is ready. On Android it places the board on the floor through WebXR, and on a computer it shows a QR code that opens the build on a phone. A kit's Build tab can turn it off.
