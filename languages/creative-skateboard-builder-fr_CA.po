@@ -6388,6 +6388,30 @@ msgstr "Faites glisser ou utilisez les flèches pour tourner la planche, et + et
 msgid "Swipe sideways to turn the board, and pinch to zoom."
 msgstr "Balayez de côté pour tourner la planche, et pincez pour zoomer."
 
+#: templates/builder/three.php
+msgid "Drag or use the arrow keys to turn the board, + and − to zoom, and hold Shift while you do either to move it."
+msgstr "Faites glisser ou utilisez les flèches pour tourner la planche, + et − pour zoomer, et maintenez Maj en faisant l’un ou l’autre pour la déplacer."
+
+#: templates/builder/three.php
+msgid "Swipe sideways to turn the board, pinch to zoom, and drag with two fingers to move it."
+msgstr "Balayez de côté pour tourner la planche, pincez pour zoomer, et faites glisser deux doigts pour la déplacer."
+
+#: templates/builder/three.php
+msgid "Drag or use the arrow keys to turn the board, and hold Shift while you do either to move it."
+msgstr "Faites glisser ou utilisez les flèches pour tourner la planche, et maintenez Maj en faisant l’un ou l’autre pour la déplacer."
+
+#: templates/builder/three.php
+msgid "Swipe sideways to turn the board, and drag with two fingers to move it."
+msgstr "Balayez de côté pour tourner la planche, et faites glisser deux doigts pour la déplacer."
+
+#: templates/builder/three.php
+msgid "Drag or use the arrow keys to turn the board."
+msgstr "Faites glisser ou utilisez les flèches pour tourner la planche."
+
+#: templates/builder/three.php
+msgid "Swipe sideways to turn the board."
+msgstr "Balayez de côté pour tourner la planche."
+
 #: templates/builder/three.php:43
 msgid "Views of the board"
 msgstr "Vues de la planche"
@@ -6448,6 +6472,10 @@ msgstr "Figures"
 #: templates/builder/three.php:69
 msgid "Turn and zoom"
 msgstr "Tourner et zoomer"
+
+#: templates/builder/three.php
+msgid "Turn the board"
+msgstr "Tourner la planche"
 
 #: templates/builder/three.php:72
 msgid "Zoom in"
