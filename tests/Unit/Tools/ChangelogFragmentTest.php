@@ -32,8 +32,15 @@ final class ChangelogFragmentTest extends TestCase {
 	}
 
 	public function test_every_committed_fragment_reads(): void {
+		// None is committed between a release's assembly and the next milestone's first fragment, so the test holds the
+		// list of fragments that do not read, which is empty either way.
+		$unread = array();
 		foreach ( glob( dirname( __DIR__, 3 ) . '/changelog.d/*.md' ) ?: array() as $file ) {
-			self::assertIsArray( cbuild_changelog_fragment( (string) file_get_contents( $file ) ), basename( $file ) );
+			$read = cbuild_changelog_fragment( (string) file_get_contents( $file ) );
+			if ( ! is_array( $read ) ) {
+				$unread[ basename( $file ) ] = $read;
+			}
 		}
+		self::assertSame( array(), $unread );
 	}
 }
