@@ -20,36 +20,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 final readonly class KitLayout {
 
 	/**
-	 * The stage's sides on a desktop, the default first.
-	 *
-	 * @api 1.6.0's classes read it (members.json); this release reads `StageSide` (S1-12, D-1632).
-	 */
-	public const array SIDES = array( StageSide::Left->value, StageSide::Right->value );
-
-	/**
-	 * The board's sizes on a desktop, the default first: large takes 60 % of the width, balanced 50 %.
-	 *
-	 * @api 1.6.0's classes read it (members.json); this release reads `BoardSize` (S1-12, D-1632).
-	 */
-	public const array SIZES = array( BoardSize::Large->value, BoardSize::Balanced->value );
-
-	/**
-	 * The searches, the default first: Creative Search where it is active and the builder's own otherwise, or the
-	 * builder's own always.
-	 *
-	 * @api 1.6.0's classes read it (members.json); this release reads `ShelfSearch` (S1-12, D-1632).
-	 */
-	public const array SEARCHES = array( ShelfSearch::CreativeSearch->value, ShelfSearch::Own->value );
-
-	/**
-	 * The motion, the default first (milestone 11, D-256): playful moves the board's parts, and subtle fades them for
-	 * every shopper, as reduced motion does.
-	 *
-	 * @api 1.6.0's classes read it (members.json); this release reads `Motion` (S1-12, D-1632).
-	 */
-	public const array MOTIONS = array( Motion::Playful->value, Motion::Subtle->value );
-
-	/**
 	 * Constructor.
 	 *
 	 * @param string $stageSide   One of SIDES.

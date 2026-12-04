@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Look;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder;
@@ -71,7 +70,7 @@ final class Shelf {
 	 * @since 1.0.0
 	 *
 	 * @param SizePicker $sizes Picks a look's size where the build decides it.
-	 * @param string     $order The shop's Recommended order, one of `BuildTerms::ORDERS` (1.5.0, D-661); anything else
+	 * @param string     $order The shop's Recommended order, one of `RecommendedOrder`'s values (1.5.0, D-661); anything else
 	 *                          is best-selling first.
 	 */
 	public function __construct( private SizePicker $sizes, private string $order ) {}

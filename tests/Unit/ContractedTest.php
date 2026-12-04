@@ -48,4 +48,11 @@ final class ContractedTest extends TestCase {
 		}
 		self::assertSame( array(), $optional );
 	}
+
+	// S1-12 (D-1632): the domain's sets of choices are its backed enums; the string arrays kept beside them go.
+	public function test_the_choices_are_their_enums_alone(): void {
+		foreach ( array( 'Domain\\Look\\ShelfAsk::SORTS', 'Domain\\Kit\\KitSettings::OPENS', 'Domain\\Kit\\KitLayout::SIDES', 'Domain\\Kit\\KitLayout::SIZES', 'Domain\\Kit\\KitLayout::SEARCHES', 'Domain\\Kit\\KitLayout::MOTIONS', 'Domain\\Kit\\BuildTerms::ORDERS' ) as $gone ) {
+			self::assertFalse( defined( 'CreativeBranding\\SkateboardBuilder\\' . $gone ), $gone );
+		}
+	}
 }

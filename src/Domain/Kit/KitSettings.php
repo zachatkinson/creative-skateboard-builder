@@ -38,15 +38,6 @@ final readonly class KitSettings {
 	private const int TYPED = Assembly::MAX_LEAD_TIME;
 
 	/**
-	 * Where the 3D view may open (1.5.0, `view_3d_opens`, the options audit's T2, D-660): on the build, three-quarters
-	 * from its step's side, as before; on the graphic, close; or on the top. The first is the default.
-	 *
-	 * @since 1.5.0
-	 * @api 1.6.0's classes read it (members.json); this release reads `ViewOpens` (S1-12, D-1632).
-	 */
-	public const array OPENS = array( ViewOpens::Build->value, ViewOpens::Graphic->value, ViewOpens::Top->value );
-
-	/**
 	 * The most characters a slot's question may have, as many as its label (`slot_questions`, D-652).
 	 *
 	 * @since 1.5.0

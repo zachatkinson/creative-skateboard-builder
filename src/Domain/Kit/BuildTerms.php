@@ -59,16 +59,6 @@ final readonly class BuildTerms {
 	public const string ON_PARTS = 'parts';
 
 	/**
-	 * The step's Recommended order (the options audit's B1, D-661): best-selling first, the shop's star then the sales
-	 * count, as before 1.5.0; or the shop's own order, the menu order the Products screen's Sorting sets. The first is
-	 * the default.
-	 *
-	 * @since 1.5.0
-	 * @api 1.6.0's classes read it (members.json); this release reads `RecommendedOrder` (S1-12, D-1632).
-	 */
-	public const array ORDERS = array( RecommendedOrder::BestSelling->value, RecommendedOrder::MenuOrder->value );
-
-	/**
 	 * How many times a minute one address may ask the state route: the default, and the least and the most a shop
 	 * may set.
 	 *
