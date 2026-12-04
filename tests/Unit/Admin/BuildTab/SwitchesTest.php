@@ -85,7 +85,7 @@ final class SwitchesTest extends TestCase {
 				'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.',
 				'On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone.',
 				'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.',
-				'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.',
+				'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens, and the QR code opens the builder.',
 			),
 			array_map( static fn( string $key ): mixed => $fields[ $key ]['description'], array( 'guide', 'picks', 'ratings', 'tricks', 'ar', 'save_build', 'build_link' ) )
 		);
