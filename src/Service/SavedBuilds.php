@@ -92,10 +92,9 @@ final class SavedBuilds {
 	 * @param Clock           $clock  When.
 	 * @param Logger          $logger Where a write the table refuses is said.
 	 * @param Money|null      $money  The currency prices are shown in, for the prices a build keeps (from 1.0.0).
-	 * @param Kits|null       $kits   @since 1.7.0. Whether a visitor may see the kit. Null only where it is built
-	 *                                with 1.6.0's arguments, which saves a build of any kit, as 1.6.0 did (D-1352).
+	 * @param Kits            $kits   @since 1.7.0. Whether a visitor may see the kit. Required from 1.8.0 (D-1956).
 	 */
-	public function __construct( private SavedBuildStore $store, private BuildState $builds, private Uuids $uuids, private Clock $clock, private Logger $logger, private ?Money $money = null, private ?Kits $kits = null ) {}
+	public function __construct( private SavedBuildStore $store, private BuildState $builds, private Uuids $uuids, private Clock $clock, private Logger $logger, private ?Money $money, private Kits $kits ) {}
 
 	/**
 	 * Keep a build for a customer. With the UUID of a build of theirs, that build is saved again, its name kept where
@@ -119,7 +118,7 @@ final class SavedBuilds {
 			return self::said( self::SIGNED_OUT );
 		}
 		// A kit no visitor may see is absent here as everywhere (D-112), and its build is not ready (S7-1, D-1104).
-		if ( null !== $this->kits && ! $this->kits->isPublic( $kit ) ) {
+		if ( ! $this->kits->isPublic( $kit ) ) {
 			return self::said( self::NOT_READY );
 		}
 		$state = $this->counted( $kit, $picks, $assembly );

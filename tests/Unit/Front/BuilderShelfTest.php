@@ -240,7 +240,7 @@ final class BuilderShelfTest extends TestCase {
 	// build. Nothing is stored on the device (D-242)."
 	public function test_a_signed_in_customers_width_comes_from_their_most_recent_saved_build(): void {
 		$store = new InMemorySavedBuilds();
-		$saved = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger() );
+		$saved = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), null, $this->kits );
 		$at    = static fn( string $when ): DateTimeImmutable => new DateTimeImmutable( $when, new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'a', 7, self::KIT, array( SlotKey::DECK => 103 ), true, 'Old', $at( '2026-11-01' ), $at( '2026-11-01' ) ) );
 		$store->put( new SavedBuild( 'b', 7, self::KIT, array( SlotKey::DECK => 102 ), true, 'New', $at( '2026-11-02' ), $at( '2026-11-10' ) ) );
@@ -268,7 +268,7 @@ final class BuilderShelfTest extends TestCase {
 	// would make the address again without them.
 	public function test_no_width_remembered_leaves_the_address_as_it_was(): void {
 		$state = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$saved = new SavedBuilds( new InMemorySavedBuilds(), $state, new CountingUuids(), new FakeClock(), new FakeLogger() );
+		$saved = new SavedBuilds( new InMemorySavedBuilds(), $state, new CountingUuids(), new FakeClock(), new FakeLogger(), null, $this->kits );
 		$given = ( new Builder( $state, new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ), new BuilderView() ) )
 			->withSaved( new RememberedWidth( $saved, $this->kits ), $saved );
 		$link  = BuildLink::read( array( '_guide' => array( 'shoe' => '2' ) ) );
@@ -279,7 +279,7 @@ final class BuilderShelfTest extends TestCase {
 	public function test_a_builder_given_the_saved_builds_leaves_the_one_it_came_from_as_it_was(): void {
 		$store = new InMemorySavedBuilds();
 		$state = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$saved = new SavedBuilds( $store, $state, new CountingUuids(), new FakeClock(), new FakeLogger() );
+		$saved = new SavedBuilds( $store, $state, new CountingUuids(), new FakeClock(), new FakeLogger(), null, $this->kits );
 		$at    = new DateTimeImmutable( '2026-11-02', new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'b', 7, self::KIT, array( SlotKey::DECK => 102 ), true, 'Mine', $at, $at ) );
 		$plain = new Builder( $state, new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ), new BuilderView() );
@@ -300,7 +300,7 @@ final class BuilderShelfTest extends TestCase {
 	public function test_a_saved_build_that_changed_opens_on_what_changed_before_its_review(): void {
 		$store  = new InMemorySavedBuilds();
 		$money  = new FakeMoney();
-		$saved  = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), $money );
+		$saved  = new SavedBuilds( $store, new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), $money, $this->kits );
 		$picks  = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302, SlotKey::BEARINGS => 501, SlotKey::HARDWARE => 601, SlotKey::GRIP => 701 );
 		$at     = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
 		$prices = new SavedPrices( 'CAD', array( SlotKey::TRUCKS => 5000 ), 30000 );

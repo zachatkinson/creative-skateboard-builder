@@ -74,7 +74,7 @@ final class SpecImportTest extends TestCase {
 		$this->queue  = new FakeQueue();
 		$this->clock  = new FakeClock();
 		$this->logger = new FakeLogger();
-		$this->import = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger );
+		$this->import = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
 		$this->chart  = $this->tables->create(
 			'Independent',
 			SpecTable::read(
@@ -869,7 +869,7 @@ final class SpecImportTest extends TestCase {
 	/**
 	 * The import with the `layer_image` column read: part 7 a product with image 11 its own, 9 a variation with 12.
 	 *
-	 * @param bool $together Whether it is built as 1.7.0's container builds it, with `LayerNeeds`, or as 1.6.0's does.
+	 * @param bool $together Whether `withLayers()` is given `NamedLayers`, as this release's container gives it.
 	 * @return array{0: SpecImport, 1: InMemoryPartLayers, 2: InMemoryLayerImages, 3: InMemoryKits}
 	 */
 	private function layered( bool $together = true ): array {
@@ -910,7 +910,7 @@ final class SpecImportTest extends TestCase {
 		);
 		$indexer       = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source );
 		$check         = new LayerCheck( $images, $indexer, $kits );
-		$needs         = $together ? new LayerNeeds( $indexer, $kits ) : null;
+		$needs         = new LayerNeeds( $indexer, $kits );
 		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, $needs ) )->withLayers( $check, $layers, $together ? $layers : null );
 		return array( $this->import, $layers, $images, $kits );
 	}
@@ -930,9 +930,9 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( 1, $kits->read, 'the kits once for the page' );
 	}
 
-	// D-1352: an import built with 1.6.0's arguments, without LayerNeeds and NamedLayers, asks LayerCheck a part at a
-	// time and the layers a name at a time, as 1.6.0's did, and plans the same page.
-	public function test_an_import_built_as_the_previous_release_builds_it_asks_each_part_and_plans_the_same(): void {
+	// D-1352: given no NamedLayers, as `withLayers()` still allows to 1.9.0 (D-1956), the import asks the layers a name
+	// at a time and plans the same page. `LayerNeeds` is required from 1.8.0, so the kits are read once either way.
+	public function test_an_import_given_no_named_layers_asks_each_name_alone_and_plans_the_same(): void {
 		[ $import, $layers, , $kits ] = $this->layered();
 		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
 		$layers->own[8]  = 0;
@@ -949,7 +949,7 @@ final class SpecImportTest extends TestCase {
 		$kits->read = 0;
 		self::assertSame( $together, $this->plan(), 'the same plan' );
 		self::assertSame( array(), $layers->lookedUp, 'without NamedLayers, each name is asked alone' );
-		self::assertSame( 4, $kits->read, 'without it: the kits for each new image\'s part, once for its size and again for its cut-out' );
+		self::assertSame( 1, $kits->read, 'the kits once for the page, with LayerNeeds' );
 	}
 
 	// Cowork's 1.0.0 request (D-287): the column takes an attachment's ID or an image's file name, and the change
@@ -1135,7 +1135,7 @@ final class SpecImportTest extends TestCase {
 		$read  = ( new \ReflectionProperty( ImportPlan::class, 'column' ) )->getValue( $plan );
 		$check = ( new \ReflectionProperty( LayerColumn::class, 'check' ) )->getValue( $read );
 		self::assertInstanceOf( LayerCheck::class, $check );
-		$plain = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger );
+		$plain = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
 		self::assertNotSame( $plain, $plain->withLayers( $check, $layers ) );
 		self::assertNull( ( new \ReflectionProperty( SpecImport::class, 'layers' ) )->getValue( $plain ), 'the import it was called on reads no layer images' );
 	}

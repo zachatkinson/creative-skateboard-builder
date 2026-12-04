@@ -120,17 +120,15 @@ final class SavedBuildHooks implements Hookable {
 	 *
 	 * @since 0.8.0
 	 *
-	 * @param Closure(): SavedBuilds         $saved The customer's builds, built when a form is sent.
-	 * @param Closure(): MyBuildsView        $view  My builds' rows, built when the page is shown.
-	 * @param Clock                          $clock The time, for how long Undo is offered (`UndoStore`).
-	 * @param (Closure(): ErasedBuilds)|null $erased @since 1.7.0. Whether a customer's builds were erased since a
-	 *                                              Delete, for Undo. Null only while a 1.6.0 container builds it,
-	 *                                              which offers no Undo, as 1.6.0 did not (D-1352).
-	 * @param (Closure(): StartAddress)|null $start  @since 1.7.0. Where My builds with nothing saved links. Null only
-	 *                                              while a 1.6.0 container builds it, which links nowhere, as 1.6.0
-	 *                                              (D-1352).
+	 * @param Closure(): SavedBuilds  $saved The customer's builds, built when a form is sent.
+	 * @param Closure(): MyBuildsView $view  My builds' rows, built when the page is shown.
+	 * @param Clock                   $clock The time, for how long Undo is offered (`UndoStore`).
+	 * @param Closure(): ErasedBuilds $erased @since 1.7.0. Whether a customer's builds were erased since a
+	 *                                       Delete, for Undo. Required from 1.8.0 (D-1956).
+	 * @param Closure(): StartAddress $start  @since 1.7.0. Where My builds with nothing saved links. Required
+	 *                                       from 1.8.0 (D-1956).
 	 */
-	public function __construct( private Closure $saved, private Closure $view, private Clock $clock, private ?Closure $erased = null, private ?Closure $start = null ) {}
+	public function __construct( private Closure $saved, private Closure $view, private Clock $clock, private Closure $erased, private Closure $start ) {}
 
 	/**
 	 * Builds My builds' compare when it is asked; none in a copy an earlier release's container built (D-208).
@@ -326,8 +324,7 @@ final class SavedBuildHooks implements Hookable {
 	 * What keeps a build just deleted for Undo, or null where this copy has no session to keep it in.
 	 */
 	private function undo(): ?UndoStore {
-		$erased = $this->erased;
-		return null === $this->session || null === $erased ? null : new UndoStore( ( $this->session )(), $this->clock, $erased );
+		return null === $this->session ? null : new UndoStore( ( $this->session )(), $this->clock, $this->erased );
 	}
 
 	/**

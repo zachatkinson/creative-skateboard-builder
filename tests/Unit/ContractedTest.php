@@ -86,4 +86,19 @@ final class ContractedTest extends TestCase {
 		}
 		self::assertStringNotContainsString( 'count( $rows ) > 1', (string) file_get_contents( $root . 'account/my-builds.php' ), '1.7.0 counts the rows' );
 	}
+
+	// D-1352: each constructor parameter 1.7.0 added as an optional `null` so a 1.6.0 construction still fitted is
+	// required now; 1.7.0's code passes each one (constructions.json) or its container autowires it.
+	public function test_the_parameters_added_optional_for_1_6_0s_constructions_are_required(): void {
+		$root     = 'CreativeBranding\\SkateboardBuilder\\';
+		$optional = array();
+		foreach ( array( 'Privacy\\PrivacyHooks' => array( 'erased' ), 'Front\\SavedBuildHooks' => array( 'erased', 'start' ), 'Service\\SavedBuilds' => array( 'kits' ), 'Install\\Migrations\\RenditionsMigration' => array( 'batches' ), 'Install\\Migrations\\UnsizedRenditionsMigration' => array( 'batches' ), 'Service\\SpecImport' => array( 'needs' ) ) as $class => $names ) {
+			foreach ( ( new \ReflectionMethod( $root . $class, '__construct' ) )->getParameters() as $parameter ) {
+				if ( in_array( $parameter->getName(), $names, true ) && ( $parameter->isOptional() || $parameter->allowsNull() ) ) {
+					$optional[] = $class . ' $' . $parameter->getName();
+				}
+			}
+		}
+		self::assertSame( array(), $optional );
+	}
 }
