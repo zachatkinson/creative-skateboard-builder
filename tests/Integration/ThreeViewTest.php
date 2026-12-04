@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
@@ -277,6 +278,110 @@ final class ThreeViewTest extends IntegrationTestCase {
 		self::assertStringContainsString( '>View in 3D</button>', $off );
 		self::assertStringNotContainsString( 'cbuild-3d__tricks', $off );
 		self::assertStringNotContainsString( 'actions.trick', $off );
+	}
+
+	/**
+	 * The hint's wordings, the keys' and a phone's, by whether the view zooms and pans (L1-7, D-1859).
+	 */
+	private const array HINTS = array(
+		'zoom pan' => array(
+			'Drag or use the arrow keys to turn the board, + and − to zoom, and hold Shift while you do either to move it.',
+			'Swipe sideways to turn the board, pinch to zoom, and drag with two fingers to move it.',
+		),
+		'zoom'     => array(
+			'Drag or use the arrow keys to turn the board, and + and − to zoom.',
+			'Swipe sideways to turn the board, and pinch to zoom.',
+		),
+		'pan'      => array(
+			'Drag or use the arrow keys to turn the board, and hold Shift while you do either to move it.',
+			'Swipe sideways to turn the board, and drag with two fingers to move it.',
+		),
+		''         => array(
+			'Drag or use the arrow keys to turn the board.',
+			'Swipe sideways to turn the board.',
+		),
+	);
+
+	/**
+	 * What the rendered view offers: each group's button values, the moves' group's name and the hint's two wordings.
+	 *
+	 * @param string $html The template's output.
+	 * @return array{places: list<string>, tricks: list<string>, moves: list<string>, named: string, hint: list<string>}
+	 */
+	private static function offered( string $html ): array {
+		$values = static function ( string $group ) use ( $html ): array {
+			if ( 1 !== preg_match( '~<div class="cbuild-3d__' . $group . '"[^>]*>(.*?)</div>~s', $html, $found ) ) {
+				return array();
+			}
+			preg_match_all( '~<button [^>]*value="([^"]+)"~', $found[1], $buttons );
+			return $buttons[1];
+		};
+		self::assertSame( 1, preg_match( '~<div class="cbuild-3d__moves" role="group" aria-label="([^"]+)">~', $html, $named ) );
+		self::assertSame( 1, preg_match( '~<p class="cbuild-3d__keys" id="cbuild-3d-keys"><span class="cbuild-3d__keys-fine">([^<]+)</span><span class="cbuild-3d__keys-touch">([^<]+)</span></p>~', $html, $hint ) );
+		return array(
+			'places' => $values( 'places' ),
+			'tricks' => $values( 'tricks' ),
+			'moves'  => $values( 'moves' ),
+			'named'  => $named[1],
+			'hint'   => array( $hint[1], $hint[2] ),
+		);
+	}
+
+	/**
+	 * L1-7 (D-1951, D-1859): each of the 3D view's controls a kit turns off is left out of the markup, one at a time,
+	 * and the hint names only the moves left on. Turning and Reset view are always there.
+	 */
+	public function test_each_control_the_kit_turns_off_is_left_out_and_the_hint_names_only_those_left_on(): void {
+		$tricks = array( 'ollie', 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' );
+		$views  = array( 'top', 'under', 'side', 'graphic' );
+		$all    = array(
+			'places' => array_merge( array( 'reset' ), $views ),
+			'tricks' => $tricks,
+			'moves'  => array( 'left', 'right', 'in', 'out' ),
+			'named'  => 'Turn and zoom',
+			'hint'   => self::HINTS['zoom pan'],
+		);
+		$cases  = array( 'every control on' => array( array(), $all ) );
+		foreach ( ViewControls::TRICKS as $value => $key ) {
+			$cases[ $key . ' off' ] = array( array( $key => false ), array_replace( $all, array( 'tricks' => array_values( array_diff( $tricks, array( $value ) ) ) ) ) );
+		}
+		foreach ( ViewControls::VIEWS as $value => $key ) {
+			$cases[ $key . ' off' ] = array( array( $key => false ), array_replace( $all, array( 'places' => array_values( array_diff( $all['places'], array( $value ) ) ) ) ) );
+		}
+		$cases['view_zoom off'] = array(
+			array( ViewControls::ZOOM => false ),
+			array_replace(
+				$all,
+				array(
+					'moves' => array( 'left', 'right' ),
+					'named' => 'Turn the board',
+					'hint'  => self::HINTS['pan'],
+				)
+			),
+		);
+		$cases['view_pan off']  = array( array( ViewControls::PAN => false ), array_replace( $all, array( 'hint' => self::HINTS['zoom'] ) ) );
+		$cases['both off']      = array(
+			array(
+				ViewControls::ZOOM => false,
+				ViewControls::PAN  => false,
+			),
+			array_replace(
+				$all,
+				array(
+					'moves' => array( 'left', 'right' ),
+					'named' => 'Turn the board',
+					'hint'  => self::HINTS[''],
+				)
+			),
+		);
+		foreach ( $cases as $case => [ $off, $expected ] ) {
+			$html = self::rendered( $this->view( array( 'view_3d' => true ) + $off ) );
+			self::assertSame( $expected, self::offered( $html ), $case );
+			// Turning and Reset view are no switches.
+			self::assertStringContainsString( '>Reset view</button>', $html, $case );
+			self::assertStringContainsString( '>Turn left</button>', $html, $case );
+			self::assertStringContainsString( '>Turn right</button>', $html, $case );
+		}
 	}
 
 	/**

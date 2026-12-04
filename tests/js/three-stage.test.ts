@@ -788,6 +788,138 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( drawn );
 	} );
 
+	// L1-7 (D-1951, D-1859): the kit's zoom and pan. A view that names neither zooms and doesn't pan, as 1.7.0's did.
+	describe( 'the kit’s zoom and pan', () => {
+		const keyed = ( moves?: Needs[ 'moves' ] ) => {
+			const opened = open( moves ? { moves } : {} );
+			opened.shown.show( scene(), false );
+			frame();
+			const canvas = opened.renderer.domElement;
+			// The controls measure a pan's pixels by the canvas's height, which a page lays out and a test gives.
+			Object.defineProperty( canvas, 'clientHeight', {
+				value: 600,
+				configurable: true,
+			} );
+			canvas.tabIndex = 0;
+			document.body.append( canvas );
+			canvas.focus();
+			const keys = ( key: string, more: KeyboardEventInit = {} ) => {
+				const event = new KeyboardEvent( 'keydown', {
+					key,
+					cancelable: true,
+					...more,
+				} );
+				canvas.dispatchEvent( event );
+				frame();
+				return event.defaultPrevented;
+			};
+			const roll = () => {
+				const event = new WheelEvent( 'wheel', {
+					deltaY: 100,
+					cancelable: true,
+				} );
+				canvas.dispatchEvent( event );
+				frame();
+				return event.defaultPrevented;
+			};
+			// The point the camera turns about, and how far the camera is from it.
+			const target = () => opened.shown.probe().camera.slice( 3 );
+			const away = () => {
+				const [ x, y, z, tx, ty, tz ] = opened.shown.probe().camera;
+				return Math.hypot( x! - tx!, y! - ty!, z! - tz! );
+			};
+			return { ...opened, keys, roll, target, away, canvas };
+		};
+		afterEach( () => {
+			document.body.replaceChildren();
+		} );
+
+		it( 'moves the board with Shift and the arrow keys where the kit offers pan', () => {
+			const { keys, target, shown, reduce } = keyed( {
+				zoom: true,
+				pan: true,
+			} );
+			const start = target();
+			expect( keys( 'ArrowLeft', { shiftKey: true } ) ).toBe( true );
+			const left = target();
+			expect( Math.abs( left[ 0 ]! - start[ 0 ]! ) ).toBeGreaterThan( 1 );
+			expect( left[ 1 ] ).toBeCloseTo( start[ 1 ]!, 3 );
+			expect( keys( 'ArrowRight', { shiftKey: true } ) ).toBe( true );
+			expect( target()[ 0 ] ).toBeCloseTo( start[ 0 ]!, 3 );
+			expect( keys( 'ArrowUp', { shiftKey: true } ) ).toBe( true );
+			const up = target();
+			expect( Math.abs( up[ 1 ]! - start[ 1 ]! ) ).toBeGreaterThan( 1 );
+			expect( keys( 'ArrowDown', { shiftKey: true } ) ).toBe( true );
+			expect( target()[ 1 ] ).toBeCloseTo( start[ 1 ]!, 3 );
+			// The board moves the way the arrow points, as a drag carries it: where the board's middle was is then left
+			// of the camera's middle, or above it.
+			const onScreen = () => {
+				const [ x, y, z, tx, ty, tz ] = shown.probe().camera;
+				const at = new Vector3( x, y, z );
+				const ahead = new Vector3( tx, ty, tz ).sub( at ).normalize();
+				const right = ahead.clone().cross( new Vector3( 0, 1, 0 ) );
+				const above = right.clone().cross( ahead );
+				const middle = new Vector3( ...start ).sub( at );
+				return [ middle.dot( right ), middle.dot( above ) ];
+			};
+			keys( 'ArrowLeft', { shiftKey: true } );
+			expect( onScreen()[ 0 ] ).toBeLessThan( -1 );
+			keys( 'ArrowRight', { shiftKey: true } );
+			keys( 'ArrowUp', { shiftKey: true } );
+			expect( onScreen()[ 1 ] ).toBeGreaterThan( 1 );
+			keys( 'ArrowDown', { shiftKey: true } );
+			expect( onScreen()[ 0 ] ).toBeCloseTo( 0, 3 );
+			expect( onScreen()[ 1 ] ).toBeCloseTo( 0, 3 );
+			// Reset view brings the board back to the middle.
+			keys( 'ArrowLeft', { shiftKey: true } );
+			expect( target() ).not.toEqual( start );
+			reduce( true );
+			shown.look( 'reset' );
+			frame();
+			expect( target() ).toEqual( start );
+		} );
+
+		// The controls measure a pixel by the canvas's height: one with none would send the camera to NaN.
+		it( 'moves nothing on a canvas with no height', () => {
+			const { keys, target, canvas } = keyed( { zoom: true, pan: true } );
+			Object.defineProperty( canvas, 'clientHeight', { value: 0 } );
+			const start = target();
+			expect( keys( 'ArrowLeft', { shiftKey: true } ) ).toBe( true );
+			expect( target() ).toEqual( start );
+			expect( target().every( Number.isFinite ) ).toBe( true );
+		} );
+
+		it( 'turns with Shift and the arrow keys where it doesn’t, and never moves the board', () => {
+			for ( const moves of [ undefined, { zoom: true, pan: false } ] ) {
+				const { keys, target, camera } = keyed( moves );
+				const start = target();
+				const from = camera();
+				expect( keys( 'ArrowLeft', { shiftKey: true } ) ).toBe( true );
+				expect( target() ).toEqual( start );
+				expect( camera().distanceTo( from ) ).toBeGreaterThan( 1 );
+				document.body.replaceChildren();
+			}
+		} );
+
+		it( 'zooms by neither the keys nor the wheel where the kit turns zoom off, and the page keeps the wheel', () => {
+			const on = keyed( { zoom: true, pan: false } );
+			const far = on.away();
+			expect( on.keys( '+' ) ).toBe( true );
+			expect( on.away() ).toBeCloseTo( far / KEYS.zoom, 3 );
+			expect( on.roll() ).toBe( true );
+			document.body.replaceChildren();
+			const off = keyed( { zoom: false, pan: true } );
+			const kept = off.away();
+			for ( const key of [ '+', '=', '-', '−' ] ) {
+				expect( off.keys( key ) ).toBe( false );
+			}
+			expect( off.roll(), 'the wheel is the page’s' ).toBe( false );
+			expect( off.away() ).toBeCloseTo( kept, 3 );
+			// The turn still is the view's.
+			expect( off.keys( 'ArrowLeft' ) ).toBe( true );
+		} );
+	} );
+
 	// F49 (D-589): the turn and zoom buttons make the keys' own steps, and none while a trick plays or once closed.
 	it( 'moves a step from the turn and zoom buttons, as the keys do', () => {
 		const { shown, camera, frames } = open();

@@ -810,6 +810,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1856 · #210 is a sighting of #93: the ready mark's own wait, not the test's limit · 2026-12-04](#d-1856--210-is-a-sighting-of-93-the-ready-marks-own-wait-not-the-tests-limit--2026-12-04)
 - [D-1857 · #228's held-answer shifts wait for one design change; the test's failure is load's · 2026-12-04](#d-1857--228s-held-answer-shifts-wait-for-one-design-change-the-tests-failure-is-loads--2026-12-04)
 - [D-1858 · The shopper-side flakes sorted on lane 1: every M17 fix holds alone · 2026-12-04](#d-1858--the-shopper-side-flakes-sorted-on-lane-1-every-m17-fix-holds-alone--2026-12-04)
+- [D-1859 · The 3D view shows only the controls the kit leaves on, and pan moves the board by a drag, two fingers or Shift and the arrows · 2026-12-04](#d-1859--the-3d-view-shows-only-the-controls-the-kit-leaves-on-and-pan-moves-the-board-by-a-drag-two-fingers-or-shift-and-the-arrows--2026-12-04)
 - [D-2000 · Landing wave 1: one port per job for the packs, and the packs' new members off the classes 1.7.0 shipped · 2026-12-04](#d-2000--landing-wave-1-one-port-per-job-for-the-packs-and-the-packs-new-members-off-the-classes-170-shipped--2026-12-04)
 - [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
 
@@ -17276,5 +17277,22 @@ Merging lanes 2 and 3 of milestone 18's wave 1 onto `m18-3d` raised three things
 The first sort labelled #210 and #93 "real", FFFFF: lane 1's site had been left on plain permalinks, so the kit's page at `/product/builder-test-kit/` answered 404. Two `ar.spec.ts` runs of mine had overlapped on the lane, and the plain-permalinks case of one read the other's plain setting as the one to put back. With `/%postname%/` put back, both passed 5 of 5. The whole Vitest suite under `--sequence.shuffle` with seeds 11, 219 and 220 passed 1,495 of 1,495 each time (#219, #220), as did the two files of those issues under seeds 1, 2, 3, 7 and 42.
 
 **Decision.** No code change for these. The M17 fixes hold alone: none fails without load. #210 is #93 (D-1856), and #228's held-answer shifts are D-1857's. Each issue carries this evidence in a comment; none is closed here.
+
+**Status:** Accepted.
+
+### D-1859 · The 3D view shows only the controls the kit leaves on, and pan moves the board by a drag, two fingers or Shift and the arrows · 2026-12-04
+
+**Context.** L1-7 of milestone 18: lane 3's `ViewControls` (D-1951) sends `view.three.controls`, each of the 3D view's controls a switch of the kit's, on by default. The page is to leave out each control that is off, and its hint to name only the moves left on; turning and Reset view are always there. The view had never panned: `world.ts` set `enablePan` false, so the Pan switch, on by default, had nothing to turn on.
+
+**Decision.**
+
+- **The markup, from the server.** `templates/builder/three.php` draws only the view buttons in `controls.views` (Reset view always first), only the tricks in `controls.tricks`, in the server's order, and Zoom in and Zoom out only with `controls.zoom`; the moves' group is then named "Turn the board" in place of "Turn and zoom". Turn left and Turn right are always there. The kit's controls never change on the page, so nothing is bound for the store to change.
+- **The hint, one sentence a case.** Four full sentences for the keys and four for a phone, chosen by zoom and pan, never joined from pieces (`CLAUDE.md`, Strings).
+- **Pan is built,** as the switch promises: OrbitControls' own pan, a right or a Shift drag with a mouse and two fingers on a phone, and Shift with an arrow key from the keyboard, 40 CSS pixels a press. The board goes the way the arrow points, as a drag carries it (the controls' own keys move the camera that way, so the board the other). Reset view and every view button bring it back to the middle, since they set the point the camera turns about. A pan measures its pixels by the canvas's height, so a canvas with none moves nothing, where the controls would put the camera at NaN; and the camera's matrix is brought up to date first, so two presses between frames go the way the camera faces.
+- **Zoom off** sets `enableZoom` false: the wheel is then the page's even with the canvas focused (the controls take no wheel they don't use, `onMouseWheel`), a pinch does nothing, and + and − are left to the page.
+- **A view a cache kept from 1.7.0** has no `controls`: the template draws every control 1.7.0 drew and the view moves as 1.7.0's, zoom and no pan (`needs.ts` `MOVES`).
+- **No pan buttons.** WCAG 2.2's 2.5.7 (Dragging Movements) asks a single-pointer way for what a drag does. Pan is not the only way to any part of the board: the Top, Underside, Side and Graphic close-up buttons, the turns and the zoom buttons each reach it with one press, and Reset view comes back. The keyboard has its own pan (2.1.1). So the view adds no row of four buttons a phone would scroll past. Flagged to Zach as an owner call; a kit that wants none turns Pan off.
+
+**Evidence.** Red: `ThreeViewTest::test_each_control_the_kit_turns_off_is_left_out_and_the_hint_names_only_those_left_on`, "every control on", the hint still "Drag or use the arrow keys to turn the board, and + and − to zoom." (ThreeViewTest.php:379). Red: `three-stage.test.ts` "moves the board with Shift and the arrow keys where the kit offers pan", "expected 0 to be greater than 1" (:840), and "zooms by neither the keys nor the wheel where the kit turns zoom off", "+: expected true to be false" (:882). Deliberate break: the pan's arrows swapped fail "expected 54.64 to be less than -1" (:866).
 
 **Status:** Accepted.

@@ -178,6 +178,8 @@ function drawn(
 			canvas,
 			reduced: () => calm( root ),
 			opens: state.view.three?.opens ?? 'reset',
+			// The kit's zoom and pan (D-1951); a view a cache kept from 1.7.0 has none, and the chunk moves as 1.7.0's.
+			moves: state.view.three?.controls,
 			changed: arChanged,
 			failed: ( why ) =>
 				fell(
