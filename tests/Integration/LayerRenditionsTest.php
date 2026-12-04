@@ -27,6 +27,13 @@ final class LayerRenditionsTest extends IntegrationTestCase {
 
 	private const SIZES = array( array( 105, 407 ), array( 210, 813 ), array( 420, 1626 ) );
 
+	public function set_up(): void {
+		parent::set_up();
+		// Another class's renditions outlive its rollback, as files do, so each case starts from an empty folder
+		// (L3-14's shuffled run, D-1960).
+		self::emptyFolder();
+	}
+
 	public function tear_down(): void {
 		remove_all_filters( 'image_editor_output_format' );
 		StrayEditor::$to = null;
@@ -34,11 +41,14 @@ final class LayerRenditionsTest extends IntegrationTestCase {
 		LooseQualityEditor::$resizeThrows = false;
 		remove_all_filters( 'wp_editor_set_quality' );
 		remove_all_filters( 'wp_image_editors' );
-		$folder = wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER;
-		foreach ( (array) glob( $folder . '/*' ) as $file ) {
+		self::emptyFolder();
+		parent::tear_down();
+	}
+
+	private static function emptyFolder(): void {
+		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) as $file ) {
 			wp_delete_file( (string) $file );
 		}
-		parent::tear_down();
 	}
 
 	private function renditions(): LayerRenditions {
@@ -261,9 +271,6 @@ final class LayerRenditionsTest extends IntegrationTestCase {
 		$this->renditions()->make( $post, self::SIZES );
 		self::assertSame( array(), $this->renditions()->sources( $post, self::SIZES ) );
 		$this->renditions()->make( 0, array() );
-		// None of these three's: another test's renditions may be in the folder, since files outlive a test's rollback
-		// (L3-14's shuffled run, D-1960).
-		$folder = wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/';
-		self::assertSame( array(), array( ...(array) glob( $folder . $image . '-*' ), ...(array) glob( $folder . $post . '-*' ), ...(array) glob( $folder . '0-*' ) ) );
+		self::assertSame( array(), (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) );
 	}
 }
