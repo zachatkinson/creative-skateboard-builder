@@ -164,6 +164,33 @@
 				// digits as the number it is, and one past PHP_INT_MAX as a float, which is over MOST_BUDGET either way.
 				"CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers::amount"
 			]
+		},
+		"CastString": {
+			"ignore": [
+				// Equivalent (D-1675): PHP casts an array key itself; the cast is for static analysis alone.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map"
+			]
+		},
+		"MatchArmRemoval": {
+			"ignore": [
+				// Equivalent (D-1675): RowsTable says only the six keys the other arms read, so the default is never met.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::table"
+			]
+		},
+		"UnwrapArrayMap": {
+			"ignore": [
+				// Equivalent (D-1675): a list's headings and the columns it names are strings before RowsField reads them,
+				// as RowsTable::headed() trims each heading and Rows refuses a column that is not one of its ids.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::table",
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::strings"
+			]
+		},
+		"UnwrapArrayValues": {
+			"ignore": [
+				// Equivalent (D-1675): everything RowsField reads in order, rows and columns, Rows, RowEdits and
+				// RowsTable already hold as lists.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::items"
+			]
 		}
 	},
 	"minMsi": 98,

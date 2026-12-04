@@ -38,7 +38,7 @@ final class RowsField {
 	 */
 	public static function of( Rows $rows, string $name, string $label ): Field {
 		$said  = $rows->toArray();
-		$field = Field::rows( $rows->id, $name, $label, $rows->fields(), is_int( $said['max'] ?? null ) ? $said['max'] : 0 );
+		$field = Field::rows( $rows->id, $name, $label, $rows->fields(), $rows->max() );
 		if ( isset( $said['carried'] ) ) {
 			$field = $field->carries( self::strings( $said['carried'] ) );
 		}
@@ -117,7 +117,7 @@ final class RowsField {
 	 * @return list<string>
 	 */
 	private static function strings( mixed $said ): array {
-		return array_values( array_map( self::str( ... ), self::items( $said ) ) );
+		return array_map( self::str( ... ), self::items( $said ) );
 	}
 
 	/**

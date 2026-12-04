@@ -108,4 +108,23 @@ final class RowsFieldTest extends TestCase {
 		$this->expectException( InvalidArgumentException::class );
 		Field::rows( 'guide', 'g', 'Guide', self::columns(), Field::ROWS_LIMIT + 1 );
 	}
+
+	/**
+	 * The 1.7.0 mutation run on #218: a document read back from storage may hold a figure as a number, so a list's
+	 * field holds each row's number, whole or not, and a range's, as its text, and anything else as nothing; its most
+	 * rows are the list's.
+	 */
+	public function test_a_lists_field_holds_its_numbers_as_their_text_and_nothing_else_but_words(): void {
+		$rows  = Rows::of( 'sizes', self::columns(), 7 )
+			->range( 'span', 'Span', 'from', 'to', 'Ends before it starts.', array( 'both' => 2, 'from' => 1.5, 'to' => 'Up to %s' ) )
+			->listed(
+				array(
+					array( 'size' => 8, 'from' => 8.25, 'to' => true, 'note' => null ),
+				)
+			);
+		$field = RowsField::of( $rows, 'cbuild_rows', 'Sizes' )->toArray();
+		self::assertSame( array( array( 'size' => '8', 'from' => '8.25', 'to' => '', 'note' => '' ) ), $field['rows'] );
+		self::assertSame( array( 'both' => '2', 'from' => '1.5', 'to' => 'Up to %s' ), $field['range']['words'] ?? null );
+		self::assertSame( 7, $field['max'] );
+	}
 }

@@ -771,6 +771,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1662 · Zach's three calls for 1.7.0: the required browser checks follow the sharded jobs, the demo's three settings, and "Builder kit"](#d-1662--zachs-three-calls-for-170-the-required-browser-checks-follow-the-sharded-jobs-the-demos-three-settings-and-builder-kit--2026-12-03)
 - [D-1663 · Whether a product ID is a kit is read through wc_get_product(), not the product factory's type lookup](#d-1663--whether-a-product-id-is-a-kit-is-read-through-wc_get_product-not-the-product-factorys-type-lookup--2026-12-04)
 - [D-1664 · Sign in links the My account page by its ID, so the state route's answer loads no page for it](#d-1664--sign-in-links-the-my-account-page-by-its-id-so-the-state-routes-answer-loads-no-page-for-it--2026-12-04)
+- [D-1675 · Five of RowsField's mutants are equivalent: it reads strings and lists that Rows already holds as strings and lists](#d-1675--five-of-rowsfields-mutants-are-equivalent-it-reads-strings-and-lists-that-rows-already-holds-as-strings-and-lists--2026-12-04)
 - [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 - [D-1706 · The changelog's check refuses a fragment holding a control byte](#d-1706--the-changelogs-check-refuses-a-fragment-holding-a-control-byte--2026-12-03)
@@ -15877,6 +15878,23 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Why.** The budget holds without loosening it, and the cost moves from every cold answer to the one click that needs it: a redirect. D-1136 already links the builder's page by `?page_id=N` for AR.
 
 **Risk.** The link a guest hovers shows `?page_id=N` rather than the page's address. A site that turns canonical redirects off would show the page at `?page_id=N`, which WordPress still serves.
+
+**Status:** Accepted.
+
+### D-1675 · Five of RowsField's mutants are equivalent: it reads strings and lists that Rows already holds as strings and lists · 2026-12-04
+
+**Context.** CI's mutation run on #218 (d6173d6c) left 61 mutants escaped in `src/Admin`, 18 of them in `Admin\Form\RowsField`. RowsField makes a list's `Rows` a `Field` through 1.6.0's calls, reading what `Rows::toArray()`, `RowEdits::toArray()` and `RowsTable::toArray()` say. Those are `array<string, mixed>` to static analysis, so RowsField reads each word through `str()`, each list through `items()` and each map through `map()`.
+
+**Decision.** Five are marked equivalent in `infection.json5`, as no test could tell them from the code:
+
+- `CastString` in `RowsField::map()`: PHP casts an array key itself, so `(string) $key` stores the same key as `$key`.
+- `MatchArmRemoval` of `table()`'s default: `RowsTable` says only `narrow`, `titled`, `headed`, `figures`, `linking` and `compact`, which the other arms read.
+- `UnwrapArrayMap` of `str()` over `table()`'s headings and over `strings()`: `RowsTable::headed()` trims each heading under strict types, and `Rows` refuses a column, carried, kept apart or named by its table, that is not one of its string ids, so each is a string before RowsField reads it.
+- `UnwrapArrayValues` in `items()`: the rows, the columns and the lists RowsField reads in order are lists in `Rows`, `RowEdits` and `RowsTable` (`array_values()` there, or `[]=`).
+
+The rest are killed by tests, or their code was redundant and is gone: `strings()`'s `array_values()` over a list's `array_map()`; `Rows::of()`'s `array_values()` of its `list<Field>` columns; `Findings::of()`'s `array_values()` before `grouped()`, which reads its findings in order and returns a list. The fallback of 0 rows for a list that says no `max` could not be met, as `Rows` always says one, and RowsField now reads it through `Rows::max()`.
+
+**Why.** Zach's rule is that every killable mutant is killed. A row's values and a range's words are not in this list: a document read back from storage may hold a figure as a number, so RowsFieldTest gives them numbers and holds what the field says.
 
 **Status:** Accepted.
 

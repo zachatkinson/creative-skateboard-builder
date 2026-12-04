@@ -1,0 +1,46 @@
+<?php
+/**
+ * The settings tab's cards, each titled once for the admin kit's form and the form with no script.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Settings;
+
+use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The 1.7.0 mutation run on #218: the tab draws its four cards in their order, each titled as `Cards` says it, the
+ * settings any build is sold on and where specs come from open, the new kits' and the visitors' shut with what they
+ * hold.
+ */
+final class CardsTest extends TestCase {
+
+	public function test_the_tab_draws_each_card_in_order_by_its_title(): void {
+		$cards = TabForm::of( array(), array(), array(), Errors::none() )->toArray()['cards'];
+		self::assertIsArray( $cards );
+		self::assertSame(
+			array(
+				Cards::SPECS    => 'Where specs come from',
+				Cards::PRICING  => 'Builds',
+				Cards::KITS     => 'New kits',
+				Cards::REQUESTS => 'Advanced: visitor requests',
+			),
+			array_column( $cards, 'label', 'id' )
+		);
+		self::assertSame( array_column( $cards, 'label', 'id' ), array_map( static fn( array $card ): string => $card['title'], Cards::all() ), 'the form with no script heads each card the same' );
+		self::assertSame( array( 'mapping', 'order' ), $cards[0]['fields'] );
+		self::assertSame( array( 'kits_said', 'requests_said' ), array( $cards[2]['summary'], $cards[3]['summary'] ) );
+	}
+
+	public function test_a_card_holds_its_terms_and_one_that_is_not_a_card_holds_none(): void {
+		self::assertSame( array( 'rate', 'header' ), Cards::terms( Cards::REQUESTS ) );
+		self::assertSame( array(), Cards::terms( Cards::SPECS ) );
+		self::assertSame( array(), Cards::terms( 'colours' ) );
+	}
+}

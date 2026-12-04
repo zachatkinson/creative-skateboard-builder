@@ -98,6 +98,15 @@ final class Rows {
 	}
 
 	/**
+	 * The most rows it holds.
+	 *
+	 * @since 1.7.0
+	 */
+	public function max(): int {
+		return $this->max;
+	}
+
+	/**
 	 * How the shop owner edits its rows.
 	 *
 	 * @since 1.7.0
@@ -142,7 +151,7 @@ final class Rows {
 			self::column( $id, $column, $ids );
 			$described[ $column->id ] = $column->toArray();
 		}
-		return new self( $id, array_keys( $described ), array_values( $described ), $max, array_values( $columns ) );
+		return new self( $id, array_keys( $described ), array_values( $described ), $max, $columns );
 	}
 
 	/**
