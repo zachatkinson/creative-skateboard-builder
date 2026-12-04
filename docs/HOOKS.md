@@ -302,7 +302,7 @@ The rest of this milestone's items are added here as each lands.
 
 ### Index sources
 
-Where a spec's value can come from, as the shop's source order names it, and as the Catalogue check's findings say. The reference says what in that source. Which source wins where two disagree is the shop's setting; the order below is the default. Until 1.7.0 the specs index kept both in its `source` and `source_ref` columns; 1.7.0 no longer reads or writes them, and 1.8.0 drops them (D-1344).
+Where a spec's value can come from, as the shop's source order names it, and as the Catalogue check's findings say. The reference says what in that source. Which source wins where two disagree is the shop's setting; the order below is the default. Until 1.7.0 the specs index kept both in its `source` and `source_ref` columns; 1.7.0 no longer read or wrote them, and 1.8.0 drops them (D-1344, D-1955).
 
 | Source | Since | What it is | Reference |
 | --- | --- | --- | --- |

@@ -648,6 +648,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1613 · EmailHooks' alias stays for the update checks alone, with the right reason](#d-1613--emailhooks-alias-stays-for-the-update-checks-alone-with-the-right-reason--2026-12-03)
 - [D-1614 · Field keeps 1.6.0's list calls and signature, and its new calls go on classes of their own](#d-1614--field-keeps-160s-list-calls-and-signature-and-its-new-calls-go-on-classes-of-their-own--2026-12-03)
 - [D-1950 · The previous release is 1.7.0, and its container's lists in src/Wiring/ are kept beside it · 2026-12-04](#d-1950--the-previous-release-is-170-and-its-containers-lists-in-srcwiring-are-kept-beside-it--2026-12-04)
+- [D-1955 · 1.8.0 drops the specs index's source columns with schema_5, the contract half of D-1344 · 2026-12-04](#d-1955--180-drops-the-specs-indexs-source-columns-with-schema_5-the-contract-half-of-d-1344--2026-12-04)
 
 ### Tooling, CI and tests
 
@@ -17023,5 +17024,21 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 - **The contract:** `wheels.faces`, a list of four `{url, x, y, w, h, tread}` in the scene's `places` order (front left, front right, back left, back right), empty where the wheels are no pack. It is held back with the photo where `cbuild_composed_layer` holds the wheels' picture back, and cleared, as `face` is, where `cbuild_scene` changes the wheels' texture and leaves the faces as the domain read them (D-806). The 3D view's drawing of four faces is lane 1's. `schema/state.json`'s description of `faces` goes to the landing as a patch, with D-1953's.
 
 **Tests.** Red: `PackFacesTest` and `GridSplitTest`, "Class `GridSplit` not found" (GridSplitTest.php:50, :63); `SceneViewTest::test_a_wheel_packs_four_faces_go_on_the_scene_and_are_held_back_with_its_picture`, "Call to undefined method SceneView::withPacks()" (SceneViewTest.php:331). `WheelPacksTest` draws the packs in wp-env: listed singles, two kinds taking turns, a mixed gallery, a square and a row split, and none for a wheel with no pack. Infection kills every mutant of the two domain classes. Deliberate break: reading the gallery whether or not the pack is ticked failed "not ticked as mixed: its gallery is other photos".
+
+**Status:** Accepted.
+
+### D-1955 · 1.8.0 drops the specs index's source columns with schema_5, the contract half of D-1344 · 2026-12-04
+
+**Context.** D-1344 (Zach, 3 Dec), expand and contract: 1.7.0 stopped reading and writing the specs index's `source` and `source_ref` and gave `source` an empty default (`schema_4`), so a 1.6.0 queue runner still at work after that update could still write its rows. 1.8.0 is the contract half. Plan item L3-6, the one table change the brief allows. dbDelta() never drops a column (`wp-admin/includes/upgrade.php:2936`, WordPress 7.1.5 in wp-env); core drops its own by hand (`:1850`).
+
+**Decision.**
+
+- **`schema_5`, `Install\Migrations\SpecColumnsMigration`,** appended to the registry, `MigrationRegistry::VERSION` 10 to 11. It drops whichever of the two columns the table still has, in one `ALTER TABLE` through `Install\RetiredColumns::drop()` (each name a `%i` placeholder; a class of its own, as `Schema` is 1.7.0's, D-1351), and throws where one is left, so the runner logs it and tries again. A second run, or a site installed on 1.8.0, finds nothing to drop. The drop and its test come back from 354fda92, which M17 reverted for the expand half.
+- **`Schema`'s CREATE TABLE** has neither column, so a new site never has them.
+- **The update's window.** A 1.7.0 queue runner still at work after the files are replaced writes rows that name neither column, as 1.7.0 always did, so its writes land before the drop and after it. 1.6.0's runner, which named them, is no longer updated from (the support floor is the previous release, D-1950).
+- **A rollback** to 1.7.0 re-adds both columns with their empty defaults when its schema runs, and 1.7.0 neither reads nor writes them, so nothing breaks; the values the columns held are gone, and nothing read them.
+- **`npm run upgrade`** from the published 1.7.0 now holds the table to `part_id,spec,number,text,indexed_at` after the update, with its rows.
+
+**Tests.** Red: `MigrationTest::test_a_site_on_1_7_0_loses_the_spec_index_source_columns_and_keeps_its_rows`, "a new site never has them", the columns still there. Green: 1.7.0's table with rows 1.6.0 and 1.7.0 wrote, a write while the migration waits, the drop with no database error, a 1.7.0 runner's write after, every row read back, and a second run. It replaces 1.7.0's case for the expand half. `SpecIndexRepositoryTest` holds the table to no source column. `MigrationRegistryTest`, `ContainerTest` and `ActivationTest` list `schema_5`.
 
 **Status:** Accepted.

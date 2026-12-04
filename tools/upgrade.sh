@@ -337,9 +337,9 @@ fi
 # they are due, and only once the old release's runner has let go of its batch (D-427).
 jobs all
 read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user" "$layer" "$placed" | tail -n 1)"
-# The specs index keeps its source columns, for 1.8.0 to drop, and its rows (D-1344).
+# The specs index has lost its source columns (D-1344, D-1955) and kept its rows.
 index="$(wp eval 'global $wpdb; $t = $wpdb->prefix . "cbuild_specs"; echo implode( ",", $wpdb->get_col( "SHOW COLUMNS FROM $t" ) ), "|", (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );' | tail -n 1)"
-case "$index" in "part_id,spec,number,text,source,source_ref,indexed_at|0" | "part_id,spec,number,text,source,source_ref,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,source,source_ref,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
+case "$index" in "part_id,spec,number,text,indexed_at|0" | "part_id,spec,number,text,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
 case "$read" in read:*) ;; *) fail "after the update, the shop's data did not read: $read" ;; esac
 # Every preset is priced, and the old release's saved build is listed.
 # Every kit the old release read, this one reads too.
