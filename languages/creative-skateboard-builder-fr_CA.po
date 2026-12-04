@@ -6501,3 +6501,42 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+msgid "No wheel it lists is a published wheel part, and its gallery has no photo for Mixed pack to read, so the 3D view draws the pack's wheels with plain faces. List its wheels on its Part specs, or tick Mixed pack and add a photo of each wheel to its gallery."
+msgstr "Aucune roue qu’il liste n’est une pièce de roue publiée, et sa galerie n’a aucune photo à lire pour Lot mixte, donc la vue 3D dessine les roues du lot avec des faces unies. Listez ses roues dans ses Caractéristiques de la pièce, ou cochez Lot mixte et ajoutez à sa galerie une photo de chaque roue."
+
+msgid "Pack with plain faces"
+msgstr "Lot aux faces unies"
+
+msgid "Wheels in this pack"
+msgstr "Roues de ce lot"
+
+#. translators: %s: a product's name or SKU.
+msgid "%s is not listed in the pack: it is not a published product that a kit's wheels slot takes."
+msgstr "%s n’est pas listé dans le lot : ce n’est pas un produit publié que l’emplacement des roues d’un ensemble accepte."
+
+#. translators: %s: a product's name or SKU.
+msgid "%s is not listed in the pack: a pack cannot list itself."
+msgstr "%s n’est pas listé dans le lot : un lot ne peut pas se lister lui-même."
+
+#. translators: 1: a product's name or SKU. 2: the most wheels a pack lists, 4.
+msgid "%1$s is not listed in the pack: a pack lists %2$s wheels at most."
+msgstr "%1$s n’est pas listé dans le lot : un lot liste au plus %2$s roues."
+
+msgid "Where this product is a pack of different wheels, the wheels sold alone that are in it, in order, four at most. The 3D view gives each wheel the face of its photo."
+msgstr "Si ce produit est un lot de roues différentes, les roues vendues seules qu’il contient, dans l’ordre, quatre au plus. La vue 3D donne à chaque roue la face de sa photo."
+
+msgid "Search for a wheel"
+msgstr "Rechercher une roue"
+
+msgid "Mixed pack"
+msgstr "Lot mixte"
+
+msgid "Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above."
+msgstr "Coché, chacune des quatre premières photos de la galerie montre une roue, dans l’ordre. Utilisé si aucune roue n’est listée plus haut."
+
+msgid "Packs with plain faces"
+msgstr "Lots aux faces unies"
+
+msgid "These wheel products are set as mixed packs, but nothing they hold gives the 3D view a face for each wheel, so it draws plain faces. Each is still offered."
+msgstr "Ces produits de roues sont définis comme lots mixtes, mais rien de ce qu’ils contiennent ne donne à la vue 3D une face pour chaque roue, donc elle dessine des faces unies. Chacun est toujours proposé."
