@@ -61,7 +61,7 @@ final class PartsUpkeepJobs {
 	 *
 	 * @param int $after The last part read before; 0 for the first.
 	 */
-	public function refill( int $after = 0 ): void {
+	public function refill( int $after ): void {
 		$until = $this->clock->now()->getTimestamp() - PartsUpkeep::AGED;
 		$ids   = $this->rows->readBy( $this->prices->key(), $until, max( 0, $after ), PartsUpkeep::BATCH );
 		if ( array() === $ids ) {

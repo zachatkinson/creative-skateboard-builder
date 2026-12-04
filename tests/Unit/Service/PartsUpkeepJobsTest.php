@@ -89,7 +89,7 @@ final class PartsUpkeepJobsTest extends TestCase {
 		}
 		$this->rows->read[ 900 ] = $aged + 1;
 
-		$this->jobs->refill();
+		$this->jobs->refill( 0 );
 
 		self::assertSame( array( array( 'ctx', $aged, 0, PartsUpkeep::BATCH ) ), $this->rows->asked, 'aged two hours or more, after none' );
 		self::assertSame( array( range( 1, PartsUpkeep::BATCH ) ), $this->kits->warmed );
