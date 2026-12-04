@@ -107,7 +107,7 @@ final class SiteHealth implements Hookable {
 		);
 		// From 1.7.0 the pictures' test, which reads every drawn part, is asked for over REST too (PERF-4, D-1775).
 		register_rest_route(
-			self::NAMESPACE,
+			RestNamespace::NAME,
 			'/site-health/composed-pictures',
 			array(
 				'methods'             => 'GET',
@@ -156,7 +156,7 @@ final class SiteHealth implements Hookable {
 		);
 		$async[ self::TEST_PICTURES ]  = array(
 			'label'             => __( 'The skateboard builder\'s composed pictures', 'creative-skateboard-builder' ),
-			'test'              => rest_url( self::NAMESPACE . '/site-health/composed-pictures' ),
+			'test'              => rest_url( RestNamespace::NAME . '/site-health/composed-pictures' ),
 			'has_rest'          => true,
 			'async_direct_test' => array( $this, 'pictures' ),
 		);
