@@ -91,7 +91,7 @@ final class ThreeCard {
 					'checkbox',
 					SwitchBox::value( $settings, $key ),
 					array(
-						'note'     => 'tricks' === $key ? __( 'The 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. None plays until it is pressed.', 'creative-skateboard-builder' ) : self::help( $key ),
+						'note'     => self::help( $key ),
 						'unticked' => '0',
 						'hidden'   => $hidden,
 					)
@@ -214,15 +214,15 @@ final class ThreeCard {
 	}
 
 	/**
-	 * Where the kit's 3D view opens, as the builder reads it: the place it stores where that view's button is on, or the
-	 * build (D-1951).
+	 * Where the kit's 3D view opens, as the builder reads it: the domain's own rule, `ViewControls::opens()`, on the
+	 * document shown (D-1951, D-2011).
 	 *
 	 * @param array<mixed> $settings The settings document to show.
 	 */
 	private static function opening( array $settings ): string {
 		$opens = $settings['view_3d_opens'] ?? null;
 		$place = is_string( $opens ) ? ViewOpens::tryFrom( $opens ) : null;
-		return null !== $place && self::offers( $settings, $place ) ? $place->value : ViewOpens::Build->value;
+		return self::controls( $settings )->opens( $place ?? ViewOpens::Build )->value;
 	}
 
 	/**
@@ -232,7 +232,16 @@ final class ThreeCard {
 	 * @param ViewOpens    $place    The place, not the build.
 	 */
 	private static function offers( array $settings, ViewOpens $place ): bool {
-		return '1' === SwitchBox::value( $settings, ViewControls::VIEWS[ $place->value ] ?? '' );
+		return in_array( $place->value, self::controls( $settings )->views(), true );
+	}
+
+	/**
+	 * The controls the document shown offers, read as the builder reads them: each on unless the kit says off.
+	 *
+	 * @param array<mixed> $settings The settings document to show.
+	 */
+	private static function controls( array $settings ): ViewControls {
+		return ViewControls::of( static fn( string $key ): bool => '1' === SwitchBox::value( $settings, $key ), true );
 	}
 
 	/**

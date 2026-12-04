@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use PHPUnit\Framework\TestCase;
 
@@ -187,7 +188,7 @@ final class ThreeCardTest extends TestCase {
 			array_map( static fn( string $key ): mixed => $fields[ $key ]['description'], $helped )
 		);
 		$drawn = self::drawn( array() );
-		self::assertStringStartsWith( 'The 3D view offers buttons that play an ollie', (string) $drawn['tricks']['note'], 'with no script, the trick buttons named' );
+		self::assertSame( $fields['tricks']['description'], $drawn['tricks']['note'], 'with no script, the same help as the kit\'s: one wording for the Trick buttons (the auditor\'s minor, D-2011)' );
 		self::assertSame( $fields['view_zoom']['description'], $drawn['view_zoom']['note'] );
 		self::assertSame( '', $drawn['trick_ollie']['note'] );
 		$card = ThreeCard::form( array() )['card']->toArray();
@@ -218,5 +219,32 @@ final class ThreeCardTest extends TestCase {
 				)
 			)
 		);
+	}
+
+	// The auditor's should-fix (D-2011): the Build tab's choice of where the view opens is the domain's own, so for every
+	// combination of the view buttons and every place a kit may store, the place it shows selected, with the script and
+	// without, is the one the builder opens on, `KitSettings::view3dOpens`.
+	public function test_the_place_shown_selected_is_where_the_builder_opens_for_every_combination_of_view_buttons(): void {
+		$checked = 0;
+		for ( $mask = 0; $mask < 16; $mask++ ) {
+			$settings = array(
+				'schema_version' => 1,
+				'view_3d'        => true,
+				'board_view'     => '3d',
+			);
+			foreach ( self::VIEWS as $at => $key ) {
+				$settings[ $key ] = 0 !== ( $mask & ( 1 << $at ) );
+			}
+			foreach ( array( null, 'build', 'graphic', 'top' ) as $opens ) {
+				$document = null === $opens ? $settings : $settings + array( 'view_3d_opens' => $opens );
+				$builder  = KitSettings::fromDocument( $document )->view3dOpens;
+				$case     = $mask . ' ' . ( $opens ?? 'none' );
+				self::assertSame( $builder, self::form( $document )['view_3d_opens']['value'], $case );
+				self::assertSame( $builder, self::drawn( $document )['view_3d_opens']['value'], $case . ', with no script' );
+				self::assertContains( $builder, array_column( (array) self::form( $document )['view_3d_opens']['elements'], 'value' ), $case . ': among the places offered' );
+				++$checked;
+			}
+		}
+		self::assertSame( 64, $checked );
 	}
 }
