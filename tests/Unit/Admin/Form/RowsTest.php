@@ -279,4 +279,22 @@ final class RowsTest extends TestCase {
 		self::assertSame( 'Width guide', $form->failed( Errors::none()->with( 'guide', 'Sizes overlap.' ) )->refusals()[0]['label'] );
 		self::assertSame( array( 'plugins' => array( 'false' ) ), $guide->visibleWhen( 'plugins', array( 'false' ) )->toArray()['visibleWhen'], 'a list shown by another field' );
 	}
+
+	/**
+	 * The 1.7.0 mutation run on #218: each method returns a new list and leaves the one it was called on as it was, so
+	 * a screen that makes two lists from one keeps each as it made it.
+	 */
+	public function test_listing_carrying_and_editing_leave_the_list_they_were_called_on_as_it_was(): void {
+		$list = self::guide();
+		$list->listed( array( array( 'size' => '9' ) ) );
+		$list->carries( array( 'to' ) );
+		$list->editedBy( RowEdits::of()->ordered( 'Moved.' ) );
+		self::assertSame( self::guide()->toArray(), $list->toArray() );
+		self::assertSame( array(), $list->toArray()['rows'] );
+		self::assertArrayNotHasKey( 'carried', $list->toArray() );
+		self::assertFalse( $list->toArray()['ordered'] );
+		$field = Field::rows( 'guide', 'cbuild[guide]', 'Guide', self::columns(), 3 );
+		$field->listed( array( array( 'size' => '9' ) ) );
+		self::assertSame( array(), $field->toArray()['rows'], 'a list\'s field, too' );
+	}
 }

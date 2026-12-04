@@ -142,7 +142,7 @@ final class Rows {
 			self::column( $id, $column, $ids );
 			$described[ $column->id ] = $column->toArray();
 		}
-		return new self( $id, array_keys( $described ), array_values( $described ), $max, array_values( $columns ) );
+		return new self( $id, array_keys( $described ), array_values( $described ), $max, $columns );
 	}
 
 	/**
