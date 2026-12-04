@@ -19,12 +19,13 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  */
 final class PreviousTemplatesTest extends IntegrationTestCase {
 
-	public function test_the_check_from_the_previous_releases_screen_says_what_its_count_offered_and_nothing_when_none(): void {
-		$none = self::render( 'templates/admin/check.php', self::checkScope( null, 0 ) );
-		self::assertStringNotContainsString( 'notice-success', $none, '1.6.0 passes null when nothing was offered: no empty notice (DIFF-1)' );
+	public function test_the_check_from_the_previous_releases_screen_says_what_it_offered_and_nothing_when_none(): void {
+		$none = self::render( 'templates/admin/check.php', self::checkScope( '' ) );
+		self::assertStringNotContainsString( 'notice-success', $none, '1.7.0 gives an empty sentence when nothing was offered: no empty notice' );
 
-		$some = self::render( 'templates/admin/check.php', self::checkScope( 3, 2 ) );
-		self::assertStringContainsString( '3 parts are offered in the builder again.', $some, 'the sentence, not a bare count' );
+		$said = \CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords::said( 3, 2, 100 );
+		$some = self::render( 'templates/admin/check.php', self::checkScope( $said ) );
+		self::assertStringContainsString( '3 parts are offered in the builder again.', $some, 'the sentence 1.7.0 made' );
 		self::assertStringContainsString( '2 more parts picked were left for the next press: one press offers 100 at most.', $some );
 	}
 
@@ -63,51 +64,42 @@ final class PreviousTemplatesTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * 1.6.0's CheckScreen::render() scope, with nothing found and an offer's count (its source at v1.6.0:
-	 * `CheckScreen.php:322-379`).
+	 * What 1.7.0's `CheckScreen::render()` gives the template, the previous release's: its lists from
+	 * `Findings::listed()`, which 1.7.0 has without the packs (D-1903), and what was offered as its sentence.
 	 *
-	 * @param int|null $offered How many parts the press offered, or null.
-	 * @param int      $left    How many it left for the next press.
+	 * @param string $offered The sentence `OfferedWords::said()` made, or ''.
 	 * @return array<string, mixed>
 	 */
-	private static function checkScope( ?int $offered, int $left ): array {
-		$empty = array();
+	private static function checkScope( string $offered ): array {
+		$list = array(
+			'rows' => array(),
+			'more' => 0,
+		);
 		return array(
 			'ran'       => false,
-			'found'     => $empty,
-			'kits'      => $empty,
-			'fixes'     => $empty,
-			'scenes'    => $empty,
-			'scene'     => $empty,
-			'drawn'     => 0,
-			'layers'    => $empty,
-			'looks'     => $empty,
-			'alike'     => $empty,
-			'beyond'    => 0,
-			'out'       => $empty,
-			'kept'      => $empty,
-			'aside'     => 0,
-			'rows'      => $empty,
-			'more'      => 0,
+			'all'       => array(),
+			'kits'      => array(),
+			'lists'     => array(
+				'fixes'  => $list,
+				'layers' => $list,
+				'scenes' => $list,
+				'looks'  => $list,
+				'out'    => $list,
+			),
 			'count'     => 0,
-			'bare'      => $empty,
-			'past'      => 0,
 			'unlaid'    => 0,
 			'table'     => null,
-			'tabs'      => $empty,
+			'others'    => 0,
+			'tabs'      => array(),
 			'nonce'     => 'cbuild_check',
 			'back'      => 'https://example.com/check',
 			'none'      => false,
 			'asked'     => false,
-			'said'      => null,
 			'when'      => '',
 			'stale'     => false,
-			'others'    => 0,
 			'offered'   => $offered,
-			'left'      => $left,
-			'most'      => 100,
-			'elsewhere' => '',
 			'offer'     => 'cbuild-offer',
+			'elsewhere' => '',
 		);
 	}
 
