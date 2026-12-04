@@ -18,8 +18,10 @@ use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
+use CreativeBranding\SkateboardBuilder\Port\PartRows;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
+use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -115,7 +117,7 @@ final class WooKits implements Kits {
 	 * @param Clock           $clock    The time.
 	 */
 	public function __construct( private Products $products, private DocumentSchemas $schemas, private SpecIndex $index, PartFacts $facts, private Clock $clock ) {
-		$this->kept   = new KeptPartFacts( $facts );
+		$this->kept   = new KeptPartFacts( $facts, $clock, $facts instanceof PartRows ? $facts : null );
 		$this->prices = new WooPriceContext();
 	}
 
@@ -154,6 +156,20 @@ final class WooKits implements Kits {
 	public function withPrices( PriceContext $prices ): self {
 		$copy         = clone $this;
 		$copy->prices = $prices;
+		return $copy;
+	}
+
+	/**
+	 * A copy whose term edits queue the refill of the rows they age (PERF-1, D-1773). Called only from the container's
+	 * additions (D-208).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param Queue $queue The queue.
+	 */
+	public function withQueue( Queue $queue ): self {
+		$copy       = clone $this;
+		$copy->kept = $this->kept->withQueue( $queue );
 		return $copy;
 	}
 
@@ -380,8 +396,10 @@ final class WooKits implements Kits {
 	}
 
 	/**
-	 * A term was edited or deleted. A brand's slug is in each row and a variation's attribute values are too;
-	 * which products a category holds is asked of the shop each time, and needs nothing forgotten.
+	 * A term was edited or deleted. A brand's slug is in each row and a variation's attribute values are too, in any
+	 * price context: every row is aged, keeping its look and card, read again by the next request that needs it and by
+	 * a background refill (PERF-1, D-1773), not deleted. Which products a category holds is asked of the shop each
+	 * time, and needs nothing forgotten.
 	 *
 	 * @since 0.4.0
 	 *
@@ -389,7 +407,10 @@ final class WooKits implements Kits {
 	 */
 	public function termMoved( string $taxonomy ): void {
 		if ( BrandTaxonomy::NAME === $taxonomy || str_starts_with( $taxonomy, 'pa_' ) ) {
-			$this->forget();
+			if ( null !== $this->held ) {
+				$this->held = array();
+			}
+			$this->kept->ageAll();
 		}
 	}
 

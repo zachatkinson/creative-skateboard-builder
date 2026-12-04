@@ -43,7 +43,7 @@ final class MigrationRegistry {
 		PartsLooksMigration::class,
 		UnsizedRenditionsMigration::class,
 		SpecSourcesMigration::class,
-		ImportExpiryMigration::class,
+		UpkeepMigration::class,
 	);
 
 	/**

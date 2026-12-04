@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Clock;
-use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
+use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -265,14 +265,14 @@ final class ActionSchedulerQueue implements Queue {
 	}
 
 	/**
-	 * The group an action is filed in: the plugin's, but for the import's expiry, which has one of its own. 1.6.0 has
-	 * no callback for it and counts every failed action of the plugin's group in Site Health, so an expiry left pending
-	 * by a rollback inside its hour would show there as a failed job (UPD-3, D-1767). `failed()` counts the plugin's
-	 * group alone.
+	 * The group an action is filed in: the plugin's, but for the upkeep jobs, which have one of their own. 1.6.0 has
+	 * no callback for them and counts every failed action of the plugin's group in Site Health, so one left pending
+	 * by a rollback would show there as a failed job (UPD-3, D-1767, D-1773). `failed()` counts the plugin's group
+	 * alone.
 	 *
 	 * @param string $hook The action.
 	 */
 	private function group( string $hook ): string {
-		return ImportExpiry::JOB === $hook ? ImportExpiry::GROUP : Options::QUEUE_GROUP;
+		return in_array( $hook, Upkeep::jobs(), true ) ? Upkeep::GROUP : Options::QUEUE_GROUP;
 	}
 }

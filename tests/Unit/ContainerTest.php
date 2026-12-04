@@ -156,7 +156,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 47, 39, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352) and the stored sessions (D-1769) aside' );
+		self::assertSame( array( 48, 39, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -201,7 +201,7 @@ final class ContainerTest extends TestCase {
 	public function test_the_registry_is_built_from_its_classes(): void {
 		$registry = ( new Container() )->get( MigrationRegistry::class );
 		$keys     = $registry->keys();
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'import_expiry_1' ), $keys );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1' ), $keys );
 	}
 
 	public function test_an_unknown_service_throws(): void {

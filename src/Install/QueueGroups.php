@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install;
 
-use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
+use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The plugin's own group and, from 1.7.0, the import's expiry's (D-1767), for the uninstall to delete. Plain PHP 7.4:
+ * The plugin's own group and, from 1.7.0, the upkeep jobs' (D-1767, D-1773), for the uninstall to delete. Plain PHP 7.4:
  * `uninstall.php` requires it below the floors with the rest it loads (D-1478).
  *
  * @since 1.7.0
@@ -32,7 +32,7 @@ final class QueueGroups {
 	 * @return list<string>
 	 */
 	public static function all(): array {
-		return array( Options::QUEUE_GROUP, ImportExpiry::GROUP );
+		return array( Options::QUEUE_GROUP, Upkeep::GROUP );
 	}
 
 	/**

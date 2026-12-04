@@ -1086,6 +1086,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1770 · Deleting a network's site deletes its customers' erasure times · 2026-12-03](#d-1770--deleting-a-networks-site-deletes-its-customers-erasure-times--2026-12-03)
 - [D-1771 · A build's saved prices keep the decimals they were in · 2026-12-03](#d-1771--a-builds-saved-prices-keep-the-decimals-they-were-in--2026-12-03)
 - [D-1772 · A term edit moves the Catalogue check and the parts table only in a product's taxonomies · 2026-12-03](#d-1772--a-term-edit-moves-the-catalogue-check-and-the-parts-table-only-in-a-products-taxonomies--2026-12-03)
+- [D-1773 · A term edit ages the parts table's rows and a job refills them; a daily job purges unread rows · 2026-12-03](#d-1773--a-term-edit-ages-the-parts-tables-rows-and-a-job-refills-them-a-daily-job-purges-unread-rows--2026-12-03)
 
 ## The decisions
 
@@ -15860,7 +15861,7 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 
 **Context.** The release audit's UPD-3. 1.7.0 files `cbuild_import_expiry` in the plugin's group. Rolled back to 1.6.0 by a file swap inside the hour after a file was read, a pending expiry has no callback (1.6.0 never had the hook), Action Scheduler marks it failed (`ActionScheduler_Action.php:67-71`), and 1.6.0's `ActionSchedulerQueue::failed()` counts every failed action in the plugin's group, so its Site Health reports a failed background job. STANDARDS puts background work in the `creative-skateboard-builder` group.
 
-**Decision.** The expiry goes in `creative-skateboard-builder-expiry`, `Port\ImportExpiry::GROUP` (a 1.7.0 class, so a new constant may go on it, D-1351). `ActionSchedulerQueue` picks the group by the hook in one private place, so every caller, 1.6.0's `SpecImport` built by 1.6.0's container among them, files it there with no new port. `failed()` still counts the plugin's group alone, so 1.7.0's Site Health does not count a failed expiry either: the job only forgets a waiting import, and `SpecImport::state()` forgets it on the next read whatever the job did. `cancelAll()` passes no group, so deactivation cancels it as before; `Uninstaller::deleteJobs()` and `deleteJobsBySql()` delete both groups, and `uninstall.php` loads `Port/ImportExpiry.php` on the path below the floors (plain PHP 7.4: `php -l` on `php:7.4-cli` passes). The one exception to STANDARDS' group, recorded here.
+**Decision.** The expiry goes in `creative-skateboard-builder-upkeep`, `Port\Upkeep::GROUP` (a 1.7.0 class, so a new constant may go on it, D-1351), with the parts table's upkeep jobs (D-1773). The group was first named `creative-skateboard-builder-expiry` for this job alone, and renamed before anything shipped, once D-1773 put two more jobs in it; `Port\Upkeep::jobs()` lists the group's jobs. `ActionSchedulerQueue` picks the group by the hook in one private place, so every caller, 1.6.0's `SpecImport` built by 1.6.0's container among them, files it there with no new port. `failed()` still counts the plugin's group alone, so 1.7.0's Site Health does not count a failed expiry either: the job only forgets a waiting import, and `SpecImport::state()` forgets it on the next read whatever the job did. `cancelAll()` passes no group, so deactivation cancels it as before; `Uninstaller::deleteJobs()` and `deleteJobsBySql()` delete both groups, and `uninstall.php` loads `Port/Upkeep.php`, with the two ports it names, on the path below the floors (plain PHP 7.4: `php -l` on `php:7.4-cli` passes). The one exception to STANDARDS' group, recorded here.
 
 **Not chosen.** An upgrade notice in readme.txt: it tells a shop of the false notice; the group keeps it from showing.
 
@@ -15872,9 +15873,9 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 
 **Context.** The release audit's SEC-10 and UPD-2. PRIVACY.md promises a waiting import, with its sender's user ID, goes "an hour and a second after its file was read at most" (D-1584). Only `SpecImport::read()` queued the expiry. Deactivation cancels it, and 1.6.0 had no such job, so an import waiting through a deactivation, or left waiting by 1.6.0 when the site updated, kept the ID until someone opened the Import screen or ran the CLI.
 
-**Decision.** `Install\ImportExpiryOwed::ensure()` queues `cbuild_import_expiry` where an import is in hand and none is pending: at its hour and a second, or now where that has passed. It reads the stored array's `at` alone, as `src/Install` reaches no service (deptrac); an import of any status gets the job, and the job's `SpecImport::state()` forgets only a waiting one past its hour. Two callers:
+**Decision.** `Install\UpkeepOwed::ensure()` (first named `ImportExpiryOwed`; renamed when D-1773 gave it the parts table's daily purge too) queues `cbuild_import_expiry` where an import is in hand and none is pending: at its hour and a second, or now where that has passed. It reads the stored array's `at` alone, as `src/Install` reaches no service (deptrac); an import of any status gets the job, and the job's `SpecImport::state()` forgets only a waiting one past its hour. Two callers:
 
-- **The update:** `Install\Migrations\ImportExpiryMigration` (`import_expiry_1`), so `MigrationRegistry::VERSION` goes from 9 to 10. No table changes.
+- **The update:** `Install\Migrations\UpkeepMigration` (`upkeep_1`, first named `import_expiry_1`), so `MigrationRegistry::VERSION` goes from 9 to 10. No table changes.
 - **Each activation:** `Activator::site()`, once the migrations have run, where the site has its queue.
 
 The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names, so both layers read one number.
@@ -15920,5 +15921,23 @@ The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names,
 **Decision.** `term()` returns at once unless the taxonomy is `product_cat`, the brand taxonomy (`BrandTaxonomy::NAME`) or an attribute's (`pa_*`). A product category marks the check out of date, as a slot reads its categories (the verifier's correction: a deleted category can empty a slot), and leaves the parts table, which holds no category. A brand or an attribute does both, as before. `product_tag` and shipping classes are read by no finding and no row.
 
 **Tests.** Red: `CardHooksTermTest::test_only_a_product_category_a_brand_or_an_attribute_term_moves_anything`, "the check reads no such term. Failed asserting that 7 is identical to 0."
+
+**Status:** Accepted.
+
+### D-1773 · A term edit ages the parts table's rows and a job refills them; a daily job purges unread rows · 2026-12-03
+
+**Context.** The release audit's PERF-1, SPEC-9 and PERF-11, the 1.6.0 audit's S12-3 and S12-10, which M17's plan put in L3-25 and no commit built. A brand's or an attribute's term edit ran `PartFactsRepository::forgetAll()`, `DELETE FROM` the whole parts table: every row in every price context, with its look and card (D-289), so the next visitors paid the cold read (739 ms and 120 queries at 2,000 parts, BENCHMARK.md). And rows were never deleted but by that: every price context ever asked (a tax rate or a decimals change starts a new one) kept its rows for good.
+
+**Decision.**
+
+- **Age, don't delete.** `WooKits::termMoved()` asks `KeptPartFacts::ageAll()`, which at the request's end (C-68) sets every row read after two hours ago back to two hours ago (`PartRows::age()`, one `UPDATE`), past the most any row is believed (an hour and 59 minutes, D-116), so each is read again before it is used, and keeps its look and card. `cbuild_parts_changed` with no part named still deletes every row, as before: it says nothing of what moved, so the looks and cards go too.
+- **Refill in the background.** The same step queues `cbuild_refill_parts` with `after` 0 (`enqueueDistinct`, so a refill under way walks on and a new one starts from the first part). `Service\PartsUpkeepJobs::refill()` lists 200 parts of its own price context whose rows were read two hours ago or more (`PartRows::readBy()`, by the primary key), reads them through `Kits::warm()` as the index's job does (issue #28), and queues the next 200 while a run is full. A part no slot offers is passed over and stays aged, for the purge. Rows of another price context are read by the first request that needs them, as an hour-old row is.
+- **Purge daily.** `cbuild_purge_parts` runs daily from a day after the update's step (`upkeep_1`) or an activation (`Install\UpkeepOwed`, `recurringUnique`), and deletes rows read more than a day ago, 200 to a statement and 50 statements at most a run. A row any request uses is read again within two hours, so a day unread means no request needed it. No index on `read_at`: the table holds parts times price contexts, and a daily scan of it is cheap, so no table change.
+- **Where they live.** The names and numbers are `Port\PartsUpkeep` (a 1.7.0 class; `Support\Options` takes no new constant, D-1351); the row methods are the new `Port\PartRows`, beside `PartFacts`, which 1.6.0 has (D-1352), and `PartFactsRepository` implements both. The jobs are attached by `IndexHooks`, beside the jobs that write rows, through a new optional constructor closure, so no hookable more is built at boot. Both are in `creative-skateboard-builder-upkeep` (D-1767), cancelled on deactivation and deleted on uninstall; 1.6.0 after a rollback has no callback for them and does not count them.
+- **Public.** Both are scheduled actions in HOOKS.md and the API snapshot, which from 1.7.0 also lists `Port\Upkeep::jobs()` and the group.
+
+**Not chosen.** A background refresh of every ageing row (PERF-3): it would read the whole catalogue every hour on a quiet shop to spare one slow request after an idle spell; D-116 chose the table over a refresh. The refill covers rows aged by a term edit and any older than two hours when it runs.
+
+**Tests.** Red: `PartsTableTest::test_a_brand_edit_ages_every_row_keeps_its_look_and_the_refill_reads_them_again`, "the row is kept. Failed asserting that an array has the key 13." (the delete put back); `PartsTableTest::test_the_daily_purge_deletes_the_rows_no_request_has_read_for_a_day`, "Failed asserting that two arrays are identical." (the purge's delete matching nothing). `PartsUpkeepJobsTest` (unit) holds the batches and the cursor; `ActivationTest` holds the purge queued once and cancelled on deactivation.
 
 **Status:** Accepted.

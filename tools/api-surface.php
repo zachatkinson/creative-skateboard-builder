@@ -258,6 +258,10 @@ $cbuild_php     = cbuild_api_php_files( $cbuild_root );
 // autoloader runs here.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\StoredNames' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
+// The upkeep jobs' group and names (D-1773): the ports it names are loaded first, as there is no autoloader here.
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' );
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\PartsUpkeep' );
+$cbuild_upkeep = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\Upkeep' );
 // The classes a theme may style live in their own class from 1.6.0 (D-1094).
 $cbuild_theme = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\ThemeClasses' );
 $cbuild_tables  = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Tables' );
@@ -290,7 +294,9 @@ $cbuild_surface = array(
 	'options'           => cbuild_api_list( $cbuild_options, 'names' ),
 	'site_transients'   => cbuild_api_list( $cbuild_options, 'siteTransients' ),
 	'tables'            => $cbuild_tables_list,
-	'scheduled_actions' => cbuild_api_list( $cbuild_options, 'jobs' ),
+	// From 1.7.0 the upkeep jobs, filed in a group of their own, are listed beside the rest (D-1773).
+	'scheduled_actions' => cbuild_api_sorted( array_merge( cbuild_api_list( $cbuild_options, 'jobs' ), cbuild_api_list( $cbuild_upkeep, 'jobs' ) ) ),
+	'upkeep_group'      => cbuild_api_const( $cbuild_upkeep, 'GROUP' ),
 	'queue_group'       => cbuild_api_const( $cbuild_options, 'QUEUE_GROUP' ),
 	'log_source'        => cbuild_api_const( $cbuild_options, 'LOG_SOURCE' ),
 	'meta_keys'         => cbuild_api_list( $cbuild_options, 'metaKeys' ),

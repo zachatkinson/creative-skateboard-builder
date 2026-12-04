@@ -30,6 +30,8 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/src/Support/ThemeClasses.php';
 	require_once __DIR__ . '/src/Support/Tables.php';
 	require_once __DIR__ . '/src/Port/ImportExpiry.php';
+	require_once __DIR__ . '/src/Port/PartsUpkeep.php';
+	require_once __DIR__ . '/src/Port/Upkeep.php';
 	require_once __DIR__ . '/src/Install/Sites.php';
 	require_once __DIR__ . '/src/Install/NetworkFile.php';
 	require_once __DIR__ . '/src/Install/ErasedTimes.php';

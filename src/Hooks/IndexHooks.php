@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Hooks;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
+use CreativeBranding\SkateboardBuilder\Service\PartsUpkeepJobs;
 use CreativeBranding\SkateboardBuilder\Service\SavedSources;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
@@ -38,11 +40,13 @@ final class IndexHooks implements Hookable {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param Closure(): IndexJobs $jobs  Builds the jobs, when one of the hooks fires.
-	 * @param SavedSources         $saved Notes what each save changes. It is told of every post's meta and terms,
-	 *                                    so it is built with the hooks and builds nothing itself.
+	 * @param Closure(): IndexJobs              $jobs  Builds the jobs, when one of the hooks fires.
+	 * @param SavedSources                      $saved Notes what each save changes. It is told of every post's meta and terms,
+	 *                                                 so it is built with the hooks and builds nothing itself.
+	 * @param (Closure(): PartsUpkeepJobs)|null $upkeep Builds the parts table's upkeep jobs, when one runs (1.7.0,
+	 *                                    D-1773); none from a container of 1.6.0.
 	 */
-	public function __construct( private Closure $jobs, private SavedSources $saved ) {}
+	public function __construct( private Closure $jobs, private SavedSources $saved, private ?Closure $upkeep = null ) {}
 
 	/**
 	 * Attach hooks.
@@ -68,6 +72,12 @@ final class IndexHooks implements Hookable {
 		add_action( 'update_option_' . Options::SETTINGS, array( $this, 'settingsChanged' ), 10, 2 );
 		add_action( Options::JOB_INDEX_PART, array( $this, 'indexPart' ), 10, 2 );
 		add_action( Options::JOB_REINDEX, array( $this, 'runReindex' ), 10, 0 );
+		// The parts table's refill and purge, beside the jobs that write its rows, so no hookable more is built at boot.
+		if ( null !== $this->upkeep ) {
+			$upkeep = new PartsUpkeepHooks( $this->upkeep );
+			add_action( PartsUpkeep::REFILL, array( $upkeep, 'refill' ), 10, 1 );
+			add_action( PartsUpkeep::PURGE, array( $upkeep, 'purge' ), 10, 0 );
+		}
 	}
 
 	/**

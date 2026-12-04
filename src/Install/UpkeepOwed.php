@@ -1,6 +1,6 @@
 <?php
 /**
- * The expiry a waiting import is owed where nothing queued it.
+ * The upkeep jobs owed where nothing queued them.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Install;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
+use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -28,9 +29,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * An import in hand of any status gets the job: the job asks `SpecImport::state()`, which forgets only a waiting
  * import past its hour, so a running one is left as it is.
  *
+ * The parts table's daily purge (S12-10, D-1773) is queued here too, for the same reasons: the update from 1.6.0 and
+ * each activation, since deactivation cancels it.
+ *
  * @since 1.7.0
  */
-final class ImportExpiryOwed {
+final class UpkeepOwed {
 
 	/**
 	 * Constructor.
@@ -44,11 +48,13 @@ final class ImportExpiryOwed {
 	public function __construct( private ImportStore $store, private Queue $queue, private Clock $clock ) {}
 
 	/**
-	 * Queue the expiry for the import in hand, where none waits.
+	 * Queue the expiry for the import in hand, where none waits, and the parts table's daily purge, where it is not
+	 * queued, a day from now.
 	 *
 	 * @since 1.7.0
 	 */
 	public function ensure(): void {
+		$this->queue->recurringUnique( $this->clock->now()->getTimestamp() + DAY_IN_SECONDS, DAY_IN_SECONDS, PartsUpkeep::PURGE );
 		$state = $this->store->load();
 		if ( null === $state || $this->queue->isPending( ImportExpiry::JOB ) ) {
 			return;

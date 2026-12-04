@@ -172,10 +172,10 @@ final class UninstallTest extends IntegrationTestCase {
 	}
 
 	public function test_delete_jobs_removes_the_import_expirys_group_too(): void {
-		as_schedule_single_action( time() + 3600, \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::GROUP );
+		as_schedule_single_action( time() + 3600, \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP );
 		Uninstaller::deleteJobs();
 		global $wpdb;
-		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE slug = %s', $wpdb->prefix . 'actionscheduler_groups', \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::GROUP ) ), 'its group gone' ); // phpcs:ignore
+		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE slug = %s', $wpdb->prefix . 'actionscheduler_groups', \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP ) ), 'its group gone' ); // phpcs:ignore
 		self::assertSame( array(), as_get_scheduled_actions( array( 'hook' => \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, 'status' => '', 'per_page' => 5 ), 'ids' ), 'and its action' );
 	}
 

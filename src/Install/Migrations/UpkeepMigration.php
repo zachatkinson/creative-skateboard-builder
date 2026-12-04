@@ -1,6 +1,6 @@
 <?php
 /**
- * The update's step that queues a waiting import's expiry.
+ * The update's step that queues the upkeep jobs 1.6.0 had none of.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install\Migrations;
 
-use CreativeBranding\SkateboardBuilder\Install\ImportExpiryOwed;
+use CreativeBranding\SkateboardBuilder\Install\UpkeepOwed;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -17,20 +17,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * An import left waiting by 1.6.0, which had no expiry job, is given one, so the sender's ID goes at its hour as
- * PRIVACY.md says (UPD-2, D-1768). No table changes.
+ * PRIVACY.md says (UPD-2, D-1768), and the parts table's daily purge is queued (S12-10, D-1773). No table changes.
  *
  * @since 1.7.0
  */
-final class ImportExpiryMigration implements Migration {
+final class UpkeepMigration implements Migration {
 
 	/**
 	 * Constructor.
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param ImportExpiryOwed $owed What queues the expiry.
+	 * @param UpkeepOwed $owed What queues the jobs.
 	 */
-	public function __construct( private ImportExpiryOwed $owed ) {}
+	public function __construct( private UpkeepOwed $owed ) {}
 
 	/**
 	 * The key.
@@ -38,11 +38,11 @@ final class ImportExpiryMigration implements Migration {
 	 * @since 1.7.0
 	 */
 	public function key(): string {
-		return 'import_expiry_1';
+		return 'upkeep_1';
 	}
 
 	/**
-	 * Queue the expiry, once.
+	 * Queue the jobs, once.
 	 *
 	 * @since 1.7.0
 	 *

@@ -360,6 +360,8 @@ In the option `cbuild_settings`. [SETTINGS.md](SETTINGS.md) has each key's defau
 
 Action Scheduler, in the group `creative-skateboard-builder`. Each can run twice and leave the index as running once would. Pending ones are unscheduled on deactivation, whatever their arguments.
 
+From 1.7.0 the upkeep jobs, `cbuild_import_expiry`, `cbuild_refill_parts` and `cbuild_purge_parts`, are filed in the group `creative-skateboard-builder-upkeep` instead: 1.6.0 has no callback for them, and its Site Health counts the failed actions of the plugin's own group, so one left pending by a rollback would show there as a failed job (D-1767, D-1773). Deactivation unschedules them too, and uninstall deletes both groups.
+
 | Action | Since | Arguments | What it does |
 | --- | --- | --- | --- |
 | `cbuild_index_part` | 0.3.0 | `part`, a product's or variation's ID; `attempt`, on a retry | Indexes one product's specs off the request that saved it: a variable product's variations, or the product itself. A product that is gone loses its rows. One waits per product at a time. A failure is logged and tried again after 1, 2 and 4 minutes, then recorded as failed. |
@@ -367,6 +369,9 @@ Action Scheduler, in the group `creative-skateboard-builder`. Each can run twice
 | `cbuild_import` | 0.3.0 | None | Writes a confirmed specs import, 100 rows at a time from a saved place, and queues itself until done. Each row is checked again against what the shop holds when the batch runs. A failed batch keeps its place and is tried again after 1, 2 and 4 minutes; the fourth failure in a row stops the import, with the parts before it written. |
 | `cbuild_compose_picture` | 0.7.0 | `kit`, the kit's ID; `picks`, the part's ID for each slot filled, in step order | Draws one build's composed pictures: 480 by 480 WebP for the cart, 1200 by 630 WebP for a share card and 600 by 600 JPEG for the emails, each once, in `uploads/creative-skateboard-builder/pictures/`. Asked for by a kit's add to the cart, Edit build's among them. The build is worked out again when it runs, and one that does not pass validation, or where a recommendation would fill a slot the build left, gets none. One waits per build at a time, and while 50 builds wait nothing more is asked for (D-197). |
 | `cbuild_prune_pictures` | 0.7.0 | None | Daily, from a day after the first composed picture: deletes the pictures not shown for 30 days, a file left part-written with them, then the oldest of the rest until the folder holds 200 MB at most. Handing out a picture's address marks it shown, at most once a day (D-198). |
+| `cbuild_import_expiry` | 1.7.0 | None | An hour and a second after a specs file was read, forgets the import if it still waits, with the ID of the user who sent it (D-1584, D-1768). |
+| `cbuild_refill_parts` | 1.7.0 | `after`, the last part the run before read; 0 for the first | Queued when a brand's or an attribute's term is edited or deleted, which ages every row of the parts table rather than deleting it: reads the aged rows again from the shop, 200 parts a run in order of ID, for the prices a visitor nothing is known of is shown, and queues itself while a run is full (D-1773). |
+| `cbuild_purge_parts` | 1.7.0 | None | Daily, from a day after the update or activation: deletes the parts table's rows no request has read for a day, 200 at a time and 10,000 at most a run (D-1773). |
 
 ### The specs sheet
 

@@ -64,11 +64,15 @@
     "scheduled_actions": [
         "cbuild_compose_picture",
         "cbuild_import",
+        "cbuild_import_expiry",
         "cbuild_index_part",
         "cbuild_migrate",
         "cbuild_prune_pictures",
+        "cbuild_purge_parts",
+        "cbuild_refill_parts",
         "cbuild_reindex"
     ],
+    "upkeep_group": "creative-skateboard-builder-upkeep",
     "queue_group": "creative-skateboard-builder",
     "log_source": "creative-skateboard-builder",
     "meta_keys": [

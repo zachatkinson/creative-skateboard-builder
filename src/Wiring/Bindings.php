@@ -59,6 +59,7 @@ final class Bindings {
 			Port\WheelFaces::class       => Adapter\WpWheelFaces::class,
 			Port\TextFolding::class      => Adapter\WpTextFolding::class,
 			Port\PartFacts::class        => Repository\PartFactsRepository::class,
+			Port\PartRows::class         => Repository\PartFactsRepository::class,
 			Port\Tally::class            => Adapter\CacheTally::class,
 			Port\Money::class            => Adapter\ShopMoney::class,
 			Port\ShippingZones::class    => Adapter\WooShippingZones::class,
