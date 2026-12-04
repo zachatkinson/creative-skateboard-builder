@@ -128,8 +128,8 @@ final class PresetCheck {
 		$validator = new BuildValidator( $this->engine );
 		$ids       = array();
 		foreach ( $kit->slots->all() as $slot ) {
-			$parts[ $slot->key ] ??= $this->kits->parts( $slot->sources );
-			$ids[ $slot->key ]     = array_map( static fn( Part $part ): int => $part->id, $parts[ $slot->key ] );
+			$parts[ $slot->key ] = $this->kits->parts( $slot->sources );
+			$ids[ $slot->key ]   = array_map( static fn( Part $part ): int => $part->id, $parts[ $slot->key ] );
 		}
 		foreach ( $kit->presets as $at => $preset ) {
 			$picks = Picks::none();
