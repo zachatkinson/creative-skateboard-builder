@@ -247,6 +247,7 @@ hb_stub() { # <name> <what it logs and does>
 # Each logs its command, with the diff base the run hands Infection; a step is named "composer <script>",
 # "npm run <script>", "focused" or "verify". The named one fails.
 hb_stub composer 'echo "composer $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
+if [ "$1" = check ] && [ -n "${CBUILD_STUB_LEAVE:-}" ]; then mkdir -p tests/Support/left && echo x > tests/Support/left/inline.php; fi
 [ "composer $1" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails composer $1"; exit 1; }'
 hb_stub npm 'echo "npm $*" >> "$CBUILD_STUB_LOG"
 [ "npm $1 ${2:-}" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails npm $1 ${2:-}"; exit 1; }'
@@ -316,6 +317,13 @@ printf 'x\n' >> "$hb/docs/x.md"
 handback main > /dev/null 2>&1 && hb_code=0 || hb_code=$?
 check "a tree with changes is refused, with nothing run: the handback reports a commit" "[ '$hb_code' = 1 ] && [ ! -s '$hb_log' ]"
 git -C "$hb" checkout -q -- docs/x.md
+# W0-4 (D-1835): a test that leaves a file behind under tests/ fails the handback, which names it.
+: > "$hb_log"
+CBUILD_STUB_LEAVE=1 handback main > "$work/hb-left.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a step that leaves an untracked file under tests/ fails the handback, which names the file" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +nothing left in tests/ +tests/Support/left/inline.php' '$work/hb-left.out'"
+rm -rf "$hb/tests/Support/left"
+check "with nothing left behind, the block says so" "grep -qE '^  ok +nothing left in tests/' '$work/hb-docs.out'"
+: > "$hb_log"
 check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 
 # The handback runs what CI's static, js and mutation jobs run, so the two can't drift: each command those jobs run

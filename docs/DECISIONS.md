@@ -785,6 +785,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1832 · Each lane agent runs the handback, tools/handback.sh, on its own work before it reports · 2026-12-04](#d-1832--each-lane-agent-runs-the-handback-toolshandbacksh-on-its-own-work-before-it-reports--2026-12-04)
 - [D-1833 · The handback's Infection run builds its coverage each time and reuses none · 2026-12-04](#d-1833--the-handbacks-infection-run-builds-its-coverage-each-time-and-reuses-none--2026-12-04)
 - [D-1834 · A red step doesn't stop the handback, so one run shows every red line · 2026-12-04](#d-1834--a-red-step-doesnt-stop-the-handback-so-one-run-shows-every-red-line--2026-12-04)
+- [D-1835 · The handback fails on an untracked file left under tests/ · 2026-12-04](#d-1835--the-handback-fails-on-an-untracked-file-left-under-tests--2026-12-04)
 
 ### Releases and the repository
 
@@ -16917,5 +16918,15 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Context.** `tools/verify.sh` stops at its first failure, which suits a check before each commit. The handback runs once, before an agent reports, and its steps take minutes each: an agent that fixes one red line and runs again to find the next spends a whole run each time.
 
 **Decision.** Every step runs, whatever an earlier one gave, and the block lists each as ok, FAILED with its log, or skipped with its reason. A red step's last 40 lines are printed above the block (`CBUILD_HANDBACK_TAIL` changes the count). The PHP steps and the JavaScript ones run side by side, as `/verify`'s static steps do (D-1536). The build and the steps that need the sites run after both. The handback fails if any step did.
+
+**Status:** Accepted.
+
+### D-1835 · The handback fails on an untracked file left under tests/ · 2026-12-04
+
+**Context.** A unit run left `tests/Support/unbuilt-plugin/build/inline/` behind: `InlineTest` removed its files but not the folders it made (W0-4). An empty folder is nothing git sees, but a test that leaves a file is: it can reach a lane's commit, or let a later test pass on what an earlier one wrote.
+
+**Decision.** `InlineTest` records each folder it makes and removes it in `tearDown()` when it is empty, since another process's test may still have a file there. After every step, the handback lists the untracked files under `tests/`. Any one fails it, with the file named on the line "nothing left in tests/". The tree is clean when the handback starts, so whatever is there, a step made. Ignored files are not its business: `tmp/` and the build's output are where the tools write.
+
+**Evidence.** Red: `InlineTest::test_the_folders_it_made_go_with_its_files`, "…/tests/Support/unbuilt-plugin/build/inline is left behind, empty". Red: `tools/landing-selftest.sh`, "FAILED: a step that leaves an untracked file under tests/ fails the handback, which names the file", before the check.
 
 **Status:** Accepted.

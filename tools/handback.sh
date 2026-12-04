@@ -25,7 +25,8 @@
 #
 # The PHP steps and the JavaScript ones run side by side, as /verify's static steps do (D-1536); the build and the
 # steps that need the sites run after both, in order. A red step does not stop the others, so one run shows every red
-# line (D-1834). Each step's output is in tmp/handback/, and a red step's last lines are printed above the block.
+# line (D-1834). Each step's output is in tmp/handback/, and a red step's last lines are printed above the block. Last,
+# an untracked file under tests/ fails it, named: a test removes what it writes (W0-4, D-1835).
 # Run in a lane's ports, it takes the lane's lock as /verify does, and refuses while another command holds it.
 # CBUILD_COMPOSER, CBUILD_NPM, CBUILD_FOCUSED and CBUILD_VERIFY stand in for Composer, npm, focused.sh and verify.sh in
 # tools/landing-selftest.sh, which also holds the steps to CI's jobs so the two can't drift.
@@ -195,11 +196,21 @@ wait "$php_pid" || true
 wait "$js_pid" || true
 group after
 
+# Nothing a step made is left under tests/ (W0-4, D-1835): a test that writes a file removes it, so a run's leftover
+# can't reach a commit or hide a test that reads what an earlier one left.
+left="$(git status --porcelain --untracked-files=all -- tests | sed -n 's/^?? //p' | tr '\n' ' ' | sed 's/ $//')"
+if [ -n "$left" ]; then
+	printf 'FAILED\t%s\t%s\n' 'nothing left in tests/' "$left" > "$logs/99.result"
+else
+	printf 'ok\t%s\t\n' 'nothing left in tests/' > "$logs/99.result"
+fi
+
 red=0
 for result in "$logs"/*.result; do
 	IFS="$(printf '\t')" read -r status command note < "$result"
 	[ "$status" = FAILED ] || continue
 	red=$((red + 1))
+	[ -f "${note#*, }" ] || continue
 	echo
 	echo "-- ${command}: the last ${CBUILD_HANDBACK_TAIL:-40} lines of ${note#*, }"
 	tail -n "${CBUILD_HANDBACK_TAIL:-40}" "${note#*, }"
