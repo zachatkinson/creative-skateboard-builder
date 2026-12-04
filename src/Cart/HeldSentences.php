@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
-use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 
