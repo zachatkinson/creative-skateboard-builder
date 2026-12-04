@@ -81,10 +81,9 @@ final class SpecWriter {
 		if ( null !== $range ) {
 			[ $fields, $problems[] ] = $range;
 		}
-		[ $table, $size, $problem ] = null === $named ? array( $naming['table'], $naming['size'], null ) : $this->named( $named );
+		[ $table, $size, $problem ] = null === $named ? array( $naming['table'], $naming['size'], null ) : $this->named( $named, $naming );
 		if ( null !== $problem ) {
-			[ $table, $size ] = array( $naming['table'], $naming['size'] );
-			$problems[]       = $problem;
+			$problems[] = $problem;
 		}
 		return new SpecDraft( $fields, $table, $size, $problems );
 	}
@@ -182,19 +181,21 @@ final class SpecWriter {
 	}
 
 	/**
-	 * The chart and size asked for, under the chart's own name for the size, and null; or what is wrong with them.
+	 * The chart and size asked for, under the chart's own name for the size, and null; or, where either is refused,
+	 * the ones the part names now and what is wrong.
 	 *
-	 * @param array{table: int, size: string} $named The table and the size sent.
+	 * @param array{table: int, size: string} $named  The table and the size sent.
+	 * @param array{table: int, size: string} $naming The table and the size the part names now.
 	 * @return array{0: int, 1: string, 2: array{key: string, code: string, text: string}|null}
 	 */
-	private function named( array $named ): array {
+	private function named( array $named, array $naming ): array {
 		$asked   = trim( $named['size'] );
 		$found   = $this->tables->find( $named['table'] )[ $named['table'] ] ?? null;
 		$problem = $this->refused( $named['table'], $asked, $found );
 		if ( null !== $problem ) {
 			return array(
-				0,
-				'',
+				$naming['table'],
+				$naming['size'],
 				array(
 					'key'  => self::TABLE,
 					'code' => $problem,
