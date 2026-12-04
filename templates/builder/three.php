@@ -31,6 +31,8 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 		<div class="cbuild-3d__frame">
 			<canvas class="cbuild-3d__canvas" tabindex="0" role="img" aria-describedby="cbuild-3d-keys cbuild-3d-scale" data-wp-bind--class="state.view.three.canvas" data-wp-bind--aria-label="state.view.picture.description"></canvas>
 		</div>
+		<?php // See it at real size just under the canvas, before the notes and the rows, so a phone shows it with the board (F5, D-1855). ?>
+		<?php require __DIR__ . '/three-ar.php'; ?>
 		<?php
 		// Whether a usual value stood in for any size: the server picks the words, and the store shows the one the
 		// view's scene calls for. A spec key is never "0", so its first key read as a path is true in PHP and in the
@@ -72,7 +74,6 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 			<button class="cbuild-button" type="button" value="in" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Zoom in', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" value="out" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Zoom out', 'creative-skateboard-builder' ); ?></button>
 		</div>
-		<?php require __DIR__ . '/three-ar.php'; ?>
 	</div>
 	<p class="cbuild-3d__failed" data-wp-bind--hidden="!state.three.failed"><?php esc_html_e( 'The 3D view can\'t be shown here, so the board is drawn flat.', 'creative-skateboard-builder' ); ?></p>
 </div>

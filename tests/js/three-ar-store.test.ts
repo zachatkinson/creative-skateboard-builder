@@ -79,6 +79,7 @@ interface Needs {
 	ready: ( missing: string[] ) => void;
 	failed: ( why?: unknown ) => void;
 	tapped: () => void;
+	stale?: () => void;
 }
 
 interface XrNeeds {
@@ -110,6 +111,7 @@ interface Defined {
 			ready: boolean;
 			plain: boolean;
 			failed: boolean;
+			busy: boolean;
 			desk: boolean;
 			denied: boolean;
 			copied: string;
@@ -201,6 +203,7 @@ beforeEach( () => {
 		ready: false,
 		plain: false,
 		failed: false,
+		busy: false,
 		desk: false,
 		denied: false,
 		copied: '',
@@ -215,6 +218,7 @@ beforeEach( () => {
 	fine = false;
 	HTMLDialogElement.prototype.showModal = vi.fn();
 	state.status = '';
+	( state as unknown as { added: boolean } ).added = false;
 	state.view = {
 		kit: 77,
 		step: { slot: 'deck' },
@@ -286,6 +290,38 @@ describe( 'See it at real size', () => {
 			opened.open.mock.calls[ 0 ]![ 0 ].changed()
 		).not.toThrow();
 		expect( quick.changed ).not.toHaveBeenCalled();
+	} );
+
+	// F1 (#211, D-1850): a deck alone sends the build at the step shown, as the server wrote AR's link, not the
+	// review's, which a phone opened as an error.
+	it( 'sends the build as it stands, at the step the server gave AR, not the review’s link', async () => {
+		page();
+		state.view.review = {
+			link: 'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=review',
+			arLink: 'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=trucks',
+			shares: true,
+			page: 'https://shop.test/build/',
+		};
+		await actions.three();
+		await settle();
+		expect( needs().offer.link ).toBe(
+			'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=trucks'
+		);
+	} );
+
+	// A page a cache kept from 1.7.0 has no AR link: the review's, as 1.7.0 sent.
+	it( 'sends the review’s link where the view has no AR link of its own', async () => {
+		page();
+		state.view.review = {
+			link: 'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=review',
+			arLink: 7,
+			shares: true,
+		};
+		await actions.three();
+		await settle();
+		expect( needs().offer.link ).toBe(
+			'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=review'
+		);
 	} );
 
 	it( 'sends the builder page’s link where the kit offers no shared link (D-902)', async () => {
@@ -368,6 +404,23 @@ describe( 'See it at real size', () => {
 		await settle();
 		actions.ar();
 		expect( quick.press ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// F2 (#212, D-1852): from a change after a model was made until the next, the button says it is busy and stays.
+	it( 'says the button is busy while Quick Look makes the board after a change, and frees it once made', async () => {
+		page();
+		await actions.three();
+		await settle();
+		needs().ready( [] );
+		expect( state.ar ).toMatchObject( { ready: true, busy: false } );
+		needs().stale!();
+		expect( state.ar ).toMatchObject( { ready: true, busy: true } );
+		expect( state.arShown ).toBe( true );
+		needs().ready( [] );
+		expect( state.ar.busy ).toBe( false );
+		needs().stale!();
+		await actions.three();
+		expect( state.ar.busy ).toBe( false );
 	} );
 
 	it( 'gives everything back and hides the button when the view closes', async () => {
@@ -576,6 +629,31 @@ describe( 'See it at real size', () => {
 			link: 'https://shop.test/b/',
 			banner: null,
 		} );
+	} );
+
+	// F4 (#214, D-1853): once the build is in the cart, the banner's Add to cart would add a second; it goes until the
+	// build changes, whose new view brings it back.
+	it( 'leaves the banner off once the build is in the cart, until a new view', async () => {
+		page();
+		const banner = {
+			action: 'Add to cart',
+			title: 'Complete',
+			price: '$184.00',
+		};
+		( state.view.review as Record< string, unknown > ).banner = banner;
+		( state as unknown as { added: boolean } ).added = true;
+		await actions.three();
+		await settle();
+		expect( needs().offer.banner ).toBeNull();
+		callbacks.scene();
+		expect( quick.offer ).toHaveBeenLastCalledWith(
+			expect.objectContaining( { banner: null } )
+		);
+		( state as unknown as { added: boolean } ).added = false;
+		callbacks.scene();
+		expect( quick.offer ).toHaveBeenLastCalledWith(
+			expect.objectContaining( { banner } )
+		);
 	} );
 
 	it( 'offers nothing on a new view before AR is ready', () => {

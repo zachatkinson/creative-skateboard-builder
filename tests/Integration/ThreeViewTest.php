@@ -176,6 +176,40 @@ final class ThreeViewTest extends IntegrationTestCase {
 		}
 	}
 
+	// F3 (#213, D-1851): with Link to this build off, the code holds the builder page with no build, so the note, the
+	// dialog, the field and the code's name say the phone opens the builder, never "this build" or "this board".
+	public function test_the_qr_dialog_says_the_phone_opens_the_builder_where_the_kit_offers_no_build_link(): void {
+		$settings = array( 'view_3d' => true, 'board_view' => '3d' );
+		$sent     = array( 'deck' => (string) $this->deck );
+		$shared   = self::rendered( $this->view( $settings, $sent ) );
+		foreach ( array( 'Shows a code to open this build on your phone.', 'Scan with your phone to see this board at real size.', '>Link to this build</label>', 'alt="A QR code for this build&#039;s link"' ) as $said ) {
+			self::assertStringContainsString( $said, $shared, 'with the link: ' . $said );
+		}
+		$alone = self::rendered( $this->view( $settings + array( 'build_link' => false ), $sent ) );
+		foreach ( array( 'Shows a code to open the builder on your phone.', 'Scan with your phone to open the builder there, then build your board to see it at real size.', '>Link to the builder</label>', 'alt="A QR code for the builder&#039;s link"' ) as $said ) {
+			self::assertStringContainsString( $said, $alone, 'without the link: ' . $said );
+		}
+		self::assertDoesNotMatchRegularExpression( '~this build|this board~', $alone, 'nothing promises the build' );
+	}
+
+	// F5 (#215, D-1855): on a phone See it at real size sat after the view's three rows of buttons, below the fold. It
+	// comes just under the canvas, before the note and the rows.
+	public function test_see_it_at_real_size_comes_just_under_the_canvas_before_the_rows(): void {
+		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );
+		$at   = static fn( string $needle ): int => (int) strpos( $html, $needle );
+		self::assertGreaterThan( 0, $at( 'cbuild-3d__ar-button' ) );
+		self::assertGreaterThan( $at( 'class="cbuild-3d__canvas"' ), $at( 'cbuild-3d__ar-button' ) );
+		foreach ( array( 'id="cbuild-3d-scale"', 'id="cbuild-3d-keys"', 'class="cbuild-3d__places"', 'class="cbuild-3d__tricks"', 'class="cbuild-3d__moves"' ) as $after ) {
+			self::assertLessThan( $at( $after ), $at( 'cbuild-3d__ar-button' ), $after );
+		}
+	}
+
+	// F6 (#216): an address reads left to right, so the QR dialog's link field shows its start in a right-to-left page.
+	public function test_the_qr_dialogs_link_reads_left_to_right_in_any_language(): void {
+		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );
+		self::assertMatchesRegularExpression( '~<input class="cbuild-3d__qr-link" id="cbuild-3d-qr-link" type="url" dir="ltr" readonly~', $html );
+	}
+
 	// Board view (1.5.0, #156, D-690): each view in the server's view and its templates. The 3D view is offered for the
 	// 3D view and both; only the 3D view opens first, with no View in 3D, its stage laid out from the first paint and
 	// gone only where the view has fallen back, and its picture marked so the stylesheet lays it out for the view.

@@ -801,6 +801,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1835 · The handback fails on an untracked file left under tests/ · 2026-12-04](#d-1835--the-handback-fails-on-an-untracked-file-left-under-tests--2026-12-04)
 - [D-1836 · The landing tree runs the handback against origin/main, through focused.sh --landing · 2026-12-04](#d-1836--the-landing-tree-runs-the-handback-against-originmain-through-focusedsh---landing--2026-12-04)
 - [D-1837 · The handback's i18n check reads the POT and compiled files made in the tree, as the landing makes them · 2026-12-04](#d-1837--the-handbacks-i18n-check-reads-the-pot-and-compiled-files-made-in-the-tree-as-the-landing-makes-them--2026-12-04)
+- [D-1850 · AR's QR code and Quick Look's page carry the build at the step shown until it is ready · 2026-12-04](#d-1850--ars-qr-code-and-quick-looks-page-carry-the-build-at-the-step-shown-until-it-is-ready--2026-12-04)
+- [D-1851 · Without the build's link, the QR dialog says the phone opens the builder · 2026-12-04](#d-1851--without-the-builds-link-the-qr-dialog-says-the-phone-opens-the-builder--2026-12-04)
+- [D-1852 · From a pick until its model is made, Quick Look's button is busy and opens nothing, and a pick costs one export · 2026-12-04](#d-1852--from-a-pick-until-its-model-is-made-quick-looks-button-is-busy-and-opens-nothing-and-a-pick-costs-one-export--2026-12-04)
+- [D-1853 · Quick Look's banner goes once its build is in the cart, until the build changes · 2026-12-04](#d-1853--quick-looks-banner-goes-once-its-build-is-in-the-cart-until-the-build-changes--2026-12-04)
+- [D-1854 · The 3D view's trucks are built in detail from the scene's sizes, in a module of their own · 2026-12-04](#d-1854--the-3d-views-trucks-are-built-in-detail-from-the-scenes-sizes-in-a-module-of-their-own--2026-12-04)
+- [D-1855 · See it at real size comes just under the canvas, before the view's rows · 2026-12-04](#d-1855--see-it-at-real-size-comes-just-under-the-canvas-before-the-views-rows--2026-12-04)
+- [D-1856 · #210 is a sighting of #93: the ready mark's own wait, not the test's limit · 2026-12-04](#d-1856--210-is-a-sighting-of-93-the-ready-marks-own-wait-not-the-tests-limit--2026-12-04)
+- [D-1857 · #228's held-answer shifts wait for one design change; the test's failure is load's · 2026-12-04](#d-1857--228s-held-answer-shifts-wait-for-one-design-change-the-tests-failure-is-loads--2026-12-04)
+- [D-1858 · The shopper-side flakes sorted on lane 1: every M17 fix holds alone · 2026-12-04](#d-1858--the-shopper-side-flakes-sorted-on-lane-1-every-m17-fix-holds-alone--2026-12-04)
 - [D-2000 · Landing wave 1: one port per job for the packs, and the packs' new members off the classes 1.7.0 shipped · 2026-12-04](#d-2000--landing-wave-1-one-port-per-job-for-the-packs-and-the-packs-new-members-off-the-classes-170-shipped--2026-12-04)
 - [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
 
@@ -17152,3 +17161,120 @@ Merging lanes 2 and 3 of milestone 18's wave 1 onto `m18-3d` raised three things
 - `Findings::PACKS`, read by `FindingsTable`. It is now `Admin\Check\PackList::NAME`. Red: `PreviousMembersTest::test_no_class_reaches_a_constant_or_static_method_the_previous_releases_class_lacks`, "admin\check\findingstable reaches admin\check\findings::PACKS".
 
 **A stale citation.** Lane 3's D-1632 removed `KitLayout::MOTIONS`, and gate 31 found it still cited at `docs/SECURITY.md:119`. The line now names `Motion`'s cases.
+
+### D-1850 · AR's QR code and Quick Look's page carry the build at the step shown until it is ready · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F1 (#211): See it at real size's QR code and Quick Look's `canonicalWebPageURL` carried the review's link, `cbuild[step]=review`, at every step. Before the build is ready, the review's link lands on the first step left with "Fix these before going on" and a title that starts "Error:" (`Front\Builder::landing()`), so a phone scanning a desktop's code for a deck alone opened on an error. D-902 and D-1046 named the link but not its step. The issue offers two steps: the one the shopper is on, or the first one left.
+
+**Decision.** The view's review gains `arLink`, written by the server (`ReviewView::keep()`): `BuildLink::shared()` at the review once the answer says the build is ready, and at the step shown until then. `shareable()` sends it wherever the kit offers the build's link, and the review's `link` where a page a cache kept from 1.7.0 has none. Link to this build itself keeps the review's step (D-157). The step shown, not the first one left, because the desktop's page has already landed on it: the same link lands the same way, so it can never stop on an error, and the phone continues where the shopper is, as Apple's Handoff guidance asks of an activity moved between devices ("continue it on another device", Human Interface Guidelines, Handoff). At the review with a build that isn't ready, the phone shows the review as the desktop does, with its problems.
+
+`arLink` isn't in `schema/state.json` yet: lane 3 holds that file in wave 1, and `additionalProperties` lets it through. Lane 1 describes it there in wave 2, and `npm run types` then types it; until then the store reads it as `unknown` and checks it is a string.
+
+**Evidence.** Red: `BuilderTest::test_ars_link_opens_the_review_only_once_the_build_is_ready_and_the_step_shown_until_then`, "Undefined array key "arLink"". Red: `three-ar-store.test.ts` "sends the build as it stands, at the step the server gave AR, not the review's link", expected `…cbuild[step]=trucks`, received `…cbuild[step]=review`. `ar.spec.ts` "with a deck alone, the QR code opens the build on its trucks, with no error" opens the dialog's link and finds Trucks, with no error and no "Error" title.
+
+**Status:** Accepted.
+
+### D-1851 · Without the build's link, the QR dialog says the phone opens the builder · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F3 (#213): with a kit's Link to this build off, the QR code holds the builder page with no build in it (D-1046, D-1136), but the note said "Shows a code to open this build on your phone.", the dialog "Scan with your phone to see this board at real size." and its field "Link to this build". The phone opened an empty builder. The issue offers no button for such a kit, or words for it.
+
+**Decision.** The button stays, with words that say what the phone opens: the note "Shows a code to open the builder on your phone.", the dialog "Scan with your phone to open the builder there, then build your board to see it at real size.", the field "Link to the builder" and the code's name "A QR code for the builder's link". The template picks them by `view.review.shares`, which is the kit's and doesn't change in a visit, so the store binds nothing new. The button stays because the code still helps: the phone opens the kit's builder, where it offers See it at real size once a board is built, and a shop that keeps builds out of links has chosen that. Words that promise only what happens are WCAG 2.2's 3.3.2 and 2.4.6 (labels describe purpose) and GOV.UK's guidance to say what a link or button does. The Build tab's help for the switch (`Admin\BuildTab\Switches.php`, lane 2's) should say the QR code then opens the builder; that's flagged to lane 2 and the landing.
+
+**Evidence.** Red: `ThreeViewTest::test_the_qr_dialog_says_the_phone_opens_the_builder_where_the_kit_offers_no_build_link`, "without the link: Shows a code to open the builder on your phone. Failed asserting that '<div class="cbuild-3d"…' contains…". `ar.spec.ts`'s plain-permalinks case reads the new field, dialog line and code name.
+
+**Status:** Accepted.
+
+### D-1852 · From a pick until its model is made, Quick Look's button is busy and opens nothing, and a pick costs one export · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F2 (#212), reopens D-1038. A pick made with the 3D view open wrote the new total and link into Quick Look's anchor at once, while the model stayed the one made before the pick until the view had been still for `QUIET` and the next export ended, and the button stayed shown. A press in that gap opened the old board under a banner whose Add to cart adds the new build. On the test shop the gap ran 2.3 to 2.5 s, not D-1038's "one change behind, for under a second": a pick that brings a picture made one export without it, thrown away, and a second with it.
+
+**Decision.** D-1038 is amended; its quiet wait and one export at a time stay.
+
+- **Only the board shown.** From a change after a model was made, the anchor holds no `href` and `press()` opens nothing, until the model of the board after the change is made. A model a change overtook while it was being made is never offered. A new offer (total, link, banner) is written only onto a model of the board shown.
+- **The button says so.** Quick Look tells the store (`stale`), which sets `state.ar.busy`; the button stays where it is with `aria-disabled="true"`, styled as a disabled trick button and GrayText in forced colours, and a press does nothing, as a trick button does while a trick plays. It doesn't hide, so nothing moves and the focus stays.
+- **One export a pick.** The export waits while a part's texture is asked for, isn't drawn and wasn't refused (`export.waiting()`). The image loader marks a failed image `refused` and tells the view of a change, as an arrival does, so the wait ends either way. A picture that does neither waits no longer than `PATIENCE` quiet waits (20, ten seconds), and the model is then made as it is.
+
+**Why.** A press must open what the page shows: Apple's banner adds the build the page holds, so a model from before a pick under it adds a board the shopper wasn't shown. Keeping the button and saying it is busy follows WAI-ARIA's `aria-disabled` for a control that is briefly unavailable but should stay perceivable and focusable (WAI-ARIA 1.2, aria-disabled; APG, "Focusability of disabled controls"), which the builder already does for its trick buttons (D-503). Hiding it, or opening the old model, are what the issue describes.
+
+**Evidence.** Red: `three-ar-quicklook.test.ts` "holds no model and opens nothing from a change until the board after it is made, and says so", "expected "vi.fn()" to be called once, but got 0 times". Red: `three-open.test.ts` "marks an image that fails as refused and tells the view of a change, and draws nothing", "expected undefined to be true". `ar.spec.ts` "opens nothing old from a pick until the board after it is made, in one export": a forced press in the gap clicks no anchor, the next opens a new `blob:`, and two models were made in all; 9 of 9 on chromium-desktop, firefox-desktop and webkit-phone.
+
+**Status:** Accepted. Amends D-1038.
+
+### D-1853 · Quick Look's banner goes once its build is in the cart, until the build changes · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F4 (#214): Apple closes Quick Look when its banner is tapped (WWDC20, "Shop online with AR Quick Look"), and the page adds the build and says "The build is in your cart. View cart". Pressed again, See it at real size opened the same banner, Add to cart with the same price, and a second tap added a second build. The issue offers "View cart" as the banner's action, or no banner until the build changes.
+
+**Decision.** Once the unchanged build is in the cart, the banner goes: `offering()` sends none while `state.added` is set, and the add re-offers at once, so the fragment is rewritten on the model in hand without another export. A new view, which clears `added`, brings the banner back. Not "View cart": the tap is one event whose meaning Quick Look can't show beside the model, the page under it already says "The build is in your cart. View cart", and a banner whose tap leaves the page would end the AR session the shopper is in to open the cart. Without a banner Quick Look shows the board alone, as it does for a build that isn't ready.
+
+**Evidence.** Red: `three-ar-store.test.ts` "leaves the banner off once the build is in the cart, until a new view", "expected { action: 'Add to cart', …(2) } to be null". `ar.spec.ts` "leaves Quick Look's banner off once its tap has put the build in the cart" sends Apple's tap to the anchor, waits for the add's 201, and finds the fragment without `callToAction` (chromium-desktop and webkit-phone).
+
+**Status:** Accepted.
+
+### D-1854 · The 3D view's trucks are built in detail from the scene's sizes, in a module of their own · 2026-12-04
+
+**Context.** Milestone 18's 3D realism (Zach, 2 December; `m18-notes.md`, item 1): `parts.ts`'s `trucks()` drew each truck as a box for the baseplate, a block, a cylinder for the hanger and the axle, in one colour. The look is to be our own, built in code to the scene's sizes, with no copied assets; skatewarehouse.co.uk's builder was studied for the technique alone.
+
+**Decision.** `assets/src/builder/three/truck.ts` builds each truck from `sized()`, which reads the scene alone: the axle's centre (the server's, F9), the deck's and any riser's thickness, the axle's and the hanger's widths and the baseplate's size. From the deck down: the baseplate; the kingpin, leaning in toward the board's middle, through a washer, the top bushing, the hanger's seat, the bottom bushing, a washer and its nut; the pivot out toward the board's end; the hanger as a triangle seen from the front, its base along the axle and its apex at the seat, with the arm between seat and pivot; the axle to its full width with a washer and a nut at each end. The kingpin's stack sits at fixed fractions of the drop from the baseplate to the axle (`STACK`), so a short truck and a tall one keep the same order, every piece above the axle. The hanger stops short of the axle's nuts, however wide the scene says it is. Every mesh is a direct child of the slot's group, so `three-outward.test.ts` checks each one's faces. Materials: the hanger, seat and pivot in the truck's colour (`truck.color`), the baseplate silver, the bushings urethane and the hardware steel (`COLOURS.baseplate`, `bushing`, `steel`), until lane 3's scene colours land and L1-8 draws them. `TRUCK` moves to `truck.ts`, re-exported by `parts.ts`.
+
+**Evidence.** Red: `three-truck.test.ts`, "Failed to resolve import "../../assets/src/builder/three/truck"", before the module. It holds every piece inside the axle's width, the drop from the deck's (or riser's) underside to the axle's underside and the baseplate's length, for the fixture, a tall and a short truck, risers, a hanger as wide as its axle and a centre off the line. It also pins the fixture's truck piece by piece (each piece's place and its shape's sizes, the hanger's section point by point), so StrykerJS kills every mutant in `truck.ts` (129 of 129, after `closePath()`, which an extruded shape does for itself, and an unread field went). `npm run budget`: the 3D chunk 157,296 B gzipped, and 170,299 B with AR's, of 204,800 B.
+
+**Status:** Accepted.
+
+### D-1855 · See it at real size comes just under the canvas, before the view's rows · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F5 (#215): on a phone, See it at real size came after the 3D view's three rows of buttons (the views, the tricks, turn and zoom: 14 buttons on a kit with tricks). In iPhone 13 emulation the canvas ended at 484 px, the phone bar covered 565 to 664, and the button sat at 863 to 907, out of sight as the view opened. 1.7.0 didn't move it.
+
+**Decision.** AR's block (`three-ar.php`) comes just after the canvas's frame, before the scale note, the keys line and the rows, at every width: in the markup, so the focus order follows the page (WCAG 2.2's 1.3.2 and 2.4.3), not by a phone's `order`. In the layout where the board opens in 3D, `$camera-rows` gains `ar` first, and AR's failure line shares its row, where the button it replaces was. The block keeps its place unseen until the button shows, as before (D-1031), so nothing under it moves; on a phone that offers no AR that place is an empty band under the canvas, as it was at the end of the rows. The action closest to the thing it acts on is the pattern the builder already uses for View in 3D under the board.
+
+**Evidence.** Red: `ThreeViewTest::test_see_it_at_real_size_comes_just_under_the_canvas_before_the_rows`, `id="cbuild-3d-scale"` "Failed asserting that 3231 is less than 472.". `ar.spec.ts` "is in sight above the phone bar with the board on a phone, just under the canvas, before the rows" passes on chromium-phone (Pixel 7) and webkit-phone (iPhone 14): with the board brought to the screen's top, the button is under the canvas, above the views' row and above the phone bar. The test page's long heading puts the canvas's end at the bar's top as it loads on a 664 px screen, so no place under the canvas is in sight there before a scroll; on the review's kit 44 the canvas ended at 484 px and the bar began at 565, room for the 44 px button. Putting the button over the canvas, as `<model-viewer>`'s default AR button is, would cover the board and the canvas's keyboard focus ring, and was not taken.
+
+**Also.** `tests/e2e/support/cart.ts` reads the cart at `/?rest_route=/wc/store/v1/cart`, which answers under plain permalinks too: F4's case failed on both phones when the file's plain-permalinks case had switched the site meanwhile ("Unexpected token '<', "<!DOCTYPE "... is not valid JSON").
+
+**Amended (the desktop).** The frame's floor goes from 16rem to 10rem, a short screen's. On a desktop's stage 720 px high the stage's rows left the frame's row 168 px, and the 16rem frame ran 88 px past it: over the scale note and the keys' line before this decision, and over See it at real size once it came first, which then lost its presses to the canvas (`ar.spec.ts`, nine cases on chromium-desktop). Red: `ar.spec.ts` "on a desktop 720 px high, the canvas runs over nothing under it, and the button takes its press", "the frame over .cbuild-3d__ar", "Expected: <= 186.9375, Received: 263.703125".
+
+**Status:** Accepted.
+
+### D-1856 · #210 is a sighting of #93: the ready mark's own wait, not the test's limit · 2026-12-04
+
+**Context.** L1-6 in M18: #210, "shows every step in one row on a phone…" (`builder.spec.ts:3983`), failed once on firefox-phone in CI run 46853670391 at 5a254102 with `page.waitForFunction: Timeout 15000ms exceeded` at `support/test.ts:48`. The issue proposed the slow-engine time the tests with many loads take, or a split by width.
+
+**Evidence.** Line 48 at 5a254102 is the `goto` wrapper's `await ready()`: the wait for the builder's ready mark, 15 s for each load, not the test's own limit. The first attempt's log (`gh run view 46853670391 --attempt 1 --log-failed`) holds #93's diagnostic for it: `{"contentLoaded":573,"yields":34,"resumed":34,"errors":[],"marks":[]}`, `runtimeRan: true`, the page loaded in 596 ms. That is #93's snapshot exactly (D-1830): every region hydrated, no error, and the bar's ready effect never set the mark. A longer test limit or a split by width changes neither the 15 s wait nor a mark that never comes. `tools/sort-failures.sh` on lane 1 at feaf60d8: 5 of 5 passed alone on firefox-phone (D-1858).
+
+**Decision.** No change to the test. #210 is a sighting of #93 on another test, and is followed there; #210 stays open, pointing at #93, as the brief closes none.
+
+**Status:** Accepted.
+
+### D-1857 · #228's held-answer shifts wait for one design change; the test's failure is load's · 2026-12-04
+
+**Context.** L1-6 in M18: #228, the Motion test's layout shift under load. D-1311 fixed its cart moment and left the shifts lane 2 found with the state route's answers held a second (the demo's answers take 0.9 to 1.3 s, D-406): wheels 0.017 and a swap 0.015 on a phone, where the picked card grows by its smart swaps' line (`.cbuild-card__swaps`, #135, D-397); No risers 0.133, where the answer moves the builder on to the next step and the step's height changes; grip 0.001, the bar's actions.
+
+**Evidence.** `tools/sort-failures.sh` on lane 1 at feaf60d8: "each moment answers within 200 ms on a CPU slowed four times…" (`builder.spec.ts:5869`) passed 5 of 5 alone on chromium-phone, so the test's failure is load's: it shows only when load pushes an answer past the 500 ms after a press that CLS leaves out. The shifts above are real, but none can be foretold as D-356 and D-1311 foretold theirs: whether a part has a smart swap, and its words, are the server's answer alone, and the next step's height is the next step's. Reserving a line on every picked card would add an empty line to most picks, which have no swap.
+
+**Decision.** No change in this lane. The held-answer shifts stay on #228, open, with this evidence, for a decision on how the swaps' line and a step's change keep their place (a reserved line, an overlay, or the step's height kept until its answer is drawn) that the shopper's page can take as one design change, with its visual baselines.
+
+**Status:** Accepted.
+
+### D-1858 · The shopper-side flakes sorted on lane 1: every M17 fix holds alone · 2026-12-04
+
+**Context.** L1-6 in M18: sort each shopper-side flake with `tools/sort-failures.sh` (D-920), then fix it or record its evidence. M17 had fixed #222 (d5751b5a), #224 (442a43bd), #225 (ebec8c93), #227 (c3f989e8), #230 (36bb1d7f), #219 (171a5b69), #220 (5f10cb6b) and #228's cart (c8ab5ee0, D-1311), and watched #177 (D-1829), #197 (D-1827) and #93 (D-1830). Every fix is in this branch's base, daba2926.
+
+**Evidence.** One report of each issue's failing test and project, sorted on lane 1 at feaf60d8, five runs each, alone, with one worker:
+
+| Issue | Test | Project | Runs |
+| --- | --- | --- | --- |
+| #222 | `3d.spec.ts:1195` | chromium-desktop | PPPPP |
+| #224 | `3d.spec.ts:1752` | chromium-phone | PPPPP |
+| #225 | `builder.spec.ts:1487` | chromium-desktop | PPPPP |
+| #227 | `builder.spec.ts:7785` | chromium-desktop | PPPPP |
+| #228 | `builder.spec.ts:5869` | chromium-phone | PPPPP |
+| #230 | `builder.spec.ts:5364` | chromium-desktop | PPPPP |
+| #210 | `builder.spec.ts:3983` | firefox-phone | PPPPP |
+| #177 | `builder.spec.ts:12197` | chromium-tablet | PPPPP |
+| #197 | `builder.spec.ts:4127` | webkit-tablet | PPPPP |
+| #93 | `builder.spec.ts:11157` | firefox-phone | PPPPP |
+
+The first sort labelled #210 and #93 "real", FFFFF: lane 1's site had been left on plain permalinks, so the kit's page at `/product/builder-test-kit/` answered 404. Two `ar.spec.ts` runs of mine had overlapped on the lane, and the plain-permalinks case of one read the other's plain setting as the one to put back. With `/%postname%/` put back, both passed 5 of 5. The whole Vitest suite under `--sequence.shuffle` with seeds 11, 219 and 220 passed 1,495 of 1,495 each time (#219, #220), as did the two files of those issues under seeds 1, 2, 3, 7 and 42.
+
+**Decision.** No code change for these. The M17 fixes hold alone: none fails without load. #210 is #93 (D-1856), and #228's held-answer shifts are D-1857's. Each issue carries this evidence in a comment; none is closed here.
+
+**Status:** Accepted.

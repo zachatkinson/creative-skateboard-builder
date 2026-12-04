@@ -16,6 +16,7 @@ const made = vi.hoisted( () => ( {
 		dispose: ReturnType< typeof vi.fn >;
 	}[],
 	loads: [] as [ string, ( image?: HTMLImageElement ) => void ][],
+	refusals: [] as ( () => void )[],
 	crossOrigins: [] as string[],
 	parallel: false,
 	textures: [] as Texture[],
@@ -74,12 +75,18 @@ vi.mock( 'three', async ( original ) => {
 			this.crossOrigin = value;
 			return this;
 		}
-		load( url: string, done: ( image: HTMLImageElement ) => void ) {
+		load(
+			url: string,
+			done: ( image: HTMLImageElement ) => void,
+			_progress?: unknown,
+			refused?: ( why: unknown ) => void
+		) {
 			made.crossOrigins.push( this.crossOrigin );
 			made.loads.push( [
 				url,
 				( image = document.createElement( 'img' ) ) => done( image ),
 			] );
+			made.refusals.push( () => refused?.( new Event( 'error' ) ) );
 		}
 	}
 	class Kept extends three.Texture {
@@ -119,6 +126,7 @@ beforeEach( () => {
 	made.renderers.length = 0;
 	made.generators.length = 0;
 	made.loads.length = 0;
+	made.refusals.length = 0;
 	made.crossOrigins.length = 0;
 	made.parallel = false;
 	made.textures.length = 0;
@@ -217,6 +225,32 @@ describe( 'open', () => {
 		made.loads[ 0 ]![ 1 ]();
 		vi.advanceTimersToNextFrame();
 		expect( renderer!.info.render.frame ).toBe( 2 );
+	} );
+
+	// F2 (D-1852): an image that fails is marked refused, so AR's export waits for it no longer, and the view is told
+	// of a change, so Quick Look makes the model it waited to make.
+	it( 'marks an image that fails as refused and tells the view of a change, and draws nothing', () => {
+		const canvas = document.createElement( 'canvas' );
+		document.body.append( canvas );
+		const changed = vi.fn();
+		const view = open( {
+			canvas,
+			reduced: () => false,
+			failed: vi.fn(),
+			changed,
+		} );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		changed.mockClear();
+		const [ texture ] = made.textures;
+		expect( texture!.userData.refused ).toBeUndefined();
+		made.refusals[ 0 ]!();
+		expect( texture!.userData.refused ).toBe( true );
+		expect( changed ).toHaveBeenCalledOnce();
+		view.close();
+		made.refusals[ 0 ]!();
+		expect( changed ).toHaveBeenCalledOnce();
 	} );
 
 	it( 'gives a texture its colour space and a sharper angle', () => {

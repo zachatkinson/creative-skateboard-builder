@@ -27,14 +27,15 @@ let session: WebXr | null = null;
 
 /**
  * What AR's anchor offers for a view: the link Share sends (D-902), and Quick Look's Add to cart banner where the
- * build can go to the cart (D-1039, D-1044).
+ * build can go to the cart (D-1039, D-1044), but not once it is there: a second tap would add a second, so the banner
+ * goes until the build changes, whose view brings it back (F4, D-1853).
  *
  * @param state The store's state.
  */
 export function offering( state: State ): Offer {
 	return {
 		link: shareable( state ),
-		banner: state.view.review?.banner ?? null,
+		banner: state.added ? null : ( state.view.review?.banner ?? null ),
 	};
 }
 
@@ -102,6 +103,7 @@ export function arAtRest(): State[ 'ar' ] {
 		ready: false,
 		plain: false,
 		failed: false,
+		busy: false,
 		desk: false,
 		denied: false,
 		copied: '',
@@ -221,6 +223,10 @@ export async function real(
 		ready: made,
 		failed: refused,
 		tapped,
+		// The view changed after the model was made: the button says it is busy until the board shown is made (F2).
+		stale: () => {
+			state.ar.busy = true;
+		},
 	} );
 }
 
@@ -253,6 +259,7 @@ function modelled(
 			state.ar.failed = false;
 		}
 		state.ar.ready = true;
+		state.ar.busy = false;
 		const graphic = scened( state.view )?.deck.texture.bottom;
 		state.ar.plain =
 			missing.includes( 'deck' ) &&

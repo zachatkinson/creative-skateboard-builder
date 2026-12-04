@@ -25,6 +25,7 @@ import {
 	type Face,
 } from './shapes';
 import type { Scene, Slot } from './scene';
+import { sized, truckMeshes } from './truck';
 import {
 	COLOURS,
 	material,
@@ -33,8 +34,7 @@ import {
 	type Textures,
 } from './materials';
 
-/** A baseplate's thickness, and the hanger's and the axle's radii, in millimetres: shapes simplified. */
-export const TRUCK = { plate: 6, hanger: 9, axle: 4 } as const;
+export { TRUCK } from './truck';
 
 /** A bolt's head and shank, in millimetres. */
 export const BOLT = { head: 4.5, rise: 1.2, shank: 2.4 } as const;
@@ -108,62 +108,26 @@ export function deck(
 }
 
 /**
- * The trucks, each at its axle's centre as the scene gives it (F9): a baseplate under the deck and any riser, a block
- * to the hanger, the hanger across, and the axle out to its own width. The casting is simplified; the axle's width and
- * its centre are the scene's, so nothing here measures the truck's height again.
+ * The trucks, each at its axle's centre as the scene gives it (F9), built in detail from the scene's sizes (L1-5,
+ * D-1854): the baseplate, the kingpin with its bushings, washers and nut, the hanger's triangle and the axle with its
+ * nuts, all in `truck.ts`. The axle's width and its centre are the scene's, so nothing here measures the truck again.
  *
  * @param scene The scene.
  */
 export function trucks( scene: Scene ): Group | null {
-	const truck = scene.trucks;
-	if ( ! truck ) {
+	const given = scene.trucks;
+	if ( ! given ) {
 		return null;
 	}
-	const made = group( 'trucks', truck.part );
-	const metal = material( null, truck.color ?? COLOURS.truck, 0.35, 0.8 );
-	const under = -(
-		mm( scene.deck.thickness ) + mm( scene.risers?.thickness )
-	);
-	const plate = {
-		length: mm( truck.baseplate.length ),
-		width: mm( truck.baseplate.width ),
+	const made = group( 'trucks', given.part );
+	const looks = {
+		hanger: material( null, given.color ?? COLOURS.truck, 0.35, 0.8 ),
+		baseplate: material( null, COLOURS.baseplate, 0.4, 0.8 ),
+		bushings: material( null, COLOURS.bushing, 0.7 ),
+		steel: material( null, COLOURS.steel, 0.3, 0.9 ),
 	};
-	for ( const centre of truck.centres ) {
-		const [ x, y, axle ] = spot( centre );
-		const base = new Mesh(
-			new BoxGeometry( plate.length, plate.width, TRUCK.plate ),
-			metal
-		);
-		base.position.set( x, y, under - TRUCK.plate / 2 );
-		// The kingpin's block, from the baseplate down to the hanger.
-		const drop = Math.max( under - TRUCK.plate - axle, 0 );
-		const block = new Mesh(
-			new BoxGeometry( plate.length * 0.45, plate.width * 0.6, drop ),
-			metal
-		);
-		block.position.set( x, y, under - TRUCK.plate - drop / 2 );
-		// A cylinder's axis is its y, as the axle's is the scene's.
-		const hanger = new Mesh(
-			new CylinderGeometry(
-				TRUCK.hanger,
-				TRUCK.hanger,
-				mm( truck.hanger ),
-				24
-			),
-			metal
-		);
-		hanger.position.set( x, y, axle );
-		const rod = new Mesh(
-			new CylinderGeometry(
-				TRUCK.axle,
-				TRUCK.axle,
-				mm( truck.axle ),
-				12
-			),
-			metal
-		);
-		rod.position.set( x, y, axle );
-		made.add( base, block, hanger, rod );
+	for ( const centre of given.centres ) {
+		made.add( ...truckMeshes( sized( scene, given, centre ), looks ) );
 	}
 	return made;
 }

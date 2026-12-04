@@ -39,11 +39,15 @@ export function windowOf(
 
 export interface Needs {
 	renderer: Drawing;
-	/** A texture at an address, or null where none is loaded; `arrived` is called once it has. */
+	/**
+	 * A texture at an address, or null where none is loaded; `arrived` is called once it has, and `refused` where it
+	 * fails, its texture then marked `refused` (F2, D-1852).
+	 */
 	texture: (
 		url: string,
 		arrived: () => void,
-		under: string
+		under: string,
+		refused?: () => void
 	) => Texture | null;
 	/** Whether the shopper's device asks for reduced motion, read at each move. */
 	reduced: () => boolean;

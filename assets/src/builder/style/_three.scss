@@ -112,7 +112,11 @@
    scheme, or a theme's own for the view alone (D-500). */
 :where(.cbuild-3d__frame) {
 	position: relative;
-	min-block-size: 16rem;
+
+	/* Its floor is a short screen's (F5, D-1855): on a desktop's stage 720 px high, with See it at real size under the
+	   canvas and the camera's rows under it, a 16rem floor ran the canvas over the rows under its own and took their
+	   presses. */
+	min-block-size: 10rem;
 	border-radius: calc(var(--cbuild-radius) / 2);
 	background: var(--cbuild-3d-ground, var(--cbuild-ground));
 }
@@ -307,8 +311,10 @@
 	}
 }
 
-/* While a trick plays the trick buttons say they are disabled, and still take focus, so it stays where it was. */
-.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"] {
+/* While a trick plays the trick buttons say they are disabled, and still take focus, so it stays where it was. See it
+   at real size says so too while the board after a pick is made for it (F2, D-1852). */
+.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"],
+.cbuild.cbuild .cbuild-3d__ar-button[aria-disabled="true"] {
 	color: var(--cbuild-muted);
 	cursor: not-allowed;
 }
@@ -321,7 +327,8 @@
 		border: 3px solid Highlight;
 	}
 
-	.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"] {
+	.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"],
+	.cbuild.cbuild .cbuild-3d__ar-button[aria-disabled="true"] {
 		border-color: GrayText;
 		color: GrayText;
 	}
@@ -381,8 +388,9 @@
 // The picture laid out for the 3D view from the first paint, in the stage (S5-10: written once).
 $first: ".cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)";
 
-// The camera's rows under the frame, in order.
-$camera-rows: note, keys, places, tricks, moves;
+// The camera's rows under the frame, in order: See it at real size first, so a phone shows it with the board (F5,
+// D-1855).
+$camera-rows: ar, note, keys, places, tricks, moves;
 
 // The camera's rows in order, the first in the given row of the picture.
 @mixin -camera-rows($from) {
@@ -390,6 +398,11 @@ $camera-rows: note, keys, places, tricks, moves;
 		:where(#{$first}) :where(.cbuild-3d__#{$row}) {
 			grid-row: list.index($camera-rows, $row) + $from;
 		}
+	}
+
+	// AR's failure line in the button's place, which the button leaves unseen once AR has failed.
+	:where(#{$first}) :where(.cbuild-3d__ar-failed) {
+		grid-row: list.index($camera-rows, ar) + $from;
 	}
 }
 
@@ -413,7 +426,8 @@ $camera-rows: note, keys, places, tricks, moves;
 			.cbuild-3d__places,
 			.cbuild-3d__tricks,
 			.cbuild-3d__moves,
-			.cbuild-3d__ar
+			.cbuild-3d__ar,
+			.cbuild-3d__ar-failed
 		) {
 		grid-column: 1 / -1;
 		min-inline-size: 0;
@@ -432,13 +446,9 @@ $camera-rows: note, keys, places, tricks, moves;
 
 	@include -camera-rows(3);
 
-	:where(#{$first}) :where(.cbuild-3d__ar) {
-		grid-row: 9;
-		margin-block-start: var(--cbuild-gap-small);
-	}
-
 	:where(#{$first})
 		:where(
+			.cbuild-3d__note,
 			.cbuild-3d__keys,
 			.cbuild-3d__places,
 			.cbuild-3d__tricks,
@@ -507,7 +517,7 @@ $camera-rows: note, keys, places, tricks, moves;
 			:where(#{$first}) {
 				grid-template-rows:
 					auto auto auto minmax(0, 1fr)
-					auto auto auto auto auto;
+					auto auto auto auto auto auto;
 			}
 
 			:where(#{$first}) :where(.cbuild-3d__frame) {

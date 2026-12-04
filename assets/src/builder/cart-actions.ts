@@ -12,6 +12,7 @@ import { getConfig, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { state } from './store-state';
 import { told } from './say';
 import { tell } from './tell';
+import { offerAgain } from './ar-view';
 
 /**
  * Whether an add is on its way: a second press while it is would put a second build in the cart.
@@ -60,6 +61,8 @@ export const cartActions = {
 			assembly: item.cbuild.assembly ?? false,
 		} );
 		state.added = true;
+		// Quick Look's banner goes with the build in the cart (F4, D-1853).
+		offerAgain( state );
 		told( state, form.ownerDocument );
 		carted( board( true === state.view.picture?.turned ), calm( root ) );
 	} ),

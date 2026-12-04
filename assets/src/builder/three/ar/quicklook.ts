@@ -3,8 +3,11 @@
  * Quick Look's half of the AR chunk (M16, D-902, D-905, D-911, D-912).
  *
  * - **When:** once the open view settles, `QUIET` after it opens or after its last change, and never on a frame or on
- *   the press. A change during an export makes the next one once it ends. The one that is ready stays the one the
- *   press opens until the next replaces it.
+ *   the press, and once the board's pictures are in, so a pick that brings one costs one export; a picture that keeps
+ *   it waiting past `PATIENCE` waits no longer. A change during an export makes the next one once it ends.
+ * - **Only the board shown:** from a change until the model after it is made, the anchor holds no model and the press
+ *   opens nothing, and the store is told, so it never opens the board from before a pick under the new build's Add to
+ *   cart (F2, D-1852, reopening D-1038).
  * - **One `blob:` at a time:** each new USDZ revokes the previous address, and closing revokes the last.
  * - **The anchor** is the server's (`templates/builder/three-ar.php`): `<a rel="ar" hidden>` holding one `img`, the
  *   form WebKit opens Quick Look from (D-902). Nothing here makes markup: an anchor a theme has changed opens nothing.
@@ -20,11 +23,14 @@ import type { Group, Object3D } from 'three';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import type { Slot } from '../scene';
 import { MOVE } from '../director';
-import { exportRoot } from './export';
+import { exportRoot, waiting } from './export';
 import { fragment, type Offer } from './fragment';
 
 /** How long the view stays unchanged before the USDZ is made, in milliseconds: the camera's move, so none is cut. */
 export const QUIET = MOVE;
+
+/** How many quiet waits a picture on its way may hold the export back: ten seconds, after which it is made as it is. */
+export const PATIENCE = 20;
 
 /** What Quick Look sends the anchor when its banner's button is tapped (Apple, "Adding an Apple Pay Button…"). */
 export const TAPPED = '_apple_ar_quicklook_button_tapped';
@@ -62,6 +68,10 @@ export interface Needs {
 	failed: ( why: unknown ) => void;
 	/** Told when the banner's button is tapped. */
 	tapped: () => void;
+	/** Told when the view changes after a model was made: that model is no longer the board shown (F2, D-1852). */
+	stale?: () => void;
+	/** Whether the board still waits on a picture, `waiting()` by default. */
+	waiting?: ( board: Object3D ) => boolean;
 	/** The export, `usdzOf()` by default. */
 	make?: ( board: Object3D ) => Promise< Usdz >;
 	/** The addresses, the page's `URL` by default. */
@@ -152,6 +162,12 @@ class Ahead implements QuickLook {
 	/** What cancels the wait for the view to settle, while there is one. */
 	private cancel: ( () => void ) | null = null;
 
+	/** Whether the ready USDZ is the board shown: no change since it was made (F2). */
+	private fresh = false;
+
+	/** How many quiet waits the board's pictures have held the export back. */
+	private held = 0;
+
 	/** Whether an export is being made, and whether the view changed meanwhile. */
 	private making = false;
 
@@ -173,9 +189,9 @@ class Ahead implements QuickLook {
 		this.changed();
 	}
 
-	/** Point the anchor at the ready USDZ, with the fragment as it stands. */
+	/** Point the anchor at the ready USDZ, with the fragment as it stands, only while it is the board shown. */
 	private write(): void {
-		if ( this.url ) {
+		if ( this.url && this.fresh ) {
 			this.needs.anchor.href = `${ this.url }#${ fragment( this.offered ) }`;
 		}
 	}
@@ -199,6 +215,13 @@ class Ahead implements QuickLook {
 		if ( ! board ) {
 			return;
 		}
+		// A picture on its way arrives as a change, which waits again; one that never comes waits no longer than this.
+		if ( ( needs.waiting ?? waiting )( board ) && this.held < PATIENCE ) {
+			this.held++;
+			this.cancel = this.later( () => void this.run(), QUIET );
+			return;
+		}
+		this.held = 0;
 		this.making = true;
 		try {
 			const { bytes, missing } = await this.make( board );
@@ -212,8 +235,12 @@ class Ahead implements QuickLook {
 				urls.revokeObjectURL( this.url );
 			}
 			this.url = next;
-			this.write();
-			needs.ready( missing );
+			// A change while it was made leaves it the board from before: the next is made, and this one never shown.
+			if ( ! this.again ) {
+				this.fresh = true;
+				this.write();
+				needs.ready( missing );
+			}
 		} catch ( why ) {
 			if ( ! this.closed ) {
 				needs.failed( why );
@@ -231,6 +258,11 @@ class Ahead implements QuickLook {
 		if ( this.closed ) {
 			return;
 		}
+		if ( this.fresh ) {
+			this.fresh = false;
+			this.needs.anchor.removeAttribute( 'href' );
+			this.needs.stale?.();
+		}
 		if ( this.making ) {
 			this.again = true;
 			return;
@@ -245,7 +277,7 @@ class Ahead implements QuickLook {
 	};
 
 	readonly press = (): boolean => {
-		if ( ! this.url ) {
+		if ( ! this.url || ! this.fresh ) {
 			return false;
 		}
 		this.needs.anchor.click();
