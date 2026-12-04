@@ -23,6 +23,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\RangeWords;
+use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Support\LayerMeta;
 use CreativeBranding\SkateboardBuilder\Support\NotOffered;
@@ -101,11 +103,13 @@ final class DeprecatedCopiesTest extends IntegrationTestCase {
 	 * Each of a words class's methods, called with each list of arguments, says the same at its 1.7.0 name as at its
 	 * new one (D-2001).
 	 *
-	 * @param string                           $name  The class's short name, under `Front\Words\` and `Words\`.
+	 * @param string                           $name  The class's short name, under `Words\`, and under `Front\Words\`
+	 *                                                 unless `$old` names its copy.
 	 * @param array<string, list<list<mixed>>> $calls Each method, with the lists of arguments it is called with.
+	 * @param string                           $old   The copy's full name, where it is not `Front\Words\<name>`.
 	 */
-	private static function saidAlike( string $name, array $calls ): void {
-		$old = 'CreativeBranding\\SkateboardBuilder\\Front\\Words\\' . $name;
+	private static function saidAlike( string $name, array $calls, string $old = '' ): void {
+		$old = '' === $old ? 'CreativeBranding\\SkateboardBuilder\\Front\\Words\\' . $name : $old;
 		$new = 'CreativeBranding\\SkateboardBuilder\\Words\\' . $name;
 		self::assertTrue( class_exists( $old ), $old . ' is kept for 1.7.0' );
 		$methods = array_map( static fn( \ReflectionMethod $method ): string => $method->name, ( new \ReflectionClass( $new ) )->getMethods( \ReflectionMethod::IS_PUBLIC ) );
@@ -261,6 +265,27 @@ final class DeprecatedCopiesTest extends IntegrationTestCase {
 				'swap'    => array( array( 'board', 'Red wheels', 500, '$5.00' ), array( 'less', 'Red wheels', -500, '$5.00' ), array( 'better', 'Red wheels', 0, '' ) ),
 				'swapped' => array( array( array( 'Deck' ) ), array( array( 'Deck', 'Wheels' ) ) ),
 			)
+		);
+	}
+
+	public function test_range_words_are_said_alike(): void {
+		self::saidAlike( 'RangeWords', array( 'of' => array( array( '7', '8' ), array( '7″', '7.75″' ) ) ), RangeWords::class );
+	}
+
+	public function test_a_length_is_said_alike_by_words(): void {
+		$lengths = array( array( Measure::inches( 82500 ) ), array( Measure::inches( 12500 ), true ), array( Measure::inches( 12500 ) ), array( Measure::millimetres( 540000 ) ), array( Measure::inches( 13750 ), true ) );
+		$spans   = array(
+			array( new Span( Measure::millimetres( 500000 ), Measure::millimetres( 540000 ) ) ),
+			array( new Span( Measure::millimetres( 540000 ), Measure::millimetres( 540000 ) ) ),
+			array( new Span( Measure::millimetres( 590000 ), null ) ),
+		);
+		self::saidAlike(
+			'MeasureWords',
+			array(
+				'measure' => $lengths,
+				'span'    => $spans,
+			),
+			Words::class
 		);
 	}
 }

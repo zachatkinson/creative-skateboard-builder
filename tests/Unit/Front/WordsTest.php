@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
@@ -19,8 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
-use CreativeBranding\SkateboardBuilder\Front\RangeWords;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Words\RangeWords;
 use CreativeBranding\SkateboardBuilder\Words\CardWords;
 use CreativeBranding\SkateboardBuilder\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
@@ -75,11 +75,11 @@ final class WordsTest extends TestCase {
 
 	#[DataProvider( 'measures' )]
 	public function test_a_measure_is_written_the_way_skaters_say_it( Measure $measure, bool $fraction, string $text ): void {
-		self::assertSame( $text, Words::measure( $measure, $fraction ) );
+		self::assertSame( $text, MeasureWords::measure( $measure, $fraction ) );
 	}
 
 	public function test_a_measure_is_a_decimal_unless_its_kind_is_said_in_fractions(): void {
-		self::assertSame( '1.25″', Words::measure( self::in( '1.25' ) ) );
+		self::assertSame( '1.25″', MeasureWords::measure( self::in( '1.25' ) ) );
 	}
 
 	/**
@@ -416,7 +416,7 @@ final class WordsTest extends TestCase {
 
 	public function test_a_range_is_written_in_one_pattern_for_sizes_and_widths(): void {
 		self::assertSame( '7 to 8', RangeWords::of( '7', '8' ) );
-		self::assertSame( RangeWords::of( Words::measure( Measure::inches( 75000 ) ), Words::measure( Measure::inches( 80000 ) ) ), Words::span( new Span( Measure::inches( 75000 ), Measure::inches( 80000 ) ) ) );
+		self::assertSame( RangeWords::of( MeasureWords::measure( Measure::inches( 75000 ) ), MeasureWords::measure( Measure::inches( 80000 ) ) ), MeasureWords::span( new Span( Measure::inches( 75000 ), Measure::inches( 80000 ) ) ) );
 	}
 
 	public function test_a_part_in_the_box_is_labelled_with_its_slot_and_what_it_has_of_a_brand_and_a_size(): void {

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
@@ -19,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Front\BuildStart;
 use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -182,8 +182,8 @@ final class GuideView {
 		$shoe    = Cast::str( $recommended['shoe'] ?? null );
 		if ( $width instanceof Measure ) {
 			$reasons[] = '' === $shoe
-				? sprintf( /* translators: %s: a deck width, such as 8.25″. */ __( 'Deck width %s.', 'creative-skateboard-builder' ), Words::measure( $width ) )
-				: sprintf( /* translators: 1: a deck width, such as 8.25″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. */ __( 'Deck width %1$s, for shoe size %2$s.', 'creative-skateboard-builder' ), Words::measure( $width ), $shoe );
+				? sprintf( /* translators: %s: a deck width, such as 8.25″. */ __( 'Deck width %s.', 'creative-skateboard-builder' ), MeasureWords::measure( $width ) )
+				: sprintf( /* translators: 1: a deck width, such as 8.25″. 2: a shoe size from the kit's width guide, such as 8.5 to 9. */ __( 'Deck width %1$s, for shoe size %2$s.', 'creative-skateboard-builder' ), MeasureWords::measure( $width ), $shoe );
 		} elseif ( Cast::bool( $recommended['noDeck'] ?? null ) ) {
 			/* translators: %s: a shoe size from the kit's width guide, such as 8.5 to 9. */
 			$reasons[] = sprintf( __( 'No deck for shoe size %s is in stock right now, so the builds take any width.', 'creative-skateboard-builder' ), $shoe );
@@ -191,7 +191,7 @@ final class GuideView {
 		$wheels = $recommended['wheels'] ?? null;
 		if ( $wheels instanceof Span ) {
 			$reasons[] = null === $answers->style
-				? sprintf( /* translators: %s: wheel sizes, such as 50 mm to 54 mm. */ __( 'Wheels of %s.', 'creative-skateboard-builder' ), Words::span( $wheels ) )
+				? sprintf( /* translators: %s: wheel sizes, such as 50 mm to 54 mm. */ __( 'Wheels of %s.', 'creative-skateboard-builder' ), MeasureWords::span( $wheels ) )
 				: GuideWords::wheelsFor( $answers->style, $wheels );
 		}
 		return $reasons;
@@ -285,7 +285,7 @@ final class GuideView {
 			'shown' => true,
 			'url'   => ( new BuildLink() )->shelved( new ShelfQuery( SizeName::of( $width ) ) )->address( $base, $state->kit->slots ),
 			/* translators: %s: a deck width, such as 8.25″. */
-			'text'  => sprintf( __( 'Build your own at %s', 'creative-skateboard-builder' ), Words::measure( $width ) ),
+			'text'  => sprintf( __( 'Build your own at %s', 'creative-skateboard-builder' ), MeasureWords::measure( $width ) ),
 		);
 	}
 }

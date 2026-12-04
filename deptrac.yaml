@@ -40,14 +40,14 @@ deptrac:
         - type: classLike
           value: ^CreativeBranding\\SkateboardBuilder\\(Hooks|Rest|Abilities|Cli|Block|Cart|Order|Privacy|Health|Updates)\\
     # The words every presentation layer says (SPEC-12, D-2001): the shopper's pages, the admin, the carts and the order
-    # read them, and they read the domain, the one service enum a refusal names and Front\Words's lengths, nothing of
-    # the admin's: a spec's name is Words\SpecWords, which Admin\Labels asks (S3-14, D-1743).
+    # read them, and they read the domain and the one service enum a refusal names, nothing of the admin's or of the
+    # shopper's pages: a spec's name is Words\SpecWords, which Admin\Labels asks (S3-14, D-1743).
     - name: Words
       collectors:
         - type: classLike
           value: ^CreativeBranding\\SkateboardBuilder\\Words\\
-    # The shopper's pages, which read nothing of the admin's (D-1743). Front\Words\ holds 1.7.0's names of the words,
-    # each asking its moved class until 1.9.0 (D-2001).
+    # The shopper's pages, which read nothing of the admin's (D-1743). Front\Words, Front\RangeWords and Front\Words\
+    # hold 1.7.0's names of the words, each method asking its moved class until 1.9.0 (D-2001).
     - name: Front
       collectors:
         - type: classLike
@@ -112,7 +112,6 @@ deptrac:
     Words:
       - Domain
       - Service
-      - Front
     Front:
       - AdminKit
       - Domain

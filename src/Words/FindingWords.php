@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -79,7 +78,7 @@ final class FindingWords {
 	private static function value( Finding $finding, string $name ): string {
 		$value = $finding->values[ $name ] ?? '';
 		if ( $value instanceof Measure ) {
-			return Words::measure( $value, in_array( $name, self::FRACTIONS, true ) );
+			return MeasureWords::measure( $value, in_array( $name, self::FRACTIONS, true ) );
 		}
 		$spec = 'spec' === $name ? SpecKey::tryFrom( $value ) : null;
 		return null === $spec ? SpecWords::choice( $value ) : SpecWords::spec( $spec );

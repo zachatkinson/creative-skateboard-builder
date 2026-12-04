@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Words;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -53,7 +52,7 @@ final class GuideWords {
 	 * @param Span        $span  The sizes.
 	 */
 	public static function wheelsFor( RidingStyle $style, Span $span ): string {
-		$sizes = Words::span( $span );
+		$sizes = MeasureWords::span( $span );
 		return match ( $style ) {
 			/* translators: %s: wheel sizes, such as 50 mm to 54 mm. */
 			RidingStyle::Street   => sprintf( __( 'Wheels of %s suit street skating.', 'creative-skateboard-builder' ), $sizes ),

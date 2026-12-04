@@ -17,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\RowsTable;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
-use CreativeBranding\SkateboardBuilder\Front\RangeWords;
+use CreativeBranding\SkateboardBuilder\Words\RangeWords;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 
 if ( ! defined( 'ABSPATH' ) ) {
