@@ -1165,6 +1165,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1853 · Quick Look's banner goes once its build is in the cart, until the build changes · 2026-12-04](#d-1853--quick-looks-banner-goes-once-its-build-is-in-the-cart-until-the-build-changes--2026-12-04)
 - [D-1854 · The 3D view's trucks are built in detail from the scene's sizes, in a module of their own · 2026-12-04](#d-1854--the-3d-views-trucks-are-built-in-detail-from-the-scenes-sizes-in-a-module-of-their-own--2026-12-04)
 - [D-1855 · See it at real size comes just under the canvas, before the view's rows · 2026-12-04](#d-1855--see-it-at-real-size-comes-just-under-the-canvas-before-the-views-rows--2026-12-04)
+- [D-1856 · #210 is a sighting of #93: the ready mark's own wait, not the test's limit · 2026-12-04](#d-1856--210-is-a-sighting-of-93-the-ready-marks-own-wait-not-the-tests-limit--2026-12-04)
+- [D-1857 · #228's held-answer shifts wait for one design change; the test's failure is load's · 2026-12-04](#d-1857--228s-held-answer-shifts-wait-for-one-design-change-the-tests-failure-is-loads--2026-12-04)
+- [D-1858 · The shopper-side flakes sorted on lane 1: every M17 fix holds alone · 2026-12-04](#d-1858--the-shopper-side-flakes-sorted-on-lane-1-every-m17-fix-holds-alone--2026-12-04)
 
 ## The decisions
 
@@ -17024,5 +17027,50 @@ The handback's i18n step now runs `composer i18n:pot`, `i18n:po` and `i18n:compi
 **Also.** `tests/e2e/support/cart.ts` reads the cart at `/?rest_route=/wc/store/v1/cart`, which answers under plain permalinks too: F4's case failed on both phones when the file's plain-permalinks case had switched the site meanwhile ("Unexpected token '<', "<!DOCTYPE "... is not valid JSON").
 
 **Amended (the desktop).** The frame's floor goes from 16rem to 10rem, a short screen's. On a desktop's stage 720 px high the stage's rows left the frame's row 168 px, and the 16rem frame ran 88 px past it: over the scale note and the keys' line before this decision, and over See it at real size once it came first, which then lost its presses to the canvas (`ar.spec.ts`, nine cases on chromium-desktop). Red: `ar.spec.ts` "on a desktop 720 px high, the canvas runs over nothing under it, and the button takes its press", "the frame over .cbuild-3d__ar", "Expected: <= 186.9375, Received: 263.703125".
+
+**Status:** Accepted.
+
+### D-1856 · #210 is a sighting of #93: the ready mark's own wait, not the test's limit · 2026-12-04
+
+**Context.** L1-6 in M18: #210, "shows every step in one row on a phone…" (`builder.spec.ts:3983`), failed once on firefox-phone in CI run 46853670391 at 5a254102 with `page.waitForFunction: Timeout 15000ms exceeded` at `support/test.ts:48`. The issue proposed the slow-engine time the tests with many loads take, or a split by width.
+
+**Evidence.** Line 48 at 5a254102 is the `goto` wrapper's `await ready()`: the wait for the builder's ready mark, 15 s for each load, not the test's own limit. The first attempt's log (`gh run view 46853670391 --attempt 1 --log-failed`) holds #93's diagnostic for it: `{"contentLoaded":573,"yields":34,"resumed":34,"errors":[],"marks":[]}`, `runtimeRan: true`, the page loaded in 596 ms. That is #93's snapshot exactly (D-1830): every region hydrated, no error, and the bar's ready effect never set the mark. A longer test limit or a split by width changes neither the 15 s wait nor a mark that never comes. `tools/sort-failures.sh` on lane 1 at feaf60d8: 5 of 5 passed alone on firefox-phone (D-1858).
+
+**Decision.** No change to the test. #210 is a sighting of #93 on another test, and is followed there; #210 stays open, pointing at #93, as the brief closes none.
+
+**Status:** Accepted.
+
+### D-1857 · #228's held-answer shifts wait for one design change; the test's failure is load's · 2026-12-04
+
+**Context.** L1-6 in M18: #228, the Motion test's layout shift under load. D-1311 fixed its cart moment and left the shifts lane 2 found with the state route's answers held a second (the demo's answers take 0.9 to 1.3 s, D-406): wheels 0.017 and a swap 0.015 on a phone, where the picked card grows by its smart swaps' line (`.cbuild-card__swaps`, #135, D-397); No risers 0.133, where the answer moves the builder on to the next step and the step's height changes; grip 0.001, the bar's actions.
+
+**Evidence.** `tools/sort-failures.sh` on lane 1 at feaf60d8: "each moment answers within 200 ms on a CPU slowed four times…" (`builder.spec.ts:5869`) passed 5 of 5 alone on chromium-phone, so the test's failure is load's: it shows only when load pushes an answer past the 500 ms after a press that CLS leaves out. The shifts above are real, but none can be foretold as D-356 and D-1311 foretold theirs: whether a part has a smart swap, and its words, are the server's answer alone, and the next step's height is the next step's. Reserving a line on every picked card would add an empty line to most picks, which have no swap.
+
+**Decision.** No change in this lane. The held-answer shifts stay on #228, open, with this evidence, for a decision on how the swaps' line and a step's change keep their place (a reserved line, an overlay, or the step's height kept until its answer is drawn) that the shopper's page can take as one design change, with its visual baselines.
+
+**Status:** Accepted.
+
+### D-1858 · The shopper-side flakes sorted on lane 1: every M17 fix holds alone · 2026-12-04
+
+**Context.** L1-6 in M18: sort each shopper-side flake with `tools/sort-failures.sh` (D-920), then fix it or record its evidence. M17 had fixed #222 (d5751b5a), #224 (442a43bd), #225 (ebec8c93), #227 (c3f989e8), #230 (36bb1d7f), #219 (171a5b69), #220 (5f10cb6b) and #228's cart (c8ab5ee0, D-1311), and watched #177 (D-1829), #197 (D-1827) and #93 (D-1830). Every fix is in this branch's base, daba2926.
+
+**Evidence.** One report of each issue's failing test and project, sorted on lane 1 at feaf60d8, five runs each, alone, with one worker:
+
+| Issue | Test | Project | Runs |
+| --- | --- | --- | --- |
+| #222 | `3d.spec.ts:1195` | chromium-desktop | PPPPP |
+| #224 | `3d.spec.ts:1752` | chromium-phone | PPPPP |
+| #225 | `builder.spec.ts:1487` | chromium-desktop | PPPPP |
+| #227 | `builder.spec.ts:7785` | chromium-desktop | PPPPP |
+| #228 | `builder.spec.ts:5869` | chromium-phone | PPPPP |
+| #230 | `builder.spec.ts:5364` | chromium-desktop | PPPPP |
+| #210 | `builder.spec.ts:3983` | firefox-phone | PPPPP |
+| #177 | `builder.spec.ts:12197` | chromium-tablet | PPPPP |
+| #197 | `builder.spec.ts:4127` | webkit-tablet | PPPPP |
+| #93 | `builder.spec.ts:11157` | firefox-phone | PPPPP |
+
+The first sort labelled #210 and #93 "real", FFFFF: lane 1's site had been left on plain permalinks, so the kit's page at `/product/builder-test-kit/` answered 404. Two `ar.spec.ts` runs of mine had overlapped on the lane, and the plain-permalinks case of one read the other's plain setting as the one to put back. With `/%postname%/` put back, both passed 5 of 5. The whole Vitest suite under `--sequence.shuffle` with seeds 11, 219 and 220 passed 1,495 of 1,495 each time (#219, #220), as did the two files of those issues under seeds 1, 2, 3, 7 and 42.
+
+**Decision.** No code change for these. The M17 fixes hold alone: none fails without load. #210 is #93 (D-1856), and #228's held-answer shifts are D-1857's. Each issue carries this evidence in a comment; none is closed here.
 
 **Status:** Accepted.
