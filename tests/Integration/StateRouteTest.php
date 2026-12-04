@@ -730,12 +730,12 @@ final class StateRouteTest extends IntegrationTestCase {
 			self::assertSame( 400, $response->get_status(), (string) wp_json_encode( $query ) );
 			$body = self::body( $response );
 			self::assertSame( 'rest_invalid_param', $body['code'] );
-			self::assertSame( 'This kit has no slot called "sail".', $body['message'] );
+			self::assertSame( 'This kit has no slot called "sail". Start the build again.', $body['message'] );
 		}
 		// Twenty picks pass the schema, which knows no kit; the kit has seven slots.
 		$many = $this->ask( array( 'picks' => array_fill_keys( array_map( static fn( int $n ): string => "slot_{$n}", range( 1, 20 ) ), '5' ) ) );
 		self::assertSame( 400, $many->get_status() );
-		self::assertSame( 'This kit has no slot called "slot_1".', self::body( $many )['message'] );
+		self::assertSame( 'This kit has no slot called "slot_1". Start the build again.', self::body( $many )['message'] );
 	}
 
 	// Claude in Cowork's review of milestone 4, minor 1: the whole state was worked out before the slot was refused.
@@ -1431,7 +1431,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( 'Pour les rebords.', $said['presets'][0]['description'] );
 		self::assertSame( 'Deux jours ouvrables.', $said['texts']['lead_time'] );
 		self::assertSame( 'Une planche assemblée revient entière.', $said['texts']['returns_notice'] );
-		self::assertContains( 'Trucks (paire): nothing is chosen yet.', array_column( $said['problems'], 'message' ) );
+		self::assertContains( 'Trucks (paire): nothing is chosen yet. Choose a part.', array_column( $said['problems'], 'message' ) );
 	}
 
 	/**
@@ -1452,7 +1452,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		) + array_fill_keys( array( 'wheels', 'bearings', 'hardware', 'grip' ), $this->parts['deck 8.0'] );
 		$opened = $this->answer( array( 'cbuild' => array_map( 'strval', $street ) + array( 'step' => 'review', 'preset' => '0' ) ) );
 		self::assertSame( 'part_not_in_slot', $opened['refused'][0]['code'] ?? null, 'the link still opens it' );
-		self::assertMatchesRegularExpression( '/\AWheels: .+ is no longer offered here\.\z/', (string) ( $opened['refused'][0]['message'] ?? '' ), 'named as its tile named it' );
+		self::assertMatchesRegularExpression( '/\AWheels: .+ is no longer offered here\. Choose another part\.\z/', (string) ( $opened['refused'][0]['message'] ?? '' ), 'named as its tile named it' );
 
 		// A whole Street on a kit saved before 1.1.0, with no show_presets: its tile, at its place among the kit's.
 		$whole     = $this->whole( array( 'schema_version' => 1, 'stage_side' => 'right' ) );

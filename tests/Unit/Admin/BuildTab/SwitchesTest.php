@@ -79,8 +79,8 @@ final class SwitchesTest extends TestCase {
 		}
 		self::assertSame(
 			array(
-				'A few optional questions at the builder\'s start that recommend ready builds.',
-				'A card whose part a ready build uses says which, such as "Picked for Street".',
+				'A few optional questions at the builder\'s start that lead to suggested builds.',
+				'A card whose part a suggested build uses says which, such as "Picked for Street".',
 				'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.',
 				'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.',
 				'On phones that can, a button in the 3D view shows the board in the room at its real size.',
@@ -154,7 +154,7 @@ final class SwitchesTest extends TestCase {
 			array_column( $flat, 'label' )
 		);
 		self::assertStringStartsWith( 'At the builder\'s start, offers a few optional questions', $flat[0]['note'] );
-		self::assertSame( 'A card whose part a ready build uses says which, such as "Picked for Street". Off, no card says it.', $flat[1]['note'] );
+		self::assertSame( 'A card whose part a suggested build uses says which, such as "Picked for Street". Off, no card says it.', $flat[1]['note'] );
 		self::assertStringEndsWith( 'They are never shown while WooCommerce\'s star ratings are off.', $flat[2]['note'] );
 		self::assertSame( 'The 3D view is drawn from the parts\' sizes, true to scale with shapes simplified. Where a browser can\'t show it, the 2D picture stays. Save with the 3D view or both chosen to choose its trick buttons and where it opens.', $flat[3]['note'] );
 		self::assertStringStartsWith( 'The 3D view offers buttons that play an ollie', $flat[4]['note'] );

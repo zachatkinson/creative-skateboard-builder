@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Service\TableDraft;
 
@@ -74,7 +75,7 @@ final readonly class Refusal {
 				$errors = $errors->with( 'name', ChartWords::problem( $problem['code'] ) );
 			}
 		}
-		return array() === $sizes ? $errors : $errors->with( 'sizes', implode( ' ', $sizes ) );
+		return array() === $sizes ? $errors : $errors->with( 'sizes', ListWords::sentencesOf( $sizes ) );
 	}
 
 	/**

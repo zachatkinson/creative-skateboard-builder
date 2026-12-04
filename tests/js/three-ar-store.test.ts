@@ -152,9 +152,9 @@ function page( anchor = true ): HTMLAnchorElement | null {
 					<div class="cbuild-3d__ar-overlay"><button type="button">Exit</button></div>
 				</div>
 				<p class="cbuild-3d__ar-note"><span class="cbuild-3d__ar-denied" hidden> Allow this site to use the camera to see the board at real size, then try again. </span></p>
-				<p class="cbuild-3d__ar-failed" hidden> The board can’t be shown at real size on this device. </p>
+				<p class="cbuild-3d__ar-failed" hidden> The board can't be shown at real size on this device. </p>
 			</div>
-			<p class="cbuild-3d__failed">The 3D view can’t be shown here.</p>
+			<p class="cbuild-3d__failed">The 3D view can't be shown here.</p>
 			<form id="cbuild-review-form"></form>
 			<dialog class="cbuild-3d__qr"><input class="cbuild-3d__qr-link" readonly></dialog>
 		</div>`;
@@ -417,7 +417,7 @@ describe( 'See it at real size', () => {
 		const why = new Error( 'export' );
 		needs().failed( why );
 		expect( state.status ).toBe(
-			'The board can’t be shown at real size on this device.'
+			"The board can't be shown at real size on this device."
 		);
 		expect( warn ).toHaveBeenCalledWith(
 			'See it at real size failed (quick-look).',
@@ -489,7 +489,7 @@ describe( 'See it at real size', () => {
 			offline
 		);
 		expect( state.status ).toBe(
-			'The board can’t be shown at real size on this device.'
+			"The board can't be shown at real size on this device."
 		);
 		expect( state.ar ).toMatchObject( {
 			ready: false,

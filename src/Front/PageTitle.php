@@ -24,7 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PageTitle {
 
 	/**
-	 * Whether the page's own title is being asked for, so that the builder's hook leaves it alone.
+	 * Whether the page's own title is being asked for through `base()`, so that the builder's hook leaves it alone.
+	 * Only 1.6.0's static callers set it, in a request that began on 1.6.0; 1.7.0 reads the title through `OwnTitle`,
+	 * whose object holds this as its own state (the 1.6.0 audit's S3-32, D-1799). It goes with the two methods below.
 	 *
 	 * @var bool
 	 */
@@ -34,6 +36,8 @@ final class PageTitle {
 	 * Whether the builder's hook should leave the title alone, because the page's own is being asked for.
 	 *
 	 * @since 0.6.0
+	 * @api 1.6.0's `PageHooks` calls it statically, and 1.7.0's asks it beside `OwnTitle::asking()` for a request
+	 *      that began on 1.6.0 (D-1352, D-1799). It goes in 1.8.0.
 	 */
 	public static function asking(): bool {
 		return self::$asking;
@@ -43,6 +47,7 @@ final class PageTitle {
 	 * The title the page has without the builder's step, as plain text: what an SEO plugin or WordPress writes.
 	 *
 	 * @since 0.6.0
+	 * @api 1.6.0's `BuilderPage` calls it statically; 1.7.0 reads `OwnTitle::read()` (D-1352, D-1799). It goes in 1.8.0.
 	 */
 	public static function base(): string {
 		self::$asking = true;

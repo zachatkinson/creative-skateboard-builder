@@ -306,6 +306,7 @@
         "--cbuild-muted",
         "--cbuild-on-accent",
         "--cbuild-on-ground",
+        "--cbuild-panel-away",
         "--cbuild-panel-shift",
         "--cbuild-radius",
         "--cbuild-small",

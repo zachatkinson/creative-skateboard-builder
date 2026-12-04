@@ -70,6 +70,14 @@ foreach ( $cbuild_code as $cbuild_key ) {
 		$cbuild_problems[] = "{$cbuild_fresh}: " . cbuild_po_name( $cbuild_key ) . ' holds an escape PHP turns into another character; write the character itself in a single-quoted string';
 	}
 }
+// The English copy rules on the strings the code has (D-1791): one apostrophe, and the Media Library as WordPress names it.
+foreach ( cbuild_po_entries( $cbuild_fresh ) as $cbuild_entry ) {
+	foreach ( array_filter( array( $cbuild_entry['id'], $cbuild_entry['plural'] ) ) as $cbuild_source ) {
+		foreach ( cbuild_english_copy( $cbuild_source ) as $cbuild_copy ) {
+			$cbuild_problems[] = "{$cbuild_fresh}: \"{$cbuild_source}\" {$cbuild_copy}";
+		}
+	}
+}
 foreach ( array_diff( $cbuild_kept, $cbuild_code ) as $cbuild_key ) {
 	$cbuild_problems[] = "{$cbuild_pot}: keeps " . cbuild_po_name( $cbuild_key ) . ', which the code no longer has (run composer i18n:pot)';
 }

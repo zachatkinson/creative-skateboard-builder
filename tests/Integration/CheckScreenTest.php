@@ -343,7 +343,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'slot &quot;wheels&quot;. Add one', $page );
 		self::assertGreaterThan( strrpos( $page, 'The slot &quot;Risers&quot; has no parts.' ), strpos( $page, 'It has no layer image' ), 'listed after what keeps a part from being offered' );
 		// Cowork's M7 review, F4 (D-211): in a section of their own, counted by part, and not among the things to fix.
-		self::assertGreaterThan( strpos( $page, '<h3 id="cbuild-found">' ), strpos( $page, '<h3 id="cbuild-unlaid">Parts with no layer image</h3>' ) );
+		self::assertGreaterThan( strpos( $page, '<h2 id="cbuild-found">' ), strpos( $page, '<h2 id="cbuild-unlaid">Parts with no layer image</h2>' ) );
 		self::assertStringContainsString( '2 parts the picture draws have no layer image. Each is still offered', $page );
 		self::assertStringContainsString( 'aria-labelledby="cbuild-unlaid"', $page );
 		self::assertSame( 0, substr_count( substr( $page, 0, (int) strpos( $page, 'id="cbuild-unlaid"' ) ), 'It has no layer image' ), 'none of them among what it found to fix' );
@@ -362,7 +362,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 
 		$this->as( 'shop_manager' );
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
-		self::assertStringContainsString( '<h3 id="cbuild-shared">Variations that share a card</h3>', $page );
+		self::assertStringContainsString( '<h2 id="cbuild-shared">Variations that share a card</h2>', $page );
 		self::assertStringContainsString( 'Its variations 11 and 12 share a photo, so the builder shows them as one card in the slot &quot;Deck&quot; and asks for the rest after the pick.', $page );
 		self::assertStringNotContainsString( 'thing to fix', $page, 'not counted among the things to fix' );
 		self::assertSame( 0, substr_count( substr( $page, 0, (int) strpos( $page, 'id="cbuild-shared"' ) ), 'share a photo' ) );
@@ -388,7 +388,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 
 		$this->as( 'shop_manager' );
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
-		self::assertStringContainsString( '<h3 id="cbuild-kept">Parts kept out of the builder</h3>', $page );
+		self::assertStringContainsString( '<h2 id="cbuild-kept">Parts kept out of the builder</h2>', $page );
 		self::assertStringContainsString( 'The check found nothing to fix.', $page );
 		self::assertDoesNotMatchRegularExpression( '/found \d+ things? to fix/', $page, 'not counted among the things to fix' );
 		self::assertStringContainsString( 'post=' . $product->get_id() . '&#038;action=edit#cbuild-spec-not-offered">Kept deck</a>', $page );
@@ -416,7 +416,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
 		self::assertStringContainsString( 'The check found 1 thing to fix.', $page, 'the hole pattern, and not the 3D view\'s four sizes' );
 		self::assertSame( 1, Health::catalogue( $check->run() )['findings'], 'Site Health counts the same' );
-		self::assertStringContainsString( '<h3 id="cbuild-scene">Sizes the 3D view assumes</h3>', $page );
+		self::assertStringContainsString( '<h2 id="cbuild-scene">Sizes the 3D view assumes</h2>', $page );
 		self::assertStringContainsString( 'These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is.', $page );
 		// Cowork's 1.4.0 review, F52 (#191): the deck's four sizes are one row that names them (D-633).
 		self::assertSame( 1, substr_count( $page, 'are not filled in, so the 3D view draws the usual ones. The part is still offered.' ) );
@@ -434,7 +434,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 
 		$this->as( 'shop_manager' );
 		$page = self::checked( $this->screen( $kits ) );
-		self::assertStringContainsString( '<h3 id="cbuild-scene">Sizes the 3D view assumes</h3>', $page );
+		self::assertStringContainsString( '<h2 id="cbuild-scene">Sizes the 3D view assumes</h2>', $page );
 		self::assertDoesNotMatchRegularExpression( '/found (\d+ things?|nothing) to fix/', $page, 'no count, and no "nothing to fix" above a list to look at' );
 		self::assertSame( 1, substr_count( $page, 'Nothing the check found keeps a part out of the builder.' ) );
 	}
@@ -463,8 +463,8 @@ final class CheckScreenTest extends IntegrationTestCase {
 
 		$this->as( 'shop_manager' );
 		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
-		self::assertStringContainsString( '<h3 id="cbuild-shared">Variations that share a card</h3>', $page );
-		self::assertStringContainsString( '<h3 id="cbuild-kept">Parts kept out of the builder</h3>', $page );
+		self::assertStringContainsString( '<h2 id="cbuild-shared">Variations that share a card</h2>', $page );
+		self::assertStringContainsString( '<h2 id="cbuild-kept">Parts kept out of the builder</h2>', $page );
 		self::assertStringNotContainsString( 'The check found nothing to fix.', $page );
 		self::assertSame( 1, substr_count( $page, 'Nothing the check found keeps a part out of the builder.' ), (string) preg_replace( '/\s+/', ' ', substr( $page, (int) strpos( $page, 'notice' ) - 20, 600 ) ) );
 	}
@@ -929,7 +929,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		add_action( 'cbuild_parts_changed', $tell );
 		$page   = self::offered( $screen(), array( (string) $own->get_id(), (string) $size->get_id(), (string) $free->get_id(), (string) $own->get_id() ) );
 		self::assertStringContainsString( '<div class="notice notice-success inline" role="status"><p>2 parts are offered in the builder again.</p></div>', $page );
-		self::assertStringContainsString( '<h3 id="cbuild-kept">Parts kept out of the builder</h3>', $page, 'the check ran again' );
+		self::assertStringContainsString( '<h2 id="cbuild-kept">Parts kept out of the builder</h2>', $page, 'the check ran again' );
 		self::assertStringContainsString( 'Left kept', $page );
 		self::assertStringNotContainsString( '>Kept deck</a>', $page );
 		self::assertSame( '', (string) get_post_meta( $own->get_id(), Options::META_NOT_OFFERED, true ) );

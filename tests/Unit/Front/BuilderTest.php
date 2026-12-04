@@ -305,7 +305,7 @@ final class BuilderTest extends TestCase {
 
 	/**
 	 * #85 (Cowork's 1.0.0 F6): Start from Street, whose trucks the kit no longer offers, opened the trucks step on
-	 * "Trucks: nothing is chosen yet." and "Trucks: the part chosen is not one this kit offers here.": two lines for one
+	 * "Trucks: nothing is chosen yet. Choose a part." and "Trucks: the part chosen is not one this kit offers here. Choose another part.": two lines for one
 	 * slot. It says it once, in the tile's own words.
 	 */
 	public function test_a_ready_build_with_a_part_no_longer_offered_opens_on_one_line_for_its_slot_in_the_tiles_words(): void {
@@ -329,12 +329,12 @@ final class BuilderTest extends TestCase {
 		);
 		$view = $this->show( BuildLink::read( $sent ) )['view'];
 		self::assertSame( SlotKey::TRUCKS, $view['step']['slot'], 'the step the build lacks' );
-		self::assertSame( array( 'Trucks: Part 139 is no longer offered here.' ), array_column( $view['errors']['items'], 'text' ) );
+		self::assertSame( array( 'Trucks: Part 139 is no longer offered here. Choose another part.' ), array_column( $view['errors']['items'], 'text' ) );
 
 		// A link's ID no preset holds is named by nothing, as before.
 		$sent[ SlotKey::TRUCKS ] = '987654';
 		self::assertSame(
-			array( 'Trucks: the part chosen is not one this kit offers here.' ),
+			array( 'Trucks: the part chosen is not one this kit offers here. Choose another part.' ),
 			array_column( $this->show( BuildLink::read( $sent ) )['view']['errors']['items'], 'text' )
 		);
 	}
@@ -825,7 +825,7 @@ final class BuilderTest extends TestCase {
 		$this->presets();
 		$view = $this->show( new BuildLink( self::PARK, null, BuildLink::REVIEW, null, 1 ) )['view'];
 		self::assertTrue( $view['isReview'] );
-		self::assertSame( array( 'Wheels: Part 302 is sold out.' ), array_column( $view['errors']['items'], 'text' ) );
+		self::assertSame( array( 'Wheels: Part 302 is sold out. Choose another part.' ), array_column( $view['errors']['items'], 'text' ) );
 		self::assertSame( self::url( array( 'deck' => '103', 'trucks' => '149', 'wheels' => '302', 'bearings' => '501', 'hardware' => '601', 'grip' => '701', 'step' => 'wheels', 'preset' => '1' ) ), $view['errors']['items'][0]['url'], 'to the step that swaps it' );
 		self::assertFalse( $view['review']['ready'] );
 		self::assertFalse( $view['presets']['shown'] );
@@ -1162,7 +1162,7 @@ final class BuilderTest extends TestCase {
 		self::assertSame(
 			array(
 				array(
-					'text' => 'Deck: nothing is chosen yet.',
+					'text' => 'Deck: nothing is chosen yet. Choose a part.',
 					'url'  => self::url( array( 'step' => 'deck' ) ),
 				),
 			),
@@ -1902,10 +1902,10 @@ final class BuilderTest extends TestCase {
 		self::assertFalse( $view['review']['ready'] );
 		self::assertSame( array( false, false, true ), array_column( array_slice( $view['review']['items'], 0, 3 ), 'fits' ) );
 		self::assertSame( array( 'cbuild-review__item cbuild-review__item--wrong', 'cbuild-review__item cbuild-review__item--wrong', 'cbuild-review__item' ), array_column( array_slice( $view['review']['items'], 0, 3 ), 'classes' ), 'marked so the styles can say so' );
-		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build.', $view['review']['items'][1]['fit'] );
+		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', $view['review']['items'][1]['fit'] );
 		self::assertSame( 'cbuild[assembly]', end( $view['review']['fields'] )['name'] );
 		self::assertSame( '1', end( $view['review']['fields'] )['value'] );
-		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build.', $view['errors']['items'][1]['text'] );
+		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', $view['errors']['items'][1]['text'] );
 		self::assertSame( self::url( array_map( 'strval', array( SlotKey::DECK => 103 ) + self::STREET ) + array( 'step' => 'trucks' ) ), $view['errors']['items'][1]['url'], 'Each problem links to its step.' );
 	}
 

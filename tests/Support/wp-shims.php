@@ -33,6 +33,19 @@ if ( ! function_exists( 'esc_html__' ) ) {
 		return esc_html( $text );
 	}
 }
+if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+	function wp_add_privacy_policy_content( string $plugin_name, string $policy_text ): void {
+		// A unit test reads the suggested text a plugin adds.
+		$GLOBALS['cbuild_test_policy'][ $plugin_name ] = $policy_text;
+	}
+}
+if ( ! function_exists( 'wp_get_document_title' ) ) {
+	function wp_get_document_title(): string {
+		// A unit test answers with a callable, as a theme's or an SEO plugin's filters would.
+		$title = $GLOBALS['cbuild_test_document_title'] ?? static fn(): string => '';
+		return $title();
+	}
+}
 if ( ! function_exists( 'get_post_field' ) ) {
 	function get_post_field( string $field, int $post ): mixed {
 		// A unit test sets a post's menu order under its ID.

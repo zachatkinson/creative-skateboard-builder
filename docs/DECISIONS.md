@@ -218,6 +218,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-474 · The 3D view is off until a kit turns it on, and its trick buttons show only then](#d-474--the-3d-view-is-off-until-a-kit-turns-it-on-and-its-trick-buttons-show-only-then--2026-11-26)
 - [D-476 · The 3D view is on for a new kit, and off for a kit saved before 1.4.0](#d-476--the-3d-view-is-on-for-a-new-kit-and-off-for-a-kit-saved-before-140--2026-11-26)
 - [D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them](#d-1312--the-settings-tabs-terms-are-described-one-to-a-method-in-the-order-cards-holds-them--2026-12-03)
+- [D-1797 · Settings refuses a long assembly time by the name its field has](#d-1797--settings-refuses-a-long-assembly-time-by-the-name-its-field-has--2026-12-03)
+- [D-1800 · A Build tab row's Remove is named by one pattern with the row's name](#d-1800--a-build-tab-rows-remove-is-named-by-one-pattern-with-the-rows-name--2026-12-03)
+- [D-1805 · A Build tab slot's name and count keep a real gap, the count wrapping under the name](#d-1805--a-build-tab-slots-name-and-count-keep-a-real-gap-the-count-wrapping-under-the-name--2026-12-03)
 - [D-1823 · What is kept of the kits' parts is a port of its own, `KitCache`](#d-1823--what-is-kept-of-the-kits-parts-is-a-port-of-its-own-kitcache--2026-12-03)
 
 ### The state route and the public API
@@ -351,6 +354,14 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1390 · The builder's cbuild events are dispatched by one tell()](#d-1390--the-builders-cbuild-events-are-dispatched-by-one-tell--2026-12-02)
 - [D-1391 · Copying a link is copy-actions.ts's own](#d-1391--copying-a-link-is-copy-actionstss-own--2026-12-02)
 - [D-1392 · The state route's protocol is route-client.ts's; the navigator keeps the timing](#d-1392--the-state-routes-protocol-is-route-clienttss-the-navigator-keeps-the-timing--2026-12-02)
+- [D-1792 · The guided start's builds are "Suggested builds"; a preset stays a ready build](#d-1792--the-guided-starts-builds-are-suggested-builds-a-preset-stays-a-ready-build--2026-12-03)
+- [D-1793 · Each problem with a build ends with what to do](#d-1793--each-problem-with-a-build-ends-with-what-to-do--2026-12-03)
+- [D-1799 · The kit is a "Builder kit" in the Site Editor too, and the page's own title is one object's state](#d-1799--the-kit-is-a-builder-kit-in-the-site-editor-too-and-the-pages-own-title-is-one-objects-state--2026-12-03)
+- [D-1801 · The old step panel's slide has its own property, so the right-to-left stylesheet turns neither keyframe](#d-1801--the-old-step-panels-slide-has-its-own-property-so-the-right-to-left-stylesheet-turns-neither-keyframe--2026-12-03)
+- [D-1802 · In forced colours View in 3D pressed has a Highlight border, and a disabled trick is in GrayText](#d-1802--in-forced-colours-view-in-3d-pressed-has-a-highlight-border-and-a-disabled-trick-is-in-graytext--2026-12-03)
+- [D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline](#d-1803--the-error-summary-and-the-catalogue-checks-lists-are-h2s-and-a-test-reads-each-pages-outline--2026-12-03)
+- [D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test](#d-1806--a-phones-44-pixel-targets-for-the-links-on-lines-of-their-own-each-state-opened-in-the-test--2026-12-03)
+- [D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code](#d-1807--the-storefront-light-phone-reviews-baseline-is-remade-the-environment-moved-one-line-by-a-pixel-not-the-code--2026-12-03)
 
 ### Accessibility
 
@@ -503,6 +514,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-489 · Creative Checkout answers the delivery filters for a shopper with no address](#d-489--creative-checkout-answers-the-delivery-filters-for-a-shopper-with-no-address--2026-11-26)
 - [D-1314 · The ticket's specs are chosen by a class of their own, and the previous release's call to the words still answers](#d-1314--the-tickets-specs-are-chosen-by-a-class-of-their-own-and-the-previous-releases-call-to-the-words-still-answers--2026-12-03)
 - [D-1315 · The customer's order hooks are named for the customer's order, and 1.6.0's name is an alias of them](#d-1315--the-customers-order-hooks-are-named-for-the-customers-order-and-160s-name-is-an-alias-of-them--2026-12-03)
+- [D-1804 · The order emails say the assembly time after its label, through the review's pattern](#d-1804--the-order-emails-say-the-assembly-time-after-its-label-through-the-reviews-pattern--2026-12-03)
 
 ### Saved builds and privacy
 
@@ -524,6 +536,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1481 · My builds' rules are an inline stylesheet, not the builder's partials](#d-1481--my-builds-rules-are-an-inline-stylesheet-not-the-builders-partials--2026-12-03)
 - [D-1702 · Sign in to save goes to the shop's My account page, with a return to the build](#d-1702--sign-in-to-save-goes-to-the-shops-my-account-page-with-a-return-to-the-build--2026-12-03)
 - [D-1707 · The builder's forms and My builds' compare read a page's address into a GET form through one helper](#d-1707--the-builders-forms-and-my-builds-compare-read-a-pages-address-into-a-get-form-through-one-helper--2026-12-03)
+- [D-1795 · A saved build's failure notices say what happened and what to do, and no string says "please"](#d-1795--a-saved-builds-failure-notices-say-what-happened-and-what-to-do-and-no-string-says-please--2026-12-03)
+- [D-1796 · The suggested privacy policy text says what a Delete leaves for Undo and what an erasure keeps](#d-1796--the-suggested-privacy-policy-text-says-what-a-delete-leaves-for-undo-and-what-an-erasure-keeps--2026-12-03)
 
 ### SEO and sharing
 
@@ -565,6 +579,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1321 · A measure typed with the unit's sign the admin shows reads as its unit](#d-1321--a-measure-typed-with-the-units-sign-the-admin-shows-reads-as-its-unit--2026-12-03)
 - [D-1500 · Each meaning of a string carries one translators comment, and make-pot's translators warnings fail a gate](#d-1500--each-meaning-of-a-string-carries-one-translators-comment-and-make-pots-translators-warnings-fail-a-gate--2026-12-03)
 - [D-1580 · The front's and the templates' translators comments are done, and the translators gate runs in `composer i18n:check`](#d-1580--the-fronts-and-the-templates-translators-comments-are-done-and-the-translators-gate-runs-in-composer-i18ncheck--2026-12-03)
+- [D-1790 · In French the shop is « la boutique », never « le magasin »](#d-1790--in-french-the-shop-is--la-boutique--never--le-magasin---2026-12-03)
+- [D-1791 · English strings write the straight apostrophe and "Media Library", and the i18n check refuses the others](#d-1791--english-strings-write-the-straight-apostrophe-and-media-library-and-the-i18n-check-refuses-the-others--2026-12-03)
+- [D-1794 · A list of translated sentences is joined pair by pair through the two-sentence pattern](#d-1794--a-list-of-translated-sentences-is-joined-pair-by-pair-through-the-two-sentence-pattern--2026-12-03)
+- [D-1798 · A fixed maximum counted in a sentence goes through _n()](#d-1798--a-fixed-maximum-counted-in-a-sentence-goes-through-_n--2026-12-03)
 
 ### Performance
 
@@ -16322,6 +16340,267 @@ The hour moves to `Port\ImportExpiry::KEEP`, which `SpecImport::KEEP` now names,
 - **An idle spell.** No background refresh of ageing rows (D-1773's "Not chosen"; D-116 chose the table over one, with Zach). The benchmark ages every row by two hours and prints the first request after, not held to the budget, as the request with nothing kept is not, and holds the request after it. Measured on lane 1 with other lanes busy: 780 ms and 112 queries, the same as nothing kept (795 ms, 112), once per idle spell per price context. So D-116's cost of a first request is paid after `cbuild_parts_changed` with no part named, in a new price context, and on the first request into a kit's steps after two hours with none; v0.6.0's sentence in `BENCHMARK.md` describes that release, and the v1.7.0 section states this.
 
 **Tests.** `WheelFacesTest::test_within_the_hour_the_answer_costs_one_query_and_a_file_written_over_is_read_again`; with the hour's answer skipped, "the answer kept for the photo, alone. Failed asserting that 6 is identical to 1."; with the file's time not checked, "the file written over is read again: no wheel in it. Failed asserting that an array has the key 'refused'." `StateRouteTest::test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has`, 3D view on, now gives the picked wheels a photo: the face costs a warm review nothing and a cold one one query; with the hour's answer skipped, "and a cold one the face kept for its photo alone. Failed asserting that 41 is identical to 36."
+
+**Status:** Accepted.
+
+### D-1790 · In French the shop is « la boutique », never « le magasin » · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-14 and UX-13. The fr_CA translation said « magasin » in 24 strings and « boutique » in 15 for the one English word "shop", sometimes in one flow: « Le magasin ne vend plus cet ensemble. » in My builds beside « La boutique n’a pas répondu à temps » in the builder. D-233's glossary names the configurateur, the montage, the Illustration and the UGS, but no word for the shop. The block editor's Kit help also began « L’Ensemble », a capital after the elided article.
+
+**Decision.** « boutique », everywhere the English says "shop". The 24 « magasin » become « boutique » with their agreements (« la boutique », « de la boutique », « à la boutique », « cette boutique », « Dès qu’elle en aura un »). « reste en boutique » and « n’est plus en boutique », the idiom for still on sale, were already the word. The Kit help reads « L’ensemble du configurateur que ce bloc vend. » This adds « boutique » to D-233's glossary.
+
+**Why:**
+
+- The OQLF's Grand dictionnaire terminologique gives « boutique » as the preferred term for a shop of modest size, a « magasin de dimension modeste » (fiche 8381986, vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/8381986/boutique), and « boutique en ligne » for a commercial website that stands in for one (fiche 8869474). A skate shop selling online is both.
+- WooCommerce's own fr_CA says « boutique » (« Retour à la boutique », « Page de la boutique »), so the plugin's pages agree with the screens around them.
+- One word for one English word, as D-513 holds « remplacement » for a smart swap.
+
+French is not read by a person (D-260), so the i18n checks hold the change.
+
+**Status:** Accepted.
+
+### D-1791 · English strings write the straight apostrophe and "Media Library", and the i18n check refuses the others · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-13, the 1.6.0 audit's S11-15, planned for M17's X-1 and not done. Eleven English msgids had a curly apostrophe ("the build’s picture", "doesn’t", "can’t") among more than a thousand with the straight one, and one said "in the media library" where eight said "Media Library". Nothing checked either.
+
+**Decision.**
+
+- **The straight apostrophe** in every English string: the eleven in `PrivacyHooks`, `Presets`, `EmptySearch`, `three.php`, `three-ar.php` and the block's `index.ts` change, and the `.po`'s msgids with them, so their French stays matched. French keeps its curly one (D-1203).
+- **"Media Library"**, capitalized, as WordPress names the screen in its own menu and modal. The Presets' Photo note changes.
+- **The check.** `cbuild_english_copy()` in `tools/i18n-lib.php` refuses either slip in a msgid or msgid_plural. `composer i18n:check` (and `i18n:check-po` at landing) runs it on the POT made from the code. `EnglishCopyTest` runs it on the shipped `.po`'s msgids in the unit suite, as `FrenchTypographyTest` does for the French.
+- **Not gate 8.** The plan said gate 8, the POT's copy gate. A lane's POT is the one the last landing made (D-922), so a rule in gate 8 would fail every lane's `composer gates` from the commit that fixes the code until the landing. The i18n check reads the POT made from the code, and the unit test reads the `.po`, which the lane edits.
+
+**Why:** the straight apostrophe is what nearly every English string already writes, so the change is eleven strings, not a thousand. "Media Library" is WordPress's own name for the screen the note sends the shop to.
+
+**Tests.** Red: `EnglishCopyTest::test_the_shipped_strings_keep_the_english_copy_rules`, "Failed asserting that two arrays are identical.", its first line '"A rider photo for its tile, by its ID in the media library. Without one, the tile shows the build’s picture." has a curly apostrophe'. Deliberate break: "can’t" put back in the 3D view's msgid failed it with that string.
+
+**Status:** Accepted.
+
+### D-1792 · The guided start's builds are "Suggested builds"; a preset stays a ready build · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-14, the 1.6.0 audit's S11-4, planned for M17's L1-17 and L2-28 and not done. The guided start's tiers were named under the context "a ready build from the guided start", its one-build tier was "Ready build", and the Build tab's Help me choose and Picked for switches said the guide "recommends ready builds". "Ready build" is the presets' name ("Start from a ready build", "Show ready builds"; SPEC.md glosses a preset as one). So one name meant two things in English. The French already told them apart only in places: « Montage prêt » for the tier, « modèle prêt » for a preset, and « modèle prêt » again in the switches' notes.
+
+**Decision.** Zach approved "Suggested build" with the 1.6.0 audit (S11-4).
+
+- **The tiers.** `GuideWords::tier()` names the one-build tier "Suggested build", and all four take the context "a suggested build from the guided start". Budget, Mid-range and High-end keep their names.
+- **The admin.** The Help me choose switch's note and help say the questions "lead to suggested builds"; the Picked for switch's note and help say "a suggested build"; the Wheel guide's note says "its suggested builds". The readme's feature line says the same.
+- **Presets** keep "ready build" everywhere: "Start from a ready build", "Show ready builds".
+- **French.** « Montage suggéré » for the tier, and « montages suggérés » in the switches' and the Wheel guide's notes, where they said « modèles prêts », the presets' word. A preset stays « modèle prêt ».
+
+**Why:** one name for one thing (docs/AUDIT.md, dimension 12; UX-RESEARCH.md's consistency). A shop that sets up both presets and the guide sees two names for two features.
+
+**Tests.** Red: `WordsTest::test_each_tier_of_a_recommended_build_has_its_name_and_its_line` ("Failed asserting that two arrays are identical.", +'Ready build'), `BuilderViewTest::test_builds_over_the_budget_say_by_how_much_and_no_deck_for_the_shoe_size_is_said` and two `SwitchesTest` cases, which now expect the new words.
+
+**Status:** Accepted.
+
+### D-1793 · Each problem with a build ends with what to do · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-15, the 1.6.0 audit's S11-8 ("name the problem but not what to do; Add the action"), planned for M17's L1-10 and not done. `RefusalWords::problem()` and `named()` said what was wrong ("Trucks: the part chosen is sold out.") and nothing more. They reach the builder's error summary and review, the state route's `problems`, `refused` and 400, the cart's notices and the Store API's message. docs/AUDIT.md: "An error names the problem and the fix."
+
+**Decision.** Each sentence ends with its action, in the same translatable string (no joined sentences):
+
+- a slot with nothing chosen: "Choose a part.";
+- a part not offered, sold out, held short, or named and gone: "Choose another part.";
+- a part that does not fit the rest: "Choose another part, or change the parts it does not fit.";
+- a slot the kit does not have, from an old link or request: "Start the build again."
+
+The change panel's sentences (`ChangedWords`) keep theirs: the panel offers the swap and Undo beside them, so they share no msgid with these any more. French: « Choisissez une pièce. », « Choisissez-en une autre. » (« Choisissez une autre pièce. » where the part is named), « Choisissez-en une autre, ou changez les pièces avec lesquelles elle n’est pas compatible. » and « Recommencez le montage. »
+
+**Why:** GOV.UK's error message guidance, which the spec's error summary follows, says to tell the user how to fix it; the builder links each error to its step, and the sentence now says what to do there. In the cart the lead sentence says to use Edit build first, so the action reads as what to do in the builder.
+
+**Tests.** Red: `WordsTest::test_a_problem_names_its_slot` (six cases) and `test_a_problem_about_a_part_names_the_part`, "Failed asserting that two strings are identical." with -'Wheels: Retna is sold out. Choose another part.'. The other unit tests that quote a problem follow. Deliberate break: the sold-out sentence without its action failed `WordsTest`. For the lead's site run: `BuilderPageTest`, `StateRouteTest`, `OrderAgainTest`, `CartAddTest`, `CartLinesTest` and `builder.spec.ts`.
+
+**Status:** Accepted.
+
+### D-1794 · A list of translated sentences is joined pair by pair through the two-sentence pattern · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-2 (should-fix) and UX-3 (should-fix). D-1293 made `ListWords::sentences()` the one way two translated sentences are put side by side, and D-1635 moved every join it named. Seven were left: six lists joined by `implode( ' ', … )` (the order-again notice, the Store API's refusal message, the import's problems, the Settings mapping's lines, a maker's chart's rows and the CLI's import error) and My builds' Undo notice, which echoed a space between its two sentences. `JoinedSentencesTest` matched neither form.
+
+**Decision.**
+
+- **`ListWords::sentencesOf( list )`** joins any number of sentences pair by pair through `sentences()`. None gives an empty string, one gives itself. The class is new in 1.7.0, so the method breaks no request begun on 1.6.0 (D-1351).
+- **The seven** go through it, the Undo notice as one `esc_html()` of the pair.
+- **The test.** `JoinedSentencesTest` also refuses `implode( ' ', …)` in `src` and `templates`, but where the file or the line is about classes, a `data-cbuild-` attribute's tokens or `$wpdb`, and in the domain, whose search words are no sentence; and a line that only echoes a space.
+
+**Why:** CLAUDE.md's "no concatenated sentences". A language that writes no space between sentences takes it out of the one pattern.
+
+**Tests.** Red: `JoinedSentencesTest::test_no_translation_is_joined_by_a_space_written_in_php`, "Failed asserting that two arrays are identical.", listing 'src/Admin/Settings/Refused.php:130' to 'templates/account/my-builds.php:44' (seven lines). `WordsTest::test_sentences_are_joined_pair_by_pair_through_the_pattern` holds the helper. Deliberate break: the order-again notice joined with `implode( ' ', … )` again failed it at 'src/Cart/AgainHooks.php:278'.
+
+**Status:** Accepted.
+
+### D-1795 · A saved build's failure notices say what happened and what to do, and no string says "please" · 2026-12-03
+
+**Context.** The 1.7.0 release audit's DIFF-9. D-1635's new notice for a Rename or Delete the table refused, "The build could not be changed just now. Please try again.", copied the older save's "The build could not be saved just now. Please try again." Neither says what became of the build, and with "That form has expired. Please try again." they were the plugin's only strings with "please". The rest of the copy says "Try again in a moment." (`BuilderPage`, `BuildArguments`), and docs/AUDIT.md asks that "An error names the problem and the fix."
+
+**Decision.**
+
+- **A refused change:** "The shop could not change this build. It is as it was. Try again in a moment."
+- **A refused save or restore:** "The shop could not save this build. Try again in a moment."
+- **An expired form:** "That form has expired. Try again."
+- **French:** « La boutique n’a pas pu modifier ce montage. Il est resté tel quel. Réessayez dans un instant. », « La boutique n’a pas pu enregistrer ce montage. Réessayez dans un instant. » and « Ce formulaire a expiré. Réessayez. »
+- **The check.** `cbuild_english_copy()` refuses "please" in an English string (D-1791's rule), so `EnglishCopyTest` and `composer i18n:check` hold it.
+
+**Why:** an error says what failed, what state things are in, and what to do (the GOV.UK Design System's error message guidance lists "please" among words to avoid; Nielsen Norman Group's error-message guidelines: say what happened and how to recover). "Please" adds nothing a shopper can act on, and the plugin's other refusals never say it.
+
+**Tests.** Red: `EnglishCopyTest::test_the_shipped_strings_keep_the_english_copy_rules`, "Failed asserting that two arrays are identical.", listing the three strings with 'says "please"'. Deliberate break: "Please try again." back in the expired form's msgid failed it. For the lead's site run: `SavedBuildsPageTest`'s five notices.
+
+**Status:** Accepted.
+
+### D-1796 · The suggested privacy policy text says what a Delete leaves for Undo and what an erasure keeps · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SEC-12 (minor) and DOCS-4 (should-fix). `PrivacyHooks::policy()` said "Saved builds are kept until you delete them or your account is deleted." docs/PRIVACY.md says more is kept: since 1.0.0 a deleted build stays whole in the customer's WooCommerce session so it can be brought back for 15 minutes, and the copy can stay until the session ends, up to 7 days for a signed-in customer, renewed while they visit (S9-1, D-1105); and since 1.7.0 the time of the last erasure is kept as the user option `{prefix}cbuild_erased`. PRIVACY.md promises the policy text "says what is kept, for how long". D-1105 corrected PRIVACY.md and not the text.
+
+**Decision.** Two paragraphs follow the one on how long saved builds are kept:
+
+- "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for 15 minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit." The minutes are `UndoStore::MINUTES` through `_n()` and `number_format_i18n()`. The week is WooCommerce's session for a signed-in customer, said in words rather than a number the plugin does not set.
+- "When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back."
+
+French for both is in the `.po`. PRIVACY.md's line on the policy text names them.
+
+**Why:** GDPR Articles 13(2)(a) and 5(1)(a) ask that a person is told how long their data is kept; the text is what a shop pastes into its policy, so it has to match what the plugin stores.
+
+**Tests.** Red: `PolicyTextTest::test_the_policy_says_the_undo_copy_and_the_erasure_time_and_how_long_each_is_kept`, "Failed asserting that '…' contains", the text without the Undo paragraph. The unit shims gain `wp_add_privacy_policy_content()`, which records the text. Deliberate break: the two paragraphs taken out failed it the same way.
+
+**Status:** Accepted.
+
+### D-1797 · Settings refuses a long assembly time by the name its field has · 2026-12-03
+
+**Context.** The 1.7.0 release audit's DOCS-12. 1.7.0 labels Settings' field "Assembly time" (`AssemblyFields::timeLabel()`, S11-20), and its refusal still said "The lead time is too long. Use 200 characters or fewer." SETTINGS.md copied it. It was the last admin string with the old name.
+
+**Decision.** `ProblemWords` says "The assembly time is too long. Use 200 characters or fewer.", French « Le délai d’assemblage est trop long. Utilisez 200 caractères ou moins. », the field's own French name. SETTINGS.md's table row follows. The readme's "the build's lead time" lines describe what the order emails tell the shopper, not the field, and stay.
+
+**Why:** an error names the field as the screen shows it (docs/AUDIT.md, dimension 12).
+
+**Tests.** Red: `ProblemWordsTest::test_a_long_assembly_time_is_refused_by_the_name_its_field_has`, "Failed asserting that two strings are identical." Deliberate break: the old sentence back failed it. For the lead's site run: `SettingsPageTest`'s assertion at line 499.
+
+**Status:** Accepted.
+
+### D-1798 · A fixed maximum counted in a sentence goes through _n() · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-5. Admin sentences put a constant count into `__()` with `%d`: "a kit takes 1 to %2$d slots", "%2$d presets at most", "The guide holds %d rows at most", "A chart holds %d sizes at most" (twice), "Use %d characters or fewer" (three fields, one of them in two places), and, found by the new test, "The rule holds %d suggestions at most" and "%d characters at most" in a slot's Question note. CLAUDE.md says `_n()` for counts; a language with several plural forms (Polish, Russian) needs the form for 20, 6 or 100, and the translators comments did not say the number. `CompareView` already words its own cap through `_n()` and `number_format_i18n()`.
+
+**Decision.** Each of the eleven goes through `_n( singular, plural, CONST )` with `number_format_i18n( CONST )` as a `%s`, and each translators comment names the value. "type a whole number from 1 to %2$d" stays: one end of a range counts no noun. Positions ("row %2$d of %3$d", "Line %1$d") stay too. `CountsInSentencesTest` refuses a number followed by a word, other than of, to, and or or, in a string through `__()`, `_x()` or their escaping forms, in `src` and `templates`. French for each is in the `.po`.
+
+**Why:** CLAUDE.md's rule, and the codebase's own pattern for a fixed cap (`templates/account/compare.php`).
+
+**Tests.** Red: `CountsInSentencesTest::test_no_count_in_a_sentence_is_translated_without_its_plural`, "Failed asserting that two arrays are identical.", listing 'src/Admin/BuildTab/Rules.php:287' to 'src/Admin/SpecTables/SizesField.php:199' (eleven lines). Deliberate break: the width guide's sentence back through `__()` with `%d` failed it at 'src/Admin/BuildTab/WidthGuideCard.php:252'. English output is the same for each, so the site tests that quote them stand.
+
+**Status:** Accepted.
+
+### D-1799 · The kit is a "Builder kit" in the Site Editor too, and the page's own title is one object's state · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-16: the 1.6.0 audit's S11-14 and S3-32, planned for M17's L1-17 and not done.
+
+- **Two names.** The product type is "Builder kit" (`KitHooks`, since 0.4.0, and the Build tab's "Save the product as a Builder kit"), while the block template a kit's page takes was "Skateboard kit" in the Site Editor's list (`PageHooks::template()`, D-274).
+- **A static flag.** `PageTitle::$asking` was static: `base()` set it while it read the page's own title, and the builder's `pre_get_document_title` hook read it to stand aside.
+
+**Decision.**
+
+- **One name, "Builder kit".** It is the name a shop picks in Product data's type list, the one the Build tab and the block's Kit help use, and the readme's since 0.4.0; the template only shows that type's page, so it takes the type's name, as WooCommerce's own templates take their page's ("Single Product", "Product Catalog"). The French is the type's, « Ensemble du configurateur ». HOOKS.md says so. A shop's own product name ("Complete skateboard kit" in SPEC.md's setup) is the shop's and stays.
+- **`Front\OwnTitle`.** A new class whose object holds `asking` as its own state: `read()` sets it, reads `wp_get_document_title()` and clears it in a `finally`, and returns the title as text. The container makes one, shared by `PageHooks` (through a lazy closure, an optional trailing constructor argument, so boot builds nothing more and `ContainerTest`'s boot budget of 43 holds) and `BuilderPage` (an optional trailing argument the container autowires). Built by 1.6.0's container, each makes its own.
+- **`PageTitle::asking()` and `base()` stay** as `@api` for a request that began on 1.6.0, whose `PageHooks` and `BuilderPage` call them statically (D-1352), with the static flag they need; 1.7.0's hook asks both, so a 1.6.0 `base()` in a mixed request is still left alone. They and the flag go in 1.8.0. `around()` stays as it is.
+
+**Why:** one name for one thing (Nielsen's consistency and standards heuristic; docs/AUDIT.md, dimension 12). State on a static outlives the request's objects and is shared by every caller; on an object the container makes it belongs to the page's own services, and a test holds it without resetting a class.
+
+**Tests.** Red: `OwnTitleTest::test_the_kit_template_is_named_as_the_product_type_is` ("Failed asserting that two strings are identical.", -'Builder kit' +'Skateboard kit') and the two `OwnTitle` cases (class not found). Deliberate breaks: "Skateboard kit" back failed the name's case; `read()` without its `finally` failed `test_a_title_that_fails_still_ends_the_asking` ("Failed asserting that true is false."). `ContainerTest`'s boot budget failed (44 built) while `PageHooks` took the title itself, so it takes a closure.
+
+**Status:** Accepted.
+
+### D-1800 · A Build tab row's Remove is named by one pattern with the row's name · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-4. The width guide's Remove button printed the word "Remove", a space written in the template, then the row's legend in hidden text. D-1635 (ADMIN-5) moved the arrows beside it to `KitWords`' "Move up %s" pattern and left this one; `BuildTabTest` pinned the joined markup.
+
+**Decision.** `WidthGuideCard` gives each row's group a `removeNamed`, "Remove %s" with the row's legend, French « Retirer %s ». The template prints the visible "Remove" hidden from assistive technology and the whole name in the screen-reader text, as the arrows do; the accessible name still begins with the visible word in English (WCAG 2.5.3, Label in Name). A group with no `removeNamed`, as 1.6.0's classes draw it in a request that began on 1.6.0, prints as before. `KitWords::list()`, which the admin's script also reads, is left as it is: the script's Remove is a row menu's item, named by the menu.
+
+**Why:** a translation can then put the row's name first (D-1635's reason for the arrows).
+
+**Tests.** Red: `GuidesTest::test_each_rows_remove_is_named_by_one_pattern_with_its_row`, "Failed asserting that null is identical to 'Remove Row 2'." Deliberate break: an empty `removeNamed` failed it, "Failed asserting that two strings are identical." For the lead's site run: `BuildTabTest`'s markup at line 1498 now expects the pattern.
+
+**Status:** Accepted.
+
+### D-1801 · The old step panel's slide has its own property, so the right-to-left stylesheet turns neither keyframe · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-1. `cbuild-panel-out` slid to `translateX(calc(-1 * var(--cbuild-panel-shift, 16px)))`. The direction is already the custom property's (`:root[dir="rtl"]:not(.cbuild-back)` sets it to `-16px`), but rtlcss turns a `translateX()` written with `calc()` a second time, `calc(-1*(-1 * var(...)))`, and leaves `cbuild-panel-in`'s bare `var()` alone. In a right-to-left page the new panel came in moving right while the old one left moving left. An `rtl:ignore` comment does not reach rtlcss, as the minifier strips it first (D-203).
+
+**Decision.** `--cbuild-panel-away`, worked out on `:root` as `calc(-1 * var(--cbuild-panel-shift, 16px))`, is where the old panel goes; the keyframe reads it bare, `translateX(var(--cbuild-panel-away, -16px))`. rtlcss leaves a custom property's declaration and a bare `var()` as they are, so both keyframes are the same in the right-to-left stylesheet, and `--cbuild-panel-shift` alone turns them. `--cbuild-panel-shift` stays the property a theme sets; the new one is listed in HOOKS.md from 1.7.0.
+
+**Why:** the direction is said once, by the property the page's direction and the way it goes set; a second turn by the stylesheet's tool undid it.
+
+**Tests.** Red: `builder.spec.ts`, "the old panel and the new one slide the same way, in the page's direction", in the rtl project, "going on, both slide toward the start edge", -"out": 16 +"out": -16; it passed in chromium-desktop and chromium-phone. Deliberate break: the keyframe back to `calc(-1 * var(--cbuild-panel-shift, 16px))` failed it the same way. The built `style-index-rtl.css` now reads `translateX(var(--cbuild-panel-away,-16px))`.
+
+**Status:** Accepted.
+
+### D-1802 · In forced colours View in 3D pressed has a Highlight border, and a disabled trick is in GrayText · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-6. Under forced colours the system's palette takes the accent fill that marks View in 3D pressed (`cbuild-pressed`, `_three.scss`), and only the board's sides had a 3 px Highlight border (D-369), though A11Y.md says View in 3D is "marked as the board's sides are". A trick button disabled while a trick plays was told only by `--cbuild-muted` text, which the system's palette replaces too.
+
+**Decision.** In a forced-colours block at the end of `_three.scss`, `.cbuild.cbuild .cbuild-3d__open[aria-pressed="true"]` takes `border: 3px solid Highlight`, as the sides do, and `.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"]` takes `GrayText` for its text and border, as Next does (`_bar.scss`). Both at the doubled class's weight, over a theme's button. They sit after the rules they stand in for, not in `_forced-colours.scss`: `_three.scss` loads last, and its disabled rule, at the same weight, had won over one there.
+
+**Why:** WCAG 1.4.1 and 1.4.11 in forced colours: a state said by colour alone is lost when the system takes the colours (Microsoft, [Styling for Windows high contrast with forced colors](https://blogs.windows.com/msedgedev/2020/09/17/styling-for-windows-high-contrast-with-new-standards-for-forced-colors/)).
+
+**Tests.** Red: `3d.spec.ts`, "in forced colours View in 3D pressed has a Highlight border and a disabled trick is in GrayText", in chromium-desktop, chromium-phone and rtl: -"border": 3 +"border": 1, -"grey": true +"grey": false. Deliberate break: the disabled rule without `color: GrayText` failed it, -"grey": true +"grey": false.
+
+**Status:** Accepted.
+
+### D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-9 and UX-10. The builder's error summary (`templates/builder/errors.php`) is headed by an h3 and comes before the step's h2, so with the product's h1 the outline went h1, h3, h2. The Catalogue check's lists (`templates/admin/check.php`) were h3s straight under the page's h1, with the first h2, "Read every part again", after them. Both skip a level (WCAG 1.3.1, axe's heading-order).
+
+**Decision.**
+
+- **The summary's heading is an h2,** the step's level, as GOV.UK's error summary heads itself, at the top of the main content. The summary keeps its place and stays the focus target (D-167, D-326); `.cbuild.cbuild`'s block margins for an h2 (none, D-419) apply, and the list keeps its gap under it.
+- **The check's lists are h2s,** each a section of the page as "Read every part again" is. `CheckScreenTest` expects them so.
+- **`HeadingOutlineTest`** reads the builder's template and each admin screen that draws the builder's header, with each `require __DIR__` in its place, and refuses a heading more than one level below the one before it, starting under the page's h1. A heading with `role="none"` (the picture's title, D-1290) and one in a `<dialog>` (the QR code's) are left out.
+
+**Why:** GOV.UK Design System, [Error summary](https://design-system.service.gov.uk/components/error-summary/) (an h2 title); W3C WAI, [Headings](https://www.w3.org/WAI/tutorials/page-structure/headings/) ("Skipping heading ranks can be confusing and should be avoided where possible").
+
+**Tests.** Red: `HeadingOutlineTest::test_no_heading_skips_a_level`, "Failed asserting that two arrays are identical.", with 'h3 at errors.php:14, after h1 at builder.php:42' and 'h3 at check.php:186, after h1 at builder-header.php:35'. Deliberate break: the summary back to an h3 failed it at 'errors.php:15'. For the lead's site run: `CheckScreenTest` (eight lines) and `BuilderPageTest::test_a_step_past_one_the_build_leaves_empty_stays_there_and_says_why`.
+
+**Status:** Accepted.
+
+### D-1804 · The order emails say the assembly time after its label, through the review's pattern · 2026-12-03
+
+**Context.** The 1.7.0 walkthrough's WALK-2: the customer's processing email printed the shop's assembly time bare, "Two business days" on a line of its own, after the order table (`EmailNotes::after()`; 1.6.0's `Order\EmailHooks` did the same). The review says it as "Assembly time: Two business days" (`ReviewView`, D-1288, the 1.6.0 audit's S11-20).
+
+**Decision.** `Front\Words\AssemblyWords::said()` holds the one pattern, "Assembly time: %s" with its translators comment, and nothing for an empty time. The review and `EmailNotes` both say it through it. `EmailNotes::sentences()` turns each build's notes into what the email prints, each once: the assembly time after its label, the returns notice as the shop wrote it, and no returns notice in the shop's own emails (D-596). HTML and plain-text emails print the same sentences. The French is the review's, « Délai d’assemblage : %s ».
+
+**Why:** a time on its own says nothing of what it is; the shopper reads the same words in the review and in the email.
+
+**Tests.** Red: `EmailNotesTest::test_the_assembly_time_is_said_as_the_review_says_it_and_each_note_once`, "Call to undefined method ...EmailNotes::sentences()". Deliberate break: the lead time printed without the pattern failed it, "Failed asserting that two arrays are identical." For the lead's site run: `OrderEmailTest` now expects "Assembly time: Assembled builds ship in 3 days." in the plain-text, HTML and shop's emails.
+
+**Status:** Accepted.
+
+### D-1805 · A Build tab slot's name and count keep a real gap, the count wrapping under the name · 2026-12-03
+
+**Context.** The 1.7.0 walkthrough's WALK-3: at 390 pixels the Hardware card's heading read "Hardware8 per build". The heading is a flex row with an 8 pixel gap, but the name was `flex: 1 1 auto` with `min-inline-size: 0`, so it shrank below its word and the word ran over the gap into the count.
+
+**Decision.** The name keeps its default minimum, its longest word, and the heading wraps (`flex-wrap: wrap`) with a 12 pixel gap between the name and the count and 4 pixels between lines: where the line has no room, the count goes under the name. In `assets/src/inline/admin-build-tab.css`, the Build tab's own stylesheet. Each half holds the gap on its own (the wrap with the name still free to shrink, or the name's minimum without the wrap); both are kept, so a long name moves its count under it rather than out of the card.
+
+**Why:** a name and a number that touch read as one word; wrapping keeps both whole at any width, where truncating the name would hide which slot the card is.
+
+**Tests.** Red: `build-tab.spec.ts`, "at a phone's width each slot's name and count stand apart", in chromium-desktop and chromium-phone: -Array [] +"Hardware: 3 px"; the test then measured the gap left to right in the rtl project too, and reads it by the page's direction. Deliberate break: the rule as it was, no wrap and a name free to shrink, is the red run; the wrap alone or the minimum alone passed it.
+
+**Status:** Accepted.
+
+### D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-12. A11Y.md said the phone's 44 pixel test covered the parts that don't fit, but it never opened them; it never showed the error summary or a search with See why either. No rule sized `.cbuild-hidden__name` or `.cbuild-found__why` (axe's 24 pixel target-size, which runs on the error summary and the hidden parts, has WCAG's spacing exception).
+
+**Decision.** The phone test measures every link the builder draws on its own line, `.cbuild-hidden__name`, `.cbuild-found__why`, `.cbuild-step__back`, the error summary's links, `.cbuild-swap` and `.cbuild-guide__skip`, besides its controls, and opens the error summary, the parts that do not fit and a search that finds only one, with See why. The two it found short, `.cbuild-hidden__name` (181 by 26) and `.cbuild-found__why` (69 by 26), take `--cbuild-target` on a phone, in the same rule as a card's page link; Back and the error summary's links already had 44 pixels. A11Y.md names them.
+
+**Why:** the spec's "Targets: 44 px on a phone", which A11Y.md claims for these links.
+
+**Tests.** Red: `builder.spec.ts`, "gives every control a target of at least 44 CSS pixels on a phone", on chromium-phone, "the parts that do not fit", +"cbuild-hidden__name 181x26" +"cbuild-hidden__name 182x26". Deliberate breaks: `.cbuild-hidden__name` out of the rule failed it the same way; `.cbuild-found__why` out failed "a search with See why", +"cbuild-found__why 69x26", in chromium-phone, webkit-phone and firefox-phone.
+
+**Status:** Accepted.
+
+### D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code · 2026-12-03
+
+**Context.** VIS-1: CI's visual job failed `storefront-light-phone-review.png` by 122 pixels (ratio 0.01), last remade in c8ab5ee0 (#228, D-1311). The suspects were the stylesheet's split (D-1296 to D-1301) and FRONT-4's board selector (D-1637).
+
+**Finding.** On lane 2 the run fails the same way, 122 pixels. The pixels are one line: the phone bar's "Show the parts", drawn one pixel higher; "Total", the amount, Back and Add to cart do not move. Not the stylesheet: the builder's SCSS put back as it was at c8ab5ee0, built and run, fails by the same 122 pixels. Not the code since: c8ab5ee0 itself, checked out whole and run against the baseline it made, fails by the same 122 pixels. So what moved the line is the run's environment since that baseline was made, the Playwright container's or wp-env's images, not a change in the plugin; a one-pixel step of one text line is how a font's or a layout's rounding moves.
+
+**Decision.** That baseline alone is remade with `bash tools/visual.sh --grep "storefront, light.*phone" --update-snapshots`; the run then passes. The whole visual project, run at the head of this branch with the UX changes D-1799 to D-1806, failed only this one image, so no other baseline moves.
 
 **Status:** Accepted.
 

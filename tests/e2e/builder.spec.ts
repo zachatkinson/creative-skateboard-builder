@@ -196,7 +196,7 @@ test.describe( 'The builder without JavaScript', () => {
 		await expect( summary ).toBeVisible();
 		await expect(
 			summary.getByRole( 'link', {
-				name: 'Deck: nothing is chosen yet.',
+				name: 'Deck: nothing is chosen yet. Choose a part.',
 			} )
 		).toBeVisible();
 		await expect( page ).toHaveTitle( /^Error: Step 1 of 7: Deck - / );
@@ -560,7 +560,9 @@ test.describe( 'The builder without JavaScript', () => {
 			tiles.getByRole( 'button', { name: 'Start from Cruiser' } )
 		).toHaveCount( 0 );
 		await expect(
-			tiles.getByText( 'Wheels: Builder test wheels 56 is sold out.' )
+			tiles.getByText(
+				'Wheels: Builder test wheels 56 is sold out. Choose another part.'
+			)
 		).toHaveCount( 0 );
 
 		await answered( page, () =>
@@ -619,7 +621,7 @@ test.describe( 'The builder without JavaScript', () => {
 			'Step 7 of 7: Check your build'
 		);
 		await expect( page.locator( '.cbuild-errors' ) ).toContainText(
-			'Wheels: Builder test wheels 56 is sold out.'
+			'Wheels: Builder test wheels 56 is sold out. Choose another part.'
 		);
 		await expect(
 			page
@@ -1745,7 +1747,7 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.waitForLoadState( 'load' );
 		const summary = page.locator( '.cbuild-errors' );
 		const error = summary.getByRole( 'link', {
-			name: 'Deck: nothing is chosen yet.',
+			name: 'Deck: nothing is chosen yet. Choose a part.',
 		} );
 		await expect( error ).toBeVisible();
 		await mark( page );
@@ -1981,7 +1983,9 @@ test.describe( 'The builder with JavaScript', () => {
 			tiles.getByRole( 'button', { name: 'Start from Cruiser' } )
 		).toHaveCount( 0 );
 		await expect(
-			tiles.getByText( 'Wheels: Builder test wheels 56 is sold out.' )
+			tiles.getByText(
+				'Wheels: Builder test wheels 56 is sold out. Choose another part.'
+			)
 		).toHaveCount( 0 );
 		await tiles
 			.getByRole( 'button', { name: 'Start from Street' } )
@@ -4281,8 +4285,9 @@ test.describe( "The builder's styles", () => {
 			page.locator( '.cbuild' ).evaluate( ( root ) => {
 				const found: string[] = [];
 				for ( const node of root.querySelectorAll< HTMLElement >(
-					// "Back to the shop" and "Sign in to save this build" too (#86).
-					'button, select, input[type="search"], summary, .cbuild-chip, .cbuild-progress__link, .cbuild-card__page, .cbuild__back, .cbuild-save__sign-in a'
+					// "Back to the shop" and "Sign in to save this build" too (#86), and every link the builder draws on its
+					// own line: a part that does not fit, See why, Back, the error summary's (the 1.7.0 audit's UX-12).
+					'button, select, input[type="search"], summary, .cbuild-chip, .cbuild-progress__link, .cbuild-card__page, .cbuild__back, .cbuild-save__sign-in a, .cbuild-hidden__name, .cbuild-found__why, .cbuild-step__back, .cbuild-errors a, .cbuild-swap, .cbuild-guide__skip'
 				) ) {
 					const box = node.getBoundingClientRect();
 					if (
@@ -4318,6 +4323,29 @@ test.describe( "The builder's styles", () => {
 			'Step 7 of 7: Check your build'
 		);
 		expect( await small(), 'the review' ).toEqual( [] );
+		// The error summary, asked past an empty step by a link.
+		await page.goto( linkTo( { step: 'trucks' } ) );
+		await expect(
+			page.locator( '.cbuild-errors a' ).first()
+		).toBeVisible();
+		expect( await small(), 'the error summary' ).toEqual( [] );
+		// The parts that do not fit, open.
+		await page.goto( linkTo( { deck: id( 'builder-test-deck-8-5' ) } ) );
+		const hidden = page.locator( '.cbuild-hidden' );
+		await hidden.locator( 'summary' ).click();
+		const part = hidden.locator( '.cbuild-hidden__name' ).first();
+		await expect( part ).toBeVisible();
+		expect( await small(), 'the parts that do not fit' ).toEqual( [] );
+		// A search that finds only a part that does not fit, with See why.
+		await page.goto(
+			linkTo( {
+				deck: id( 'builder-test-deck-8-5' ),
+				step: 'trucks',
+				_q: ( ( await part.textContent() ) ?? '' ).trim(),
+			} )
+		);
+		await expect( page.locator( '.cbuild-found__why' ) ).toBeVisible();
+		expect( await small(), 'a search with See why' ).toEqual( [] );
 	} );
 
 	// ROADMAP, milestone 10: "200 % zoom" (the spec reviewer's M10 minor M8). A 1,280 px screen at 200 % is 640 CSS
@@ -5034,6 +5062,58 @@ test.describe( 'Motion', () => {
 		);
 		await page.goto( fixture().page );
 		await page.waitForLoadState( 'load' );
+	} );
+
+	// The 1.7.0 audit's UX-1 (D-1801): the old panel and the new one slide the same way, toward the page's start edge
+	// going on and toward its end going back, in a right-to-left page as in a left-to-right one.
+	test( "the old panel and the new one slide the same way, in the page's direction", async ( {
+		page,
+	} ) => {
+		const slides = await page.evaluate( () => {
+			const root = document.documentElement;
+			const probe = document.createElement( 'div' );
+			probe.style.cssText =
+				'position: fixed; top: 0; left: 50%; width: 10px; height: 10px';
+			document.body.append( probe );
+			const at = ( name: string, end: boolean ) => {
+				probe.style.animation = 'none';
+				const still = probe.getBoundingClientRect().left;
+				probe.style.animation = `${ name } 1000ms linear both paused`;
+				const [ animation ] = probe.getAnimations();
+				animation!.currentTime = end ? 1000 : 0;
+				const moved = probe.getBoundingClientRect().left - still;
+				probe.style.animation = 'none';
+				return moved;
+			};
+			const way = ( back: boolean ) => {
+				root.classList.toggle( 'cbuild-back', back );
+				const moves = {
+					in: at( 'cbuild-panel-in', false ),
+					out: at( 'cbuild-panel-out', true ),
+				};
+				root.classList.remove( 'cbuild-back' );
+				return moves;
+			};
+			const slid = {
+				rtl: 'rtl' === getComputedStyle( root ).direction,
+				on: way( false ),
+				back: way( true ),
+			};
+			probe.remove();
+			return slid;
+		} );
+		const start = slides.rtl ? 1 : -1;
+		expect(
+			slides.on,
+			'going on, both slide toward the start edge'
+		).toEqual( {
+			in: -16 * start,
+			out: 16 * start,
+		} );
+		expect( slides.back, 'going back, toward the end edge' ).toEqual( {
+			in: 16 * start,
+			out: -16 * start,
+		} );
 	} );
 
 	test( 'the deck settles onto the stage in 280 ms, the total counts to the server’s, and the step crosses over', async ( {
@@ -6721,7 +6801,7 @@ test.describe( 'The deck drawn at its press', () => {
 			.toContain( 'deck-8-5' );
 		release();
 		await expect( page.locator( '.cbuild-errors' ) ).toContainText(
-			'Deck: the part chosen is not one this kit offers here.'
+			'Deck: the part chosen is not one this kit offers here. Choose another part.'
 		);
 		await expect(
 			page.locator( `#cbuild-picture ${ deckImage }` ),

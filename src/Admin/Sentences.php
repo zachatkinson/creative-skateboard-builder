@@ -112,8 +112,8 @@ final class Sentences {
 			SpecImport::TABLE_TWICE => sprintf( __( 'More than one chart is named "%s". Rename one under Spec tables.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: a size in a chart. */
 			SpecWriter::SIZE_MISSING => sprintf( __( 'The chart has no size "%s".', 'creative-skateboard-builder' ), $text ),
-			/* translators: %d: the most characters a size holds, 40. */
-			SpecWriter::SIZE_LONG => sprintf( __( 'The size is too long. Use %d characters or fewer.', 'creative-skateboard-builder' ), TableRow::MAX_SIZE ),
+			/* translators: %s: the most characters a size holds, 40. */
+			SpecWriter::SIZE_LONG => sprintf( _n( 'The size is too long. Use %s character or fewer.', 'The size is too long. Use %s characters or fewer.', TableRow::MAX_SIZE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SIZE ) ),
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
 			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
 			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
@@ -175,10 +175,10 @@ final class Sentences {
 			DocumentError::OutOfRange->value => sprintf( __( '%s: the field does not take this. Shorten it, or choose one the field offers.', 'creative-skateboard-builder' ), $field ),
 			/* translators: 1: a field's name. 2: the most units a slot takes. */
 			Codes::UNITS_RANGE => sprintf( __( '%1$s: type a whole number from 1 to %2$d.', 'creative-skateboard-builder' ), $field, Slot::MAX_UNITS ),
-			/* translators: 1: a field's name. 2: the most slots a kit takes. */
-			Codes::SLOTS_COUNT => sprintf( __( '%1$s: a kit takes 1 to %2$d slots.', 'creative-skateboard-builder' ), $field, Slots::MAX ),
-			/* translators: 1: a field's name. 2: the most presets a kit takes. */
-			Codes::PRESETS_COUNT => sprintf( __( '%1$s: a kit takes %2$d presets at most. Remove one to add another.', 'creative-skateboard-builder' ), $field, Kit::MAX_PRESETS ),
+			/* translators: 1: a field's name. 2: the most slots a kit takes, 20. */
+			Codes::SLOTS_COUNT => sprintf( _n( '%1$s: a kit takes 1 to %2$s slot.', '%1$s: a kit takes 1 to %2$s slots.', Slots::MAX, 'creative-skateboard-builder' ), $field, number_format_i18n( Slots::MAX ) ),
+			/* translators: 1: a field's name. 2: the most presets a kit takes, 6. */
+			Codes::PRESETS_COUNT => sprintf( _n( '%1$s: a kit takes %2$s preset at most. Remove one to add another.', '%1$s: a kit takes %2$s presets at most. Remove one to add another.', Kit::MAX_PRESETS, 'creative-skateboard-builder' ), $field, number_format_i18n( Kit::MAX_PRESETS ) ),
 			/* translators: %s: a field's name. */
 			DocumentError::Duplicate->value => sprintf( __( '%s: the kit already has a slot of this kind. A kit takes one of each.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name. */

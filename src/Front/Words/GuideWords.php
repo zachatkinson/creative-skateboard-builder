@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The guided start's words.
  *
- * Where a shopper skates, the wheels that suit it, and the ready builds' tiers.
+ * Where a shopper skates, the wheels that suit it, and the suggested builds' tiers (S11-4, D-1792).
  *
  * @since 1.7.0
  */
@@ -67,7 +67,7 @@ final class GuideWords {
 	}
 
 	/**
-	 * A ready build's name, by its tier (#134).
+	 * A suggested build's name, by its tier (#134; S11-4, D-1792: a preset is a ready build).
 	 *
 	 * @since 1.3.0
 	 *
@@ -75,15 +75,15 @@ final class GuideWords {
 	 */
 	public static function tier( Tier $tier ): string {
 		return match ( $tier ) {
-			Tier::Budget  => _x( 'Budget build', 'a ready build from the guided start', 'creative-skateboard-builder' ),
-			Tier::Mid     => _x( 'Mid-range build', 'a ready build from the guided start', 'creative-skateboard-builder' ),
-			Tier::Premium => _x( 'High-end build', 'a ready build from the guided start', 'creative-skateboard-builder' ),
-			Tier::Only    => _x( 'Ready build', 'a ready build from the guided start', 'creative-skateboard-builder' ),
+			Tier::Budget  => _x( 'Budget build', 'a suggested build from the guided start', 'creative-skateboard-builder' ),
+			Tier::Mid     => _x( 'Mid-range build', 'a suggested build from the guided start', 'creative-skateboard-builder' ),
+			Tier::Premium => _x( 'High-end build', 'a suggested build from the guided start', 'creative-skateboard-builder' ),
+			Tier::Only    => _x( 'Suggested build', 'a suggested build from the guided start', 'creative-skateboard-builder' ),
 		};
 	}
 
 	/**
-	 * What a ready build is, by its tier: the line under its name (#134).
+	 * What a suggested build is, by its tier: the line under its name (#134).
 	 *
 	 * @since 1.3.0
 	 *

@@ -56,7 +56,7 @@ final class WidthGuideCard {
 	 * @since 1.7.0 From `Guides` (1.6.0).
 	 *
 	 * @param array<mixed> $document The settings document to show.
-	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>
+	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string, removeNamed?: string}>
 	 */
 	public function groups( array $document ): array {
 		$id                             = Cards::IDS . '-' . Cards::GUIDE;
@@ -221,8 +221,10 @@ final class WidthGuideCard {
 			),
 			$legend
 		) + array(
-			'hidden' => $hidden,
-			'remove' => __( 'Remove', 'creative-skateboard-builder' ),
+			'hidden'      => $hidden,
+			'remove'      => __( 'Remove', 'creative-skateboard-builder' ),
+			/* translators: %s: the row's name, such as Row 2. Names the row's Remove button. */
+			'removeNamed' => sprintf( __( 'Remove %s', 'creative-skateboard-builder' ), $legend ),
 		);
 	}
 
@@ -248,8 +250,8 @@ final class WidthGuideCard {
 						__( 'Add a row', 'creative-skateboard-builder' ),
 						__( 'Edit the row', 'creative-skateboard-builder' ),
 						__( 'The guide has no rows of your own yet. Add a row for each shoe size, the smallest first.', 'creative-skateboard-builder' ),
-						/* translators: %d: the most rows the width guide takes, 12. */
-						sprintf( __( 'The guide holds %d rows at most.', 'creative-skateboard-builder' ), SizeGuide::MAX_ROWS )
+						/* translators: %s: the most rows the width guide takes, 12. */
+						sprintf( _n( 'The guide holds %s row at most.', 'The guide holds %s rows at most.', SizeGuide::MAX_ROWS, 'creative-skateboard-builder' ), number_format_i18n( SizeGuide::MAX_ROWS ) )
 					)
 					->ordered( /* translators: 1: a US shoe size, such as 9. 2: the row's new place in the guide. 3: how many rows the guide has. */ __( 'Shoe size %1$s is now row %2$d of %3$d.', 'creative-skateboard-builder' ) )
 			)

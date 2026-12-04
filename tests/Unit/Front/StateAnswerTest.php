@@ -286,7 +286,7 @@ final class StateAnswerTest extends TestCase {
 		self::assertNull( $answer['changes'] );
 		self::assertSame( array(), $answer['refused'] );
 		self::assertSame( 'slot_empty', $answer['problems'][0]['code'] );
-		self::assertSame( 'Deck: nothing is chosen yet.', $answer['problems'][0]['message'] );
+		self::assertSame( 'Deck: nothing is chosen yet. Choose a part.', $answer['problems'][0]['message'] );
 		self::assertNull( $answer['problems'][0]['part'] );
 		self::assertSame(
 			array(
@@ -517,7 +517,7 @@ final class StateAnswerTest extends TestCase {
 					'code'     => 'part_sold_out',
 					'slot'     => SlotKey::WHEELS,
 					'part'     => 302,
-					'message'  => 'Wheels: the part chosen is sold out.',
+					'message'  => 'Wheels: the part chosen is sold out. Choose another part.',
 					'messages' => array(),
 					'name'     => 'Part 302',
 				),
@@ -571,8 +571,8 @@ final class StateAnswerTest extends TestCase {
 		);
 		// The label a plugin gave is the one every sentence and the change list name the slot by.
 		self::assertSame( '[fr] Trucks', $answer['changes']['changes'][0]['label'] );
-		self::assertContains( '[fr] Trucks: the part chosen does not fit the rest of the build.', array_column( $answer['problems'], 'message' ) );
-		self::assertSame( 'This kit has no slot called "sail".', $answer['refused'][0]['message'] );
+		self::assertContains( '[fr] Trucks: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', array_column( $answer['problems'], 'message' ) );
+		self::assertSame( 'This kit has no slot called "sail". Start the build again.', $answer['refused'][0]['message'] );
 
 		self::assertContains( array( 'cbuild_slot_label', 'Trucks', SlotKey::TRUCKS, self::KIT ), $asked );
 		self::assertContains( array( 'cbuild_preset_label', 'Park', 1, self::KIT ), $asked );
@@ -711,7 +711,7 @@ final class StateAnswerTest extends TestCase {
 		$problem = $pair[1];
 		self::assertSame( 'part_blocked', $problem['code'] );
 		self::assertSame( 139, $problem['part'] );
-		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build.', $problem['message'] );
+		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', $problem['message'] );
 		self::assertSame( 'deck_above_range', $problem['messages'][0]['code'] );
 	}
 
@@ -746,14 +746,14 @@ final class StateAnswerTest extends TestCase {
 					'code'     => 'part_not_in_slot',
 					'slot'     => SlotKey::DECK,
 					'part'     => 139,
-					'message'  => 'Deck: the part chosen is not one this kit offers here.',
+					'message'  => 'Deck: the part chosen is not one this kit offers here. Choose another part.',
 					'messages' => array(),
 				),
 				array(
 					'code'     => 'slot_unknown',
 					'slot'     => 'sail',
 					'part'     => 5,
-					'message'  => 'This kit has no slot called "sail".',
+					'message'  => 'This kit has no slot called "sail". Start the build again.',
 					'messages' => array(),
 				),
 			),

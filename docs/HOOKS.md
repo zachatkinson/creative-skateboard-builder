@@ -863,7 +863,7 @@ The published schema no longer closes its objects (`additionalProperties`), so a
 
 The kit's own product page shows the same builder:
 
-- **From 1.0.0, in a block theme** a kit's page takes the template `creative-skateboard-builder//cbuild-kit` (Templates in the Site Editor, "Skateboard kit"), put first in `single_template_hierarchy`: the theme's header, the block with `title`, the product's details, and the theme's footer. The shop may edit it.
+- **From 1.0.0, in a block theme** a kit's page takes the template `creative-skateboard-builder//cbuild-kit` (Templates in the Site Editor, "Builder kit", the product type's name from 1.7.0, D-1799), put first in `single_template_hierarchy`: the theme's header, the block with `title`, the product's details, and the theme's footer. The shop may edit it.
 - **In a classic theme** the builder renders at `woocommerce_before_single_product_summary`, priority 5, at the page's width, with the product's name as its h1, and the summary's title (`woocommerce_template_single_title`) and form (`woocommerce_template_single_add_to_cart`) are left out for kits.
 - **Elsewhere,** as in a page builder's product template, it renders where WooCommerce asks a product type for its add-to-cart area (`woocommerce_cbuild_kit_add_to_cart`), as in the Add to Cart form block, and adds no h1.
 - **Each has a link back** to the shop page at the panel's head.
@@ -955,6 +955,7 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-bar-offset` | 0.6.0 | How far above the foot of the screen the phone bar sits, set on the page's root (below) | `0px` |
 | `--cbuild-ease` | 0.6.0 | How each movement eases, read as `--cbuild-duration` is | `cubic-bezier(0.2, 0, 0, 1)` |
 | `--cbuild-panel-shift` | 1.1.0 | How far, and which way, the panel slides as a step crosses over, read on `:root` as the view transition is. The builder sets it to `-16px` going back and in a right-to-left page; a theme sets the distance for going on | `16px` |
+| `--cbuild-panel-away` | 1.7.0 | Where the old panel goes as a step crosses over: the opposite of `--cbuild-panel-shift`, which the builder works out from it on `:root`, so the two panels slide the same way in either direction (D-1801). A theme sets `--cbuild-panel-shift` instead | `calc(-1 * var(--cbuild-panel-shift, 16px))` |
 | `--cbuild-top` | 1.0.0 | The height of anything the theme keeps at the top of the screen, such as a sticky header: the stage sticks below it on a phone, and the stage and the panel fit under it on a desktop | `0px` |
 | `--cbuild-stage-height` | 1.0.0 | The stage's height on a phone and a tablet, where it stays at the top above the step | `34svh` (D-284) |
 | `--cbuild-stage-size` | 1.0.0 | Set by the builder's script, not by a theme: how far down the screen the stage reaches while it stays at the top, so the page scrolls a control in focus clear of it (WCAG 2.4.11). A theme can read it for its own sticky elements | `0px` |

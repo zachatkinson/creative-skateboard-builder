@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\SettingsDraft;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 
@@ -127,7 +128,7 @@ final readonly class Refused {
 			}
 		}
 		if ( array() !== $mapping ) {
-			$errors = $errors->with( 'mapping', implode( ' ', $mapping ) );
+			$errors = $errors->with( 'mapping', ListWords::sentencesOf( $mapping ) );
 		}
 		foreach ( $this->terms() as $field => $message ) {
 			$errors = $errors->with( $field, $message );

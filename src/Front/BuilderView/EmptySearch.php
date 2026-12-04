@@ -63,7 +63,7 @@ final class EmptySearch {
 			);
 		} elseif ( $why ) {
 			/* translators: %s: how many parts match the search. */
-			$text = sprintf( _n( '%s part matches, but it doesn’t fit your build.', '%s parts match, but they don’t fit your build.', $hidden, 'creative-skateboard-builder' ), number_format_i18n( $hidden ) );
+			$text = sprintf( _n( '%s part matches, but it doesn\'t fit your build.', '%s parts match, but they don\'t fit your build.', $hidden, 'creative-skateboard-builder' ), number_format_i18n( $hidden ) );
 		} elseif ( SlotKey::DECK === $slot && '' !== $asked ) {
 			/* translators: 1: a deck width, such as 8.25″. 2: what the shopper searched for. */
 			$text = sprintf( __( 'No %1$s decks match %2$s.', 'creative-skateboard-builder' ), $asked, $query );

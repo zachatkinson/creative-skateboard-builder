@@ -243,8 +243,8 @@ final class Switches {
 	 */
 	private static function note( string $key ): string {
 		return match ( $key ) {
-			'guide'      => __( 'At the builder\'s start, offers a few optional questions that recommend ready builds. Off, the builder starts at its first step with no questions.', 'creative-skateboard-builder' ),
-			'picks'      => __( 'A card whose part a ready build uses says which, such as "Picked for Street". Off, no card says it.', 'creative-skateboard-builder' ),
+			'guide'      => __( 'At the builder\'s start, offers a few optional questions that lead to suggested builds. Off, the builder starts at its first step with no questions.', 'creative-skateboard-builder' ),
+			'picks'      => __( 'A card whose part a suggested build uses says which, such as "Picked for Street". Off, no card says it.', 'creative-skateboard-builder' ),
 			'ratings'    => __( 'A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce\'s star ratings are off.', 'creative-skateboard-builder' ),
 			'tricks'     => __( 'The 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. None plays until it is pressed.', 'creative-skateboard-builder' ),
 			default      => self::help( $key ),
@@ -258,8 +258,8 @@ final class Switches {
 	 */
 	private static function help( string $key ): string {
 		return match ( $key ) {
-			'guide'      => /* translators: A field's help, 140 characters at most. */ __( 'A few optional questions at the builder\'s start that recommend ready builds.', 'creative-skateboard-builder' ),
-			'picks'      => /* translators: A field's help, 140 characters at most. */ __( 'A card whose part a ready build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ),
+			'guide'      => /* translators: A field's help, 140 characters at most. */ __( 'A few optional questions at the builder\'s start that lead to suggested builds.', 'creative-skateboard-builder' ),
+			'picks'      => /* translators: A field's help, 140 characters at most. */ __( 'A card whose part a suggested build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ),
 			'ratings'    => /* translators: A field's help, 140 characters at most. */ __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ),
 			'tricks'     => /* translators: A field's help, 140 characters at most. */ __( 'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.', 'creative-skateboard-builder' ),
 			'save_build' => /* translators: A field's help, 140 characters at most. */ __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ),

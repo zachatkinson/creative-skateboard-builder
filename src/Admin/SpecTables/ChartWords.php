@@ -52,19 +52,19 @@ final class ChartWords {
 	public static function problem( string $code ): string {
 		$problems = array(
 			SpecTableEditor::NAME_MISSING   => __( 'Type the maker\'s name.', 'creative-skateboard-builder' ),
-			/* translators: %d: the most characters a maker's name holds, 190. */
-			SpecTableEditor::NAME_LONG      => sprintf( __( 'The maker\'s name is too long. Use %d characters or fewer.', 'creative-skateboard-builder' ), SpecTableEditor::MAX_NAME ),
+			/* translators: %s: the most characters a maker's name holds, 190. */
+			SpecTableEditor::NAME_LONG      => sprintf( _n( 'The maker\'s name is too long. Use %s character or fewer.', 'The maker\'s name is too long. Use %s characters or fewer.', SpecTableEditor::MAX_NAME, 'creative-skateboard-builder' ), number_format_i18n( SpecTableEditor::MAX_NAME ) ),
 			SpecTableEditor::NAME_TAKEN     => __( 'Another chart has this name. Give this one a name of its own.', 'creative-skateboard-builder' ),
 			SpecTableEditor::TABLE_MISSING  => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
 			SpecTableEditor::SIZE_MISSING   => __( 'Type the size this row is for, or clear the row.', 'creative-skateboard-builder' ),
-			/* translators: %d: the most characters a size holds, 40. */
-			SpecTableEditor::SIZE_LONG      => sprintf( __( 'The size is too long. Use %d characters or fewer.', 'creative-skateboard-builder' ), TableRow::MAX_SIZE ),
+			/* translators: %s: the most characters a size holds, 40. */
+			SpecTableEditor::SIZE_LONG      => sprintf( _n( 'The size is too long. Use %s character or fewer.', 'The size is too long. Use %s characters or fewer.', TableRow::MAX_SIZE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SIZE ) ),
 			SpecTableEditor::SIZE_DUPLICATE => __( 'This size is on a row above. Clear one of the two.', 'creative-skateboard-builder' ),
-			/* translators: %d: the most characters a source holds, 200. */
-			SpecTableEditor::SOURCE_LONG    => sprintf( __( 'The source is too long. Use %d characters or fewer.', 'creative-skateboard-builder' ), TableRow::MAX_SOURCE ),
+			/* translators: %s: the most characters a source holds, 200. */
+			SpecTableEditor::SOURCE_LONG    => sprintf( _n( 'The source is too long. Use %s character or fewer.', 'The source is too long. Use %s characters or fewer.', TableRow::MAX_SOURCE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SOURCE ) ),
 			SpecTableEditor::DATE_INVALID   => __( 'The day it was read is not a date. Choose one, or clear it.', 'creative-skateboard-builder' ),
-			/* translators: %d: the most sizes a maker's chart holds, 100. */
-			SpecTableEditor::TOO_MANY       => sprintf( __( 'A chart holds %d sizes at most. Clear some rows.', 'creative-skateboard-builder' ), SpecTableEditor::MAX_ROWS ),
+			/* translators: %s: the most sizes a maker's chart holds, 100. */
+			SpecTableEditor::TOO_MANY       => sprintf( _n( 'A chart holds %s size at most. Clear some rows.', 'A chart holds %s sizes at most. Clear some rows.', SpecTableEditor::MAX_ROWS, 'creative-skateboard-builder' ), number_format_i18n( SpecTableEditor::MAX_ROWS ) ),
 		);
 		return $problems[ $code ] ?? $code;
 	}

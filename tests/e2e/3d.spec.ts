@@ -226,7 +226,7 @@ async function onward( page: Page, name: string, step: RegExp ) {
 async function flat( page: Page ) {
 	await expect( page.locator( '.cbuild-3d__failed' ) ).toBeVisible();
 	await expect( page.locator( '.cbuild-3d__failed' ) ).toHaveText(
-		'The 3D view can’t be shown here, so the board is drawn flat.'
+		"The 3D view can't be shown here, so the board is drawn flat."
 	);
 	await expect( page.locator( '.cbuild-3d__stage' ) ).toBeHidden();
 	await expect(
@@ -1287,6 +1287,49 @@ test.describe( '3D view (milestone 14)', () => {
 		const after = await frames( page );
 		await page.waitForTimeout( 1500 );
 		expect( await frames( page ) ).toBe( after );
+	} );
+
+	// The 1.7.0 audit's UX-6 (D-1802): in forced colours the system's palette takes the accent fill and the muted text,
+	// so View in 3D pressed says so by a border in Highlight, as the board's sides do, and a trick button that is
+	// disabled while a trick plays is in GrayText, as Next is.
+	test( 'in forced colours View in 3D pressed has a Highlight border and a disabled trick is in GrayText', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip(
+			'chromium' !== browserName,
+			'Only Chromium lets a test turn forced colours on.'
+		);
+		await page.emulateMedia( { forcedColors: 'active' } );
+		await open( page );
+		const seen = await page.evaluate( () => {
+			const system = ( colour: string ) => {
+				const swatch = document.createElement( 'span' );
+				swatch.style.color = colour;
+				document.body.append( swatch );
+				const value = getComputedStyle( swatch ).color;
+				swatch.remove();
+				return value;
+			};
+			const button = getComputedStyle(
+				document.querySelector( '.cbuild-3d__open' )!
+			);
+			const trick = document.querySelector< HTMLElement >(
+				'.cbuild-3d__tricks .cbuild-button'
+			)!;
+			trick.setAttribute( 'aria-disabled', 'true' );
+			const disabled = getComputedStyle( trick );
+			const said = {
+				border: parseFloat( button.borderTopWidth ),
+				highlight: button.borderTopColor === system( 'Highlight' ),
+				grey:
+					disabled.color === system( 'GrayText' ) &&
+					disabled.borderTopColor === system( 'GrayText' ),
+			};
+			trick.setAttribute( 'aria-disabled', 'false' );
+			return said;
+		} );
+		expect( seen ).toEqual( { border: 3, highlight: true, grey: true } );
 	} );
 
 	test( 'a trick is played from the keyboard, and keeps focus on its button', async ( {

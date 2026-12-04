@@ -155,8 +155,9 @@
 
 .cbuild-kit .cbuild-kit-slot > .cbuild-kit-fold > summary {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
+	gap: 4px 12px;
 	min-block-size: 48px;
 	box-sizing: border-box;
 	padding: 12px 16px;
@@ -174,9 +175,10 @@
 	display: none;
 }
 
+/* The name keeps its words whole, with the gap before its count, which wraps under it where the line has no room: at
+   390 pixels "Hardware" ran into "8 per build" (WALK-3, D-1805). */
 .cbuild-kit-slot__name {
 	flex: 1 1 auto;
-	min-inline-size: 0;
 }
 
 .cbuild-kit-slot__count {

@@ -98,7 +98,7 @@ The discount and the fee are typed with the shop's decimal separator or a point,
 | A rate that is not a whole number from 10 to 6000 | Enter a whole number from 10 to 6000. |
 | A header that is not a header's name | Enter the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most. |
 | A fee that is not an amount with up to four decimals | Enter an amount with up to four decimals, or 0 for none. |
-| A lead time over 200 characters | The lead time is too long. Use 200 characters or fewer. |
+| An assembly time over 200 characters | The assembly time is too long. Use 200 characters or fewer. |
 | A returns notice over 1,000 characters | The returns notice is too long. Use 1,000 characters or fewer. |
 
 Saving these alone reads no part again: they feed no spec.

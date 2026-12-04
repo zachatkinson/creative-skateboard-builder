@@ -356,12 +356,12 @@ final class WordsTest extends TestCase {
 	 * @return iterable<string, array{Problem, string}>
 	 */
 	public static function problems(): iterable {
-		yield 'slot_unknown' => array( Problem::SlotUnknown, 'This kit has no slot called "Trucks".' );
-		yield 'slot_empty' => array( Problem::SlotEmpty, 'Trucks: nothing is chosen yet.' );
-		yield 'part_not_in_slot' => array( Problem::PartNotInSlot, 'Trucks: the part chosen is not one this kit offers here.' );
-		yield 'part_sold_out' => array( Problem::PartSoldOut, 'Trucks: the part chosen is sold out.' );
-		yield 'part_short' => array( Problem::PartShort, 'Trucks: the shop has fewer of the part chosen than a build takes.' );
-		yield 'part_blocked' => array( Problem::PartBlocked, 'Trucks: the part chosen does not fit the rest of the build.' );
+		yield 'slot_unknown' => array( Problem::SlotUnknown, 'This kit has no slot called "Trucks". Start the build again.' );
+		yield 'slot_empty' => array( Problem::SlotEmpty, 'Trucks: nothing is chosen yet. Choose a part.' );
+		yield 'part_not_in_slot' => array( Problem::PartNotInSlot, 'Trucks: the part chosen is not one this kit offers here. Choose another part.' );
+		yield 'part_sold_out' => array( Problem::PartSoldOut, 'Trucks: the part chosen is sold out. Choose another part.' );
+		yield 'part_short' => array( Problem::PartShort, 'Trucks: the shop has fewer of the part chosen than a build takes. Choose another part.' );
+		yield 'part_blocked' => array( Problem::PartBlocked, 'Trucks: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.' );
 	}
 
 	#[DataProvider( 'problems' )]
@@ -466,11 +466,11 @@ final class WordsTest extends TestCase {
 
 	// Spec: A step, Sold out, "A preset or link that holds one names it".
 	public function test_a_problem_about_a_part_names_the_part(): void {
-		self::assertSame( 'Wheels: Retna is sold out.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', 'Retna' ) );
-		self::assertSame( 'Wheels: the shop has fewer of Retna than a build takes.', RefusalWords::named( Problem::PartShort, 'Wheels', 'Retna' ) );
-		self::assertSame( 'Wheels: Retna is no longer offered here.', RefusalWords::named( Problem::PartNotInSlot, 'Wheels', 'Retna' ) );
-		self::assertSame( 'Wheels: the part chosen does not fit the rest of the build.', RefusalWords::named( Problem::PartBlocked, 'Wheels', 'Retna' ), 'one with no sentence of its own says the slot\'s' );
-		self::assertSame( 'Wheels: the part chosen is sold out.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', '' ), 'and one with no name' );
+		self::assertSame( 'Wheels: Retna is sold out. Choose another part.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', 'Retna' ) );
+		self::assertSame( 'Wheels: the shop has fewer of Retna than a build takes. Choose another part.', RefusalWords::named( Problem::PartShort, 'Wheels', 'Retna' ) );
+		self::assertSame( 'Wheels: Retna is no longer offered here. Choose another part.', RefusalWords::named( Problem::PartNotInSlot, 'Wheels', 'Retna' ) );
+		self::assertSame( 'Wheels: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', RefusalWords::named( Problem::PartBlocked, 'Wheels', 'Retna' ), 'one with no sentence of its own says the slot\'s' );
+		self::assertSame( 'Wheels: the part chosen is sold out. Choose another part.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', '' ), 'and one with no name' );
 	}
 
 	public function test_a_part_on_the_share_card_is_named_by_its_brand_and_its_size_or_either_alone(): void {
@@ -512,6 +512,13 @@ final class WordsTest extends TestCase {
 		self::assertSame( '8″, 8.5″ or 9″', ListWords::either( array( '8″', '8.5″', '9″' ) ), 'the choice takes the same separator' );
 	}
 
+	// The 1.7.0 audit's UX-2 (D-1794): a list of sentences goes through the two-sentence pattern, pair by pair.
+	public function test_sentences_are_joined_pair_by_pair_through_the_pattern(): void {
+		self::assertSame( '', ListWords::sentencesOf( array() ) );
+		self::assertSame( 'One.', ListWords::sentencesOf( array( 'One.' ) ) );
+		self::assertSame( 'One. Two. Three.', ListWords::sentencesOf( array( 'One.', 'Two.', 'Three.' ) ) );
+	}
+
 	// #134: each build Help me choose recommends is named by its tier, with a line on how its parts were chosen.
 	public function test_each_tier_of_a_recommended_build_has_its_name_and_its_line(): void {
 		$words = array();
@@ -523,7 +530,7 @@ final class WordsTest extends TestCase {
 				'budget'  => array( 'Budget build', 'The lowest-priced part that fits in each slot.' ),
 				'mid'     => array( 'Mid-range build', 'A part from the middle of the prices in each slot.' ),
 				'premium' => array( 'High-end build', 'The highest-priced part that fits in each slot.' ),
-				'only'    => array( 'Ready build', 'The one build the shop can make from these answers.' ),
+				'only'    => array( 'Suggested build', 'The one build the shop can make from these answers.' ),
 			),
 			$words
 		);

@@ -574,7 +574,7 @@ final class BuilderShelfTest extends TestCase {
 		self::assertFalse( $elsewhere['clear']['shown'] );
 
 		$hidden = $this->step( BuildLink::read( array( 'deck' => '101', 'step' => 'trucks', '_on' => 'trucks', '_q' => 'Part 169' ) ) )['found'];
-		self::assertSame( '1 part matches, but it doesn’t fit your build.', $hidden['text'] );
+		self::assertSame( "1 part matches, but it doesn't fit your build.", $hidden['text'] );
 		self::assertTrue( $hidden['why']['shown'], 'with a link to the hidden parts' );
 		self::assertFalse( $hidden['clear']['shown'] );
 

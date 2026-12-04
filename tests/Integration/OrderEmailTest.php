@@ -110,7 +110,7 @@ final class OrderEmailTest extends CartTestCase {
 		$order = $this->order( true );
 		$text  = self::email( $order, true );
 		self::assertStringContainsString( 'The build: Deck: Deck', $text );
-		self::assertSame( 1, substr_count( $text, 'Assembled builds ship in 3 days.' ) );
+		self::assertSame( 1, substr_count( $text, 'Assembly time: Assembled builds ship in 3 days.' ), 'after its label, as the review says it (WALK-2)' );
 		self::assertSame( 1, substr_count( $text, 'An assembled board comes back as a whole.' ) );
 		self::assertStringNotContainsString( '<img', $text );
 	}
@@ -125,12 +125,12 @@ final class OrderEmailTest extends CartTestCase {
 		self::assertInstanceOf( WC_Email::class, $email );
 		$email->object = $order;
 		foreach ( array( 'html' => $email->get_content_html(), 'plain' => $email->get_content_plain() ) as $form => $body ) {
-			self::assertSame( 1, substr_count( $body, 'Assembled builds ship in 3 days.' ), $form . ': the lead time' );
+			self::assertSame( 1, substr_count( $body, 'Assembly time: Assembled builds ship in 3 days.' ), $form . ': the lead time, after its label' );
 			self::assertStringNotContainsString( 'An assembled board comes back as a whole.', $body, $form . ': no returns notice' );
 		}
 		// The shopper's still says both.
 		$html = self::email( $order, false );
-		self::assertStringContainsString( 'Assembled builds ship in 3 days.', $html );
+		self::assertStringContainsString( '<p>Assembly time: Assembled builds ship in 3 days.</p>', $html );
 		self::assertStringContainsString( 'An assembled board comes back as a whole.', $html );
 	}
 

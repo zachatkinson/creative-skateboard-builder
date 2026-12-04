@@ -181,8 +181,8 @@ final class Slots {
 			$question,
 			array(
 				'max'  => KitSettings::MAX_QUESTION,
-				/* translators: %d: the most characters a slot's question takes, 80. */
-				'note' => sprintf( __( 'The heading of the slot\'s step, %d characters at most. Left empty, the builder asks in its own words, such as "Choose your deck".', 'creative-skateboard-builder' ), KitSettings::MAX_QUESTION ),
+				/* translators: %s: the most characters a slot's question takes, 80. */
+				'note' => sprintf( _n( 'The heading of the slot\'s step, %s character at most. Left empty, the builder asks in its own words, such as "Choose your deck".', 'The heading of the slot\'s step, %s characters at most. Left empty, the builder asks in its own words, such as "Choose your deck".', KitSettings::MAX_QUESTION, 'creative-skateboard-builder' ), number_format_i18n( KitSettings::MAX_QUESTION ) ),
 			)
 		);
 		$fields[] = $this->fields->field( $id . '-help', $name . '[help]', ControlLabels::slot( 'help' ), 'textarea', Cards::text( $row, 'help' ), array( 'max' => Slot::MAX_HELP ) );

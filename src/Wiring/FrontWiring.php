@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
+use CreativeBranding\SkateboardBuilder\Front\OwnTitle;
 use CreativeBranding\SkateboardBuilder\Front\PageHooks;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\ShareCard;
@@ -51,7 +52,7 @@ final class FrontWiring {
 	public static function of(): array {
 		return array(
 			Delivery::class        => static fn( Container $c ): object => new Delivery( $c->get( Kits::class ), $c->get( ShippingZones::class ), new ShippingWords( $c->get( Money::class ) ), $c->lazy( Cart::class ) ),
-			PageHooks::class       => static fn( Container $c ): object => new PageHooks( $c->lazy( BuilderPage::class ), $c->get( BuilderPlace::class ) ),
+			PageHooks::class       => static fn( Container $c ): object => new PageHooks( $c->lazy( BuilderPage::class ), $c->get( BuilderPlace::class ), $c->lazy( OwnTitle::class ) ),
 			// Where a kit's builder is (1.2.0): the kits are read when an address is asked for.
 			BuilderAddress::class  => static fn( Container $c ): object => new BuilderAddress( $c->lazy( Kits::class ), $c->get( BuilderPlace::class ) ),
 			StartButton::class     => static fn( Container $c ): object => new StartButton( $c->lazy( Kits::class ) ),

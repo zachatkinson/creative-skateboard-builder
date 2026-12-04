@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\SignInReturn;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\AssemblyWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -73,10 +74,8 @@ final class ReviewView {
 		$texts = Cast::map( $answer['texts'] ?? null );
 		// The lead time and the returns notice are about an assembled build alone: said where the build will be
 		// assembled, the shopper's choice or the kit's Always, as the order's snapshot keeps them (D-1288).
-		$on   = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
-		$lead = $on ? Cast::str( $texts['lead_time'] ?? null ) : '';
-		/* translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days. */
-		$lead   = '' === $lead ? '' : sprintf( __( 'Assembly time: %s', 'creative-skateboard-builder' ), $lead );
+		$on     = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
+		$lead   = AssemblyWords::said( $on ? Cast::str( $texts['lead_time'] ?? null ) : '' );
 		$said   = Cast::bool( $summary['hasAssembly'] ?? null );
 		$notice = $on ? Cast::str( $texts['returns_notice'] ?? null ) : '';
 		return array(
