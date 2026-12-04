@@ -782,6 +782,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1829 · #177, a card photo moved as the pictures load, did not reproduce in 70 runs: no change, the evidence on the issue](#d-1829--177-a-card-photo-moved-as-the-pictures-load-did-not-reproduce-in-70-runs-no-change-the-evidence-on-the-issue--2026-12-03)
 - [D-1830 · #93: every region is hydrated when the ready mark is missing, and the diagnostic now says whether the builder's init ran](#d-1830--93-every-region-is-hydrated-when-the-ready-mark-is-missing-and-the-diagnostic-now-says-whether-the-builders-init-ran--2026-12-03)
 - [D-1831 · The signed update manifest waits until Zach wants a signing key · 2026-12-04](#d-1831--the-signed-update-manifest-waits-until-zach-wants-a-signing-key--2026-12-04)
+- [D-1832 · Each lane agent runs the handback, tools/handback.sh, on its own work before it reports · 2026-12-04](#d-1832--each-lane-agent-runs-the-handback-toolshandbacksh-on-its-own-work-before-it-reports--2026-12-04)
+- [D-1833 · The handback's Infection run builds its coverage each time and reuses none · 2026-12-04](#d-1833--the-handbacks-infection-run-builds-its-coverage-each-time-and-reuses-none--2026-12-04)
+- [D-1834 · A red step doesn't stop the handback, so one run shows every red line · 2026-12-04](#d-1834--a-red-step-doesnt-stop-the-handback-so-one-run-shows-every-red-line--2026-12-04)
 
 ### Releases and the repository
 
@@ -16867,3 +16870,52 @@ The issue stays open for the next sighting.
 Milestone 18's plan asked Zach to make the Ed25519 key pair that D-1100 and D-1700 sign the update manifest with. His answer, on 4 December: "not sure we want a signing key just yet".
 
 So milestone 18 doesn't build the signature. The manifest stays as 1.7.0 has it: fetched over HTTPS from the release's own host, with the zip checked against its SHA-256. D-1100's design, with a backup key proposed beside the main one, is kept for the milestone that builds it, and starts again with the key question to Zach.
+
+### D-1832 · Each lane agent runs the handback, tools/handback.sh, on its own work before it reports · 2026-12-04
+
+**Context.** In milestone 17's last CI rounds, CI's static and mutation jobs found what no lane had run: the translators gate, the domain's 100 % branch coverage, 164 Infection mutants left alive on the changed lines, and StrykerJS's survivors. Each was found after the landing's push, and the lead fixed them. Milestone 18's plan (W0-2) moves them into the lane.
+
+**Decision.** `bash tools/lane.sh <n> bash tools/handback.sh <wave base>` runs, on the difference between HEAD and its merge base with the wave base:
+
+- `composer check`, `npm run check` and `npm run types` (the committed types are the ones the schemas make), always;
+- `composer test:coverage` when `src/Domain` or its tests changed, `composer test:benchmark` when `src/` changed, and `composer audit:deps` when a lock file changed;
+- `composer infection:diff` when `src/` changed, and `npm run mutate:js -- --diff <merge base>` when TypeScript changed: CI's pull request runs, on the lane's lines (D-1833);
+- `npm run build`, then `npm run budget` when `assets/` changed;
+- `composer i18n:check`, which holds the translators gate, as CI's check runs it;
+- `tools/focused.sh` on the lane's sites, and the full `/verify` where it says a change can't be mapped.
+
+Each step is the command CI runs, not a copy of it. The agent pastes the block the script prints last, and reports only when it says "Handback: green." The tree must be clean, since the handback checks a commit. In a lane's ports it takes the lane's lock, as `/verify` does.
+
+`tools/landing-selftest.sh` holds it to CI: every command CI's static, js and mutation jobs run must be one the handback runs, directly or through `composer.json`'s and `package.json`'s scripts, or one it names as not run with its reason. A step added to CI and not to the handback fails the gates. It names four:
+
+- `npm ci`: a lane has its packages;
+- `php -l` on PHP 7.4: a lane has PHP 8.5 alone;
+- `composer infection`: main's run of everything, where a lane runs the diff run;
+- `tools/release-dry-run.sh`: the release's, which CI's mutation job runs on the landing's pull request.
+
+**Evidence.** Red: `tools/landing-selftest.sh`, "cp: …/tools/handback.sh: No such file or directory", before the script existed. With stand-ins for Composer, npm, `focused.sh` and `verify.sh`, the cases hold: a docs change skips the six steps that don't apply, each with its reason; Infection and StrykerJS get the merge base, not the base's tip; a red step fails the run and names itself while the others still run; a ci.yml with one more static step fails the drift case.
+
+**Status:** Accepted.
+
+### D-1833 · The handback's Infection run builds its coverage each time and reuses none · 2026-12-04
+
+**Context.** The plan (W0-2) proposed building Infection's initial coverage once per wave and reusing it (`--coverage`, `--skip-initial-tests`), and asked a spike to time it against a whole run. Infection 0.35.12 can't combine `--filter` or paths with `--git-diff-lines`, so a lane's run is scoped by its base: `composer infection:diff` with `CBUILD_DIFF_BASE` set to the merge base, the command CI's pull request run uses.
+
+**Evidence.** The spike, on this Mac with 9 threads and the load of another lane, ran `composer infection:diff` on the last 20 commits of `m18` (20 files in `src/`, 77 lines added). It took 125 s in all:
+
+- outside the domain, 82 s, with 75 s of it the initial test run and 101 mutants, MSI 100 %;
+- the domain, 41 s, with 38 s the initial run and no mutant on its lines.
+
+A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107).
+
+**Decision.** No reuse. The initial run is most of a small lane's time, about 2 minutes, but coverage built at the wave's start doesn't hold the lane's own tests or code. Every mutant on a new line would read as uncovered, or be judged against tests that have since changed, so a reused run would be red or green for the wrong reason. Each handback builds its coverage. The run stays the changed lines' run, as CI's pull request's, not the whole run.
+
+**Status:** Accepted.
+
+### D-1834 · A red step doesn't stop the handback, so one run shows every red line · 2026-12-04
+
+**Context.** `tools/verify.sh` stops at its first failure, which suits a check before each commit. The handback runs once, before an agent reports, and its steps take minutes each: an agent that fixes one red line and runs again to find the next spends a whole run each time.
+
+**Decision.** Every step runs, whatever an earlier one gave, and the block lists each as ok, FAILED with its log, or skipped with its reason. A red step's last 40 lines are printed above the block (`CBUILD_HANDBACK_TAIL` changes the count). The PHP steps and the JavaScript ones run side by side, as `/verify`'s static steps do (D-1536). The build and the steps that need the sites run after both. The handback fails if any step did.
+
+**Status:** Accepted.
