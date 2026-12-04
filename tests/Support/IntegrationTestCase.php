@@ -32,6 +32,13 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		// below would see a value the table no longer has (L3-14's shuffled run, D-1960).
 		wp_cache_flush();
 		self::restoreOptions();
+		// The styles and scripts queued or printed by the last test are not this one's, as a new request has none: what
+		// the process registered stays (L3-14's shuffled run, D-1960).
+		foreach ( array( wp_styles(), wp_scripts() ) as $queue ) {
+			$queue->queue = array();
+			$queue->done  = array();
+			$queue->to_do = array();
+		}
 		// Before the test transaction opens: TRUNCATE and CREATE commit implicitly. A previous test may have
 		// uninstalled, so the schema is put back first, as real tables (the WordPress suite rewrites CREATE TABLE to
 		// CREATE TEMPORARY TABLE, which dbDelta cannot see on the next run). The lock is a row written around the

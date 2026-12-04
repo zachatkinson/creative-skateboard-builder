@@ -149,6 +149,14 @@ final class WorkshopTest extends CartTestCase {
 	 */
 	private static function tickets( array $orders, bool $nonce = true ): string {
 		$_GET['orders'] = implode( ',', $orders );
+		// As its own request: a ticket page printed before in this process marked its styles and script done, so this
+		// one would print none. Each queue is copied with nothing done, and put back after, since other tests read what
+		// the process registered (L3-14's shuffled run, D-1960).
+		$queues = array( wp_styles(), wp_scripts() );
+		foreach ( array( 'wp_styles', 'wp_scripts' ) as $at => $queue ) {
+			$GLOBALS[ $queue ]       = clone $queues[ $at ];
+			$GLOBALS[ $queue ]->done = array();
+		}
 		if ( $nonce ) {
 			$_GET['_wpnonce'] = wp_create_nonce( TicketPage::ACTION );
 		}
@@ -158,6 +166,7 @@ final class WorkshopTest extends CartTestCase {
 			do_action( 'admin_post_' . TicketPage::ACTION );
 		} finally {
 			$page = (string) ob_get_clean();
+			[ $GLOBALS['wp_styles'], $GLOBALS['wp_scripts'] ] = $queues;
 		}
 		return $page;
 	}
