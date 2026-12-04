@@ -118,9 +118,9 @@ final class PhotoGrid {
 		if ( ! $small instanceof GdImage ) {
 			return null;
 		}
+		// With blending off, the resampling writes each sample as it reads it, its opacity with it, over every pixel of
+		// the grid: nothing of the new image's own black shows through, so it needs no clear fill first.
 		imagealphablending( $small, false );
-		imagesavealpha( $small, true );
-		imagefill( $small, 0, 0, (int) imagecolorallocatealpha( $small, 0, 0, 0, 127 ) );
 		imagecopyresampled( $small, $image, 0, 0, 0, 0, $across, $down, imagesx( $image ), imagesy( $image ) );
 		$grid = array();
 		for ( $y = 0; $y < $down; $y++ ) {
