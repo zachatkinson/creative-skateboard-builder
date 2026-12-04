@@ -261,6 +261,9 @@ final class LayerRenditionsTest extends IntegrationTestCase {
 		$this->renditions()->make( $post, self::SIZES );
 		self::assertSame( array(), $this->renditions()->sources( $post, self::SIZES ) );
 		$this->renditions()->make( 0, array() );
-		self::assertSame( array(), (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/*' ) );
+		// None of these three's: another test's renditions may be in the folder, since files outlive a test's rollback
+		// (L3-14's shuffled run, D-1960).
+		$folder = wp_get_upload_dir()['basedir'] . '/' . WpLayerRenditions::FOLDER . '/';
+		self::assertSame( array(), array( ...(array) glob( $folder . $image . '-*' ), ...(array) glob( $folder . $post . '-*' ), ...(array) glob( $folder . '0-*' ) ) );
 	}
 }
