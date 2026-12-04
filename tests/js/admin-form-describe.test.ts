@@ -190,6 +190,32 @@ describe( 'the fields', () => {
 		expect( field( 'unit' ).isVisible ).toBeUndefined();
 	} );
 
+	// D-1904: a trick's switch shows with the 3D view and the Trick buttons both.
+	it( 'shows a field with more than one condition only while every one holds', () => {
+		const [ trick ] = fieldsOf( {
+			...description,
+			fields: [
+				{
+					...at( 3 ),
+					visibleWhen: {
+						board_view: [ '3d', 'both' ],
+						tricks: [ 'true' ],
+					},
+				},
+			],
+			cards: [],
+			errors: {},
+		} );
+		const shown = trick?.isVisible;
+		expect( shown?.( { board_view: 'both', tricks: true } ) ).toBe( true );
+		expect( shown?.( { board_view: '3d', tricks: true } ) ).toBe( true );
+		expect( shown?.( { board_view: '2d', tricks: true } ) ).toBe( false );
+		expect( shown?.( { board_view: 'both', tricks: false } ) ).toBe(
+			false
+		);
+		expect( shown?.( { board_view: '2d', tricks: false } ) ).toBe( false );
+	} );
+
 	// DataForm 22 draws a readOnly field in the regular layout as its value alone, with no description
 	// (dataform-layouts/regular/index.mjs:67), so where it comes from would be lost (D-620).
 	it( 'shows a read-only field as its control turned off, with where it comes from as its description', () => {

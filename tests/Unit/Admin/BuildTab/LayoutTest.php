@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBuilderPosts;
 use PHPUnit\Framework\TestCase;
@@ -122,8 +123,8 @@ final class LayoutTest extends TestCase {
 			),
 			7
 		);
-		self::assertSame( array( 'cbuild-kit-layout-fields', 'cbuild-kit-layout-found', 'cbuild-kit-layout-shown' ), array_column( $groups, 'id' ) );
-		self::assertSame( array( '', 'Where shoppers find it', 'Shown in the builder' ), array_column( $groups, 'legend' ) );
+		self::assertSame( array( 'cbuild-kit-layout-fields', 'cbuild-kit-layout-found', 'cbuild-kit-layout-shown', 'cbuild-kit-settings-three' ), array_column( $groups, 'id' ) );
+		self::assertSame( array( '', 'Where shoppers find it', 'Shown in the builder', '3D view' ), array_column( $groups, 'legend' ) );
 
 		$layout = $groups[0]['fields'];
 		self::assertSame( array( 'cbuild-kit-layout-stage-side', 'cbuild-kit-layout-board-size', 'cbuild-kit-layout-search', 'cbuild-kit-layout-motion' ), array_column( $layout, 'id' ) );
@@ -147,6 +148,7 @@ final class LayoutTest extends TestCase {
 		self::assertSame( '0', $found[1]['unticked'] ?? null, 'an unticked swaps box sends 0' );
 
 		self::assertSame( ( new Switches( new Fields() ) )->groups( array( 'start_button' => false, 'board_view' => 'both' ) ), $groups[2]['fields'] );
+		self::assertSame( ( new ThreeCard( new Fields() ) )->group( array( 'start_button' => false, 'board_view' => 'both' ) ), $groups[3], 'the 3D view\'s controls in a group of their own, as the admin kit\'s card (D-1904)' );
 		self::assertSame( array( '1', '' ), array_column( ( new Layout( new Fields(), null ) )->groups( array(), array( 'swaps' => false ), 7 )[1]['fields'], 'value' ), 'swaps off' );
 	}
 
