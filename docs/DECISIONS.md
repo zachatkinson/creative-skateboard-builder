@@ -774,6 +774,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 - [D-1706 · The changelog's check refuses a fragment holding a control byte](#d-1706--the-changelogs-check-refuses-a-fragment-holding-a-control-byte--2026-12-03)
+- [D-1829 · #177, a card photo moved as the pictures load, did not reproduce in 70 runs: no change, the evidence on the issue](#d-1829--177-a-card-photo-moved-as-the-pictures-load-did-not-reproduce-in-70-runs-no-change-the-evidence-on-the-issue--2026-12-03)
+- [D-1830 · #93: every region is hydrated when the ready mark is missing, and the diagnostic now says whether the builder's init ran](#d-1830--93-every-region-is-hydrated-when-the-ready-mark-is-missing-and-the-diagnostic-now-says-whether-the-builders-init-ran--2026-12-03)
 
 ### Releases and the repository
 
@@ -16749,3 +16751,47 @@ An ESLint rule refuses `@wordpress/dataviews` in a screen's own module (`assets/
 All are new classes, so no 1.6.0 class gains a member (D-1351). PHPStan's disallowed calls keep each step in its one place: `Products::parentsOf()` outside `OwnedParts`, `new WP_Filesystem_Direct` outside `LocalDisk`, and `wp_json_file_decode()` outside `SchemaFile` are refused.
 
 **Why.** The audit asked for one helper per pair, with a check that holds it. jscpd no longer finds these copies at 70 tokens, so the disallowed-calls rules are the check: they name the one place in the message they fail with.
+
+### D-1829 · #177, a card photo moved as the pictures load, did not reproduce in 70 runs: no change, the evidence on the issue · 2026-12-03
+
+**Context.** L1-7 in M17's release audit: find the cause of #177 or record the evidence. Since 1 Dec, "moves nothing as the pictures load" failed twice in CI:
+
+- run 47043805092, the coverage map's desktop part, with a shift of 0.00068;
+- fr-ca, one shard, with 0.00021.
+
+Each time the one source was a card photo at the viewport's bottom edge. It moved 75 px (y 586 to 661) and 30 px down, with its 80 px box unchanged.
+
+**Evidence.** The photo spans the card's rows 1 to 4, centred, so a 75 px move with nothing else in view moving means its card grew about 150 px below the fold. That fits a sibling card in the same row growing and stretching the row. None of these reproduced it on lane 3 at 0cebad7c, and all 70 runs passed:
+
+- 10 runs as it stands;
+- 15 with the CPU slowed sixfold;
+- 15 on chromium-desktop and 15 on fr-ca, built with source maps and `CBUILD_COVERAGE_MAP=1`, as the job that failed was.
+
+Two causes are ruled out:
+
+- **A late web font.** Twenty Twenty-Five's Manrope is asked for at the first layout and holds the page's load, so it can't land between the ready mark and the pictures.
+- **A photo hidden on an error.** No script does that; `hidden` binds only `hasImage`.
+
+**Decision.** No code or test changes, and the test still asks for no shift at all. The issue stays open, and the evidence is on it. Both failures came deep in a shard (test 393), so the next try runs the shard in order rather than the test alone. It should add each card's height before and after the pictures arrive to the failure message.
+
+### D-1830 · #93: every region is hydrated when the ready mark is missing, and the diagnostic now says whether the builder's init ran · 2026-12-03
+
+**Context.** #93 recurred on 3 Dec in firefox-phone, "No Product markup for a kit" on twentytwentyfive. All five sightings are Firefox, and each shows the same snapshot:
+
+- 34 yields, all resumed;
+- no errors;
+- the runtime ran;
+- no change to `data-ready`.
+
+**Evidence.**
+
+- **A normal load.** A load of the same kit page on twentytwentyfive in firefox-phone on lane 3 also counts 34 yields. The page has 17 top-level regions of its 24, and `hydrateRegions` yields twice for each (WordPress 7.1.5, `interactivity/debug.js:1911`). So in the failures, every region was hydrated, the bar among them (15th of 17). What failed is the bar's `data-wp-init="callbacks.ready"` effect, or its `getElement().ref`.
+- **How effects run.** Preact runs effects from one queue, flushed after a frame or 35 ms. If an effect throws, the flush stops and the rest of the queue waits for an effect that is queued first, which never comes. That would leave the mark unset, but it would also report an error, and the diagnostic counts none.
+- **No reproduction.** 60 loads at four workers did not reproduce it. In earlier tries, about 5,500 loads didn't either.
+
+**Decision.** No product change without a cause. `startSeen()` now reports `initSeen`, which says whether the builder's init callback ran and its step re-rendered: `state.live` hides the search's Go button, which the server shows.
+
+- "hidden" with no mark: init ran but the bar's `ready()` didn't. Look at the bar alone.
+- "shown": none of the builder's effects ran. Look at the effect queue.
+
+The issue stays open for the next sighting.

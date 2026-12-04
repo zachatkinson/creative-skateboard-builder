@@ -255,6 +255,15 @@ async function startSeen( page: Page ): Promise< unknown > {
 						.querySelector( '.cbuild' )
 						?.getAttribute( 'aria-busy' ) ?? 'none',
 				bars: document.querySelectorAll( '.cbuild-bar' ).length,
+				// Whether the builder's init callback ran and its step re-rendered: it sets state.live, which hides
+				// the search's Go button the server shows (#93). "shown" with no mark: no effect of the builder's ran.
+				initSeen: ( () => {
+					const go = document.querySelector( '.cbuild-search__go' );
+					if ( ! go ) {
+						return 'no search';
+					}
+					return go.hasAttribute( 'hidden' ) ? 'hidden' : 'shown';
+				} )(),
 				visible: document.visibilityState,
 			};
 		} )
