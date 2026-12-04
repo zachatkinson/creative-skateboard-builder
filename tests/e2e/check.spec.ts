@@ -155,7 +155,7 @@ test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 							{
 								fill: [
 									'Kind',
-									'Keeps a part out, Sources disagree',
+									'Keeps a part out, Sources disagree, Offered with the usual assumed',
 								],
 							}
 						),

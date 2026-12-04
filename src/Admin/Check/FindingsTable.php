@@ -37,6 +37,12 @@ final class FindingsTable {
 	public const KIND_SCENE    = 'scene';
 
 	/**
+	 * A rule went without a spec and assumed the usual: the part is offered, so the kind says so, not that it is kept
+	 * out. Still a thing to fix, as the notice counts it (#242, D-485, D-2008).
+	 */
+	private const KIND_ASSUMED = 'assumed';
+
+	/**
 	 * The id of the button that offers the parts picked in the builder again, which the kit's action presses (D-633).
 	 */
 	public const OFFER = 'cbuild-offer';
@@ -58,6 +64,14 @@ final class FindingsTable {
 	);
 
 	/**
+	 * The kind of a thing to fix that keeps no part out, by its code: every other keeps one out.
+	 */
+	private const FIX_KINDS = array(
+		CatalogueCheck::DISAGREE => self::KIND_DISAGREE,
+		CatalogueCheck::ASSUMED  => self::KIND_ASSUMED,
+	);
+
+	/**
 	 * The kinds of finding, as the table names them.
 	 *
 	 * @since 1.7.0
@@ -68,6 +82,7 @@ final class FindingsTable {
 		return array(
 			self::KIND_OUT      => __( 'Keeps a part out', 'creative-skateboard-builder' ),
 			self::KIND_DISAGREE => __( 'Sources disagree', 'creative-skateboard-builder' ),
+			self::KIND_ASSUMED  => __( 'Offered with the usual assumed', 'creative-skateboard-builder' ),
 			self::KIND_LAYER    => __( 'No layer image', 'creative-skateboard-builder' ),
 			self::KIND_SCENE    => __( 'Sizes the 3D view assumes', 'creative-skateboard-builder' ),
 			self::KIND_SHARED   => __( 'Shares a card', 'creative-skateboard-builder' ),
@@ -149,7 +164,7 @@ final class FindingsTable {
 			// A phone shows the part, what to fix under it, and the kind (D-792).
 			->narrow( 'part', 'says', array( 'kind' ) )
 			->searched( array( 'part', 'sku' ), __( 'Search by name or SKU', 'creative-skateboard-builder' ) )
-			->filtered( 'kind', self::kinds(), array( self::KIND_OUT, self::KIND_DISAGREE ) );
+			->filtered( 'kind', self::kinds(), array( self::KIND_OUT, self::KIND_DISAGREE, self::KIND_ASSUMED ) );
 	}
 
 	/**
@@ -178,8 +193,8 @@ final class FindingsTable {
 	}
 
 	/**
-	 * Each finding's kind, in `Findings::all()`'s order, by the list it is in: a thing to fix keeps a part out, or is
-	 * two sources that disagree.
+	 * Each finding's kind, in `Findings::all()`'s order, by the list it is in: a thing to fix keeps a part out, is two
+	 * sources that disagree, or is a rule that assumed the usual for an offered part (#242).
 	 *
 	 * @param Findings $sorted The findings, in their lists.
 	 * @return list<string>
@@ -188,7 +203,7 @@ final class FindingsTable {
 		$kinds = array();
 		foreach ( $sorted->lists() as $list => $findings ) {
 			foreach ( $findings as $finding ) {
-				$kinds[] = self::LIST_KINDS[ $list ] ?? ( CatalogueCheck::DISAGREE === $finding->code ? self::KIND_DISAGREE : self::KIND_OUT );
+				$kinds[] = self::LIST_KINDS[ $list ] ?? ( self::FIX_KINDS[ $finding->code ] ?? self::KIND_OUT );
 			}
 		}
 		return $kinds;

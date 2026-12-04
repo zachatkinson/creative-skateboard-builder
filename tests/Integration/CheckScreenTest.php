@@ -665,7 +665,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertSame( 'What it found', $table['label'] ?? null );
 		$columns = array_column( is_array( $table['columns'] ?? null ) ? $table['columns'] : array(), null, 'id' );
 		self::assertSame( array( 'part', 'sku', 'kit', 'slot', 'kind', 'says' ), array_keys( $columns ) );
-		self::assertSame( array( 'out', 'disagree' ), $columns['kind']['shown'] ?? null, 'opens on the things to fix, as the notice counts them' );
+		self::assertSame( array( 'out', 'disagree', 'assumed' ), $columns['kind']['shown'] ?? null, 'opens on the things to fix, as the notice counts them' );
 		self::assertSame( array_keys( FindingsTable::kinds() ), array_column( $columns['kind']['elements'] ?? array(), 'value' ) );
 		self::assertSame( array( 'Complete & co' ), array_column( $columns['kit']['elements'] ?? array(), 'value' ) );
 		self::assertSame( array( 'Deck' ), array_column( $columns['slot']['elements'] ?? array(), 'value' ), 'the slot by its label' );
@@ -683,15 +683,17 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertSame( array( 'kept' ), $table['picked']['values'] ?? null );
 		self::assertSame( 'Parts picked: %s', $table['picked']['words']['count'] ?? null );
 		$rows = array_column( is_array( $table['rows'] ?? null ) ? $table['rows'] : array(), null, 'kind' );
-		self::assertSame( array( 'out', 'scene', 'kept' ), array_keys( $rows ), 'the hole pattern, the 3D view\'s sizes and the part kept out, each a kind' );
+		// A rule's assumed spec keeps nothing out: the part is offered with the usual assumed (#242, D-2008).
+		self::assertSame( array( 'assumed', 'scene', 'kept' ), array_keys( $rows ), 'the hole pattern, the 3D view\'s sizes and the part kept out, each a kind' );
+		self::assertSame( 'Offered with the usual assumed', FindingsTable::kinds()['assumed'] ?? null );
 		self::assertSame( (string) $kept->get_id(), $rows['kept']['id'] ?? null, 'a part kept out is posted by its ID' );
 		self::assertSame( 'Kept deck', $rows['kept']['part'] ?? null, 'the name alone, its SKU apart (D-1000)' );
 		self::assertSame( 'KD-1', $rows['kept']['sku'] ?? null );
-		self::assertSame( '', $rows['out']['sku'] ?? null, 'a finding about a kit has no SKU' );
+		self::assertSame( '', $rows['assumed']['sku'] ?? null, 'a finding about a part the shop has not has no SKU' );
 		self::assertStringContainsString( 'Kept deck (KD-1)', $page, 'the page with no script names a part with its SKU in brackets' );
 		self::assertStringEndsWith( '#cbuild-spec-not-offered', (string) ( $rows['kept']['link'] ?? '' ) );
-		self::assertSame( 'Complete & co', $rows['out']['kit'] ?? null );
-		self::assertSame( 'Deck', $rows['out']['slot'] ?? null );
+		self::assertSame( 'Complete & co', $rows['assumed']['kit'] ?? null );
+		self::assertSame( 'Deck', $rows['assumed']['slot'] ?? null );
 		// The table and the server's lists sit in one form, with the nonce and the button the action presses.
 		self::assertMatchesRegularExpression( '#<form method="post" action="[^"]*">\s*<input type="hidden" name="_wpnonce" value="[0-9a-f]+" />\s*<div class="cbuild-table" data-cbuild-table="cbuild-findings"><div class="cbuild-table__server">#', $page );
 		self::assertStringContainsString( '<button type="submit" class="button" id="cbuild-offer" name="cbuild_action" value="offer">Offer in the builder again</button>', $page );
