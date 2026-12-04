@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
-use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -41,11 +40,10 @@ final class KeyPatternTest extends TestCase {
 	#[DataProvider( 'keys' )]
 	public function test_the_kit_and_the_schema_take_and_refuse_the_same_keys( string $key, bool $taken ): void {
 		self::assertSame( $taken, Fields::isKey( $key ), 'Fields::isKey' );
-		self::assertSame( $taken, 1 === preg_match( '/' . BuildArguments::KEY . '/', $key ), 'BuildArguments::KEY' );
+		self::assertSame( $taken, 1 === preg_match( '/' . KeyPattern::SCHEMA . '/', $key ), 'KeyPattern::SCHEMA' );
 	}
 
-	public function test_the_rest_arguments_and_the_kits_schema_hold_the_domains_pattern(): void {
-		self::assertSame( KeyPattern::SCHEMA, BuildArguments::KEY );
+	public function test_the_kits_schema_holds_the_domains_pattern(): void {
 		$schema = json_decode( (string) file_get_contents( dirname( __DIR__, 4 ) . '/schema/kit-slots.json' ), true, 512, JSON_THROW_ON_ERROR );
 		self::assertSame( KeyPattern::SCHEMA, $schema['properties']['slots']['items']['properties']['key']['pattern'] ?? null );
 	}
