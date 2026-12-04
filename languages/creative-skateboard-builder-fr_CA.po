@@ -6661,3 +6661,7 @@ msgstr "planche à roulettes"
 #, php-format
 msgid "%1$s: %2$s does not fit the rest of the build. Choose another part, or change the parts it does not fit."
 msgstr "%1$s : %2$s n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
+
+#: src/Admin/Check/FindingsTable.php
+msgid "Offered with the usual assumed"
+msgstr "Offerte avec la valeur habituelle supposée"
