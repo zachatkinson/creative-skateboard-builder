@@ -196,7 +196,7 @@ if ( ! function_exists( 'wp_get_attachment_metadata' ) ) {
 // The actions added, by hook, for Adapter\KeptPartFacts' one shutdown settle: a test reads and clears them.
 if ( ! function_exists( 'add_action' ) ) {
 	function add_action( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
-		$GLOBALS['cbuild_test_actions'][ $hook_name ][] = array( $callback, $priority );
+		$GLOBALS['cbuild_test_actions'][ $hook_name ][] = array( $callback, $priority, $accepted_args );
 		return true;
 	}
 }
