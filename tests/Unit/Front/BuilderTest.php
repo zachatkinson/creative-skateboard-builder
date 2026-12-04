@@ -1503,6 +1503,28 @@ final class BuilderTest extends TestCase {
 		self::assertSame( array( array(), false ), array( $items[ SlotKey::BEARINGS ]['swaps'], $items[ SlotKey::BEARINGS ]['hasSwaps'] ), 'nothing to swap: they change with the wheels' );
 	}
 
+	// Spec (configurator): Review and add to cart, one row a slot. A step is a row; of the slots that are no step, the
+	// risers no wheel needs have none, and the bearings that come with the wheels have the one that says so.
+	public function test_the_review_has_a_row_for_each_step_and_for_bearings_that_come_with_the_wheels_alone(): void {
+		$keys = static fn( array $view ): array => array_column( $view['review']['items'], 'key' );
+		$all  = array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::BEARINGS, SlotKey::HARDWARE, SlotKey::GRIP );
+		self::assertSame( $all, $keys( $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view'] ), 'risers no wheel needs have no row' );
+
+		$parts                      = Shop::parts();
+		$parts[ SlotKey::WHEELS ][] = Shop::priced( Parts::of( array( 'wheel_diameter' => '52', 'set_size' => 4, 'bearings_included' => true ), 304 ), 4500 );
+		$this->kits->add( self::KIT, Shop::kit(), $parts );
+		$picks = array( SlotKey::WHEELS => 304 ) + self::STREET;
+		unset( $picks[ SlotKey::BEARINGS ] );
+		self::assertSame( $all, $keys( $this->show( new BuildLink( $picks, null, State::REVIEW ) )['view'] ), 'with the bearings the wheels come with, still none for the risers' );
+
+		$slots          = KitDocuments::slots();
+		$slots['slots'] = array_values( array_filter( $slots['slots'], static fn( array $slot ): bool => SlotKey::RISERS !== $slot['key'] ) );
+		$this->kits->add( self::KIT, KitDocuments::kit( $slots ), $parts );
+		$view = $this->show( new BuildLink( $picks, null, State::REVIEW ) )['view'];
+		self::assertSame( $all, $keys( $view ), 'a kit with no risers still says its bearings come with the wheels' );
+		self::assertSame( 'Included with your wheels', $view['review']['items'][3]['name'] );
+	}
+
 	// Spec (configurator): Risers, "It opens on the riser that clears them, with the reason ("Your 56 mm wheels need ½″
 	// risers with these trucks")".
 	public function test_the_risers_step_says_why_it_appeared(): void {
