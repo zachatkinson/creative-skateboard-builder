@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
-use CreativeBranding\SkateboardBuilder\Support\LineWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\LineWords;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 

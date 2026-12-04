@@ -338,7 +338,7 @@ final class CartAddTest extends CartTestCase {
 		self::assertSame( array(), WC()->cart->get_cart() );
 
 		$this->form( array( 'picks' => $picks ) );
-		self::assertEqualsCanonicalizing( array( 'Wheels: the part chosen is sold out.', 'Grip: nothing is chosen yet.' ), self::errors() );
+		self::assertEqualsCanonicalizing( array( 'Wheels: Wheels is sold out.', 'Grip: nothing is chosen yet.' ), self::errors() );
 		self::assertSame( array(), WC()->cart->get_cart() );
 		self::assertSame( array(), wc_get_notices( 'success' ) );
 	}
@@ -370,8 +370,8 @@ final class CartAddTest extends CartTestCase {
 	 */
 	public static function refused(): iterable {
 		yield 'slot_unknown' => array( 'slot_unknown', 'nose', 'This kit has no slot called "nose".' );
-		yield 'part_not_in_slot' => array( 'part_not_in_slot', 'deck', 'Deck: the part chosen is not one this kit offers here.' );
-		yield 'part_short' => array( 'part_short', 'trucks', 'Trucks: the shop has fewer of the part chosen than a build takes.' );
+		yield 'part_not_in_slot' => array( 'part_not_in_slot', 'deck', 'Deck: Wheels is no longer offered here.' );
+		yield 'part_short' => array( 'part_short', 'trucks', 'Trucks: the shop has fewer of Trucks than a build takes.' );
 		yield 'part_blocked' => array( 'part_blocked', 'deck', 'Deck: the part chosen does not fit the rest of the build.' );
 	}
 

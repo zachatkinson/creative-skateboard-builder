@@ -10,11 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\HeightClass;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\HolePattern;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
+use CreativeBranding\SkateboardBuilder\Front\Words\SpecWords;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\UnitSigns;
 
@@ -34,39 +33,13 @@ final class Labels {
 	 * A spec's name.
 	 *
 	 * @since 0.3.0
+	 * @since 1.7.0 `Front\Words\SpecWords::spec()`, which the builder's findings read too (SPEC-12).
+	 * @api
 	 *
 	 * @param SpecKey $key The spec.
 	 */
 	public static function spec( SpecKey $key ): string {
-		$labels = array(
-			SpecKey::DeckWidth->value        => __( 'Deck width', 'creative-skateboard-builder' ),
-			SpecKey::DeckLength->value       => __( 'Deck length', 'creative-skateboard-builder' ),
-			SpecKey::Wheelbase->value        => __( 'Wheelbase', 'creative-skateboard-builder' ),
-			SpecKey::HolePattern->value      => __( 'Deck hole pattern', 'creative-skateboard-builder' ),
-			SpecKey::AxleWidth->value        => __( 'Axle width', 'creative-skateboard-builder' ),
-			SpecKey::DeckMin->value          => __( 'Narrowest deck', 'creative-skateboard-builder' ),
-			SpecKey::DeckMax->value          => __( 'Widest deck', 'creative-skateboard-builder' ),
-			SpecKey::TruckHeight->value      => __( 'Truck height', 'creative-skateboard-builder' ),
-			SpecKey::HeightClass->value      => __( 'Truck height class', 'creative-skateboard-builder' ),
-			SpecKey::MaxWheel->value         => __( 'Largest wheel without risers', 'creative-skateboard-builder' ),
-			SpecKey::Baseplate->value        => __( 'Baseplate hole pattern', 'creative-skateboard-builder' ),
-			SpecKey::AxleDiameter->value     => __( 'Axle diameter', 'creative-skateboard-builder' ),
-			SpecKey::WheelDiameter->value    => __( 'Wheel diameter', 'creative-skateboard-builder' ),
-			SpecKey::RiserThickness->value   => __( 'Riser thickness', 'creative-skateboard-builder' ),
-			SpecKey::BoltLength->value       => __( 'Bolt length', 'creative-skateboard-builder' ),
-			SpecKey::BearingBore->value      => __( 'Bearing bore', 'creative-skateboard-builder' ),
-			SpecKey::SpacersBuiltIn->value   => __( 'Spacers built in', 'creative-skateboard-builder' ),
-			SpecKey::BearingsIncluded->value => __( 'Bearings included', 'creative-skateboard-builder' ),
-			SpecKey::GripWidth->value        => __( 'Grip width', 'creative-skateboard-builder' ),
-			SpecKey::GripLength->value       => __( 'Grip length', 'creative-skateboard-builder' ),
-			SpecKey::SetSize->value          => __( 'Number in a set', 'creative-skateboard-builder' ),
-			SpecKey::NoseLength->value       => __( 'Nose length', 'creative-skateboard-builder' ),
-			SpecKey::TailLength->value       => __( 'Tail length', 'creative-skateboard-builder' ),
-			SpecKey::ConcaveDepth->value     => __( 'Concave depth', 'creative-skateboard-builder' ),
-			SpecKey::KickAngle->value        => __( 'Kick angle', 'creative-skateboard-builder' ),
-			SpecKey::WheelWidth->value       => __( 'Wheel width', 'creative-skateboard-builder' ),
-		);
-		return $labels[ $key->value ] ?? $key->value;
+		return SpecWords::spec( $key );
 	}
 
 	/**
@@ -165,19 +138,13 @@ final class Labels {
 	 * One of a spec's choices.
 	 *
 	 * @since 0.3.0
+	 * @since 1.7.0 `Front\Words\SpecWords::choice()`, which the builder's findings read too (SPEC-12).
+	 * @api
 	 *
 	 * @param string $choice The choice, as stored.
 	 */
 	public static function choice( string $choice ): string {
-		$labels = array(
-			HolePattern::NewSchool->value => __( 'New school', 'creative-skateboard-builder' ),
-			HolePattern::OldSchool->value => __( 'Old school', 'creative-skateboard-builder' ),
-			HolePattern::Both->value      => __( 'Both', 'creative-skateboard-builder' ),
-			HeightClass::Low->value       => __( 'Low', 'creative-skateboard-builder' ),
-			HeightClass::Mid->value       => __( 'Mid', 'creative-skateboard-builder' ),
-			HeightClass::High->value      => __( 'High', 'creative-skateboard-builder' ),
-		);
-		return $labels[ $choice ] ?? $choice;
+		return SpecWords::choice( $choice );
 	}
 
 	/**

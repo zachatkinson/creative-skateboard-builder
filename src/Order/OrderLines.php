@@ -12,10 +12,10 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Service\OrderLine;
 use CreativeBranding\SkateboardBuilder\Service\OrderReading;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Order;
 use WC_Order_Item_Product;
-use WC_Product_Factory;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -66,7 +66,7 @@ final class OrderLines {
 				$build,
 				Cast::str( $item->get_meta( Options::ORDER_ROLE ) ),
 				Cast::str( $item->get_meta( Options::ORDER_SLOT ) ),
-				'' === $build && $item->get_product_id() > 0 && Options::PRODUCT_TYPE_KIT === WC_Product_Factory::get_product_type( $item->get_product_id() ),
+				'' === $build && KitType::is( $item->get_product_id() ),
 				'' === $snapshot ? null : $snapshot
 			);
 		}

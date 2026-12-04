@@ -82,7 +82,7 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	public function test_the_assembly_line_is_worded_by_line_words(): void {
-		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), "/__\\( 'Assembly: (?:not added|free|%s)'/" ), 'C-90: through Support\\LineWords' );
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), "/__\\( 'Assembly: (?:not added|free|%s)'/", 'LineWords.php' ), 'C-90: through Front\\Words\\LineWords' );
 	}
 
 	public function test_the_owners_words_and_a_parts_size_are_asked_of_their_own_classes(): void {
@@ -95,5 +95,47 @@ final class OneOwnerTest extends TestCase {
 
 	public function test_the_account_hooks_leave_the_compare_forms_fields_to_it(): void {
 		self::assertSame( array(), self::writers( array( 'Front' ), '/function fields\\( string \\$url \\)/', 'CompareForm.php' ), 'C-79: CompareForm::of()' );
+	}
+
+	public function test_the_rest_namespace_is_written_once(): void {
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Support', 'Wiring' ), "/'cbuild\\/v1/", 'RestNamespace.php' ), 'S3-22, DIFF-5: Rest\\RestNamespace::NAME' );
+	}
+
+	public function test_whether_a_product_is_a_kit_is_asked_of_kit_type(): void {
+		$pattern = '/is_type\\( Options::PRODUCT_TYPE_KIT|PRODUCT_TYPE_KIT [!=]== (?:\\$\\w+->get_type|WC_Product_Factory::get_product_type)|get_type\\(\\), Options::productTypes\\(\\)/';
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Support', 'Wiring' ), $pattern, 'KitType.php' ), 'S4-12, D-1109, COH-2: Support\\KitType::is()' );
+	}
+
+	public function test_a_refused_builds_parts_are_named_by_the_refusals(): void {
+		self::assertSame( array(), self::writers( array( 'Cart', 'Order', 'Front', 'Rest' ), '/\\$\\w+\\[ \\$\\w+->get_id\\(\\) \\] = \\$\\w+->get_name\\(\\)/' ), 'S11-7, COH-5: Cart\\Refusals names them through Port\\PartNames' );
+	}
+
+	public function test_order_agains_lines_are_judged_by_the_service(): void {
+		self::assertSame( array(), self::writers( array( 'Cart', 'Order', 'Front', 'Hooks' ), '/BuildAgain::whole\\(/' ), 'COH-4: Service\\OrderAgain::whole()' );
+	}
+
+	public function test_my_builds_view_is_put_together_by_my_builds_page(): void {
+		$hooks = (string) file_get_contents( __DIR__ . '/../../../src/Front/SavedBuildHooks.php' );
+		$found = array();
+		foreach ( array( 'CompareView::asked(', 'CompareView::refused(', 'CompareForm::of(', '->offer(', '->rows(', '->of()' ) as $call ) {
+			if ( str_contains( $hooks, $call ) ) {
+				$found[] = $call;
+			}
+		}
+		self::assertSame( array(), $found, 'COH-6: Front\\MyBuildsPage, which page() asks' );
+	}
+
+	public function test_support_says_nothing_to_a_shopper(): void {
+		$found = array();
+		foreach ( glob( __DIR__ . '/../../../src/Support/*.php' ) ?: array() as $file ) {
+			if ( 1 === preg_match( '/\\b(?:__|_n|_x|esc_html__)\\( /', (string) file_get_contents( $file ) ) ) {
+				$found[] = basename( $file );
+			}
+		}
+		self::assertSame( array( 'Requirements.php' ), $found, 'COH-7: Support is helpers with no domain knowledge (docs/STANDARDS.md); a line\'s words are Front\\Words\\LineWords. Requirements says the plugin cannot run, before anything else loads.' );
+	}
+
+	public function test_the_front_imports_nothing_of_the_admin(): void {
+		self::assertSame( array(), self::writers( array( 'Front' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Front\\Words\\SpecWords, which Admin\\Labels asks' );
 	}
 }

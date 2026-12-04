@@ -704,9 +704,15 @@ final class MigrationTest extends IntegrationTestCase {
 	}
 
 	public function test_the_real_log_takes_the_entry(): void {
-		// WooCommerce's own logger with the file or database handler: the call must be valid (level, source).
+		// WooCommerce's own logger, through its handlers: the suite's LogCollector is one of them (D-1111, COH-11).
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries = array();
 		$this->service( Logger::class )->log( Logger::INFO, 'Creative Skateboard Builder test entry', array( 'migration' => 'noop_1' ) );
-		self::assertTrue( true, 'no notice, no doing_it_wrong' );
+		$entries = \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries;
+		self::assertCount( 1, $entries, 'one line, under the plugin\'s source' );
+		self::assertSame( 'info', $entries[0]['level'] );
+		self::assertSame( 'Creative Skateboard Builder test entry', $entries[0]['message'] );
+		self::assertSame( Options::LOG_SOURCE, $entries[0]['context']['source'] ?? null );
+		self::assertSame( 'noop_1', $entries[0]['context']['migration'] ?? null );
 	}
 
 	public function test_the_queue_is_action_scheduler_with_the_plugin_group_and_the_unique_flag(): void {

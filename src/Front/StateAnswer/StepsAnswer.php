@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -40,7 +40,7 @@ final class StepsAnswer {
 					'rule'    => $group->rule->value,
 					'code'    => $group->code->value,
 					'count'   => $group->count,
-					'message' => Words::hidden( $group->code, $group->count ),
+					'message' => FindingWords::hidden( $group->code, $group->count ),
 				);
 			}
 			$steps[] = array(

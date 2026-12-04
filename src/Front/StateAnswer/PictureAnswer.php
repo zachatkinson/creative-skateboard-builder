@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
@@ -71,7 +71,7 @@ final class PictureAnswer {
 			$items[] = array(
 				'slot'  => $line->slot,
 				'part'  => $line->part,
-				'label' => Words::boxed( $labels[ $line->slot ], $brands[ $part->brand ] ?? '', $size ),
+				'label' => NameWords::boxed( $labels[ $line->slot ], $brands[ $part->brand ] ?? '', $size ),
 				'size'  => $size,
 				'name'  => $name,
 				'image' => $cards[ $line->part ]['image'] ?? null,
@@ -85,7 +85,7 @@ final class PictureAnswer {
 		}
 		return array(
 			'items'       => $items,
-			'description' => Words::built( $names ),
+			'description' => NameWords::built( $names ),
 			'width'       => $board['width'],
 			'height'      => $board['height'],
 			'layers'      => $board['layers'],

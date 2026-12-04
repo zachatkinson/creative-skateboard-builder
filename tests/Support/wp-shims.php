@@ -15,7 +15,7 @@ declare( strict_types=1 );
 
 if ( ! function_exists( 'esc_html' ) ) {
 	function esc_html( string $text ): string {
-		return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::escaped( $text );
 	}
 }
 if ( ! function_exists( 'wp_kses_post' ) ) {
@@ -41,7 +41,7 @@ if ( ! function_exists( 'get_post_field' ) ) {
 }
 if ( ! function_exists( 'esc_attr' ) ) {
 	function esc_attr( string $text ): string {
-		return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::escaped( $text );
 	}
 }
 if ( ! function_exists( 'esc_html_e' ) ) {
@@ -126,14 +126,14 @@ if ( ! function_exists( 'get_the_title' ) ) {
 // What the builder's answer reaches for: a text with its markup taken out. A list is joined by Words::joined() in the
 // plugin's own words, so no wp_sprintf() here (D-460).
 if ( ! function_exists( 'wp_strip_all_tags' ) ) {
-	function wp_strip_all_tags( string $text ): string {
-		return trim( strip_tags( $text ) );
+	function wp_strip_all_tags( string $text, bool $remove_breaks = false ): string {
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::stripped( $text, $remove_breaks );
 	}
 }
 if ( ! function_exists( 'sanitize_text_field' ) ) {
-	// Near enough WordPress's for the unit suite: tags out, and every run of white space one space, trimmed.
+	// WordPress's, as the integration suite's TextShimsTest holds it (S13-13).
 	function sanitize_text_field( string $text ): string {
-		return trim( (string) preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( $text ) ) );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::sanitized( $text );
 	}
 }
 if ( ! function_exists( 'sanitize_html_class' ) ) {

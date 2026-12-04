@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
@@ -84,7 +85,7 @@ final class BuildCheck {
 			if ( ! is_string( $slot ) || ! Fields::isKey( $slot ) ) {
 				return Verdict::refused( CartRefusal::BuildRefused );
 			}
-			$asked[ $slot ] = self::id( $id );
+			$asked[ $slot ] = PostId::of( $id );
 		}
 		$read = $this->kits->isPublic( $kit ) ? $this->kits->kit( $kit ) : null;
 		if ( null === $read ) {
@@ -240,18 +241,6 @@ final class BuildCheck {
 			$needed[ $part ] = ( $needed[ $part ] ?? 0 ) + $quantities[ $slot ] * $more;
 		}
 		return $needed;
-	}
-
-	/**
-	 * A part's ID as a request gives it: a whole number of one or more, or the same as digits, as a form sends
-	 * it. Anything else is 0, which is no part. `\z`, not `$`, so digits with a trailing newline are not an ID, as
-	 * `Support\PositiveId::of()` reads one; a service may not call it (deptrac).
-	 *
-	 * @param mixed $sent What was sent.
-	 */
-	private static function id( mixed $sent ): int {
-		$text = is_int( $sent ) ? (string) $sent : $sent;
-		return is_string( $text ) && 1 === preg_match( '/\A[1-9][0-9]{0,17}\z/', $text ) ? (int) $text : 0;
 	}
 
 	/**

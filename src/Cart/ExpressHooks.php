@@ -11,8 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Product;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -57,7 +57,7 @@ final class ExpressHooks implements Hookable {
 	 * @param mixed $post The page's post.
 	 */
 	public function hide( mixed $hide, mixed $post = null ): mixed {
-		return $post instanceof WP_Post && self::kit( wc_get_product( $post->ID ) ) ? true : $hide;
+		return $post instanceof WP_Post && KitType::is( wc_get_product( $post->ID ) ) ? true : $hide;
 	}
 
 	/**
@@ -69,7 +69,7 @@ final class ExpressHooks implements Hookable {
 	 * @param mixed $product   The product.
 	 */
 	public function supported( mixed $supported, mixed $product = null ): mixed {
-		return self::kit( $product ) ? false : $supported;
+		return KitType::is( $product ) ? false : $supported;
 	}
 
 	/**
@@ -81,14 +81,5 @@ final class ExpressHooks implements Hookable {
 	 */
 	public function types( mixed $types ): mixed {
 		return is_array( $types ) ? array_values( array_diff( Cast::strings( $types ), Options::productTypes() ) ) : $types;
-	}
-
-	/**
-	 * Whether a product is a kit.
-	 *
-	 * @param mixed $product The product, or anything else.
-	 */
-	private static function kit( mixed $product ): bool {
-		return $product instanceof WC_Product && in_array( $product->get_type(), Options::productTypes(), true );
 	}
 }

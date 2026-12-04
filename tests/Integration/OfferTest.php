@@ -61,5 +61,6 @@ final class OfferTest extends IntegrationTestCase {
 
 		$asked = array();
 		self::assertSame( array( 'offered' => 0, 'left' => 0 ), ( new Offer( $kept ) )->picked( array( $ids[0] . "\n", ' ' . $ids[1], '0', 'x' ) ), 'an ID with anything after its last digit is no part (S2-14)' );
+		self::assertSame( array( 'offered' => 0, 'left' => 0 ), ( new Offer( $kept ) )->picked( array( '1000000000000000000', '9999999999999999999' ) ), 'nineteen digits are no part, as Domain\\Kit\\PostId reads one (COH-3)' );
 	}
 }

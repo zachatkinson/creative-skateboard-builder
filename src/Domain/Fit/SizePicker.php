@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengthRule;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengths;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 use function in_array;
@@ -119,11 +119,10 @@ final readonly class SizePicker {
 	 */
 	private function target( Kit $kit, string $slot, Picks $build, ?Measure $wanted ): ?Measure {
 		$riser = $build->part( SlotKey::RISERS )?->specs->measure( SpecKey::RiserThickness );
-		$usual = Measure::inches( BoltLengthRule::USUAL );
 		return match ( $slot ) {
 			SlotKey::TRUCKS   => $build->part( SlotKey::DECK )?->specs->measure( SpecKey::DeckWidth ),
 			SlotKey::RISERS   => Asking::size( $this->asking->findings( $kit, $slot, $build ) )[0] ?? null,
-			SlotKey::HARDWARE => null === $riser ? $usual : $usual->plus( $riser ),
+			SlotKey::HARDWARE => BoltLengths::usual( $riser ),
 			SlotKey::GRIP     => null,
 			default           => $wanted,
 		};

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
@@ -17,7 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use WP_Error;
 
@@ -34,9 +35,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class BuildArguments {
 
 	/**
-	 * What a slot's key is made of: `schema/kit-slots.json`'s own pattern.
+	 * What a slot's key is made of: the domain's pattern, which `schema/kit-slots.json` holds too (COH-8).
 	 */
-	public const string KEY = '^[a-z][a-z0-9_]{0,31}(?!\n)$';
+	public const string KEY = KeyPattern::SCHEMA;
 
 	/**
 	 * What a locale's name is made of: `fr`, `fr_CA`, `de_DE_formal`.
@@ -82,7 +83,7 @@ final class BuildArguments {
 	 */
 	public static function unknownSlot( ?Kit $kit, int|string ...$keys ): ?WP_Error {
 		$key = $kit?->slots->unknown( ...array_map( 'strval', $keys ) );
-		return null === $key ? null : new WP_Error( 'rest_invalid_param', Words::problem( Problem::SlotUnknown, $key ), array( 'status' => 400 ) );
+		return null === $key ? null : new WP_Error( 'rest_invalid_param', RefusalWords::problem( Problem::SlotUnknown, $key ), array( 'status' => 400 ) );
 	}
 
 	/**

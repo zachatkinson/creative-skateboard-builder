@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\Words;
 
-use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
@@ -83,7 +82,7 @@ final class FindingWords {
 			return Words::measure( $value, in_array( $name, self::FRACTIONS, true ) );
 		}
 		$spec = 'spec' === $name ? SpecKey::tryFrom( $value ) : null;
-		return null === $spec ? Labels::choice( $value ) : Labels::spec( $spec );
+		return null === $spec ? SpecWords::choice( $value ) : SpecWords::spec( $spec );
 	}
 
 	/**

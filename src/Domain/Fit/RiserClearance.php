@@ -13,8 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengthRule;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengths;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
@@ -105,7 +104,7 @@ final readonly class RiserClearance {
 			}
 			$values   = array(
 				'riser_thickness' => $thickness,
-				'shortest'        => Measure::inches( BoltLengthRule::SHORTEST )->plus( $thickness ),
+				'shortest'        => BoltLengths::shortest( $thickness ),
 			);
 			$hidden[] = new Option( $option->part, array( ...$option->findings, new Finding( RuleId::R4, Severity::Block, MessageCode::RiserBoltsShort, Source::Standard, array( SlotKey::RISERS, SlotKey::HARDWARE ), $values ) ), $option->quantity );
 		}

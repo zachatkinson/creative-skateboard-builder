@@ -11,7 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\CardWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 
@@ -107,9 +108,9 @@ final class OptionAnswer {
 		return array(
 			'kind'   => $kind,
 			'amount' => $amount,
-			'text'   => Words::delta( $kind, $text ),
+			'text'   => PriceWords::delta( $kind, $text ),
 			// Under the card's full price, once the step has a pick (D-249).
-			'change' => null === $step?->counted() ? '' : Words::change( $kind, $text ),
+			'change' => null === $step?->counted() ? '' : PriceWords::change( $kind, $text ),
 		);
 	}
 
@@ -123,7 +124,7 @@ final class OptionAnswer {
 	private static function listed( array $card ): array {
 		$rating = $card['rating'] ?? null;
 		unset( $card['large'] );
-		$card['rating'] = null === $rating ? null : $rating + array( 'text' => Words::rating( $rating['average'], $rating['count'] ) );
+		$card['rating'] = null === $rating ? null : $rating + array( 'text' => CardWords::rating( $rating['average'], $rating['count'] ) );
 		return $card;
 	}
 }

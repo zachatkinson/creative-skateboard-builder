@@ -25,8 +25,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class KitType {
 
 	/**
-	 * Whether a product, or the product an ID names, is a kit. An ID is read as `PositiveId::of()` reads one; a product that
-	 * is not there is not a kit.
+	 * Whether a product, or the product an ID names, is a kit. An ID is a whole number its caller has read already
+	 * (`Domain\Kit\PostId::of()`, which Support may not reach); anything else, or a product that is not there, is not a kit.
 	 *
 	 * @since 1.7.0
 	 *
@@ -36,7 +36,6 @@ final class KitType {
 		if ( $product instanceof WC_Product ) {
 			return in_array( $product->get_type(), Options::productTypes(), true );
 		}
-		$id = PositiveId::of( $product );
-		return $id > 0 && in_array( WC_Product_Factory::get_product_type( $id ), Options::productTypes(), true );
+		return is_int( $product ) && $product > 0 && in_array( WC_Product_Factory::get_product_type( $product ), Options::productTypes(), true );
 	}
 }

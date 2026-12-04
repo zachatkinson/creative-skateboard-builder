@@ -27,6 +27,14 @@ final class LogCollector implements WC_Log_Handler_Interface {
 	public static array $lines = array();
 
 	/**
+	 * The plugin's entries since a test last emptied them, each whole: its level, its message and its context
+	 * (the 1.7.0 release audit's COH-11). The check for a person's address reads `$lines`.
+	 *
+	 * @var list<array{level: string, message: string, context: array<string, mixed>}>
+	 */
+	public static array $entries = array();
+
+	/**
 	 * Keeps a line of the plugin's source.
 	 *
 	 * @param int    $timestamp When.
@@ -36,19 +44,25 @@ final class LogCollector implements WC_Log_Handler_Interface {
 	 */
 	public function handle( $timestamp, $level, $message, $context ): bool {
 		if ( Options::LOG_SOURCE === ( $context['source'] ?? '' ) ) {
-			self::$lines[] = $message . ' ' . (string) wp_json_encode( $context );
+			self::$lines[]   = $message . ' ' . (string) wp_json_encode( $context );
+			self::$entries[] = array(
+				'level'   => (string) $level,
+				'message' => (string) $message,
+				'context' => is_array( $context ) ? $context : array(),
+			);
 		}
 		return true;
 	}
 
 	/**
-	 * The lines kept since the last call that hold an email address or an IP address, and forgets every line.
+	 * The lines kept since the last call that hold an email address or an IP address, and forgets every line and entry.
 	 *
 	 * @return list<string>
 	 */
 	public static function personal(): array {
-		$found       = array_values( array_filter( self::$lines, self::names( ... ) ) );
-		self::$lines = array();
+		$found         = array_values( array_filter( self::$lines, self::names( ... ) ) );
+		self::$lines   = array();
+		self::$entries = array();
 		return $found;
 	}
 

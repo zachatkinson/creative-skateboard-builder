@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\LineWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\LineWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

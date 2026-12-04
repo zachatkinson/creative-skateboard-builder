@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use Throwable;
 
@@ -207,7 +208,7 @@ final class BuilderPage {
 			array(
 				// Where Add to cart sends the build with JavaScript: the Store API's cart (D-155).
 				'cart'     => rest_url( 'wc/store/v1/cart' ),
-				'endpoint' => rest_url( 'cbuild/v1/kits/' . $kit . '/state' ),
+				'endpoint' => rest_url( RestNamespace::NAME . '/kits/' . $kit . '/state' ),
 				'page'     => is_singular() ? get_queried_object_id() : 0,
 				'locale'   => determine_locale(),
 				// What goes around each step in the page's title (D-149).
