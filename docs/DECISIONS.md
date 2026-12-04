@@ -819,6 +819,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2002 · Gate 39 refuses a typed constant in a file loaded below the floor · 2026-12-04](#d-2002--gate-39-refuses-a-typed-constant-in-a-file-loaded-below-the-floor--2026-12-04)
 - [D-2003 · Three of 1.8.0's escaped mutants are equivalent, and the photo grid's clear fill goes · 2026-12-04](#d-2003--three-of-180s-escaped-mutants-are-equivalent-and-the-photo-grids-clear-fill-goes--2026-12-04)
 - [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
+- [D-1960 · The integration suite runs in a new order each time, as the unit suites do, with each test that leaned on another fixed · 2026-12-04](#d-1960--the-integration-suite-runs-in-a-new-order-each-time-as-the-unit-suites-do-with-each-test-that-leaned-on-another-fixed--2026-12-04)
 
 ### Releases and the repository
 
@@ -17353,6 +17354,27 @@ Zach left the call to best practice (4 Dec): "solve it to best practice". Expand
 - **Saved as every switch is.** `SettingsDocument` stores each of `ViewControls`' keys as a boolean where it is sent, its box sending 0 unticked, and keeps the kit's where it is not, as the other boxes. With no script the card is a **3D view** group in the Layout section, each field hidden until the 3D view is saved on and each trick until the Trick buttons are, posting what the kit has, as D-474 does. The fields keep their controls' ids (`cbuild-kit-settings-<key>`), so a notice's link leads to each.
 
 **Tests.** Red: `ThreeCardTest::test_each_control_is_named_as_its_button_is_and_said_once`, "Error: Class \"CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard\" not found", ThreeCardTest.php:74. Red: `admin-form-describe.test.ts` "shows a field with more than one condition only while every one holds", "expected true to be false", against the first condition alone. `FormTest`'s two-condition cases. `BuildTabFormTest::test_the_3d_view_card_saves_each_control_and_opens_only_on_a_view_left_on`; `build-tab.spec.ts` "the 3D view card shows each trick with the Trick buttons, and where it opens lists only the views left on".
+
+**Status:** Accepted.
+
+### D-1960 · The integration suite runs in a new order each time, as the unit suites do, with each test that leaned on another fixed · 2026-12-04
+
+**Context.** L3-14 of milestone 18, W5-x's follow-up. D-1204 and D-1205 put Vitest and the unit suite in a random order each run; D-1205 left the integration suite (PHPUnit 9.6 inside WordPress) in its written order, since WordPress's suite keeps state between tests, and asked for a shuffled run on a lane before any permanent switch.
+
+**What the shuffled runs found** (lane 3, `composer test:integration` with `--order-by=random`, base d2d1f162 and the 3D view card): seven tests that leaned on another, in four kinds, none a defect of the plugin's.
+
+- **State a real-tables test committed.** A test that makes real tables (`withRealTables()`) commits what it wrote before the DDL, and its rollback takes back only what came after. UninstallTest left its waiting import, schema version '1' and migrations' states; `set_up()` read the schema version through the last test's object cache, which said it was current, and put nothing back. Seed 1: InstallHooksTest, CliTest, ImportScreenTest (two), MigrationTest.
+- **The process's style and script queues.** What one test enqueued or printed was still queued, or marked done, in the next. Seeds 1 to 3: CartShowTest, AdminFormMountTest, WorkshopTest's ticket page.
+- **The process's WooCommerce customer and session.** WooCommerce keeps `WC()->customer` and `WC()->session` for the process, where a site has one per request. Seeds 1 to 4: CartPriceTest's visitor priced from another test's session, DeliveryTest's two cases reading a postcode or a worked-out shipping left there.
+- **Files.** Uploads outlive a rollback: two of LayerRenditionsTest's cases found another class's renditions in the folder (seed 7, and HPOS off under seed 1796402581).
+
+**Decision.** `phpunit-integration.xml.dist` sets `executionOrder="random"`, so every integration run, CI's three shards (`tools/integration-shards.php` copies the file's attributes) and the HPOS, multisite, object-cache and Yoast legs among them, takes a new order, its seed printed at the top (`Random Seed:`) and replayed with `--random-order-seed=<seed>`.
+
+- **The fixes are in the tests' support, each with its red seed.** `IntegrationTestCase::set_up()` flushes the object cache first, puts the plugin's options and transients back as the suite installed them (the rows read before the first test), and empties the style and script queues, keeping what the process registered, as a new request has. A test that needs WooCommerce's customer or session as a new request has them makes its own and puts the process's back; a ticket page drawn twice in one test prints its own styles; LayerRenditionsTest empties its folder before each case as well as after.
+- **Why permanent:** seven order dependencies in one evening's runs, each of which would have stayed hidden until a test was added or renamed and reordered the suite, as #219 and #220 did in Vitest. The order costs no time, the seed makes a red run replayable, and D-1204's rule holds here: a red shuffled run is a test leaning on another, fixed with its seed as the red, never rerun until green.
+- **Not done:** no test is isolated in its own process (`@runInSeparateProcess`), which would hide the leaks and cost minutes; and Action Scheduler's tables keep their own clearing in `set_up()` (D-1205's note).
+
+**Evidence.** With every fix but the last, the whole suite (1,086 tests, 16 skipped) passed in the written order and under seeds 1, 2 and 3, and DeliveryTest under seed 4. With `executionOrder="random"` in the file it ran under seeds 5, 6 and 7 and HPOS off once; seed 7 found the renditions' first leak, and after its fix seeds 7, 8 and 9 passed and HPOS off found the second (seed 1796402581). After that fix, HPOS off under 1796402581 and under a new seed (1796404580) and seed 7 passed. In every run of this branch PreviousTemplatesTest's check case failed: it fails alone at the base, d2d1f162, and the landing's 15025570 with its later template change (D-1950) fixes it; it was never an order dependence.
 
 **Status:** Accepted.
 
