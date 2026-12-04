@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
+use CreativeBranding\SkateboardBuilder\Service\LayerColumn;
 use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -231,5 +232,24 @@ final class LayerCheckTest extends TestCase {
 			),
 			LayerCheck::named( 'deck-kelly.webp', $layers )
 		);
+	}
+
+	// D-1178: SpecImport makes one column a page from the same column, so a page's reads are its own.
+	public function test_a_pages_column_reads_its_own_parts_and_leaves_the_column_it_came_from_as_it_was(): void {
+		$layers      = new InMemoryPartLayers();
+		$layers->own = array( 7 => 70 );
+		$column      = new LayerColumn( $this->check, $layers );
+
+		$page = $column->page( array( 7 ), array( '' ), array( 7 ) );
+		self::assertSame( array( 'own' => 70, 'variation' => false ), $page->own( 7 ) );
+		self::assertNull( $column->own( 7 ), 'the next page starts from nothing read' );
+	}
+
+	// The 1.6.0 audit's S2-4: a sheet's names are looked up together, and each cell is answered from that look-up.
+	public function test_a_cell_named_in_a_sheets_look_up_is_answered_from_it_not_asked_again(): void {
+		$layers        = new InMemoryPartLayers();
+		$layers->files = array( 11 => 'deck-katie.png' );
+		self::assertSame( array( 12, array() ), LayerCheck::named( 'deck-katie.png', $layers, array( 12 ) ), 'as the sheet found it' );
+		self::assertSame( LayerCheck::NOT_FOUND, LayerCheck::named( 'deck-katie.png', $layers, array() )[1][0]['code'] ?? null, 'the sheet found none of the name' );
 	}
 }
