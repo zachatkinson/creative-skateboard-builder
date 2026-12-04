@@ -29,10 +29,10 @@ final class ChartWordsTest extends IntegrationTestCase {
 	 */
 	public static function limits(): array {
 		return array(
-			"a maker's name" => array( SpecTableEditor::NAME_LONG, "The maker's name is too long. Use %d characters or fewer.", SpecTableEditor::MAX_NAME ),
-			'a size'         => array( SpecTableEditor::SIZE_LONG, 'The size is too long. Use %d characters or fewer.', TableRow::MAX_SIZE ),
-			'a source'       => array( SpecTableEditor::SOURCE_LONG, 'The source is too long. Use %d characters or fewer.', TableRow::MAX_SOURCE ),
-			'a chart'        => array( SpecTableEditor::TOO_MANY, 'A chart holds %d sizes at most. Clear some rows.', SpecTableEditor::MAX_ROWS ),
+			"a maker's name" => array( SpecTableEditor::NAME_LONG, "The maker's name is too long. Use %s characters or fewer.", SpecTableEditor::MAX_NAME ),
+			'a size'         => array( SpecTableEditor::SIZE_LONG, 'The size is too long. Use %s characters or fewer.', TableRow::MAX_SIZE ),
+			'a source'       => array( SpecTableEditor::SOURCE_LONG, 'The source is too long. Use %s characters or fewer.', TableRow::MAX_SOURCE ),
+			'a chart'        => array( SpecTableEditor::TOO_MANY, 'A chart holds %s sizes at most. Clear some rows.', SpecTableEditor::MAX_ROWS ),
 		);
 	}
 
@@ -40,23 +40,23 @@ final class ChartWordsTest extends IntegrationTestCase {
 	 * @dataProvider limits
 	 *
 	 * @param string $code    The problem's code.
-	 * @param string $pattern The sentence to translate.
+	 * @param string $pattern The sentence to translate, its plural form: a count goes through `_n()` (UX-5, D-1798).
 	 * @param int    $limit   The constant that holds the limit.
 	 */
 	public function test_a_limit_is_said_from_the_constant_that_holds_it( string $code, string $pattern, int $limit ): void {
 		$asked = $this->asked( static fn(): string => ChartWords::problem( $code ) );
-		self::assertSame( sprintf( $pattern, $limit ), $asked['said'] );
+		self::assertSame( sprintf( $pattern, number_format_i18n( $limit ) ), $asked['said'] );
 		self::assertContains( $pattern, $asked['msgids'], 'the sentence translated holds a placeholder, not the number' );
 	}
 
 	public function test_the_imports_size_says_the_same_limit_through_the_same_sentence(): void {
 		$asked = $this->asked( static fn(): string => Sentences::rowProblem( SpecWriter::SIZE_LONG, '' ) );
-		self::assertSame( sprintf( 'The size is too long. Use %d characters or fewer.', TableRow::MAX_SIZE ), $asked['said'] );
-		self::assertContains( 'The size is too long. Use %d characters or fewer.', $asked['msgids'], "one sentence for a size's limit, the editor's and the import's" );
+		self::assertSame( sprintf( 'The size is too long. Use %s characters or fewer.', number_format_i18n( TableRow::MAX_SIZE ) ), $asked['said'] );
+		self::assertContains( 'The size is too long. Use %s characters or fewer.', $asked['msgids'], "one sentence for a size's limit, the editor's and the import's" );
 	}
 
 	/**
-	 * What a call says, and the sentences it asked WordPress to translate.
+	 * What a call says, and the sentences it asked WordPress to translate: a plural's by its plural form.
 	 *
 	 * @param callable(): string $call The call.
 	 * @return array{said: string, msgids: list<string>}
@@ -69,11 +69,19 @@ final class ChartWordsTest extends IntegrationTestCase {
 			}
 			return $translated;
 		};
+		$plural = static function ( string $translated, string $single, string $plural, int $count, string $domain ) use ( &$msgids ): string {
+			if ( 'creative-skateboard-builder' === $domain ) {
+				$msgids[] = $plural;
+			}
+			return $translated;
+		};
 		add_filter( 'gettext', $heard, 10, 3 );
+		add_filter( 'ngettext', $plural, 10, 5 );
 		try {
 			$said = $call();
 		} finally {
 			remove_filter( 'gettext', $heard, 10 );
+			remove_filter( 'ngettext', $plural, 10 );
 		}
 		return array(
 			'said'   => $said,
