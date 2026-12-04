@@ -316,37 +316,37 @@ msgid "Always assembled"
 msgstr "Toujours assemblé"
 
 #: src/Admin/BuildTab/Cards.php:181
-#: src/Admin/PartSpecs/Groups.php:146
+#: src/Admin/PartSpecs/Groups.php:183
 msgid "Deck"
 msgstr "Planche"
 
 #: src/Admin/BuildTab/Cards.php:182
-#: src/Admin/PartSpecs/Groups.php:147
+#: src/Admin/PartSpecs/Groups.php:184
 msgid "Trucks"
 msgstr "Trucks"
 
 #: src/Admin/BuildTab/Cards.php:183
-#: src/Admin/PartSpecs/Groups.php:148
+#: src/Admin/PartSpecs/Groups.php:185
 msgid "Wheels"
 msgstr "Roues"
 
 #: src/Admin/BuildTab/Cards.php:184
-#: src/Admin/PartSpecs/Groups.php:149
+#: src/Admin/PartSpecs/Groups.php:186
 msgid "Risers"
 msgstr "Risers"
 
 #: src/Admin/BuildTab/Cards.php:185
-#: src/Admin/PartSpecs/Groups.php:151
+#: src/Admin/PartSpecs/Groups.php:188
 msgid "Bearings"
 msgstr "Roulements"
 
 #: src/Admin/BuildTab/Cards.php:186
-#: src/Admin/PartSpecs/Groups.php:150
+#: src/Admin/PartSpecs/Groups.php:187
 msgid "Hardware"
 msgstr "Quincaillerie"
 
 #: src/Admin/BuildTab/Cards.php:187
-#: src/Admin/PartSpecs/Groups.php:152
+#: src/Admin/PartSpecs/Groups.php:189
 msgid "Grip tape"
 msgstr "Grip"
 
@@ -1988,7 +1988,7 @@ msgid "°"
 msgstr "°"
 
 #: src/Admin/Labels.php:164
-#: src/Admin/PartSpecs/Groups.php:122
+#: src/Admin/PartSpecs/Groups.php:159
 #: src/Health/SiteInfo.php:117
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/SavedBuildExport.php:61
@@ -1996,7 +1996,7 @@ msgid "Yes"
 msgstr "Oui"
 
 #: src/Admin/Labels.php:164
-#: src/Admin/PartSpecs/Groups.php:123
+#: src/Admin/PartSpecs/Groups.php:160
 #: src/Health/SiteInfo.php:117
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/SavedBuildExport.php:61
@@ -2060,7 +2060,7 @@ msgstr "Tableau du fabricant et taille"
 msgid "A truck that names its size in a chart takes that row's figures."
 msgstr "Un truck qui indique sa taille dans un tableau prend les valeurs de cette rangée."
 
-#: src/Admin/PartSpecs/Groups.php:153
+#: src/Admin/PartSpecs/Groups.php:190
 msgid "Sold in sets"
 msgstr "Vendu en jeux"
 
@@ -2182,27 +2182,27 @@ msgid "Ticked, each of the first four gallery photos shows one wheel, in order. 
 msgstr "Coché, chacune des quatre premières photos de la galerie montre une roue, dans l’ordre. Utilisé si aucune roue n’est listée plus haut."
 
 #. translators: %s: the size that was chosen.
-#: src/Admin/PartSpecs/ProblemWords.php:42
+#: src/Admin/PartSpecs/ProblemWords.php:44
 #, php-format
 msgid "The maker's chart was not saved: the chart has no size %s now. Choose again."
 msgstr "Le tableau du fabricant n’a pas été enregistré : le tableau n’a plus de taille %s. Choisissez de nouveau."
 
-#: src/Admin/PartSpecs/ProblemWords.php:43
+#: src/Admin/PartSpecs/ProblemWords.php:45
 msgid "The maker's chart was not saved: that chart is no longer there. Choose again."
 msgstr "Le tableau du fabricant n’a pas été enregistré : ce tableau n’existe plus. Choisissez de nouveau."
 
-#: src/Admin/PartSpecs/ProblemWords.php:44
+#: src/Admin/PartSpecs/ProblemWords.php:46
 msgid "The maker's chart was not saved. Choose again."
 msgstr "Le tableau du fabricant n’a pas été enregistré. Choisissez de nouveau."
 
 #. translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in.
-#: src/Admin/PartSpecs/ProblemWords.php:49
+#: src/Admin/PartSpecs/ProblemWords.php:51
 #, php-format
 msgid "Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s."
 msgstr "Planche la plus étroite et Planche la plus large n’ont pas été enregistrées : la plus étroite, %1$s, est plus large que la plus large, %2$s."
 
 #. translators: 1: a spec's name. 2: why what was sent was refused, a sentence.
-#: src/Admin/PartSpecs/ProblemWords.php:53
+#: src/Admin/PartSpecs/ProblemWords.php:56
 #, php-format
 msgid "%1$s was not saved: %2$s"
 msgstr "%1$s : la valeur n’a pas été enregistrée. %2$s"
@@ -6670,3 +6670,57 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Words/BushingWords.php:32
+msgid "Bushing colour"
+msgstr "Couleur des gommes"
+
+#: src/Words/BushingWords.php:44
+msgctxt "a bushing colour"
+msgid "Black"
+msgstr "Noir"
+
+#: src/Words/BushingWords.php:45
+msgctxt "a bushing colour"
+msgid "White"
+msgstr "Blanc"
+
+#: src/Words/BushingWords.php:46
+msgctxt "a bushing colour"
+msgid "Grey"
+msgstr "Gris"
+
+#: src/Words/BushingWords.php:47
+msgctxt "a bushing colour"
+msgid "Red"
+msgstr "Rouge"
+
+#: src/Words/BushingWords.php:48
+msgctxt "a bushing colour"
+msgid "Orange"
+msgstr "Orange"
+
+#: src/Words/BushingWords.php:49
+msgctxt "a bushing colour"
+msgid "Yellow"
+msgstr "Jaune"
+
+#: src/Words/BushingWords.php:50
+msgctxt "a bushing colour"
+msgid "Green"
+msgstr "Vert"
+
+#: src/Words/BushingWords.php:51
+msgctxt "a bushing colour"
+msgid "Blue"
+msgstr "Bleu"
+
+#: src/Words/BushingWords.php:52
+msgctxt "a bushing colour"
+msgid "Purple"
+msgstr "Violet"
+
+#: src/Words/BushingWords.php:53
+msgctxt "a bushing colour"
+msgid "Pink"
+msgstr "Rose"
