@@ -492,11 +492,4 @@ final class ShelfTest extends TestCase {
 		unset( $shelved[304] );
 		self::assertArrayNotHasKey( '20:3:0', self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks ) );
 	}
-
-	public function test_named_is_kept_for_the_previous_release_and_names_a_size_as_size_name_does(): void {
-		foreach ( array( Measure::inches( 82500 ), Measure::inches( 80000 ), Measure::millimetres( 540000 ) ) as $size ) {
-			self::assertSame( SizeName::of( $size ), Shelf::named( $size ), '1.6.0\'s callers (D-1610)' );
-		}
-		self::assertSame( '8.25in', Shelf::named( Measure::inches( 82500 ) ) );
-	}
 }

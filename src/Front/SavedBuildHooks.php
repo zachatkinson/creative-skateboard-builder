@@ -40,16 +40,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SavedBuildHooks implements Hookable {
 
 	/**
-	 * How long Undo can bring a deleted build back, in minutes from the Delete (D-275).
-	 *
-	 * @since 1.0.0
-	 * @since 1.7.0 `UndoStore::MINUTES`, which keeps the deleted build now.
-	 * @api 1.6.0's `templates/account/my-builds.php` reads it, and a request that began on 1.6.0 can be running that
-	 *      template when it loads this release's SavedBuildHooks (D-208, D-1610). It goes in 1.8.0.
-	 */
-	public const int UNDO_MINUTES = UndoStore::MINUTES;
-
-	/**
 	 * The endpoint, under My account.
 	 *
 	 * @since 0.8.0

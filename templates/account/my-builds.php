@@ -32,7 +32,7 @@ $cbuild_compare = null !== $compare && count( $rows ) > 1 ? $compare : null;
 	<p class="cbuild-compare__said"><?php echo esc_html( $said ); ?></p>
 <?php endif; ?>
 <?php if ( null !== $undo ) : ?>
-	<?php /* A form that puts the build back, without JavaScript, for UNDO_MINUTES after the Delete. It names the build; the build itself is the session's copy (Cowork's 0.8.0 review, F3; D-231, D-275). */ ?>
+	<?php /* A form that puts the build back, without JavaScript, for `UndoStore::MINUTES` after the Delete. It names the build; the build itself is the session's copy (Cowork's 0.8.0 review, F3; D-231, D-275). */ ?>
 	<form class="cbuild-my-builds__undo" method="post" action="<?php echo esc_url( $action ); ?>">
 		<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::FIELD ); ?>" value="<?php echo esc_attr( SavedBuildHooks::RESTORE ); ?>">
 		<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::UUID ); ?>" value="<?php echo esc_attr( $undo['uuid'] ); ?>">

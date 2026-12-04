@@ -55,4 +55,20 @@ final class ContractedTest extends TestCase {
 			self::assertFalse( defined( 'CreativeBranding\\SkateboardBuilder\\' . $gone ), $gone );
 		}
 	}
+
+	// D-1610: what 1.7.0 kept for 1.6.0's code alone, which 1.7.0's own code reaches none of (reaches.json).
+	public function test_the_members_kept_for_1_6_0s_code_alone_are_gone(): void {
+		$root = 'CreativeBranding\\SkateboardBuilder\\';
+		foreach ( array( 'Domain\\Look\\Shelf::named', 'Domain\\Guide\\ReadyBuilds::affordable', 'Admin\\Form\\Table::close', 'Admin\\Form\\Table::footnote' ) as $gone ) {
+			[ $class, $method ] = explode( '::', $gone );
+			self::assertFalse( method_exists( $root . $class, $method ), $gone . '()' );
+		}
+		$constants = array( 'Support\\ThemeClasses::CLASS_BAR_PHOTO', 'Cart\\ShowHooks::HANDLE', 'Front\\BuilderView::STEP_FORM', 'Front\\BuilderView::REVIEW_FORM', 'Front\\SavedBuildHooks::UNDO_MINUTES' );
+		foreach ( array( 'SLOTS', 'RULES', 'PRESETS', 'ASSEMBLY', 'PICTURE', 'LAYOUT', 'SETTINGS', 'WHEELBASE_RANGE', 'GUIDE_WIDTH', 'GUIDE_SHOE_TWICE', 'WHEEL_SIZE', 'LEAD_DAYS_FORM', 'LEAD_DAYS_RANGE', 'NO_SLOTS', 'LEAVE_PRESETS', 'NOT_IN_SLOT', 'BLOCKED', 'BUILDER_PAGE', 'KINDS' ) as $name ) {
+			$constants[] = 'Service\\KitEditor::' . $name;
+		}
+		foreach ( $constants as $gone ) {
+			self::assertFalse( defined( $root . $gone ), $gone );
+		}
+	}
 }
