@@ -11,8 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Picture;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 
-use function intdiv;
-use function max;
 use function min;
 
 /**
@@ -24,9 +22,10 @@ use function min;
 final class Renditions {
 
 	/**
-	 * The densities, in half pixels to the millimetre: 0.5, 1 and 2.
+	 * The densities, in half pixels to the millimetre: 0.5, 1 and 2, the last the one a layer image needs
+	 * (LayerImage::DENSITY).
 	 */
-	public const array HALVES = array( 1, 2, 4 );
+	public const array HALVES = array( 1, 2, 2 * LayerImage::DENSITY );
 
 	/**
 	 * The types each size is made in, with their files' extensions, the smallest first.
@@ -87,12 +86,8 @@ final class Renditions {
 	 * @return array{int, int}
 	 */
 	private static function fitted( int $across, int $along, int $width, int $height ): array {
-		// Each side is the image's, the box's, or what the other side's fit makes it, whichever is least: one formula
-		// for a tall image and a wide one, and at least a pixel.
-		return array(
-			max( 1, min( $width, $across, self::rounded( $width * $along, $height ) ) ),
-			max( 1, min( $height, $along, self::rounded( $height * $across, $width ) ) ),
-		);
+		$fit = BoxFit::into( $across, $along, $width, $height );
+		return array( min( $width, $fit[0] ), min( $height, $fit[1] ) );
 	}
 
 	/**
@@ -103,15 +98,5 @@ final class Renditions {
 	 */
 	private static function pixels( int $length, int $halves ): int {
 		return (int) ceil( $length * $halves / 20000 );
-	}
-
-	/**
-	 * A quotient rounded to the nearest whole number, a half up.
-	 *
-	 * @param int $dividend The dividend.
-	 * @param int $divisor  The divisor, above 0.
-	 */
-	private static function rounded( int $dividend, int $divisor ): int {
-		return intdiv( 2 * $dividend + $divisor, 2 * $divisor );
 	}
 }

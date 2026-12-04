@@ -15,6 +15,14 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\ReservedSlotKeysMigration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\SpecSourcesMigration;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
+use CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository;
+use DateTimeImmutable;
+use DateTimeZone;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\KitMeta;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -150,7 +158,7 @@ final class MigrationTest extends IntegrationTestCase {
 				$wpdb->query( 'DROP TABLE IF EXISTS ' . $parts ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
-				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2' ), array_keys( $states ) );
+				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1' ), array_keys( $states ) );
 				$later  = array(
 					'schema_2'             => true,
 					'reserved_slot_keys_1' => true,
@@ -217,6 +225,144 @@ final class MigrationTest extends IntegrationTestCase {
 					'the row kept, its look and card empty'
 				);
 				self::assertFalse( $runner->needed() );
+			}
+		);
+	}
+
+	// Zach, 3 Dec (D-1344): the specs index's `source` and `source_ref` stay until 1.8.0 drops them, expand and contract.
+	// 1.7.0 neither reads nor writes them, so a 1.6.0 queue runner still at work after the update writes rows the table
+	// takes (D-378), and 1.6.0 itself would still run on the table. The migration gives `source` an empty default, which
+	// 1.6.0's has not: until it runs, WordPress's own SQL mode fills the source a 1.7.0 row leaves out.
+	public function test_a_site_on_1_6_0_keeps_the_spec_index_source_columns_and_1_7_0_writes_neither(): void {
+		global $wpdb;
+		$specs = Tables::specs();
+		$this->withRealTables(
+			function () use ( $wpdb, $specs ): void {
+				delete_option( Options::DB_VERSION );
+				delete_option( Options::MIGRATIONS );
+				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $specs ) ); // phpcs:ignore
+
+				// As 1.6.0 left the site: its table (v1.6.0's src/Install/Schema.php), a source with no default, and one
+				// part's rows kept.
+				$wpdb->query( 'DROP TABLE ' . $specs ); // phpcs:ignore
+				$wpdb->query( 'CREATE TABLE ' . $specs . " ( part_id bigint(20) unsigned NOT NULL, spec varchar(32) NOT NULL, number decimal(10,4) NULL, text varchar(64) NULL, source varchar(16) NOT NULL, source_ref varchar(191) NOT NULL DEFAULT '', indexed_at datetime NOT NULL, PRIMARY KEY  (part_id,spec), KEY spec_number (spec,number), KEY spec_text (spec,text) ) " . $wpdb->get_charset_collate() ); // phpcs:ignore
+				$wpdb->query( $wpdb->prepare( "INSERT INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES (41, 'deck_width', 8.2500, NULL, 'attribute', 'pa_width', '2026-11-30 12:00:00'), (41, 'height_class', NULL, 'mid', 'field', '', '2026-11-30 12:00:00')", $specs ) ); // phpcs:ignore
+				$states = get_option( Options::MIGRATIONS );
+				self::assertIsArray( $states );
+				unset( $states['schema_4'] );
+				update_option( Options::MIGRATIONS, $states, false );
+				update_option( Options::DB_VERSION, '8', true );
+
+				$sent  = array();
+				$watch = static function ( string $query ) use ( &$sent ): string {
+					$sent[] = $query;
+					return $query;
+				};
+				add_filter( 'query', $watch );
+				// While the migration waits, a part indexed then gets its rows, with no source named.
+				$at = new DateTimeImmutable( '2026-12-03 09:00:00', new DateTimeZone( 'UTC' ) );
+				$this->service( SpecIndex::class )->replace( 42, array( new IndexedSpec( SpecKey::DeckWidth, '8.5000', Origin::Field ) ), $at );
+				remove_filter( 'query', $watch );
+				self::assertSame( array( array( '', '' ) ), $wpdb->get_results( $wpdb->prepare( 'SELECT source, source_ref FROM %i WHERE part_id = 42', $specs ), ARRAY_N ), 'written with the table as it is' ); // phpcs:ignore
+
+				$runner = $this->service( MigrationRunner::class );
+				self::assertTrue( $runner->needed(), 'behind' );
+				self::assertSame( RunResult::Finished, $runner->run() );
+				self::assertSame( array( 'part_id', 'spec', 'number', 'text', 'source', 'source_ref', 'indexed_at' ), $wpdb->get_col( 'SHOW COLUMNS FROM ' . $specs ), 'the columns stay for 1.8.0' ); // phpcs:ignore
+				// MariaDB, wp-env's database, writes a text default as SQL does, quoted (''); MySQL 8.4 writes it bare (). Either is
+				// the empty default, and NULL (no default) is not.
+				$unquoted = static fn( array $row ): array => array( $row[0], null === $row[1] ? null : (string) preg_replace( "/^'(.*)'$/s", '$1', (string) $row[1] ) );
+				self::assertSame( array( array( 'source', '' ), array( 'source_ref', '' ) ), array_map( $unquoted, (array) $wpdb->get_results( 'SELECT COLUMN_NAME, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = \'' . $specs . "' AND COLUMN_NAME IN ( 'source', 'source_ref' ) ORDER BY ORDINAL_POSITION", ARRAY_N ) ), 'each with an empty default' ); // phpcs:ignore
+				self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ) );
+				$after = get_option( Options::MIGRATIONS );
+				self::assertIsArray( $after );
+				self::assertSame( $states, array_diff_key( $after, array( 'schema_4' => true ) ), 'the rest are as they were' );
+				self::assertFalse( $runner->needed() );
+
+				// A 1.6.0 queue runner still at work writes its rows as it always did, and the table takes them.
+				self::assertSame( 1, $wpdb->query( $wpdb->prepare( "REPLACE INTO %i (part_id, spec, number, text, source, source_ref, indexed_at) VALUES (44, 'deck_width', 8.0000, NULL, 'attribute', 'pa_width', '2026-12-03 09:00:00')", $specs ) ) ); // phpcs:ignore
+
+				add_filter( 'query', $watch );
+				$this->service( SpecIndex::class )->replace( 43, array( new IndexedSpec( SpecKey::DeckWidth, '7.7500', Origin::Table, 'independent:129' ) ), $at );
+				remove_filter( 'query', $watch );
+				self::assertSame( array( array( '', '' ) ), $wpdb->get_results( $wpdb->prepare( 'SELECT source, source_ref FROM %i WHERE part_id = 43', $specs ), ARRAY_N ), 'a row 1.7.0 writes takes the default' ); // phpcs:ignore
+				self::assertNotSame( array(), $sent );
+				foreach ( $sent as $query ) {
+					self::assertStringNotContainsString( 'source', $query, 'no 1.7.0 write names either column' );
+				}
+				self::assertSame( array( 'attribute', 'field' ), $wpdb->get_col( $wpdb->prepare( 'SELECT source FROM %i WHERE part_id = 41 ORDER BY spec', $specs ) ), 'the rows 1.6.0 wrote keep theirs' ); // phpcs:ignore
+
+				// A fresh repository, so nothing it read before the migration answers for the table.
+				$read = ( new SpecIndexRepository() )->specsOf( 41, 42, 43, 44 );
+				self::assertSame( '8.2500', $read[41]->toIndex()['deck_width'] ?? null, 'the rows 1.6.0 wrote are read' );
+				self::assertSame( 'mid', $read[41]->toIndex()['height_class'] ?? null );
+				self::assertSame( '8.5000', $read[42]->toIndex()['deck_width'] ?? null, 'and the one written while it waited' );
+				self::assertSame( '7.7500', $read[43]->toIndex()['deck_width'] ?? null );
+				self::assertSame( '8.0000', $read[44]->toIndex()['deck_width'] ?? null, 'and the old runner\'s' );
+				self::assertTrue( ( new SpecSourcesMigration() )->run( Cursor::start() )->done, 'a second run changes nothing' );
+			}
+		);
+	}
+
+	// The 1.6.0 audit's S13-12: the shop keeps working while a migration waits (AUDIT.md, Upgrades). An update swaps the
+	// files and queues the migrations; until the job runs, the code meets the schema it left behind. Here the parts
+	// table lacks the look and card columns, as 0.9.0 left it, and the state route is asked before the runner.
+	public function test_the_state_route_answers_with_no_database_error_while_a_migration_waits(): void {
+		global $wpdb;
+		$parts = Tables::parts();
+		$this->withRealTables(
+			function () use ( $wpdb, $parts ): void {
+				global $EZSQL_ERROR;
+				delete_option( Options::DB_VERSION );
+				delete_option( Options::MIGRATIONS );
+				self::assertSame( RunResult::Finished, $this->service( MigrationRunner::class )->run() );
+				$wpdb->query( 'ALTER TABLE ' . $parts . ' DROP COLUMN look, DROP COLUMN card' ); // phpcs:ignore
+				$states = get_option( Options::MIGRATIONS );
+				self::assertIsArray( $states );
+				unset( $states['schema_3'] );
+				update_option( Options::MIGRATIONS, $states, false );
+				update_option( Options::DB_VERSION, '6', true );
+
+				$decks = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
+				$deck  = new \WC_Product_Simple();
+				$deck->set_name( 'Deck 8.25' );
+				$deck->set_status( 'publish' );
+				$deck->set_regular_price( '60' );
+				$deck->update_meta_data( Options::META_SPECS, array( 'deck_width' => '8.2500' ) );
+				$deck->save();
+				wp_set_object_terms( $deck->get_id(), array( $decks ), 'product_cat' );
+				$slots                        = KitDocuments::slots();
+				$slots['slots']               = array( $slots['slots'][0] );
+				$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
+				$kit                          = KitFactory::kit( 'While it waits', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
+				wp_cache_flush();
+
+				$errors    = is_array( $EZSQL_ERROR ) ? count( $EZSQL_ERROR ) : 0;
+				$suppress  = $wpdb->suppress_errors( true );
+				$responses = array();
+				try {
+					// The route registered here, as StateRouteTest does: an earlier test may have left the plugin's hooks off.
+					$this->service( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class )->register();
+					do_action( 'rest_api_init', rest_get_server() );
+					foreach ( array( array(), array( 'picks' => array( 'deck' => $deck->get_id() ) ) ) as $query ) {
+						$request = new \WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $kit . '/state' );
+						$request->set_query_params( $query );
+						$responses[] = rest_get_server()->dispatch( $request )->get_status();
+					}
+				} finally {
+					$wpdb->suppress_errors( $suppress );
+					wp_delete_post( $kit, true );
+					$deck->delete( true );
+					wp_delete_term( $decks, 'product_cat' );
+					// The schema put back whatever the asks said, so no later test meets the columns dropped.
+					$this->service( MigrationRunner::class )->run();
+				}
+				$said = array_map( static fn( array $error ): string => (string) ( $error['error_str'] ?? '' ), array_slice( is_array( $EZSQL_ERROR ) ? $EZSQL_ERROR : array(), $errors ) );
+				self::assertSame( array( 200, 200 ), $responses, 'the builder answers' );
+				self::assertSame( array(), $said, 'and asks the database nothing the old schema lacks' );
+				self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ), 'the waiting migration ran' );
+				self::assertContains( 'look', $wpdb->get_col( 'SHOW COLUMNS FROM ' . $parts ) ); // phpcs:ignore
 			}
 		);
 	}
@@ -422,7 +568,7 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertTrue( $runner->due(), 'init: this request reads the states, and finds none' );
 
 		// Another process ran three batches, saved its cursor and released the lock.
-		$this->writeStatesRow( array( 'batch_1' => MigrationState::pending( 'batch_1' )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() ) );
+		$this->writeStatesRow( array( 'batch_1' => ( new MigrationState( 'batch_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() ) );
 
 		self::assertSame( RunResult::Finished, $runner->run() );
 		self::assertSame( array( 10 ), $m->rows, 'resumed from the cursor in the table: no row written twice' );
@@ -437,7 +583,7 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertTrue( $runner->due(), 'init: this request reads the states, and finds none' );
 
 		// Another process failed and recorded a wait of five minutes.
-		$failed = MigrationState::pending( 'batch_1' )->started( 1 )->failed( 'no', time() + 300 )->toArray(); // phpcs:ignore -- the test's own clock
+		$failed = ( new MigrationState( 'batch_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->failed( 'no', time() + 300 )->toArray(); // phpcs:ignore -- the test's own clock
 		$this->writeStatesRow( array( 'batch_1' => $failed ) );
 
 		self::assertSame( RunResult::Waiting, $runner->run() );
@@ -449,7 +595,7 @@ final class MigrationTest extends IntegrationTestCase {
 	public function test_a_run_that_loses_its_lock_during_a_batch_writes_no_state(): void {
 		delete_option( Options::DB_VERSION );
 		delete_option( Options::MIGRATIONS );
-		$theirs = array( 'slow_1' => MigrationState::pending( 'slow_1' )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() );
+		$theirs = array( 'slow_1' => ( new MigrationState( 'slow_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->advanced( Cursor::at( 9 ) )->toArray() );
 		$write  = function () use ( $theirs ): void {
 			global $wpdb;
 			// The batch outlived the lock: another process took it over and has already run further.
@@ -510,6 +656,18 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertSame( array(), self::pendingJobs( Options::JOB_MIGRATE ) );
 	}
 
+	// The 1.6.0 audit's S13-2: an exception's message may quote what it was given. The log names the exception's
+	// class and code, and the suite's collecting handler checks every line after each test (tear_down()).
+	public function test_a_failure_whose_message_quotes_an_address_logs_its_class_and_code_and_not_the_message(): void {
+		delete_option( Options::DB_VERSION );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		self::assertSame( RunResult::Failed, $this->runner( new ThrowingMigration( 'no row for shopper+1@example.com from 203.0.113.7' ) )->run() );
+		$lines = \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines;
+		self::assertCount( 1, $lines, 'the failure is logged' );
+		self::assertStringContainsString( 'RuntimeException', $lines[0] );
+		self::assertStringContainsString( 'code 28', $lines[0] );
+	}
+
 	public function test_a_failure_is_logged_under_the_plugin_source_and_leaves_the_version_behind(): void {
 		delete_option( Options::DB_VERSION );
 		$entries = array();
@@ -539,16 +697,22 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertSame( 'error', $logger->entries[0]['level'] );
 		self::assertSame( Options::LOG_SOURCE, $logger->entries[0]['context']['source'], 'wc_get_logger() source' );
 		self::assertSame( 'throwing_1', $logger->entries[0]['context']['migration'] );
-		self::assertStringContainsString( 'the disk is full', $logger->entries[0]['message'] );
+		self::assertStringContainsString( 'RuntimeException, code 28', $logger->entries[0]['message'], 'the class and code, not the message (S13-2)' );
 		self::assertFalse( get_option( Options::DB_VERSION ), 'left behind' );
 		self::assertSame( 'failed', get_option( Options::MIGRATIONS )['throwing_1']['status'] );
 		self::assertNull( $this->store->lockValue(), 'released' );
 	}
 
 	public function test_the_real_log_takes_the_entry(): void {
-		// WooCommerce's own logger with the file or database handler: the call must be valid (level, source).
+		// WooCommerce's own logger, through its handlers: the suite's LogCollector is one of them (D-1111, COH-11).
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries = array();
 		$this->service( Logger::class )->log( Logger::INFO, 'Creative Skateboard Builder test entry', array( 'migration' => 'noop_1' ) );
-		self::assertTrue( true, 'no notice, no doing_it_wrong' );
+		$entries = \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries;
+		self::assertCount( 1, $entries, 'one line, under the plugin\'s source' );
+		self::assertSame( 'info', $entries[0]['level'] );
+		self::assertSame( 'Creative Skateboard Builder test entry', $entries[0]['message'] );
+		self::assertSame( Options::LOG_SOURCE, $entries[0]['context']['source'] ?? null );
+		self::assertSame( 'noop_1', $entries[0]['context']['migration'] ?? null );
 	}
 
 	public function test_the_queue_is_action_scheduler_with_the_plugin_group_and_the_unique_flag(): void {

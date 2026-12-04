@@ -36,50 +36,33 @@ final class Mount {
 	 * @param Form $form The form.
 	 */
 	public static function open( Form $form ): string {
-		// JSON_HEX_TAG writes < and > as \u003C and \u003E, so no field's words can end the script early.
 		$description = $form->toArray();
 		if ( $form->hasList() ) {
-			$description['kit'] = self::words();
+			$description['kit'] = KitWords::list();
 		}
-		$json = wp_json_encode( $description, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES );
-		return sprintf(
-			'<div class="cbuild-form" data-cbuild-form="%1$s">%3$s<script type="application/json" class="cbuild-form__description">%2$s</script><div class="cbuild-form__server">',
-			esc_attr( $form->id ),
-			false === $json ? '{}' : $json,
-			self::summary( $form )
-		);
+		return MountShell::open( 'cbuild-form', $form->id, $description, self::summary( $form ) );
 	}
 
 	/**
-	 * The kit's own words for a list: its row actions, the snackbar after a removal and the modal's buttons.
+	 * The kit's own words for a list, as `KitWords::list()` says them.
 	 *
 	 * @since 1.5.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
-	 * @return array{actions: string, edit: string, remove: string, moveUp: string, moveDown: string, removed: string, undo: string, cancel: string, done: string}
+	 * @return array{actions: string, edit: string, remove: string, moveUp: string, moveDown: string, moveUpNamed: string, moveDownNamed: string, removed: string, undo: string, cancel: string, done: string}
 	 */
 	public static function words(): array {
-		return array(
-			'actions'  => self::menu(),
-			'edit'     => __( 'Edit', 'creative-skateboard-builder' ),
-			'remove'   => __( 'Remove', 'creative-skateboard-builder' ),
-			'moveUp'   => __( 'Move up', 'creative-skateboard-builder' ),
-			'moveDown' => __( 'Move down', 'creative-skateboard-builder' ),
-			'removed'  => __( 'Row removed.', 'creative-skateboard-builder' ),
-			'undo'     => __( 'Undo', 'creative-skateboard-builder' ),
-			'cancel'   => __( 'Cancel', 'creative-skateboard-builder' ),
-			'done'     => __( 'Done', 'creative-skateboard-builder' ),
-		);
+		return KitWords::list();
 	}
 
 	/**
-	 * The words that name each row's menu of actions in the kit's lists and tables, by the row's first cell: DataViews
-	 * names every one "Actions" (D-801).
+	 * The words that name each row's menu, as `KitWords::menu()` says them.
 	 *
 	 * @since 1.5.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 */
 	public static function menu(): string {
-		/* translators: %s: the words in a row's first column, such as a size or a maker's name. Names the row's menu of actions. */
-		return __( 'Actions for %s', 'creative-skateboard-builder' );
+		return KitWords::menu();
 	}
 
 	/**
@@ -115,10 +98,7 @@ final class Mount {
 				'<li><a href="#%1$s" data-cbuild-field="%2$s">%3$s</a></li>',
 				esc_attr( self::controlId( $form, $one['id'] ) ),
 				esc_attr( $one['id'] ),
-				esc_html(
-					/* translators: 1: a field's label, 2: why the server refused its value. */
-					str_starts_with( $one['message'], $one['label'] . ' ' ) ? $one['message'] : sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $one['label'], $one['message'] )
-				)
+				esc_html( Labelled::with( $one['label'], $one['message'] ) )
 			);
 		}
 		$count = count( $refused );
@@ -140,7 +120,7 @@ final class Mount {
 	}
 
 	/**
-	 * The mount's end.
+	 * A form's or a table's mount's end.
 	 *
 	 * @since 1.5.0
 	 */

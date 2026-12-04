@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Abilities;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 
@@ -75,7 +75,7 @@ final class CatalogueCheckAbility implements Hookable {
 	 */
 	public function ability(): void {
 		wp_register_ability(
-			'creative-skateboard-builder/catalogue-check',
+			self::NAME,
 			array(
 				'label'               => __( 'Run the Catalogue check', 'creative-skateboard-builder' ),
 				'description'         => __( 'Lists what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, background work that failed and, for each kit, parts that lack a spec, presets that no longer fit and slots with nothing in stock. It reads every part and changes nothing.', 'creative-skateboard-builder' ),
@@ -172,7 +172,7 @@ final class CatalogueCheckAbility implements Hookable {
 				'spec'    => $finding->spec,
 				// An object though empty, so it is `{}` as JSON and never `[]`.
 				'values'  => (object) $finding->values,
-				'message' => Sentences::finding( $finding ),
+				'message' => FindingSentence::of( $finding ),
 			);
 		}
 		return array(

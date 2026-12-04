@@ -39,6 +39,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endif; ?>
 			<?php
 			$cbuild_moves = in_array( true, array_column( $cbuild_section['groups'], 'moves' ), true );
+			// The arrows' hidden names, one pattern each with the row's name (ADMIN-5, D-1635); $cbuild_moves is whether the section has any.
+			$cbuild_arrows = \CreativeBranding\SkateboardBuilder\Admin\Form\KitWords::list();
 			// The screen's script says where a row went, in these words, once it has moved it.
 			/* translators: 1: a slot's label. 2: its new place in the list. 3: how many slots there are. */
 			$cbuild_moved = __( '%1$s is now slot %2$d of %3$d.', 'creative-skateboard-builder' );
@@ -86,8 +88,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<p class="cbuild-kit-moves">
 								<span class="cbuild-kit-handle dashicons dashicons-menu" aria-hidden="true"></span>
 								<?php // WordPress's arrowUp and arrowDown, as the admin kit's lists draw them (D-1063), each a 24 pixel target (WCAG 2.5.8) named with its row. ?>
-								<button type="button" class="cbuild-kit-move" data-cbuild-move="up" id="<?php echo esc_attr( $cbuild_group['id'] . '-up' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 20L12 5M17 10L12 5L7 10"/></svg><span class="screen-reader-text"><?php esc_html_e( 'Move up', 'creative-skateboard-builder' ); ?> <?php echo esc_html( $cbuild_group['legend'] ); ?></span></button>
-								<button type="button" class="cbuild-kit-move" data-cbuild-move="down" id="<?php echo esc_attr( $cbuild_group['id'] . '-down' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 4V19M7 14L12 19L17 14"/></svg><span class="screen-reader-text"><?php esc_html_e( 'Move down', 'creative-skateboard-builder' ); ?> <?php echo esc_html( $cbuild_group['legend'] ); ?></span></button>
+								<button type="button" class="cbuild-kit-move" data-cbuild-move="up" id="<?php echo esc_attr( $cbuild_group['id'] . '-up' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 20L12 5M17 10L12 5L7 10"/></svg><span class="screen-reader-text"><?php echo esc_html( sprintf( $cbuild_arrows['moveUpNamed'], $cbuild_group['legend'] ) ); ?></span></button>
+								<button type="button" class="cbuild-kit-move" data-cbuild-move="down" id="<?php echo esc_attr( $cbuild_group['id'] . '-down' ); ?>"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M12 4V19M7 14L12 19L17 14"/></svg><span class="screen-reader-text"><?php echo esc_html( sprintf( $cbuild_arrows['moveDownNamed'], $cbuild_group['legend'] ) ); ?></span></button>
 							</p>
 						<?php endif; ?>
 						<?php if ( '' !== $cbuild_group['fold'] ) : ?>
@@ -154,12 +156,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 											<?php if ( $cbuild_field['max'] > 0 ) : ?>
 												maxlength="<?php echo esc_attr( (string) $cbuild_field['max'] ); ?>"
 											<?php endif; ?>
-											<?php if ( '' !== $cbuild_describes ) : ?>
-												aria-describedby="<?php echo esc_attr( $cbuild_describes ); ?>"
-											<?php endif; ?>
-											<?php if ( '' !== $cbuild_field['error'] ) : ?>
-												aria-invalid="true"
-											<?php endif; ?>
+											<?php
+											$cbuild_invalid = '' !== $cbuild_field['error'];
+											require __DIR__ . '/field.php';
+											?>
 										><?php echo esc_textarea( $cbuild_field['value'] ); ?></textarea>
 									<?php elseif ( 'checkbox' === $cbuild_field['type'] ) : ?>
 										<?php if ( isset( $cbuild_field['unticked'] ) ) : ?>
@@ -173,12 +173,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 											name="<?php echo esc_attr( $cbuild_field['name'] ); ?>"
 											value="1"
 											<?php checked( '1', $cbuild_field['value'] ); ?>
-											<?php if ( '' !== $cbuild_describes ) : ?>
-												aria-describedby="<?php echo esc_attr( $cbuild_describes ); ?>"
-											<?php endif; ?>
-											<?php if ( '' !== $cbuild_field['error'] ) : ?>
-												aria-invalid="true"
-											<?php endif; ?>
+											<?php
+											$cbuild_invalid = '' !== $cbuild_field['error'];
+											require __DIR__ . '/field.php';
+											?>
 										/>
 										<label for="<?php echo esc_attr( $cbuild_field['id'] ); ?>"><?php echo esc_html( $cbuild_field['label'] ); ?></label>
 									<?php elseif ( 'text' === $cbuild_field['type'] ) : ?>
@@ -192,12 +190,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 											<?php if ( $cbuild_field['max'] > 0 ) : ?>
 												maxlength="<?php echo esc_attr( (string) $cbuild_field['max'] ); ?>"
 											<?php endif; ?>
-											<?php if ( '' !== $cbuild_describes ) : ?>
-												aria-describedby="<?php echo esc_attr( $cbuild_describes ); ?>"
-											<?php endif; ?>
-											<?php if ( '' !== $cbuild_field['error'] ) : ?>
-												aria-invalid="true"
-											<?php endif; ?>
+											<?php
+											$cbuild_invalid = '' !== $cbuild_field['error'];
+											require __DIR__ . '/field.php';
+											?>
 										/>
 									<?php else : ?>
 										<select
@@ -210,12 +206,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 											<?php foreach ( $cbuild_field['data'] as $cbuild_name => $cbuild_value ) : ?>
 												data-<?php echo esc_attr( $cbuild_name ); ?>="<?php echo esc_attr( $cbuild_value ); ?>"
 											<?php endforeach; ?>
-											<?php if ( '' !== $cbuild_describes ) : ?>
-												aria-describedby="<?php echo esc_attr( $cbuild_describes ); ?>"
-											<?php endif; ?>
-											<?php if ( '' !== $cbuild_field['error'] ) : ?>
-												aria-invalid="true"
-											<?php endif; ?>
+											<?php
+											$cbuild_invalid = '' !== $cbuild_field['error'];
+											require __DIR__ . '/field.php';
+											?>
 										>
 											<?php if ( 'search' === $cbuild_field['type'] ) : ?>
 												<?php if ( ! $cbuild_field['multiple'] ) : ?>
@@ -249,8 +243,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 							</details>
 						<?php endif; ?>
 						<?php if ( $cbuild_adds ) : ?>
-							<?php // Shown by the script, which empties the row and hides it; without it, a row emptied is not saved. ?>
-							<p class="cbuild-kit-remove"><button type="button" class="button" data-cbuild-remove id="<?php echo esc_attr( $cbuild_group['id'] . '-remove' ); ?>" hidden><?php echo esc_html( $cbuild_group['remove'] ?? '' ); ?> <span class="screen-reader-text"><?php echo esc_html( $cbuild_group['legend'] ); ?></span></button></p>
+							<?php // Shown by the script, which empties the row and hides it; without it, a row emptied is not saved. Named by one pattern with the row's name (UX-4, D-1800); a group 1.6.0's classes drew has none, and keeps its word and name. ?>
+							<p class="cbuild-kit-remove"><button type="button" class="button" data-cbuild-remove id="<?php echo esc_attr( $cbuild_group['id'] . '-remove' ); ?>" hidden><span aria-hidden="true"><?php echo esc_html( $cbuild_group['remove'] ?? '' ); ?></span><span class="screen-reader-text"><?php echo esc_html( $cbuild_group['removeNamed'] ?? ( $cbuild_group['remove'] ?? '' ) . ' ' . $cbuild_group['legend'] ); ?></span></button></p>
 						<?php endif; ?>
 					</<?php echo esc_html( $cbuild_tag ); ?>>
 				<?php endforeach; ?>

@@ -5,7 +5,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setElement, stores } from './support/interactivity';
-import { NAME, reset } from '../../assets/src/builder/view';
+import { NAME } from '../../assets/src/builder/name';
+import { reset } from '../../assets/src/builder/reset';
+import '../../assets/src/builder/view';
 import {
 	flat,
 	NUDGES,
@@ -78,7 +80,7 @@ function page( canvas = true ): HTMLCanvasElement | null {
 				<button type="button" value="kickflip">Kickflip</button>
 				<button type="button" value="ollie">Ollie</button>
 				<p class="cbuild-3d__failed">
-					The 3D view can’t be shown here, so the board is drawn flat.
+					The 3D view can't be shown here, so the board is drawn flat.
 				</p>
 			</div>
 		</div>`;
@@ -270,7 +272,7 @@ describe( 'View in 3D', () => {
 			playing: false,
 		} );
 		expect( state.status ).toBe(
-			'The 3D view can’t be shown here, so the board is drawn flat.'
+			"The 3D view can't be shown here, so the board is drawn flat."
 		);
 		await actions.three();
 		expect( opened.open ).toHaveBeenCalledTimes( 2 );

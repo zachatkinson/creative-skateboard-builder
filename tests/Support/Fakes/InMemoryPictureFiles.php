@@ -10,12 +10,23 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
+use CreativeBranding\SkateboardBuilder\Port\PictureBytes;
+use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 
 /**
  * Keeps each drawing it is given by name, unless it has no library.
  */
-final class InMemoryPictureFiles implements PictureFiles {
+final class InMemoryPictureFiles implements PictureFiles, PictureFailure, PictureBytes {
+
+	/**
+	 * The folder's bytes as counted; null for none counted yet.
+	 */
+	public ?int $bytes = null;
+
+	public function bytes(): ?int {
+		return $this->bytes;
+	}
 
 	/**
 	 * What was drawn, by name.
@@ -101,5 +112,18 @@ final class InMemoryPictureFiles implements PictureFiles {
 
 	public function writable(): bool {
 		return $this->writable;
+	}
+
+	/**
+	 * Why the last picture could not be drawn.
+	 */
+	public string $failure = '';
+
+	public function failure(): string {
+		return $this->failure;
+	}
+
+	public function failed( string $reason ): void {
+		$this->failure = $reason;
 	}
 }

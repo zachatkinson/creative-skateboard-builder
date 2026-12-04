@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -80,7 +81,7 @@ final class SceneViewTest extends TestCase {
 	 */
 	private function state( ?array $settings, array $picks = self::PICKS ): State {
 		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, $settings ), Shop::parts() );
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $picks, null, State::REVIEW );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $picks, null, State::REVIEW );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -228,6 +229,13 @@ final class SceneViewTest extends TestCase {
 		self::assertIsArray( $scene );
 		self::assertNull( $scene['wheels']['face'], 'no face read' );
 		self::assertNull( $scene['wheels']['color'] );
+
+		// The 1.6.0 audit's S1-11 (D-1124): a refused photo says why, for the Catalogue check; the view draws no face.
+		$faces->faces = array( 302 => array( 'refused' => 'not_face_on' ) );
+		$refused      = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		self::assertIsArray( $refused );
+		self::assertNull( $refused['wheels']['face'], 'a refused photo gives no face' );
+		self::assertNull( $refused['wheels']['color'] );
 
 		$faces->faces          = array( 302 => array( 'url' => 'https://example.com/wheel.jpg', 'x' => 0, 'y' => 0, 'size' => 10000, 'tread' => '#000000' ) );
 		$this->layers->answers = array( 302 => array( '3d' => 'blurred' ) );

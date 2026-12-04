@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Every class a theme may style, in one place, so the templates, the cart's hooks, docs/HOOKS.md's tests and the API
- * snapshot (through `Options::cssClasses()`) read the same names. Moved out of `Options` (D-1094), which names what the
+ * snapshot (through `ThemeClasses::all()`) read the same names. Moved out of `Options` (D-1094), which names what the
  * plugin stores; these name what it prints.
  */
 final class ThemeClasses {
@@ -33,7 +33,7 @@ final class ThemeClasses {
 	/**
 	 * The other classes docs/HOOKS.md promises a theme: in the cart, what a kit's line charges for assembly, the
 	 * slot's label in a part's Part of words, and a kit's composed picture; in the builder, the places
-	 * `cbuild_part_classes` reaches: a part's place in the picture, its layer on the board, the bar's photo, its
+	 * `cbuild_part_classes` reaches: a part's place in the picture, its layer on the board, its
 	 * line in the review and, from 1.1.0, a ready build's tile picture, with its parts' classes merged.
 	 */
 	public const CLASS_ASSEMBLY     = 'cbuild-assembly';
@@ -41,7 +41,17 @@ final class ThemeClasses {
 	public const CLASS_CART_PICTURE = 'cbuild-cart-picture';
 	public const CLASS_PICTURE_ITEM = 'cbuild-picture__item';
 	public const CLASS_LAYER        = 'cbuild-board__layer';
-	public const CLASS_BAR_PHOTO    = 'cbuild-bar__photo';
+
+	/**
+	 * The bar's small picture of the deck's photo, which 1.7.0 no longer draws (S6-3, D-1141). Untyped, as
+	 * uninstall.php loads this class (D-1478).
+	 *
+	 * @since 1.0.0
+	 * @api 1.6.0's BuilderView reads it, and a request that began on 1.6.0 still runs it on this release's
+	 *      ThemeClasses (D-208, D-1610). No class of this release reads it; it goes in 1.8.0.
+	 */
+	public const CLASS_BAR_PHOTO = 'cbuild-bar__photo';
+
 	public const CLASS_REVIEW_ITEM  = 'cbuild-review__item';
 	public const CLASS_PRESET_PHOTO = 'cbuild-preset__photo';
 
@@ -213,6 +223,7 @@ final class ThemeClasses {
 	 * Every class docs/HOOKS.md promises a theme, in the cart and in the builder, in the order HOOKS.md gives them.
 	 *
 	 * @since 1.6.0
+	 * @api tools/api-surface.php calls it by name for the API snapshot.
 	 *
 	 * @return list<string>
 	 */
@@ -227,7 +238,6 @@ final class ThemeClasses {
 			self::CLASS_CART_PICTURE,
 			self::CLASS_PICTURE_ITEM,
 			self::CLASS_LAYER,
-			self::CLASS_BAR_PHOTO,
 			self::CLASS_REVIEW_ITEM,
 			self::CLASS_PRESET_PHOTO,
 			self::CLASS_CHIPS_MORE,

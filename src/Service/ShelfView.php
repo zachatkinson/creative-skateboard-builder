@@ -33,7 +33,7 @@ final readonly class ShelfView {
 	 * @param array<string, array<string, string>> $labels  Names by group and value: `brand`, and each `pa_…` attribute.
 	 * @param array<string, Measure>               $sizes   Each size as a measure, by its name (`54mm`).
 	 * @param string                               $query   The search as it was read: trimmed, 100 characters at most.
-	 * @param string                               $sort    The order as it was read: one of `ShelfAsk::SORTS`.
+	 * @param string                               $sort    The order as it was read: one of `ShelfSort`'s values.
 	 * @param string                               $width   The deck width asked, as a size is named, or empty.
 	 * @param array<string, string>                $groups  The shop's names of the attributes the values are of, by taxonomy.
 	 * @param array<int, string>                   $names   Each product's name, in plain text, by its ID (D-273).

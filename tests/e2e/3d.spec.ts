@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext } from '@playwright/test';
 import { axe } from './support/axe';
+import { addedToCart } from './support/cart';
+import { wp } from './support/cli';
 import { expect, test, Page, SITE } from './support/test';
 
 /**
@@ -17,7 +19,13 @@ interface Fixture {
 	kit: number;
 	page: string;
 	parts: Record< string, number >;
-	three: { kit: number; page: string; quiet: string; graphic: string };
+	three: {
+		kit: number;
+		page: string;
+		quiet: string;
+		graphic: string;
+		first: string;
+	};
 }
 
 interface Probe {
@@ -218,7 +226,7 @@ async function onward( page: Page, name: string, step: RegExp ) {
 async function flat( page: Page ) {
 	await expect( page.locator( '.cbuild-3d__failed' ) ).toBeVisible();
 	await expect( page.locator( '.cbuild-3d__failed' ) ).toHaveText(
-		'The 3D view can’t be shown here, so the board is drawn flat.'
+		"The 3D view can't be shown here, so the board is drawn flat."
 	);
 	await expect( page.locator( '.cbuild-3d__stage' ) ).toBeHidden();
 	await expect(
@@ -232,24 +240,21 @@ async function flat( page: Page ) {
 	await onward( page, 'Builder test bearings', /hardware/i );
 	await onward( page, 'Builder test bolts 1', /grip/i );
 	await onward( page, 'Builder test grip', /check your build/i );
-	await page
-		.locator( '.cbuild' )
-		.getByRole( 'button', { name: 'Add to cart' } )
-		.click();
-	await expect
-		.poll( async () => {
-			const cart = await (
-				await page.request.get( '/wp-json/wc/store/v1/cart' )
-			).json();
-			return cart.items.map( ( item: { name: string } ) => item.name );
-		} )
-		.toEqual(
-			expect.arrayContaining( [
-				'Builder test deck 8.0',
-				'Builder test bearings',
-				'Builder test grip',
-			] )
-		);
+	// The add's own answer, then the cart read once: a fixed wait for the cart failed under load (#224).
+	expect(
+		await addedToCart( page, () =>
+			page
+				.locator( '.cbuild' )
+				.getByRole( 'button', { name: 'Add to cart' } )
+				.click()
+		)
+	).toEqual(
+		expect.arrayContaining( [
+			'Builder test deck 8.0',
+			'Builder test bearings',
+			'Builder test grip',
+		] )
+	);
 }
 
 /**
@@ -1208,10 +1213,17 @@ test.describe( '3D view (milestone 14)', () => {
 		for ( const one of await tricks.getByRole( 'button' ).all() ) {
 			await expect( one ).toHaveAttribute( 'aria-disabled', 'false' );
 		}
-		// The press and the landing, timed in the page: from the click to the buttons free again.
+		// The press, the take-off and the landing, timed in the page by the clock the stage poses a trick by
+		// (`performance.now()`): from the click to the first frame with the board in the air, to the first with it at
+		// rest again, and to the buttons free again. Frames are not counted: a loaded machine draws few (#222).
 		const timed = page.evaluate(
 			() =>
-				new Promise< { took: number; high: number } >( ( done ) => {
+				new Promise< {
+					took: number;
+					high: number;
+					up: number;
+					down: number;
+				} >( ( done ) => {
 					const button = document.querySelector< HTMLButtonElement >(
 						'.cbuild-3d__tricks [value="kickflip"]'
 					)!;
@@ -1223,13 +1235,24 @@ test.describe( '3D view (milestone 14)', () => {
 						}
 					 ).cbuildProbe!;
 					let high = 0;
+					let up = -1;
+					let down = -1;
 					const start = performance.now();
 					const watch = () => {
-						high = Math.max( high, probed.probe().board[ 2 ]! );
+						const board = probed.probe().board;
+						const at = performance.now() - start;
+						const flying = board.some( ( value ) => 0 !== value );
+						high = Math.max( high, board[ 2 ]! );
+						if ( flying && up < 0 ) {
+							up = at;
+						}
+						if ( ! flying && up >= 0 && down < 0 ) {
+							down = at;
+						}
 						if (
 							'false' === button.getAttribute( 'aria-disabled' )
 						) {
-							done( { took: performance.now() - start, high } );
+							done( { took: at, high, up, down } );
 							return;
 						}
 						requestAnimationFrame( watch );
@@ -1241,16 +1264,21 @@ test.describe( '3D view (milestone 14)', () => {
 		await expect(
 			tricks.getByRole( 'button', { name: 'Ollie' } )
 		).toHaveAttribute( 'aria-disabled', 'true' );
-		const { took, high } = await timed;
+		const { took, high, up, down } = await timed;
 		// A kickflip is 1,200 ms; a frame either side, and a slow machine's late frames, are allowed for.
 		expect( took ).toBeGreaterThanOrEqual( 1150 );
 		expect( took ).toBeLessThan( 3000 );
 		expect( high ).toBeGreaterThan( 100 );
+		// It played over its duration: the board took off, and was not back at rest until the trick's 1,200 ms had
+		// passed by the stage's clock, landing no later than the buttons came free. How many frames that took is the
+		// machine's: a loaded one draws a handful (#222).
+		expect( up ).toBeGreaterThanOrEqual( 0 );
+		expect( down ).toBeGreaterThan( up );
+		expect( down ).toBeGreaterThanOrEqual( 1150 );
+		expect( down ).toBeLessThanOrEqual( took );
 		const landed = await probe( page );
 		expect( landed!.board ).toEqual( [ 0, 0, 0, 0, 0, 0 ] );
 		expect( landed!.playing ).toBe( false );
-		// Some 70 frames at 60 a second; at least a frame for every 100 ms on a loaded machine.
-		expect( landed!.frames - rest!.frames ).toBeGreaterThan( 12 );
 		for ( const one of await tricks.getByRole( 'button' ).all() ) {
 			await expect( one ).toHaveAttribute( 'aria-disabled', 'false' );
 		}
@@ -1259,6 +1287,49 @@ test.describe( '3D view (milestone 14)', () => {
 		const after = await frames( page );
 		await page.waitForTimeout( 1500 );
 		expect( await frames( page ) ).toBe( after );
+	} );
+
+	// The 1.7.0 audit's UX-6 (D-1802): in forced colours the system's palette takes the accent fill and the muted text,
+	// so View in 3D pressed says so by a border in Highlight, as the board's sides do, and a trick button that is
+	// disabled while a trick plays is in GrayText, as Next is.
+	test( 'in forced colours View in 3D pressed has a Highlight border and a disabled trick is in GrayText', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip(
+			'chromium' !== browserName,
+			'Only Chromium lets a test turn forced colours on.'
+		);
+		await page.emulateMedia( { forcedColors: 'active' } );
+		await open( page );
+		const seen = await page.evaluate( () => {
+			const system = ( colour: string ) => {
+				const swatch = document.createElement( 'span' );
+				swatch.style.color = colour;
+				document.body.append( swatch );
+				const value = getComputedStyle( swatch ).color;
+				swatch.remove();
+				return value;
+			};
+			const button = getComputedStyle(
+				document.querySelector( '.cbuild-3d__open' )!
+			);
+			const trick = document.querySelector< HTMLElement >(
+				'.cbuild-3d__tricks .cbuild-button'
+			)!;
+			trick.setAttribute( 'aria-disabled', 'true' );
+			const disabled = getComputedStyle( trick );
+			const said = {
+				border: parseFloat( button.borderTopWidth ),
+				highlight: button.borderTopColor === system( 'Highlight' ),
+				grey:
+					disabled.color === system( 'GrayText' ) &&
+					disabled.borderTopColor === system( 'GrayText' ),
+			};
+			trick.setAttribute( 'aria-disabled', 'false' );
+			return said;
+		} );
+		expect( seen ).toEqual( { border: 3, highlight: true, grey: true } );
 	} );
 
 	test( 'a trick is played from the keyboard, and keeps focus on its button', async ( {
@@ -1841,6 +1912,83 @@ test.describe( '3D view (milestone 14)', () => {
 		} );
 	}
 
+	// The measured CSS coverage's unused rules (D-1301): a kit whose board opens in 3D, on a phone held sideways. From
+	// the first paint the board, and then the open view's frame, sits beside the picture's heading, in the column the
+	// open view gives it, and the camera's rows go under it.
+	test( 'on a phone held sideways, a board that opens in 3D is beside the heading before and after it opens', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 844, height: 390 } );
+		// The view opens once the page is idle: held until the board is measured.
+		await page.addInitScript( () => {
+			const held: Array< () => void > = [];
+			const win = window as Window & { cbuildIdle?: () => void };
+			win.requestIdleCallback = ( ( go: () => void ) => {
+				held.push( go );
+				return held.length;
+			} ) as typeof window.requestIdleCallback;
+			win.cbuildIdle = () => held.splice( 0 ).forEach( ( go ) => go() );
+		} );
+		await page.goto( build( fixture().three.first ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		const boxes = ( shown: string ) =>
+			page.evaluate( ( selector ) => {
+				const box = ( element: Element | null ) => {
+					const r = element?.getBoundingClientRect();
+					return r && r.width > 0
+						? {
+								left: r.left,
+								top: r.top,
+								right: r.right,
+								bottom: r.bottom,
+							}
+						: null;
+				};
+				return {
+					heading: box(
+						document.querySelector( '#cbuild-picture-heading' )
+					),
+					shown: box( document.querySelector( selector ) ),
+					moves: box( document.querySelector( '.cbuild-3d__moves' ) ),
+					rtl:
+						'rtl' ===
+						getComputedStyle( document.documentElement ).direction,
+				};
+			}, shown );
+		// Beside the heading at its inline end: to its right, or in right-to-left to its left.
+		const past = ( seen: Awaited< ReturnType< typeof boxes > > ) =>
+			seen.rtl
+				? seen.heading!.left - seen.shown!.right
+				: seen.shown!.left - seen.heading!.right;
+		const board = '.cbuild__stage .cbuild-board:not(.cbuild-board--top)';
+		await expect( page.locator( board ) ).toBeVisible();
+		const before = await boxes( board );
+		expect( before.shown, 'the board' ).not.toBeNull();
+		expect(
+			past( before ),
+			'the board beside the heading, at its inline end'
+		).toBeGreaterThanOrEqual( 0 );
+		await page.evaluate( () =>
+			( window as Window & { cbuildIdle?: () => void } ).cbuildIdle?.()
+		);
+		await expect( page.locator( '#cbuild-picture' ) ).toHaveClass(
+			/cbuild-picture--3d/
+		);
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		const after = await boxes( '.cbuild-3d__frame' );
+		expect(
+			past( after ),
+			'the frame beside the heading, at its inline end'
+		).toBeGreaterThanOrEqual( 0 );
+		expect(
+			after.moves!.top,
+			'the turn and zoom under the frame'
+		).toBeGreaterThanOrEqual( after.shown!.bottom - 0.5 );
+	} );
+
 	// M14's walkthrough, finding 2: on a phone held sideways the open view's 609 px frame lay over the words' column,
 	// View in 3D, which closes it, and the turn's buttons with it (D-524).
 	for ( const language of [ 'English', 'French' ] as const ) {
@@ -2281,6 +2429,11 @@ test.describe( '3D view (milestone 14)', () => {
 			);
 			return { ...seen, sizes };
 		};
+		// #196: a part's layer copies are made in the background, and one made between the two loads changes the
+		// board's sources, not the 3D view. Every missing copy is made first, so both pages are read with the same.
+		wp(
+			"eval '$copies = CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\PartRenditions::class ); $copies->make( ...$copies->unrenderedParts() );'"
+		);
 		const off = await measure( build( fixture().page ) );
 		await scene( context );
 		const on = await measure( build( fixture().three.page ) );

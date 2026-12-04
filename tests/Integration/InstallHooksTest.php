@@ -22,7 +22,9 @@ use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\BatchMigration;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -67,10 +69,42 @@ final class InstallHooksTest extends IntegrationTestCase {
 		self::assertFalse( get_option( Options::DB_VERSION ), 'nothing ran on the request' );
 	}
 
+	// S12-8, D-1113: every request built the runner, its registry and the nine migrations to learn that the schema was
+	// current. With the store given, a current schema builds none; the previous release's container gives a built runner
+	// and no store, and that still queues.
+	public function test_a_request_with_the_schema_current_builds_no_runner(): void {
+		$built = 0;
+		$hooks = new InstallHooks(
+			function () use ( &$built ): MigrationRunner {
+				++$built;
+				return $this->service( MigrationRunner::class );
+			},
+			$this->service( InlineRule::class ),
+			fn (): Reindex => $this->service( Reindex::class ),
+			$this->service( MigrationStore::class )
+		);
+		self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ) );
+		$hooks->queueWhenBehind();
+		$this->asManagerInAdmin();
+		$hooks->runWhenBehind();
+		self::assertSame( 0, $built, 'nothing to migrate, no runner' );
+
+		delete_option( Options::DB_VERSION );
+		set_current_screen( 'front' );
+		wp_set_current_user( 0 );
+		$hooks->queueWhenBehind();
+		self::assertSame( 1, $built, 'behind: the runner is built once' );
+		self::assertCount( 1, self::pendingJobs( Options::JOB_MIGRATE ) );
+
+		$earlier = new InstallHooks( $this->service( MigrationRunner::class ), $this->service( InlineRule::class ), fn (): Reindex => $this->service( Reindex::class ) );
+		$earlier->queueWhenBehind();
+		self::assertCount( 1, self::pendingJobs( Options::JOB_MIGRATE ), 'as the previous release builds it: one job still' );
+	}
+
 	public function test_after_a_failure_no_request_queues_or_runs_anything_until_the_wait_has_passed(): void {
 		delete_option( Options::DB_VERSION );
 		$retryAt = time() + 300; // phpcs:ignore -- the test's own clock
-		update_option( Options::MIGRATIONS, array( 'schema_1' => MigrationState::pending( 'schema_1' )->started( 1 )->failed( 'no', $retryAt )->toArray() ), false );
+		update_option( Options::MIGRATIONS, array( 'schema_1' => ( new MigrationState( 'schema_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->failed( 'no', $retryAt )->toArray() ), false );
 
 		$this->hooks->queueWhenBehind();
 		$this->hooks->queueWhenBehind();

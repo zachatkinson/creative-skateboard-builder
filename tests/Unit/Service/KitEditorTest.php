@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Service\KitDraft;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
@@ -26,10 +28,10 @@ use PHPUnit\Framework\TestCase;
  */
 final class KitEditorTest extends TestCase {
 
-	private const SLOTS    = KitEditor::SLOTS;
-	private const RULES    = KitEditor::RULES;
-	private const PRESETS  = KitEditor::PRESETS;
-	private const ASSEMBLY = KitEditor::ASSEMBLY;
+	private const SLOTS    = Codes::SLOTS;
+	private const RULES    = Codes::RULES;
+	private const PRESETS  = Codes::PRESETS;
+	private const ASSEMBLY = Codes::ASSEMBLY;
 
 	private InMemoryKits $kits;
 
@@ -292,13 +294,13 @@ final class KitEditorTest extends TestCase {
 	}
 
 	public function test_a_key_made_from_a_label_is_a_key_whatever_the_label(): void {
-		self::assertSame( 'slot', KitEditor::keyFrom( '…' ) );
-		self::assertSame( 'slot', KitEditor::keyFrom( '' ) );
-		self::assertSame( 's_4_wheels', KitEditor::keyFrom( '4 wheels' ) );
-		self::assertSame( 'crous', KitEditor::keyFrom( 'Écrous' ) );
-		self::assertSame( 'a_b', KitEditor::keyFrom( '--A   b--' ) );
-		self::assertSame( str_repeat( 'a', 32 ), KitEditor::keyFrom( str_repeat( 'A', 40 ) ) );
-		self::assertSame( str_repeat( 'a', 31 ), KitEditor::keyFrom( str_repeat( 'a', 31 ) . ' b' ), 'cut at 32 with no underscore left at its end' );
+		self::assertSame( 'slot', SlotsDocument::keyFrom( '…' ) );
+		self::assertSame( 'slot', SlotsDocument::keyFrom( '' ) );
+		self::assertSame( 's_4_wheels', SlotsDocument::keyFrom( '4 wheels' ) );
+		self::assertSame( 'crous', SlotsDocument::keyFrom( 'Écrous' ) );
+		self::assertSame( 'a_b', SlotsDocument::keyFrom( '--A   b--' ) );
+		self::assertSame( str_repeat( 'a', 32 ), SlotsDocument::keyFrom( str_repeat( 'A', 40 ) ) );
+		self::assertSame( str_repeat( 'a', 31 ), SlotsDocument::keyFrom( str_repeat( 'a', 31 ) . ' b' ), 'cut at 32 with no underscore left at its end' );
 	}
 
 	public function test_each_thing_wrong_with_a_slot_is_named_with_its_field_and_no_slot_is_saved(): void {
@@ -315,8 +317,8 @@ final class KitEditorTest extends TestCase {
 				'slots document_out_of_range slots[1].label',
 				'slots document_out_of_range slots[2].label',
 				'slots document_wrong_type slots[3].units',
-				'slots document_out_of_range slots[4].units',
-				'slots document_out_of_range slots[5].units',
+				'slots ' . Codes::UNITS_RANGE . ' slots[4].units',
+				'slots ' . Codes::UNITS_RANGE . ' slots[5].units',
 				'slots document_out_of_range slots[6].help',
 			),
 			self::problems( $draft )
@@ -359,11 +361,11 @@ final class KitEditorTest extends TestCase {
 				'units' => '1',
 			);
 		}
-		self::assertSame( array( 'slots document_out_of_range slots' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'twenty at most' );
+		self::assertSame( array( 'slots ' . Codes::SLOTS_COUNT . ' slots' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'twenty at most' );
 
 		$sent          = self::sent();
 		$sent['slots'] = array();
-		self::assertSame( array( 'slots document_out_of_range slots' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'and one at least' );
+		self::assertSame( array( 'slots ' . Codes::SLOTS_COUNT . ' slots' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'and one at least' );
 	}
 
 	public function test_the_rules_take_the_shops_decimal_separator_and_a_fraction_and_a_box_left_empty_is_off(): void {
@@ -470,16 +472,16 @@ final class KitEditorTest extends TestCase {
 		);
 		$draft           = $this->editor->draft( $sent, self::stored(), ',' );
 		self::assertSame( array(), $draft->problems );
-		self::assertSame( array( 'schema_version' => 1, 'order' => array( 'grip', 'deck' ), 'wheelbase' => '14.25' ), $draft->documents[ KitEditor::PICTURE ], 'by number, 9 before 10, spaces trimmed; a word, a list and a field with no slot\'s name left out' );
+		self::assertSame( array( 'schema_version' => 1, 'order' => array( 'grip', 'deck' ), 'wheelbase' => '14.25' ), $draft->documents[ Codes::PICTURE ], 'by number, 9 before 10, spaces trimmed; a word, a list and a field with no slot\'s name left out' );
 
 		foreach ( array(
-			'picture ' . KitEditor::WHEELBASE_RANGE . ' wheelbase' => '25',
+			'picture ' . Codes::WHEELBASE_RANGE . ' wheelbase' => '25',
 			'picture document_bad_measure wheelbase'              => 'long',
 		) as $expected => $wheelbase ) {
 			$sent['picture'] = array( 'wheelbase' => $wheelbase );
 			$draft           = $this->editor->draft( $sent, self::stored() );
 			self::assertSame( array( $expected ), self::problems( $draft ), $wheelbase );
-			self::assertArrayNotHasKey( KitEditor::PICTURE, $draft->documents );
+			self::assertArrayNotHasKey( Codes::PICTURE, $draft->documents );
 		}
 	}
 
@@ -495,13 +497,13 @@ final class KitEditorTest extends TestCase {
 		);
 		$draft          = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array(), $draft->problems );
-		self::assertSame( array( 'schema_version' => 1, 'stage_side' => 'right', 'board_size' => 'balanced', 'search' => 'own', 'motion' => 'subtle', 'show_presets' => false ), $draft->documents[ KitEditor::LAYOUT ] );
+		self::assertSame( array( 'schema_version' => 1, 'stage_side' => 'right', 'board_size' => 'balanced', 'search' => 'own', 'motion' => 'subtle', 'show_presets' => false ), $draft->documents[ Codes::LAYOUT ] );
 
 		$sent['layout'] = array( 'stage_side' => 'top' );
 		$draft          = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array( 'layout document_out_of_range stage_side' ), self::problems( $draft ) );
-		self::assertArrayNotHasKey( KitEditor::LAYOUT, $draft->documents );
-		self::assertSame( 'top', $draft->refused[ KitEditor::LAYOUT ]['stage_side'] ?? null, 'shown as typed' );
+		self::assertArrayNotHasKey( Codes::LAYOUT, $draft->documents );
+		self::assertSame( 'top', $draft->refused[ Codes::LAYOUT ]['stage_side'] ?? null, 'shown as typed' );
 
 		$sent['layout'] = array(
 			'stage_side' => ' left ',
@@ -510,7 +512,7 @@ final class KitEditorTest extends TestCase {
 		);
 		$draft          = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array(), $draft->problems, 'a choice is read without its outer spaces' );
-		self::assertSame( array( 'schema_version' => 1, 'stage_side' => 'left', 'board_size' => 'large', 'search' => 'own', 'show_presets' => false ), $draft->documents[ KitEditor::LAYOUT ] );
+		self::assertSame( array( 'schema_version' => 1, 'stage_side' => 'left', 'board_size' => 'large', 'search' => 'own', 'show_presets' => false ), $draft->documents[ Codes::LAYOUT ] );
 	}
 
 	// #104 (R1): Show ready builds is a checkbox, so one not ticked is not sent, and the kit's ready builds are hidden.
@@ -519,12 +521,12 @@ final class KitEditorTest extends TestCase {
 		$sent['layout'] = array( 'show_presets' => '1' );
 		$draft          = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array(), $draft->problems );
-		self::assertSame( array( 'schema_version' => 1, 'show_presets' => true ), $draft->documents[ KitEditor::LAYOUT ] );
+		self::assertSame( array( 'schema_version' => 1, 'show_presets' => true ), $draft->documents[ Codes::LAYOUT ] );
 
 		$sent['layout'] = array( 'stage_side' => 'left' );
 		$draft          = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array(), $draft->problems );
-		self::assertSame( array( 'schema_version' => 1, 'stage_side' => 'left', 'show_presets' => false ), $draft->documents[ KitEditor::LAYOUT ] );
+		self::assertSame( array( 'schema_version' => 1, 'stage_side' => 'left', 'show_presets' => false ), $draft->documents[ Codes::LAYOUT ] );
 	}
 
 	// #115: Show on its parts' pages is a checkbox, so one not ticked is not sent, and the kit places no start button.
@@ -533,13 +535,13 @@ final class KitEditorTest extends TestCase {
 		$sent['settings'] = array( 'start_button' => '1' );
 		$draft            = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array(), $draft->problems );
-		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ KitEditor::SETTINGS ] );
-		self::assertArrayNotHasKey( KitEditor::LAYOUT, $draft->documents, 'nothing of it in the layout (D-354)' );
+		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ Codes::SETTINGS ] );
+		self::assertArrayNotHasKey( Codes::LAYOUT, $draft->documents, 'nothing of it in the layout (D-354)' );
 
 		$sent['settings'] = array( 'builder_page' => '' );
 		$draft            = $this->editor->draft( $sent, self::stored() );
 		self::assertSame( array(), $draft->problems );
-		self::assertSame( array( 'schema_version' => 1, 'start_button' => false ), $draft->documents[ KitEditor::SETTINGS ] );
+		self::assertSame( array( 'schema_version' => 1, 'start_button' => false ), $draft->documents[ Codes::SETTINGS ] );
 	}
 
 	// #135: Offer smart swaps sends 0 unticked, so it is stored where sent and kept where not (D-397).
@@ -547,15 +549,15 @@ final class KitEditorTest extends TestCase {
 		$sent             = self::sent();
 		$sent['settings'] = array( 'start_button' => '1' );
 		$draft            = $this->editor->draft( $sent, self::stored() );
-		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ KitEditor::SETTINGS ], 'none stored and none sent: left out, on' );
+		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ Codes::SETTINGS ], 'none stored and none sent: left out, on' );
 		foreach ( array( '0' => false, '1' => true, '' => false, 'yes' => true ) as $box => $on ) {
 			$sent['settings']['swaps'] = (string) $box;
-			self::assertSame( $on, $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ]['swaps'] ?? null, var_export( $box, true ) );
+			self::assertSame( $on, $this->editor->draft( $sent, self::stored() )->documents[ Codes::SETTINGS ]['swaps'] ?? null, var_export( $box, true ) );
 		}
 		unset( $sent['settings']['swaps'] );
 		$stored                       = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'swaps' => false );
-		self::assertFalse( $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ]['swaps'] ?? null, 'not sent: the kit\'s kept' );
+		$stored[ Codes::SETTINGS ] = array( 'schema_version' => 1, 'swaps' => false );
+		self::assertFalse( $this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ]['swaps'] ?? null, 'not sent: the kit\'s kept' );
 	}
 
 	// D-409: Help me choose, the cards' ready-build picks and their ratings each send 0 unticked, so each is stored where
@@ -566,18 +568,18 @@ final class KitEditorTest extends TestCase {
 		$sent             = self::sent();
 		$sent['settings'] = array( 'start_button' => '1' );
 		$draft            = $this->editor->draft( $sent, self::stored() );
-		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ KitEditor::SETTINGS ], 'none stored and none sent: left out, on' );
+		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ Codes::SETTINGS ], 'none stored and none sent: left out, on' );
 		foreach ( array( 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link' ) as $key ) {
 			foreach ( array( array( '0', false ), array( '1', true ), array( '', false ), array( 'yes', true ), array( array( '1' ), false ), array( 1, false ) ) as [ $box, $on ] ) {
 				$with                    = $sent;
 				$with['settings'][ $key ] = $box;
-				$document                = $this->editor->draft( $with, self::stored() )->documents[ KitEditor::SETTINGS ] ?? array();
+				$document                = $this->editor->draft( $with, self::stored() )->documents[ Codes::SETTINGS ] ?? array();
 				self::assertSame( $on, $document[ $key ] ?? null, $key . ' sent as ' . var_export( $box, true ) );
 				self::assertSame( array( 'schema_version', 'start_button', $key ), array_keys( $document ), $key . ': the others left out' );
 			}
 			$stored                       = self::stored();
-			$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, $key => false );
-			self::assertFalse( $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ][ $key ] ?? null, $key . ' not sent: the kit\'s kept' );
+			$stored[ Codes::SETTINGS ] = array( 'schema_version' => 1, $key => false );
+			self::assertFalse( $this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ][ $key ] ?? null, $key . ' not sent: the kit\'s kept' );
 		}
 	}
 
@@ -588,7 +590,7 @@ final class KitEditorTest extends TestCase {
 	public function test_the_board_view_is_stored_with_view_3d_beside_it_and_kept_where_not_sent(): void {
 		$sent             = self::sent();
 		$sent['settings'] = array( 'start_button' => '1' );
-		$document         = fn( array $with, ?array $kit = null ): array => $this->editor->draft( $with, $kit ?? self::stored() )->documents[ KitEditor::SETTINGS ] ?? array();
+		$document         = fn( array $with, ?array $kit = null ): array => $this->editor->draft( $with, $kit ?? self::stored() )->documents[ Codes::SETTINGS ] ?? array();
 		foreach ( array( '2d' => false, '3d' => true, 'both' => true ) as $view => $on ) {
 			foreach ( array( null, '0', '1' ) as $box ) {
 				$with                           = $sent;
@@ -602,7 +604,7 @@ final class KitEditorTest extends TestCase {
 			}
 		}
 		$stored                       = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => '3d' );
+		$stored[ Codes::SETTINGS ] = array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => '3d' );
 		foreach ( array( 'not sent' => null, 'a view not known' => 'ar', 'empty' => '', 'upper case' => '3D' ) as $case => $other ) {
 			$with = $sent;
 			if ( null !== $other ) {
@@ -618,12 +620,12 @@ final class KitEditorTest extends TestCase {
 		$drawn                       = $document( $with, $stored );
 		self::assertArrayNotHasKey( 'board_view', $drawn, 'view_3d sent off by an older form: left out, read as the 2D picture' );
 		self::assertFalse( $drawn['view_3d'] ?? null );
-		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'view_3d' => false, 'board_view' => '2d' );
+		$stored[ Codes::SETTINGS ] = array( 'schema_version' => 1, 'view_3d' => false, 'board_view' => '2d' );
 		$with['settings']['view_3d']   = '1';
 		self::assertArrayNotHasKey( 'board_view', $document( $with, $stored ), 'view_3d sent on where the kit has the 2D picture: left out, read as both' );
 		$with['settings']['view_3d'] = '0';
 		self::assertSame( '2d', $document( $with, $stored )['board_view'] ?? null, 'view_3d sent off where the kit has the 2D picture: kept' );
-		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'board_view' => 'both' );
+		$stored[ Codes::SETTINGS ] = array( 'schema_version' => 1, 'board_view' => 'both' );
 		self::assertSame( array( 'schema_version', 'start_button', 'board_view' ), array_keys( $document( $sent, $stored ) ), 'kept with no view_3d stored or sent' );
 		self::assertArrayNotHasKey( 'board_view', $document( $sent ), 'none stored and none sent: left out' );
 	}
@@ -634,18 +636,18 @@ final class KitEditorTest extends TestCase {
 		$sent             = self::sent();
 		$sent['settings'] = array( 'start_button' => '1' );
 		$stored           = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'view_3d_opens' => 'graphic' );
-		self::assertSame( 'graphic', $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ]['view_3d_opens'] ?? null, 'not sent: the kit\'s kept' );
-		self::assertArrayNotHasKey( 'view_3d_opens', $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ], 'none stored and none sent: left out' );
+		$stored[ Codes::SETTINGS ] = array( 'schema_version' => 1, 'view_3d_opens' => 'graphic' );
+		self::assertSame( 'graphic', $this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ]['view_3d_opens'] ?? null, 'not sent: the kit\'s kept' );
+		self::assertArrayNotHasKey( 'view_3d_opens', $this->editor->draft( $sent, self::stored() )->documents[ Codes::SETTINGS ], 'none stored and none sent: left out' );
 		foreach ( array( 'build', 'graphic', 'top' ) as $place ) {
 			$with                              = $sent;
 			$with['settings']['view_3d_opens'] = $place;
-			self::assertSame( $place, $this->editor->draft( $with, $stored )->documents[ KitEditor::SETTINGS ]['view_3d_opens'] ?? null, $place . ', in place of the kit\'s' );
+			self::assertSame( $place, $this->editor->draft( $with, $stored )->documents[ Codes::SETTINGS ]['view_3d_opens'] ?? null, $place . ', in place of the kit\'s' );
 		}
 		foreach ( array( 'side', 'reset', '' ) as $other ) {
 			$with                              = $sent;
 			$with['settings']['view_3d_opens'] = $other;
-			self::assertArrayNotHasKey( 'view_3d_opens', $this->editor->draft( $with, $stored )->documents[ KitEditor::SETTINGS ], var_export( $other, true ) . ' sent: left out, not the kit\'s kept' );
+			self::assertArrayNotHasKey( 'view_3d_opens', $this->editor->draft( $with, $stored )->documents[ Codes::SETTINGS ], var_export( $other, true ) . ' sent: left out, not the kit\'s kept' );
 		}
 	}
 
@@ -654,22 +656,22 @@ final class KitEditorTest extends TestCase {
 	public function test_who_decides_assembly_is_stored_as_a_choice_and_anything_else_keeps_the_kits(): void {
 		$sent             = self::sent();
 		$sent['settings'] = array( 'start_button' => '1' );
-		self::assertArrayNotHasKey( 'assembly', $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ], 'none stored and none sent' );
+		self::assertArrayNotHasKey( 'assembly', $this->editor->draft( $sent, self::stored() )->documents[ Codes::SETTINGS ], 'none stored and none sent' );
 		foreach ( array( 'shopper', 'always', 'never' ) as $choice ) {
 			$sent['settings']['assembly'] = $choice;
 			$draft                        = $this->editor->draft( $sent, self::stored() );
 			self::assertSame( array(), $draft->problems );
-			self::assertSame( $choice, $draft->documents[ KitEditor::SETTINGS ]['assembly'] ?? null );
+			self::assertSame( $choice, $draft->documents[ Codes::SETTINGS ]['assembly'] ?? null );
 		}
 		$stored                        = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array( 'schema_version' => 1, 'assembly' => 'never' );
+		$stored[ Codes::SETTINGS ] = array( 'schema_version' => 1, 'assembly' => 'never' );
 		foreach ( array( 'sometimes', 'Always', '', 'never!' ) as $wrong ) {
 			$sent['settings']['assembly'] = $wrong;
-			self::assertSame( 'never', $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ]['assembly'] ?? null, var_export( $wrong, true ) . ': the kit\'s kept' );
-			self::assertArrayNotHasKey( 'assembly', $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ], var_export( $wrong, true ) . ': none stored, left out' );
+			self::assertSame( 'never', $this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ]['assembly'] ?? null, var_export( $wrong, true ) . ': the kit\'s kept' );
+			self::assertArrayNotHasKey( 'assembly', $this->editor->draft( $sent, self::stored() )->documents[ Codes::SETTINGS ], var_export( $wrong, true ) . ': none stored, left out' );
 		}
 		unset( $sent['settings']['assembly'] );
-		self::assertSame( 'never', $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ]['assembly'] ?? null, 'not sent: the kit\'s kept' );
+		self::assertSame( 'never', $this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ]['assembly'] ?? null, 'not sent: the kit\'s kept' );
 	}
 
 	// The options audit's C1 (D-652): a slot's question is typed in its row and kept in the settings by the slot's key,
@@ -693,13 +695,13 @@ final class KitEditorTest extends TestCase {
 					'stickers' => 'Any stickers?',
 				),
 			),
-			$draft->documents[ KitEditor::SETTINGS ] ?? null,
+			$draft->documents[ Codes::SETTINGS ] ?? null,
 			'none stored and the settings not sent: the questions alone'
 		);
 		self::assertArrayNotHasKey( 'question', $draft->documents[ self::SLOTS ]['slots'][0], 'the slots document is as 1.4.0 reads it' );
 
 		$stored                        = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array(
+		$stored[ Codes::SETTINGS ] = array(
 			'schema_version' => 1,
 			'assembly'       => 'never',
 			'slot_questions' => array( 'trucks' => 'Which trucks?' ),
@@ -713,7 +715,7 @@ final class KitEditorTest extends TestCase {
 					'stickers' => 'Any stickers?',
 				),
 			),
-			$this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ] ?? null,
+			$this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ] ?? null,
 			'the settings not sent: the kit\'s kept, and the questions in place of its own'
 		);
 		$sent['settings'] = array( 'start_button' => '1' );
@@ -722,31 +724,31 @@ final class KitEditorTest extends TestCase {
 				'deck'     => 'Which deck do you ride?',
 				'stickers' => 'Any stickers?',
 			),
-			$this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ]['slot_questions'] ?? null,
+			$this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ]['slot_questions'] ?? null,
 			'the settings sent with the slots'
 		);
 
 		$plain = self::sent();
-		self::assertArrayNotHasKey( KitEditor::SETTINGS, $this->editor->draft( $plain, self::stored() )->documents, 'no question and no settings: none written' );
-		$cleared = $this->editor->draft( $plain, $stored )->documents[ KitEditor::SETTINGS ] ?? array();
+		self::assertArrayNotHasKey( Codes::SETTINGS, $this->editor->draft( $plain, self::stored() )->documents, 'no question and no settings: none written' );
+		$cleared = $this->editor->draft( $plain, $stored )->documents[ Codes::SETTINGS ] ?? array();
 		self::assertSame( array( 'schema_version' => 1, 'assembly' => 'never' ), $cleared, 'every question emptied: the kit\'s go' );
 
 		$alone = array( 'settings' => array( 'start_button' => '1' ) );
-		self::assertSame( array( 'trucks' => 'Which trucks?' ), $this->editor->draft( $alone, $stored )->documents[ KitEditor::SETTINGS ]['slot_questions'] ?? null, 'the slots not sent: the kit\'s questions kept' );
+		self::assertSame( array( 'trucks' => 'Which trucks?' ), $this->editor->draft( $alone, $stored )->documents[ Codes::SETTINGS ]['slot_questions'] ?? null, 'the slots not sent: the kit\'s questions kept' );
 
 		$long                         = self::sent();
 		$long['slots'][1]['question'] = str_repeat( 'é', 85 );
-		self::assertSame( array( 'trucks' => str_repeat( 'é', 80 ) ), $this->editor->draft( $long, self::stored() )->documents[ KitEditor::SETTINGS ]['slot_questions'] ?? null, 'cut to 80 characters, as the field takes' );
+		self::assertSame( array( 'trucks' => str_repeat( 'é', 80 ) ), $this->editor->draft( $long, self::stored() )->documents[ Codes::SETTINGS ]['slot_questions'] ?? null, 'cut to 80 characters, as the field takes' );
 		$long['slots'][1]['question'] = str_repeat( 'a', 79 ) . ' bcd';
-		self::assertSame( array( 'trucks' => str_repeat( 'a', 79 ) ), $this->editor->draft( $long, self::stored() )->documents[ KitEditor::SETTINGS ]['slot_questions'] ?? null, 'and a space it is cut at, trimmed' );
+		self::assertSame( array( 'trucks' => str_repeat( 'a', 79 ) ), $this->editor->draft( $long, self::stored() )->documents[ Codes::SETTINGS ]['slot_questions'] ?? null, 'and a space it is cut at, trimmed' );
 		$long['slots'][1]['question'] = array( 'Which trucks?' );
-		self::assertArrayNotHasKey( KitEditor::SETTINGS, $this->editor->draft( $long, self::stored() )->documents, 'a question that is not text is none' );
+		self::assertArrayNotHasKey( Codes::SETTINGS, $this->editor->draft( $long, self::stored() )->documents, 'a question that is not text is none' );
 	}
 
 	// C1 (D-652): slots refused keep the questions the kit has, since a new slot's key is made only once it is saved.
 	public function test_slots_refused_keep_the_kits_questions(): void {
 		$stored                        = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array(
+		$stored[ Codes::SETTINGS ] = array(
 			'schema_version' => 1,
 			'slot_questions' => array( 'trucks' => 'Which trucks?' ),
 		);
@@ -755,11 +757,11 @@ final class KitEditorTest extends TestCase {
 		$sent['slots'][3]['units']    = 'two';
 		$draft                        = $this->editor->draft( $sent, $stored );
 		self::assertSame( array( 'slots document_wrong_type slots[3].units' ), self::problems( $draft ) );
-		self::assertArrayNotHasKey( KitEditor::SETTINGS, $draft->documents, 'the settings not sent: nothing written' );
+		self::assertArrayNotHasKey( Codes::SETTINGS, $draft->documents, 'the settings not sent: nothing written' );
 		$sent['settings'] = array( 'start_button' => '' );
 		$draft            = $this->editor->draft( $sent, $stored );
-		self::assertSame( array( 'trucks' => 'Which trucks?' ), $draft->documents[ KitEditor::SETTINGS ]['slot_questions'] ?? null, 'the settings sent: the kit\'s questions kept' );
-		self::assertFalse( $draft->documents[ KitEditor::SETTINGS ]['start_button'] ?? null, 'and the rest saved' );
+		self::assertSame( array( 'trucks' => 'Which trucks?' ), $draft->documents[ Codes::SETTINGS ]['slot_questions'] ?? null, 'the settings sent: the kit\'s questions kept' );
+		self::assertFalse( $draft->documents[ Codes::SETTINGS ]['start_button'] ?? null, 'and the rest saved' );
 	}
 
 	// #113: the Builder page is a page's ID, or nothing for the kit's own page. Where the tab says which pages may be
@@ -772,25 +774,25 @@ final class KitEditorTest extends TestCase {
 		);
 		$draft          = $this->editor->draft( $sent, self::stored(), '.', array( 42, 43 ) );
 		self::assertSame( array(), $draft->problems );
-		self::assertSame( array( 'schema_version' => 1, 'start_button' => true, 'builder_page' => 42 ), $draft->documents[ KitEditor::SETTINGS ] );
+		self::assertSame( array( 'schema_version' => 1, 'start_button' => true, 'builder_page' => 42 ), $draft->documents[ Codes::SETTINGS ] );
 
 		foreach ( array( '', '0', ' ' ) as $own ) {
 			$sent['settings']['builder_page'] = $own;
 			$draft                          = $this->editor->draft( $sent, self::stored(), '.', array( 42 ) );
 			self::assertSame( array(), $draft->problems, var_export( $own, true ) );
-			self::assertArrayNotHasKey( 'builder_page', $draft->documents[ KitEditor::SETTINGS ], 'the kit\'s own page: ' . var_export( $own, true ) );
+			self::assertArrayNotHasKey( 'builder_page', $draft->documents[ Codes::SETTINGS ], 'the kit\'s own page: ' . var_export( $own, true ) );
 		}
 
 		$sent['settings']['builder_page'] = '44';
 		$draft                          = $this->editor->draft( $sent, self::stored(), '.', array( 42, 43 ) );
-		self::assertSame( array( 'settings ' . KitEditor::BUILDER_PAGE . ' builder_page' ), self::problems( $draft ), 'a page the tab does not offer' );
-		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ KitEditor::SETTINGS ] ?? null, 'the rest saved, with the page the kit has: none (D-385)' );
-		self::assertSame( 44, $draft->refused[ KitEditor::SETTINGS ]['builder_page'] ?? null, 'shown as chosen' );
+		self::assertSame( array( 'settings ' . Codes::BUILDER_PAGE . ' builder_page' ), self::problems( $draft ), 'a page the tab does not offer' );
+		self::assertSame( array( 'schema_version' => 1, 'start_button' => true ), $draft->documents[ Codes::SETTINGS ] ?? null, 'the rest saved, with the page the kit has: none (D-385)' );
+		self::assertSame( 44, $draft->refused[ Codes::SETTINGS ]['builder_page'] ?? null, 'shown as chosen' );
 
 		// Settings refused for another field too: each is named at its own field, and the page is checked as well.
 		$sent['settings']['width_guide'] = array( 'rows' => array( array( 'shoe' => 'EU 40', 'from' => '21' ) ) );
 		$draft                         = $this->editor->draft( $sent, self::stored(), '.', array( 42, 43 ) );
-		self::assertSame( array( 'settings ' . KitEditor::GUIDE_WIDTH . ' width_guide.rows[0].from', 'settings ' . KitEditor::BUILDER_PAGE . ' builder_page' ), self::problems( $draft ) );
+		self::assertSame( array( 'settings ' . Codes::GUIDE_WIDTH . ' width_guide.rows[0].from', 'settings ' . Codes::BUILDER_PAGE . ' builder_page' ), self::problems( $draft ) );
 		unset( $sent['settings']['width_guide'] );
 
 		$sent['settings']['builder_page'] = 'https://elsewhere.example/';
@@ -803,13 +805,13 @@ final class KitEditorTest extends TestCase {
 
 		unset( $sent['settings']['builder_page'] );
 		$stored                     = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array(
+		$stored[ Codes::SETTINGS ] = array(
 			'schema_version' => 1,
 			'builder_page'   => 43,
 		);
 		$draft                      = $this->editor->draft( $sent, $stored, '.', array() );
 		self::assertSame( array(), $draft->problems );
-		self::assertSame( 43, $draft->documents[ KitEditor::SETTINGS ]['builder_page'] ?? null, 'a form with no Builder page keeps the kit\'s' );
+		self::assertSame( 43, $draft->documents[ Codes::SETTINGS ]['builder_page'] ?? null, 'a form with no Builder page keeps the kit\'s' );
 	}
 
 	// #114: the width guide's section. A box to show the guide, a box for the plugin's rows, and the shop's own rows,
@@ -836,14 +838,14 @@ final class KitEditorTest extends TestCase {
 					array( 'shoe' => 'EU 41 and up', 'from' => '8.25' ),
 				),
 			),
-			$draft->documents[ KitEditor::SETTINGS ]['width_guide'] ?? null
+			$draft->documents[ Codes::SETTINGS ]['width_guide'] ?? null
 		);
 
 		// The plugin's rows ticked: whatever the rows hold, none is stored, and the guide shows the plugin's.
 		$sent['settings']['width_guide']['plugins'] = '1';
 		unset( $sent['settings']['width_guide']['shown'] );
 		$draft = $this->editor->draft( $sent, self::stored(), ',' );
-		self::assertSame( array( 'shown' => false ), $draft->documents[ KitEditor::SETTINGS ]['width_guide'] ?? null, 'hidden, with the plugin\'s rows' );
+		self::assertSame( array( 'shown' => false ), $draft->documents[ Codes::SETTINGS ]['width_guide'] ?? null, 'hidden, with the plugin\'s rows' );
 
 		// No rows typed is the plugin's rows too.
 		$sent['settings']['width_guide'] = array(
@@ -851,11 +853,11 @@ final class KitEditorTest extends TestCase {
 			'rows'  => array( array( 'shoe' => ' ', 'from' => '', 'to' => '' ) ),
 		);
 		$draft = $this->editor->draft( $sent, self::stored() );
-		self::assertSame( array( 'shown' => true ), $draft->documents[ KitEditor::SETTINGS ]['width_guide'] ?? null );
+		self::assertSame( array( 'shown' => true ), $draft->documents[ Codes::SETTINGS ]['width_guide'] ?? null );
 
 		// Settings that send no guide store none, and the kit shows the plugin's rows.
 		$sent['settings'] = array( 'start_button' => '1' );
-		self::assertArrayNotHasKey( 'width_guide', $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ] );
+		self::assertArrayNotHasKey( 'width_guide', $this->editor->draft( $sent, self::stored() )->documents[ Codes::SETTINGS ] );
 	}
 
 	// #114: what is wrong with a row is named at its field, and the settings are not saved.
@@ -864,8 +866,8 @@ final class KitEditorTest extends TestCase {
 			'a width with no shoe size'      => array( array( 'shoe' => '', 'from' => '8', 'to' => '' ), 'settings document_field_missing width_guide.rows[1].shoe' ),
 			'a shoe size with no width'      => array( array( 'shoe' => 'EU 40', 'from' => '', 'to' => '8.5' ), 'settings document_field_missing width_guide.rows[1].from' ),
 			'a width that is no number'      => array( array( 'shoe' => 'EU 40', 'from' => 'eight', 'to' => '' ), 'settings document_bad_measure width_guide.rows[1].from' ),
-			'a width no deck has'            => array( array( 'shoe' => 'EU 40', 'from' => '8', 'to' => '21' ), 'settings ' . KitEditor::GUIDE_WIDTH . ' width_guide.rows[1].to' ),
-			'a shoe size the guide has'      => array( array( 'shoe' => 'EU 38', 'from' => '8', 'to' => '' ), 'settings ' . KitEditor::GUIDE_SHOE_TWICE . ' width_guide.rows[1].shoe' ),
+			'a width no deck has'            => array( array( 'shoe' => 'EU 40', 'from' => '8', 'to' => '21' ), 'settings ' . Codes::GUIDE_WIDTH . ' width_guide.rows[1].to' ),
+			'a shoe size the guide has'      => array( array( 'shoe' => 'EU 38', 'from' => '8', 'to' => '' ), 'settings ' . Codes::GUIDE_SHOE_TWICE . ' width_guide.rows[1].shoe' ),
 			'a widest under the narrowest'   => array( array( 'shoe' => 'EU 40', 'from' => '8.5', 'to' => '8' ), 'settings rules_out_of_order width_guide.rows[1].to' ),
 		) as $case => [ $row, $expected ] ) {
 			$sent           = self::sent();
@@ -877,7 +879,7 @@ final class KitEditorTest extends TestCase {
 			);
 			$draft          = $this->editor->draft( $sent, self::stored() );
 			self::assertSame( array( $expected ), self::problems( $draft ), $case );
-			self::assertSame( array( 'schema_version' => 1, 'start_button' => false ), $draft->documents[ KitEditor::SETTINGS ] ?? null, $case . ': the rest saved, with no guide, as the kit has (D-385)' );
+			self::assertSame( array( 'schema_version' => 1, 'start_button' => false ), $draft->documents[ Codes::SETTINGS ] ?? null, $case . ': the rest saved, with no guide, as the kit has (D-385)' );
 		}
 	}
 
@@ -902,31 +904,31 @@ final class KitEditorTest extends TestCase {
 					array( 'style' => 'bowl', 'from' => '56' ),
 				),
 			),
-			$draft->documents[ KitEditor::SETTINGS ]['wheel_guide'] ?? null
+			$draft->documents[ Codes::SETTINGS ]['wheel_guide'] ?? null
 		);
 
 		// Nothing typed is the plugin's sizes for every style.
 		$sent['settings']['wheel_guide'] = array( 'street' => array( 'from' => '', 'to' => '' ) );
-		self::assertSame( array(), $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ]['wheel_guide'] ?? null );
+		self::assertSame( array(), $this->editor->draft( $sent, self::stored() )->documents[ Codes::SETTINGS ]['wheel_guide'] ?? null );
 
 		// A style the question does not ask is not read, and settings that send no guide store none.
 		$sent['settings']['wheel_guide'] = array( 'vert' => array( 'from' => '60' ) );
-		self::assertSame( array(), $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ]['wheel_guide'] ?? null );
+		self::assertSame( array(), $this->editor->draft( $sent, self::stored() )->documents[ Codes::SETTINGS ]['wheel_guide'] ?? null );
 		$sent['settings'] = array( 'start_button' => '1' );
-		self::assertArrayNotHasKey( 'wheel_guide', $this->editor->draft( $sent, self::stored() )->documents[ KitEditor::SETTINGS ] );
+		self::assertArrayNotHasKey( 'wheel_guide', $this->editor->draft( $sent, self::stored() )->documents[ Codes::SETTINGS ] );
 	}
 
 	// #134: what is wrong with a style's sizes is named at that style's field, whatever row it is stored in, and the
 	// guide alone is refused (D-385): it keeps what the kit has, and the rest is saved.
 	public function test_a_wheel_guide_size_that_is_wrong_is_named_at_its_style_and_refused_alone(): void {
 		$stored                        = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array(
+		$stored[ Codes::SETTINGS ] = array(
 			'schema_version' => 1,
 			'wheel_guide'    => array( 'rows' => array( array( 'style' => 'park', 'from' => '54' ) ) ),
 		);
 		foreach ( array(
-			'a size no wheel has'          => array( array( 'from' => '52', 'to' => '95' ), 'settings ' . KitEditor::WHEEL_SIZE . ' wheel_guide.cruising.to' ),
-			'a size under 40 mm'           => array( array( 'from' => '39' ), 'settings ' . KitEditor::WHEEL_SIZE . ' wheel_guide.cruising.from' ),
+			'a size no wheel has'          => array( array( 'from' => '52', 'to' => '95' ), 'settings ' . Codes::WHEEL_SIZE . ' wheel_guide.cruising.to' ),
+			'a size under 40 mm'           => array( array( 'from' => '39' ), 'settings ' . Codes::WHEEL_SIZE . ' wheel_guide.cruising.from' ),
 			'a size that is no number'     => array( array( 'from' => 'big' ), 'settings document_bad_measure wheel_guide.cruising.from' ),
 			'a largest with no smallest'   => array( array( 'to' => '60' ), 'settings document_field_missing wheel_guide.cruising.from' ),
 			'a largest under the smallest' => array( array( 'from' => '60', 'to' => '58' ), 'settings rules_out_of_order wheel_guide.cruising.to' ),
@@ -947,10 +949,10 @@ final class KitEditorTest extends TestCase {
 					'start_button'   => true,
 					'wheel_guide'    => array( 'rows' => array( array( 'style' => 'park', 'from' => '54' ) ) ),
 				),
-				$draft->documents[ KitEditor::SETTINGS ] ?? null,
+				$draft->documents[ Codes::SETTINGS ] ?? null,
 				$case . ': the rest saved, with the guide the kit has'
 			);
-			self::assertSame( 'cruising', $draft->refused[ KitEditor::SETTINGS ]['wheel_guide']['rows'][1]['style'] ?? null, $case . ': shown as typed' );
+			self::assertSame( 'cruising', $draft->refused[ Codes::SETTINGS ]['wheel_guide']['rows'][1]['style'] ?? null, $case . ': shown as typed' );
 		}
 	}
 
@@ -976,32 +978,32 @@ final class KitEditorTest extends TestCase {
 			);
 			$draft            = $this->editor->draft( $sent, self::stored() );
 			self::assertSame( array(), $draft->problems, (string) $typed );
-			self::assertSame( array( 'schema_version' => 1, 'start_button' => true, 'lead_days' => $kept ), $draft->documents[ KitEditor::SETTINGS ], (string) $typed );
+			self::assertSame( array( 'schema_version' => 1, 'start_button' => true, 'lead_days' => $kept ), $draft->documents[ Codes::SETTINGS ], (string) $typed );
 		}
 
 		$stored                        = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array(
+		$stored[ Codes::SETTINGS ] = array(
 			'schema_version' => 1,
 			'lead_days'      => '3',
 		);
 		$sent['settings']              = array( 'lead_days' => ' ' );
-		self::assertArrayNotHasKey( 'lead_days', $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ], 'left empty, none' );
+		self::assertArrayNotHasKey( 'lead_days', $this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ], 'left empty, none' );
 		$sent['settings'] = array( 'start_button' => '1' );
-		self::assertSame( '3', $this->editor->draft( $sent, $stored )->documents[ KitEditor::SETTINGS ]['lead_days'] ?? null, 'a form with no assembly time keeps the kit\'s' );
+		self::assertSame( '3', $this->editor->draft( $sent, $stored )->documents[ Codes::SETTINGS ]['lead_days'] ?? null, 'a form with no assembly time keeps the kit\'s' );
 
 		foreach ( array(
-			'61'       => KitEditor::LEAD_DAYS_RANGE,
-			'2-90'     => KitEditor::LEAD_DAYS_RANGE,
-			'two days' => KitEditor::LEAD_DAYS_FORM,
-			'2.5'      => KitEditor::LEAD_DAYS_FORM,
-			'2 to 4'   => KitEditor::LEAD_DAYS_FORM,
-			'4-2'      => KitEditor::LEAD_DAYS_FORM,
+			'61'       => Codes::LEAD_DAYS_RANGE,
+			'2-90'     => Codes::LEAD_DAYS_RANGE,
+			'two days' => Codes::LEAD_DAYS_FORM,
+			'2.5'      => Codes::LEAD_DAYS_FORM,
+			'2 to 4'   => Codes::LEAD_DAYS_FORM,
+			'4-2'      => Codes::LEAD_DAYS_FORM,
 		) as $typed => $code ) {
 			$sent['settings'] = array( 'lead_days' => (string) $typed );
 			$draft            = $this->editor->draft( $sent, $stored );
 			self::assertSame( array( 'settings ' . $code . ' lead_days' ), self::problems( $draft ), (string) $typed );
-			self::assertSame( array( 'schema_version' => 1, 'start_button' => false, 'lead_days' => '3' ), $draft->documents[ KitEditor::SETTINGS ] ?? null, (string) $typed . ': the rest saved, with the time the kit has (D-385)' );
-			self::assertSame( (string) $typed, $draft->refused[ KitEditor::SETTINGS ]['lead_days'] ?? null, 'shown as typed' );
+			self::assertSame( array( 'schema_version' => 1, 'start_button' => false, 'lead_days' => '3' ), $draft->documents[ Codes::SETTINGS ] ?? null, (string) $typed . ': the rest saved, with the time the kit has (D-385)' );
+			self::assertSame( (string) $typed, $draft->refused[ Codes::SETTINGS ]['lead_days'] ?? null, 'shown as typed' );
 		}
 	}
 
@@ -1026,7 +1028,7 @@ final class KitEditorTest extends TestCase {
 	// others are saved as sent, and the wrong one keeps what the kit has.
 	public function test_a_settings_field_that_is_wrong_is_refused_alone_and_the_rest_is_saved(): void {
 		$stored                        = self::stored();
-		$stored[ KitEditor::SETTINGS ] = array(
+		$stored[ Codes::SETTINGS ] = array(
 			'schema_version' => 1,
 			'start_button'   => true,
 			'width_guide'    => array( 'shown' => false ),
@@ -1044,7 +1046,7 @@ final class KitEditorTest extends TestCase {
 			'lead_days'    => '61',
 		);
 		$draft            = $this->editor->draft( $sent, $stored, '.', array( 42, 43 ) );
-		self::assertSame( array( 'settings ' . KitEditor::LEAD_DAYS_RANGE . ' lead_days' ), self::problems( $draft ) );
+		self::assertSame( array( 'settings ' . Codes::LEAD_DAYS_RANGE . ' lead_days' ), self::problems( $draft ) );
 		self::assertSame(
 			array(
 				'schema_version' => 1,
@@ -1056,10 +1058,10 @@ final class KitEditorTest extends TestCase {
 				'builder_page'   => 42,
 				'lead_days'      => '3',
 			),
-			$draft->documents[ KitEditor::SETTINGS ] ?? null,
+			$draft->documents[ Codes::SETTINGS ] ?? null,
 			'the button, the guide and the page saved; the time the kit had kept'
 		);
-		self::assertSame( '61', $draft->refused[ KitEditor::SETTINGS ]['lead_days'] ?? null, 'shown as typed' );
+		self::assertSame( '61', $draft->refused[ Codes::SETTINGS ]['lead_days'] ?? null, 'shown as typed' );
 
 		// Three wrong: each named, and each keeps what the kit has.
 		$sent['settings']['width_guide']['rows'][0]['from'] = '21';
@@ -1067,9 +1069,9 @@ final class KitEditorTest extends TestCase {
 		$draft = $this->editor->draft( $sent, $stored, '.', array( 42, 43 ) );
 		self::assertSame(
 			array(
-				'settings ' . KitEditor::GUIDE_WIDTH . ' width_guide.rows[0].from',
-				'settings ' . KitEditor::LEAD_DAYS_RANGE . ' lead_days',
-				'settings ' . KitEditor::BUILDER_PAGE . ' builder_page',
+				'settings ' . Codes::GUIDE_WIDTH . ' width_guide.rows[0].from',
+				'settings ' . Codes::LEAD_DAYS_RANGE . ' lead_days',
+				'settings ' . Codes::BUILDER_PAGE . ' builder_page',
 			),
 			self::problems( $draft )
 		);
@@ -1081,15 +1083,15 @@ final class KitEditorTest extends TestCase {
 				'builder_page'   => 43,
 				'lead_days'      => '3',
 			),
-			$draft->documents[ KitEditor::SETTINGS ] ?? null
+			$draft->documents[ Codes::SETTINGS ] ?? null
 		);
 
 		// What the kit has for the field no longer reads either: nothing of the settings is saved, and the field is named once.
-		$stored[ KitEditor::SETTINGS ]['lead_days'] = '99';
+		$stored[ Codes::SETTINGS ]['lead_days'] = '99';
 		$sent['settings']                           = array( 'lead_days' => '61' );
 		$draft                                      = $this->editor->draft( $sent, $stored, '.', array( 42, 43 ) );
-		self::assertSame( array( 'settings ' . KitEditor::LEAD_DAYS_RANGE . ' lead_days' ), self::problems( $draft ), 'named once' );
-		self::assertArrayNotHasKey( KitEditor::SETTINGS, $draft->documents );
+		self::assertSame( array( 'settings ' . Codes::LEAD_DAYS_RANGE . ' lead_days' ), self::problems( $draft ), 'named once' );
+		self::assertArrayNotHasKey( Codes::SETTINGS, $draft->documents );
 	}
 
 	public function test_assembly_takes_a_fee_as_the_shop_writes_money_and_each_thing_wrong_is_named(): void {
@@ -1284,7 +1286,7 @@ final class KitEditorTest extends TestCase {
 		for ( $n = 0; $n < 7; $n++ ) {
 			$sent['presets'][] = self::preset( array(), 'Preset ' . $n );
 		}
-		self::assertSame( array( 'presets document_out_of_range presets' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'six at most' );
+		self::assertSame( array( 'presets ' . Codes::PRESETS_COUNT . ' presets' ), self::problems( $this->editor->draft( $sent, $stored ) ), 'six at most' );
 	}
 
 	public function test_a_preset_with_a_part_that_is_sold_out_is_saved_since_stock_comes_and_goes(): void {
@@ -1406,14 +1408,14 @@ final class KitEditorTest extends TestCase {
 		self::assertSame(
 			array(
 				array(
-					'code'  => KitEditor::SET_SIZE,
+					'code'  => Codes::SET_SIZE,
 					'slot'  => 'wheels',
 					'count' => 2,
 				),
 			),
 			$draft->notes
 		);
-		self::assertSame( 'set_size_missing', KitEditor::SET_SIZE );
+		self::assertSame( 'set_size_missing', Codes::SET_SIZE );
 	}
 
 	public function test_no_part_is_counted_while_the_slots_are_refused_and_a_new_kit_has_none_stored(): void {
@@ -1437,13 +1439,6 @@ final class KitEditorTest extends TestCase {
 		self::assertSame( array( 'presets document_schema ' ), self::problems( $this->editor->draft( self::sent(), self::stored() ) ) );
 	}
 
-	public function test_the_draft_says_whether_a_document_was_refused(): void {
-		$sent                    = self::sent();
-		$sent['assembly']['fee'] = 'free';
-		$draft                   = $this->editor->draft( $sent, self::stored() );
-		self::assertTrue( $draft->refuses( self::ASSEMBLY ) );
-		self::assertFalse( $draft->refuses( self::SLOTS ) );
-	}
 
 	public function test_every_part_a_preset_names_wrongly_is_said_and_a_sold_out_one_hides_no_misfit(): void {
 		// The deck is sold out, which is let through, and too narrow for the trucks, which is not.

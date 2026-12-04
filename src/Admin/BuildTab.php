@@ -11,25 +11,31 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\CardTitles;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Guides;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\HeldDocuments;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\KeptRefusal;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PostedTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Refusals;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Save;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Slots;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 use WC_Product;
 use WP_Post;
 
@@ -99,65 +105,6 @@ final class BuildTab {
 	private const STYLE = 'cbuild-build-tab';
 
 	/**
-	 * The tab's styles, on a handle of the plugin's own beside WooCommerce's admin style sheet. WooCommerce floats a field's label into a column
-	 * 150 pixels wide, which these labels do not fit, least of all at phone width or in translation, so each label
-	 * stands above its field. Then a row's outline, a slot's card with its 24 pixel moves, a group's heading 34 pixels
-	 * high, and the list of what was not saved.
-	 */
-	private const STYLES = '.cbuild-kit .cbuild-kit-group{margin:0 12px 12px;padding:0 0 8px;border:1px solid #c3c4c7}'
-		. '.cbuild-kit .cbuild-kit-group>legend:not(.screen-reader-text){float:none;width:auto;margin:0;margin-inline-start:8px;padding:0 4px;font-weight:600}'
-		. '.cbuild-kit h3{margin:0;padding:12px}'
-		. '.cbuild-kit p.form-field{margin:0;padding:6px 12px!important}'
-		. '.cbuild-kit p.form-field label{float:none;display:block;width:auto;margin:0 0 4px}'
-		. '.cbuild-kit p.form-field input.checkbox{float:none;margin:0;margin-inline-end:6px}'
-		. '.cbuild-kit p.form-field input.checkbox+label{display:inline}'
-		. '.cbuild-kit p.form-field .short,.cbuild-kit p.form-field .select2-container{float:none;max-width:30em;box-sizing:border-box}'
-		// The full width is for every field but a list that takes one option. Select2 sets its box's width inline.
-		. '.cbuild-kit p.form-field .short:not(select:not([multiple])),.cbuild-kit p.form-field .select2-container{width:100%!important}'
-		// A list cannot wrap its option: one is as wide as its longest option, 30em at the least, up to the field's
-		// width, so no option is cut short where there is room (the walkthrough of M12, finding 9; D-387). Its
-		// selector outranks WooCommerce's widths for the panel's fields, 0,4,1 at most, without a forced priority.
-		. '.cbuild-kit p.form-field select.short:not([multiple]){width:auto;min-width:min(30em,100%);max-width:100%}'
-		// WooCommerce floats every list in a fieldset of the panel (`.options_group fieldset ul`), and with it the list a
-		// search for several holds, which then spilled out of its box over the next field (#200).
-		. '.cbuild-kit p.form-field .select2-selection__rendered{float:none}'
-		. '.cbuild-kit p.form-field .description{display:block;clear:both;margin:4px 0 0}'
-		// A slot is a card as DataForm draws one, closed to one line: the handle and its two arrows, 24 pixel targets
-		// (WCAG 2.5.8), at the heading's start, and the heading itself the fold's summary, its label and how many a build
-		// takes, with DataForm's chevron at its end (the admin styling research's Should 5, D-1065).
-		. '.cbuild-kit .options_group fieldset.cbuild-kit-slot{position:relative;margin:0 12px 8px;padding:0;border:1px solid #dbdbdb;border-radius:8px;min-inline-size:0}'
-		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-moves{position:absolute;inset-block-start:0;inset-inline-start:0;z-index:1;display:flex;gap:4px;align-items:center;block-size:48px;margin:0;padding:0 8px}'
-		. '.cbuild-kit-handle{cursor:move;inline-size:24px;block-size:24px;font-size:20px;line-height:24px;text-align:center;color:#757575}'
-		. '.cbuild-kit-move{display:inline-flex;align-items:center;justify-content:center;inline-size:24px;block-size:24px;margin:0;padding:0;border:0;border-radius:2px;background:none;color:var(--wp-admin-theme-color,#3858e9);cursor:pointer}'
-		. '.cbuild-kit-move:hover:not(:disabled){background:#f0f0f0}'
-		. '.cbuild-kit-move:focus-visible{outline:2px solid var(--wp-admin-theme-color,#3858e9);outline-offset:0}'
-		. '.cbuild-kit-move:disabled{color:#949494;cursor:default}'
-		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold>summary{display:flex;align-items:center;gap:8px;min-block-size:48px;box-sizing:border-box;padding:12px 16px;list-style:none}'
-		. '.cbuild-kit .cbuild-kit-row>.cbuild-kit-fold>summary{padding-inline-start:104px}'
-		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold>summary::-webkit-details-marker{display:none}'
-		. '.cbuild-kit-slot__name{flex:1 1 auto;min-inline-size:0}'
-		. '.cbuild-kit-slot__count{font-weight:400;color:#757575;white-space:nowrap}'
-		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold>summary::after{content:"";flex:none;inline-size:8px;block-size:8px;margin-inline:4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}'
-		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold[open]>summary::after{transform:translateY(2px) rotate(-135deg)}'
-		. '.cbuild-kit .cbuild-kit-slot>.cbuild-kit-fold[open]>summary{border-block-end:1px solid #dbdbdb}'
-		// A phone drags nothing with jQuery UI, which hears no touch, so the handle goes and the label has its room.
-		. '@media (max-width:782px){.cbuild-kit .cbuild-kit-slot .cbuild-kit-handle{display:none}.cbuild-kit .cbuild-kit-row>.cbuild-kit-fold>summary{padding-inline-start:76px}}'
-		. '.cbuild-kit-problems{margin:0 12px 12px;padding:8px 12px;border-inline-start:4px solid #d63638;background:#fcf0f1}'
-		// A field not saved is marked where it is, in WordPress's error red and twice as thick, so it is seen apart from
-		// the fields that saved by its border's weight as well as its colour (WCAG 1.4.1, 3.3.1; D-386). Focus keeps
-		// WordPress's own ring.
-		. '.cbuild-kit [aria-invalid="true"]:not(:focus){border-color:#d63638;box-shadow:0 0 0 1px #d63638}'
-		. '.cbuild-kit summary{padding:8px 12px;cursor:pointer;font-weight:600}'
-		// A section the admin kit shows in its card as drawn (D-609): the card's heading names it, and the card is its box.
-		. '.cbuild-kit .cbuild-form__drawn>.options_group{border:0;padding:0}'
-		. '.cbuild-kit .cbuild-form__drawn>.options_group>h3{display:none}';
-
-	/**
-	 * Fields that take more than one line.
-	 */
-	private const LINES = array( 'help', 'returns_notice' );
-
-	/**
 	 * The kit's documents as the tab shows them, by name, once sections() has read them.
 	 *
 	 * @var array<string, array<mixed>>
@@ -209,22 +156,18 @@ final class BuildTab {
 	 * @since 0.4.0
 	 */
 	public function styles(): void {
-		// A handle of the plugin's own with no file, not one another enqueues: WordPress prints what is added to it
-		// and asks for nothing (D-450).
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, self::STYLES );
-		wp_enqueue_style( self::STYLE );
+		InlineStyles::add( self::STYLE, array(), InlineStyles::BUILD_TAB );
 		// The script and the admin kit, on a kit's screen alone: any other product's tab holds no field (D-609). A
 		// product saved as a kit for the first time is shown again, as one.
 		global $post;
 		$product = $post instanceof WP_Post ? wc_get_product( $post->ID ) : null;
-		if ( ! $product instanceof WC_Product || ! $product->is_type( Options::PRODUCT_TYPE_KIT ) ) {
+		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) ) {
 			return;
 		}
 		// A preset's Photo opens the media library's modal, whose scripts come before this one (D-252).
 		wp_enqueue_media();
 		// A checkout that was never built has no script; the tab saves without it, and the zip is checked for it.
-		Assets::enqueue( 'build-tab', CBUILD_PATH, CBUILD_URL, self::SCRIPT_AFTER );
+		KitAssets::enqueue( 'build-tab', CBUILD_PATH, CBUILD_URL, self::SCRIPT_AFTER );
 	}
 
 	/**
@@ -260,7 +203,7 @@ final class BuildTab {
 			return;
 		}
 		$marker   = self::FIELD . '[' . self::END . ']';
-		$sections = $product_object->is_type( Options::PRODUCT_TYPE_KIT ) ? $this->sections( $product_object ) : array();
+		$sections = KitType::is( $product_object ) ? $this->sections( $product_object ) : array();
 		// The admin kit stands in front of the sections, which are its form with no script (D-609).
 		$mount = array() === $sections ? array( '', '' ) : array( Mount::open( $this->form( $product_object->get_id() ) ), Mount::close() );
 		include CBUILD_PATH . 'templates/admin/build-tab.php';
@@ -275,13 +218,10 @@ final class BuildTab {
 	 */
 	public function save( mixed $product ): void {
 		// Any code can fire the hook, so the capability is checked here as well as by WooCommerce.
-		if ( ! $product instanceof WC_Product || ! $product->is_type( Options::PRODUCT_TYPE_KIT ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) || ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce checks woocommerce_meta_nonce before it fires this hook (includes/admin/class-wc-admin-meta-boxes.php:228).
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised in clean().
-		$sent = isset( $_POST[ self::FIELD ] ) && is_array( $_POST[ self::FIELD ] ) ? self::clean( wp_unslash( $_POST[ self::FIELD ] ) ) : null;
-		// phpcs:enable
+		$sent = PostedTab::read();
 		if ( null === $sent ) {
 			return;
 		}
@@ -295,22 +235,20 @@ final class BuildTab {
 	 * @return list<array{id: string, title: string, intro: string, refused: bool, problems: list<array{error: string, field: string, text: string}>, groups: list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>, add: string}>
 	 */
 	private function sections( WC_Product $product ): array {
-		$stored = StoredKit::named( $product );
-		$kept   = get_transient( Save::transient( $product->get_id() ) );
-		delete_transient( Save::transient( $product->get_id() ) );
-		$refused             = is_array( $kept ) && is_array( $kept['refused'] ?? null ) ? $kept['refused'] : array();
-		[ $listed, $errors ] = $this->listed( is_array( $kept ) && is_array( $kept['problems'] ?? null ) ? $kept['problems'] : array() );
+		$stored                 = HeldDocuments::of( $product );
+		[ $refused, $problems ] = KeptRefusal::take( $product->get_id() );
+		[ $listed, $errors ]    = $this->listed( $problems );
 
 		// A kit never saved as one, with no slots stored, is new: its 3D view starts ticked (D-476). Every kit a shop sells
 		// has its slots stored, so one saved before 1.4.0 keeps the 3D view off, settings row or none.
-		$unsaved = ! isset( $stored[ KitEditor::SLOTS ] );
+		$unsaved = ! isset( $stored[ Codes::SLOTS ] );
 		$shown   = array();
 		foreach ( array_keys( Options::kitDocumentNames() ) as $name ) {
 			$typed          = $refused[ $name ] ?? null;
-			$shown[ $name ] = is_array( $typed ) ? $typed : ( $stored[ $name ] ?? $this->fresh( $name, $unsaved ) );
+			$shown[ $name ] = is_array( $typed ) ? $typed : ( $stored[ $name ] ?? Fresh::document( $name, $unsaved, $this->settings->terms()->assembly ) );
 		}
 		$this->shown = $shown;
-		$known       = array_column( Cards::rows( $stored[ KitEditor::SLOTS ] ?? null, 'slots' ), 'key' );
+		$known       = array_column( Cards::rows( $stored[ Codes::SLOTS ] ?? null, 'slots' ), 'key' );
 
 		$sections = array();
 		foreach ( $this->groups( $shown, $known, $product->get_id(), new Fields( $errors ) ) as $name => $section ) {
@@ -320,10 +258,10 @@ final class BuildTab {
 			$own      = Cards::GUIDE === $name || Cards::WHEELS === $name;
 			$problems = $own ? array() : ( $listed[ $name ] ?? array() );
 			$typed    = isset( $refused[ $name ] );
-			if ( KitEditor::LAYOUT === $name || $own || KitEditor::ASSEMBLY === $name ) {
-				$own      = array_values( array_filter( $listed[ KitEditor::SETTINGS ] ?? array(), static fn( array $problem ): bool => Cards::home( $problem['field'] ) === $name ) );
+			if ( Codes::LAYOUT === $name || $own || Codes::ASSEMBLY === $name ) {
+				$own      = array_values( array_filter( $listed[ Codes::SETTINGS ] ?? array(), static fn( array $problem ): bool => Cards::home( $problem['field'] ) === $name ) );
 				$problems = array( ...$problems, ...$own );
-				$typed    = $typed || ( isset( $refused[ KitEditor::SETTINGS ] ) && array() !== $own );
+				$typed    = $typed || ( isset( $refused[ Codes::SETTINGS ] ) && array() !== $own );
 			}
 			$sections[] = array(
 				'id'       => Cards::IDS . '-' . $name,
@@ -378,48 +316,47 @@ final class BuildTab {
 	 * @return array<string, array{string, string, list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>, hidden?: bool, remove?: string}>}>
 	 */
 	private function groups( array $shown, array $known, int $kit, Fields $fields ): array {
-		$settings = $shown[ KitEditor::SETTINGS ];
-		$guides   = new Guides( $fields );
+		$settings = $shown[ Codes::SETTINGS ];
 		return array(
-			KitEditor::SLOTS    => array(
-				__( 'Slots', 'creative-skateboard-builder' ),
+			Codes::SLOTS    => array(
+				CardTitles::of( Codes::SLOTS ),
 				__( 'The parts a build is made of, in the order the builder asks for them. The deck comes first, since every other part is checked against it. What may fill a slot: a product in every category and brand named here that also has each attribute value named, and any product named itself. A slot\'s key is made when it is first saved and does not change, since builds and orders store it.', 'creative-skateboard-builder' ),
-				( new Slots( $fields ) )->groups( $shown[ KitEditor::SLOTS ], $known, Presets::naming( $shown[ KitEditor::PRESETS ] ), self::questions( $settings ) ),
+				( new Slots( $fields ) )->groups( $shown[ Codes::SLOTS ], $known, Presets::naming( $shown[ Codes::PRESETS ] ), self::questions( $settings ) ),
 			),
-			KitEditor::RULES    => array(
-				__( 'Rules', 'creative-skateboard-builder' ),
+			Codes::RULES    => array(
+				CardTitles::of( Codes::RULES ),
 				__( 'What the builder checks before it offers a part. A rule that is off checks nothing. A measurement takes a decimal or a fraction: 0.25 or 1/4.', 'creative-skateboard-builder' ),
-				( new Rules( $fields ) )->groups( $shown[ KitEditor::RULES ] ),
+				( new Rules( $fields ) )->groups( $shown[ Codes::RULES ] ),
 			),
-			KitEditor::PRESETS  => array(
-				__( 'Presets', 'creative-skateboard-builder' ),
+			Codes::PRESETS  => array(
+				CardTitles::of( Codes::PRESETS ),
 				__( 'Up to six builds a shopper can start from. Each is saved only when its parts are ones its slots take and the rules let them go together. Leave a preset\'s name and parts empty to have none.', 'creative-skateboard-builder' ),
-				( new Presets( $fields ) )->groups( $shown[ KitEditor::PRESETS ], $shown[ KitEditor::SLOTS ], $shown[ KitEditor::LAYOUT ] ),
+				( new Presets( $fields ) )->groups( $shown[ Codes::PRESETS ], $shown[ Codes::SLOTS ], $shown[ Codes::LAYOUT ] ),
 			),
-			KitEditor::ASSEMBLY => array(
-				__( 'Assembly', 'creative-skateboard-builder' ),
+			Codes::ASSEMBLY => array(
+				CardTitles::of( Codes::ASSEMBLY ),
 				__( 'What the shop charges to put a build together, and what the shopper is told of it.', 'creative-skateboard-builder' ),
-				( new Assembly( $fields ) )->groups( $shown[ KitEditor::ASSEMBLY ], $settings ),
+				( new Assembly( $fields ) )->groups( $shown[ Codes::ASSEMBLY ], $settings ),
 			),
-			KitEditor::PICTURE  => array(
-				__( 'Picture', 'creative-skateboard-builder' ),
+			Codes::PICTURE  => array(
+				CardTitles::of( Codes::PICTURE ),
 				__( 'How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ),
-				( new Picture( $fields ) )->groups( $shown[ KitEditor::PICTURE ], $shown[ KitEditor::SLOTS ] ),
+				( new Picture( $fields ) )->groups( $shown[ Codes::PICTURE ], $shown[ Codes::SLOTS ] ),
 			),
-			KitEditor::LAYOUT   => array(
-				__( 'Layout', 'creative-skateboard-builder' ),
+			Codes::LAYOUT   => array(
+				CardTitles::of( Codes::LAYOUT ),
 				__( 'How the builder is laid out on a desktop, which search its steps use, and where shoppers find it. A phone always shows the board above the step.', 'creative-skateboard-builder' ),
-				$this->layout( $fields )->groups( $shown[ KitEditor::LAYOUT ], $settings, $kit ),
+				$this->layout( $fields )->groups( $shown[ Codes::LAYOUT ], $settings, $kit ),
 			),
-			Cards::GUIDE        => array(
-				__( 'Width guide', 'creative-skateboard-builder' ),
+			Cards::GUIDE    => array(
+				WidthGuideCard::title(),
 				__( 'Under the deck step\'s question "What width do you ride?", "Not sure of your width?" opens a table of shoe sizes and the deck widths each rides.', 'creative-skateboard-builder' ),
-				$guides->width( $settings ),
+				( new WidthGuideCard( $fields ) )->groups( $settings ),
 			),
-			Cards::WHEELS       => array(
-				__( 'Wheel guide', 'creative-skateboard-builder' ),
-				__( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its ready builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
-				$guides->wheels( $settings ),
+			Cards::WHEELS   => array(
+				WheelGuideCard::title(),
+				__( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
+				( new WheelGuideCard( $fields ) )->groups( $settings ),
 			),
 		);
 	}
@@ -444,46 +381,23 @@ final class BuildTab {
 	 */
 	private function form( int $kit ): Form {
 		$shown    = $this->shown;
-		$settings = $shown[ KitEditor::SETTINGS ] ?? array();
+		$settings = $shown[ Codes::SETTINGS ] ?? array();
 		$cards    = array(
 			Slots::form(),
-			Rules::form( $shown[ KitEditor::RULES ] ?? array() ),
-			Presets::form( $shown[ KitEditor::PRESETS ] ?? null ),
-			Assembly::form( $shown[ KitEditor::ASSEMBLY ] ?? array(), $settings ),
-			Picture::form( $shown[ KitEditor::PICTURE ] ?? array(), $shown[ KitEditor::SLOTS ] ?? array() ),
-			$this->layout( new Fields() )->form( $shown[ KitEditor::LAYOUT ] ?? array(), $settings, $kit ),
-			Guides::widthForm( $settings ),
-			Guides::wheelsForm( $settings ),
+			Rules::form( $shown[ Codes::RULES ] ?? array() ),
+			Presets::form( $shown[ Codes::PRESETS ] ?? null ),
+			Assembly::form( $shown[ Codes::ASSEMBLY ] ?? array(), $settings ),
+			Picture::form( $shown[ Codes::PICTURE ] ?? array(), $shown[ Codes::SLOTS ] ?? array() ),
+			$this->layout( new Fields() )->form( $shown[ Codes::LAYOUT ] ?? array(), $settings, $kit ),
+			WidthGuideCard::form( $settings ),
+			WheelGuideCard::form( $settings ),
 		);
 		$form     = Form::of(
 			self::FORM,
 			array_merge( ...array_column( $cards, 'fields' ) ),
 			array_column( $cards, 'card' )
 		);
-		return $form->failed( Refusals::onForm( $form, $this->kept ) )->listedByHost();
-	}
-
-	/**
-	 * What a new kit's tab starts from: the seven parts of a complete, the rules as seeded, no presets, and assembly
-	 * as the shop's settings have it for a new kit, and from 1.4.0 the 3D view on where the kit is new (D-476).
-	 *
-	 * @param string $name    The document's name.
-	 * @param bool   $unsaved Whether the kit has none of its tab saved: no slots stored.
-	 * @return array<string, mixed>
-	 */
-	private function fresh( string $name, bool $unsaved = false ): array {
-		return match ( true ) {
-			KitEditor::RULES === $name    => RuleSettings::DEFAULTS,
-			KitEditor::ASSEMBLY === $name => $this->settings->terms()->assembly,
-			// On for new kits, Zach said on 26 Nov (D-476).
-			KitEditor::SETTINGS === $name && $unsaved => array(
-				'schema_version' => 1,
-				'view_3d'        => true,
-			),
-			in_array( $name, array( KitEditor::PICTURE, KitEditor::LAYOUT, KitEditor::SETTINGS ), true ) => array( 'schema_version' => 1 ),
-			KitEditor::SLOTS === $name    => Slots::fresh(),
-			default                       => array(),
-		};
+		return $form->failed( RefusalPlaces::onForm( $form, $this->kept ) )->listedByHost();
 	}
 
 	/**
@@ -500,26 +414,5 @@ final class BuildTab {
 			}
 		}
 		return $asked;
-	}
-
-	/**
-	 * What was sent, each value as plain text. A field that takes lines keeps them.
-	 *
-	 * @param mixed $value What was sent, unslashed.
-	 * @param bool  $lines Whether the value may hold more than one line.
-	 * @return ($value is array ? array<mixed> : string)
-	 */
-	private static function clean( mixed $value, bool $lines = false ): array|string {
-		if ( is_array( $value ) ) {
-			$cleaned = array();
-			foreach ( $value as $key => $inner ) {
-				$cleaned[ $key ] = self::clean( $inner, in_array( $key, self::LINES, true ) );
-			}
-			return $cleaned;
-		}
-		if ( ! is_string( $value ) ) {
-			return '';
-		}
-		return $lines ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
 	}
 }

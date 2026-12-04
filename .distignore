@@ -40,6 +40,7 @@ package-lock.json
 phpcs.xml
 phpstan.neon
 phpstan-domain.neon
+phpstan-dead-code-baseline.neon
 phpunit.xml.dist
 phpunit-domain.xml.dist
 phpunit-integration.xml.dist
@@ -56,7 +57,6 @@ tools
 tmp
 vendor
 *.zip
-assets/src
+assets
 CONTRIBUTING.md
 CODE_OF_CONDUCT.md
-SECURITY.md

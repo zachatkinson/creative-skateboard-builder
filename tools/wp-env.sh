@@ -34,7 +34,7 @@ case "${1:-}" in
 		here="$(pwd)"
 		for container in $(docker ps -q --filter label=com.docker.compose.service=wordpress 2>/dev/null); do
 			if docker inspect "$container" --format '{{range .Mounts}}{{println .Source}}{{end}}' | grep -x "$here" >/dev/null; then
-				published="$(docker port "$container" 80/tcp 2>/dev/null | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | head -n 1)"
+				published="$(docker port "$container" 80/tcp 2>/dev/null | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | sed -n 1p)"
 				if [ -n "$published" ] && [ "$published" != "$CBUILD_PORT" ] && [ "$published" != "$CBUILD_TESTS_PORT" ]; then
 					echo "This checkout's sites already run on :$published, not :$CBUILD_PORT and :$CBUILD_TESTS_PORT. Run it with the lane they were started in, or stop them first." >&2
 					exit 1
@@ -51,20 +51,28 @@ pin() {
 	if ! [ -f "$file" ] || ! grep -q "$1" "$file"; then
 		file="$config"
 	fi
-	sed -n "s#.*${1}\\([0-9][0-9.]*[0-9]\\)\\.zip.*#\\1#p" "$file" | head -n 1
+	sed -n "s#.*${1}\\([0-9][0-9.]*[0-9]\\)\\.zip.*#\\1#p" "$file" | sed -n 1p
 }
 
 # running <command…>: the version a WP-CLI command prints in the site, the last line that is one. Straight after a fresh
 # start the site can print none for a moment, so an empty answer is asked again, up to three times in all, waiting
-# CBUILD_WP_ENV_READ_WAIT seconds between (5; the self-test's 0) (D-1088).
+# CBUILD_WP_ENV_READ_WAIT seconds between (5; the self-test's 0) (D-1088). When the third answer is still empty, what the
+# last try printed, stderr included, goes to stderr, so "no version" comes with WP-CLI's reason (F6, D-1526).
 running() {
-	local tries=0 said=""
+	local tries=0 said="" out
+	out="$(mktemp)"
 	while [ "$tries" -lt 3 ]; do
-		said="$("${wp_env[@]}" run cli ${site[@]+"${site[@]}"} "$@" 2>/dev/null | tr -d '\r' | grep -E '^[0-9]+(\.[0-9]+)+$' | tail -n 1 || true)"
+		"${wp_env[@]}" run cli ${site[@]+"${site[@]}"} "$@" > "$out" 2>&1 || true
+		said="$(tr -d '\r' < "$out" | grep -E '^[0-9]+(\.[0-9]+)+$' | tail -n 1 || true)"
 		if [ -n "$said" ]; then break; fi
 		tries=$(( tries + 1 ))
 		if [ "$tries" -lt 3 ]; then sleep "${CBUILD_WP_ENV_READ_WAIT:-5}"; fi
 	done
+	if [ -z "$said" ]; then
+		echo "WP-CLI's last answer to '$*', with no version in it:" >&2
+		tr -d '\r' < "$out" | grep -v '^ℹ\|^✔' | tail -n 20 | sed 's/^/   /' >&2
+	fi
+	rm -f "$out"
 	echo "$said"
 }
 
@@ -88,7 +96,9 @@ versions() {
 }
 # Under CI, a start that fails on a download is tried again: wp-env fetches WordPress and the pinned plugins from
 # wordpress.org on each job's first start, and twenty jobs at once from GitHub's addresses meet its rate limit and
-# timeouts (#179, D-565). Three tries in all, 20 then 60 s apart. Any other failure, our own, fails at once.
+# timeouts (#179, D-565). Since the browser shards (D-1479) some forty jobs start a site at once, and each pulls its
+# images from Docker Hub, whose token and registry calls time out the same way ("TLS handshake timeout", run
+# 47176763975) or meet its pull limit. Three tries in all, 20 then 60 s apart. Any other failure, our own, fails at once.
 if [ "start" = "${1:-}" ] && [ -n "${CI:-}" ]; then
 	read -r -a waits <<< "${CBUILD_WP_ENV_WAITS:-20 60}"
 	log="$(mktemp)"
@@ -103,7 +113,7 @@ if [ "start" = "${1:-}" ] && [ -n "${CI:-}" ]; then
 			versions
 			exit $?
 		fi
-		if [ "$try" -ge 3 ] || ! grep -Eq 'RequestError|HTTPError: Response code (429|5[0-9][0-9])|ETIMEDOUT|ECONNRESET|EAI_AGAIN' "$log"; then
+		if [ "$try" -ge 3 ] || ! grep -Eq 'RequestError|HTTPError: Response code (429|5[0-9][0-9])|ETIMEDOUT|ECONNRESET|EAI_AGAIN|TLS handshake timeout|toomanyrequests|i/o timeout' "$log"; then
 			exit "$code"
 		fi
 		wait="${waits[$((try - 1))]:-60}"

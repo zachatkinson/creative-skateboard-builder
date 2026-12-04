@@ -10,14 +10,16 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use WP_Error;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use WC_Product;
+use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -161,7 +163,7 @@ final class LineHooks implements Hookable {
 		}
 		return new WP_Error(
 			$verdict->refusal->value ?? CartRefusal::BuildRefused->value,
-			implode( ' ', $this->refusals->sentences( self::kit( $item ), $verdict ) ),
+			ListWords::sentencesOf( $this->refusals->sentences( self::kit( $item ), $verdict ) ),
 			array(
 				'status'   => 400,
 				'problems' => Refusals::problems( $verdict ),
@@ -199,7 +201,7 @@ final class LineHooks implements Hookable {
 	 * @since 0.5.0
 	 */
 	public function check(): void {
-		$cart = WC()->cart->get_cart();
+		$cart = ShopCart::items();
 		$any  = false;
 		foreach ( $cart as $item ) {
 			$any = $any || '' !== self::key( $item );
@@ -209,7 +211,7 @@ final class LineHooks implements Hookable {
 		}
 		$tidied = ( $this->lines )()->tidy();
 		if ( $tidied->dropped > 0 ) {
-			wc_add_notice( esc_html( Words::refusal( CartRefusal::BuildIncomplete ) ), 'error' );
+			wc_add_notice( esc_html( RefusalWords::refusal( CartRefusal::BuildIncomplete ) ), 'error' );
 		}
 		foreach ( $tidied->refused as $key => $verdict ) {
 			$product = $cart[ $key ]['data'] ?? null;
@@ -225,7 +227,7 @@ final class LineHooks implements Hookable {
 	 * @param string $key The line's cart key.
 	 */
 	private static function ours( string $key ): bool {
-		return '' !== self::key( WC()->cart->get_cart_item( $key ) );
+		return '' !== self::key( ShopCart::item( $key ) );
 	}
 
 	/**

@@ -25,7 +25,7 @@ final class MigrationRegistry {
 	/**
 	 * The schema version `cbuild_db_version` holds once every migration below is done.
 	 */
-	public const VERSION = '8';
+	public const VERSION = '10';
 
 	/**
 	 * The migrations, oldest first.
@@ -42,6 +42,8 @@ final class MigrationRegistry {
 		RenditionsMigration::class,
 		PartsLooksMigration::class,
 		UnsizedRenditionsMigration::class,
+		SpecSourcesMigration::class,
+		UpkeepMigration::class,
 	);
 
 	/**
@@ -85,6 +87,8 @@ final class MigrationRegistry {
 	 * The keys, oldest first.
 	 *
 	 * @since 0.1.0
+	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.6.0 calls `keys()` by name, on
+	 *      a kit's slots.
 	 *
 	 * @return list<string>
 	 */

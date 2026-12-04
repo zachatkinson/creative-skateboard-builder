@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Install\Deactivator;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Schema;
 use CreativeBranding\SkateboardBuilder\Plugin;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Repository\MigrationRepository;
 use CreativeBranding\SkateboardBuilder\Scope;
@@ -63,7 +64,7 @@ final class ActivationTest extends IntegrationTestCase {
 		self::assertArrayHasKey( Options::DB_VERSION, wp_load_alloptions( true ), 'the version is autoloaded: read on every request' );
 		$states = get_option( Options::MIGRATIONS );
 		self::assertIsArray( $states );
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2' ), array_keys( $states ), 'in order' );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1' ), array_keys( $states ), 'in order' );
 		foreach ( $states as $key => $state ) {
 			self::assertSame( 'done', $state['status'], $key );
 			self::assertSame( 1, $state['attempts'], $key );
@@ -172,18 +173,74 @@ final class ActivationTest extends IntegrationTestCase {
 		update_option( Options::MIGRATIONS, $states, false );
 		$store = $this->service( MigrationStore::class );
 		as_enqueue_async_action( Options::JOB_MIGRATE, array(), Options::QUEUE_GROUP, true );
+		as_schedule_single_action( 1_800_003_601, ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP, true );
 		self::assertTrue( $store->acquireLock( 1_800_000_000, 300 ) );
 		self::assertCount( 1, self::pendingJobs( Options::JOB_MIGRATE ) );
+		self::assertCount( 1, self::pendingJobs( ImportExpiry::JOB ) );
+		self::assertNotFalse( has_action( ImportExpiry::JOB ), 'the plugin runs the clear (S9-4)' );
 
 		Deactivator::deactivate();
 
 		self::assertSame( array(), self::pendingJobs( Options::JOB_MIGRATE ), 'pending jobs cancelled' );
+		self::assertSame( array(), self::pendingJobs( ImportExpiry::JOB ), "a waiting import's clear too (S9-4)" );
 		self::assertNull( $this->service( MigrationRepository::class )->lockValue(), 'lock released' );
 		self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ), 'the version stays' );
 		self::assertSame( $states, get_option( Options::MIGRATIONS ), 'the states stay' );
 		foreach ( Tables::all() as $table ) {
 			self::assertTrue( self::tableExists( Tables::name( $table ) ), 'the tables stay' );
 		}
+	}
+
+	// The release audit's SEC-10 and UPD-2 (D-1768): only a file read queued a waiting import's expiry. A deactivation
+	// cancels it and 1.6.0 never queued one, so the sender's ID stayed until someone opened the Import screen.
+	public function test_an_import_waiting_through_a_deactivation_gets_its_expiry_again_on_activation(): void {
+		Activator::activate();
+		$read = time() - 60;
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\ImportStore::class )->save( array( 'status' => 'waiting', 'at' => $read, 'by' => 1 ) );
+		as_schedule_single_action( $read + 3601, ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP, true );
+		Deactivator::deactivate();
+		self::assertSame( array(), self::pendingJobs( ImportExpiry::JOB ) );
+
+		Activator::activate();
+
+		$jobs = self::pendingJobs( ImportExpiry::JOB );
+		self::assertCount( 1, $jobs, 'queued again' );
+		self::assertCount( 1, self::pendingJobs( \CreativeBranding\SkateboardBuilder\Port\PartsUpkeep::PURGE ), "the parts table's daily purge too (D-1773)" );
+		$action = \ActionScheduler::store()->fetch_action( (string) $jobs[0] );
+		self::assertSame( $read + 3601, $action->get_schedule()->get_date()?->getTimestamp(), 'at its hour and a second' );
+		Activator::activate();
+		self::assertCount( 1, self::pendingJobs( ImportExpiry::JOB ), 'once' );
+		self::assertCount( 1, self::pendingJobs( \CreativeBranding\SkateboardBuilder\Port\PartsUpkeep::PURGE ), 'the purge once' );
+		Deactivator::deactivate();
+		self::assertSame( array(), self::pendingJobs( \CreativeBranding\SkateboardBuilder\Port\PartsUpkeep::PURGE ), 'deactivation cancels the purge' );
+	}
+
+	public function test_the_update_queues_the_expiry_of_an_import_1_6_0_left_waiting_at_once_when_its_hour_has_passed(): void {
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\ImportStore::class )->save( array( 'status' => 'waiting', 'at' => time() - 7200, 'by' => 1 ) );
+		as_unschedule_all_actions( ImportExpiry::JOB );
+		$now = $this->service( \CreativeBranding\SkateboardBuilder\Port\Clock::class )->now()->getTimestamp();
+
+		( new \CreativeBranding\SkateboardBuilder\Install\Migrations\UpkeepMigration( $this->service( \CreativeBranding\SkateboardBuilder\Install\UpkeepOwed::class ) ) )->run( \CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor::start() );
+
+		$jobs = self::pendingJobs( ImportExpiry::JOB );
+		self::assertCount( 1, $jobs );
+		self::assertGreaterThanOrEqual( $now, \ActionScheduler::store()->fetch_action( (string) $jobs[0] )->get_schedule()->get_date()?->getTimestamp(), 'now, not an hour gone' );
+		self::assertContains( \CreativeBranding\SkateboardBuilder\Install\Migrations\UpkeepMigration::class, MigrationRegistry::CLASSES, 'a step of the update' );
+	}
+
+	// The release audit's UPD-3 (D-1767): rolled back to 1.6.0 within the hour, an expiry left pending has no callback;
+	// Action Scheduler fails it, and 1.6.0's Site Health counts every failed action of the plugin's group.
+	public function test_the_expiry_is_filed_in_a_group_the_previous_releases_failed_count_does_not_read(): void {
+		$queue = $this->service( \CreativeBranding\SkateboardBuilder\Port\Queue::class );
+		$queue->scheduleUnique( time() + 3601, ImportExpiry::JOB );
+		$ids = as_get_scheduled_actions( array( 'hook' => ImportExpiry::JOB, 'status' => '', 'per_page' => 5 ), 'ids' );
+		self::assertCount( 1, $ids );
+		$id = (string) $ids[0];
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP, \ActionScheduler::store()->fetch_action( $id )->get_group() );
+		\ActionScheduler::store()->mark_failure( $id );
+		self::assertSame( 0, $queue->failed(), 'Site Health counts no failed job' );
+		// 1.6.0's ActionSchedulerQueue::failed(), as it queried (v1.6.0, src/Adapter/ActionSchedulerQueue.php:207-222).
+		self::assertSame( array(), as_get_scheduled_actions( array( 'group' => Options::QUEUE_GROUP, 'status' => \ActionScheduler_Store::STATUS_FAILED, 'per_page' => 100 ), 'ids' ), 'nor does 1.6.0' );
 	}
 
 	public function test_network_deactivation_cancels_the_jobs_and_releases_the_lock_on_every_site(): void {
@@ -256,6 +313,11 @@ final class ActivationTest extends IntegrationTestCase {
 		self::assertTrue( Plugin::container()->has( InstallHooks::class ), 'the install hooks, built at boot' );
 		self::assertSame( array(), Plugin::container()->hookablesFor( Scope::Everywhere ), 'and registered once' );
 		self::assertSame( 0, has_action( 'rest_api_init', array( Plugin::class, 'registerRest' ) ) );
+		// As a REST request does: the server is built, which fires `rest_api_init` and registers the routes on the server
+		// every later test shares. Called alone first, `registerRest()` handed the REST hookables out and added their
+		// `rest_api_init` callbacks, which the suite drops when the test ends: a later test's server had no route of the
+		// plugin's, and the state route answered 404 (#231).
+		rest_get_server();
 		Plugin::registerRest();
 		self::assertSame( 10, has_action( 'init', array( $this->service( InstallHooks::class ), 'queueWhenBehind' ) ), 'a REST request registers nothing twice' );
 		$hooks = $this->service( InstallHooks::class );

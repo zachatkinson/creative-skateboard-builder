@@ -28,10 +28,26 @@ async function product(
 	await expect( page.locator( '#woocommerce-product-data' ) ).toBeVisible( {
 		timeout: 15_000,
 	} );
+	// A panel that loads the admin kit when it is first opened (part-specs.ts) names the kit's scripts: the test waits
+	// for each to arrive, the kit's own sign that it can draw, not a fixed 5 s from the press. On a heavy run the
+	// panel showed before them (#194).
+	const kit = (
+		( await page.locator( panel ).getAttribute( 'data-cbuild-kit' ) ) ?? ''
+	)
+		.split( ' ' )
+		.filter( ( address ) => '' !== address );
+	const arrived = Promise.all(
+		kit.map( ( address ) =>
+			page.waitForResponse(
+				( response ) => response.url() === address && response.ok()
+			)
+		)
+	);
 	await expect( async () => {
 		await page.locator( `a[href="${ panel }"]` ).click();
 		await expect( page.locator( panel ) ).toBeVisible( { timeout: 2000 } );
 	} ).toPass();
+	await arrived;
 }
 
 const SCREENS: Array< {

@@ -6,23 +6,26 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+	rowsOf,
+	type ListDescription,
+} from '../../assets/src/admin/form/describe';
+import { laidOut } from '../../assets/src/admin/form/list-layout';
+import { post, release } from '../../assets/src/admin/form/list-post';
+import {
+	measured,
+	reversed,
+	spanned,
+} from '../../assets/src/admin/form/list-range';
+import {
 	added,
 	cell,
 	clashes,
-	laidOut,
-	measured,
 	moved,
 	placed,
-	post,
-	release,
 	removed,
 	replaced,
 	restored,
-	rowsOf,
-	reversed,
 	shown,
-	spanned,
-	type ListDescription,
 } from '../../assets/src/admin/form/rows';
 
 const list: ListDescription = {
@@ -602,6 +605,16 @@ describe( 'a range and a carried column, to the letter', () => {
 		expect( spanned( { deck_min: '8', deck_max: ' 9 ' }, range ) ).toBe(
 			'8 to 9'
 		);
+	} );
+
+	// The 1.6.0 audit's S6-7: a string replace() read "$&" in a value as the match, and the second end's mark in the
+	// first end's value was filled in turn.
+	it( 'puts each end in as it is', () => {
+		expect( spanned( { deck_min: '$&', deck_max: '%2$s' }, range ) ).toBe(
+			'$& to %2$s'
+		);
+		expect( spanned( { deck_min: "$'" }, range ) ).toBe( "From $'" );
+		expect( spanned( { deck_max: '$$' }, range ) ).toBe( 'Up to $$' );
 	} );
 
 	it( 'posts no carried column a row lacks', () => {

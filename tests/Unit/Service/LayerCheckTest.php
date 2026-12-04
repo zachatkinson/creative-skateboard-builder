@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
@@ -17,6 +18,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
+use CreativeBranding\SkateboardBuilder\Service\LayerColumn;
+use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -42,11 +45,15 @@ final class LayerCheckTest extends TestCase {
 
 	private LayerCheck $check;
 
+	private LayerNeeds $needs;
+
 	protected function setUp(): void {
 		$this->images = new InMemoryLayerImages();
 		$this->kits   = new InMemoryKits();
 		$this->source = new InMemorySpecSource();
-		$this->check  = new LayerCheck( $this->images, new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $this->source ), $this->kits );
+		$indexer      = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $this->source );
+		$this->check  = new LayerCheck( $this->images, $indexer, $this->kits );
+		$this->needs  = new LayerNeeds( $indexer, $this->kits );
 		$this->kits->add( 5, KitDocuments::kit(), array() );
 		$this->kits->slotsOf[7] = array( 'trucks', 'deck' );
 		$this->source->says     = array(
@@ -67,6 +74,41 @@ final class LayerCheckTest extends TestCase {
 		self::assertCount( 2, $this->kits->slotsAsked[1], 'a kit made since is seen' );
 		self::assertNull( $this->check->size( 8 ), 'a part no kit draws' );
 		self::assertNull( $this->check->size( 0 ) );
+	}
+
+	// The 1.6.0 audit's S2-4: an import's parts are asked about together, the kits read once and each part's slots
+	// worked out once, with the answers size() and cutOut() give one part at a time.
+	public function test_the_needs_of_many_parts_read_the_kits_once_and_each_parts_slots_once(): void {
+		$this->kits->slotsOf[8] = array( 'grip' );
+		$this->kits->read       = 0;
+		$needs                  = $this->needs->of( 7, 8, 9, 0 );
+		self::assertSame( 1, $this->kits->read, 'the kits once' );
+		self::assertCount( 4, $this->kits->slotsAsked, 'each part\'s slots once' );
+		self::assertSame(
+			array(
+				7 => array(
+					'size'   => $this->check->size( 7 ),
+					'cutOut' => true,
+				),
+				8 => array(
+					'size'   => $this->check->size( 8 ),
+					'cutOut' => false,
+				),
+				9 => array(
+					'size'   => null,
+					'cutOut' => true,
+				),
+				0 => array(
+					'size'   => null,
+					'cutOut' => true,
+				),
+			),
+			$needs
+		);
+		self::assertNotNull( $needs[7]['size'] );
+		self::assertSame( array(), $this->needs->of(), 'no part, no answer' );
+		$this->kits->slotsOf[10] = array( 'hardware', SlotKey::WHEELS );
+		self::assertSame( Layout::drawn( SlotKey::WHEELS, Specs::fromIndex( array() ) ), $this->needs->of( 10 )[10]['size'], 'drawn at the first slot the picture draws, wherever it is in the list' );
 	}
 
 	// The auditor's 1.1.0 minor 4: one rule for a cut-out, which the Part specs panel and the CSV both ask (F18, #103).
@@ -190,5 +232,24 @@ final class LayerCheckTest extends TestCase {
 			),
 			LayerCheck::named( 'deck-kelly.webp', $layers )
 		);
+	}
+
+	// D-1178: SpecImport makes one column a page from the same column, so a page's reads are its own.
+	public function test_a_pages_column_reads_its_own_parts_and_leaves_the_column_it_came_from_as_it_was(): void {
+		$layers      = new InMemoryPartLayers();
+		$layers->own = array( 7 => 70 );
+		$column      = new LayerColumn( $this->check, $layers );
+
+		$page = $column->page( array( 7 ), array( '' ), array( 7 ) );
+		self::assertSame( array( 'own' => 70, 'variation' => false ), $page->own( 7 ) );
+		self::assertNull( $column->own( 7 ), 'the next page starts from nothing read' );
+	}
+
+	// The 1.6.0 audit's S2-4: a sheet's names are looked up together, and each cell is answered from that look-up.
+	public function test_a_cell_named_in_a_sheets_look_up_is_answered_from_it_not_asked_again(): void {
+		$layers        = new InMemoryPartLayers();
+		$layers->files = array( 11 => 'deck-katie.png' );
+		self::assertSame( array( 12, array() ), LayerCheck::named( 'deck-katie.png', $layers, array( 12 ) ), 'as the sheet found it' );
+		self::assertSame( LayerCheck::NOT_FOUND, LayerCheck::named( 'deck-katie.png', $layers, array() )[1][0]['code'] ?? null, 'the sheet found none of the name' );
 	}
 }

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The grep gates (CLAUDE.md: composer gates). Each fails the run:
-#   1. SQL outside src/Repository/ and src/Install/, and SQL built from strings anywhere.
+#   1. SQL outside src/Repository/ and src/Install/, and the wpdb class named there.
 #   2. Banned functions.
 #   3. Any reading of the time outside Adapter\SystemClock (times go through Port\Clock, in UTC).
+#   Gates 1, 2 and 3 read templates/ as well as the code (S8-4).
 #   4. A file without declare( strict_types=1 ).
 #   5. An outbound request anywhere but Updates\HttpManifestSource (and the package download in Updates\Updater).
 #   6. WordPress or WooCommerce in src/Domain.
@@ -27,7 +28,12 @@
 #      no longer than it lists (D-895, D-1062).
 #  28. The user agent or the platform read in the plugin's TypeScript: a device is asked by feature alone (D-903).
 #  29. An HTML <model> element in a template or in src/: one inline renderer, the 3D view's (D-901).
-# Gate 1 also covers string-built SQL (1b) and the database's clock in a statement (1c). Every gate has snippets it
+#  31. In SECURITY.md, a file:line, or a file, class method or function cited that is not there (S14-3, D-1252); in
+#      CLAUDE.md, the readmes and docs/ but the history, a path, method or constant of the plugin's that is not (D-1502).
+#  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
+#  33. A cast through unknown in the plugin's TypeScript (S5-3).
+#  34. An !important in the plugin's stylesheets without its reason in a comment beside it (D-1501).
+# Gate 1 also covers the database's clock in a statement (1c); SQL built from strings is PHPCS's (D-1561). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
 set -euo pipefail
@@ -37,330 +43,425 @@ cd "${CBUILD_GATES_ROOT:-$tools/..}"
 status=0
 main=creative-skateboard-builder.php
 php_files=(src "$main" uninstall.php)
+# Gates 1 to 3 read the templates too: a template runs PHP as a class does (S8-4). A comment there can follow `<?php`.
+gate_files=(src templates "$main" uninstall.php)
+comment='^[^:]+:[0-9]+:\s*(<\?php\s+)?(\*|//|#)'
+# CBUILD_GATES_ONLY=<gate> runs that gate alone, named as the self-test's snippets name it (1, 1c, 8b, 24): the self-test
+# proves each gate can fail, and needs no other gate beside it (D-1551). Unset, every gate runs.
+gates_only="${CBUILD_GATES_ONLY:-}"
+gate() { [ -z "$gates_only" ] || [ "$gates_only" = "$1" ]; }
 
 # 1. The database outside src/Repository/ and src/Install/: $wpdb by either name (Support\Tables reads its prefix and
-# nothing else), and wpdb's reading methods on any variable, so an alias does not slip by.
-hits="$(grep -rnE '\$wpdb|\$GLOBALS\[\s*.wpdb.\s*\]|->(get_results|get_row|get_var|get_col)\(' "${php_files[@]}" --include='*.php' | grep -vE '^src/(Repository|Install)/' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Support/Tables\.php:[0-9]+:\s*(global \$wpdb;|return \$wpdb->prefix )' || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 1: direct SQL outside src/Repository/ and src/Install/:"; echo "$hits"; status=1
+# nothing else), and wpdb's reading methods on any variable, so an alias does not slip by. The class itself, named as a
+# type, in new or in instanceof, so the database is not handed in under another name; PHPStan refuses any method of
+# wpdb's outside them by type (D-1561).
+if gate 1; then
+	hits="$(grep -rnE '\$wpdb|\$GLOBALS\[\s*.wpdb.\s*\]|->(get_results|get_row|get_var|get_col)\(|(^|[^A-Za-z0-9_$>])\\?wpdb([^A-Za-z0-9_]|$)' "${gate_files[@]}" --include='*.php' | grep -vE '^src/(Repository|Install)/' | grep -vE "$comment" | grep -vE '^src/Support/Tables\.php:[0-9]+:\s*(global \$wpdb;|return \$wpdb->prefix )' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 1: direct SQL outside src/Repository/ and src/Install/:"; echo "$hits"; status=1
+	fi
 fi
-# 1b. Interpolated or concatenated SQL handed to $wpdb without prepare(). A statement assembled in a variable first
-# passes here, so the repositories take only prepare()d strings and PHPCS and the review carry the rule.
-hits="$(grep -rnE '\$wpdb->(query|get_results|get_row|get_var|get_col)\(\s*("[^"]*\$|'"'"'[^'"'"']*'"'"'\s*\.)' src --include='*.php' | grep -v 'prepare(' || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 1b: string-built SQL (use \$wpdb->prepare()):"; echo "$hits"; status=1
-fi
+# 1b, SQL built from strings, is PHPCS's WordPress.DB.PreparedSQL, which reads every file composer lint does and
+# also refuses a statement assembled in a variable first (D-1561).
 
 # 1c. The database's clock in a statement: times come from Port\Clock and are bound as values. Matched in capitals, as
 # SQL is written here.
-hits="$(grep -rnE '(^|[^A-Za-z_])(NOW|CURDATE|CURTIME|SYSDATE|UTC_TIMESTAMP|UTC_DATE|UTC_TIME|UNIX_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP)\s*\(\s*\)|(^|[^A-Za-z_])CURRENT_(TIMESTAMP|DATE|TIME)([^A-Za-z_]|$)' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 1c: the database's clock in SQL; bind a time from Port\\Clock:"; echo "$hits"; status=1
+if gate 1c; then
+	hits="$(grep -rnE '(^|[^A-Za-z_])(NOW|CURDATE|CURTIME|SYSDATE|UTC_TIMESTAMP|UTC_DATE|UTC_TIME|UNIX_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP)\s*\(\s*\)|(^|[^A-Za-z_])CURRENT_(TIMESTAMP|DATE|TIME)([^A-Za-z_]|$)' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 1c: the database's clock in SQL; bind a time from Port\\Clock:"; echo "$hits"; status=1
+	fi
 fi
 
 # 2. Banned functions. Flushing the whole object cache, or its run-time copy, empties every other plugin's entries with
 # the builder's: the builder changes a key, or flushes its own group where the cache can (D-066). A list is joined by
 # Front\Words::joined() in the plugin's own words; wp_sprintf()'s %l takes WordPress's translation of them (D-460).
-hits="$(grep -rnE '(^|[^a-zA-Z_>$])(eval|extract|unserialize|maybe_unserialize|query_posts|create_function|base64_decode|exec|shell_exec|system|passthru|popen|proc_open|var_dump|print_r|var_export|error_log|wp_cache_flush|wp_cache_flush_runtime|wp_sprintf|wp_sprintf_l)\s*\(' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 2: banned function:"; echo "$hits"; status=1
+if gate 2; then
+	hits="$(grep -rnE '(^|[^a-zA-Z_>$])(eval|extract|unserialize|maybe_unserialize|query_posts|create_function|base64_decode|exec|shell_exec|system|passthru|popen|proc_open|var_dump|print_r|var_export|error_log|wp_cache_flush|wp_cache_flush_runtime|wp_sprintf|wp_sprintf_l)\s*\(' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 2: banned function:"; echo "$hits"; status=1
+	fi
 fi
 
 # 3. Every way of reading the time: the Clock port is the only clock. The functions, WordPress's own that fall back to
 # now (wp_date(), date_i18n(), human_time_diff()), the request's start time, and a date object made from "now", which
-# is what a bare constructor gives. Admin\SiteTime's one wp_date(), on the Clock's moment it is given, writes it in
+# is what a bare constructor gives, with brackets or without, and a date made from a format that leaves a field to
+# now: one with no leading ! and no |, but U (D-1562). Admin\SiteTime's one wp_date(), on the Clock's moment it is given, writes it in
 # the site's formats and reads no time (D-653).
-hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\s*\(|REQUEST_TIME' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 3: a clock call outside Adapter\\SystemClock; use Port\\Clock:"; echo "$hits"; status=1
+if gate 3; then
+	hits="$(grep -rnE '(^|[^a-zA-Z_>$])(date|time|mktime|gmdate|gmmktime|current_time|current_datetime|microtime|hrtime|strtotime|date_create|date_create_immutable|getdate|localtime|idate|gettimeofday|wp_date|date_i18n|human_time_diff)\s*\(|new\s+\\?DateTime(Immutable)?\b|(createFromFormat|date_create_from_format|date_create_immutable_from_format)\(\s*["'"'"'][^!U"'"'"'][^"'"'"'|]*["'"'"']|REQUEST_TIME' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" | grep -vE '^src/Adapter/SystemClock\.php:' | grep -vE '^src/Admin/SiteTime\.php:[0-9]+:\s*\$said\s+= wp_date\( \$format, \$at->getTimestamp\(\) \);$' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 3: a clock call outside Adapter\\SystemClock; use Port\\Clock:"; echo "$hits"; status=1
+	fi
 fi
 
-# 4. declare( strict_types=1 ) in every PHP file the plugin ships.
-missing="$(grep -rL 'declare( strict_types=1 );' "${php_files[@]}" --include='*.php' | grep -v '/index.php$' || true)"
-if [ -n "$missing" ]; then
-	echo "Gate 4: missing declare( strict_types=1 ):"; echo "$missing"; status=1
+# 4. declare( strict_types=1 ) in every PHP file the plugin ships, the templates too, as a statement at the start of its
+# line: a comment that holds the text is none (D-1565). PHPCS's Generic.PHP.RequireStrictTypes holds the same by parsing.
+if gate 4; then
+	missing="$(grep -rLE '^declare\( strict_types=1 \);' "${gate_files[@]}" --include='*.php' | grep -v '/index.php$' || true)"
+	if [ -n "$missing" ]; then
+		echo "Gate 4: missing declare( strict_types=1 ):"; echo "$missing"; status=1
+	fi
 fi
 
 # 5. No remote requests but the update manifest (Updates\HttpManifestSource). The package itself is downloaded by
 #    WordPress's upgrader (download_url() through Updates\Updater's injected downloader). PHP's file functions take a
 #    URL as readily as a path, so they are refused too: a class that must read a local file is exempted here by name.
-hits="$(grep -rnE 'wp_(safe_)?remote_(get|post|request|head|fopen)|WP_Http|WpOrg.Requests|Requests::|curl_(init|exec|multi_init)|fsockopen|pfsockopen|stream_socket_client|download_url\(|copy\(\s*["'"'"']https?:|(^|[^a-zA-Z_>$])(file_get_contents|fopen|readfile|file|getimagesize|exif_read_data|get_headers|simplexml_load_file|wp_oembed_get|wp_get_http_headers|fetch_feed|_wp_http_get_object)\s*\(' "${php_files[@]}" --include='*.php' \
-	| grep -vE '^src/Updates/HttpManifestSource\.php:[0-9]+:.*wp_safe_remote_get\(|^src/Updates/Updater\.php:[0-9]+:.*return download_url\(' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 5: outbound request:"; echo "$hits"; status=1
+if gate 5; then
+	hits="$(grep -rnE 'wp_(safe_)?remote_(get|post|request|head|fopen)|WP_Http|WpOrg.Requests|Requests::|curl_(init|exec|multi_init)|fsockopen|pfsockopen|stream_socket_client|download_url\(|copy\(\s*["'"'"']https?:|(^|[^a-zA-Z_>$])(file_get_contents|fopen|readfile|file|getimagesize|exif_read_data|get_headers|simplexml_load_file|wp_oembed_get|wp_get_http_headers|fetch_feed|_wp_http_get_object)\s*\(' "${php_files[@]}" --include='*.php' \
+		| grep -vE '^src/Updates/HttpManifestSource\.php:[0-9]+:.*wp_safe_remote_get\(|^src/Updates/Updater\.php:[0-9]+:.*return download_url\(' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 5: outbound request:"; echo "$hits"; status=1
+	fi
 fi
 
-# 6. No WordPress or WooCommerce in the domain: no global function of theirs, no class of theirs, no ABSPATH guard.
-if [ -d src/Domain ]; then
-	hits="$(grep -rnE '(^|[^a-zA-Z_\\>$])(wp_[a-z_]+|wc_[a-z_]+|get_option|update_option|add_option|delete_option|apply_filters|do_action|add_filter|add_action|__|_e|_x|_n|_nx|esc_[a-z_]+|sanitize_[a-z_]+|get_post[a-z_]*|get_user[a-z_]*|current_user_can|is_admin|absint|WC|wp_cache_[a-z_]+)\s*\(|\\?(WP_[A-Za-z_]+|WC_[A-Za-z_]+|wpdb|WooCommerce|Automattic\\\\WooCommerce|ActionScheduler)\b|ABSPATH' src/Domain --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
-	if [ -n "$hits" ]; then
-		echo "Gate 6: WordPress or WooCommerce in src/Domain:"; echo "$hits"; status=1
+# 6. No WordPress or WooCommerce in the domain: no global function of theirs, fully qualified or not, no class of theirs
+# (by name, a string's too, which deptrac can't see), no ABSPATH guard. PHPStan's DomainFunctionsRule reads each call as
+# PHP resolves it (D-1556).
+if gate 6; then
+	if [ -d src/Domain ]; then
+		hits="$(grep -rnE '(^|[^a-zA-Z_\\>$])\\?(wp_[a-z_]+|wc_[a-z_]+|get_option|update_option|add_option|delete_option|apply_filters|do_action|add_filter|add_action|__|_e|_x|_n|_nx|esc_[a-z_]+|sanitize_[a-z_]+|get_post[a-z_]*|get_user[a-z_]*|current_user_can|is_admin|absint|WC|wp_cache_[a-z_]+)\s*\(|\\?(WP_[A-Za-z_]+|WC_[A-Za-z_]+|wpdb|WooCommerce|Automattic\\\\WooCommerce|ActionScheduler)\b|ABSPATH' src/Domain --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 6: WordPress or WooCommerce in src/Domain:"; echo "$hits"; status=1
+		fi
 	fi
 fi
 
 # 11. No words in the domain: it answers in codes and values, never in a sentence (tools/gate-domain-strings.php).
-if [ -d src/Domain ]; then
-	hits="$(php "$tools/gate-domain-strings.php" src/Domain)"
-	if [ -n "$hits" ]; then
-		echo "Gate 11: a string with words in src/Domain:"; echo "$hits"; status=1
+if gate 11; then
+	if [ -d src/Domain ]; then
+		hits="$(php "$tools/gate-domain-strings.php" src/Domain)"
+		if [ -n "$hits" ]; then
+			echo "Gate 11: a string with words in src/Domain:"; echo "$hits"; status=1
+		fi
 	fi
 fi
 
 # 12. No untyped throw in the domain: every refusal is an exception of the domain's own with a reason code, so the edge
 #     never has to match a message (docs/AUDIT.md: Resilience; D-062).
-if [ -d src/Domain ]; then
-	hits="$(grep -rnE 'new[[:space:]]+\\?([A-Za-z]*Exception|Error|[A-Z][A-Za-z]*Error)[[:space:]]*\(' src/Domain --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
-	if [ -n "$hits" ]; then
-		echo "Gate 12: an untyped throw in src/Domain:"; echo "$hits"; status=1
+if gate 12; then
+	if [ -d src/Domain ]; then
+		hits="$(grep -rnE 'new[[:space:]]+\\?([A-Za-z]*Exception|Error|[A-Z][A-Za-z]*Error)[[:space:]]*\(' src/Domain --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 12: an untyped throw in src/Domain:"; echo "$hits"; status=1
+		fi
 	fi
 fi
 
 # 13. A domain file only declares: no statement at its top runs when the file is requested, which is why it needs no
 #     direct-access guard (tools/gate-domain-declares.php; D-063).
-if [ -d src/Domain ]; then
-	hits="$(php "$tools/gate-domain-declares.php" src/Domain)"
-	if [ -n "$hits" ]; then
-		echo "Gate 13: a statement that runs at the top of a file in src/Domain:"; echo "$hits"; status=1
+if gate 13; then
+	if [ -d src/Domain ]; then
+		hits="$(php "$tools/gate-domain-declares.php" src/Domain)"
+		if [ -n "$hits" ]; then
+			echo "Gate 13: a statement that runs at the top of a file in src/Domain:"; echo "$hits"; status=1
+		fi
 	fi
 fi
 
-# 14 and 15. The builder's front scripts: assets/src/builder, but the editor's block (index.ts, whose words go
-#     through __()) and the type declarations. Comments are left out.
-front=()
-if [ -d assets/src/builder ]; then
-	while IFS= read -r file; do front+=( "$file" ); done < <(find assets/src/builder -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -name 'index.ts' | sort)
-fi
-if [ "${#front[@]}" -gt 0 ]; then
-	# 14. No markup is built in JavaScript: one template per piece, rendered by the server and re-rendered by the store.
-	hits="$(grep -nHE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|createElement(NS)?\(|DOMParser|createContextualFragment|parseHTMLUnsafe|setHTMLUnsafe|['"'"'"`]\s*<[a-zA-Z/!]' "${front[@]}" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
-	if [ -n "$hits" ]; then
-		echo "Gate 14: markup built in the builder's script; put it in a template:"; echo "$hits"; status=1
-	fi
-	# 15. No words in the store: two words or more in a string literal are text the shopper would read, which the
-	#     server gives, translated, in the view.
-	hits="$(grep -nHE '['"'"'"`][a-zA-Z]{2,}( [a-zA-Z]{2,})+[.?:,]?['"'"'"`]' "${front[@]}" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
-	if [ -n "$hits" ]; then
-		echo "Gate 15: words in the builder's script; the view gives them, translated:"; echo "$hits"; status=1
+# 14 and 15. The shopper's front scripts: assets/src/builder and assets/src/cart, but the editor's block (index.ts, whose
+#     words go through __()) and the type declarations. Comments are left out (D-1563).
+if gate 14 || gate 15; then
+	front=()
+	for dir in assets/src/builder assets/src/cart; do
+		if [ -d "$dir" ]; then
+			while IFS= read -r file; do front+=( "$file" ); done < <(find "$dir" -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -name 'index.ts' | sort)
+		fi
+	done
+	if [ "${#front[@]}" -gt 0 ]; then
+		# 14. No markup is built in JavaScript: one template per piece, rendered by the server and re-rendered by the store.
+		hits="$(grep -nHE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|createElement(NS)?\(|DOMParser|createContextualFragment|parseHTML|setHTML|['"'"'"`]\s*<[a-zA-Z/!]' "${front[@]}" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 14: markup built in the builder's script; put it in a template:"; echo "$hits"; status=1
+		fi
+		# 15. No words in the store: two words or more in a string literal are text the shopper would read, which the
+		#     server gives, translated, in the view. A template literal is read part by part, its ${…} taken out; a line
+		#     keyed `warning:` is failure()'s console warning, a developer's (D-1071, D-1563).
+		hits="$(grep -nHE '['"'"'"`][a-zA-Z]{2,}( [a-zA-Z]{2,})+[.?:,]?['"'"'"`]' "${front[@]}" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		hits+="$(awk '
+			/^[[:space:]]*(\*|\/\/|\/\*)/ || /^[[:space:]]*warning: `/ { next }
+			{
+				rest = $0
+				while (match(rest, /`[^`]*`/)) {
+					literal = substr(rest, RSTART + 1, RLENGTH - 2)
+					rest = substr(rest, RSTART + RLENGTH)
+					gsub(/\$\{[^}]*\}/, "\t", literal)
+					n = split(literal, parts, "\t")
+					for (i = 1; i <= n; i++) {
+						if (parts[i] ~ /[a-zA-Z][a-zA-Z]+ [a-zA-Z][a-zA-Z]+/) { print FILENAME ":" FNR ":" $0; next }
+					}
+				}
+			}' "${front[@]}" || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 15: words in the builder's script; the view gives them, translated:"; echo "$hits"; status=1
+		fi
 	fi
 fi
 
-# 7. Nothing private of WooCommerce's (docs/STANDARDS.md: nothing private, internal or undocumented).
+# 7. Nothing private of WooCommerce's (docs/STANDARDS.md: nothing private, internal or undocumented): the namespace
+# imported whole under an alias, in a group, or named in a string too (D-1564).
 # shellcheck disable=SC1003 # the backslashes are the regular expression's, not an escaped quote.
-hits="$(grep -rnE 'Automattic\\WooCommerce\\Internal\\' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 7: WooCommerce's Internal namespace:"; echo "$hits"; status=1
+if gate 7; then
+	hits="$(grep -rnE 'WooCommerce\\+(\{[^}]*)?Internal([^A-Za-z0-9_]|$)' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 7: WooCommerce's Internal namespace:"; echo "$hits"; status=1
+	fi
 fi
 
 # 8. The copy gate on the POT: no em dash, no banned word ($tools/copy-words.txt), no exclamation mark, no "60 %" in a string.
-pot=languages/creative-skateboard-builder.pot
-if [ -f "$pot" ]; then
-	# Each string whole: a long one is wrapped over lines that each start with a quote.
-	strings="$(awk '/^(msgid|msgid_plural|msgstr(\[[0-9]+\])?) "/ { if ( text != "" ) print text; sub( /^[a-z_]+(\[[0-9]+\])? "/, "" ); sub( /"$/, "" ); text = $0; open = 1; next } open && /^"/ { sub( /^"/, "" ); sub( /"$/, "" ); text = text $0; next } { if ( text != "" ) print text; text = ""; open = 0 } END { if ( text != "" ) print text }' "$pot")"
-	if printf '%s\n' "$strings" | grep -n '—' ; then
-		echo "Gate 8: an em dash in the POT."; status=1
-	fi
-	if printf '%s\n' "$strings" | grep -nE '!' ; then
-		echo "Gate 8: an exclamation mark in the POT."; status=1
-	fi
-	# English writes a percentage against its number, "60%", where French puts a space before the sign (D-774).
-	if printf '%s\n' "$strings" | grep -nE '[0-9] %([^a-z0-9$]|$)' ; then
-		echo "Gate 8: a space between a number and its per cent sign in the POT."; status=1
-	fi
-	if [ -f "$tools/copy-words.txt" ]; then
-		while IFS= read -r word; do
-			[ -z "$word" ] && continue
-			case "$word" in \#*) continue ;; esac
-			if printf '%s\n' "$strings" | grep -niE "(^|[^a-z])${word}([^a-z]|$)" ; then
-				echo "Gate 8: banned word '${word}' in the POT."; status=1
-			fi
-		done < "$tools/copy-words.txt"
+if gate 8; then
+	pot=languages/creative-skateboard-builder.pot
+	if [ -f "$pot" ]; then
+		# Each string whole: a long one is wrapped over lines that each start with a quote.
+		strings="$(awk '/^(msgid|msgid_plural|msgstr(\[[0-9]+\])?) "/ { if ( text != "" ) print text; sub( /^[a-z_]+(\[[0-9]+\])? "/, "" ); sub( /"$/, "" ); text = $0; open = 1; next } open && /^"/ { sub( /^"/, "" ); sub( /"$/, "" ); text = text $0; next } { if ( text != "" ) print text; text = ""; open = 0 } END { if ( text != "" ) print text }' "$pot")"
+		if printf '%s\n' "$strings" | grep -n '—' ; then
+			echo "Gate 8: an em dash in the POT."; status=1
+		fi
+		if printf '%s\n' "$strings" | grep -nE '!' ; then
+			echo "Gate 8: an exclamation mark in the POT."; status=1
+		fi
+		# English writes a percentage against its number, "60%", where French puts a space before the sign (D-774).
+		if printf '%s\n' "$strings" | grep -nE '[0-9] %([^a-z0-9$]|$)' ; then
+			echo "Gate 8: a space between a number and its per cent sign in the POT."; status=1
+		fi
+		if [ -f "$tools/copy-words.txt" ]; then
+			while IFS= read -r word; do
+				[ -z "$word" ] && continue
+				case "$word" in \#*) continue ;; esac
+				if printf '%s\n' "$strings" | grep -niE "(^|[^a-z])${word}([^a-z]|$)" ; then
+					echo "Gate 8: banned word '${word}' in the POT."; status=1
+				fi
+			done < "$tools/copy-words.txt"
+		fi
 	fi
 fi
 
 # 8b. The same on each shipped translation, from milestone 9 (French ships, D-233): no em dash and no exclamation mark
 # in a msgstr. Words are the translator's: the banned list is English.
-for po in languages/*.po; do
-	[ -f "$po" ] || continue
-	translated="$(awk '/^msgstr(\[[0-9]+\])? "/ { if ( text != "" ) print text; sub( /^msgstr(\[[0-9]+\])? "/, "" ); sub( /"$/, "" ); text = $0; open = 1; next } open && /^"/ { sub( /^"/, "" ); sub( /"$/, "" ); text = text $0; next } { if ( text != "" ) print text; text = ""; open = 0 } END { if ( text != "" ) print text }' "$po")"
-	if printf '%s\n' "$translated" | grep -n '—' ; then
-		echo "Gate 8b: an em dash in $po."; status=1
-	fi
-	if printf '%s\n' "$translated" | grep -nE '!' ; then
-		echo "Gate 8b: an exclamation mark in $po."; status=1
-	fi
-done
+if gate 8b; then
+	for po in languages/*.po; do
+		[ -f "$po" ] || continue
+		translated="$(awk '/^msgstr(\[[0-9]+\])? "/ { if ( text != "" ) print text; sub( /^msgstr(\[[0-9]+\])? "/, "" ); sub( /"$/, "" ); text = $0; open = 1; next } open && /^"/ { sub( /^"/, "" ); sub( /"$/, "" ); text = text $0; next } { if ( text != "" ) print text; text = ""; open = 0 } END { if ( text != "" ) print text }' "$po")"
+		if printf '%s\n' "$translated" | grep -n '—' ; then
+			echo "Gate 8b: an em dash in $po."; status=1
+		fi
+		if printf '%s\n' "$translated" | grep -nE '!' ; then
+			echo "Gate 8b: an exclamation mark in $po."; status=1
+		fi
+	done
+fi
 
 # 9 and 10. The release workflow (tools/gate-release.awk). 9: a job that holds a secret runs gh and nothing of the
 # repository's or of any package, so nothing installed can reach the token that publishes to the repository every
 # shop's updater trusts (D-043); an allow-list of commands, not a list of tools to refuse (D-048). 10: the job that
 # runs the release dry run installs what the script needs first.
-release=.github/workflows/release.yml
-if [ -f "$release" ]; then
-	hits="$(awk -f "$tools/gate-release.awk" "$release")"
-	if [ -n "$hits" ]; then
-		echo "$hits"; status=1
+if gate 9 || gate 10; then
+	release=.github/workflows/release.yml
+	if [ -f "$release" ]; then
+		hits="$(awk -f "$tools/gate-release.awk" "$release")"
+		if [ -n "$hits" ]; then
+			echo "$hits"; status=1
+		fi
 	fi
 fi
 
 # 16. The builder block's version is the plugin's. WordPress writes block.json's version on the block's stylesheet
 # and script as their `ver` where SCRIPT_DEBUG is off (wp-includes/blocks.php:410), so a block.json left behind serves
 # a cached stylesheet of an earlier release against this one's markup (the auditor's M10 review, 5).
-plugin="$(sed -nE "s/.*define\( 'CBUILD_VERSION', '([^']+)'.*/\1/p" creative-skateboard-builder.php | head -1)"
-for block in assets/src/*/block.json; do
-	[ -f "$block" ] || continue
-	said="$(sed -nE 's/^[[:space:]]*"version": "([^"]+)".*/\1/p' "$block" | head -1)"
-	if [ "$said" != "$plugin" ]; then
-		echo "Gate 16: $block says version ${said:-none}, and the plugin is ${plugin:-none}."; status=1
-	fi
-done
+if gate 16; then
+	plugin="$(sed -nE "s/.*define\( 'CBUILD_VERSION', '([^']+)'.*/\1/p" creative-skateboard-builder.php | sed -n 1p)"
+	for block in assets/src/*/block.json; do
+		[ -f "$block" ] || continue
+		said="$(sed -nE 's/^[[:space:]]*"version": "([^"]+)".*/\1/p' "$block" | sed -n 1p)"
+		if [ "$said" != "$plugin" ]; then
+			echo "Gate 16: $block says version ${said:-none}, and the plugin is ${plugin:-none}."; status=1
+		fi
+	done
+fi
 
 # 17. Every PHP file under src/ outside the domain stops when it is requested directly: WordPress's guard, as Plugin
 # Check asks of a file it can reach. The domain has none, and gate 13 holds that it runs nothing (the auditor's
 # 1.0.0 P4, three files without it).
-unguarded="$(grep -rL "defined( 'ABSPATH' )" src --include='*.php' | grep -v '^src/Domain/' || true)"
-if [ -n "$unguarded" ]; then
-	echo "Gate 17: no direct-access guard (if ( ! defined( 'ABSPATH' ) ) { exit; }):"; echo "$unguarded"; status=1
+if gate 17; then
+	unguarded="$(grep -rLE "^(if \( ! defined\( 'ABSPATH' \) \) \{|defined\( 'ABSPATH' \) \|\| exit;)" src --include='*.php' | grep -v '^src/Domain/' || true)"
+	if [ -n "$unguarded" ]; then
+		echo "Gate 17: no direct-access guard (if ( ! defined( 'ABSPATH' ) ) { exit; }):"; echo "$unguarded"; status=1
+	fi
 fi
 
 # 18. A case change by mbstring with no fallback on its line. WordPress's compat.php gives mb_substr() and mb_strlen()
 # where PHP has no mbstring, not these, so an unguarded call stops the page on such a host (#72): each goes through
 # function_exists() with strtolower() or strtoupper() after it, as Adapter\WpTextFolding does.
-hits="$(grep -rnE '(^|[^a-zA-Z_>$])(mb_strtolower|mb_strtoupper|mb_convert_case)\s*\(' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE "function_exists\( '(mb_strtolower|mb_strtoupper|mb_convert_case)' \)" || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 18: an mbstring case change with no function_exists() fallback on its line:"; echo "$hits"; status=1
+if gate 18; then
+	hits="$(grep -rnE '(^|[^a-zA-Z_>$])(mb_strtolower|mb_strtoupper|mb_convert_case)\s*\(' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE "function_exists\( '(mb_strtolower|mb_strtoupper|mb_convert_case)' \)" || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 18: an mbstring case change with no function_exists() fallback on its line:"; echo "$hits"; status=1
+	fi
 fi
 
 # 19. .gitattributes' export-ignore lines and .distignore name the same paths, one for one, so git archive and GitHub's
 # "Source code (zip)" hold what the release zip holds (D-346). And every dotfile or dot folder git tracks at the top is
 # on both lists: build-zip.sh drops them all, and the archive must too.
-ignored="$(sed -nE 's/^([^#[:space:]]+)[[:space:]]+export-ignore[[:space:]]*$/\1/p' .gitattributes 2> /dev/null | sort -u || true)"
-distignored="$(grep -vE '^[[:space:]]*(#|$)' .distignore 2> /dev/null | sed -E 's/[[:space:]]+$//' | sort -u || true)"
-if [ "$ignored" != "$distignored" ]; then
-	echo "Gate 19: .gitattributes' export-ignore lines and .distignore differ (< export-ignore only, > .distignore only):"
-	diff <(printf '%s\n' "$ignored" | sed '/^$/d') <(printf '%s\n' "$distignored" | sed '/^$/d') | grep -E '^[<>]' || true
-	status=1
-fi
-dotted="$(git ls-files 2> /dev/null | cut -d/ -f1 | grep '^\.' | sort -u || true)"
-unlisted="$(comm -23 <(printf '%s\n' "$dotted" | grep . || true) <(printf '%s\n' "$distignored"))"
-if [ -n "$unlisted" ]; then
-	echo "Gate 19: tracked at the top, and on neither .distignore nor .gitattributes' export-ignore lines:"; echo "$unlisted"
-	status=1
+if gate 19; then
+	ignored="$(sed -nE 's/^([^#[:space:]]+)[[:space:]]+export-ignore[[:space:]]*$/\1/p' .gitattributes 2> /dev/null | sort -u || true)"
+	distignored="$(grep -vE '^[[:space:]]*(#|$)' .distignore 2> /dev/null | sed -E 's/[[:space:]]+$//' | sort -u || true)"
+	if [ "$ignored" != "$distignored" ]; then
+		echo "Gate 19: .gitattributes' export-ignore lines and .distignore differ (< export-ignore only, > .distignore only):"
+		diff <(printf '%s\n' "$ignored" | sed '/^$/d') <(printf '%s\n' "$distignored" | sed '/^$/d') | grep -E '^[<>]' || true
+		status=1
+	fi
+	dotted="$(git ls-files 2> /dev/null | cut -d/ -f1 | grep '^\.' | sort -u || true)"
+	unlisted="$(comm -23 <(printf '%s\n' "$dotted" | grep . || true) <(printf '%s\n' "$distignored"))"
+	if [ -n "$unlisted" ]; then
+		echo "Gate 19: tracked at the top, and on neither .distignore nor .gitattributes' export-ignore lines:"; echo "$unlisted"
+		status=1
+	fi
 fi
 
 # 20. A conflict marker a merge, cherry-pick or stash left behind: git writes each with its label after a space. One
 # reached a pushed DECISIONS.md in M12, where Markdown read it as text. Every file git tracks, or, outside a work tree,
 # every file; the gate's own fixtures hold markers on purpose.
-marker='^(<{7}|[|]{7}|>{7}) '
-if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
-	hits="$(git ls-files -z -- . ':!tests/Fixtures/gates/' | xargs -0 grep -nIE "$marker" 2> /dev/null || true)"
-else
-	hits="$(grep -rnIE "$marker" . 2> /dev/null || true)"
-fi
-if [ -n "$hits" ]; then
-	echo "Gate 20: a merge's conflict marker left in a file:"; echo "$hits"; status=1
+if gate 20; then
+	marker='^(<{7}|[|]{7}|>{7}) '
+	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+		hits="$(git ls-files -z -- . ':!tests/Fixtures/gates/' | xargs -0 grep -nIE "$marker" 2> /dev/null || true)"
+	else
+		hits="$(grep -rnIE "$marker" . 2> /dev/null || true)"
+	fi
+	if [ -n "$hits" ]; then
+		echo "Gate 20: a merge's conflict marker left in a file:"; echo "$hits"; status=1
+	fi
 fi
 
 # 21. readme.txt's Features name what the release's minor version brought: a bullet "from X.Y.0" for the minor its
 # Stable tag is in. 1.4.0's list stopped at 1.3.0 while the 3D view shipped (M14's audit, F11). A tree with no
 # readme.txt, as the self-test's, has nothing to hold.
-if [ -f readme.txt ]; then
-	stable="$(sed -nE 's/^Stable tag:[[:space:]]*([0-9]+\.[0-9]+)\.[0-9]+[[:space:]]*$/\1/p' readme.txt | head -1)"
-	features="$(awk '/^= Features =/{on=1; next} /^=/{on=0} on' readme.txt)"
-	if [ -z "$stable" ]; then
-		echo "Gate 21: readme.txt has no Stable tag of the form X.Y.Z."; status=1
-	elif ! grep -qE "^\* .*from ${stable//./\\.}\.0" <<<"$features"; then
-		echo "Gate 21: readme.txt's Features name nothing from ${stable}.0, the Stable tag's minor release."; status=1
+if gate 21; then
+	if [ -f readme.txt ]; then
+		stable="$(sed -nE 's/^Stable tag:[[:space:]]*([0-9]+\.[0-9]+)\.[0-9]+[[:space:]]*$/\1/p' readme.txt | sed -n 1p)"
+		features="$(awk '/^= Features =/{on=1; next} /^=/{on=0} on' readme.txt)"
+		if [ -z "$stable" ]; then
+			echo "Gate 21: readme.txt has no Stable tag of the form X.Y.Z."; status=1
+		elif ! grep -qE "^\* .*from ${stable//./\\.}\.0" <<<"$features"; then
+			echo "Gate 21: readme.txt's Features name nothing from ${stable}.0, the Stable tag's minor release."; status=1
+		fi
 	fi
 fi
 
 # 22. Core's tables. Products and orders are read through WooCommerce's CRUD, users through WordPress's (CLAUDE.md: Data
 # access; docs/AUDIT.md §2): a repository's SQL is on the plugin's own tables. A file that must read core's in one
 # statement is named in tools/core-tables-allowed.txt with the decision that says why, and each entry there must cite
-# one. M15's audit found a count on posts and postmeta that matched serialized meta (D-800).
-allowed="$tools/core-tables-allowed.txt"
-core='\$wpdb->(posts|postmeta|users|usermeta)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
-hits=""
-if [ -d src/Repository ] || [ -d src/Install ]; then
-	hits="$(grep -rnE "$core" src/Repository src/Install --include='*.php' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
-fi
-unlisted=""
-while IFS= read -r hit; do
-	[ -n "$hit" ] || continue
-	file="${hit%%:*}"
-	if ! grep -qE "^${file//./\\.} D-[0-9]+ " "$allowed"; then unlisted+="$hit"$'\n'; fi
-done <<<"$hits"
-if [ -n "$unlisted" ]; then
-	echo "Gate 22: SQL on core's tables in a repository; use WordPress's or WooCommerce's API, or list the file with its decision in tools/core-tables-allowed.txt:"; printf '%s' "$unlisted"; status=1
-fi
-uncited="$(grep -vE '^(#|$)' "$allowed" | grep -vE '^src/(Repository|Install)/[A-Za-z0-9/]+\.php D-[0-9]+ .+' || true)"
-if [ -n "$uncited" ]; then
-	echo "Gate 22: an entry in tools/core-tables-allowed.txt names no file under src/Repository/ or src/Install/ with its decision:"; echo "$uncited"; status=1
+# one. M15's audit found a count on posts and postmeta that matched serialized meta (D-800). A table written after
+# $wpdb->prefix or base_prefix is matched too (D-1561).
+if gate 22; then
+	allowed="$tools/core-tables-allowed.txt"
+	core='\$wpdb->(posts|postmeta|users|usermeta)([^a-z_]|$)|prefix\}?['"'"'".[:space:]]*(posts|postmeta|users|usermeta|comments|commentmeta|options)([^a-z_]|$)|(wc_orders|wc_orders_meta|wc_order_addresses|wc_order_operational_data|woocommerce_order_items|woocommerce_order_itemmeta)([^a-z_]|$)'
+	hits=""
+	if [ -d src/Repository ] || [ -d src/Install ]; then
+		hits="$(grep -rnE "$core" src/Repository src/Install --include='*.php' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	fi
+	unlisted=""
+	while IFS= read -r hit; do
+		[ -n "$hit" ] || continue
+		file="${hit%%:*}"
+		if ! grep -qE "^${file//./\\.} D-[0-9]+ " "$allowed"; then unlisted+="$hit"$'\n'; fi
+	done <<<"$hits"
+	if [ -n "$unlisted" ]; then
+		echo "Gate 22: SQL on core's tables in a repository; use WordPress's or WooCommerce's API, or list the file with its decision in tools/core-tables-allowed.txt:"; printf '%s' "$unlisted"; status=1
+	fi
+	uncited="$(grep -vE '^(#|$)' "$allowed" | grep -vE '^src/(Repository|Install)/[A-Za-z0-9/]+\.php D-[0-9]+ .+' || true)"
+	if [ -n "$uncited" ]; then
+		echo "Gate 22: an entry in tools/core-tables-allowed.txt names no file under src/Repository/ or src/Install/ with its decision:"; echo "$uncited"; status=1
+	fi
 fi
 
 # 23. A field's suffix with a letter in it, written as a literal: the unit after a field is the shop's language's, from
 # Admin\Labels::sign() or a translated string, as fr_CA writes "po" for inches. A sign with no letter, such as %, is
 # the same in every language (M15's audit, D-802).
-hits="$(grep -rnE "suffix\(\s*['\"][^'\"]*[A-Za-z]" "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 23: a word written into a field's suffix; use Labels::sign() or a translated string:"; echo "$hits"; status=1
+if gate 23; then
+	hits="$(grep -rnE "suffix\(\s*['\"][^'\"]*[A-Za-z]" "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 23: a word written into a field's suffix; use Labels::sign() or a translated string:"; echo "$hits"; status=1
+	fi
 fi
 
 # 24. A command that streams, piped into a reader that stops early, under pipefail: grep -q, grep -m and head exit at
 # their match, the writer still writing ends on a broken pipe, and the pipeline fails though the match was found.
 # D-1028's check read a page it had found as missing, and D-1035's left out fr-ca for a large new file. The writers
-# are those whose output can pass a pipe's 64 KB: curl, wget, gh, find, cat, git's listings and docker logs. Read the
-# output whole first (`out="$(cmd)"; grep -q … <<< "$out"`), or use the writer's own stop (`find … -print -quit`). A
-# line that is safe all the same says why in a `# pipe-safe:` comment.
-if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
-	shells="$(git ls-files -- '*.sh' '.githooks/*' ':!tests/Fixtures/' 2> /dev/null || true)"
-else
-	shells="$(find . -name '*.sh' -not -path './tests/Fixtures/*' 2> /dev/null || true)"
-fi
-writer='(^|[|;&({`$]|[[:space:]])(curl|wget|gh|find|cat|git[[:space:]]+(diff|log|show|ls-files|ls-tree)|docker[[:space:]]+logs)[[:space:]]'
-reader='\|[[:space:]]*(grep[[:space:]]+(-[a-zA-Z]*[qm]|--quiet|--max-count)|head)([[:space:]]|$|\))'
-hits=""
-while IFS= read -r script; do
-	[ -n "$script" ] && [ -f "$script" ] || continue
-	grep -qE 'set -[a-z]*o pipefail|set -o pipefail' "$script" || continue
-	hits+="$(grep -nE "$reader" "$script" | grep -E "$writer" | grep -vE '^[0-9]+:[[:space:]]*#' | grep -v '# pipe-safe:' | sed "s#^#${script#./}:#" || true)"
-	hits+=$'\n'
-done <<<"$shells"
-hits="$(grep -v '^$' <<<"$hits" || true)"
-if [ -n "$hits" ]; then
-	echo "Gate 24: a command that streams, piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
+# are any command: a race needs no 64 KB, only a second write after the reader has stopped, so php, node, awk, sed or a
+# tool's --version lost it too (#233, S9 of the site-tools self-test). Workflow steps run under pipefail as well. Read
+# the output whole first (`out="$(cmd)"; grep -q … <<< "$out"`), let the reader read to the end (`| grep … > /dev/null`,
+# `| sed -n 1p`), or use the writer's own stop (`find … -print -quit`). A line that is safe all the same (one write:
+# printf of one line, tail -n 1) says why in a `# pipe-safe:` comment.
+if gate 24; then
+	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+		shells="$(git ls-files -- '*.sh' '.githooks/*' '.github/*.yml' ':!tests/Fixtures/' 2> /dev/null || true)"
+	else
+		shells="$(find . \( -name '*.sh' -o -path './.github/*.yml' \) -not -path './tests/Fixtures/*' 2> /dev/null || true)"
+	fi
+	reader='[|][[:space:]]*(grep[[:space:]]+(-[a-zA-Z0-9]*[qm][a-zA-Z0-9]*|--quiet|--max-count)|head)([[:space:]]|$|[)])' # pipe-safe: the reader's pattern, not a pipe
+	hits=""
+	while IFS= read -r script; do
+		[ -n "$script" ] && [ -f "$script" ] || continue
+		case "$script" in
+			*.yml) ;; # A step's bash runs with -o pipefail (shell: bash, as ci.yml's defaults set it).
+			*) grep -qE 'set -[A-Za-z]*o pipefail|set -o pipefail' "$script" || continue ;;
+		esac
+		# Each command whole: a line continued with a backslash is joined to the next, and a comment after the code is
+		# left out, so a writer at the start of the line, or on the line before, is seen (D-1558).
+		hits+="$(awk -v reader="$reader" -v file="${script#./}" '
+			/\\$/ && !/^[[:space:]]*#/ { if (start == 0) start = FNR; text = text substr($0, 1, length($0) - 1) " "; next }
+			{ line = text $0; at = start ? start : FNR; text = ""; start = 0 }
+			line ~ /^[[:space:]]*#/ || line ~ /# pipe-safe:/ { next }
+			{ code = line; sub(/[[:space:]]#.*$/, "", code) }
+			code ~ reader { print file ":" at ":" line }
+		' "$script")"
+		hits+=$'\n'
+	done <<<"$shells"
+	hits="$(grep -v '^$' <<<"$hits" || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 24: a command piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
+	fi
 fi
 
 # 27. Size (D-895, D-1062): a class, interface, trait or enum in src/ over 600 lines, or a function or method over 60,
 # counted from its keyword to its closing brace (tools/gate-size.php). One that must stay over for now is listed in
 # tools/size-allowed.txt with its lines and the decision that says why; it may shrink and never grow, and its line
 # comes out once it is under its ceiling or gone. In the repository, a listed file that is gone is stale too; the
-# self-test's tree holds a snippet alone.
-if [ -d src ]; then
-	whole=0
-	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then whole=1; fi
-	hits="$(CBUILD_SIZE_WHOLE="$whole" php "$tools/gate-size.php" src "$tools/size-allowed.txt")"
-	if [ -n "$hits" ]; then
-		echo "Gate 27: a class over 600 lines or a method over 60, or tools/size-allowed.txt out of step with src/:"; echo "$hits"; status=1
+# self-test's tree holds a snippet alone. The TypeScript is held to the same ceilings by tools/gate-size-ts.mjs in npm
+# run check, which has the compiler this job does not install (D-1117).
+if gate 27; then
+	if [ -d src ]; then
+		whole=0
+		if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then whole=1; fi
+		hits="$(CBUILD_SIZE_WHOLE="$whole" php "$tools/gate-size.php" src "$tools/size-allowed.txt")"
+		if [ -n "$hits" ]; then
+			echo "Gate 27: a class over 600 lines or a method over 60, or tools/size-allowed.txt out of step with src/:"; echo "$hits"; status=1
+		fi
 	fi
 fi
 
 # 28 and 29 (the milestone 16 review, S13; D-1075). AR is offered by what the device says it can do, never by what it
 # says it is (D-903): no `userAgent`, `userAgentData` or `navigator.platform` in assets/src. And the board has one
 # inline renderer, the 3D view's: no `<model>` element in a template or in src/ (D-901). Comments are left out.
-if [ -d assets/src ]; then
-	hits="$(grep -rnE '\buserAgent(Data)?\b|navigator\??\.platform\b' assets/src --include='*.ts' --include='*.tsx' --include='*.js' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
-	if [ -n "$hits" ]; then
-		echo "Gate 28: the user agent or the platform read; ask the device by feature (D-903):"; echo "$hits"; status=1
+if gate 28; then
+	if [ -d assets/src ]; then
+		hits="$(grep -rnE '\buserAgent(Data)?\b|navigator\??\.platform\b|navigator\??\.?\[[[:space:]]*['"'"'"`]platform|\{[^}]*\bplatform\b[^}]*\}[[:space:]]*=[[:space:]]*navigator\b' assets/src --include='*.ts' --include='*.tsx' --include='*.js' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 28: the user agent or the platform read; ask the device by feature (D-903):"; echo "$hits"; status=1
+		fi
 	fi
 fi
-model_dirs=()
-for dir in templates src; do
-	if [ -d "$dir" ]; then model_dirs+=( "$dir" ); fi
-done
-if [ "${#model_dirs[@]}" -gt 0 ]; then
-	hits="$(grep -rnE '<model([[:space:]>/]|$)' "${model_dirs[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
-	if [ -n "$hits" ]; then
-		echo "Gate 29: a <model> element; the 3D view is the board's one inline renderer (D-901):"; echo "$hits"; status=1
+if gate 29; then
+	model_dirs=()
+	for dir in templates src; do
+		if [ -d "$dir" ]; then model_dirs+=( "$dir" ); fi
+	done
+	if [ "${#model_dirs[@]}" -gt 0 ]; then
+		hits="$(grep -rnE '<model([[:space:]>/]|$)' "${model_dirs[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 29: a <model> element; the 3D view is the board's one inline renderer (D-901):"; echo "$hits"; status=1
+		fi
 	fi
 fi
 
@@ -370,24 +471,212 @@ fi
 # up to CBUILD_I18N_FLOOR, M16's lanes' base, made before the rule. Where the base is not in the history, as in CI's
 # one-commit checkout, the gate says so and passes: it holds locally, in /verify and in each lane's composer check.
 # Its paths are globs, so the pre-commit hook's GIT_LITERAL_PATHSPECS is set aside for them.
-if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
-	i18n_base="${CBUILD_I18N_BASE:-origin/main}"
-	i18n_floor="${CBUILD_I18N_FLOOR:-04f30a3992fc35ec2f88c3f46cd52304747583ed}"
-	if git rev-parse --verify --quiet "${i18n_base}^{commit}" > /dev/null; then
-		i18n_not=()
-		if git cat-file -e "${i18n_floor}^{commit}" 2> /dev/null; then i18n_not=(--not "$i18n_floor"); fi
-		hits=""
-		while IFS= read -r sha; do
-			[ -n "$sha" ] || continue
-			case "$(git log -1 --format=%s "$sha")" in i18n:*) continue ;; esac
-			made="$(env -u GIT_LITERAL_PATHSPECS git diff-tree --no-commit-id --name-only -r "$sha" -- 'languages/*.pot' 'languages/*.mo' 'languages/*.l10n.php' 'languages/*.json' | tr '\n' ' ')"
-			if [ -n "$made" ]; then hits+="$(git log -1 --format='%h %s' "$sha"): ${made}"$'\n'; fi
-		done <<<"$(git rev-list --no-merges "${i18n_base}..HEAD" ${i18n_not[@]+"${i18n_not[@]}"})"
-		if [ -n "$hits" ]; then
-			echo "Gate 30: a commit not headed \"i18n:\" carries the translations' generated files; commit the .po alone and run tools/land-i18n.sh on the landing tree:"; printf '%s' "$hits"; status=1
+if gate 30; then
+	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+		i18n_base="${CBUILD_I18N_BASE:-origin/main}"
+		i18n_floor="${CBUILD_I18N_FLOOR:-04f30a3992fc35ec2f88c3f46cd52304747583ed}"
+		if git rev-parse --verify --quiet "${i18n_base}^{commit}" > /dev/null; then
+			i18n_not=()
+			if git cat-file -e "${i18n_floor}^{commit}" 2> /dev/null; then i18n_not=(--not "$i18n_floor"); fi
+			# One pass over the history, not three git processes a commit (D-1552): each commit that touches a generated
+			# file, headed "@<hash><tab><subject>" with its files under it; --full-history keeps a side branch's commits a
+			# merge's simplification would hide.
+			hits="$(env -u GIT_LITERAL_PATHSPECS git log --no-merges --full-history --format='@%h%x09%s' --name-only "${i18n_base}..HEAD" ${i18n_not[@]+"${i18n_not[@]}"} -- 'languages/*.pot' 'languages/*.mo' 'languages/*.l10n.php' 'languages/*.json' | awk '
+				function flush() { if (head != "" && files != "") print head ": " files; head = ""; files = "" }
+				/^@/ { flush(); tab = index($0, "\t"); subject = substr($0, tab + 1); head = (subject ~ /^i18n:/) ? "" : substr($0, 2, tab - 2) " " subject; next }
+				/^$/ { next }
+				head != "" { files = files $0 " " }
+				END { flush() }')"
+			if [ -n "$hits" ]; then
+				echo "Gate 30: a commit not headed \"i18n:\" carries the translations' generated files; commit the .po alone and run tools/land-i18n.sh on the landing tree:"; echo "$hits"; status=1
+			fi
+		else
+			echo "Gate 30 skipped: ${i18n_base} is not in this history, so no commit can be read against it."
 		fi
+	fi
+fi
+
+# 31. SECURITY.md's citations lead somewhere (the 1.6.0 audit's S14-3, O17; D-1252). Its walks are kept from release to
+# release, so each cites a class, a method or a function, never a line, which drifts with the next commit above it;
+# and each path, Class::method() and `name()` in `path` it cites is still there (tools/gate-security-cites.php). In the
+# repository the files are git's; the self-test's tree, which is no repository, gives its own.
+# The living documents are read too: CLAUDE.md, the readmes and docs/*.md but the history (DECISIONS.md, the AUDIT-*
+# reports; CHANGELOG.md, docs/reviews/, docs/research/ and changelog.d/ are not among them). Each path under src/,
+# assets/src/, tools/, templates/ or tests/ they cite is there, and each `Class::member` of the plugin's own names a
+# method or a constant its class has (D-1502).
+if gate 31; then
+	security_docs=()
+	for doc in SECURITY.md docs/SECURITY.md; do
+		if [ -f "$doc" ]; then security_docs+=( "$doc" ); fi
+	done
+	living_docs=()
+	for doc in CLAUDE.md README.md readme.txt docs/*.md; do
+		case "$doc" in
+			docs/DECISIONS.md | docs/AUDIT-*.md) ;;
+			*) if [ -f "$doc" ]; then living_docs+=( "$doc" ); fi ;;
+		esac
+	done
+	if [ "${#security_docs[@]}" -gt 0 ] || [ "${#living_docs[@]}" -gt 0 ]; then
+		if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+			cited_from="$(git ls-files)"
+		else
+			cited_from="$(find . -type f ! -path './.git/*' | sed 's|^\./||')"
+		fi
+		hits="$(php "$tools/gate-security-cites.php" ${security_docs[@]+"${security_docs[@]}"} --living ${living_docs[@]+"${living_docs[@]}"} <<<"$cited_from")"
+		if [ -n "$hits" ]; then
+			echo "Gate 31: a document cites something that is no longer there, or SECURITY.md a line; cite the path, class, method or constant where it is now:"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# 32. A quarantine whose issue is closed (the 1.6.0 audit's S9-6; D-1253). A flaky test is quarantined with an issue
+# the same day (CLAUDE.md: Tests), and the quarantine ends with the issue; one left behind checks nothing and says it
+# does. tools/gate-exempts.php lists the issues each quarantine in tests/ cites, and GitHub is asked about each through
+# gh (CBUILD_GH stands in for it in the self-test, so no test reaches the network). Anything but OPEN fails. Where
+# GitHub can't be asked, offline or signed out, the gate says so and passes, but not under CI, which gives gh its token.
+if gate 32; then
+	if [ -d tests ]; then
+		quarantines="$(php "$tools/gate-exempts.php" tests)"
+		if [ -n "$quarantines" ]; then
+			read -ra gh_cli <<<"${CBUILD_GH:-gh}"
+			hits=""
+			unasked=""
+			while read -r issue where; do
+				state="$("${gh_cli[@]}" issue view "$issue" --json state --jq .state 2> /dev/null || true)"
+				# Under CI an answer that does not come is asked for once more, a few seconds on: a blip in GitHub's API
+				# should not fail the static job with no change made (D-1568).
+				if [ -z "$state" ] && [ -n "${CI:-}" ]; then
+					sleep "${CBUILD_GH_RETRY_SECONDS:-5}"
+					state="$("${gh_cli[@]}" issue view "$issue" --json state --jq .state 2> /dev/null || true)"
+				fi
+				case "$state" in
+					OPEN) ;;
+					'') unasked+=" #${issue} (${where})" ;;
+					*) hits+="#${issue} is ${state}: ${where}"$'\n' ;;
+				esac
+			done <<<"$quarantines"
+			if [ -n "$hits" ]; then
+				echo "Gate 32: a quarantine cites an issue that is not open; run the check again and take the quarantine off, or open an issue for what still fails:"; printf '%s' "$hits"; status=1
+			fi
+			if [ -n "$unasked" ]; then
+				if [ -n "${CI:-}" ]; then
+					echo "Gate 32: GitHub could not be asked about${unasked}; give gh its token."; status=1
+				else
+					echo "Gate 32 skipped: GitHub could not be asked about${unasked}."
+				fi
+			fi
+		fi
+	fi
+fi
+
+# 33. A cast through unknown in the plugin's TypeScript: a shape the code reads is described in its type, or the
+# state route's schema, so the compiler checks it (the 1.6.0 audit's S5-3). Comments are left out.
+if gate 33; then
+	if [ -d assets/src ]; then
+		hits="$(grep -rnE '\bas[[:space:]]+unknown[[:space:]]+as\b' assets/src --include='*.ts' --include='*.tsx' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//)' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 33: a cast through unknown; describe the shape in its type:"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# 34. An !important in the plugin's stylesheets without its reason in a comment on its line, the line before, or the
+# line before its rule's selector, however many lines Prettier wraps that over (D-1575): each one is against a rule
+# nothing less outweighs, and says which (docs/AUDIT.md section 2, D-1501). A comment's own mention of !important is
+# not one, and a comment above an outer rule is not the reason for a rule nested in it.
+if gate 34; then
+	if [ -d assets/src ]; then
+		hits="$(find assets/src \( -name '*.css' -o -name '*.scss' \) -type f -print0 | sort -z | xargs -0 awk '
+			function said(text) { return text ~ /^[[:space:]]*(\/\*|\*|\/\/)|\*\/[[:space:]]*$/ }
+			FNR == 1 { before = ""; depth = 0; selector = 0; reason[0] = 0 }
+			{
+				line = $0
+				# A rule'"'"'s selector, however many lines it wraps, starts at a line of code after a brace, a
+				# declaration or a comment; the comment directly before that line is the reason for the whole rule.
+				if (!said(line) && line !~ /^[[:space:]]*$/ && !selector && line !~ /;[[:space:]]*$/ && line !~ /^[[:space:]]*\}/) {
+					selector = 1
+					led = said(before)
+				}
+				if (line ~ /\{[[:space:]]*$/) {
+					reason[++depth] = selector && led
+					selector = 0
+				}
+				if (line ~ /!important/ && line !~ /^[[:space:]]*(\/\*|\*|\/\/)/ && line !~ /\/\*|\/\// && !said(before) && !reason[depth]) {
+					print FILENAME ":" FNR ": " line
+				}
+				if (line ~ /\}/) {
+					if (depth > 0) depth--
+					selector = 0
+				}
+				if (line ~ /;[[:space:]]*$/) selector = 0
+				before = line
+			}' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 34: an !important without its reason in a comment on its line, the line before, or before its rule:"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# 35. The size list and the dead-code baseline are closed (Zach, 2 December: empty by 1.7.0, then refused; D-1117,
+# D-1196). Once both are empty, an entry in tools/size-allowed.txt or an ignored error in phpstan-dead-code-baseline.neon
+# fails: a class over its ceiling is split, and unused code is deleted, not listed (D-1571). Both were empty when it
+# came on, at the landing of M17's X-1 lanes.
+if gate 35; then
+	hits=""
+	if [ -f tools/size-allowed.txt ]; then
+		hits+="$(grep -nvE '^[[:space:]]*(#|$)' tools/size-allowed.txt | sed 's#^#tools/size-allowed.txt:#' || true)"$'\n'
+	fi
+	if [ -f phpstan-dead-code-baseline.neon ]; then
+		hits+="$(grep -nE '^[[:space:]]*(message|rawMessage|identifier):' phpstan-dead-code-baseline.neon | sed 's#^#phpstan-dead-code-baseline.neon:#' || true)"$'\n'
+	fi
+	hits="$(grep -v '^$' <<<"$hits" || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 35: the size list and the dead-code baseline are closed; split the class or delete the unused code:"; echo "$hits"; status=1
+	fi
+fi
+
+# 36. The copy rules on the documents (docs/STANDARDS.md: Copy): no em dash, and no exclamation mark ending a word, in
+# any Markdown file git tracks. A code span and a quotation are left out: they give a tool's words as it wrote them
+# (D-1572).
+if gate 36; then
+	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+		docs="$(git ls-files -- '*.md' ':!tests/Fixtures/' 2> /dev/null || true)"
 	else
-		echo "Gate 30 skipped: ${i18n_base} is not in this history, so no commit can be read against it."
+		docs="$(find . -name '*.md' -not -path './tests/Fixtures/*' -not -path './node_modules/*' -not -path './vendor/*' 2> /dev/null | sed 's|^\./||' || true)"
+	fi
+	if [ -n "$docs" ]; then
+		hits="$(while IFS= read -r doc; do [ -f "$doc" ] && printf '%s\0' "$doc"; done <<<"$docs" | xargs -0 awk '{ line = $0; gsub(/`[^`]*`/, "", line); gsub(/"[^"]*"/, "", line); if (line ~ /—/ || line ~ /[A-Za-z)]!([[:space:]]|$)/) print FILENAME ":" FNR ": " $0 }' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 36: an em dash or an exclamation mark in a document (docs/STANDARDS.md: Copy):"; echo "$hits"; status=1
+		fi
+	fi
+fi
+
+# 37. The shop's name in what the plugin ships: nothing shop-specific in code (CLAUDE.md: Rules). Comments too, as a
+# translator's comment reaches the POT (D-1572).
+if gate 37; then
+	shop_dirs=()
+	for dir in src templates assets/src; do
+		if [ -d "$dir" ]; then shop_dirs+=( "$dir" ); fi
+	done
+	hits="$(grep -rniE 'skatehouse' ${shop_dirs[@]+"${shop_dirs[@]}"} "$main" uninstall.php 2> /dev/null || true)"
+	if [ -n "$hits" ]; then
+		echo "Gate 37: the shop's name in the plugin; shop choices are settings (CLAUDE.md: Rules):"; echo "$hits"; status=1
+	fi
+fi
+
+# 38. A test's address that is not example.com's, .org's or .net's: tests never use a real person's address
+# (CLAUDE.md: Never). An address after // is a URL's user, not a mailbox (D-1572).
+if gate 38; then
+	test_dirs=()
+	for dir in tests tools; do
+		if [ -d "$dir" ]; then test_dirs+=( "$dir" ); fi
+	done
+	if [ "${#test_dirs[@]}" -gt 0 ]; then
+		hits="$(grep -rnIoE '(^|[^A-Za-z0-9._%+/-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' "${test_dirs[@]}" --exclude='*.lock' --exclude-dir=node_modules --exclude-dir=vendor 2> /dev/null | grep -v '^tests/Fixtures/gates/' | grep -vE '@example\.(com|org|net)$' || true)"
+		if [ -n "$hits" ]; then
+			echo "Gate 38: an address in a test that is not example.com's; use shopper+N@example.com:"; echo "$hits"; status=1
+		fi
 	fi
 fi
 

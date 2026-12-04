@@ -1,0 +1,164 @@
+<?php
+/**
+ * The settings document from the Build tab's fields.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
+
+use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
+use CreativeBranding\SkateboardBuilder\Service\SentFields;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The kit's settings from 1.2.0 on (D-354) are made here from the fields of the cards that hold them. A field a form
+ * does not send keeps what the kit has, so an older form, or one that draws a card alone, changes nothing it does not
+ * show (S2-1, D-1174).
+ *
+ * @since 1.7.0
+ */
+final class SettingsDocument {
+
+	/**
+	 * The boxes that send 0 unticked: smart swaps (#135, D-397), Help me choose, the cards' picks and ratings (1.3.0,
+	 * D-409), the 3D view and its tricks (1.4.0, D-474), See it at real size (1.6.0, D-909), and Save build and the
+	 * build's link (1.5.0, D-650).
+	 */
+	private const BOXES = array( 'swaps', 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link' );
+
+	/**
+	 * The settings document from the tab's fields (D-354). Show "Build a complete with this deck" on its parts' pages
+	 * (#115) is a checkbox: one not ticked is not sent, and is off. The Builder page (#113) is a page's ID, or empty for
+	 * the kit's own page; a form that does not send it at all keeps the one the kit has. The width guide (#114) is
+	 * stored only where its section was sent. The assembly time (#142) is kept as "2-4" however it was typed, left out
+	 * where it is empty, and kept as the kit has it where a form does not send it; what is not business days is kept
+	 * as typed, for the domain to refuse. Each of the boxes is stored where it was sent, its box sending 0 when
+	 * unticked, and kept as the kit has it where it was not; one with none stored is left out, at its default.
+	 * Where the 3D view opens (1.5.0, D-660) is kept where it is a place the view offers. Who decides assembly (1.5.0,
+	 * D-651) is stored where one of its choices is sent, and kept as the kit has it where it is not.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param array<mixed>              $sent      The fields.
+	 * @param array<string, mixed>|null $stored    The settings as stored.
+	 * @param string                    $separator The shop's decimal separator.
+	 * @return array<string, mixed>
+	 */
+	public static function from( array $sent, ?array $stored, string $separator ): array {
+		$document = array(
+			'schema_version' => 1,
+			'start_button'   => SentFields::on( $sent, 'start_button' ),
+		);
+		if ( is_array( $sent['width_guide'] ?? null ) ) {
+			$document['width_guide'] = WidthGuideSection::from( $sent['width_guide'], $separator );
+		}
+		if ( is_array( $sent['wheel_guide'] ?? null ) ) {
+			$document['wheel_guide'] = WheelGuideSection::from( $sent['wheel_guide'], $separator );
+		}
+		foreach ( self::BOXES as $key ) {
+			$document = self::field( $document, $sent, $stored, $key, static fn( string $box ): bool => '' !== $box && '0' !== $box );
+		}
+		$document = self::board( $document, $sent, $stored );
+		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored; anything else
+		// sent is left out, so the view opens on the build.
+		$document = self::field( $document, $sent, $stored, 'view_3d_opens', static fn( string $opens ): ?string => ViewOpens::tryFrom( $opens )?->value );
+		// Who decides assembly, from 1.5.0 (B6, D-651): one of its choices, stored as sent (S2-5); anything else keeps
+		// the kit's too, and one with none stored leaves it out, the shopper's.
+		$document = self::field( $document, $sent, $stored, 'assembly', static fn( string $assembly ): ?string => null === AssemblyChoice::tryFrom( $assembly ) ? null : $assembly, true );
+		// Each slot's question is sent with the slots, not the settings (D-652): the kit's is kept here.
+		if ( isset( $stored['slot_questions'] ) ) {
+			$document['slot_questions'] = $stored['slot_questions'];
+		}
+		// The Builder page (#113): a page's ID, or none for the kit's own page; anything but an ID is kept as typed, for
+		// the domain to refuse.
+		$document = self::field( $document, $sent, $stored, 'builder_page', static fn( string $page ): int|string|null => '' === $page || '0' === $page ? null : ( SentFields::id( $page ) ?? $page ) );
+		// The assembly time (#142), as "2-4" however it was typed; text that is not business days is kept as typed. One
+		// sent empty leaves it out.
+		return self::field( $document, $sent, $stored, 'lead_days', self::days( ... ) );
+	}
+
+	/**
+	 * One field of the settings: what the form sent, made into what is stored, or as the kit has it where the form did
+	 * not send it. What is sent and makes nothing is left out, or, where the field keeps the kit's, is the kit's.
+	 *
+	 * @param array<string, mixed>      $document The settings so far.
+	 * @param array<mixed>              $sent     The fields.
+	 * @param array<string, mixed>|null $stored   The settings as stored.
+	 * @param string                    $key      The field.
+	 * @param \Closure(string): mixed   $take     What is stored of what was sent, or null for nothing.
+	 * @param bool                      $keep     Whether what makes nothing keeps the kit's.
+	 * @return array<string, mixed>
+	 */
+	private static function field( array $document, array $sent, ?array $stored, string $key, \Closure $take, bool $keep = false ): array {
+		$text  = self::sent( $sent, $key );
+		$value = null === $text ? null : $take( $text );
+		if ( null !== $value ) {
+			$document[ $key ] = $value;
+		} elseif ( ( null === $text || $keep ) && isset( $stored[ $key ] ) ) {
+			$document[ $key ] = $stored[ $key ];
+		}
+		return $document;
+	}
+
+	/**
+	 * The board's view, from 1.5.0 (#156, D-690): one of its three choices is stored as sent, with view_3d beside it,
+	 * false only for the 2D picture, so a rollback to 1.4.0 reads the kit. Anything else, or a form without it, keeps
+	 * the kit's, but not where view_3d, as a form of 1.4.0's sends it, now disagrees: then it is left out, and read
+	 * from view_3d.
+	 *
+	 * @param array<string, mixed>      $document The settings so far.
+	 * @param array<mixed>              $sent     The fields.
+	 * @param array<string, mixed>|null $stored   The settings as stored.
+	 * @return array<string, mixed>
+	 */
+	private static function board( array $document, array $sent, ?array $stored ): array {
+		$board = self::sent( $sent, 'board_view' );
+		$kept  = $stored['board_view'] ?? null;
+		// Whether the kit's view offers the 3D view: only the 2D picture does not.
+		$solid = BoardView::Flat->value !== $kept;
+		if ( null !== $board && null !== BoardView::tryFrom( $board ) ) {
+			$document['board_view'] = $board;
+			$document['view_3d']    = BoardView::from( $board )->offers3d();
+		} elseif ( is_string( $kept ) && ( ! isset( $document['view_3d'] ) || $solid === $document['view_3d'] ) ) {
+			$document['board_view'] = $kept;
+		}
+		return $document;
+	}
+
+	/**
+	 * The assembly time as stored: "2-4" however it was typed, or as typed where it is not business days, for the
+	 * domain to refuse; null where it is empty.
+	 *
+	 * @param string $days What was typed.
+	 */
+	private static function days( string $days ): ?string {
+		if ( '' === $days ) {
+			return null;
+		}
+		try {
+			return LeadDays::read( $days )->stored();
+		} catch ( InvalidDocument ) {
+			return $days;
+		}
+	}
+
+	/**
+	 * A field's text where the form sent it, or null where it did not.
+	 *
+	 * @param array<mixed> $sent The fields.
+	 * @param string       $name The field.
+	 */
+	private static function sent( array $sent, string $name ): ?string {
+		return array_key_exists( $name, $sent ) ? SentFields::text( $sent, $name ) : null;
+	}
+}

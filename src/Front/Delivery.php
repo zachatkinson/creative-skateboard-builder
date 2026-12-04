@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Line;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ShippingZones;
@@ -77,7 +78,7 @@ final class Delivery {
 		$context = array(
 			'kit'        => $kit,
 			'assembly'   => $assembly,
-			'lead_time'  => '' === $lead ? '' : StateAnswer::text( $lead, 'lead_time', $kit ),
+			'lead_time'  => '' === $lead ? '' : OwnerWords::text( $lead, 'lead_time', $kit ),
 			'total'      => $total,
 			'decimals'   => $decimals,
 			'lead_days'  => $read?->settings->leadDays?->stored() ?? '',

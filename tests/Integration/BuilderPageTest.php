@@ -13,12 +13,12 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
-use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
+use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\PageTitle;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\PageHooks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -35,6 +35,7 @@ use RuntimeException;
 use WC_Product_Simple;
 use WP_Block_Type_Registry;
 use WP_Interactivity_API;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Spec, The builder: the kit's page and the Builder block render one builder, on the server, with the first step
@@ -110,7 +111,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/creative-skateboard-builder/layers/*' ) as $file ) {
 			wp_delete_file( (string) $file );
 		}
-		wp_dequeue_style( ShowHooks::HANDLE );
+		wp_dequeue_style( CartAssets::HANDLE );
 		wp_dequeue_style( BuilderPage::STYLE );
 		parent::tear_down();
 	}
@@ -298,7 +299,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 	public function test_help_me_choose_off_draws_no_guide_and_the_step_follows_the_lead(): void {
 		$product = wc_get_product( $this->kit );
 		self::assertInstanceOf( KitProduct::class, $product );
-		$product->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'guide' => false ) );
+		StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'guide' => false ) );
 		$product->save();
 		foreach ( array(
 			'at the start'      => null,
@@ -372,8 +373,9 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 		$hidden = $dom->query( '//ul[@class="cbuild-picture__items"]/li[@hidden]' );
 		self::assertSame( 2, $hidden->length, 'the deck and the trucks are drawn, so their labelled photos are not shown' );
-		self::assertSame( 3, $dom->query( '//div[contains(@class,"cbuild-bar")]//span[contains(@class,"cbuild-board--bar")]/picture' )->length, 'the bar shows the same board' );
-		self::assertNotNull( $dom->query( '//div[contains(@class,"cbuild-bar")]//img[contains(@class,"cbuild-bar__photo") and @hidden]' )->item( 0 ) );
+		// S6-3: the stage stays in view at every width, so the bar draws no second board, in the markup or the state.
+		self::assertSame( 0, $dom->query( '//div[contains(@class,"cbuild-bar")]//*[contains(@class,"cbuild-board")]' )->length, 'the bar draws no board' );
+		self::assertSame( array(), array_intersect_key( wp_interactivity_state( BuilderPage::STORE )['view']['bar'], array_flip( array( 'board', 'seen', 'photo', 'picture' ) ) ), 'nor carries a board, a photo or a link to the picture (D-1141)' );
 	}
 
 	// Issue #46: the top from the deck's own layer image, a button by the board with aria-pressed, and the description
@@ -393,7 +395,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( 1, $top->length, 'the deck\'s top, plain maple' );
 		self::assertSame( 'cbuild-board__layer cbuild-board__layer--deck', $top->item( 0 )->getAttribute( 'class' ) );
 		self::assertMatchesRegularExpression( '#;--cbuild-mask:url\("[^"]+/creative-skateboard-builder/layers/[0-9]+-[0-9a-f]{20}-432x1626\.webp"\)$#', $top->item( 0 )->getAttribute( 'style' ), 'its outline is the deck\'s largest WebP rendition' );
-		self::assertSame( 1, $dom->query( '//div[contains(@class,"cbuild-bar")]//span[contains(@class,"cbuild-board--top")]/span' )->length, 'the bar has the same top' );
+		self::assertSame( 0, $dom->query( '//div[contains(@class,"cbuild-bar")]//*[contains(@class,"cbuild-board--top")]' )->length, 'the bar draws no top: the stage shows it (S6-3)' );
 
 		// F28 (#128): a button a side, Underside and Top, the side shown pressed, in a group the picture's heading names.
 		$group = $dom->query( '//div[@class="cbuild-picture__turn"][not(@hidden)]/div[@class="cbuild-picture__sides"][@hidden]' )->item( 0 );
@@ -423,7 +425,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		$slots['slots'][6]['sources'] = array( 'categories' => array( $grips ) );
 		$kit                          = wc_get_product( $this->kit );
 		self::assertInstanceOf( KitProduct::class, $kit );
-		$kit->setDocument( Options::META_KIT_SLOTS, $slots );
+		StoredKit::write( $kit, Options::META_KIT_SLOTS, $slots );
 		$kit->save();
 		foreach ( array( $this->parts['deck 8.5'] => array( 432, 1626, true, 'png' ), $grip => array( 572, 2096, true, 'webp' ) ) as $part => $file ) {
 			$product = wc_get_product( $part );
@@ -644,8 +646,8 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 	public function test_the_step_and_the_review_have_the_forms_the_phone_bar_sends_by_their_ids(): void {
 		$dom = self::dom( $this->kitPage( array() ) );
-		self::assertSame( 1, $dom->query( '//form[@id="' . BuilderView::STEP_FORM . '"][contains(@class,"cbuild-step")]' )->length );
-		self::assertSame( 1, $dom->query( '//form[@id="' . BuilderView::REVIEW_FORM . '"][contains(@class,"cbuild-review__form")]' )->length );
+		self::assertSame( 1, $dom->query( '//form[@id="' . FormFields::STEP_FORM . '"][contains(@class,"cbuild-step")]' )->length );
+		self::assertSame( 1, $dom->query( '//form[@id="' . FormFields::REVIEW_FORM . '"][contains(@class,"cbuild-review__form")]' )->length );
 	}
 
 	public function test_the_review_holds_the_builds_link_to_copy_with_or_without_javascript(): void {
@@ -666,25 +668,33 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertTrue( $copy->hasAttribute( 'hidden' ), 'Without JavaScript the button would do nothing.' );
 	}
 
+	// S5-6: where the kit offers no link, AR's Share, Quick Look's page and the QR code send the builder page's own
+	// address, which on plain permalinks is its query.
+	public function test_the_review_holds_the_builder_pages_own_address_as_the_server_writes_it(): void {
+		$base = home_url( '/?page_id=42' );
+		$this->page()->render( $this->kit, new BuildLink( array( 'deck' => $this->parts['deck 8.0'] ) ), $base );
+		self::assertSame( $base, wp_interactivity_state( BuilderPage::STORE )['view']['review']['page'] ?? null );
+	}
+
 	public function test_a_builder_brings_the_carts_line_styles_for_a_first_add_without_a_page_load(): void {
 		self::assertSame( array(), WC()->cart->get_cart(), 'a shopper with nothing in the cart yet' );
-		self::assertFalse( wp_style_is( ShowHooks::HANDLE ) );
+		self::assertFalse( wp_style_is( CartAssets::HANDLE ) );
 		$this->kitPage( array() );
-		self::assertTrue( wp_style_is( ShowHooks::HANDLE ), 'the Mini-Cart on this page will show a build added here (D-132, D-158)' );
-		self::assertStringContainsString( '.woocommerce-mini-cart-item.cbuild-part', implode( '', (array) wp_styles()->get_data( ShowHooks::HANDLE, 'after' ) ) );
+		self::assertTrue( wp_style_is( CartAssets::HANDLE ), 'the Mini-Cart on this page will show a build added here (D-132, D-158)' );
+		self::assertStringContainsString( '.woocommerce-mini-cart-item.cbuild-part', implode( '', (array) wp_styles()->get_data( CartAssets::HANDLE, 'after' ) ) );
 	}
 
 	public function test_the_phone_bar_sends_the_steps_form_and_links_to_the_picture(): void {
 		$dom  = self::dom( $this->kitPage( array( 'deck' => (string) $this->parts['deck 8.5'] ) ) );
 		$bar  = '//div[contains(@class,"cbuild-bar")]';
-		$next = $dom->query( $bar . '//button[@form="' . BuilderView::STEP_FORM . '"]' )->item( 0 );
+		$next = $dom->query( $bar . '//button[@form="' . FormFields::STEP_FORM . '"]' )->item( 0 );
 		self::assertNotNull( $next );
 		self::assertFalse( $next->hasAttribute( 'hidden' ) );
 		self::assertSame( 'Next: Wheels', trim( $next->textContent ) );
 		self::assertSame( array( 'cbuild[step]', 'wheels' ), array( $next->getAttribute( 'name' ), $next->getAttribute( 'value' ) ), 'the step\'s own Next, from outside its form' );
-		self::assertTrue( $dom->query( $bar . '//button[@form="' . BuilderView::REVIEW_FORM . '"]' )->item( 0 )->hasAttribute( 'hidden' ), 'Add to cart waits for the review' );
-		self::assertSame( '#cbuild-picture', $dom->query( $bar . '//a[contains(@class,"cbuild-bar__picture")]' )->item( 0 )->getAttribute( 'href' ) );
-		self::assertSame( '48px', $dom->query( $bar . '//img[contains(@class,"cbuild-bar__photo")]' )->item( 0 )->getAttribute( 'sizes' ), 'a 48 px picture, so a phone takes the smallest of its sources, not the widest' );
+		self::assertTrue( $dom->query( $bar . '//button[@form="' . FormFields::REVIEW_FORM . '"]' )->item( 0 )->hasAttribute( 'hidden' ), 'Add to cart waits for the review' );
+		// S6-3: the stage stays in view at every width, so the bar has no link to the picture and no photo (D-1141).
+		self::assertSame( 0, $dom->query( $bar . '//a[contains(@class,"cbuild-bar__picture")] | ' . $bar . '//img[contains(@class,"cbuild-bar__photo")]' )->length, 'no link to the picture in the bar' );
 		self::assertSame( 1, $dom->query( '//figure[@id="cbuild-picture"][@tabindex="-1"]' )->length, 'and the picture takes focus when the link is followed' );
 		self::assertStringStartsWith( 'Total: ', self::text( $dom, $bar . '//summary/span[contains(@class,"screen-reader-text")]' ), 'the sentence, read' );
 		$shown = $dom->query( $bar . '//summary/span[@aria-hidden="true"]/span[1]' )->item( 0 );
@@ -698,7 +708,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 
 	public function test_the_review_adds_through_the_store_and_says_so_with_a_link_to_the_cart(): void {
 		$dom  = self::dom( $this->kitPage( array() ) );
-		$form = $dom->query( '//form[@id="' . BuilderView::REVIEW_FORM . '"]' )->item( 0 );
+		$form = $dom->query( '//form[@id="' . FormFields::REVIEW_FORM . '"]' )->item( 0 );
 		self::assertSame( 'actions.add', $form->getAttribute( 'data-wp-on--submit' ), 'With JavaScript, the Store API adds the build (D-155).' );
 		self::assertSame( 'post', $form->getAttribute( 'method' ), 'Without it, WooCommerce\'s own handler does.' );
 		$added = $dom->query( '//p[contains(@class,"cbuild-review__added")]' )->item( 0 );
@@ -802,11 +812,12 @@ final class BuilderPageTest extends IntegrationTestCase {
 		$errors = $dom->query( '//div[contains(@class,"cbuild-errors")]' )->item( 0 );
 		self::assertNotNull( $errors );
 		self::assertFalse( $errors->hasAttribute( 'hidden' ) );
-		self::assertSame( 'Deck: nothing is chosen yet.', self::text( $dom, '//div[contains(@class,"cbuild-errors")]//a' ) );
+		self::assertSame( 1, $dom->query( '//div[contains(@class,"cbuild-errors")]/h2[contains(@class,"cbuild-errors__heading")]' )->length, 'an h2, as the step\'s heading after it (UX-9)' );
+		self::assertSame( 'Deck: nothing is chosen yet. Choose a part.', self::text( $dom, '//div[contains(@class,"cbuild-errors")]//a' ) );
 	}
 
 	// Audit, spec review S8: "A flagged part blurs on its card in a step, in the parts picture and in the review."
-	public function test_another_plugins_classes_are_on_the_part_in_the_picture_the_bar_and_the_review_as_served(): void {
+	public function test_another_plugins_classes_are_on_the_part_in_the_picture_and_the_review_as_served(): void {
 		$deck = $this->parts['deck 8.5'];
 		add_filter( 'cbuild_part_classes', static fn( array $classes, int $part ): array => $deck === $part ? array( 'is-flagged' ) : $classes, 10, 2 );
 		$dom = self::dom(
@@ -818,7 +829,6 @@ final class BuilderPageTest extends IntegrationTestCase {
 			)
 		);
 		self::assertSame( 'cbuild-picture__item is-flagged', $dom->query( '//ul[contains(@class,"cbuild-picture__items")]/li' )->item( 0 )->getAttribute( 'class' ) );
-		self::assertSame( 'cbuild-bar__photo is-flagged', $dom->query( '//a[contains(@class,"cbuild-bar__picture")]/img' )->item( 0 )->getAttribute( 'class' ) );
 		$review = $dom->query( '//ul[contains(@class,"cbuild-review__items")]/li' );
 		self::assertSame( 'cbuild-review__item is-flagged', $review->item( 0 )->getAttribute( 'class' ), 'the deck' );
 		self::assertStringNotContainsString( 'is-flagged', $review->item( 1 )->getAttribute( 'class' ), 'the trucks' );
@@ -1091,6 +1101,14 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertSame( '', $this->page()->render( $this->parts['deck 8.0'], new BuildLink(), '' ), 'A product that is no kit.' );
 	}
 
+	/**
+	 * A build with a deck picked: its place in the picture asks `cbuild_part_classes`, which these tests break. With
+	 * nothing picked no place asks it, since the bar has no photo (D-1141).
+	 */
+	private function deck(): BuildLink {
+		return new BuildLink( array( 'deck' => $this->parts['deck 8.0'] ) );
+	}
+
 	public function test_a_render_that_fails_says_the_builder_is_not_available_closes_its_buffer_and_is_logged_with_the_kit(): void {
 		add_filter(
 			'cbuild_part_classes',
@@ -1100,7 +1118,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 		);
 		$logger = new FakeLogger();
 		$level  = ob_get_level();
-		$html   = $this->page( $logger )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) );
+		$html   = $this->page( $logger )->render( $this->kit, $this->deck(), get_permalink( $this->kit ) );
 
 		self::assertSame( '<p class="cbuild-failed">This builder isn&#039;t available right now.</p>', $html, 'Spec, Resilience: the shopper reads one sentence, and no reason.' );
 		self::assertSame( $level, ob_get_level() );
@@ -1118,7 +1136,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 			$logger->lines,
 			'The kit and the error, and nothing of the request.'
 		);
-		$this->page( $logger )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) );
+		$this->page( $logger )->render( $this->kit, $this->deck(), get_permalink( $this->kit ) );
 		self::assertCount( 1, $logger->lines, 'A broken builder on a busy page is logged once an hour, not on every view.' );
 		self::assertSame( array( 'render_' . $this->kit => true ), $logger->keys );
 	}
@@ -1131,12 +1149,50 @@ final class BuilderPageTest extends IntegrationTestCase {
 			}
 		);
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-		$html = $this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) );
+		$html = $this->page( new FakeLogger() )->render( $this->kit, $this->deck(), get_permalink( $this->kit ) );
 
 		self::assertSame(
 			'<p class="cbuild-failed">This builder isn&#039;t available right now.</p>'
 			. '<p class="cbuild-failed__why">Shown to shop managers only: A plugin broke &lt;b&gt;here&lt;/b&gt;.</p>',
 			$html
+		);
+	}
+
+	public function test_a_render_that_fails_where_the_builder_holds_the_h1_keeps_it(): void {
+		add_filter(
+			'cbuild_part_classes',
+			static function (): array {
+				throw new RuntimeException( 'A plugin broke.' );
+			}
+		);
+		self::assertSame(
+			'<h1 class="cbuild__title">Complete</h1><p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, $this->deck(), get_permalink( $this->kit ), true, true ),
+			'The theme\'s title was taken out for the builder\'s (S12-1).'
+		);
+	}
+
+	// S12-1: a published kit whose settings do not read (a rollback, a hand edit) passes the visitor's guard, and its
+	// page has already lost the theme's title and form to the builder (PageHooks::kitLayout()).
+	public function test_a_published_kit_whose_settings_do_not_read_says_the_builder_is_not_available_under_its_h1(): void {
+		update_post_meta( $this->kit, Options::META_KIT_SLOTS, array( 'slots' => 'refused' ) );
+
+		self::assertSame(
+			'<h1 class="cbuild__title">Complete</h1><p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ), true, true ),
+			'Spec, Resilience: the sentence, under the one h1 the page has.'
+		);
+		self::assertSame(
+			'<p class="cbuild-failed">This builder isn&#039;t available right now.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) ),
+			'A builder in the theme\'s summary leaves the h1 to the theme.'
+		);
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		self::assertSame(
+			'<p class="cbuild-failed">This builder isn&#039;t available right now.</p>'
+			. '<p class="cbuild-failed__why">Shown to shop managers only: The builder cannot read this kit&#039;s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.</p>',
+			$this->page( new FakeLogger() )->render( $this->kit, new BuildLink(), get_permalink( $this->kit ) )
 		);
 	}
 
@@ -1196,7 +1252,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 	public function test_the_kits_page_sends_a_visitor_to_the_builders_page_with_the_build(): void {
 		$hooks = new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) );
 		$this->go_to( get_permalink( $this->kit ) );
-		self::assertNull( $hooks->elsewhere(), 'The builder is on the kit\'s page.' );
+		self::assertNull( ( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks ), 'The builder is on the kit\'s page.' );
 
 		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
 		add_filter( 'cbuild_builder_url', static fn(): string => (string) get_permalink( $page ) );
@@ -1206,11 +1262,11 @@ final class BuilderPageTest extends IntegrationTestCase {
 		);
 		self::assertSame(
 			add_query_arg( array( 'cbuild' => array( 'deck' => (string) $this->parts['deck 8.5'], 'step' => 'trucks' ) ), (string) get_permalink( $page ) ),
-			$hooks->elsewhere()
+			( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks )
 		);
 
 		$this->go_to( get_permalink( $this->parts['deck 8.0'] ) );
-		self::assertNull( $hooks->elsewhere(), 'A product that is no kit stays where it is.' );
+		self::assertNull( ( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks ), 'A product that is no kit stays where it is.' );
 		remove_all_filters( 'cbuild_builder_url' );
 	}
 
@@ -1293,5 +1349,26 @@ final class BuilderPageTest extends IntegrationTestCase {
 		add_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_price', 10 );
 		remove_all_filters( 'woocommerce_get_price_html' );
 		remove_all_actions( 'body_class' );
+	}
+
+	// S9-12 (WCAG 1.3.2 and 2.4.6): where the builder holds the page's h1, the h1 is the first heading a screen reader
+	// meets, and the board is reached as a named region, not by a heading before it (D-1290). An element whose role is
+	// none is no heading, and a closed dialog's is not read.
+	public function test_the_builders_h1_is_its_first_heading_and_the_stage_is_a_named_region(): void {
+		$hooks = new PageHooks( fn(): BuilderPage => $this->page(), $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class ) );
+		unregister_block_type( PageHooks::BLOCK );
+		$hooks->block();
+		$this->go_to( get_permalink( $this->kit ) );
+		$dom   = self::dom( do_blocks( '<!-- wp:creative-skateboard-builder/builder {"title":true} /-->' ) );
+		$found = $dom->query( '((//h1|//h2|//h3|//h4|//h5|//h6)[not(@role="none" or @role="presentation")][not(ancestor::dialog)])[1]' );
+		self::assertNotFalse( $found );
+		$first = $found->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $first );
+		self::assertSame( 'h1', $first->tagName, 'the first heading: ' . trim( $first->textContent ) );
+		$stage = $dom->query( '//section[contains(concat(" ",@class," ")," cbuild__stage ")]' )->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $stage, 'The stage is a section, a region once named.' );
+		$name = $dom->query( '//*[@id="' . $stage->getAttribute( 'aria-labelledby' ) . '"]' )->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $name, 'Named by an element on the page.' );
+		self::assertSame( 'Your board', trim( $name->textContent ) );
 	}
 }

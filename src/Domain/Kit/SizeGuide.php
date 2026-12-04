@@ -80,34 +80,9 @@ final readonly class SizeGuide {
 				throw $refused;
 			}
 			$seen[ $shoe ] = $shoe;
-			$from          = self::width( $row, $row->amount( 'from' ), 'from' );
-			$to            = $row->amountOrNull( 'to' );
-			if ( null !== $to ) {
-				self::width( $row, $to, 'to' );
-				if ( $to < $from ) {
-					$refused = InvalidDocument::because( DocumentError::OutOfOrder, $row->path( 'to' ) );
-					throw $refused;
-				}
-			}
-			$rows[] = new SizeGuideRow( $shoe, Measure::of( $from, Unit::Inch ), null === $to ? null : Measure::of( $to, Unit::Inch ) );
+			[ $from, $to ] = RowSpan::of( $row, self::NARROWEST, self::WIDEST );
+			$rows[]        = new SizeGuideRow( $shoe, Measure::of( $from, Unit::Inch ), null === $to ? null : Measure::of( $to, Unit::Inch ) );
 		}
 		return new self( $shown, $rows );
-	}
-
-	/**
-	 * A width held to what a deck can be.
-	 *
-	 * @param Fields $row   The row.
-	 * @param int    $width The width, in ten-thousandths of an inch.
-	 * @param string $key   Its field.
-	 *
-	 * @throws InvalidDocument When it is narrower or wider than a deck.
-	 */
-	private static function width( Fields $row, int $width, string $key ): int {
-		if ( $width < self::NARROWEST || $width > self::WIDEST ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $row->path( $key ) );
-			throw $refused;
-		}
-		return $width;
 	}
 }

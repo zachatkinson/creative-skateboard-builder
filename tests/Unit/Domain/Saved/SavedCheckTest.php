@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedChange;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedCheck;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedReason;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use PHPUnit\Framework\TestCase;
 
@@ -73,11 +74,29 @@ final class SavedCheckTest extends TestCase {
 
 	public function test_a_part_the_shop_holds_too_few_of_is_sold_out_for_the_build(): void {
 		$parts                      = Shop::parts();
-		$parts[ SlotKey::BEARINGS ] = array( Shop::priced( $parts[ SlotKey::BEARINGS ][0], 1500, true, 3 ) );
-		self::assertSame( array( array( SlotKey::BEARINGS, 501, 'sold_out', null ) ), self::said( self::check( $parts ) ), 'the build takes 8, and no other bearing is offered' );
+		$single                     = static fn( int $id, int $left ): Part => Shop::priced( Parts::of( array( 'bearing_bore' => '8', 'set_size' => 1 ), $id ), 200, true, $left );
+		$parts[ SlotKey::BEARINGS ] = array( $single( 501, 7 ) );
+		self::assertSame( array( array( SlotKey::BEARINGS, 501, 'sold_out', null ) ), self::said( self::check( $parts ) ), 'sold singly, the build takes 8, and no other bearing is offered' );
 
-		$parts[ SlotKey::BEARINGS ][] = Shop::priced( Builds::bearings( '8', 502 ), 1600, true, 4 );
+		$parts[ SlotKey::BEARINGS ][] = $single( 502, 7 );
 		self::assertSame( array( array( SlotKey::BEARINGS, 501, 'sold_out', null ) ), self::said( self::check( $parts ) ), 'nor is one the shop holds too few of a replacement' );
+
+		$parts[ SlotKey::BEARINGS ][] = Shop::priced( Builds::bearings( '8', 503 ), 1600, true, 1 );
+		self::assertSame( array( array( SlotKey::BEARINGS, 501, 'sold_out', 503 ) ), self::said( self::check( $parts ) ), 'one pack of eight left is enough for a replacement' );
+	}
+
+	public function test_a_part_that_gives_no_set_size_is_counted_as_one_and_then_held_to_the_rules(): void {
+		$parts                      = Shop::parts();
+		$loose                      = static fn( int $id ): Part => Shop::priced( Parts::of( array( 'bearing_bore' => '8' ), $id ), 200, true, 1 );
+		$parts[ SlotKey::BEARINGS ] = array( $loose( 501 ), $loose( 502 ) );
+		self::assertSame( array( array( SlotKey::BEARINGS, 501, 'no_fit', null ) ), self::said( self::check( $parts ) ), 'one left is one, and a slot of eight needs a set size (R7)' );
+	}
+
+	public function test_a_part_held_in_as_many_as_a_build_takes_of_it_is_kept(): void {
+		$parts                      = Shop::parts();
+		$parts[ SlotKey::TRUCKS ]   = array_map( static fn( Part $part ): Part => 149 === $part->id ? Shop::priced( $part, $part->price, true, 1 ) : $part, $parts[ SlotKey::TRUCKS ] );
+		$parts[ SlotKey::BEARINGS ] = array( Shop::priced( $parts[ SlotKey::BEARINGS ][0], 1500, true, 1 ) );
+		self::assertSame( array(), self::said( self::check( $parts ) ), 'one pair of trucks and one pack of eight bearings: a build takes one of each (R7)' );
 	}
 
 	public function test_a_part_still_offered_is_replaced_by_the_closest_to_it_as_it_reads_now_not_as_it_was(): void {
@@ -118,5 +137,20 @@ final class SavedCheckTest extends TestCase {
 		$check = self::check( Shop::parts(), array(), self::SAVED + array( 'spacers' => 9 ) );
 		self::assertSame( array(), $check->changes );
 		self::assertSame( self::SAVED, $check->picks );
+	}
+
+	// Infection on the domain (D-1638): a part the shop sells on backorder with none left, and no set size, is sold out
+	// for a slot of eight, before the rules are asked.
+	public function test_a_part_with_none_left_and_no_set_size_is_sold_out(): void {
+		$parts                      = Shop::parts();
+		$parts[ SlotKey::BEARINGS ] = array( Shop::priced( Parts::of( array( 'bearing_bore' => '8' ), 501 ), 200, true, 0 ) );
+		self::assertSame( array( array( SlotKey::BEARINGS, 501, 'sold_out', null ) ), self::said( self::check( $parts ) ) );
+	}
+
+	// The same: a part sold out is no replacement, though it is the nearest.
+	public function test_the_closest_replacement_is_one_the_shop_holds(): void {
+		$parts                    = Shop::parts();
+		$parts[ SlotKey::WHEELS ] = array_map( static fn( Part $part ): Part => 303 === $part->id ? $part : Shop::priced( $part, $part->price, false, 0 ), $parts[ SlotKey::WHEELS ] );
+		self::assertSame( array( array( SlotKey::WHEELS, 302, 'sold_out', 303 ) ), self::said( self::check( $parts ) ), '52 mm is nearer, and sold out too' );
 	}
 }

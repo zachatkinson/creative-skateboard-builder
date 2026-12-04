@@ -1,0 +1,6 @@
+jobs:
+  probe:
+    steps:
+      # A step runs under pipefail too.
+      - run: |
+          if ! cat a.txt b.txt | grep -qx passed; then exit 1; fi

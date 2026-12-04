@@ -15,11 +15,17 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
+use CreativeBranding\SkateboardBuilder\Hooks\ImportExpiryJob;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
+use CreativeBranding\SkateboardBuilder\Service\LayerColumn;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Service\ImportPlan;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
+use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -596,6 +602,40 @@ final class SpecImportTest extends TestCase {
 		self::assertNull( $this->store->state );
 	}
 
+	public function test_a_waiting_imports_sender_is_forgotten_at_its_hour_with_nothing_reading_it(): void {
+		self::assertSame( array(), $this->import->read( "id,deck_width\n7,8\n", SpecSheet::ID, '.', 5 ) );
+		$this->clock->advance( 600 );
+		self::assertSame( array(), $this->import->read( "id,deck_width\n7,9\n", SpecSheet::ID, '.', 5 ) );
+		$read = $this->clock->now()->getTimestamp();
+		self::assertSame( 5, $this->store->state['by'] ?? null );
+		$this->clock->advance( SpecImport::KEEP + 1 );
+		$this->runDue();
+		self::assertNull( $this->store->state, "the sender's ID is still stored after the import's hour" );
+		self::assertSame( $read + SpecImport::KEEP + 1, $this->queue->scheduled[ ImportExpiry::JOB ] ?? null, 'the clear is queued for the hour of the file read last' );
+	}
+
+	public function test_the_clear_leaves_an_import_that_is_confirmed_or_still_within_its_hour(): void {
+		$this->import->read( "id,deck_width\n7,8\n" );
+		$this->clock->advance( SpecImport::KEEP );
+		( new ImportExpiryJob( fn(): SpecImport => $this->import ) )->run();
+		self::assertNotNull( $this->store->state, 'within its hour' );
+		self::assertTrue( $this->import->confirm( (string) $this->import->state()?->token ) );
+		$this->clock->advance( SpecImport::KEEP + 1 );
+		( new ImportExpiryJob( fn(): SpecImport => $this->import ) )->run();
+		self::assertSame( ImportState::RUNNING, $this->import->state()?->status, 'a confirmed import runs on' );
+	}
+
+	/**
+	 * Run each job the queue holds that is due, as Action Scheduler would.
+	 */
+	private function runDue(): void {
+		$now = $this->clock->now()->getTimestamp();
+		if ( isset( $this->queue->pending[ ImportExpiry::JOB ] ) && ( $this->queue->scheduled[ ImportExpiry::JOB ] ?? PHP_INT_MAX ) <= $now ) {
+			unset( $this->queue->pending[ ImportExpiry::JOB ] );
+			( new ImportExpiryJob( fn(): SpecImport => $this->import ) )->run();
+		}
+	}
+
 	public function test_while_one_runs_no_file_is_read_and_it_is_not_discarded_or_confirmed_again(): void {
 		$this->import->read( "id,deck_width\n7,8\n" );
 		$token = (string) $this->import->state()?->token;
@@ -721,7 +761,7 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( 0, $state->cursor );
 		self::assertSame( 0, $state->changed );
 		self::assertCount( 2, $state->rows );
-		self::assertSame( array( SpecImport::JOB => $now + SpecImport::RETRY_AFTER ), $this->queue->scheduled );
+		self::assertSame( array( ImportExpiry::JOB => $now + SpecImport::KEEP + 1, SpecImport::JOB => $now + SpecImport::RETRY_AFTER ), $this->queue->scheduled, 'the retry, beside the read file\'s clear' );
 		self::assertSame( array( SpecImport::JOB => array() ), $this->queue->scheduledWith );
 		self::assertSame(
 			array(
@@ -829,9 +869,10 @@ final class SpecImportTest extends TestCase {
 	/**
 	 * The import with the `layer_image` column read: part 7 a product with image 11 its own, 9 a variation with 12.
 	 *
-	 * @return array{0: SpecImport, 1: InMemoryPartLayers, 2: InMemoryLayerImages}
+	 * @param bool $together Whether it is built as 1.7.0's container builds it, with `LayerNeeds`, or as 1.6.0's does.
+	 * @return array{0: SpecImport, 1: InMemoryPartLayers, 2: InMemoryLayerImages, 3: InMemoryKits}
 	 */
-	private function layered(): array {
+	private function layered( bool $together = true ): array {
 		$layers             = new InMemoryPartLayers();
 		$layers->own        = array(
 			7 => 11,
@@ -867,9 +908,48 @@ final class SpecImportTest extends TestCase {
 				),
 			)
 		);
-		$check         = new LayerCheck( $images, new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source ), $kits );
-		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger ) )->withLayers( $check, $layers );
-		return array( $this->import, $layers, $images );
+		$indexer       = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source );
+		$check         = new LayerCheck( $images, $indexer, $kits );
+		$needs         = $together ? new LayerNeeds( $indexer, $kits ) : null;
+		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, $needs ) )->withLayers( $check, $layers, $together ? $layers : null );
+		return array( $this->import, $layers, $images, $kits );
+	}
+
+	// The 1.6.0 audit's S2-4: a page's new images are looked up by name together, and the kits read once for the
+	// page, not each once a row. A part's own image is neither looked up nor checked (P1).
+	public function test_a_pages_new_images_are_looked_up_together_and_the_kits_read_once(): void {
+		[ , $layers, , $kits ] = $this->layered();
+		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
+		$layers->own[8] = 0;
+		self::assertSame( array(), $this->import->read( "id,layer_image\n7,kelly.webp\n9,stage.webp\n8,katie.png\n" ) );
+		$kits->read = 0;
+		$plan       = $this->plan();
+		self::assertSame( array( array() ), array_unique( array_column( $plan, 'problems' ), SORT_REGULAR ) );
+		self::assertSame( array( 13, SpecImport::KEEP_LAYER, 11 ), array_column( $plan, 'layer' ) );
+		self::assertSame( array( array( 'kelly.webp', 'katie.png' ) ), $layers->lookedUp, 'the names once, together, and not the part\'s own' );
+		self::assertSame( 1, $kits->read, 'the kits once for the page' );
+	}
+
+	// D-1352: an import built with 1.6.0's arguments, without LayerNeeds and NamedLayers, asks LayerCheck a part at a
+	// time and the layers a name at a time, as 1.6.0's did, and plans the same page.
+	public function test_an_import_built_as_the_previous_release_builds_it_asks_each_part_and_plans_the_same(): void {
+		[ $import, $layers, , $kits ] = $this->layered();
+		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
+		$layers->own[8]  = 0;
+		$kits->slotsOf[8] = array( 'grip' );
+		$sheet           = "id,layer_image\n7,kelly.webp\n9,stage.webp\n8,katie.png\n";
+		self::assertSame( array(), $import->read( $sheet ) );
+		$kits->read = 0;
+		$together   = $this->plan();
+		self::assertSame( 1, $kits->read, 'built with LayerNeeds: the kits once for the page' );
+		[ , $layers, , $kits ] = $this->layered( false );
+		$layers->own[8]  = 0;
+		$kits->slotsOf[8] = array( 'grip' );
+		self::assertSame( array(), $this->import->read( $sheet ) );
+		$kits->read = 0;
+		self::assertSame( $together, $this->plan(), 'the same plan' );
+		self::assertSame( array(), $layers->lookedUp, 'without NamedLayers, each name is asked alone' );
+		self::assertSame( 4, $kits->read, 'without it: the kits for each new image\'s part, once for its size and again for its cut-out' );
 	}
 
 	// Cowork's 1.0.0 request (D-287): the column takes an attachment's ID or an image's file name, and the change
@@ -1051,7 +1131,9 @@ final class SpecImportTest extends TestCase {
 		$export               = new SpecExport( $this->parts, $this->tables );
 		self::assertNotSame( $export, $export->withLayers( $layers ) );
 		self::assertSame( '', str_getcsv( explode( "\n", $export->text() )[1], ',', '"', '' )[5] );
-		$check = ( new \ReflectionProperty( SpecImport::class, 'check' ) )->getValue( $layered );
+		$plan  = ( new \ReflectionProperty( SpecImport::class, 'planner' ) )->getValue( $layered );
+		$read  = ( new \ReflectionProperty( ImportPlan::class, 'column' ) )->getValue( $plan );
+		$check = ( new \ReflectionProperty( LayerColumn::class, 'check' ) )->getValue( $read );
 		self::assertInstanceOf( LayerCheck::class, $check );
 		$plain = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger );
 		self::assertNotSame( $plain, $plain->withLayers( $check, $layers ) );

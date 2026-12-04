@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Install\Migrations;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
+use CreativeBranding\SkateboardBuilder\Port\RenditionBatches;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,11 +34,13 @@ final class UnsizedRenditionsMigration implements Migration {
 	 *
 	 * @since 1.2.0
 	 *
-	 * @param Closure(): Reindex $index  Queues the jobs of the parts whose layer images have no copies, built when the
-	 *                                   migration runs.
-	 * @param Logger             $logger Where how many were queued is written.
+	 * @param Closure(): Reindex                 $index  Queues the jobs of the parts whose layer images have no copies, built when the
+	 *                                                   migration runs.
+	 * @param Logger                             $logger Where how many were queued is written.
+	 * @param (Closure(): RenditionBatches)|null $batches @since 1.7.0. Queues one batch's jobs; null only while a 1.6.0
+	 *                                                container builds the step, as `RenditionsMigration` (D-1352).
 	 */
-	public function __construct( private Closure $index, private Logger $logger ) {}
+	public function __construct( private Closure $index, private Logger $logger, private ?Closure $batches = null ) {}
 
 	/**
 	 * The key, recorded in `cbuild_migrations` once done.
@@ -49,13 +52,14 @@ final class UnsizedRenditionsMigration implements Migration {
 	}
 
 	/**
-	 * Queue the jobs, in one run, as 0.8.0's step does.
+	 * Queue one batch's jobs, as 0.8.0's step does, from where the run before stopped (S14-2).
 	 *
 	 * @since 1.2.0
+	 * @since 1.7.0 In batches, by the cursor.
 	 *
-	 * @param Cursor $cursor Unused: one run does it.
+	 * @param Cursor $cursor The last part ID read, or the start.
 	 */
 	public function run( Cursor $cursor ): Cursor {
-		return ( new RenditionsMigration( $this->index, $this->logger ) )->run( $cursor );
+		return ( new RenditionsMigration( $this->index, $this->logger, $this->batches ) )->run( $cursor );
 	}
 }

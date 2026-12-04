@@ -157,6 +157,14 @@ final class Options {
 	public const META_LAYER = '_cbuild_layer';
 
 	/**
+	 * The meta whose save may move a part's specs or its picture, which the index follows (D-127; in the container
+	 * before 1.7.0, S2-17).
+	 *
+	 * @since 1.7.0
+	 */
+	public const SOURCE_META = array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER );
+
+	/**
 	 * Product meta: "Not offered in the builder", ticked on a part's Part specs (#116, D-351). `yes` when ticked; a
 	 * part with none is offered.
 	 *
@@ -321,7 +329,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function names(): array {
-		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH );
+		return array( self::DB_VERSION, self::MIGRATIONS, self::MIGRATION_LOCK, self::SETTINGS, self::REINDEX, self::REINDEX_OWED, self::IMPORT, self::IMPORT_ROWS, self::ENDPOINTS, self::CHECK_RUN, self::CHECK_FRESH, StoredNames::PICTURE_FAILED, StoredNames::PICTURE_BYTES );
 	}
 
 	/**
@@ -389,36 +397,15 @@ final class Options {
 	}
 
 	/**
-	 * Every class docs/HOOKS.md promises a theme, in the cart and in the builder.
-	 *
-	 * @since 0.6.0
-	 *
-	 * @return list<string>
-	 */
-	public static function cssClasses(): array {
-		return ThemeClasses::all();
-	}
-
-	/**
 	 * Every key the plugin puts on a cart line.
 	 *
 	 * @since 0.5.0
+	 * @api tools/api-surface.php:272 calls it by name for the API snapshot.
 	 *
 	 * @return list<string>
 	 */
 	public static function cartKeys(): array {
 		return array( self::CART_BUILD, self::CART_CHILDREN, self::CART_PARENT, self::CART_SLOT );
-	}
-
-	/**
-	 * Every field the Store API gives of a cart item under the plugin's namespace in `extensions`.
-	 *
-	 * @since 0.5.0
-	 *
-	 * @return list<string>
-	 */
-	public static function cartItemFields(): array {
-		return array( 'role', 'build', 'parent', 'slot', 'name', 'removed' );
 	}
 
 	/**
@@ -458,6 +445,7 @@ final class Options {
 	 * Every settings key (docs/SETTINGS.md).
 	 *
 	 * @since 0.1.0
+	 * @api tools/api-surface.php:275 calls it by name for the API snapshot.
 	 *
 	 * @return string[]
 	 */

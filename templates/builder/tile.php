@@ -7,16 +7,16 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <li class="cbuild-preset">
 	<form class="cbuild-preset__form" method="get" data-wp-on--submit="actions.submit" data-wp-bind--action="state.view.action">
-		<template data-wp-each--field="state.view.carry">
-			<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-		</template>
-		<template data-wp-each--field="context.tile.fields">
-			<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-		</template>
+		<?php
+		$cbuild_carry = array( 'state.view.carry', 'context.tile.fields' );
+		require __DIR__ . '/carry.php';
+		?>
 		<img class="cbuild-preset__photo" data-wp-bind--class="context.tile.photoClasses" alt="" loading="lazy" decoding="async" data-wp-bind--hidden="!context.tile.hasImage" data-wp-bind--src="context.tile.src" data-wp-bind--srcset="context.tile.srcset" data-wp-bind--sizes="context.tile.sizes" data-wp-bind--width="context.tile.width" data-wp-bind--height="context.tile.height">
 		<p class="cbuild-preset__name" data-wp-text="context.tile.name"></p>
 		<p class="cbuild-preset__description" data-wp-bind--hidden="!context.tile.hasDescription" data-wp-text="context.tile.description"></p>

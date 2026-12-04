@@ -190,53 +190,109 @@ final readonly class ImportState {
 		if ( ! in_array( $status, array( self::WAITING, self::RUNNING, self::DONE, self::FAILED ), true ) || ! in_array( $key, array( SpecSheet::ID, SpecSheet::SKU ), true ) ) {
 			return null;
 		}
-		$int     = static fn( mixed $value ): int => is_int( $value ) ? max( 0, $value ) : 0;
-		$text    = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
+		return new self(
+			$status,
+			self::text( $data['token'] ?? null ),
+			$key,
+			self::text( $data['separator'] ?? null ),
+			self::int( $data['at'] ?? null ),
+			self::columns( $data['columns'] ?? null ),
+			self::rows( $data['rows'] ?? null ),
+			self::int( $data['total'] ?? null ),
+			self::int( $data['cursor'] ?? null ),
+			self::int( $data['changed'] ?? null ),
+			self::int( $data['same'] ?? null ),
+			self::refused( $data['refused'] ?? null ),
+			self::int( $data['failures'] ?? null ),
+			self::int( $data['by'] ?? null ),
+			self::found( $data['found'] ?? null )
+		);
+	}
+
+	/**
+	 * Where each column sits, as kept.
+	 *
+	 * @param mixed $kept What was stored.
+	 * @return array<string, int>
+	 */
+	private static function columns( mixed $kept ): array {
 		$columns = array();
-		foreach ( is_array( $data['columns'] ?? null ) ? $data['columns'] : array() as $name => $at ) {
+		foreach ( is_array( $kept ) ? $kept : array() as $name => $at ) {
 			if ( is_string( $name ) && is_int( $at ) ) {
 				$columns[ $name ] = $at;
 			}
 		}
+		return $columns;
+	}
+
+	/**
+	 * The rows, as kept: each a list of text.
+	 *
+	 * @param mixed $kept What was stored.
+	 * @return list<list<string>>
+	 */
+	private static function rows( mixed $kept ): array {
 		$rows = array();
-		foreach ( is_array( $data['rows'] ?? null ) ? $data['rows'] : array() as $row ) {
-			$rows[] = array_map( $text, array_values( is_array( $row ) ? $row : array() ) );
+		foreach ( is_array( $kept ) ? $kept : array() as $row ) {
+			$rows[] = array_map( self::text( ... ), array_values( is_array( $row ) ? $row : array() ) );
 		}
+		return $rows;
+	}
+
+	/**
+	 * What was refused, by row, as kept.
+	 *
+	 * @param mixed $kept What was stored.
+	 * @return list<array{row: int, part: string, key: string, code: string, text: string}>
+	 */
+	private static function refused( mixed $kept ): array {
 		$refused = array();
-		foreach ( is_array( $data['refused'] ?? null ) ? $data['refused'] : array() as $problem ) {
+		foreach ( is_array( $kept ) ? $kept : array() as $problem ) {
 			if ( is_array( $problem ) ) {
 				$refused[] = array(
-					'row'  => $int( $problem['row'] ?? null ),
+					'row'  => self::int( $problem['row'] ?? null ),
 					// None in a state kept before 1.5.0 (D-795).
-					'part' => $text( $problem['part'] ?? null ),
-					'key'  => $text( $problem['key'] ?? null ),
-					'code' => $text( $problem['code'] ?? null ),
-					'text' => $text( $problem['text'] ?? null ),
+					'part' => self::text( $problem['part'] ?? null ),
+					'key'  => self::text( $problem['key'] ?? null ),
+					'code' => self::text( $problem['code'] ?? null ),
+					'text' => self::text( $problem['text'] ?? null ),
 				);
 			}
 		}
+		return $refused;
+	}
+
+	/**
+	 * The products matched by SKU, as kept.
+	 *
+	 * @param mixed $kept What was stored.
+	 * @return array<string, int>
+	 */
+	private static function found( mixed $kept ): array {
 		$found = array();
-		foreach ( is_array( $data['found'] ?? null ) ? $data['found'] : array() as $sku => $id ) {
+		foreach ( is_array( $kept ) ? $kept : array() as $sku => $id ) {
 			if ( is_int( $id ) && $id > 0 ) {
 				$found[ $sku ] = $id;
 			}
 		}
-		return new self(
-			$status,
-			$text( $data['token'] ?? null ),
-			$key,
-			$text( $data['separator'] ?? null ),
-			$int( $data['at'] ?? null ),
-			$columns,
-			$rows,
-			$int( $data['total'] ?? null ),
-			$int( $data['cursor'] ?? null ),
-			$int( $data['changed'] ?? null ),
-			$int( $data['same'] ?? null ),
-			$refused,
-			$int( $data['failures'] ?? null ),
-			$int( $data['by'] ?? null ),
-			$found
-		);
+		return $found;
+	}
+
+	/**
+	 * A count as kept, or 0 where it is not a whole number of 0 or more.
+	 *
+	 * @param mixed $value What was stored.
+	 */
+	private static function int( mixed $value ): int {
+		return is_int( $value ) ? max( 0, $value ) : 0;
+	}
+
+	/**
+	 * Text as kept, or empty where it is not text.
+	 *
+	 * @param mixed $value What was stored.
+	 */
+	private static function text( mixed $value ): string {
+		return is_string( $value ) ? $value : '';
 	}
 }

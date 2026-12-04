@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Saved;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\KeptBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use DateTimeImmutable;
@@ -50,6 +51,24 @@ final class SavedBuildTest extends TestCase {
 		}
 	}
 
+	// SEC-13 (D-1771): from 1.7.0 the decimals go with the prices; one saved before has none.
+	public function test_the_decimals_are_kept_with_the_prices_where_known(): void {
+		$prices = new SavedPrices( 'JPY', array( 'deck' => 6000 ), 6900, 0 );
+		self::assertSame( array( 'currency' => 'JPY', 'lines' => array( 'deck' => 6000 ), 'total' => 6900, 'decimals' => 0 ), $prices->toArray() );
+		self::assertSame( 0, SavedPrices::fromArray( $prices->toArray() )?->decimals );
+		self::assertSame( 3, SavedPrices::fromArray( array( 'currency' => 'BHD', 'total' => 1, 'decimals' => 3 ) )?->decimals );
+		self::assertNull( ( new SavedPrices( 'CAD', array(), 0 ) )->decimals, 'saved before 1.7.0' );
+		foreach ( array(
+			'none'     => array( 'currency' => 'CAD', 'total' => 1 ),
+			'text'     => array( 'currency' => 'CAD', 'total' => 1, 'decimals' => '2' ),
+			'negative' => array( 'currency' => 'CAD', 'total' => 1, 'decimals' => -1 ),
+		) as $why => $kept ) {
+			$read = SavedPrices::fromArray( $kept );
+			self::assertNotNull( $read, $why );
+			self::assertNull( $read->decimals, $why );
+		}
+	}
+
 	public function test_a_price_is_compared_only_in_the_currency_it_was_kept_in(): void {
 		$prices = new SavedPrices( 'CAD', array( 'deck' => 6000 ), 6900 );
 		self::assertSame( 6000, $prices->of( 'deck', 'CAD' ) );
@@ -57,5 +76,55 @@ final class SavedBuildTest extends TestCase {
 		self::assertNull( $prices->of( 'trucks', 'CAD' ), 'a slot with none' );
 		self::assertSame( 6900, $prices->total( 'CAD' ) );
 		self::assertNull( $prices->total( 'EUR' ) );
+	}
+
+	// The cohesion review's C-80 (D-1128): the Undo copy and the table each had a serialiser of their own. A build
+	// is kept as a plain array, its times in UTC to the second, and read back whole or not at all.
+	public function test_a_build_is_kept_as_a_plain_array_and_read_back_only_when_whole(): void {
+		$then   = new DateTimeImmutable( '2026-11-01 08:30:15', new DateTimeZone( 'America/Toronto' ) );
+		$prices = new SavedPrices( 'CAD', array( 'deck' => 6000 ), 6000 );
+		$build  = new SavedBuild( '6f1c2b8e-1d5a-4c3b-9e7f-0a1b2c3d4e5f', 7, 9, array( 'deck' => 101, 'wheels' => 303 ), true, 'Mine', $then, $then->modify( '+1 hour' ), $prices );
+		$kept   = KeptBuild::write( $build );
+		self::assertSame(
+			array(
+				'uuid'     => '6f1c2b8e-1d5a-4c3b-9e7f-0a1b2c3d4e5f',
+				'user'     => 7,
+				'kit'      => 9,
+				'picks'    => array( 'deck' => 101, 'wheels' => 303 ),
+				'assembly' => true,
+				'name'     => 'Mine',
+				'created'  => '2026-11-01 13:30:15',
+				'updated'  => '2026-11-01 14:30:15',
+				'prices'   => $prices->toArray(),
+			),
+			$kept
+		);
+		$back = KeptBuild::read( $kept );
+		self::assertNotNull( $back );
+		self::assertSame( $kept, KeptBuild::write( $back ), 'the same build back' );
+		self::assertSame( 'UTC', $back->created->getTimezone()->getName() );
+		self::assertSame( '2026-11-01T13:30:15.000000+00:00', $back->created->format( 'Y-m-d\\TH:i:s.uP' ), 'to the second, nothing taken from the clock' );
+		self::assertEquals( $prices, $back->prices );
+		$bare = KeptBuild::read( array( 'prices' => null, 'picks' => array( 'deck' => 101, 3 => 4, 'grip' => 0, 'bolts' => '5' ) ) + $kept );
+		self::assertNotNull( $bare );
+		self::assertNull( $bare->prices, 'saved before 1.0.0' );
+		self::assertSame( array( 'deck' => 101 ), $bare->picks, 'a pick that is no slot key to a part\'s ID is left out' );
+		self::assertNull( KeptBuild::write( new SavedBuild( 'b', 7, 9, array(), false, '', $then, $then ) )['prices'] );
+		foreach ( array(
+			'none'                => null,
+			'not an array'        => 'b',
+			'no uuid'             => array( 'uuid' => '' ) + $kept,
+			'a uuid by number'    => array( 'uuid' => 5 ) + $kept,
+			'a user in text'      => array( 'user' => '7' ) + $kept,
+			'a kit in text'       => array( 'kit' => '9' ) + $kept,
+			'picks that are none' => array( 'picks' => 'deck' ) + $kept,
+			'assembly in text'    => array( 'assembly' => '1' ) + $kept,
+			'a name by number'    => array( 'name' => 5 ) + $kept,
+			'a time unread'       => array( 'created' => 'yesterday' ) + $kept,
+			'a time by number'    => array( 'updated' => 1700000000 ) + $kept,
+			'a time with a zone'  => array( 'updated' => '2026-11-01 13:30:15+02:00' ) + $kept,
+		) as $why => $broken ) {
+			self::assertNull( KeptBuild::read( $broken ), $why );
+		}
 	}
 }

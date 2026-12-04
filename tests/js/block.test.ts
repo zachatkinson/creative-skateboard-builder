@@ -10,8 +10,8 @@ import { plain } from '../../assets/src/builder/index';
 const NAME = 'creative-skateboard-builder/builder';
 
 interface Props {
-	attributes: { kit: number };
-	setAttributes: ( next: { kit: number } ) => void;
+	attributes: { kit: number; title?: boolean };
+	setAttributes: ( next: { kit?: number; title?: boolean } ) => void;
 }
 
 const settings = registered.get( NAME ) as {
@@ -42,12 +42,12 @@ async function settle(): Promise< void > {
 	}
 }
 
-let set: Array< { kit: number } >;
+let set: Array< { kit?: number; title?: boolean } >;
 
-function edit( kit: number ) {
+function edit( kit: number, title = false ) {
 	set = [];
 	return mount( settings.edit, {
-		attributes: { kit },
+		attributes: { kit, title },
 		setAttributes: ( next ) => set.push( next ),
 	} );
 }
@@ -75,7 +75,7 @@ describe( 'the Builder block', () => {
 			__next40pxDefaultSize: true,
 			__nextHasNoMarginBottom: true,
 			label: 'Kit',
-			help: 'The builder kit this block sells. Type to search the shop.',
+			help: "The builder kit this block sells. Type to search the shop's kits.",
 			value: null,
 			options: [],
 		} );
@@ -97,23 +97,25 @@ describe( 'the Builder block', () => {
 		const [ preview ] = find( tree, 'ServerSideRender' );
 		expect( preview?.props ).toEqual( {
 			block: NAME,
-			attributes: { kit: 7 },
+			attributes: { kit: 7, title: false },
 		} );
 		expect( find( tree, 'Placeholder' ) ).toHaveLength( 0 );
 		expect( find( tree, 'ComboboxControl' )[ 0 ]?.props.value ).toBe( '7' );
 	} );
 
-	it( "searches the shop's published products as the owner types, and lists each by its title as text", async () => {
+	// S5-12: only a kit renders a builder, so the search asks the Store API, which lists the shop's published products,
+	// for kits alone.
+	it( "searches the shop's published kits as the owner types, and lists each by its name as text", async () => {
 		answers.next = () =>
 			Promise.resolve( [
-				{ id: 7, title: { rendered: 'Complete &amp; co' } },
-				{ id: 9, title: { rendered: 'Cruiser' } },
+				{ id: 7, name: 'Complete &amp; co' },
+				{ id: 9, name: 'Cruiser' },
 			] );
 		const block = edit( 0 );
 		let tree = block.render();
 		expect( asked ).toEqual( [
 			{
-				path: '/wp/v2/product?search=&per_page=20&_fields=id%2Ctitle&status=publish',
+				path: '/wc/store/v1/products?search=&per_page=20&type=cbuild_kit',
 			},
 		] );
 		await settle();
@@ -125,20 +127,18 @@ describe( 'the Builder block', () => {
 
 		const typed = find( tree, 'ComboboxControl' )[ 0 ]?.props
 			.onFilterValueChange as ( value: string ) => void;
-		answers.next = () =>
-			Promise.resolve( [ { id: 9, title: { rendered: 'Cruiser' } } ] );
+		answers.next = () => Promise.resolve( [ { id: 9, name: 'Cruiser' } ] );
 		typed( 'cru' );
 		tree = block.render();
 		expect( asked.at( -1 ) ).toEqual( {
-			path: '/wp/v2/product?search=cru&per_page=20&_fields=id%2Ctitle&status=publish',
+			path: '/wc/store/v1/products?search=cru&per_page=20&type=cbuild_kit',
 		} );
 		block.render();
 		expect( asked ).toHaveLength( 2 );
 	} );
 
 	it( 'lists nothing when the search fails', async () => {
-		answers.next = () =>
-			Promise.resolve( [ { id: 7, title: { rendered: 'Complete' } } ] );
+		answers.next = () => Promise.resolve( [ { id: 7, name: 'Complete' } ] );
 		const block = edit( 0 );
 		block.render();
 		await settle();
@@ -164,11 +164,10 @@ describe( 'the Builder block', () => {
 		const late = release;
 		const typed = find( block.render(), 'ComboboxControl' )[ 0 ]?.props
 			.onFilterValueChange as ( value: string ) => void;
-		answers.next = () =>
-			Promise.resolve( [ { id: 9, title: { rendered: 'Cruiser' } } ] );
+		answers.next = () => Promise.resolve( [ { id: 9, name: 'Cruiser' } ] );
 		typed( 'cru' );
 		block.render();
-		late( [ { id: 7, title: { rendered: 'Complete' } } ] );
+		late( [ { id: 7, name: 'Complete' } ] );
 		await settle();
 		expect(
 			find( block.render(), 'ComboboxControl' )[ 0 ]?.props.options
@@ -199,6 +198,35 @@ describe( 'the Builder block', () => {
 		change( null );
 		change( '' );
 		expect( set ).toEqual( [ { kit: 7 }, { kit: 0 }, { kit: 0 } ] );
+	} );
+
+	// S5-12: block.json's `title` had no control, so a page that needs the kit's name as its h1 was edited as code.
+	it( 'offers a toggle in the sidebar for the kit’s name as the page’s heading', () => {
+		const [ toggle ] = find( edit( 7, true ).render(), 'ToggleControl' );
+		expect( toggle?.props ).toMatchObject( {
+			__nextHasNoMarginBottom: true,
+			label: "Show the kit's name as the page's heading",
+			help: "For a page with no title of its own. The name is then the page's main heading.",
+			checked: true,
+		} );
+		const [ off ] = find( edit( 7, false ).render(), 'ToggleControl' );
+		expect( off?.props.checked, 'off where the title is off' ).toBe(
+			false
+		);
+		const [ unset ] = find(
+			mount( settings.edit, {
+				attributes: { kit: 7 },
+				setAttributes: () => undefined,
+			} ).render(),
+			'ToggleControl'
+		);
+		expect( unset?.props.checked, 'off where it was never set' ).toBe(
+			false
+		);
+		set = [];
+		const change = toggle?.props.onChange as ( on: boolean ) => void;
+		change( false );
+		expect( set ).toEqual( [ { title: false } ] );
 	} );
 } );
 

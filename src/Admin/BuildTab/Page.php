@@ -50,7 +50,7 @@ final class Page {
 		return $this->fields->field(
 			Cards::IDS . '-settings-builder_page',
 			Cards::FIELD . '[settings][builder_page]',
-			__( 'Builder page', 'creative-skateboard-builder' ),
+			ControlLabels::page(),
 			'select',
 			is_int( $chosen ) || is_string( $chosen ) ? (string) $chosen : '',
 			array(
@@ -74,7 +74,7 @@ final class Page {
 		foreach ( $this->options( $document, $kit ) as $value => $title ) {
 			$choices[ (string) $value ] = $title;
 		}
-		return Field::of( 'builder_page', Cards::name( 'settings.builder_page' ), __( 'Builder page', 'creative-skateboard-builder' ), 'text' )
+		return Field::of( 'builder_page', Cards::name( 'settings.builder_page' ), ControlLabels::page(), 'text' )
 			->control( 'select' )
 			->choices( $choices )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'The page shoppers build on. It lists the published pages that hold this kit\'s Builder block.', 'creative-skateboard-builder' ) )

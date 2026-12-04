@@ -382,8 +382,7 @@ final class WorkshopTest extends CartTestCase {
 		$page = self::tickets( array( $plain->get_id(), $order->get_id(), 999999 ) );
 
 		self::assertSame( 1, substr_count( $page, '<article class="cbuild-ticket"' ) );
-		self::assertStringContainsString( 'have no build to print.', $page );
-		self::assertStringContainsString( $plain->get_order_number(), $page );
+		self::assertStringContainsString( 'Orders ' . $plain->get_order_number() . ' and 999999 have no build to print.', $page, 'the list joined as every list the plugin writes (S8-4)' );
 	}
 
 	public function test_the_orders_lists_offer_the_bulk_print_and_send_the_picked_orders_to_the_ticket(): void {

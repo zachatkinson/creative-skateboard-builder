@@ -22,5 +22,5 @@ enum HolePattern: string {
 	/**
 	 * The pattern a deck is taken to have when it gives none.
 	 */
-	public const USUAL = self::NewSchool;
+	public const self USUAL = self::NewSchool;
 }

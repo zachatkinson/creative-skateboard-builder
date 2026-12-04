@@ -39,9 +39,20 @@ final readonly class HiddenGroup {
 	 * @param RuleId       $rule    The rule.
 	 * @param MessageCode  $code    The reason.
 	 * @param list<Option> $options The hidden options, each with its own findings and values.
-	 * @param Finding      $example The first part's finding, for the values the group's heading names.
+	 * @param Finding|null $example The first part's finding (1.6.0's fourth argument).
 	 */
-	public function __construct( public RuleId $rule, public MessageCode $code, public array $options, public Finding $example ) {
+	public function __construct(
+		public RuleId $rule,
+		public MessageCode $code,
+		public array $options,
+		/**
+		 * The first part's finding, which nothing here reads.
+		 *
+		 * @api 1.6.0's SlotOptions builds a group with it as a fourth argument (`src/Domain/Fit/SlotOptions.php:56` at
+		 *      v1.6.0), and its code may run on this class in the update's request (D-208, D-1450).
+		 */
+		public ?Finding $example = null
+	) {
 		$this->count = count( $options );
 	}
 }

@@ -25,11 +25,6 @@ final readonly class Assembly {
 	public const int MAX_DECIMALS = 4;
 
 	/**
-	 * The most decimal places a shop's prices may have here.
-	 */
-	public const int MOST_DECIMALS = 8;
-
-	/**
 	 * The most characters the lead time and the returns notice may have, as the schema says.
 	 */
 	public const int MAX_LEAD_TIME = 200;

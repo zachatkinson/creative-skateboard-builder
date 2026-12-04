@@ -35,8 +35,7 @@ final class CompositionTest extends TestCase {
 				new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ),
 				new Layer( SlotKey::GRIP, 700, 0, 0, 254000, 8000000 ),
 				new Layer( SlotKey::WHEELS, 300, -500000, 3000000, 300000, 500000 ),
-			),
-			array()
+			)
 		);
 	}
 
@@ -64,16 +63,24 @@ final class CompositionTest extends TestCase {
 	}
 
 	public function test_a_wide_canvas_is_filled_across(): void {
-		$board = new Layout( 8000000, 2000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 8000000, 2000000 ) ), array() );
+		$board = new Layout( 8000000, 2000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 8000000, 2000000 ) ) );
 		$wide  = Composition::of( new Canvas( 600, 600, 'image/jpeg' ), $board, array( 100 => self::art( 10, 1600, 400 ) ) );
 		self::assertEquals( array( new Placement( 10, 'https://example.com/10.png', 24, 231, 552, 138 ) ), $wide->placements );
 	}
 
 	public function test_nothing_to_draw_is_an_empty_composition(): void {
-		self::assertSame( array(), Composition::of( new Canvas( 600, 600, 'image/jpeg' ), new Layout( 0, 0, array(), array() ), array() )->placements );
+		self::assertSame( array(), Composition::of( new Canvas( 600, 600, 'image/jpeg' ), new Layout( 0, 0, array() ), array() )->placements );
 		self::assertSame( array(), Composition::of( new Canvas( 600, 600, 'image/jpeg' ), self::layout(), array() )->placements );
 		self::assertTrue( Composition::of( new Canvas( 600, 600, 'image/jpeg' ), self::layout(), array() )->isEmpty() );
 		self::assertFalse( Composition::of( new Canvas( 600, 600, 'image/jpeg' ), self::layout(), array( 100 => self::art( 10, 400, 1600 ) ) )->isEmpty() );
+	}
+
+	public function test_a_board_whose_deck_has_no_art_draws_nothing_however_many_other_parts_have(): void {
+		$wheels = Composition::of( new Canvas( 480, 480, 'image/webp' ), self::layout(), array( 300 => self::art( 30, 60, 100 ), 700 => self::art( 70, 25, 800 ) ) );
+		self::assertSame( array(), $wheels->placements, 'a truck or a wheel drawn on no deck says nothing, so nothing is drawn until the deck is (D-303, WALK-1)' );
+		self::assertTrue( $wheels->isEmpty() );
+		$loose = new Layout( 300000, 500000, array( new Layer( SlotKey::WHEELS, 300, 0, 0, 300000, 500000 ) ) );
+		self::assertTrue( Composition::of( new Canvas( 480, 480, 'image/webp' ), $loose, array( 300 => self::art( 30, 60, 100 ) ) )->isEmpty(), 'nor on a layout with no deck at all' );
 	}
 
 	public function test_the_name_is_a_hash_of_the_layers_the_version_and_the_size_with_the_types_extension(): void {
@@ -101,7 +108,6 @@ final class CompositionTest extends TestCase {
 				new Canvas( $canvas[0], $canvas[1], $canvas[2] );
 				self::fail( 'refused' );
 			} catch ( InvalidCanvas $refused ) {
-				self::assertSame( $canvas[3], $refused->reason );
 				self::assertSame( $canvas[3]->value, $refused->getMessage(), 'its message is the reason\'s code' );
 			}
 		}
@@ -112,15 +118,15 @@ final class CompositionTest extends TestCase {
 		$canvas = new Canvas( 480, 480, 'image/webp' );
 		$art    = array( 100 => self::art( 10, 40, 40 ) );
 		$layer  = new Layer( SlotKey::DECK, 100, 0, 0, 1, 1 );
-		self::assertTrue( Composition::of( $canvas, new Layout( 0, 1, array( $layer ), array() ), $art )->isEmpty(), 'no width' );
-		self::assertTrue( Composition::of( $canvas, new Layout( 1, 0, array( $layer ), array() ), $art )->isEmpty(), 'no height' );
-		self::assertFalse( Composition::of( $canvas, new Layout( 1, 1, array( $layer ), array() ), $art )->isEmpty(), 'the smallest board is still drawn' );
+		self::assertTrue( Composition::of( $canvas, new Layout( 0, 1, array( $layer ) ), $art )->isEmpty(), 'no width' );
+		self::assertTrue( Composition::of( $canvas, new Layout( 1, 0, array( $layer ) ), $art )->isEmpty(), 'no height' );
+		self::assertFalse( Composition::of( $canvas, new Layout( 1, 1, array( $layer ) ), $art )->isEmpty(), 'the smallest board is still drawn' );
 	}
 
 	public function test_the_margin_is_four_hundredths_of_the_shorter_side_rounded_to_the_nearest_pixel(): void {
 		// A board four times as tall as it is wide, on canvases wider than that: the board fills the height inside the
 		// margin, so its top is the margin. 87 px: 3.48, so 3; 113 px: 4.52, so 5.
-		$layout = new Layout( 1, 4, array( new Layer( SlotKey::DECK, 100, 0, 0, 1, 4 ) ), array() );
+		$layout = new Layout( 1, 4, array( new Layer( SlotKey::DECK, 100, 0, 0, 1, 4 ) ) );
 		foreach ( array( 87 => 3, 113 => 5 ) as $side => $margin ) {
 			$placed = Composition::of( new Canvas( 1000, $side, 'image/webp' ), $layout, array( 100 => self::art( 10, 100, 400 ) ) )->placements[0];
 			self::assertSame( $margin, $placed->y, $side . ' px' );
@@ -131,10 +137,10 @@ final class CompositionTest extends TestCase {
 		// The board 580 px tall on a 1200 by 630 canvas, 8,000,000 units: a unit is 0.0000725 px.
 		$canvas = new Canvas( 1200, 630, 'image/webp' );
 		$art    = array( 100 => self::art( 10, 400, 1600 ), 200 => self::art( 20, 1600, 400 ) );
-		$thin   = new Layout( 2000000, 8000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ), new Layer( SlotKey::GRIP, 200, 0, 0, 1, 1 ) ), array() );
+		$thin   = new Layout( 2000000, 8000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ), new Layer( SlotKey::GRIP, 200, 0, 0, 1, 1 ) ) );
 		$tiny   = Composition::of( $canvas, $thin, $art )->placements[1];
 		self::assertSame( array( 1, 1 ), array( $tiny->width, $tiny->height ), 'under half a pixel each way: one' );
-		$pixel = new Layout( 2000000, 8000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ), new Layer( SlotKey::GRIP, 200, 0, 0, 13793, 13793 ) ), array() );
+		$pixel = new Layout( 2000000, 8000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ), new Layer( SlotKey::GRIP, 200, 0, 0, 13793, 13793 ) ) );
 		$one   = Composition::of( $canvas, $pixel, $art )->placements[1];
 		self::assertSame( array( 1, 1 ), array( $one->width, $one->height ), 'a pixel each way stays a pixel' );
 	}

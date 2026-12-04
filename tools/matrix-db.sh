@@ -8,7 +8,7 @@ image="$1"
 name="$2"
 # shellcheck source=tools/wp-env-site.sh
 source "$(dirname "$0")/wp-env-site.sh"
-if ! docker ps --format '{{.Names}}' | grep -qx "$name"; then
+if ! docker ps --format '{{.Names}}' | grep -x "$name" > /dev/null; then
 	docker rm -f "$name" >/dev/null 2>&1 || true
 	docker run -d --name "$name" --network "$network" --network-alias "$name" \
 		-e MYSQL_ROOT_PASSWORD=password -e MARIADB_ROOT_PASSWORD=password \

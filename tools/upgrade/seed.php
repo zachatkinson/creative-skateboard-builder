@@ -4,7 +4,8 @@
  * prices, stock and an attribute, and a paid order holding them. `saved` makes a customer's saved build with the old
  * release's own service, from 0.8.0 (D-232), and `layer` a grip with a layer image and no spec, from 0.7.0 (D-373).
  * The old release's own kits come from its own browser fixture, which
- * upgrade.sh runs. `read <order> [<user>] [<layer image>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
+ * upgrade.sh runs. `placed` places a build through the old release's own cart, from 0.5.0 (S14-8).
+ * `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -85,7 +86,13 @@ if ( 'read' === ( $cbuild_args[0] ?? '' ) ) {
 	$layer   = (int) ( $cbuild_args[3] ?? 0 );
 	$copies  = $layer > 0 ? count( (array) glob( wp_get_upload_dir()['basedir'] . '/creative-skateboard-builder/layers/' . $layer . '-*' ) ) : 0;
 	$missing = count( $container->get( CreativeBranding\SkateboardBuilder\Service\PartRenditions::class )->unrenderedParts() );
-	echo "read: order {$order->get_id()}, {$lines} lines, {$found} products, total {$order->get_total()}; kits " . $read . ' of ' . count( $stored ) . ", presets {$priced} of {$presets} priced; kits with 3D on {$three}, both {$both}, in 3D first {$solid}; saved builds {$saved}, {$clean} reopened with no prices then, {$kept} with the prices kept; layer copies {$copies}, parts missing copies {$missing}\n";
+	// The build the old release's cart placed, if it placed one: read by this release as one build, each line where
+	// the old release put it, none out of place (S14-8).
+	$placed  = wc_get_order( (int) ( $cbuild_args[4] ?? 0 ) );
+	$reading = $placed instanceof WC_Order ? CreativeBranding\SkateboardBuilder\Order\OrderLines::read( $placed ) : null;
+	$builds  = null === $reading ? 0 : count( $reading->builds );
+	$astray  = null === $reading ? 0 : count( $reading->mismatches );
+	echo "read: order {$order->get_id()}, {$lines} lines, {$found} products, total {$order->get_total()}; kits " . $read . ' of ' . count( $stored ) . ", presets {$priced} of {$presets} priced; kits with 3D on {$three}, both {$both}, in 3D first {$solid}; saved builds {$saved}, {$clean} reopened with no prices then, {$kept} with the prices kept; layer copies {$copies}, parts missing copies {$missing}; placed builds {$builds}, out of place {$astray}\n";
 	return;
 }
 
@@ -150,6 +157,45 @@ if ( 'clean' === ( $cbuild_args[0] ?? '' ) ) {
 	return;
 }
 
+// 0.5.0 on (S14-8, O7): a build placed through the old release's own cart, as a shopper places one: the add-to-cart
+// form's request, which its cart hooks judge, add the kit's line and a line for each part and tie them together, and
+// a checkout that writes the order its own order hooks keep. A release before 0.5.0 had no cart, and places none.
+if ( 'placed' === ( $cbuild_args[0] ?? '' ) ) {
+	$port = 'CreativeBranding\\SkateboardBuilder\\Port\\Kits';
+	if ( ! class_exists( 'CreativeBranding\\SkateboardBuilder\\Service\\BuildCart' ) || ! interface_exists( $port ) ) {
+		echo "placed:none\n";
+		return;
+	}
+	wc_load_cart();
+	$kits = CreativeBranding\SkateboardBuilder\Plugin::container()->get( $port );
+	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids' ) ) as $id ) {
+		$kit = $kits->kit( (int) $id );
+		foreach ( null === $kit ? array() : $kit->presets as $preset ) {
+			WC()->cart->empty_cart();
+			$_POST['cbuild'] = array( 'picks' => array_map( 'strval', $preset->picks ) );
+			$key             = WC()->cart->add_to_cart( (int) $id, 1 );
+			unset( $_POST['cbuild'] );
+			if ( false === $key || count( WC()->cart->get_cart() ) < 2 ) {
+				continue;
+			}
+			WC()->cart->calculate_totals();
+			$order = WC()->checkout()->create_order( array( 'billing_email' => 'shopper+1@example.com', 'billing_first_name' => 'Upgrade', 'billing_country' => 'CA', 'payment_method' => '' ) );
+			WC()->cart->empty_cart();
+			if ( ! is_int( $order ) ) {
+				echo 'placed:refused ' . ( is_wp_error( $order ) ? $order->get_error_message() : '' ) . "\n";
+				return;
+			}
+			$placed = wc_get_order( $order );
+			$placed->set_status( 'processing' );
+			$placed->save();
+			echo "placed:{$order}\n";
+			return;
+		}
+	}
+	echo "placed:none\n";
+	return;
+}
+
 // 0.7.0 on (#129, D-373): a grip with a layer image and no spec, in the category of a grip a kit offers, as the demo's
 // grips were. Up to 1.1.0 such a grip got no resized copy, and nothing counted it missing; the update to 1.2.0 queues
 // its job. Releases before 0.7.0 had no layer images, and make none.
@@ -198,6 +244,36 @@ if ( 'layer' === ( $cbuild_args[0] ?? '' ) ) {
 }
 
 // 0.8.0 on: a customer's saved build, made by the old release's own service, from its first kit's first preset.
+// `jobs`: one of each job the old release registers, queued for its runner, so the measure of the classes a queue run
+// loads before the update reads a run of every kind of job (tools/upgrade/loaded.php, D-1352). Each part job is for a
+// product of the shop, each picture job for a published kit with no picks, as an empty cart composes it. It prints the
+// jobs and their IDs, `jobs: <hook> <count>, …|<id> <id> …`, for upgrade.sh to run them by ID.
+if ( 'jobs' === ( $cbuild_args[0] ?? '' ) ) {
+	$group  = 'creative-skateboard-builder';
+	$queued = array();
+	$ids    = array();
+	$kits   = wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 3, 'return' => 'ids', 'status' => 'publish' ) );
+	$parts  = wc_get_products( array( 'type' => 'simple', 'limit' => 3, 'return' => 'ids' ) );
+	$runs   = array(
+		'cbuild_reindex'         => array( array() ),
+		'cbuild_prune_pictures'  => array( array() ),
+		'cbuild_import'          => array( array() ),
+		'cbuild_index_part'      => array_map( static fn( $id ): array => array( (int) $id, 0 ), $parts ),
+		'cbuild_compose_picture' => array_map( static fn( $id ): array => array( (int) $id, array() ), $kits ),
+	);
+	foreach ( $runs as $hook => $each ) {
+		if ( ! has_action( $hook ) ) {
+			continue;
+		}
+		foreach ( $each as $job ) {
+			$ids[] = (int) as_enqueue_async_action( $hook, $job, $group );
+		}
+		$queued[] = $hook . ' ' . count( $each );
+	}
+	echo 'jobs: ' . implode( ', ', $queued ) . '|' . implode( ' ', $ids ) . "\n";
+	return;
+}
+
 if ( 'saved' === ( $cbuild_args[0] ?? '' ) ) {
 	$service = 'CreativeBranding\\SkateboardBuilder\\Service\\SavedBuilds';
 	if ( ! class_exists( $service ) ) {

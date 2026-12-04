@@ -9,7 +9,8 @@
  *
  * Two passes, each run with WP-CLI and the copy skipped, so that nothing of it is loaded until this script loads it:
  *   1. `services`: with the previous release's files, every class of its `src/` that its own container builds, which
- *      is every service its callbacks can ask for, written to a file.
+ *      is every service its callbacks can ask for, written to a file with the public methods of each that the release's
+ *      own code reaches from outside the class (tools/upgrade/calls.php, D-1271).
  *      wp --skip-plugins=<copy> eval-file tools/upgrade/graph.php services <the copy's folder> <the list>
  *   2. `check`: the previous release booted as one kind of request boots it (admin: the upload screen and Dashboard ›
  *      Updates; cron: automatic updates; cli: `wp plugin update`), the new files put in the copy's place as the
@@ -80,6 +81,10 @@ if ( 'services' === $cbuild_mode ) {
 			continue;
 		}
 	}
+	// Of each, only the public methods the previous release reaches from outside the class: those its callers can call
+	// in the mixed request (C-57, D-1271). `php tools/upgrade/calls.php` does the same alone, with no site.
+	require_once __DIR__ . '/calls.php';
+	$cbuild_services = cbuild_calls_narrow( $cbuild_services, $cbuild_copy );
 	ksort( $cbuild_services );
 	file_put_contents( $cbuild_list, (string) wp_json_encode( $cbuild_services, JSON_PRETTY_PRINT ) );
 	WP_CLI::success( sprintf( '%d services the previous release builds, in %s.', count( $cbuild_services ), $cbuild_list ) );
@@ -94,7 +99,11 @@ $cbuild_hookables = method_exists( $cbuild_c, 'hookablesFor' ) ? $cbuild_c->hook
 foreach ( $cbuild_hookables as $cbuild_hookable ) {
 	$cbuild_hookable->register();
 }
-$cbuild_loaded = count( array_filter( get_declared_classes(), static fn( string $c ): bool => str_starts_with( $c, 'CreativeBranding\\SkateboardBuilder\\' ) ) );
+$cbuild_loaded = array_values( array_filter( get_declared_classes(), static fn( string $c ): bool => str_starts_with( $c, 'CreativeBranding\\SkateboardBuilder\\' ) ) );
+// Which they are, beside the list: a class loaded now stays the previous release's for the rest of the request, so this
+// release may call on it only what that release had; tools/upgrade.sh joins each kind's to the update's own (D-1352).
+sort( $cbuild_loaded );
+file_put_contents( dirname( $cbuild_list ) . '/loaded-' . $cbuild_kind . '.json', (string) wp_json_encode( $cbuild_loaded, JSON_PRETTY_PRINT ) );
 
 // The upgrader's way: the old folder emptied, the new files copied in (wp-admin/includes/class-wp-upgrader.php).
 $cbuild_files = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $cbuild_copy, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
@@ -140,7 +149,7 @@ foreach ( $cbuild_ids as $cbuild_id ) {
 	}
 }
 
-WP_CLI::log( sprintf( 'A %s request: %d of the previous release\'s classes loaded at boot, then %d services asked of its container.', $cbuild_kind, $cbuild_loaded, count( $cbuild_ids ) ) );
+WP_CLI::log( sprintf( 'A %s request: %d of the previous release\'s classes loaded at boot, then %d services asked of its container.', $cbuild_kind, count( $cbuild_loaded ), count( $cbuild_ids ) ) );
 foreach ( $cbuild_failed as $cbuild_line ) {
 	WP_CLI::log( '  ' . $cbuild_line );
 }

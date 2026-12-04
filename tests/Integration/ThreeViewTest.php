@@ -159,7 +159,7 @@ final class ThreeViewTest extends IntegrationTestCase {
 		foreach ( array( 'reset', 'top', 'under', 'graphic' ) as $place ) {
 			self::assertStringContainsString( 'value="' . $place . '"', $html );
 		}
-		self::assertStringContainsString( 'The 3D view can’t be shown here, so the board is drawn flat.', $html );
+		self::assertStringContainsString( 'The 3D view can&#039;t be shown here, so the board is drawn flat.', $html );
 	}
 
 	// See it at real size (1.6.0, D-909, D-910): view.three.ar is the kit's switch with its 3D view, on for a kit saved

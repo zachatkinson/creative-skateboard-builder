@@ -24,6 +24,7 @@ export const Fragment = 'Fragment';
 export const InspectorControls = 'InspectorControls';
 export const PanelBody = 'PanelBody';
 export const ComboboxControl = 'ComboboxControl';
+export const ToggleControl = 'ToggleControl';
 export const Placeholder = 'Placeholder';
 // The admin kit's list and table (assets/src/admin/form/list.ts, table-view.ts) draw these.
 export const Button = 'Button';

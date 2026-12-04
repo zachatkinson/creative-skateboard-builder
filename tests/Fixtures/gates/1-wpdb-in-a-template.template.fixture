@@ -1,0 +1,4 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+?>
+<p><?php echo esc_html( (string) $GLOBALS['wpdb']->get_var( 'SELECT 1' ) ); ?></p>

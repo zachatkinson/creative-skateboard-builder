@@ -5,29 +5,33 @@
  */
 import { filterSortAndPaginate, type View } from '@wordpress/dataviews';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { addresses } from '../../assets/src/admin/form/addresses';
 import {
-	addresses,
-	counted,
-	describeTable,
-	fieldsOfTable,
 	isNarrow,
 	keptView,
-	mountTable,
+	NARROW,
+	shownView,
+} from '../../assets/src/admin/form/phone-view';
+import { counted, send, takes } from '../../assets/src/admin/form/picked';
+import {
 	keepMenusNamed,
 	nameButtons,
 	nameMenus,
-	NARROW,
-	send,
+} from '../../assets/src/admin/form/row-names';
+import { describeTable } from '../../assets/src/admin/form/printed';
+import {
+	fieldsOfTable,
 	shownAs,
-	shownView,
-	takes,
 	titledView,
 	viewOf,
 	written,
 	type Record_,
 	type TableDescription,
-	type TableDraw,
 } from '../../assets/src/admin/form/table';
+import {
+	mountTable,
+	type TableDraw,
+} from '../../assets/src/admin/form/table-mount';
 
 const picked = {
 	name: 'cbuild_parts[]',
@@ -252,7 +256,7 @@ describe( 'the mount of a table', () => {
 		expect( given ).toEqual( table );
 		expect( server.hidden ).toBe( true );
 		expect( server.previousElementSibling?.className ).toBe(
-			'cbuild-table__app'
+			'cbuild-table__app cbuild-views'
 		);
 		expect( keep ).toHaveBeenCalledWith( 'check', viewOf( table ) );
 		unmount();
@@ -365,6 +369,57 @@ describe( 'a column and its values', () => {
 			drawn
 		);
 		document.documentElement.lang = '';
+	} );
+
+	// D-1826: the Spec tables' Read on shows the day as the site writes it, and sorts by the day as kept.
+	it( 'sorts a column by the value the row keeps for it, and shows its words', () => {
+		const days: TableDescription = {
+			...table,
+			columns: [
+				{
+					id: 'read',
+					label: 'Read on',
+					search: false,
+					sortBy: 'sort-read',
+				},
+			],
+			rows: [
+				{
+					id: '1',
+					read: 'November 12, 2026',
+					'sort-read': '2026-11-12',
+				},
+				{
+					id: '2',
+					read: 'December 2, 2026',
+					'sort-read': '2026-12-02',
+				},
+				{ id: '3', read: 'April 30, 2026', 'sort-read': '2026-04-30' },
+			],
+		};
+		const [ field ] = fieldsOfTable( days );
+		const value = field!.getValue as ( args: { item: Record_ } ) => unknown;
+		expect( value( { item: days.rows[ 0 ]! } ) ).toBe( '2026-11-12' );
+		expect( value( { item: { id: '4' } as Record_ } ) ).toBe( '' );
+		const render = field!.render as ( args: { item: Record_ } ) => unknown;
+		expect( render( { item: days.rows[ 0 ]! } ) ).toBe(
+			'November 12, 2026'
+		);
+		expect( render( { item: { id: '4' } as Record_ } ) ).toBe( '' );
+		const sorted = filterSortAndPaginate(
+			days.rows,
+			{
+				type: 'table',
+				fields: [ 'read' ],
+				page: 1,
+				perPage: 10,
+				sort: { field: 'read', direction: 'asc' },
+			},
+			fieldsOfTable( days )
+		).data.map( ( row ) => row.id );
+		expect( sorted ).toEqual( [ '3', '1', '2' ] );
+		const drawn = () => 'drawn';
+		expect( fieldsOfTable( days, () => drawn )[ 0 ]!.render ).toBe( drawn );
 	} );
 
 	it( "writes a number in the browser's own way where the page names no language", () => {
@@ -551,6 +606,17 @@ describe( "each row's button that opens it", () => {
 		).toBeNull();
 	} );
 
+	// The 1.6.0 audit's S6-7: a string replace() read "$&" in a link's words as the match.
+	it( "puts the row's link in as it is", () => {
+		const box = rowsOf(
+			'<tr><td><a href="/a">$& Co</a></td><td><button>Fix</button></td></tr>'
+		);
+		nameButtons( box, opens );
+		expect(
+			box.querySelector( 'tbody button' )?.getAttribute( 'aria-label' )
+		).toBe( 'Fix $& Co' );
+	} );
+
 	it( 'is left as it is in a row with no link, or no words in it, or where the table names none', () => {
 		const html =
 			'<tr><td>Spitfire</td><td><button>Fix</button></td></tr>' +
@@ -621,6 +687,13 @@ describe( "each row's menu", () => {
 		);
 		nameMenus( box, 'Actions for %s' );
 		expect( names( box ) ).toEqual( [ 'Actions', 'Actions', 'Actions' ] );
+	} );
+
+	// The 1.6.0 audit's S6-7: a string replace() read "$&" in a title as the match.
+	it( 'puts the title in as it is', () => {
+		const box = rowsOf( `<tr><td>$& Co $$</td><td>${ menu }</td></tr>` );
+		nameMenus( box, 'Actions for %s' );
+		expect( names( box ) ).toEqual( [ 'Actions', 'Actions for $& Co $$' ] );
 	} );
 
 	it( 'stays named as rows are drawn and their words change, until it is stopped', async () => {

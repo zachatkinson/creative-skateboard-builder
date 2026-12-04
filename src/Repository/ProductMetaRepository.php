@@ -89,7 +89,7 @@ final class ProductMetaRepository implements ProductMeta {
 	 */
 	private function read( array $asked, bool $parents ): void {
 		global $wpdb;
-		$list = implode( ', ', array_fill( 0, count( $asked ), '%d' ) );
+		$list = Marks::of( '%d', count( $asked ) );
 		if ( $parents ) {
 			// Two selects, each found by an index: the products' rows by post_id, and their parents' through the posts'
 			// primary key. Under one OR, MySQL read every row of postmeta instead (the auditor's M12 should-fix 3). UNION

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -27,12 +28,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-final class WooPartLayers implements PartLayers {
+final class WooPartLayers implements PartLayers, NamedLayers {
 
 	/**
 	 * The most images with one name read: two are already ambiguous, and are refused so.
 	 */
 	private const LOOKED = 20;
+
+	/**
+	 * The names one query looks up, and the most images it reads: a page that fills is asked again a name at a time.
+	 */
+	private const NAMES = 40;
+	private const PAGE  = 100;
 
 	/**
 	 * Each part's own layer image, and whether it is a variation.
@@ -43,12 +50,14 @@ final class WooPartLayers implements PartLayers {
 	 * @return array<int, array{own: int, variation: bool}>
 	 */
 	public function owned( int ...$parts ): array {
-		$owned = array();
+		// Read together, and the layer image by the one rule every reader keeps (the 1.6.0 audit's S4-10, D-1828).
+		$loaded = ( new Products() )->load( ...$parts );
+		$owned  = array();
 		foreach ( $parts as $part ) {
-			$product = wc_get_product( $part );
-			if ( $product instanceof WC_Product ) {
+			$product = $loaded[ $part ] ?? null;
+			if ( null !== $product ) {
 				$owned[ $part ] = array(
-					'own'       => max( 0, Cast::int( $product->get_meta( Options::META_LAYER, true ) ) ),
+					'own'       => PartMeta::layer( $product ),
 					'variation' => $product->is_type( 'variation' ),
 				);
 			}
@@ -65,55 +74,113 @@ final class WooPartLayers implements PartLayers {
 	 * @return list<int>
 	 */
 	public function named( string $file ): array {
-		$file = wp_basename( $file );
-		$stem = pathinfo( $file, PATHINFO_FILENAME );
-		if ( '' === $stem ) {
-			return array();
-		}
-		$type  = pathinfo( $file, PATHINFO_EXTENSION );
-		$names = array( $file, $stem . '-scaled' . ( '' === $type ? '' : '.' . $type ) );
-		$query = new WP_Query(
-			array(
-				'post_type'      => 'attachment',
-				'post_status'    => 'inherit',
-				'post_mime_type' => 'image',
-				'fields'         => 'ids',
-				'posts_per_page' => self::LOOKED,
-				'orderby'        => 'ID',
-				'order'          => 'ASC',
-				'no_found_rows'  => true,
-				// The file's whole name in any folder, or the copy WordPress scales a large upload to, so a library of
-				// files whose names merely hold it fills no page before it (the auditor's 1.0.0 minor 3). LIKE wraps
-				// its value in wildcards, so the folder's slash marks the name's start; the match is made exact below.
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Once a row of an import an admin confirmed, by name, as the Media Library's own search does.
-				'meta_query'     => array(
-					'relation' => 'OR',
-					...array_map(
-						static fn( string $name ): array => array(
-							'key'     => '_wp_attached_file',
-							'value'   => '/' . $name,
-							'compare' => 'LIKE',
-						),
-						$names
-					),
-					...array_map(
-						static fn( string $name ): array => array(
-							'key'   => '_wp_attached_file',
-							'value' => $name,
-						),
-						$names
-					),
-				),
-			)
-		);
+		return $this->allNamed( $file )[ $file ] ?? array();
+	}
+
+	/**
+	 * The images with each of these names, looked up a few dozen names a query. A query that fills its page may have
+	 * left an image out, so its names are then asked one at a time, as many as `LOOKED` each.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string ...$files Files' names.
+	 * @return array<string, list<int>>
+	 */
+	public function allNamed( string ...$files ): array {
+		$asked = array();
 		$named = array();
-		foreach ( (array) $query->posts as $post ) {
-			$id = Cast::int( $post instanceof \WP_Post ? $post->ID : $post );
-			if ( $this->fileName( $id ) === $file || wp_basename( (string) get_attached_file( $id ) ) === $file ) {
-				$named[] = $id;
+		foreach ( $files as $file ) {
+			$named[ $file ] = array();
+			$base           = wp_basename( $file );
+			if ( '' !== pathinfo( $base, PATHINFO_FILENAME ) ) {
+				$asked[ $base ][] = $file;
+			}
+		}
+		foreach ( array_chunk( array_map( 'strval', array_keys( $asked ) ), self::NAMES ) as $names ) {
+			$found = $this->found( $names, self::PAGE );
+			if ( count( $found ) >= self::PAGE ) {
+				$found = array_merge( ...array_map( fn( string $name ): array => $this->found( array( $name ), self::LOOKED ), $names ) );
+			}
+			$named = $this->matched( $found, $asked, $named );
+		}
+		foreach ( $named as $file => $ids ) {
+			$ids = array_values( array_unique( $ids ) );
+			sort( $ids );
+			$named[ $file ] = array_slice( $ids, 0, self::LOOKED );
+		}
+		return $named;
+	}
+
+	/**
+	 * The files asked for that these images are, held to the name exactly: the file uploaded, or the one WordPress
+	 * scaled from it.
+	 *
+	 * @param array<int>                  $found The images found.
+	 * @param array<string, list<string>> $asked The files asked for, by name.
+	 * @param array<string, list<int>>    $named The images found for each file so far.
+	 * @return array<string, list<int>>
+	 */
+	private function matched( array $found, array $asked, array $named ): array {
+		foreach ( $found as $id ) {
+			foreach ( array_unique( array( $this->fileName( $id ), wp_basename( (string) get_attached_file( $id ) ) ) ) as $name ) {
+				foreach ( $asked[ $name ] ?? array() as $file ) {
+					$named[ $file ][] = $id;
+				}
 			}
 		}
 		return $named;
+	}
+
+	/**
+	 * The images whose stored file holds one of these names, lowest ID first, with their posts and meta read into
+	 * WordPress's cache for the exact match that follows.
+	 *
+	 * @param list<string> $names Files' names.
+	 * @param int          $most  The most read.
+	 * @return list<int>
+	 */
+	private function found( array $names, int $most ): array {
+		$clauses = array();
+		foreach ( $names as $file ) {
+			$stem = pathinfo( $file, PATHINFO_FILENAME );
+			$type = pathinfo( $file, PATHINFO_EXTENSION );
+			foreach ( array( $file, $stem . '-scaled' . ( '' === $type ? '' : '.' . $type ) ) as $name ) {
+				// The file's whole name in any folder, or the copy WordPress scales a large upload to, so a library of
+				// files whose names merely hold it fills no page before it (the auditor's 1.0.0 minor 3). LIKE wraps
+				// its value in wildcards, so the folder's slash marks the name's start; the match is made exact after.
+				$clauses[] = array(
+					'key'     => '_wp_attached_file',
+					'value'   => '/' . $name,
+					'compare' => 'LIKE',
+				);
+				$clauses[] = array(
+					'key'   => '_wp_attached_file',
+					'value' => $name,
+				);
+			}
+		}
+		$query = new WP_Query(
+			array(
+				'post_type'              => 'attachment',
+				'post_status'            => 'inherit',
+				'post_mime_type'         => 'image',
+				'posts_per_page'         => $most,
+				'orderby'                => 'ID',
+				'order'                  => 'ASC',
+				'no_found_rows'          => true,
+				'update_post_term_cache' => false,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Once for an import's names an admin sent, as the Media Library's own search does.
+				'meta_query'             => array(
+					'relation' => 'OR',
+					...$clauses,
+				),
+			)
+		);
+		$ids   = array();
+		foreach ( (array) $query->posts as $post ) {
+			$ids[] = Cast::int( $post instanceof \WP_Post ? $post->ID : $post );
+		}
+		return $ids;
 	}
 
 	/**

@@ -82,6 +82,8 @@ describe( 'mounting a described form', () => {
 		mounted( kit() );
 		const app = kit().querySelector< HTMLElement >( '.cbuild-form__app' )!;
 		expect( app.dataset.drawn ).toBe( 'yes' );
+		// The kit's tables share one class their rules are written under (the 1.6.0 audit's S6-14).
+		expect( app.className ).toBe( 'cbuild-form__app cbuild-views' );
 		expect( app.nextElementSibling ).toBe( server() );
 		expect( server().hidden ).toBe( true );
 		expect(
@@ -343,6 +345,8 @@ describe( 'a list in the form', () => {
 		remove: 'Remove',
 		moveUp: 'Move up',
 		moveDown: 'Move down',
+		moveUpNamed: 'Move up %s',
+		moveDownNamed: 'Move down %s',
 		removed: 'Row removed.',
 		undo: 'Undo',
 		cancel: 'Cancel',

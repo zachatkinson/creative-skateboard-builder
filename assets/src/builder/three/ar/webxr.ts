@@ -1,7 +1,6 @@
-/// <reference types="webxr" />
 /**
- * WebXR's half of the AR chunk (M16, D-906, D-907, D-911, D-912): the board in the room on a phone whose browser offers
- * `immersive-ar`, Chrome on Android with ARCore.
+ * Runs WebXR's half of the AR chunk (M16, D-906, D-907, D-911, D-912): the board in the room on a phone whose browser
+ * offers `immersive-ar`, Chrome on Android with ARCore.
  *
  * - **The session** is asked for inside the press, with nothing awaited before it, so the browser counts the
  *   shopper's own activation: `hit-test` and `dom-overlay` required, `anchors` offered, and never the camera's images
@@ -9,37 +8,18 @@
  *   and nothing here makes markup. A session granted without it is ended and said to fail: one without its controls
  *   would fail WCAG 2.5.7 and 4.1.3.
  * - **The renderer** is the 3D view's, lent by the stage, which draws nothing until it is given back. Frames come from
- *   the session through `setAnimationLoop()`; the scene is the export's root, in metres (D-904), with its own lights.
- * - **Placement:** a reticle shows where the floor is hit, and a tap puts the board there at once, held by an anchor
- *   where the device offers one. A tap elsewhere moves it. Turn left and Turn right turn it by the 3D view's own step,
- *   15°, and so does a drag across the overlay, which places nothing. There is no pinch to scale, and nothing moves by
- *   itself.
- * - **Visibility:** while the session is not `visible`, as under the system's own dialog, no hit is read and the
- *   controls do nothing.
+ *   the session through `setAnimationLoop()`; the scene is the room (`room.ts`), and the board in it is placed and
+ *   turned by `held.ts`.
  * - **The end,** from Exit, the system's Back or a lost context, gives back the loop, the hit test, the anchor, the
- *   export's copies and the renderer, and then the focus, through the store.
+ *   room's copies and the renderer, and then the focus, through the store.
  */
-import {
-	DirectionalLight,
-	Group,
-	HemisphereLight,
-	Matrix4,
-	Mesh,
-	MeshBasicMaterial,
-	PerspectiveCamera,
-	RingGeometry,
-	Scene,
-	type Object3D,
-} from 'three';
+import type { Object3D, PerspectiveCamera } from 'three';
 import type { Slot } from '../scene';
-import { KEYS } from '../stage';
-import { exportRoot, missing } from './export';
-
-/** How far a drag turns the board for each CSS pixel across: a swipe over a phone's width turns it about a half turn. */
-export const DRAG = Math.PI / 360;
-
-/** How far, in CSS pixels, a press moves before it is a drag and no longer a tap. */
-export const SLOP = 10;
+import { KEYS } from '../steps';
+import { declined } from './declined';
+import { missing } from './export';
+import { Held } from './held';
+import { room, type Room } from './room';
 
 /** What the overlay's live region says: where to point, or that the board is placed (D-907). */
 export type Said = 'floor' | 'placed';
@@ -61,8 +41,8 @@ export interface Lent {
 
 /** What the store gives WebXR's half. */
 export interface Needs {
-	/** The browser's `navigator.xr`. */
-	xr: Pick< XRSystem, 'requestSession' >;
+	/** The browser's `navigator.xr`, which a browser without WebXR doesn't have. */
+	xr: Pick< XRSystem, 'requestSession' > | undefined;
 	/** The server's overlay, the DOM overlay's root. */
 	overlay: HTMLElement;
 	/** The 3D view's renderer. */
@@ -101,176 +81,143 @@ export interface WebXr {
 	close: () => void;
 }
 
-/** What one running session holds, given back on its end. */
-interface Running {
-	session: XRSession;
-	reticle: Mesh< RingGeometry, MeshBasicMaterial >;
-	holder: Group;
-	/** The last hit on the floor, where a tap places the board; none while the floor isn't found or seen. */
-	hit: XRHitTestResult | null;
-	anchor: XRAnchor | null;
-	/** The latest placement, so an anchor that arrives after a later one is given back. */
-	placing: object;
-	/** The press a drag is measured from, and whether it has passed the slop. */
-	drag: { from: number; over: boolean } | null;
-	/** Whether the last press turned the board, so its tap places nothing. */
-	dragged: boolean;
-}
-
 /**
- * The reticle: a flat ring, facing up, placed by the hit's whole pose. Each frame says whether it shows, before it is
- * drawn.
+ * WebXR's half for the open 3D view: the session asked for at a press, begun on the lent renderer, and ended.
  */
-function ring(): Mesh< RingGeometry, MeshBasicMaterial > {
-	const reticle = new Mesh(
-		new RingGeometry( 0.1, 0.12, 32 ).rotateX( -Math.PI / 2 ),
-		new MeshBasicMaterial()
-	);
-	reticle.name = 'cbuild-ar-reticle';
-	reticle.matrixAutoUpdate = false;
-	return reticle;
-}
+class Immersion implements WebXr {
+	private closed = false;
 
-/**
- * Whether a refused session is the shopper's refusal of the camera (D-1072). A `NotAllowedError` says so, as a browser
- * may name a user's refusal. Chrome names every refusal `NotSupportedError`, the user's among them
- * (`xr_system.cc`, `RequestSessionError::USER_DENIED_CONSENT`), as the WebXR spec does for a required feature not
- * granted; there, the camera's own permission being denied says it was the shopper's. Anything else is a failure.
- *
- * @param why         What the request was refused with.
- * @param permissions The browser's Permissions API, if it has one.
- */
-export async function declined(
-	why: unknown,
-	permissions?: Pick< Permissions, 'query' >
-): Promise< boolean > {
-	if ( ! ( why instanceof DOMException ) ) {
-		return false;
-	}
-	if ( 'NotAllowedError' === why.name ) {
-		return true;
-	}
-	if ( 'NotSupportedError' !== why.name || ! permissions ) {
-		return false;
-	}
-	try {
-		const camera = await permissions.query( {
-			name: 'camera' as PermissionName,
-		} );
-		return 'denied' === camera.state;
-	} catch {
-		// A browser that can't say the camera's state: the refusal is a failure.
-		return false;
-	}
-}
+	/** Whether a session is asked for and not yet granted or refused. */
+	private asking = false;
 
-/**
- * Open WebXR's half for the open 3D view.
- *
- * @param needs What the store gives.
- */
-export function webXr( needs: Needs ): WebXr {
-	const { renderer, overlay } = needs;
-	let closed = false;
-	let asking = false;
-	let running: Running | null = null;
-	// Every listener on the page goes with close().
-	const stop = new AbortController();
-	const on = < E extends Event >(
+	/** The board in the running session's room, if a session runs. */
+	private running: Held | null = null;
+
+	/** Every listener on the page, which goes with close(). */
+	private readonly stop = new AbortController();
+
+	/**
+	 * Listen on the overlay and the canvas, and tell the store what the board lacks.
+	 *
+	 * @param needs What the store gives.
+	 */
+	constructor( private readonly needs: Needs ) {
+		this.listen();
+		this.tell();
+	}
+
+	/**
+	 * Listen for an event until close().
+	 *
+	 * @param target What to listen on.
+	 * @param type   The event.
+	 * @param run    What it runs.
+	 */
+	private on< E extends Event >(
 		target: EventTarget,
 		type: string,
 		run: ( event: E ) => void
-	): void =>
+	): void {
 		target.addEventListener( type, run as EventListener, {
-			signal: stop.signal,
+			signal: this.stop.signal,
 		} );
+	}
 
-	/** The running session, where it is visible: the controls do nothing otherwise (D-906). */
-	const seen = (): Running | null =>
-		running && 'visible' === running.session.visibilityState
-			? running
-			: null;
-
-	/** Put the board where the last hit was, and hold it there by an anchor where the device offers one. */
-	const place = (): void => {
-		const now = seen();
-		if ( ! now?.hit ) {
-			return;
-		}
-		if ( now.dragged ) {
-			now.dragged = false;
-			return;
-		}
-		now.holder.position.setFromMatrixPosition( now.reticle.matrix );
-		now.holder.visible = true;
-		now.anchor?.delete();
-		now.anchor = null;
-		const placing = {};
-		now.placing = placing;
-		now.hit.createAnchor?.().then(
-			( anchor ) => {
-				if ( running !== now || placing !== now.placing ) {
-					anchor.delete();
-					return;
-				}
-				now.anchor = anchor;
-			},
-			() => {
-				// Refused: the board stays where it was put.
+	/** The overlay's taps and drags, and a lost context, which ends the session. */
+	private listen(): void {
+		const { overlay, renderer } = this.needs;
+		// The overlay's own controls are the page's: a tap on one is no tap on the floor.
+		this.on( overlay, 'beforexrselect', ( event ) => {
+			if ( ( event.target as Element ).closest( 'button' ) ) {
+				event.preventDefault();
 			}
+		} );
+		this.on< PointerEvent >( overlay, 'pointerdown', ( event ) =>
+			this.running?.press( event.clientX )
 		);
-		needs.said( 'placed' );
+		this.on< PointerEvent >( overlay, 'pointermove', ( event ) =>
+			this.running?.move( event.clientX )
+		);
+		for ( const ended of [ 'pointerup', 'pointercancel' ] ) {
+			this.on( overlay, ended, () => this.running?.lift() );
+		}
+		this.on( renderer.domElement, 'webglcontextlost', () => this.exit() );
+	}
+
+	/** Tell the store which slots the board's textures lack. */
+	private tell(): void {
+		const board = this.needs.board();
+		this.needs.ready( board ? missing( board ) : [] );
+	}
+
+	readonly changed = (): void => {
+		if ( ! this.closed ) {
+			this.tell();
+		}
+	};
+
+	readonly press = (): boolean => {
+		const { needs } = this;
+		if ( this.closed || this.asking || this.running ) {
+			return false;
+		}
+		let request: Promise< XRSession >;
+		try {
+			// Asked at once, inside the press: the browser grants an immersive session only with the shopper's
+			// activation (D-906).
+			const { xr } = needs;
+			if ( ! xr ) {
+				throw new Error( 'cbuild-ar-xr' );
+			}
+			request = xr.requestSession( 'immersive-ar', {
+				requiredFeatures: [ 'hit-test', 'dom-overlay' ],
+				optionalFeatures: [ 'anchors' ],
+				domOverlay: { root: needs.overlay },
+			} );
+		} catch ( why ) {
+			needs.failed( why );
+			return false;
+		}
+		this.asking = true;
+		request.then( this.begin, this.refusedRequest );
+		return true;
+	};
+
+	readonly turn = ( by: 1 | -1 ): void => {
+		// The 3D view's own step, 15°, so the two can't drift (the options audit's X5, D-907).
+		this.running?.turn( by * KEYS.turn );
+	};
+
+	readonly exit = (): void => {
+		void this.running?.session.end().catch( () => undefined );
+	};
+
+	readonly close = (): void => {
+		this.closed = true;
+		this.stop.abort();
+		this.exit();
 	};
 
 	/**
-	 * Turn the board about its upright.
+	 * The request was refused: by the shopper, who can be asked again, or as a failure.
 	 *
-	 * @param by How far, in radians.
+	 * @param why What it was refused with.
 	 */
-	const turned = ( by: number ): void => {
-		const now = seen();
-		if ( now ) {
-			now.holder.rotation.y += by;
+	private readonly refusedRequest = async (
+		why: unknown
+	): Promise< void > => {
+		const shoppers =
+			! this.closed && ( await declined( why, this.needs.permissions ) );
+		this.asking = false;
+		if ( this.closed ) {
+			return;
+		}
+		if ( shoppers ) {
+			this.needs.denied();
+		} else {
+			this.needs.failed( why );
 		}
 	};
-
-	// The overlay's own controls are the page's: a tap on one is no tap on the floor.
-	on( overlay, 'beforexrselect', ( event ) => {
-		if ( ( event.target as Element ).closest( 'button' ) ) {
-			event.preventDefault();
-		}
-	} );
-	on< PointerEvent >( overlay, 'pointerdown', ( event ) => {
-		const now = seen();
-		if ( now ) {
-			now.drag = { from: event.clientX, over: false };
-			now.dragged = false;
-		}
-	} );
-	on< PointerEvent >( overlay, 'pointermove', ( event ) => {
-		const drag = seen()?.drag;
-		if ( ! drag ) {
-			return;
-		}
-		const by = event.clientX - drag.from;
-		if ( ! drag.over && Math.abs( by ) < SLOP ) {
-			return;
-		}
-		drag.over = true;
-		drag.from = event.clientX;
-		running!.dragged = true;
-		turned( -by * DRAG );
-	} );
-	for ( const ended of [ 'pointerup', 'pointercancel' ] ) {
-		on( overlay, ended, () => {
-			if ( running ) {
-				running.drag = null;
-			}
-		} );
-	}
-	on( renderer.domElement, 'webglcontextlost', () => {
-		void running?.session.end().catch( () => undefined );
-	} );
 
 	/**
 	 * End a session that can't go on, and say it failed.
@@ -278,75 +225,102 @@ export function webXr( needs: Needs ): WebXr {
 	 * @param session The session.
 	 * @param why     Why.
 	 */
-	const refused = ( session: XRSession, why: unknown ): void => {
+	private refused( session: XRSession, why: unknown ): void {
 		void session.end().catch( () => undefined );
-		needs.failed( why );
-	};
+		this.needs.failed( why );
+	}
 
 	/**
-	 * A session was granted: set it up on the lent renderer.
+	 * A session was granted: begin it on the lent renderer, with a room for the board, once it has its overlay and
+	 * there is a board. A throw while it is set up ends the session and says why (S5-11): once lent, the session's
+	 * end gives everything back.
 	 *
 	 * @param session The session.
 	 */
-	const begin = async ( session: XRSession ): Promise< void > => {
-		asking = false;
-		if ( closed ) {
+	private readonly begin = async ( session: XRSession ): Promise< void > => {
+		this.asking = false;
+		if ( this.closed ) {
 			void session.end().catch( () => undefined );
 			return;
 		}
-		if ( ! session.domOverlayState ) {
-			refused( session, new Error( 'cbuild-ar-overlay' ) );
-			return;
-		}
-		const board = needs.board();
+		const board = this.granted( session );
 		if ( ! board ) {
-			refused( session, new Error( 'cbuild-ar-board' ) );
 			return;
 		}
-		const made = exportRoot( board );
-		const holder = new Group();
-		holder.visible = false;
-		holder.add( made.root );
-		const reticle = ring();
-		const sun = new DirectionalLight( 0xffffff, 1.5 );
-		sun.position.set( 0.5, 2, 1 );
-		const scene = new Scene();
-		scene.add(
-			new HemisphereLight( 0xffffff, 0x666666, 2 ),
-			sun,
-			reticle,
-			holder
-		);
-		const camera = new PerspectiveCamera();
-		const now: Running = {
-			session,
-			reticle,
-			holder,
-			hit: null,
-			anchor: null,
-			placing: {},
-			drag: null,
-			dragged: false,
-		};
+		try {
+			const drawn = room( board );
+			const now = new Held( session, drawn );
+			const set = this.lent( now, drawn );
+			const source = await this.hits( now, set );
+			if ( source ) {
+				this.draw( now, drawn, source );
+				this.needs.opened();
+			}
+		} catch ( why ) {
+			this.refused( session, why );
+		}
+	};
+
+	/**
+	 * The board for a granted session, or none where the session is refused: one without its overlay would lack its
+	 * controls (WCAG 2.5.7 and 4.1.3), and one with no board has nothing to place.
+	 *
+	 * @param session The session.
+	 */
+	private granted( session: XRSession ): Object3D | null {
+		if ( ! session.domOverlayState ) {
+			this.refused( session, new Error( 'cbuild-ar-overlay' ) );
+			return null;
+		}
+		const board = this.needs.board();
+		if ( ! board ) {
+			this.refused( session, new Error( 'cbuild-ar-board' ) );
+		}
+		return board;
+	}
+
+	/**
+	 * Lend the renderer to the session, and take everything back at its end. Three listens for the end as it is given
+	 * the session, so it restores the canvas before the stage sizes it again. The session is dropped on its end, and
+	 * its listeners with it.
+	 *
+	 * @param now   The board in the session's room.
+	 * @param drawn The room.
+	 * @return The session being set on the renderer.
+	 */
+	private lent( now: Held, drawn: Room ): Promise< void > {
+		const { needs } = this;
+		const { renderer } = needs;
 		const back = needs.lend();
-		running = now;
+		this.running = now;
 		renderer.xr.enabled = true;
 		renderer.xr.setReferenceSpaceType( 'local' );
-		// Three listens for the end as it is given the session, so it restores the canvas before the stage sizes it
-		// again. The session is dropped on its end, and its listeners with it.
-		const set = renderer.xr.setSession( session );
-		session.addEventListener( 'end', () => {
-			running = null;
+		const set = renderer.xr.setSession( now.session );
+		now.session.addEventListener( 'end', () => {
+			this.running = null;
 			renderer.setAnimationLoop( null );
 			renderer.xr.enabled = false;
-			now.anchor?.delete();
-			made.dispose();
-			reticle.geometry.dispose();
-			reticle.material.dispose();
+			now.end();
+			drawn.dispose();
 			back();
 			needs.said( null );
 			needs.ended();
 		} );
+		return set;
+	}
+
+	/**
+	 * The session's hit test against the floor, from where the phone looks; none where it fails, which ends the
+	 * session, or where the session has ended meanwhile.
+	 *
+	 * @param now The board in the session's room.
+	 * @param set The session being set on the renderer.
+	 */
+	private async hits(
+		now: Held,
+		set: Promise< void >
+	): Promise< XRHitTestSource | null > {
+		const { session } = now;
 		let source: XRHitTestSource | undefined;
 		try {
 			await set;
@@ -356,103 +330,57 @@ export function webXr( needs: Needs ): WebXr {
 				throw new Error( 'cbuild-ar-hit-test' );
 			}
 		} catch ( why ) {
-			if ( running === now ) {
-				refused( session, why );
+			if ( this.running === now ) {
+				this.refused( session, why );
 			}
-			return;
+			return null;
 		}
-		const found = source;
-		if ( running !== now ) {
-			found.cancel();
-			return;
+		if ( this.running !== now ) {
+			source.cancel();
+			return null;
 		}
-		session.addEventListener( 'end', () => found.cancel() );
-		session.addEventListener( 'select', place );
+		return source;
+	}
+
+	/**
+	 * Draw the session's frames, each with the floor's hit and the anchor read, and place the board at a tap.
+	 *
+	 * @param now    The board in the session's room.
+	 * @param drawn  The room.
+	 * @param source The session's hit test.
+	 */
+	private draw( now: Held, drawn: Room, source: XRHitTestSource ): void {
+		const { needs } = this;
+		const { renderer } = needs;
+		now.session.addEventListener( 'end', () => source.cancel() );
+		now.session.addEventListener( 'select', () => {
+			if ( now.place() ) {
+				needs.said( 'placed' );
+			}
+		} );
+		// The first line is said at the session's first frame, once the overlay shows: a live region's words are read
+		// when they change while it is shown (S9-8).
+		let told = false;
 		renderer.setAnimationLoop( ( _time, frame ) => {
 			if ( ! frame ) {
 				return;
 			}
+			if ( ! told ) {
+				told = true;
+				needs.said( 'floor' );
+			}
 			// A hit is read only while the session is seen: placement waits otherwise (D-906).
-			const floor = renderer.xr.getReferenceSpace();
-			const hit =
-				floor && seen() ? frame.getHitTestResults( found )[ 0 ] : null;
-			const pose = floor && hit?.getPose( floor );
-			now.hit = pose ? ( hit as XRHitTestResult ) : null;
-			reticle.visible = !! pose;
-			if ( pose ) {
-				reticle.matrix.fromArray( pose.transform.matrix );
-			}
-			const held =
-				floor && now.anchor
-					? frame.getPose( now.anchor.anchorSpace, floor )
-					: null;
-			if ( held ) {
-				holder.position.setFromMatrixPosition(
-					new Matrix4().fromArray( held.transform.matrix )
-				);
-			}
-			renderer.render( scene, camera );
+			now.read( frame, renderer.xr.getReferenceSpace(), source );
+			renderer.render( drawn.scene, drawn.camera );
 		} );
-		needs.said( 'floor' );
-		needs.opened();
-	};
+	}
+}
 
-	const tell = (): void => {
-		const board = needs.board();
-		needs.ready( board ? missing( board ) : [] );
-	};
-	tell();
-
-	return {
-		changed() {
-			if ( ! closed ) {
-				tell();
-			}
-		},
-		press() {
-			if ( closed || asking || running ) {
-				return false;
-			}
-			let request: Promise< XRSession >;
-			try {
-				// Asked at once, inside the press: the browser grants an immersive session only with the shopper's
-				// activation (D-906).
-				request = needs.xr.requestSession( 'immersive-ar', {
-					requiredFeatures: [ 'hit-test', 'dom-overlay' ],
-					optionalFeatures: [ 'anchors' ],
-					domOverlay: { root: overlay },
-				} );
-			} catch ( why ) {
-				needs.failed( why );
-				return false;
-			}
-			asking = true;
-			request.then( begin, async ( why: unknown ) => {
-				const shoppers =
-					! closed && ( await declined( why, needs.permissions ) );
-				asking = false;
-				if ( closed ) {
-					return;
-				}
-				if ( shoppers ) {
-					needs.denied();
-				} else {
-					needs.failed( why );
-				}
-			} );
-			return true;
-		},
-		turn( by ) {
-			// The 3D view's own step, 15°, so the two can't drift (the options audit's X5, D-907).
-			turned( by * KEYS.turn );
-		},
-		exit() {
-			void running?.session.end().catch( () => undefined );
-		},
-		close() {
-			closed = true;
-			stop.abort();
-			void running?.session.end().catch( () => undefined );
-		},
-	};
+/**
+ * Open WebXR's half for the open 3D view.
+ *
+ * @param needs What the store gives.
+ */
+export function webXr( needs: Needs ): WebXr {
+	return new Immersion( needs );
 }

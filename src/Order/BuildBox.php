@@ -35,13 +35,6 @@ final class BuildBox {
 	public const string ID = 'cbuild-build';
 
 	/**
-	 * The capability that sees a build on an order and prints its tickets (spec: Admin, the capability table).
-	 *
-	 * @since 0.8.0
-	 */
-	public const string CAPABILITY = 'edit_shop_orders';
-
-	/**
 	 * The style handle of the box's few rules.
 	 *
 	 * @since 0.8.0
@@ -110,9 +103,10 @@ final class BuildBox {
 		if ( null === $order || ! current_user_can( 'edit_shop_orders' ) ) {
 			return;
 		}
-		$view   = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );
-		$print  = array() === $view['builds'] ? '' : TicketPage::url( array( $order->get_id() ) );
-		$refund = $view['assembles'] ? WorkshopWords::refund() : '';
+		$view     = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );
+		$problems = BoxProblems::of( $view );
+		$print    = array() === $view['builds'] ? '' : TicketPage::url( array( $order->get_id() ) );
+		$refund   = $view['assembles'] ? WorkshopWords::refund() : '';
 		include CBUILD_PATH . 'templates/admin/order-build.php';
 	}
 

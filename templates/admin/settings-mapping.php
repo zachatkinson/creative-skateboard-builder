@@ -32,6 +32,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
+		<?php
+		// The help, and the problem with the whole mapping, describe each line's first control, after its own problem (the
+		// M17 second pass's ADMIN-10, D-1637).
+		$cbuild_mapping_words = isset( $problems[0] ) ? 'cbuild-mapping-problem cbuild-mapping-help' : 'cbuild-mapping-help';
+		?>
 		<datalist id="cbuild-attributes">
 			<?php foreach ( $attributes as $cbuild_name => $cbuild_label ) : ?>
 				<option value="<?php echo esc_attr( $cbuild_name ); ?>" label="<?php echo esc_attr( $cbuild_label ); ?>"></option>
@@ -42,7 +47,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			$cbuild_number = $cbuild_index + 1;
 			$cbuild_wrong  = $problems[ $cbuild_number ] ?? array();
 			$cbuild_note   = 'cbuild-mapping-problem-' . $cbuild_number;
-			$cbuild_id     = 'cbuild-mapping-' . $cbuild_number;
+			$cbuild_id     = \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::mapping( $cbuild_number );
 			?>
 			<fieldset class="cbuild-mapping-line">
 				<legend>
@@ -63,24 +68,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<input
 						type="text"
 						id="<?php echo esc_attr( $cbuild_id . '-attribute' ); ?>"
-						name="cbuild_mapping[<?php echo esc_attr( (string) $cbuild_index ); ?>][attribute]"
+						name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::MAPPING ); ?>[<?php echo esc_attr( (string) $cbuild_index ); ?>][attribute]"
 						value="<?php echo esc_attr( $cbuild_line['attribute'] ); ?>"
 						list="cbuild-attributes"
 						maxlength="<?php echo esc_attr( (string) $max ); ?>"
 						autocomplete="off"
-						<?php if ( array() !== $cbuild_wrong ) : ?>
-							aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-						<?php endif; ?>
+						<?php
+						$cbuild_invalid   = array() !== $cbuild_wrong;
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note . ' ' . $cbuild_mapping_words : $cbuild_mapping_words;
+						require __DIR__ . '/field.php';
+						?>
 					/>
 				</p>
 				<p>
 					<label for="<?php echo esc_attr( $cbuild_id . '-spec' ); ?>"><?php esc_html_e( 'Spec', 'creative-skateboard-builder' ); ?></label><br />
 					<select
 						id="<?php echo esc_attr( $cbuild_id . '-spec' ); ?>"
-						name="cbuild_mapping[<?php echo esc_attr( (string) $cbuild_index ); ?>][spec]"
-						<?php if ( array() !== $cbuild_wrong ) : ?>
-							aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-						<?php endif; ?>
+						name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::MAPPING ); ?>[<?php echo esc_attr( (string) $cbuild_index ); ?>][spec]"
+						<?php
+						$cbuild_invalid   = array() !== $cbuild_wrong;
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+						require __DIR__ . '/field.php';
+						?>
 					>
 						<option value=""><?php esc_html_e( 'No spec', 'creative-skateboard-builder' ); ?></option>
 						<?php foreach ( $specs as $cbuild_key => $cbuild_label ) : ?>
@@ -92,10 +101,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<label for="<?php echo esc_attr( $cbuild_id . '-unit' ); ?>"><?php esc_html_e( 'Unit', 'creative-skateboard-builder' ); ?></label><br />
 					<select
 						id="<?php echo esc_attr( $cbuild_id . '-unit' ); ?>"
-						name="cbuild_mapping[<?php echo esc_attr( (string) $cbuild_index ); ?>][unit]"
-						<?php if ( isset( $units_at[ $cbuild_number ] ) ) : ?>
-							aria-invalid="true" aria-describedby="<?php echo esc_attr( $cbuild_note ); ?>"
-						<?php endif; ?>
+						name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::MAPPING ); ?>[<?php echo esc_attr( (string) $cbuild_index ); ?>][unit]"
+						<?php
+						$cbuild_invalid   = isset( $units_at[ $cbuild_number ] );
+						$cbuild_describes = $cbuild_invalid ? $cbuild_note : '';
+						require __DIR__ . '/field.php';
+						?>
 					>
 						<option value=""><?php esc_html_e( 'The spec\'s own', 'creative-skateboard-builder' ); ?></option>
 						<?php foreach ( $units as $cbuild_key => $cbuild_label ) : ?>

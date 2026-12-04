@@ -80,15 +80,47 @@ final class SettingsEditor {
 	 *                                     with.
 	 */
 	public function submit( array $lines, array $order, ?array $terms = null, string $separator = '.' ): SettingsDraft {
-		$mapping  = array();
 		$problems = array();
-		$seen     = array();
-		$number   = 0;
+		$mapping  = self::mapping( $lines, $problems );
+		if ( count( $mapping ) > self::MAX_LINES ) {
+			$problems[] = array(
+				'code' => self::TOO_MANY,
+				'line' => 0,
+			);
+		}
+		$sources = SourceOrder::of( $order );
+		if ( null === $sources ) {
+			$problems[] = array(
+				'code' => self::ORDER_INVALID,
+				'line' => 0,
+			);
+		}
+		$built = null === $terms ? null : $this->built( $terms, $separator, $problems );
+		$draft = new SettingsDraft( $mapping, $sources, $problems, $built );
+		if ( null !== $sources && $draft->saved() ) {
+			$this->settings->save( $mapping, $sources, $built );
+		}
+		return $draft;
+	}
+
+	/**
+	 * The mapping's lines that read, in their order; each that does not is a problem, by its line number. A line
+	 * left empty is skipped.
+	 *
+	 * @param array<mixed>                                         $lines    The mapping as typed.
+	 * @param list<array{code: string, line: int, field?: string}> $problems What is wrong, added to.
+	 * @return list<AttributeMap>
+	 */
+	private static function mapping( array $lines, array &$problems ): array {
+		$mapping = array();
+		$seen    = array();
+		$number  = 0;
 		foreach ( $lines as $line ) {
 			++$number;
-			$attribute = self::text( $line, 'attribute' );
-			$spec      = self::text( $line, 'spec' );
-			$unit      = self::text( $line, 'unit' );
+			$row       = SentFields::map( $line );
+			$attribute = SentFields::text( $row, 'attribute' );
+			$spec      = SentFields::text( $row, 'spec' );
+			$unit      = SentFields::text( $row, 'unit' );
 			if ( '' === $attribute && '' === $spec ) {
 				continue;
 			}
@@ -107,36 +139,23 @@ final class SettingsEditor {
 			$seen[ $spec ][ $attribute ] = $number;
 			$mapping[]                   = $map;
 		}
-		if ( count( $mapping ) > self::MAX_LINES ) {
-			$problems[] = array(
-				'code' => self::TOO_MANY,
-				'line' => 0,
-			);
+		return $mapping;
+	}
+
+	/**
+	 * The terms as typed, read, or null where any is wrong; each that is wrong is a problem naming its field.
+	 *
+	 * @param array<mixed>                                         $terms     The terms as typed.
+	 * @param string                                               $separator The decimal separator the shop types.
+	 * @param list<array{code: string, line: int, field?: string}> $problems  What is wrong, added to.
+	 */
+	private function built( array $terms, string $separator, array &$problems ): ?BuildTerms {
+		$stored = self::terms( $terms, $separator, $this->settings->terms()->recommendedOrder );
+		$wrong  = self::wrong( $stored );
+		foreach ( $wrong as $code => $field ) {
+			$problems[] = compact( 'code', 'field' ) + array( 'line' => 0 );
 		}
-		$sources = SourceOrder::of( $order );
-		if ( null === $sources ) {
-			$problems[] = array(
-				'code' => self::ORDER_INVALID,
-				'line' => 0,
-			);
-		}
-		$built = null;
-		if ( null !== $terms ) {
-			$stored = self::terms( $terms, $separator, $this->settings->terms()->recommendedOrder );
-			$wrong  = self::wrong( $stored );
-			$built  = array() === $wrong ? BuildTerms::read( $stored ) : null;
-			foreach ( $wrong as $code ) {
-				$problems[] = array(
-					'code' => $code,
-					'line' => 0,
-				);
-			}
-		}
-		$draft = new SettingsDraft( $mapping, $sources, $problems, $built );
-		if ( null !== $sources && $draft->saved() ) {
-			$this->settings->save( $mapping, $sources, $built );
-		}
-		return $draft;
+		return array() === $wrong ? BuildTerms::read( $stored ) : null;
 	}
 
 	/**
@@ -149,72 +168,52 @@ final class SettingsEditor {
 	 * @return array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}, recommended_order: string}
 	 */
 	private static function terms( array $sent, string $separator, string $order ): array {
-		$rate    = self::text( $sent, 'rate' );
-		$ordered = self::text( $sent, 'recommended' );
+		$rate    = SentFields::text( $sent, 'rate' );
+		$ordered = SentFields::text( $sent, 'recommended' );
 		return array(
-			BuildTerms::DISCOUNT     => self::decimal( self::text( $sent, 'discount' ), $separator ),
-			BuildTerms::COUPONS      => self::text( $sent, 'coupons' ),
-			BuildTerms::RATE         => 1 === preg_match( '/\A\d{1,4}\z/', $rate ) ? (int) $rate : null,
-			BuildTerms::PROXY        => self::text( $sent, 'header' ),
-			BuildTerms::KIT_DEFAULTS => array(
-				'assembly' => array(
-					'schema_version' => 1,
-					'default_on'     => '' !== self::text( $sent, 'default_on' ),
-					'fee'            => self::decimal( self::text( $sent, 'fee' ), $separator ),
-					'lead_time'      => self::text( $sent, 'lead_time' ),
-					'returns_notice' => self::text( $sent, 'returns_notice' ),
-				),
-			),
+			BuildTerms::DISCOUNT     => AssemblyFields::decimal( SentFields::text( $sent, 'discount' ), $separator ),
+			BuildTerms::COUPONS      => SentFields::text( $sent, 'coupons' ),
+			RouteTerms::RATE         => 1 === preg_match( '/\A\d{1,4}\z/', $rate ) ? (int) $rate : null,
+			RouteTerms::PROXY        => SentFields::text( $sent, 'header' ),
+			BuildTerms::KIT_DEFAULTS => array( 'assembly' => AssemblyFields::document( $sent, $separator ) ),
 			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,
 		);
 	}
 
 	/**
-	 * What is wrong with the terms, a code for each field the domain does not take.
+	 * What is wrong with the terms: for each field the domain does not take, its code and the field it is on (the
+	 * cohesion review's C-40).
 	 *
 	 * @param array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}, recommended_order: string} $stored The terms as the settings would write them.
-	 * @return list<string>
+	 * @return array<string, string> Each code, and the field it is on.
 	 */
 	private static function wrong( array $stored ): array {
 		$wrong = array();
 		if ( null === BuildTerms::discountFrom( $stored[ BuildTerms::DISCOUNT ] ) ) {
-			$wrong[] = self::DISCOUNT_INVALID;
+			$wrong[ self::DISCOUNT_INVALID ] = 'discount';
 		}
 		if ( null === BuildTerms::couponsFrom( $stored[ BuildTerms::COUPONS ] ) ) {
-			$wrong[] = self::COUPONS_INVALID;
+			$wrong[ self::COUPONS_INVALID ] = 'coupons';
 		}
-		if ( null === BuildTerms::rateFrom( $stored[ BuildTerms::RATE ] ) ) {
-			$wrong[] = self::RATE_INVALID;
+		if ( null === RouteTerms::rateFrom( $stored[ RouteTerms::RATE ] ) ) {
+			$wrong[ self::RATE_INVALID ] = 'rate';
 		}
 		if ( null === BuildTerms::orderFrom( $stored[ BuildTerms::ORDER ] ) ) {
-			$wrong[] = self::ORDER_UNKNOWN;
+			$wrong[ self::ORDER_UNKNOWN ] = 'recommended';
 		}
-		if ( null === BuildTerms::headerFrom( $stored[ BuildTerms::PROXY ] ) ) {
-			$wrong[] = self::HEADER_INVALID;
+		if ( null === RouteTerms::headerFrom( $stored[ RouteTerms::PROXY ] ) ) {
+			$wrong[ self::HEADER_INVALID ] = 'header';
 		}
 		try {
 			Assembly::fromDocument( $stored[ BuildTerms::KIT_DEFAULTS ]['assembly'] );
 		} catch ( InvalidDocument $refused ) {
-			$wrong[] = match ( $refused->path ) {
-				'lead_time'      => self::LEAD_TIME_LONG,
-				'returns_notice' => self::RETURNS_LONG,
-				default          => self::FEE_INVALID,
+			$wrong += match ( $refused->path ) {
+				'lead_time'      => array( self::LEAD_TIME_LONG => 'lead_time' ),
+				'returns_notice' => array( self::RETURNS_LONG => 'returns_notice' ),
+				default          => array( self::FEE_INVALID => 'fee' ),
 			};
 		}
 		return $wrong;
-	}
-
-	/**
-	 * A decimal as the settings write one, with a point. Nothing typed is none.
-	 *
-	 * @param string $text      What was typed.
-	 * @param string $separator The shop's decimal separator.
-	 */
-	private static function decimal( string $text, string $separator ): string {
-		if ( '' === $text ) {
-			return '0';
-		}
-		return '' === $separator ? $text : str_replace( $separator, '.', $text );
 	}
 
 	/**
@@ -245,16 +244,5 @@ final class SettingsEditor {
 			return self::UNIT_UNKNOWN;
 		}
 		return null === $key->unit() ? self::UNIT_NOT_MEASURE : null;
-	}
-
-	/**
-	 * One field of a line, trimmed; '' when the line or the field is not text.
-	 *
-	 * @param mixed  $line  The line.
-	 * @param string $field The field's name.
-	 */
-	private static function text( mixed $line, string $field ): string {
-		$value = is_array( $line ) ? ( $line[ $field ] ?? null ) : null;
-		return is_string( $value ) ? trim( $value ) : '';
 	}
 }

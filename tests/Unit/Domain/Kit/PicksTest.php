@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidPart;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\PartError;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,7 +44,6 @@ final class PicksTest extends TestCase {
 			self::part( 0 );
 			self::fail( 'accepted' );
 		} catch ( InvalidPart $e ) {
-			self::assertSame( PartError::IdNotPositive, $e->reason );
 			self::assertSame( 'part_id_not_positive', $e->getMessage() );
 		}
 	}
@@ -55,7 +53,6 @@ final class PicksTest extends TestCase {
 			new Part( 1, '', Specs::none(), -1, true );
 			self::fail( 'accepted' );
 		} catch ( InvalidPart $e ) {
-			self::assertSame( PartError::PriceNegative, $e->reason );
 			self::assertSame( 'part_price_negative', $e->getMessage() );
 		}
 	}
@@ -83,14 +80,6 @@ final class PicksTest extends TestCase {
 		$picks = Picks::none()->with( 'deck', self::part( 1 ) )->with( 'trucks', self::part( 2 ) )->with( 'deck', $wider );
 		self::assertSame( $wider, $picks->part( 'deck' ) );
 		self::assertCount( 2, $picks->slots() );
-	}
-
-	public function test_a_slot_is_emptied(): void {
-		$picks   = Picks::none()->with( 'deck', self::part( 1 ) )->with( 'trucks', self::part( 2 ) );
-		$without = $picks->without( 'trucks' );
-		self::assertSame( array( 'deck' ), $without->slots() );
-		self::assertNotNull( $picks->part( 'trucks' ), 'the picks it came from are as they were' );
-		self::assertSame( array( 'deck' ), $without->without( 'grip' )->slots(), 'emptying an empty slot changes nothing' );
 	}
 
 	public function test_only_keeps_the_named_slots(): void {

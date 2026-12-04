@@ -3,8 +3,29 @@
  * the user's `persisted_preferences` meta on every admin page. The plugin keeps its own scope, one per screen, and
  * keeps what the user chose: the columns, sort, filters and page size, not the page they were on or what they searched.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { savedView } from '../../assets/src/admin/form/views';
+
+/** `@wordpress/data` as the page has it, for a view saved with no registry given: what it holds and what it gives. */
+const wp = vi.hoisted( () => ( {
+	held: {} as Record< string, unknown >,
+	actions: undefined as unknown,
+	asked: [] as string[],
+} ) );
+
+vi.mock( '@wordpress/data', () => ( {
+	select: ( store: string ) => {
+		wp.asked.push( store );
+		return {
+			get: ( scope: string, name: string ) =>
+				wp.held[ `${ scope } ${ name }` ],
+		};
+	},
+	dispatch: ( store: string ) => {
+		wp.asked.push( store );
+		return wp.actions;
+	},
+} ) );
 
 type View = {
 	type: string;
@@ -96,5 +117,45 @@ describe( 'a saved view', () => {
 			dispatch: () => ( { set: () => {} } ),
 		};
 		expect( savedView( 'check', third, data ).load() ).toBe( third );
+	} );
+
+	it( "is kept in core's preferences through `@wordpress/data` where no registry is given", () => {
+		wp.asked = [];
+		wp.held = {
+			'creative-skateboard-builder/import view': { perPage: 5 },
+		};
+		const view = savedView( 'import', fallback );
+		expect( view.load() ).toEqual( { ...fallback, perPage: 5, page: 1 } );
+		const calls: unknown[][] = [];
+		const actions = {
+			set( this: unknown, ...args: unknown[] ) {
+				calls.push( [ this, ...args ] );
+			},
+		};
+		wp.actions = actions;
+		view.save( { type: 'list', page: 2, search: 'wheel' } );
+		expect( calls ).toEqual( [
+			[
+				actions,
+				'creative-skateboard-builder/import',
+				'view',
+				{ type: 'list' },
+			],
+		] );
+		expect( wp.asked ).toEqual( [
+			'core/preferences',
+			'core/preferences',
+		] );
+	} );
+
+	it( 'says so where the store keeps no preference', () => {
+		wp.actions = undefined;
+		expect( () =>
+			savedView( 'import', fallback ).save( { type: 'list' } )
+		).toThrow( 'The store core/preferences keeps no preference.' );
+		wp.actions = { set: 'not an action' };
+		expect( () =>
+			savedView( 'import', fallback ).save( { type: 'list' } )
+		).toThrow( 'The store core/preferences keeps no preference.' );
 	} );
 } );

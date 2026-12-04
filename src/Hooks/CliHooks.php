@@ -23,7 +23,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Registers `wp cbuild` when WP-CLI runs, and is built only then (D-067). WP-CLI reads each command's synopsis from
  * its class's docblocks, so the commands are given as they are.
  *
+ * From 1.7.0 the plugin registers `CliCommands` in its place, which builds the commands only on a call that may name
+ * them (S12-8, D-1113). This stays, with its constructor, for the previous release's container, which builds it by
+ * its types in the request that updates the plugin.
+ *
  * @since 0.3.0
+ * @api The previous release's container builds it (D-208).
  */
 final class CliHooks implements Hookable {
 

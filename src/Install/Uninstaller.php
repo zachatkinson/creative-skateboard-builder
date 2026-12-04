@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
+use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -100,6 +101,7 @@ final class Uninstaller {
 			delete_post_meta_by_key( $key );
 		}
 
+		ErasedTimes::delete();
 		self::deletePreferences();
 		self::deleteJobs();
 		self::deleteUploads();
@@ -114,10 +116,8 @@ final class Uninstaller {
 	 * Take the plugin's saved views out of each user's preferences on this site: its own scopes, `<scope>/<screen>`,
 	 * in core's `{prefix}persisted_preferences` (D-580). The editor's scopes stay, and the meta goes once nothing is
 	 * left in it but the time it was last changed.
-	 *
-	 * @since 1.5.0
 	 */
-	public static function deletePreferences(): void {
+	private static function deletePreferences(): void {
 		global $wpdb;
 		$key  = $wpdb->get_blog_prefix() . 'persisted_preferences';
 		$mine = Options::PREFERENCES_SCOPE . '/';
@@ -146,7 +146,8 @@ final class Uninstaller {
 			if ( ! is_array( $saved ) ) {
 				continue;
 			}
-			$kept = array_filter( $saved, static fn( mixed $scope ): bool => ! is_string( $scope ) || ! str_starts_with( $scope, $mine ), ARRAY_FILTER_USE_KEY );
+			// No `mixed`: PHP 7.4 reads it as a class, and the uninstall runs there too (S13-1).
+			$kept = array_filter( $saved, static fn( $scope ): bool => ! is_string( $scope ) || ! str_starts_with( $scope, $mine ), ARRAY_FILTER_USE_KEY );
 			if ( count( $kept ) === count( $saved ) ) {
 				continue;
 			}
@@ -162,18 +163,14 @@ final class Uninstaller {
 	 * Delete the plugin's folder in this site's uploads folder: the layers' renditions and the composed pictures
 	 * (spec: Uninstall). Nothing in it is in the Media Library, and nothing else is in it. WordPress's direct
 	 * filesystem is used whatever the site's filesystem method: the folder is the web server's own uploads.
-	 *
-	 * @since 0.7.0
 	 */
-	public static function deleteUploads(): void {
+	private static function deleteUploads(): void {
 		$uploads = wp_get_upload_dir();
 		$base    = $uploads['basedir'] ?? '';
 		if ( ! is_string( $base ) || '' === $base || ! is_dir( $base . '/' . Options::UPLOADS_FOLDER ) ) {
 			return;
 		}
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
-		( new \WP_Filesystem_Direct( null ) )->rmdir( $base . '/' . Options::UPLOADS_FOLDER, true );
+		LocalDisk::open()->rmdir( $base . '/' . Options::UPLOADS_FOLDER, true );
 	}
 
 	/**
@@ -191,20 +188,10 @@ final class Uninstaller {
 		}
 		if ( class_exists( 'ActionScheduler' ) && \ActionScheduler::is_initialized() ) {
 			$store = \ActionScheduler::store();
-			do {
-				$ids = $store->query_actions(
-					array(
-						'group'    => Options::QUEUE_GROUP,
-						'status'   => '',
-						'per_page' => 500,
-					)
-				);
-				$ids = is_array( $ids ) ? $ids : array();
-				foreach ( $ids as $id ) {
-					$store->delete_action( is_scalar( $id ) ? (string) $id : '' );
-				}
-				$more = count( $ids ) === 500;
-			} while ( $more );
+			// The plugin's group and the import's expiry's, which has one of its own (D-1767).
+			foreach ( QueueGroups::all() as $group ) {
+				QueueGroups::clear( $store, $group );
+			}
 		}
 		// The store deletes actions and their logs, never a group's own row, so the SQL always finishes the job; with
 		// no Action Scheduler loaded it does all of it.
@@ -212,8 +199,9 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Delete the group's actions, their logs and the group row from Action Scheduler's tables, when the tables exist.
-	 * The one place the plugin writes another plugin's tables (D-024).
+	 * Delete each of the plugin's groups' actions, their logs and the group row from Action Scheduler's tables, when
+	 * the tables exist: its own group and, from 1.7.0, the import's expiry's (D-1767). The one place the plugin writes
+	 * another plugin's tables (D-024).
 	 *
 	 * @since 0.1.0
 	 */
@@ -225,19 +213,21 @@ final class Uninstaller {
 		if ( ! Sites::hasQueueTables() ) {
 			return;
 		}
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall; nothing to cache.
-		$groupId = $wpdb->get_var( $wpdb->prepare( 'SELECT group_id FROM %i WHERE slug = %s', $groups, Options::QUEUE_GROUP ) );
-		if ( ! is_numeric( $groupId ) ) {
-			return;
+		foreach ( QueueGroups::all() as $group ) {
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall; nothing to cache.
+			$groupId = $wpdb->get_var( $wpdb->prepare( 'SELECT group_id FROM %i WHERE slug = %s', $groups, $group ) );
+			if ( ! is_numeric( $groupId ) ) {
+				continue;
+			}
+			$wpdb->query( $wpdb->prepare( 'DELETE l FROM %i l INNER JOIN %i a ON a.action_id = l.action_id WHERE a.group_id = %d', $logs, $actions, (int) $groupId ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE group_id = %d', $actions, (int) $groupId ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE group_id = %d', $groups, (int) $groupId ) );
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// Action Scheduler keeps a group's ID in the object cache for ten minutes (4.1.0 in WooCommerce 11.2.2,
+			// classes/data-stores/ActionScheduler_DBStore.php:15, :344). On a persistent cache a reinstall inside that
+			// time would file its actions under the row just deleted, where nothing finds them by group.
+			wp_cache_delete( $group, 'action_scheduler_groups' );
 		}
-		$wpdb->query( $wpdb->prepare( 'DELETE l FROM %i l INNER JOIN %i a ON a.action_id = l.action_id WHERE a.group_id = %d', $logs, $actions, (int) $groupId ) );
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE group_id = %d', $actions, (int) $groupId ) );
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE group_id = %d', $groups, (int) $groupId ) );
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		// Action Scheduler keeps a group's ID in the object cache for ten minutes (4.1.0 in WooCommerce 11.2.2,
-		// classes/data-stores/ActionScheduler_DBStore.php:15, :344). On a persistent cache a reinstall inside that
-		// time would file its actions under the row just deleted, where nothing finds them by group.
-		wp_cache_delete( Options::QUEUE_GROUP, 'action_scheduler_groups' );
 	}
 
 	/**

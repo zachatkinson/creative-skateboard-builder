@@ -11,14 +11,16 @@ import {
 	TAPPED,
 	TYPE,
 	fits,
-	fragment,
-	made,
+	usdzOf,
 	quickLook,
-	type Made,
+	type Usdz,
 	type Needs,
-	type Offer,
 } from '../../assets/src/builder/three/ar/quicklook';
-import { MOVE } from '../../assets/src/builder/three/stage';
+import {
+	fragment,
+	type Offer,
+} from '../../assets/src/builder/three/ar/fragment';
+import { MOVE } from '../../assets/src/builder/three/director';
 
 const LINK = 'https://shop.example/build/?cbuild%5Bdeck%5D=11';
 
@@ -56,19 +58,19 @@ function scheduler() {
 /** An export the test resolves by hand. */
 function exports() {
 	const pending: {
-		resolve: ( given: Made ) => void;
+		resolve: ( given: Usdz ) => void;
 		reject: ( why: unknown ) => void;
 	}[] = [];
 	const make = vi.fn(
 		() =>
-			new Promise< Made >( ( resolve, reject ) => {
+			new Promise< Usdz >( ( resolve, reject ) => {
 				pending.push( { resolve, reject } );
 			} )
 	);
 	return {
 		make,
 		pending,
-		finish: async ( missing: Made[ 'missing' ] = [] ) => {
+		finish: async ( missing: Usdz[ 'missing' ] = [] ) => {
 			pending
 				.shift()
 				?.resolve( { bytes: new ArrayBuffer( 8 ), missing } );
@@ -521,7 +523,7 @@ describe( 'quickLook', () => {
 	} );
 } );
 
-describe( 'made', () => {
+describe( 'usdzOf', () => {
 	it( 'is the export’s USDZ and what it left out', async () => {
 		const given = new Group();
 		given.add(
@@ -530,7 +532,7 @@ describe( 'made', () => {
 				new MeshStandardMaterial()
 			)
 		);
-		const { bytes, missing } = await made( given );
+		const { bytes, missing } = await usdzOf( given );
 		expect( missing ).toEqual( [] );
 		// A zip: the USDZ's first bytes are PK.
 		expect( [ ...new Uint8Array( bytes, 0, 2 ) ] ).toEqual( [

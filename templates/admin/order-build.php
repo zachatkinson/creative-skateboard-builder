@@ -6,6 +6,7 @@
  * @package CreativeBranding\SkateboardBuilder
  *
  * @var array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, description: string, steps: list<string>}>, assembles: bool} $view   What the box shows.
+ * @var list<string> $problems What no longer matches: the order's, then each build's.
  * @var string                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               $print  The ticket's address, empty where there is no build to print.
  * @var string                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               $refund The refund help, empty where no build is assembled.
  */
@@ -16,10 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$cbuild_problems = $view['problems'];
-foreach ( $view['builds'] as $cbuild_build ) {
-	$cbuild_problems = array_merge( $cbuild_problems, $cbuild_build['problems'] );
-}
+// 1.6.0's BuildBox sets no `$problems`, and a request that began on it can include this template once the files are
+// replaced: the order's, then each build's, as 1.6.0's template gathered them (D-1611).
+$cbuild_problems = $problems ?? \CreativeBranding\SkateboardBuilder\Order\BoxProblems::of( $view );
 ?>
 <div class="cbuild-order">
 	<?php if ( array() !== $cbuild_problems ) : ?>
@@ -39,40 +39,18 @@ foreach ( $view['builds'] as $cbuild_build ) {
 			<p><?php echo esc_html( $cbuild_build['assembled'] ); ?></p>
 			<div class="cbuild-order__parts">
 				<div class="cbuild-order__scroll" role="region" aria-labelledby="<?php echo esc_attr( $cbuild_heading ); ?>" tabindex="0">
-					<table class="widefat striped">
-						<thead>
-							<tr>
-								<th scope="col"><?php esc_html_e( 'Slot', 'creative-skateboard-builder' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Part', 'creative-skateboard-builder' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'SKU', 'creative-skateboard-builder' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'A board takes', 'creative-skateboard-builder' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Specs as sold', 'creative-skateboard-builder' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $cbuild_build['rows'] as $cbuild_row ) : ?>
-								<tr>
-									<th scope="row"><?php echo esc_html( $cbuild_row['label'] ); ?></th>
-									<td><?php echo esc_html( $cbuild_row['name'] ); ?></td>
-									<td><?php echo esc_html( $cbuild_row['sku'] ); ?></td>
-									<td><?php echo esc_html( number_format_i18n( $cbuild_row['quantity'] ) ); ?></td>
-									<td>
-										<?php if ( array() === $cbuild_row['specs'] ) : ?>
-											<?php /* translators: in the Build box's Specs as sold column, for a part with no spec the build reads. */ ?>
-											<?php esc_html_e( 'No specs', 'creative-skateboard-builder' ); ?>
-										<?php else : ?>
-											<ul class="cbuild-order__specs">
-												<?php foreach ( $cbuild_row['specs'] as $cbuild_spec ) : ?>
-													<?php /* translators: 1: a spec's name, such as Deck width; 2: its value, such as 8.5″. */ ?>
-													<li><?php echo esc_html( sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $cbuild_spec['label'], $cbuild_spec['value'] ) ); ?></li>
-												<?php endforeach; ?>
-											</ul>
-										<?php endif; ?>
-									</td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
+					<?php
+					$cbuild_rows    = $cbuild_build['rows'];
+					$cbuild_columns = array(
+						'class'      => 'widefat striped',
+						'quantity'   => __( 'A board takes', 'creative-skateboard-builder' ),
+						'specs'      => __( 'Specs as sold', 'creative-skateboard-builder' ),
+						'list'       => 'specs',
+						'list_class' => 'cbuild-order__specs',
+						'none'       => true,
+					);
+					require __DIR__ . '/parts-table.php';
+					?>
 				</div>
 				<?php
 				if ( null !== $cbuild_build['board'] ) {

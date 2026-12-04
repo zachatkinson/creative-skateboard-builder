@@ -11,16 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
+use CreativeBranding\SkateboardBuilder\Order\PartKitItem;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
 use WC_Coupon;
-use WC_Order;
 use WC_Order_Item_Product;
 use WC_Product;
 use WeakMap;
+use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -43,6 +43,13 @@ final class PriceHooks implements Hookable {
 	 * @var WeakMap<WC_Product, array{string, string}>
 	 */
 	private WeakMap $given;
+
+	/**
+	 * Whether the plugin is asking WooCommerce of a coupon, so its own filter stays out of the answer.
+	 *
+	 * @var bool
+	 */
+	private bool $asking = false;
 
 	/**
 	 * Constructor.
@@ -85,8 +92,7 @@ final class PriceHooks implements Hookable {
 		$items = $cart instanceof WC_Cart ? $cart->get_cart() : array();
 		foreach ( $items as $item ) {
 			$product = $item['data'] ?? null;
-			$kit     = $items[ $item[ Options::CART_PARENT ] ?? '' ] ?? null;
-			if ( ! $product instanceof WC_Product || ! isset( $kit[ Options::CART_BUILD ] ) ) {
+			if ( ! $product instanceof WC_Product || Options::ROLE_PART !== LineRoles::role( $item, $items ) ) {
 				continue;
 			}
 			[ $asked, $price ] = ( $this->builds )()->repriced( (string) $product->get_price(), $this->given[ $product ] ?? null, wc_get_price_decimals() );
@@ -102,7 +108,9 @@ final class PriceHooks implements Hookable {
 	/**
 	 * Whether a coupon takes a part of a build. A part's line answers with its kit's line: a coupon that takes
 	 * the kit takes its parts, one that leaves the kit out leaves them out, and a fixed product coupon lands
-	 * where the shop's setting says.
+	 * where the shop's setting says. What a coupon leaves out is WooCommerce's to say: the coupon, its lists of
+	 * products and categories it takes cleared, is asked of the kit and of the part, so every exclusion it and
+	 * other plugins make counts (D-1165).
 	 *
 	 * @since 0.5.0
 	 *
@@ -112,60 +120,34 @@ final class PriceHooks implements Hookable {
 	 * @param mixed $values  The cart item, or an order's item.
 	 */
 	public function coupon( mixed $valid, mixed $product = null, mixed $coupon = null, mixed $values = null ): mixed {
+		if ( $this->asking ) {
+			return $valid;
+		}
 		if ( $values instanceof WC_Order_Item_Product ) {
 			// An order's coupons worked out again, when a manager adds or removes one: the kit is the part's kit's
 			// item (includes/class-wc-discounts.php:115, includes/abstracts/abstract-wc-order.php:1950).
 			// WC_Coupon::is_valid_for_product() is declared to take a cart item's array, so the kit's own answer is
 			// asked with none.
-			$kit  = self::kitItem( $values )?->get_product();
+			$kit  = PartKitItem::of( $values )?->get_product();
 			$line = array();
 		} else {
-			$parent = is_array( $values ) ? ( $values[ Options::CART_PARENT ] ?? null ) : null;
-			$held   = get_object_vars( WC() )['cart'] ?? null;
-			$line   = is_string( $parent ) && $held instanceof WC_Cart ? $held->get_cart_item( $parent ) : array();
-			$kit    = null === Build::read( $line[ Options::CART_BUILD ] ?? null ) ? null : ( $line['data'] ?? null );
+			$line = LineRoles::kit( $values );
+			$kit  = $line['data'] ?? null;
 		}
 		if ( ! $coupon instanceof WC_Coupon || ! $kit instanceof WC_Product ) {
 			return $valid;
 		}
-		$left = in_array( $kit->get_id(), $coupon->get_excluded_product_ids(), true )
-			|| array() !== array_intersect( $kit->get_category_ids(), $coupon->get_excluded_product_categories() );
-		return ( $this->builds )()->couponTakes( $coupon->is_type( 'fixed_product' ), true === $valid, $coupon->is_valid_for_product( $kit, $line ), $left, $product instanceof WC_Product && self::barred( $coupon, $product ) );
-	}
-
-	/**
-	 * The kit's item of a part's item on an order: the one its `_cbuild_parent` names, or, where that item has
-	 * gone, the kit's item of the same build.
-	 *
-	 * @param WC_Order_Item_Product $item The order item.
-	 */
-	private static function kitItem( WC_Order_Item_Product $item ): ?WC_Order_Item_Product {
-		$order = Options::ROLE_PART === $item->get_meta( Options::ORDER_ROLE ) ? $item->get_order() : null;
-		if ( ! $order instanceof WC_Order ) {
-			return null;
+		$open = clone $coupon;
+		$open->set_product_ids( array() );
+		$open->set_product_categories( array() );
+		$this->asking = true;
+		try {
+			$left   = ! $open->is_valid_for_product( $kit, $line );
+			$barred = $product instanceof WC_Product && ! $open->is_valid_for_product( $product, is_array( $values ) ? $values : array() );
+		} finally {
+			$this->asking = false;
 		}
-		$named = $order->get_item( Cast::int( $item->get_meta( Options::ORDER_PARENT ) ) );
-		$build = $item->get_meta( Options::ORDER_BUILD );
-		foreach ( array_merge( array( $named ), array_values( $order->get_items() ) ) as $other ) {
-			if ( $other instanceof WC_Order_Item_Product && Options::ROLE_KIT === $other->get_meta( Options::ORDER_ROLE ) && $build === $other->get_meta( Options::ORDER_BUILD ) ) {
-				return $other;
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * Whether a coupon leaves a product out by name: its ID or its parent's, a category of its own, or its being
-	 * on sale where the coupon is not for sale items (includes/class-wc-coupon.php:1045 to :1058).
-	 *
-	 * @param WC_Coupon  $coupon  The coupon.
-	 * @param WC_Product $product The product.
-	 */
-	private static function barred( WC_Coupon $coupon, WC_Product $product ): bool {
-		$owner = $product->get_parent_id() > 0 ? $product->get_parent_id() : $product->get_id();
-		return array() !== array_intersect( array( $product->get_id(), $owner ), $coupon->get_excluded_product_ids() )
-			|| array() !== array_intersect( wc_get_product_cat_ids( $owner ), $coupon->get_excluded_product_categories() )
-			|| ( $coupon->get_exclude_sale_items() && $product->is_on_sale() );
+		return ( $this->builds )()->couponTakes( $coupon->is_type( 'fixed_product' ), true === $valid, $coupon->is_valid_for_product( $kit, $line ), $left, $barred );
 	}
 
 	/**
@@ -183,7 +165,7 @@ final class PriceHooks implements Hookable {
 		if ( ! $product instanceof WC_Product || null === $was || ! is_string( $price ) ) {
 			return $price;
 		}
-		$with = WC()->cart->display_prices_including_tax();
+		$with = true === ShopCart::held()?->display_prices_including_tax();
 		$own  = array( 'price' => $was[0] );
 		// Each as the cart words a price, so the pair reads as WooCommerce's own sale price does.
 		return wc_format_sale_price(
@@ -203,10 +185,10 @@ final class PriceHooks implements Hookable {
 		if ( ! is_numeric( $count ) ) {
 			return $count;
 		}
-		$items = WC()->cart->get_cart();
+		$items = ShopCart::items();
 		foreach ( $items as $item ) {
-			if ( isset( $items[ $item[ Options::CART_PARENT ] ?? '' ][ Options::CART_BUILD ] ) ) {
-				$count -= $item['quantity'];
+			if ( Options::ROLE_PART === LineRoles::role( $item, $items ) ) {
+				$count -= Cast::int( $item['quantity'] ?? 0 );
 			}
 		}
 		return $count;

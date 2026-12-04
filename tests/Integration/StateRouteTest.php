@@ -32,6 +32,7 @@ use WC_Product_Simple;
 use WP_Locale_Switcher;
 use WP_REST_Request;
 use WP_REST_Response;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * `GET cbuild/v1/kits/<id>/state` (spec: How it fits; Security; French and other languages). Milestone 4's plan, the
@@ -406,6 +407,63 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertFalse( $this->answer( array( 'assembly' => 'false' ) )['total']['assembly'] );
 	}
 
+	// The 1.6.0 audit's S12-9 (D-1120): a throw the route did not expect was a bare 500 with no log line. It is answered
+	// `cbuild_unavailable` and logged once, and a build the shop's currency cannot price keeps its own answer.
+	public function test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once(): void {
+		$unpriced = static function (): never {
+			throw \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney::because( \CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError::TooManyDecimals );
+		};
+		add_filter( 'cbuild_price_context', $unpriced );
+		try {
+			$refused = $this->ask();
+		} finally {
+			remove_filter( 'cbuild_price_context', $unpriced );
+		}
+		self::assertSame( array( 500, 'cbuild_no_price' ), array( $refused->get_status(), $refused->get_data()['code'] ?? null ), 'InvalidMoney keeps its answer' );
+
+		$broken = static function (): never {
+			throw new \RuntimeException( 'A plugin of the shop broke.' );
+		};
+		add_filter( 'cbuild_price_context', $broken );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		try {
+			$first  = $this->ask();
+			$second = $this->ask();
+		} finally {
+			remove_filter( 'cbuild_price_context', $broken );
+		}
+		foreach ( array( $first, $second ) as $answer ) {
+			self::assertSame( 500, $answer->get_status() );
+			self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
+			self::assertSame( 'The builder could not answer just now. Try again in a moment.', $answer->get_data()['message'] ?? null, 'nothing of the failure' );
+		}
+		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		self::assertCount( 1, $logged, 'logged once' );
+		self::assertStringContainsString( 'A plugin of the shop broke.', $logged[0] );
+		self::assertSame( 200, $this->ask()->get_status(), 'and answered again once the failure is gone' );
+	}
+
+	// The release audit's SEC-7: the once-an-hour mark was keyed by the kit ID the request named, before it is checked,
+	// so while the route failed each ID asked wrote an options row of its own. It is keyed by the failure's class.
+	public function test_a_failure_before_the_kit_is_read_writes_one_mark_whatever_kit_is_named(): void {
+		$route = Plugin::container()->get( \CreativeBranding\SkateboardBuilder\Rest\StateRoute::class );
+		$fail  = new \ReflectionMethod( $route, 'unavailable' );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines = array();
+		foreach ( array( 900000001, 900000002, 900000003 ) as $kit ) {
+			$fail->invoke( $route, $kit, new \RuntimeException( 'The limiter broke.' ) );
+		}
+		// The marks' rows are counted where transients are options; with a persistent object cache they are in the
+		// cache, and the one line logged for three IDs is what shows one mark.
+		if ( ! wp_using_ext_object_cache() ) {
+			global $wpdb;
+			$marks = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_cbuild_logged_route' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test reads the marks' rows.
+			self::assertSame( 1, $marks, 'one mark for the failure, not one for each ID a visitor names' );
+		}
+		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
+		self::assertCount( 1, $logged );
+		self::assertStringContainsString( '900000001', $logged[0], 'the kit asked about stays in the line' );
+	}
+
 	public function test_a_build_link_is_answered_with_the_view_the_page_would_show(): void {
 		// Plain permalinks, where a form must carry the page's own ID: a multisite's site may have others.
 		$this->set_permalink_structure( '' );
@@ -672,12 +730,12 @@ final class StateRouteTest extends IntegrationTestCase {
 			self::assertSame( 400, $response->get_status(), (string) wp_json_encode( $query ) );
 			$body = self::body( $response );
 			self::assertSame( 'rest_invalid_param', $body['code'] );
-			self::assertSame( 'This kit has no slot called "sail".', $body['message'] );
+			self::assertSame( 'This kit has no slot called "sail". Start the build again.', $body['message'] );
 		}
 		// Twenty picks pass the schema, which knows no kit; the kit has seven slots.
 		$many = $this->ask( array( 'picks' => array_fill_keys( array_map( static fn( int $n ): string => "slot_{$n}", range( 1, 20 ) ), '5' ) ) );
 		self::assertSame( 400, $many->get_status() );
-		self::assertSame( 'This kit has no slot called "slot_1".', self::body( $many )['message'] );
+		self::assertSame( 'This kit has no slot called "slot_1". Start the build again.', self::body( $many )['message'] );
 	}
 
 	// Claude in Cowork's review of milestone 4, minor 1: the whole state was worked out before the slot was refused.
@@ -953,6 +1011,32 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( 200, $this->ask()->get_status() );
 	}
 
+	// The 1.6.0 audit's S10-4: the limit's refusal is worded in the language asked for, as every other answer is.
+	public function test_a_request_over_the_limit_is_refused_in_the_language_asked_for(): void {
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+		$during = array();
+		$spy    = static function ( string $translation ) use ( &$during ): string {
+			$during[ determine_locale() ] = true;
+			return $translation;
+		};
+		$this->terms( 10 );
+		$this->statuses( 21 );
+		// The refusal counts its seconds, so it is worded through _n().
+		add_filter( 'ngettext_creative-skateboard-builder', $spy );
+		$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
+		if ( 429 !== $refused->get_status() ) {
+			$this->statuses( 10 );
+			$during  = array();
+			$refused = $this->ask( array( 'locale' => 'fr_CA' ) );
+		}
+		remove_filter( 'ngettext_creative-skateboard-builder', $spy );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( array( 'fr_CA' ), array_keys( $during ), 'the refusal was worded in French' );
+		self::assertFalse( is_locale_switched(), 'and the request is handed back in the language it came in' );
+	}
+
 	public function test_a_request_over_the_limit_reads_no_kit(): void {
 		$this->terms( 10 );
 		$this->statuses( 21 );
@@ -1012,7 +1096,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		) : null;
 		if ( $three ) {
 			$kit = wc_get_product( $this->kit );
-			$kit->setDocument( Options::META_KIT_SETTINGS, $settings );
+			StoredKit::write( $kit, Options::META_KIT_SETTINGS, $settings );
 			$kit->save();
 		}
 		$decks = (int) wp_get_object_terms( $this->parts['deck 8.0'], 'product_cat', array( 'fields' => 'ids' ) )[0];
@@ -1165,6 +1249,33 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( $sizes, array( $reviewed( false ), $reviewed( true ) ), 'the review, 4 wheels or 16' );
 		$wheels( 45 );
 		self::assertSame( $sizes, array( $reviewed( false ), $reviewed( true ) ), 'the review, 4 wheels or 46' );
+		if ( ! $three ) {
+			return;
+		}
+		// The release audit's PERF-6 (D-1778): the wheels picked with a photo of their face, as a shop's are. The
+		// scene's face is read from the photo: warm, that costs the answer nothing; cold, one query for the face kept for
+		// the photo, where its post, its meta and the reading were three; none with an object cache.
+		$photo   = LayerFiles::wheel();
+		$product = wc_get_product( $whole['picks']['wheels'] );
+		$product->set_image_id( $photo );
+		$product->save();
+		$settled();
+		self::assertNotNull( $this->answer( $review )['view']['scene']['wheels']['face'] ?? null, 'the wheels\' face is drawn from their photo' );
+		$without = array( $reviewed( false ), $reviewed( true ) );
+		$product = wc_get_product( $whole['picks']['wheels'] );
+		$product->set_image_id( 0 );
+		$product->save();
+		$settled();
+		self::assertNull( $this->answer( $review )['view']['scene']['wheels']['face'] ?? null, 'no photo, no face' );
+		[ $warm, $cold ] = array( $reviewed( false ), $reviewed( true ) );
+		self::assertSame( $warm, $without[0], 'the face costs a warm review no query' );
+		if ( wp_using_ext_object_cache() ) {
+			// With a persistent object cache, "cold" empties the whole cache, the kept face with it: at most the photo's
+			// post and meta are read again, which a shop's cache holds between requests.
+			self::assertLessThanOrEqual( $cold + 2, $without[1], 'and a cold one, its cache emptied, the photo\'s post and meta at most' );
+		} else {
+			self::assertSame( $cold + 1, $without[1], 'and a cold one the face kept for its photo alone' );
+		}
 	}
 
 	/**
@@ -1246,6 +1357,11 @@ final class StateRouteTest extends IntegrationTestCase {
 
 	public function test_nothing_kept_for_the_limit_names_an_address(): void {
 		global $wpdb;
+		// Only this test's rows: a test that commits, as those on the real tables do, can leave a count whose two
+		// minutes have passed, which get_transient() then reads as gone.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- as below.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_cbuild_rate_' ) . '%', $wpdb->esc_like( '_transient_timeout_cbuild_rate_' ) . '%' ) );
+		wp_cache_flush();
 		$this->terms( 10 );
 		$this->statuses( 3 );
 
@@ -1315,7 +1431,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( 'Pour les rebords.', $said['presets'][0]['description'] );
 		self::assertSame( 'Deux jours ouvrables.', $said['texts']['lead_time'] );
 		self::assertSame( 'Une planche assemblée revient entière.', $said['texts']['returns_notice'] );
-		self::assertContains( 'Trucks (paire): nothing is chosen yet.', array_column( $said['problems'], 'message' ) );
+		self::assertContains( 'Trucks (paire): nothing is chosen yet. Choose a part.', array_column( $said['problems'], 'message' ) );
 	}
 
 	/**
@@ -1336,7 +1452,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		) + array_fill_keys( array( 'wheels', 'bearings', 'hardware', 'grip' ), $this->parts['deck 8.0'] );
 		$opened = $this->answer( array( 'cbuild' => array_map( 'strval', $street ) + array( 'step' => 'review', 'preset' => '0' ) ) );
 		self::assertSame( 'part_not_in_slot', $opened['refused'][0]['code'] ?? null, 'the link still opens it' );
-		self::assertMatchesRegularExpression( '/\AWheels: .+ is no longer offered here\.\z/', (string) ( $opened['refused'][0]['message'] ?? '' ), 'named as its tile named it' );
+		self::assertMatchesRegularExpression( '/\AWheels: .+ is no longer offered here\. Choose another part\.\z/', (string) ( $opened['refused'][0]['message'] ?? '' ), 'named as its tile named it' );
 
 		// A whole Street on a kit saved before 1.1.0, with no show_presets: its tile, at its place among the kit's.
 		$whole     = $this->whole( array( 'schema_version' => 1, 'stage_side' => 'right' ) );

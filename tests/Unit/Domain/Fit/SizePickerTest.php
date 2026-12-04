@@ -155,7 +155,7 @@ final class SizePickerTest extends TestCase {
 
 	public function test_wheels_come_in_the_size_wanted_or_the_nearest_to_it(): void {
 		$wheels = array( Builds::wheel( '56', 303 ), Builds::wheel( '54', 302 ), Builds::wheel( '52', 301 ) );
-		$build  = self::rolling( '54' )->without( SlotKey::WHEELS );
+		$build  = Builds::without( self::rolling( '54' ), SlotKey::WHEELS );
 		self::assertSame( 302, self::pick( SlotKey::WHEELS, $wheels, $build, Measure::millimetres( 540000 ) ) );
 		self::assertSame( 301, self::pick( SlotKey::WHEELS, $wheels, $build, Measure::millimetres( 530000 ) ), '52 and 54 are as near; the smaller' );
 		self::assertSame( 301, self::pick( SlotKey::WHEELS, $wheels, $build ), 'nothing wanted: the smallest' );

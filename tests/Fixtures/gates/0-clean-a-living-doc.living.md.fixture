@@ -1,0 +1,4 @@
+# Probe
+
+The probe, `src/Support/Probe.php` in `src/Support/`, calls `Probe::held()` and `CreativeBranding\SkateboardBuilder\Support\Probe::held()`, and reads `Probe::KEPT`.
+WooCommerce's `WC_Order::get_id()`, the browser's `Document::querySelector`, `Probe::class`, `tests/e2e/<name>.spec.ts` and WordPress's `wp-includes/blocks.php:410` are not the plugin's own.

@@ -52,32 +52,54 @@ final readonly class DeckWidthRule implements Rule {
 	 * @return list<Finding>
 	 */
 	public function check( Picks $picks, RuleSettings $settings ): array {
-		$read  = new Reader( RuleId::R1, $picks );
-		$slots = array( SlotKey::DECK, SlotKey::TRUCKS );
+		$read = new Reader( RuleId::R1, $picks );
+		if ( null !== $read->optional( SlotKey::TRUCKS, SpecKey::DeckMin ) || null !== $read->optional( SlotKey::TRUCKS, SpecKey::DeckMax ) ) {
+			return $this->inRange( $read, $settings );
+		}
+		return $this->onAxle( $read, $settings );
+	}
+
+	/**
+	 * What the rule finds against the maker's range, as far as it is published: an end the maker leaves out is open
+	 * (D-062).
+	 *
+	 * @param Reader       $read     What the picks say.
+	 * @param RuleSettings $settings The kit's rule settings.
+	 * @return list<Finding>
+	 */
+	private function inRange( Reader $read, RuleSettings $settings ): array {
 		$width = $read->measure( SlotKey::DECK, SpecKey::DeckWidth );
 		$min   = $read->optional( SlotKey::TRUCKS, SpecKey::DeckMin );
 		$max   = $read->optional( SlotKey::TRUCKS, SpecKey::DeckMax );
-		if ( null !== $min || null !== $max ) {
-			// The maker's range, as far as it is published: an end the maker leaves out is open (D-062).
-			if ( null === $width ) {
-				return $read->missing();
-			}
-			$values = array( 'deck_width' => $width );
-			if ( null !== $min ) {
-				$values['deck_min'] = $min;
-			}
-			if ( null !== $max ) {
-				$values['deck_max'] = $max;
-			}
-			if ( null !== $min && $width->plus( $settings->rangeTolerance )->lessThan( $min ) ) {
-				return array( new Finding( RuleId::R1, Severity::Block, MessageCode::DeckBelowRange, Source::Maker, $slots, $values ) );
-			}
-			if ( null !== $max && $width->moreThan( $max->plus( $settings->rangeTolerance ) ) ) {
-				return array( new Finding( RuleId::R1, Severity::Block, MessageCode::DeckAboveRange, Source::Maker, $slots, $values ) );
-			}
-			return array();
+		if ( null === $width ) {
+			return $read->missing();
 		}
-		$axle = $read->measure( SlotKey::TRUCKS, SpecKey::AxleWidth );
+		$values = array( 'deck_width' => $width );
+		if ( null !== $min ) {
+			$values['deck_min'] = $min;
+		}
+		if ( null !== $max ) {
+			$values['deck_max'] = $max;
+		}
+		if ( null !== $min && $width->plus( $settings->rangeTolerance )->lessThan( $min ) ) {
+			return array( new Finding( RuleId::R1, Severity::Block, MessageCode::DeckBelowRange, Source::Maker, $this->slots(), $values ) );
+		}
+		if ( null !== $max && $width->moreThan( $max->plus( $settings->rangeTolerance ) ) ) {
+			return array( new Finding( RuleId::R1, Severity::Block, MessageCode::DeckAboveRange, Source::Maker, $this->slots(), $values ) );
+		}
+		return array();
+	}
+
+	/**
+	 * What the rule finds against the truck's axle, where its maker publishes no range.
+	 *
+	 * @param Reader       $read     What the picks say.
+	 * @param RuleSettings $settings The kit's rule settings.
+	 * @return list<Finding>
+	 */
+	private function onAxle( Reader $read, RuleSettings $settings ): array {
+		$width = $read->measure( SlotKey::DECK, SpecKey::DeckWidth );
+		$axle  = $read->measure( SlotKey::TRUCKS, SpecKey::AxleWidth );
 		if ( null === $width || null === $axle ) {
 			return $read->missing();
 		}
@@ -91,7 +113,7 @@ final readonly class DeckWidthRule implements Rule {
 				$gap->atMost( $settings->axleWarn ) ? Severity::Warn : Severity::Block,
 				$axle->lessThan( $width ) ? MessageCode::AxleNarrower : MessageCode::AxleWider,
 				Source::Kit,
-				$slots,
+				$this->slots(),
 				array(
 					'deck_width' => $width,
 					'axle_width' => $axle,

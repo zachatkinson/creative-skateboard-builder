@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# grep -m with its count in the flag.
+set -euo pipefail
+found="$(find . -name "*.php" | grep -m1 x)"
+echo "$found"

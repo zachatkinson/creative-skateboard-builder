@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Install;
 use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
+use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -50,6 +51,10 @@ final class Deactivator {
 		if ( Sites::hasQueueTables() ) {
 			$queue = Plugin::container()->get( Queue::class );
 			foreach ( Options::jobs() as $job ) {
+				$queue->cancelAll( $job );
+			}
+			// Their names are the ports', as `Options` shipped in 1.6.0 and takes no new constant (S9-4, D-1351, D-1773).
+			foreach ( Upkeep::jobs() as $job ) {
 				$queue->cancelAll( $job );
 			}
 		}

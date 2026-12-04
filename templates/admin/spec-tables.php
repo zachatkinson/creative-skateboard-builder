@@ -4,8 +4,7 @@
  *
  * @package CreativeBranding\SkateboardBuilder
  *
- * @var list<array{id: int, name: string, sizes: int, parts: int, read_on: string, url: string, delete: string, question: string, lose: string}> $charts The charts, by name.
- * @var array<string, mixed>                               $list    What the list's script draws the table with.
+ * @var list<array{id: int, name: string, sizes: int, parts: int, read_on: string, read?: string, url: string, delete: string, question: string, lose: string}> $charts The charts, by name.
  * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Form $adding The form that adds a chart, for the admin kit.
  * @var string                                             $notice  What happened, '' when nothing did.
  * @var bool                                               $failed  Whether the notice is of something refused.
@@ -41,13 +40,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
 	<?php endif; ?>
 	<?php
-	// The list's description, for its script to draw the table from (D-641). JSON_HEX_TAG writes < and > as \u003C and
-	// \u003E, so no maker's name can end the script early.
-	$cbuild_list = wp_json_encode( $list, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES );
+	// The admin kit's table, as every list in the admin is drawn (the 1.6.0 audit's S6-1, D-1826): the server's table
+	// is the page with no script, and its Delete is a link to the page that asks first. With one, each row's Delete
+	// asks in a modal and posts the form under the table.
+	$cbuild_table = \CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartTable::of( $charts );
+	echo $cbuild_table->open(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG.
 	?>
-	<div class="cbuild-charts">
-		<script type="application/json" class="cbuild-charts__description"><?php echo false === $cbuild_list ? '{}' : $cbuild_list; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with < and > escaped, in a script that is not run. ?></script>
-		<div class="cbuild-charts__server">
 			<?php if ( array() === $charts ) : ?>
 				<p><?php esc_html_e( 'There are no charts yet.', 'creative-skateboard-builder' ); ?></p>
 			<?php else : ?>
@@ -67,7 +65,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<th scope="row"><a href="<?php echo esc_url( $cbuild_chart['url'] ); ?>"><?php echo esc_html( $cbuild_chart['name'] ); ?></a></th>
 								<td><?php echo esc_html( number_format_i18n( $cbuild_chart['sizes'] ) ); ?></td>
 								<td><?php echo esc_html( number_format_i18n( $cbuild_chart['parts'] ) ); ?></td>
-								<td><?php echo esc_html( $cbuild_chart['read_on'] ); ?></td>
+								<?php // 1.6.0's SpecTablesScreen gives `read_on` alone (D-1762, D-1611). ?>
+								<td><?php echo esc_html( $cbuild_chart['read'] ?? $cbuild_chart['read_on'] ); ?></td>
 								<td>
 									<a class="button-link button-link-delete" href="<?php echo esc_url( $cbuild_chart['delete'] ); ?>">
 										<?php
@@ -81,14 +80,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</tbody>
 				</table>
 			<?php endif; ?>
-		</div>
-		<form method="post" action="<?php echo esc_url( $back ); ?>" class="cbuild-charts__delete" hidden>
-			<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $nonce ) ); ?>" />
-			<?php wp_referer_field(); ?>
-			<input type="hidden" name="cbuild_action" value="delete" />
-			<input type="hidden" name="cbuild_table" value="" />
-		</form>
-	</div>
+	<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
+	<form method="post" action="<?php echo esc_url( $back ); ?>" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartTable::DELETE_FORM ); ?>" hidden>
+		<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $nonce ) ); ?>" />
+		<?php wp_referer_field(); ?>
+		<input type="hidden" name="cbuild_action" value="delete" />
+		<input type="hidden" name="cbuild_table" value="" />
+	</form>
 
 	<div id="cbuild-add" class="cbuild-add" data-cbuild-cancel="<?php esc_attr_e( 'Cancel', 'creative-skateboard-builder' ); ?>">
 	<h2><?php esc_html_e( 'Add a chart', 'creative-skateboard-builder' ); ?></h2>
@@ -108,9 +106,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				name="cbuild_name"
 				value="<?php echo esc_attr( $name ); ?>"
 				autocomplete="off"
-				<?php if ( '' !== $problem ) : ?>
-					aria-invalid="true" aria-describedby="cbuild-name-problem"
-				<?php endif; ?>
+				<?php
+				$cbuild_invalid   = '' !== $problem;
+				$cbuild_describes = $cbuild_invalid ? 'cbuild-name-problem' : '';
+				require __DIR__ . '/field.php';
+				?>
 			/>
 		</p>
 		<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Two closing tags. ?>

@@ -9,13 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Order\EmailHooks;
+use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WC_Email;
 use WC_Order;
 use WP_Locale_Switcher;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Roadmap, milestone 8: "the composed picture in the HTML emails, with the build's description as its alt text, and
@@ -27,7 +28,8 @@ final class OrderEmailTest extends CartTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument(
+		StoredKit::write(
+			$kit,
 			Options::META_KIT_ASSEMBLY,
 			array(
 				'schema_version' => 1,
@@ -38,7 +40,7 @@ final class OrderEmailTest extends CartTestCase {
 			)
 		);
 		$kit->save();
-		$this->service( EmailHooks::class )->register();
+		$this->service( CustomerOrderHooks::class )->register();
 		// WooCommerce makes its mailer once, and hooks the order's details on in its constructor
 		// (includes/class-wc-emails.php:239, :246);
 		// the suite puts the hooks back as they were before each test, so a mailer made in an earlier test has lost
@@ -108,7 +110,7 @@ final class OrderEmailTest extends CartTestCase {
 		$order = $this->order( true );
 		$text  = self::email( $order, true );
 		self::assertStringContainsString( 'The build: Deck: Deck', $text );
-		self::assertSame( 1, substr_count( $text, 'Assembled builds ship in 3 days.' ) );
+		self::assertSame( 1, substr_count( $text, 'Assembly time: Assembled builds ship in 3 days.' ), 'after its label, as the review says it (WALK-2)' );
 		self::assertSame( 1, substr_count( $text, 'An assembled board comes back as a whole.' ) );
 		self::assertStringNotContainsString( '<img', $text );
 	}
@@ -123,12 +125,12 @@ final class OrderEmailTest extends CartTestCase {
 		self::assertInstanceOf( WC_Email::class, $email );
 		$email->object = $order;
 		foreach ( array( 'html' => $email->get_content_html(), 'plain' => $email->get_content_plain() ) as $form => $body ) {
-			self::assertSame( 1, substr_count( $body, 'Assembled builds ship in 3 days.' ), $form . ': the lead time' );
+			self::assertSame( 1, substr_count( $body, 'Assembly time: Assembled builds ship in 3 days.' ), $form . ': the lead time, after its label' );
 			self::assertStringNotContainsString( 'An assembled board comes back as a whole.', $body, $form . ': no returns notice' );
 		}
 		// The shopper's still says both.
 		$html = self::email( $order, false );
-		self::assertStringContainsString( 'Assembled builds ship in 3 days.', $html );
+		self::assertStringContainsString( '<p>Assembly time: Assembled builds ship in 3 days.</p>', $html );
 		self::assertStringContainsString( 'An assembled board comes back as a whole.', $html );
 	}
 
@@ -200,7 +202,7 @@ final class OrderEmailTest extends CartTestCase {
 		$kit->set_image_id( 0 );
 		$kit->save();
 		$with  = substr_count( self::email( $order, false ), 'alt="Placeholder"' );
-		$hooks = $this->service( \CreativeBranding\SkateboardBuilder\Order\EmailHooks::class );
+		$hooks = $this->service( \CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class );
 		remove_filter( 'woocommerce_order_item_thumbnail', array( $hooks, 'thumbnail' ) );
 		$without = substr_count( self::email( $order, false ), 'alt="Placeholder"' );
 		add_filter( 'woocommerce_order_item_thumbnail', array( $hooks, 'thumbnail' ), 10, 2 );
@@ -213,6 +215,23 @@ final class OrderEmailTest extends CartTestCase {
 		self::assertStringNotContainsString( 'cbuild-email-picture', $html );
 		self::assertNotSame( array(), self::waiting( ComposedPictures::JOB ) );
 		self::assertStringNotContainsString( 'Assembled builds ship in 3 days.', $html, 'not assembled: no lead time' );
+	}
+
+	// C-104 (D-1353): a checkout sends the shop's email and the customer's in one request, and the picture is asked for
+	// once, as every page asks (D-252).
+	public function test_two_emails_in_one_request_ask_once_for_the_picture(): void {
+		$order = $this->order( false );
+		// A deck with a layer image, so there is a board to draw (as above).
+		$deck = wc_get_product( $this->parts['deck'] );
+		$deck->update_meta_data( Options::META_LAYER, (string) \CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles::attachment( 420, 1626 ) );
+		$deck->save();
+		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE );
+		self::email( $order, false );
+		self::assertNotSame( array(), self::waiting( ComposedPictures::JOB ), 'the first email asks' );
+		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE );
+		$html = self::email( $order, false );
+		self::assertStringNotContainsString( 'cbuild-email-picture', $html, 'the email still goes without' );
+		self::assertSame( array(), self::waiting( ComposedPictures::JOB ), 'and is not asked for again' );
 	}
 
 	public function test_the_order_page_lists_parts_under_their_kit_with_the_builds_picture(): void {
@@ -274,7 +293,8 @@ final class OrderEmailTest extends CartTestCase {
 	 */
 	private function leadTime( string $lead ): void {
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument(
+		StoredKit::write(
+			$kit,
 			Options::META_KIT_ASSEMBLY,
 			array(
 				'schema_version' => 1,
@@ -333,8 +353,11 @@ final class OrderEmailTest extends CartTestCase {
 			restore_previous_locale();
 		}
 		self::assertStringContainsString( 'La planche : Plateau : Deck; ', $text );
+		// The 1.6.0 audit's S4-1: the deck's own line is named by the same label as the build's description.
+		self::assertStringNotContainsString( 'Deck : Deck', $text, 'the line, as the description' );
 		foreach ( $html as $improved => $page ) {
 			self::assertStringContainsString( 'alt="Le montage, tel que dessiné"', $page, 'layout ' . $improved );
+			self::assertStringNotContainsString( 'Deck : Deck', $page, 'the line, layout ' . $improved );
 		}
 	}
 }

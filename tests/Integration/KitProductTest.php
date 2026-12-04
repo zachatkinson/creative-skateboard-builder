@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * A kit is a product of the type `cbuild_kit` (spec: Data model). It is virtual, cannot be bought outside the
@@ -60,21 +61,21 @@ final class KitProductTest extends IntegrationTestCase {
 			'order'          => array( 'grip', 'deck' ),
 			'wheelbase'      => '14.25',
 		);
-		$kit->setDocument( Options::META_KIT_SLOTS, $slots );
-		$kit->setDocument( Options::META_KIT_PICTURE, $picture );
+		StoredKit::write( $kit, Options::META_KIT_SLOTS, $slots );
+		StoredKit::write( $kit, Options::META_KIT_PICTURE, $picture );
 		$layout = array(
 			'schema_version' => 1,
 			'stage_side'     => 'right',
 			'board_size'     => 'balanced',
 			'search'         => 'own',
 		);
-		$kit->setDocument( Options::META_KIT_LAYOUT, $layout );
+		StoredKit::write( $kit, Options::META_KIT_LAYOUT, $layout );
 		$settings = array(
 			'schema_version' => 1,
 			'start_button'   => false,
 			'builder_page'   => 42,
 		);
-		$kit->setDocument( Options::META_KIT_SETTINGS, $settings );
+		StoredKit::write( $kit, Options::META_KIT_SETTINGS, $settings );
 		$kit->save();
 
 		$read = self::fresh( $kit->get_id() );
@@ -131,8 +132,8 @@ final class KitProductTest extends IntegrationTestCase {
 
 	public function test_only_the_kits_four_keys_take_a_document(): void {
 		$kit = self::kit();
-		$kit->setDocument( '_price', array( 'schema_version' => 1 ) );
-		$kit->setDocument( Options::META_SPECS, array( 'deck_width' => '8.2500' ) );
+		StoredKit::write( $kit, '_price', array( 'schema_version' => 1 ) );
+		StoredKit::write( $kit, Options::META_SPECS, array( 'deck_width' => '8.2500' ) );
 		$kit->save();
 		self::assertSame( '', get_post_meta( $kit->get_id(), '_price', true ) );
 		self::assertSame( '', get_post_meta( $kit->get_id(), Options::META_SPECS, true ) );
@@ -172,7 +173,7 @@ final class KitProductTest extends IntegrationTestCase {
 		$assembly        = KitDocuments::assembly();
 		$assembly['fee'] = '15.50';
 		$kit             = self::kit();
-		$kit->setDocument( Options::META_KIT_ASSEMBLY, $assembly );
+		StoredKit::write( $kit, Options::META_KIT_ASSEMBLY, $assembly );
 		// Whatever sets a price on it, an importer or the REST API, the fields stay empty.
 		$kit->set_regular_price( '99' );
 		$kit->set_sale_price( '89' );
@@ -189,7 +190,7 @@ final class KitProductTest extends IntegrationTestCase {
 		}
 		self::assertSame( '', $read->get_price( 'edit' ), 'what is stored is no price' );
 
-		$read->setDocument( Options::META_KIT_ASSEMBLY, array( 'schema_version' => 1 ) );
+		StoredKit::write( $read, Options::META_KIT_ASSEMBLY, array( 'schema_version' => 1 ) );
 		self::assertSame( '', $read->get_price(), 'assembly settings that do not read give no fee' );
 	}
 

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Guide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RowSpan;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 
 use function array_column;
@@ -95,12 +96,7 @@ final readonly class WheelGuide {
 				$refused = InvalidDocument::because( DocumentError::Duplicate, $row->path( 'style' ) );
 				throw $refused;
 			}
-			$from = self::size( $row, $row->amount( 'from' ), 'from' );
-			$to   = $row->amountOrNull( 'to' );
-			if ( null !== $to && self::size( $row, $to, 'to' ) < $from ) {
-				$refused = InvalidDocument::because( DocumentError::OutOfOrder, $row->path( 'to' ) );
-				throw $refused;
-			}
+			[ $from, $to ] = RowSpan::of( $row, self::SMALLEST, self::LARGEST );
 			$own[ $style ] = new Span( Measure::millimetres( $from ), Measure::millimetres( $to ?? $from ) );
 		}
 		return new self( $own );
@@ -116,33 +112,5 @@ final readonly class WheelGuide {
 	public function span( RidingStyle $style ): Span {
 		$plugins = self::DEFAULTS[ $style->value ];
 		return $this->own[ $style->value ] ?? new Span( Measure::millimetres( $plugins[0] ), Measure::millimetres( $plugins[1] ) );
-	}
-
-	/**
-	 * Whether the shop gave a style its own sizes.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param RidingStyle $style The style.
-	 */
-	public function isOwn( RidingStyle $style ): bool {
-		return isset( $this->own[ $style->value ] );
-	}
-
-	/**
-	 * A size held to what a wheel can be.
-	 *
-	 * @param Fields $row  The row.
-	 * @param int    $size The size, in ten-thousandths of a millimetre.
-	 * @param string $key  Its field.
-	 *
-	 * @throws InvalidDocument When it is smaller or larger than a wheel.
-	 */
-	private static function size( Fields $row, int $size, string $key ): int {
-		if ( $size < self::SMALLEST || $size > self::LARGEST ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $row->path( $key ) );
-			throw $refused;
-		}
-		return $size;
 	}
 }

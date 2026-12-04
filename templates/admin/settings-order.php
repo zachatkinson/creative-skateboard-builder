@@ -29,14 +29,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endif; ?>
 			<?php foreach ( $places as $cbuild_place => $cbuild_name ) : ?>
 				<p>
-					<label for="cbuild-order-<?php echo esc_attr( (string) $cbuild_place ); ?>"><?php echo esc_html( $cbuild_name ); ?></label><br />
+					<label for="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::order( (int) $cbuild_place ) ); ?>"><?php echo esc_html( $cbuild_name ); ?></label><br />
 					<select
-						id="cbuild-order-<?php echo esc_attr( (string) $cbuild_place ); ?>"
-						name="cbuild_order[<?php echo esc_attr( (string) $cbuild_place ); ?>]"
-						aria-describedby="<?php echo esc_attr( '' !== $problem ? 'cbuild-order-problem' : 'cbuild-order-help' ); ?>"
-						<?php if ( '' !== $problem ) : ?>
-							aria-invalid="true"
-						<?php endif; ?>
+						id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::order( (int) $cbuild_place ) ); ?>"
+						name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::ORDER ); ?>[<?php echo esc_attr( (string) $cbuild_place ); ?>]"
+						<?php
+						$cbuild_invalid   = '' !== $problem;
+						$cbuild_describes = $cbuild_invalid ? 'cbuild-order-problem' : 'cbuild-order-help';
+						require __DIR__ . '/field.php';
+						?>
 					>
 						<?php foreach ( $sources as $cbuild_key => $cbuild_label ) : ?>
 							<option value="<?php echo esc_attr( $cbuild_key ); ?>" <?php selected( $order[ $cbuild_place ] ?? '', $cbuild_key ); ?>><?php echo esc_html( $cbuild_label ); ?></option>

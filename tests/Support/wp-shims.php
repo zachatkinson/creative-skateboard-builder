@@ -15,7 +15,7 @@ declare( strict_types=1 );
 
 if ( ! function_exists( 'esc_html' ) ) {
 	function esc_html( string $text ): string {
-		return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::escaped( $text );
 	}
 }
 if ( ! function_exists( 'wp_kses_post' ) ) {
@@ -31,6 +31,42 @@ if ( ! function_exists( '__' ) ) {
 if ( ! function_exists( 'esc_html__' ) ) {
 	function esc_html__( string $text, string $domain = 'default' ): string {
 		return esc_html( $text );
+	}
+}
+if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+	function wp_add_privacy_policy_content( string $plugin_name, string $policy_text ): void {
+		// A unit test reads the suggested text a plugin adds.
+		$GLOBALS['cbuild_test_policy'][ $plugin_name ] = $policy_text;
+	}
+}
+if ( ! function_exists( 'wp_get_document_title' ) ) {
+	function wp_get_document_title(): string {
+		// A unit test answers with a callable, as a theme's or an SEO plugin's filters would.
+		$title = $GLOBALS['cbuild_test_document_title'] ?? static fn(): string => '';
+		return $title();
+	}
+}
+if ( ! function_exists( 'get_post_field' ) ) {
+	function get_post_field( string $field, int $post ): mixed {
+		// A unit test sets a post's menu order under its ID.
+		return 'menu_order' === $field ? ( $GLOBALS['cbuild_test_menu_order'][ $post ] ?? 0 ) : '';
+	}
+}
+if ( ! function_exists( 'esc_attr' ) ) {
+	function esc_attr( string $text ): string {
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::escaped( $text );
+	}
+}
+if ( ! function_exists( 'esc_html_e' ) ) {
+	function esc_html_e( string $text, string $domain = 'default' ): void {
+		echo esc_html( $text );
+	}
+}
+if ( ! function_exists( 'selected' ) ) {
+	function selected( mixed $selected, mixed $current = true ): string {
+		$said = (string) $selected === (string) $current ? " selected='selected'" : '';
+		echo $said; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A fixed attribute, as WordPress prints it.
+		return $said;
 	}
 }
 if ( ! function_exists( 'apply_filters' ) ) {
@@ -103,14 +139,14 @@ if ( ! function_exists( 'get_the_title' ) ) {
 // What the builder's answer reaches for: a text with its markup taken out. A list is joined by Words::joined() in the
 // plugin's own words, so no wp_sprintf() here (D-460).
 if ( ! function_exists( 'wp_strip_all_tags' ) ) {
-	function wp_strip_all_tags( string $text ): string {
-		return trim( strip_tags( $text ) );
+	function wp_strip_all_tags( string $text, bool $remove_breaks = false ): string {
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::stripped( $text, $remove_breaks );
 	}
 }
 if ( ! function_exists( 'sanitize_text_field' ) ) {
-	// Near enough WordPress's for the unit suite: tags out, and every run of white space one space, trimmed.
+	// WordPress's, as the integration suite's TextShimsTest holds it (S13-13).
 	function sanitize_text_field( string $text ): string {
-		return trim( (string) preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( $text ) ) );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressText::sanitized( $text );
 	}
 }
 if ( ! function_exists( 'sanitize_html_class' ) ) {
@@ -157,8 +193,90 @@ if ( ! function_exists( 'wp_get_attachment_metadata' ) ) {
 		return $GLOBALS['cbuild_test_attachment_meta'][ $attachment ] ?? false;
 	}
 }
+// The actions added, by hook, for Adapter\KeptPartFacts' one shutdown settle: a test reads and clears them.
+if ( ! function_exists( 'add_action' ) ) {
+	function add_action( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+		$GLOBALS['cbuild_test_actions'][ $hook_name ][] = array( $callback, $priority, $accepted_args );
+		return true;
+	}
+}
+if ( ! function_exists( 'has_action' ) ) {
+	function has_action( string $hook_name, callable|false $callback = false ): bool|int {
+		foreach ( $GLOBALS['cbuild_test_actions'][ $hook_name ] ?? array() as [ $added, $priority ] ) {
+			if ( false === $callback || $added === $callback ) {
+				return false === $callback ? true : $priority;
+			}
+		}
+		return false;
+	}
+}
+// Each priming of the posts' caches, kept, and each post's parent, which a test sets by ID: for Adapter\KeptPartFacts.
+if ( ! function_exists( '_prime_post_caches' ) ) {
+	function _prime_post_caches( array $ids, bool $update_term_cache = true, bool $update_meta_cache = true ): void {
+		$GLOBALS['cbuild_test_primed'][] = array( $ids, $update_term_cache, $update_meta_cache );
+	}
+}
+if ( ! function_exists( 'wp_get_post_parent_id' ) ) {
+	function wp_get_post_parent_id( $post = null ) {
+		return $GLOBALS['cbuild_test_post_parents'][ $post ] ?? 0;
+	}
+}
 if ( ! function_exists( 'wp_getimagesize' ) ) {
 	function wp_getimagesize( string $filename, ?array &$image_info = null ) {
 		return $GLOBALS['cbuild_test_image_sizes'][ $filename ] ?? false;
+	}
+}
+if ( ! function_exists( 'get_woocommerce_currency_symbol' ) ) {
+	function get_woocommerce_currency_symbol( string $currency = '' ): string {
+		return '$';
+	}
+}
+
+// WooCommerce's product query and the types and statuses it is asked for, for Adapter\ProductPages: each call's
+// arguments are kept, and a test sets the IDs it answers.
+if ( ! function_exists( 'wc_get_product_types' ) ) {
+	function wc_get_product_types(): array {
+		return array(
+			'simple'   => 'Simple product',
+			'grouped'  => 'Grouped product',
+			'external' => 'External/Affiliate product',
+			'variable' => 'Variable product',
+			'cbuild_kit' => 'Skateboard builder kit',
+		);
+	}
+}
+if ( ! function_exists( 'get_post_stati' ) ) {
+	function get_post_stati(): array {
+		return array( 'publish' => 'publish', 'draft' => 'draft', 'private' => 'private', 'trash' => 'trash' );
+	}
+}
+if ( ! function_exists( 'wc_get_products' ) ) {
+	function wc_get_products( array $args ) {
+		$GLOBALS['cbuild_test_product_queries'][] = $args;
+		return $GLOBALS['cbuild_test_product_ids'] ?? array();
+	}
+}
+
+// The shop's pages, for Front\SignInReturn: none unless a test names one, as WooCommerce answers -1 for a page it has
+// not been given.
+if ( ! function_exists( 'wc_get_page_id' ) ) {
+	function wc_get_page_id( string $page ): int {
+		return $GLOBALS['cbuild_test_page_ids'][ $page ] ?? -1;
+	}
+}
+if ( ! function_exists( 'home_url' ) ) {
+	function home_url( string $path = '' ): string {
+		return 'https://shop.test' . $path;
+	}
+}
+if ( ! function_exists( 'add_query_arg' ) ) {
+	// The one form the plugin calls outside the integration suite: the arguments, then the address. As WordPress's, the
+	// values are not encoded here.
+	function add_query_arg( array $args, string $url ): string {
+		$pairs = array();
+		foreach ( $args as $key => $value ) {
+			$pairs[] = $key . '=' . $value;
+		}
+		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . implode( '&', $pairs );
 	}
 }

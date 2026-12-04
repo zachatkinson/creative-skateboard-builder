@@ -78,8 +78,8 @@ final readonly class BoltLengthRule implements Rule {
 		if ( null === $bolt || null === $thickness ) {
 			return $read->missing();
 		}
-		$shortest = Measure::inches( self::SHORTEST )->plus( $thickness );
-		$usual    = Measure::inches( self::USUAL )->plus( $thickness );
+		$shortest = BoltLengths::shortest( $thickness );
+		$usual    = BoltLengths::usual( $thickness );
 		$values   = array(
 			'bolt_length'     => $bolt,
 			'shortest'        => $shortest,

@@ -11,28 +11,26 @@ namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
-use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
-use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
+use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
-use CreativeBranding\SkateboardBuilder\Front\Words;
-use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use Throwable;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -54,43 +52,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - **The language asked for** is switched to once the limit is passed and switched back whatever follows, so a
  *   refusal is in it too. WordPress switches only to a language the site has installed.
  * - **Never kept by a cache:** every answer of the route, a refusal included, says `no-store`.
+ * - **A failure it did not expect** is answered `cbuild_unavailable`, a 500 in the language asked for, and logged
+ *   once an hour for each kit (S12-9, D-1120). A build the shop's currency cannot price keeps its own answer.
  *
  * @since 0.4.0
  */
 final class StateRoute implements Hookable {
 
 	/**
-	 * The namespace.
-	 */
-	private const NAMESPACE = 'cbuild/v1';
-
-	/**
-	 * What a slot's key is made of: `schema/kit-slots.json`'s own pattern.
-	 */
-	private const string KEY = '^[a-z][a-z0-9_]{0,31}(?!\n)$';
-
-	/**
-	 * What a locale's name is made of: `fr`, `fr_CA`, `de_DE_formal`.
-	 */
-	private const string LOCALE = '^[a-z]{2,3}(_[A-Z]{2})?(_[a-z0-9]+)?(?!\n)$';
-
-	/**
-	 * A deck width as the shelf names it.
-	 */
-	private const string WIDTH = '^[0-9]{1,3}(\\.[0-9]{1,4})?(in|mm)(?!\n)$';
-
-	/**
-	 * A chip's value: a slug, or a size as the shelf names it.
-	 */
-	private const string CHIP = '^[a-z0-9_%.-]{1,200}(?!\n)$';
-
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 0.4.0
 	 *
-	 * @param Kits                               $kits   The shop's kits.
+	 * @param Kits|Closure(): Kits               $kits   The shop's kits, or from 1.7.0 what reads them when the route is asked (S12-8).
 	 * @param Closure(): BuildState              $state  Works a build's state out.
 	 * @param Closure(): StateAnswer             $writer Writes it down.
 	 * @param Closure(): RateLimit               $limit  The rate limit.
@@ -100,11 +74,11 @@ final class StateRoute implements Hookable {
 	 * @param (Closure(): ComposedPictures)|null $pictures Asks for a review's picture, where its link is offered; none in tests that leave it out.
 	 * @param Clock|null                         $clock    Times an answer for a shop manager's Server-Timing header (1.1.0); none in tests that leave it out.
 	 */
-	public function __construct( private Kits $kits, private Closure $state, private Closure $writer, private Closure $limit, private Closure $cart, private Closure $builder, private BuilderPlace $place, private ?Closure $pictures = null, private ?Clock $clock = null ) {}
+	public function __construct( private Kits|Closure $kits, private Closure $state, private Closure $writer, private Closure $limit, private Closure $cart, private Closure $builder, private BuilderPlace $place, private ?Closure $pictures = null, private ?Clock $clock = null ) {}
 
 	/**
 	 * Where each kit's builder is, as its Build tab chose (1.2.0, #113): none in a copy an earlier release's container
-	 * built, which asks `BuilderUrl::of()` as 1.1.0 did (D-208).
+	 * built, where `KitAddress::of()` answers with `BuilderUrl::of()` as 1.1.0 did (D-208, C-82).
 	 *
 	 * @var BuilderAddress|null
 	 */
@@ -117,6 +91,28 @@ final class StateRoute implements Hookable {
 	 * @var Phases|null
 	 */
 	private ?Phases $phases = null;
+
+	/**
+	 * Where a failure the route did not expect is logged (1.7.0, S12-9): none in a copy an earlier release's container
+	 * built, which answers it all the same.
+	 *
+	 * @var (Closure(): Logger)|null
+	 */
+	private ?Closure $logger = null;
+
+	/**
+	 * The same, logging a failure it did not expect (S12-9, D-1120). Only this release's container calls it (D-208).
+	 * The log is built when a failure first needs it, so the route builds nothing more at boot.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param Closure(): Logger $logger The plugin's log, when first asked for.
+	 */
+	public function withLogger( Closure $logger ): self {
+		$copy         = clone $this;
+		$copy->logger = $logger;
+		return $copy;
+	}
 
 	/**
 	 * The same, telling a shop manager the answer's phases beside the route's time (#125, D-365). Only this release's
@@ -163,7 +159,7 @@ final class StateRoute implements Hookable {
 	 */
 	public function routes(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			RestNamespace::NAME,
 			'/kits/(?P<id>[1-9][0-9]{0,17})/state',
 			array(
 				'methods'             => 'GET',
@@ -176,95 +172,15 @@ final class StateRoute implements Hookable {
 	}
 
 	/**
-	 * The route's arguments, each with its schema. Public API: `composer api:check` holds their names and schemas.
+	 * The route's arguments, each with its schema, as `BuildArguments` holds them (C-108). Public API: `composer
+	 * api:check` holds their names and schemas.
 	 *
 	 * @since 0.4.0
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function arguments(): array {
-		$picks = array(
-			'type'                 => 'object',
-			'maxProperties'        => Slots::MAX,
-			'patternProperties'    => array(
-				self::KEY => array(
-					'type'    => 'integer',
-					'minimum' => 1,
-				),
-			),
-			'additionalProperties' => false,
-		);
-		return array(
-			'id'       => array(
-				'description' => __( 'The kit product\'s ID.', 'creative-skateboard-builder' ),
-				'type'        => 'integer',
-				'minimum'     => 1,
-				'required'    => true,
-			),
-			'picks'    => array( 'description' => __( 'The picks: each of the kit\'s slot keys to a part\'s ID.', 'creative-skateboard-builder' ) ) + $picks,
-			'previous' => array( 'description' => __( 'The picks as they were before the last change, for the change list.', 'creative-skateboard-builder' ) ) + $picks,
-			'step'     => array(
-				'description' => __( 'The key of the slot whose options are listed.', 'creative-skateboard-builder' ),
-				'type'        => 'string',
-				'pattern'     => self::KEY,
-			),
-			'assembly' => array(
-				'description' => __( 'Whether the shop assembles the build. Left out, the kit\'s own default.', 'creative-skateboard-builder' ),
-				'type'        => 'boolean',
-			),
-			'locale'   => array(
-				'description' => __( 'The language to answer in, when the site has it installed.', 'creative-skateboard-builder' ),
-				'type'        => 'string',
-				'pattern'     => self::LOCALE,
-			),
-			'cbuild'   => array(
-				'description'   => __( 'A build link, as a page\'s address holds it. It takes the place of picks, previous, step and assembly, and the answer gains the view the page would show.', 'creative-skateboard-builder' ),
-				'type'          => 'object',
-				'maxProperties' => 64,
-			),
-			'page'     => array(
-				'description' => __( 'The ID of the post the builder is on, for the view\'s links. A post that holds no builder for the kit is not used.', 'creative-skateboard-builder' ),
-				'type'        => 'integer',
-				'minimum'     => 1,
-			),
-			'width'    => array(
-				'description' => __( 'The deck width the shelf lists, as its widths name one: 8.25in.', 'creative-skateboard-builder' ),
-				'type'        => 'string',
-				'pattern'     => self::WIDTH,
-			),
-			'chips'    => array(
-				'description'          => __( 'The chips chosen: each group\'s name to the values chosen in it.', 'creative-skateboard-builder' ),
-				'type'                 => 'object',
-				'maxProperties'        => Chips::MOST,
-				'patternProperties'    => array(
-					self::KEY => array(
-						'type'     => 'array',
-						'maxItems' => 20,
-						'items'    => array(
-							'type'    => 'string',
-							'pattern' => self::CHIP,
-						),
-					),
-				),
-				'additionalProperties' => false,
-			),
-			'q'        => array(
-				'description' => __( 'What the shopper searched the step for.', 'creative-skateboard-builder' ),
-				'type'        => 'string',
-				'maxLength'   => ShelfQuery::QUERY,
-			),
-			'sort'     => array(
-				'description' => __( 'The order the shelf lists the step in.', 'creative-skateboard-builder' ),
-				'type'        => 'string',
-				'enum'        => ShelfAsk::SORTS,
-			),
-			'from'     => array(
-				'description' => __( 'Where the shelf\'s page starts, as the last answer\'s more said.', 'creative-skateboard-builder' ),
-				'type'        => 'integer',
-				'minimum'     => 0,
-				'maximum'     => Shelf::MOST,
-			),
-		);
+		return BuildArguments::all();
 	}
 
 	/**
@@ -301,6 +217,52 @@ final class StateRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	private function limited( WP_REST_Request $request ) {
+		// Everything said from here on is in the language asked for, the limit's refusal included (S10-4).
+		$switched = null !== $request['locale'] && switch_to_locale( Cast::str( $request['locale'] ) );
+		try {
+			return $this->within( $request );
+		} catch ( Throwable $failure ) {
+			return $this->unavailable( Cast::int( $request['id'] ), $failure );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * The answer to a failure the route did not expect: logged once an hour for the failure's class, since a broken
+	 * route on a busy builder would otherwise write a line on every pick, and said in plain words, naming nothing of the
+	 * failure. The mark is not keyed by the kit: the ID is the request's, and may not have been checked yet, so each ID a
+	 * visitor named would write a row of its own (SEC-7, D-1766). The line still names the kit.
+	 *
+	 * @param int       $kit     The kit asked about.
+	 * @param Throwable $failure What failed.
+	 */
+	private function unavailable( int $kit, Throwable $failure ): WP_Error {
+		$this->logger?->__invoke()->hourly(
+			'route_' . md5( $failure::class ),
+			Logger::ERROR,
+			'The state route could not answer.',
+			array(
+				'kit'   => $kit,
+				'class' => $failure::class,
+				'error' => $failure->getMessage(),
+			)
+		);
+		return BuildArguments::unavailable();
+	}
+
+	/**
+	 * The answer, or the refusal of a request past the limit.
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function within( WP_REST_Request $request ) {
+		// The two options every answer reads that WordPress does not load with the rest: the plugin's settings, which
+		// the limit reads first, and the My account page's ID, which the review's Sign in links (D-1664). One query.
+		wp_prime_option_caches( array( Options::SETTINGS, 'woocommerce_myaccount_page_id' ) );
 		$limit  = ( $this->limit )();
 		$header = $limit->header();
 		// The connection's own address, which counts requests and is never kept (Service\RateLimit). The route's answers
@@ -315,8 +277,7 @@ final class StateRoute implements Hookable {
 			$refusal = new WP_REST_Response(
 				array(
 					'code'    => 'cbuild_rate_limited',
-					/* translators: %s: how many seconds until the shopper can try again. */
-					'message' => sprintf( _n( 'Too many requests. Try again in %s second.', 'Too many requests. Try again in %s seconds.', $wait, 'creative-skateboard-builder' ), number_format_i18n( $wait ) ),
+					'message' => BuildArguments::tooMany( $wait ),
 					'data'    => array( 'status' => 429 ),
 				),
 				429
@@ -324,16 +285,7 @@ final class StateRoute implements Hookable {
 			$refusal->header( 'Retry-After', (string) $wait );
 			return $refusal;
 		}
-
-		// Everything said from here on is in the language asked for, a refusal included.
-		$switched = null !== $request['locale'] && switch_to_locale( Cast::str( $request['locale'] ) );
-		try {
-			return $this->answer( $request );
-		} finally {
-			if ( $switched ) {
-				restore_previous_locale();
-			}
-		}
+		return $this->answer( $request );
 	}
 
 	/**
@@ -344,8 +296,8 @@ final class StateRoute implements Hookable {
 	 */
 	private function answer( WP_REST_Request $request ) {
 		$id      = Cast::int( $request['id'] );
-		$missing = new WP_Error( 'cbuild_kit_not_found', __( 'There is no such kit.', 'creative-skateboard-builder' ), array( 'status' => 404 ) );
-		if ( ! $this->kits->isPublic( $id ) ) {
+		$missing = BuildArguments::noKit();
+		if ( ! $this->kits()->isPublic( $id ) ) {
 			return $missing;
 		}
 		// The prices are for the shopper the cart will charge, where tax goes by where they are (issue #27).
@@ -358,20 +310,14 @@ final class StateRoute implements Hookable {
 		$step     = null === $request['step'] ? null : Cast::str( $request['step'] );
 		// A slot the kit does not have is refused before anything is worked out: the kit alone is read for it. A kit
 		// that does not read is left to the state service, which logs it.
-		$kit = $this->kits->kit( $id );
-		foreach ( array_merge( array_keys( $picks ), array_keys( $previous ?? array() ), null === $step ? array() : array( $step ) ) as $key ) {
-			if ( null !== $kit && null === $kit->slots->get( (string) $key ) ) {
-				return new WP_Error(
-					'rest_invalid_param',
-					Words::problem( Problem::SlotUnknown, (string) $key ),
-					array( 'status' => 400 )
-				);
-			}
+		$refused = BuildArguments::unknownSlot( $this->kits()->kit( $id ), ...array_keys( $picks ), ...array_keys( $previous ?? array() ), ...( null === $step ? array() : array( $step ) ) );
+		if ( null !== $refused ) {
+			return $refused;
 		}
 		try {
 			$state = ( $this->state )()->of( $id, $picks, $previous, $step, null === $request['assembly'] ? null : Cast::bool( $request['assembly'] ) );
 		} catch ( InvalidMoney ) {
-			return new WP_Error( 'cbuild_no_price', __( 'This build cannot be priced in the shop\'s currency settings.', 'creative-skateboard-builder' ), array( 'status' => 500 ) );
+			return BuildArguments::noPrice();
 		}
 		if ( null === $state ) {
 			return $missing;
@@ -402,10 +348,10 @@ final class StateRoute implements Hookable {
 			$shelf = self::shelf( $request );
 			$shown = ( $this->builder )()->show( $id, null === $shelf ? $link : $link->shelved( $shelf ), $this->base( $id, Cast::int( $request['page'] ) ) );
 		} catch ( InvalidMoney ) {
-			return new WP_Error( 'cbuild_no_price', __( 'This build cannot be priced in the shop\'s currency settings.', 'creative-skateboard-builder' ), array( 'status' => 500 ) );
+			return BuildArguments::noPrice();
 		}
 		if ( null === $shown ) {
-			return new WP_Error( 'cbuild_kit_not_found', __( 'There is no such kit.', 'creative-skateboard-builder' ), array( 'status' => 404 ) );
+			return BuildArguments::noKit();
 		}
 		if ( null !== $this->pictures ) {
 			( $this->pictures )()->offered( $shown['state'] );
@@ -433,7 +379,7 @@ final class StateRoute implements Hookable {
 			null === $request['width'] ? '' : Cast::str( $request['width'] ),
 			$read->chips,
 			$read->query,
-			null === $request['sort'] ? ShelfAsk::SORTS[0] : Cast::str( $request['sort'] ),
+			null === $request['sort'] ? ShelfSort::Recommended->value : Cast::str( $request['sort'] ),
 			Cast::int( $request['from'] )
 		);
 	}
@@ -450,7 +396,7 @@ final class StateRoute implements Hookable {
 		if ( null !== $post && is_post_publicly_viewable( $post ) && ! post_password_required( $post ) && $this->place->holds( $post->ID, $kit ) ) {
 			return (string) get_permalink( $post );
 		}
-		return $this->address?->of( $kit ) ?? BuilderUrl::of( $kit );
+		return KitAddress::of( $this->address, $kit );
 	}
 
 	/**
@@ -464,10 +410,20 @@ final class StateRoute implements Hookable {
 	 * @return mixed
 	 */
 	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
-		if ( $response instanceof WP_REST_Response && $request instanceof WP_REST_Request && 1 === preg_match( '#^/' . self::NAMESPACE . '/kits/[^/]+/state$#', $request->get_route() ) ) {
+		if ( $response instanceof WP_REST_Response && $request instanceof WP_REST_Request && 1 === preg_match( '#^/' . RestNamespace::NAME . '/kits/[^/]+/state$#', $request->get_route() ) ) {
 			$response->header( 'Cache-Control', 'no-store' );
 			$response->header( 'X-Robots-Tag', 'noindex' );
 		}
 		return $response;
+	}
+
+	/**
+	 * The shop's kits, read at the first ask.
+	 */
+	private function kits(): Kits {
+		if ( $this->kits instanceof Closure ) {
+			$this->kits = ( $this->kits )();
+		}
+		return $this->kits;
 	}
 }

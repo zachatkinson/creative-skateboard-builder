@@ -16,6 +16,7 @@ use WC_Customer;
 use WC_Shipping_Flat_Rate;
 use WC_Shipping_Free_Shipping;
 use WC_Shipping_Zones;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -47,15 +48,7 @@ final class WooShippingZones implements ShippingZones {
 			return null;
 		}
 		$country = $customer->get_shipping_country();
-		// Held: worked out by a classic cart's calculator or checkout; saved to an account; or typed through the Store
-		// API (the Cart block's calculator, the Checkout block, the Mini-Cart), which marks nothing as worked out but
-		// gives a postcode or a city, where WooCommerce's default fills the country and state alone (WooCommerce
-		// 11.3.0, includes/data-stores/class-wc-customer-data-store-session.php:164; Cowork's review, should-fix 6).
-		$held = $customer->has_calculated_shipping()
-			|| ( $customer->get_id() > 0 && '' !== $customer->get_shipping_country( 'edit' ) )
-			|| '' !== $customer->get_shipping_postcode( 'edit' )
-			|| '' !== $customer->get_shipping_city( 'edit' );
-		if ( ! $held || '' === $country ) {
+		if ( ! self::held( $customer ) || '' === $country ) {
 			return null;
 		}
 		$state    = $customer->get_shipping_state();
@@ -72,48 +65,84 @@ final class WooShippingZones implements ShippingZones {
 			)
 		);
 		$decimals = wc_get_price_decimals();
-		$minor    = static fn ( float $amount ): int => (int) round( $amount * 10 ** $decimals );
 		$free     = false;
-		$from     = null;
-		$flat     = null;
+		$from     = array();
+		$flat     = array();
 		foreach ( $zone->get_shipping_methods( true ) as $method ) {
 			if ( $method instanceof WC_Shipping_Free_Shipping ) {
-				$asks = Cast::str( $method->get_option( 'requires' ) );
-				if ( '' === $asks ) {
-					$free = true;
-				} elseif ( in_array( $asks, array( 'min_amount', 'either' ), true ) && is_numeric( $method->get_option( 'min_amount' ) ) ) {
-					$least = $minor( Cast::float( $method->get_option( 'min_amount' ) ) );
-					$from  = null === $from ? $least : min( $from, $least );
-				}
+				$asks   = Cast::str( $method->get_option( 'requires' ) );
+				$free   = $free || '' === $asks;
+				$from[] = self::least( $method, $asks, $decimals );
 			} elseif ( $method instanceof WC_Shipping_Flat_Rate ) {
-				// WooCommerce keeps a cost with a decimal point; anything but a number is a formula.
-				$cost  = trim( Cast::str( $method->get_option( 'cost' ) ) );
-				$taxed = 'taxable' === $method->get_option( 'tax_status' ) && 'incl' === get_option( 'woocommerce_tax_display_cart' ) && wc_tax_enabled();
-				if ( is_numeric( $cost ) && ! $taxed ) {
-					$flat = null === $flat ? $minor( (float) $cost ) : min( $flat, $minor( (float) $cost ) );
-				}
+				$flat[] = self::flat( $method, $decimals );
 			}
 		}
-		return new ShippingRates( self::place( $country, $state ), $free, $from, $flat, $decimals );
+		return new ShippingRates( self::place( $country, $state ), $free, self::lowest( $from ), self::lowest( $flat ), $decimals );
 	}
 
 	/**
-	 * The shopper's customer: the request's, or the session's where the shopper has one.
+	 * Whether the customer holds an address: worked out by a classic cart's calculator or checkout; saved to an
+	 * account; or typed through the Store API (the Cart block's calculator, the Checkout block, the Mini-Cart), which
+	 * marks nothing as worked out but gives a postcode or a city, where WooCommerce's default fills the country and
+	 * state alone (WooCommerce 11.3.0, includes/data-stores/class-wc-customer-data-store-session.php:164; Cowork's
+	 * review, should-fix 6).
+	 *
+	 * @param WC_Customer $customer The shopper's customer.
+	 */
+	private static function held( WC_Customer $customer ): bool {
+		return $customer->has_calculated_shipping()
+			|| ( $customer->get_id() > 0 && '' !== $customer->get_shipping_country( 'edit' ) )
+			|| '' !== $customer->get_shipping_postcode( 'edit' )
+			|| '' !== $customer->get_shipping_city( 'edit' );
+	}
+
+	/**
+	 * The least amount a free shipping method asks for, in minor units, or null where it asks for none.
+	 *
+	 * @param WC_Shipping_Free_Shipping $method   The method.
+	 * @param string                    $asks     What it requires.
+	 * @param int                       $decimals The shop's price decimals.
+	 */
+	private static function least( WC_Shipping_Free_Shipping $method, string $asks, int $decimals ): ?int {
+		$amount = $method->get_option( 'min_amount' );
+		if ( ! in_array( $asks, array( 'min_amount', 'either' ), true ) || ! is_numeric( $amount ) ) {
+			return null;
+		}
+		return MinorUnits::from( Cast::float( $amount ), $decimals );
+	}
+
+	/**
+	 * A flat rate's cost in minor units, as a shopper pays it, or null where it cannot be said: a formula, or an
+	 * amount tax is added to before it is shown.
+	 *
+	 * @param WC_Shipping_Flat_Rate $method   The method.
+	 * @param int                   $decimals The shop's price decimals.
+	 */
+	private static function flat( WC_Shipping_Flat_Rate $method, int $decimals ): ?int {
+		// WooCommerce keeps a cost with a decimal point; anything but a number is a formula.
+		$cost  = trim( Cast::str( $method->get_option( 'cost' ) ) );
+		$taxed = 'taxable' === $method->get_option( 'tax_status' ) && 'incl' === get_option( 'woocommerce_tax_display_cart' ) && wc_tax_enabled();
+		return is_numeric( $cost ) && ! $taxed ? MinorUnits::from( (float) $cost, $decimals ) : null;
+	}
+
+	/**
+	 * The lowest of the amounts said, or null where none was.
+	 *
+	 * @param list<int|null> $amounts The amounts, null where one could not be said.
+	 */
+	private static function lowest( array $amounts ): ?int {
+		$said = array_filter( $amounts, static fn ( ?int $amount ): bool => null !== $amount );
+		return array() === $said ? null : min( $said );
+	}
+
+	/**
+	 * The shopper's customer: the request's, or the session's where the shopper is signed in or has a session.
 	 */
 	private static function customer(): ?WC_Customer {
-		$customer = get_object_vars( WC() )['customer'] ?? null;
-		if ( $customer instanceof WC_Customer ) {
-			return $customer;
-		}
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, asked as its session handler asks it.
 		$cookie = Cast::str( apply_filters( 'woocommerce_cookie', 'wp_woocommerce_session_' . COOKIEHASH ) );
 		// Only whether the shopper has a session: WooCommerce reads and checks the cookie itself.
-		if ( ! is_user_logged_in() && ! isset( $_COOKIE[ $cookie ] ) ) { // phpcs:ignore WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___COOKIE -- the state route is never cached (D-148).
-			return null;
-		}
-		WC()->initialize_session();
-		WC()->customer = new WC_Customer( get_current_user_id(), true );
-		return WC()->customer;
+		return Shopper::ensure( is_user_logged_in() || isset( $_COOKIE[ $cookie ] ) ); // phpcs:ignore WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___COOKIE -- the state route is never cached (D-148).
 	}
 
 	/**

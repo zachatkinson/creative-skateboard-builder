@@ -30,3 +30,16 @@ else
 	echo "Neither pcov nor Xdebug is loaded; coverage cannot be measured." >&2
 	exit 1
 fi
+
+# The unit suite's report is this tree's when its key is: the commit, the changes to it and the untracked files, this
+# PHP and the driver's flags. tools/coverage.sh writes it beside tmp/coverage.xml, and tools/coverage-all.sh reuses that
+# report while the key holds, so a /verify runs the unit suite once, not twice (S1, D-1524).
+unit_key() {
+	{
+		git rev-parse HEAD
+		git diff HEAD --binary
+		git ls-files --others --exclude-standard -z | xargs -0 shasum 2> /dev/null
+		php -r 'echo PHP_VERSION, "\n";'
+		echo "${lines[*]}"
+	} | shasum | cut -d' ' -f1
+}

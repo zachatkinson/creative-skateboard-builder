@@ -112,6 +112,23 @@ final readonly class Slots {
 	}
 
 	/**
+	 * The first of these keys that is no slot's, or null when each is one: what the state route and the build
+	 * abilities both refuse before a build is worked out (S3-5).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string ...$keys The keys named.
+	 */
+	public function unknown( string ...$keys ): ?string {
+		foreach ( $keys as $key ) {
+			if ( null === $this->get( $key ) ) {
+				return $key;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * The keys of the slots that come before one, in step order; none when the kit has no such slot.
 	 *
 	 * @since 0.2.0

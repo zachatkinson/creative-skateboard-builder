@@ -53,22 +53,11 @@ final class BuilderHooks implements Hookable {
 	public const STYLE = 'cbuild-builder';
 
 	/**
-	 * The header and its tabs, in core 7.x's look (docs/research/admin-styling-2026.md, Must 2; D-1020): a white band
-	 * across the content, the title at 15 pixels and 600, the sentence in grey, the action at the end; the tabs under
-	 * it as text with a 2-pixel line under the current one, on one line that scrolls sideways where the screen is
-	 * narrow. Each colour, size and space is core's design token where WordPress has its `wp-theme` stylesheet, 7.1 on,
-	 * and the same value where it has not, as on 7.0. Logical properties, so a right-to-left page is mirrored.
+	 * What a request to the page leads to (D-1219).
+	 *
+	 * @var BuilderRequest
 	 */
-	private const STYLES = '.cbuild-header{margin-block:-10px 16px;margin-inline:-22px -20px;background:var(--wpds-color-background-surface-neutral-strong,#fff);border-bottom:1px solid var(--wpds-color-stroke-surface-neutral,#dcdcde)}'
-		. '.cbuild-header__bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 24px}'
-		. '.cbuild-header__titles{flex:1 1 16rem}'
-		. '.cbuild-header__heading,.cbuild-header ol,.cbuild-header li{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0}'
-		. '.wrap .cbuild-header__title{padding:0;font-size:var(--wpds-typography-font-size-lg,15px);font-weight:600;line-height:20px}'
-		. '.cbuild-header__subtitle{margin:4px 0 0;color:var(--wpds-color-foreground-content-neutral-weak,#707070)}'
-		. '.cbuild-tabs{display:flex;gap:16px;overflow-x:auto;white-space:nowrap;padding:0 24px}'
-		. '.cbuild-tabs a{padding:8px 0 10px;color:var(--wpds-color-foreground-content-neutral,#1e1e1e);font-weight:500;text-decoration:none;border-bottom:2px solid transparent}'
-		. '.cbuild-tabs [aria-current]{border-color:var(--wp-admin-theme-color)}'
-		. '@media (max-width:782px){.cbuild-header{margin-inline:-10px -12px}.cbuild-header__bar,.cbuild-tabs{padding-inline:16px}}';
+	private BuilderRequest $request;
 
 	/**
 	 * Constructor.
@@ -79,7 +68,9 @@ final class BuilderHooks implements Hookable {
 	 * @param Closure(): ImportScreen     $import Builds the Import and export screen.
 	 * @param Closure(): CheckScreen      $check  Builds the Catalogue check's screen.
 	 */
-	public function __construct( private Closure $tables, private Closure $import, private Closure $check ) {}
+	public function __construct( Closure $tables, Closure $import, Closure $check ) {
+		$this->request = new BuilderRequest( $tables, $import, $check );
+	}
 
 	/**
 	 * The page's tabs, for its templates to draw.
@@ -112,18 +103,6 @@ final class BuilderHooks implements Hookable {
 			);
 		}
 		return $list;
-	}
-
-	/**
-	 * The screen the address asks for.
-	 */
-	private function screen(): SpecTablesScreen|ImportScreen|CheckScreen {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Chooses what is shown and changes nothing.
-		$tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-		if ( self::TAB_CHECK === $tab ) {
-			return ( $this->check )();
-		}
-		return self::TAB_IMPORT === $tab ? ( $this->import )() : ( $this->tables )();
 	}
 
 	/**
@@ -161,24 +140,32 @@ final class BuilderHooks implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function load(): void {
-		$screen = $this->screen();
+		$screen = $this->request->screen();
 		self::styles();
 		$screen->styles();
-		$file = $screen instanceof ImportScreen ? $screen->download() : null;
-		if ( null !== $file ) {
-			nocache_headers();
-			header( 'Content-Type: text/csv; charset=utf-8' );
-			header( 'Content-Disposition: attachment; filename="part-specs.csv"' );
-			header( 'X-Content-Type-Options: nosniff' );
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A CSV file sent as an attachment, not HTML; each cell went through Csv::line().
-			echo $file;
+		$answer = $this->request->answer( $screen );
+		if ( null !== $answer['file'] ) {
+			self::send( $answer['file'] );
+		}
+		if ( null !== $answer['next'] ) {
+			wp_safe_redirect( $answer['next'] );
 			exit;
 		}
-		$next = $screen->handle();
-		if ( null !== $next ) {
-			wp_safe_redirect( $next );
-			exit;
-		}
+	}
+
+	/**
+	 * Send the spec sheet as a file to save, and stop.
+	 *
+	 * @param string $file The sheet's text.
+	 */
+	private static function send( string $file ): never {
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="part-specs.csv"' );
+		header( 'X-Content-Type-Options: nosniff' );
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A CSV file sent as an attachment, not HTML; each cell went through Csv::line().
+		echo $file;
+		exit;
 	}
 
 	/**
@@ -189,10 +176,7 @@ final class BuilderHooks implements Hookable {
 	 * @since 1.5.0
 	 */
 	public static function styles(): void {
-		$tokens = wp_style_is( 'wp-theme', 'registered' ) ? array( 'wp-theme' ) : array();
-		wp_register_style( self::STYLE, false, $tokens, CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, self::STYLES );
-		wp_enqueue_style( self::STYLE );
+		InlineStyles::add( self::STYLE, wp_style_is( 'wp-theme', 'registered' ) ? array( 'wp-theme' ) : array(), InlineStyles::HEADER );
 	}
 
 	/**
@@ -201,6 +185,6 @@ final class BuilderHooks implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function render(): void {
-		$this->screen()->render();
+		$this->request->screen()->render();
 	}
 }

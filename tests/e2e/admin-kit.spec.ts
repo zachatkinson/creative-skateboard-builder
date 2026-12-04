@@ -218,6 +218,28 @@ test.describe( 'The admin kit', () => {
 		const snackbar = page.locator( '.cbuild-form__snackbar' );
 		await expect( snackbar ).toContainText( 'Row removed.' );
 		await expect( add ).toBeFocused();
+		// It stands 24 px past the admin menu, open or folded, and 16 px in where the menu is gone (the 1.6.0 audit's
+		// S6-14: 184 px from the edge, with the menu folded to 36).
+		const placed = () =>
+			snackbar.evaluate( ( bar ) => {
+				const box = bar.getBoundingClientRect();
+				const menu = document
+					.getElementById( 'adminmenuwrap' )
+					?.getBoundingClientRect().width;
+				return {
+					start:
+						'rtl' === document.documentElement.dir
+							? window.innerWidth - box.right
+							: box.left,
+					wanted: menu ? menu + 24 : 16,
+				};
+			} );
+		let at = await placed();
+		expect( at.start ).toBe( at.wanted );
+		await page.evaluate( () => document.body.classList.add( 'folded' ) );
+		at = await placed();
+		expect( at.start ).toBe( at.wanted );
+		await page.evaluate( () => document.body.classList.remove( 'folded' ) );
 		await snackbar.getByRole( 'button', { name: 'Undo' } ).click();
 		await expect( sizes() ).toHaveText( [ '10', '8' ] );
 		await expect( snackbar ).toHaveCount( 0 );
@@ -316,12 +338,17 @@ test.describe( 'The admin kit', () => {
 			);
 		// The save is core's PUT to users/me, sent at once (a write within 2.5 s of another is held back), which
 		// api-fetch may send as a POST with X-HTTP-Method-Override; a GET of users/me?context=edit matches the address
-		// too, so the wait asks for a write, not a read (D-1026, D-1059).
+		// too, so the wait asks for a write, not a read (D-1026, D-1059). It asks for this write: a page that wrote a
+		// preference of its own as it was drawn, as a table's view at a phone's width, has core hold the next back for
+		// 2.5 s, and a reload after the page's write found the server without this one (#196).
 		const saved = page.waitForResponse(
 			( response ) =>
 				( response.url().includes( 'users%2Fme' ) ||
 					response.url().includes( 'users/me' ) ) &&
 				'GET' !== response.request().method() &&
+				/"creative-skateboard-builder\/e2e":\{"view":\{[^}]*"perPage":50/.test(
+					response.request().postData() ?? ''
+				) &&
 				response.ok()
 		);
 		await page.evaluate(

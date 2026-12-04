@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Money;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,7 +34,7 @@ final class ShopMoney implements Money {
 	 * @param int $decimals How many decimals the minor unit is.
 	 */
 	public function text( int $amount, int $decimals ): string {
-		return self::plain( wc_price( $amount / 10 ** $decimals ) );
+		return self::plain( wc_price( (float) MinorUnits::to( $amount, $decimals ) ) );
 	}
 
 	/**
@@ -43,6 +45,16 @@ final class ShopMoney implements Money {
 	 */
 	public function currency(): string {
 		return get_woocommerce_currency();
+	}
+
+	/**
+	 * How many decimals the shop's prices have, as WooCommerce's setting and its filter give them; never fewer than
+	 * none.
+	 *
+	 * @since 1.7.0
+	 */
+	private function decimals(): int {
+		return max( 0, wc_get_price_decimals() );
 	}
 
 	/**
@@ -59,7 +71,7 @@ final class ShopMoney implements Money {
 		return array(
 			'code'               => $code,
 			'symbol'             => html_entity_decode( get_woocommerce_currency_symbol( $code ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
-			'decimals'           => max( 0, wc_get_price_decimals() ),
+			'decimals'           => $this->decimals(),
 			// Plain text as the symbol is: WooCommerce keeps a separator as the shop typed it, entities and all, and
 			// writes the format's space as one, for HTML (D-290, #87).
 			'decimal_separator'  => html_entity_decode( wc_get_price_decimal_separator(), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
@@ -76,6 +88,6 @@ final class ShopMoney implements Money {
 	 * @param string $price What `wc_price()` gave.
 	 */
 	public static function plain( string $price ): string {
-		return html_entity_decode( wp_strip_all_tags( $price ), ENT_QUOTES, 'UTF-8' );
+		return PlainText::of( $price );
 	}
 }

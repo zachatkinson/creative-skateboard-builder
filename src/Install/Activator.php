@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
 use CreativeBranding\SkateboardBuilder\Plugin;
@@ -20,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Runs the migrations, which create the two tables and seed nothing (docs/ROADMAP.md, milestone 1). On a network
+ * Runs the migrations, which create the plugin's tables and seed nothing (docs/ROADMAP.md, milestone 1). On a network
  * activation every site gets the same (D-025). Activation is an admin action, so the run is inline, under the lock.
  * Then every part is asked to be read again: a new install has an empty index, and while the plugin was switched off
  * its jobs were cancelled and no save was heard (D-082).
@@ -57,6 +58,10 @@ final class Activator {
 		if ( in_array( $result, array( RunResult::Finished, RunResult::NotNeeded ), true ) ) {
 			self::settle( Sites::hasQueueTables(), Plugin::container()->get( Reindex::class ) );
 		}
+		// Deactivation cancelled every job, the upkeep's with them: they are queued again (SEC-10, D-1768, D-1773).
+		if ( Sites::hasQueueTables() ) {
+			Plugin::container()->get( UpkeepOwed::class )->ensure();
+		}
 	}
 
 	/**
@@ -77,6 +82,20 @@ final class Activator {
 		// Asked first, then the mark removed: a request that dies between the two asks again, and asking twice starts once.
 		$reindex->requestReindex();
 		delete_option( Options::REINDEX_OWED );
+	}
+
+	/**
+	 * Ask for the reindex an activation without a queue could not, once the queue is there (D-095). A site that owes
+	 * none spends no query here; one that does looks for the queue's tables until it finds them (S3-9, D-1130).
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param Closure(): Reindex $reindex What asks for every part to be read again, built only when it is owed.
+	 */
+	public static function settleOwed( Closure $reindex ): void {
+		if ( self::owesReindex() && Sites::hasQueueTables() ) {
+			self::settle( true, $reindex() );
+		}
 	}
 
 	/**

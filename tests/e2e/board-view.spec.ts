@@ -212,7 +212,7 @@ test.describe( 'Board view (1.5.0)', () => {
 		} );
 		await page.goto( build( fixture().three.first ) );
 		await expect( page.locator( '.cbuild-3d__failed' ) ).toHaveText(
-			'The 3D view can’t be shown here, so the board is drawn flat.'
+			"The 3D view can't be shown here, so the board is drawn flat."
 		);
 		await expect( page.locator( '.cbuild-3d__failed' ) ).toBeVisible();
 		await expect( page.locator( '#cbuild-picture' ) ).toHaveClass(

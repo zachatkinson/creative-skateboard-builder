@@ -31,7 +31,7 @@ fetch() {
 
 # tool <name> <version>: the command to run it, the PATH's when it is the pinned version, else the release's.
 tool() {
-	if command -v "$1" > /dev/null && "$1" --version 2>&1 | grep -qF "$2"; then
+	if command -v "$1" > /dev/null && "$1" --version 2>&1 | grep -F "$2" > /dev/null; then
 		command -v "$1"
 		return
 	fi

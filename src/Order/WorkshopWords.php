@@ -37,19 +37,6 @@ final class WorkshopWords {
 	public const int STEPS_MOST = 20;
 
 	/**
-	 * The specs that matter at the bench, by slot (spec: Pricing, stock, assembly and returns, Assembly): deck width,
-	 * truck size, wheel size, riser and bolt length. A truck's size is its axle's width, which is what the snapshot
-	 * holds (D-219).
-	 */
-	private const array TICKET_SPECS = array(
-		SlotKey::DECK     => array( SpecKey::DeckWidth ),
-		SlotKey::TRUCKS   => array( SpecKey::AxleWidth ),
-		SlotKey::WHEELS   => array( SpecKey::WheelDiameter ),
-		SlotKey::RISERS   => array( SpecKey::RiserThickness ),
-		SlotKey::HARDWARE => array( SpecKey::BoltLength ),
-	);
-
-	/**
 	 * A mismatch as a sentence. A code this version does not know is shown as it is, so nothing is blank.
 	 *
 	 * @since 0.8.0
@@ -79,8 +66,7 @@ final class WorkshopWords {
 			case Mismatch::PART_TWICE:
 				return '' === $mismatch->slot
 					? __( 'The build\'s kit line is on the order twice.', 'creative-skateboard-builder' )
-					/* translators: %s: a slot's label, such as Trucks. */
-					: sprintf( __( 'The %s line is on the order twice.', 'creative-skateboard-builder' ), $label );
+					: sprintf( /* translators: %s: a slot's label, such as Trucks. */ __( 'The %s line is on the order twice.', 'creative-skateboard-builder' ), $label );
 			case Mismatch::PART_CHANGED:
 				/* translators: 1: a slot's label, such as Trucks; 2: the product the line now holds; 3: the product the build was sold with. */
 				return sprintf( __( 'The %1$s line is now %2$s. The build was sold with %3$s.', 'creative-skateboard-builder' ), $label, $mismatch->name, $sold );
@@ -96,26 +82,17 @@ final class WorkshopWords {
 	 * The specs a ticket shows for a slot's part, as spec keys.
 	 *
 	 * @since 0.8.0
+	 * @deprecated 1.7.0 `TicketSpecs::of()` chooses them (C-97).
+	 *
+	 * @api 1.6.0's WorkshopView asks it (`src/Order/WorkshopView.php:124` at v1.6.0), and its code may run on this class
+	 *      in the update's request (D-208, D-1450); it goes once the previous release is 1.7.0.
 	 *
 	 * @param string $slot The slot's key.
 	 * @param int    $kit  The kit product's ID.
 	 * @return list<string>
 	 */
 	public static function ticketSpecs( string $slot, int $kit ): array {
-		$specs = array_map( static fn( SpecKey $key ): string => $key->value, self::TICKET_SPECS[ $slot ] ?? array() );
-		/**
-		 * Filter which specs the assembly ticket shows for a slot's part. The ticket shows those the part was sold with,
-		 * in this order, each with its name and unit; a key that is not a spec key is left out.
-		 *
-		 * @since 0.8.0
-		 *
-		 * @param list<string> $specs The spec keys, such as `deck_width`: by default deck width, the trucks' axle
-		 *                            width, wheel diameter, riser thickness and bolt length, each for its own slot.
-		 * @param string       $slot  The slot's key, such as `trucks`.
-		 * @param int          $kit   The kit product's ID.
-		 */
-		$said = apply_filters( 'cbuild_ticket_specs', $specs, $slot, $kit );
-		return array_values( array_unique( array_filter( is_array( $said ) ? $said : array(), 'is_string' ) ) );
+		return TicketSpecs::of( $slot, $kit );
 	}
 
 	/**
@@ -130,25 +107,7 @@ final class WorkshopWords {
 	 * @return list<string>
 	 */
 	public static function steps( array $parts, bool $assembly, int $kit, int $order ): array {
-		$steps = array();
-		if ( $assembly ) {
-			$has = static fn( string $slot ): bool => isset( $parts[ $slot ] );
-			if ( $has( SlotKey::GRIP ) ) {
-				$steps[] = __( 'Lay the grip tape on the deck, press it down and trim it to the edge.', 'creative-skateboard-builder' );
-			}
-			if ( $has( SlotKey::TRUCKS ) ) {
-				$steps[] = $has( SlotKey::RISERS )
-					? __( 'Bolt the trucks to the deck, with the risers between them.', 'creative-skateboard-builder' )
-					: __( 'Bolt the trucks to the deck.', 'creative-skateboard-builder' );
-			}
-			if ( $has( SlotKey::WHEELS ) && $has( SlotKey::BEARINGS ) ) {
-				$steps[] = __( 'Press the bearings into the wheels.', 'creative-skateboard-builder' );
-			}
-			if ( $has( SlotKey::WHEELS ) ) {
-				$steps[] = __( 'Put the wheels on the trucks and tighten the axle nuts until each wheel spins without wobbling.', 'creative-skateboard-builder' );
-			}
-			$steps[] = __( 'Check every bolt and nut, and spin each wheel.', 'creative-skateboard-builder' );
-		}
+		$steps = $assembly ? self::assembly( $parts ) : array();
 		/**
 		 * Filter the steps the assembly ticket lists for a build, each with a tick box, so a workshop can add, change
 		 * or remove a step without a template. Each is a sentence, shown as plain text; the ticket lists the first 20.
@@ -176,6 +135,32 @@ final class WorkshopWords {
 			}
 		}
 		return array_slice( array_unique( $listed ), 0, self::STEPS_MOST );
+	}
+
+	/**
+	 * The steps of an assembled build: one for each thing it has (grip, trucks, bearings, wheels) and a last check.
+	 *
+	 * @param array<string, int> $parts The build's parts, slot key to part ID.
+	 * @return list<string>
+	 */
+	private static function assembly( array $parts ): array {
+		$steps = array();
+		if ( isset( $parts[ SlotKey::GRIP ] ) ) {
+			$steps[] = __( 'Lay the grip tape on the deck, press it down and trim it to the edge.', 'creative-skateboard-builder' );
+		}
+		if ( isset( $parts[ SlotKey::TRUCKS ] ) ) {
+			$steps[] = isset( $parts[ SlotKey::RISERS ] )
+				? __( 'Bolt the trucks to the deck, with the risers between them.', 'creative-skateboard-builder' )
+				: __( 'Bolt the trucks to the deck.', 'creative-skateboard-builder' );
+		}
+		if ( isset( $parts[ SlotKey::WHEELS ], $parts[ SlotKey::BEARINGS ] ) ) {
+			$steps[] = __( 'Press the bearings into the wheels.', 'creative-skateboard-builder' );
+		}
+		if ( isset( $parts[ SlotKey::WHEELS ] ) ) {
+			$steps[] = __( 'Put the wheels on the trucks and tighten the axle nuts until each wheel spins without wobbling.', 'creative-skateboard-builder' );
+		}
+		$steps[] = __( 'Check every bolt and nut, and spin each wheel.', 'creative-skateboard-builder' );
+		return $steps;
 	}
 
 	/**
@@ -267,10 +252,8 @@ final class WorkshopWords {
 	public static function assembled( bool $assembly, int $boards ): string {
 		$count = number_format_i18n( $boards );
 		return $assembly
-			/* translators: %s: a number of boards. */
-			? sprintf( _n( '%s board, assembled by the shop.', '%s boards, assembled by the shop.', $boards, 'creative-skateboard-builder' ), $count )
-			/* translators: %s: a number of boards. */
-			: sprintf( _n( '%s board, not assembled. The parts ship as they are.', '%s boards, not assembled. The parts ship as they are.', $boards, 'creative-skateboard-builder' ), $count );
+			? sprintf( /* translators: %s: a number of boards. */ _n( '%s board, assembled by the shop.', '%s boards, assembled by the shop.', $boards, 'creative-skateboard-builder' ), $count )
+			: sprintf( /* translators: %s: a number of boards. */ _n( '%s board, not assembled. The parts ship as they are.', '%s boards, not assembled. The parts ship as they are.', $boards, 'creative-skateboard-builder' ), $count );
 	}
 
 	/**

@@ -87,7 +87,7 @@ final class SwapperTest extends TestCase {
 				self::wheel( 305, 900 ),
 			)
 		);
-		$swaps = ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
+		$swaps = ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
 		self::assertSame( SwapKind::Less, $swaps[0]->kind );
 		self::assertSame( 304, $swaps[0]->to[ SlotKey::WHEELS ]->part->id, 'the cheapest that fits and is in stock' );
 		self::assertSame( 300, $swaps[0]->was[ SlotKey::WHEELS ]->id );
@@ -96,6 +96,36 @@ final class SwapperTest extends TestCase {
 		self::assertSame( 304, $swaps[0]->after->build[ SlotKey::WHEELS ]->part->id, 'the build after the swap, for its price' );
 		self::assertSame( 149, $swaps[0]->after->build[ SlotKey::TRUCKS ]->part->id, 'the rest of the build kept' );
 		self::assertTrue( $swaps[0]->after->isValid() );
+	}
+
+	// The 1.6.0 audit's S1-2: the swapper priced a part undiscounted, so a part that costs the build the same once the
+	// discount is taken was offered for less, and the state route dropped it as no saving.
+	public function test_with_the_build_discount_a_part_that_costs_the_same_once_discounted_is_not_for_less(): void {
+		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( self::wheel( 311, 999 ) ) );
+		self::assertSame( array(), self::offered( ( new Swapper( FitEngine::standard(), 5000 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), '4.995 and 5.00 are both 5.00 at 50 % off' );
+		self::assertSame( array( 'less' => 311 ), self::offered( ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'with no discount it is less' );
+	}
+
+	// D-1450: 1.6.0's BuildSwaps builds a swapper with the engine alone, and in the update's request its code may run
+	// on this class (D-208). Built so, it prices with no discount: at 0.01 % off, 50.01 and 50.00 both cost 50.00; at
+	// 0.01 % on, two packs of two at 50.00 cost 100.02 and one of four at 100.00 costs 100.01.
+	public function test_built_with_the_engine_alone_as_1_6_0_builds_it_it_takes_no_discount(): void {
+		$swapper                = new Swapper( FitEngine::standard() );
+		[ $build, $candidates ] = self::build( self::wheel( 300, 5001 ), array( self::wheel( 311, 5000 ) ) );
+		self::assertSame( array( 'less' => 311 ), self::offered( $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'a cent less is less' );
+		[ $build, $candidates ] = self::build( self::pack( 300, 5000, 2 ), array( self::pack( 311, 10000, 4 ) ) );
+		self::assertSame( array(), self::offered( $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'the same total is not less' );
+	}
+
+	/**
+	 * A wheel sold in packs of the size given.
+	 *
+	 * @param int $id    The part's ID.
+	 * @param int $price The pack's price, in minor units.
+	 * @param int $size  How many wheels a pack holds.
+	 */
+	private static function pack( int $id, int $price, int $size ): Part {
+		return Parts::of( array( 'wheel_diameter' => '54', 'set_size' => $size ), $id, $price, '', true );
 	}
 
 	public function test_better_follows_price_where_the_slot_has_no_ranks(): void {
@@ -111,7 +141,7 @@ final class SwapperTest extends TestCase {
 				self::wheel( 310, 1000 ),
 			)
 		);
-		$swaps = ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
+		$swaps = ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
 		self::assertSame( array( 'better' => 308 ), self::offered( $swaps ), 'the next dearer part that fits; nothing for less' );
 	}
 
@@ -141,13 +171,13 @@ final class SwapperTest extends TestCase {
 			316 => 1,
 			317 => 3,
 		);
-		$swaps = ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, $ranks );
+		$swaps = ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, $ranks );
 		self::assertSame( array( 'better' => 312 ), self::offered( $swaps ), 'the next rank up, the cheaper of two, not the top rank or the price' );
 	}
 
 	public function test_any_ranked_part_is_better_than_an_unranked_pick(): void {
 		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( self::wheel( 318, 1500 ), self::wheel( 319, 900 ), self::wheel( 320, 1200 ) ) );
-		$swaps = ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array( 318 => 4, 319 => 1 ) );
+		$swaps = ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array( 318 => 4, 319 => 1 ) );
 		self::assertSame(
 			array( 'better' => 319 ),
 			self::offered( $swaps ),
@@ -157,27 +187,27 @@ final class SwapperTest extends TestCase {
 
 	public function test_a_pick_ranked_at_the_top_with_nothing_cheaper_is_offered_no_swap(): void {
 		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( self::wheel( 321, 1500 ), self::wheel( 322, 1000 ) ) );
-		self::assertSame( array(), ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array( 300 => 9, 321 => 4 ) ) );
+		self::assertSame( array(), ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array( 300 => 9, 321 => 4 ) ) );
 	}
 
 	public function test_a_part_the_shop_cannot_supply_in_the_quantity_the_build_takes_is_passed_over(): void {
 		$short                  = new Part( 323, '', Builds::wheel( '54' )->specs, 500, true, 0 );
 		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( $short ) );
-		self::assertSame( array(), ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) );
+		self::assertSame( array(), ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) );
 	}
 
 	public function test_wheels_that_come_with_bearings_swap_only_for_wheels_that_leave_no_slot_empty(): void {
 		$own                    = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 300, 1000 );
 		[ $build, $candidates ] = self::build( $own, array( self::wheel( 324, 500 ), Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 325, 800 ) ) );
-		$build                  = $build->without( SlotKey::BEARINGS );
-		$swaps                  = ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
+		$build                  = Builds::without( $build, SlotKey::BEARINGS );
+		$swaps                  = ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
 		self::assertSame( array( 'less' => 325 ), self::offered( $swaps ), 'wheels without bearings would leave the bearings slot empty' );
 	}
 
 	public function test_a_build_not_yet_whole_is_offered_swaps_that_add_no_problem_to_it(): void {
 		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( self::wheel( 326, 700 ) ) );
-		$build                  = $build->without( SlotKey::GRIP );
-		$swaps                  = ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
+		$build                  = Builds::without( $build, SlotKey::GRIP );
+		$swaps                  = ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
 		self::assertSame( array( 'less' => 326 ), self::offered( $swaps ), 'the empty grip slot was empty before' );
 		self::assertFalse( $swaps[0]->after->isValid() );
 	}
@@ -185,16 +215,16 @@ final class SwapperTest extends TestCase {
 	public function test_a_build_keeps_the_problems_it_had_and_takes_on_no_other(): void {
 		$sold                   = new Part( 500, '', Builds::bearings()->specs, 1000, false );
 		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( self::wheel( 339, 700 ) ) );
-		$build                  = $build->with( SlotKey::BEARINGS, $sold )->without( SlotKey::GRIP );
-		self::assertSame( array( 'less' => 339 ), self::offered( ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'sold-out bearings and no grip, before and after' );
+		$build                  = Builds::without( $build->with( SlotKey::BEARINGS, $sold ), SlotKey::GRIP );
+		self::assertSame( array( 'less' => 339 ), self::offered( ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'sold-out bearings and no grip, before and after' );
 	}
 
 	public function test_a_problem_is_new_where_its_kind_or_its_slot_is(): void {
 		$bundled = static fn( int $id, int $price ): Part => Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), $id, $price );
 		// No grip and no bearings, beside wheels that come with them: wheels without would leave a second slot empty.
 		[ $build, $candidates ] = self::build( $bundled( 300, 1000 ), array( self::wheel( 340, 500 ), $bundled( 341, 800 ) ) );
-		$build                  = $build->without( SlotKey::GRIP )->without( SlotKey::BEARINGS );
-		$swapper                = new Swapper( FitEngine::standard() );
+		$build                  = Builds::without( $build, SlotKey::GRIP, SlotKey::BEARINGS );
+		$swapper                = new Swapper( FitEngine::standard(), 0 );
 		self::assertSame( array( 'less' => 341 ), self::offered( $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'an empty slot is new in another slot' );
 		// Sold-out wheels: wheels the shop holds too few of are short, a problem of another kind in the same slot.
 		$short                  = new Part( 342, '', Builds::wheel( '54' )->specs, 500, true, 0 );
@@ -205,7 +235,7 @@ final class SwapperTest extends TestCase {
 	public function test_a_part_with_no_set_size_is_never_swapped_in_and_a_pick_with_none_is_offered_nothing(): void {
 		$loose                  = Parts::of( array( 'wheel_diameter' => '54' ), 327, 100 );
 		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( $loose ) );
-		$swapper                = new Swapper( FitEngine::standard() );
+		$swapper                = new Swapper( FitEngine::standard(), 0 );
 		self::assertSame( array(), $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ), 'a part with no set size has no price in a build' );
 		[ $build, $candidates ] = self::build( $loose, array( self::wheel( 328, 50 ) ) );
 		self::assertSame( array(), $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) );
@@ -214,7 +244,7 @@ final class SwapperTest extends TestCase {
 	public function test_the_deck_an_empty_slot_and_a_slot_the_kit_lacks_are_offered_nothing(): void {
 		[ $build, $candidates ]        = self::build( self::wheel( 300, 1000 ), array() );
 		$candidates[ SlotKey::DECK ][] = Builds::deck( '8.5', 101 );
-		$swapper                       = new Swapper( FitEngine::standard() );
+		$swapper                       = new Swapper( FitEngine::standard(), 0 );
 		$cheap                         = new Part( 102, '', Builds::deck()->specs, 1, true );
 		$candidates[ SlotKey::DECK ][] = $cheap;
 		self::assertSame( array(), $swapper->slot( KitDocuments::kit(), $build, SlotKey::DECK, $candidates, array() ), 'the deck is the shopper\'s look' );
@@ -225,7 +255,7 @@ final class SwapperTest extends TestCase {
 
 	public function test_a_slot_with_no_candidates_is_offered_nothing(): void {
 		$build = Builds::complete( array( SlotKey::WHEELS => self::wheel( 300, 1000 ) ) );
-		self::assertSame( array(), ( new Swapper( FitEngine::standard() ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, array(), array() ) );
+		self::assertSame( array(), ( new Swapper( FitEngine::standard(), 0 ) )->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, array(), array() ) );
 	}
 
 	public function test_the_same_board_for_less_swaps_every_slot_but_the_deck_and_fits_as_a_whole(): void {
@@ -234,7 +264,7 @@ final class SwapperTest extends TestCase {
 		$candidates[ SlotKey::BEARINGS ][] = Builds::bearings( '8', 501 );
 		$candidates[ SlotKey::BEARINGS ][] = new Part( 502, '', Builds::bearings()->specs, 400, true );
 		$candidates[ SlotKey::BEARINGS ][] = new Part( 503, '', Builds::bearings( '7' )->specs, 100, true );
-		$swap                              = ( new Swapper( FitEngine::standard() ) )->board( KitDocuments::kit(), $build, $candidates );
+		$swap                              = ( new Swapper( FitEngine::standard(), 0 ) )->board( KitDocuments::kit(), $build, $candidates );
 		self::assertNotNull( $swap );
 		self::assertSame( SwapKind::Board, $swap->kind );
 		self::assertSame(
@@ -273,7 +303,7 @@ final class SwapperTest extends TestCase {
 		}
 		$candidates[ SlotKey::RISERS ][]   = $riser( 401, '0.25', 500 );
 		$candidates[ SlotKey::HARDWARE ][] = $bolts( 602, '1', 300 );
-		$swapper                           = new Swapper( FitEngine::standard() );
+		$swapper                           = new Swapper( FitEngine::standard(), 0 );
 		$swap                              = $swapper->board( KitDocuments::kit(), $build, $candidates );
 		self::assertSame(
 			array( SlotKey::RISERS => 401 ),
@@ -286,15 +316,15 @@ final class SwapperTest extends TestCase {
 	public function test_a_board_with_nothing_for_less_is_offered_no_board(): void {
 		[ $build, $candidates ]        = self::build( self::wheel( 300, 1000 ), array( self::wheel( 336, 1100 ) ) );
 		$candidates[ SlotKey::DECK ][] = new Part( 104, '', Builds::deck()->specs, 1, true );
-		self::assertNull( ( new Swapper( FitEngine::standard() ) )->board( KitDocuments::kit(), $build, $candidates ), 'a cheaper deck is no swap' );
+		self::assertNull( ( new Swapper( FitEngine::standard(), 0 ) )->board( KitDocuments::kit(), $build, $candidates ), 'a cheaper deck is no swap' );
 	}
 
 	public function test_a_board_passes_over_a_pick_with_no_set_size_and_a_slot_with_none(): void {
 		$loose                  = Parts::of( array( 'wheel_diameter' => '54' ), 337, 1000 );
 		[ $build, $candidates ] = self::build( $loose, array( self::wheel( 338, 100 ) ) );
-		$build                  = $build->without( SlotKey::GRIP );
+		$build                  = Builds::without( $build, SlotKey::GRIP );
 		$candidates[ SlotKey::HARDWARE ][] = new Part( 601, '', Builds::bolts()->specs, 1, true );
-		$swap                   = ( new Swapper( FitEngine::standard() ) )->board( KitDocuments::kit(), $build, $candidates );
+		$swap                   = ( new Swapper( FitEngine::standard(), 0 ) )->board( KitDocuments::kit(), $build, $candidates );
 		self::assertSame( array( SlotKey::HARDWARE ), array_keys( $swap->to ?? array() ), 'the loose wheels have no price; the grip has no pick' );
 	}
 }

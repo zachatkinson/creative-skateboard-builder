@@ -1,6 +1,6 @@
 {
 	"name": "creative-skateboard-builder",
-	"version": "1.6.0",
+	"version": "1.7.0",
 	"private": true,
 	"description": "Complete skateboards built from the parts a WooCommerce shop stocks.",
 	"author": "Zach Atkinson",
@@ -24,17 +24,19 @@
 		"format": "prettier --write --no-error-on-unmatched-pattern assets/src tests/js tests/e2e tools/*.mjs tools/*.cjs playwright.config.ts vitest.config.mts stryker.config.mjs eslint.config.js .prettierrc.js lighthouserc.cjs",
 		"types": "node tools/types.mjs",
 		"typecheck": "tsc --noEmit",
-		"test:js": "vitest run --passWithNoTests",
+		"test:js": "vitest run",
 		"test:e2e": "playwright test",
 		"plugin-check": "bash tools/plugin-check.sh",
 		"zip-lifecycle": "bash tools/zip-lifecycle.sh",
 		"upgrade": "bash tools/upgrade.sh",
 		"upgrade:all": "bash tools/upgrade-all.sh",
 		"mutate:js": "bash tools/mutate-js.sh",
+		"browser-map": "node tools/browser-map.mjs --check",
 		"budget": "node tools/budget.mjs",
 		"lhci": "bash tools/lhci.sh",
-		"check": "npm run lint:js && npm run lint:css && npm run lint:md && npm run format:check && npm run typecheck && npm run private-apis && npm run duplication && npm run test:js",
+		"check": "npm run lint:js && npm run lint:css && npm run lint:md && npm run format:check && npm run typecheck && npm run private-apis && npm run size && npm run duplication && npm run browser-map && npm run test:js",
 		"private-apis": "node tools/private-apis.mjs",
+		"size": "node tools/gate-size-ts.mjs",
 		"duplication": "node tools/duplication.mjs"
 	},
 	"devDependencies": {
@@ -47,6 +49,7 @@
 		"@types/three": "0.187.0",
 		"@wordpress/env": "^12.2.0",
 		"@wordpress/scripts": "^37.2.0",
+		"eslint-plugin-sonarjs": "^4.2.3",
 		"jscpd": "^5.4.3",
 		"jsdom": "^31.0.1",
 		"json-schema-to-typescript": "^16.0.0",
@@ -77,7 +80,9 @@
 		"serialize-javascript": "^7.1.4",
 		"smol-toml": "^1.9.1",
 		"source-map-loader": "^5.0.0",
-		"re2js": "2.8.7"
+		"re2js": "2.8.7",
+		"ws@>=7.0.0 <7.5.14": "^7.5.14",
+		"ws@>=8.0.0 <8.23.0": "^8.23.0"
 	},
 	"dependencies": {
 		"@wordpress/dataviews": "22.0.0",

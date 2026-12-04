@@ -11,7 +11,7 @@
  * it. Every word comes from the page.
  */
 import { Button, Modal } from '@wordpress/components';
-import { DataForm } from '@wordpress/dataviews';
+import { DataForm, type Field, type Form } from '@wordpress/dataviews';
 import {
 	createElement,
 	createRoot,
@@ -19,8 +19,15 @@ import {
 	useState,
 	type FormEvent,
 } from '@wordpress/element';
-import { dataOf, fieldsOf, formOf, type Data } from './form/describe';
-import { describe } from './form/mount';
+import {
+	dataOf,
+	fieldsOf,
+	formOf,
+	type Data,
+	type Description,
+} from './form/describe';
+import { buttons } from './form/buttons';
+import { describe } from './form/printed';
 
 /** What the modal is drawn from: the server's form and its words. */
 export type Adding = {
@@ -107,23 +114,67 @@ export function add(
 	send( adding.form, adding.submit );
 }
 
+/** What the modal is drawn with. */
+type Modalled = {
+	adding: Adding;
+	fields: Field< Data >[];
+	form: Form;
+	data: Data;
+	setData: ( data: Data ) => void;
+	close: () => void;
+};
+
 /**
- * Stands the header's button and the modal in front of the link and the form, and hides the form.
+ * The modal: DataForm for the maker's name, in a small form of its own whose sending sends the server's.
  *
- * @param page The page.
- * @return What gives the page back as it was.
+ * @param props What it is drawn with.
  */
-export function mountAdding( page: Document = document ): () => void {
-	const found = addingOf( page );
-	if ( null === found ) {
-		return () => {};
-	}
-	const adding: Adding = found;
-	const description = describe( adding.kit );
+function modal( props: Modalled ) {
+	const { adding, fields, form, data, setData, close } = props;
+	return createElement(
+		Modal,
+		{
+			title: adding.title,
+			size: 'small',
+			focusOnMount: 'firstContentElement',
+			onRequestClose: close,
+		},
+		createElement(
+			'form',
+			{
+				// The kit's own class, so its rules for DataForm hold in the modal as in a form on the page.
+				className: 'cbuild-header__modal cbuild-form__app',
+				onSubmit: ( event: FormEvent< HTMLFormElement > ) => {
+					event.preventDefault();
+					add( adding, data );
+				},
+			},
+			createElement( DataForm< Data >, {
+				data,
+				fields: fields as never,
+				form,
+				onChange: ( edits: Partial< Data > ) =>
+					setData( { ...data, ...edits } as Data ),
+			} ),
+			// Cancel holds focus in the name as it is pressed, so the empty name's message doesn't move it away.
+			buttons(
+				{ words: adding.cancel, onClick: close, holdsFocus: true },
+				{ words: adding.submit.value }
+			)
+		)
+	);
+}
+
+/**
+ * The header's Add chart button, and the modal it opens, which keeps what was typed while it is shut.
+ *
+ * @param adding      What the modal is drawn from.
+ * @param description The maker's name, as the server described it.
+ */
+function adder( adding: Adding, description: Description ) {
 	const fields = fieldsOf( description );
 	const form = formOf( description );
-
-	function Add() {
+	return function Add() {
 		const [ open, setOpen ] = useState( false );
 		const [ data, setData ] = useState< Data >( () =>
 			dataOf( description )
@@ -137,65 +188,29 @@ export function mountAdding( page: Document = document ): () => void {
 				{
 					variant: 'primary',
 					className: 'cbuild-header__action',
+					// An empty table's offer to add one presses it (table-view.ts, D-1826).
+					'data-cbuild-for': adding.link.getAttribute( 'href' ),
 					onClick: () => setOpen( true ),
 				},
 				String( adding.link.textContent ).trim()
 			),
-			open &&
-				createElement(
-					Modal,
-					{
-						title: adding.title,
-						size: 'small',
-						focusOnMount: 'firstContentElement',
-						onRequestClose: close,
-					},
-					createElement(
-						'form',
-						{
-							// The kit's own class, so its rules for DataForm hold in the modal as in a form on the page.
-							className: 'cbuild-header__modal cbuild-form__app',
-							onSubmit: (
-								event: FormEvent< HTMLFormElement >
-							) => {
-								event.preventDefault();
-								add( adding, data );
-							},
-						},
-						createElement( DataForm< Data >, {
-							data,
-							fields: fields as never,
-							form,
-							onChange: ( edits: Partial< Data > ) =>
-								setData( { ...data, ...edits } as Data ),
-						} ),
-						createElement(
-							'div',
-							{ className: 'cbuild-form__list-buttons' },
-							createElement(
-								Button,
-								{
-									variant: 'tertiary',
-									onClick: close,
-									// A press keeps focus in the name, so an empty name is not checked as it loses
-									// it: the check's message would push Cancel down from under the pointer, and the
-									// press would miss it (Firefox on a phone, WordPress 7.0).
-									onMouseDown: ( event: MouseEvent ) =>
-										event.preventDefault(),
-								},
-								adding.cancel
-							),
-							createElement(
-								Button,
-								{ variant: 'primary', type: 'submit' },
-								adding.submit.value
-							)
-						)
-					)
-				)
+			open && modal( { adding, fields, form, data, setData, close } )
 		);
-	}
+	};
+}
 
+/**
+ * Stands the header's button and the modal in front of the link and the form, and hides the form.
+ *
+ * @param page The page.
+ * @return What gives the page back as it was.
+ */
+export function mountAdding( page: Document = document ): () => void {
+	const adding = addingOf( page );
+	if ( null === adding ) {
+		return () => {};
+	}
+	const Add = adder( adding, describe( adding.kit ) );
 	const box = page.createElement( 'span' );
 	box.className = 'cbuild-header__add';
 	adding.link.replaceWith( box );

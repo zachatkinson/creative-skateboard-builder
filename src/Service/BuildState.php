@@ -27,8 +27,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\Quote;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -55,8 +57,10 @@ final class BuildState {
 	 * @param Kits         $kits     The shop's kits and each slot's parts.
 	 * @param ShopSettings $settings The shop's settings, for the build discount.
 	 * @param Logger       $logger   Where a kit that does not read, and a build that cannot be priced, are written.
+	 * @param Money        $money    The shop's currency, for its decimals (C-64, from 1.7.0).
+	 * @param ShopFit      $fit      The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
 	 */
-	public function __construct( private Kits $kits, private ShopSettings $settings, private Logger $logger ) {}
+	public function __construct( private Kits $kits, private ShopSettings $settings, private Logger $logger, private Money $money, private ShopFit $fit = new ShopFit() ) {}
 
 	/**
 	 * The state of a build of a kit, or null when the shop has no such kit.
@@ -82,24 +86,64 @@ final class BuildState {
 			$this->logger->hourly( 'kit_unread_' . $id, Logger::WARNING, 'A kit\'s settings do not read, so the builder cannot open it. Save its Build tab; the Catalogue check lists it.', array( 'kit' => $id ) );
 			return null;
 		}
-		$engine     = FitEngine::standard();
-		$clearance  = new RiserClearance( $engine );
+		$engine                 = $this->fit->engine;
+		[ $candidates, $parts ] = $this->candidates( $id, $kit );
+		$refused                = array();
+		$picked                 = self::found( $picks, $parts, $refused );
+		$walked                 = self::walk( $engine, $kit, $picked, $candidates, $step, $left );
+		[ $validation, $quote, $estimate, $presets, $discount ] = $this->priced( $engine, $id, $kit, $walked, $parts, $assembly );
+		$keys = $kit->slots->keys();
+		return new State(
+			$id,
+			$kit,
+			$walked['steps'],
+			null !== $step && ( State::REVIEW === $step || null !== $kit->slots->get( $step ) ) ? $step : ( $walked['first'] ?? $keys[ count( $keys ) - 1 ] ),
+			$refused,
+			$validation,
+			null === $previous ? null : self::changes( $engine, $kit, $picked, self::found( $previous, $parts ), $candidates ),
+			$quote,
+			$discount,
+			$presets,
+			$estimate
+		);
+	}
+
+	/**
+	 * Each slot's parts, from what is kept of each part: reading them from the shop loads every product (D-116).
+	 *
+	 * @param int $id  The kit product's ID.
+	 * @param Kit $kit The kit.
+	 * @return array{array<string, list<Part>>, array<string, array<int, Part>>} The parts as listed, and by ID.
+	 */
+	private function candidates( int $id, Kit $kit ): array {
 		$candidates = array();
 		$parts      = array();
 		foreach ( $kit->slots->all() as $slot ) {
-			// From what is kept of each part: reading them from the shop loads every product (D-116).
 			$candidates[ $slot->key ] = $this->kits->offered( $id, $slot );
 			$parts[ $slot->key ]      = array();
 			foreach ( $candidates[ $slot->key ] as $part ) {
 				$parts[ $slot->key ][ $part->id ] = $part;
 			}
 		}
-		$refused = array();
-		$picked  = self::found( $picks, $parts, $refused );
+		return array( $candidates, $parts );
+	}
 
-		// Two builds go through the steps (D-213). The one counted holds the picks alone: each slot's parts are held
-		// against it, and it is what is validated and priced. The one estimated adds each slot's recommendation, made
-		// against the picks and the recommendations before it, so the board they make together fits.
+	/**
+	 * The steps, walked in the kit's order. Two builds go through them (D-213). The one counted holds the picks
+	 * alone: each slot's parts are held against it, and it is what is validated and priced. The one estimated adds
+	 * each slot's recommendation, made against the picks and the recommendations before it, so the board they make
+	 * together fits.
+	 *
+	 * @param FitEngine                 $engine     The fit engine.
+	 * @param Kit                       $kit        The kit.
+	 * @param Picks                     $picked     The picks found among the slots' parts.
+	 * @param array<string, list<Part>> $candidates Each slot's parts.
+	 * @param string|null               $step       The step asked for.
+	 * @param list<string>              $left       The optional slots the shopper left empty.
+	 * @return array{steps: list<StateStep>, counted: Picks, estimated: Picks, recommends: bool, started: bool, first: string|null}
+	 */
+	private static function walk( FitEngine $engine, Kit $kit, Picks $picked, array $candidates, ?string $step, array $left ): array {
+		$clearance   = new RiserClearance( $engine );
 		$recommender = new Recommender( $engine );
 		$counted     = Picks::none();
 		$estimated   = Picks::none();
@@ -111,38 +155,81 @@ final class BuildState {
 			$options = self::cleared( $clearance, $kit, $counted, $engine->options( $kit, $slot->key, $counted, $candidates[ $slot->key ] ), $candidates );
 			$part    = $picked->part( $slot->key );
 			// A picked slot names a lead only on the step shown, the one whose cards are listed (D-340).
-			$starts      = $started && ( $slot->required || ! in_array( $slot->key, $left, true ) ) && ( null === $part || $slot->key === $step );
-			$leads       = null;
-			$recommended = null;
-			if ( $starts ) {
-				// Held against the recommendations before it only where there are any: otherwise the options are the same.
-				$against = $recommends ? self::cleared( $clearance, $kit, $estimated, $engine->options( $kit, $slot->key, $estimated, $candidates[ $slot->key ] ), $candidates ) : $options;
-				$leads   = $recommender->among( $kit, $slot->key, $estimated, $against );
-				// A part that fits the board the estimate counts fits the picks alone: it is the card the step offers.
-				$leads = null === $leads ? null : ( $options->offer( $leads->part->id ) ?? $leads );
-				// Made with a pick too, for the order of the step's cards alone, so a pick never moves them (D-340).
-				$recommended = null === $part ? $leads : null;
-			}
-			$steps[] = new StateStep( $slot, $options, null === $part ? null : self::option( $options, $part->id ), $recommended, $leads );
-			if ( null !== $part ) {
-				$counted   = $counted->with( $slot->key, $part );
-				$estimated = $estimated->with( $slot->key, $part );
-			} elseif ( null !== $recommended ) {
-				$estimated  = $estimated->with( $slot->key, $recommended->part );
-				$recommends = true;
-			}
+			$starts = $started && ( $slot->required || ! in_array( $slot->key, $left, true ) ) && ( null === $part || $slot->key === $step );
+			$leads  = $starts ? self::leads( $engine, $clearance, $recommender, $kit, $slot->key, $estimated, $recommends, $options, $candidates ) : null;
+			// Made with a pick too, for the order of the step's cards alone, so a pick never moves them (D-340).
+			$recommended                          = null === $part ? $leads : null;
+			$steps[]                              = new StateStep( $slot, $options, null === $part ? null : self::option( $options, $part->id ), $recommended, $leads );
+			[ $counted, $estimated, $recommends ] = self::held( $slot->key, $part, $recommended, $counted, $estimated, $recommends );
 			if ( null === $part ) {
 				$first ??= $slot->key;
 			}
 			// A later slot recommends a part once every slot the kit requires before it has one, picked or recommended.
 			$started = $started && ( null !== $part || null !== $recommended || ! $slot->required );
 		}
+		return compact( 'steps', 'counted', 'estimated', 'recommends', 'started', 'first' );
+	}
 
+	/**
+	 * The builds after a step: its pick counted and estimated, or its recommendation estimated alone.
+	 *
+	 * @param string      $slot        The slot's key.
+	 * @param Part|null   $part        Its pick.
+	 * @param Option|null $recommended Its recommendation, where it has no pick.
+	 * @param Picks       $counted     The picks before it.
+	 * @param Picks       $estimated   The picks and recommendations before it.
+	 * @param bool        $recommends  Whether a step before it recommended a part.
+	 * @return array{Picks, Picks, bool}
+	 */
+	private static function held( string $slot, ?Part $part, ?Option $recommended, Picks $counted, Picks $estimated, bool $recommends ): array {
+		if ( null !== $part ) {
+			return array( $counted->with( $slot, $part ), $estimated->with( $slot, $part ), $recommends );
+		}
+		return null === $recommended ? array( $counted, $estimated, $recommends ) : array( $counted, $estimated->with( $slot, $recommended->part ), true );
+	}
+
+	/**
+	 * The part a step leads with: the recommendation among its options, held against the recommendations before it
+	 * where there are any, and the step's own card for that part where it offers one.
+	 *
+	 * @param FitEngine                 $engine      The fit engine.
+	 * @param RiserClearance            $clearance   Clears the risers the build needs.
+	 * @param Recommender               $recommender Recommends a part.
+	 * @param Kit                       $kit         The kit.
+	 * @param string                    $slot        The slot's key.
+	 * @param Picks                     $estimated   The picks and the recommendations before it.
+	 * @param bool                      $recommends  Whether a step before it recommended a part: where none did, the
+	 *                                               options against the estimate are the step's own.
+	 * @param SlotOptions               $options     The step's options, held against the picks alone.
+	 * @param array<string, list<Part>> $candidates  Each slot's parts.
+	 */
+	private static function leads( FitEngine $engine, RiserClearance $clearance, Recommender $recommender, Kit $kit, string $slot, Picks $estimated, bool $recommends, SlotOptions $options, array $candidates ): ?Option {
+		$against = $recommends ? self::cleared( $clearance, $kit, $estimated, $engine->options( $kit, $slot, $estimated, $candidates[ $slot ] ), $candidates ) : $options;
+		$leads   = $recommender->among( $kit, $slot, $estimated, $against );
+		// A part that fits the board the estimate counts fits the picks alone: it is the card the step offers.
+		return null === $leads ? null : ( $options->offer( $leads->part->id ) ?? $leads );
+	}
+
+	/**
+	 * The build validated and priced, its estimate, and each preset as the build it starts.
+	 *
+	 * @param FitEngine                                                                                                            $engine   The fit engine.
+	 * @param int                                                                                                                  $id       The kit product's ID.
+	 * @param Kit                                                                                                                  $kit      The kit.
+	 * @param array{steps: list<StateStep>, counted: Picks, estimated: Picks, recommends: bool, started: bool, first: string|null} $walked The steps walked.
+	 * @param array<string, array<int, Part>>                                                                                      $parts    Each slot's parts, by ID.
+	 * @param bool|null                                                                                                            $assembly Whether the link asks for assembly.
+	 * @return array{Validation, Quote, Quote|null, list<PresetState>, int} With the discount it was priced with.
+	 *
+	 * @throws InvalidMoney When the build cannot be priced in the shop's currency settings.
+	 */
+	private function priced( FitEngine $engine, int $id, Kit $kit, array $walked, array $parts, ?bool $assembly ): array {
+		[ 'counted' => $counted, 'estimated' => $estimated, 'recommends' => $recommends, 'started' => $started ] = $walked;
 		$validator  = new BuildValidator( $engine );
 		$ids        = array_map( 'array_keys', $parts );
 		$validation = $validator->validate( $kit, $counted, $ids );
 		$discount   = $this->settings->terms()->discount;
-		$decimals   = $this->kits->decimals();
+		$decimals   = ShopDecimals::of( $this->money );
 		$pricer     = new Pricer();
 		$presets    = array();
 		try {
@@ -166,20 +253,7 @@ final class BuildState {
 			$this->logger->hourly( 'no_price_' . $id, Logger::ERROR, 'A build could not be priced in the shop\'s currency settings.', array( 'kit' => $id ) );
 			throw $unpriced;
 		}
-		$keys = $kit->slots->keys();
-		return new State(
-			$id,
-			$kit,
-			$steps,
-			null !== $step && ( State::REVIEW === $step || null !== $kit->slots->get( $step ) ) ? $step : ( $first ?? $keys[ count( $keys ) - 1 ] ),
-			$refused,
-			$validation,
-			null === $previous ? null : self::changes( $engine, $kit, $picked, self::found( $previous, $parts ), $candidates ),
-			$quote,
-			$discount,
-			$presets,
-			$estimate
-		);
+		return array( $validation, $quote, $estimate, $presets, $discount );
 	}
 
 	/**
@@ -236,11 +310,8 @@ final class BuildState {
 		if ( null === $kit ) {
 			return null;
 		}
-		$candidates = array();
-		foreach ( $kit->slots->all() as $slot ) {
-			$candidates[ $slot->key ] = $this->kits->offered( $id, $slot );
-		}
-		return SavedCheck::of( $kit, FitEngine::standard(), $picks, $candidates, array() );
+		[ $offered ] = $this->candidates( $id, $kit );
+		return SavedCheck::of( $kit, $this->fit->engine, $picks, $offered, array() );
 	}
 
 	/**

@@ -34,7 +34,7 @@ final readonly class Fields {
 	/**
 	 * The only version of each document so far.
 	 */
-	public const VERSION = 1;
+	public const int VERSION = 1;
 
 	/**
 	 * The most ids one list may hold, as the schemas say.
@@ -258,7 +258,7 @@ final readonly class Fields {
 	 * @param string $value The string.
 	 */
 	public static function isKey( string $value ): bool {
-		return 1 === preg_match( '/\A[a-z][a-z0-9_]{0,31}\z/', $value );
+		return KeyPattern::is( $value );
 	}
 
 	/**

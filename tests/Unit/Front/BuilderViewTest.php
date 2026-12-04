@@ -14,13 +14,21 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProblemText;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShowMore;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
+use CreativeBranding\SkateboardBuilder\Front\BuildStart;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -82,7 +90,7 @@ final class BuilderViewTest extends TestCase {
 	 */
 	private function view( array $answer, string $step, ?BuildLink $link = null ): array {
 		$link ??= new BuildLink( array(), null, $step );
-		$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, $step );
+		$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $step );
 		self::assertNotNull( $state );
 		return ( new BuilderView() )->of( $state->at( $step ), $answer + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), null );
 	}
@@ -126,7 +134,7 @@ final class BuilderViewTest extends TestCase {
 		self::assertSame( $none, $this->view( array(), SlotKey::TRUCKS )['bar']['back']['ahead'], 'a step with its own Back' );
 		self::assertSame( $none, $this->view( array(), State::REVIEW )['bar']['back']['ahead'], 'the review' );
 		// The review's Back is the last step's, whatever step the view names and whether or not it shows its own.
-		$back = ( new \ReflectionMethod( BuilderView::class, 'back' ) )->invoke(
+		$back = ( new \ReflectionMethod( BarView::class, 'back' ) )->invoke(
 			null,
 			true,
 			array(
@@ -252,6 +260,7 @@ final class BuilderViewTest extends TestCase {
 		self::assertTrue( $view['changes']['hasItems'] );
 		self::assertFalse( $view['changes']['hasPrices'], 'a change made now has no new prices' );
 		self::assertFalse( $view['changes']['hasTotals'] );
+		self::assertSame( array( 'This change affects parts you chose', 'Kept', 'No longer fits' ), array( $view['changes']['heading'], $view['changes']['keptHead'], $view['changes']['goneHead'] ), 'a change made now says what it kept and what no longer fits' );
 	}
 
 	/**
@@ -292,8 +301,8 @@ final class BuilderViewTest extends TestCase {
 		self::assertFalse( $tiles[0]['hasTotal'], 'empty wheels leave the total short' );
 		self::assertSame(
 			array(
-				array( 'text' => 'Truck set: Indy is sold out.' ),
-				array( 'text' => 'Grip: the shop has fewer of Mob than a build takes.' ),
+				array( 'text' => 'Truck set: Indy is sold out. Choose another part.' ),
+				array( 'text' => 'Grip: the shop has fewer of Mob than a build takes. Choose another part.' ),
 			),
 			$tiles[1]['notes'],
 			'a list, as the template iterates it and the store reads it from JSON, not a map by slot'
@@ -305,7 +314,7 @@ final class BuilderViewTest extends TestCase {
 	// photo (D-282). That picture is marked drawn, as the card's is, so a plugin that flags the layer image alone finds
 	// it; a photo is not, and a part's classes are merged either way (D-309).
 	public function test_a_guide_tile_showing_a_decks_layer_image_is_marked_drawn_and_a_photo_is_not(): void {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, array(), null, SlotKey::DECK );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, SlotKey::DECK );
 		self::assertNotNull( $state );
 		$image = array(
 			'src'    => 'https://shop.test/deck.png',
@@ -323,7 +332,7 @@ final class BuilderViewTest extends TestCase {
 		);
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part ): array => 31 === $part ? array( 'is-flagged' ) : $classes;
 		try {
-			$guide = BuilderView::guide(
+			$guide = GuideView::guide(
 				$state,
 				array(),
 				new BuildLink(),
@@ -495,10 +504,16 @@ final class BuilderViewTest extends TestCase {
 					'label' => 'Brand',
 					'chips' => array( $chip( 'bones' ), $chip( 'ricta' ) ),
 				),
+				array(
+					'name'  => 'shape',
+					'label' => 'Shape',
+					'chips' => array( $chip( 'conical' ) ),
+				),
 			),
 		);
-		$inputs = $this->step( array( 'shelf' => $shelf ), SlotKey::WHEELS )['shelf']['chips']['groups'][0]['inputs'];
-		self::assertSame( array( 'cbuild-chip-wheels-brand-0', 'cbuild-chip-wheels-brand-1' ), array_column( $inputs, 'id' ) );
+		$groups = $this->step( array( 'shelf' => $shelf ), SlotKey::WHEELS )['shelf']['chips']['groups'];
+		self::assertSame( array( 'cbuild-chip-wheels-brand-0', 'cbuild-chip-wheels-brand-1' ), array_column( $groups[0]['inputs'], 'id' ) );
+		self::assertSame( array( 'cbuild-chip-wheels-shape-0' ), array_column( $groups[1]['inputs'], 'id' ), 'each group keeps its own chips' );
 	}
 
 	/**
@@ -718,14 +733,14 @@ final class BuilderViewTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function reopened( array $changes ): array {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, array(), null, State::REVIEW );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
 		$view = array(
 			'isStep'    => true,
 			'isReview'  => true,
 			'isChanges' => false,
 		);
-		return ( new BuilderView() )->reopened(
+		return ChangesView::reopened(
 			$view,
 			array(
 				'changes' => $changes,
@@ -740,7 +755,73 @@ final class BuilderViewTest extends TestCase {
 		);
 	}
 
-	// Spec: A saved build that has changed (D-254). Each changed part is named with why, one with no name as a part.
+	/**
+	 * The 1.6.0 audit's S11-10: a part with no name is said by a sentence of its own for each reason, not by "a part"
+	 * put in the named sentence's slot, which a language with gender and agreement cannot word.
+	 */
+	public function test_a_changed_part_with_no_name_is_said_by_a_sentence_of_its_own(): void {
+		$change = static fn( string $reason ): array => array(
+			'slot'    => 'wheels',
+			'label'   => 'Wheels',
+			'was'     => 1,
+			'name'    => '',
+			'reason'  => $reason,
+			'closest' => null,
+		);
+		$words  = ChangedWords::of(
+			array(
+				'changes' => array( $change( 'gone' ), $change( 'sold_out' ), $change( 'blocked' ) ),
+				'prices'  => array(),
+				'then'    => null,
+				'now'     => '$100.00',
+			)
+		);
+		self::assertSame(
+			array( 'Wheels: the part chosen is no longer in the shop.', 'Wheels: the part chosen is sold out.', 'Wheels: the part chosen no longer fits.' ),
+			array_column( $words['changes'], 'text' )
+		);
+	}
+
+	// A named part says why it changed in a sentence for each reason, as one with no name does.
+	public function test_a_changed_part_with_a_name_says_why_for_each_reason(): void {
+		$change = static fn( string $reason ): array => array(
+			'slot'    => 'wheels',
+			'label'   => 'Wheels',
+			'was'     => 1,
+			'name'    => 'Bones',
+			'reason'  => $reason,
+			'closest' => null,
+		);
+		$words  = ChangedWords::of(
+			array(
+				'changes' => array( $change( 'gone' ), $change( 'sold_out' ), $change( 'blocked' ) ),
+				'prices'  => array(),
+				'then'    => null,
+				'now'     => '$100.00',
+			)
+		);
+		self::assertSame(
+			array( 'Wheels: Bones is no longer in the shop.', 'Wheels: Bones is sold out.', 'Wheels: Bones no longer fits.' ),
+			array_column( $words['changes'], 'text' )
+		);
+	}
+
+	// "0 of 0 parts shown" is not said: the step says why it lists nothing (#124). One part is counted as it is.
+	public function test_show_more_counts_what_is_shown_only_where_something_matches(): void {
+		self::assertSame( '', ShowMore::more( array( 'matching' => 0 ), 0 )['count'] );
+		self::assertSame( '1 of 1 part shown', ShowMore::more( array( 'matching' => 1 ), 1 )['count'] );
+		self::assertSame( array( false, '', '' ), array_values( array_intersect_key( ShowMore::none(), array_flip( array( 'shown', 'value', 'text' ) ) ) ) );
+	}
+
+	// Each of a part's messages is a reason of its own, in order.
+	public function test_a_parts_reasons_are_each_of_its_messages(): void {
+		self::assertSame(
+			array( array( 'text' => 'Too wide.' ), array( 'text' => 'Sold out.' ) ),
+			ProblemText::reasons( array( array( 'text' => 'Too wide.' ), array( 'text' => 'Sold out.' ) ) )
+		);
+	}
+
+	// Spec: A saved build that has changed (D-254). Each changed part is named with why, one with no name in a sentence of its own.
 	public function test_a_reopened_build_says_why_each_part_changed_and_its_total_now(): void {
 		$change = static fn( string $slot, string $name, string $reason, ?array $closest ): array => array(
 			'slot'    => $slot,
@@ -764,9 +845,10 @@ final class BuilderViewTest extends TestCase {
 				),
 			)
 		);
-		self::assertSame( array( 'Wheels: a part is no longer in the shop.', 'Trucks: Indy no longer fits.' ), array_column( $view['changes']['items'], 'text' ) );
+		self::assertSame( array( 'Wheels: the part chosen is no longer in the shop.', 'Trucks: Indy no longer fits.' ), array_column( $view['changes']['items'], 'text' ) );
 		self::assertSame( array( false, true, false, true ), array( $view['changes']['hasKept'], $view['changes']['hasItems'], $view['changes']['hasPrices'], $view['changes']['hasTotals'] ) );
 		self::assertSame( 'Total now: $100.00', $view['changes']['totals'] );
+		self::assertSame( array( 'Your build has changed', '', 'Changed since you saved it' ), array( $view['changes']['heading'], $view['changes']['keptHead'], $view['changes']['goneHead'] ), 'a saved build reopened keeps nothing by a pick' );
 		self::assertSame( array( false, false, true ), array( $view['isStep'], $view['isReview'], $view['isChanges'] ) );
 
 		self::assertFalse( $this->reopened( array() )['changes']['hasItems'], 'a build changed only in price has no items' );
@@ -792,9 +874,9 @@ final class BuilderViewTest extends TestCase {
 			$kit              = Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() + array( 'stickers' => array() ) );
 		}
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, $link->step );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $link->step );
 		self::assertNotNull( $state );
-		return BuilderView::guide( $state, array( 'currency' => array( 'symbol' => '$' ) ), $link, self::BASE, $recommended );
+		return GuideView::guide( $state, array( 'currency' => array( 'symbol' => '$' ) ), $link, self::BASE, $recommended );
 	}
 
 	/**
@@ -904,9 +986,9 @@ final class BuilderViewTest extends TestCase {
 	// #134: the builder is at its start on the kit's first step with nothing picked and no ready build.
 	public function test_the_builder_is_at_its_start_on_the_first_step_with_nothing_picked_and_no_ready_build(): void {
 		$at = function ( BuildLink $link ): bool {
-			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, $link->step );
+			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $link->step );
 			self::assertNotNull( $state );
-			return BuilderView::atStart( $state, $link );
+			return BuildStart::is( $state, $link );
 		};
 		self::assertTrue( $at( new BuildLink() ) );
 		self::assertTrue( $at( new BuildLink( array(), null, SlotKey::DECK ) ) );
@@ -1035,7 +1117,7 @@ final class BuilderViewTest extends TestCase {
 			),
 			$guide['reasons']
 		);
-		self::assertSame( array( 'Ready build' ), array_column( $guide['tiles'], 'name' ) );
+		self::assertSame( array( 'Suggested build' ), array_column( $guide['tiles'], 'name' ) );
 		self::assertSame( array( array( 'text' => 'Over your budget by $40.00.' ) ), $guide['tiles'][0]['notes'] );
 		self::assertSame(
 			array(
@@ -1082,6 +1164,21 @@ final class BuilderViewTest extends TestCase {
 			)
 		);
 		self::assertSame( array( array( 'text' => '1 build fits and is in stock.' ) ), $any['reasons'] );
+
+		// Builds with a budget left out: said first, then the count.
+		$left = $this->guide(
+			BuildLink::read( array( '_guide' => array( 'budget' => 'ten', 'asked' => '1' ) ) ),
+			array(
+				'shoe'   => '',
+				'width'  => null,
+				'noDeck' => false,
+				'wheels' => null,
+				'budget' => null,
+				'over'   => false,
+				'builds' => array( self::recommendedBuild( Tier::Only, array( SlotKey::DECK => 101 ), '$140.00' ) ),
+			)
+		);
+		self::assertSame( array( array( 'text' => 'Your budget was left out: type an amount, such as 150.' ), array( 'text' => '1 build fits and is in stock.' ) ), $left['reasons'] );
 	}
 
 	// #137, D-392, D-409: a card names the ready builds that pick it, by the answer's names for their places, and its
@@ -1190,11 +1287,11 @@ final class BuilderViewTest extends TestCase {
 				),
 				'totals'  => 'Total: $184.00 when you saved, $189.00 now',
 			),
-			BuilderView::changedWords( $reopened )
+			ChangedWords::of( $reopened )
 		);
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, array(), null, State::REVIEW );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
-		$view = ( new BuilderView() )->reopened(
+		$view = ChangesView::reopened(
 			array(),
 			$reopened + array(
 				'picks' => array( SlotKey::DECK => 101 ),
@@ -1214,7 +1311,7 @@ final class BuilderViewTest extends TestCase {
 			$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() );
 			$link ??= new BuildLink( array( SlotKey::DECK => 101 ), null, State::REVIEW );
-			$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, State::REVIEW );
+			$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, State::REVIEW );
 			self::assertNotNull( $state );
 			$view = ( new BuilderView() )->of( $state->at( State::REVIEW ), $answer + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), null );
 			self::assertIsArray( $view['review'] );
@@ -1258,7 +1355,7 @@ final class BuilderViewTest extends TestCase {
 			$slots = KitDocuments::slots();
 			$kit   = Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() );
-			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $link->picks, null, (string) $link->step );
+			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, (string) $link->step );
 			self::assertNotNull( $state );
 			// The answer's total counts the deck picked, as the route's does.
 			$lines = array();

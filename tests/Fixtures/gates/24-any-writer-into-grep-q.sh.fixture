@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# A writer outside the old list, php, its plan read by a grep that stops at its first line (#233).
+set -euo pipefail
+if php tools/plan.php plan | grep -qx "Shard 1 of 2"; then echo found; fi

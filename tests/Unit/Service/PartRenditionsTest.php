@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
+use CreativeBranding\SkateboardBuilder\Service\DrawnParts;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -111,7 +112,7 @@ final class PartRenditionsTest extends TestCase {
 	public function test_a_drawn_part_whose_layer_image_has_no_rendition_is_counted_and_one_with_renditions_is_not(): void {
 		// Cowork's M7 review, F2: Site Health says when parts with layer images have no renditions (D-209).
 		$this->kits->add( 3, Shop::kit(), Shop::parts() );
-		self::assertSame( 0, $this->made()->unrendered(), 'no part has a layer image' );
+		self::assertSame( 0, count( $this->made()->unrenderedParts() ), 'no part has a layer image' );
 
 		// Decks 101, 102 and 103: 101 rendered, 102 not, 103 with no layer image; a riser's layer is never drawn.
 		$risers = array_map( static fn( $part ): int => $part->id, $this->kits->parts[3]['risers'] ?? array() );
@@ -131,12 +132,12 @@ final class PartRenditionsTest extends TestCase {
 		$this->made()->make( 101 );
 		self::assertSame( 1, $this->layers->factsRead, 'making the renditions reads the file itself' );
 		$this->layers->factsRead = 0;
-		self::assertSame( 1, $this->made()->unrendered(), '102 alone' );
+		self::assertSame( 1, count( $this->made()->unrenderedParts() ), '102 alone' );
 		// Site Health's direct test: the stored pixels, no image file opened (the spec review of the fixes).
 		self::assertSame( 0, $this->layers->factsRead );
 
 		$this->made()->make( 102 );
-		self::assertSame( 0, $this->made()->unrendered() );
+		self::assertSame( 0, count( $this->made()->unrenderedParts() ) );
 	}
 
 	public function test_parts_with_no_layer_image_are_answered_without_reading_the_shops_kits(): void {
@@ -151,8 +152,7 @@ final class PartRenditionsTest extends TestCase {
 	public function test_the_parts_offered_in_drawn_slots_are_a_list_each_once(): void {
 		$this->kits->add( 3, Shop::kit(), Shop::parts() );
 		$this->kits->add( 9, Shop::kit(), Shop::parts() );
-		$offered = ( new \ReflectionMethod( PartRenditions::class, 'offered' ) )->invoke( $this->made() );
-		self::assertIsArray( $offered );
+		$offered = DrawnParts::of( $this->kits );
 		self::assertTrue( array_is_list( $offered ), 'a list, numbered from 0' );
 		self::assertSame( array_unique( $offered ), $offered, 'two kits that offer a part list it once' );
 		self::assertContains( 101, $offered );
@@ -194,6 +194,8 @@ final class PartRenditionsTest extends TestCase {
 		$this->layers->layered = array( 101, 102, 103 );
 		$this->kits->slotsOf   = array_fill_keys( array( 101, 102, 103 ), array( 'deck' ) );
 		$this->made()->make( 102 );
+		$this->kits->slotsAsked = array();
 		self::assertSame( array( 101, 103 ), $this->made()->missing( 101, 102, 103 ) );
+		self::assertCount( 3, $this->kits->slotsAsked, 'each part\'s slots asked once, for all of them together' );
 	}
 }

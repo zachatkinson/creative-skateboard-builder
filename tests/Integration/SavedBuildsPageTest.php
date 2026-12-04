@@ -10,17 +10,21 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\Builder;
+use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Front\SaveBuildState;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Roadmap, milestone 8: "saved builds under My builds: save, rename, delete and open, with nonces; owner-only;
@@ -96,6 +100,28 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertSame( 'My builds', $items['my-builds'] ?? null );
 		self::assertSame( array_search( 'customer-logout', $keys, true ) - 1, array_search( 'my-builds', $keys, true ) );
 		self::assertStringContainsString( 'my-builds', SavedBuildHooks::url() );
+	}
+
+	// The 1.6.0 audit's S7-1 (D-1104): a kit no visitor may see takes no saved build, and says no more than a build
+	// that is not ready does. A build saved while the kit was public stays listed after.
+	public function test_a_draft_private_or_password_kit_saves_nothing_and_its_earlier_builds_stay_listed(): void {
+		wp_set_current_user( $this->ana );
+		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Before' ) );
+		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ana ) );
+		$kit = wc_get_product( $this->kit );
+		self::assertInstanceOf( \WC_Product::class, $kit );
+		foreach ( array( 'draft' => array( 'draft', '' ), 'private' => array( 'private', '' ), 'password' => array( 'publish', 'secret' ) ) as $case => [ $status, $password ] ) {
+			$kit->set_status( $status );
+			$kit->set_post_password( $password );
+			$kit->save();
+			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'After' ) );
+			self::assertSame( array( 'This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it.' ), self::notices( 'error' ), $case );
+			self::assertSame( array( 'Before' ), array_map( static fn( $build ): string => $build->name, $this->service( SavedBuilds::class )->of( $this->ana ) ), $case . ': nothing saved, the earlier build kept' );
+		}
+		self::assertStringContainsString( 'Before', wp_strip_all_tags( $this->page() ), 'listed under My builds' );
+		$kit->set_status( 'publish' );
+		$kit->set_post_password( '' );
+		$kit->save();
 	}
 
 	public function test_a_signed_in_customer_saves_the_review_with_its_nonce_and_lands_on_my_builds(): void {
@@ -184,7 +210,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertCount( 1, $this->service( SavedBuilds::class )->of( $this->ana ) );
 		$product = wc_get_product( $this->kit );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		$product->setDocument( \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
+		StoredKit::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'save_build' => false ) );
 		$product->save();
 
 		$link = BuildLink::read( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ) );
@@ -203,7 +229,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 	public function test_a_form_without_its_nonce_or_from_no_one_changes_nothing(): void {
 		wp_set_current_user( $this->ana );
 		self::assertSame( SavedBuildHooks::url(), $this->post( $this->saveFields( 'stale' ) ) );
-		self::assertSame( array( 'That form has expired. Please try again.' ), self::notices( 'error' ) );
+		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ) );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 
 		wp_set_current_user( 0 );
@@ -240,6 +266,34 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertNotSame( $hers, $this->service( SavedBuilds::class )->of( $this->ben )[0]->uuid );
 	}
 
+	// The M17 second pass's FRONT-7 (D-1635): a Rename or Delete the table refused said the build could not be saved.
+	public function test_a_change_the_table_refuses_is_said_as_a_change(): void {
+		wp_set_current_user( $this->ana );
+		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ) ) );
+		$uuid = $this->service( SavedBuilds::class )->of( $this->ana )[0]->uuid;
+		wc_clear_notices();
+		// The table refuses each change: an empty query is one wpdb does not run.
+		$refuse = static fn( string $query ): string => str_starts_with( $query, 'DELETE FROM' ) || str_starts_with( $query, 'UPDATE' ) ? '' : $query;
+		add_filter( 'query', $refuse );
+		try {
+			foreach ( array( SavedBuildHooks::RENAME, SavedBuildHooks::DELETE ) as $action ) {
+				$this->post(
+					array(
+						SavedBuildHooks::FIELD => $action,
+						SavedBuildHooks::UUID  => $uuid,
+						SavedBuildHooks::NAME  => 'Renamed',
+						SavedBuildHooks::NONCE => wp_create_nonce( $action . '_' . $uuid ),
+					)
+				);
+				self::assertSame( array( 'The shop could not change this build. It is as it was. Try again in a moment.' ), self::notices( 'error' ), $action );
+				wc_clear_notices();
+			}
+		} finally {
+			remove_filter( 'query', $refuse );
+		}
+		self::assertNotNull( $this->service( SavedBuilds::class )->find( $this->ana, $uuid ), 'kept' );
+	}
+
 	public function test_the_owner_renames_and_deletes_with_each_builds_own_nonce(): void {
 		wp_set_current_user( $this->ana );
 		$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ) ) );
@@ -252,7 +306,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 				SavedBuildHooks::NONCE => wp_create_nonce( SavedBuildHooks::DELETE . '_' . $uuid ),
 			)
 		);
-		self::assertSame( array( 'That form has expired. Please try again.' ), self::notices( 'error' ), 'Delete\'s nonce does not rename' );
+		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ), 'Delete\'s nonce does not rename' );
 		$this->post(
 			array(
 				SavedBuildHooks::FIELD => SavedBuildHooks::RENAME,
@@ -317,12 +371,12 @@ final class SavedBuildsPageTest extends CartTestCase {
 		// Another customer, with the form as it was: their nonce is not the deleted build's.
 		wp_set_current_user( $this->ben );
 		$this->post( $fields );
-		self::assertSame( array( 'That form has expired. Please try again.' ), self::notices( 'error' ) );
+		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ) );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ben ) );
 		// No nonce at all.
 		wp_set_current_user( $this->ana );
 		$this->post( array( SavedBuildHooks::NONCE => '' ) + $fields );
-		self::assertSame( array( 'That form has expired. Please try again.' ), self::notices( 'error' ) );
+		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ) );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 
 		$to = $this->post( $fields );
@@ -346,11 +400,12 @@ final class SavedBuildsPageTest extends CartTestCase {
 		$hooks = $this->service( SavedBuildHooks::class );
 		$this->container()->set(
 			SavedBuildHooks::class,
-			new SavedBuildHooks(
+			( new SavedBuildHooks(
 				fn(): SavedBuilds => $this->service( SavedBuilds::class ),
 				fn(): MyBuildsView => $this->service( MyBuildsView::class ),
-				$clock
-			)
+				$clock,
+				fn(): ErasedBuilds => $this->service( ErasedBuilds::class )
+			) )->withSession( fn(): \CreativeBranding\SkateboardBuilder\Port\ShopperSession => $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopperSession::class ) )
 		);
 		try {
 			[ , $fields, $page ] = $this->deleteAndOfferUndo( 'Street setup' );
@@ -368,6 +423,38 @@ final class SavedBuildsPageTest extends CartTestCase {
 			self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 			// The auditor's 1.0.0 should-fix P2: and the copy is out of the session, read past its 15 minutes.
 			self::assertNull( WC()->session->get( 'cbuild_deleted' ), 'the build is not kept past its Undo' );
+		} finally {
+			$this->container()->set( SavedBuildHooks::class, $hooks );
+		}
+	}
+
+	// D-1352: My builds as 1.6.0's container builds it, without ErasedBuilds, deletes a build and offers no Undo, as
+	// 1.6.0 did not.
+	public function test_my_builds_built_as_the_previous_release_builds_it_deletes_and_offers_no_undo(): void {
+		$hooks = $this->service( SavedBuildHooks::class );
+		$this->container()->set(
+			SavedBuildHooks::class,
+			( new SavedBuildHooks(
+				fn(): SavedBuilds => $this->service( SavedBuilds::class ),
+				fn(): MyBuildsView => $this->service( MyBuildsView::class ),
+				new FakeClock()
+			) )->withSession( fn(): \CreativeBranding\SkateboardBuilder\Port\ShopperSession => $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopperSession::class ) )
+		);
+		try {
+			WC()->initialize_session();
+			wp_set_current_user( $this->ana );
+			$this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'Street setup' ) );
+			$build = $this->service( SavedBuilds::class )->of( $this->ana )[0];
+			$this->post(
+				array(
+					SavedBuildHooks::FIELD => SavedBuildHooks::DELETE,
+					SavedBuildHooks::UUID  => $build->uuid,
+					SavedBuildHooks::NONCE => wp_create_nonce( SavedBuildHooks::DELETE . '_' . $build->uuid ),
+				)
+			);
+			self::assertSame( array( 'The build is deleted.' ), self::notices() );
+			self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ), 'gone from the table' );
+			self::assertStringNotContainsString( 'cbuild-my-builds__undo', $this->page(), 'no Undo' );
 		} finally {
 			$this->container()->set( SavedBuildHooks::class, $hooks );
 		}
@@ -449,9 +536,9 @@ final class SavedBuildsPageTest extends CartTestCase {
 
 		// Opened: the page's Save build updates it, for her alone.
 		$_GET[ MyBuildsView::PARAM ] = $uuid;
-		self::assertSame( $uuid, $this->service( BuilderPage::class )->account()['saved'] );
+		self::assertSame( $uuid, ( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of()['saved'] );
 		wp_set_current_user( $this->ben );
-		self::assertSame( '', $this->service( BuilderPage::class )->account()['saved'], 'another customer\'s page ignores it' );
+		self::assertSame( '', ( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of()['saved'], 'another customer\'s page ignores it' );
 		wp_set_current_user( 0 );
 		self::assertSame(
 			array(
@@ -460,7 +547,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 				'nonce'    => '',
 				'saved'    => '',
 			),
-			$this->service( BuilderPage::class )->account(),
+			( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of(),
 			'nothing of a customer\'s on a page a cache may keep'
 		);
 
@@ -521,7 +608,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 			$printed = (string) ob_get_clean();
 			self::assertStringContainsString( '.cbuild-compare{overflow-x:auto', $printed, 'the compare\'s scroll region' );
 			self::assertStringContainsString( '.cbuild-compare__mark{', $printed, 'the Differs mark' );
-			self::assertStringContainsString( 'tbody tr th[scope=row]{display:block', $printed, 'each row\'s name on a phone (D-412)' );
+			self::assertStringContainsString( 'tbody tr th[scope="row"]{display:block', $printed, 'each row\'s name on a phone (D-412)' );
 
 			$GLOBALS['wp_styles'] = new \WP_Styles(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As above.
 			$this->go_to( wc_get_account_endpoint_url( 'orders' ) );
@@ -532,6 +619,42 @@ final class SavedBuildsPageTest extends CartTestCase {
 		} finally {
 			remove_action( 'wp_enqueue_scripts', $dequeue, 100 );
 			$GLOBALS['wp_styles'] = $kept; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored.
+		}
+	}
+
+	/**
+	 * The 1.6.0 audit's S11-21: My builds with nothing saved says what to do next, with a link to the builder, the first
+	 * a visitor may see by menu order; with no such kit, it says so with no link.
+	 */
+	public function test_my_builds_with_none_saved_links_to_a_builder_a_visitor_may_see(): void {
+		wp_set_current_user( $this->ana );
+		$dom  = new \DOMXPath( self::html( $this->page() ) );
+		$link = $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]//a/@href' );
+		self::assertSame( 1, $link->length, 'one link in the empty state' );
+		self::assertSame( $this->service( BuilderAddress::class )->of( $this->kit ), html_entity_decode( (string) $link->item( 0 )?->nodeValue ) );
+
+		wp_update_post(
+			array(
+				'ID'          => $this->kit,
+				'post_status' => 'draft',
+			)
+		);
+		$dom = new \DOMXPath( self::html( $this->page() ) );
+		self::assertSame( 1, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]' )->length );
+		self::assertSame( 0, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]//a' )->length, 'no kit, no link' );
+	}
+
+	// D-1352: built as 1.6.0's container builds it, with no start, the empty state links nowhere, as 1.6.0's.
+	public function test_my_builds_built_as_the_previous_release_builds_it_links_nowhere_with_none_saved(): void {
+		wp_set_current_user( $this->ana );
+		$hooks = $this->service( SavedBuildHooks::class );
+		$this->container()->set( SavedBuildHooks::class, new SavedBuildHooks( fn(): SavedBuilds => $this->service( SavedBuilds::class ), fn(): MyBuildsView => $this->service( MyBuildsView::class ), new FakeClock() ) );
+		try {
+			$dom = new \DOMXPath( self::html( $this->page() ) );
+			self::assertSame( 1, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]' )->length );
+			self::assertSame( 0, $dom->query( '//p[contains(@class,"cbuild-my-builds__none")]//a' )->length );
+		} finally {
+			$this->container()->set( SavedBuildHooks::class, $hooks );
 		}
 	}
 
@@ -551,7 +674,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 	 */
 	public function test_a_signed_in_builder_page_holding_a_nonce_is_kept_out_of_page_caches(): void {
 		wp_set_current_user( $this->ana );
-		self::assertNotSame( '', $this->service( BuilderPage::class )->account()['nonce'] );
+		self::assertNotSame( '', ( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of()['nonce'] );
 		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && true === constant( 'DONOTCACHEPAGE' ) );
 	}
 

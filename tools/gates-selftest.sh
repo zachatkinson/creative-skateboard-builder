@@ -7,31 +7,59 @@ tools="$(cd "$(dirname "$0")" && pwd)"
 fixtures="$tools/../tests/Fixtures/gates"
 status=0
 count=0
+# gh, as gate 32 asks it about an issue, stood in for: #22 is closed and #177 open, and any other can't be asked. No
+# snippet reaches the network.
+gh_stub="$(mktemp -d)"
+printf '#!/usr/bin/env bash\ncase "$3" in 22) echo CLOSED ;; 177) echo OPEN ;; *) exit 1 ;; esac\n' > "$gh_stub/gh.sh"
 for fixture in "$fixtures"/*.fixture; do
 	name="$(basename "$fixture" .fixture)"
 	gate="${name%%-*}"
 	root="$(mktemp -d)"
-	mkdir -p "$root/src/Support" "$root/languages"
+	mkdir -p "$root/src/Support" "$root/languages" "$root/templates"
 	printf '<?php\ndeclare( strict_types=1 );\n' > "$root/creative-skateboard-builder.php"
 	printf '<?php\ndeclare( strict_types=1 );\n' > "$root/uninstall.php"
 	case "$name" in
+		*.template) mkdir -p "$root/templates/admin"; cp "$fixture" "$root/templates/admin/probe.php" ;;
 		*.pot) cp "$fixture" "$root/languages/creative-skateboard-builder.pot" ;;
 		*.po) cp "$fixture" "$root/languages/creative-skateboard-builder-fr_CA.po" ;;
 		*.yml) mkdir -p "$root/.github/workflows"; cp "$fixture" "$root/.github/workflows/release.yml" ;;
+		*.cart.ts) mkdir -p "$root/assets/src/cart"; cp "$fixture" "$root/assets/src/cart/probe.ts" ;;
+		*.builder.ts) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
 		6-*|11-*|12-*|13-*) mkdir -p "$root/src/Domain"; cp "$fixture" "$root/src/Domain/Probe.php" ;;
 		22-*) mkdir -p "$root/src/Repository"; cp "$fixture" "$root/src/Repository/Probe.php" ;;
 		14-*|15-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
 		16-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/block.json" ;;
 		28-*) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.ts" ;;
+		38-*) mkdir -p "$root/tests/Unit"; cp "$fixture" "$root/tests/Unit/ProbeTest.php" ;;
 		29-*) mkdir -p "$root/templates/builder"; cp "$fixture" "$root/templates/builder/probe.php" ;;
+		*.size-allowed.txt) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/size-allowed.txt" ;;
+		*.neon) cp "$fixture" "$root/phpstan-dead-code-baseline.neon" ;;
 		*.gitattributes) cp "$fixture" "$root/.gitattributes" ;;
 		*.distignore) cp "$fixture" "$root/.distignore" ;;
 		*.readme.txt) cp "$fixture" "$root/readme.txt" ;;
+		# SECURITY.md's walks, a living document or the decisions, beside a class whose one method, held(), and one
+		# constant, KEPT, they may cite (gate 31).
+		*.SECURITY.md | *.living.md | *.decisions.md)
+			mkdir -p "$root/docs"
+			case "$name" in
+				*.SECURITY.md) cp "$fixture" "$root/docs/SECURITY.md" ;;
+				*.living.md) cp "$fixture" "$root/docs/PROBE.md" ;;
+				*) cp "$fixture" "$root/docs/DECISIONS.md" ;;
+			esac
+			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic const KEPT = 1;\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
+			;;
 		*.sh) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/probe.sh" ;;
+		*.spec.ts) mkdir -p "$root/tests/e2e"; cp "$fixture" "$root/tests/e2e/probe.spec.ts" ;;
+		*.ts) mkdir -p "$root/assets/src/admin"; cp "$fixture" "$root/assets/src/admin/probe.ts" ;;
+		*.css) mkdir -p "$root/assets/src/inline"; cp "$fixture" "$root/assets/src/inline/probe.css" ;;
+		*.scss) mkdir -p "$root/assets/src/builder"; cp "$fixture" "$root/assets/src/builder/probe.scss" ;;
 		*) cp "$fixture" "$root/src/Support/Probe.php" ;;
 	esac
 	code=0
-	out="$(CBUILD_GATES_ROOT="$root" bash "$tools/gates.sh" 2>&1)" || code=$?
+	# A rejecting snippet runs its own gate alone; a clean one runs every gate, so none rejects it (D-1551).
+	only="$gate"
+	if [ "$gate" = 0 ]; then only=''; fi
+	out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY="$only" CBUILD_GH="bash $gh_stub/gh.sh" bash "$tools/gates.sh" 2>&1)" || code=$?
 	rm -rf "$root"
 	count=$((count + 1))
 	if [ "$gate" = 0 ]; then
@@ -42,6 +70,32 @@ for fixture in "$fixtures"/*.fixture; do
 		echo "Gates self-test: gate ${gate} did not reject ${name}."; status=1
 	fi
 done
+# Gate 32 with GitHub out of reach: a quarantine of #404, which the stand-in can't answer, is said and passed outside
+# CI, and refused under it.
+root="$(mktemp -d)"
+mkdir -p "$root/src" "$root/tests/e2e"
+printf '<?php\ndeclare( strict_types=1 );\n' > "$root/creative-skateboard-builder.php"
+printf '<?php\ndeclare( strict_types=1 );\n' > "$root/uninstall.php"
+printf "test.skip( true, 'Quarantined (#404).' );\n" > "$root/tests/e2e/probe.spec.ts"
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY=32 CBUILD_GH="bash $gh_stub/gh.sh" CI='' bash "$tools/gates.sh" 2>&1)" || true
+if ! grep -q '^Gate 32 skipped: GitHub could not be asked about #404 ' <<<"$out" || ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 32 did not say it was skipped with GitHub out of reach:"; echo "$out"; status=1
+fi
+code=0
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY=32 CBUILD_GH_RETRY_SECONDS=0 CBUILD_GH="bash $gh_stub/gh.sh" CI=true bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -eq 0 ] || ! grep -q '^Gate 32: GitHub could not be asked about #404 ' <<<"$out"; then
+	echo "Gates self-test: gate 32 passed under CI with GitHub out of reach."; status=1
+fi
+# And under CI an answer that does not come the first time is asked for again (D-1568): a stand-in that answers OPEN on
+# its second call passes.
+printf '#!/usr/bin/env bash\nif [ -f "%s/asked" ]; then echo OPEN; else touch "%s/asked"; exit 1; fi\n' "$gh_stub" "$gh_stub" > "$gh_stub/late.sh"
+code=0
+out="$(CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY=32 CBUILD_GH_RETRY_SECONDS=0 CBUILD_GH="bash $gh_stub/late.sh" CI=true bash "$tools/gates.sh" 2>&1)" || code=$?
+if [ "$code" -ne 0 ]; then
+	echo "Gates self-test: gate 32 failed under CI on an answer that came the second time:"; echo "$out"; status=1
+fi
+count=$((count + 3))
+rm -rf "$root" "$gh_stub"
 # The runs that measure the domain, and the benchmark, must fail when there is nothing for them to measure (D-062).
 empty="$(mktemp -d)"
 for run in analyse-domain infection coverage; do
@@ -110,7 +164,7 @@ i18n_repo="$(mktemp -d)"
 	git commit -qam "i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes"
 ) > /dev/null 2>&1
 i18n_floor="$(cat "${i18n_repo}-floor")"
-gate30() { CBUILD_GATES_ROOT="$i18n_repo" CBUILD_I18N_BASE=main CBUILD_I18N_FLOOR="$i18n_floor" bash "$tools/gates.sh" 2>&1 || true; }
+gate30() { CBUILD_GATES_ROOT="$i18n_repo" CBUILD_GATES_ONLY=30 CBUILD_I18N_BASE=main CBUILD_I18N_FLOOR="$i18n_floor" bash "$tools/gates.sh" 2>&1 || true; }
 out="$(gate30)"
 if grep -q '^Gate 30' <<<"$out" || ! grep -q '^Gates: clean.$' <<<"$out"; then
 	echo "Gates self-test: gate 30 rejected the .po alone, a merge, the floor's commit or the i18n: commit:"; echo "$out"; status=1
@@ -122,7 +176,7 @@ out="$(gate30)"
 if ! grep -q '^Gate 30: ' <<<"$out" || ! grep -q 'Lane: the words, with the .mo: languages/fr.mo' <<<"$out"; then
 	echo "Gates self-test: gate 30 did not reject a lane commit carrying a .mo."; echo "$out"; status=1
 fi
-out="$(CBUILD_GATES_ROOT="$i18n_repo" CBUILD_I18N_BASE=no-such-ref bash "$tools/gates.sh" 2>&1 || true)"
+out="$(CBUILD_GATES_ROOT="$i18n_repo" CBUILD_GATES_ONLY=30 CBUILD_I18N_BASE=no-such-ref bash "$tools/gates.sh" 2>&1 || true)"
 if ! grep -q '^Gate 30 skipped: no-such-ref' <<<"$out"; then
 	echo "Gates self-test: gate 30 did not say it was skipped with no base to read against."; status=1
 fi

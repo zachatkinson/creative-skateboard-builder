@@ -19,6 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The one rule the picture, the cards, the looks and the Layer image field read a layer image by: a part's own, else
  * a variation's parent's (D-282; the auditor's 1.0.0 minor 8). Each reader finds the parent its own way, one at a
  * time or many at once, and passes it in.
+ *
+ * @deprecated 1.7.0 Read through `Adapter\PartMeta` and `Domain\Picture\DrawnLayer` (the 1.6.0 audit's S2-18, D-1631). It stays,
+ *             unchanged, for 1.6.0's callers (`tests/Fixtures/previous-release/members.json`): a request that began on
+ *             1.6.0 can still run them (D-208). 1.8.0 removes it.
  */
 final class LayerMeta {
 
@@ -26,6 +30,7 @@ final class LayerMeta {
 	 * A product's or variation's own layer image, or 0.
 	 *
 	 * @since 1.0.0
+	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 *
 	 * @param WC_Product $product The part.
 	 */
@@ -37,6 +42,7 @@ final class LayerMeta {
 	 * The layer image a part is drawn with: its own, else its parent's, or 0.
 	 *
 	 * @since 1.0.0
+	 * @api 1.6.0's classes reach it (members.json, D-1631).
 	 *
 	 * @param WC_Product      $product The part.
 	 * @param WC_Product|null $owner   A variation's parent, or null for a product or a parent not read.

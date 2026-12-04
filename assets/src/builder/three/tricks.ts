@@ -71,6 +71,38 @@ export function sample( keys: Keys, ms: number ): number {
 
 const DEGREE = Math.PI / 180;
 
+/**
+ * Keys turned the other way: each value's sign changed.
+ *
+ * @param keys The keys.
+ */
+function mirrored( keys: Keys ): Keys {
+	return keys.map( ( [ time, value ] ) => [ time, -value ] as const );
+}
+
+/** The kickflip's keys, which the heelflip shares but for its roll (S5-10). */
+const KICKFLIP = {
+	rise: [
+		[ 0, 0 ],
+		[ 120, 0 ],
+		[ 560, 240 ],
+		[ 1000, 0 ],
+		[ 1200, 0 ],
+	],
+	pitch: [
+		[ 0, 0 ],
+		[ 100, 0 ],
+		[ 200, 20 ],
+		[ 420, 0 ],
+	],
+	roll: [
+		[ 0, 0 ],
+		[ 200, 0 ],
+		[ 820, 360 ],
+		[ 1200, 360 ],
+	],
+} as const satisfies Moves;
+
 /** Each trick's keys. */
 const MOVES: Record< TrickName, Moves > = {
 	// Rises 200 mm; nose up 24° at the pop, level at the top, the tail down 7° before it lands.
@@ -92,49 +124,9 @@ const MOVES: Record< TrickName, Moves > = {
 		],
 	},
 	// Rises 240 mm, with one full roll about the long axis.
-	kickflip: {
-		rise: [
-			[ 0, 0 ],
-			[ 120, 0 ],
-			[ 560, 240 ],
-			[ 1000, 0 ],
-			[ 1200, 0 ],
-		],
-		pitch: [
-			[ 0, 0 ],
-			[ 100, 0 ],
-			[ 200, 20 ],
-			[ 420, 0 ],
-		],
-		roll: [
-			[ 0, 0 ],
-			[ 200, 0 ],
-			[ 820, 360 ],
-			[ 1200, 360 ],
-		],
-	},
+	kickflip: KICKFLIP,
 	// The kickflip's roll, the other way.
-	heelflip: {
-		rise: [
-			[ 0, 0 ],
-			[ 120, 0 ],
-			[ 560, 240 ],
-			[ 1000, 0 ],
-			[ 1200, 0 ],
-		],
-		pitch: [
-			[ 0, 0 ],
-			[ 100, 0 ],
-			[ 200, 20 ],
-			[ 420, 0 ],
-		],
-		roll: [
-			[ 0, 0 ],
-			[ 200, 0 ],
-			[ 820, -360 ],
-			[ 1200, -360 ],
-		],
-	},
+	heelflip: { ...KICKFLIP, roll: mirrored( KICKFLIP.roll ) },
 	// Rises 200 mm and turns 180° about the vertical, lands by 900 ms, then reverts the other 180° on its wheels.
 	'pop-shove-it': {
 		rise: [

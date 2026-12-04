@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly as KitAssembly;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,7 +36,8 @@ final class Assembly {
 	public function __construct( private Fields $fields ) {}
 
 	/**
-	 * The assembly settings, with the assembly time from the settings document (#142).
+	 * The assembly settings, with the assembly time from the settings document (#142), each drawn from its one
+	 * description (S3-1, D-1175).
 	 *
 	 * @since 1.6.0
 	 *
@@ -44,57 +46,33 @@ final class Assembly {
 	 * @return list<array{id: string, legend: string, moves: bool, fold: string, open: bool, fields: list<array<string, mixed>>, more: list<array<string, mixed>>}>
 	 */
 	public function groups( array $document, array $settings ): array {
-		$id   = Cards::IDS . '-assembly';
-		$name = Cards::FIELD . '[assembly]';
-		return array(
-			Cards::group(
-				$id . '-fields',
-				array(
-					// From 1.5.0, who decides it (B6, D-651).
-					$this->fields->field(
-						Cards::IDS . '-settings-assembly',
-						Cards::FIELD . '[settings][assembly]',
-						__( 'Who chooses assembly', 'creative-skateboard-builder' ),
-						'select',
-						self::decides( $settings ),
-						array(
-							'options' => self::deciders(),
-							'note'    => __( 'Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice.', 'creative-skateboard-builder' ),
-						)
-					),
-					$this->fields->field( $id . '-default_on', $name . '[default_on]', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), 'checkbox', true === ( $document['default_on'] ?? false ) ? '1' : '' ),
-					/* translators: %s: the shop's currency symbol. */
-					$this->fields->field( $id . '-fee', $name . '[fee]', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ), 'text', Cards::measure( $document['fee'] ?? '' ), array( 'note' => __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) ) ),
-					$this->fields->field(
-						$id . '-lead_time',
-						$name . '[lead_time]',
-						__( 'Lead time', 'creative-skateboard-builder' ),
-						'text',
-						Cards::text( $document, 'lead_time' ),
-						array(
-							'max'  => KitAssembly::MAX_LEAD_TIME,
-							'note' => __( 'How long putting a build together takes, such as 2 business days. The review says it after "Assembly time:".', 'creative-skateboard-builder' ),
-						)
-					),
-					$this->fields->field(
-						Cards::IDS . '-' . Cards::DAYS,
-						Cards::FIELD . '[settings][lead_days]',
-						__( 'Assembly time in business days', 'creative-skateboard-builder' ),
-						'text',
-						Cards::text( $settings, 'lead_days' ),
-						array(
-							'class' => 'short',
-							'note'  => __( 'A number of business days, such as 2, or a range, such as 2-4, from 0 to 60. Shoppers do not see it. A plugin that gives a delivery date can count it. Leave it empty for none.', 'creative-skateboard-builder' ),
-						)
-					),
-					$this->fields->field( $id . '-returns_notice', $name . '[returns_notice]', __( 'Returns notice', 'creative-skateboard-builder' ), 'textarea', Cards::text( $document, 'returns_notice' ), array( 'max' => KitAssembly::MAX_RETURNS_NOTICE ) ),
-				)
-			),
+		$values = array(
+			'assembly'       => self::decides( $settings ),
+			'default_on'     => true === ( $document['default_on'] ?? false ) ? '1' : '',
+			'fee'            => Cards::measure( $document['fee'] ?? '' ),
+			'lead_time'      => Cards::text( $document, 'lead_time' ),
+			'lead_days'      => Cards::text( $settings, 'lead_days' ),
+			'returns_notice' => Cards::text( $document, 'returns_notice' ),
 		);
+		$fields = array();
+		foreach ( AssemblyFields::all() as $name => $field ) {
+			$more     = array_filter(
+				array(
+					'options' => $field['options'] ?? null,
+					'max'     => $field['max'] ?? null,
+					'class'   => $field['class'] ?? null,
+					'note'    => '' === $field['note'] ? null : $field['note'],
+				),
+				static fn( mixed $value ): bool => null !== $value
+			);
+			$fields[] = $this->fields->field( Cards::at( $field['path'] ), Cards::name( $field['path'] ), $field['label'], $field['type'], $values[ $name ], $more );
+		}
+		return array( Cards::group( Cards::IDS . '-assembly-fields', $fields ) );
 	}
 
 	/**
-	 * The Assembly card, with the assembly time from the settings document (#142), and what it comes to.
+	 * The Assembly card, with the assembly time from the settings document (#142), and what it comes to; each field
+	 * drawn from the same description as the tab's control it writes into (S3-1, D-1175).
 	 *
 	 * @since 1.6.0
 	 *
@@ -103,37 +81,25 @@ final class Assembly {
 	 * @return array{fields: list<Field>, card: Card}
 	 */
 	public static function form( array $assembly, array $settings ): array {
-		$symbol = html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' );
 		// From 1.5.0, who decides it (the options audit's B6, D-651); the start's choice matters only while the shopper does.
-		$decides = self::decides( $settings );
-		$fields  = array(
-			Field::of( 'assembly', Cards::name( 'settings.assembly' ), __( 'Who chooses assembly', 'creative-skateboard-builder' ), 'text' )
-				->control( 'radio' )
-				->choices( self::deciders() )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Always adds the fee to every build. Never leaves out assembly, its fee, the lead time and the returns notice.', 'creative-skateboard-builder' ) )
-				->value( $decides )
-				->at( Cards::IDS . '-settings-assembly' ),
-			Cards::toggle( 'default_on', 'assembly.default_on', __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ), Cards::ticked( $assembly['default_on'] ?? false ) )->visibleWhen( 'assembly', array( 'shopper' ) ),
-			/* translators: %s: the shop's currency symbol. */
-			Cards::typed( 'fee', 'assembly.fee', sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), $symbol ), $assembly['fee'] ?? '' )->help( /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ) ),
-			Cards::typed( 'lead_time', 'assembly.lead_time', __( 'Lead time', 'creative-skateboard-builder' ), Cards::text( $assembly, 'lead_time' ) )
-				->rules( maxLength: KitAssembly::MAX_LEAD_TIME )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ) ),
-			Field::of( 'lead_days', Cards::name( 'settings.lead_days' ), __( 'Assembly time in business days', 'creative-skateboard-builder' ), 'text' )
-				->value( Cards::text( $settings, 'lead_days' ) )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Business days, such as 2 or 2-4, from 0 to 60, for a plugin that gives a delivery date. Shoppers do not see it.', 'creative-skateboard-builder' ) )
-				->at( Cards::IDS . '-' . Cards::DAYS ),
-			Field::of( 'returns_notice', Cards::name( 'assembly.returns_notice' ), __( 'Returns notice', 'creative-skateboard-builder' ), 'text' )
-				->control( 'textarea' )
-				->value( Cards::text( $assembly, 'returns_notice' ) )
-				->rules( maxLength: KitAssembly::MAX_RETURNS_NOTICE )
-				->help( /* translators: A field's help, 140 characters at most. */ __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ) )
-				->at( Cards::at( 'assembly.returns_notice' ) ),
-			Field::says( 'assembly_said', __( 'Assembly', 'creative-skateboard-builder' ), self::said( $assembly, $decides ) ),
+		$decides   = self::decides( $settings );
+		$described = AssemblyFields::all();
+		$field     = static function ( string $name, string $type ) use ( $described ): Field {
+			$field = Field::of( $name, Cards::name( $described[ $name ]['path'] ), $described[ $name ]['label'], $type )->at( Cards::at( $described[ $name ]['path'] ) );
+			return '' === $described[ $name ]['help'] ? $field : $field->help( $described[ $name ]['help'] );
+		};
+		$fields    = array(
+			$field( 'assembly', 'text' )->control( 'radio' )->choices( AssemblyFields::deciders() )->value( $decides ),
+			$field( 'default_on', 'boolean' )->control( 'toggle' )->value( Cards::ticked( $assembly['default_on'] ?? false ) )->visibleWhen( 'assembly', array( 'shopper' ) ),
+			$field( 'fee', 'text' )->value( Cards::measure( $assembly['fee'] ?? '' ) ),
+			$field( 'lead_time', 'text' )->value( Cards::text( $assembly, 'lead_time' ) )->rules( maxLength: KitAssembly::MAX_LEAD_TIME ),
+			$field( 'lead_days', 'text' )->value( Cards::text( $settings, 'lead_days' ) ),
+			$field( 'returns_notice', 'text' )->control( 'textarea' )->value( Cards::text( $assembly, 'returns_notice' ) )->rules( maxLength: KitAssembly::MAX_RETURNS_NOTICE ),
+			Field::says( 'assembly_said', CardTitles::of( Codes::ASSEMBLY ), self::said( $assembly, $decides ) ),
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'assembly_card', __( 'Assembly', 'creative-skateboard-builder' ), array( 'assembly', 'default_on', 'fee', 'lead_time', 'lead_days', 'returns_notice' ) )->closed( 'assembly_said' ),
+			'card'   => Card::of( 'assembly_card', CardTitles::of( Codes::ASSEMBLY ), array_keys( $described ) )->closed( 'assembly_said' ),
 		);
 	}
 
@@ -164,19 +130,6 @@ final class Assembly {
 	 */
 	private static function decides( array $settings ): string {
 		$decides = $settings['assembly'] ?? null;
-		return is_string( $decides ) && isset( self::deciders()[ $decides ] ) ? $decides : 'shopper';
-	}
-
-	/**
-	 * The choices of who decides assembly, the shopper's first (1.5.0, B6, D-651).
-	 *
-	 * @return array<string, string>
-	 */
-	private static function deciders(): array {
-		return array(
-			'shopper' => __( 'The shopper chooses', 'creative-skateboard-builder' ),
-			'always'  => __( 'Always assembled', 'creative-skateboard-builder' ),
-			'never'   => __( 'Never assembled', 'creative-skateboard-builder' ),
-		);
+		return is_string( $decides ) && isset( AssemblyFields::deciders()[ $decides ] ) ? $decides : 'shopper';
 	}
 }

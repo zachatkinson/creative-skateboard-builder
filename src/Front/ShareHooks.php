@@ -99,7 +99,7 @@ final class ShareHooks implements Hookable {
 	 *
 	 * @return bool Whether the page was kept out of caches.
 	 */
-	public function keptUncached(): bool {
+	private function keptUncached(): bool {
 		// Another SEO plugin prints its own card, which this one does not change.
 		if ( 'other' === $this->seoPlugin() || true !== ( $this->card()['waiting'] ?? null ) ) {
 			return false;
@@ -231,7 +231,7 @@ final class ShareHooks implements Hookable {
 	 *
 	 * @since 0.7.0
 	 */
-	public function seoPlugin(): ?string {
+	private function seoPlugin(): ?string {
 		if ( function_exists( 'YoastSEO' ) ) {
 			return 'yoast';
 		}
@@ -249,7 +249,7 @@ final class ShareHooks implements Hookable {
 	 * @return array{title: string, description: string, url: string, image: array{src: string, width: int, height: int, type: string}|null, waiting: bool}|null
 	 */
 	private function card(): ?array {
-		$sent = BuilderPage::sent();
+		$sent = RequestedBuild::sent();
 		$post = is_singular() && is_array( $sent ) && array() !== $sent ? get_queried_object() : null;
 		$kit  = $post instanceof WP_Post ? $this->place->kit( $post->ID, $post->post_type ) : 0;
 		if ( ! $post instanceof WP_Post || $kit < 1 ) {
@@ -257,7 +257,7 @@ final class ShareHooks implements Hookable {
 		}
 		$key = $post->ID . "\n" . wp_json_encode( $sent );
 		if ( ! array_key_exists( $key, $this->cards ) ) {
-			$this->cards[ $key ] = ( $this->page )()->card( $kit, BuilderPage::requested(), (string) get_permalink( $post ), ( $this->card )() ) ?? false;
+			$this->cards[ $key ] = ( $this->page )()->card( $kit, RequestedBuild::link(), (string) get_permalink( $post ), ( $this->card )() ) ?? false;
 		}
 		return false === $this->cards[ $key ] ? null : $this->cards[ $key ];
 	}

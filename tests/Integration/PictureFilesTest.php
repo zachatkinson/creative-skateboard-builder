@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\PictureRaster;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -58,8 +59,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 			array(
 				new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ),
 				new Layer( SlotKey::WHEELS, 300, -500000, 3000000, 300000, 500000 ),
-			),
-			array()
+			)
 		);
 		return Composition::of(
 			$canvas,
@@ -127,6 +127,30 @@ final class PictureFilesTest extends IntegrationTestCase {
 		}
 	}
 
+	// C-107 (D-1132): the raster draws a composition to any path it is given, with the library it is told, and knows
+	// no folder; the folder, its names and the moving into place are WpPictureFiles'.
+	public function test_the_raster_draws_to_the_path_it_is_given_with_the_library_named(): void {
+		$composition = self::composition( new Canvas( 120, 63, 'image/webp' ) );
+		$files       = array();
+		foreach ( $composition->placements as $placement ) {
+			$file = WpLayerFile::of( $placement->attachment );
+			self::assertNotNull( $file );
+			$files[] = array( $placement, $file['path'], $file['type'] );
+		}
+		foreach ( array( 'gd', 'imagick' ) as $library ) {
+			$raster = new PictureRaster( array( $library ) );
+			self::assertSame( $library, $raster->library( 'image/webp', 'image/png' ) );
+			$path = get_temp_dir() . 'cbuild-raster-' . $library . '.webp';
+			self::assertTrue( $raster->draw( $composition, $files, $path, $library ), $library );
+			$size = wp_getimagesize( $path );
+			self::assertIsArray( $size );
+			self::assertSame( array( 120, 63, 'image/webp' ), array( $size[0], $size[1], $size['mime'] ), $library );
+			wp_delete_file( $path );
+		}
+		self::assertNull( ( new PictureRaster( array() ) )->library( 'image/webp' ), 'no library, none chosen' );
+		self::assertSame( array(), (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ), 'nothing in the pictures folder' );
+	}
+
 	public function test_an_avif_layer_is_drawn_by_a_library_that_reads_avif_and_a_png_an_output_format_made_avif_by_either(): void {
 		// Cowork's M7 review, F1 (D-210): a layer image in AVIF, and the demo's case, a PNG its host's mapping turned
 		// into an AVIF under an attachment WordPress still calls a PNG.
@@ -184,7 +208,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 		self::assertNull( $files->draw( $composition ) );
 		self::assertSame( 'kept', file_get_contents( $path ), 'drawn once' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file.
 
-		self::assertSame( PictureFiles::EMPTY, $files->draw( Composition::of( new Canvas( 600, 600, 'image/webp' ), new Layout( 0, 0, array(), array() ), array() ) ) );
+		self::assertSame( PictureFiles::EMPTY, $files->draw( Composition::of( new Canvas( 600, 600, 'image/webp' ), new Layout( 0, 0, array() ), array() ) ) );
 		$none = new WpPictureFiles( array() );
 		self::assertNull( $none->library( 'image/webp' ) );
 		self::assertSame( PictureFiles::NO_LIBRARY, $none->draw( self::composition( new Canvas( 300, 300, 'image/webp' ) ) ), 'a host with neither library makes no picture' );
@@ -228,6 +252,17 @@ final class PictureFilesTest extends IntegrationTestCase {
 		self::assertSame( 4, $files->prune( $month, 250 ), 'a and the half-written file, unused for 30 days; then f and c, the oldest, to get under 250 bytes' );
 		self::assertSame( array( 'd.jpg', 'e.webp' ), array_map( 'basename', array_map( 'strval', (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) ) ) );
 		self::assertSame( 0, $files->prune( $month, 250 ), 'nothing more to do' );
+		// S12-11 (D-1777): the prune counts what it keeps, and each picture drawn after adds its bytes.
+		self::assertSame( 200, $files->bytes() );
+		$composition = self::composition( new Canvas( 1200, 630, 'image/webp' ) );
+		self::assertNull( $files->draw( $composition ) );
+		clearstatcache();
+		$drawn = (int) filesize( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/' . $composition->name() );
+		self::assertGreaterThan( 0, $drawn );
+		self::assertSame( 200 + $drawn, $files->bytes(), 'the count grows by the picture drawn' );
+		delete_option( \CreativeBranding\SkateboardBuilder\Support\StoredNames::PICTURE_BYTES );
+		self::assertNull( $files->bytes(), 'none counted: unknown' );
+		wp_delete_file( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/' . $composition->name() );
 	}
 
 	public function test_a_picture_shown_is_touched_at_most_once_a_day_and_the_folder_is_writable(): void {
@@ -262,7 +297,7 @@ final class PictureFilesTest extends IntegrationTestCase {
 		imagepng( $image, $path );
 		$deck = (int) ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
 		unlink( $path );
-		$layout = new Layout( 2000000, 8000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ) ), array() );
+		$layout = new Layout( 2000000, 8000000, array( new Layer( SlotKey::DECK, 100, 0, 0, 2000000, 8000000 ) ) );
 		$art    = array( 100 => new LayerArt( $deck, (string) wp_get_attachment_url( $deck ), 400, 1600, array() ) );
 		// Down the deck's middle, where the bands are: how far apart the darkest and the lightest are.
 		$spread = static function ( \GdImage $drawn ): int {

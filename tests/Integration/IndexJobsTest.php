@@ -84,7 +84,13 @@ final class IndexJobsTest extends IntegrationTestCase {
 		$index = $this->service( SpecIndex::class );
 		$found = array();
 		foreach ( $ids as $id ) {
-			$found[ $id ] = array_map( static fn( IndexedSpec $row ): string => $row->key->value . '=' . $row->text, $index->rowsOf( $id ) );
+			$held         = ( $index->specsOf( $id )[ $id ] ?? null )?->toIndex() ?? array();
+			$found[ $id ] = array();
+			foreach ( SpecKey::cases() as $key ) {
+				if ( isset( $held[ $key->value ] ) ) {
+					$found[ $id ][] = $key->value . '=' . $held[ $key->value ];
+				}
+			}
 		}
 		return $found;
 	}
@@ -392,7 +398,7 @@ final class IndexJobsTest extends IntegrationTestCase {
 		$rows = function () use ( $ids ): array {
 			global $wpdb;
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The test's own read of the plugin's table.
-			return $wpdb->get_results( 'SELECT part_id, spec, number, text, source, source_ref FROM ' . Tables::name( Tables::SPECS ) . ' WHERE part_id IN (' . implode( ',', $ids ) . ') ORDER BY part_id, spec', ARRAY_A );
+			return $wpdb->get_results( 'SELECT part_id, spec, number, text FROM ' . Tables::name( Tables::SPECS ) . ' WHERE part_id IN (' . implode( ',', $ids ) . ') ORDER BY part_id, spec', ARRAY_A );
 		};
 
 		// The run nothing interrupts.

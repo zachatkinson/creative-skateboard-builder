@@ -17,15 +17,14 @@ import {
 	Vector3,
 	type Object3D,
 } from 'three';
+import { declined } from '../../assets/src/builder/three/ar/declined';
+import { DRAG, SLOP } from '../../assets/src/builder/three/ar/held';
 import {
-	DRAG,
-	SLOP,
-	declined,
 	webXr,
 	type Needs,
 	type WebXr,
 } from '../../assets/src/builder/three/ar/webxr';
-import { KEYS } from '../../assets/src/builder/three/stage';
+import { KEYS } from '../../assets/src/builder/three/steps';
 
 /**
  * A pose at a place on the floor, in metres, as a hit or an anchor gives it.
@@ -436,6 +435,16 @@ describe( 'WebXR', () => {
 		} );
 	} );
 
+	// S5-3: the browser's navigator.xr is read as it is, so a page whose browser has none says it failed, as a throw does.
+	it( 'says failed where the browser has no XR, and asks nothing', () => {
+		const { xr, needs, requestSession } = open( { xr: undefined } );
+		expect( xr.press() ).toBe( false );
+		expect( needs.failed ).toHaveBeenCalledExactlyOnceWith(
+			new Error( 'cbuild-ar-xr' )
+		);
+		expect( requestSession ).not.toHaveBeenCalled();
+	} );
+
 	it( 'says a session asked for where the system throws failed, and lets the shopper ask again', () => {
 		const why = new TypeError( 'gone' );
 		const { xr, needs } = open( {
@@ -483,9 +492,19 @@ describe( 'WebXR', () => {
 			space: { viewer: true },
 		} );
 		expect( made.loop ).toBeTypeOf( 'function' );
-		expect( needs.said ).toHaveBeenLastCalledWith( 'floor' );
 		expect( needs.opened ).toHaveBeenCalledTimes( 1 );
 		expect( needs.failed ).not.toHaveBeenCalled();
+	} );
+
+	// S9-8: a live region is read when its words change while it is shown; the overlay shows once the session runs,
+	// so the first line waits for the session's first frame.
+	it( 'says to point at the floor at the first frame, once, after the overlay shows', async () => {
+		const { needs, draw } = await running();
+		expect( needs.said ).not.toHaveBeenCalledWith( 'floor' );
+		await draw( frame( null ) );
+		expect( needs.said ).toHaveBeenLastCalledWith( 'floor' );
+		await draw( frame( null ) );
+		expect( needs.said ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'draws each frame the session gives, and nothing for a call with no frame', async () => {
@@ -611,10 +630,11 @@ describe( 'WebXR', () => {
 	} );
 
 	it( 'turns the board by a drag across the overlay, and a drag places nothing', async () => {
-		const { session, draw, placed, root } = await running();
+		const { needs, session, draw, placed, root } = await running();
 		await draw( frame( [ 0, -1, -1 ] ) );
 		session.tap();
 		await draw( frame( [ 2, -1, -1 ] ) );
+		const said = vi.mocked( needs.said ).mock.calls.length;
 		const status = root.querySelector( '.cbuild-3d__ar-live' )!;
 		pointer( 'pointerdown', 100, status );
 		pointer( 'pointermove', 100 + SLOP / 2, status );
@@ -625,6 +645,10 @@ describe( 'WebXR', () => {
 		session.tap();
 		await draw( frame( [ 2, -1, -1 ] ) );
 		expect( stands( placed() ) ).toEqual( [ 0, -1, -1 ] );
+		expect(
+			needs.said,
+			'the tap a drag kept says nothing'
+		).toHaveBeenCalledTimes( said );
 		// The next tap, no drag before it, places again; a move with no press turns nothing.
 		pointer( 'pointermove', 400, status );
 		expect( placed()?.rotation.y ).toBeCloseTo( -60 * DRAG );
@@ -653,10 +677,15 @@ describe( 'WebXR', () => {
 	} );
 
 	it( 'does nothing for a turn, a drag or a tap while the session is not visible, and places once it is again', async () => {
-		const { xr, session, draw, placed, root } = await running();
+		const { xr, needs, session, draw, placed, root } = await running();
+		const said = () =>
+			vi
+				.mocked( needs.said )
+				.mock.calls.filter( ( [ line ] ) => 'placed' === line ).length;
 		await draw( frame( [ 0, -1, -1 ] ) );
 		session.tap();
 		await draw( frame( [ 3, -1, -1 ] ) );
+		expect( said() ).toBe( 1 );
 		for ( const state of [ 'visible-blurred', 'hidden' ] as const ) {
 			session.show( state );
 			xr.turn( 1 );
@@ -668,8 +697,14 @@ describe( 'WebXR', () => {
 			await draw( frame( [ 5, -1, -1 ] ) );
 			expect( stands( placed() ) ).toEqual( [ 0, -1, -1 ] );
 			expect( placed()?.rotation.y ).toBe( 0 );
+			// Nor is the tap said to place it.
+			expect( said() ).toBe( 1 );
 		}
+		// A press while it is not visible starts no drag that turns it once it is again.
+		pointer( 'pointerdown', 0, root );
 		session.show( 'visible' );
+		pointer( 'pointermove', 200, root );
+		expect( placed()?.rotation.y ).toBe( 0 );
 		await draw( frame( [ 3, -1, -1 ] ) );
 		session.tap();
 		await draw( frame( null ) );
@@ -754,6 +789,23 @@ describe( 'WebXR', () => {
 		expect( made.back ).toHaveBeenCalledTimes( 1 );
 		expect( made.made.xr.enabled ).toBe( false );
 		expect( made.needs.ended ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// S5-11: a throw while the granted session is set up, before three has it, ends the session and says why.
+	it( 'ends the session and says it failed where the board can’t be copied into its room', async () => {
+		const why = new Error( 'no clone' );
+		const shown = board();
+		shown.clone = () => {
+			throw why;
+		};
+		const made = open( { board: () => shown } );
+		made.xr.press();
+		await made.grant();
+		expect( made.session.end ).toHaveBeenCalledTimes( 1 );
+		expect( made.needs.failed ).toHaveBeenCalledWith( why );
+		expect( made.needs.opened ).not.toHaveBeenCalled();
+		expect( made.made.xr.enabled ).toBe( false );
+		expect( made.xr.press() ).toBe( true );
 	} );
 
 	it( 'ends the session and says it failed where the browser gives no hit test', async () => {

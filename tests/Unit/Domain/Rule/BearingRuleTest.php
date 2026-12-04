@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingSlot;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
@@ -36,7 +37,7 @@ final class BearingRuleTest extends TestCase {
 	 * @return list<Finding>
 	 */
 	private static function check( array $parts, ?RuleSettings $settings = null ): array {
-		return ( new BearingRule() )->check( Parts::picks( array_filter( $parts ) ), $settings ?? RuleSettings::defaults() );
+		return ( new BearingRule() )->check( Parts::picks( array_filter( $parts ) ), $settings ?? RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
 	}
 
 	private static function bearings( ?string $bore, bool $spacers = false ): Part {
@@ -122,6 +123,18 @@ final class BearingRuleTest extends TestCase {
 		self::assertSame( array(), self::check( array( SlotKey::WHEELS => $included ) ), 'no bearing picked' );
 		self::assertSame( array(), self::check( array( SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ) ), SlotKey::BEARINGS => self::bearings( '8' ) ) ), 'plain wheels take bearings' );
 		self::assertContains( SlotKey::WHEELS, ( new BearingRule() )->slots(), 'R5 reads the wheels' );
+	}
+
+	// The 1.6.0 audit's S1-16: the validator and the ready builds ask fills() whether the Bearings slot is filled by
+	// the wheels; included() stays public, as the release before this one's container calls it while an update runs.
+	public function test_wheels_that_come_with_their_bearings_fill_the_bearings_slot_and_no_other(): void {
+		$with    = Parts::picks( array( SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54', 'bearings_included' => true ) ) ) );
+		$without = Parts::picks( array( SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ) ) ) );
+		self::assertTrue( BearingSlot::filled( SlotKey::BEARINGS, $with ) );
+		self::assertFalse( BearingSlot::filled( SlotKey::SPACERS, $with ), 'only the Bearings slot' );
+		self::assertFalse( BearingSlot::filled( SlotKey::BEARINGS, $without ), 'plain wheels leave it to fill' );
+		self::assertTrue( BearingRule::included( $with ) );
+		self::assertFalse( BearingRule::included( $without ) );
 	}
 
 	public function test_parts_on_their_own_with_their_specs_say_nothing(): void {

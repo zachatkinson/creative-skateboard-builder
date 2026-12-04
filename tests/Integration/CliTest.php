@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Cli\CheckCommand;
 use CreativeBranding\SkateboardBuilder\Cli\ReindexCommand;
 use CreativeBranding\SkateboardBuilder\Cli\SpecsCommand;
+use CreativeBranding\SkateboardBuilder\Hooks\CliCommands;
 use CreativeBranding\SkateboardBuilder\Hooks\CliHooks;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
@@ -103,6 +104,41 @@ final class CliTest extends IntegrationTestCase {
 		self::fail( 'The command did not exit 1.' );
 	}
 
+	// S12-8, D-1113: every WP-CLI call built the three commands' graphs, a host's `wp cron event run` each minute
+	// among them. They are built and added only on a call that may name them.
+	public function test_wp_cli_is_given_the_commands_only_on_a_call_that_may_name_them(): void {
+		$built    = array();
+		$commands = new CliCommands(
+			function () use ( &$built ): SpecsCommand {
+				$built[] = 'specs';
+				return $this->service( SpecsCommand::class );
+			},
+			function () use ( &$built ): CheckCommand {
+				$built[] = 'check';
+				return $this->service( CheckCommand::class );
+			},
+			function () use ( &$built ): ReindexCommand {
+				$built[] = 'reindex';
+				return $this->service( ReindexCommand::class );
+			}
+		);
+		foreach ( array( array( 'cron', 'event', 'run' ), array( 'plugin', 'list' ) ) as $call ) {
+			WP_CLI::$commands  = array();
+			WP_CLI::$arguments = $call;
+			$commands->register();
+			self::assertSame( array(), WP_CLI::$commands, implode( ' ', $call ) );
+		}
+		self::assertSame( array(), $built, 'nothing built' );
+		foreach ( array( array( 'cbuild', 'check' ), array( 'help', 'cbuild' ), array( 'cli', 'has-command', 'cbuild specs' ), array() ) as $call ) {
+			WP_CLI::$commands  = array();
+			WP_CLI::$arguments = $call;
+			$commands->register();
+			self::assertSame( array( 'cbuild specs', 'cbuild check', 'cbuild reindex' ), array_keys( WP_CLI::$commands ), implode( ' ', $call ) );
+		}
+		self::assertInstanceOf( SpecsCommand::class, WP_CLI::$commands['cbuild specs'] );
+		WP_CLI::$arguments = array( 'cbuild' );
+	}
+
 	public function test_wp_cli_is_given_the_three_commands(): void {
 		$this->service( CliHooks::class )->register();
 		self::assertSame( array( 'cbuild specs', 'cbuild check', 'cbuild reindex' ), array_keys( WP_CLI::$commands ) );
@@ -141,6 +177,7 @@ final class CliTest extends IntegrationTestCase {
 		self::assertSame( sys_get_temp_dir() . '/x.CSV/ cannot be read or written. Check the folder is there and its permissions.', self::exits( static fn() => $specs->export( array( sys_get_temp_dir() . '/x.CSV/' ) ) ) );
 	}
 
+	// The 1.6.0 audit's S3-25 (D-1220): each count is a sentence of its own, through _n().
 	public function test_a_dry_run_says_what_a_file_would_do_and_writes_nothing(): void {
 		$one   = self::deck( 'DK-1', '8.2500' );
 		$two   = self::deck( 'DK-2' );
@@ -148,7 +185,7 @@ final class CliTest extends IntegrationTestCase {
 		$path  = $this->file( '.csv', "id,deck_width\n{$one->get_id()},8.25\n{$two->get_id()},8.5\n" );
 
 		$specs->import( array( $path ), array( 'dry-run' => true ) );
-		self::assertSame( array( 'success: Dry run: 1 would change, 1 would stay as they are, 0 cannot be read. Nothing was written.' ), WP_CLI::$lines );
+		self::assertSame( array( 'success: Dry run: nothing was written. 1 part would change. 1 part would stay as it is. 0 rows cannot be read.' ), WP_CLI::$lines );
 		self::assertSame( '', WP_CLI::$format, 'no list when every row reads' );
 		self::assertSame( '', get_post_meta( $two->get_id(), Options::META_SPECS, true ) );
 		self::assertNull( $this->service( ImportStore::class )->load(), 'a dry run leaves nothing waiting' );
@@ -157,7 +194,7 @@ final class CliTest extends IntegrationTestCase {
 		// A row that cannot be read is listed with its sentence, and the command exits 1.
 		$path = $this->file( '.csv', "id,deck_width\n{$two->get_id()},wide\n999999,8\n{$one->get_id()},8.5\n" );
 		self::assertSame(
-			'Dry run: 1 would change, 0 would stay as they are, 2 cannot be read. Nothing was written.',
+			'Dry run: nothing was written. 1 part would change. 0 parts would stay as they are. 2 rows cannot be read.',
 			self::exits( static fn() => $specs->import( array( $path ), array( 'dry-run' => true, 'format' => 'json' ) ) )
 		);
 		self::assertSame( 'json', WP_CLI::$format );
@@ -184,14 +221,14 @@ final class CliTest extends IntegrationTestCase {
 		}
 		$path = $this->file( '.csv', "sku;deck_width\nDK-1;\"8,25\"\nDK-2;\"8,5\"\n" . $rows );
 		$specs->import( array( $path ), array( 'key' => 'sku' ) );
-		self::assertSame( array( 'success: Imported: 121 changed, 1 already as the file has them, 0 not written.' ), WP_CLI::$lines );
+		self::assertSame( array( 'success: Imported. 121 parts changed. 1 part was already as the file has it. 0 rows were not written.' ), WP_CLI::$lines );
 		self::assertSame( array( 'deck_width' => '8.5000' ), get_post_meta( $two->get_id(), Options::META_SPECS, true ) );
 		self::assertSame( array( 'deck_width' => '8.0000' ), get_post_meta( (int) wc_get_product_id_by_sku( 'MANY-119' ), Options::META_SPECS, true ) );
 		self::assertSame( ImportState::DONE, ImportState::fromArray( $this->service( ImportStore::class )->load() )?->status );
 
 		WP_CLI::reset();
 		$path = $this->file( '.csv', "id,deck_width\n{$one->get_id()},9\n{$two->get_id()},-1\n" );
-		self::assertSame( 'Imported: 1 changed, 0 already as the file has them, 1 not written.', self::exits( static fn() => $specs->import( array( $path ) ) ) );
+		self::assertSame( 'Imported. 1 part changed. 0 parts were already as the file has them. 1 row was not written.', self::exits( static fn() => $specs->import( array( $path ) ) ) );
 		self::assertSame( 'table', WP_CLI::$format );
 		self::assertSame( array( array( 'row' => 3, 'column' => 'deck_width', 'code' => 'measure_malformed', 'message' => '"-1" is not a measurement. Use a number, or a fraction such as 8 1/4.' ) ), WP_CLI::$items );
 		self::assertSame( array( 'deck_width' => '9.0000' ), get_post_meta( $one->get_id(), Options::META_SPECS, true ) );
@@ -315,6 +352,8 @@ final class CliTest extends IntegrationTestCase {
 		$import = self::wp( 'cbuild', 'specs', 'import', '/tmp/cbuild-not-there.csv', '--dry-run' );
 		self::assertSame( 1, $import['code'] );
 		self::assertStringContainsString( 'Error: There is no file at /tmp/cbuild-not-there.csv.', $import['err'] );
+		$has = self::wp( 'cli', 'has-command', 'cbuild specs' );
+		self::assertSame( 0, $has['code'], $has['err'] );
 		$check = self::wp( 'cbuild', 'check', '--format=count' );
 		self::assertContains( $check['code'], array( 0, 1 ), $check['err'] );
 		self::assertSame( 0 === (int) $check['out'] ? 0 : 1, $check['code'], 'non-zero exactly when it finds anything' );

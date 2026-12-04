@@ -1,0 +1,159 @@
+/**
+ * The builder's own rules that hold against a theme's rules for bare elements.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/* The builder's grids that are lists, the rail among them: a classic theme's numbers, bullets and indent for a list
+   stay out of them. The lists of words, a card's notes and the like, keep the theme's. */
+// Doubled, as the focus rings are: right to left, Kadence indents a list with `.rtl .single-content ul`, which a single
+// class would lose to.
+.cbuild.cbuild .cbuild-progress__list,
+.cbuild.cbuild .cbuild-cards,
+.cbuild.cbuild .cbuild-presets__tiles,
+.cbuild.cbuild .cbuild-guide__tiles,
+.cbuild.cbuild .cbuild-picture__items,
+.cbuild.cbuild .cbuild-review__items,
+.cbuild.cbuild .cbuild-changes__kept,
+.cbuild.cbuild .cbuild-changes__gone {
+	margin: 0;
+	padding-inline-start: 0;
+	list-style: none;
+}
+
+/* Their items keep their own padding: a card's is its frame. */
+.cbuild .cbuild-progress__step,
+.cbuild .cbuild-cards > li,
+.cbuild .cbuild-presets__tiles > li,
+.cbuild .cbuild-guide__tiles > li,
+.cbuild .cbuild-picture__items > li,
+.cbuild .cbuild-review__items > li,
+.cbuild .cbuild-changes__kept > li,
+.cbuild .cbuild-changes__gone > li {
+	margin: 0;
+	list-style: none;
+}
+
+/* Outside `:where()`: a theme's `display` must not show what the builder hides. */
+.cbuild [hidden] {
+	display: none;
+}
+
+/* The line that says the build is in the cart keeps its place out of sight until the add's answer shows it: on a host
+   that answers past the 500 ms CLS leaves out, it came in and pushed the theme's footer down (#228). */
+.cbuild .cbuild-review__added[hidden] {
+	display: block;
+	visibility: hidden;
+}
+
+/* The ready builds, while a width pressed waits for its answer: their place kept, out of sight, so the decks the answer
+   brings take it rather than push them down (F20, #118; D-356). */
+:where(.cbuild[data-folded] .cbuild-presets) {
+	visibility: hidden;
+}
+
+/*
+ * The footer at every width, and the step's own Next and Back and the review's Add to cart give way to its own: one
+ * control of each name (P11; spec: The layout, Footer). Outside `:where()`, so a theme's `display` cannot bring back
+ * the ones the footer stands in for.
+ */
+.cbuild .cbuild-step__next,
+.cbuild .cbuild-step__back,
+.cbuild .cbuild-review__form [type="submit"] {
+	display: none;
+}
+
+/* The bar's small board is for a screen with no room for the stage beside the panel; the delivery line and notes are
+   in a desktop's footer, and at the review on anything narrower (D-250). */
+.cbuild-bar__more-lines {
+	display: none;
+}
+
+.cbuild-bar--review .cbuild-bar__more-lines {
+	display: grid;
+}
+
+@include cbuild-at(wide) {
+	.cbuild-bar__more-lines {
+		display: grid;
+	}
+}
+
+.cbuild .screen-reader-text {
+	@extend %cbuild-hidden;
+
+	overflow-wrap: normal;
+}
+
+:where(.cbuild) {
+	position: relative;
+	container: cbuild / inline-size;
+	color: var(--cbuild-text);
+	overflow-wrap: anywhere;
+
+	:where(ul, ol, dl, dd, p, fieldset, figure) {
+		margin: 0;
+		padding: 0;
+	}
+
+	:where(ul, ol) {
+		list-style: none;
+	}
+
+	:where(fieldset) {
+		border: 0;
+		min-inline-size: 0;
+	}
+
+	:where(legend, h2, h3) {
+		padding: 0;
+		font-weight: 600;
+	}
+
+	:where(img) {
+		display: block;
+		max-inline-size: 100%;
+		block-size: auto;
+	}
+
+	:where(a) {
+		color: inherit;
+		text-underline-offset: 0.15em;
+	}
+}
+
+/*
+ * A fieldset's reset at a class's weight (#96, D-321): a theme's rule for the bare element, as Kadence's and
+ * Storefront's `fieldset` with its border, padding and margin, outweighs a reset inside `:where()`. One class is enough
+ * over an element's rule; the builder's own spacing for a fieldset (the filters' groups, a card's sizes) is set at the
+ * same weight after it. A theme still restyles a fieldset with a class and the element.
+ */
+.cbuild :where(fieldset) {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/*
+ * The block margins of the builder's own words at two classes' weight (D-419): a theme's margin for a paragraph, a
+ * heading or a list in its content, a class and an element as Kadence's `.single-content p` and `.single-content h3`,
+ * outranked the reset at no weight, and moved the review's lines, the guide's questions, a step's lead, the stage's
+ * words and the change panel. The builder spaces its words by its grids' gaps, so a paragraph, a list and the step's
+ * heading have none; a section's heading keeps the browser's own, which the builder was drawn with. Only the block
+ * margins: a list's marker and indent, and every colour and size, stay the theme's at no weight. The builder's own
+ * margins for these elements are set after this at its weight.
+ */
+.cbuild.cbuild :where(p, ul, ol, dl, dd, figure, h1, h2) {
+	margin-block: 0;
+}
+
+.cbuild.cbuild :where(h3) {
+	margin-block: 1em;
+}
+
+.cbuild.cbuild :where(h4) {
+	margin-block: 1.33em;
+}

@@ -132,6 +132,18 @@ final class ShareCardTest extends CartTestCase {
 		self::assertSame( $tags['og:image'], $tags['twitter:image'] );
 	}
 
+	// C-104 (D-1353): the card asks as every page asks, through `ComposedPictures::wanted()`, so a request that makes
+	// the card twice asks the queue once for its picture (D-252).
+	public function test_a_request_asks_once_for_the_cards_picture(): void {
+		$build = array_map( 'strval', $this->picks() ) + array( 'step' => 'review' );
+		$this->head( $build );
+		self::assertCount( 1, self::waiting( Options::JOB_COMPOSE_PICTURE ), 'the page asked for the picture' );
+		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE );
+		$tags = $this->head( $build );
+		self::assertSame( array( (string) wp_get_attachment_url( $this->layer ) ), $tags['og:image'], 'the layer stands in' );
+		self::assertSame( array(), self::waiting( Options::JOB_COMPOSE_PICTURE ), 'and the same request does not ask again' );
+	}
+
 	public function test_the_clean_page_a_build_that_cannot_go_to_the_cart_and_another_seo_plugin_get_no_card_or_no_ask(): void {
 		self::assertSame( array(), $this->head( null ), 'the clean page keeps what the theme and WordPress print' );
 
@@ -145,8 +157,8 @@ final class ShareCardTest extends CartTestCase {
 
 		define( 'CBUILD_TEST_OTHER_SEO', '1' );
 		self::assertSame( array(), $this->head( array_map( 'strval', $this->picks() ), $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ), 'another SEO plugin prints its own tags, and the plugin no second set' );
-		self::assertSame( 'other', $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) )->seoPlugin() );
-		self::assertNull( $this->hooks()->seoPlugin(), 'none in this site' );
+		self::assertSame( 'other', ( new \ReflectionMethod( ShareHooks::class, 'seoPlugin' ) )->invoke( $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ) );
+		self::assertNull( ( new \ReflectionMethod( ShareHooks::class, 'seoPlugin' ) )->invoke( $this->hooks() ), 'none in this site' );
 	}
 
 	public function test_a_build_links_page_is_kept_out_of_page_caches_while_its_card_falls_back_and_not_after(): void {
@@ -165,7 +177,7 @@ final class ShareCardTest extends CartTestCase {
 		self::work();
 		$made = $this->hooks();
 		$this->head( $build, $made );
-		self::assertFalse( $made->keptUncached(), 'with its picture, the page caches as any other' );
+		self::assertFalse( ( new \ReflectionMethod( $made, 'keptUncached' ) )->invoke( $made ), 'with its picture, the page caches as any other' );
 		self::assertSame( 0, $sent );
 
 		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
@@ -174,7 +186,7 @@ final class ShareCardTest extends CartTestCase {
 		$falls = $this->hooks();
 		$tags  = $this->head( $build, $falls );
 		self::assertSame( array( (string) wp_get_attachment_url( $this->layer ) ), $tags['og:image'], 'the card falls back' );
-		self::assertTrue( $falls->keptUncached() );
+		self::assertTrue( ( new \ReflectionMethod( $falls, 'keptUncached' ) )->invoke( $falls ) );
 		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
 		self::assertSame( headers_sent() ? 0 : 1, $sent, 'the no-cache headers, where they can still be sent' );
 	}
@@ -195,7 +207,7 @@ final class ShareCardTest extends CartTestCase {
 		);
 		$never = $this->hooks();
 		$this->head( array_map( 'strval', $this->picks() ) + array( 'step' => 'review' ), $never );
-		self::assertFalse( $never->keptUncached() );
+		self::assertFalse( ( new \ReflectionMethod( $never, 'keptUncached' ) )->invoke( $never ) );
 		self::assertSame( 0, $sent );
 		self::assertFalse( as_has_scheduled_action( Options::JOB_COMPOSE_PICTURE, null, Options::QUEUE_GROUP ) );
 	}

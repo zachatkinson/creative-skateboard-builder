@@ -1,0 +1,25 @@
+/**
+ * The skip link.
+ *
+ * @see ../style.scss
+ */
+
+/* The skip link: clipped to nothing until focused, then over the builder's top, in its accent. */
+.cbuild :where(.cbuild__skip) {
+	position: absolute;
+	z-index: 3;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	padding: var(--cbuild-gap-small) 1rem;
+	background: var(--cbuild-accent);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.cbuild :where(.cbuild__skip:not(:focus)) {
+	overflow: hidden;
+	inline-size: 1px;
+	block-size: 1px;
+	padding: 0;
+	clip-path: inset(50%);
+}

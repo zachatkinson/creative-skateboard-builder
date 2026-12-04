@@ -16,8 +16,8 @@ use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRunner;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\RunResult;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
-use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Install\Activator;
+use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
@@ -38,11 +38,16 @@ final class InstallHooks implements Hookable {
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param MigrationRunner    $runner  The migration runner.
-	 * @param InlineRule         $inline  Whether this request may run migrations itself.
-	 * @param Closure(): Reindex $reindex Builds what asks for every part to be read again.
+	 * @param MigrationRunner|Closure(): MigrationRunner $runner  The migration runner, or from 1.7.0 what builds it when the
+	 *                                                           schema is behind (S12-8, D-1113).
+	 * @param InlineRule                                 $inline  Whether this request may run migrations itself.
+	 * @param Closure(): Reindex                         $reindex Builds what asks for every part to be read again.
+	 * @param MigrationStore|null                        $store   From 1.7.0, where the schema's version is read, so a
+	 *                                                           request whose schema is current builds no runner. The
+	 *                                                           previous release's container gives none, and the runner
+	 *                                                           reads it.
 	 */
-	public function __construct( private MigrationRunner $runner, private InlineRule $inline, private Closure $reindex ) {}
+	public function __construct( private MigrationRunner|Closure $runner, private InlineRule $inline, private Closure $reindex, private ?MigrationStore $store = null ) {}
 
 	/**
 	 * Attach hooks.
@@ -66,10 +71,7 @@ final class InstallHooks implements Hookable {
 	 * @since 0.8.0
 	 */
 	public function networkFile(): void {
-		if ( ! is_multisite() || wp_doing_ajax() || ! current_user_can( 'manage_network_plugins' ) ) {
-			return;
-		}
-		NetworkFile::ensure();
+		NetworkFile::ensureForNetworkAdmin();
 	}
 
 	/**
@@ -79,8 +81,8 @@ final class InstallHooks implements Hookable {
 	 * @since 0.1.0
 	 */
 	public function queueWhenBehind(): void {
-		if ( ! $this->inline->allows() && $this->runner->due() ) {
-			$this->runner->queue();
+		if ( ! $this->inline->allows() && $this->behind() && $this->runner()->due() ) {
+			$this->runner()->queue();
 		}
 	}
 
@@ -91,9 +93,7 @@ final class InstallHooks implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function askWhenOwed(): void {
-		if ( Activator::owesReindex() && Sites::hasQueueTables() ) {
-			Activator::settle( true, ( $this->reindex )() );
-		}
+		Activator::settleOwed( $this->reindex );
 	}
 
 	/**
@@ -102,9 +102,9 @@ final class InstallHooks implements Hookable {
 	 * @since 0.1.0
 	 */
 	public function runWhenBehind(): void {
-		if ( $this->inline->allows() && $this->runner->needed() ) {
+		if ( $this->inline->allows() && $this->behind() ) {
 			// A short budget: a long migration must not hold a manager's every admin page. The job takes the rest.
-			$this->finished( $this->runner->run( MigrationRunner::INLINE_BUDGET ) );
+			$this->finished( $this->runner()->run( MigrationRunner::INLINE_BUDGET ) );
 		}
 	}
 
@@ -114,7 +114,24 @@ final class InstallHooks implements Hookable {
 	 * @since 0.1.0
 	 */
 	public function runJob(): void {
-		$this->finished( $this->runner->run( MigrationRunner::BUDGET, true ) );
+		$this->finished( $this->runner()->run( MigrationRunner::BUDGET, true ) );
+	}
+
+	/**
+	 * Whether the stored schema is behind the code's, read without building the runner where the store was given.
+	 */
+	private function behind(): bool {
+		return null === $this->store ? $this->runner()->needed() : MigrationRunner::behind( $this->store );
+	}
+
+	/**
+	 * The runner, built at the first ask.
+	 */
+	private function runner(): MigrationRunner {
+		if ( $this->runner instanceof Closure ) {
+			$this->runner = ( $this->runner )();
+		}
+		return $this->runner;
 	}
 
 	/**

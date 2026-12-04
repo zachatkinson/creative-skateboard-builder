@@ -64,10 +64,7 @@ final class AttributeSpecSource implements SpecSource {
 			return $found;
 		}
 		$separator = wc_get_price_decimal_separator();
-		$products  = $this->products->load( ...$partIds );
-		$parents   = $this->products->parentsOf( $products );
-		foreach ( $products as $id => $product ) {
-			$parent = $parents[ $product->get_parent_id() ] ?? null;
+		foreach ( OwnedParts::of( $this->products, $this->products->load( ...$partIds ) ) as $id => [ $product, $parent ] ) {
 			foreach ( $mapping as $map ) {
 				$text = self::own( $product, $map->attribute );
 				$ref  = $map->attribute;

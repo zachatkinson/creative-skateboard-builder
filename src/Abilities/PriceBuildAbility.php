@@ -37,7 +37,7 @@ final class PriceBuildAbility extends BuildAbility {
 	 */
 	public function ability(): void {
 		wp_register_ability(
-			'creative-skateboard-builder/price-build',
+			self::NAME,
 			array(
 				'label'         => __( 'Price a build', 'creative-skateboard-builder' ),
 				'description'   => __( 'Gives what a build of a kit costs: a line for each part with its quantity and price, what the build discount takes off, the assembly fee and the total. Each amount comes in whole minor units and as the shop writes its prices. The total counts the picks; the estimate prices the board with each slot that has no pick filled by its recommendation, while one fills a slot.', 'creative-skateboard-builder' ),
@@ -54,6 +54,26 @@ final class PriceBuildAbility extends BuildAbility {
 	 * @return array<string, mixed>
 	 */
 	public static function outputSchema(): array {
+		return array(
+			'type'                 => 'object',
+			'properties'           => array(
+				'kit'   => array(
+					'type'    => 'integer',
+					'minimum' => 1,
+				),
+				'total' => self::total(),
+			),
+			'required'             => array( 'kit', 'total' ),
+			'additionalProperties' => false,
+		);
+	}
+
+	/**
+	 * The total's schema: each line, the parts, the discount, assembly and its fee, the total and the estimate.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function total(): array {
 		$text  = array( 'type' => 'string' );
 		$money = array(
 			'type'                 => 'object',
@@ -70,48 +90,40 @@ final class PriceBuildAbility extends BuildAbility {
 		);
 		return array(
 			'type'                 => 'object',
+			'description'          => __( 'What the build costs.', 'creative-skateboard-builder' ),
 			'properties'           => array(
-				'kit'   => $id,
-				'total' => array(
-					'type'                 => 'object',
-					'description'          => __( 'What the build costs.', 'creative-skateboard-builder' ),
-					'properties'           => array(
-						'lines'    => array(
-							'type'        => 'array',
-							'description' => __( 'A line for each part, in step order.', 'creative-skateboard-builder' ),
-							'items'       => array(
-								'type'                 => 'object',
-								'properties'           => array(
-									'slot'     => $text,
-									'part'     => $id,
-									'name'     => $text,
-									'quantity' => $id,
-									'price'    => $money,
-									'charged'  => $money,
-									'total'    => $money,
-								),
-								'required'             => array( 'slot', 'part', 'name', 'quantity', 'price', 'charged', 'total' ),
-								'additionalProperties' => false,
-							),
+				'lines'    => array(
+					'type'        => 'array',
+					'description' => __( 'A line for each part, in step order.', 'creative-skateboard-builder' ),
+					'items'       => array(
+						'type'                 => 'object',
+						'properties'           => array(
+							'slot'     => $text,
+							'part'     => $id,
+							'name'     => $text,
+							'quantity' => $id,
+							'price'    => $money,
+							'charged'  => $money,
+							'total'    => $money,
 						),
-						'parts'    => array( 'description' => __( 'The parts together, after the build discount.', 'creative-skateboard-builder' ) ) + $money,
-						'saved'    => array( 'description' => __( 'What the build discount takes off.', 'creative-skateboard-builder' ) ) + $money,
-						'assembly' => array(
-							'type'        => 'boolean',
-							'description' => __( 'Whether the shop assembles the build.', 'creative-skateboard-builder' ),
-						),
-						'fee'      => array( 'description' => __( 'The assembly fee.', 'creative-skateboard-builder' ) ) + $money,
-						'total'    => array( 'description' => __( 'The parts and the fee.', 'creative-skateboard-builder' ) ) + $money,
-						'estimate' => array(
-							'type'        => array( 'object', 'null' ),
-							'description' => __( 'The board with each recommendation in it, priced as the total is, or null when no recommendation fills a slot or the board cannot be finished.', 'creative-skateboard-builder' ),
-						) + array_diff_key( $money, array( 'type' => true ) ),
+						'required'             => array( 'slot', 'part', 'name', 'quantity', 'price', 'charged', 'total' ),
+						'additionalProperties' => false,
 					),
-					'required'             => array( 'lines', 'parts', 'saved', 'assembly', 'fee', 'total', 'estimate' ),
-					'additionalProperties' => false,
 				),
+				'parts'    => array( 'description' => __( 'The parts together, after the build discount.', 'creative-skateboard-builder' ) ) + $money,
+				'saved'    => array( 'description' => __( 'What the build discount takes off.', 'creative-skateboard-builder' ) ) + $money,
+				'assembly' => array(
+					'type'        => 'boolean',
+					'description' => __( 'Whether the shop assembles the build.', 'creative-skateboard-builder' ),
+				),
+				'fee'      => array( 'description' => __( 'The assembly fee.', 'creative-skateboard-builder' ) ) + $money,
+				'total'    => array( 'description' => __( 'The parts and the fee.', 'creative-skateboard-builder' ) ) + $money,
+				'estimate' => array(
+					'type'        => array( 'object', 'null' ),
+					'description' => __( 'The board with each recommendation in it, priced as the total is, or null when no recommendation fills a slot or the board cannot be finished.', 'creative-skateboard-builder' ),
+				) + array_diff_key( $money, array( 'type' => true ) ),
 			),
-			'required'             => array( 'kit', 'total' ),
+			'required'             => array( 'lines', 'parts', 'saved', 'assembly', 'fee', 'total', 'estimate' ),
 			'additionalProperties' => false,
 		);
 	}

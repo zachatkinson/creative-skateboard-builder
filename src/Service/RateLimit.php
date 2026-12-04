@@ -62,7 +62,7 @@ final class RateLimit {
 	 * @since 0.4.0
 	 */
 	public function header(): string {
-		return $this->settings->terms()->proxyHeader;
+		return RouteTerms::read( $this->settings->terms()->toArray() )->proxyHeader;
 	}
 
 	/**
@@ -75,12 +75,7 @@ final class RateLimit {
 	 * @param string $forwarded What the trusted proxy header holds, or an empty string when the shop names none.
 	 */
 	public function wait( string $remote, string $forwarded = '' ): int {
-		$now    = $this->clock->now()->getTimestamp();
-		$minute = intdiv( $now, self::WINDOW );
-		$who    = self::address( $forwarded ) ?? self::address( $remote ) ?? '';
-		$key    = substr( hash_hmac( 'sha256', $minute . '|' . $who, $this->tally->salt() ), 0, 40 );
-		$count  = $this->tally->add( $key, 2 * self::WINDOW );
-		return $count > $this->settings->terms()->rateLimit ? self::WINDOW - $now % self::WINDOW : 0;
+		return ( new MinuteCount( $this->tally, $this->clock, $this->settings ) )->of( self::address( $forwarded ) ?? self::address( $remote ) ?? '' );
 	}
 
 	/**

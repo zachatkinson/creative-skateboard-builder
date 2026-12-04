@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -211,8 +211,10 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$built  = require CBUILD_PATH . 'build/admin/part-specs.asset.php';
 		self::assertSame( CBUILD_URL . 'build/admin/part-specs.js', $script->src );
 		self::assertSame( array( 'jquery', 'wc-admin-variation-meta-boxes', 'media-views' ), array_slice( $script->deps, 0, 3 ), 'the Layer image field\'s button opens the media modal (0.7.0)' );
-		self::assertContains( 'wp-components', $script->deps, 'and what the admin kit it loads needs, before it (D-621)' );
-		self::assertTrue( wp_style_is( Assets::STYLE, 'enqueued' ), 'with the kit\'s styles' );
+		self::assertNotContains( 'wp-components', $script->deps, 'left as it was registered (S3-31)' );
+		self::assertContains( 'wp-components', wp_scripts()->registered['cbuild-admin-part-specs-form-needs']->deps, 'and what the admin kit it loads needs, before it (D-621)' );
+		self::assertLessThan( array_search( 'cbuild-part-specs', wp_scripts()->queue, true ), array_search( 'cbuild-admin-part-specs-form-needs', wp_scripts()->queue, true ), 'enqueued first' );
+		self::assertTrue( wp_style_is( KitAssets::STYLE, 'enqueued' ), 'with the kit\'s styles' );
 		self::assertTrue( did_action( 'wp_enqueue_media' ) > 0, 'with its templates and settings' );
 		self::assertSame( $built['version'], $script->ver );
 		self::assertMatchesRegularExpression( '/^[0-9a-f]{20}$/', $script->ver );
@@ -222,8 +224,10 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 		wp_dequeue_script( 'cbuild-part-specs' );
 		wp_deregister_script( 'cbuild-part-specs' );
-		wp_dequeue_style( Assets::STYLE );
-		wp_deregister_style( Assets::STYLE );
+		wp_dequeue_script( 'cbuild-admin-part-specs-form-needs' );
+		wp_deregister_script( 'cbuild-admin-part-specs-form-needs' );
+		wp_dequeue_style( KitAssets::STYLE );
+		wp_deregister_style( KitAssets::STYLE );
 
 		wp_deregister_style( 'woocommerce_admin_styles' );
 		wp_deregister_script( 'wc-admin-variation-meta-boxes' );
@@ -424,7 +428,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$panel->product();
 		ob_end_clean();
 		self::assertSame( array( $ids, array( $parent->get_id() ) ), $counting->asked );
-		self::assertSame( 50, PartSpecsPanel::TOGETHER );
+		self::assertSame( 50, \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups::TOGETHER );
 	}
 
 	public function test_the_charts_are_asked_for_once_however_many_variations_are_drawn(): void {
@@ -514,8 +518,8 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame( '', $saved->get_meta( Options::META_SPEC_TABLE, true ) );
 		self::assertSame(
 			array(
-				'<a href="#cbuild-spec-deck-width">Deck width was not saved: &quot;wide&quot; is not a measurement. Type a number, or a fraction such as 8 1/4.</a>',
-				'<a href="#cbuild-spec-set-size">Number in a set was not saved: &quot;0&quot; must be more than zero.</a>',
+				'<a href="#cbuild-spec-deck-width">Deck width was not saved: &quot;wide&quot; is not a measurement. Use a number, or a fraction such as 8 1/4.</a>',
+				'<a href="#cbuild-spec-set-size">Number in a set was not saved: &quot;0&quot; must be more than 0.</a>',
 				'<a href="#cbuild-spec-chart">The maker&#039;s chart was not saved: the chart has no size 169 now. Choose again.</a>',
 			),
 			\WC_Admin_Meta_Boxes::$meta_box_errors,
@@ -563,7 +567,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$panel = $this->panel( $product );
 		self::assertStringContainsString( '<option value="keep"  selected=\'selected\'>Leave as it is</option>', $panel, 'a chart with no size, as an import may store' );
 
-		$kept = $this->send( $product, array(), PartSpecsPanel::KEEP );
+		$kept = $this->send( $product, array(), \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart::KEEP );
 		self::assertSame(
 			array(
 				'table' => $chart,
@@ -595,6 +599,47 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$this->hooks()->saveProduct( 'not a product' );
 		$quick->save();
 		self::assertSame( array( 'deck_width' => '8.2500' ), wc_get_product( $product->get_id() )->get_meta( Options::META_SPECS, true ) );
+	}
+
+	/**
+	 * The 1.6.0 cohesion review's §1.2 (D-1180): the product's tab and a variation's row are saved by the one code, each
+	 * through its own names, so a save reads only its own: the tab none of the rows', a row none of the tab's or another
+	 * row's, the rank and Not offered as the specs.
+	 */
+	public function test_the_tab_and_each_variations_row_read_only_their_own_names(): void {
+		[ $parent, $variation ] = self::variable();
+		$this->as( 'shop_manager' );
+		$_POST = array(
+			'product-type'                  => 'variable',
+			'cbuild_specs'                  => array( 'deck_width' => '8.25' ),
+			'cbuild_rank'                   => '4',
+			'cbuild_variation_specs'        => array( 3 => array( 'deck_width' => '9' ) ),
+			'cbuild_variation_rank'         => array( 3 => '7' ),
+			'cbuild_variation_not_offered'  => array( 3 => '1' ),
+		);
+		$tab = wc_get_product( $parent->get_id() );
+		$this->hooks()->saveProduct( $tab );
+		$tab->save();
+		$row = wc_get_product( $variation->get_id() );
+		$this->hooks()->saveVariation( $row, 2 );
+		$row->save();
+
+		$tab = wc_get_product( $parent->get_id() );
+		self::assertSame( array( 'deck_width' => '8.2500' ), $tab->get_meta( Options::META_SPECS, true ) );
+		self::assertSame( 4, \CreativeBranding\SkateboardBuilder\Support\PartRank::own( $tab ) );
+		self::assertFalse( \CreativeBranding\SkateboardBuilder\Support\NotOffered::own( $tab ), 'the tab was sent unticked' );
+		$row = wc_get_product( $variation->get_id() );
+		self::assertSame( '', $row->get_meta( Options::META_SPECS, true ), 'row 2 sent nothing; row 3 and the tab are not its' );
+		self::assertNull( \CreativeBranding\SkateboardBuilder\Support\PartRank::own( $row ) );
+		self::assertFalse( \CreativeBranding\SkateboardBuilder\Support\NotOffered::own( $row ) );
+
+		$row = wc_get_product( $variation->get_id() );
+		$this->hooks()->saveVariation( $row, 3 );
+		$row->save();
+		$row = wc_get_product( $variation->get_id() );
+		self::assertSame( array( 'deck_width' => '9.0000' ), $row->get_meta( Options::META_SPECS, true ) );
+		self::assertSame( 7, \CreativeBranding\SkateboardBuilder\Support\PartRank::own( $row ) );
+		self::assertTrue( \CreativeBranding\SkateboardBuilder\Support\NotOffered::own( $row ) );
 	}
 
 	public function test_a_variation_saves_its_own_row_of_fields_and_names_itself_in_a_notice(): void {
@@ -634,7 +679,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 			$saved->get_meta( Options::META_SPEC_TABLE, true )
 		);
 		self::assertSame(
-			array( '<a href="#cbuild_variation_' . $variation->get_id() . '">Variation #' . $variation->get_id() . ': Truck height was not saved: &quot;tall&quot; is not a measurement. Type a number, or a fraction such as 8 1/4.</a>' ),
+			array( '<a href="#cbuild_variation_' . $variation->get_id() . '">Variation #' . $variation->get_id() . ': Truck height was not saved: &quot;tall&quot; is not a measurement. Use a number, or a fraction such as 8 1/4.</a>' ),
 			\WC_Admin_Meta_Boxes::$meta_box_errors
 		);
 	}

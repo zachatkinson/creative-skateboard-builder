@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 
 use function intdiv;
+use function max;
 
 /**
  * The sizes and places the 2D picture (`Layout`) and the 3D scene (`Domain\Scene\Scene`) both draw from, so the two

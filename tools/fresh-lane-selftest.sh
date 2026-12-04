@@ -4,6 +4,7 @@
 # - the lane's sites are cleaned, then started, then the touched browser tests run, in that order, with the lane's port;
 # - the base is the branch's upstream, else origin/main, else the one named, and the tests are of the change since its
 #   merge base;
+# - run on its own it builds first (B8); under verify.sh, which has built (CBUILD_BUILT=1), it does not;
 # - a change focused.sh can't map passes, for the whole step after; a failed test, clean or start fails, and a base that
 #   is not a commit runs nothing.
 # And tools/verify.sh --full runs it before either whole browser step.
@@ -23,6 +24,8 @@ log="$work/calls.log"
 printf '#!/usr/bin/env bash\necho "npm $* :${CBUILD_PORT}" >> "%s"\n[ "$3" != "${CBUILD_STUB_FAIL:-}" ]\n' "$log" > "$work/npm"
 printf '#!/usr/bin/env bash\necho "focused $*" >> "%s"\nexit "${CBUILD_STUB_CODE:-0}"\n' "$log" > "$work/focused"
 export CBUILD_NPM="bash $work/npm"
+# The cases below run as verify.sh calls it, with this tree built; the build's own cases unset it.
+export CBUILD_BUILT=1
 export CBUILD_FOCUSED="bash $work/focused"
 
 repo="$work/repo"
@@ -55,15 +58,17 @@ check "a change focused.sh can't map passes, for the whole step after" "CBUILD_S
 check "a failed test fails it" "! CBUILD_STUB_CODE=1 fresh && grep -q 'FAILED on fresh sites' '$out'"
 check "a failed clean fails it, with nothing started or run" "! CBUILD_STUB_FAIL=env:clean fresh && [ \"\$(wc -l < '$log' | tr -d ' ')\" = 1 ]"
 check "a failed start fails it, with no test run" "! CBUILD_STUB_FAIL=env:start fresh && ! grep -q '^focused' '$log'"
+check "run on its own, it builds first, then cleans and starts (B8)" "CBUILD_BUILT= CBUILD_PORT=8902 fresh && [ \"\$(head -n 3 '$log' | tr '\n' '/')\" = 'npm run -s build :8902/npm run -s env:clean :8902/npm run -s env:start :8902/' ]"
+check "a failed build fails it, with nothing cleaned (B8)" "! CBUILD_BUILT= CBUILD_STUB_FAIL=build fresh && [ \"\$(wc -l < '$log' | tr -d ' ')\" = 1 ]"
 check "a base that is not a commit runs nothing" "fresh no-such-ref; [ \$? = 2 ] && [ ! -s '$log' ]"
 
 cd "$root"
 check "verify.sh --full runs it before either whole browser step" "awk '
-	/^[[:space:]]*step bash tools\/fresh-lane.sh/ && !f { f = NR }
-	/step npx playwright test --project=chromium-desktop --workers=1/ && !d { d = NR }
-	/step \"\\\$\\{whole\\[@\\]\\}\"/ && !w { w = NR }
+	/^[[:space:]]*(step|shown|browser) bash tools\/fresh-lane.sh/ && !f { f = NR }
+	/(step|shown|browser) npx playwright test --project=chromium-desktop --workers=1/ && !d { d = NR }
+	/(step|shown|browser) \"\\\$\\{whole\\[@\\]\\}\"/ && !w { w = NR }
 	END { exit !(f && f < d && f < w) }' tools/verify.sh"
-check "and only with --full" "grep -B1 'step bash tools/fresh-lane.sh' tools/verify.sh | grep -q 'full\" -eq 1'"
+check "and only with --full" "grep -B1 -E '(step|shown|browser) bash tools/fresh-lane.sh' tools/verify.sh | grep 'full\" -eq 1' > /dev/null"
 
 if [ "$fail" -ne 0 ]; then
 	echo "fresh-lane selftest: FAILED"

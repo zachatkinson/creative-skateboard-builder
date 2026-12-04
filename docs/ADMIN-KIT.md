@@ -67,20 +67,24 @@ A screen whose kit loads only once a part of the page is opened, as Part specs o
   - `visibleWhen( field, values )` shows a field only while another holds one of the values;
   - `drawn( id, label, controlId )`: a part of the server's form shown in its card as the server drew it, with the listeners and state its own scripts gave it, for what DataForm can't draw yet, such as a list WooCommerce's own searches fill (D-609). Its controls post as they always did, and the kit writes nothing for it;
   - `says( id, label, words )`: a read-only field that only says something, for a closed card's summary.
-- **A list:** `Field::rows( id, name, label, columns, max )` for rows of columns, at most 100 (a maker's chart's sizes, D-640). Each column is a field whose name is what follows a row's place, such as `[size]`, so a row posts as `cbuild[guide][0][size]`. Then:
-  - `words( add, edit, empty, full )`: the Add button, the modal's title for a row, what it says with no rows (what a row is for, and the first step), and what it says once full;
-  - `listed( rows )`: the rows, each a value by column id;
-  - `ordered( moved )`: Move up and Move down, where order matters. `moved` is where a moved row now is, translated, which a screen reader hears: `%1$s` the words its first column shows, `%2$d` its place from 1 and `%3$d` how many rows there are, such as "%1$s is now layer %2$d of %3$d." (#203, D-1053);
-  - `fixed( moved )`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources; `moved` as `ordered()` takes it;
-  - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
-  - `carries( columns )`: columns a row posts as it was given them, shown neither in the table nor the modal, such as a figure a chart holds that none of its columns shows. A carried column posts only where it holds a value (D-640);
-  - `narrow( title, columns )`: what the table shows at a phone's width, 782 pixels and under: the title column, as DataViews' primary column, and the columns beside it. A row's Edit shows the rest. Without it, every column is shown (D-792);
-  - `titled( title )`: the column drawn as DataViews' title, bold and given the spare width at every width (D-1000);
-  - `headed( headings )`: a short heading for each column named, such as "Axle (in)"; the label stays the column's name in the modal and the words a screen reader reads (D-1000);
-  - `figures( columns )`: columns of numbers, aligned to their end (D-1000);
-  - `linking( columns )`: columns whose addresses draw as links named by their site, held between 10 and 16 rem (D-1000);
-  - `compact()`: DataViews' compact rows, for a list of figures (D-1000);
-  - `range( id, label, from, to, message, words, separator )`: two columns shown as one range, one column of the table in the words given (`both`, `from` and `to`, such as "%1$s to %2$s", "From %s" and "Up to %s") and one field of the modal with the two side by side (DataForm's `row` layout). The modal refuses a row whose first end is over its second where both are plain numbers or fractions in the separator given, and says the message on the first; the server still decides what it cannot read (D-640).
+- **A list:** `Field::rows( rows, name, label )` for rows of columns, where `rows` is the list's `Rows` (D-1183). `Rows::of( id, columns, max )` takes at most 100 rows (a maker's chart's sizes, D-640). Each column is a field whose name is what follows a row's place, such as `[size]`, so a row posts as `cbuild[guide][0][size]`. Each piece returns a new copy, and a list refuses a piece that names a column it has not, or one its table does not show, in whatever order the pieces are given.
+  - **`Rows`, what the list holds:**
+    - `listed( rows )`: the rows, each a value by column id;
+    - `carries( columns )`: columns a row posts as it was given them, shown neither in the table nor the modal, such as a figure a chart holds that none of its columns shows. A carried column posts only where it holds a value (D-640);
+    - `range( id, label, from, to, message, words, separator )`: two columns shown as one range, one column of the table in the words given (`both`, `from` and `to`, such as "%1$s to %2$s", "From %s" and "Up to %s") and one field of the modal with the two side by side (DataForm's `row` layout). The modal refuses a row whose first end is over its second where both are plain numbers or fractions in the separator given, and says the message on the first; the server still decides what it cannot read (D-640);
+    - `editedBy( edits )` and `drawnBy( table )`: the two pieces below.
+  - **`RowEdits`, how the shop owner changes the rows** (`RowEdits::of()`):
+    - `words( add, edit, empty, full )`: the Add button, the modal's title for a row, what it says with no rows (what a row is for, and the first step), and what it says once full;
+    - `ordered( moved )`: Move up and Move down, where order matters. `moved` is where a moved row now is, translated, which a screen reader hears: `%1$s` the words its first column shows, `%2$d` its place from 1 and `%3$d` how many rows there are, such as "%1$s is now layer %2$d of %3$d." (#203, D-1053);
+    - `fixed( moved )`: a set of rows that is only moved, with no Add, Edit or Remove, such as an order of sources; `moved` as `ordered()` takes it;
+    - `distinct( columns, message )`: the modal refuses a row whose values in those columns are another row's, and says the message.
+  - **`RowsTable`, how the table draws the rows** (`RowsTable::of()`), each column named by its id or the range's:
+    - `narrow( title, columns )`: what the table shows at a phone's width, 782 pixels and under: the title column, as DataViews' primary column, and the columns beside it. A row's Edit shows the rest. Without it, every column is shown (D-792);
+    - `titled( title )`: the column drawn as DataViews' title, bold and given the spare width at every width (D-1000), said in a screen table's shape, `{ title }` (`TitleColumn`, D-1230);
+    - `headed( headings )`: a short heading for each column named, such as "Axle (in)"; the label stays the column's name in the modal and the words a screen reader reads (D-1000);
+    - `figures( columns )`: columns of numbers, aligned to their end (D-1000);
+    - `linking( columns )`: columns whose addresses draw as links named by their site, held between 10 and 16 rem (D-1000);
+    - `compact()`: DataViews' compact rows, for a list of figures (D-1000).
 - **A date** (`'date'` with no control of its own) is the browser's own date field, as the server's form draws it with no script, kept as YYYY-MM-DD (`date.ts`). DataForm's own date control is a range's calendar, always open under its presets, and it widened a list's modal as it loaded; a control named for the field, such as `datetime`, is still DataForm's (D-793).
 - **A list shown by another field:** `visibleWhen()` on the list itself, as on any field.
 - **A column shown by another:** `visibleWhen()` on a column names another column of its row. The modal shows it only while that column holds one of the values, and Done empties it once it does not, so a row never posts what was hidden.
@@ -117,7 +121,7 @@ The kit draws a list as a DataViews table with each column, and nothing else: no
 
 ## A table of records
 
-What a screen lists and nobody edits in place, such as an import's changes or the Catalogue check's findings, is a `Table` (D-630). The screen prints its own table between `$table->open()` and `Table::close()`, which is the page with no script; the script draws a DataViews table of the same rows in front of it and hides the server's.
+What a screen lists and nobody edits in place, such as an import's changes or the Catalogue check's findings, is a `Table` (D-630). The screen prints its own table between `TableMount::open( $table )` and `Mount::close()` (D-1229, D-1503), which is the page with no script; the script draws a DataViews table of the same rows in front of it and hides the server's.
 
 ```php
 use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
@@ -129,13 +133,13 @@ $table = Table::of( 'cbuild-changes', __( 'What would change', 'creative-skatebo
     ->paged( 50 )
     ->listed( $rows ); // Each row an `id` and a value for each column; listed last.
 
-echo $table->open();
+echo TableMount::open( $table );
 // The server's own table, and its "And N more." where it cuts the rows.
-echo Table::close();
+echo Mount::close();
 ```
 
 - `of( id, label, columns )`: the label names the table's region.
-- `listed( rows )`: each row's `id` and a value by column, and the address a linked column goes to. At most 5,000 go to the script (`ROWS_LIMIT`); `beyond()` counts the rest, for `footnote()` to say.
+- `listed( rows )`: each row's `id` and a value by column, and the address a linked column goes to. At most 5,000 go to the script (`ROWS_LIMIT`); `beyond()` counts the rest, and the table says "And N more." under itself from `KitWords::more()` (D-1231).
 - `numbered( column )`: whole numbers, sorted as numbers and written as the page's language writes them.
 - `searched( columns, label )`: the search field, matching those columns alone.
 - `filtered( column, choices, shown )`: a filter of the column's values, each shown by its label; `shown` is the values it opens filtered to.
@@ -145,6 +149,11 @@ echo Table::close();
 - `narrow( title, description, columns )`: what a phone's width, 782 pixels and under, shows: the title column, as DataViews' primary column, with the description column under it in the same cell, and the columns beside them. The view a user keeps is the wider one: a change made at a phone's width keeps the wider view's columns (D-792).
 - `picked( name, submit, column, values, words )`: an action on the rows picked whose column holds one of the values. It asks once, with how many as a label and a number (`words['count']`, one `%s`, so no plural is built in the browser), then posts their ids under `name` by the server's button `submit`, its boxes for them cleared first. With no script, the server's table gives each such row a checkbox of that name.
 - `kept( screen )`: the view kept for each user (below). `paged( rows )`: 5 to 100 a page, 20 unless said. `empty( words )`: what it says where no row is left to show.
+- From 1.7.0 (D-1826), `TableExtras::of( table )` says four things more, each a step that returns a copy, and prints the mount with `open()`. They are on a class of their own because a request that began on 1.6.0 can hold `Table` without them (D-1351):
+  - `asks( form, field, rows, words )`: a row action that asks first, such as Delete. Its modal's header is the row's own question, then the row's sentence (such as what it loses; nothing where it is empty), both given in `rows` by the row's id. Then come `words['gone']`, said of every row, `words['keep']` and `words['confirm']`. Confirm writes the row's id into the input `field` of the page's form with the id `form` and sends it, nonce and all, as the server's own page does with no script.
+  - `offers( label, link )`: under an empty table's words, a button to add its first row. Where the page's header has an action drawn for the same link (`data-cbuild-for`, as the Spec tables' Add chart is), the button presses it; otherwise it follows the link.
+  - `headed( column, short )`: the column's heading short, so it keeps to one line, its whole name kept for a screen reader (D-1000).
+  - `sortedBy( column, values )`: the column sorts by a value each row keeps beside the words it shows, given by the row's id, such as a day kept as YYYY-MM-DD under the day as the site writes it. A row with no value sorts as nothing.
 
 In the browser, `mountTables()` (`table-view.ts`) mounts each. Every row is on the page, so the search, filters, sort and pages run in the browser (`filterSortAndPaginate`). The logic is in `table.ts`, tested without React.
 
@@ -167,7 +176,7 @@ Every table the kit draws, a list's among them, wraps its cells, titles and head
 ## Budgets and checks
 
 - **Budgets:** what a screen's page downloads as it loads, the shared script and the screen's own added together, is held to 170 kB with Brotli (`tools/budget.mjs`, D-681), and each of them, and each part loaded later, to the same line on its own; the kit's stylesheet to the stylesheets' 10 kB. The budget prints each page with every part it can load later as well, measured and not held.
-- **The shared script:** `tools/admin-chunks.cjs` names the six screens' entries; webpack puts each module all of them hold in `build/admin/kit.js`, beside `kit.css`, and leaves a module only some hold in each of theirs. A new screen is a line there, in `webpack.config.js`' entries and in `Assets::SCREENS`.
+- **The shared script:** `tools/admin-chunks.cjs` names the six screens' entries; webpack puts each module all of them hold in `build/admin/kit.js`, beside `kit.css`, and leaves a module only some hold in each of theirs. A new screen is a line there, in `webpack.config.js`' entries and in `KitAssets::SCREENS`.
 - **Parts loaded once drawn:** DataViews' date controls, its layouts but the table, and a filter's search are chunks of their own (`build/admin/kit-dates.js`, `kit-layouts.js`, `kit-search.js`), loaded the first time a screen draws one (`tools/admin-chunks.cjs`, D-680). A screen needs nothing for it: they load from the screen's own script. A new part to defer is a line in `LATER`, and `tests/js/admin-chunks.test.ts` checks that DataViews still imports it where it is stood in.
 - **Private APIs:** `npm run private-apis` (in `npm run check`) fails if a bundled package reaches a private WordPress API beyond `@wordpress/ui`'s one fallback.
 - **The kit's own page:** `tests/e2e/admin-kit.spec.ts` runs the whole contract on a fixture page of its own.

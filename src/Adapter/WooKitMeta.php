@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\KitMeta;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A kit product's documents, as JSON in its meta through StoredKit and WooCommerce's product CRUD, so that its
+ * A kit product's documents, as JSON in its meta through KitDocuments and WooCommerce's product CRUD, so that its
  * caches are cleared as a save clears them.
  *
  * @since 0.6.0
@@ -83,7 +82,7 @@ final class WooKitMeta implements KitMeta {
 	 */
 	public function read( int $kit, string $key ): ?array {
 		$product = wc_get_product( $kit );
-		return $product instanceof WC_Product ? StoredKit::read( $product, $key ) : null;
+		return $product instanceof WC_Product ? KitDocuments::read( $product, $key ) : null;
 	}
 
 	/**
@@ -98,7 +97,7 @@ final class WooKitMeta implements KitMeta {
 	public function write( int $kit, string $key, array $document ): void {
 		$product = wc_get_product( $kit );
 		if ( $product instanceof WC_Product ) {
-			StoredKit::write( $product, $key, $document );
+			KitDocuments::write( $product, $key, $document );
 			$product->save();
 		}
 	}

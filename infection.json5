@@ -19,13 +19,39 @@
 			"Admin/SpecTablesScreen.php",
 			"Admin/ImportScreen.php",
 			"Admin/CheckScreen.php",
+			// Each screen's form, acted on apart from its page since C-48 (D-1228): the request, the nonce and the capability.
+			"Admin/Check/CheckActions.php",
+			"Admin/Import/ImportActions.php",
+			"Admin/SpecTables/ChartActions.php",
 			"Admin/BuildTab.php",
-			// The Build tab's cards, its save and its wording, split out of it (D-1061): its fields, transients and notices.
-			"Admin/BuildTab",
+			// The Build tab's save, its notices and its cards' drawing (D-1061): the request, transients and templates. The
+			// cards that read WooCommerce's or WordPress's own data are left out with them: the currency (Assembly), the
+			// builder's pages (Page), the attribute taxonomies (Slots) and a preset's image (Presets). The rest, Rules,
+			// Guides, Switches, Picture, Layout and Fields, are mutated, with unit tests of their own (S13-3, D-1172).
+			"Admin/BuildTab/Save.php",
+			"Admin/BuildTab/Refusals.php",
+			"Admin/BuildTab/Cards.php",
+			"Admin/BuildTab/Assembly.php",
+			"Admin/BuildTab/Page.php",
+			"Admin/BuildTab/Presets.php",
+			"Admin/BuildTab/Slots.php",
+			// The Settings tab's terms and its form (D-1175): the currency symbol and wc_price() in the words they describe.
+			// Its lists and its IDs, Choices and Ids, are mutated.
+			"Admin/Settings/Terms.php",
+			"Admin/Settings/TabForm.php",
+			"Admin/Settings/Said.php",
+			// The part's specs panel's pieces (D-1176): each reads or writes the product through WooCommerce's CRUD. Its IDs,
+			// Ids, are mutated.
+			"Admin/PartSpecs/Part.php",
+			"Admin/PartSpecs/Chart.php",
+			"Admin/PartSpecs/Groups.php",
+			"Admin/PartSpecs/InBuilder.php",
+			"Admin/PartSpecs/Layer.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",
 			"Health/SiteHealth.php",
+			"Health/SiteInfo.php",
 			// The state route: WordPress's REST request and response, and its locale switcher.
 			"Rest/StateRoute.php",
 			// Adapters: WooCommerce's products, WordPress's options, posts, uploads, filesystem and the queue.
@@ -46,6 +72,7 @@
 			"Adapter/WooPartSpecs.php",
 			"Adapter/WooKits.php",
 			"Adapter/WooPartCards.php",
+			"Adapter/WooPartNames.php",
 			// A part's own layer image through the product's CRUD, and WP_Query for an image by name (D-287). Proven by
 			// LayerColumnTest; what the column does with them is Service\SpecImport's and LayerCheck's, which are mutated.
 			"Adapter/WooPartLayers.php",
@@ -68,6 +95,10 @@
 			// mutated it until PreviousContainerTest named it, and then Infection could not load it (D-1060).
 			"Cart/LinesIntegration.php",
 			"Order/OrderHooks.php",
+			// OrderHooks' callbacks, apart since C-89 (D-1225): the order's items and their meta through WooCommerce's CRUD.
+			"Order/BuildWriter.php",
+			"Order/KitByHand.php",
+			"Order/OrderLineWords.php",
 			// The workshop's screens (D-219): the order's lines through WooCommerce's CRUD, add_meta_box(), the orders
 			// lists' hooks, and a nonce and a capability before the ticket prints. Each is proven by BuildBoxTest and
 			// TicketTest in wp-env. What they show is decided in Service\OrderReading and Order\WorkshopWords and
@@ -132,6 +163,33 @@
 				// Equivalent (D-750): the cast is of a string of at most 20 digits, added to 0 or 1. PHP adds a string of
 				// digits as the number it is, and one past PHP_INT_MAX as a float, which is over MOST_BUDGET either way.
 				"CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers::amount"
+			]
+		},
+		"CastString": {
+			"ignore": [
+				// Equivalent (D-1675): PHP casts an array key itself; the cast is for static analysis alone.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map"
+			]
+		},
+		"MatchArmRemoval": {
+			"ignore": [
+				// Equivalent (D-1675): RowsTable says only the six keys the other arms read, so the default is never met.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::table"
+			]
+		},
+		"UnwrapArrayMap": {
+			"ignore": [
+				// Equivalent (D-1675): a list's headings and the columns it names are strings before RowsField reads them,
+				// as RowsTable::headed() trims each heading and Rows refuses a column that is not one of its ids.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::table",
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::strings"
+			]
+		},
+		"UnwrapArrayValues": {
+			"ignore": [
+				// Equivalent (D-1675): everything RowsField reads in order, rows and columns, Rows, RowEdits and
+				// RowsTable already hold as lists.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::items"
 			]
 		}
 	},

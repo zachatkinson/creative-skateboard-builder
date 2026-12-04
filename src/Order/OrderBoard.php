@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
+use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -49,13 +51,7 @@ final class OrderBoard {
 		foreach ( $board['layers'] as $layer ) {
 			$layers[] = array(
 				'slot'    => $layer['slot'],
-				'style'   => sprintf(
-					'--cbuild-layer-x:%1$s%%;--cbuild-layer-y:%2$s%%;--cbuild-layer-width:%3$s%%;--cbuild-layer-height:%4$s%%',
-					self::share( $layer['x'], $width ),
-					self::share( $layer['y'], $height ),
-					self::share( $layer['width'], $width ),
-					self::share( $layer['height'], $height )
-				),
+				'style'   => LayerPlace::of( $layer['x'], $layer['y'], $layer['width'], $layer['height'], $width, $height ),
 				'src'     => $layer['image']['src'],
 				'width'   => $layer['image']['width'],
 				'height'  => $layer['image']['height'],
@@ -63,18 +59,8 @@ final class OrderBoard {
 			);
 		}
 		return array(
-			'style'  => '--cbuild-board-ratio:' . $width . ' / ' . $height,
+			'style'  => LayerPlace::ratio( $width, $height ),
 			'layers' => $layers,
 		);
-	}
-
-	/**
-	 * A part of a whole as a percentage with at most four decimals, a point whatever the locale.
-	 *
-	 * @param int $part  The part.
-	 * @param int $whole The whole, more than 0.
-	 */
-	private static function share( int $part, int $whole ): string {
-		return rtrim( rtrim( sprintf( '%.4F', 100 * $part / $whole ), '0' ), '.' );
 	}
 }

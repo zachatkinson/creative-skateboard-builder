@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
+use CreativeBranding\SkateboardBuilder\Cart\CartLineExtension;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,7 +21,7 @@ final class OptionsTest extends TestCase {
 
 	public function test_every_option_is_listed_once_with_the_prefix(): void {
 		$names = Options::names();
-		self::assertSame( array( 'cbuild_db_version', 'cbuild_migrations', 'cbuild_migration_lock', 'cbuild_settings', 'cbuild_reindex_state', 'cbuild_reindex_owed', 'cbuild_import_state', 'cbuild_import_rows', 'cbuild_endpoints', 'cbuild_check_run', 'cbuild_check_fresh' ), $names );
+		self::assertSame( array( 'cbuild_db_version', 'cbuild_migrations', 'cbuild_migration_lock', 'cbuild_settings', 'cbuild_reindex_state', 'cbuild_reindex_owed', 'cbuild_import_state', 'cbuild_import_rows', 'cbuild_endpoints', 'cbuild_check_run', 'cbuild_check_fresh', 'cbuild_picture_failed', 'cbuild_picture_bytes' ), $names );
 		self::assertSame( $names, array_unique( $names ) );
 		foreach ( $names as $name ) {
 			self::assertStringStartsWith( 'cbuild_', $name );
@@ -43,7 +45,7 @@ final class OptionsTest extends TestCase {
 		self::assertSame( array( '_cbuild_slots', '_cbuild_rules', '_cbuild_presets', '_cbuild_assembly', '_cbuild_picture', '_cbuild_layout', '_cbuild_settings' ), Options::kitDocuments() );
 		self::assertSame( array( 'cbuild_kit' ), Options::productTypes() );
 		self::assertSame( array( 'cbuild', 'cbuild_children', 'cbuild_parent', 'cbuild_slot' ), Options::cartKeys() );
-		self::assertSame( array( 'role', 'build', 'parent', 'slot', 'name', 'removed' ), Options::cartItemFields() );
+		self::assertSame( array( 'role', 'build', 'parent', 'slot', 'name', 'removed' ), CartLineExtension::fields() );
 		self::assertSame( array( '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot' ), Options::orderItemKeys() );
 		self::assertLessThanOrEqual( 32, strlen( Options::PRODUCT_TYPE_KIT ), 'a term\'s slug, well inside its 200 characters' );
 		self::assertSame( array( 'cbuild_spec_table' ), Options::postTypes() );
@@ -72,9 +74,9 @@ final class OptionsTest extends TestCase {
 		preg_match_all( '/^\| `(cbuild-[a-z0-9_-]+)` \| \d+\.\d+\.\d+ \|/m', implode( '', $tables[1] ), $rows );
 		self::assertNotSame( array(), $rows[1] );
 		self::assertContains( 'cbuild-board__layer', $rows[1], 'the classes are read from their tables' );
-		self::assertSame( array(), array_values( array_diff( $rows[1], Options::cssClasses() ) ) );
-		self::assertContains( 'cbuild-board__layer', Options::cssClasses(), 'the board\'s layers, which cbuild_part_classes reaches' );
-		self::assertContains( 'cbuild-cart-picture', Options::cssClasses() );
+		self::assertSame( array(), array_values( array_diff( $rows[1], ThemeClasses::all() ) ) );
+		self::assertContains( 'cbuild-board__layer', ThemeClasses::all(), 'the board\'s layers, which cbuild_part_classes reaches' );
+		self::assertContains( 'cbuild-cart-picture', ThemeClasses::all() );
 	}
 
 	// Cowork's 1.5.0 review, F6 (#205): HOOKS.md said to set `--cbuild-maple` on `.cbuild-builder`, a class no element
@@ -82,7 +84,7 @@ final class OptionsTest extends TestCase {
 	// code's `class="…"`, as an Interactivity class directive, in a template's class variable, or in the API's list.
 	public function test_every_class_a_selector_in_the_docs_names_is_one_the_plugin_prints(): void {
 		$root    = dirname( __DIR__, 3 );
-		$printed = array_fill_keys( Options::cssClasses(), true );
+		$printed = array_fill_keys( ThemeClasses::all(), true );
 		foreach ( array( 'templates', 'src' ) as $folder ) {
 			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
 				if ( ! str_ends_with( (string) $file, '.php' ) ) {
@@ -110,6 +112,38 @@ final class OptionsTest extends TestCase {
 		}
 		self::assertArrayHasKey( 'cbuild__stage', $named, 'the selectors are read from the docs' );
 		self::assertSame( array(), array_diff_key( $named, $printed ), 'a class the docs name that no element has' );
+	}
+
+	// The 1.6.0 audit's S6-19: the test above seeds what is printed with ThemeClasses' own list, so a class the list
+	// promises a theme and nothing prints passed. Each is found here where the plugin prints it, without the list: as
+	// a word in templates/, src/ or assets/src/ (a class attribute, an Interactivity class directive, the store's
+	// script), or as its constant, `ThemeClasses::NAME`, anywhere but in ThemeClasses itself.
+	public function test_every_class_promised_a_theme_is_printed_somewhere_but_its_own_list(): void {
+		$root  = dirname( __DIR__, 3 );
+		$found = '';
+		foreach ( array( 'templates', 'src', 'assets/src' ) as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				$path = (string) $file;
+				if ( str_ends_with( $path, '/Support/ThemeClasses.php' ) || ! preg_match( '/\.(php|ts)$/', $path ) ) {
+					continue;
+				}
+				$found .= (string) file_get_contents( $path ) . "\n";
+			}
+		}
+		$printed = array();
+		foreach ( ( new \ReflectionClass( ThemeClasses::class ) )->getReflectionConstants() as $constant ) {
+			$class = $constant->getValue();
+			if ( ! is_string( $class ) ) {
+				continue;
+			}
+			// A word of its own, or an Interactivity class directive's name (`data-wp-class--cbuild-cards--compact`).
+			$literal = 1 === preg_match( '/(?:(?<![a-z0-9_-])|(?<=data-wp-class--))' . preg_quote( $class, '/' ) . '(?![a-z0-9_-])/', $found );
+			if ( $literal || str_contains( $found, 'ThemeClasses::' . $constant->getName() ) ) {
+				$printed[] = $class;
+			}
+		}
+		self::assertContains( 'cbuild-quantity', $printed, 'a class printed only through its constant is found' );
+		self::assertSame( array(), array_values( array_diff( ThemeClasses::all(), $printed ) ), 'a class promised a theme that nothing prints' );
 	}
 
 	// The milestone 16 review, S6 and A8: AR's classes were printed with no HOOKS.md row, so nothing said which a theme
@@ -158,7 +192,7 @@ final class OptionsTest extends TestCase {
 		self::assertSame( array(), array_values( array_diff( $own, array_keys( $printed ) ) ), 'a class named the builder\'s own that no template prints' );
 		self::assertSame( array(), array_values( array_intersect( $own, $rows[1] ) ), 'a class both public and the builder\'s own' );
 		foreach ( array( 'cbuild-3d__ar', 'cbuild-3d__ar-button', 'cbuild-3d__ar-note', 'cbuild-3d__ar-failed', 'cbuild-3d__ar-overlay', 'cbuild-3d__qr' ) as $class ) {
-			self::assertContains( $class, Options::cssClasses(), 'See it at real size\'s classes are in the API\'s snapshot' );
+			self::assertContains( $class, ThemeClasses::all(), 'See it at real size\'s classes are in the API\'s snapshot' );
 		}
 	}
 

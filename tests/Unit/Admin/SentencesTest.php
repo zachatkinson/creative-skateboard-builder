@@ -9,8 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\ProblemWords;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
-use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -22,221 +24,6 @@ final class SentencesTest extends TestCase {
 
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_decimal'] );
-	}
-
-	/**
-	 * A finding of the Catalogue check, and its sentence.
-	 *
-	 * @return array<string, array{0: CheckFinding, 1: string}>
-	 */
-	public static function findings(): array {
-		$finding = static fn( string $code, string $slot = '', string $spec = '', array $values = array() ): CheckFinding => new CheckFinding( $code, 12, 3, $slot, $spec, $values );
-		return array(
-			'two sources disagree'                   => array(
-				$finding(
-					'sources_disagree',
-					'',
-					'deck_width',
-					array(
-						'kept_from'  => 'table',
-						'kept'       => '8.25',
-						'other_from' => 'attribute',
-						'other'      => '8.5',
-					)
-				),
-				'Deck width: two sources disagree. The maker\'s chart says 8.25 in, which is used. A mapped attribute says 8.5 in.',
-			),
-			'they disagree, the sources not said'    => array(
-				$finding( 'sources_disagree', '', 'deck_width', array( 'kept' => '8.25' ) ),
-				'Deck width: two sources disagree. The part\'s own field says 8.25 in, which is used. The part\'s own field says .',
-			),
-			'they disagree over a spec not known'    => array(
-				$finding(
-					'sources_disagree',
-					'',
-					'concave',
-					array(
-						'kept_from'  => 'field',
-						'kept'       => 'deep',
-						'other_from' => 'nowhere',
-						'other'      => 'mellow',
-					)
-				),
-				'concave: two sources disagree. The part\'s own field says deep, which is used. The part\'s own field says mellow.',
-			),
-			'a chart that is gone'                   => array(
-				$finding( 'value_unread', '', '', array( 'reason' => 'table_missing' ) ),
-				'It names a maker\'s chart that is no longer there. Choose another on its Part specs.',
-			),
-			'a size its chart does not have'         => array(
-				$finding(
-					'value_unread',
-					'',
-					'',
-					array(
-						'reason' => 'size_missing',
-						'text'   => '149',
-					)
-				),
-				'It names the size "149", which its maker\'s chart does not have.',
-			),
-			'a size missing, the size not said'      => array(
-				$finding( 'value_unread', '', '', array( 'reason' => 'size_missing' ) ),
-				'It names the size "", which its maker\'s chart does not have.',
-			),
-			'a value that cannot be read'            => array(
-				$finding(
-					'value_unread',
-					'',
-					'wheel_diameter',
-					array(
-						'reason' => 'measure_malformed',
-						'from'   => 'attribute',
-						'text'   => 'big',
-					)
-				),
-				'Wheel diameter: A mapped attribute holds "big", which cannot be read as a value.',
-			),
-			'unread, with nothing said'              => array(
-				$finding( 'value_unread', '', 'wheel_diameter' ),
-				'Wheel diameter: The part\'s own field holds "", which cannot be read as a value.',
-			),
-			'the reindex failed'                     => array(
-				$finding( 'reindex_failed' ),
-				'Reading every part again stopped after five failures. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.',
-			),
-			'the import failed'                      => array(
-				$finding( 'import_failed' ),
-				'The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason.',
-			),
-			'one job failed'                         => array(
-				$finding( 'jobs_failed', '', '', array( 'count' => '1' ) ),
-				'1 background job of the builder has failed.',
-			),
-			'many jobs failed'                       => array(
-				$finding( 'jobs_failed', '', '', array( 'count' => '1200' ) ),
-				'1,200 background jobs of the builder have failed.',
-			),
-			'jobs failed, the number not said'       => array(
-				$finding( 'jobs_failed' ),
-				'0 background jobs of the builder have failed.',
-			),
-			'a slot with no parts'                   => array( $finding( 'slot_empty', 'trucks' ), 'The slot "trucks" has no parts.' ),
-			'a kit that does not read'               => array( new CheckFinding( 'kit_unread', kit: 9 ), 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.' ),
-			'a slot with nothing in stock'           => array( $finding( 'slot_out_of_stock', 'wheels' ), 'The slot "wheels" has nothing in stock.' ),
-			'a spec missing'                         => array(
-				$finding( 'spec_missing', 'trucks', 'axle_width' ),
-				'Axle width is missing, so the part is not offered in the slot "trucks".',
-			),
-			'a spec assumed'                         => array(
-				$finding( 'spec_assumed', 'decks', 'hole_pattern' ),
-				'Deck hole pattern is not filled in, so the builder assumes the usual one.',
-			),
-			'a size the 3D view assumed'             => array(
-				$finding( 'spec_assumed', 'deck', 'nose_length', array( 'note' => 'scene_assumed' ) ),
-				'Nose length is not filled in, so the 3D view draws the usual one. The part is still offered.',
-			),
-			'a part\'s sizes the 3D view assumed, in one row' => array(
-				$finding(
-					'spec_assumed',
-					'deck',
-					'nose_length',
-					array(
-						'note'  => 'scene_assumed',
-						'specs' => ',nose_length,,tail_length,a_new_size',
-					)
-				),
-				'Nose length, Tail length and a_new_size are not filled in, so the 3D view draws the usual ones. The part is still offered.',
-			),
-			'one size the 3D view assumed, in one row' => array(
-				$finding(
-					'spec_assumed',
-					'deck',
-					'nose_length',
-					array(
-						'note'  => 'scene_assumed',
-						'specs' => 'tail_length',
-					)
-				),
-				'Nose length is not filled in, so the 3D view draws the usual one. The part is still offered.',
-			),
-			'a preset names a part not in the slot'  => array(
-				$finding(
-					'preset_broken',
-					'decks',
-					'',
-					array(
-						'preset'  => 'Street',
-						'problem' => 'part_not_in_slot',
-					)
-				),
-				'The preset "Street" names it for the slot "decks", and it is not one of that slot\'s parts now.',
-			),
-			'a preset names a part that is sold out' => array(
-				$finding(
-					'preset_broken',
-					'decks',
-					'',
-					array(
-						'preset'  => 'Street',
-						'problem' => 'part_sold_out',
-					)
-				),
-				'The preset "Street" names it for the slot "decks", and it is sold out.',
-			),
-			'a preset whose parts no longer fit'     => array(
-				$finding(
-					'preset_broken',
-					'decks',
-					'',
-					array(
-						'preset'  => 'Street',
-						'problem' => 'fit',
-					)
-				),
-				'The preset "Street" names it for the slot "decks", and it no longer fits the preset\'s other parts.',
-			),
-			'a preset, with nothing said'            => array(
-				$finding( 'preset_broken', 'decks' ),
-				'The preset "" names it for the slot "decks", and it no longer fits the preset\'s other parts.',
-			),
-			'a part the shop keeps out'              => array(
-				new CheckFinding( 'part_not_offered', 10, values: array( 'from' => 'part' ) ),
-				'Not offered in the builder is ticked on its Part specs, so no kit offers it.',
-			),
-			'a variation its product keeps out'      => array(
-				new CheckFinding( 'part_not_offered', 11, values: array( 'from' => 'product' ) ),
-				'Not offered in the builder is ticked on its product\'s Part specs, so no kit offers it or the product\'s other variations.',
-			),
-			'a code with no sentence'                => array( $finding( 'something_new', 'decks', 'deck_width' ), 'something_new' ),
-		);
-	}
-
-	#[DataProvider( 'findings' )]
-	public function test_each_finding_of_the_check_has_its_sentence( CheckFinding $finding, string $sentence ): void {
-		self::assertSame( $sentence, Sentences::finding( $finding ) );
-	}
-
-	public function test_a_findings_values_are_written_as_the_shops_locale_writes_numbers(): void {
-		$GLOBALS['cbuild_test_decimal'] = ',';
-		self::assertSame(
-			'Deck width: two sources disagree. The maker\'s chart says 8,25 in, which is used. The part\'s own field says 8,5 in.',
-			Sentences::finding(
-				new CheckFinding(
-					'sources_disagree',
-					12,
-					0,
-					'',
-					'deck_width',
-					array(
-						'kept_from'  => 'table',
-						'kept'       => '8.25',
-						'other_from' => 'field',
-						'other'      => '8.5',
-					)
-				)
-			)
-		);
 	}
 
 	public function test_each_reason_a_file_is_refused_has_its_sentence(): void {
@@ -280,13 +67,30 @@ final class SentencesTest extends TestCase {
 			'table_missing'            => 'That chart is no longer there.',
 			'deck_range_reversed'      => 'The narrowest deck, 8.6 in, is wider than the widest deck, 8.375 in.',
 			'measure_malformed'        => '"YEA-DK" is not a measurement. Use a number, or a fraction such as 8 1/4.',
-			'measure_zero_denominator' => 'The fraction in "YEA-DK" divides by zero.',
+			'measure_zero_denominator' => '"YEA-DK" has a fraction that divides by zero.',
 			'measure_negative'         => '"YEA-DK" is below zero.',
-			'something_new'            => '"YEA-DK" is not a value this column takes.',
+			'spec_not_positive'        => '"YEA-DK" must be more than 0.',
+			'spec_too_many'            => '"YEA-DK" is too large a number.',
+			'something_new'            => '"YEA-DK" is not a value this field takes.',
 		);
 		foreach ( $sentences as $code => $sentence ) {
 			self::assertSame( $sentence, Sentences::rowProblem( $code, 'deck_range_reversed' === $code ? "8.6000\t8.3750" : 'YEA-DK' ), $code );
 		}
+	}
+
+	/**
+	 * The 1.6.0 audit's S3-6: a spec's value refused was worded three times, by the import, Part specs and Spec tables,
+	 * and only Part specs knew a value that must be more than 0 or is too large; a CSV set size of 0 was "not a value
+	 * this column takes". Each surface now says the one sentence, with its own field's name where it has one.
+	 */
+	public function test_a_specs_refused_value_is_said_the_same_on_every_surface(): void {
+		foreach ( array( 'measure_malformed', 'measure_zero_denominator', 'measure_negative', 'spec_not_positive', 'spec_too_many', 'something_new' ) as $code ) {
+			$said = SpecProblem::sentence( $code, '0' );
+			self::assertSame( $said, Sentences::rowProblem( $code, '0' ), 'the import and WP-CLI: ' . $code );
+			self::assertSame( 'Deck width was not saved: ' . $said, ProblemWords::of( 'deck_width', $code, '0' ), 'Part specs: ' . $code );
+			self::assertSame( 'Deck width: ' . $said, ChartWords::figure( 'Deck width', '0', $code ), 'Spec tables: ' . $code );
+		}
+		self::assertSame( '"0" must be more than 0.', Sentences::rowProblem( 'spec_not_positive', '0' ), 'a set size of 0 in a CSV' );
 	}
 
 	// D-287: the Layer image field and the import say why an image was refused in the same sentence; any other code
@@ -315,7 +119,10 @@ final class SentencesTest extends TestCase {
 		$sentences = array(
 			'document_field_missing'      => 'The Trucks slot, Units per build: fill this in.',
 			'document_bad_measure'        => 'The Trucks slot, Units per build: type a number, such as 0.25.',
-			'document_out_of_range'       => 'The Trucks slot, Units per build: this is more than the kit takes, or less. A slot takes 1 to 99 units, a kit 20 slots and 6 presets, and text no more than its field allows.',
+			'document_out_of_range'       => 'The Trucks slot, Units per build: the field does not take this. Shorten it, or choose one the field offers.',
+			'slot_units_range'            => 'The Trucks slot, Units per build: type a whole number from 1 to 99.',
+			'kit_slots_count'             => 'The Trucks slot, Units per build: a kit takes 1 to 20 slots.',
+			'kit_presets_count'           => 'The Trucks slot, Units per build: a kit takes 6 presets at most. Remove one to add another.',
 			'document_duplicate'          => 'The Trucks slot, Units per build: the kit already has a slot of this kind. A kit takes one of each.',
 			'slots_deck_not_first'        => 'The Trucks slot, Units per build: the deck\'s slot must come first, since every other part is checked against the deck. Move it up.',
 			'slots_risers_after_hardware' => 'The Trucks slot, Units per build: the risers\' slot must come before the hardware\'s, since the bolts\' length depends on the riser. Move it up.',
@@ -332,7 +139,7 @@ final class SentencesTest extends TestCase {
 			'settings_lead_days_form'     => 'The Trucks slot, Units per build: type a number of business days, such as 2, or a range with the fewer first, such as 2-4.',
 			'settings_lead_days_range'    => 'The Trucks slot, Units per build: type business days from 0 to 60, such as 2 or 2-4.',
 			'preset_part_not_in_slot'     => 'The Trucks slot, Units per build: Indy 144 is not a part the Trucks slot takes, or it cannot be bought now.',
-			'preset_part_blocked'         => 'The Trucks slot, Units per build: Indy 144 does not fit the other parts of "Street". Rule R1 does not let them go together.',
+			'preset_part_blocked'         => 'The Trucks slot, Units per build: Indy 144 does not fit the other parts of "Street". The rule "Truck fits the deck\'s width" does not let them go together.',
 			'document_wrong_type'         => 'The Trucks slot, Units per build: this is not a value the field takes.',
 			'document_schema'             => 'The Trucks slot, Units per build: what was sent could not be read. Load the page again and try once more.',
 			'document_bad_key'            => 'The Trucks slot, Units per build: what was sent could not be read. Load the page again and try once more.',
@@ -343,27 +150,29 @@ final class SentencesTest extends TestCase {
 			'preset'  => 'Street',
 			'slot'    => 'Trucks',
 			'part'    => 'Indy 144',
-			'rule'    => 'R1',
+			'rule'    => 'r1',
 			'message' => 'deck_below_range',
 		);
 		foreach ( $sentences as $code => $sentence ) {
 			self::assertSame( $sentence, Sentences::kit( $code, $field, $values ), $code );
+			// The 1.6.0 audit's S11-3: a rule is named as the Rules card names it, never by its number.
+			self::assertDoesNotMatchRegularExpression( '/\bR[1-6]\b/', Sentences::kit( $code, $field, $values ), $code );
 		}
 		self::assertSame(
-			'Preset 1, Deck: Plain deck lacks a spec that rule R6 reads, so the builder does not offer it. Fill it in on its Part specs.',
+			'Preset 1, Deck: Plain deck lacks a spec that the rule "Grip tape covers the deck" reads, so the builder does not offer it. Fill it in on its Part specs.',
 			Sentences::kit(
 				'preset_part_blocked',
 				'Preset 1, Deck',
 				array(
 					'part'    => 'Plain deck',
-					'rule'    => 'R6',
+					'rule'    => 'r6',
 					'message' => 'spec_missing',
 				)
 			)
 		);
 		// With nothing to name, the words still stand.
 		self::assertSame( 'Preset 1:  is not a part the  slot takes, or it cannot be bought now.', Sentences::kit( 'preset_part_not_in_slot', 'Preset 1' ) );
-		self::assertSame( 'Preset 1:  does not fit the other parts of "". Rule  does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
-		self::assertSame( 'Preset 1:  lacks a spec that rule  reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
+		self::assertSame( 'Preset 1:  does not fit the other parts of "". The rule "" does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
+		self::assertSame( 'Preset 1:  lacks a spec that the rule "" reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
 	}
 }

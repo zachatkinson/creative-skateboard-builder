@@ -170,7 +170,7 @@ final class CartLinesTest extends CartTestCase {
 		$error = apply_filters( 'woocommerce_store_api_cart_item_quantity_validation', true, 6, $item['data'], $item );
 		self::assertInstanceOf( WP_Error::class, $error );
 		self::assertSame( 'cbuild_build_refused', $error->get_error_code() );
-		self::assertSame( 'Deck: the shop has fewer of the part chosen than a build takes. Trucks: the shop has fewer of the part chosen than a build takes.', $error->get_error_message() );
+		self::assertSame( 'Deck: the shop has fewer of Deck than a build takes. Choose another part. Trucks: the shop has fewer of Trucks than a build takes. Choose another part.', $error->get_error_message() );
 		self::assertSame(
 			array(
 				array( 'code' => 'part_short', 'slot' => 'deck', 'part' => $this->parts['deck'] ),
@@ -180,7 +180,7 @@ final class CartLinesTest extends CartTestCase {
 		);
 
 		self::assertFalse( apply_filters( 'woocommerce_update_cart_validation', true, $key, $item, 4 ) );
-		self::assertSame( array( 'Trucks: the shop has fewer of the part chosen than a build takes.' ), self::errors() );
+		self::assertSame( array( 'Trucks: the shop has fewer of Trucks than a build takes. Choose another part.' ), self::errors() );
 		wc_clear_notices();
 		self::assertTrue( apply_filters( 'woocommerce_update_cart_validation', true, $key, $item, 3 ) );
 
@@ -281,7 +281,7 @@ final class CartLinesTest extends CartTestCase {
 		self::assertNotSame( array(), preg_grep( '/^Trucks: /', $errors ), implode( ' | ', $errors ) );
 		self::assertNotSame( array(), preg_grep( '/^Grip: /', $errors ), implode( ' | ', $errors ) );
 		// The reviews of milestone 5: the notice names the build and says what to do, before it says why.
-		self::assertSame( 'Complete cannot be bought as it is now. Remove it from your cart to check out, then build it again.', $errors[0] );
+		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $errors[0] );
 		wc_clear_notices();
 
 		$errors = array_column( $this->cart( 'GET', '' )->get_data()['errors'], 'message' );
@@ -309,11 +309,30 @@ final class CartLinesTest extends CartTestCase {
 		do_action( 'woocommerce_check_cart_items' );
 		$errors = self::errors();
 		self::assertArrayHasKey( $key, WC()->cart->get_cart(), 'the build stays, for the shopper to change' );
-		self::assertSame( 'Complete cannot be bought as it is now. Remove it from your cart to check out, then build it again.', $errors[0] ?? '' );
-		self::assertContains( 'Deck: the part chosen is not one this kit offers here.', $errors, implode( ' | ', $errors ) );
+		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $errors[0] ?? '' );
+		self::assertContains( 'Deck: Deck is no longer offered here. Choose another part.', $errors, implode( ' | ', $errors ) );
 		wc_clear_notices();
 
 		$errors = array_column( $this->cart( 'GET', '' )->get_data()['errors'], 'message' );
-		self::assertContains( 'Deck: the part chosen is not one this kit offers here.', $errors, 'and the Store API says the same' );
+		self::assertContains( 'Deck: Deck is no longer offered here. Choose another part.', $errors, 'and the Store API says the same' );
+	}
+
+	/**
+	 * The 1.6.0 audit's S11-7: one part sold out after the build was carted told the shopper to throw the build away
+	 * and build it again, beside Edit build, and named the slot alone (SPEC.md: "told which part changed").
+	 */
+	public function test_a_part_sold_out_after_the_build_was_carted_is_named_and_edit_build_is_the_way_on(): void {
+		$this->added();
+		$this->stock( 'wheels', 0 );
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_check_cart_items' );
+		self::assertSame(
+			array(
+				'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.',
+				'Wheels: Wheels is sold out. Choose another part.',
+			),
+			self::errors()
+		);
 	}
 }

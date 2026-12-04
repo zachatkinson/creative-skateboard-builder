@@ -222,12 +222,10 @@ final class KitTest extends TestCase {
 	}
 
 	public function test_the_fee_is_refused_for_more_decimals_than_eight(): void {
-		self::assertSame( 8, Assembly::MOST_DECIMALS );
 		try {
 			Assembly::fromDocument( KitDocuments::assembly() )->fee( 9 );
 			self::fail( 'accepted' );
 		} catch ( \CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney $e ) {
-			self::assertSame( \CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError::TooManyDecimals, $e->reason );
 			self::assertSame( 'price_decimals_over_eight', $e->getMessage() );
 		}
 	}

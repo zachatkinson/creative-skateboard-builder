@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -82,7 +83,15 @@ final class SceneTest extends TestCase {
 	private static function scene( Picks $picks, ?PictureSettings $settings = null ): array {
 		$scene = Scene::of( $picks, $settings );
 		self::assertNotNull( $scene );
-		return $scene;
+		return array(
+			'assumed' => array_map( static fn( SpecKey $key ): string => $key->value, $scene->assumed ),
+			'deck'    => $scene->deck,
+			'trucks'  => $scene->trucks,
+			'wheels'  => $scene->wheels,
+			'risers'  => $scene->risers,
+			'bolts'   => $scene->bolts,
+			'grip'    => $scene->grip,
+		);
 	}
 
 	/**
@@ -174,10 +183,6 @@ final class SceneTest extends TestCase {
 						array( -234950, 20638 ),
 					),
 				),
-				'texture'   => array(
-					'top'    => null,
-					'bottom' => null,
-				),
 			),
 			$scene['deck']
 		);
@@ -241,7 +246,6 @@ final class SceneTest extends TestCase {
 					array( 207963, 0, -66175 ),
 					array( -207963, 0, -66175 ),
 				),
-				'color'     => null,
 			),
 			self::part( self::scene( self::whole() ), 'trucks' )
 		);
@@ -283,6 +287,45 @@ final class SceneTest extends TestCase {
 		self::assertSame( array( -1, 1, -1, 1 ), array_map( static fn( array $place ): int => $place[1] <=> 0, $wheels['places'] ), 'each pair\'s left first' );
 	}
 
+	/**
+	 * Wheels as wide as usual, and wider than their axle.
+	 *
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function sides(): iterable {
+		yield 'the usual wheel' => array( '32', '144' );
+		yield 'an odd width' => array( '33.3', '139' );
+		yield 'wider than its axle' => array( '250', '139' );
+	}
+
+	// The 1.6.0 audit's S1-9 (D-1121): the picture halved the axle's overhang with intdiv and no floor, the scene with
+	// halfUp and a floor, so a wheel wider than its axle crossed the centre line in 2D alone. Board::wheelSide() is the
+	// one rule.
+	#[DataProvider( 'sides' )]
+	public function test_the_picture_and_the_scene_put_the_wheels_the_same_way_across_the_deck( string $width, string $size ): void {
+		$picks  = self::whole( array( SlotKey::TRUCKS => Parts::indy( $size ), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54', 'wheel_width' => $width ), 303 ) ) );
+		$drawn  = array_values( array_filter( Layout::of( $picks )->layers, static fn( $layer ): bool => SlotKey::WHEELS === $layer->slot ) );
+		$places = self::part( self::scene( $picks ), 'wheels' )['places'];
+		self::assertIsArray( $places );
+		self::assertCount( 4, $drawn );
+		foreach ( $drawn as $at => $layer ) {
+			self::assertIsArray( $places[ $at ] );
+			self::assertSame( (int) round( $layer->x / 10 ), $places[ $at ][1], 'wheel ' . $at );
+			self::assertGreaterThanOrEqual( 0, ( 0 === $at % 2 ? -1 : 1 ) * $layer->x, 'wheel ' . $at . ' stays on its own side of the centre line' );
+		}
+	}
+
+	// The 1.6.0 audit's S1-8 (D-1123): the domain wrote the route's `view.scene`, its empty textures and colours
+	// included. It measures a SceneShape and leaves them to the edge (Front\SceneView\SceneContract, SceneContractTest).
+	public function test_the_domain_measures_a_scene_shape_and_leaves_the_textures_and_colours_to_the_edge(): void {
+		$shape = Scene::of( self::whole() );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Domain\Scene\SceneShape::class, $shape );
+		self::assertArrayNotHasKey( 'texture', $shape->deck );
+		self::assertArrayNotHasKey( 'color', (array) $shape->trucks );
+		self::assertArrayNotHasKey( 'texture', (array) $shape->wheels );
+		self::assertSame( 606, $shape->grip );
+	}
+
 	// The audit's F9: the axle's height is measured once, here, and the trucks and the wheels are drawn from it alike.
 	public function test_changing_the_trucks_height_alone_moves_the_trucks_and_the_wheels_alike(): void {
 		$low  = self::scene( self::whole() );
@@ -307,7 +350,7 @@ final class SceneTest extends TestCase {
 
 	public function test_without_risers_the_axle_is_the_trucks_height_under_the_deck(): void {
 		$picks = self::whole();
-		$scene = self::scene( $picks->without( SlotKey::RISERS ) );
+		$scene = self::scene( Builds::without( $picks, SlotKey::RISERS ) );
 
 		self::assertNull( $scene['risers'] );
 		self::assertSame( -63000, self::part( $scene, 'wheels' )['places'][0][2] );
@@ -414,13 +457,7 @@ final class SceneTest extends TestCase {
 		);
 		$bolts = self::part( $scene, 'bolts' );
 		self::assertSame( array( 505, 25400 ), array( $bolts['part'], $bolts['length'] ), 'a 1 in bolt' );
-		self::assertSame(
-			array(
-				'part'    => 606,
-				'texture' => null,
-			),
-			$scene['grip']
-		);
+		self::assertSame( 606, $scene['grip'] );
 	}
 
 	/**

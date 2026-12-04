@@ -1,0 +1,157 @@
+<?php
+/**
+ * The shelf's tools in a step's form, as many as its offered looks call for (S14-1, D-1144).
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
+
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The shelf's tools in a step's form, as many as its offered looks call for.
+ *
+ * The deck's width question, search with its hint, the chips, Sort and the sold-out fold, each a field of the step's
+ * GET form.
+ *
+ * @since 1.7.0
+ */
+final class ShelfView {
+
+	/**
+	 * The most looks a step offers with its cards alone; from 13 it gets Sort and the chips (spec: Tools that grow).
+	 */
+	public const int CARDS_ALONE = 12;
+
+	/**
+	 * The most looks a step offers with no search; from 41 it gets one.
+	 */
+	public const int SEARCHED = 40;
+
+	/**
+	 * The step's shelf tools (SPEC-CONFIGURATOR, Finding a part): the deck's width question, then search, the chips
+	 * and Sort as the step's offered looks grow, and the sold-out fold. Each is a field of the step's GET form.
+	 *
+	 * @param array<string, mixed>       $shelf  The answer's shelf, or nothing where there is none.
+	 * @param string                     $slot   The step's slot.
+	 * @param list<array<string, mixed>> $folded The sold-out looks' cards.
+	 * @param int                        $kit    The kit product's ID, for the width guide's filter.
+	 * @param SizeGuide|null             $sizes  The kit's width guide (1.2.0); none where there is no step.
+	 * @return array<string, mixed>
+	 */
+	public static function shelf( array $shelf, string $slot, array $folded, int $kit, ?SizeGuide $sizes = null ): array {
+		$offered            = Cast::int( $shelf['offered'] ?? null );
+		$groups             = ChipsView::chips( $shelf, $slot );
+		[ $width, $asking ] = WidthQuestion::question( $shelf, $kit, $sizes );
+		$tools              = $offered > self::CARDS_ALONE;
+		return array(
+			'width'   => $width,
+			'search'  => array(
+				'shown'  => $offered > self::SEARCHED,
+				'label'  => self::searchLabel( $slot ),
+				'hint'   => self::hint( $slot, $groups ),
+				'name'   => BuildLink::PARAM . '[_q]',
+				'value'  => Cast::str( $shelf['query'] ?? null ),
+				'button' => __( 'Search', 'creative-skateboard-builder' ),
+			),
+			'chips'   => array(
+				'shown'  => $tools && array() !== $groups,
+				'groups' => $groups,
+				// Named apart from Sort's, which the same form holds (the 1.6.0 audit's S11-13).
+				'apply'  => __( 'Apply filters', 'creative-skateboard-builder' ),
+				// A phone folds the chips behind this button (spec: Phone); it says how many narrow the cards.
+				'toggle' => ChipsView::toggle( $groups ),
+			),
+			// Nothing listed, nothing to sort: a search or chips that find nothing say so, with no Sort under it (#124).
+			// Beside the chips, out of the step's fieldset, so hidden as well while the deck step asks its width (#122).
+			'sort'    => self::sort( Cast::str( $shelf['sort'] ?? null ), $tools && ! $asking && Cast::int( $shelf['matching'] ?? null ) > 0 ),
+			'soldOut' => array(
+				'shown'   => array() !== $folded,
+				/* translators: %s: how many sold-out looks the fold holds. */
+				'summary' => sprintf( _n( 'Show %s sold out', 'Show %s sold out', count( $folded ), 'creative-skateboard-builder' ), number_format_i18n( count( $folded ) ) ),
+				'options' => $folded,
+			),
+		);
+	}
+
+	/**
+	 * The search box's hint, in the step's own words: its first brand as the example, where it has brands (spec:
+	 * Search, "Brand or graphic, like Rascals").
+	 *
+	 * @param string                     $slot   The step's slot.
+	 * @param list<array<string, mixed>> $groups The step's chip groups, as the view has them.
+	 */
+	private static function hint( string $slot, array $groups ): string {
+		$example = '';
+		foreach ( $groups as $group ) {
+			if ( Shelf::BRAND === ( $group['key'] ?? null ) ) {
+				$example = Cast::str( Cast::map( Cast::items( $group['inputs'] ?? null )[0] ?? null )['text'] ?? null );
+			}
+		}
+		if ( '' === $example ) {
+			return SlotKey::DECK === $slot ? __( 'Brand or graphic', 'creative-skateboard-builder' ) : __( 'Brand or name', 'creative-skateboard-builder' );
+		}
+		return SlotKey::DECK === $slot
+			? sprintf( /* translators: %s: a brand the step sells, such as Rascals. */ __( 'Brand or graphic, like %s', 'creative-skateboard-builder' ), $example )
+			: sprintf( /* translators: %s: a brand the step sells, such as Bones. */ __( 'Brand or name, like %s', 'creative-skateboard-builder' ), $example );
+	}
+
+	/**
+	 * Sort, a select of the step's GET form, its orders those the shelf reads (`ShelfSort`), the first by default.
+	 *
+	 * @param string $sort  The order the shelf is in, or empty.
+	 * @param bool   $shown Whether Sort shows.
+	 * @return array{shown: bool, label: string, apply: string, name: string, options: list<array{value: string, text: string, selected: bool}>}
+	 */
+	private static function sort( string $sort, bool $shown ): array {
+		return array(
+			'shown'   => $shown,
+			'label'   => __( 'Sort', 'creative-skateboard-builder' ),
+			'apply'   => __( 'Apply sort', 'creative-skateboard-builder' ),
+			'name'    => BuildLink::PARAM . '[_sort]',
+			'options' => array_map(
+				static fn( ShelfSort $order ): array => array(
+					'value'    => $order->value,
+					'text'     => match ( $order ) {
+						ShelfSort::Recommended => __( 'Recommended', 'creative-skateboard-builder' ),
+						ShelfSort::PriceUp     => __( 'Price low to high', 'creative-skateboard-builder' ),
+						ShelfSort::PriceDown   => __( 'Price high to low', 'creative-skateboard-builder' ),
+						ShelfSort::Newest      => __( 'Newest', 'creative-skateboard-builder' ),
+					},
+					'selected' => $order->value === $sort || ( '' === $sort && ShelfSort::Recommended === $order ),
+				),
+				ShelfSort::cases()
+			),
+		);
+	}
+
+	/**
+	 * What a step's search box is called.
+	 *
+	 * @param string $slot The step's slot.
+	 */
+	private static function searchLabel( string $slot ): string {
+		return match ( $slot ) {
+			SlotKey::DECK     => __( 'Search decks', 'creative-skateboard-builder' ),
+			SlotKey::TRUCKS   => __( 'Search trucks', 'creative-skateboard-builder' ),
+			SlotKey::WHEELS   => __( 'Search wheels', 'creative-skateboard-builder' ),
+			SlotKey::BEARINGS => __( 'Search bearings', 'creative-skateboard-builder' ),
+			SlotKey::RISERS   => __( 'Search risers', 'creative-skateboard-builder' ),
+			SlotKey::HARDWARE => __( 'Search hardware', 'creative-skateboard-builder' ),
+			SlotKey::GRIP     => __( 'Search grip tape', 'creative-skateboard-builder' ),
+			default           => __( 'Search parts', 'creative-skateboard-builder' ),
+		};
+	}
+}

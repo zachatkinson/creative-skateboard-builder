@@ -238,6 +238,21 @@ final class TableTest extends TestCase {
 		$table = Table::of( 'cbuild-x', 'X', array( 'a' => 'A' ) )->listed( $rows );
 		self::assertCount( Table::ROWS_LIMIT, $table->toArray()['rows'] );
 		self::assertSame( 3, $table->beyond() );
+		self::assertSame( 'And 3 more.', $table->toArray()['footnote'] ?? null, 'the table says how many more itself (C-50)' );
+		self::assertSame( 'Actions for %s', $table->toArray()['menu'] );
+	}
+
+	public function test_one_row_past_the_limit_is_said_and_none_is_not(): void {
+		$rows = static fn( int $count ): array => array_map(
+			static fn( int $row ): array => array(
+				'id' => (string) $row,
+				'a'  => 'x',
+			),
+			range( 1, $count )
+		);
+		$table = Table::of( 'cbuild-x', 'X', array( 'a' => 'A' ) );
+		self::assertSame( 'And 1 more.', $table->listed( $rows( Table::ROWS_LIMIT + 1 ) )->toArray()['footnote'] ?? null );
+		self::assertArrayNotHasKey( 'footnote', $table->listed( $rows( Table::ROWS_LIMIT ) )->toArray(), 'every row given: nothing to say' );
 	}
 
 	public function test_a_table_is_immutable(): void {
@@ -426,5 +441,13 @@ final class TableTest extends TestCase {
 			return;
 		}
 		self::fail( 'The table was not refused.' );
+	}
+
+	public function test_the_footnote_and_the_close_are_kept_for_the_previous_release(): void {
+		$table = Table::of( 'cbuild-x', 'X', array( 'a' => 'A' ) );
+		self::assertSame( 'And 3 more.', $table->footnote( 'And 3 more.' )->toArray()['footnote'], '1.6.0\'s ImportScreen sets its own words (D-1610)' );
+		self::assertArrayNotHasKey( 'footnote', $table->toArray(), 'a copy: the table it was asked of keeps none' );
+		self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(), Table::close(), '1.6.0\'s check and import templates end the mount with it' );
+		self::assertSame( '</div></div>', Table::close() );
 	}
 }

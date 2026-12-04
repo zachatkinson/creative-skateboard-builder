@@ -95,7 +95,7 @@ The commands are in `CLAUDE.md`. The fast gates run on every commit through `ver
 
 ### 2. Anti-patterns
 
-**What it means here.** None of these, anywhere:
+**What it means here.** None of these, anywhere, but the exceptions named at the end of the list, each with the decision that says why:
 
 - Logic in a hook callback. Hooks call services.
 - SQL on WordPress's or WooCommerce's own tables. Products and orders go through CRUD, so HPOS and caches stay right.
@@ -108,6 +108,12 @@ The commands are in `CLAUDE.md`. The fast gates run on every commit through `ver
 - Remote requests, except the update check.
 - `catch ( \Throwable )` that swallows an error. Exceptions are caught only at a boundary that logs them and says what happened.
 - `!important`, styles leaking outside the builder's root, IDs used for styling.
+
+The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
+
+- **SQL on WordPress's tables:** `ProductMetaRepository` reads `postmeta`, joined to `posts` for a variation's parent, to prime WooCommerce's own meta cache for several products at once (D-202). Gate 22 holds the list in `tools/core-tables-allowed.txt` (D-800).
+- **jQuery on the front end:** the Start button on a variable part's page follows WooCommerce's `found_variation` and `reset_data`, which jQuery alone sends (`StartButton`, its script `Inline::START_FOLLOW`, D-1202).
+- **`!important`:** four rules, each against a rule nothing less outweighs. The Build tab's field padding and full width, against WooCommerce's own `!important` and Select2's inline width (`assets/src/inline/admin-build-tab.css`, D-136, D-387); a kit's page widening a block column, whose width is an inline style (`PageHooks`, D-174); My builds' narrow rows, against WooCommerce's `shop_table_responsive` cells (`SavedBuildHooks`, D-528). Each in a stylesheet under `assets/src` carries its reason in a comment on its line or the line before, and gate 34 refuses one that does not (D-1501). The two printed from PHP, `PageHooks` and `SavedBuildHooks`, are outside the gate.
 
 **Checked automatically:** PHPStan's banned calls, the grep gates, PHPCS (VIP rules), Plugin Check, and query counts in the integration tests (a page or route costs a fixed number of queries whatever the number of options).
 
@@ -268,7 +274,7 @@ The commands are in `CLAUDE.md`. The fast gates run on every commit through `ver
 
 **The platform.**
 
-- The floors are PHP 8.5, WordPress 7.0 and WooCommerce 11.2. The matrix tests the oldest pair (7.0 with 11.2.0) and the newest (7.1.5 with 11.3.0, D-139, D-235), on MySQL 8.4 and MariaDB 10.11, each run as its own database server for the leg, as Creative Search's `tools/matrix-db.sh` does. MySQL 8.0 and MariaDB 10.6 reached end of life in 2026.
+- The floors are PHP 8.5, WordPress 7.0 and WooCommerce 11.2. The matrix tests the oldest pair (7.0 with 11.2.0) and the newest (7.1.5 with 11.3.1, D-139, D-235), on MySQL 8.4 and MariaDB 10.11, each run as its own database server for the leg, as Creative Search's `tools/matrix-db.sh` does. MySQL 8.0 and MariaDB 10.6 reached end of life in 2026.
 - HPOS is tested on, off and syncing; the Cart and Checkout blocks and a classic checkout; the Interactivity API Mini-Cart.
 - Themes: Kadence, Storefront and Twenty Twenty-Five.
 - Page caches, and a persistent object cache: the leg runs on a Redis server with Redis Object Cache's drop-in, so two processes share it (`tools/object-cache.sh`, D-066).

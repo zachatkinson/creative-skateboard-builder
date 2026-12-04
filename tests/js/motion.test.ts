@@ -4,24 +4,24 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-	FADE,
 	STAGGER,
-	TIMES,
 	build,
-	calm,
-	carted,
-	close,
-	count,
-	cross,
 	cues,
-	cut,
 	framesFor,
-	measured,
-	money,
 	outline,
-	play,
 	side,
-	type Currency,
+	type Layer,
+} from '../../assets/src/builder/board-moments';
+import { carted, close, measured } from '../../assets/src/builder/boxes';
+import { count } from '../../assets/src/builder/count';
+import { cut } from '../../assets/src/builder/cut';
+import { money, type Currency } from '../../assets/src/builder/money';
+import {
+	FADE,
+	TIMES,
+	calm,
+	cross,
+	play,
 } from '../../assets/src/builder/motion';
 
 type Played = {
@@ -259,23 +259,28 @@ describe( 'cues', () => {
 		key: `wheels-${ n }`,
 		src: 'w.png',
 	} ) );
+	const odd = { key: 'de-1ck', src: 'a.png' };
+	const grip = { key: 'grip-1', src: 'g.png' };
+	const grip12 = { key: 'grip-12', src: 'g.png' };
+	const other = { key: 'deck-1', src: 'other.png' };
+	const hardware = { key: 'hardware-1', src: 'h.png' };
 
 	it( 'names a layer’s slot by its key with the number at its end alone taken off', () => {
-		expect( cues( [], [ { key: 'de-1ck', src: 'a.png' } ] ) ).toEqual( [
-			{ moment: 'swapped', index: 0, delay: 0 },
+		expect( cues( [], [ odd ] ) ).toEqual( [
+			{ moment: 'swapped', index: 0, delay: 0, layer: odd },
 		] );
 	} );
 
 	it( 'settles a deck picked onto an empty stage', () => {
 		expect( cues( [], [ deck ] ) ).toEqual( [
-			{ moment: 'deck', index: 0, delay: 0 },
+			{ moment: 'deck', index: 0, delay: 0, layer: deck },
 		] );
 	} );
 
 	it( 'slides each truck in 60 ms after the one before, and each wheel 40 ms', () => {
 		expect( cues( [ deck ], [ deck, ...trucks ] ) ).toEqual( [
-			{ moment: 'trucks', index: 1, delay: 0 },
-			{ moment: 'trucks', index: 2, delay: 60 },
+			{ moment: 'trucks', index: 1, delay: 0, layer: trucks[ 0 ] },
+			{ moment: 'trucks', index: 2, delay: 60, layer: trucks[ 1 ] },
 		] );
 		expect(
 			cues( [ deck, ...trucks ], [ deck, ...trucks, ...wheels ] ).map(
@@ -285,25 +290,22 @@ describe( 'cues', () => {
 	} );
 
 	it( 'lays the grip on the top, and swaps a part whose picture changed', () => {
-		expect(
-			cues( [ deck ], [ deck, { key: 'grip-1', src: 'g.png' } ] )
-		).toEqual( [ { moment: 'grip', index: 1, delay: 0 } ] );
+		expect( cues( [ deck ], [ deck, grip ] ) ).toEqual( [
+			{ moment: 'grip', index: 1, delay: 0, layer: grip },
+		] );
 		// A layer's number of two digits names its slot as one does (#176).
-		expect(
-			cues( [ deck ], [ deck, { key: 'grip-12', src: 'g.png' } ] )
-		).toEqual( [ { moment: 'grip', index: 1, delay: 0 } ] );
-		expect(
-			cues(
-				[ deck, ...trucks ],
-				[ { key: 'deck-1', src: 'other.png' }, ...trucks ]
-			)
-		).toEqual( [ { moment: 'swapped', index: 0, delay: 0 } ] );
+		expect( cues( [ deck ], [ deck, grip12 ] ) ).toEqual( [
+			{ moment: 'grip', index: 1, delay: 0, layer: grip12 },
+		] );
+		expect( cues( [ deck, ...trucks ], [ other, ...trucks ] ) ).toEqual( [
+			{ moment: 'swapped', index: 0, delay: 0, layer: other },
+		] );
 	} );
 
 	it( 'settles a part of a slot with no moment of its own as a swap, and leaves an unchanged board still', () => {
-		expect(
-			cues( [ deck ], [ deck, { key: 'hardware-1', src: 'h.png' } ] )
-		).toEqual( [ { moment: 'swapped', index: 1, delay: 0 } ] );
+		expect( cues( [ deck ], [ deck, hardware ] ) ).toEqual( [
+			{ moment: 'swapped', index: 1, delay: 0, layer: hardware },
+		] );
 		expect( cues( [ deck, ...trucks ], [ deck, ...trucks ] ) ).toEqual(
 			[]
 		);
@@ -316,8 +318,9 @@ describe( 'cues', () => {
 
 describe( 'frames', () => {
 	const cue = (
-		moment: 'deck' | 'trucks' | 'wheels' | 'grip' | 'swapped'
-	) => ( { moment, index: 0, delay: 0 } );
+		moment: 'deck' | 'trucks' | 'wheels' | 'grip' | 'swapped',
+		layer: Layer
+	) => ( { moment, index: 0, delay: 0, layer } );
 
 	it( 'moves transform and opacity alone, ending where the part is drawn', () => {
 		for ( const moment of [
@@ -326,7 +329,7 @@ describe( 'frames', () => {
 			'wheels',
 			'swapped',
 		] as const ) {
-			const shown = framesFor( cue( moment ), { key: 'x-1' } );
+			const shown = framesFor( cue( moment, { key: 'x-1' } ) );
 			expect( keysOf( shown ) ).toEqual( [ 'opacity', 'transform' ] );
 			expect( shown[ 0 ]!.opacity ).toBe( 0 );
 			expect( shown.at( -1 ) ).toEqual( {
@@ -334,7 +337,7 @@ describe( 'frames', () => {
 				transform: 'none',
 			} );
 		}
-		expect( framesFor( cue( 'grip' ), { key: 'grip-1' } ) ).toEqual( [
+		expect( framesFor( cue( 'grip', { key: 'grip-1' } ) ) ).toEqual( [
 			{ transform: 'scaleY(0)' },
 			{ transform: 'none' },
 		] );
@@ -342,13 +345,13 @@ describe( 'frames', () => {
 
 	it( 'settles the deck from just above, the trucks onto their holes, and a swap where the old part was', () => {
 		expect(
-			framesFor( cue( 'deck' ), { key: 'deck-1' } )[ 0 ]!.transform
+			framesFor( cue( 'deck', { key: 'deck-1' } ) )[ 0 ]!.transform
 		).toBe( 'translateY(-4%) scale(1.03)' );
 		expect(
-			framesFor( cue( 'trucks' ), { key: 'trucks-1' } )[ 0 ]!.transform
+			framesFor( cue( 'trucks', { key: 'trucks-1' } ) )[ 0 ]!.transform
 		).toBe( 'translateY(-40%)' );
 		expect(
-			framesFor( cue( 'swapped' ), { key: 'deck-1' } )[ 0 ]!.transform
+			framesFor( cue( 'swapped', { key: 'deck-1' } ) )[ 0 ]!.transform
 		).toBe( 'translateY(-8%)' );
 	} );
 
@@ -361,10 +364,10 @@ describe( 'frames', () => {
 			key: 'wheels-2',
 			style: '--cbuild-layer-y:10%;--cbuild-layer-x:80%',
 		};
-		expect( framesFor( cue( 'wheels' ), left )[ 0 ]!.transform ).toBe(
+		expect( framesFor( cue( 'wheels', left ) )[ 0 ]!.transform ).toBe(
 			'translateX(-60%) rotate(-90deg)'
 		);
-		expect( framesFor( cue( 'wheels' ), right )[ 0 ]!.transform ).toBe(
+		expect( framesFor( cue( 'wheels', right ) )[ 0 ]!.transform ).toBe(
 			'translateX(60%) rotate(-90deg)'
 		);
 	} );
@@ -671,6 +674,7 @@ describe( 'a part removed', () => {
 
 describe( 'money', () => {
 	const dollars: Currency = {
+		code: 'USD',
 		symbol: '$',
 		decimals: 2,
 		decimal_separator: '.',
@@ -686,6 +690,7 @@ describe( 'money', () => {
 		expect( money( -1250, dollars ) ).toBe( '-$12.50' );
 		// fr_CA: a comma for the decimals, a no-break space for thousands and before the symbol on the right.
 		const french = {
+			code: 'CAD',
 			symbol: '$',
 			decimals: 2,
 			decimal_separator: ',',
@@ -714,6 +719,7 @@ describe( 'money', () => {
 
 describe( 'count', () => {
 	const dollars: Currency = {
+		code: 'USD',
 		symbol: '$',
 		decimals: 2,
 		decimal_separator: '.',
@@ -745,7 +751,7 @@ describe( 'count', () => {
 		count(
 			10000,
 			20000,
-			'$200.00 server',
+			'$200.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
@@ -760,8 +766,24 @@ describe( 'count', () => {
 			'$100.00',
 			'$187.50',
 			'$200.00',
-			'$200.00 server',
+			'$200.00',
 		] );
+		expect( frames ).toEqual( [] );
+	} );
+
+	// S5-13: the frames are written by the shop's settings, not through WooCommerce's filters. Where the server's own
+	// string isn't what they write, as on a shop that trims zeros, the total changes at once, never in another shape.
+	it( 'changes at once where the server writes the total another way than the frames would', () => {
+		const shown: string[] = [];
+		count(
+			11800,
+			12000,
+			'$120',
+			dollars,
+			( text ) => shown.push( text ),
+			false
+		);
+		expect( shown ).toEqual( [ '$120' ] );
 		expect( frames ).toEqual( [] );
 	} );
 
@@ -770,7 +792,7 @@ describe( 'count', () => {
 		count(
 			20000,
 			10000,
-			'last',
+			'$100.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
@@ -780,34 +802,39 @@ describe( 'count', () => {
 		expect( shown.at( -1 ) ).toBe( '$112.50' );
 	} );
 
+	// Each with the server's string the frames would write, so only the reason named stops the count.
 	it( 'changes at once where it is calm, where nothing changed, or where the browser has no frames', () => {
 		const shown: string[] = [];
 		count(
 			100,
 			200,
-			'calm',
+			'$2.00',
 			dollars,
 			( text ) => shown.push( text ),
 			true
 		);
+		expect( shown, 'calm' ).toEqual( [ '$2.00' ] );
+		expect( frames, 'calm' ).toEqual( [] );
 		count(
 			200,
 			200,
-			'same',
+			'$2.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
+		expect( shown, 'the same' ).toEqual( [ '$2.00', '$2.00' ] );
+		expect( frames, 'the same' ).toEqual( [] );
 		vi.stubGlobal( 'requestAnimationFrame', undefined );
 		count(
 			100,
-			200,
-			'none',
+			300,
+			'$3.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
-		expect( shown ).toEqual( [ 'calm', 'same', 'none' ] );
+		expect( shown, 'no frames' ).toEqual( [ '$2.00', '$2.00', '$3.00' ] );
 	} );
 
 	it( 'lands at once when cut short, or when a newer total starts counting', () => {
@@ -815,14 +842,14 @@ describe( 'count', () => {
 		count(
 			100,
 			200,
-			'first',
+			'$2.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
 		run( 0 );
 		cut();
-		expect( shown.at( -1 ) ).toBe( 'first' );
+		expect( shown ).toEqual( [ '$1.00', '$1.00', '$2.00' ] );
 		expect( cancelled ).toHaveLength( 1 );
 		run( 100 );
 		expect( shown.at( -1 ), 'the frame waiting is cancelled' ).not.toBe(
@@ -831,24 +858,28 @@ describe( 'count', () => {
 		count(
 			100,
 			300,
-			'second',
+			'$3.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
+		const second = shown.length;
 		count(
 			300,
-			400,
-			'third',
+			500,
+			'$5.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
-		expect( shown.slice( -2 ) ).toEqual( [ 'second', '$3.00' ] );
+		expect(
+			shown.slice( second ),
+			'the second lands, the third starts'
+		).toEqual( [ '$3.00', '$3.00' ] );
 		cut();
-		expect( shown.at( -1 ) ).toBe( 'third' );
+		expect( shown.at( -1 ) ).toBe( '$5.00' );
 		cut();
-		expect( shown.filter( ( text ) => 'third' === text ) ).toHaveLength(
+		expect( shown.filter( ( text ) => '$5.00' === text ) ).toHaveLength(
 			1
 		);
 	} );

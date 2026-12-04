@@ -16,6 +16,7 @@ use function array_map;
 use function array_slice;
 use function count;
 use function intdiv;
+use function is_array;
 use function max;
 use function min;
 use function sprintf;
@@ -36,25 +37,25 @@ use function sprintf;
 final class WheelFace {
 
 	/** The photo's sides differ by more than 3 %. */
-	public const NOT_SQUARE = 'not_square';
+	public const string NOT_SQUARE = 'not_square';
 
 	/** A corner of the photo is not white or clear. */
-	public const NO_PLAIN_BACKGROUND = 'no_plain_background';
+	public const string NO_PLAIN_BACKGROUND = 'no_plain_background';
 
 	/** The wheel fills less than half the photo, or there is none. */
-	public const TOO_SMALL = 'too_small';
+	public const string TOO_SMALL = 'too_small';
 
 	/** The wheel is wider than it is tall, or taller than wide: seen at an angle. */
-	public const NOT_FACE_ON = 'not_face_on';
+	public const string NOT_FACE_ON = 'not_face_on';
 
 	/** The wheel's centre is off the photo's by more than 8 % of its side. */
-	public const NOT_CENTRED = 'not_centred';
+	public const string NOT_CENTRED = 'not_centred';
 
 	/** What fills the photo is not one round wheel: a set, a box, a pack. */
-	public const NOT_ONE_WHEEL = 'not_one_wheel';
+	public const string NOT_ONE_WHEEL = 'not_one_wheel';
 
 	/** The fewest samples a side the grid needs. */
-	private const LEAST = 16;
+	private const int LEAST = 16;
 
 	/**
 	 * A reading: a face, or a refusal.
@@ -93,18 +94,62 @@ final class WheelFace {
 	 */
 	public static function read( int $width, int $height, array $grid ): self {
 		$side = count( $grid );
+		$why  = self::unfit( $width, $height, $grid, $side );
+		if ( null !== $why ) {
+			return self::refuse( $why );
+		}
+		[ $at, $plain ] = self::samples( $grid, $side );
+		if ( ! $plain ) {
+			return self::refuse( self::NO_PLAIN_BACKGROUND );
+		}
+		if ( array() === $at ) {
+			return self::refuse( self::TOO_SMALL );
+		}
+		$frame = self::frame( $at, $side );
+		if ( ! is_array( $frame ) ) {
+			return self::refuse( $frame );
+		}
+		[ $left, $top, $size ] = $frame;
+		$box                   = array_map( static fn( array $row ): array => array_slice( $row, $left, $size ), array_slice( $grid, $top, $size ) );
+		$tread                 = self::wheel( $box, $size );
+		if ( null === $tread ) {
+			return self::refuse( self::NOT_ONE_WHEEL );
+		}
+		return new self( null, intdiv( $left * 10000, $side ), intdiv( $top * 10000, $side ), intdiv( $size * 10000, $side ), $tread );
+	}
+
+	/**
+	 * Why a photo can't be read at all, or null: a grid that is not square or too small, or a photo that is not square.
+	 *
+	 * @param int                                   $width  The photo's width in pixels.
+	 * @param int                                   $height Its height.
+	 * @param list<list<array{int, int, int, int}>> $grid   Its samples, row by row.
+	 * @param int                                   $side   How many rows the grid has.
+	 */
+	private static function unfit( int $width, int $height, array $grid, int $side ): ?string {
 		foreach ( $grid as $row ) {
 			if ( count( $row ) !== $side ) {
-				return self::refuse( self::TOO_SMALL );
+				return self::TOO_SMALL;
 			}
 		}
 		if ( $side < self::LEAST || $width <= 0 || $height <= 0 ) {
-			return self::refuse( self::TOO_SMALL );
+			return self::TOO_SMALL;
 		}
 		if ( abs( $width - $height ) * 100 > 3 * max( $width, $height ) ) {
-			return self::refuse( self::NOT_SQUARE );
+			return self::NOT_SQUARE;
 		}
+		return null;
+	}
 
+	/**
+	 * Where the wheel's samples are, row by row, and whether the photo's corners are plain: nine in ten of their
+	 * samples the ground, in blocks of an eighth of the side.
+	 *
+	 * @param list<list<array{int, int, int, int}>> $grid Its samples, row by row, a square grid.
+	 * @param int                                   $side How many rows the grid has.
+	 * @return array{0: list<array{int, int}>, 1: bool}
+	 */
+	private static function samples( array $grid, int $side ): array {
 		$block  = intdiv( $side, 8 );
 		$corner = 0;
 		$plain  = 0;
@@ -112,7 +157,7 @@ final class WheelFace {
 		foreach ( $grid as $y => $row ) {
 			foreach ( $row as $x => $pixel ) {
 				$ground = self::ground( $pixel );
-				if ( ( $x < $block || $x >= $side - $block ) && ( $y < $block || $y >= $side - $block ) ) {
+				if ( self::edge( $x, $block, $side ) && self::edge( $y, $block, $side ) ) {
 					++$corner;
 					$plain += $ground ? 1 : 0;
 				}
@@ -121,12 +166,29 @@ final class WheelFace {
 				}
 			}
 		}
-		if ( $plain * 10 < 9 * $corner ) {
-			return self::refuse( self::NO_PLAIN_BACKGROUND );
-		}
-		if ( array() === $at ) {
-			return self::refuse( self::TOO_SMALL );
-		}
+		return array( $at, $plain * 10 >= 9 * $corner );
+	}
+
+	/**
+	 * Whether a sample's column or row is within a block of the grid's edge.
+	 *
+	 * @param int $at    The column or row.
+	 * @param int $block How many samples a corner's block holds across.
+	 * @param int $side  How many rows the grid has.
+	 */
+	private static function edge( int $at, int $block, int $side ): bool {
+		return $at < $block || $at >= $side - $block;
+	}
+
+	/**
+	 * The square the wheel fills: its left column, top row and side, in samples; or why it can't be the wheel, where it
+	 * is too small, not face on or off the photo's centre.
+	 *
+	 * @param non-empty-list<array{int, int}> $at   Where the wheel's samples are, row by row.
+	 * @param int                             $side How many rows the grid has.
+	 * @return array{int, int, int}|string
+	 */
+	private static function frame( array $at, int $side ): array|string {
 		// The rows come in order, so the first wheel sample's row is the top and the last's the bottom.
 		$columns = array_column( $at, 0 );
 		$left    = min( $columns );
@@ -137,22 +199,16 @@ final class WheelFace {
 		$down    = $bottom - $top + 1;
 		$size    = max( $across, $down );
 		if ( $size * 2 < $side ) {
-			return self::refuse( self::TOO_SMALL );
+			return self::TOO_SMALL;
 		}
 		if ( abs( $across - $down ) * 100 > 8 * $size ) {
-			return self::refuse( self::NOT_FACE_ON );
+			return self::NOT_FACE_ON;
 		}
 		// Twice the offset of the wheel's centre from the photo's, against 8 % of the side.
 		if ( max( abs( $left + $right + 1 - $side ), abs( $top + $bottom + 1 - $side ) ) * 100 > 16 * $side ) {
-			return self::refuse( self::NOT_CENTRED );
+			return self::NOT_CENTRED;
 		}
-
-		$box   = array_map( static fn( array $row ): array => array_slice( $row, $left, $size ), array_slice( $grid, $top, $size ) );
-		$tread = self::wheel( $box, $size );
-		if ( null === $tread ) {
-			return self::refuse( self::NOT_ONE_WHEEL );
-		}
-		return new self( null, intdiv( $left * 10000, $side ), intdiv( $top * 10000, $side ), intdiv( $size * 10000, $side ), $tread );
+		return array( $left, $top, $size );
 	}
 
 	/**

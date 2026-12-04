@@ -21,7 +21,9 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
+use CreativeBranding\SkateboardBuilder\Service\PictureHealth;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
@@ -89,14 +91,14 @@ final class ComposedPicturesTest extends TestCase {
 		$this->answers             = new FakeComposedLayers();
 		$this->built               = array(
 			$kits,
-			new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger() ),
+			new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ),
 			new LayerArtwork( $this->layers, new InMemoryLayerRenditions() ),
 			$this->files,
 			$this->queue,
 			new FakeClock( self::NOW ),
 			$this->logger,
 		);
-		$this->pictures            = ( new ComposedPictures( ...$this->built ) )->withLayers( $this->answers );
+		$this->pictures            = ( new ComposedPictures( ...$this->built ) )->withLayers( $this->answers, $this->files );
 	}
 
 	public function test_a_build_is_asked_for_once_with_its_ids_and_nothing_while_the_queue_is_full(): void {
@@ -181,6 +183,20 @@ final class ComposedPicturesTest extends TestCase {
 		$this->pictures->compose( self::KIT, self::STREET );
 		self::assertSame( $this->pictures->url( self::KIT, self::STREET, ComposedPictures::CART ), $this->pictures->tile( self::KIT, self::STREET ), 'the cart\'s, a square' );
 		self::assertCount( 1, $this->queue->distinct, 'and not asked again' );
+	}
+
+	// The 1.6.0 audit's S2-3: a tile asks as a page does (D-212): not on a host that can draw nothing, and once a
+	// request however many tiles show the same build.
+	public function test_a_presets_tile_asks_nothing_of_a_host_with_no_library_and_asks_once_a_request(): void {
+		$this->files->library = null;
+		self::assertNull( $this->pictures->tile( self::KIT, self::STREET ) );
+		self::assertSame( array(), $this->queue->distinct, 'nothing asked of a host that cannot draw it' );
+
+		$this->files->library = 'gd';
+		$this->pictures->tile( self::KIT, self::STREET );
+		$this->queue->distinct = array();
+		$this->pictures->tile( self::KIT, self::STREET );
+		self::assertSame( array(), $this->queue->distinct, 'asked once a request' );
 	}
 
 	public function test_no_picture_is_drawn_for_a_build_that_does_not_validate_or_holds_what_the_shopper_did_not_pick(): void {
@@ -274,6 +290,49 @@ final class ComposedPicturesTest extends TestCase {
 		self::assertSame( array( 'status' => Health::RECOMMENDED, 'code' => ComposedPictures::HEALTH_NO_LIBRARY ), $this->pictures->health(), 'no library says so first: nothing could be drawn anyway' );
 	}
 
+	// The 1.6.0 audit's S12-2: the last failure is kept and reported until a job draws its pictures.
+	public function test_the_last_picture_that_failed_is_reported_until_a_job_draws_its_pictures(): void {
+		$this->pictures->compose( self::KIT, array() );
+		self::assertSame( '', $this->files->failure, 'nothing to draw records nothing' );
+		$this->files->refuse = PictureFiles::MOVE_FAILED;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertSame( PictureFiles::MOVE_FAILED, $this->files->failure );
+		self::assertSame( array( 'status' => Health::RECOMMENDED, 'code' => PictureHealth::FAILED ), $this->pictures->health() );
+		$this->files->writable = false;
+		self::assertSame( ComposedPictures::HEALTH_UNWRITABLE, $this->pictures->health()['code'], 'the folder is said first' );
+		$this->files->writable = true;
+		$this->files->refuse   = null;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertSame( array( 'status' => Health::GOOD, 'code' => ComposedPictures::HEALTH_FINE ), $this->pictures->health() );
+	}
+
+	// S12-2: a job with nothing to draw neither draws every picture it has nor fails, so the failure stands.
+	public function test_a_job_with_nothing_to_draw_leaves_the_last_failure_reported(): void {
+		$this->files->refuse = PictureFiles::MOVE_FAILED;
+		$this->pictures->compose( self::KIT, self::STREET );
+		$this->files->refuse = null;
+
+		self::assertSame( 0, $this->pictures->compose( self::KIT, array() ) );
+		self::assertSame( PictureFiles::MOVE_FAILED, $this->files->failure, 'still the last failure' );
+		self::assertSame( PictureHealth::FAILED, $this->pictures->health()['code'] );
+	}
+
+	public function test_a_pick_of_a_slot_the_kit_has_not_finds_no_picture_and_reads_no_part(): void {
+		$readings = $this->kits->readings;
+		self::assertNull( $this->pictures->url( self::KIT, self::STREET + array( 'tail' => 101 ), ComposedPictures::CART ) );
+		self::assertFalse( $this->pictures->drawable( self::KIT, array( 'tail' => 101 ), ComposedPictures::CART ) );
+		self::assertSame( $readings, $this->kits->readings, 'refused before the shop is read' );
+	}
+
+	// D-1352: built as 1.6.0's container builds it, with no place to keep a failure, it keeps none and says none.
+	public function test_built_as_the_previous_release_builds_it_a_failure_is_neither_kept_nor_reported(): void {
+		$before              = ( new ComposedPictures( ...$this->built ) )->withLayers( $this->answers );
+		$this->files->refuse = PictureFiles::MOVE_FAILED;
+		$before->compose( self::KIT, self::STREET );
+		self::assertSame( '', $this->files->failure );
+		self::assertSame( array( 'status' => Health::GOOD, 'code' => ComposedPictures::HEALTH_FINE ), $before->health() );
+	}
+
 	// The audit of milestone 7, should-fix: an anonymous page's ask could fill the queue, leaving a shopper's add to
 	// the cart with no picture. A page takes PAGE_MOST of the places; the rest are kept for the cart.
 	public function test_a_pages_asks_take_at_most_their_share_of_the_queue_and_the_cart_keeps_the_rest(): void {
@@ -297,6 +356,19 @@ final class ComposedPicturesTest extends TestCase {
 		self::assertSame( array( 'prune', 'draw', 'draw', 'draw' ), $this->files->order, 'the cap first, then the drawing' );
 	}
 
+	// The release audit's PERF-10 and SPEC-8 (S12-11, D-1777): each job listed and stat'ed the whole folder before it
+	// drew. The folder's count, kept by each prune and each picture drawn, says when it is at its cap.
+	public function test_a_job_lists_the_folder_only_when_its_count_says_it_is_at_its_cap(): void {
+		$this->layers->attachments = array( 101 => 10 );
+		$this->files->bytes        = 200 * 1024 * 1024 - 1;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertSame( array(), $this->files->pruned, 'under the cap: no folder listed' );
+
+		$this->files->bytes = 200 * 1024 * 1024;
+		$this->pictures->compose( self::KIT, self::STREET );
+		self::assertCount( 1, $this->files->pruned, 'at the cap: pruned first' );
+	}
+
 	// The audit of milestone 7, should-fix: a picture that could not be drawn was written nowhere.
 	public function test_a_picture_that_cannot_be_drawn_is_logged_hourly_with_the_kit_and_the_reason(): void {
 		$this->files->refuse = PictureFiles::LAYER_UNREADABLE;
@@ -315,7 +387,7 @@ final class ComposedPicturesTest extends TestCase {
 	// The audit of milestone 7, should-fix: a shared build's first unfurl was never its picture, since only the
 	// crawler's fetch asked for it. The review's answer, where the link is offered, asks; a page's share.
 	public function test_a_ready_review_offering_its_link_asks_for_its_picture_once_and_nothing_else_does(): void {
-		$states = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() );
+		$states = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() );
 		$review = $states->of( self::KIT, self::STREET, null, State::REVIEW, null );
 		self::assertNotNull( $review );
 		// Before its picture is made, so that only the state keeps them from asking.
@@ -350,19 +422,20 @@ final class ComposedPicturesTest extends TestCase {
 				ComposedPictures::EMAIL => ComposedLayers::LEFT_OUT,
 			),
 		);
-		self::assertSame( 3, $this->pictures->compose( self::KIT, self::STREET ) );
+		self::assertSame( 2, $this->pictures->compose( self::KIT, self::STREET ), 'the emails\' leaves the deck out, so it draws nothing: wheels on no deck say nothing (D-303, D-1763)' );
 		$drawn = array();
 		foreach ( $this->files->drawn as $composition ) {
 			$drawn[ $composition->canvas->width ] = array_map( static fn( $placement ): array => array( $placement->attachment, $placement->blurred ), $composition->placements );
 		}
 		self::assertSame( array( array( 10, false ), array( 30, false ), array( 30, false ), array( 30, false ), array( 30, false ) ), $drawn[480], 'the cart\'s: as it is' );
 		self::assertSame( array( array( 10, true ), array( 30, false ), array( 30, false ), array( 30, false ), array( 30, false ) ), $drawn[1200], 'the share card\'s: the deck blurred' );
-		self::assertSame( array( array( 30, false ), array( 30, false ), array( 30, false ), array( 30, false ) ), $drawn[600], 'the emails\': the deck left out' );
+		self::assertArrayNotHasKey( 600, $drawn, 'the emails\': the deck left out, and so the rest' );
 		self::assertContains( array( 101, SlotKey::DECK, self::KIT, ComposedPictures::SHARE ), $this->answers->asked, 'asked with the part, its slot, the kit and the use' );
 		self::assertContains( array( 301, SlotKey::WHEELS, self::KIT, ComposedPictures::CART ), $this->answers->asked );
-		foreach ( array_keys( ComposedPictures::CANVASES ) as $use ) {
+		foreach ( array( ComposedPictures::CART, ComposedPictures::SHARE ) as $use ) {
 			self::assertNotNull( $this->pictures->url( self::KIT, self::STREET, $use ), 'found by the name it was drawn with: ' . $use );
 		}
+		self::assertNull( $this->pictures->url( self::KIT, self::STREET, ComposedPictures::EMAIL ), 'none drawn for the emails' );
 		self::assertTrue( $this->pictures->shown( self::KIT, SlotKey::DECK, 101, ComposedPictures::CART ) );
 		self::assertFalse( $this->pictures->shown( self::KIT, SlotKey::DECK, 101, ComposedPictures::SHARE ), 'the deck\'s own photo is no stand-in for a share card that blurs it (#106)' );
 		self::assertFalse( $this->pictures->shown( self::KIT, SlotKey::DECK, 101, ComposedPictures::EMAIL ) );

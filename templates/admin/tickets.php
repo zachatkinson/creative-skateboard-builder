@@ -42,8 +42,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php if ( array() !== $skipped ) : ?>
 			<p>
 				<?php
-				/* translators: %l: the order numbers, as a list. */
-				echo esc_html( wp_sprintf( _n( 'Order %l has no build to print.', 'Orders %l have no build to print.', count( $skipped ), 'creative-skateboard-builder' ), $skipped ) );
+				/* translators: %s: the order numbers, as a list, such as "1042, 1043 and 1050". */
+				echo esc_html( sprintf( _n( 'Order %s has no build to print.', 'Orders %s have no build to print.', count( $skipped ), 'creative-skateboard-builder' ), \CreativeBranding\SkateboardBuilder\Front\Words\ListWords::joined( $skipped ) ) );
 				?>
 			</p>
 		<?php endif; ?>
@@ -89,35 +89,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</div>
 				<?php endif; ?>
 				<h3><?php esc_html_e( 'Parts', 'creative-skateboard-builder' ); ?></h3>
-				<table>
-					<thead>
-						<tr>
-							<th scope="col"><?php esc_html_e( 'Slot', 'creative-skateboard-builder' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Part', 'creative-skateboard-builder' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'SKU', 'creative-skateboard-builder' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'How many', 'creative-skateboard-builder' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Specs', 'creative-skateboard-builder' ); ?></th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php foreach ( $cbuild_build['rows'] as $cbuild_row ) : ?>
-							<tr>
-								<th scope="row"><?php echo esc_html( $cbuild_row['label'] ); ?></th>
-								<td><?php echo esc_html( $cbuild_row['name'] ); ?></td>
-								<td><?php echo esc_html( $cbuild_row['sku'] ); ?></td>
-								<td><?php echo esc_html( number_format_i18n( $cbuild_row['quantity'] ) ); ?></td>
-								<td>
-									<ul class="cbuild-ticket__specs">
-										<?php foreach ( $cbuild_row['ticket'] as $cbuild_spec ) : ?>
-											<?php /* translators: 1: a spec's name, such as Deck width; 2: its value, such as 8.5″. */ ?>
-											<li><?php echo esc_html( sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $cbuild_spec['label'], $cbuild_spec['value'] ) ); ?></li>
-										<?php endforeach; ?>
-									</ul>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-					</tbody>
-				</table>
+				<?php
+				$cbuild_rows    = $cbuild_build['rows'];
+				$cbuild_columns = array(
+					'class'      => '',
+					'quantity'   => __( 'How many', 'creative-skateboard-builder' ),
+					'specs'      => __( 'Specs', 'creative-skateboard-builder' ),
+					'list'       => 'ticket',
+					'list_class' => 'cbuild-ticket__specs',
+					'none'       => false,
+				);
+				require __DIR__ . '/parts-table.php';
+				?>
 				<?php
 				if ( null !== $cbuild_build['board'] ) {
 					$cbuild_board     = $cbuild_build['board'];

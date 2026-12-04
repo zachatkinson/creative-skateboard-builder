@@ -119,7 +119,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 * @param array<string, int> $picks The picks.
 	 */
 	private function state( array $picks = array(), ?string $step = null ): State {
-		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -128,7 +128,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 * An answer with nothing given it by the container.
 	 */
 	private function bare(): StateAnswer {
-		return new StateAnswer( $this->cards, new FakeMoney(), $this->kits, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
+		return new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
 	}
 
 	/**
@@ -253,11 +253,21 @@ final class StateAnswerDetailTest extends TestCase {
 		self::assertSame( array( true, false ), array_column( $presets, 'shown' ), 'Park is not shown' );
 
 		$refused = $this->bare()->of( $this->state( self::PARK, 'review' ) )['refused'];
-		self::assertSame( array( 'Deck: Part 103 is no longer offered here.' ), array_column( $refused, 'message' ) );
+		self::assertSame( array( 'Deck: Part 103 is no longer offered here. Choose another part.' ), array_column( $refused, 'message' ) );
 		self::assertSame( array( 'part_not_in_slot' ), array_column( $refused, 'code' ) );
 
 		$refused = $this->bare()->of( $this->state( array( SlotKey::DECK => 987654 ) + self::PARK, 'review' ) )['refused'];
-		self::assertSame( array( 'Deck: the part chosen is not one this kit offers here.' ), array_column( $refused, 'message' ) );
+		self::assertSame( array( 'Deck: the part chosen is not one this kit offers here. Choose another part.' ), array_column( $refused, 'message' ) );
+	}
+
+	// L3-17 (S3-8): a link to a ready build two of whose parts have gone names each, as its tile names it.
+	public function test_a_link_to_a_ready_build_with_two_parts_gone_names_each(): void {
+		$parts                    = Shop::parts();
+		$parts[ SlotKey::DECK ]   = array_values( array_filter( $parts[ SlotKey::DECK ], static fn( Part $part ): bool => 103 !== $part->id ) );
+		$parts[ SlotKey::WHEELS ] = array_values( array_filter( $parts[ SlotKey::WHEELS ], static fn( Part $part ): bool => 302 !== $part->id ) );
+		$this->stock( $parts, true );
+		$refused = $this->bare()->of( $this->state( self::PARK, 'review' ) )['refused'];
+		self::assertSame( array( 'Deck: Part 103 is no longer offered here. Choose another part.', 'Wheels: Part 302 is no longer offered here. Choose another part.' ), array_column( $refused, 'message' ) );
 	}
 
 	// Spec, Performance: card data is loaded only for what the answer names, in one call, each part once.
@@ -295,8 +305,8 @@ final class StateAnswerDetailTest extends TestCase {
 
 	public function test_each_slot_names_its_size_and_one_of_the_owners_own_says_size(): void {
 		self::assertSame(
-			array( 'Width', 'Axle width', 'Diameter', 'Thickness', 'Length', 'Size', 'Size' ),
-			array_map( StateAnswer::sizeName( ... ), array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::HARDWARE, SlotKey::BEARINGS, 'sail' ) )
+			array( 'Width', 'Axle width', 'Diameter', 'Thickness', 'Length', 'Bore', 'Width', 'Size' ),
+			array_map( StateAnswer::sizeName( ... ), array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::HARDWARE, SlotKey::BEARINGS, SlotKey::GRIP, 'sail' ) )
 		);
 	}
 
@@ -423,7 +433,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 */
 	private function reopened( bool $soldOut ): Reopened {
 		$store = new InMemorySavedBuilds();
-		$saved = new SavedBuilds( $store, new BuildState( $this->kits, $this->settings, new FakeLogger() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney() );
+		$saved = new SavedBuilds( $store, new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney() );
 		$at    = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, self::PARK, false, '', $at, $at, new SavedPrices( 'CAD', array( SlotKey::DECK => 6000, SlotKey::TRUCKS => 5000 ), 30000 ) ) );
 		if ( $soldOut ) {

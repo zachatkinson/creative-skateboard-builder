@@ -1,30 +1,35 @@
 #!/usr/bin/env bash
-# The matrices a CI run gives its legs and its browser parts, narrowed for a manual run of one job (D-1082). CI's
-# scope job runs it in a step that holds no token, after the step that builds both lists.
+# The matrices a CI run gives its legs, its browser groups and its browser parts, narrowed for a manual run of one job
+# (D-1082, D-1479). CI's scope job runs it in a step that holds no token, after the step that builds the lists.
 #
-#   EVENT=<event> JOB=<job> PART=<text> LEGS=<json> PARTS=<json> bash tools/ci-pick.sh
+#   EVENT=<event> JOB=<job> PART=<text> LEGS=<json> BROWSER_GROUPS=<json> PARTS=<json> bash tools/ci-pick.sh
 #
-# It prints `legs=<json>` and `parts=<json>` for $GITHUB_OUTPUT. On any event but workflow_dispatch both lists pass
-# through. A manual run names one job (`gh workflow run ci.yml --ref <branch> -f job=<job> [-f part=<text>]`); with
-# `part`, the integration job keeps only the legs whose name holds the text, and the browsers job the parts whose name
-# does. A part that matches nothing fails, naming the ones there are, as does a part given to a job with no matrix.
+# It prints `legs=<json>`, `groups=<json>` and `parts=<json>` for $GITHUB_OUTPUT. On any event but workflow_dispatch
+# the lists pass through. A manual run names one job (`gh workflow run ci.yml --ref <branch> -f job=<job>
+# [-f part=<text>]`); with `part`, the integration job keeps only the legs whose name holds the text, and the browsers
+# job the groups and the parts whose name does. A part that matches nothing fails, naming the ones there are, as does a
+# part given to a job with no matrix.
 set -euo pipefail
 event="${EVENT:-}"
 job="${JOB:-}"
 part="${PART:-}"
 legs="${LEGS:-[]}"
+groups="${BROWSER_GROUPS:-[]}"
 parts="${PARTS:-[]}"
+
+# kept <list> <field>: the entries whose <field> holds the part.
+kept() { jq -c --arg part "$part" --arg field "$2" '[.[] | select(.[$field] | contains($part))]' <<< "$1"; }
 
 # narrow <list> <field> <what>: the entries whose <field> holds the part, or a failure that lists them all.
 narrow() {
-	local kept
-	kept="$(jq -c --arg part "$part" --arg field "$2" '[.[] | select(.[$field] | contains($part))]' <<< "$1")"
-	if [ "$kept" = '[]' ]; then
+	local found
+	found="$(kept "$1" "$2")"
+	if [ "$found" = '[]' ]; then
 		echo "No ${3} holds \"${part}\". The ${3}s are:" >&2
 		jq -r --arg field "$2" '.[] | "  " + .[$field]' <<< "$1" >&2
 		exit 1
 	fi
-	printf '%s' "$kept"
+	printf '%s' "$found"
 }
 
 if [ "$event" = workflow_dispatch ]; then
@@ -32,7 +37,13 @@ if [ "$event" = workflow_dispatch ]; then
 	if [ -n "$part" ]; then
 		case "$job" in
 			integration) legs="$(narrow "$legs" name leg)" ;;
-			browsers) parts="$(narrow "$parts" part 'browser part')" ;;
+			browsers)
+				# The groups by their check's name, the parts by theirs: one of the two must keep something.
+				everything="$(jq -c --argjson parts "$parts" '[.[] | {part: .name}] + $parts' <<< "$groups")"
+				narrow "$everything" part 'browser group or part' > /dev/null
+				groups="$(kept "$groups" name)"
+				parts="$(kept "$parts" part)"
+				;;
 			*)
 				echo "The ${job} job has no legs or parts to choose from: run it without part." >&2
 				exit 1
@@ -41,4 +52,5 @@ if [ "$event" = workflow_dispatch ]; then
 	fi
 fi
 echo "legs=$(jq -c . <<< "$legs")"
+echo "groups=$(jq -c . <<< "$groups")"
 echo "parts=$(jq -c . <<< "$parts")"

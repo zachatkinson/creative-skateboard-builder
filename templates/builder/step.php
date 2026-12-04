@@ -6,27 +6,21 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
-<form class="cbuild-step" data-wp-interactive="creative-skateboard-builder" id="cbuild-step-form" method="get" data-wp-on--submit="actions.submit" data-wp-on--change="actions.pick" data-wp-bind--action="state.view.action" data-wp-bind--hidden="!state.view.isStep">
+<form class="cbuild-step" data-wp-interactive="creative-skateboard-builder" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::STEP_FORM ); ?>" method="get" data-wp-on--submit="actions.submit" data-wp-on--change="actions.pick" data-wp-bind--action="state.view.action" data-wp-bind--hidden="!state.view.isStep">
 	<?php
 	// The form's default button, which Enter in the search presses: it sends the form as it is, so a search keeps the
 	// width, where the first width button would send its own (the auditor's M10 review, 2). Out of sight and the tab
 	// order, and named for no one.
 	?>
 	<button class="cbuild-step__default" type="submit" tabindex="-1" aria-hidden="true"></button>
-	<template data-wp-each--field="state.view.carry">
-		<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-	</template>
-	<template data-wp-each--field="state.view.step.before">
-		<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-	</template>
-	<template data-wp-each--field="state.view.step.after">
-		<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-	</template>
-	<template data-wp-each--field="state.view.step.tail">
-		<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-	</template>
+	<?php
+	$cbuild_carry = array( 'state.view.carry', 'state.view.step.before', 'state.view.step.after', 'state.view.step.tail' );
+	require __DIR__ . '/carry.php';
+	?>
 	<fieldset class="cbuild-width" data-wp-bind--hidden="!state.view.step.shelf.width.shown" data-wp-class--cbuild-width--asking="state.view.step.shelf.width.asking">
 		<legend class="cbuild-width__legend" data-wp-text="state.view.step.shelf.width.legend"></legend>
 		<?php // Open while the step asks; once a width is chosen, its summary is that width with Change (spec: The deck's width first). ?>
@@ -108,7 +102,7 @@ defined( 'ABSPATH' ) || exit;
 					</template>
 				</select>
 			</label>
-			<button class="cbuild-button cbuild-sort__apply" type="submit" data-wp-bind--hidden="state.live" data-wp-text="state.view.step.shelf.chips.apply"></button>
+			<button class="cbuild-button cbuild-sort__apply" type="submit" data-wp-bind--hidden="state.live" data-wp-text="state.view.step.shelf.sort.apply"></button>
 		</div>
 	</div>
 	<details class="cbuild-filters" data-wp-bind--open="state.view.step.filters.open" data-wp-bind--hidden="!state.view.step.filters.shown">
@@ -135,7 +129,7 @@ defined( 'ABSPATH' ) || exit;
 			<p class="cbuild-found__text" data-wp-text="state.view.step.found.text"></p>
 			<p class="cbuild-found__ways">
 				<template data-wp-each--width="state.view.step.found.widths" data-wp-each-key="context.width.value">
-					<button class="cbuild-button cbuild-found__width" type="submit" name="cbuild[_width]" data-wp-bind--value="context.width.value" data-wp-text="context.width.label"></button>
+					<button class="cbuild-button cbuild-found__width" type="submit" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuildLink::PARAM . '[' . \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::WIDTH . ']' ); ?>" data-wp-bind--value="context.width.value" data-wp-text="context.width.label"></button>
 				</template>
 				<a class="cbuild-found__why" href="#cbuild-hidden" data-wp-bind--hidden="!state.view.step.found.why.shown" data-wp-text="state.view.step.found.why.text"></a>
 				<button class="cbuild-button cbuild-found__clear" type="submit" value="" data-wp-bind--name="state.view.step.found.clear.name" data-wp-bind--hidden="!state.view.step.found.clear.shown" data-wp-text="state.view.step.found.clear.text"></button>
@@ -153,10 +147,7 @@ defined( 'ABSPATH' ) || exit;
 				<li data-wp-bind--class="context.option.classes" data-wp-on--pointerenter="actions.point" data-wp-on--pointerdown="actions.point" data-wp-on--pointerleave="actions.leave">
 					<input class="cbuild-card__control" type="radio" data-wp-bind--id="context.option.input" data-wp-bind--name="context.option.field" data-wp-bind--value="context.option.value" data-wp-bind--checked="context.option.checked" data-wp-bind--disabled="context.option.disabled" data-wp-bind--aria-label="context.option.choose" data-wp-bind--aria-describedby="context.option.describedby">
 					<label class="cbuild-card__body" data-wp-bind--for="context.option.input">
-						<img class="cbuild-card__photo" alt="" loading="lazy" decoding="async" data-wp-class--cbuild-card__photo--drawn="context.option.drawn" data-wp-bind--hidden="!context.option.hasImage" data-wp-bind--src="context.option.src" data-wp-bind--srcset="context.option.srcset" data-wp-bind--sizes="context.option.sizes" data-wp-bind--width="context.option.width" data-wp-bind--height="context.option.height">
-						<span class="cbuild-card__brand" data-wp-bind--id="context.option.brandId" data-wp-bind--hidden="!context.option.hasBrand" data-wp-text="context.option.brand"></span>
-						<span class="cbuild-card__name" data-wp-text="context.option.name"></span>
-						<span class="cbuild-card__look" data-wp-bind--hidden="!context.option.hasLook" data-wp-text="context.option.look"></span>
+						<?php require __DIR__ . '/card-head.php'; ?>
 						<span class="cbuild-card__about" data-wp-bind--id="context.option.about">
 							<?php // The full price large, and the change under it once the step has a pick (D-249). ?>
 							<?php // Its rating beside the price where there is room, under it where there isn't (#137, D-392, D-393): the stars and the short score are seen, the sentence is said. ?>
@@ -213,10 +204,7 @@ defined( 'ABSPATH' ) || exit;
 					<li data-wp-bind--class="context.option.classes">
 						<input class="cbuild-card__control" type="radio" data-wp-bind--id="context.option.input" data-wp-bind--name="state.view.step.name" data-wp-bind--value="context.option.value" data-wp-bind--checked="context.option.checked" data-wp-bind--disabled="context.option.disabled" data-wp-bind--aria-label="context.option.choose" data-wp-bind--aria-describedby="context.option.describedby">
 						<label class="cbuild-card__body" data-wp-bind--for="context.option.input">
-							<img class="cbuild-card__photo" alt="" loading="lazy" decoding="async" data-wp-class--cbuild-card__photo--drawn="context.option.drawn" data-wp-bind--hidden="!context.option.hasImage" data-wp-bind--src="context.option.src" data-wp-bind--srcset="context.option.srcset" data-wp-bind--sizes="context.option.sizes" data-wp-bind--width="context.option.width" data-wp-bind--height="context.option.height">
-							<span class="cbuild-card__brand" data-wp-bind--id="context.option.brandId" data-wp-bind--hidden="!context.option.hasBrand" data-wp-text="context.option.brand"></span>
-							<span class="cbuild-card__name" data-wp-text="context.option.name"></span>
-							<span class="cbuild-card__look" data-wp-bind--hidden="!context.option.hasLook" data-wp-text="context.option.look"></span>
+							<?php require __DIR__ . '/card-head.php'; ?>
 							<span class="cbuild-card__about" data-wp-bind--id="context.option.about">
 								<span class="cbuild-card__price" data-wp-text="context.option.price"></span>
 								<span data-wp-bind--class="context.option.stockClass" data-wp-text="context.option.stock"></span>

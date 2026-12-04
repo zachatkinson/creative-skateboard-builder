@@ -1,0 +1,55 @@
+<?php
+/**
+ * The i18n check's French typography, and the shipped French held to it without a site.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
+
+use PHPUnit\Framework\TestCase;
+
+require_once dirname( __DIR__, 3 ) . '/tools/i18n-lib.php';
+
+/**
+ * The 1.6.0 audit's S10-6 and S10-7: two « largeur? » without the no-break space the other questions have, and four
+ * straight apostrophes among the curly ones. `composer i18n:check` runs the same rules in the site; this runs them on
+ * the shipped `.po` in the unit suite, so a slip fails before a site is up.
+ */
+final class FrenchTypographyTest extends TestCase {
+
+	public function test_a_question_mark_or_a_semicolon_has_a_no_break_space_before_it_and_an_apostrophe_is_curly(): void {
+		self::assertSame( array(), cbuild_typography( 'fr_CA', "Quelle largeur roulez-vous\u{00A0}? Celle-ci\u{00A0}; l’autre." ) );
+		self::assertSame( array( 'has no no-break space before ? or ; (fr_CA wants U+00A0)' ), cbuild_typography( 'fr_CA', 'Votre largeur?' ) );
+		self::assertSame( array( 'has no no-break space before ? or ; (fr_CA wants U+00A0)' ), cbuild_typography( 'fr_CA', 'Ceci ; cela' ), 'a plain space can break the line before it' );
+		self::assertSame( array( 'has a straight apostrophe (fr_CA wants ’, U+2019)' ), cbuild_typography( 'fr_CA', "Vous pouvez l'annuler." ) );
+		self::assertSame( array(), cbuild_typography( 'en_US', "Width? Can't; won't." ), 'only fr_CA is checked' );
+		self::assertSame( array(), cbuild_typography( 'fr_CA', "Lien\u{00A0}: https://example.com/?a=1;b=2" ), 'an address keeps its own ? and ;' );
+	}
+
+	public function test_the_shipped_french_has_no_typography_problem(): void {
+		$file = dirname( __DIR__, 3 ) . '/languages/creative-skateboard-builder-fr_CA.po';
+		$bad  = array();
+		foreach ( cbuild_po_entries( $file ) as $entry ) {
+			foreach ( $entry['strs'] as $str ) {
+				foreach ( cbuild_typography( 'fr_CA', $str ) as $problem ) {
+					$bad[] = "\"{$entry['id']}\" {$problem}";
+				}
+			}
+		}
+		self::assertGreaterThan( 1000, count( cbuild_po_entries( $file ) ), 'the entries are read' );
+		self::assertSame( array(), $bad );
+	}
+
+	// S10-8: the header named 0.9.0 and sent bug reports to wordpress.org, where the plugin is not listed.
+	public function test_the_shipped_frenchs_header_names_this_release_and_where_to_report_a_slip(): void {
+		$root = dirname( __DIR__, 3 );
+		$po   = (string) file_get_contents( $root . '/languages/creative-skateboard-builder-fr_CA.po' );
+		preg_match( "/define\\( 'CBUILD_VERSION', '([^']+)' \\);/", (string) file_get_contents( $root . '/creative-skateboard-builder.php' ), $version );
+		self::assertNotEmpty( $version[1] ?? '' );
+		self::assertStringContainsString( '"Project-Id-Version: Creative Skateboard Builder ' . $version[1] . '\\n"', $po );
+		self::assertStringContainsString( '"Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\\n"', $po );
+	}
+}

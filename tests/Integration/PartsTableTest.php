@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Hooks\IndexHooks;
+use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
@@ -24,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use WC_Product_Simple;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * D-116. The state route's budget holds because a request loads no product to learn a slot's parts: what the shop
@@ -233,7 +235,7 @@ final class PartsTableTest extends IntegrationTestCase {
 			),
 		);
 		$kit                          = new \CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $this->kit );
-		$kit->setDocument( Options::META_KIT_SLOTS, $slots );
+		StoredKit::write( $kit, Options::META_KIT_SLOTS, $slots );
 		$kit->save();
 		$this->watch();
 		self::assertSame( array( $second ), array_keys( $this->decks() ) );
@@ -288,6 +290,49 @@ final class PartsTableTest extends IntegrationTestCase {
 		wp_update_term( $this->category, 'product_cat', array( 'name' => 'Decks' ) );
 		$this->decks();
 		self::assertSame( array(), $this->read );
+	}
+
+	// The release audit's PERF-1 and SPEC-9 (S12-3, D-1773): a brand's or an attribute's term edit deleted every row in
+	// every price context, with its look and card, and the next visitors read the catalogue again. The rows are aged
+	// instead, and read again in the background.
+	public function test_a_brand_edit_ages_every_row_keeps_its_look_and_the_refill_reads_them_again(): void {
+		$brand = self::factory()->term->create(
+			array(
+				'taxonomy' => 'product_brand',
+				'slug'     => 'indy',
+			)
+		);
+		wp_set_object_terms( $this->deck, array( $brand ), 'product_brand' );
+		$this->decks();
+		$facts   = $this->service( PartFacts::class );
+		$context = WooPartCards::context();
+		$facts->keep( $context, 'look', array( $this->deck => array( 'kept' => 'look' ) ) );
+		as_unschedule_all_actions( PartsUpkeep::REFILL );
+
+		wp_update_term( $brand, 'product_brand', array( 'slug' => 'independent' ) );
+		$this->rows();
+
+		self::assertArrayHasKey( $this->deck, $facts->of( $context, $this->deck ), 'the row is kept' );
+		self::assertSame( array( 'kept' => 'look' ), $facts->kept( $context, $this->deck )[ $this->deck ]['look'] ?? null, 'with its look' );
+		self::assertCount( 1, self::pendingJobs( PartsUpkeep::REFILL ), 'the refill is queued' );
+		$this->watch();
+		do_action( PartsUpkeep::REFILL, 0 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
+		self::assertSame( array( $this->deck ), $this->read, 'read again in the background' );
+		self::assertSame( 'independent', $this->decks()[ $this->deck ]->brand );
+		self::assertSame( array( $this->deck ), $this->read, 'and not by the visitor' );
+	}
+
+	// The release audit's PERF-11 and SPEC-9 (S12-10, D-1773): rows were kept for every price context ever asked.
+	public function test_the_daily_purge_deletes_the_rows_no_request_has_read_for_a_day(): void {
+		global $wpdb;
+		$other = $this->part( 'Deck 8.5', '65' );
+		$this->decks();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test ages a row, as time would.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = %d WHERE part_id = %d', \CreativeBranding\SkateboardBuilder\Support\Tables::parts(), time() - DAY_IN_SECONDS - 60, $other ) );
+
+		do_action( PartsUpkeep::PURGE ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
+
+		self::assertSame( array( $this->deck ), array_keys( $this->service( PartFacts::class )->of( WooPartCards::context(), $this->deck, $other ) ) );
 	}
 
 	public function test_the_second_answer_loads_no_part_and_is_the_first(): void {
@@ -440,7 +485,7 @@ final class PartsTableTest extends IntegrationTestCase {
 				$slots                        = KitDocuments::slots();
 				$slots['slots'][0]['sources'] = array( 'categories' => array( self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) ) ) );
 				$kit                          = new \CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $test->kit );
-				$kit->setDocument( Options::META_KIT_SLOTS, $slots );
+				StoredKit::write( $kit, Options::META_KIT_SLOTS, $slots );
 				$kit->save();
 			},
 			$gone,
@@ -496,7 +541,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		$kits = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooKits::class, $kits );
 		$kits->settle();
-		remove_action( 'shutdown', array( $kits, 'settle' ) );
+		self::settling( true );
 		$asked = array();
 		$count = static function ( string $query ) use ( &$asked ): string {
 			if ( str_contains( $query, \CreativeBranding\SkateboardBuilder\Support\Tables::parts() ) ) {
@@ -511,7 +556,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		wp_set_object_terms( $page, array( 'a', 'b' ), 'post_tag' );
 		wp_delete_post( $page, true );
 		self::assertSame( array(), $asked, 'no post but a product touches the table' );
-		self::assertFalse( has_action( 'shutdown', array( $kits, 'settle' ) ), 'and nothing waits for the request\'s end' );
+		self::assertSame( 0, self::settling(), 'and nothing waits for the request\'s end' );
 
 		// A product saved with a price, a category, a tag and its stock: told of many times, forgotten once.
 		$deck = wc_get_product( $this->deck );
@@ -522,11 +567,51 @@ final class PartsTableTest extends IntegrationTestCase {
 		$deck->set_stock_quantity( 4 );
 		$deck->save();
 		self::assertSame( array(), $asked, 'nothing while the request runs' );
-		self::assertSame( 10, has_action( 'shutdown', array( $kits, 'settle' ) ) );
+		self::assertSame( 1, self::settling(), 'the kept rows wait for the request\'s end, once (C-68)' );
 		$kits->settle();
 		remove_filter( 'query', $count );
 		self::assertCount( 1, array_filter( $asked, static fn( string $query ): bool => str_starts_with( $query, 'UPDATE' ) && str_contains( $query, 'SET read_at = 0' ) ), implode( "\n", $asked ) );
 		self::assertLessThanOrEqual( 2, count( $asked ), implode( "\n", $asked ) );
 		self::assertSame( 7500, $this->decks()[ $this->deck ]->price );
+	}
+
+	/**
+	 * How many kept part rows wait to be settled when the request ends: their own hook since C-68 (D-1353), not the
+	 * kits adapter's. With $remove, each is taken off, as the set-up's saves left them.
+	 *
+	 * @param bool $remove Whether to take them off.
+	 */
+	private static function settling( bool $remove = false ): int {
+		$hooks = $GLOBALS['wp_filter']['shutdown'] ?? null;
+		$found = 0;
+		foreach ( $hooks instanceof \WP_Hook ? $hooks->callbacks : array() as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$function = $callback['function'];
+				if ( is_array( $function ) && $function[0] instanceof \CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts && 'settle' === $function[1] ) {
+					++$found;
+					if ( $remove ) {
+						remove_action( 'shutdown', $function );
+					}
+				}
+			}
+		}
+		return $found;
+	}
+
+	// The 1.6.0 audit's S12-12: forgetting products asked one post a product for its parent, and a scheduled sale hands
+	// it every product. Their posts are read in one query.
+	public function test_forgetting_many_products_reads_their_posts_in_one_query(): void {
+		global $wpdb;
+		$ids = array();
+		for ( $at = 0; $at < 6; ++$at ) {
+			$ids[] = $this->part( 'Deck ' . $at, '50' );
+		}
+		$kits = $this->service( Kits::class );
+		wp_cache_flush();
+		$before = $wpdb->num_queries;
+		$kits->forget( ...$ids );
+		$queries = $wpdb->num_queries - $before;
+		remove_action( 'shutdown', array( $kits, 'settle' ) );
+		self::assertLessThanOrEqual( 1, $queries, 'one query for six posts' );
 	}
 }

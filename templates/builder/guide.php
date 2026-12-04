@@ -8,15 +8,18 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <section class="cbuild-guide" data-wp-interactive="creative-skateboard-builder" aria-labelledby="cbuild-guide-summary" data-wp-bind--hidden="!state.view.guide.shown">
 	<details class="cbuild-guide__ask">
 		<summary class="cbuild-guide__summary" id="cbuild-guide-summary" data-wp-text="state.view.guide.summary"></summary>
 		<form class="cbuild-guide__form" method="get" data-wp-on--submit="actions.submit" data-wp-bind--action="state.view.action">
-			<template data-wp-each--field="state.view.carry">
-				<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-			</template>
+			<?php
+			$cbuild_carry = array( 'state.view.carry' );
+			require __DIR__ . '/carry.php';
+			?>
 			<p class="cbuild-guide__intro" data-wp-text="state.view.guide.intro"></p>
 			<fieldset class="cbuild-guide__question" data-wp-bind--hidden="!state.view.guide.shoe.shown">
 				<legend data-wp-text="state.view.guide.shoe.legend"></legend>

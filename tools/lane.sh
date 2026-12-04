@@ -42,11 +42,12 @@ else
 	unset CBUILD_MYSQL_PORT CBUILD_TESTS_MYSQL_PORT
 fi
 
-# The lane's lock (D-918).  of ports on this machine, whatever checkout uses it, so its lock is machine-wide, beside
-# verify.sh's (D-567): ${TMPDIR}/cbuild-lane-<n>.lock, a directory made with mkdir (macOS has no flock), holding the
-# holder's pid and command. A second command on a held lane waits, or with --no-wait refuses at once and names the
-# holder. A lock is stale only when its pid is gone, never by its age (D-550). A command that already holds the lane
-# (CBUILD_LANES_HELD) runs inside it without waiting on itself.
+# The lane's lock (D-918). A lane is a pair of ports on this machine, whatever checkout uses it, so its lock is
+# machine-wide, beside verify.sh's (D-567): ${TMPDIR}/cbuild-lane-<n>.lock, a directory made with mkdir (macOS has no
+# flock), holding the holder's pid and command (tools/lock.sh). A second command on a held lane waits, or with --no-wait
+# refuses at once and names the holder. A lock is stale only when its pid is gone, never by its age (D-550), and is
+# cleared under a clearer's lock, so two waiters that saw one dead holder never both take the lane (B7, D-1525). A
+# command that already holds the lane (CBUILD_LANES_HELD) runs inside it without waiting on itself.
 wait_for_it=1
 if [ "${1:-}" = --no-wait ]; then
 	wait_for_it=0
@@ -58,10 +59,12 @@ case " ${CBUILD_LANES_HELD:-} " in
 	*" $lane "*) exec "$@" ;; # already ours: the caller's lock covers it
 esac
 
+# shellcheck source=tools/lock.sh
+source "$(dirname "$0")/lock.sh"
 lock="${TMPDIR:-/tmp}/cbuild-lane-${lane}.lock"
 said=0
 until mkdir "$lock" 2> /dev/null; do
-	holder="$(cat "$lock/pid" 2> /dev/null || true)"
+	holder="$(lock_holder "$lock")"
 	if [ -n "$holder" ] && kill -0 "$holder" 2> /dev/null; then
 		if [ "$wait_for_it" -eq 0 ]; then
 			echo "lane ${lane} is held by process ${holder}: $(cat "$lock/command" 2> /dev/null || echo '?'). Wait for it, or run without --no-wait to queue." >&2
@@ -78,30 +81,51 @@ until mkdir "$lock" 2> /dev/null; do
 	# left a moment for its maker to finish writing its pid.
 	if [ -z "$holder" ]; then
 		sleep 1
-		[ -n "$(cat "$lock/pid" 2> /dev/null || true)" ] && continue
+		[ -n "$(lock_holder "$lock")" ] && continue
 	fi
-	rm -rf "$lock"
+	# Only tools/lane-selftest.sh sets this: it holds two waiters between judging the holder gone and clearing its
+	# lock, the window in which both used to take the lane (B7).
+	[ -z "${CBUILD_LOCK_PAUSE:-}" ] || sleep "$CBUILD_LOCK_PAUSE"
+	lock_clear "$lock" "$holder"
 done
 echo "$$" > "$lock/pid"
 printf '%s\n' "$*" > "$lock/command"
 export CBUILD_LANES_HELD="${CBUILD_LANES_HELD:-} $lane"
 
 child=''
+stopping=0
 # shellcheck disable=SC2329 # called by the traps below.
 release() { rm -rf "$lock"; }
-# shellcheck disable=SC2329 # called by the traps below.
-forward() {
-	[ -n "$child" ] && kill -TERM "$child" 2> /dev/null || true
-	wait "$child" 2> /dev/null || true
+# Ends the command, waits for it, and frees the lane.
+stop() {
+	if [ -n "$child" ]; then
+		kill -TERM "$child" 2> /dev/null || true
+		wait "$child" 2> /dev/null || true
+	fi
 	release
 	exit 143
 }
+# A TERM or INT. Bash runs a trap between two commands, so one can come after the command has started and before its
+# PID is noted: then the stop is held, and acted on once the PID is (D-1412). Freeing the lane at once would leave the
+# command running in a lane that looks free.
+# shellcheck disable=SC2329 # called by the traps below.
+forward() {
+	stopping=1
+	[ -z "$child" ] || stop
+}
 trap forward INT TERM
 trap release EXIT
+# A stop before the command starts: it never starts.
+[ "$stopping" -eq 0 ] || stop
 # In the background so a TERM to this script reaches the command and still releases the lane; `<&0` keeps the
 # caller's input, which a background command in a script would otherwise lose to /dev/null.
 "$@" <&0 &
+# Only tools/lane-selftest.sh sets this: it holds the script where a TERM finds the command started and its PID not yet
+# noted, so the case for that window hits it every time (D-1412).
+[ -z "${CBUILD_LANE_PAUSE:-}" ] || sleep "$CBUILD_LANE_PAUSE"
 child=$!
+# A stop that came while the PID was not yet noted.
+[ "$stopping" -eq 0 ] || stop
 set +e
 wait "$child"
 code=$?

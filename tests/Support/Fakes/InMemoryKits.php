@@ -7,12 +7,13 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotSources;
+use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 
 /**
  * Kits made from documents, each slot's parts given.
  */
-final class InMemoryKits implements Kits {
+final class InMemoryKits implements Kits, KitCache {
 
 	/**
 	 * The kits, by ID.
@@ -143,7 +144,15 @@ final class InMemoryKits implements Kits {
 		return $this->found[ implode( ',', $sources->categories ) ] ?? array();
 	}
 
+	/**
+	 * The slots each kit's parts were asked for, each time, as kit:slot.
+	 *
+	 * @var list<string>
+	 */
+	public array $candidatesAsked = array();
+
 	public function candidates( int $kit, string $slot ): array {
+		$this->candidatesAsked[] = $kit . ':' . $slot;
 		return $this->parts[ $kit ][ $slot ] ?? array();
 	}
 

@@ -18,6 +18,8 @@ final class FakeMoney implements Money {
 
 	public string $currency = 'CAD';
 
+	public int $decimals = 2;
+
 	public function currency(): string {
 		return $this->currency;
 	}
@@ -29,7 +31,7 @@ final class FakeMoney implements Money {
 		return array(
 			'code'               => $this->currency,
 			'symbol'             => '$',
-			'decimals'           => 2,
+			'decimals'           => $this->decimals,
 			'decimal_separator'  => '.',
 			'thousand_separator' => ',',
 			'format'             => '%1$s%2$s',

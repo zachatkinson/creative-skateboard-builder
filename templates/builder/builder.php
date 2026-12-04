@@ -6,26 +6,32 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <?php
 // The root is no region: each piece in it is one of its own, so the browser hydrates the builder a piece at a task, and
-// no one task holds the page for long (D-296). What the root shows is the kit's, so it is written here; the store keeps
-// aria-busy.
-$cbuild_layout = $shown['view']['layout'];
-$cbuild_class  = 'cbuild' . ( $cbuild_layout['stageRight'] ? ' cbuild--stage-right' : '' ) . ( $cbuild_layout['balanced'] ? ' cbuild--balanced' : '' ) . ( $cbuild_layout['subtle'] ? ' cbuild--subtle' : '' );
+// no one task holds the page for long (D-296). What the root shows is the kit's, so it is written here, its classes
+// from the kit's layout (BuilderPage::root()); the store keeps aria-busy. 1.6.0's render() sets no `$root`, and a
+// request that began on it can include this template once the files are replaced, so the class is worked out here
+// from the same layout as it was then (D-1611).
+$cbuild_root = $root ?? 'cbuild' . ( true === ( $shown['view']['layout']['stageRight'] ?? null ) ? ' cbuild--stage-right' : '' ) . ( true === ( $shown['view']['layout']['balanced'] ?? null ) ? ' cbuild--balanced' : '' ) . ( true === ( $shown['view']['layout']['subtle'] ?? null ) ? ' cbuild--subtle' : '' );
 ?>
-<div class="<?php echo esc_attr( $cbuild_class ); ?>" data-kit="<?php echo esc_attr( (string) $shown['view']['kit'] ); ?>" aria-busy="false">
+<div class="<?php echo esc_attr( $cbuild_root ); ?>" data-kit="<?php echo esc_attr( (string) $shown['view']['kit'] ); ?>" aria-busy="false">
 	<?php // The builder's first stop: past the rail to the step, seen once focused (spec: Accessibility, keyboard order). ?>
 	<a class="cbuild__skip" href="#cbuild-heading"><?php esc_html_e( 'Skip to the step', 'creative-skateboard-builder' ); ?></a>
 	<p class="cbuild__status screen-reader-text" role="status" aria-live="polite" data-wp-interactive="creative-skateboard-builder" data-wp-init="callbacks.init" data-wp-watch="callbacks.busy" data-wp-on-window--popstate="actions.back" data-wp-on-window--resize="actions.fit" data-wp-text="state.status"></p>
 	<?php // The rail first: a row across the top on a desktop (D-268), the sheet's head on a tablet or a phone. ?>
 	<?php require __DIR__ . '/progress.php'; ?>
 	<div class="cbuild__layout">
-		<?php // The stage: the board, which stays in view as the panel scrolls (spec: Desktop, Tablet, Phone). ?>
-		<div class="cbuild__stage" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned">
+		<?php
+		// The stage: the board, which stays in view as the panel scrolls (spec: Desktop, Tablet, Phone). A region named
+		// by the picture's title, which is no heading, so the page's first heading is the panel's h1 (S9-12, D-1290).
+		?>
+		<section class="cbuild__stage" aria-labelledby="cbuild-picture-heading" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned">
 			<?php require __DIR__ . '/picture.php'; ?>
-		</div>
+		</section>
 		<?php // The panel: the step, scrolling inside itself on a desktop. ?>
 		<div class="cbuild__panel">
 			<div class="cbuild__body">

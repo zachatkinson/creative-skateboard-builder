@@ -44,7 +44,7 @@ final class DeckWidthRuleTest extends TestCase {
 		if ( null !== $truck ) {
 			$parts[ SlotKey::TRUCKS ] = $truck;
 		}
-		return ( new DeckWidthRule() )->check( Parts::picks( $parts ), $settings ?? RuleSettings::defaults() );
+		return ( new DeckWidthRule() )->check( Parts::picks( $parts ), $settings ?? RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
 	}
 
 	private static function deck( string $width ): Part {

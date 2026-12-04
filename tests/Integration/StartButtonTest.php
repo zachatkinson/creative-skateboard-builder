@@ -11,12 +11,14 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\StartButton;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use WC_Product_Simple;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Spec (configurator): Ways in that skip the hunt, "Build a complete with this deck" (D-253): a deck's own product page
@@ -137,13 +139,45 @@ final class StartButtonTest extends IntegrationTestCase {
 		self::assertSame( $few, $count() );
 	}
 
+	// The release audit's PERF-8 (S12-7, D-1776): choosing the kit read each kit again to ask whether it is public, and
+	// loaded the product again for each kit to try every slot of it, where only the first slot counts.
+	public function test_a_decks_page_asks_no_more_of_the_database_however_many_kits_and_slots_there_are(): void {
+		$count = function (): int {
+			$this->shown( $this->deck );
+			wp_cache_flush();
+			global $wpdb;
+			$before = $wpdb->num_queries;
+			$html   = $this->shown( $this->deck );
+			self::assertStringContainsString( '>Build a complete with this deck</a>', $html );
+			return $wpdb->num_queries - $before;
+		};
+		$few   = $count();
+		$slots = KitDocuments::slots();
+		foreach ( $slots['slots'] as $at => $slot ) {
+			$slots['slots'][ $at ]['sources'] = array( 'categories' => array( self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) ) ) );
+		}
+		$slots['slots'][0]['sources'] = array( 'categories' => wp_get_object_terms( $this->deck, 'product_cat', array( 'fields' => 'ids' ) ) );
+		for ( $i = 0; $i < 4; ++$i ) {
+			$kit = KitFactory::kit( 'Complete ' . $i, array( Options::META_KIT_SLOTS => $slots ) )->get_id();
+			wp_update_post(
+				array(
+					'ID'         => $kit,
+					'menu_order' => 10 + $i,
+				)
+			);
+		}
+		// Reading the kits themselves, which every kit's page does, costs WooCommerce one read of each kit's meta: that is
+		// all a kit adds. Before, each kit was loaded again for isPublic() and the deck again for every slot of it.
+		self::assertLessThanOrEqual( $few + 4, $count(), 'four kits more cost their own reading and nothing else' );
+	}
+
 	// #115: a kit's Show on its parts' pages off leaves it out when the button picks its kit. Another kit that offers
 	// the deck still places it, the lowest menu order first; with every kit off there is none.
 	public function test_a_kit_turned_off_is_skipped_and_the_next_kit_by_menu_order_places_the_button(): void {
 		$off = static function ( int $kit ): void {
 			$product = wc_get_product( $kit );
 			self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-			$product->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'start_button' => false ) );
+			StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'start_button' => false ) );
 			$product->save();
 		};
 		$off( $this->first );
@@ -186,7 +220,7 @@ final class StartButtonTest extends IntegrationTestCase {
 		$before = $this->shown( $this->deck );
 		self::assertStringStartsWith( BuilderUrl::of( $this->first ), html_entity_decode( (string) preg_replace( '/\A.*href="([^"]*)".*\z/s', '$1', $before ) ) );
 		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
-		$product->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'start_button' => true ) );
+		StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'start_button' => true ) );
 		$product->save();
 		self::assertSame( $before, $this->shown( $this->deck ) );
 	}
@@ -203,7 +237,7 @@ final class StartButtonTest extends IntegrationTestCase {
 		);
 		$product = wc_get_product( $this->first );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		$product->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'builder_page' => $page ) );
+		StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'builder_page' => $page ) );
 		$product->save();
 		$href = static fn( string $html ): string => html_entity_decode( (string) preg_replace( '/\A.*href="([^"]*)".*\z/s', '$1', $html ) );
 		$link = $href( $this->shown( $this->deck ) );
@@ -218,6 +252,57 @@ final class StartButtonTest extends IntegrationTestCase {
 			)
 		);
 		self::assertStringStartsWith( (string) get_permalink( $this->first ), $href( $this->shown( $this->deck ) ), 'a page taken down: the kit\'s own' );
+	}
+
+	// S12-7: the button reads the kits once. Every kit is read to choose one, and none again; a part no kit's first slot
+	// takes asks for no kit's parts.
+	public function test_the_kits_read_to_choose_one_are_not_read_again(): void {
+		$real  = $this->service( Kits::class );
+		$asked = array(
+			'kit'     => 0,
+			'offered' => 0,
+		);
+		$kits  = $this->createMock( Kits::class );
+		$kits->method( 'all' )->willReturnCallback( static fn(): array => $real->all() );
+		$kits->method( 'isPublic' )->willReturnCallback( static fn( int $kit ): bool => $real->isPublic( $kit ) );
+		$kits->method( 'slotsOf' )->willReturnCallback( static fn( int $product, ...$read ): array => $real->slotsOf( $product, ...$read ) );
+		$kits->method( 'kit' )->willReturnCallback(
+			static function ( int $kit ) use ( $real, &$asked ) {
+				++$asked['kit'];
+				return $real->kit( $kit );
+			}
+		);
+		$kits->method( 'offered' )->willReturnCallback(
+			static function ( int $kit, $slot ) use ( $real, &$asked ): array {
+				++$asked['offered'];
+				return $real->offered( $kit, $slot );
+			}
+		);
+		$button = new StartButton( static fn(): Kits => $kits );
+		$place  = function ( int $product ) use ( $button ): string {
+			$this->go_to( (string) get_permalink( $product ) );
+			$button->place();
+			ob_start();
+			do_action( 'woocommerce_after_add_to_cart_form' );
+			return (string) ob_get_clean();
+		};
+
+		self::assertStringContainsString( '>Build a complete with this deck</a>', $place( $this->deck ) );
+		self::assertSame( 1, $asked['kit'], 'the kit the shop\'s filter names is read once, and the kits chosen from are not read again' );
+		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
+		$asked = array(
+			'kit'     => 0,
+			'offered' => 0,
+		);
+		self::assertSame( '', $place( $this->truck ) );
+		self::assertSame(
+			array(
+				'kit'     => 0,
+				'offered' => 0,
+			),
+			$asked,
+			'a truck no kit starts with asks for no kit and no parts'
+		);
 	}
 
 	public function test_a_part_no_kits_first_slot_offers_gets_no_button(): void {
@@ -308,7 +393,7 @@ final class StartButtonTest extends IntegrationTestCase {
 		self::assertNotContains( 'single_add_to_cart_button', $classes, 'WooCommerce\'s scripts bind to Add to cart\'s class' );
 		self::assertNotContains( 'alt', $classes, 'not the page\'s first action' );
 		// What matches Add to cart's weight and height: one script straight after each button the hook prints.
-		self::assertSame( 1, preg_match( '#</p><script[^>]*>\\s*\\(function\\(s\\)#', $html ), 'the script that matches Add to cart, after the button' );
+		self::assertSame( 1, preg_match( '#</p><script[^>]*>\\s*\\(function \\(\\) \\{ const WHITE#', $html ), 'the script that matches Add to cart, after the button' );
 		self::assertSame( substr_count( $html, '<p class="cbuild-start">' ), substr_count( $html, '<script' ), 'one script a button' );
 	}
 }

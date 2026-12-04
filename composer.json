@@ -26,8 +26,10 @@
 		"phpstan/phpstan-deprecation-rules": "^2.0",
 		"phpstan/phpstan-strict-rules": "^2.1",
 		"phpunit/phpunit": "^13.4",
+		"shipmonk/dead-code-detector": "^1.4",
 		"spaze/phpstan-disallowed-calls": "^4.15",
 		"szepeviktor/phpstan-wordpress": "^2.0",
+		"tomasvotruba/cognitive-complexity": "^1.3",
 		"wp-coding-standards/wpcs": "^3.4",
 		"wp-phpunit/wp-phpunit": "^7.1"
 	},
@@ -38,22 +40,24 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"CreativeBranding\\SkateboardBuilder\\Tests\\": "tests/"
+			"CreativeBranding\\SkateboardBuilder\\Tests\\": "tests/",
+			"CreativeBranding\\SkateboardBuilder\\Tools\\PHPStan\\": "tools/phpstan/"
 		}
 	},
 	"scripts": {
-		"lint": "phpcs",
+		"lint": "mkdir -p tmp/cache && phpcs --cache=tmp/cache/phpcs.json",
 		"lint:fix": "phpcbf",
 		"analyse": [
 			"@analyse:src",
 			"@analyse:domain"
 		],
-		"analyse:src": "phpstan analyse --memory-limit=2G --configuration=phpstan.neon",
+		"analyse:src": "bash tools/phpstan/analyse.sh --memory-limit=2G --configuration=phpstan.neon",
 		"analyse:domain": "bash tools/analyse-domain.sh",
 		"arch": "deptrac analyse --config-file=deptrac.yaml --fail-on-uncovered --report-uncovered --no-progress",
 		"gates": [
 			"bash tools/gates.sh",
 			"bash tools/gates-selftest.sh",
+			"bash tools/i18n-translators-selftest.sh",
 			"bash tools/release-plan-selftest.sh",
 			"bash tools/ci-code-hash-selftest.sh",
 			"bash tools/focused-selftest.sh",
@@ -68,10 +72,14 @@
 			"bash tools/sbom-selftest.sh",
 			"bash tools/worktree-done-selftest.sh",
 			"bash tools/hook-env-selftest.sh",
+			"bash tools/phpstan/analyse-selftest.sh",
 			"bash tools/mutate-js-selftest.sh",
 			"bash tools/ci-pick-selftest.sh",
+			"bash tools/e2e-shards-selftest.sh",
 			"bash tools/linux-lane-selftest.sh",
 			"bash tools/fresh-lane-selftest.sh",
+			"bash tools/site-tools-selftest.sh",
+			"bash tools/dcd-cache-selftest.sh phpstan-domain.neon",
 			"bash tools/shellcheck.sh",
 			"@php tools/changelog.php --check"
 		],
@@ -113,12 +121,14 @@
 		],
 		"infection:diff": "bash tools/infection.sh --git-diff-lines --git-diff-base=${CBUILD_DIFF_BASE:-origin/main} --ignore-msi-with-no-mutations",
 		"changelog:check": "@php tools/changelog.php --check",
-		"i18n:pot": "npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- php -d memory_limit=1G /usr/local/bin/wp i18n make-pot . languages/creative-skateboard-builder.pot --domain=creative-skateboard-builder --exclude=node_modules,vendor,tests,tools,tmp,docs,assets/src,build/builder/three.js,build/builder/ar.js",
+		"i18n:pot": "npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- php -d memory_limit=1G /usr/local/bin/wp i18n make-pot . languages/creative-skateboard-builder.pot --domain=creative-skateboard-builder --headers='{\"Report-Msgid-Bugs-To\":\"https://github.com/zachatkinson/creative-skateboard-builder/issues\"}' --exclude=node_modules,vendor,tests,tools,tmp,docs,assets/src,build/builder/three.js,build/builder/ar.js",
 		"i18n:po": "npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- wp i18n update-po languages/creative-skateboard-builder.pot languages/",
 		"i18n:check": [
-			"npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- php -d memory_limit=1G /usr/local/bin/wp i18n make-pot . tmp/i18n-check.pot --domain=creative-skateboard-builder --exclude=node_modules,vendor,tests,tools,tmp,docs,assets/src,build/builder/three.js,build/builder/ar.js",
+			"mkdir -p tmp && npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- php -d memory_limit=1G /usr/local/bin/wp i18n make-pot . tmp/i18n-check.pot --domain=creative-skateboard-builder --exclude=node_modules,vendor,tests,tools,tmp,docs,assets/src,build/builder/three.js,build/builder/ar.js > tmp/i18n-make-pot.log 2>&1 || { cat tmp/i18n-make-pot.log; exit 1; }",
+			"bash tools/i18n-translators.sh tmp/i18n-make-pot.log",
 			"@php tools/i18n-check.php tmp/i18n-check.pot languages/creative-skateboard-builder.pot languages/*.po"
 		],
+		"i18n:check-po": "@php tools/i18n-check.php languages/creative-skateboard-builder.pot languages/creative-skateboard-builder.pot languages/*.po",
 		"i18n:compile": "npx wp-env run cli --env-cwd=wp-content/plugins/creative-skateboard-builder -- bash -c 'rm -f languages/*.json languages/*.mo languages/*.l10n.php && wp i18n make-mo languages/ languages/ && wp i18n make-php languages/ languages/ && wp i18n make-json languages/'"
 	},
 	"config": {

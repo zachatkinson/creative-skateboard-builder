@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationRegistry;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -170,6 +171,14 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertCount( $theirLogs, \ActionScheduler::logger()->get_logs( $theirs ), 'and its logs' );
 	}
 
+	public function test_delete_jobs_removes_the_import_expirys_group_too(): void {
+		as_schedule_single_action( time() + 3600, \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, array(), \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP );
+		Uninstaller::deleteJobs();
+		global $wpdb;
+		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE slug = %s', $wpdb->prefix . 'actionscheduler_groups', \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP ) ), 'its group gone' ); // phpcs:ignore
+		self::assertSame( array(), as_get_scheduled_actions( array( 'hook' => \CreativeBranding\SkateboardBuilder\Port\ImportExpiry::JOB, 'status' => '', 'per_page' => 5 ), 'ids' ), 'and its action' );
+	}
+
 	public function test_uninstall_with_woocommerce_deactivated_removes_the_actions_too(): void {
 		if ( ! self::hasWpCli() ) {
 			self::markTestSkipped( 'Needs wp on the path (wp-env).' );
@@ -326,5 +335,21 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertSame( 'not an array', get_user_meta( $elsewhere, $key, true ), 'a value the plugin did not write, left alone' );
 		$left = array_keys( array_filter( $many, static fn( int $user ): bool => '' !== get_user_meta( $user, $key, true ) ) );
 		self::assertSame( array(), $left, 'every user\'s saved views out, past the first page of 200' );
+	}
+
+	// The 1.6.0 audit's S9-1 (D-1105): the time each customer's builds were erased, a user option on the site, goes too.
+	public function test_uninstall_takes_out_each_users_erasure_time(): void {
+		global $wpdb;
+		// An address no other test of the class takes: the network's test commits its users.
+		$shopper = self::factory()->user->create( array( 'user_email' => 'shopper+301@example.com' ) );
+		self::assertIsInt( $shopper );
+		update_user_option( $shopper, StoredNames::ERASED, 1764633600 );
+		update_user_meta( $shopper, 'cbuild_erased_elsewhere', 'kept' );
+		self::assertSame( '1764633600', (string) get_user_meta( $shopper, $wpdb->get_blog_prefix() . StoredNames::ERASED, true ) );
+
+		$this->withRealTables( static fn() => Uninstaller::site() );
+
+		self::assertFalse( get_user_option( StoredNames::ERASED, $shopper ) );
+		self::assertSame( 'kept', get_user_meta( $shopper, 'cbuild_erased_elsewhere', true ), 'another key left alone' );
 	}
 }

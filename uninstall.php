@@ -7,8 +7,8 @@
  * The work is in Install\Uninstaller so the integration suite can prove it leaves nothing; this file only reaches it.
  * It loads Composer's autoloader only on a platform at or above the floors: below them the autoloader's own platform
  * check throws, and deleting the plugin on a host below the floor is the case the floors exist for (D-023, D-043).
- * There, and in a checkout where Composer never ran, it loads the four files the uninstaller is made of, so there is
- * one uninstaller either way. This file and those four must parse on PHP 7.4. It often runs with WooCommerce already
+ * There, and in a checkout where Composer never ran, it loads the files below, which the uninstaller is made of, so
+ * there is one uninstaller either way. This file and those must parse on PHP 7.4. It often runs with WooCommerce already
  * deactivated, so Action Scheduler's rows are removed by SQL when Action Scheduler is not loaded (D-024).
  *
  * @package CreativeBranding\SkateboardBuilder
@@ -26,10 +26,17 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/vendor/autoload.php';
 } else {
 	require_once __DIR__ . '/src/Support/Options.php';
+	require_once __DIR__ . '/src/Support/StoredNames.php';
 	require_once __DIR__ . '/src/Support/ThemeClasses.php';
 	require_once __DIR__ . '/src/Support/Tables.php';
+	require_once __DIR__ . '/src/Support/LocalDisk.php';
+	require_once __DIR__ . '/src/Port/ImportExpiry.php';
+	require_once __DIR__ . '/src/Port/PartsUpkeep.php';
+	require_once __DIR__ . '/src/Port/Upkeep.php';
 	require_once __DIR__ . '/src/Install/Sites.php';
 	require_once __DIR__ . '/src/Install/NetworkFile.php';
+	require_once __DIR__ . '/src/Install/ErasedTimes.php';
+	require_once __DIR__ . '/src/Install/QueueGroups.php';
 	require_once __DIR__ . '/src/Install/Uninstaller.php';
 }
 

@@ -50,6 +50,7 @@ final readonly class BearingRule implements Rule {
 
 	/**
 	 * Whether the wheels picked come with their bearings, so that the kit's Bearings slot counts as filled (D-246).
+	 * The release before this one's container calls it while an update runs (PreviousContainerTest).
 	 *
 	 * @since 1.0.0
 	 *

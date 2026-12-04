@@ -18,6 +18,7 @@ use WC_Product_Simple;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Spec, Cart, checkout and orders, Orders; Data model, Order items. Roadmap, milestone 5: both checkouts write the
@@ -299,7 +300,8 @@ final class OrderTest extends CartTestCase {
 
 	public function test_an_assembled_builds_order_keeps_the_lead_time_and_the_returns_notice_as_the_shopper_read_them(): void {
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument(
+		StoredKit::write(
+			$kit,
 			Options::META_KIT_ASSEMBLY,
 			array(
 				'schema_version' => 1,
@@ -329,7 +331,8 @@ final class OrderTest extends CartTestCase {
 	// snapshot still meets its schema. A snapshot made before 1.2.0, with no key, still does.
 	public function test_an_assembled_builds_order_keeps_the_assembly_time_in_business_days_as_sold(): void {
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument(
+		StoredKit::write(
+			$kit,
 			Options::META_KIT_SETTINGS,
 			array(
 				'schema_version' => 1,
@@ -361,7 +364,7 @@ final class OrderTest extends CartTestCase {
 
 		// Kept as sold: the kit's time changed after the order is not the order's.
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'lead_days' => '5' ) );
+		StoredKit::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'lead_days' => '5' ) );
 		$kit->save();
 		self::assertSame( '2-4', wc_get_order( $builds[0]['item']->get_order_id() )->get_item( $builds[0]['item']->get_id() )->get_meta( '_cbuild_snapshot' )['lead_days'] );
 	}
@@ -399,7 +402,8 @@ final class OrderTest extends CartTestCase {
 		self::assertSame( 'not added', self::screen( $builds[1]['item'] )['Assembly'] );
 
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument(
+		StoredKit::write(
+			$kit,
 			Options::META_KIT_ASSEMBLY,
 			array(
 				'schema_version' => 1,
@@ -423,7 +427,7 @@ final class OrderTest extends CartTestCase {
 	// before 1.6.0, whose snapshot has no `assembly_choice`, reads as it did.
 	public function test_a_kit_that_never_assembles_says_nothing_of_assembly_on_the_order(): void {
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'never' ) );
+		StoredKit::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'never' ) );
 		$kit->save();
 		$this->added( true );
 		$order = $this->classic();
@@ -438,7 +442,7 @@ final class OrderTest extends CartTestCase {
 		self::assertNotContains( 'Assembly', $customer, 'nor what the customer reads' );
 
 		$kit = wc_get_product( $this->kit );
-		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'shopper' ) );
+		StoredKit::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => 'shopper' ) );
 		$kit->save();
 		$item = wc_get_order( $order->get_id() )->get_item( $item->get_id() );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
@@ -454,7 +458,7 @@ final class OrderTest extends CartTestCase {
 	}
 
 	/**
-	 * What the order screen lists of an item, by key: what includes/admin/meta-boxes/views/html-order-item-meta.php:16
+	 * What the order screen lists of an item, by the key it prints: what includes/admin/meta-boxes/views/html-order-item-meta.php:16
 	 * asks for, less the keys it hides.
 	 *
 	 * @param WC_Order_Item_Product $item The order item.
@@ -467,10 +471,49 @@ final class OrderTest extends CartTestCase {
 		foreach ( $item->get_all_formatted_meta_data( '' ) as $meta ) {
 			if ( ! in_array( $meta->key, $hidden, true ) ) {
 				// Less the paragraph wpautop() puts a value in (includes/class-wc-order-item.php:374).
-				$shown[ $meta->key ] = trim( (string) preg_replace( '#</?p>#', '', $meta->display_value ) );
+				// By what the screen prints, the key's words: a key the plugin stores is a code, worded as it is shown (S10-5).
+				$shown[ wp_strip_all_tags( $meta->display_key ) ] = trim( (string) preg_replace( '#</?p>#', '', $meta->display_value ) );
 			}
 		}
 		return $shown;
+	}
+
+	// The 1.6.0 audit's S10-5 (D-1177): the kit's line keeps its assembly and its build under keys that are codes, and
+	// words them as it is shown, so an order placed in French reads in English on a screen in English.
+	public function test_an_order_placed_under_french_reads_in_english_under_english(): void {
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$french = array(
+			'Assembly' => 'Assemblage',
+			'Build'    => 'Montage',
+			'Yes'      => 'Oui',
+			'No'       => 'Non',
+		);
+		$words  = static fn( string $translation, string $text ): string => 'fr_CA' === determine_locale() ? ( $french[ $text ] ?? $translation ) : $translation;
+		add_filter( 'gettext_creative-skateboard-builder', $words, 10, 2 );
+		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+		$this->added( true );
+		self::assertTrue( switch_to_locale( 'fr_CA' ) );
+		try {
+			$order = $this->classic();
+		} finally {
+			restore_previous_locale();
+		}
+		$item = self::told( wc_get_order( $order->get_id() ) )[0]['item'];
+		self::assertSame( 'en_US', determine_locale() );
+		$shown = self::screen( $item );
+		self::assertSame( array( 'Assembly', 'Build' ), array_keys( $shown ), 'the keys in the language the screen is in' );
+		self::assertSame( 1, preg_match( '#\A<span class="woocommerce-Price-amount amount">.*15\.00.*</span>\z#s', $shown['Assembly'] ), $shown['Assembly'] );
+		$said = array();
+		foreach ( $item->get_meta_data() as $meta ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as get_formatted_meta_data() applies it.
+			$key = (string) apply_filters( 'woocommerce_order_item_display_meta_key', $meta->key, $meta, $item );
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as get_formatted_meta_data() applies it.
+			$said[ $key ] = apply_filters( 'woocommerce_order_item_display_meta_value', $meta->value, $meta, $item );
+		}
+		self::assertSame( 'Assembly: Yes', 'Assembly: ' . ( $said['Assembly'] ?? '' ) );
+		self::assertArrayNotHasKey( 'Assemblage', $said, 'no French key is stored' );
+		remove_filter( 'gettext_creative-skateboard-builder', $words, 10 );
 	}
 
 	public function test_two_builds_on_an_order_are_each_tied_to_their_own_parts(): void {
@@ -507,6 +550,13 @@ final class OrderTest extends CartTestCase {
 		self::assertSame( 'Grip: <a href="#">Grip</a>', apply_filters( 'woocommerce_order_item_name', '<a href="#">Grip</a>', $build['parts']['grip'], true ) );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
 		self::assertSame( 'Complete', apply_filters( 'woocommerce_order_item_name', 'Complete', $build['item'], true ), 'the kit keeps its name' );
+
+		// The 1.6.0 audit's S4-18 (D-1214): a part whose `_cbuild_parent` names an item gone is named from its build's
+		// kit, as the coupon finds it.
+		$grip = $build['parts']['grip'];
+		$grip->update_meta_data( '_cbuild_parent', '999999' );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		self::assertSame( 'Grip: Grip', apply_filters( 'woocommerce_order_item_name', 'Grip', $grip, true ) );
 	}
 
 	public function test_woocommerce_takes_each_parts_stock_and_none_of_the_kits(): void {

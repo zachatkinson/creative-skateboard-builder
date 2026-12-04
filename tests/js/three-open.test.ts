@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NeutralToneMapping, SRGBColorSpace, Texture } from 'three';
 import { scene } from './support/scene';
+import { COLOURS } from '../../assets/src/builder/three/materials';
 
 const made = vi.hoisted( () => ( {
 	renderers: [] as Record< string, unknown >[],
@@ -154,8 +155,12 @@ function opened() {
 
 describe( 'open', () => {
 	it( 'draws on the server’s canvas with a WebGL 2 renderer in sRGB', () => {
-		const { canvas } = opened();
+		const { canvas, view } = opened();
 		const [ renderer ] = made.renderers;
+		// AR's WebXR session draws with the same renderer, which the view lends it (D-906).
+		expect( ( view as typeof view & { gl?: unknown } ).gl ).toBe(
+			renderer
+		);
 		expect( renderer!.options ).toEqual( {
 			canvas,
 			antialias: true,
@@ -318,18 +323,17 @@ describe( 'open, to the letter', () => {
 		vi.restoreAllMocks();
 	} );
 
+	afterEach( () => {
+		vi.unstubAllGlobals();
+	} );
+
 	/**
-	 * A canvas's 2D pen, as jsdom has none: what it was asked to draw, and the colours it says back.
+	 * A canvas off the page with a 2D pen, as jsdom has neither: what it was asked to draw, and the colours it says
+	 * back. The sheets are OffscreenCanvas (S5-5).
 	 */
 	function pens() {
 		const drawn: unknown[][] = [];
-		vi.spyOn(
-			HTMLCanvasElement.prototype,
-			'getContext'
-		).mockImplementation( function (
-			this: HTMLCanvasElement,
-			kind: string
-		) {
+		const pen = ( kind: string ) => {
 			if ( '2d' !== kind ) {
 				return null;
 			}
@@ -346,10 +350,55 @@ describe( 'open, to the letter', () => {
 					drawn.push( [ 'fillRect', ...args ] ),
 				drawImage: ( ...args: unknown[] ) =>
 					drawn.push( [ 'drawImage', ...args ] ),
-			} as unknown as CanvasRenderingContext2D;
-		} as never );
+			};
+		};
+		vi.stubGlobal(
+			'OffscreenCanvas',
+			class {
+				constructor(
+					public width: number,
+					public height: number
+				) {}
+
+				getContext( kind: string ) {
+					return pen( kind );
+				}
+			}
+		);
 		return drawn;
 	}
+
+	// S5-5: the chunk makes no element; gate 14 reads it as it reads the rest of the builder.
+	it( 'makes its sheets off the page with no element, for the maple and for each image', () => {
+		pens();
+		const canvas = document.createElement( 'canvas' );
+		document.body.append( canvas );
+		const make = vi.spyOn( document, 'createElement' );
+		const view = open( { canvas, reduced: () => false, failed: vi.fn() } );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		const image = new Image( 4, 2 );
+		made.loads[ 0 ]![ 1 ]( image );
+		expect( make ).not.toHaveBeenCalled();
+		expect( made.textures[ 0 ]!.image ).toBeInstanceOf( OffscreenCanvas );
+	} );
+
+	it( 'puts the image itself on its part, in the usual maple, where the browser has no OffscreenCanvas', () => {
+		vi.stubGlobal( 'OffscreenCanvas', undefined );
+		document.documentElement.setAttribute( 'data-cbuild-probe', '' );
+		const { view } = opened();
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		const image = new Image( 4, 2 );
+		made.loads[ 0 ]![ 1 ]( image );
+		expect( made.textures[ 0 ]!.image ).toBe( image );
+		expect(
+			( view as typeof view & { probe: () => { maple: string } } ).probe()
+				.maple
+		).toBe( COLOURS.maple );
+	} );
 
 	it( "draws each image that arrives over its part's colour, on a sheet of the image's own size", () => {
 		const drawn = pens();
@@ -366,8 +415,8 @@ describe( 'open, to the letter', () => {
 		image.height = 6;
 		drawn.length = 0;
 		made.loads[ 0 ]![ 1 ]( image );
-		const sheet = texture!.image as HTMLCanvasElement;
-		expect( sheet ).toBeInstanceOf( HTMLCanvasElement );
+		const sheet = texture!.image as OffscreenCanvas;
+		expect( sheet ).toBeInstanceOf( OffscreenCanvas );
 		expect( [ sheet.width, sheet.height ] ).toEqual( [ 128, 64 ] );
 		expect( drawn.slice( 1 ) ).toEqual( [
 			[ 'fillRect', 0, 0, 128, 64 ],
@@ -387,11 +436,35 @@ describe( 'open, to the letter', () => {
 		image.width = 12;
 		image.height = 6;
 		made.loads[ 0 ]![ 1 ]( image );
-		const sheet = made.textures[ 0 ]!.image as HTMLCanvasElement;
+		const sheet = made.textures[ 0 ]!.image as OffscreenCanvas;
 		expect( [ sheet.width, sheet.height ] ).toEqual( [ 12, 6 ] );
 	} );
 
 	it( 'puts the image itself on its part where no sheet can be drawn', () => {
+		const { view } = opened();
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		const image = document.createElement( 'img' );
+		made.loads[ 0 ]![ 1 ]( image );
+		expect( made.textures[ 0 ]!.image ).toBe( image );
+	} );
+
+	// A sheet the browser makes but gives no 2D pen for, as where its canvases have run out, is left unused.
+	it( 'puts the image itself on its part where a sheet is made but has no pen to draw with', () => {
+		vi.stubGlobal(
+			'OffscreenCanvas',
+			class {
+				constructor(
+					public width: number,
+					public height: number
+				) {}
+
+				getContext() {
+					return null;
+				}
+			}
+		);
 		const { view } = opened();
 		const textured = scene();
 		textured.deck.texture = { top: null, bottom: '/graphic.png' };

@@ -176,7 +176,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		);
 		$mapping = self::drawn( $page, 'mappingField' );
 		self::assertStringContainsString( 'This spec is not a length, so it has no unit.', $mapping );
-		self::assertMatchesRegularExpression( '/id="cbuild-mapping-2-unit"\s+name="cbuild_mapping\[1\]\[unit\]"\s+aria-invalid="true" aria-describedby="cbuild-mapping-problem-2"/', $mapping );
+		self::assertMatchesRegularExpression( '/id="cbuild-mapping-2-unit"\s+name="cbuild_mapping\[1\]\[unit\]"\s+aria-describedby="cbuild-mapping-problem-2"\s+aria-invalid="true"/', $mapping );
 		self::assertDoesNotMatchRegularExpression( '/id="cbuild-mapping-1-unit"[^>]*aria-invalid/', $mapping );
 		self::assertSame( 3, substr_count( $mapping, 'aria-invalid="true"' ), 'the line\'s attribute, spec and unit' );
 	}
@@ -205,7 +205,8 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'pa_old', $mapping );
 		self::assertStringContainsString( 'Choose the spec this attribute feeds, or clear the line.', $mapping );
 		self::assertSame( 2, substr_count( $mapping, 'aria-invalid="true"' ), 'the attribute and the spec of the line that is wrong' );
-		self::assertSame( 2, substr_count( $mapping, 'aria-describedby="cbuild-mapping-problem-2"' ) );
+		self::assertSame( 1, substr_count( $mapping, 'aria-describedby="cbuild-mapping-problem-2 cbuild-mapping-help"' ), 'the attribute, with the help (D-1637)' );
+		self::assertSame( 1, substr_count( $mapping, 'aria-describedby="cbuild-mapping-problem-2"' ), 'the spec' );
 		self::assertSame( 1, substr_count( $mapping, 'id="cbuild-mapping-problem-2"' ) );
 		self::assertSame( 5, substr_count( $mapping, '[attribute]"' ), 'the two sent and three blank' );
 		// Issue #19: the order's problem is the order's to show, and no id is on the page twice.
@@ -495,7 +496,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 	public function test_a_long_lead_time_and_a_long_notice_are_each_named(): void {
 		$page  = $this->terms( 'shop_manager', array( 'lead_time' => str_repeat( 'a', 201 ) ) );
 		$drawn = self::groups( $page );
-		self::assertStringContainsString( 'id="cbuild-terms-lead_time-problem"><p>The lead time is too long. Use 200 characters or fewer.</p>', $drawn );
+		self::assertStringContainsString( 'id="cbuild-terms-lead_time-problem"><p>The assembly time is too long. Use 200 characters or fewer.</p>', $drawn );
 		$page  = $this->terms( 'shop_manager', array( 'returns_notice' => str_repeat( 'a', 1001 ) ) );
 		$drawn = self::groups( $page );
 		self::assertStringContainsString( 'id="cbuild-terms-returns_notice-problem"><p>The returns notice is too long. Use 1,000 characters or fewer.</p>', $drawn );

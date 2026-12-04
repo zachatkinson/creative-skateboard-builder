@@ -9,21 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Health;
 
-use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
-use CreativeBranding\SkateboardBuilder\Admin\Labels;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Service\PictureHealth;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,11 +30,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Four tests on Tools > Site Health and a section on its Info tab with the plugin's versions and settings. Three are
+ * Four tests on Tools > Site Health, and the section `SiteInfo` adds to its Info tab (C-96, D-1234). Two are
  * direct: the specs index up to date and no failed background job, each a saved place read and failed actions
- * counted; and whether composed pictures can be drawn and saved, from the host's libraries and the uploads folder
- * (D-198). The fourth runs the Catalogue check, which reads every part, so it is asynchronous: the page asks for it
- * over REST once it has drawn, and WordPress's weekly check calls it (D-094). Nothing here is about a person.
+ * counted. Two read every drawn part or every part, so they are asynchronous: the page asks for each over REST once
+ * it has drawn, and WordPress's weekly check calls it (D-094). One is whether composed pictures can be drawn and
+ * saved, from the host's libraries, the uploads folder and the drawn parts' layer images (D-198, from 1.7.0 async,
+ * PERF-4, D-1775); the other runs the Catalogue check. Nothing here is about a person.
  *
  * @since 0.3.0
  */
@@ -57,10 +57,9 @@ final class SiteHealth implements Hookable {
 	private const NAMED = 5;
 
 	/**
-	 * The Catalogue check's route, for Site Health's page.
+	 * The Catalogue check's route, for Site Health's page, under `RestNamespace::NAME`.
 	 */
-	private const NAMESPACE = 'cbuild/v1';
-	private const ROUTE     = '/site-health/catalogue-check';
+	private const ROUTE = '/site-health/catalogue-check';
 
 	/**
 	 * Constructor.
@@ -96,8 +95,9 @@ final class SiteHealth implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function routes(): void {
+		// The route written out, as `self::ROUTE` is: the public API's snapshot reads it from this call (D-1234).
 		register_rest_route(
-			self::NAMESPACE,
+			RestNamespace::NAME,
 			'/site-health/catalogue-check',
 			array(
 				'methods'             => 'GET',
@@ -105,11 +105,22 @@ final class SiteHealth implements Hookable {
 				'permission_callback' => static fn(): bool => current_user_can( 'view_site_health_checks' ),
 			)
 		);
+		// From 1.7.0 the pictures' test, which reads every drawn part, is asked for over REST too (PERF-4, D-1775).
+		register_rest_route(
+			RestNamespace::NAME,
+			'/site-health/composed-pictures',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'pictures' ),
+				'permission_callback' => static fn(): bool => current_user_can( 'view_site_health_checks' ),
+			)
+		);
 	}
 
 	/**
-	 * Add the tests. Three are direct: an option read and one indexed query each, or the host's libraries, a folder and
-	 * the drawn parts' stored image details, with no image file opened. The Catalogue check is not.
+	 * Add the tests. Two are direct: an option read and one indexed query each. The pictures' test, which reads the
+	 * drawn parts' stored image details, every one, and the Catalogue check are not (PERF-4, D-1775). The pictures'
+	 * test keeps its ID, `cbuild_pictures`, as 1.6.0 had it.
 	 *
 	 * @since 0.3.0
 	 *
@@ -120,18 +131,14 @@ final class SiteHealth implements Hookable {
 		if ( ! is_array( $tests ) ) {
 			return $tests;
 		}
-		$direct                        = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
-		$direct[ self::TEST_INDEX ]    = array(
+		$direct                     = is_array( $tests['direct'] ?? null ) ? $tests['direct'] : array();
+		$direct[ self::TEST_INDEX ] = array(
 			'label' => __( 'The skateboard builder\'s specs index', 'creative-skateboard-builder' ),
 			'test'  => array( $this, 'index' ),
 		);
-		$direct[ self::TEST_JOBS ]     = array(
+		$direct[ self::TEST_JOBS ]  = array(
 			'label' => __( 'The skateboard builder\'s background jobs', 'creative-skateboard-builder' ),
 			'test'  => array( $this, 'jobs' ),
-		);
-		$direct[ self::TEST_PICTURES ] = array(
-			'label' => __( 'The skateboard builder\'s composed pictures', 'creative-skateboard-builder' ),
-			'test'  => array( $this, 'pictures' ),
 		);
 		if ( is_multisite() ) {
 			$direct[ self::TEST_NETWORK ] = array(
@@ -143,9 +150,15 @@ final class SiteHealth implements Hookable {
 		$async                         = is_array( $tests['async'] ?? null ) ? $tests['async'] : array();
 		$async[ self::TEST_CATALOGUE ] = array(
 			'label'             => __( 'The skateboard builder\'s Catalogue check', 'creative-skateboard-builder' ),
-			'test'              => rest_url( self::NAMESPACE . self::ROUTE ),
+			'test'              => rest_url( RestNamespace::NAME . self::ROUTE ),
 			'has_rest'          => true,
 			'async_direct_test' => array( $this, 'catalogue' ),
+		);
+		$async[ self::TEST_PICTURES ]  = array(
+			'label'             => __( 'The skateboard builder\'s composed pictures', 'creative-skateboard-builder' ),
+			'test'              => rest_url( RestNamespace::NAME . '/site-health/composed-pictures' ),
+			'has_rest'          => true,
+			'async_direct_test' => array( $this, 'pictures' ),
 		);
 		$tests['async']                = $async;
 		return $tests;
@@ -161,7 +174,7 @@ final class SiteHealth implements Hookable {
 	public function index(): array {
 		$verdict  = ( $this->health )()->index();
 		$parts    = number_format_i18n( $verdict['parts'] );
-		$settings = sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
+		$settings = self::openCheck();
 		switch ( $verdict['code'] ) {
 			case Health::INDEX_FAILED:
 				$label = __( 'The skateboard builder\'s specs index was not rebuilt', 'creative-skateboard-builder' );
@@ -209,7 +222,7 @@ final class SiteHealth implements Hookable {
 		$label   = sprintf( _n( '%s background job of the skateboard builder has failed', '%s background jobs of the skateboard builder have failed', $verdict['failed'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['failed'] ) );
 		$says    = __( 'A part whose job failed may be indexed with what it held before. The Catalogue check lists what needs fixing, and WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
 		$actions = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-status&tab=action-scheduler&status=failed' ) ), esc_html__( 'See the failed jobs', 'creative-skateboard-builder' ) )
-			. ' | ' . sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
+			. ' | ' . self::openCheck();
 		return self::result( self::TEST_JOBS, $verdict['status'], $label, $says, $actions );
 	}
 
@@ -256,6 +269,9 @@ final class SiteHealth implements Hookable {
 		if ( ComposedPictures::HEALTH_UNWRITABLE === $verdict['code'] ) {
 			return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make wp-content/uploads writable by the web server.', 'creative-skateboard-builder' ), '' );
 		}
+		if ( PictureHealth::FAILED === $verdict['code'] ) {
+			return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn.', 'creative-skateboard-builder' ), '' );
+		}
 		// Cowork's M7 review, F2: a part whose layer image has no resized copy is drawn from the full-size file (D-209).
 		$parts      = null === $this->renditions ? array() : ( $this->renditions )()->unrenderedParts();
 		$unrendered = count( $parts );
@@ -268,14 +284,15 @@ final class SiteHealth implements Hookable {
 			// or copies not made yet, which "Read every part again" queues the parts' jobs to make.
 			$writes = wp_image_editor_supports( array( 'mime_type' => 'image/avif' ) ) || wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) );
 			if ( ! $writes ) {
-				$says .= ' ' . __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "Read every part again" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' );
+				$says = ListWords::sentences( $says, __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "Read every part again" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' ) );
 			} elseif ( false !== get_transient( Options::RENDITIONS_FAILED ) ) {
-				$says .= ' ' . __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, "Read every part again" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' );
+				$says = ListWords::sentences( $says, __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, "Read every part again" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' ) );
 			} else {
-				$says .= ' ' . __( '"Read every part again" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' );
+				$says = ListWords::sentences( $says, __( '"Read every part again" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' ) );
 			}
-			$says = trim( $says . ' ' . self::named( $parts ) );
-			return self::result( self::TEST_PICTURES, Health::RECOMMENDED, $label, $says, sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) ) );
+			$named = self::named( $parts );
+			$says  = '' === $named ? $says : ListWords::sentences( $says, $named );
+			return self::result( self::TEST_PICTURES, Health::RECOMMENDED, $label, $says, self::openCheck() );
 		}
 		return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder can compose pictures', 'creative-skateboard-builder' ), __( 'Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted.', 'creative-skateboard-builder' ), '' );
 	}
@@ -297,7 +314,7 @@ final class SiteHealth implements Hookable {
 		if ( array() === $names ) {
 			return '';
 		}
-		$list = Words::joined( $names );
+		$list = ListWords::joined( $names );
 		if ( count( $parts ) > self::NAMED ) {
 			/* translators: %s: the names of five parts, as a list. */
 			return sprintf( __( 'Among them: %s.', 'creative-skateboard-builder' ), $list );
@@ -317,7 +334,7 @@ final class SiteHealth implements Hookable {
 	public function catalogue(): array {
 		// It counts no shared cards, so it doesn't work them out (the auditor's 1.0.0 minor 11).
 		$verdict = Health::catalogue( ( $this->check )()->withoutLooks()->run() );
-		$open    = sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
+		$open    = self::openCheck();
 		// Parts with no layer image stay in the builder, so they are counted in a sentence of their own (D-211).
 		$layers = '';
 		if ( $verdict['layers'] > 0 ) {
@@ -327,7 +344,7 @@ final class SiteHealth implements Hookable {
 		if ( Health::CHECK_LAYERS === $verdict['code'] ) {
 			/* translators: %s: a number of parts. */
 			$label = sprintf( _n( 'The skateboard builder\'s Catalogue check found %s part with no layer image', 'The skateboard builder\'s Catalogue check found %s parts with no layer image', $verdict['layers'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['layers'] ) );
-			return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, $layers . ' ' . __( 'Nothing it found keeps a part out of the builder.', 'creative-skateboard-builder' ), $open );
+			return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, ListWords::sentences( $layers, __( 'Nothing it found keeps a part out of the builder.', 'creative-skateboard-builder' ) ), $open );
 		}
 		if ( Health::CHECK_FOUND !== $verdict['code'] ) {
 			return self::result( self::TEST_CATALOGUE, $verdict['status'], __( 'The skateboard builder\'s Catalogue check found nothing to fix', 'creative-skateboard-builder' ), __( 'The check reads every part and lists sources that disagree and values that cannot be read. It found none.', 'creative-skateboard-builder' ), '' );
@@ -336,11 +353,11 @@ final class SiteHealth implements Hookable {
 		$label = sprintf( _n( 'The skateboard builder\'s Catalogue check found %s thing to fix', 'The skateboard builder\'s Catalogue check found %s things to fix', $verdict['findings'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['findings'] ) );
 		/* translators: %s: a number of parts. */
 		$says = sprintf( _n( 'What it found is in %s part. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed.', 'What it found is in %s parts. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed.', $verdict['parts'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['parts'] ) );
-		return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, '' === $layers ? $says : $says . ' ' . $layers, $open );
+		return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, '' === $layers ? $says : ListWords::sentences( $says, $layers ), $open );
 	}
 
 	/**
-	 * Add the plugin's section to the Info tab.
+	 * Add the plugin's section to the Info tab, as `SiteInfo` fills it (the cohesion review's C-96, D-1234).
 	 *
 	 * @since 0.3.0
 	 *
@@ -348,74 +365,14 @@ final class SiteHealth implements Hookable {
 	 * @return mixed
 	 */
 	public function info( mixed $info ): mixed {
-		if ( ! is_array( $info ) ) {
-			return $info;
-		}
-		$settings = ( $this->settings )();
-		$order    = array();
-		foreach ( $settings->sourceOrder()->origins as $origin ) {
-			$order[] = Labels::source( $origin );
-		}
-		$terms                 = $settings->terms();
-		$written               = $terms->toArray();
-		$index                 = ( $this->health )()->index();
-		$jobs                  = ( $this->health )()->jobs();
-		$info[ self::SECTION ] = array(
-			'label'  => __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ),
-			'fields' => array(
-				'version'    => array(
-					'label' => __( 'Version', 'creative-skateboard-builder' ),
-					'value' => CBUILD_VERSION,
-				),
-				'schema'     => array(
-					'label' => __( 'Database version', 'creative-skateboard-builder' ),
-					'value' => ( $this->migrations )()->schemaVersion(),
-				),
-				'order'      => array(
-					'label' => __( 'Which source wins', 'creative-skateboard-builder' ),
-					'value' => implode( ', ', $order ),
-					'debug' => implode( ', ', array_column( $settings->sourceOrder()->origins, 'value' ) ),
-				),
-				'mapping'    => array(
-					'label' => __( 'Attributes mapped to specs', 'creative-skateboard-builder' ),
-					'value' => count( $settings->attributeMapping() ),
-				),
-				'discount'   => array(
-					'label' => __( 'Build discount (%)', 'creative-skateboard-builder' ),
-					'value' => Cast::str( $written[ BuildTerms::DISCOUNT ] ),
-				),
-				'coupons'    => array(
-					'label' => __( 'A fixed product discount coupon applies to', 'creative-skateboard-builder' ),
-					'value' => BuildTerms::ON_PARTS === $terms->fixedCoupons ? __( 'The kit and every part', 'creative-skateboard-builder' ) : __( 'The kit alone', 'creative-skateboard-builder' ),
-					'debug' => $terms->fixedCoupons,
-				),
-				'rate'       => array(
-					'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
-					'value' => $terms->rateLimit,
-				),
-				// A header's name, never an address.
-				'proxy'      => array(
-					'label' => __( 'Trusted proxy header', 'creative-skateboard-builder' ),
-					'value' => '' === $terms->proxyHeader ? __( 'None', 'creative-skateboard-builder' ) : $terms->proxyHeader,
-					'debug' => $terms->proxyHeader,
-				),
-				'assembly'   => array(
-					'label' => __( 'A new kit starts with assembly chosen', 'creative-skateboard-builder' ),
-					'value' => true === ( $terms->assembly['default_on'] ?? false ) ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' ),
-					'debug' => true === ( $terms->assembly['default_on'] ?? false ),
-				),
-				'index'      => array(
-					'label' => __( 'Specs index', 'creative-skateboard-builder' ),
-					'value' => Labels::index( $index['code'] ),
-					'debug' => $index['code'],
-				),
-				'failedJobs' => array(
-					'label' => __( 'Failed background jobs', 'creative-skateboard-builder' ),
-					'value' => $jobs['failed'],
-				),
-			),
-		);
-		return $info;
+		return ( new SiteInfo( $this->health, $this->settings, $this->migrations ) )->info( $info );
+	}
+
+	/**
+	 * The link to the Catalogue check, where each test's findings are listed and fixed (the 1.6.0 audit's S3-22).
+	 */
+	private static function openCheck(): string {
+		return sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
 	}
 
 	/**

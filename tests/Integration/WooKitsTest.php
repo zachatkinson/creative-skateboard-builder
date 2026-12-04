@@ -289,10 +289,127 @@ final class WooKitsTest extends IntegrationTestCase {
 		$named                        = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
 		self::assertSame( array( $v139, $v149, $any ), $this->ids( $named, 'trucks' ), 'a variation named, and a parent named for all of its own' );
 
+		// C-65 (D-1341): which slots take a variation is the parts' own rule, and the values asked for are read once a
+		// request, however often a product's slots are asked.
+		$reads = 0;
+		$count = static function ( array $args ) use ( &$reads ): array {
+			if ( array( 'pa_size' ) === (array) $args['taxonomy'] && 'id=>slug' === $args['fields'] ) {
+				++$reads;
+			}
+			return $args;
+		};
+		$kits     = $this->kits();
+		$asking = $kits->kit( $narrowed );
+		self::assertNotNull( $asking );
+		add_filter( 'get_terms_args', $count );
+		try {
+			self::assertSame( array( 'trucks' ), $kits->slotsOf( $v149, $asking ), 'the 149' );
+			self::assertSame( array(), $kits->slotsOf( $v139, $asking ), 'not the 139' );
+			self::assertSame( array( 'trucks' ), $kits->slotsOf( $any, $asking ), 'the one that is any size' );
+		} finally {
+			remove_filter( 'get_terms_args', $count );
+		}
+		self::assertSame( 1, $reads, 'the values asked for, read once' );
+
 		$parts = $this->kits()->candidates( $kit, 'trucks' );
 		$found = array_values( array_filter( $parts, static fn( Part $part ): bool => $part->id === $v149 ) )[0];
 		self::assertSame( '8.5000', $found->specs->measure( SpecKey::AxleWidth )?->decimal() );
 		self::assertSame( 3200, $found->price );
+	}
+
+	// The 1.6.0 audit's S12-4: the values a slot asks of an attribute are read once, not once for each variation.
+	public function test_a_slot_narrowed_by_an_attribute_reads_its_values_once_however_many_variations_hold_them(): void {
+		$trucks = self::term( 'product_cat', 'Trucks' );
+		register_taxonomy( 'pa_size', array( 'product', 'product_variation' ) );
+		$sizes = array();
+		foreach ( range( 1, 8 ) as $n ) {
+			$sizes[ $n ] = self::factory()->term->create(
+				array(
+					'taxonomy' => 'pa_size',
+					'name'     => 'Size ' . $n,
+					'slug'     => 'size-' . $n,
+				)
+			);
+		}
+		$parent    = new \WC_Product_Variable();
+		$attribute = new \WC_Product_Attribute();
+		$attribute->set_id( 1 );
+		$attribute->set_name( 'pa_size' );
+		$attribute->set_options( array_values( $sizes ) );
+		$attribute->set_variation( true );
+		$parent->set_name( 'Sized' );
+		$parent->set_status( 'publish' );
+		$parent->set_attributes( array( $attribute ) );
+		$parent->save();
+		wp_set_object_terms( $parent->get_id(), array( $trucks ), 'product_cat' );
+		wp_set_object_terms( $parent->get_id(), array_values( $sizes ), 'pa_size' );
+		$make = function ( int $n ) use ( $parent ): void {
+			$variation = new \WC_Product_Variation();
+			$variation->set_parent_id( $parent->get_id() );
+			$variation->set_attributes( array( 'pa_size' => 'size-' . $n ) );
+			$variation->set_regular_price( '30' );
+			$variation->set_status( 'publish' );
+			$variation->update_meta_data( Options::META_SPECS, array( 'axle_width' => '8.0000' ) );
+			$variation->save();
+			$this->service( SpecIndexer::class )->index( $variation->get_id() );
+		};
+		$slots                        = KitDocuments::slots();
+		$slots['slots'][1]['sources'] = array(
+			'categories' => array( $trucks ),
+			'attributes' => array(
+				array(
+					'taxonomy' => 'pa_size',
+					'terms'    => array_values( $sizes ),
+				),
+			),
+		);
+		$kit   = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
+		$count = function () use ( $kit ): int {
+			$this->kits()->candidates( $kit, 'trucks' );
+			// As on a site with no persistent object cache: nothing of the last read is in memory.
+			wp_cache_flush();
+			$asked = 0;
+			$watch = static function ( string $query ) use ( &$asked ): string {
+				++$asked;
+				return $query;
+			};
+			add_filter( 'query', $watch );
+			$this->kits()->candidates( $kit, 'trucks' );
+			remove_filter( 'query', $watch );
+			return $asked;
+		};
+		$make( 1 );
+		$make( 2 );
+		\WC_Product_Variable::sync( $parent->get_id() );
+		$few = $count();
+		foreach ( range( 3, 8 ) as $n ) {
+			$make( $n );
+		}
+		\WC_Product_Variable::sync( $parent->get_id() );
+		self::assertCount( 8, $this->ids( $kit, 'trucks' ), 'each variation, held to the sizes asked' );
+		self::assertSame( $few, $count(), 'eight variations in eight sizes ask what two did' );
+	}
+
+	// The 1.6.0 audit's S4-5: a slot holds a product by the rule its step finds parts by, the cap of 2,000 included, so
+	// a product past it gets no Start button, renditions or place in the slot list.
+	public function test_a_product_past_the_cap_is_in_no_slot_as_no_step_offers_it(): void {
+		$decks = self::term( 'product_cat', 'Decks' );
+		// Rows alone: a slot's products are found by their term relationships, and nothing else of them is read.
+		$ids = self::factory()->post->create_many(
+			WooKits::MAX_PARTS + 1,
+			array(
+				'post_type'   => 'product',
+				'post_status' => 'publish',
+			)
+		);
+		foreach ( $ids as $id ) {
+			wp_set_object_terms( $id, array( $decks ), 'product_cat' );
+		}
+		sort( $ids );
+		$kit = $this->kits()->kit( self::kitWith( array( 'categories' => array( $decks ) ) ) );
+		self::assertNotNull( $kit );
+		self::assertSame( array( 'deck' ), $this->kits()->slotsOf( $ids[ WooKits::MAX_PARTS - 1 ], $kit ), 'the last within the cap' );
+		self::assertSame( array(), $this->kits()->slotsOf( $ids[ WooKits::MAX_PARTS ], $kit ), 'the first past it' );
 	}
 
 	public function test_a_part_carries_its_price_in_minor_units_and_its_stock(): void {

@@ -55,6 +55,22 @@ final class Form {
 	 * @throws InvalidArgumentException A form that cannot be drawn.
 	 */
 	public static function of( string $id, array $fields, array $cards ): self {
+		$ids = self::byId( $id, $fields );
+		self::assertConditions( $fields, $ids );
+		self::assertCards( $cards, $ids );
+		return new self( $id, $fields, $cards, Errors::none(), true, false );
+	}
+
+	/**
+	 * The form's fields by id.
+	 *
+	 * @param string      $id     The form's id.
+	 * @param list<Field> $fields Its fields.
+	 * @return array<string, Field>
+	 *
+	 * @throws InvalidArgumentException A field's id twice.
+	 */
+	private static function byId( string $id, array $fields ): array {
 		$ids = array();
 		foreach ( $fields as $field ) {
 			if ( isset( $ids[ $field->id ] ) ) {
@@ -62,12 +78,35 @@ final class Form {
 			}
 			$ids[ $field->id ] = $field;
 		}
+		return $ids;
+	}
+
+	/**
+	 * Each field shown with another names one the form has.
+	 *
+	 * @param list<Field>          $fields The form's fields.
+	 * @param array<string, Field> $ids    Its fields by id.
+	 *
+	 * @throws InvalidArgumentException A field shown with one the form has not.
+	 */
+	private static function assertConditions( array $fields, array $ids ): void {
 		foreach ( $fields as $field ) {
 			$condition = $field->condition();
 			if ( null !== $condition && ! isset( $ids[ $condition ] ) ) {
 				throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" is shown with "%s", which the form has not.', $field->id, $condition ) ) );
 			}
 		}
+	}
+
+	/**
+	 * Each card names only fields the form has, and is summed up by one.
+	 *
+	 * @param list<Card>           $cards The form's cards.
+	 * @param array<string, Field> $ids   Its fields by id.
+	 *
+	 * @throws InvalidArgumentException A card that names a field the form has not.
+	 */
+	private static function assertCards( array $cards, array $ids ): void {
 		foreach ( $cards as $card ) {
 			if ( '' !== $card->summary && ! isset( $ids[ $card->summary ] ) ) {
 				throw new InvalidArgumentException( esc_html( sprintf( 'The card "%s" is summed up by "%s", which the form has not.', $card->id, $card->summary ) ) );
@@ -78,7 +117,6 @@ final class Form {
 				}
 			}
 		}
-		return new self( $id, $fields, $cards, Errors::none(), true, false );
 	}
 
 	/**
@@ -126,7 +164,7 @@ final class Form {
 	 */
 	public function hasList(): bool {
 		foreach ( $this->fields as $field ) {
-			if ( 'rows' === $field->type ) {
+			if ( RowsType::NAME === $field->type ) {
 				return true;
 			}
 		}

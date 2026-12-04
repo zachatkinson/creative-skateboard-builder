@@ -4,7 +4,8 @@
  * browser test runs both on Storefront, which does both.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fit, size, stage, taken, unclip } from '../../assets/src/builder/bar';
+import { fit, taken, unclip } from '../../assets/src/builder/bar';
+import { OVER, above, size, stage } from '../../assets/src/builder/clearance';
 
 /**
  * A page: the builder, with its bar, inside two wrappers.
@@ -186,6 +187,26 @@ describe( 'fit', () => {
 
 // D-272: the bar is as tall as its lines make it: the total, the estimate, and Back and Next on a row of their own
 // where they do not fit beside the total. The page's scroll padding reads its height, so focus stays clear of it.
+// S5-4 (the 1.6.0 audit): what the bar says over itself is counted in one place, for the page's scroll padding and the
+// focused control's clearance alike.
+describe( 'above', () => {
+	it( 'rises to the highest line the bar says over itself, and counts none that is empty or hidden', () => {
+		const { root } = page( '', '' );
+		const bar = root.querySelector( '.cbuild-bar' ) as HTMLElement;
+		bar.innerHTML =
+			'<p class="cbuild-bar__missing"></p><p class="cbuild__limited"></p>';
+		const [ missing, limited ] = bar.querySelectorAll( OVER );
+		box( bar, 600, 150 );
+		box( missing!, 0, 0 );
+		box( limited!, 0, 0 );
+		expect( above( bar ), 'nothing said' ).toBe( 0 );
+		box( missing!, 560, 40 );
+		expect( above( bar ) ).toBe( 40 );
+		box( limited!, 520, 40 );
+		expect( above( bar ), 'the limit’s line, higher' ).toBe( 80 );
+	} );
+} );
+
 describe( 'size', () => {
 	const read = () =>
 		document.documentElement.style.getPropertyValue( '--cbuild-bar-size' );

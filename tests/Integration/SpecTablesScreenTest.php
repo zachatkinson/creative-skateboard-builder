@@ -206,7 +206,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '1 field needs a change before the form can be saved.', $list, "one notice, the kit's summary, names the refusal (D-641)" );
 		self::assertStringNotContainsString( 'Nothing was saved.', $list );
 		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-name-problem"><p>Type the maker&#039;s name.</p></div>', $list );
-		self::assertMatchesRegularExpression( '/id="cbuild-name"[^>]*aria-invalid="true" aria-describedby="cbuild-name-problem"/s', $list );
+		self::assertMatchesRegularExpression( '/id="cbuild-name"[^>]*aria-describedby="cbuild-name-problem"\s+aria-invalid="true"/s', $list );
 	}
 
 	public function test_a_chart_draws_a_group_of_labelled_fields_per_size_and_blank_groups_after(): void {
@@ -345,13 +345,13 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/name="cbuild_rows\[0\]\[specs\]\[axle_width\]"\s+value="&quot;&gt;"/', $page, 'what was typed, escaped, in its field' );
 		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-chart-problem">', $page );
 		self::assertStringContainsString( '<p>Type the maker&#039;s name.</p>', $page );
-		self::assertMatchesRegularExpression( '/id="cbuild-name"[^>]*aria-invalid="true" aria-describedby="cbuild-chart-problem"/s', $page );
+		self::assertMatchesRegularExpression( '/id="cbuild-name"[^>]*aria-describedby="cbuild-chart-problem"\s+aria-invalid="true"/s', $page );
 		self::assertStringContainsString( 'id="cbuild-row-1-problem"', $page );
-		self::assertStringContainsString( '<p>Axle width: &quot;&quot;&gt;&quot; is not a measurement. Type a number, or a fraction such as 8 1/4.</p>', $page );
-		self::assertMatchesRegularExpression( '/id="cbuild-row-1-axle_width"[^>]*aria-invalid="true" aria-describedby="cbuild-row-1-problem"/s', $page );
+		self::assertStringContainsString( '<p>Axle width: &quot;&quot;&gt;&quot; is not a measurement. Use a number, or a fraction such as 8 1/4.</p>', $page );
+		self::assertMatchesRegularExpression( '/id="cbuild-row-1-axle_width"[^>]*aria-describedby="cbuild-row-1-problem"\s+aria-invalid="true"/s', $page );
 		self::assertDoesNotMatchRegularExpression( '/id="cbuild-row-1-size"[^>]*aria-invalid/s', $page, 'the size of that row is right' );
 		self::assertStringContainsString( '<p>Type the size this row is for, or clear the row.</p>', $page );
-		self::assertMatchesRegularExpression( '/id="cbuild-row-2-size"[^>]*aria-invalid="true" aria-describedby="cbuild-row-2-problem"/s', $page );
+		self::assertMatchesRegularExpression( '/id="cbuild-row-2-size"[^>]*aria-describedby="cbuild-row-2-problem"\s+aria-invalid="true"/s', $page );
 		self::assertMatchesRegularExpression( '/name="cbuild_rows\[0\]\[source\]"\s+value="kept as typed"/', $page );
 		self::assertMatchesRegularExpression( '/name="cbuild_rows\[1\]\[specs\]\[deck_min\]"\s+value="8"/', $page );
 		self::assertSame( 2, substr_count( $page, '<fieldset class="cbuild-chart-row">' ), 'the rows that were sent, as they were sent' );

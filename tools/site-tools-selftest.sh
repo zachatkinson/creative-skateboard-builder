@@ -1,0 +1,348 @@
+#!/usr/bin/env bash
+# The site scripts' own promises that need no site (D-1527, D-1528), each with stand-ins for docker, npx, npm, composer
+# or WordPress:
+# - tools/object-cache.sh names its Redis server after the lane's integration port, so one lane's `up` or `down` never
+#   removes another's, and the drop-in still reaches it as cbuild-redis (B4);
+# - tools/upgrade/loaded.php's records from many requests at once all land (F7);
+# - tools/plugin-check.sh removes its copy when the check fails (F9);
+# - tools/upgrade/upload.mjs keeps the page's picture and HTML when the upload screen fails (F8);
+# - tools/build-zip.sh prints the build's own errors when it fails (F9), builds nothing under CBUILD_BUILT=1 and makes
+#   the zip once per tree (S6);
+# - tools/visual.sh builds when run on its own, and tools/verify.sh says it has built (B8);
+# - the update's measure of a queue run is made to happen, with no other runner (#232);
+# - the update's measure opens the old release's admin screens as its admin, and records what they load as admin
+#   requests (B11);
+# - Playwright's config makes no Firefox home folder in $TMPDIR (F10);
+# - tools/full-set.sh splits the release's project set over the lanes given, runs each lane's share in its checkout at
+#   this commit, and fails with the failed lane's reason (G1);
+# - tools/integration-shards.php weighs each class from the shards' JUnit reports, and writes nothing from a part run
+#   (S9).
+set -euo pipefail
+# A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+unset CBUILD_PORT CBUILD_TESTS_PORT CBUILD_LANES_HELD CBUILD_BUILT
+cd "$(dirname "$0")/.."
+root="$PWD"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+fail=0
+check() {
+	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; fi
+}
+
+# B4: a stand-in docker that answers as the lane's integration site would, and notes the rest.
+oc="$work/oc"
+mkdir -p "$oc/tools" "$oc/bin"
+cp tools/object-cache.sh tools/wp-env-site.sh tools/ports.sh "$oc/tools/"
+cat > "$oc/bin/docker" << 'STUB'
+#!/usr/bin/env bash
+case "$1 $2" in
+	'ps -q') echo site ;;
+	'inspect site')
+		case "$*" in
+			*Mounts*) pwd ;;
+			*) echo "net-${CBUILD_TESTS_PORT}" ;;
+		esac
+		;;
+	'exec site') echo wordpress ;;
+	exec\ *) echo PONG ;;
+	*) echo "$*" >> "$OC_LOG" ;;
+esac
+STUB
+printf '#!/usr/bin/env bash\nexit 0\n' > "$oc/bin/npx"
+chmod +x "$oc/bin/docker" "$oc/bin/npx"
+oc_run() { ( cd "$oc" && PATH="$oc/bin:$PATH" OC_LOG="$work/oc.log" CBUILD_TESTS_PORT="$1" bash tools/object-cache.sh "$2" ) > /dev/null 2>&1; }
+oc_run 8901 up
+oc_run 8903 down
+check "object-cache.sh starts lane 2's server under its own name, on its network, as cbuild-redis (B4)" "grep -q -- '^run -d --name cbuild-redis-8901 --network net-8901 --network-alias cbuild-redis ' '$work/oc.log'"
+check "and lane 3's down removes lane 3's server alone (B4)" "grep -qx 'rm -f cbuild-redis-8903' '$work/oc.log' && ! grep -q 'rm -f cbuild-redis-8901\$' <(sed -n '2,\$p' '$work/oc.log') && ! grep -qx 'rm -f cbuild-redis' '$work/oc.log'"
+
+# F7: forty requests record at once, each with a class of its own, through loaded.php with WordPress's few calls stood in.
+lp="$work/lp"
+mkdir -p "$lp/creative-skateboard-builder/tmp/upgrade"
+echo 1.6.0 > "$lp/creative-skateboard-builder/tmp/upgrade/loaded-from.txt"
+printf '<?php\n/* Version: 1.6.0 */\n' > "$lp/main.php"
+cat > "$lp/request.php" << 'PHP'
+<?php
+define( 'ABSPATH', __DIR__ );
+define( 'WP_PLUGIN_DIR', __DIR__ );
+define( 'CBUILD_VERSION', '1.6.0' );
+define( 'CBUILD_FILE', __DIR__ . '/main.php' );
+function add_filter( ...$args ) {}
+function add_action( ...$args ) {}
+function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
+function get_file_data( $file, $headers ) { return array( 'version' => '1.6.0' ); }
+require $argv[1];
+eval( 'namespace CreativeBranding\SkateboardBuilder; final class Request' . (int) $argv[2] . ' {}' );
+cbuild_loaded_record( 'queue' );
+PHP
+for n in $(seq 1 40); do
+	php "$lp/request.php" "$root/tools/upgrade/loaded.php" "$n" &
+done
+wait
+# shellcheck disable=SC2034 # read by check's eval.
+recorded="$(php -r 'echo count( (array) json_decode( (string) file_get_contents( $argv[1] ), true ) );' "$lp/creative-skateboard-builder/tmp/upgrade/loaded-queue.json")"
+check "loaded.php keeps every one of forty requests' classes recorded at once (F7)" '[ "$recorded" = 40 ]'
+
+# F9: Plugin Check fails, and the copy still goes.
+pc="$work/pc"
+mkdir -p "$pc/tools" "$pc/bin"
+cp tools/plugin-check.sh "$pc/tools/"
+printf '#!/usr/bin/env bash\necho tmp/creative-skateboard-builder-1.0.0.zip\n' > "$pc/tools/build-zip.sh"
+cat > "$pc/bin/npx" << 'STUB'
+#!/usr/bin/env bash
+echo "$*" >> "$PC_LOG"
+case "$*" in *'plugin check'*) echo 'Error: the check could not run.'; exit 1 ;; esac
+exit 0
+STUB
+chmod +x "$pc/bin/npx"
+set +e
+( cd "$pc" && PATH="$pc/bin:$PATH" PC_LOG="$work/pc.log" bash tools/plugin-check.sh ) > "$work/pc.out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "plugin-check.sh fails with Plugin Check's answer, and removes its copy all the same (F9)" "[ \"\$code\" != 0 ] && grep -q 'the check could not run' '$work/pc.out' && tail -n 1 '$work/pc.log' | grep -q 'rm -rf wp-content/plugins/cbuild-check'" # pipe-safe: tail -n 1 writes one line
+
+# F8: the login form never comes, and what the browser had is kept: the site is an empty folder served on a port of its
+# own, whose login page is a 404. It needs Playwright's Chromium. CI's static job has no browser, so the case says so and
+# is left out there; the update's job, which has one and runs upload.mjs for real, sets CBUILD_REQUIRE_BROWSER=1 and runs
+# it (D-1661).
+if ! node -e "const fs=require('fs');process.exit(fs.existsSync(require('playwright').chromium.executablePath())?0:1)" 2> /dev/null; then
+	if [ "${CBUILD_REQUIRE_BROWSER:-}" = 1 ]; then
+		echo "FAILED: upload.mjs's case needs Playwright's Chromium, and CBUILD_REQUIRE_BROWSER=1 says it must run (F8)"
+		fail=1
+	else
+		echo "skipped: upload.mjs keeps the failed page's picture and HTML (F8): no Playwright Chromium here; the update's job runs it"
+	fi
+else
+up="$work/up"
+mkdir -p "$up/site"
+python3 -m http.server 9989 --bind 127.0.0.1 --directory "$up/site" > /dev/null 2>&1 &
+server=$!
+for _ in $(seq 1 50); do curl -sf http://127.0.0.1:9989/ > /dev/null && break; sleep 0.1; done
+set +e
+( cd "$up" && CBUILD_UPLOAD_TIMEOUT=2000 node "$root/tools/upgrade/upload.mjs" "$up/none.zip" http://127.0.0.1:9989 ) > "$up/out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+kill "$server" 2> /dev/null || true
+wait "$server" 2> /dev/null || true
+check "upload.mjs keeps the failed page's picture and HTML, and still fails (F8)" "[ \"\$code\" != 0 ] && [ -s '$up/tmp/upgrade/upload-failure.png' ] && grep -q 'File not found' '$up/tmp/upgrade/upload-failure.html' && grep -q 'upload-failure.png' '$up/out'"
+fi
+
+# F9 and S6: build-zip.sh in a throwaway repository, with stand-ins for npm and composer.
+bz="$work/bz"
+git init -q -b main "$bz"
+mkdir -p "$bz/tools" "$bz/bin" "$bz/src" "$bz/build"
+cp tools/build-zip.sh "$bz/tools/"
+printf '<?php\n/**\n * Version: 1.0.0\n */\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.0.0'"'"' );\n' > "$bz/creative-skateboard-builder.php"
+printf 'Stable tag: 1.0.0\n' > "$bz/readme.txt"
+printf '{ "version": "1.0.0" }\n' > "$bz/package.json"
+printf '{}\n' > "$bz/composer.json"
+printf '{}\n' > "$bz/composer.lock"
+printf 'tmp\nbin\n' > "$bz/.distignore"
+printf 'tmp/\nbin/\nbuild/\n' > "$bz/.gitignore"
+echo 'built' > "$bz/build/index.js"
+# No empty folder: build-zip.sh refuses a stage with one (D-1555).
+printf '<?php\n' > "$bz/src/Plugin.php"
+cat > "$bz/bin/npm" << 'STUB'
+#!/usr/bin/env bash
+echo "npm $*" >> "$BZ_LOG"
+if [ -n "${BZ_BUILD_FAILS:-}" ]; then echo 'ERROR in ./assets/src/builder/view.ts 12:4'; exit 1; fi
+STUB
+printf '#!/usr/bin/env bash\necho "composer $*" >> "$BZ_LOG"\n' > "$bz/bin/composer"
+chmod +x "$bz/bin/npm" "$bz/bin/composer"
+( cd "$bz" && git add -A && git -c user.name=selftest -c user.email=selftest@example.com commit -qm base )
+bz_run() { ( cd "$bz" && PATH="$bz/bin:$PATH" BZ_LOG="$work/bz.log" bash tools/build-zip.sh ) > "$work/bz.out" 2>&1; }
+set +e
+BZ_BUILD_FAILS=1 bz_run
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "build-zip.sh prints the build's own error when the build fails (F9)" "[ \"\$code\" != 0 ] && grep -q 'ERROR in ./assets/src/builder/view.ts' '$work/bz.out'"
+: > "$work/bz.log"
+check "under CBUILD_BUILT=1 it makes the zip with no build (S6)" "CBUILD_BUILT=1 bz_run && [ -s '$bz/tmp/creative-skateboard-builder-1.0.0.zip' ] && ! grep -q '^npm' '$work/bz.log'"
+: > "$work/bz.log"
+check "a second call on the same tree reuses the zip (S6)" "CBUILD_BUILT=1 bz_run && [ ! -s '$work/bz.log' ] && grep -qx 'tmp/creative-skateboard-builder-1.0.0.zip' '$work/bz.out'"
+echo 'changed' > "$bz/build/index.js"
+check "and a changed build makes it again (S6)" "CBUILD_BUILT=1 bz_run && grep -q '^composer install' '$work/bz.log'"
+: > "$work/bz.log"
+echo 'more' >> "$bz/readme.txt"
+check "as does a changed file (S6)" "CBUILD_BUILT=1 bz_run && grep -q '^composer install' '$work/bz.log'"
+
+# B8 and S6: visual.sh, run on its own, builds before anything else; verify.sh says it has built, straight after its build.
+vs="$work/vs"
+mkdir -p "$vs/tools" "$vs/bin"
+cp tools/visual.sh tools/ports.sh "$vs/tools/"
+ln -s "$root/node_modules" "$vs/node_modules"
+printf '#!/usr/bin/env bash\necho "npm $*" >> "%s"\nexit 1\n' "$work/vs.log" > "$vs/bin/npm"
+chmod +x "$vs/bin/npm"
+set +e
+( cd "$vs" && PATH="$vs/bin:$PATH" CBUILD_VISUAL_KEEP_SITE=1 WP_BASE_URL=http://127.0.0.1:9 bash tools/visual.sh ) > /dev/null 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "visual.sh run on its own builds first, and a failed build stops it (B8)" "[ \"\$code\" != 0 ] && grep -qx 'npm run build' '$work/vs.log'"
+check "verify.sh says it has built, straight after its build step (S6, B8)" "awk '/^step npm run build\$/ { b = NR } /^export CBUILD_BUILT=1\$/ && b && NR - b <= 4 { ok = 1 } END { exit !ok }' tools/verify.sh"
+
+# #232: the update's measure of a queue run never depends on which runner takes its jobs. The quiet queue, under
+# WordPress's few calls stood in, turns off the async runner and WP-Cron and handles the probe job; and upgrade.sh puts
+# it in place, runs the old release's jobs and the probe by ID through WP-CLI, takes it away and checks the queue kind,
+# all before the update's upload.
+qq="$work/qq"
+mkdir -p "$qq"
+cat > "$qq/load.php" << 'PHP'
+<?php
+define( 'ABSPATH', __DIR__ );
+$GLOBALS['cbuild_hooks'] = array();
+function add_filter( $hook, $callback, $priority = 10 ) { $GLOBALS['cbuild_hooks'][ $hook ][] = $callback; }
+function add_action( $hook, $callback, $priority = 10 ) { add_filter( $hook, $callback, $priority ); }
+function __return_false() { return false; }
+function __return_null() { return null; }
+require $argv[1];
+$async = true;
+foreach ( $GLOBALS['cbuild_hooks']['action_scheduler_allow_async_request_runner'] ?? array() as $callback ) {
+	$async = $callback( $async );
+}
+echo ( false === $async ? 'async off' : 'async on' ), ' ', ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ? 'cron off' : 'cron on' ), ' ', ( isset( $GLOBALS['cbuild_hooks']['cbuild_upgrade_probe'] ) ? 'probe handled' : 'probe unhandled' ), "\n";
+PHP
+# shellcheck disable=SC2034 # read by check's eval.
+quiet="$(php "$qq/load.php" "$root/tools/upgrade/quiet-queue.php" 2> /dev/null || true)"
+check "the quiet queue stops the async runner and WP-Cron, and handles the probe job (#232)" '[ "$quiet" = "async off cron off probe handled" ]'
+check "upgrade.sh quiets the queue, runs the jobs and the probe by ID, restores it and checks the queue kind, before the update (#232)" "awk '
+	/cp .*quiet-queue\\.php wp-content\\/mu-plugins/ && !q { q = NR }
+	/as_enqueue_async_action\\( \"cbuild_upgrade_probe\"/ && !p { p = NR }
+	/wp action-scheduler action run .*\"\\\$probe\"/ && !r { r = NR }
+	/rm -f wp-content\\/mu-plugins\\/cbuild-quiet-queue\\.php/ && !x { x = NR }
+	/\\[ -s tmp\\/upgrade\\/loaded-queue\\.json \\]/ && !k { k = NR }
+	/node tools\\/upgrade\\/upload\\.mjs/ && !u { u = NR }
+	END { exit !(q && q < p && p < r && r < x && x < k && k < u) }' tools/upgrade.sh"
+
+# B11: the recorder hears an admin screen the harness flags, as the screens kind and joined to the admin kind, and no
+# other; and upgrade.sh opens each screen that builds the admin's form while the recorder is in place, before the update.
+sc="$work/sc"
+mkdir -p "$sc/creative-skateboard-builder/tmp/upgrade"
+echo 1.6.0 > "$sc/creative-skateboard-builder/tmp/upgrade/loaded-from.txt"
+printf '<?php\n/* Version: 1.6.0 */\n' > "$sc/main.php"
+cat > "$sc/screen.php" << 'PHP'
+<?php
+define( 'ABSPATH', __DIR__ );
+define( 'WP_PLUGIN_DIR', __DIR__ );
+define( 'CBUILD_VERSION', '1.6.0' );
+define( 'CBUILD_FILE', __DIR__ . '/main.php' );
+$GLOBALS['cbuild_hooks'] = array();
+function add_filter( $hook, $callback ) { $GLOBALS['cbuild_hooks'][ $hook ][] = $callback; }
+function add_action( $hook, $callback ) { add_filter( $hook, $callback ); }
+function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
+function get_file_data( $file, $headers ) { return array( 'version' => '1.6.0' ); }
+require $argv[1];
+eval( 'namespace CreativeBranding\SkateboardBuilder\Admin\Form; final class Field {}' );
+if ( 'flagged' === $argv[2] ) {
+	$_GET['cbuild_measure'] = '1';
+}
+foreach ( $GLOBALS['cbuild_hooks']['admin_footer'] ?? array() as $callback ) {
+	$callback();
+}
+PHP
+up="$sc/creative-skateboard-builder/tmp/upgrade"
+php "$sc/screen.php" "$root/tools/upgrade/loaded.php" plain 2> /dev/null || true
+# shellcheck disable=SC2034 # read by check's eval.
+unflagged="$(ls "$up")"
+printf '%s\n' '["CreativeBranding\\SkateboardBuilder\\Plugin"]' > "$up/loaded-admin.json"
+php "$sc/screen.php" "$root/tools/upgrade/loaded.php" flagged 2> /dev/null || true
+check "the recorder hears a flagged admin screen as the screens kind and joins it to the admin kind, and no screen unflagged (B11)" \
+	'[ "$unflagged" = loaded-from.txt ] && grep -qF "Admin\\\\Form\\\\Field" "$up/loaded-screens.json" 2> /dev/null && grep -qF "Admin\\\\Form\\\\Field" "$up/loaded-admin.json" && grep -qF "SkateboardBuilder\\\\Plugin" "$up/loaded-admin.json"'
+check "upgrade.sh opens the Builder page's tabs, the settings tab, a part's and each kit's edit screen with the recorder in place, and checks they were heard, before the update (B11)" "awk '
+	/cp .*loaded\.php wp-content\/mu-plugins\/cbuild-loaded\.php/ && !l { l = NR }
+	/\"admin\.php\?page=cbuild\" \"admin\.php\?page=cbuild&tab=import\" \"admin\.php\?page=cbuild&tab=check\" \"admin\.php\?page=wc-settings&tab=cbuild\" \"post\.php\?post=\\\$\{part\}&action=edit\"/ && !s { s = NR }
+	/screens\+=\(\"post\.php\?post=\\\$\{kit\}&action=edit\"\)/ && !k { k = NR }
+	/node tools\/upgrade\/screens\.mjs/ && !n { n = NR }
+	/\[ -s tmp\/upgrade\/loaded-screens\.json \]/ && !c { c = NR }
+	/node tools\/upgrade\/upload\.mjs/ && !u { u = NR }
+	END { exit !(l && l < s && s < k && k < n && n < c && c < u) }' tools/upgrade.sh"
+
+# F10: a load of the config, a Chromium-only listing (whose specs may not load without a site), makes no folder in
+# $TMPDIR.
+tmpdir="$work/tmpdir"
+mkdir -p "$tmpdir"
+TMPDIR="$tmpdir" CBUILD_PORT=8902 npx playwright test --list --project=chromium-desktop > "$work/list.out" 2>&1 || true
+# shellcheck disable=SC2034 # read by check's eval.
+made="$(find "$tmpdir" -maxdepth 1 -name 'cbuild-firefox-home-*' | wc -l | tr -d ' ')"
+check "Playwright's config makes no Firefox home in \$TMPDIR (F10)" '[ "$made" = 0 ] && grep -q "Listing tests" "$work/list.out"'
+
+# G1: a throwaway repository with two checkouts; stand-ins for curl, npm, npx and composer note each lane's commands.
+fs="$work/fs"
+mkdir -p "$fs/main/tools" "$fs/bin"
+cp tools/full-set.sh tools/lane.sh tools/lock.sh tools/ports.sh "$fs/main/tools/"
+echo '{}' > "$fs/main/composer.lock" && echo '{}' > "$fs/main/package-lock.json" && printf 'tmp/\n' > "$fs/main/.gitignore"
+for tool in npx npm composer; do
+	printf '#!/usr/bin/env bash\necho "%s $* :${CBUILD_PORT}:${CBUILD_BUILT:-}:$(basename "$PWD")" >> "%s/calls.log"\n[ "$*" != "${CBUILD_STUB_FAIL:-}" ]\n' "$tool" "$fs" > "$fs/bin/$tool"
+done
+printf '#!/usr/bin/env bash\n[ "$*" != "${CBUILD_STUB_DOWN:-}" ]\n' > "$fs/bin/curl"
+printf '#!/usr/bin/env bash\necho "visual :${CBUILD_PORT}:${CBUILD_BUILT:-}" >> "%s/calls.log"\n' "$fs" > "$fs/main/tools/visual.sh"
+chmod +x "$fs/bin/"*
+(
+	cd "$fs/main" && git init -q -b main && git config user.email selftest@example.com && git config user.name selftest \
+		&& git config commit.gpgsign false && git add -A && git commit -qm base && git worktree add -q --detach ../two HEAD~0 \
+		&& echo more > more.txt && git add more.txt && git commit -qm more
+)
+full_set() { ( cd "$fs/main" && PATH="$fs/bin:$PATH" TMPDIR="$fs" bash tools/full-set.sh "$@" ) > "$fs/out" 2>&1; }
+# shellcheck disable=SC2034 # read by check's eval.
+fs_plan='  lane 1 ('"$fs"'/main): npx playwright test --project=webkit-desktop --project=webkit-phone --project=webkit-tablet && npx playwright test --project=chromium-tablet --project=no-js --project=fr-ca --project=rtl && npm run upgrade'
+check "full-set.sh's plan gives the items to the lanes in turn, the visual run and the update last in theirs (G1)" \
+	'full_set --dry-run 2:"$fs/two" && grep -qxF "$fs_plan" "$fs/out" && grep -qxF "  lane 2 ($fs/two): npx playwright test --project=firefox-desktop --project=firefox-phone --project=firefox-tablet && bash tools/visual.sh" "$fs/out" && [ ! -s "$fs/calls.log" ]'
+check "full-set.sh refuses a lane given twice, its own lane, and no checkout (G1)" \
+	'! full_set --dry-run 2:"$fs/two" 2:"$fs/two" && ! full_set --dry-run 1:"$fs/two" && ! full_set --dry-run 3:"$fs/none" && ! full_set --dry-run 2:"$fs/main"'
+check "full-set.sh runs each lane's share in its checkout, moved to this commit, built once, on its lane's port (G1)" \
+	'full_set 2:"$fs/two" && [ "$(git -C "$fs/two" rev-parse HEAD)" = "$(git -C "$fs/main" rev-parse HEAD)" ] \
+		&& grep -qxF "npx playwright test --project=webkit-desktop --project=webkit-phone --project=webkit-tablet :8898:1:main" "$fs/calls.log" \
+		&& grep -qxF "npm run upgrade :8898:1:main" "$fs/calls.log" \
+		&& grep -qxF "npx playwright test --project=firefox-desktop --project=firefox-phone --project=firefox-tablet :8900:1:two" "$fs/calls.log" \
+		&& grep -qxF "visual :8900:1" "$fs/calls.log" \
+		&& [ "$(grep -c "^npm run build " "$fs/calls.log")" = 2 ] && grep -q "^FULL SET PASSED" "$fs/out"'
+: > "$fs/calls.log"
+check "a failed lane fails the run with its reason and its log, and the other lane still runs (G1)" \
+	'! CBUILD_STUB_FAIL="playwright test --project=firefox-desktop --project=firefox-phone --project=firefox-tablet" full_set 2:"$fs/two" \
+		&& grep -q "^FAILED: lane 2 (" "$fs/out" && grep -q "^lane 1: passed" "$fs/out" && ! grep -q "visual :8900" "$fs/calls.log"'
+check "a lane whose site is down fails, saying so (G1)" \
+	'! CBUILD_STUB_DOWN="-sf http://localhost:8900/" full_set 2:"$fs/two" && grep -q "the browser site on :8900 is down" "$fs/out"'
+echo change > "$fs/two/change.txt"
+check "a checkout with changes is refused, with nothing run (G1)" \
+	': > "$fs/calls.log"; ! full_set 2:"$fs/two" && grep -q "has changes" "$fs/out" && [ ! -s "$fs/calls.log" ]'
+
+# S9: a suite of three classes, two shards' reports, and the times the split is then made from.
+sh9="$work/shards"
+mkdir -p "$sh9/tools" "$sh9/tests/Integration" "$sh9/f/integration-shard-1" "$sh9/f/integration-shard-2"
+cp tools/integration-shards.php "$sh9/tools/"
+printf '{ "about": "old", "shards": 2, "seconds": { "ATest": 1, "GoneTest": 5 } }\n' > "$sh9/tools/integration-shards.json"
+printf '<phpunit><testsuites><testsuite name="integration"><directory suffix="Test.php">tests/Integration</directory></testsuite></testsuites></phpunit>\n' > "$sh9/phpunit-integration.xml.dist"
+for class in ATest BTest CTest; do printf '<?php\n' > "$sh9/tests/Integration/$class.php"; done
+junit() { # <shard> <class=seconds…>
+	local k="$1" pair
+	shift
+	{
+		echo '<testsuites><testsuite name="integration">'
+		for pair in "$@"; do
+			echo "<testsuite name=\"${pair%%=*}\" file=\"/var/www/html/wp-content/plugins/x/tests/Integration/${pair%%=*}.php\" tests=\"2\" failures=\"0\" errors=\"0\" time=\"${pair#*=}\"/>"
+		done
+		echo '</testsuite></testsuites>'
+	} > "$sh9/f/integration-shard-$k/integration-junit.xml"
+}
+junit 1 ATest=40.04 BTest=2.5
+junit 2 CTest=9.96
+check "weigh writes each class's time from the shards' reports, a gone class dropped (S9)" \
+	'php "$sh9/tools/integration-shards.php" weigh "$sh9/f" > /dev/null && [ "$(jq -c .seconds "$sh9/tools/integration-shards.json")" = "{\"ATest\":40.0,\"BTest\":2.5,\"CTest\":10.0}" ] && [ "$(jq .shards "$sh9/tools/integration-shards.json")" = 2 ]'
+# The plan is read whole before it is searched: piped into grep -q, which stops at its first match, the planner's next
+# line met a closed pipe and it exited 255, which pipefail made a failure whenever grep won the race (#233).
+check "and the split follows them: the heaviest class alone in its shard (S9)" \
+	'plan="$(php "$sh9/tools/integration-shards.php" plan)" && grep -qx "Shard 1 of 2: 1 classes, about 40 s" <<< "$plan"'
+junit 2 BTest=1
+cp "$sh9/tools/integration-shards.json" "$sh9/before.json"
+check "a part run's reports write nothing, naming the class with no time (S9)" \
+	'! php "$sh9/tools/integration-shards.php" weigh "$sh9/f" 2> "$sh9/err" && grep -q "tests/Integration/CTest.php" "$sh9/err" && cmp -s "$sh9/before.json" "$sh9/tools/integration-shards.json"'
+
+if [ "$fail" -ne 0 ]; then
+	echo "site-tools selftest: FAILED"
+	exit 1
+fi
+echo "site-tools selftest: every case holds."

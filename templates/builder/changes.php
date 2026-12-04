@@ -7,6 +7,8 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <section class="cbuild-changes" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.isChanges">
@@ -46,21 +48,17 @@ defined( 'ABSPATH' ) || exit;
 	</div>
 	<div class="cbuild-changes__actions">
 		<form class="cbuild-changes__use" method="get" data-wp-on--submit="actions.submit" data-wp-bind--action="state.view.action">
-			<template data-wp-each--field="state.view.carry">
-				<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-			</template>
-			<template data-wp-each--field="state.view.changes.use.fields">
-				<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-			</template>
+			<?php
+			$cbuild_carry = array( 'state.view.carry', 'state.view.changes.use.fields' );
+			require __DIR__ . '/carry.php';
+			?>
 			<button class="cbuild-button cbuild-button--primary" type="submit" data-wp-text="state.view.changes.use.text"></button>
 		</form>
 		<form class="cbuild-changes__undo" method="get" data-wp-on--submit="actions.submit" data-wp-bind--action="state.view.action">
-			<template data-wp-each--field="state.view.carry">
-				<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-			</template>
-			<template data-wp-each--field="state.view.changes.undo.fields">
-				<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-			</template>
+			<?php
+			$cbuild_carry = array( 'state.view.carry', 'state.view.changes.undo.fields' );
+			require __DIR__ . '/carry.php';
+			?>
 			<button class="cbuild-button" type="submit" data-wp-text="state.view.changes.undo.text"></button>
 		</form>
 	</div>

@@ -9,21 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Table;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
+use CreativeBranding\SkateboardBuilder\Admin\Import\ImportActions;
+use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
+use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -54,24 +53,6 @@ final class ImportScreen {
 	 * The screen's style handle, the plugin's own (D-450).
 	 */
 	private const STYLE = 'cbuild-import';
-
-	/**
-	 * The screen's styles: a wide table scrolls inside its own box, not the page; the steps are a stepper, each a number
-	 * in a ring, the current one bold and its number in the admin's colour; the file control's button is a secondary
-	 * button (the admin styling research's Should 4, D-1063); and the export is a card beside the steps where the
-	 * screen is wide enough (D-631).
-	 */
-	private const STYLES = '.cbuild-scroll{overflow-x:auto;margin:0 0 16px}'
-		. '.cbuild-steps{display:flex;flex-wrap:wrap;gap:8px 24px;margin:16px 0;padding:0;list-style:none;counter-reset:cbuild-step}'
-		. '.cbuild-steps li{display:flex;align-items:center;gap:8px;margin:0;counter-increment:cbuild-step;color:#50575e}'
-		. '.cbuild-steps li::before{content:counter(cbuild-step);display:inline-grid;place-items:center;box-sizing:border-box;width:24px;height:24px;border:1px solid #949494;border-radius:50%;font-size:12px}'
-		. '.cbuild-steps [aria-current]{font-weight:600;color:#1e1e1e}'
-		. '.cbuild-steps [aria-current]::before{border-color:var(--wp-admin-theme-color,#3858e9);background:var(--wp-admin-theme-color,#3858e9);color:#fff}'
-		. '#cbuild-file::file-selector-button{margin-inline-end:12px;padding:6px 12px;border:1px solid var(--wp-admin-theme-color,#3858e9);border-radius:2px;background:transparent;color:var(--wp-admin-theme-color,#3858e9);font:inherit;cursor:pointer}'
-		. '.cbuild-import{display:grid;gap:0 32px;grid-template-columns:minmax(0,1fr)}'
-		. '.cbuild-import__export.card{max-width:none;margin-top:16px;box-sizing:border-box}'
-		. '.cbuild-import progress{display:block;width:100%;max-width:40rem;height:1.25rem}'
-		. '@media (min-width:1100px){.cbuild-import{grid-template-columns:minmax(0,1fr) 20rem}.cbuild-import__export.card{align-self:start;grid-column:2;grid-row:1}}';
 
 	/**
 	 * The step a waiting import is at, and a running one's, and every other's (D-631).
@@ -136,25 +117,11 @@ final class ImportScreen {
 	 * @since 0.3.0
 	 */
 	public function styles(): void {
-		// A handle of the plugin's own with no file, not one another enqueues: WordPress prints what is added to it
-		// and asks for nothing (D-450).
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, self::STYLES );
-		wp_enqueue_style( self::STYLE );
+		InlineStyles::add( self::STYLE, array(), InlineStyles::SCROLL, InlineStyles::IMPORT );
 		// The admin kit draws the file's form and the import's tables in front of the server's (D-631).
-		Assets::enqueue( 'import', CBUILD_PATH, CBUILD_URL );
+		KitAssets::enqueue( 'import', CBUILD_PATH, CBUILD_URL );
 	}
 
-	/**
-	 * What the form sent asked for, once who sent it may ask and the nonce is theirs.
-	 */
-	private static function asked(): string {
-		if ( ! isset( $_POST['cbuild_action'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
-			return '';
-		}
-		check_admin_referer( self::NONCE );
-		return is_string( $_POST['cbuild_action'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_action'] ) ) : '';
-	}
 
 	/**
 	 * The sheet, when the export's form was sent.
@@ -165,39 +132,21 @@ final class ImportScreen {
 	 */
 	public function download(): ?string {
 		// A byte-order mark first: without it a spreadsheet reads the names' accents as another alphabet.
-		return 'export' === self::asked() ? "\xEF\xBB\xBF" . $this->export->text() : null;
+		return 'export' === ImportActions::asked() ? "\xEF\xBB\xBF" . $this->export->text() : null;
 	}
 
 	/**
-	 * Act on a form that was sent.
+	 * Act on a form that was sent, as `Import\ImportActions` does it.
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return string|null Where to go next, or null to draw the page: nothing was sent, or the file was refused.
 	 */
 	public function handle(): ?string {
-		$action = self::asked();
-		if ( 'discard' === $action ) {
-			$this->import->discard();
-			return self::url( array( 'notice' => 'discarded' ) );
-		}
-		if ( 'confirm' === $action ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in asked().
-			$token = isset( $_POST['cbuild_token'] ) && is_string( $_POST['cbuild_token'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_token'] ) ) : '';
-			return self::url( array( 'notice' => $this->import->confirm( $token, get_current_user_id() ) ? 'started' : 'stale' ) );
-		}
-		if ( 'read' !== $action ) {
-			return null;
-		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in asked().
-		$key       = isset( $_POST['cbuild_key'] ) && is_string( $_POST['cbuild_key'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_key'] ) ) : '';
-		$this->key = SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID;
-		try {
-			$this->refused = $this->import->read( $this->uploads->csv( self::FILE, SpecImport::MAX_BYTES ), $this->key, wc_get_price_decimal_separator(), get_current_user_id() );
-		} catch ( UploadRefused $refused ) {
-			$this->refused = array( $refused->getMessage() );
-		}
-		return array() === $this->refused ? self::url() : null;
+		$answer        = ( new ImportActions( $this->import, $this->uploads ) )->handle();
+		$this->refused = $answer->refused;
+		$this->key     = $answer->key;
+		return $answer->next;
 	}
 
 	/**
@@ -209,88 +158,23 @@ final class ImportScreen {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Chooses what is shown and changes nothing.
-		$notice = self::notice( isset( $_GET['notice'] ) && is_string( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '' );
-		$failed = false;
 		// An import left running with no job, by a request that died or a deactivation, gets its job back here.
-		if ( $this->import->resume() ) {
-			$notice = __( 'The import had stopped part way and has been started again from where it was.', 'creative-skateboard-builder' );
-		}
-		$state  = $this->import->state();
-		$status = $state->status ?? '';
-		if ( ImportState::FAILED === $status ) {
-			$failed = true;
-			$notice = __( 'The import stopped: a batch failed four times. The parts before it were written. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' );
-		}
-		$problems = array_map( Sentences::fileRefused( ... ), $this->refused );
-		if ( array() !== $problems ) {
-			$failed = true;
-			$notice = __( 'The file was not read. Nothing has changed.', 'creative-skateboard-builder' );
-		}
+		$resumed             = $this->import->resume();
+		$state               = $this->import->state();
+		$status              = $state->status ?? '';
+		$problems            = array_map( Sentences::fileRefused( ... ), $this->refused );
+		[ $notice, $failed ] = self::said( $resumed, $status, array() !== $problems );
 
-		$counts  = array(
-			'rows'    => $state->total ?? 0,
-			'done'    => min( $state->cursor ?? 0, $state->total ?? 0 ),
-			'changed' => $state->changed ?? 0,
-			'same'    => $state->same ?? 0,
-			'refused' => 0,
-		);
-		$wrong   = array();
-		$changes = array();
-		$rows    = array();
-		if ( null !== $state && ImportState::WAITING === $status ) {
-			$summary           = SpecImport::summary( $this->import->plan( $state, 0, $state->total ) );
-			$wrong             = $summary['refused'];
-			$counts['changed'] = count( $summary['changed'] );
-			$counts['same']    = $summary['same'];
-			foreach ( $wrong as $left ) {
-				$rows[ $left['row'] ] = true;
-			}
-			foreach ( $summary['changed'] as $row ) {
-				$part = '' === $row['name'] ? $row['sku'] : $row['name'];
-				foreach ( $row['changes'] as $change ) {
-					$changes[] = array(
-						'row'    => $row['row'],
-						'part'   => $part,
-						'column' => self::column( $change['key'] ),
-						'from'   => self::shown( $change['key'], $change['from'] ),
-						'to'     => self::shown( $change['key'], $change['to'] ),
-					);
-				}
-			}
-		} else {
-			$wrong = $state->refused ?? array();
-			foreach ( $wrong as $left ) {
-				$rows[ $left['row'] ] = true;
-			}
-		}
-		$counts['refused'] = count( $rows );
-		$listed            = array();
-		foreach ( array_slice( $wrong, 0, self::SHOWN ) as $entry ) {
-			$listed[] = array(
-				'row'     => $entry['row'],
-				'part'    => $entry['part'],
-				'column'  => self::column( $entry['key'] ),
-				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
-			);
-		}
-		// The kit's tables carry every row the page has, up to their limit, and page them (D-631).
-		$tables  = array_map(
-			static fn( Table $table ): Table => $table->beyond() > 0
-				/* translators: %s: how many more rows a list has than it shows. */
-				? $table->footnote( sprintf( _n( 'And %s more.', 'And %s more.', $table->beyond(), 'creative-skateboard-builder' ), number_format_i18n( $table->beyond() ) ) )
-				: $table,
-			array(
-				'changes' => self::changesTable( $changes ),
-				'wrong'   => self::wrongTable( $wrong ),
-			)
-		);
+		$report  = ImportReport::of( $state, $this->import );
+		$counts  = $report->counts;
+		$listed  = array_slice( $report->worded(), 0, self::SHOWN );
+		$tables  = ReportTables::of( $report );
 		$more    = array(
-			'wrong'   => count( $wrong ) - count( $listed ),
-			'changes' => max( 0, count( $changes ) - self::SHOWN ),
+			'wrong'   => count( $report->wrong ) - count( $listed ),
+			'changes' => max( 0, count( $report->changes ) - self::SHOWN ),
 		);
 		$wrong   = $listed;
-		$changes = array_slice( $changes, 0, self::SHOWN );
+		$changes = array_slice( $report->changes, 0, self::SHOWN );
 		$token   = $state->token ?? '';
 		$mine    = get_current_user_id() === ( $state->by ?? 0 );
 		$tabs    = BuilderHooks::tabs( BuilderHooks::TAB_IMPORT );
@@ -302,10 +186,33 @@ final class ImportScreen {
 			ImportState::RUNNING => self::STEP_IMPORT,
 		)[ $status ] ?? self::STEP_CHOOSE;
 		$steps   = self::steps();
-		$choose  = self::form( $this->key, implode( ' ', $problems ) );
+		$choose  = self::form( $this->key, ListWords::sentencesOf( $problems ) );
 		$matched = $this->key;
 		$part    = self::FILE_PART;
 		include CBUILD_PATH . 'templates/admin/import.php';
+	}
+
+	/**
+	 * What the tab says above the import, and whether it is of something refused: a file not read, then an import that
+	 * stopped, then one started again, then the notice the address asks for.
+	 *
+	 * @param bool   $resumed Whether an import that had stopped was started again in this request.
+	 * @param string $status  The import's status, '' for none.
+	 * @param bool   $refused Whether the file sent was not read.
+	 * @return array{0: string, 1: bool}
+	 */
+	private static function said( bool $resumed, string $status, bool $refused ): array {
+		if ( $refused ) {
+			return array( __( 'The file was not read. Nothing has changed.', 'creative-skateboard-builder' ), true );
+		}
+		if ( ImportState::FAILED === $status ) {
+			return array( __( 'The import stopped: a batch failed four times. The parts before it were written. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ), true );
+		}
+		if ( $resumed ) {
+			return array( __( 'The import had stopped part way and has been started again from where it was.', 'creative-skateboard-builder' ), false );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Chooses what is shown and changes nothing.
+		return array( self::notice( isset( $_GET['notice'] ) && is_string( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '' ), false );
 	}
 
 	/**
@@ -315,7 +222,7 @@ final class ImportScreen {
 	 *
 	 * @return array<string, string> Each step's name, by step.
 	 */
-	public static function steps(): array {
+	private static function steps(): array {
 		return array(
 			self::STEP_CHOOSE => __( 'Choose the file', 'creative-skateboard-builder' ),
 			self::STEP_CHECK  => __( 'Check what changes', 'creative-skateboard-builder' ),
@@ -357,123 +264,6 @@ final class ImportScreen {
 					->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'A row for each part and a column for each spec. Start from the export, which has a row for every part.', 'creative-skateboard-builder' ) ),
 			)
 		)->failed( $errors );
-	}
-
-	/**
-	 * What a waiting import would change, as the kit's table: filtered by spec and searched by part (D-631).
-	 *
-	 * @param list<array{row: int, part: string, column: string, from: string, to: string}> $changes The changes.
-	 */
-	private static function changesTable( array $changes ): Table {
-		$specs = array_values( array_unique( array_column( $changes, 'column' ) ) );
-		sort( $specs );
-		$rows = array();
-		foreach ( $changes as $at => $change ) {
-			$rows[] = array(
-				'id'   => (string) $at,
-				'row'  => (string) $change['row'],
-				'part' => $change['part'],
-				'spec' => $change['column'],
-				'from' => $change['from'],
-				'to'   => $change['to'],
-			);
-		}
-		return Table::of(
-			'cbuild-changes',
-			__( 'What would change', 'creative-skateboard-builder' ),
-			array(
-				'row'  => __( 'Row', 'creative-skateboard-builder' ),
-				'part' => __( 'Part', 'creative-skateboard-builder' ),
-				'spec' => __( 'Spec', 'creative-skateboard-builder' ),
-				'from' => __( 'Now', 'creative-skateboard-builder' ),
-				'to'   => __( 'After', 'creative-skateboard-builder' ),
-			)
-		)
-			->numbered( 'row' )
-			// The part as the title at every width, as core's tables have one (D-1000).
-			->titled( 'part' )
-			// A phone shows the part, the spec under it, and Now and After (D-792).
-			->narrow( 'part', 'spec', array( 'from', 'to' ) )
-			->searched( array( 'part' ), __( 'Search by part', 'creative-skateboard-builder' ) )
-			->filtered( 'spec', array_combine( $specs, $specs ) )
-			->paged( 50 )
-			->empty( __( 'No change matches.', 'creative-skateboard-builder' ) )
-			->listed( $rows );
-	}
-
-	/**
-	 * The rows that cannot be read, as the kit's table: filtered by column (D-631).
-	 *
-	 * @param list<array{row: int, part: string, key: string, code: string, text: string}> $wrong The problems.
-	 */
-	private static function wrongTable( array $wrong ): Table {
-		$rows    = array();
-		$columns = array();
-		foreach ( $wrong as $at => $entry ) {
-			$column             = self::column( $entry['key'] );
-			$columns[ $column ] = $column;
-			$rows[]             = array(
-				'id'      => (string) $at,
-				'row'     => (string) $entry['row'],
-				'part'    => $entry['part'],
-				'column'  => $column,
-				'problem' => Sentences::rowProblem( $entry['code'], $entry['text'] ),
-			);
-		}
-		ksort( $columns );
-		return Table::of(
-			'cbuild-wrong',
-			__( 'Rows that cannot be read', 'creative-skateboard-builder' ),
-			array(
-				'row'     => __( 'Row', 'creative-skateboard-builder' ),
-				'part'    => __( 'Part', 'creative-skateboard-builder' ),
-				'column'  => __( 'Column', 'creative-skateboard-builder' ),
-				'problem' => __( 'What is wrong', 'creative-skateboard-builder' ),
-			)
-		)
-			->numbered( 'row' )
-			->titled( 'part' )
-			->sized( 'problem', '16rem', '24rem' )
-			// A phone shows the part, what is wrong under it, and the column (D-792).
-			->narrow( 'part', 'problem', array( 'column' ) )
-			->filtered( 'column', $columns )
-			->paged( 50 )
-			->empty( __( 'No row matches.', 'creative-skateboard-builder' ) )
-			->listed( $rows );
-	}
-
-	/**
-	 * A column's name as a person reads it.
-	 *
-	 * @param string $name The column.
-	 */
-	private static function column( string $name ): string {
-		$key = SpecKey::tryFrom( $name );
-		if ( null !== $key ) {
-			return Labels::spec( $key );
-		}
-		$columns = array(
-			SpecSheet::ID    => __( 'ID', 'creative-skateboard-builder' ),
-			SpecSheet::SKU   => __( 'SKU', 'creative-skateboard-builder' ),
-			SpecSheet::TABLE => __( 'Maker\'s chart', 'creative-skateboard-builder' ),
-			SpecSheet::SIZE  => __( 'Size in the chart', 'creative-skateboard-builder' ),
-			SpecSheet::LAYER => __( 'Layer image', 'creative-skateboard-builder' ),
-		);
-		return $columns[ $name ] ?? $name;
-	}
-
-	/**
-	 * A value as a person reads it, and a word for none.
-	 *
-	 * @param string $name The column.
-	 * @param string $text The value.
-	 */
-	private static function shown( string $name, string $text ): string {
-		if ( '' === $text ) {
-			return __( 'Nothing', 'creative-skateboard-builder' );
-		}
-		$key = SpecKey::tryFrom( $name );
-		return null === $key ? $text : Labels::value( $key, $text );
 	}
 
 	/**

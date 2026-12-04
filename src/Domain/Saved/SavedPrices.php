@@ -30,22 +30,30 @@ final readonly class SavedPrices {
 	 * @param string             $currency The currency, as its ISO 4217 code.
 	 * @param array<string, int> $lines    Each slot's line, by slot key.
 	 * @param int                $total    The total.
+	 * @param int|null           $decimals @since 1.7.0. How many decimals the minor units were, so a currency of
+	 *                                     another count reads them right (SEC-13, D-1771). Null for a build saved
+	 *                                     before 1.7.0, which kept none.
 	 */
-	public function __construct( public string $currency, public array $lines, public int $total ) {}
+	public function __construct( public string $currency, public array $lines, public int $total, public ?int $decimals = null ) {}
 
 	/**
 	 * As a plain array, as the picks document and the session keep it (D-278).
 	 *
 	 * @since 1.0.0
 	 *
-	 * @return array{currency: string, lines: array<string, int>, total: int}
+	 * @return array{currency: string, lines: array<string, int>, total: int, decimals?: int}
 	 */
 	public function toArray(): array {
-		return array(
+		$kept = array(
 			'currency' => $this->currency,
 			'lines'    => $this->lines,
 			'total'    => $this->total,
 		);
+		// From 1.7.0, where known. 1.6.0's fromArray() reads the rest and leaves it (D-1771).
+		if ( null !== $this->decimals ) {
+			$kept['decimals'] = $this->decimals;
+		}
+		return $kept;
 	}
 
 	/**
@@ -70,7 +78,8 @@ final readonly class SavedPrices {
 			}
 			$lines[ $slot ] = $amount;
 		}
-		return new self( $kept['currency'], $lines, $kept['total'] );
+		$decimals = $kept['decimals'] ?? null;
+		return new self( $kept['currency'], $lines, $kept['total'], is_int( $decimals ) && $decimals >= 0 ? $decimals : null );
 	}
 
 	/**

@@ -19,7 +19,7 @@ final class FakeWheelFaces implements WheelFaces {
 	/**
 	 * The faces, by part.
 	 *
-	 * @var array<int, array{url: string, x: int, y: int, size: int, tread: string}>
+	 * @var array<int, array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}>
 	 */
 	public array $faces = array();
 
@@ -34,7 +34,7 @@ final class FakeWheelFaces implements WheelFaces {
 	 * {@inheritDoc}
 	 *
 	 * @param int $part The wheel part's product ID.
-	 * @return array{url: string, x: int, y: int, size: int, tread: string}|null
+	 * @return array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}|null
 	 */
 	public function of( int $part ): ?array {
 		$this->asked[] = $part;

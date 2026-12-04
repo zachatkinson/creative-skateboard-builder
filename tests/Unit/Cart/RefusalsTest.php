@@ -13,11 +13,13 @@ use CreativeBranding\SkateboardBuilder\Cart\Refusals;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\PartNames;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartNames;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,12 +34,15 @@ final class RefusalsTest extends TestCase {
 
 	private InMemoryKits $kits;
 
+	private InMemoryPartNames $names;
+
 	private Refusals $refusals;
 
 	protected function setUp(): void {
 		$this->kits = new InMemoryKits();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$this->refusals = new Refusals( fn(): Kits => $this->kits );
+		$this->names    = new InMemoryPartNames();
+		$this->refusals = new Refusals( fn(): Kits => $this->kits, fn(): PartNames => $this->names );
 	}
 
 	protected function tearDown(): void {
@@ -61,22 +66,39 @@ final class RefusalsTest extends TestCase {
 		$label = (string) $this->kits->kit( self::KIT )?->slots->get( 'trucks' )?->label;
 		self::assertNotSame( '', $label );
 		self::assertSame(
-			array( $label . ': the part chosen is sold out.', 'This kit has no slot called "nose".' ),
+			array( $label . ': the part chosen is sold out. Choose another part.', 'This kit has no slot called "nose". Start the build again.' ),
 			$this->refusals->sentences( self::KIT, self::wrong() )
 		);
+	}
+
+	public function test_a_problem_with_a_part_names_the_part_as_the_shop_names_it_in_one_read(): void {
+		$this->names->names = array( 149 => 'Test truck 149' );
+		$sentences          = $this->refusals->sentences( self::KIT, self::wrong() );
+		self::assertStringContainsString( 'Test truck 149', $sentences[0] );
+		self::assertStringNotContainsString( 'Test truck 149', $sentences[1], 'a problem with no part names none' );
+		self::assertSame( array( array( 149 ) ), $this->names->reads, 'the parts the problems name, read together' );
+		self::assertSame( $sentences, array_slice( $this->refusals->held( self::KIT, 'Complete', self::wrong() ), 1 ), 'a build held in the cart names it too' );
+	}
+
+	public function test_no_part_is_read_where_no_problem_names_one_or_no_names_are_given(): void {
+		$this->refusals->sentences( self::KIT, Verdict::refused( CartRefusal::BuildRefused, array( new BuildProblem( Problem::SlotUnknown, 'nose' ) ) ) );
+		$this->refusals->sentences( self::KIT, Verdict::refused( CartRefusal::KitNotFound ) );
+		self::assertSame( array(), $this->names->reads );
+		$unnamed = new Refusals( fn(): Kits => $this->kits );
+		self::assertSame( $this->refusals->sentences( self::KIT, self::wrong() ), $unnamed->sentences( self::KIT, self::wrong() ), '1.6.0\'s container builds it with the kits alone' );
 	}
 
 	public function test_a_kit_that_has_gone_leaves_each_slot_named_as_it_was_sent(): void {
 		self::assertNull( $this->kits->kit( 99 ) );
 		self::assertSame(
-			array( 'trucks: the part chosen is sold out.', 'This kit has no slot called "nose".' ),
+			array( 'trucks: the part chosen is sold out. Choose another part.', 'This kit has no slot called "nose". Start the build again.' ),
 			$this->refusals->sentences( 99, self::wrong() )
 		);
 	}
 
 	public function test_a_slots_label_is_the_one_a_translation_plugin_answers_with(): void {
 		$GLOBALS['cbuild_test_filters']['cbuild_slot_label'] = static fn( string $label, string $slot, int $kit ): string => "{$slot} of {$kit}";
-		self::assertSame( 'trucks of 77: the part chosen is sold out.', $this->refusals->sentences( self::KIT, self::wrong() )[0] );
+		self::assertSame( 'trucks of 77: the part chosen is sold out. Choose another part.', $this->refusals->sentences( self::KIT, self::wrong() )[0] );
 	}
 
 	public function test_a_refusal_with_no_problem_is_its_one_reason_and_reads_no_kit(): void {
@@ -101,7 +123,7 @@ final class RefusalsTest extends TestCase {
 			$this->refusals->held( self::KIT, 'Complete', Verdict::refused( CartRefusal::NoPrice ) )
 		);
 		$held = $this->refusals->held( self::KIT, 'Complete', self::wrong() );
-		self::assertSame( 'Complete cannot be bought as it is now. Remove it from your cart to check out, then build it again.', $held[0] );
+		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $held[0] );
 		self::assertSame( $this->refusals->sentences( self::KIT, self::wrong() ), array_slice( $held, 1 ) );
 	}
 

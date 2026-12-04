@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Files;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
-use WP_Filesystem_Direct;
+use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -44,7 +44,7 @@ final class DiskFiles implements Files {
 		} elseif ( '' === $why && (int) filesize( $path ) > $most ) {
 			$why = UploadRefused::BIG;
 		}
-		$text = '' === $why ? self::disk()->get_contents( $path ) : null;
+		$text = '' === $why ? LocalDisk::open()->get_contents( $path ) : null;
 		if ( ! is_string( $text ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- One of the class's own codes, which the command turns into a sentence.
 			throw new UploadRefused( '' === $why ? UploadRefused::FAILED : $why );
@@ -65,7 +65,7 @@ final class DiskFiles implements Files {
 	 */
 	public function write( string $path, string $text ): void {
 		$why = self::refused( $path );
-		if ( '' === $why && ( is_dir( $path ) || ! is_dir( dirname( $path ) ) || ! self::disk()->put_contents( $path, $text, 0644 ) ) ) {
+		if ( '' === $why && ( is_dir( $path ) || ! is_dir( dirname( $path ) ) || ! LocalDisk::open()->put_contents( $path, $text, 0644 ) ) ) {
 			$why = UploadRefused::FAILED;
 		}
 		if ( '' !== $why ) {
@@ -84,14 +84,5 @@ final class DiskFiles implements Files {
 			return UploadRefused::MISSING;
 		}
 		return 'csv' === strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ? '' : UploadRefused::NOT_CSV;
-	}
-
-	/**
-	 * WordPress's reader and writer of the local disk.
-	 */
-	private static function disk(): WP_Filesystem_Direct {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
-		return new WP_Filesystem_Direct( null );
 	}
 }

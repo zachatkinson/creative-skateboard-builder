@@ -10,11 +10,12 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WP_User;
 
@@ -45,9 +46,12 @@ final class PrivacyHooks implements Hookable {
 	 *
 	 * @since 0.8.0
 	 *
-	 * @param Closure(): SavedBuilds $saved The customer's builds, built when a tool or a deletion asks.
+	 * @param Closure(): SavedBuilds         $saved  The customer's builds, built when a tool or a deletion asks.
+	 * @param (Closure(): ErasedBuilds)|null $erased @since 1.7.0. Erases a customer's builds and notes when. Null only
+	 *                                              while a 1.6.0 container builds it, which deletes them as 1.6.0
+	 *                                              did (D-1352).
 	 */
-	public function __construct( private Closure $saved ) {}
+	public function __construct( private Closure $saved, private ?Closure $erased = null ) {}
 
 	/**
 	 * Attach hooks.
@@ -118,42 +122,7 @@ final class PrivacyHooks implements Hookable {
 		}
 		$items = array();
 		foreach ( ( $this->saved )()->of( $user->ID ) as $build ) {
-			$parts = array();
-			foreach ( $build->picks as $part ) {
-				$parts[] = self::title( $part );
-			}
-			$items[] = array(
-				'group_id'          => 'cbuild-saved-builds',
-				'group_label'       => __( 'Saved builds', 'creative-skateboard-builder' ),
-				'group_description' => __( 'Builds saved under My builds.', 'creative-skateboard-builder' ),
-				'item_id'           => 'cbuild-build-' . $build->uuid,
-				'data'              => array(
-					array(
-						'name'  => __( 'Name', 'creative-skateboard-builder' ),
-						'value' => $build->name,
-					),
-					array(
-						'name'  => __( 'Kit', 'creative-skateboard-builder' ),
-						'value' => self::title( $build->kit ),
-					),
-					array(
-						'name'  => __( 'Parts', 'creative-skateboard-builder' ),
-						'value' => Words::joined( $parts ),
-					),
-					array(
-						'name'  => __( 'Assembly', 'creative-skateboard-builder' ),
-						'value' => $build->assembly ? __( 'Yes', 'creative-skateboard-builder' ) : __( 'No', 'creative-skateboard-builder' ),
-					),
-					array(
-						'name'  => __( 'Saved first', 'creative-skateboard-builder' ),
-						'value' => $build->created->format( 'Y-m-d H:i:s' ) . ' UTC',
-					),
-					array(
-						'name'  => __( 'Saved last', 'creative-skateboard-builder' ),
-						'value' => $build->updated->format( 'Y-m-d H:i:s' ) . ' UTC',
-					),
-				),
-			);
+			$items[] = SavedBuildExport::item( $build );
 		}
 		return array(
 			'data' => $items,
@@ -162,7 +131,8 @@ final class PrivacyHooks implements Hookable {
 	}
 
 	/**
-	 * Delete the saved builds of the account with this email address. Nothing is kept.
+	 * Delete the saved builds of the account with this email address, and stop Undo bringing back one deleted before
+	 * (S9-1, D-1105). A deleted build's copy still in the customer's session is reported kept (D-1769).
 	 *
 	 * @since 0.8.0
 	 *
@@ -172,11 +142,14 @@ final class PrivacyHooks implements Hookable {
 	 */
 	public function erase( string $email, int $page = 1 ): array {
 		$user    = get_user_by( 'email', $email );
-		$removed = $user instanceof WP_User && $page < 2 && ( $this->saved )()->forget( $user->ID ) > 0;
+		$removed = $user instanceof WP_User && $page < 2 && ( null === $this->erased ? ( $this->saved )()->forget( $user->ID ) : ( $this->erased )()->erase( $user->ID ) ) > 0;
+		// A build the customer deleted stays whole in their session until it is next read or the session ends. It can't
+		// be brought back past the erasure, but WordPress asks what is kept, so it is reported (SEC-11, D-1769).
+		$kept = $user instanceof WP_User && $page < 2 && null !== $this->erased && ( $this->erased )()->copyKept( $user->ID );
 		return array(
 			'items_removed'  => $removed,
-			'items_retained' => false,
-			'messages'       => array(),
+			'items_retained' => $kept,
+			'messages'       => $kept ? array( __( 'A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored.', 'creative-skateboard-builder' ) ) : array(),
 			'done'           => true,
 		);
 	}
@@ -226,20 +199,18 @@ final class PrivacyHooks implements Hookable {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 			return;
 		}
-		$text = '<p>' . esc_html__( 'When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, and when you saved it. You find them under My builds in your account, where you can rename or delete them.', 'creative-skateboard-builder' ) . '</p>'
+		// The Undo sentence on its own, so make-pot reads its translators comment with the call (D-1796).
+		$undo = sprintf(
+			/* translators: %s: how many minutes a deleted build can be brought back for, such as 15. */
+			_n( 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', 'When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.', UndoStore::MINUTES, 'creative-skateboard-builder' ),
+			number_format_i18n( UndoStore::MINUTES ) 
+		);
+		$text = '<p>' . esc_html__( 'When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it.', 'creative-skateboard-builder' ) . '</p>'
+			. '<p>' . esc_html( $undo ) . '</p>'
+			. '<p>' . esc_html__( 'When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back.', 'creative-skateboard-builder' ) . '</p>'
 			. '<p>' . esc_html__( 'A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts\' images.', 'creative-skateboard-builder' ) . '</p>'
-			. '<p>' . esc_html__( 'When you use See it at real size, your phone shows the board through its camera. The camera’s picture stays on your phone: this site doesn’t receive, keep or send it.', 'creative-skateboard-builder' ) . '</p>';
+			. '<p>' . esc_html__( 'When you use See it at real size, your phone shows the board through its camera. The camera\'s picture stays on your phone: this site doesn\'t receive, keep or send it.', 'creative-skateboard-builder' ) . '</p>';
 		wp_add_privacy_policy_content( __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ), wp_kses_post( $text ) );
-	}
-
-	/**
-	 * A product's name, or its ID where the shop no longer has it.
-	 *
-	 * @param int $id The product's ID.
-	 */
-	private static function title( int $id ): string {
-		$product = wc_get_product( $id );
-		return $product instanceof \WC_Product ? $product->get_name() : '#' . $id;
 	}
 }

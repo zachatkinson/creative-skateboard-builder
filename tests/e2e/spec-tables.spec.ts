@@ -130,7 +130,7 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await expect( wrong ).toHaveValue( 'wide' );
 		await expect( wrong ).toHaveAttribute( 'aria-invalid', 'true' );
 		await expect( wrong ).toHaveAccessibleDescription(
-			'Narrowest deck: "wide" is not a measurement. Type a number, or a fraction such as 8 1/4.'
+			'Narrowest deck: "wide" is not a measurement. Use a number, or a fraction such as 8 1/4.'
 		);
 		await expect( field( page, 1, 'Size' ) ).not.toHaveAttribute(
 			'aria-invalid',
@@ -188,8 +188,14 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await reset( page );
 
 		await page.goto( PAGE );
-		const charts = page.locator( '.cbuild-charts__app' );
-		await expect( page.locator( '.cbuild-charts__server' ) ).toBeHidden();
+		const charts = page.locator(
+			'[data-cbuild-table="cbuild-charts"] .cbuild-table__app'
+		);
+		await expect(
+			page.locator(
+				'[data-cbuild-table="cbuild-charts"] .cbuild-table__server'
+			)
+		).toBeHidden();
 		await expect(
 			charts.getByRole( 'columnheader', { name: 'Parts using it' } )
 		).toBeVisible();

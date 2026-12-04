@@ -35,32 +35,66 @@ final class BuildPackages {
 	 * @return array<array-key, mixed> The packages, each under the key it came with, and none left empty by a move.
 	 */
 	public static function together( array $packages, array $builds ): array {
+		$contents = self::contents( $packages );
+		$touched  = array();
+		foreach ( $builds as $keys ) {
+			$touched = array_merge( $touched, self::gather( $contents, $keys ) );
+		}
+		return self::kept( $packages, $contents, $touched );
+	}
+
+	/**
+	 * Each package's lines, by the package's key.
+	 *
+	 * @param array<array-key, mixed> $packages The packages.
+	 * @return array<array-key, array<array-key, mixed>>
+	 */
+	private static function contents( array $packages ): array {
 		$contents = array();
 		foreach ( $packages as $at => $package ) {
 			if ( is_array( $package ) && is_array( $package['contents'] ?? null ) ) {
 				$contents[ $at ] = $package['contents'];
 			}
 		}
+		return $contents;
+	}
+
+	/**
+	 * Move one build's lines into the package that holds the first of them, and say which packages changed.
+	 *
+	 * @param array<array-key, array<array-key, mixed>> $contents Each package's lines, changed in place.
+	 * @param list<string>                              $keys     The build's parts' cart keys, in step order.
+	 * @return list<array-key> The packages a line moved to or from, each move's two.
+	 */
+	private static function gather( array &$contents, array $keys ): array {
+		$home    = null;
 		$touched = array();
-		foreach ( $builds as $keys ) {
-			$home = null;
-			foreach ( $keys as $key ) {
-				$at = self::holder( $contents, $key );
-				if ( null === $at ) {
-					continue;
-				}
-				if ( null === $home ) {
-					$home = $at;
-					continue;
-				}
-				if ( $at !== $home ) {
-					$contents[ $home ][ $key ] = $contents[ $at ][ $key ];
-					unset( $contents[ $at ][ $key ] );
-					$touched[] = $home;
-					$touched[] = $at;
-				}
+		foreach ( $keys as $key ) {
+			$at = self::holder( $contents, $key );
+			if ( null === $at || $at === $home ) {
+				continue;
 			}
+			if ( null === $home ) {
+				$home = $at;
+				continue;
+			}
+			$contents[ $home ][ $key ] = $contents[ $at ][ $key ];
+			unset( $contents[ $at ][ $key ] );
+			$touched[] = $home;
+			$touched[] = $at;
 		}
+		return $touched;
+	}
+
+	/**
+	 * The packages, each a move changed with its new lines and their cost, and none a move left empty.
+	 *
+	 * @param array<array-key, mixed>                   $packages The packages.
+	 * @param array<array-key, array<array-key, mixed>> $contents Each package's lines after the moves.
+	 * @param list<array-key>                           $touched  The packages a line moved to or from.
+	 * @return array<array-key, mixed>
+	 */
+	private static function kept( array $packages, array $contents, array $touched ): array {
 		$kept = array();
 		foreach ( $packages as $at => $package ) {
 			if ( ! in_array( $at, $touched, true ) || ! is_array( $package ) ) {

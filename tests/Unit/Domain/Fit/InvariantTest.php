@@ -15,13 +15,20 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Recommender;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\RiserClearance;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedCheck;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedReason;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Catalogue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
@@ -155,6 +162,42 @@ final class InvariantTest extends TestCase {
 		self::assertGreaterThan( intdiv( self::RUNS, 3 ), $refused );
 	}
 
+	/**
+	 * The one recorded exception to "what the engine hides, the validator refuses" (D-245; the 1.6.0 audit's S1-7):
+	 * wheels no riser the kit can supply clears are hidden by the step with a Block finding of R3's, made by
+	 * RiserClearance and not by the engine. R3 itself only warns, so the validator, which asks the engine, accepts
+	 * them: a build link or a saved build that names them still goes to the cart, with the warning.
+	 */
+	public function test_wheels_the_step_hides_for_want_of_a_riser_the_validator_accepts_with_r3s_warning(): void {
+		$kit       = KitDocuments::kit();
+		$engine    = FitEngine::standard();
+		$clearance = new RiserClearance( $engine );
+		$validator = new BuildValidator( $engine );
+		$hidden    = 0;
+		for ( $seed = 1; $seed <= self::RUNS; $seed++ ) {
+			$catalogue = Catalogue::generate( $seed, self::PARTS );
+			$picks     = self::walk( $catalogue, new Randomizer( new Mt19937( $seed ) ) );
+			if ( null === $picks ) {
+				continue;
+			}
+			$before  = $picks->only( array( SlotKey::DECK, SlotKey::TRUCKS ) );
+			$options = $engine->options( $kit, SlotKey::WHEELS, $before, $catalogue[ SlotKey::WHEELS ] );
+			// Half the runs a shop whose risers are all gone, so the wheels that ask for one have none to clear them.
+			$risers  = 0 === $seed % 2 ? array() : $catalogue[ SlotKey::RISERS ];
+			$cleared = $clearance->wheels( $kit, $before, $options, $risers, $catalogue[ SlotKey::HARDWARE ] );
+			foreach ( array_slice( $cleared->hidden, count( $options->hidden ) ) as $option ) {
+				++$hidden;
+				$wheel = $option->part->id;
+				self::assertSame( Severity::Warn, $options->offer( $wheel )?->severity, 'seed ' . $seed . ': the engine offers it with a warning' );
+				$last = $option->findings[ count( $option->findings ) - 1 ];
+				self::assertSame( array( RuleId::R3, Severity::Block ), array( $last->rule, $last->severity ), 'seed ' . $seed . ': hidden by R3, with the clearance\'s reason' );
+				$problems = $validator->validate( $kit, $before->with( SlotKey::WHEELS, $option->part ), Catalogue::ids( $catalogue ) )->problems;
+				self::assertNotContains( array( Problem::PartBlocked, SlotKey::WHEELS ), array_map( static fn( $problem ): array => array( $problem->code, $problem->slot ), $problems ), 'seed ' . $seed . ': the validator accepts them' );
+			}
+		}
+		self::assertGreaterThan( 0, $hidden, 'some runs hide wheels no riser clears' );
+	}
+
 	public function test_what_the_recommender_recommends_the_step_offers_and_the_validator_accepts(): void {
 		$kit         = KitDocuments::kit();
 		$engine      = FitEngine::standard();
@@ -167,7 +210,7 @@ final class InvariantTest extends TestCase {
 			$decks     = array_values( array_filter( $engine->options( $kit, SlotKey::DECK, Picks::none(), $catalogue[ SlotKey::DECK ] )->offered, static fn( Option $option ): bool => $option->part->inStock ) );
 			$picks     = Picks::none()->with( SlotKey::DECK, Catalogue::pick( $random, $decks )->part );
 			foreach ( $kit->slots->after( SlotKey::DECK ) as $slot ) {
-				$recommended = $recommender->recommend( $kit, $slot, $picks, $catalogue[ $slot ] );
+				$recommended = $recommender->among( $kit, $slot, $picks, $engine->options( $kit, $slot, $picks, $catalogue[ $slot ] ) );
 				if ( null === $recommended ) {
 					continue;
 				}
@@ -201,7 +244,6 @@ final class InvariantTest extends TestCase {
 			}
 			$decks = array_values( array_filter( $engine->options( $kit, SlotKey::DECK, Picks::none(), $catalogue[ SlotKey::DECK ] )->offered, static fn( Option $option ): bool => $option->part->inStock ) );
 			$list  = $planner->plan( $kit, $before, SlotKey::DECK, Catalogue::pick( $random, $decks )->part, $catalogue );
-			self::assertSame( $before, $list->before, 'seed ' . $seed );
 			$changed += $list->isClean() ? 0 : 1;
 			foreach ( $list->changes as $change ) {
 				self::assertNotSame( array(), $change->findings, 'seed ' . $seed );
@@ -215,5 +257,56 @@ final class InvariantTest extends TestCase {
 		}
 		self::assertGreaterThan( intdiv( self::RUNS, 10 ), $changed, 'a different deck often breaks a later pick' );
 		self::assertGreaterThan( 0, $swapped );
+	}
+
+	public function test_a_pick_a_reopened_build_calls_sold_out_is_one_the_validator_refuses_and_no_other(): void {
+		$kit       = Shop::kit();
+		$engine    = FitEngine::standard();
+		$validator = new BuildValidator( $engine );
+		$saved     = array(
+			SlotKey::DECK     => 103,
+			SlotKey::TRUCKS   => 149,
+			SlotKey::WHEELS   => 302,
+			SlotKey::BEARINGS => 501,
+			SlotKey::HARDWARE => 601,
+			SlotKey::GRIP     => 701,
+		);
+		// One pair of trucks and seven packs of eight bearings: a build takes one of each (R7). Bearings sold singly,
+		// seven left: a build takes eight.
+		$shops = array(
+			'one pair of trucks, seven packs of bearings' => array(
+				SlotKey::TRUCKS   => array( 149, Shop::priced( Builds::truck( '149' ), 5400, true, 1 ) ),
+				SlotKey::BEARINGS => array( 501, Shop::priced( Builds::bearings( '8', 501 ), 1500, true, 7 ) ),
+			),
+			'seven single bearings'                       => array(
+				SlotKey::BEARINGS => array( 501, Shop::priced( Parts::of( array( 'bearing_bore' => '8', 'set_size' => 1 ), 501 ), 200, true, 7 ) ),
+			),
+		);
+		foreach ( $shops as $shop => $held ) {
+			$parts = Shop::parts();
+			foreach ( $held as $slot => [ $id, $part ] ) {
+				$parts[ $slot ] = array_map( static fn( Part $was ): Part => $id === $was->id ? $part : $was, $parts[ $slot ] );
+			}
+			$check   = SavedCheck::of( $kit, $engine, $saved, $parts, array() );
+			$sold    = array();
+			$refused = array();
+			foreach ( $check->changes as $change ) {
+				if ( SavedReason::SoldOut === $change->reason ) {
+					$sold[] = $change->slot;
+				}
+			}
+			$picks = Picks::none();
+			foreach ( $saved as $slot => $id ) {
+				foreach ( $parts[ $slot ] as $part ) {
+					$picks = $id === $part->id ? $picks->with( $slot, $part ) : $picks;
+				}
+			}
+			foreach ( $validator->validate( $kit, $picks, Catalogue::ids( $parts ) )->problems as $problem ) {
+				if ( in_array( $problem->code, array( Problem::PartSoldOut, Problem::PartShort ), true ) ) {
+					$refused[] = $problem->slot;
+				}
+			}
+			self::assertSame( $refused, $sold, $shop );
+		}
 	}
 }

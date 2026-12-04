@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
@@ -18,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\GuidedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
@@ -39,7 +41,10 @@ final class GuidedBuildsTest extends TestCase {
 
 	private InMemoryPartCards $cards;
 
+	private FakeMoney $money;
+
 	protected function setUp(): void {
+		$this->money = new FakeMoney();
 		$this->kits  = new InMemoryKits();
 		$this->cards = new InMemoryPartCards();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
@@ -51,7 +56,7 @@ final class GuidedBuildsTest extends TestCase {
 	 * @param array<string, int> $picks The picks.
 	 */
 	private function state( array $picks = array(), string $step = SlotKey::DECK ): State {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -63,7 +68,7 @@ final class GuidedBuildsTest extends TestCase {
 	 * @return array{budget: int|null, over: bool, builds: list<array<string, mixed>>}
 	 */
 	private function builds( ?Measure $width = null, ?int $budget = null, ?PartCards $cards = null ): array {
-		return ( new GuidedBuilds( $this->kits, $cards ?? $this->cards, new FakeMoney() ) )->of( $this->state(), $width, null, $budget );
+		return ( new GuidedBuilds( null, $cards ?? $this->cards, $this->money ) )->of( $this->state(), $width, null, $budget );
 	}
 
 	/**
@@ -127,7 +132,7 @@ final class GuidedBuildsTest extends TestCase {
 		self::assertSame( array( 3, 3, 3 ), array( $within['fit'], $at['fit'], $over['fit'] ), 'F40 (#163): every build that fits, whatever the budget keeps' );
 		self::assertSame( array( array( 'budget', self::complete( 101, 139, 301 ), '$167.00', 16700, '$17.00' ) ), self::made( $over ) );
 
-		$this->kits->decimals = 0;
+		$this->money->decimals = 0;
 		self::assertSame( 200, $this->builds( null, 200 )['budget'], 'a currency with no decimals' );
 	}
 
@@ -210,6 +215,13 @@ final class GuidedBuildsTest extends TestCase {
 	}
 
 	// #134: each slot's parts the builds are made from are those the state read, offered and hidden alike.
+	public function test_a_width_guides_row_comes_to_any_deck_the_kit_offers_not_only_its_first(): void {
+		$width = fn( string $from, string $to ): ?string => GuidedBuilds::width( $this->state(), new Span( Parts::inches( $from ), Parts::inches( $to ) ) )?->decimal();
+		self::assertSame( '8.0000', $width( '7.9', '8.1' ) );
+		self::assertSame( '8.5000', $width( '8.4', '8.6' ), 'the last deck offered' );
+		self::assertNull( $width( '9', '10' ), 'no deck in the row' );
+	}
+
 	public function test_the_builds_are_made_from_each_slots_parts_offered_and_hidden(): void {
 		$ids   = static fn( array $parts ): array => array_map( static fn( Part $part ): int => $part->id, $parts );
 		$start = GuidedBuilds::candidates( $this->state() );

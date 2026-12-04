@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Canvas;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
@@ -19,6 +20,8 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\PictureBytes;
+use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 
@@ -77,6 +80,7 @@ final class ComposedPictures {
 
 	/**
 	 * What the pictures' test finds: pictures can be made, the host has no library, or the folder cannot be written.
+	 * From 1.7.0, `PictureHealth::FAILED`: the last picture could not be drawn (S12-2, D-1351).
 	 *
 	 * @since 0.7.0
 	 */
@@ -156,6 +160,15 @@ final class ComposedPictures {
 	private ?ComposedLayers $layers = null;
 
 	/**
+	 * Where the last picture that failed is kept, since 1.7.0, given by the container through `withLayers()`. Null
+	 * only while a 1.6.0 container builds the service: then no failure is kept and Site Health says none, as 1.6.0
+	 * (D-1352).
+	 *
+	 * @var PictureFailure|null
+	 */
+	private ?PictureFailure $failure = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.7.0
@@ -185,11 +198,13 @@ final class ComposedPictures {
 	 *
 	 * @since 1.1.0
 	 *
-	 * @param ComposedLayers $layers How each part is drawn in each use's picture.
+	 * @param ComposedLayers      $layers  How each part is drawn in each use's picture.
+	 * @param PictureFailure|null $failure @since 1.7.0. Where the last picture that failed is kept (D-1352).
 	 */
-	public function withLayers( ComposedLayers $layers ): self {
-		$pictures         = clone $this;
-		$pictures->layers = $layers;
+	public function withLayers( ComposedLayers $layers, ?PictureFailure $failure = null ): self {
+		$pictures          = clone $this;
+		$pictures->layers  = $layers;
+		$pictures->failure = $failure;
 		return $pictures;
 	}
 
@@ -259,17 +274,20 @@ final class ComposedPictures {
 	 */
 	public function compose( int $kit, array $picks ): int {
 		$compositions = $this->compositions( $kit, $picks );
-		if ( array() !== $compositions ) {
-			// The folder's cap holds before each job draws, not only once a day (the audit of milestone 7).
+		if ( array() !== $compositions && $this->full() ) {
+			// The folder's cap holds before each job draws, not only once a day (the audit of milestone 7, D-205); the
+			// folder is listed only when its count says it is at the cap, or no prune has counted it (S12-11, D-1777).
 			$this->prune();
 		}
 		$there = 0;
+		$last  = '';
 		foreach ( $compositions as $composition ) {
 			$failed = $this->files->draw( $composition );
 			if ( null === $failed ) {
 				++$there;
 				continue;
 			}
+			$last = $failed;
 			$this->logger->hourly(
 				'picture_failed_' . $kit,
 				Logger::WARNING,
@@ -279,6 +297,10 @@ final class ComposedPictures {
 					'reason' => $failed,
 				) 
 			);
+		}
+		// Site Health reports the last failure until a job draws every picture it has (S12-2).
+		if ( '' !== $last || $there > 0 ) {
+			$this->failure?->failed( $last );
 		}
 		if ( $there > 0 ) {
 			// The pruning starts with the first picture, and runs daily from then; deactivation unschedules it.
@@ -295,6 +317,9 @@ final class ComposedPictures {
 	 * cart, which asks for each of its builds on every view, pays for the parts it already reads and a file's check.
 	 *
 	 * @since 0.7.0
+	 * @since 1.7.0 This release's pages ask `wanted()` (C-104).
+	 * @api 1.6.0's classes call it (`tests/Fixtures/previous-release/members.json`), and a request that began on 1.6.0
+	 *      still runs them (D-208, D-1445).
 	 *
 	 * @param int                $kit     The kit product's ID.
 	 * @param array<string, int> $picks   The part's ID for each slot filled.
@@ -346,19 +371,18 @@ final class ComposedPictures {
 
 	/**
 	 * A preset's tile picture: the cart's square, once made; until then null, and it is asked for as a page asks
-	 * (D-252).
+	 * (D-252): once a request, and not on a host that can draw nothing (D-212, S2-3). Kept for a 1.6.0 container
+	 * (D-208); this release's tiles call wanted() (C-104).
 	 *
 	 * @since 1.0.0
+	 * @since 1.7.0 Asked for through wanted().
+	 * @api
 	 *
 	 * @param int                $kit   The kit product's ID.
 	 * @param array<string, int> $picks The preset's picks.
 	 */
 	public function tile( int $kit, array $picks ): ?string {
-		$url = $this->url( $kit, $picks, self::CART );
-		if ( null === $url ) {
-			$this->ask( $kit, $picks, self::FROM_PAGE );
-		}
-		return $url;
+		return $this->wanted( $kit, $picks, self::CART );
 	}
 
 	/**
@@ -403,13 +427,9 @@ final class ComposedPictures {
 		if ( null === $found || array() === $picks || ! isset( self::CANVASES[ $purpose ] ) ) {
 			return null;
 		}
-		$asked = array();
-		foreach ( $picks as $slot => $part ) {
-			$filled = $found->slots->get( $slot );
-			if ( null === $filled ) {
-				return null;
-			}
-			$asked[ $slot ] = array( $filled, $part );
+		$asked = SlotPicks::asked( $found->slots, $picks );
+		if ( count( $asked ) !== count( $picks ) ) {
+			return null;
 		}
 		$read  = $this->kits->picked( $asked );
 		$parts = array();
@@ -435,26 +455,32 @@ final class ComposedPictures {
 	}
 
 	/**
-	 * Whether this host can make pictures, for Site Health.
+	 * Whether the folder is at its cap, by the count its files keep, or no prune has counted it yet; files that keep no
+	 * count, as 1.6.0's, are listed before every job, as they were (D-1777).
+	 */
+	private function full(): bool {
+		$counted = $this->counted();
+		$bytes   = null === $counted ? null : $counted->bytes();
+		return null === $bytes || $bytes >= self::MOST_BYTES;
+	}
+
+	/**
+	 * The pictures' files as what counts the folder's bytes, where they do.
+	 */
+	private function counted(): ?PictureBytes {
+		return $this->files instanceof PictureBytes ? $this->files : null;
+	}
+
+	/**
+	 * Whether this host can make pictures, for Site Health: `PictureHealth`'s verdict on these files (C-103).
 	 *
 	 * @since 0.7.0
+	 * @since 1.7.0 The verdict is `PictureHealth::of()`.
 	 *
 	 * @return array{status: string, code: string}
 	 */
 	public function health(): array {
-		$code = self::HEALTH_FINE;
-		foreach ( self::CANVASES as [ , , $type ] ) {
-			if ( null === $this->files->library( $type ) ) {
-				$code = self::HEALTH_NO_LIBRARY;
-			}
-		}
-		if ( self::HEALTH_FINE === $code && ! $this->files->writable() ) {
-			$code = self::HEALTH_UNWRITABLE;
-		}
-		return array(
-			'status' => self::HEALTH_FINE === $code ? Health::GOOD : Health::RECOMMENDED,
-			'code'   => $code,
-		);
+		return PictureHealth::of( $this->files, $this->failure );
 	}
 
 	/**

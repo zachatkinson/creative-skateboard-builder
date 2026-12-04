@@ -9,12 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
+use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 
 /**
  * Parts with their own layer image, the variations among them, and the Media Library's images by file name.
  */
-final class InMemoryPartLayers implements PartLayers {
+final class InMemoryPartLayers implements PartLayers, NamedLayers {
 
 	/**
 	 * Each part's own layer image, 0 for none.
@@ -69,6 +70,22 @@ final class InMemoryPartLayers implements PartLayers {
 		$found = array_keys( $this->files, $file, true );
 		sort( $found );
 		return $found;
+	}
+
+	/**
+	 * Each look-up of names together, as it was asked.
+	 *
+	 * @var list<list<string>>
+	 */
+	public array $lookedUp = array();
+
+	public function allNamed( string ...$files ): array {
+		$this->lookedUp[] = $files;
+		$named            = array();
+		foreach ( $files as $file ) {
+			$named[ $file ] = $this->named( $file );
+		}
+		return $named;
 	}
 
 	public function fileName( int $attachment ): string {

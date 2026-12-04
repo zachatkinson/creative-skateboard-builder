@@ -17,8 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A field's id, the input name its value is posted under, its label, its DataForm type and control, its help, its
- * choices and the limits the server holds it to (M15's principle 2, docs/ADMIN-KIT.md). The strings arrive translated:
- * the kit has no words of its own. Each method returns a new field, so a description shared between screens is never
+ * choices and the limits the server holds it to (M15's principle 2, docs/ADMIN-KIT.md); a list's are its `Rows`. The
+ * strings arrive translated: the kit has no words of its own. Each method returns a new field, so a description shared between screens is never
  * changed by one of them. A description that would draw a broken form is refused where it is written.
  *
  * The limits are hints for the script; the server's own check decides, and its answer comes back through Errors.
@@ -44,14 +44,11 @@ final class Field {
 	public const HELP_LIMIT = 140;
 
 	/**
-	 * The most rows a list may hold: the most of any of M15's lists, a maker's chart's 100 sizes (D-640).
+	 * The most rows a list holds.
+	 *
+	 * @api Kept for a request that began on 1.6.0 (D-208, D-1614); `Rows::LIMIT` is its home. It goes in 1.8.0.
 	 */
-	public const ROWS_LIMIT = 100;
-
-	/**
-	 * A list's type: rows of columns, drawn as a table with a modal (docs/ADMIN-KIT.md), not one of DataForm's.
-	 */
-	private const ROWS = 'rows';
+	public const ROWS_LIMIT = Rows::LIMIT;
 
 	/**
 	 * What the field says of itself beyond its id, name, label and type, keyed as the script reads it.
@@ -75,11 +72,11 @@ final class Field {
 	private ?string $control = null;
 
 	/**
-	 * A list's column ids, in order; none for any other field.
+	 * A list's columns and rows; null for any other field.
 	 *
-	 * @var list<string>
+	 * @var Rows|null
 	 */
-	private array $columns = array();
+	private ?Rows $rows = null;
 
 	/**
 	 * A field.
@@ -109,15 +106,7 @@ final class Field {
 	 * @throws InvalidArgumentException A description that cannot be drawn.
 	 */
 	public static function of( string $id, string $name, string $label, string $type ): self {
-		if ( 1 !== preg_match( '/^[a-z][a-z0-9_]*$/', $id ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'A field id is a slug; "%s" is not.', $id ) ) );
-		}
-		if ( '' === $name ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs an input name.', $id ) ) );
-		}
-		if ( '' === trim( $label ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs a label.', $id ) ) );
-		}
+		self::named( $id, $name, $label );
 		if ( ! in_array( $type, self::TYPES, true ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" has the type "%s", which DataForm has not.', $id, $type ) ) );
 		}
@@ -141,7 +130,8 @@ final class Field {
 		if ( '' === $control ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs the id of what the server drew.', $id ) ) );
 		}
-		$made          = new self( self::of( $id, $control, $label, 'text' )->id, '', $label, 'text' );
+		self::named( $id, $control, $label );
+		$made          = new self( $id, '', $label, 'text' );
 		$made->control = $control;
 		return $made->with( 'control', 'drawn' )->with( 'drawn', $control );
 	}
@@ -159,415 +149,32 @@ final class Field {
 	 * @throws InvalidArgumentException A description that cannot be drawn.
 	 */
 	public static function says( string $id, string $label, string $words ): self {
-		$made        = new self( self::of( $id, $id, $label, 'text' )->id, '', $label, 'text' );
+		self::named( $id, $id, $label );
+		$made        = new self( $id, '', $label, 'text' );
 		$made->value = $words;
 		return $made->with( 'readOnly', true );
 	}
 
 	/**
-	 * A list of rows, each a value for each column: a table the shop owner adds to, edits in a modal, removes from with
-	 * an Undo, and, once ordered(), reorders. Each row posts as the list's name with its place and the column's name
-	 * after it: `cbuild[guide][0][size]`.
+	 * A list of rows as a field of its form (docs/ADMIN-KIT.md): this release's screens make one with `RowsField::of()`.
 	 *
+	 * @api Kept with 1.6.0's parameters for a request that began on 1.6.0, whose screens call it (D-208, D-1614). It goes
+	 *      in 1.8.0.
 	 * @since 1.5.0
 	 *
 	 * @param string      $id      Its id, as of() takes it.
 	 * @param string      $name    The input name its rows are posted under.
 	 * @param string      $label   Its label, translated.
-	 * @param list<Field> $columns Its columns: fields whose names are what follows a row's place, such as `[size]`.
-	 * @param int         $max     The most rows it holds, from 1 to ROWS_LIMIT.
+	 * @param list<Field> $columns Its columns, each posted inside its row: a name that starts with "[".
+	 * @param int         $max     The most rows it holds, ROWS_LIMIT at most.
 	 *
 	 * @throws InvalidArgumentException A list that cannot be drawn.
 	 */
 	public static function rows( string $id, string $name, string $label, array $columns, int $max ): self {
-		$list = self::of( $id, $name, $label, 'text' );
-		if ( array() === $columns ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" needs a column.', $id ) ) );
-		}
-		if ( $max < 1 || $max > self::ROWS_LIMIT ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" holds at least one row and at most %d rows.', $id, self::ROWS_LIMIT ) ) );
-		}
-		$described = array();
-		$ids       = array_map( static fn( Field $column ): string => $column->id, $columns );
-		foreach ( $columns as $column ) {
-			if ( isset( $described[ $column->id ] ) ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" has the column "%s" twice.', $id, $column->id ) ) );
-			}
-			if ( self::ROWS === $column->type ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" has a list inside a list.', $id ) ) );
-			}
-			if ( ! str_starts_with( $column->name, '[' ) ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" is posted inside its row: its name starts with "[".', $column->id, $id ) ) );
-			}
-			// A column may be shown by another of its row, in the modal: the table shows what the row holds (D-608).
-			$by = $column->condition();
-			if ( null !== $by && ( $by === $column->id || ! in_array( $by, $ids, true ) ) ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" is shown by "%s", which is no other column of its row.', $column->id, $id, $by ) ) );
-			}
-			$described[ $column->id ] = $column->toArray();
-		}
-		$made          = new self( $id, $name, $label, self::ROWS );
-		$made->extra   = $list->extra;
-		$made->columns = array_keys( $described );
-		return $made->with( 'columns', array_values( $described ) )
-			->with( 'rows', array() )
-			->with( 'max', $max )
-			->with( 'ordered', false );
-	}
-
-	/**
-	 * The list with its rows, as the server holds them.
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param list<array<string, string>> $rows Each row's values, by column id.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list, or a row with a column the list has not.
-	 */
-	public function listed( array $rows ): self {
-		$this->listOnly( 'rows' );
-		$listed = array();
-		foreach ( $rows as $row ) {
-			foreach ( array_keys( $row ) as $key ) {
-				if ( ! in_array( $key, $this->columns, true ) ) {
-					throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" has no column "%s".', $this->id, $key ) ) );
-				}
-			}
-			$full = array();
-			foreach ( $this->columns as $column ) {
-				$full[ $column ] = $row[ $column ] ?? '';
-			}
-			$listed[] = $full;
-		}
-		return $this->with( 'rows', $listed );
-	}
-
-	/**
-	 * The list's words, translated.
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param string $add   Its Add button, such as "Add a mapping".
-	 * @param string $edit  Its modal's title for a row, such as "Edit the mapping".
-	 * @param string $none  What it says with no rows: what a row is for, and the first step.
-	 * @param string $full  What it says once it holds its most rows, such as "The mapping holds 50 lines at most.".
-	 *
-	 * @throws InvalidArgumentException A field that is not a list.
-	 */
-	public function words( string $add, string $edit, string $none, string $full ): self {
-		$this->listOnly( 'words' );
-		return $this->with(
-			'words',
-			array(
-				'add'   => $add,
-				'edit'  => $edit,
-				'empty' => $none,
-				'full'  => $full,
-			)
-		);
-	}
-
-	/**
-	 * The list in an order that matters: each row moves up and down, and a screen reader hears where it went, as the
-	 * Build tab's Slots say it (#203).
-	 *
-	 * @since 1.5.0
-	 * @since 1.6.0 What a move says.
-	 *
-	 * @param string $moved Where a moved row now is, translated: `%1$s` the words its first column shows, `%2$d` its
-	 *                      place from 1, `%3$d` how many rows there are. "%1$s is now layer %2$d of %3$d.".
-	 *
-	 * @throws InvalidArgumentException A field that is not a list.
-	 */
-	public function ordered( string $moved ): self {
-		$this->listOnly( 'an order' );
-		return $this->with( 'ordered', true )->with( 'moved', $moved );
-	}
-
-	/**
-	 * The list's rows kept apart: the modal refuses a row whose values in these columns are another row's (D-608).
-	 * The server still refuses a duplicate it is sent.
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param list<string> $columns The columns' ids: one at least.
-	 * @param string       $message What the modal says, translated.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list, or a column it has not.
-	 */
-	public function distinct( array $columns, string $message ): self {
-		$this->listOnly( 'rows kept apart' );
-		if ( array() === $columns ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" keeps its rows apart by one column at least.', $this->id ) ) );
-		}
-		foreach ( $columns as $column ) {
-			if ( ! in_array( $column, $this->columns, true ) ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" has no column "%s".', $this->id, $column ) ) );
-			}
-		}
-		return $this->with(
-			'distinct',
-			array(
-				'columns' => array_values( $columns ),
-				'message' => $message,
-			)
-		);
-	}
-
-	/**
-	 * The list as a fixed set of rows, in an order that matters: none is added, edited or removed, and each moves up
-	 * and down (D-608).
-	 *
-	 * @since 1.5.0
-	 * @since 1.6.0 What a move says.
-	 *
-	 * @param string $moved Where a moved row now is, as ordered() takes it.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list.
-	 */
-	public function fixed( string $moved ): self {
-		$this->listOnly( 'a fixed set' );
-		return $this->ordered( $moved )->with( 'fixed', true );
-	}
-
-	/**
-	 * Columns a row carries and posts as it was given them, shown neither in the table nor the modal: values the screen
-	 * keeps and does not edit, such as a figure a chart holds that none of its columns shows (D-640).
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param list<string> $columns The columns' ids.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list, a column it has not, or one its range shows.
-	 */
-	public function carries( array $columns ): self {
-		$this->listOnly( 'columns carried' );
-		$range = $this->extra['range'] ?? null;
-		$ends  = is_array( $range ) ? array( $range['from'] ?? '', $range['to'] ?? '' ) : array();
-		foreach ( $columns as $column ) {
-			$this->hasColumn( $column );
-			if ( in_array( $column, $ends, true ) ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The column "%s" of the list "%s" is shown in its range, so it is not carried.', $column, $this->id ) ) );
-			}
-		}
-		return $this->with( 'carried', array_values( $columns ) );
-	}
-
-	/**
-	 * What the list's table shows at a phone's width, 782 pixels and under, so no column is cut or needs a sideways
-	 * scroll (the M15 walkthrough's #3, D-792): a column as DataViews' title and the columns beside it. A row's Edit
-	 * shows the rest.
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param string       $title   The title column's id, or the range's.
-	 * @param list<string> $columns The columns beside it.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list, a column its table does not show, or one named twice.
-	 */
-	public function narrow( string $title, array $columns = array() ): self {
-		$this->listOnly( 'phone columns' );
-		$named = array( $title, ...$columns );
-		$this->shows( $named );
-		if ( count( $named ) !== count( array_unique( $named ) ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" names a column twice for a phone.', $this->id ) ) );
-		}
-		return $this->with(
-			'narrow',
-			array(
-				'title'   => $title,
-				'columns' => array_values( $columns ),
-			)
-		);
-	}
-
-	/**
-	 * The list's table with a column as its title at every width, as core's tables have one (D-1000): DataViews'
-	 * primary column, its words bold, taking the width the other columns leave.
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param string $title The title column's id, or the range's.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list, or a column its table does not show.
-	 */
-	public function titled( string $title ): self {
-		$this->listOnly( 'title' );
-		$this->shows( array( $title ) );
-		return $this->with( 'titled', $title );
-	}
-
-	/**
-	 * The list's table with short headings, as core's are, so none wraps: each column's heading in a few words, such as
-	 * "Axle (in)", while its label stays its name for a screen reader and in the modal (D-1000).
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param array<string, string> $headings Each heading, translated, by the column's id or the range's.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list, a column its table does not show, or no words.
-	 */
-	public function headed( array $headings ): self {
-		$this->listOnly( 'headings' );
-		$this->shows( array_keys( $headings ) );
-		foreach ( $headings as $column => $words ) {
-			if ( '' === trim( $words ) ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" gives its column "%s" a heading of no words.', $this->id, $column ) ) );
-			}
-		}
-		return $this->with( 'headed', $headings );
-	}
-
-	/**
-	 * The list's table with columns of figures typed as words, such as an axle's 8.25 or a deck range's "7.75 to 8.5",
-	 * drawn at their cells' end, as DataViews draws a column of numbers (D-1000).
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param list<string> $columns The columns' ids, or the range's.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list, or a column its table does not show.
-	 */
-	public function figures( array $columns ): self {
-		$this->listOnly( 'figures' );
-		$this->shows( $columns );
-		return $this->with( 'figures', array_values( $columns ) );
-	}
-
-	/**
-	 * The list's table with columns whose web addresses are drawn as links named by their site, such as
-	 * "independenttrucks.com", each with its whole address as its title; the row's Edit shows the address as typed
-	 * (D-1000). The words around an address are drawn as they are, and the column wraps between 10 and 16 rem, so a
-	 * source of several addresses keeps the title's room.
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param list<string> $columns The columns' ids.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list, or a column its table does not show.
-	 */
-	public function linking( array $columns ): self {
-		$this->listOnly( 'links' );
-		$this->shows( $columns );
-		return $this->with( 'linking', array_values( $columns ) );
-	}
-
-	/**
-	 * The list's table drawn compact, DataViews' density with the least room around each row, for a table of many short
-	 * figures such as a maker's chart (D-1000).
-	 *
-	 * @since 1.5.0
-	 *
-	 * @throws InvalidArgumentException A field that is not a list.
-	 */
-	public function compact(): self {
-		$this->listOnly( 'density' );
-		return $this->with( 'compact', true );
-	}
-
-	/**
-	 * Refuses a column the list's table does not show: it shows each column but those carried and a range's two ends,
-	 * and shows the range in their place.
-	 *
-	 * @param list<string> $named The columns' ids.
-	 *
-	 * @throws InvalidArgumentException A column its table does not show.
-	 */
-	private function shows( array $named ): void {
-		$range  = $this->extra['range'] ?? null;
-		$hidden = array_merge(
-			(array) ( $this->extra['carried'] ?? array() ),
-			is_array( $range ) ? array( $range['from'] ?? '', $range['to'] ?? '' ) : array()
-		);
-		$shown  = array_filter( $this->columns, static fn( string $column ): bool => ! in_array( $column, $hidden, true ) );
-		if ( is_array( $range ) ) {
-			$shown[] = $range['id'] ?? '';
-		}
-		foreach ( $named as $column ) {
-			if ( ! in_array( $column, $shown, true ) ) {
-				throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" shows no column "%s" in its table.', $this->id, $column ) ) );
-			}
-		}
-	}
-
-	/**
-	 * Two columns shown as one range: one column of the table, saying both ends in the words given, and one field of
-	 * the modal with the two side by side. The modal refuses a row whose first is over its second where both are plain
-	 * numbers or fractions, and says the message on the first (D-640). The server still refuses what it is sent.
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param string                $id        The range's id, as of() takes it: no column's.
-	 * @param string                $label     Its label, translated.
-	 * @param string                $from      The first column's id.
-	 * @param string                $to        The second column's id.
-	 * @param string                $message   What the modal says when the first is over the second, translated.
-	 * @param array<string, string> $words     The table's words, translated: `both` with %1$s and %2$s, `from` and `to`
-	 *                                         with %s, for the first or the second alone.
-	 * @param string                $separator The decimal separator the columns are typed with.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list, or a range that cannot be drawn.
-	 */
-	public function range( string $id, string $label, string $from, string $to, string $message, array $words, string $separator = '.' ): self {
-		$this->listOnly( 'range' );
-		self::of( $id, $id, $label, 'text' );
-		if ( in_array( $id, $this->columns, true ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" has the id of a column.', $id, $this->id ) ) );
-		}
-		$this->hasColumn( $from );
-		$this->hasColumn( $to );
-		if ( $from === $to ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" goes from one column to another.', $id, $this->id ) ) );
-		}
-		$carried = $this->extra['carried'] ?? array();
-		if ( is_array( $carried ) && ( in_array( $from, $carried, true ) || in_array( $to, $carried, true ) ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" shows a column that is carried.', $id, $this->id ) ) );
-		}
-		if ( ! isset( $words['both'], $words['from'], $words['to'] ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The range "%s" of the list "%s" needs its words for both, from and to.', $id, $this->id ) ) );
-		}
-		return $this->with(
-			'range',
-			array(
-				'id'        => $id,
-				'label'     => $label,
-				'from'      => $from,
-				'to'        => $to,
-				'message'   => $message,
-				'words'     => array(
-					'both' => $words['both'],
-					'from' => $words['from'],
-					'to'   => $words['to'],
-				),
-				'separator' => $separator,
-			)
-		);
-	}
-
-	/**
-	 * Refuses a column a list has not.
-	 *
-	 * @param string $column The column's id.
-	 *
-	 * @throws InvalidArgumentException A column the list has not.
-	 */
-	private function hasColumn( string $column ): void {
-		if ( ! in_array( $column, $this->columns, true ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The list "%s" has no column "%s".', $this->id, $column ) ) );
-		}
-	}
-
-	/**
-	 * Refuses a list's method on a field that is not one.
-	 *
-	 * @param string $what What was asked of it.
-	 *
-	 * @throws InvalidArgumentException A field that is not a list.
-	 */
-	private function listOnly( string $what ): void {
-		if ( self::ROWS !== $this->type ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" is not a list, so it takes no %s.', $this->id, $what ) ) );
-		}
+		self::named( $id, $name, $label );
+		$made       = new self( $id, $name, $label, RowsType::NAME );
+		$made->rows = Rows::of( $id, $columns, $max );
+		return $made;
 	}
 
 	/**
@@ -740,6 +347,172 @@ final class Field {
 	}
 
 	/**
+	 * The list with its rows, each keyed by its columns' ids.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<array<string, string>> $rows The rows.
+	 */
+	public function listed( array $rows ): self {
+		$list = $this->listOnly( 'rows' );
+		return $this->relisted( $list->listed( $rows ) );
+	}
+
+	/**
+	 * The list with the words its buttons and its empty table say.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string $add  Add's words.
+	 * @param string $edit Edit's words.
+	 * @param string $none What an empty table says.
+	 * @param string $full What a full list says.
+	 */
+	public function words( string $add, string $edit, string $none, string $full ): self {
+		$list = $this->listOnly( 'words' );
+		return $this->relisted( $list->editedBy( $list->edits()->words( $add, $edit, $none, $full ) ) );
+	}
+
+	/**
+	 * The list in an order the shop owner sets, with what is said when a row moves.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string $moved What is said when a row moves.
+	 */
+	public function ordered( string $moved ): self {
+		$list = $this->listOnly( 'an order' );
+		return $this->relisted( $list->editedBy( $list->edits()->ordered( $moved ) ) );
+	}
+
+	/**
+	 * The list with no two rows alike in its columns, and what is said of one that is.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<string> $columns The columns.
+	 * @param string       $message What is said of a row like another.
+	 */
+	public function distinct( array $columns, string $message ): self {
+		$list = $this->listOnly( 'rows kept apart' );
+		return $this->relisted( $list->editedBy( $list->edits()->distinct( $columns, $message ) ) );
+	}
+
+	/**
+	 * The list's rows fixed, in an order the shop owner sets.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string $moved What is said when a row moves.
+	 */
+	public function fixed( string $moved ): self {
+		$list = $this->listOnly( 'a fixed set' );
+		return $this->relisted( $list->editedBy( $list->edits()->fixed( $moved ) ) );
+	}
+
+	/**
+	 * The list with columns each row carries that its table does not show.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<string> $columns The columns.
+	 */
+	public function carries( array $columns ): self {
+		$list = $this->listOnly( 'columns carried' );
+		return $this->relisted( $list->carries( $columns ) );
+	}
+
+	/**
+	 * The list's table with a range: two columns shown as one.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string                $id        The range's id.
+	 * @param string                $label     Its label, translated.
+	 * @param string                $from      The column it starts from.
+	 * @param string                $to        The column it ends at.
+	 * @param string                $message   What is said of a range that ends before it starts.
+	 * @param array<string, string> $words     Its words for both, from and to.
+	 * @param string                $separator The decimal separator.
+	 *
+	 * @throws InvalidArgumentException A field that is no list, or a range it does not fit.
+	 */
+	public function range( string $id, string $label, string $from, string $to, string $message, array $words, string $separator = '.' ): self {
+		return $this->relisted( $this->listOnly( 'range' )->range( $id, $label, $from, $to, $message, $words, $separator ) );
+	}
+
+	/**
+	 * The list's table on a phone: its title column, and the columns under it.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string       $title   The title column.
+	 * @param list<string> $columns The columns under it.
+	 */
+	public function narrow( string $title, array $columns = array() ): self {
+		$list = $this->listOnly( 'phone columns' );
+		return $this->relisted( $list->drawnBy( $list->table()->narrow( $title, $columns ) ) );
+	}
+
+	/**
+	 * The list's table with the column each row is named by.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param string $title The column.
+	 */
+	public function titled( string $title ): self {
+		$list = $this->listOnly( 'title' );
+		return $this->relisted( $list->drawnBy( $list->table()->titled( $title ) ) );
+	}
+
+	/**
+	 * The list's table with its columns' headings.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param array<string, string> $headings Each column's heading.
+	 */
+	public function headed( array $headings ): self {
+		$list = $this->listOnly( 'headings' );
+		return $this->relisted( $list->drawnBy( $list->table()->headed( $headings ) ) );
+	}
+
+	/**
+	 * The list's table with columns of figures.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<string> $columns The columns.
+	 */
+	public function figures( array $columns ): self {
+		$list = $this->listOnly( 'figures' );
+		return $this->relisted( $list->drawnBy( $list->table()->figures( $columns ) ) );
+	}
+
+	/**
+	 * The list's table with columns that link.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 *
+	 * @param list<string> $columns The columns.
+	 */
+	public function linking( array $columns ): self {
+		$list = $this->listOnly( 'links' );
+		return $this->relisted( $list->drawnBy( $list->table()->linking( $columns ) ) );
+	}
+
+	/**
+	 * The list's table drawn compact.
+	 *
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 */
+	public function compact(): self {
+		$list = $this->listOnly( 'density' );
+		return $this->relisted( $list->drawnBy( $list->table()->compact() ) );
+	}
+
+	/**
 	 * The field as the script reads it.
 	 *
 	 * @since 1.5.0
@@ -753,7 +526,28 @@ final class Field {
 			'label' => $this->label,
 			'type'  => $this->type,
 			'value' => $this->value,
-		) + $this->extra;
+		) + ( $this->rows?->toArray() ?? array() ) + $this->extra;
+	}
+
+	/**
+	 * Refuses a field whose id is no slug, or that has no input name or no label.
+	 *
+	 * @param string $id    Its id.
+	 * @param string $name  Its input name.
+	 * @param string $label Its label.
+	 *
+	 * @throws InvalidArgumentException A description that cannot be drawn.
+	 */
+	private static function named( string $id, string $name, string $label ): void {
+		if ( ! FieldId::is( $id ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'A field id is a slug; "%s" is not.', $id ) ) );
+		}
+		if ( '' === $name ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs an input name.', $id ) ) );
+		}
+		if ( '' === trim( $label ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" needs a label.', $id ) ) );
+		}
 	}
 
 	/**
@@ -765,6 +559,31 @@ final class Field {
 	private function with( string $key, mixed $value ): self {
 		$copy                = clone $this;
 		$copy->extra[ $key ] = $value;
+		return $copy;
+	}
+
+	/**
+	 * The list's rows, refused for any other field.
+	 *
+	 * @param string $what What was asked of it.
+	 *
+	 * @throws InvalidArgumentException A field that is no list.
+	 */
+	private function listOnly( string $what ): Rows {
+		if ( null === $this->rows ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" is not a list, so it takes no %s.', $this->id, $what ) ) );
+		}
+		return $this->rows;
+	}
+
+	/**
+	 * A copy with its list's rows changed.
+	 *
+	 * @param Rows $rows The rows.
+	 */
+	private function relisted( Rows $rows ): self {
+		$copy       = clone $this;
+		$copy->rows = $rows;
 		return $copy;
 	}
 }

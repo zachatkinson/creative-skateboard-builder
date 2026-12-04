@@ -83,8 +83,7 @@ final class ChangePlannerTest extends TestCase {
 		$before = Builds::complete( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
 		$wider  = Builds::deck( '8.5', 101 );
 		$list   = self::plan( $before, SlotKey::DECK, $wider, array( SlotKey::TRUCKS => array( Builds::truck( '149' ) ) ) );
-		self::assertSame( $before, $list->before, 'Undo is the build as it was' );
-		self::assertSame( 100, $before->part( SlotKey::DECK )?->id, 'which nothing has touched' );
+		self::assertSame( 100, $before->part( SlotKey::DECK )?->id, 'the build as it was, which nothing has touched' );
 		self::assertSame( 144, $before->part( SlotKey::TRUCKS )?->id );
 		self::assertSame( 101, $list->proposed->part( SlotKey::DECK )?->id, 'Use these is the build with the change made' );
 		self::assertSame( 149, $list->proposed->part( SlotKey::TRUCKS )?->id, 'and the closest fit swapped in' );

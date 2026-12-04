@@ -1,18 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { REACH } from '../../assets/src/admin/reach-event';
+import { layers, type Chosen, type Media } from '../../assets/src/admin/media';
 import {
-	REACH,
-	enable,
 	field,
-	groups,
-	kit,
-	layers,
 	named,
 	open,
-	opens,
-	settle,
-	start,
-} from '../../assets/src/admin/part-specs';
-import type { Chosen, Media, Query } from '../../assets/src/admin/part-specs';
+	type Query,
+} from '../../assets/src/admin/part-link';
+import { kit, opens } from '../../assets/src/admin/part-kit';
+import { start } from '../../assets/src/admin/part-specs';
+import { settle } from '../../assets/src/admin/settle';
+import { enable, groups } from '../../assets/src/admin/spec-groups';
 
 /**
  * The product screen's script (D-083, D-086): the Catalogue check's links open the tab or the variation they name.
@@ -961,21 +959,37 @@ describe( 'the Layer image field', () => {
 		expect( opened ).not.toHaveBeenCalled();
 	} );
 
+	// On a page of its own, which no earlier test has bound, so its own watch is the one that hears the arrival.
 	it( 'shows the button of a variation that arrives deep inside a row already on the page', async () => {
-		document.body.innerHTML =
-			'<div id="variations"><div id="row"></div></div>';
+		const page = document.implementation.createHTMLDocument( '' );
+		page.body.innerHTML = '<div id="variations"><div id="row"></div></div>';
 		// What the page held before is settled first, so only the variation's arrival is heard.
 		await Promise.resolve();
-		layers( document, modal( undefined ).media );
-		document
-			.getElementById( 'row' )
-			?.insertAdjacentHTML( 'beforeend', markup() );
+		layers( page, modal( undefined ).media );
+		page.getElementById( 'row' )?.insertAdjacentHTML(
+			'beforeend',
+			markup()
+		);
 		await Promise.resolve();
 		expect(
-			document.querySelector< HTMLButtonElement >(
-				'.cbuild-layer__choose'
-			)?.hidden
+			page.querySelector< HTMLButtonElement >( '.cbuild-layer__choose' )
+				?.hidden
 		).toBe( false );
+	} );
+
+	// The 1.6.0 audit's S6-2: a kit's screen loads Part specs' script and the Build tab's, each with its own copy of
+	// this module, and a press on a preset's Choose opened two modals, one over the other.
+	it( 'opens one modal for a press where two scripts on the page bind the fields', async () => {
+		document.body.innerHTML = markup();
+		const { media, opened } = modal( undefined );
+		layers( document, media );
+		vi.resetModules();
+		const other = await import( '../../assets/src/admin/media' );
+		other.layers( document, media );
+		document
+			.querySelector< HTMLButtonElement >( '.cbuild-layer__choose' )
+			?.click();
+		expect( opened ).toHaveBeenCalledOnce();
 	} );
 
 	it( 'keeps what its own click would do from happening, and what a click elsewhere does', () => {
@@ -1385,21 +1399,40 @@ describe( 'the admin kit', () => {
 		await vi.waitFor( () => expect( focus()?.id ).toBe( 'panel-first' ) );
 	} );
 
+	// On a page of its own (#220): started on the test file's document, a click there also reached every click listener
+	// an earlier test's start() left on it, each loading the kit for its own window, a second script in the head.
 	it( 'is asked for by the script where the panel carries its address, and not where it does not', () => {
 		drawn();
 		const { $, ready } = jQuery();
-		start( {
+		const win = Object.assign( host(), {
 			jQuery: $,
-			document,
 			location: { hash: '#cbuild-spec-deck-length' },
 			addEventListener: () => undefined,
-		} as unknown as Window & { jQuery?: Query } );
+		} ) as unknown as Window & { jQuery?: Query };
+		start( win );
 		ready[ 0 ]?.();
-		expect( scripts() ).toEqual( [ 'https://shop.example/kit.js?ver=1' ] );
+		expect( scripts( win.document ) ).toEqual( [
+			'https://shop.example/kit.js?ver=1',
+		] );
 	} );
 
 	it( 'is named by the event the kit listens for', () => {
 		expect( REACH ).toBe( 'cbuild-reach' );
+	} );
+
+	it( 'is not asked for by the script on a page with no panel, which it still starts on', () => {
+		const { $, ready } = jQuery();
+		const heard: string[] = [];
+		const win = {
+			document: document.implementation.createHTMLDocument( '' ),
+			jQuery: $,
+			location: { hash: '#cbuild_part_specs' },
+			addEventListener: ( type: string ) => heard.push( type ),
+		} as unknown as Window & { jQuery?: Query };
+		start( win );
+		ready[ 0 ]?.();
+		expect( heard ).toEqual( [ 'hashchange' ] );
+		expect( scripts( win.document ) ).toEqual( [] );
 	} );
 
 	it( 'is not loaded on a page with no panel', async () => {

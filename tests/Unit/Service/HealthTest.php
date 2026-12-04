@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryImportStore;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
+use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryReindexStore;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -260,18 +261,18 @@ final class HealthTest extends TestCase {
 		self::assertSame( array( Health::RECOMMENDED, Health::CHECK_FOUND, 1, 1, 2 ), array_values( $both ) );
 	}
 
-	public function test_background_work_is_the_other_two_tests_to_report(): void {
+	// The 1.6.0 audit's S3-4 (D-1168): background work that failed is a thing to fix, as the Catalogue check counts it.
+	public function test_background_work_that_failed_is_counted_as_the_catalogue_check_counts_it(): void {
 		$work = array(
 			new CheckFinding( CatalogueCheck::REINDEX_FAILED ),
 			new CheckFinding( CatalogueCheck::IMPORT_FAILED ),
 			new CheckFinding( CatalogueCheck::JOBS_FAILED, values: array( 'count' => '3' ) ),
 		);
-		self::assertSame( Health::CHECK_CLEAR, Health::catalogue( $work )['code'] );
-		self::assertSame( Health::GOOD, Health::catalogue( $work )['status'] );
-		foreach ( $work as $one ) {
-			$with = Health::catalogue( array( $one, new CheckFinding( CatalogueCheck::DISAGREE, 12 ) ) );
-			self::assertSame( 1, $with['findings'], $one->code );
-			self::assertSame( Health::CHECK_FOUND, $with['code'] );
-		}
+		self::assertSame( Health::CHECK_FOUND, Health::catalogue( $work )['code'] );
+		self::assertSame( 3, Health::catalogue( $work )['findings'] );
+		self::assertSame( 0, Health::catalogue( $work )['parts'], 'background work names no part' );
+		self::assertSame( $work, ThingsToFix::among( $work ) );
+		$kept = new CheckFinding( CatalogueCheck::NOT_OFFERED, 21 );
+		self::assertSame( array( $work[0] ), ThingsToFix::among( array( $kept, $work[0] ) ), 'a list, what is not to fix taken out before it' );
 	}
 }

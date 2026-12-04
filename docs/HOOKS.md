@@ -28,6 +28,7 @@ Everything another plugin, a theme or a shop's own code may rely on, added as it
   - [Post types](#post-types)
   - [Settings keys](#settings-keys)
   - [Options](#options-1)
+  - [User options](#user-options)
   - [Scheduled actions](#scheduled-actions-1)
   - [The specs sheet](#the-specs-sheet)
   - [The Catalogue check](#the-catalogue-check)
@@ -73,7 +74,7 @@ Everything another plugin, a theme or a shop's own code may rely on, added as it
 
 ## Stability from 1.0.0
 
-**From 1.0.0 this list is frozen, and Semantic Versioning holds** (docs/AUDIT.md, dimension 10). No minor or patch release removes or renames anything here or changes what it means.
+**From 1.0.0 this list is frozen, and Semantic Versioning holds** (docs/AUDIT.md, dimension 10). No minor or patch release removes or renames anything here or changes what it means, with one exception until a shop other than the demo runs the plugin (D-1704). Until then a minor release may remove or change an item, and each is documented: beside the item here, in the changelog's Removed or Changed section and, where the last release's snapshot had it, in `tools/api-removed.txt` with its decision. A member that code of the previous release can reach during the update stays `@api` for one release and goes in the next (expand and contract). Once another shop runs the plugin, the rules below hold without exception.
 
 - **REST responses** only gain fields; a removal or a rename is a `v2` namespace, with `v1` kept until the next major release.
 - **A hook to retire** is deprecated first, with `apply_filters_deprecated()` or `do_action_deprecated()`, and kept until the next major release and for at least six months.
@@ -301,9 +302,9 @@ The rest of this milestone's items are added here as each lands.
 
 ### Index sources
 
-Where a spec's value came from, as the specs index's `source` column holds it. `source_ref` says what in that source. Which source wins where two disagree is the shop's setting; the order below is the default.
+Where a spec's value can come from, as the shop's source order names it, and as the Catalogue check's findings say. The reference says what in that source. Which source wins where two disagree is the shop's setting; the order below is the default. Until 1.7.0 the specs index kept both in its `source` and `source_ref` columns; 1.7.0 no longer reads or writes them, and 1.8.0 drops them (D-1344).
 
-| Source | Since | What it is | `source_ref` |
+| Source | Since | What it is | Reference |
 | --- | --- | --- | --- |
 | `table` | 0.3.0 | The spec table and size the part names: a maker's chart. | The table and the size. |
 | `field` | 0.3.0 | The part's own Part specs field. | Empty, or `parent` when a variation takes its parent's value. |
@@ -353,11 +354,23 @@ In the option `cbuild_settings`. [SETTINGS.md](SETTINGS.md) has each key's defau
 | `cbuild_import_rows` | 0.3.0 | The rows of the specs import in hand, kept apart so a batch does not write them again: the import's token, the rows read from the file, and the product each SKU matched when the file was read (for an import by SKU). Written once when a file is read, and removed when the import ends, is put away or is replaced. Not autoloaded. Read it, never write it. |
 | `cbuild_endpoints` | 0.8.0 | The account endpoints the rewrite rules were last made with: `my-builds`. When it differs, the plugin makes the rules again once, on `init`, so My builds answers after an update with no step for the shop (D-217). Autoloaded. Read it, never write it. |
 | `cbuild_check_run` | 1.5.0 | The Catalogue check's last run, kept until the next (D-790): `ran`, when it ran in UTC seconds, and `findings`, each a `code`, the `part`'s and `kit`'s IDs (0 where none), the `slot`'s key, the `spec` key and its `values` by name, never words. Not autoloaded. Read it, never write it. |
+| `cbuild_picture_failed` | 1.7.0 | Why the last composed picture could not be drawn, one of `PictureFiles`' reasons (`draw_failed`, `layer_unreadable` and the others), until a job draws its pictures; Site Health's pictures test reports it meanwhile (S12-2, D-1108). Not autoloaded. Read it, never write it. |
+| `cbuild_picture_bytes` | 1.7.0 | How many bytes the composed pictures' folder holds, as the last prune counted it and each picture drawn since added to it. A job that draws a build's pictures prunes the folder first only when this is at the 200 MB cap, or not yet counted (S12-11, D-1777). Not autoloaded. Read it, never write it. |
 | `cbuild_check_fresh` | 1.5.0 | `1` while nothing a finding reads changed since the Catalogue check's last run, `0` after: the screen then says its findings may be out of date (D-790). Autoloaded. Read it, never write it. |
+
+### User options
+
+Written with `update_user_option()`, so each site of a network has its own, under the site's table prefix.
+
+| Option | Since | What it holds |
+| --- | --- | --- |
+| `{prefix}cbuild_erased` | 1.7.0 | When the customer's saved builds were last erased on this site, in UTC seconds, so Undo refuses a build deleted before it (S9-1, D-1105). Uninstall deletes it for every user. Read it, never write it. |
 
 ### Scheduled actions
 
 Action Scheduler, in the group `creative-skateboard-builder`. Each can run twice and leave the index as running once would. Pending ones are unscheduled on deactivation, whatever their arguments.
+
+From 1.7.0 the upkeep jobs, `cbuild_import_expiry`, `cbuild_refill_parts` and `cbuild_purge_parts`, are filed in the group `creative-skateboard-builder-upkeep` instead: 1.6.0 has no callback for them, and its Site Health counts the failed actions of the plugin's own group, so one left pending by a rollback would show there as a failed job (D-1767, D-1773). Deactivation unschedules them too, and uninstall deletes both groups.
 
 | Action | Since | Arguments | What it does |
 | --- | --- | --- | --- |
@@ -366,6 +379,9 @@ Action Scheduler, in the group `creative-skateboard-builder`. Each can run twice
 | `cbuild_import` | 0.3.0 | None | Writes a confirmed specs import, 100 rows at a time from a saved place, and queues itself until done. Each row is checked again against what the shop holds when the batch runs. A failed batch keeps its place and is tried again after 1, 2 and 4 minutes; the fourth failure in a row stops the import, with the parts before it written. |
 | `cbuild_compose_picture` | 0.7.0 | `kit`, the kit's ID; `picks`, the part's ID for each slot filled, in step order | Draws one build's composed pictures: 480 by 480 WebP for the cart, 1200 by 630 WebP for a share card and 600 by 600 JPEG for the emails, each once, in `uploads/creative-skateboard-builder/pictures/`. Asked for by a kit's add to the cart, Edit build's among them. The build is worked out again when it runs, and one that does not pass validation, or where a recommendation would fill a slot the build left, gets none. One waits per build at a time, and while 50 builds wait nothing more is asked for (D-197). |
 | `cbuild_prune_pictures` | 0.7.0 | None | Daily, from a day after the first composed picture: deletes the pictures not shown for 30 days, a file left part-written with them, then the oldest of the rest until the folder holds 200 MB at most. Handing out a picture's address marks it shown, at most once a day (D-198). |
+| `cbuild_import_expiry` | 1.7.0 | None | An hour and a second after a specs file was read, forgets the import if it still waits, with the ID of the user who sent it (D-1584, D-1768). |
+| `cbuild_refill_parts` | 1.7.0 | `after`, the last part the run before read; 0 for the first | Queued when a brand's or an attribute's term is edited or deleted, which ages every row of the parts table rather than deleting it: reads the aged rows again from the shop, 200 parts a run in order of ID, for the prices a visitor nothing is known of is shown, and queues itself while a run is full (D-1773). |
+| `cbuild_purge_parts` | 1.7.0 | None | Daily, from a day after the update or activation: deletes the parts table's rows no request has read for a day, 200 at a time and 10,000 at most a run (D-1773). |
 
 ### The specs sheet
 
@@ -444,7 +460,7 @@ It is annotated read-only and idempotent and shown in REST, so WordPress serves 
 
 ### Site Health
 
-Three direct tests and one asynchronous test on Tools > Site Health, and a section on its Info tab.
+Two direct tests and two asynchronous tests on Tools > Site Health, and a section on its Info tab. Until 1.7.0 `cbuild_pictures` was direct; it reads every drawn part, so from 1.7.0 the page asks for it over REST once it has drawn, under the same ID, and WordPress's weekly check calls it (D-1775).
 
 | Test | Since | Good | Recommended | Critical |
 | --- | --- | --- | --- | --- |
@@ -461,6 +477,7 @@ Three direct tests and one asynchronous test on Tools > Site Health, and a secti
 | Route | Since | Method | Who | Answers |
 | --- | --- | --- | --- | --- |
 | `cbuild/v1/site-health/catalogue-check` | 0.3.0 | `GET` | `view_site_health_checks`, as WordPress's own Site Health routes | The `cbuild_catalogue` test's result, in the shape Site Health takes: `label`, `status` (`good` or `recommended`), `badge` (`label`, `color`), `description`, `actions` and `test`. It reads and changes nothing, and is for Site Health's page; another caller wants the ability above, which gives the findings. |
+| `cbuild/v1/site-health/composed-pictures` | 1.7.0 | `GET` | `view_site_health_checks`, as WordPress's own Site Health routes | The `cbuild_pictures` test's result, in the same shape, `status` `good` or `recommended`. It reads and changes nothing, and is for Site Health's page (PERF-4, D-1775). |
 
 The Info tab's section `creative-skateboard-builder` lists the plugin's version, its database version, which source wins, how many attributes are mapped, the index's state and the count of failed jobs. None of it is marked private, and none of it is about a person.
 
@@ -540,6 +557,7 @@ Its refusals are REST errors, each with `code`, `message` and `data.status`:
 | `cbuild_kit_not_found` | 0.4.0 | 404 | There is no such kit, or it is one a visitor may not see: a draft, a private kit or one behind a password. The answer is the same for all of them and for everyone. |
 | `cbuild_rate_limited` | 0.4.0 | 429 | The address has asked more often this minute than the setting `rate_limit` allows. `Retry-After` gives the seconds left of the minute. |
 | `cbuild_no_price` | 0.4.0 | 500 | The shop's currency has more decimals than a build can be priced in: more than eight. |
+| `cbuild_unavailable` | 1.7.0 | 500 | The route failed in a way it did not expect. The failure is logged, once an hour for each kit, in WooCommerce's log under `creative-skateboard-builder`, and the answer says nothing of it (`@since 1.7.0`, S12-9, D-1120). |
 
 ### Filters
 
@@ -575,8 +593,8 @@ Both are annotated read-only and idempotent and shown in REST, so WordPress serv
 
 - **Who.** Each answers to a signed-in user alone, over REST and when run in PHP (D-118), and refuses a `POST` with 405.
 - **One answer with the route.** They ask the state route's own service, for the shopper WooCommerce knows the signed-in user as (from 0.5.0, D-138), and give parts of its answer, so the two cannot disagree: from 0.8.0 a slot with no pick is counted empty, as the route counts it (D-213); before, it was counted with the part the builder started it on.
-- **Refusals.** A kit a visitor may not see is `cbuild_kit_not_found` to everyone, as it is on the route. Input that is not the schema's is refused by WordPress as `ability_invalid_input`; a slot key the kit lacks is not refused, and comes back in `refused` as `slot_unknown`.
-- **The rate limit.** Neither is counted against the route's rate limit.
+- **Refusals.** A kit a visitor may not see is `cbuild_kit_not_found` to everyone, as it is on the route. Input that is not the schema's is refused by WordPress as `ability_invalid_input`. From 1.7.0 the picks take the route's schema, and a slot key the kit lacks is refused as the route refuses it, `rest_invalid_param` with a 400 and the same sentence (D-1106); before, it came back in `refused` as `slot_unknown`.
+- **The rate limit.** From 1.7.0 each call is counted for the signed-in user under the shop's Rate limit setting (`rate_limit`), apart from the route's count for an address; past it an ability answers `rest_too_many_requests` with a 429 and the route's sentence. A user with `manage_woocommerce` is not counted (D-1101, D-1107). Before, neither was counted.
 
 ## Milestone 5: cart and checkout (0.5.0)
 
@@ -682,8 +700,7 @@ A kit's line raised past what the shop has of a part is refused as `cbuild_build
 | Class | Since | Where |
 | --- | --- | --- |
 | `cbuild-picture__item` | 0.6.0 | A part's place in the picture: its labelled photo, hidden where the board draws the part. |
-| `cbuild-board__layer` | 0.7.0 | A part's layer on the board, in the picture and in the bar, with `cbuild-board__layer--<slot>` beside it. |
-| `cbuild-bar__photo` | 0.6.0 | The bar's small picture of the deck's photo, until the board draws a layer. |
+| `cbuild-board__layer` | 0.7.0 | A part's layer on the board, in the picture (from 1.7.0 not in the bar, which draws no board; D-1139), with `cbuild-board__layer--<slot>` beside it. |
 | `cbuild-review__item` | 0.6.0 | A part's line in the review, with `cbuild-review__item--wrong` where it no longer fits. |
 | `cbuild-review__photo` | 1.3.0 | A part's thumbnail on its line in the review, the picture its card shows; hidden, its place kept, on a line with none (#132, D-403). |
 | `cbuild-review__photo--drawn` | 1.3.0 | The deck's thumbnail in the review when it is the deck's layer image rather than its photo, as `cbuild-card__photo--drawn` marks its card (D-398), so a plugin that flags only the layer image can blur it alone. |
@@ -702,6 +719,8 @@ A kit's line raised past what the shop has of a part is refused as `cbuild_build
 | `cbuild-preset__photo--drawn` | 1.3.0 | A ready build's tile picture when it is the deck's layer image rather than its photo: a build Help me choose recommends shows its deck's card picture, which is the layer image where the deck has no photo (D-282), so it is marked as the card's is (D-408). From 1.4.0 a shop's ready build's tile is marked too where its picture is drawn from the parts' layers: the build's composed picture, which shows the deck layer's artwork, or its first part's layer image where that part has no photo. A tile with a rider photo, or a part's photo, is not (F41, #164). |
 | `cbuild-step__above-cards` | 1.3.0 | An empty `<div>` in the step's form, just above its card list, which the builder renders for another plugin's own element and never draws into. Out of the layout while empty; hidden, with the cards, while the deck step asks its width (#151, D-407). |
 | `cbuild-guide__above-builds` | 1.4.0 | An empty `<div>` in Help me choose's builds, just above their tiles, which the builder renders for another plugin's own element and never draws into, such as a notice about a tile (F41, #164). Out of the layout while empty; hidden with the builds until the shopper asks for them. |
+
+**Removed in 1.7.0:** `cbuild-bar__photo`, the bar's small picture of the deck's photo (0.6.0). The stage stays in view at every width, so the bar drew it hidden at every width; it is gone with the bar's link to the picture, `cbuild-bar__picture`, and that link's modifiers `cbuild-bar__picture--top` and `cbuild-bar__picture--turning`, which this file described in 1.6.0 (D-1141). The classes another plugin adds no longer reach the bar.
 
 **Places another plugin may add its own element.** From 1.2.0, the stage (`.cbuild__stage`) and the step's form (`.cbuild-step`), such as a button over the board or a notice above the step (#143, D-376). From 1.3.0 (`@since 1.3.0`), also the place just above the step's cards (`.cbuild-step__above-cards`), where a notice about the cards comes in with them (#151, D-407). From 1.4.0 (`@since 1.4.0`), also the place just above Help me choose's builds (`.cbuild-guide__above-builds`), where a notice about a tile sits by it rather than first in the step's form below (F41, #164):
 
@@ -760,10 +779,12 @@ Both checkouts write them, on `woocommerce_checkout_create_order_line_item`. The
 | `_cbuild_children` | 0.5.0 | The kit's item | Its parts' order item IDs, in step order. |
 | `_cbuild_slot` | 0.5.0 | A part's item | The key of the slot it fills. |
 | `_cbuild_snapshot` | 0.5.0 | The kit's item | The build as sold, the document `schema/order-snapshot.json` describes, with a version of its own that moves only when this document does: `schema_version` (1), `kit`, `assembly` and `picks`, slot key to `label` (the slot's, as the shopper read it), `name` (the part's), `sku` (the part's SKU when it was sold, empty where it had none), `part` (its product ID), `quantity` (how many one build takes) and `specs` (spec key to value, as the index held them). Then `lead_time` and `returns_notice`, the kit's own as the shopper read them, each empty for a build the shop does not assemble. From 1.2.0 also `lead_days` (`@since 1.2.0`, #142, D-375), the kit's assembly time in business days when it was sold, `"2"` or `"2-4"`, empty for a build the shop does not assemble or a kit with none. It is a key added after the others, so `schema_version` stays 1, and a snapshot made before 1.2.0 has none. From 1.6.0 also `assembly_choice` (`@since 1.6.0`, #204), who chose assembly when it was sold, the kit's Who chooses assembly: `shopper`, `always` or `never`. A snapshot made before 1.6.0 has none and reads as `shopper`, as every kit was before 1.5.0; a build sold as `never` says nothing of assembly on the order's lines. 1.1.0's published schema closed the snapshot, so a plugin checking a 1.2.0 snapshot against it refuses it; check it against 1.2.0's, which lets a later key through. The plugin's own tests close each object again, so a key the schema does not describe still fails them. |
+| `_cbuild_line_assembly` | 1.7.0 | The kit's item | Whether the build is assembled, `yes` or `no`. The order screen lists it as Assembly, worded by what was charged; it is for people to read (S10-5, D-1177). |
+| `_cbuild_line_build` | 1.7.0 | The kit's item | The build as placed, each slot's label, part and quantity. The order screen lists it as Build; it is for people to read (S10-5, D-1177). |
 
-The kit's item also carries two lines without an underscore, which WooCommerce shows wherever it shows an item's meta: Assembly (Yes or No) and Build (each slot's label, part and quantity). From 1.6.0 the order screen leaves Assembly out for a build sold as never assembled (#204). Their names and values are written in the shop's language as the order is placed.
+From 1.7.0 the kit's item carries its two lines for people, Assembly and Build, under `_cbuild_line_assembly` and `_cbuild_line_build`, and the order screen words their keys, and Assembly's Yes or No, through `woocommerce_order_item_display_meta_key` and `woocommerce_order_item_display_meta_value` in the language it is read in, so an order placed in one language reads in another (S10-5, D-1177). The customer's pages and emails show neither, as before. An order placed with 1.6.0 or before keeps them under the words "Assembly" and "Build" in the shop's language as it was placed, which the plugin still reads. From 1.6.0 the order screen leaves Assembly out for a build sold as never assembled (#204).
 
-They are for people to read. Code reads `_cbuild_snapshot`, and never those two: their keys are translated words, so they differ from one shop's language to the next and on one shop when its language changes.
+They are for people to read. Code reads `_cbuild_snapshot`, and never those two.
 
 `_cbuild_id` is what ties a build: every item with the same one is the same build, and it survives anything that gives the items new IDs. `_cbuild_parent` and `_cbuild_children` are worked out from it and hold order item IDs, so code that copies or remakes an order's items (a renewal, a duplicate, a refund's lines) ties them again from `_cbuild_id` and `_cbuild_role` and does not carry the two over.
 
@@ -842,7 +863,7 @@ The published schema no longer closes its objects (`additionalProperties`), so a
 
 The kit's own product page shows the same builder:
 
-- **From 1.0.0, in a block theme** a kit's page takes the template `creative-skateboard-builder//cbuild-kit` (Templates in the Site Editor, "Skateboard kit"), put first in `single_template_hierarchy`: the theme's header, the block with `title`, the product's details, and the theme's footer. The shop may edit it.
+- **From 1.0.0, in a block theme** a kit's page takes the template `creative-skateboard-builder//cbuild-kit` (Templates in the Site Editor, "Builder kit", the product type's name from 1.7.0, D-1799), put first in `single_template_hierarchy`: the theme's header, the block with `title`, the product's details, and the theme's footer. The shop may edit it.
 - **In a classic theme** the builder renders at `woocommerce_before_single_product_summary`, priority 5, at the page's width, with the product's name as its h1, and the summary's title (`woocommerce_template_single_title`) and form (`woocommerce_template_single_add_to_cart`) are left out for kits.
 - **Elsewhere,** as in a page builder's product template, it renders where WooCommerce asks a product type for its add-to-cart area (`woocommerce_cbuild_kit_add_to_cart`), as in the Add to Cart form block, and adds no h1.
 - **Each has a link back** to the shop page at the panel's head.
@@ -853,7 +874,8 @@ The kit's own product page shows the same builder:
 A page that holds a builder and carries a `cbuild` query, whatever it holds, says `noindex, follow` through `wp_robots`, and through `wpseo_robots_array` where Yoast SEO prints its own robots tag.
 
 - **Its canonical** through `get_canonical_url` is the page without `cbuild`, so a canonical another filter wrote with the build in it is made clean. Yoast SEO prints no canonical on a noindex page.
-- **An SEO plugin that reads neither filter** is asked to do the same through its own (D-147).
+- **From 1.7.0, Rank Math, SEOPress and All in One SEO** are told the same through their own filters (D-1135): `rank_math/frontend/robots` and `rank_math/frontend/canonical`; `seopress_titles_noindex_bypass` and `seopress_titles_canonical`; `aioseo_robots_meta` and `aioseo_canonical_url`. Each keeps its own rule on a noindex page's canonical. Before 1.7.0 a build's page was indexable under Rank Math and All in One SEO, which take WordPress's robots away.
+- **Another SEO plugin that reads none of these filters** is asked to do the same through its own (D-147).
 
 **From 0.7.0, such a page carries a share card:** Open Graph and X card tags with the build's name, its total, the build link as `og:url`, its brackets encoded as `%5B` and `%5D`, and the build's composed picture, or the deck's photo or else its layer image until the picture is made.
 
@@ -869,7 +891,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 | Filter | Since | Arguments | What it does |
 | --- | --- | --- | --- |
 | `cbuild_builder_url` | 0.6.0 | `string $url`, `int $kit` | Where a kit's builder is: the address of the page its Builder block is on, with no build in it. `$url` starts as the kit's own page. From 1.2.0 it starts as the Builder page the kit's Build tab chose (`builder_page` in `_cbuild_settings`), where that is still a published page a visitor may see that holds the kit's Builder block, checked each time, and the kit's own page otherwise (#113, D-348). The filter answers last. An address on another host, or an answer that is no address, is ignored, and the starting value kept. A deck's "Make it a complete" link is this address with `cbuild[<deck slot key>]=<deck ID>` added (The build link, above): it opens on the step after the deck, with the deck picked. |
-| `cbuild_part_classes` | 0.6.0 | `array $classes`, `int $part`, `string $slot`, `int $kit` | Classes to add to a part wherever the builder shows it, such as `is-flagged`: its card in a step, its place in the picture (`cbuild-picture__item`, and from 0.7.0 its layer on the board, `cbuild-board__layer`, in the picture and in the bar), the bar's photo (`cbuild-bar__photo`), its line in the review (`cbuild-review__item`) and from 1.3.0 its thumbnail there (`cbuild-review__photo`), so one answer can blur a part in every place. `$classes` starts empty. Each answer is made safe for a class attribute and put after the builder's own, which are kept whatever the answer; an answer that is no list adds nothing. `$part` is a product's or a variation's ID. |
+| `cbuild_part_classes` | 0.6.0 | `array $classes`, `int $part`, `string $slot`, `int $kit` | Classes to add to a part wherever the builder shows it, such as `is-flagged`: its card in a step, its place in the picture (`cbuild-picture__item`, and from 0.7.0 its layer on the board, `cbuild-board__layer`, in the picture), its line in the review (`cbuild-review__item`) and from 1.3.0 its thumbnail there (`cbuild-review__photo`), so one answer can blur a part in every place. `$classes` starts empty. Each answer is made safe for a class attribute and put after the builder's own, which are kept whatever the answer; an answer that is no list adds nothing. `$part` is a product's or a variation's ID. |
 | `cbuild_composed_layer` | 1.1.0 | `string $answer`, `int $part`, `string $slot`, `int $kit`, `string $use` | How a part's layer is drawn in a build's composed picture: `as_is`, `blurred` (its artwork can't be made out and its shape stays, about the 22 px blur a part gets on the page) or `left_out`. `$answer` starts as `as_is`, and any other answer is taken as it. `$use` is the picture's: `cart` (the cart's thumbnail, the ready builds' tiles and My builds), `share` (a build link's share card), `email` or, **@since 1.4.0**, `3d` (the 3D view's textures, #139, D-475), so a plugin can blur a part on the card a link preview shows to anyone and leave the shopper's own cart and emails as they are. The answer is in the picture's name: a change draws a new picture, asked for as a page asks, and the one drawn before is no longer shown. Where a use's picture is not made yet, a deck answered other than `as_is` has no stand-in: the share card has no image, and the cart and My builds show the kit's own (#106). Asked for each part with a layer image, each use, wherever a picture is looked up, so it has to be quick (D-309). For `3d`, asked each time the builder's view carries a scene, `blurred` and `left_out` each leave the part with no texture, drawn in its colour: the answer is baked into that page view's scene, and no reveal can lift it. A plugin whose shopper can reveal the artwork answers `as_is` and blurs `.cbuild-3d__canvas` by the part's classes with CSS instead (D-468): from 1.5.0 the canvas carries the deck's, the grip's and the wheels' (D-584). |
 | `cbuild_scene` | 1.4.0 | `array $scene`, `int $kit`, `array $parts` | **@since 1.4.0** (#139, D-470, D-475). The 3D view's scene of a build, as `view.scene` in `schema/state.json`: every part's size and place in whole micrometres from the trucks' midpoint on the deck's top face (each truck's axle centre among them, `trucks.centres`, at its wheels' height, D-508), the specs a usual value stood in for (`assumed`), and the textures after `cbuild_composed_layer`'s `3d` answer. `$parts` is the parts it was measured from, slot key to part ID. From 1.5.0 the wheels carry `face`, their outer face's box in the wheel part's featured photo, where the domain reads the photo as one wheel seen face-on (`Domain\Scene\WheelFace`), with `color` the tread's from it; a plugin may set `face` to null to draw the wheels in their colour (M15, D-572), and where it changes the wheels' `texture` and leaves `face` as the domain read it, `face` is set to null so its texture is drawn (D-806). It answers after the domain, so a plugin may set a part's `color` or change a texture; an answer that is no array with a `deck` is passed over and the domain's kept. Asked only where the kit's 3D view is on and a deck with a width is picked, each time the view is made, so it has to be quick. |
 | `cbuild_summary_notes` | 0.6.0 | `array $notes`, `array $context` | Lines under a build's total in the builder: the points a build earns, or a word to a signed-in dealer. `$notes` starts empty. `$context` holds `kit` (the kit product's ID), `parts` (the parts the total counts, slot key to part ID), `assembly`, and `total` in whole minor units with its `decimals`. Answer with a list of sentences in the request's language. Each is shown as plain text, the first six are kept, and anything that is no text is dropped. The answer is asked for on every pick and is never cached, so it has to be quick. Name no person in a line that a shared screen could show. |
@@ -933,12 +955,18 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-bar-offset` | 0.6.0 | How far above the foot of the screen the phone bar sits, set on the page's root (below) | `0px` |
 | `--cbuild-ease` | 0.6.0 | How each movement eases, read as `--cbuild-duration` is | `cubic-bezier(0.2, 0, 0, 1)` |
 | `--cbuild-panel-shift` | 1.1.0 | How far, and which way, the panel slides as a step crosses over, read on `:root` as the view transition is. The builder sets it to `-16px` going back and in a right-to-left page; a theme sets the distance for going on | `16px` |
+| `--cbuild-panel-away` | 1.7.0 | Where the old panel goes as a step crosses over: the opposite of `--cbuild-panel-shift`, which the builder works out from it on `:root`, so the two panels slide the same way in either direction (D-1801). A theme sets `--cbuild-panel-shift` instead | `calc(-1 * var(--cbuild-panel-shift, 16px))` |
 | `--cbuild-top` | 1.0.0 | The height of anything the theme keeps at the top of the screen, such as a sticky header: the stage sticks below it on a phone, and the stage and the panel fit under it on a desktop | `0px` |
 | `--cbuild-stage-height` | 1.0.0 | The stage's height on a phone and a tablet, where it stays at the top above the step | `34svh` (D-284) |
 | `--cbuild-stage-size` | 1.0.0 | Set by the builder's script, not by a theme: how far down the screen the stage reaches while it stays at the top, so the page scrolls a control in focus clear of it (WCAG 2.4.11). A theme can read it for its own sticky elements | `0px` |
 | `--cbuild-board-size` | 0.7.0 | The board's height in the picture. The layers' `sizes` assume the default, so a board drawn much larger may fetch a smaller rendition than the screen could use | `min(60vh, 36rem)` |
 | `--cbuild-3d-ground` | 1.4.0 | The 3D view's ground, behind the board: its canvas is clear, so this shows through it (D-500) | `--cbuild-ground` |
 | `--cbuild-maple` | 1.5.0 | **@since 1.5.0** (the options audit's L3, D-601). The deck's maple where nothing covers it: the flat board's top before a grip, and in the 3D view the deck's top without a grip and the ground under its graphic. Set it where the builder can read it, on `.cbuild` or above, as the other properties. The 3D view reads it once as it opens, as an opaque colour; a translucent one, or one the browser can't read, draws the usual. A deck's edge stays in its plies. | `#dcbf8f` |
+| `--cbuild-focus-ring` | 1.7.0 | **@since 1.7.0** (the 1.6.0 audit's S6-10, D-1291). The width of the light band around the focus ring, on every control the builder rings, the size chips' as the rest | `6px` |
+| `--cbuild-dim` | 1.7.0 | **@since 1.7.0** (S6-13, D-1291). The opacity of what can't be used now: a dimmed Next, a sold-out size, the board while a pick's picture is on its way | `0.55` |
+| `--cbuild-measure` | 1.7.0 | **@since 1.7.0** (S6-8, D-1291). On a desktop, the widest the panel's words run, in the middle of the panel; the bar's line under it keeps to the same column | `40rem` |
+| `--cbuild-gutter-start` | 1.7.0 | **@since 1.7.0** (S6-8, S10-11, D-1291). Full width and stacked, the space at the builder's start: the theme's root padding on that side (the right one, right to left), never under 16 px. A theme sets it for another gutter | `max(1rem, var(--wp--style--root--padding-left, 0px))`, the right padding right to left |
+| `--cbuild-gutter-end` | 1.7.0 | **@since 1.7.0** (S6-8, S10-11, D-1291). The same at the builder's end | `max(1rem, var(--wp--style--root--padding-right, 0px))`, the left padding right to left |
 
 From 0.7.0 the builder sets these on the board and its layers, for a theme's rules to read; a theme does not set them (D-195):
 
@@ -950,6 +978,8 @@ From 0.7.0 the builder sets these on the board and its layers, for a theme's rul
 | `--cbuild-layer-width` | 0.7.0 | Its width, as a share of the board's |
 | `--cbuild-layer-height` | 0.7.0 | Its height, as a share of the board's |
 | `--cbuild-bar-size` | 1.0.0 | On the page's root, with JavaScript: the bar's height while it sticks over the page, which the page's scroll padding reads so focus stays clear of it (D-272) |
+| `--cbuild-start-words` | 1.7.0 | On "Build a complete with this deck" (`.cbuild-start__link`), with JavaScript: the words it takes where the theme's own do not read on its fill (#149, D-416). Set from 1.3.0, listed from 1.7.0, when its script came under the API's scan (L1-15) |
+| `--cbuild-start-ink` | 1.7.0 | On the same button: the colour of the outline it takes where the theme draws it as Add to cart's twin (#149, D-416). Set from 1.3.0, listed from 1.7.0 |
 
 From 1.1.0 the builder's motion (spec: Milestone 11; D-256, D-305). Each moment moves `transform` and `opacity` alone, and is cut short by the shopper's next press or pick:
 
@@ -1012,7 +1042,7 @@ Save build, Rename, Delete and, from 0.9.0, Undo (the action `cbuild_restore_bui
 
 ### Styling the board's top
 
-The picture and the phone bar draw the board's top (#46) beside its underside, as `.cbuild-board.cbuild-board--top`, and show one side at a time: the picture has `cbuild-picture--top` and the bar's link `cbuild-bar__picture--top` while the top is shown, and `--turning` while the board turns over (with JavaScript, never on load).
+The picture draws the board's top (#46) beside its underside, as `.cbuild-board.cbuild-board--top`, and shows one side at a time: the picture has `cbuild-picture--top` while the top is shown (the phone bar's link and its `cbuild-bar__picture--top` are gone from 1.7.0, D-1141), and `--turning` while the board turns over (with JavaScript, never on load).
 
 Each of the top's layers is a `span.cbuild-board__layer` placed by the four `--cbuild-layer-*` properties above, and the builder sets these on it for the stylesheet to paint; a theme does not set them:
 
@@ -1115,7 +1145,7 @@ The Catalogue check's bulk action on the parts "Kept out on purpose" (Zach, 26 N
 | --- | --- | --- |
 | `cbuild-offer` | 1.5.0 | The id of the form's Offer in the builder again button, which the admin kit's table action presses. |
 | `cbuild_action=offer` | 1.5.0 | What the button posts. The parts picked lose "Not offered in the builder" (`_cbuild_not_offered`), on a variation's product where the box is there, each kit whose slots take them offers them again, the plugin does `cbuild_parts_changed` with each product it changed, so only those are read again, and the check runs again, so the page says how many parts were offered and shows what is left. |
-| `cbuild_parts[]` | 1.5.0 | The parts picked, by ID, a checkbox a row: whole numbers above zero, each once. One press offers the first 100 (`CheckScreen::OFFER_LIMIT`), and the page says how many more were picked and left for the next press (D-803). |
+| `cbuild_parts[]` | 1.5.0 | The parts picked, by ID, a checkbox a row: whole numbers above zero, each once. One press offers the first 100 (`Check\Offer::LIMIT`), and the page says how many more were picked and left for the next press (D-803). |
 | `cbuild_check` | 1.5.0 | The form's nonce action (`wp_nonce_field()`'s `_wpnonce`), checked with `check_admin_referer()`. The post is refused without it. |
 
 **Who may.** The screen and the post need `manage_woocommerce`; a user without it is not answered. Each part is then offered only where the user has `edit_post` on it, a variation by its product, which maps to the product type's own capability; a part the user may not edit is passed over and not counted.

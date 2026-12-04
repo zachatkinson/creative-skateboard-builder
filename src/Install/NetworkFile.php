@@ -9,8 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install;
 
+use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
-use WP_Filesystem_Direct;
+use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -60,7 +61,7 @@ final class NetworkFile {
 		return '<?php' . "\n"
 			. '/**' . "\n"
 			. ' * Plugin Name: Creative Skateboard Builder, network deletions' . "\n"
-			. ' * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin\'s tables, and deleting an account deletes its saved builds on every site, even where the plugin is not loaded. Removed when the plugin is deleted.' . "\n"
+			. ' * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin\'s tables and its customers\' erasure times, and deleting an account deletes its saved builds on every site, even where the plugin is not loaded. Removed when the plugin is deleted.' . "\n"
 			. ' */' . "\n\n"
 			. "defined( 'ABSPATH' ) || exit;\n\n"
 			. "add_filter(\n"
@@ -90,6 +91,16 @@ final class NetworkFile {
 			. "\t\t\t}\n"
 			. "\t\t}\n"
 			. "\t}\n"
+			. ");\n\n"
+			. "add_action(\n"
+			. "\t'wp_delete_site',\n"
+			. "\tstatic function ( \$site ) {\n"
+			. "\t\tglobal \$wpdb;\n"
+			. "\t\t// Each customer's erasure time on the site deleted, kept under its prefix; nothing reads it once the site is gone.\n"
+			. "\t\tif ( \$site instanceof WP_Site ) {\n"
+			. "\t\t\tdelete_metadata( 'user', 0, \$wpdb->get_blog_prefix( (int) \$site->id ) . '" . StoredNames::ERASED . "', '', true );\n"
+			. "\t\t}\n"
+			. "\t}\n"
 			. ");\n";
 	}
 
@@ -103,7 +114,7 @@ final class NetworkFile {
 			return true;
 		}
 		// Line endings aside: an SFTP deploy can turn them into Windows', and the file is the same (F5).
-		return is_readable( self::path() ) && self::content() === str_replace( "\r\n", "\n", (string) self::disk()->get_contents( self::path() ) );
+		return is_readable( self::path() ) && self::content() === str_replace( "\r\n", "\n", (string) LocalDisk::open()->get_contents( self::path() ) );
 	}
 
 	/**
@@ -119,7 +130,20 @@ final class NetworkFile {
 		if ( ! wp_mkdir_p( WPMU_PLUGIN_DIR ) || ! wp_is_writable( WPMU_PLUGIN_DIR ) ) {
 			return false;
 		}
-		return self::disk()->put_contents( self::path(), self::content(), 0644 );
+		return LocalDisk::open()->put_contents( self::path(), self::content(), 0644 );
+	}
+
+	/**
+	 * Write the file where a network admin is in wp-admin and it is missing or out of date, as after an update (#8,
+	 * D-220): never on admin-ajax.php and for no one else, so no visitor's request writes a file that runs (Cowork's
+	 * 0.8.0 review, F5; D-226). Nothing on a single site, and no read of the file for anyone else (S3-9, D-1130).
+	 *
+	 * @since 1.7.0
+	 */
+	public static function ensureForNetworkAdmin(): void {
+		if ( is_multisite() && ! wp_doing_ajax() && current_user_can( 'manage_network_plugins' ) ) {
+			self::ensure();
+		}
 	}
 
 	/**
@@ -129,17 +153,8 @@ final class NetworkFile {
 	 */
 	public static function remove(): void {
 		$path = self::path();
-		if ( is_file( $path ) && false !== strpos( (string) self::disk()->get_contents( $path ), 'Written by Creative Skateboard Builder' ) ) {
-			self::disk()->delete( $path );
+		if ( is_file( $path ) && false !== strpos( (string) LocalDisk::open()->get_contents( $path ), 'Written by Creative Skateboard Builder' ) ) {
+			LocalDisk::open()->delete( $path );
 		}
-	}
-
-	/**
-	 * WordPress's direct file access, loaded where it is not yet.
-	 */
-	private static function disk(): WP_Filesystem_Direct {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
-		return new WP_Filesystem_Direct( null );
 	}
 }

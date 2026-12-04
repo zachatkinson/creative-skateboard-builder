@@ -1,0 +1,826 @@
+{
+    "press": {
+        "width": "8.25in"
+    },
+    "view": {
+        "presets": {
+            "shown": true,
+            "heading": "Start from a ready build",
+            "tiles": [
+                {
+                    "hasImage": true,
+                    "src": "https://shop.test/101-large.jpg",
+                    "srcset": "https://shop.test/101-large.jpg 600w",
+                    "sizes": "(max-width: 600px) 100vw, 600px",
+                    "width": 600,
+                    "height": 1200,
+                    "name": "Street",
+                    "description": "",
+                    "hasDescription": false,
+                    "total": "$167.00",
+                    "hasTotal": true,
+                    "notes": [],
+                    "fields": [
+                        {
+                            "name": "cbuild[deck]",
+                            "value": "101"
+                        },
+                        {
+                            "name": "cbuild[trucks]",
+                            "value": "139"
+                        },
+                        {
+                            "name": "cbuild[wheels]",
+                            "value": "301"
+                        },
+                        {
+                            "name": "cbuild[bearings]",
+                            "value": "501"
+                        },
+                        {
+                            "name": "cbuild[hardware]",
+                            "value": "601"
+                        },
+                        {
+                            "name": "cbuild[grip]",
+                            "value": "701"
+                        },
+                        {
+                            "name": "cbuild[step]",
+                            "value": "review"
+                        },
+                        {
+                            "name": "cbuild[preset]",
+                            "value": "0"
+                        }
+                    ],
+                    "photoClasses": "cbuild-preset__photo",
+                    "button": "Start from Street"
+                }
+            ]
+        },
+        "guide": {
+            "offered": true,
+            "shown": true,
+            "asked": false,
+            "summary": "Help me choose",
+            "intro": "Answer what you know and leave the rest. Each answer is optional.",
+            "shoe": {
+                "shown": true,
+                "legend": "Your shoe size (US)",
+                "name": "cbuild[_guide][shoe]",
+                "choices": [
+                    {
+                        "value": "",
+                        "label": "Not sure",
+                        "checked": true
+                    },
+                    {
+                        "value": "0",
+                        "label": "6.5 or smaller",
+                        "checked": false
+                    },
+                    {
+                        "value": "1",
+                        "label": "7 to 8",
+                        "checked": false
+                    },
+                    {
+                        "value": "2",
+                        "label": "8.5 to 9",
+                        "checked": false
+                    },
+                    {
+                        "value": "3",
+                        "label": "9.5 and larger",
+                        "checked": false
+                    }
+                ]
+            },
+            "style": {
+                "legend": "Where do you skate?",
+                "name": "cbuild[_guide][style]",
+                "choices": [
+                    {
+                        "value": "",
+                        "label": "Not sure",
+                        "checked": true
+                    },
+                    {
+                        "value": "street",
+                        "label": "Street",
+                        "checked": false
+                    },
+                    {
+                        "value": "park",
+                        "label": "Skatepark",
+                        "checked": false
+                    },
+                    {
+                        "value": "bowl",
+                        "label": "Bowl and transition",
+                        "checked": false
+                    },
+                    {
+                        "value": "cruising",
+                        "label": "Cruising",
+                        "checked": false
+                    }
+                ]
+            },
+            "budget": {
+                "label": "Your budget ($)",
+                "hint": "A whole amount. Leave it empty for any.",
+                "name": "cbuild[_guide][budget]",
+                "value": ""
+            },
+            "asks": {
+                "name": "cbuild[_guide][asked]",
+                "value": "1"
+            },
+            "submit": "Show builds",
+            "skip": {
+                "url": "https://shop.test/kit/",
+                "text": "Skip to the builder"
+            },
+            "heading": "Builds for you",
+            "reasons": [],
+            "tiles": [],
+            "hasNone": false,
+            "none": "The shop cannot make a build from these answers right now. Leave one blank, or skip to the builder.",
+            "width": {
+                "shown": false,
+                "url": "",
+                "text": ""
+            }
+        },
+        "step": {
+            "slot": "deck",
+            "legend": "Deck",
+            "help": "",
+            "hasHelp": false,
+            "lead": "Start with a width. Every later step offers only what fits the deck you choose.",
+            "hasLead": true,
+            "name": "cbuild[deck]",
+            "before": [],
+            "after": [],
+            "tail": [
+                {
+                    "name": "cbuild[_on]",
+                    "value": "deck"
+                }
+            ],
+            "compact": true,
+            "options": [],
+            "hidden": {
+                "shown": false,
+                "summary": "",
+                "groups": [],
+                "items": []
+            },
+            "filters": {
+                "shown": false,
+                "open": false,
+                "heading": "Filter the parts",
+                "groups": []
+            },
+            "more": {
+                "shown": false,
+                "name": "cbuild[_shown]",
+                "value": "",
+                "text": "",
+                "count": "",
+                "added": ""
+            },
+            "shelf": {
+                "width": {
+                    "shown": true,
+                    "asking": true,
+                    "legend": "What width do you ride?",
+                    "chosen": "",
+                    "change": "Change",
+                    "name": "cbuild[_width]",
+                    "options": [
+                        {
+                            "value": "8in",
+                            "text": "8″",
+                            "count": "1",
+                            "said": "8″, 1 in stock",
+                            "pressed": "false",
+                            "dimmed": false
+                        },
+                        {
+                            "value": "8.25in",
+                            "text": "8.25″",
+                            "count": "1",
+                            "said": "8.25″, 1 in stock",
+                            "pressed": "false",
+                            "dimmed": false
+                        },
+                        {
+                            "value": "8.5in",
+                            "text": "8.5″",
+                            "count": "1",
+                            "said": "8.5″, 1 in stock",
+                            "pressed": "false",
+                            "dimmed": false
+                        }
+                    ],
+                    "hasNone": false,
+                    "none": "",
+                    "guide": {
+                        "shown": true,
+                        "summary": "Not sure of your width?",
+                        "caption": "Deck width by shoe size",
+                        "shoe": "Shoe size (US)",
+                        "width": "Deck width",
+                        "rows": [
+                            {
+                                "shoe": "6.5 or smaller",
+                                "width": "7″ to 7.75″"
+                            },
+                            {
+                                "shoe": "7 to 8",
+                                "width": "7.75″ to 8″"
+                            },
+                            {
+                                "shoe": "8.5 to 9",
+                                "width": "8″ to 8.25″"
+                            },
+                            {
+                                "shoe": "9.5 and larger",
+                                "width": "8.25″ and wider"
+                            }
+                        ]
+                    }
+                },
+                "search": {
+                    "shown": false,
+                    "label": "Search decks",
+                    "hint": "Brand or graphic",
+                    "name": "cbuild[_q]",
+                    "value": "",
+                    "button": "Search"
+                },
+                "chips": {
+                    "shown": false,
+                    "groups": [],
+                    "apply": "Apply filters",
+                    "toggle": "Filters"
+                },
+                "sort": {
+                    "shown": false,
+                    "label": "Sort",
+                    "apply": "Apply sort",
+                    "name": "cbuild[_sort]",
+                    "options": [
+                        {
+                            "value": "recommended",
+                            "text": "Recommended",
+                            "selected": true
+                        },
+                        {
+                            "value": "price-asc",
+                            "text": "Price low to high",
+                            "selected": false
+                        },
+                        {
+                            "value": "price-desc",
+                            "text": "Price high to low",
+                            "selected": false
+                        },
+                        {
+                            "value": "newest",
+                            "text": "Newest",
+                            "selected": false
+                        }
+                    ]
+                },
+                "soldOut": {
+                    "shown": false,
+                    "summary": "Show 0 sold out",
+                    "options": []
+                }
+            },
+            "empty": false,
+            "emptyText": "Nothing the shop has fits the parts before this step. Change an earlier pick to see more.",
+            "found": {
+                "shown": false,
+                "text": "",
+                "widths": [],
+                "hasWidths": false,
+                "why": {
+                    "shown": false,
+                    "text": "See why"
+                },
+                "clear": {
+                    "shown": false,
+                    "text": "Clear search",
+                    "name": "cbuild[_q]"
+                }
+            },
+            "leave": {
+                "shown": false,
+                "id": "cbuild-77-deck-none",
+                "label": "None",
+                "checked": false,
+                "delta": "Included"
+            },
+            "back": {
+                "shown": false,
+                "url": "",
+                "text": ""
+            },
+            "next": {
+                "value": "trucks",
+                "text": "Next: Trucks",
+                "ready": false,
+                "missing": "Choose your deck first."
+            },
+            "stepName": "cbuild[step]"
+        },
+        "swapped": {
+            "shown": false,
+            "text": "",
+            "undo": {
+                "url": "",
+                "text": "Undo swap"
+            }
+        },
+        "bar": {
+            "shown": true,
+            "total": "Total: $0.00",
+            "amount": "$0.00",
+            "hasEstimate": false,
+            "started": false,
+            "estimate": "Complete from about ",
+            "parts": "Show the parts",
+            "hide": "Hide the parts",
+            "back": {
+                "shown": false,
+                "url": "",
+                "text": "Back",
+                "label": "",
+                "ahead": {
+                    "url": "https://shop.test/kit/?cbuild%5Bstep%5D=deck",
+                    "label": "Back: Deck"
+                }
+            },
+            "next": {
+                "shown": true,
+                "onStep": true,
+                "onReview": false,
+                "text": "Next: Trucks",
+                "form": "cbuild-step-form",
+                "name": "cbuild[step]",
+                "value": "trucks",
+                "disabled": false,
+                "ready": false,
+                "missing": "Choose your deck first."
+            }
+        }
+    },
+    "answer": {
+        "presets": {
+            "shown": true,
+            "heading": "Start from a ready build",
+            "tiles": [
+                {
+                    "hasImage": true,
+                    "src": "https://shop.test/101-large.jpg",
+                    "srcset": "https://shop.test/101-large.jpg 600w",
+                    "sizes": "(max-width: 600px) 100vw, 600px",
+                    "width": 600,
+                    "height": 1200,
+                    "name": "Street",
+                    "description": "",
+                    "hasDescription": false,
+                    "total": "$167.00",
+                    "hasTotal": true,
+                    "notes": [],
+                    "fields": [
+                        {
+                            "name": "cbuild[deck]",
+                            "value": "101"
+                        },
+                        {
+                            "name": "cbuild[trucks]",
+                            "value": "139"
+                        },
+                        {
+                            "name": "cbuild[wheels]",
+                            "value": "301"
+                        },
+                        {
+                            "name": "cbuild[bearings]",
+                            "value": "501"
+                        },
+                        {
+                            "name": "cbuild[hardware]",
+                            "value": "601"
+                        },
+                        {
+                            "name": "cbuild[grip]",
+                            "value": "701"
+                        },
+                        {
+                            "name": "cbuild[step]",
+                            "value": "review"
+                        },
+                        {
+                            "name": "cbuild[preset]",
+                            "value": "0"
+                        }
+                    ],
+                    "photoClasses": "cbuild-preset__photo",
+                    "button": "Start from Street"
+                }
+            ]
+        },
+        "guide": {
+            "offered": true,
+            "shown": false,
+            "asked": false,
+            "summary": "Help me choose",
+            "intro": "Answer what you know and leave the rest. Each answer is optional.",
+            "shoe": {
+                "shown": true,
+                "legend": "Your shoe size (US)",
+                "name": "cbuild[_guide][shoe]",
+                "choices": [
+                    {
+                        "value": "",
+                        "label": "Not sure",
+                        "checked": true
+                    },
+                    {
+                        "value": "0",
+                        "label": "6.5 or smaller",
+                        "checked": false
+                    },
+                    {
+                        "value": "1",
+                        "label": "7 to 8",
+                        "checked": false
+                    },
+                    {
+                        "value": "2",
+                        "label": "8.5 to 9",
+                        "checked": false
+                    },
+                    {
+                        "value": "3",
+                        "label": "9.5 and larger",
+                        "checked": false
+                    }
+                ]
+            },
+            "style": {
+                "legend": "Where do you skate?",
+                "name": "cbuild[_guide][style]",
+                "choices": [
+                    {
+                        "value": "",
+                        "label": "Not sure",
+                        "checked": true
+                    },
+                    {
+                        "value": "street",
+                        "label": "Street",
+                        "checked": false
+                    },
+                    {
+                        "value": "park",
+                        "label": "Skatepark",
+                        "checked": false
+                    },
+                    {
+                        "value": "bowl",
+                        "label": "Bowl and transition",
+                        "checked": false
+                    },
+                    {
+                        "value": "cruising",
+                        "label": "Cruising",
+                        "checked": false
+                    }
+                ]
+            },
+            "budget": {
+                "label": "Your budget ($)",
+                "hint": "A whole amount. Leave it empty for any.",
+                "name": "cbuild[_guide][budget]",
+                "value": ""
+            },
+            "asks": {
+                "name": "cbuild[_guide][asked]",
+                "value": "1"
+            },
+            "submit": "Show builds",
+            "skip": {
+                "url": "https://shop.test/kit/",
+                "text": "Skip to the builder"
+            },
+            "heading": "Builds for you",
+            "reasons": [],
+            "tiles": [],
+            "hasNone": false,
+            "none": "The shop cannot make a build from these answers right now. Leave one blank, or skip to the builder.",
+            "width": {
+                "shown": false,
+                "url": "",
+                "text": ""
+            }
+        },
+        "step": {
+            "slot": "deck",
+            "legend": "Deck",
+            "help": "",
+            "hasHelp": false,
+            "lead": "Start with a width. Every later step offers only what fits the deck you choose.",
+            "hasLead": false,
+            "name": "cbuild[deck]",
+            "before": [],
+            "after": [],
+            "tail": [
+                {
+                    "name": "cbuild[_on]",
+                    "value": "deck"
+                },
+                {
+                    "name": "cbuild[_width]",
+                    "value": "8.25in"
+                }
+            ],
+            "compact": true,
+            "options": [
+                {
+                    "id": 102,
+                    "input": "cbuild-77-102",
+                    "about": "cbuild-77-102-about",
+                    "notesId": "cbuild-77-102-notes",
+                    "brandId": "cbuild-77-102-brand",
+                    "describedby": "cbuild-77-102-about cbuild-77-102-notes",
+                    "value": "102",
+                    "brand": "",
+                    "hasBrand": false,
+                    "name": "Part 102",
+                    "look": "",
+                    "hasLook": false,
+                    "price": "$102",
+                    "choose": "Choose Part 102",
+                    "checked": false,
+                    "field": "cbuild[deck]",
+                    "hasSizes": false,
+                    "sizeGroup": {
+                        "legend": "Size for Part 102",
+                        "inputs": []
+                    },
+                    "swaps": [],
+                    "hasSwaps": false,
+                    "disabled": false,
+                    "soldOut": false,
+                    "url": "https://shop.test/?p=102",
+                    "page": "See the page for Part 102",
+                    "delta": "",
+                    "hasDelta": false,
+                    "also": "Only in 8.25″",
+                    "hasAlso": true,
+                    "stock": "In stock",
+                    "stockClass": "cbuild-card__stock cbuild-card__stock--in-stock",
+                    "fit": "",
+                    "fitClass": "cbuild-card__fit cbuild-card__fit--fits",
+                    "notes": [],
+                    "recommended": false,
+                    "recommendedAs": "Recommended",
+                    "pickedFor": "",
+                    "hasPickedFor": false,
+                    "rated": "",
+                    "score": "",
+                    "hasRating": false,
+                    "classes": "cbuild-card cbuild-card--fits",
+                    "preload": {
+                        "shown": false,
+                        "src": "",
+                        "avif": "",
+                        "webp": "",
+                        "sizes": ""
+                    },
+                    "drawn": false,
+                    "hasImage": false,
+                    "src": "",
+                    "srcset": "",
+                    "sizes": "",
+                    "width": 0,
+                    "height": 0
+                }
+            ],
+            "hidden": {
+                "shown": false,
+                "summary": "",
+                "groups": [],
+                "items": []
+            },
+            "filters": {
+                "shown": false,
+                "open": false,
+                "heading": "Filter the parts",
+                "groups": []
+            },
+            "more": {
+                "shown": false,
+                "name": "cbuild[_shown]",
+                "value": "",
+                "text": "",
+                "count": "Showing 1 of 1",
+                "added": ""
+            },
+            "shelf": {
+                "width": {
+                    "shown": true,
+                    "asking": false,
+                    "legend": "Width",
+                    "chosen": "8.25″",
+                    "change": "Change",
+                    "name": "cbuild[_width]",
+                    "options": [
+                        {
+                            "value": "8in",
+                            "text": "8″",
+                            "count": "1",
+                            "said": "8″, 1 in stock",
+                            "pressed": "false",
+                            "dimmed": false
+                        },
+                        {
+                            "value": "8.25in",
+                            "text": "8.25″",
+                            "count": "1",
+                            "said": "8.25″, 1 in stock",
+                            "pressed": "true",
+                            "dimmed": false
+                        },
+                        {
+                            "value": "8.5in",
+                            "text": "8.5″",
+                            "count": "1",
+                            "said": "8.5″, 1 in stock",
+                            "pressed": "false",
+                            "dimmed": false
+                        }
+                    ],
+                    "hasNone": false,
+                    "none": "",
+                    "guide": {
+                        "shown": true,
+                        "summary": "Not sure of your width?",
+                        "caption": "Deck width by shoe size",
+                        "shoe": "Shoe size (US)",
+                        "width": "Deck width",
+                        "rows": [
+                            {
+                                "shoe": "6.5 or smaller",
+                                "width": "7″ to 7.75″"
+                            },
+                            {
+                                "shoe": "7 to 8",
+                                "width": "7.75″ to 8″"
+                            },
+                            {
+                                "shoe": "8.5 to 9",
+                                "width": "8″ to 8.25″"
+                            },
+                            {
+                                "shoe": "9.5 and larger",
+                                "width": "8.25″ and wider"
+                            }
+                        ]
+                    }
+                },
+                "search": {
+                    "shown": false,
+                    "label": "Search decks",
+                    "hint": "Brand or graphic",
+                    "name": "cbuild[_q]",
+                    "value": "",
+                    "button": "Search"
+                },
+                "chips": {
+                    "shown": false,
+                    "groups": [],
+                    "apply": "Apply filters",
+                    "toggle": "Filters"
+                },
+                "sort": {
+                    "shown": false,
+                    "label": "Sort",
+                    "apply": "Apply sort",
+                    "name": "cbuild[_sort]",
+                    "options": [
+                        {
+                            "value": "recommended",
+                            "text": "Recommended",
+                            "selected": true
+                        },
+                        {
+                            "value": "price-asc",
+                            "text": "Price low to high",
+                            "selected": false
+                        },
+                        {
+                            "value": "price-desc",
+                            "text": "Price high to low",
+                            "selected": false
+                        },
+                        {
+                            "value": "newest",
+                            "text": "Newest",
+                            "selected": false
+                        }
+                    ]
+                },
+                "soldOut": {
+                    "shown": false,
+                    "summary": "Show 0 sold out",
+                    "options": []
+                }
+            },
+            "empty": false,
+            "emptyText": "No 8.25″ deck is in stock right now.",
+            "found": {
+                "shown": false,
+                "text": "",
+                "widths": [],
+                "hasWidths": false,
+                "why": {
+                    "shown": false,
+                    "text": "See why"
+                },
+                "clear": {
+                    "shown": false,
+                    "text": "Clear search",
+                    "name": "cbuild[_q]"
+                }
+            },
+            "leave": {
+                "shown": false,
+                "id": "cbuild-77-deck-none",
+                "label": "None",
+                "checked": false,
+                "delta": "Included"
+            },
+            "back": {
+                "shown": false,
+                "url": "",
+                "text": ""
+            },
+            "next": {
+                "value": "trucks",
+                "text": "Next: Trucks",
+                "ready": false,
+                "missing": "Choose your deck first."
+            },
+            "stepName": "cbuild[step]"
+        },
+        "swapped": {
+            "shown": false,
+            "text": "",
+            "undo": {
+                "url": "",
+                "text": "Undo swap"
+            }
+        },
+        "bar": {
+            "shown": true,
+            "total": "Total: $0.00",
+            "amount": "$0.00",
+            "hasEstimate": false,
+            "started": false,
+            "estimate": "Complete from about ",
+            "parts": "Show the parts",
+            "hide": "Hide the parts",
+            "back": {
+                "shown": false,
+                "url": "",
+                "text": "Back",
+                "label": "",
+                "ahead": {
+                    "url": "https://shop.test/kit/?cbuild%5Bstep%5D=deck&cbuild%5B_width%5D=8.25in",
+                    "label": "Back: Deck"
+                }
+            },
+            "next": {
+                "shown": true,
+                "onStep": true,
+                "onReview": false,
+                "text": "Next: Trucks",
+                "form": "cbuild-step-form",
+                "name": "cbuild[step]",
+                "value": "trucks",
+                "disabled": false,
+                "ready": false,
+                "missing": "Choose your deck first."
+            }
+        }
+    }
+}

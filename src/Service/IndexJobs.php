@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\PartCatalogue;
@@ -77,7 +78,7 @@ final class IndexJobs implements Reindex {
 	 * @param ShopSettings  $settings  The mapping.
 	 * @param Clock         $clock     The time.
 	 * @param Logger        $logger    Where failures go.
-	 * @param Kits          $kits      Told of the parts a batch indexed.
+	 * @param Kits          $kits      Told of the parts a batch indexed, in a copy 1.6.0's container built (D-1823).
 	 * @param SavedSources  $saved     What each save changed.
 	 */
 	public function __construct(
@@ -104,22 +105,36 @@ final class IndexJobs implements Reindex {
 	private ?PartRenditions $renditions = null;
 
 	/**
+	 * What is kept of the kits' parts, given by `withCache()`; none in a copy 1.6.0's container built.
+	 *
+	 * @var KitCache|null
+	 */
+	private ?KitCache $cache = null;
+
+	/**
 	 * Queue the index job of every drawn part whose layer image has no resized copy (D-214). An update's step asks for
 	 * them, in the request that finishes the update, so each job is due AFTER_UPDATE seconds on: a queue runner the
 	 * earlier release started before its files were replaced would otherwise claim it, and run it with that release's
 	 * code, which makes no copy for a part it never drew (D-378).
 	 *
 	 * @since 0.8.0
+	 * @api 1.6.0's `RenditionsMigration`, loaded before the update, calls it on this release's index
+	 *      (PreviousContainerTest, D-1271).
 	 *
 	 * @return int How many parts' jobs were asked for.
 	 */
 	public function requestRenditions(): int {
-		$parts = $this->renditions?->unrenderedParts() ?? array();
-		$due   = $this->clock->now()->getTimestamp() + self::AFTER_UPDATE;
-		foreach ( $parts as $part ) {
-			$this->queue->scheduleDistinct( $due, self::JOB_PART, array( 'part' => $part ) );
-		}
-		return count( $parts );
+		return $this->renditionJobs( $this->renditions?->unrenderedParts() ?? array() );
+	}
+
+	/**
+	 * Queue these parts' index jobs, each due AFTER_UPDATE seconds on, and none twice.
+	 *
+	 * @param list<int> $parts The parts.
+	 * @return int How many.
+	 */
+	private function renditionJobs( array $parts ): int {
+		return RenditionBatch::queue( $this->queue, $this->clock, $parts );
 	}
 
 	/**
@@ -132,6 +147,20 @@ final class IndexJobs implements Reindex {
 	public function withRenditions( PartRenditions $renditions ): self {
 		$jobs             = clone $this;
 		$jobs->renditions = $renditions;
+		return $jobs;
+	}
+
+	/**
+	 * The same jobs, telling what is kept of the kits' parts through its own port (S2-19, D-1823). Only this release's
+	 * container calls it (D-208); a copy 1.6.0's built tells `Kits`, which answers the same.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param KitCache $cache What is kept of the kits' parts.
+	 */
+	public function withCache( KitCache $cache ): self {
+		$jobs        = clone $this;
+		$jobs->cache = $cache;
 		return $jobs;
 	}
 
@@ -236,23 +265,15 @@ final class IndexJobs implements Reindex {
 	 */
 	public function indexPart( int $id, int $attempt = 0 ): void {
 		try {
-			$parts = $this->catalogue->partsOf( $id );
-			if ( ! in_array( $id, $parts, true ) ) {
-				$this->index->forget( $id );
-			}
+			$parts = $this->standing( $id );
 			if ( array() !== $parts ) {
-				$this->indexer->index( ...$parts );
-				// What a build is told of these parts holds their specs as the index had them. Theirs alone: the
-				// rest of the shop's parts stay as they are while the reindex runs.
-				$this->kits->forget( ...$parts );
-				// And written again here, in the background, so that no visitor's request reads the shop for them.
-				$this->kits->warm( ...$parts );
+				$this->refresh( $parts );
 				// And the layer images at the sizes the picture now draws these parts at (D-194).
 				$this->renditions?->make( ...$parts );
 			}
 		} catch ( Throwable $failure ) {
 			$this->logger->log(
-				'error',
+				Logger::ERROR,
 				'A part could not be indexed.',
 				array(
 					'part'    => $id,
@@ -326,32 +347,9 @@ final class IndexJobs implements Reindex {
 			return;
 		}
 		try {
-			if ( ReindexState::ROWS === $state->phase ) {
-				$held     = $this->index->partsAfter( $state->position, self::BATCH );
-				$position = array() === $held ? $state->position : $held[ count( $held ) - 1 ];
-				// A row's product may no longer be a part: made variable, or deleted, while the plugin was off.
-				// It is read as the parts it stands for now, as a save of it would be.
-				$parts = array();
-				foreach ( $held as $id ) {
-					$stands = $this->catalogue->partsOf( $id );
-					if ( ! in_array( $id, $stands, true ) ) {
-						$this->index->forget( $id );
-					}
-					array_push( $parts, ...$stands );
-				}
-				$parts = array_unique( $parts );
-			} else {
-				$held     = $this->catalogue->page( $state->position + 1, self::BATCH );
-				$parts    = $held;
-				$position = $state->position + 1;
-			}
+			[ $held, $parts, $position ] = $this->batch( $state );
 			if ( array() !== $parts ) {
-				$this->indexer->index( ...$parts );
-				// What a build is told of these parts holds their specs as the index had them. Theirs alone: the
-				// rest of the shop's parts stay as they are while the reindex runs.
-				$this->kits->forget( ...$parts );
-				// And written again here, in the background, so that no visitor's request reads the shop for them.
-				$this->kits->warm( ...$parts );
+				$this->refresh( $parts );
 				// A part whose layer image has no resized copy gets its own job, which makes them as a save's does: a
 				// batch of a hundred decks drawn here would outrun the queue's time (Cowork's 0.7.0 recheck, N1).
 				foreach ( $this->renditions?->missing( ...$parts ) ?? array() as $part ) {
@@ -362,7 +360,7 @@ final class IndexJobs implements Reindex {
 			$failed = ( $this->state() ?? $state )->failed( $failure->getMessage() );
 			$this->store->save( $failed->toArray() );
 			$this->logger->log(
-				'error',
+				Logger::ERROR,
 				'A batch of the reindex failed.',
 				array(
 					'phase'    => $state->phase,
@@ -392,6 +390,56 @@ final class IndexJobs implements Reindex {
 			// Plain, not unique: this action is still running, and the unique check counts it.
 			$this->queue->enqueue( self::JOB_REINDEX );
 		}
+	}
+
+	/**
+	 * The parts a product stands for now. A product that is no longer a part, made variable or deleted while the
+	 * plugin was off, has its row forgotten.
+	 *
+	 * @param int $id A product's or a variation's ID.
+	 * @return list<int>
+	 */
+	private function standing( int $id ): array {
+		$parts = $this->catalogue->partsOf( $id );
+		if ( ! in_array( $id, $parts, true ) ) {
+			$this->index->forget( $id );
+		}
+		return $parts;
+	}
+
+	/**
+	 * Index these parts, and keep what a build is told of them as the index has them.
+	 *
+	 * @param non-empty-array<int, int> $parts Parts' IDs.
+	 */
+	private function refresh( array $parts ): void {
+		$this->indexer->index( ...$parts );
+		// What a build is told of these parts holds their specs as the index had them. Theirs alone: the rest of the
+		// shop's parts stay as they are while the reindex runs.
+		$cache = $this->cache ?? $this->kits;
+		$cache->forget( ...$parts );
+		// And written again here, in the background, so that no visitor's request reads the shop for them.
+		$cache->warm( ...$parts );
+	}
+
+	/**
+	 * The reindex's next batch: the rows after the saved place, each read as the parts it stands for now, or the
+	 * shop's next page of parts.
+	 *
+	 * @param ReindexState $state Where the reindex is.
+	 * @return array{list<int>, array<int, int>, int} The IDs held, the parts they stand for, each once, and the place after them.
+	 */
+	private function batch( ReindexState $state ): array {
+		if ( ReindexState::ROWS !== $state->phase ) {
+			$held = $this->catalogue->page( $state->position + 1, self::BATCH );
+			return array( $held, $held, $state->position + 1 );
+		}
+		$held  = $this->index->partsAfter( $state->position, self::BATCH );
+		$parts = array();
+		foreach ( $held as $id ) {
+			array_push( $parts, ...$this->standing( $id ) );
+		}
+		return array( $held, array_unique( $parts ), array() === $held ? $state->position : $held[ count( $held ) - 1 ] );
 	}
 
 	/**

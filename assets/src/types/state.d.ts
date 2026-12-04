@@ -635,6 +635,10 @@ export interface CbuildState {
 			 */
 			shares?: boolean;
 			/**
+			 * The builder page's own address, with no build in it, as the server writes it: what AR's Share, Quick Look's page and the QR code send where the kit offers no link (1.7.0, D-1136).
+			 */
+			page: string;
+			/**
 			 * What the status says once the link is copied.
 			 */
 			copied: string;
@@ -737,7 +741,12 @@ export interface CbuildState {
 			 * The answer's `currency`, as it is.
 			 */
 			currency: {
-				[k: string]: unknown;
+				code: string;
+				symbol: string;
+				decimals: number;
+				decimal_separator: string;
+				thousand_separator: string;
+				format: string;
 			};
 		};
 		/**

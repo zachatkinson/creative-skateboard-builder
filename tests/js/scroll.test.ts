@@ -5,7 +5,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setElement, stores } from './support/interactivity';
-import { NAME } from '../../assets/src/builder/view';
+import { NAME } from '../../assets/src/builder/name';
+import '../../assets/src/builder/view';
 
 const { callbacks, state } = stores.get( NAME )!.definition as {
 	callbacks: { ready: () => void };

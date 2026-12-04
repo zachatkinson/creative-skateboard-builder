@@ -11,8 +11,12 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Motion;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShelfSearch;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\StageSide;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -68,7 +72,7 @@ final class Layout {
 			Cards::FIELD . '[settings][start_button]',
 			self::label( 'start_button' ),
 			'checkbox',
-			false !== ( $settings['start_button'] ?? true ) ? '1' : '',
+			SwitchBox::value( $settings, 'start_button' ),
 			array( 'note' => __( 'Puts "Build a complete with this deck" on the page of each part the kit\'s first slot offers. Where several kits offer a part, the one with the lowest menu order shows it, and the Products screen\'s Sorting sets that order. Off, the next of them shows it.', 'creative-skateboard-builder' ) )
 		);
 		// Smart swaps (#135, D-397): an unticked box sends 0, so a form that sends nothing keeps the kit's.
@@ -77,7 +81,7 @@ final class Layout {
 			Cards::FIELD . '[settings][swaps]',
 			self::label( 'swaps' ),
 			'checkbox',
-			false !== ( $settings['swaps'] ?? true ) ? '1' : '',
+			SwitchBox::value( $settings, 'swaps' ),
 			array(
 				'note'     => __( 'On the review and on the chosen card, offers the same board for less and a part for less or a better one in each slot, each checked to fit the build. Off, the builder offers none.', 'creative-skateboard-builder' ),
 				'unticked' => '0',
@@ -117,14 +121,14 @@ final class Layout {
 			$fields[] = $this->page->form( $settings, $kit );
 			$ids[]    = 'builder_page';
 		}
-		$fields[] = Cards::toggle( 'start_button', 'settings.start_button', self::label( 'start_button' ), false !== ( $settings['start_button'] ?? true ) ? '1' : '' )
+		$fields[] = Cards::toggle( 'start_button', 'settings.start_button', self::label( 'start_button' ), SwitchBox::value( $settings, 'start_button' ) )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'On the page of each part the kit\'s first slot offers.', 'creative-skateboard-builder' ) );
-		$fields[] = Cards::toggle( 'swaps', 'settings.swaps', self::label( 'swaps' ), false !== ( $settings['swaps'] ?? true ) ? '1' : '' )
+		$fields[] = Cards::toggle( 'swaps', 'settings.swaps', self::label( 'swaps' ), SwitchBox::value( $settings, 'swaps' ) )
 			->help( /* translators: A field's help, 140 characters at most. */ __( 'Offers the same board for less, and a part for less or a better one, each checked to fit the build.', 'creative-skateboard-builder' ) );
 		$fields   = array( ...$fields, ...Switches::form( $settings ) );
 		$fields[] = Field::says(
 			'layout_said',
-			__( 'Layout', 'creative-skateboard-builder' ),
+			CardTitles::of( Codes::LAYOUT ),
 			match ( Switches::board( $settings ) ) {
 				BoardView::Flat  => __( 'The 2D picture', 'creative-skateboard-builder' ),
 				BoardView::Solid => __( 'Opens in 3D', 'creative-skateboard-builder' ),
@@ -133,7 +137,7 @@ final class Layout {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'layout_card', __( 'Layout', 'creative-skateboard-builder' ), array( ...$ids, 'start_button', 'swaps', ...Switches::ids() ) )->closed( 'layout_said' ),
+			'card'   => Card::of( 'layout_card', CardTitles::of( Codes::LAYOUT ), array( ...$ids, 'start_button', 'swaps', ...Switches::ids() ) )->closed( 'layout_said' ),
 		);
 	}
 
@@ -162,12 +166,12 @@ final class Layout {
 	 * @param string       $key      The field's key.
 	 */
 	private static function chosen( array $document, string $key ): string {
-		$choices = array(
-			'stage_side' => KitLayout::SIDES,
-			'board_size' => KitLayout::SIZES,
-			'search'     => KitLayout::SEARCHES,
-			'motion'     => KitLayout::MOTIONS,
-		)[ $key ] ?? array( '' );
+		$choices = match ( $key ) {
+			'stage_side' => StageSide::values(),
+			'board_size' => BoardSize::values(),
+			'search'     => ShelfSearch::values(),
+			default      => Motion::values(),
+		};
 		return is_string( $document[ $key ] ?? null ) ? $document[ $key ] : $choices[0];
 	}
 
@@ -179,20 +183,20 @@ final class Layout {
 	private static function choices(): array {
 		return array(
 			'stage_side' => array(
-				'left'  => __( 'Left', 'creative-skateboard-builder' ),
-				'right' => __( 'Right', 'creative-skateboard-builder' ),
+				StageSide::Left->value  => __( 'Left', 'creative-skateboard-builder' ),
+				StageSide::Right->value => __( 'Right', 'creative-skateboard-builder' ),
 			),
 			'board_size' => array(
-				'large'    => __( 'Large, 60% of the width', 'creative-skateboard-builder' ),
-				'balanced' => __( 'Balanced, 50% of the width', 'creative-skateboard-builder' ),
+				BoardSize::Large->value    => __( 'Large, 60% of the width', 'creative-skateboard-builder' ),
+				BoardSize::Balanced->value => __( 'Balanced, 50% of the width', 'creative-skateboard-builder' ),
 			),
 			'search'     => array(
-				'creative_search' => __( 'Creative Search where it is active, the builder\'s own otherwise', 'creative-skateboard-builder' ),
-				'own'             => __( 'The builder\'s own always', 'creative-skateboard-builder' ),
+				ShelfSearch::CreativeSearch->value => __( 'Creative Search where it is active, the builder\'s own otherwise', 'creative-skateboard-builder' ),
+				ShelfSearch::Own->value            => __( 'The builder\'s own always', 'creative-skateboard-builder' ),
 			),
 			'motion'     => array(
-				'playful' => __( 'Playful: parts move onto the board', 'creative-skateboard-builder' ),
-				'subtle'  => __( 'Subtle: parts fade in, for every shopper', 'creative-skateboard-builder' ),
+				Motion::Playful->value => __( 'Playful: parts move onto the board', 'creative-skateboard-builder' ),
+				Motion::Subtle->value  => __( 'Subtle: parts fade in, for every shopper', 'creative-skateboard-builder' ),
 			),
 		);
 	}

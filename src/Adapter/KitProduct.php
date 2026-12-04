@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -160,7 +159,7 @@ final class KitProduct extends WC_Product {
 	 * @return array<string, mixed>|null
 	 */
 	public function document( string $key ): ?array {
-		return StoredKit::read( $this, $key );
+		return KitDocuments::read( $this, $key );
 	}
 
 	/**
@@ -176,18 +175,6 @@ final class KitProduct extends WC_Product {
 			$documents[ $key ] = $this->document( $key );
 		}
 		return $documents;
-	}
-
-	/**
-	 * Put a document on the kit, to be stored when the kit is saved. A key that is not one of its documents is left.
-	 *
-	 * @since 0.4.0
-	 *
-	 * @param string               $key      The document's meta key.
-	 * @param array<string, mixed> $document The document.
-	 */
-	public function setDocument( string $key, array $document ): void {
-		StoredKit::write( $this, $key, $document );
 	}
 
 	/**

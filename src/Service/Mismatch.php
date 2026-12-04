@@ -91,7 +91,7 @@ final readonly class Mismatch {
 	 * @param string $code     One of the constants above.
 	 * @param string $build    The build's `_cbuild_id`, empty for a line of no build.
 	 * @param string $slot     The slot's key, empty where it is not about a slot.
-	 * @param int    $item     The order item it is about, 0 where there is none.
+	 * @param int    $item     The order item it is about, 0 where there is none; nothing reads it.
 	 * @param int    $expected What the build needs: a quantity, or a product's ID for PART_CHANGED; 0 otherwise.
 	 * @param int    $found    What the line holds, in the same terms; 0 otherwise.
 	 * @param string $name     The line's name, as the order keeps it, where it is about a line.
@@ -100,6 +100,13 @@ final readonly class Mismatch {
 		public string $code,
 		public string $build,
 		public string $slot = '',
+		/**
+		 * The order item it is about, which nothing reads.
+		 *
+		 * @api 1.6.0's OrderReading builds a mismatch with it as a fourth argument, and its code may run on this class in
+		 *      the update's request (D-208, D-1450).
+		 * @deprecated 1.7.0 Taken and not kept: 1.6.0 builds this with 7 arguments (D-1450); goes in 1.8.0.
+		 */
 		public int $item = 0,
 		public int $expected = 0,
 		public int $found = 0,

@@ -174,10 +174,26 @@ final class IndexJobsTest extends TestCase {
 		$this->parts( 7 );
 		$this->jobs->indexPart( 7 );
 		$once = $this->index->rows;
-		self::assertEquals( array( new IndexedSpec( SpecKey::DeckWidth, '8.0007', Origin::Field ) ), $this->index->rowsOf( 7 ) );
+		self::assertEquals( array( new IndexedSpec( SpecKey::DeckWidth, '8.0007', Origin::Field ) ), $this->index->held( 7 ) );
 		$this->jobs->indexPart( 7 );
 		self::assertEquals( $once, $this->index->rows );
 		self::assertSame( array(), $this->logger->lines );
+	}
+
+	// D-1823: what is kept of the kits' parts is told through the cache this release's container gives, a copy's own;
+	// a copy 1.6.0's container built, given none, tells the kits, which answer the same.
+	public function test_a_parts_job_tells_the_cache_it_was_given_and_the_jobs_it_was_given_to_are_as_they_were(): void {
+		$cache = new InMemoryKits();
+		$with  = $this->jobs->withCache( $cache );
+		self::assertNotSame( $this->jobs, $with );
+		$this->parts( 7 );
+		$with->indexPart( 7 );
+		self::assertSame( array( array( 7 ) ), $cache->forgotten );
+		self::assertSame( array( array( 7 ) ), $cache->warmed );
+		self::assertSame( array(), $this->kits->forgotten, 'the cache, not the kits' );
+		$this->jobs->indexPart( 7 );
+		self::assertSame( array( array( 7 ) ), $this->kits->forgotten, 'the jobs it was called on still tell the kits' );
+		self::assertSame( array( array( 7 ) ), $cache->forgotten );
 	}
 
 	public function test_a_parts_job_makes_its_layer_image_at_the_sizes_its_drawn_slots_draw_it(): void {

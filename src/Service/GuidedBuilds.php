@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
+use CreativeBranding\SkateboardBuilder\Domain\Guide\Budget;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
@@ -43,11 +43,24 @@ final readonly class GuidedBuilds {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param Kits      $kits  The kits, for the shop's decimals.
+	 * @param Kits|null $kits  Nothing here reads it; null from this release's callers.
 	 * @param PartCards $cards The parts' cards, for a build's picture.
 	 * @param Money     $money Writes an amount as the shop does.
+	 * @param ShopFit   $fit   The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
 	 */
-	public function __construct( private Kits $kits, private PartCards $cards, private Money $money ) {}
+	public function __construct(
+		/**
+		 * The kits, which this release no longer reads: the decimals come from `$money` (C-64, D-1131).
+		 *
+		 * @api 1.6.0's GuidedStart builds guided builds with three arguments, the kits first
+		 *      (`src/Front/GuidedStart.php:106` at v1.6.0), and in the update's request its code may still run on this
+		 *      class (D-208, D-1450, D-1343).
+		 */
+		public ?Kits $kits,
+		private PartCards $cards,
+		private Money $money,
+		private ShopFit $fit = new ShopFit()
+	) {}
 
 	/**
 	 * Each slot's parts at a build's start, by slot key: at the start the state holds every slot's parts against no
@@ -75,7 +88,12 @@ final readonly class GuidedBuilds {
 	 * @param Span  $row   The row's widths.
 	 */
 	public static function width( State $state, Span $row ): ?Measure {
-		return ReadyBuilds::width( $row, self::candidates( $state )[ SlotKey::DECK ] ?? array() );
+		foreach ( $state->steps as $step ) {
+			if ( SlotKey::DECK === $step->slot->key ) {
+				return ReadyBuilds::width( $row, array( ...$step->options->offered, ...$step->options->hidden ) );
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -93,9 +111,9 @@ final readonly class GuidedBuilds {
 	public function of( State $state, ?Measure $width, ?Span $wheels, ?int $budget ): array {
 		$kit        = $state->kit;
 		$candidates = self::candidates( $state );
-		$engine     = FitEngine::standard();
+		$engine     = $this->fit->engine;
 		$pricer     = new Pricer();
-		$decimals   = $this->kits->decimals();
+		$decimals   = ShopDecimals::of( $this->money );
 		$made       = array();
 		$totals     = array();
 		foreach ( ( new ReadyBuilds( $engine ) )->choose( $kit, $candidates, $width, $wheels ) as $build ) {
@@ -114,7 +132,7 @@ final readonly class GuidedBuilds {
 		for ( $place = 0; null !== $budget && $place < $decimals; $place++ ) {
 			$budget *= 10;
 		}
-		$kept  = ReadyBuilds::affordable( $totals, $budget );
+		$kept  = Budget::covers( $totals, $budget );
 		$over  = null !== $budget && array() !== $kept && $totals[ $kept[0] ] > $budget;
 		$decks = array();
 		foreach ( $kept as $at ) {

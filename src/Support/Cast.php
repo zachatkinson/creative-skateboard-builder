@@ -78,7 +78,7 @@ final class Cast {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $value Value.
-	 * @return int[]
+	 * @return list<int>
 	 */
 	public static function ints( mixed $value ): array {
 		$out = array();

@@ -8,6 +8,8 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 ?>
 <section class="cbuild-review" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.isReview">
@@ -41,12 +43,10 @@ defined( 'ABSPATH' ) || exit;
 	<div class="cbuild-review__assembly" data-wp-bind--hidden="!state.view.review.hasAssembly">
 		<p data-wp-text="state.view.review.assembly"></p>
 		<form class="cbuild-review__toggle" method="get" data-wp-bind--hidden="!state.view.summary.toggle.shown" data-wp-on--submit="actions.submit" data-wp-bind--action="state.view.action">
-			<template data-wp-each--field="state.view.carry">
-				<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-			</template>
-			<template data-wp-each--field="state.view.summary.toggle.fields">
-				<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-			</template>
+			<?php
+			$cbuild_carry = array( 'state.view.carry', 'state.view.summary.toggle.fields' );
+			require __DIR__ . '/carry.php';
+			?>
 			<button class="cbuild-button" type="submit" data-wp-text="state.view.summary.toggle.text"></button>
 		</form>
 	</div>
@@ -55,10 +55,11 @@ defined( 'ABSPATH' ) || exit;
 	<p class="cbuild-review__total" data-wp-text="state.view.review.total"></p>
 	<p class="cbuild-review__notice" data-wp-bind--hidden="!state.view.review.hasNotice" data-wp-text="state.view.review.notice"></p>
 	<p class="cbuild-review__replaces" data-wp-bind--hidden="!state.view.review.replacing" data-wp-text="state.view.review.replaces"></p>
-	<form class="cbuild-review__form" id="cbuild-review-form" method="post" data-wp-on--submit="actions.add" data-wp-bind--action="state.view.review.action">
-		<template data-wp-each--field="state.view.review.fields">
-			<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-		</template>
+	<form class="cbuild-review__form" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::REVIEW_FORM ); ?>" method="post" data-wp-on--submit="actions.add" data-wp-bind--action="state.view.review.action">
+		<?php
+		$cbuild_carry = array( 'state.view.review.fields' );
+		require __DIR__ . '/carry.php';
+		?>
 		<button class="cbuild-button cbuild-button--primary" type="submit" data-wp-bind--disabled="!state.view.review.ready" data-wp-text="state.view.review.add"></button>
 	</form>
 	<?php // From 1.5.0 the kit may leave the build's link out (the options audit's S2, D-650). ?>
@@ -70,9 +71,10 @@ defined( 'ABSPATH' ) || exit;
 	<?php // Save build (D-217): a form to My builds for a signed-in customer, with no script of its own; a link to sign in, which comes back here, for anyone else. From 1.5.0 the kit may leave both out (S1, D-650). ?>
 	<div data-wp-bind--hidden="!state.view.review.saves">
 		<form class="cbuild-save" method="post" data-wp-bind--action="state.account.action" data-wp-bind--hidden="!state.account.signedIn">
-			<template data-wp-each--field="state.view.review.saveFields">
-				<input type="hidden" data-wp-bind--name="context.field.name" data-wp-bind--value="context.field.value">
-			</template>
+			<?php
+			$cbuild_carry = array( 'state.view.review.saveFields' );
+			require __DIR__ . '/carry.php';
+			?>
 			<input type="hidden" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::FIELD ); ?>" value="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::SAVE ); ?>">
 			<input type="hidden" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::NONCE ); ?>" data-wp-bind--value="state.account.nonce">
 			<input type="hidden" name="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::UUID ); ?>" data-wp-bind--value="state.account.saved">

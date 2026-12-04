@@ -10,7 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Service\MinuteCount;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Service\UserRateLimit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryTally;
@@ -86,6 +88,24 @@ final class RateLimitTest extends TestCase {
 			$this->limit->wait( '203.0.113.7' );
 		}
 		self::assertSame( 0, $this->limit->wait( '203.0.113.8' ) );
+	}
+
+	// D-1101: a user's calls are counted under the same limit, apart from any address's and any other user's.
+	public function test_a_user_has_a_count_of_their_own_apart_from_the_addresses(): void {
+		$this->terms( 10 );
+		$this->clock->advance( 17 );
+		for ( $request = 1; $request <= 10; $request++ ) {
+			self::assertSame( 0, ( new UserRateLimit( new MinuteCount( $this->tally, $this->clock, $this->settings ) ) )->wait( 7 ), "Call {$request} is within the limit." );
+		}
+		self::assertSame( 43, ( new UserRateLimit( new MinuteCount( $this->tally, $this->clock, $this->settings ) ) )->wait( 7 ) );
+		self::assertSame( 0, ( new UserRateLimit( new MinuteCount( $this->tally, $this->clock, $this->settings ) ) )->wait( 8 ), 'another user' );
+		self::assertSame( 0, $this->limit->wait( '203.0.113.7' ), 'an address' );
+	}
+
+	// docs/SECURITY.md, v1.7.0: a user's count is kept as an address's is, under a salted hash of `user|<ID>` and the minute.
+	public function test_a_users_count_is_kept_under_a_salted_hash_of_their_id_named_as_a_users(): void {
+		( new UserRateLimit( new MinuteCount( $this->tally, $this->clock, $this->settings ) ) )->wait( 7 );
+		self::assertSame( array( substr( hash_hmac( 'sha256', intdiv( self::START, 60 ) . '|user|7', 'a secret of the site' ), 0, 40 ) ), array_keys( $this->tally->counts ) );
 	}
 
 	public function test_what_is_kept_is_a_salted_hash_for_two_minutes_and_never_the_address(): void {

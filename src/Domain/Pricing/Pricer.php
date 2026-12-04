@@ -73,11 +73,11 @@ final readonly class Pricer {
 	 * @param int         $discount The build discount in basis points.
 	 */
 	public static function change( Option $to, ?Option $from, int $discount ): ?int {
-		if ( null === $to->quantity ) {
+		$cost = PartCost::of( $to, $discount );
+		if ( null === $cost ) {
 			return null;
 		}
-		$counted = null === $from ? 0 : ( $from->quantity ?? 0 ) * self::discounted( $from->part->price, $discount );
-		return $to->quantity * self::discounted( $to->part->price, $discount ) - $counted;
+		return $cost - ( null === $from ? 0 : PartCost::of( $from, $discount ) ?? 0 );
 	}
 
 	/**

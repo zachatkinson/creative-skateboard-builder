@@ -13,15 +13,21 @@
 #   src/<A>/<B>.php        the integration tests that name the class in full (a use statement or \A\B::class), and
 #                          the tests that name a class using it (one step out: a class in src/ or tests/Support/ that
 #                          names it, or names it beside it in its namespace). An adapter counts its port's users too.
-#                          With none, the whole suite. A class that requires a template under templates/builder/, or
-#                          uses one that does, adds the builder's specs.
+#                          With none, the whole suite. And the browser specs that drive it through what it serves,
+#                          followed up through the classes that use it (tools/browser-php.mjs, U1): the builder's for
+#                          a class that renders its templates or a REST route, the spec named after a template it
+#                          names, after it or its folder, and the cart's for WooCommerce's cart hooks.
 #   tests/Support/<X>.php  the same, for the tests' own helpers.
-#   src/Container.php      the tests that name a class named on its changed lines.
+#   src/Container.php      the tests that name a class named on its changed lines; src/Wiring/'s lists the same.
 #   templates/<d>/<t>.php  the classes that require it (or the template that requires it, followed up), mapped as
 #                          above; the builder's specs for templates/builder/; an e2e spec named <t>.spec.ts.
 #   schema/<s>.json        the classes and tests that name the file, and the scripts that import its types.
-#   assets/src/builder/*   the builder's specs. assets/src/<d>/<x>.ts elsewhere: the spec named after <x>, after
-#                          a file that imports it, or after <d>. npm run build runs first.
+#   assets/src/builder/*   a module tools/browser-map.json maps: the tests a coverage run saw reach it, a spec whole
+#                          or by those tests' titles, and smoke's (W5-cov, D-1247). A module the map doesn't map,
+#                          a new one included: its mapped importers' tests (D-1473). A shared root, a module that
+#                          runs code as it loads or that nothing mapped imports, and the styles: the builder's specs.
+#                          assets/src/<d>/<x>.ts elsewhere: the spec named after <x>, after a file that imports it, or
+#                          after <d>. npm run build runs first.
 #   tests/Integration/*    the changed test classes.
 #   tests/e2e/*.spec.ts    only the tests whose lines changed (-g with their titles; a comment right above a test is
 #                          its), or the whole spec when a change is outside any test. tests/e2e/support/<x>.ts: the
@@ -43,6 +49,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=tools/ports.sh
 source tools/ports.sh
+# shellcheck source=tools/browser-map.sh
+source tools/browser-map.sh
 
 dry=0
 browser_only=0
@@ -94,6 +102,34 @@ tests_naming() {
 builder_specs() {
 	grep -lF 'cbuild__' tests/e2e/*.spec.ts 2> /dev/null | grep -v '/visual\.spec\.ts$' || true
 }
+# A builder module the browser map maps, which was there before the change: the tests a coverage run saw reach it
+# (tools/browser-map.json, W5-cov; D-1199's 3D and AR list is folded into it), a spec whole or by its tests' titles
+# (D-1247), and smoke's whole, which loads the builder and so finds a module that breaks the bundle it shares. Fails,
+# picking nothing, for any other module.
+pick_mapped_specs() {
+	git cat-file -e "${base}:${1}" 2> /dev/null || return 1
+	pick_map_lines "$1" "$(browser_map_tests "$1")" "$1 reaches"
+}
+# A builder module the map doesn't map, a new one included: the tests of the mapped modules that import it, directly or
+# through unmapped ones, and smoke's (D-1473). Fails, picking nothing, where that can't be trusted.
+pick_inherited_specs() {
+	pick_map_lines "$1" "$(browser_map_inherited "$1")" "$1's mapped importers reach"
+}
+# Picks a module's lines from the map, "<spec><TAB>whole" or "<spec><TAB><title>", each with the reason given. Fails
+# with none.
+pick_map_lines() {
+	local file="$1" tests="$2" who="$3" spec title
+	[ -n "$tests" ] || return 1
+	while IFS="$(printf '\t')" read -r spec title; do
+		if [ "$title" = whole ]; then
+			pick e2e "$spec" "$who most of its tests (tools/browser-map.json)"
+		else
+			pick e2e-map "$spec" "$who these tests (tools/browser-map.json)" "$title"
+		fi
+	done <<< "$tests"
+	[ -f tests/e2e/smoke.spec.ts ] && pick e2e tests/e2e/smoke.spec.ts "smoke loads the builder's bundle, $file's"
+	return 0
+}
 pick_builder_specs() {
 	local spec
 	for spec in $(builder_specs); do pick e2e "$spec" "$1"; done
@@ -109,7 +145,7 @@ referrers_of() {
 	{
 		grep -rlE "$(class_pattern "$fq")" src tests/Support --include='*.php' 2> /dev/null || true
 		grep -lw "$short" "$(dirname "$file")"/*.php 2> /dev/null || true
-	} | grep -vxF -e "$file" -e src/Container.php -e src/Plugin.php | grep -v 'TestCase\.php$' | sort -u || true
+	} | grep -vxF -e "$file" -e src/Container.php -e src/Plugin.php | grep -v -e 'TestCase\.php$' -e '^src/Wiring/' | sort -u || true
 }
 # The ports (src/Port/) a class implements, by the names its use statements give them.
 ports_of() {
@@ -128,6 +164,7 @@ map_class() {
 	local file="$1" fq short refs ref found=0 test port
 	fq="$(class_of "$file")"
 	short="${fq##*\\}"
+	case "$file" in src/*) echo "$file" >> "$work/php" ;; esac
 	if [ -f "$file" ] && grep -q 'templates/builder/' "$file"; then
 		pick_builder_specs "$file renders the builder's templates"
 	fi
@@ -183,7 +220,11 @@ map_script() {
 	name="$(basename "$file")"
 	name="${name%%.*}"
 	case "$file" in
-		assets/src/builder/*) pick_builder_specs "$file is the builder's script or style"; return 0 ;;
+		assets/src/builder/*)
+			pick_mapped_specs "$file" || pick_inherited_specs "$file" \
+				|| pick_builder_specs "$file is the builder's, which the browser map runs whole or doesn't know"
+			return 0
+			;;
 	esac
 	# No importer is a fine answer: grep's 1 must not end the run under pipefail (D-581).
 	entries="$name $({ grep -rlE "from '\.{1,2}/([a-z]+/)?${name}'" assets/src 2> /dev/null || true; } | sed 's|.*/||; s|\..*$||' | tr '\n' ' ')"
@@ -289,6 +330,7 @@ map_wiring() {
 		class="src/$(printf '%s' "$name" | tr '\134' '/').php"
 		[ -f "$class" ] || continue
 		found=1
+		echo "$class" >> "$work/php"
 		tests="$(tests_naming "$(class_of "$class")")"
 		[ -n "$tests" ] || { map_class "$class"; continue; }
 		for test in $tests; do
@@ -329,6 +371,24 @@ map_support() {
 	[ -n "$specs" ] || pick e2e-all '' "$file is used by no one spec"
 }
 
+# A file under tests/Fixtures/: the integration tests that read it, found by its path, or its folder's, in their code
+# and the tests' helpers' (U4, D-1529). A fixture no integration test reads is the unit suite's or a gate's.
+map_fixture() {
+	local file="$1" rest dir readers reader found=0
+	rest="${file#tests/Fixtures/}"
+	dir="$(dirname "$rest")"
+	readers="$(grep -rlF -e "Fixtures/${rest}" -e "Fixtures/$(basename "$rest")" ${dir:+$([ "$dir" = . ] || printf -- '-e Fixtures/%s/' "$dir")} \
+		tests/Integration tests/Support --include='*.php' 2> /dev/null || true)"
+	for reader in $readers; do
+		case "$reader" in
+			tests/Integration/*Test.php) pick int "$(basename "$reader" .php)" "reads $file" ;;
+			*) map_class "$reader" ;;
+		esac
+		found=1
+	done
+	[ "$found" -eq 1 ] || pick none "$file" "no integration test reads it; the unit suite and the gates do"
+}
+
 # The changed files: base to working tree, and untracked files.
 {
 	git diff --name-only --no-renames "$base" --
@@ -343,8 +403,15 @@ while IFS= read -r file; do
 			pick none "$file" "tested by its self-test in composer gates" ;;
 		*.md | docs/* | .github/* | languages/* | LICENSE | readme.txt | .claude/*)
 			pick none "$file" "not run by the integration or browser suites" ;;
-		tests/Unit/* | tests/js/* | tests/Benchmark/* | tests/Fixtures/* | .githooks/*)
+		tests/Unit/* | tests/js/* | tests/Benchmark/* | .githooks/*)
 			pick none "$file" "unit, Vitest, benchmark and gate cases run in /verify's other steps" ;;
+		tests/Fixtures/*) map_fixture "$file" ;;
+		# The static tools' own configs: no integration or browser test reads them, and /verify's other steps run the
+		# tools (S3, D-1529).
+		.stylelintrc.json | phpstan*.neon | phpcs.xml | deptrac.yaml | eslint.config.js | vitest.config.mts | .prettierrc.js \
+			| .prettierignore | .markdownlint-cli2.jsonc | .shellcheckrc | .editorconfig | stryker.config.mjs | infection*.json5 \
+			| phpunit.xml.dist | phpunit-domain.xml.dist | lighthouserc.cjs)
+			pick none "$file" "a static tool's config; /verify's other steps run the tool" ;;
 		composer.json | composer.lock | package.json | package-lock.json | .wp-env.json | .wp-env.tests.json \
 			| webpack.config.js | tsconfig.json | creative-skateboard-builder.php | uninstall.php | src/Plugin.php \
 			| tools/integration.sh | tools/integration/* | tools/e2e-site.sh | tools/build-assets.sh | tools/wp-env*.sh)
@@ -370,7 +437,7 @@ while IFS= read -r file; do
 		tests/e2e/*.spec.ts)
 			if [ -f "$file" ]; then map_spec "$file"; else pick none "$file" "removed"; fi ;;
 		tests/e2e/support/*.ts) map_support "$file" ;;
-		src/Container.php) map_wiring "$file" ;;
+		src/Container.php | src/Wiring/*.php) map_wiring "$file" ;;
 		src/*.php | tests/Support/*.php) map_class "$file" ;;
 		templates/*.php) map_template "$file" "" ;;
 		assets/src/*)
@@ -379,6 +446,18 @@ while IFS= read -r file; do
 		*) pick full "$file" "can't be mapped with confidence" ;;
 	esac
 done < "$work/changed"
+
+# The browser specs that drive a changed class through what it serves, read from the code (U1, D-1531): the classes
+# that use it, followed up through src/, and each that renders the builder, is a REST route, names a template, hooks
+# WooCommerce's cart or is named after a spec (tools/browser-php.mjs). The cost cap below keeps a wide reach from
+# costing more than the whole step.
+if [ -s "$work/php" ]; then
+	# shellcheck disable=SC2046 # one word a path, none with spaces
+	node tools/browser-php.mjs $(sort -u "$work/php") > "$work/php-specs"
+	while IFS="$(printf '\t')" read -r spec why; do
+		[ -n "$spec" ] && pick e2e "$spec" "$why"
+	done < "$work/php-specs"
+fi
 
 # The browser projects a change needs beyond Chromium's two (D-919): a stylesheet is drawn by every engine, so it adds
 # Firefox and WebKit; words, a template or a translated string, add fr-ca and rtl; the French translation alone runs
@@ -439,6 +518,32 @@ run() {
 	[ "$dry" -eq 1 ] || "$@"
 }
 
+# The pass stamp (S4, D-1537): a plain run whose browser tests pass writes the tree's key, the lane's port and the
+# Playwright command to tmp/focused-pass, and `--browser-only`, /verify's focused step, runs nothing when the same tree
+# would run the same command on the same lane: the advised flow ran the same picks twice. The key is the commit, the
+# diff from it and each untracked file's digest, tmp/ left out, so any edit after the pass runs them again.
+stamp=tmp/focused-pass
+tree_key() {
+	{
+		git rev-parse HEAD
+		git diff HEAD --binary
+		git ls-files --others --exclude-standard | grep -v '^tmp/' | while IFS= read -r f; do shasum "$f"; done
+		echo "${CBUILD_PORT}"
+	} | shasum | cut -d' ' -f1
+}
+browser_run() {
+	local said
+	said="$(tree_key) $(quoted "$@")"
+	if [ "$dry" -eq 0 ] && [ "$browser_only" -eq 1 ] && [ "$(cat "$stamp" 2> /dev/null)" = "$said" ]; then
+		echo "+ $(quoted "$@")"
+		echo "These browser tests passed on this tree and lane in focused.sh's last run (${stamp}): not run again."
+		return 0
+	fi
+	[ "$dry" -eq 1 ] || rm -f "$stamp"
+	run "$@"
+	[ "$dry" -eq 1 ] || { mkdir -p tmp && printf '%s\n' "$said" > "$stamp"; }
+}
+
 echo "Focused tests for the changes since ${base} (sites on :${CBUILD_PORT} and :${CBUILD_TESTS_PORT}). Run the full /verify after."
 if [ ! -s "$work/changed" ]; then
 	echo "Nothing changed since ${base}."
@@ -465,6 +570,7 @@ awk '!seen[$0]++' "$picks" | sort -s -t "$(printf '\t')" -k1,1 -k2,2 | awk -F '\
 		else if ($1 == "int-all") what = "integration, whole suite"
 		else if ($1 == "e2e") what = "browser " $2
 		else if ($1 == "e2e-title") what = "browser " $2 " > \"" $4 "\""
+		else if ($1 == "e2e-map") what = "browser " $2 ", the tests the map names"
 		else if ($1 == "e2e-all") what = "browser, every spec"
 		else if ($1 == "project") what = "browser project " $2
 		else if ($1 == "full") what = "full /verify: " $2
@@ -488,6 +594,49 @@ e2e_all=0
 grep -q '^e2e-all	' "$picks" && e2e_all=1
 whole_specs="$(awk -F '\t' '$1 == "e2e" { print $2 }' "$picks" | sort -u)"
 title_specs="$(awk -F '\t' '$1 == "e2e-title" { print $2 }' "$picks" | sort -u | grep -vxF "${whole_specs:-//}" || true)"
+# The specs the browser map names by their tests' titles (D-1247), each run by a -g of its own titles, anchored to
+# the spec's file and to the title's end, unless more than half its tests are named or the -g would pass the limit
+# an argument may be: then the spec runs whole.
+map_specs="$(awk -F '\t' '$1 == "e2e-map" { print $2 }' "$picks" | sort -u | grep -vxF "${whole_specs:-//}" || true)"
+map_expr=""
+grep_limit="${CBUILD_GREP_LIMIT:-100000}"
+map_part() { # spec: the -g alternative its named tests make
+	local spec="$1" names
+	names="$(awk -F '\t' -v s="$spec" '$1 == "e2e-map" && $2 == s { print $4 }' "$picks" | LC_ALL=C sort -u \
+		| sed 's/[][\\.*^$?+(){}|/]/\\&/g; s/ > / (?:> )?/g' | paste -sd '|' -)"
+	printf ' %s (?:%s)$' "$(printf '%s' "${spec#tests/e2e/}" | sed 's/[][\\.*^$?+(){}|/]/\\&/g')" "$names"
+}
+# A spec that declares more tests than when the map was made, or a title the map has not seen, a renamed test's among
+# them, holds a test the map has no title for: it runs whole until a coverage run makes the map again (D-1250, U2).
+if [ -n "$map_specs" ]; then
+	# shellcheck disable=SC2086 # one word a spec path, none with spaces
+	for spec in $(node tools/browser-map.mjs --grown $map_specs); do
+		echo "  browser ${spec}  (it declares more tests, or a title, than when the browser map was made: run whole)"
+		whole_specs="$(printf '%s\n%s' "$whole_specs" "$spec" | sed '/^$/d' | sort -u)"
+	done
+	map_specs="$(printf '%s\n' "$map_specs" | grep -vxF "${whole_specs:-//}" || true)"
+fi
+for spec in $map_specs; do
+	named="$(awk -F '\t' -v s="$spec" '$1 == "e2e-map" && $2 == s { print $4 }' "$picks" | sort -u | grep -c . || true)"
+	count="$(browser_map_count "$spec")"
+	if [ -n "$count" ] && [ $((named * 2)) -gt "$count" ]; then
+		echo "  browser ${spec}  (the changes reach ${named} of its ${count} tests: run whole)"
+		whole_specs="$(printf '%s\n%s' "$whole_specs" "$spec" | sed '/^$/d' | sort -u)"
+	fi
+done
+map_specs="$(printf '%s\n' "$map_specs" | grep -vxF "${whole_specs:-//}" || true)"
+while [ -n "$map_specs" ]; do
+	map_expr="$(for spec in $map_specs; do map_part "$spec"; echo; done | paste -sd '|' -)"
+	[ "${#map_expr}" -gt "$grep_limit" ] || break
+	# The spec with the most named tests runs whole, until the -g fits.
+	spec="$(awk -F '\t' '$1 == "e2e-map" { n[$2]++ } END { for (s in n) print n[s] "\t" s }' "$picks" \
+		| grep -F "$(printf '%s\n' "$map_specs")" | sort -rn | sed -n 1p | cut -f2)"
+	echo "  browser ${spec}  (its tests' titles pass the ${grep_limit}-character limit of a -g: run whole)"
+	whole_specs="$(printf '%s\n%s' "$whole_specs" "$spec" | sed '/^$/d' | sort -u)"
+	map_specs="$(printf '%s\n' "$map_specs" | grep -vxF "$spec" || true)"
+	map_expr=""
+done
+title_specs="$(printf '%s\n' "$title_specs" | grep -vxF "${whole_specs:-//}" || true)"
 titles=""
 if [ -n "$title_specs" ]; then
 	# Only the titles of the specs not run whole, each a literal in Playwright's -g expression.
@@ -496,7 +645,7 @@ if [ -n "$title_specs" ]; then
 		$1 == "e2e-title" && ($2 in w) { print $4 }' "$picks" | sort -u)"
 fi
 
-if [ -z "$int_tests" ] && [ "$int_all" -eq 0 ] && [ -z "$whole_specs" ] && [ -z "$title_specs" ] && [ "$e2e_all" -eq 0 ]; then
+if [ -z "$int_tests" ] && [ "$int_all" -eq 0 ] && [ -z "$whole_specs" ] && [ -z "$title_specs" ] && [ -z "$map_specs" ] && [ "$e2e_all" -eq 0 ]; then
 	echo "No integration or browser test covers these changes. Run the full /verify."
 	exit 0
 fi
@@ -505,7 +654,7 @@ if [ "$dry" -eq 0 ]; then
 	if [ "$browser_only" -eq 0 ] && { [ "$int_all" -eq 1 ] || [ -n "$int_tests" ]; }; then
 		curl -sf "http://localhost:${CBUILD_TESTS_PORT}/" > /dev/null || { echo "The integration site isn't up on :${CBUILD_TESTS_PORT}. Start it (npm run env:start, in this lane)." >&2; exit 1; }
 	fi
-	if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ]; then
+	if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ] || [ -n "$map_specs" ]; then
 		curl -sf "http://localhost:${CBUILD_PORT}/" > /dev/null || { echo "The browser site isn't up on :${CBUILD_PORT}. Start it (npm run env:start, in this lane)." >&2; exit 1; }
 	fi
 fi
@@ -514,6 +663,35 @@ fi
 projects=(--project=chromium-desktop --project=chromium-phone ${engines[@]+"${engines[@]}"} ${locales[@]+"${locales[@]}"})
 if [ "$french_only" -eq 1 ] && [ "${#locales[@]}" -gt 0 ]; then
 	projects=(${locales[@]+"${locales[@]}"})
+fi
+# The browser plan never costs more than the whole step (S2, D-1531): its tests, a spec run whole counting each test it
+# declares and a test named by its title one, times its projects, against every spec's declared tests times the whole
+# step's two Chromium projects. Past that, the whole Chromium step is the cheaper run: --browser-only exits 3 for its
+# caller to run it, and a plain run runs it, leaving the other projects to verify.sh --full's set and CI.
+if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ] || [ -n "$map_specs" ]; then
+	all_specs="$(find tests/e2e -maxdepth 1 -name '*.spec.ts' ! -name visual.spec.ts | sort)"
+	# shellcheck disable=SC2086 # one word a spec path, none with spaces
+	node tools/browser-map.mjs --declared $all_specs > "$work/declared"
+	every="$(awk -F '\t' '{ n += $2 } END { print n + 0 }' "$work/declared")"
+	if [ "$e2e_all" -eq 1 ]; then
+		planned="$every"
+	else
+		named="$( { printf '%s\n' "$titles"; awk -F '\t' -v keep="$(printf '%s\n' "$map_specs" | tr '\n' '\034')" '
+			BEGIN { n = split(keep, k, "\034"); for (i = 1; i <= n; i++) if (k[i] != "") w[k[i]] = 1 }
+			$1 == "e2e-map" && ($2 in w) { print $2 "\t" $4 }' "$picks"; } | sed '/^$/d' | sort -u | grep -c . || true)"
+		planned="$(printf '%s\n' "$whole_specs" | awk -F '\t' -v named="$named" '
+			NR == FNR { d[$1] = $2; next }
+			$0 != "" { n += d[$0] }
+			END { print n + named }' "$work/declared" -)"
+	fi
+	cost=$((planned * ${#projects[@]}))
+	whole_cost=$((every * 2))
+	if [ "$cost" -gt "$whole_cost" ]; then
+		echo "The plan runs ${planned} tests on ${#projects[@]} projects, ${cost} in all, past the whole Chromium step's ${whole_cost}: that step runs instead, and the other projects are left to verify.sh --full's set and CI."
+		[ "$browser_only" -eq 0 ] || exit 3
+		e2e_all=1
+		projects=(--project=chromium-desktop --project=chromium-phone)
+	fi
 fi
 if [ "$browser_only" -eq 1 ]; then
 	build=0
@@ -527,15 +705,26 @@ elif [ -n "$int_tests" ]; then
 	run bash tools/integration.sh --filter "$(printf '%s\n' "$int_tests" | paste -sd '|' -)"
 fi
 if [ "$e2e_all" -eq 1 ]; then
-	run npx playwright test "${projects[@]}"
+	browser_run npx playwright test "${projects[@]}"
 else
-	if [ -n "$whole_specs" ]; then
+	specs="$(printf '%s\n%s\n%s\n' "$whole_specs" "$title_specs" "$map_specs" | sed '/^$/d' | sort -u)"
+	if [ -z "$specs" ]; then
+		: # No browser test: the plan is the integration suite's alone.
+	elif [ -z "$title_specs" ] && [ -z "$map_specs" ]; then
 		# shellcheck disable=SC2046 # one word a spec path, none with spaces
-		run npx playwright test "${projects[@]}" $(printf '%s\n' "$whole_specs")
-	fi
-	if [ -n "$title_specs" ]; then
-		grep_expr="$(printf '%s\n' "$titles" | sed 's/[][\\.*^$?+(){}|/]/\\&/g' | paste -sd '|' -)"
+		browser_run npx playwright test "${projects[@]}" $(printf '%s\n' "$specs")
+	else
+		# One run, so the global setup and its login happen once (S8, D-1530): a changed test's title, unanchored as
+		# before; the map's tests, each anchored to its spec (D-1247); and each spec run whole as its file's name between
+		# spaces, which every one of its tests' full titles holds (" <project> <file> <titles>").
+		grep_expr="$( {
+			[ -z "$titles" ] || printf '%s\n' "$titles" | sed 's/[][\\.*^$?+(){}|/]/\\&/g'
+			[ -z "$map_expr" ] || printf '%s\n' "$map_expr"
+			for spec in $whole_specs; do
+				printf ' %s \n' "$(printf '%s' "${spec#tests/e2e/}" | sed 's/[][\\.*^$?+(){}|/]/\\&/g')"
+			done
+		} | paste -sd '|' -)"
 		# shellcheck disable=SC2046 # one word a spec path, none with spaces
-		run npx playwright test "${projects[@]}" $(printf '%s\n' "$title_specs") -g "$grep_expr"
+		browser_run npx playwright test "${projects[@]}" $(printf '%s\n' "$specs") -g "$grep_expr"
 	fi
 fi

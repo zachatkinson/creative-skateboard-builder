@@ -29,6 +29,29 @@ type Registry = {
 };
 
 /**
+ * `@wordpress/data` itself, as the registry. It types a store reached by its name as anything, so what it gives is read
+ * as it is: the preferences' value as unknown, and their `set` action called only where the store has one.
+ */
+const data: Registry = {
+	select: ( store ) => {
+		const selectors = select( store );
+		return {
+			get: ( scope, name ): unknown => selectors.get( scope, name ),
+		};
+	},
+	dispatch: ( store ) => ( {
+		set: ( scope, name, value ) => {
+			const actions: object = Object( dispatch( store ) );
+			const set: unknown = Reflect.get( actions, 'set' );
+			if ( 'function' !== typeof set ) {
+				throw new Error( `The store ${ store } keeps no preference.` );
+			}
+			Reflect.apply( set, actions, [ scope, name, value ] );
+		},
+	} ),
+};
+
+/**
  * A screen's saved view.
  *
  * @param screen   The screen, as its entry is named.
@@ -39,7 +62,7 @@ type Registry = {
 export function savedView< V extends { page?: number; search?: string } >(
 	screen: string,
 	fallback: V,
-	registry: Registry = { select, dispatch } as unknown as Registry
+	registry: Registry = data
 ): { load: () => V; save: ( view: V ) => void } {
 	const scope = `${ SCOPE }/${ screen }`;
 	return {

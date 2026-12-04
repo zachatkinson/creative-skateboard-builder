@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
@@ -123,7 +124,7 @@ final class StepShelfTest extends TestCase {
 	}
 
 	private function state( string $step, array $picks = array() ): State {
-		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -162,6 +163,31 @@ final class StepShelfTest extends TestCase {
 		self::assertSame( array( '10:1:0', '20:3:0', '10:2:0' ), self::keys( $this->wheels()->looks ), 'best-selling first: the recommendation, then the star' );
 		$this->settings->terms = BuildTerms::read( array( 'recommended_order' => 'menu_order' ) );
 		self::assertSame( array( '10:1:0', '10:2:0', '20:3:0' ), self::keys( $this->wheels()->looks ), 'the shop\'s own: the recommendation, then Black\'s menu order of 2 before the star\'s 7' );
+	}
+
+	// The 1.6.0 audit's S1-15 (D-1122): names were sorted byte by byte, so "Élan" followed "Zero". The cards' last key
+	// and the chips' values go by the name folded as search folds it.
+	public function test_names_and_chips_are_ordered_by_their_folded_names_so_an_accent_sorts_with_its_letter(): void {
+		foreach ( array( 301, 302, 303 ) as $id ) {
+			$retna                  = $this->looks->facts[ $id ];
+			$this->looks->facts[ $id ] = new LookFact( $retna->product, $retna->photo, $retna->layer, 'Zero Cruiser', $retna->attributes, $retna->labels, false, 0, 0 );
+		}
+		$this->looks->facts[304] = new LookFact( 20, 3, 0, 'Élan Cubes', array( 'pa_colour' => array( 'white' ) ), array( 'pa_colour' => array( 'white' => 'Ébène' ) ), false, 0, 0 );
+		$listing                 = $this->wheels();
+		self::assertSame( array( '10:1:0', '20:3:0', '10:2:0' ), self::keys( $listing->looks ), 'the recommendation, then Élan before Zero' );
+		$colours = array_values( array_filter( $listing->groups, static fn( ChipGroup $group ): bool => 'pa_colour' === $group->name ) );
+		self::assertCount( 1, $colours );
+		self::assertSame( array( 'black', 'white', 'mint' ), array_map( static fn( $chip ): string => $chip->value, $colours[0]->chips ), 'Black, Ébène, Mint' );
+	}
+
+	public function test_looks_alike_in_every_other_way_are_ordered_by_their_products_name_not_their_brands(): void {
+		foreach ( array( 301, 302, 303 ) as $id ) {
+			$retna                     = $this->looks->facts[ $id ];
+			$this->looks->facts[ $id ] = new LookFact( $retna->product, $retna->photo, $retna->layer, 'Alpha Cruiser', $retna->attributes, $retna->labels, false, 0, 0 );
+		}
+		$cubes                   = $this->looks->facts[304];
+		$this->looks->facts[304] = new LookFact( $cubes->product, $cubes->photo, $cubes->layer, 'Zulu Cubes', $cubes->attributes, $cubes->labels, false, 0, 0 );
+		self::assertSame( array( '10:1:0', '10:2:0', '20:3:0' ), self::keys( $this->wheels()->looks ), 'the recommendation, then Spitfire\'s Alpha before Bones\' Zulu' );
 	}
 
 	public function test_search_folds_the_query_and_matches_brand_names_product_names_and_values(): void {

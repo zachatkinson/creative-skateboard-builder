@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Front\CompareForm;
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Service\ShopDecimals;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -146,7 +148,7 @@ final class CompareBuildsTest extends CartTestCase {
 	}
 
 	private function money( int $amount ): string {
-		return $this->service( Money::class )->text( $amount, $this->service( Kits::class )->decimals() );
+		return $this->service( Money::class )->text( $amount, ShopDecimals::of( $this->service( Money::class ) ) );
 	}
 
 	public function test_two_builds_side_by_side_in_a_table_with_the_parts_that_differ_and_the_price_gap_in_words(): void {
@@ -212,6 +214,38 @@ final class CompareBuildsTest extends CartTestCase {
 	 * Security (D-217): only the signed-in customer's own builds are read. Another's UUID, alone or beside their own,
 	 * shows nothing of it.
 	 */
+	public function test_a_build_the_shop_cannot_price_is_said_so_not_said_to_be_gone(): void {
+		$a = $this->saved( $this->ana, 'Ana street', $this->picks() );
+		$b = $this->saved( $this->ana, 'Ana park', array( 'wheels' => $this->wheels ) + $this->picks() );
+		// A shop set to more decimals than a price can be kept in (S3-12): the kit is still sold, the price can't be made.
+		update_option( 'woocommerce_price_num_decimals', '9' );
+		wp_set_current_user( $this->ana );
+		$html = $this->compare( array( $a, $b ) );
+		self::assertStringContainsString( 'This build cannot be priced at the moment.', $html );
+		self::assertStringNotContainsString( 'The shop no longer sells this kit.', $html );
+	}
+
+	// CompareView::standing(): a build with a part kept out of the builder since it was saved, and nothing in the shop
+	// to stand in for it, says so in its column, as My builds does. With a wheel still offered, the closest fit stands in
+	// and the column has its total.
+	public function test_a_build_whose_part_went_with_no_closest_fit_says_a_part_has_changed(): void {
+		$a       = $this->saved( $this->ana, 'Street', $this->picks() );
+		$b       = $this->saved( $this->ana, 'Park', array( 'wheels' => $this->wheels ) + $this->picks() );
+		$changed = 'A part has changed since you saved it. Open the build to see which.';
+		wp_set_current_user( $this->ana );
+		self::assertStringNotContainsString( $changed, $this->compare( array( $a, $b ) ), 'nothing has changed yet' );
+		foreach ( array( $this->parts['wheels'], $this->wheels ) as $id ) {
+			$wheels = wc_get_product( $id );
+			self::assertInstanceOf( \WC_Product::class, $wheels );
+			$wheels->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
+			$wheels->save();
+		}
+		$this->service( Kits::class )->forget();
+		$html = $this->compare( array( $a, $b ) );
+		self::assertSame( 2, substr_count( $html, $changed ), 'each build, with no wheels to stand in' );
+		self::assertStringNotContainsString( 'The shop no longer sells this kit.', $html );
+	}
+
 	public function test_another_customers_builds_are_never_compared(): void {
 		$a = $this->saved( $this->ana, 'Ana street', $this->picks() );
 		$b = $this->saved( $this->ana, 'Ana park', array( 'wheels' => $this->wheels ) + $this->picks() );
@@ -222,10 +256,29 @@ final class CompareBuildsTest extends CartTestCase {
 			$html = $this->compare( $asked );
 			self::assertStringNotContainsString( 'Ana ', $html, 'nothing of another customer\'s' );
 			self::assertStringNotContainsString( 'cbuild-compare__table', $html );
-			self::assertStringContainsString( 'Choose two or three of your saved builds to compare.', $html );
+			self::assertStringContainsString( 'Choose two or more of your saved builds to compare.', $html );
 		}
 		wp_set_current_user( 0 );
 		self::assertStringNotContainsString( 'Ana ', $this->compare( array( $a, $b ) ), 'nor to a visitor' );
+	}
+
+	public function test_the_note_on_builds_left_out_counts_them_from_the_constant_through_n(): void {
+		wp_set_current_user( $this->ana );
+		$uuids = array();
+		foreach ( array( 'One', 'Two', 'Three', 'Four' ) as $name ) {
+			$uuids[] = $this->saved( $this->ana, $name, $this->picks() );
+		}
+		$counted = array();
+		$spy     = static function ( string $translation, string $single, string $plural, int $count ) use ( &$counted ): string {
+			if ( str_contains( $plural, 'compared at once' ) ) {
+				$counted[] = $count;
+			}
+			return $translation;
+		};
+		add_filter( 'ngettext_creative-skateboard-builder', $spy, 10, 4 );
+		$this->compare( $uuids );
+		remove_filter( 'ngettext_creative-skateboard-builder', $spy, 10 );
+		self::assertSame( array( CompareView::MOST ), $counted, 'the note counts CompareView::MOST through _n() (S6-26)' );
 	}
 
 	public function test_up_to_three_builds_are_compared_and_more_are_said_to_be_left_out(): void {
@@ -237,7 +290,7 @@ final class CompareBuildsTest extends CartTestCase {
 		$dom   = self::dom( $this->compare( $uuids ) );
 		$heads = array_map( static fn( \DOMNode $th ): string => self::text( $th ), iterator_to_array( $dom->query( '//thead/tr/th[@scope="col"]' ) ) );
 		self::assertSame( array( 'Part', 'One Open', 'Two Open', 'Three Open' ), $heads );
-		self::assertStringContainsString( 'Up to three builds are compared at once. These are the first three you chose.', self::text( $dom->query( '//*[contains(@class,"cbuild-compare__said")]' )->item( 0 ) ) );
+		self::assertStringContainsString( 'Up to 3 builds are compared at once. These are the first you chose.', self::text( $dom->query( '//*[contains(@class,"cbuild-compare__said")]' )->item( 0 ) ) );
 		// Written with the page, so no live region (the auditor's 1.3.0 minor): a status on load is read out of turn by
 		// some screen readers and by none in others, and the paragraph is read in its place with the rest.
 		self::assertSame( 0, $dom->query( '//*[contains(@class,"cbuild-compare__said")][@role]' )->length, 'the compare\'s note has no role' );
@@ -307,5 +360,27 @@ final class CompareBuildsTest extends CartTestCase {
 		$two   = $count( array_slice( $uuids, 0, 2 ) );
 		$three = $count( $uuids );
 		self::assertLessThanOrEqual( $two + 2, $three, sprintf( '%d queries for two builds, %d for three', $two, $three ) );
+	}
+
+	// C-79: a form sent by GET drops the query its action has, so the compare's form keeps it as fields of its own.
+	public function test_the_compare_form_keeps_the_query_my_builds_address_has_as_fields(): void {
+		self::assertSame(
+			array(
+				'action' => 'http://example.org/',
+				'fields' => array(
+					'page_id'   => '7',
+					'my-builds' => '',
+				),
+			),
+			CompareForm::of( 'http://example.org/?page_id=7&my-builds' )
+		);
+		self::assertSame(
+			array(
+				'action' => 'http://example.org/my-account/my-builds/',
+				'fields' => array(),
+			),
+			CompareForm::of( 'http://example.org/my-account/my-builds/' ),
+			'pretty permalinks: the address alone'
+		);
 	}
 }

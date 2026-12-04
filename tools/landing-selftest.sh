@@ -71,9 +71,9 @@ git commit -qam two
 
 git switch -q one
 check "two lanes' decisions and translations merge with no conflict" "git merge -q --no-edit two >/dev/null 2>&1"
-check "the index lines are in number order" "grep -A2 '^- \[D-1 ' docs/DECISIONS.md | tr '\n' ' ' | grep -q 'D-1 .*D-470 .*D-490'"
+check "the index lines are in number order" "grep -A2 '^- \[D-1 ' docs/DECISIONS.md | tr '\n' ' ' | grep 'D-1 .*D-470 .*D-490' > /dev/null"
 check "the entries are in number order" "[ \"\$(grep -o '^### D-[0-9]*' docs/DECISIONS.md | tr '\n' ' ')\" = '### D-1 ### D-470 ### D-490 ' ]"
-check "every entry has a blank line before it" "[ \"\$(grep -c -B1 '^### D-' docs/DECISIONS.md | head -1)\" ] && ! grep -B1 '^### D-' docs/DECISIONS.md | grep -v '^### D-' | grep -v '^--$' | grep -q ."
+check "every entry has a blank line before it" "[ \"\$(grep -c -B1 '^### D-' docs/DECISIONS.md | sed -n 1p)\" ] && ! grep -B1 '^### D-' docs/DECISIONS.md | grep -v '^### D-' | grep -v '^--$' | grep . > /dev/null"
 check "no conflict marker is left" "! grep -q '^<<<<<<<\|^>>>>>>>' docs/DECISIONS.md languages/fr.po"
 check "both lanes' translations are kept" "grep -q 'msgstr \"Trucks\"' languages/fr.po && grep -q 'msgstr \"Roues\"' languages/fr.po"
 check "the base's translation is kept once" "[ \"\$(grep -c 'msgid \"Deck\"' languages/fr.po)\" = 1 ]"
@@ -109,7 +109,7 @@ awk '/^### D-490/ { print "### D-480 · Six"; print ""; print "From six."; print
 git commit -qam six
 check "two lanes' entries above a shared one merge with no conflict" "git merge -q --no-edit five >/dev/null 2>&1"
 check "those entries are in number order" "[ \"\$(grep -o '^### D-[0-9]*' docs/DECISIONS.md | tr '\n' ' ')\" = '### D-1 ### D-470 ### D-480 ### D-490 ' ]"
-check "the shared entry after them still has a blank line before it" "! grep -B1 '^### D-' docs/DECISIONS.md | grep -v '^### D-' | grep -v '^--$' | grep -q ."
+check "the shared entry after them still has a blank line before it" "! grep -B1 '^### D-' docs/DECISIONS.md | grep -v '^### D-' | grep -v '^--$' | grep . > /dev/null"
 
 # The translations' landing (D-922): two lane commits that each changed only the .po are cherry-picked onto one tree
 # with no conflict, and tools/land-i18n.sh, with a stand-in for Composer, commits the generated files alone, as a
@@ -122,7 +122,12 @@ set -euo pipefail
 echo "$1" >> "$CBUILD_STUB_LOG"
 [ "$1" != "${CBUILD_STUB_FAIL:-}" ] || exit 1
 case "$1" in
-	i18n:pot) grep -h '^msgid ' languages/*.po | sort -u > languages/x.pot ;;
+	i18n:pot)
+		grep -h '^msgid ' languages/*.po | sort -u > languages/x.pot
+		if [ -n "${CBUILD_STUB_WARN:-}" ]; then
+			echo 'Warning: The string "%s left" contains placeholders but has no "translators:" comment to clarify their meaning. (src/a.php:3)'
+		fi
+		;;
 	i18n:compile)
 		rm -f languages/*.mo languages/*.l10n.php languages/*.json
 		for po in languages/*.po; do
@@ -134,7 +139,10 @@ case "$1" in
 esac
 STUB
 export CBUILD_STUB_LOG="$work/composer.log"
-land() { CBUILD_COMPOSER="bash $stub" bash tools/land-i18n.sh "$@"; }
+npm_stub="$work/npm-stub.sh"
+printf '#!/usr/bin/env bash\necho "$2" >> "$CBUILD_STUB_LOG"\n[ "$2" != "${CBUILD_STUB_FAIL:-}" ]\n' > "$npm_stub"
+unset CBUILD_BUILT
+land() { CBUILD_COMPOSER="bash $stub" CBUILD_NPM="bash $npm_stub" bash tools/land-i18n.sh "$@"; }
 git init -q -b main "$i18n"
 cd "$i18n"
 git config user.email selftest@example.com
@@ -142,7 +150,7 @@ git config user.name selftest
 git config commit.gpgsign false
 git config merge.po.driver "php $root/tools/merge-po.php %O %A %B"
 mkdir -p tools languages
-cp "$root/tools/land-i18n.sh" "$root/tools/ports.sh" tools/
+cp "$root/tools/land-i18n.sh" "$root/tools/ports.sh" "$root/tools/i18n-translators.sh" tools/
 printf 'languages/*.po merge=po\n.distignore export-ignore\n.gitattributes export-ignore\n' > .gitattributes
 printf '.distignore\n.gitattributes\n' > .distignore
 printf '<?php\ndeclare( strict_types=1 );\n' > creative-skateboard-builder.php
@@ -157,14 +165,15 @@ git commit -qam "Lane one: the trucks' word"
 git switch -q main
 git switch -qc lane-two
 printf '\n#: c.php:1\nmsgid "Wheels"\nmsgstr "Roues"\n' >> languages/fr.po
-git commit -qam "Lane two: the wheels' word"
+git commit -qam "Lane two: the wheels' word" -m 'Co-Authored-By: Selftest <selftest@example.com>'
 git switch -q main
 git switch -qc landing
 check "two lane commits that each changed the .po cherry-pick with no conflict" "git cherry-pick lane-one lane-two >/dev/null 2>&1"
 : > "$CBUILD_STUB_LOG"
 check "land-i18n.sh passes on the landed tree" "land >/dev/null 2>&1"
-check "it runs i18n:pot, i18n:po, i18n:compile and i18n:check, in that order" "[ \"\$(tr '\n' ' ' < \"\$CBUILD_STUB_LOG\")\" = 'i18n:pot i18n:po i18n:compile i18n:check ' ]"
+check "it builds, then runs i18n:pot, i18n:po, i18n:compile and the check of the POT it made, in that order (B2, S7)" "[ \"\$(tr '\n' ' ' < \"\$CBUILD_STUB_LOG\")\" = 'build i18n:pot i18n:po i18n:compile i18n:check-po ' ]"
 check "its commit is the i18n: commit" "[ \"\$(git log -1 --format=%s)\" = 'i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes' ]"
+check "its message says how it was made, and ends with the trailer of the commit it lands on (G3)" "grep -q 'Made by tools/land-i18n.sh' <<< \"\$(git log -1 --format=%B)\" && [ \"\$(git log -1 --format=%B | sed '/^\$/d' | tail -n 1)\" = 'Co-Authored-By: Selftest <selftest@example.com>' ]"
 check "its commit holds the generated files and nothing outside languages/" "[ -n \"\$(git diff --name-only HEAD~1 HEAD -- languages/fr.mo)\" ] && [ -z \"\$(git diff --name-only HEAD~1 HEAD -- . ':!languages')\" ]"
 fresh="$work/fresh"
 mkdir -p "$fresh/languages"
@@ -177,9 +186,19 @@ check "a second run commits nothing" "land >/dev/null 2>&1 && [ \"\$(git rev-par
 echo ' ' >> languages/fr.po
 check "a tree with changes is refused, with nothing run" ": > '$CBUILD_STUB_LOG' && ! land >/dev/null 2>&1 && [ ! -s '$CBUILD_STUB_LOG' ]"
 git checkout -q -- languages/fr.po
+echo staged > staged.txt && git add staged.txt
+check "a staged change outside languages/ is refused too (G3)" ": > '$CBUILD_STUB_LOG' && ! land >/dev/null 2>&1 && [ ! -s '$CBUILD_STUB_LOG' ]"
+git rm -q --cached staged.txt && rm staged.txt
 printf '\n#: d.php:1\nmsgid "Bearings"\nmsgstr "Roulements"\n' >> languages/fr.po
 git commit -qam "Lane three: the bearings' word"
-check "a failed check commits nothing" "! CBUILD_STUB_FAIL=i18n:check land >/dev/null 2>&1 && [ \"\$(git log -1 --format=%s)\" = \"Lane three: the bearings' word\" ]"
+check "a failed check commits nothing" "! CBUILD_STUB_FAIL=i18n:check-po land >/dev/null 2>&1 && [ \"\$(git log -1 --format=%s)\" = \"Lane three: the bearings' word\" ]"
+git checkout -q -- languages && git clean -qfd languages
+check "a make-pot warning, as composer i18n:check reads it, stops the landing before i18n:po, with nothing committed (CI on 6115b57e)" ": > '$CBUILD_STUB_LOG' && ! CBUILD_STUB_WARN=1 land >/dev/null 2>&1 && ! grep -qx i18n:po '$CBUILD_STUB_LOG' && [ \"\$(git log -1 --format=%s)\" = \"Lane three: the bearings' word\" ]"
+git checkout -q -- languages && git clean -qfd languages
+check "a failed build commits nothing, with no POT made (B2)" ": > '$CBUILD_STUB_LOG' && ! CBUILD_STUB_FAIL=build land >/dev/null 2>&1 && ! grep -q i18n:pot '$CBUILD_STUB_LOG'"
+echo scratch > scratch.txt
+check "an untracked file outside languages/ is no bar, and stays out of the commit (G3)" "land >/dev/null 2>&1 && [ \"\$(git log -1 --format=%s)\" = 'i18n: the POT, .mo, .l10n.php and JSON made again for the landed lanes' ] && [ -z \"\$(git diff --name-only HEAD~1 HEAD -- scratch.txt)\" ] && [ -f scratch.txt ]"
+rm scratch.txt
 git checkout -q -- languages && git clean -qfd languages
 # shellcheck disable=SC2034 # read by check's eval.
 gated="$(CBUILD_GATES_ROOT="$i18n" CBUILD_I18N_BASE=main CBUILD_I18N_FLOOR="$base_i18n" bash "$root/tools/gates.sh" 2>&1 || true)"
@@ -210,7 +229,7 @@ check "a heading Keep a Changelog doesn't name fails the check" "! php '$frag/to
 rm "$frag/changelog.d/l3-bad.md"
 php "$frag/tools/changelog.php" --assemble 1.4.0 2026-12-01 >/dev/null
 check "assembly names the release with its date" "grep -q '^## \[1.4.0\] - 2026-12-01$' '$frag/CHANGELOG.md'"
-check "Added comes before Fixed, with both lanes' bullets" "awk '/^## \[1.4.0\]/,/^## \[1.3.0\]/' '$frag/CHANGELOG.md' | tr '\n' ' ' | grep -q '### Added  - A thing. - Another thing.  ### Fixed  - A fix'"
+check "Added comes before Fixed, with both lanes' bullets" "awk '/^## \[1.4.0\]/,/^## \[1.3.0\]/' '$frag/CHANGELOG.md' | tr '\n' ' ' | grep '### Added  - A thing. - Another thing.  ### Fixed  - A fix' > /dev/null"
 check "the release's compare link is added" "grep -q '^\[1.4.0\]: https://github.com/example/repo/compare/v1.3.0...v1.4.0$' '$frag/CHANGELOG.md'"
 check "the fragments are removed" "[ -z \"\$(ls '$frag/changelog.d')\" ]"
 check "the old entry is kept" "grep -q '^- Old.$' '$frag/CHANGELOG.md'"

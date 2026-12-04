@@ -9,7 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
+use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\RenditionsMigration;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\RenditionsRunSize;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
+use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
@@ -19,8 +23,11 @@ use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
 
 /**
  * Spec, Performance: the specs index is rebuilt in the background, in jobs of 100, and 2,000 parts are recorded
@@ -178,7 +185,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::assertSame( array(), $summary['refused'], 'every SKU names its part' );
 		self::assertSame( self::PARTS, count( $summary['changed'] ) + $summary['same'] );
 		self::assertLessThan( self::REQUEST, $took + $planned, 'a file matched by SKU is read and shown in one request' );
-		self::assertLessThan( self::PARTS * 1.1 + 60, $queries, 'one query a SKU to find its product' );
+		self::assertLessThan( self::PARTS / 10, $queries, 'the SKUs looked up a few dozen a query, not one a SKU (the 1.6.0 audit\'s S4-16)' );
 		self::assertLessThan( self::PARTS * 1.1 + 60, $asked2, 'and the plan asks for no SKU again' );
 		$import->discard();
 
@@ -241,5 +248,138 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		self::say( sprintf( 'import: %d parts written in %d jobs of %d, %.2f s in all; a job %.0f ms at its slowest and %d queries at its most; the place it saves is %d kB', $state->changed, count( $writing ), SpecImport::BATCH, array_sum( $times ), 1000 * max( $times ), max( array_column( $writing, 1 ) ), strlen( (string) wp_json_encode( get_option( Options::IMPORT ) ) ) / 1024 ) );
 		self::assertLessThan( self::REQUEST, max( $times ), 'a job of 100 writes is one request of the queue\'s' );
 		self::say( "done\n" );
+	}
+
+	/**
+	 * Images in the Media Library, one a part, each named for its part and drawn at a deck's size, made as cheaply as
+	 * WordPress allows: one drawing, copied, with the metadata an upload records.
+	 *
+	 * @param int $count How many.
+	 * @return list<int> Attachment IDs, in the order named `bench-layer-<n>.png`.
+	 */
+	private static function layers( int $count ): array {
+		$drawn  = LayerFiles::draw( 420, 1626 );
+		$folder = wp_upload_dir();
+		$ids    = array();
+		for ( $at = 0; $at < $count; $at++ ) {
+			$file = $folder['path'] . '/bench-layer-' . $at . '.png';
+			copy( $drawn, $file );
+			$id = (int) wp_insert_attachment(
+				array(
+					'post_mime_type' => 'image/png',
+					'post_title'     => 'Bench layer ' . $at,
+					'post_status'    => 'inherit',
+				),
+				$file
+			);
+			update_post_meta(
+				$id,
+				'_wp_attachment_metadata',
+				array(
+					'width'  => 420,
+					'height' => 1626,
+					'file'   => _wp_relative_upload_path( $file ),
+				)
+			);
+			$ids[] = $id;
+		}
+		unlink( $drawn );
+		return $ids;
+	}
+
+	// The 1.6.0 audit's S2-4 with S4-16: a sheet that gives each of 2,000 drawn parts a new Layer image by its file's
+	// name is read and planned whole, as the import's screen does, inside one request. Each name is looked up and each
+	// part's slots worked out once, not once a check.
+	public function test_a_sheet_of_two_thousand_new_layer_images_is_planned_within_a_request(): void {
+		$ids   = self::parts();
+		$decks = self::factory()->term->create(
+			array(
+				'taxonomy' => 'product_cat',
+				'name'     => 'Bench decks',
+			)
+		);
+		foreach ( $ids as $id ) {
+			wp_set_object_terms( $id, array( $decks ), 'product_cat' );
+		}
+		$slots                        = KitDocuments::slots();
+		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
+		KitFactory::kit( 'Bench', array( Options::META_KIT_SLOTS => $slots ) );
+		$images = self::layers( self::PARTS );
+
+		$text = "id,layer_image\n";
+		foreach ( $ids as $at => $id ) {
+			$text .= $id . ',bench-layer-' . $at . ".png\n";
+		}
+		$import             = $this->service( SpecImport::class );
+		[ $took, $queries ] = self::timed( static fn() => $import->read( $text ) );
+		$state              = $import->state();
+		self::assertInstanceOf( ImportState::class, $state );
+		[ $planned, $asked, $plan ] = self::timed( static fn() => $import->plan( $state, 0, $state->total ) );
+		$summary                    = SpecImport::summary( (array) $plan );
+		// Each new image is read whole to see its corners (`LayerImages::facts()`), which no batching saves; the plan's own
+		// work is held to a request apart from it, and the reading is said beside it.
+		$facts                = $this->service( LayerImages::class );
+		[ $decoded, $opened ] = self::timed( static fn() => array_map( static fn( int $image ): mixed => $facts->facts( $image ), $images ) );
+		self::say( sprintf( 'dry run of new layer images: %d rows read in %.2f s (%d queries), planned in %.2f s (%d queries), of which the images\' own reading is %.2f s (%d queries)', self::PARTS, $took, $queries, $planned, $asked, $decoded, $opened ) );
+		self::assertSame( array(), $summary['refused'], 'every name is one image, of the size a deck is drawn at' );
+		self::assertSame( $images, array_column( (array) $plan, 'layer' ), 'each part takes its own new image' );
+		self::say( RunnerSpeed::line( self::REQUEST ) );
+		self::assertLessThan( RunnerSpeed::limit( self::REQUEST ), $took + $planned - $decoded, 'the plan\'s own work on a sheet of new layer images fits in one request' );
+		self::assertLessThan( self::PARTS * 3, $asked, 'a name costs no query of its own, and a part\'s kits are read once' );
+		$import->discard();
+		self::say( "done\n" );
+	}
+
+	// The 1.6.0 audit's S14-2 (O6): the update that queues the renditions' jobs reads a batch a run, so a shop with
+	// 2,000 drawn parts updates in runs that each end inside a request, and each part's job is asked for once.
+	public function test_the_renditions_update_queues_two_thousand_parts_a_batch_a_request(): void {
+		$ids    = self::parts();
+		$decks  = self::factory()->term->create(
+			array(
+				'taxonomy' => 'product_cat',
+				'name'     => 'Bench decks',
+			)
+		);
+		$images = array();
+		for ( $at = 0; $at < 20; $at++ ) {
+			$images[] = LayerFiles::attachment( 420, 1626 );
+		}
+		foreach ( $ids as $at => $id ) {
+			update_post_meta( $id, '_regular_price', '50' );
+			update_post_meta( $id, '_price', '50' );
+			update_post_meta( $id, Options::META_LAYER, (string) $images[ $at % 20 ] );
+			wp_set_object_terms( $id, array( $decks ), 'product_cat' );
+		}
+		$slots                        = KitDocuments::slots();
+		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
+		KitFactory::kit( 'Bench', array( Options::META_KIT_SLOTS => $slots ) );
+		$jobs = $this->service( IndexJobs::class );
+		$jobs->requestReindex();
+		do {
+			$jobs->runReindex();
+			$state = $jobs->state();
+		} while ( null !== $state && $state->isRunning() );
+		as_unschedule_all_actions( IndexJobs::JOB_PART );
+
+		$migration = $this->service( RenditionsMigration::class );
+		$cursor    = Cursor::start();
+		$batches   = array();
+		do {
+			// Each run a request of its own, as the update's are: nothing of the last kept in memory.
+			wp_cache_flush();
+			[ $took, $queries, $cursor ] = self::timed( static fn() => $migration->run( $cursor ) );
+			$batches[]                   = array( $took, $queries );
+		} while ( $cursor instanceof Cursor && ! $cursor->done );
+		$queued = count( as_get_scheduled_actions( array( 'hook' => IndexJobs::JOB_PART, 'status' => 'pending', 'per_page' => -1 ), 'ids' ) );
+		$times  = array_column( $batches, 0 );
+		self::say( sprintf( 'renditions update: %d parts queued in %d runs of %d, %.2f s in all; a run %.0f ms at its slowest and %d queries at its most', $queued, count( $batches ), RenditionsRunSize::PARTS, array_sum( $times ), 1000 * max( $times ), max( array_column( $batches, 1 ) ) ) );
+		self::assertSame( self::PARTS, $queued, 'each drawn part once' );
+		self::assertGreaterThanOrEqual( self::PARTS / RenditionsRunSize::PARTS, count( $batches ), 'a batch a run' );
+		self::assertLessThan( self::REQUEST, max( $times ), 'a run is one request of the update\'s' );
+		// The release audit's PERF-7 (D-1774): each run read every drawn part to choose its batch, so the update's work
+		// grew with the square of the catalogue. A full run past the first asks no more than the first.
+		$full = array_slice( array_column( $batches, 1 ), 0, -1 );
+		self::assertLessThanOrEqual( $full[0], max( array_slice( $full, 1 ) ), 'a later run asks no more than the first' );
+		as_unschedule_all_actions( IndexJobs::JOB_PART );
 	}
 }

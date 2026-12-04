@@ -1,0 +1,175 @@
+<?php
+/**
+ * A finding of the Catalogue check as a sentence, with what fixes it.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Admin\Check;
+
+use CreativeBranding\SkateboardBuilder\Admin\IdList;
+use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
+use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
+use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Says a finding of the Catalogue check: what is wrong, then what fixes it, each sentence whole (the 1.6.0 audit's
+ * S11-9, D-1191). A slot is named by its label where the caller knows it, as the kit's Slots card shows it, and by its
+ * key where not (the M15 walkthrough's #6); a code with no sentence is said as itself.
+ *
+ * @since 1.7.0 From 0.3.0 to 1.6.0, `Sentences::finding()`.
+ */
+final class FindingSentence {
+
+	/**
+	 * The finding as a sentence.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param CheckFinding $finding   The finding.
+	 * @param string       $slotLabel The label of the slot it names, where known; its key is said otherwise.
+	 */
+	public static function of( CheckFinding $finding, string $slotLabel = '' ): string {
+		$slot = '' === $slotLabel ? $finding->slot : $slotLabel;
+		return match ( $finding->code ) {
+			CatalogueCheck::DISAGREE, CatalogueCheck::UNREAD => self::sources( $finding ),
+			CatalogueCheck::REINDEX_FAILED, CatalogueCheck::IMPORT_FAILED, CatalogueCheck::JOBS_FAILED, CatalogueCheck::KIT_UNREAD => self::work( $finding ),
+			CatalogueCheck::SLOT_EMPTY, CatalogueCheck::SLOT_NO_STOCK, CatalogueCheck::SPEC_MISSING, CatalogueCheck::LAYER_MISSING, CatalogueCheck::LOOK_SHARED => self::slot( $finding, $slot ),
+			CatalogueCheck::ASSUMED => self::assumed( $finding ),
+			CatalogueCheck::NOT_OFFERED => self::keptOut( $finding ),
+			CatalogueCheck::PRESET => self::preset( $finding, $slot ),
+			default => $finding->code,
+		};
+	}
+
+	/**
+	 * What the sources of a part's spec say: two that disagree, or one that cannot be read.
+	 *
+	 * @param CheckFinding $finding The finding.
+	 */
+	private static function sources( CheckFinding $finding ): string {
+		$spec   = SpecByName::label( $finding->spec );
+		$values = $finding->values;
+		$value  = static fn( string $name ): string => '' === ( $values[ $name ] ?? '' ) ? '' : SpecByName::value( $finding->spec, $values[ $name ] );
+		$source = static fn( string $name ): string => Labels::source( Origin::tryFrom( $values[ $name ] ?? '' ) ?? Origin::Field );
+		if ( CatalogueCheck::DISAGREE === $finding->code ) {
+			/* translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value. */
+			return sprintf( __( '%1$s: two sources disagree. %2$s says %3$s, which is used. %4$s says %5$s. Correct the one that is wrong, or clear it.', 'creative-skateboard-builder' ), $spec, $source( 'kept_from' ), $value( 'kept' ), $source( 'other_from' ), $value( 'other' ) );
+		}
+		if ( StoredSpecs::TABLE_MISSING === ( $values['reason'] ?? '' ) ) {
+			return __( 'It names a maker\'s chart that is no longer there. Choose another on its Part specs.', 'creative-skateboard-builder' );
+		}
+		if ( StoredSpecs::SIZE_MISSING === ( $values['reason'] ?? '' ) ) {
+			/* translators: %s: a size in a maker's chart. */
+			return sprintf( __( 'It names the size "%s", which its maker\'s chart does not have. Choose another size on its Part specs, or add this one to the chart under Spec tables.', 'creative-skateboard-builder' ), $values['text'] ?? '' );
+		}
+		/* translators: 1: a spec's name. 2: a source. 3: what the source holds. */
+		return sprintf( __( '%1$s: %2$s holds "%3$s", which cannot be read as a value. Correct it there.', 'creative-skateboard-builder' ), $spec, $source( 'from' ), $values['text'] ?? '' );
+	}
+
+	/**
+	 * Work that failed, or a kit that does not read.
+	 *
+	 * @param CheckFinding $finding The finding.
+	 */
+	private static function work( CheckFinding $finding ): string {
+		$count = (int) ( $finding->values['count'] ?? '0' );
+		return match ( $finding->code ) {
+			CatalogueCheck::REINDEX_FAILED => __( 'Reading every part again stopped after five failures. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ),
+			CatalogueCheck::IMPORT_FAILED => __( 'The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ),
+			/* translators: %s: a number of jobs. */
+			CatalogueCheck::JOBS_FAILED => sprintf( _n( '%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', '%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) ),
+			default => __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' ),
+		};
+	}
+
+	/**
+	 * What a kit's slot, or a part in it, lacks.
+	 *
+	 * @param CheckFinding $finding The finding.
+	 * @param string       $slot    The slot's label, or its key.
+	 */
+	private static function slot( CheckFinding $finding, string $slot ): string {
+		$spec = SpecByName::label( $finding->spec );
+		return match ( $finding->code ) {
+			/* translators: %s: a slot's label, such as Trucks. */
+			CatalogueCheck::SLOT_EMPTY => sprintf( __( 'The slot "%s" has no parts. Give it a category with parts in it, on the kit\'s Build tab under Slots.', 'creative-skateboard-builder' ), $slot ),
+			/* translators: %s: a slot's label, such as Trucks. */
+			CatalogueCheck::SLOT_NO_STOCK => sprintf( __( 'The slot "%s" has nothing in stock. Restock one of its parts, or give the slot more on the kit\'s Build tab under Slots.', 'creative-skateboard-builder' ), $slot ),
+			/* translators: 1: a spec's name. 2: a slot's label. */
+			CatalogueCheck::SPEC_MISSING => sprintf( __( '%1$s is missing, so the part is not offered in the slot "%2$s". Fill it in on its Part specs.', 'creative-skateboard-builder' ), $spec, $slot ),
+			/* translators: %s: a slot's label, such as Trucks. */
+			CatalogueCheck::LAYER_MISSING => sprintf( __( 'It has no layer image, so the picture shows its labelled photo in the slot "%s". Add one on its Part specs, under Picture.', 'creative-skateboard-builder' ), $slot ),
+			/* translators: 1: a list of variations' IDs, such as 11, 12. 2: a slot's label, such as Deck. */
+			default => sprintf( __( 'Its variations %1$s share a photo, so the builder shows them as one card in the slot "%2$s" and asks for the rest after the pick. To show each as a card of its own, give each its own photo.', 'creative-skateboard-builder' ), IdList::of( $finding->values['parts'] ?? '' ), $slot ),
+		};
+	}
+
+	/**
+	 * A part's sizes the builder or the 3D view assumed: two or more said as a list in the plugin's own words (D-460),
+	 * one as itself, the screen's one row a part (F52, D-633).
+	 *
+	 * @param CheckFinding $finding The finding.
+	 */
+	private static function assumed( CheckFinding $finding ): string {
+		$spec  = SpecByName::label( $finding->spec );
+		$names = array();
+		foreach ( explode( ',', $finding->values['specs'] ?? '' ) as $name ) {
+			if ( '' !== $name ) {
+				$names[] = SpecByName::label( $name );
+			}
+		}
+		$scene = CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' );
+		if ( $scene && count( $names ) > 1 ) {
+			/* translators: %s: two or more specs' names, such as Nose length, Tail length and Concave depth. */
+			return sprintf( __( '%s are not filled in, so the 3D view draws the usual ones. The part is still offered. Fill them in on its Part specs to draw it as it is.', 'creative-skateboard-builder' ), ListWords::joined( $names ) );
+		}
+		if ( $scene ) {
+			/* translators: %s: a spec's name, such as Nose length. */
+			return sprintf( __( '%s is not filled in, so the 3D view draws the usual one. The part is still offered. Fill it in on its Part specs to draw it as it is.', 'creative-skateboard-builder' ), $spec );
+		}
+		/* translators: %s: a spec's name. */
+		return sprintf( __( '%s is not filled in, so the builder assumes the usual one. Fill it in on its Part specs where the usual one is wrong.', 'creative-skateboard-builder' ), $spec );
+	}
+
+	/**
+	 * A part the shop keeps out of the builder, itself or through its product.
+	 *
+	 * @param CheckFinding $finding The finding.
+	 */
+	private static function keptOut( CheckFinding $finding ): string {
+		return PartsKeptOut::PRODUCT === ( $finding->values['from'] ?? '' )
+			? __( 'Not offered in the builder is ticked on its product\'s Part specs, so no kit offers it or the product\'s other variations. Untick it there to offer them.', 'creative-skateboard-builder' )
+			: __( 'Not offered in the builder is ticked on its Part specs, so no kit offers it. Untick it there to offer it.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What keeps a preset from the cart.
+	 *
+	 * @param CheckFinding $finding The finding.
+	 * @param string       $slot    The slot's label, or its key.
+	 */
+	private static function preset( CheckFinding $finding, string $slot ): string {
+		$problems = array(
+			/* translators: 1: a preset's name. 2: a slot's label. */
+			'part_not_in_slot' => __( 'The preset "%1$s" names it for the slot "%2$s", and it is not one of that slot\'s parts now. Choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+			/* translators: 1: a preset's name. 2: a slot's label. */
+			'part_sold_out'    => __( 'The preset "%1$s" names it for the slot "%2$s", and it is sold out. Restock it, or choose another on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' ),
+		);
+		/* translators: 1: a preset's name. 2: a slot's label. */
+		$fits = __( 'The preset "%1$s" names it for the slot "%2$s", and it no longer fits the preset\'s other parts. Choose parts that fit on the kit\'s Build tab under Presets.', 'creative-skateboard-builder' );
+		return sprintf( $problems[ $finding->values['problem'] ?? '' ] ?? $fits, $finding->values['preset'] ?? '', $slot );
+	}
+}

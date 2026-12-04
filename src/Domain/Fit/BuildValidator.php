@@ -11,8 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Fit;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingSlot;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 
@@ -57,28 +56,38 @@ final readonly class BuildValidator {
 			$option = $build[ $slot->key ] ?? null;
 			if ( null === $option ) {
 				// Wheels sold with their bearings fill the Bearings slot (D-246).
-				if ( $slot->required && ! ( SlotKey::BEARINGS === $slot->key && BearingRule::included( $picks ) ) ) {
+				if ( $slot->required && ! BearingSlot::filled( $slot->key, $picks ) ) {
 					$problems[] = new BuildProblem( Problem::SlotEmpty, $slot->key );
 				}
 				continue;
 			}
-			if ( ! in_array( $option->part->id, $parts[ $slot->key ] ?? array(), true ) ) {
-				$problems[] = new BuildProblem( Problem::PartNotInSlot, $slot->key, $option->part->id );
-			}
-			if ( ! $option->part->inStock ) {
-				$problems[] = new BuildProblem( Problem::PartSoldOut, $slot->key, $option->part->id );
-			} elseif ( ! $option->available() ) {
-				$problems[] = new BuildProblem( Problem::PartShort, $slot->key, $option->part->id );
-			}
-			if ( Severity::Block === $option->severity ) {
-				$problems[] = new BuildProblem(
-					Problem::PartBlocked,
-					$slot->key,
-					$option->part->id,
-					Finding::blocking( $option->findings )
-				);
-			}
+			array_push( $problems, ...self::picked( $slot->key, $option, $parts[ $slot->key ] ?? array() ) );
 		}
 		return new Validation( $problems, $build );
+	}
+
+	/**
+	 * What is wrong with a slot's pick: a part the slot does not offer, sold out or short, or blocked by a rule.
+	 *
+	 * @param string    $slot    The slot's key.
+	 * @param Option    $option  The pick, as the engine read it.
+	 * @param list<int> $offered The parts the slot offers.
+	 * @return list<BuildProblem>
+	 */
+	private static function picked( string $slot, Option $option, array $offered ): array {
+		$problems = array();
+		$id       = $option->part->id;
+		if ( ! in_array( $id, $offered, true ) ) {
+			$problems[] = new BuildProblem( Problem::PartNotInSlot, $slot, $id );
+		}
+		if ( ! $option->part->inStock ) {
+			$problems[] = new BuildProblem( Problem::PartSoldOut, $slot, $id );
+		} elseif ( ! $option->available() ) {
+			$problems[] = new BuildProblem( Problem::PartShort, $slot, $id );
+		}
+		if ( Severity::Block === $option->severity ) {
+			$problems[] = new BuildProblem( Problem::PartBlocked, $slot, $id, Finding::blocking( $option->findings ) );
+		}
+		return $problems;
 	}
 }

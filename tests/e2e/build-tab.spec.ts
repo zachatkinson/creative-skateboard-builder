@@ -110,7 +110,16 @@ async function move( page: Page, list: string, first: string, action: string ) {
 		menu,
 		'a fixed set has no menu: its moves are its buttons'
 	).toHaveCount( 0 );
-	await row.getByRole( 'button', { name: action, exact: true } ).click();
+	// Each arrow names its row, so the tab's buttons tell the rows apart (S9-7).
+	await expect(
+		page.getByRole( 'button', {
+			name: `${ action } ${ first }`,
+			exact: true,
+		} )
+	).toHaveCount( 1 );
+	await row
+		.getByRole( 'button', { name: `${ action } ${ first }`, exact: true } )
+		.click();
 }
 
 // The slots' labels in the order their rows stand in, the new slot's empty one left out.
@@ -317,6 +326,32 @@ test.describe( 'The Build tab', () => {
 		);
 	} );
 
+	// The 1.6.0 audit's S6-2: a kit's screen loads Part specs' script and the Build tab's, and each bound the Choose
+	// buttons, so one press opened two media modals, one over the other.
+	test( "a preset's Choose opens one media modal, and Escape closes it back to the button", async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Presets' );
+		await page
+			.locator( '#cbuild-kit-presets-0 details:not([open]) > summary' )
+			.first()
+			.click();
+		const choose = page.locator(
+			'#cbuild-kit-presets-0 .cbuild-layer__choose'
+		);
+		await choose.click();
+		const modals = page
+			.locator( '.media-modal' )
+			.filter( { visible: true } );
+		await expect( modals ).toHaveCount( 1 );
+		await page.keyboard.press( 'Escape' );
+		await expect( modals, 'none left behind' ).toHaveCount( 0 );
+		await expect( choose ).toBeFocused();
+	} );
+
 	// The walkthrough of M15, finding 7 (D-772): a fee of "abc". The section's link led to the server's section behind
 	// the kit and left focus on the page; the refusal was listed again under the tab's own summary; and WordPress's
 	// "Product updated." said nothing of what was not saved.
@@ -338,7 +373,7 @@ test.describe( 'The Build tab', () => {
 		const notices = page.locator( '#woocommerce_errors' );
 		await expect( notices.getByRole( 'link' ) ).toHaveText( [
 			"The kit's assembly settings were not saved. The Build tab shows them as you typed them, with what to put right.",
-			'Fee: type a number, such as 0.25.',
+			'Fee ($): type a number, such as 0.25.',
 		] );
 		await notices.getByRole( 'link' ).first().focus();
 		await page.keyboard.press( 'Enter' );
@@ -478,6 +513,53 @@ test.describe( 'The Build tab', () => {
 		await type( page, '#cbuild-kit-slots-1-units', '3' );
 		await expect( heading ).toHaveText( /^Hangers\s*3 per build$/ );
 		await axe( page, 'the Build tab with a slot open', PANEL );
+	} );
+
+	// The 1.7.0 walkthrough's WALK-3 (D-1805): at 390 pixels the Hardware card's name ran into its count, "8 per
+	// build". Each name keeps its words whole, with a real gap before its count, which wraps under it where the line
+	// has no room.
+	test( "at a phone's width each slot's name and count stand apart", async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await expect( page.locator( '#cbuild-kit-slots-1' ) ).toBeVisible();
+		const crowded = await page
+			.locator( `${ PANEL } .cbuild-kit-slot > details > summary` )
+			.evaluateAll( ( summaries ) =>
+				summaries.flatMap( ( summary ) => {
+					const name = summary.querySelector(
+						'.cbuild-kit-slot__name'
+					);
+					const count = summary.querySelector< HTMLElement >(
+						'.cbuild-kit-slot__count'
+					);
+					if ( ! name || ! count || count.hidden ) {
+						return [];
+					}
+					const words = document.createRange();
+					words.selectNodeContents( name );
+					const text = words.getBoundingClientRect();
+					const box = name.getBoundingClientRect();
+					const own = count.getBoundingClientRect();
+					const beside = own.top < text.bottom - 1;
+					// In a right-to-left page the count is to the name's left.
+					const rtl = 'rtl' === getComputedStyle( summary ).direction;
+					const apart = rtl
+						? text.left - own.right
+						: own.left - text.right;
+					const gap = beside ? apart : 8;
+					const over = rtl
+						? text.left < box.left - 0.5
+						: text.right > box.right + 0.5;
+					return over || gap < 8
+						? [ `${ name.textContent }: ${ Math.round( gap ) } px` ]
+						: [];
+				} )
+			);
+		expect( crowded ).toEqual( [] );
 	} );
 
 	// #114: the Width guide, in its card (D-609). The shop's own rows, a list shown while the builder's are not used,
@@ -651,7 +733,7 @@ test.describe( 'The Build tab', () => {
 				all.map( ( one ) => one.textContent?.trim() ?? '' )
 			);
 		expect( labels.indexOf( 'Assembly time in business days' ) ).toBe(
-			labels.indexOf( 'Lead time' ) + 1
+			labels.indexOf( 'Assembly time' ) + 1
 		);
 
 		await type( page, days, '2 - 4' );
@@ -780,7 +862,7 @@ test.describe( 'The Build tab', () => {
 						exact: true,
 					} ),
 				} )
-				.getByRole( 'button', { name: 'Move up', exact: true } )
+				.getByRole( 'button', { name: 'Move up Deck', exact: true } )
 		).toHaveCount( 0 );
 		await move( page, LAYERS, 'Wheels', 'Move up' );
 		await expect( cells( page, LAYERS ) ).toHaveText( [

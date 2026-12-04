@@ -38,7 +38,17 @@ deptrac:
     - name: Presentation
       collectors:
         - type: classLike
-          value: ^CreativeBranding\\SkateboardBuilder\\(Hooks|Rest|Abilities|Cli|Block|Front|Cart|Order|Admin(?!\\Form\\)|Privacy|Health|Updates)\\
+          value: ^CreativeBranding\\SkateboardBuilder\\(Hooks|Rest|Abilities|Cli|Block|Cart|Order|Privacy|Health|Updates)\\
+    # The shopper's pages and their words (Front\Words), which the admin, the carts and the order read, and which read
+    # nothing of the admin's: a spec's name is Front\Words\SpecWords, which Admin\Labels asks (S3-14, SPEC-12, D-1743).
+    - name: Front
+      collectors:
+        - type: classLike
+          value: ^CreativeBranding\\SkateboardBuilder\\Front\\
+    - name: Admin
+      collectors:
+        - type: classLike
+          value: ^CreativeBranding\\SkateboardBuilder\\Admin\\(?!Form\\)
     # The admin kit (M15, docs/ADMIN-KIT.md): kept apart from the builder's code, so the agency's other plugins can
     # copy it. It may use WordPress and nothing of the builder's.
     - name: AdminKit
@@ -48,7 +58,7 @@ deptrac:
     - name: Core
       collectors:
         - type: classLike
-          value: ^CreativeBranding\\SkateboardBuilder\\(Plugin|Container|Hookable|Scope)$
+          value: ^CreativeBranding\\SkateboardBuilder\\(Plugin|Container|Hookable|Scope|Wiring\\.+)$
     - name: WordPress
       collectors:
         - type: classLike
@@ -89,6 +99,29 @@ deptrac:
       - Install
       - Core
       - WordPress
+      - Front
+      - Admin
+    Front:
+      - AdminKit
+      - Domain
+      - Port
+      - Service
+      - Support
+      - Install
+      - Core
+      - WordPress
+      - Presentation
+    Admin:
+      - AdminKit
+      - Domain
+      - Port
+      - Service
+      - Support
+      - Install
+      - Core
+      - WordPress
+      - Presentation
+      - Front
     Core:
       - Domain
       - Port
@@ -98,6 +131,8 @@ deptrac:
       - Install
       - Support
       - Presentation
+      - Front
+      - Admin
       - AdminKit
       - WordPress
     WordPress: []

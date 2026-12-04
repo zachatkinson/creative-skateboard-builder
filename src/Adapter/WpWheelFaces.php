@@ -28,7 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * and its time, so a new photo is read again and the old answer is let lapse. A file over `MOST_PIXELS` is not decoded,
  * as it would be inside a shopper's request. Where the file gives no size, the size WordPress listed for the photo
  * holds the cap, and a photo of no known size is not decoded. A file refused is logged once, with the answer kept for
- * it (M15's audit, D-807; M16's, D-1090).
+ * it (M15's audit, D-807; M16's, D-1090). From 1.7.0 the whole answer, with the photo's address, is also kept for the
+ * hour by the photo's ID, so a state route answer reads it in one query (PERF-6, D-1778).
  *
  * The face is drawn from the photo at `medium_large`, 768 pixels across, where it was made: the box is in
  * ten-thousandths of the photo, so it holds at every size WordPress makes of it.
@@ -45,7 +46,7 @@ final class WpWheelFaces implements WheelFaces {
 	/**
 	 * The most pixels a file read may hold: 4,096 by 4,096, some 64 MB once GD decodes it.
 	 */
-	public const MOST_PIXELS = 4096 * 4096;
+	public const MOST_PIXELS = PixelCap::MOST;
 
 	/**
 	 * Why a file was not decoded: it holds more than the most pixels.
@@ -68,13 +69,18 @@ final class WpWheelFaces implements WheelFaces {
 	private const KEEP = 30 * 86400;
 
 	/**
+	 * The transient's name before a photo's attachment ID, under which its answer is kept for the hour (D-1778).
+	 */
+	private const SEEN = Options::TRANSIENT_PREFIX . 'wheel_face_seen_';
+
+	/**
 	 * The libraries, in the order tried, and where a file refused is logged.
 	 *
 	 * @param list<string> $libraries `gd`, `imagick`: the tests pass one to read with it alone.
 	 * @param Logger|null  $logger    Where a file too large or unreadable is logged, once.
 	 * @param int          $most      The most pixels a file read may hold: the tests pass a smaller cap.
 	 */
-	public function __construct( private array $libraries = array( 'gd', 'imagick' ), private ?Logger $logger = null, private int $most = self::MOST_PIXELS ) {}
+	public function __construct( private array $libraries = WpLayerFile::LIBRARIES, private ?Logger $logger = null, private int $most = self::MOST_PIXELS ) {}
 
 	/**
 	 * {@inheritDoc}
@@ -82,30 +88,89 @@ final class WpWheelFaces implements WheelFaces {
 	 * @since 1.5.0
 	 *
 	 * @param int $part The wheel part's product ID.
-	 * @return array{url: string, x: int, y: int, size: int, tread: string}|null
+	 * @return array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}|null
 	 */
 	public function of( int $part ): ?array {
 		$attachment = (int) get_post_thumbnail_id( $part );
-		$file       = $attachment > 0 ? self::path( $attachment ) : null;
-		$url        = $attachment > 0 ? wp_get_attachment_image_url( $attachment, 'medium_large' ) : false;
+		$seen       = $attachment > 0 ? self::seen( $attachment ) : null;
+		if ( null !== $seen ) {
+			return $seen;
+		}
+		$face = $this->answer( $attachment );
+		if ( null !== $face ) {
+			set_transient( self::SEEN . $attachment, $face, HOUR_IN_SECONDS );
+		}
+		return $face['face'] ?? null;
+	}
+
+	/**
+	 * The answer kept for a photo within the hour, while the file it was read from is as it was: one query on a site
+	 * with no object cache, where the photo's post, its meta and the kept reading were three on every answer with the
+	 * wheels' face (PERF-6, D-1778). A photo edited in the Media Library keeps its file under a new name, so the face
+	 * follows it within the hour; one written over in place, at once.
+	 *
+	 * @param int $attachment The photo's attachment ID.
+	 * @return array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}|null
+	 */
+	private static function seen( int $attachment ): ?array {
+		$seen = get_transient( self::SEEN . $attachment );
+		if ( ! is_array( $seen ) || ! is_string( $seen['file'] ?? null ) || ! is_int( $seen['at'] ?? null ) || ! is_array( $seen['face'] ?? null ) ) {
+			return null;
+		}
+		$file = $seen['file'];
+		if ( ! is_file( $file ) || filemtime( $file ) !== $seen['at'] ) {
+			return null;
+		}
+		$face = $seen['face'];
+		if ( is_string( $face['url'] ?? null ) && is_int( $face['x'] ?? null ) && is_int( $face['y'] ?? null ) && is_int( $face['size'] ?? null ) && is_string( $face['tread'] ?? null ) ) {
+			return array(
+				'url'   => $face['url'],
+				'x'     => $face['x'],
+				'y'     => $face['y'],
+				'size'  => $face['size'],
+				'tread' => $face['tread'],
+			);
+		}
+		return is_string( $face['refused'] ?? null ) ? array( 'refused' => $face['refused'] ) : null;
+	}
+
+	/**
+	 * The photo's face, or why there is none, as its file is now, with the file and its time.
+	 *
+	 * @param int $attachment The photo's attachment ID, or 0 for none.
+	 * @return array{file: string, at: int, face: array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}}|null
+	 */
+	private function answer( int $attachment ): ?array {
+		$file = $attachment > 0 ? self::path( $attachment ) : null;
+		$url  = $attachment > 0 ? wp_get_attachment_image_url( $attachment, 'medium_large' ) : false;
 		if ( null === $file || false === $url ) {
 			return null;
 		}
-		$key  = Options::TRANSIENT_PREFIX . 'wheel_face_' . md5( $attachment . '|' . $file . '|' . (string) filemtime( $file ) );
+		$at   = (int) filemtime( $file );
+		$key  = Options::TRANSIENT_PREFIX . 'wheel_face_' . md5( $attachment . '|' . $file . '|' . (string) $at );
 		$kept = get_transient( $key );
 		if ( ! is_array( $kept ) ) {
 			$kept = $this->read( $attachment, $file );
 			set_transient( $key, $kept, self::KEEP );
 		}
 		if ( ! isset( $kept['x'], $kept['y'], $kept['size'], $kept['tread'] ) || ! is_int( $kept['x'] ) || ! is_int( $kept['y'] ) || ! is_int( $kept['size'] ) || ! is_string( $kept['tread'] ) ) {
-			return null;
+			// Why, as the domain or the reading said it; a kept answer that is neither is no face either.
+			return array(
+				'file' => $file,
+				'at'   => $at,
+				'face' => array( 'refused' => is_string( $kept['refused'] ?? null ) ? $kept['refused'] : WheelFace::NOT_ONE_WHEEL ),
+			);
 		}
 		return array(
-			'url'   => $url,
-			'x'     => $kept['x'],
-			'y'     => $kept['y'],
-			'size'  => $kept['size'],
-			'tread' => $kept['tread'],
+			'file' => $file,
+			'at'   => $at,
+			'face' => array(
+				'url'   => $url,
+				'x'     => $kept['x'],
+				'y'     => $kept['y'],
+				'size'  => $kept['size'],
+				'tread' => $kept['tread'],
+			),
 		);
 	}
 
@@ -245,18 +310,12 @@ final class WpWheelFaces implements WheelFaces {
 	 * @return list<list<array{int, int, int, int}>>|null
 	 */
 	private static function imagick( string $file ): ?array {
-		$coder = array(
-			'image/jpeg' => 'JPEG',
-			'image/png'  => 'PNG',
-			'image/webp' => 'WEBP',
-			'image/avif' => 'AVIF',
-		)[ (string) wp_get_image_mime( $file ) ] ?? null;
-		if ( null === $coder || ! class_exists( Imagick::class ) ) {
-			return null;
-		}
+		$type = (string) wp_get_image_mime( $file );
 		try {
-			$image = new Imagick();
-			$image->readImage( $coder . ':' . $file );
+			$image = 'image/jpeg' === $type ? self::jpeg( $file ) : WpLayerFile::imagick( $file, $type );
+			if ( null === $image ) {
+				return null;
+			}
 			$image->resizeImage( self::SIDE, self::SIDE, Imagick::FILTER_TRIANGLE, 1 );
 			$pixels = $image->exportImagePixels( 0, 0, self::SIDE, self::SIDE, 'RGBA', Imagick::PIXEL_CHAR );
 		} catch ( ImagickException ) {
@@ -267,5 +326,20 @@ final class WpWheelFaces implements WheelFaces {
 			$grid[] = array_map( static fn( array $pixel ): array => array( $pixel[0] ?? 0, $pixel[1] ?? 0, $pixel[2] ?? 0, $pixel[3] ?? 0 ), array_chunk( $row, 4 ) );
 		}
 		return $grid;
+	}
+
+	/**
+	 * A JPEG read with Imagick's own coder, or null where it has none. The other types are read as the layer images
+	 * are (WpLayerFile, S4-9).
+	 *
+	 * @param string $file The file.
+	 */
+	private static function jpeg( string $file ): ?Imagick {
+		if ( ! class_exists( Imagick::class ) || array() === Imagick::queryFormats( 'JPEG' ) ) {
+			return null;
+		}
+		$image = new Imagick();
+		$image->readImage( 'JPEG:' . $file );
+		return $image;
 	}
 }

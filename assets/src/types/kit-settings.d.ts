@@ -3,7 +3,7 @@
 /**
  * A kit's settings from 1.2.0 on, stored in the _cbuild_settings product meta (D-354). A kit with none, or a setting left out, has the default. A setting this release does not know is let through, so a later release can add one here and a rollback to this one still reads the kit. A new kit setting goes here, never as a new key in an older document.
  */
-export interface CbuildSettings {
+export interface CbuildKitSettings {
 	/**
 	 * The document's version. Version 1 is the only one so far.
 	 */

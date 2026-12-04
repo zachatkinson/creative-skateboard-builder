@@ -10,12 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
+use CreativeBranding\SkateboardBuilder\Port\ErasureMarks;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 
 /**
  * The table as a list of rows, by UUID, with each read and change named for its owner as the repository's are.
  */
-final class InMemorySavedBuilds implements SavedBuildStore {
+final class InMemorySavedBuilds implements SavedBuildStore, ErasureMarks {
 
 	/**
 	 * The rows, by UUID.
@@ -54,7 +55,7 @@ final class InMemorySavedBuilds implements SavedBuildStore {
 	}
 
 	public function delete( int $user, string $uuid ): bool {
-		if ( null === $this->find( $user, $uuid ) ) {
+		if ( $this->refuse || null === $this->find( $user, $uuid ) ) {
 			return false;
 		}
 		unset( $this->rows[ $uuid ] );
@@ -67,5 +68,24 @@ final class InMemorySavedBuilds implements SavedBuildStore {
 			unset( $this->rows[ $build->uuid ] );
 		}
 		return count( $mine );
+	}
+
+	/**
+	 * When each customer's builds were last erased, by user ID.
+	 *
+	 * @var array<int, int>
+	 */
+	private array $erased = array();
+
+	public function erased( int $user ): ?int {
+		return $this->erased[ $user ] ?? null;
+	}
+
+	public function markErased( int $user, ?int $at ): void {
+		if ( null === $at ) {
+			unset( $this->erased[ $user ] );
+			return;
+		}
+		$this->erased[ $user ] = $at;
 	}
 }

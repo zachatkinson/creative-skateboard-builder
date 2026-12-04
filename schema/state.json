@@ -796,10 +796,11 @@
 				},
 				"review": {
 					"type": "object",
-					"required": ["link", "copied", "added", "banner"],
+					"required": ["link", "page", "copied", "added", "banner"],
 					"properties": {
 						"link": { "description": "The build's shared link.", "type": "string" },
 						"shares": { "description": "Whether the kit offers the build's link (1.5.0). Without it, AR's Share sends the builder page's address (1.6.0, D-902).", "type": "boolean" },
+						"page": { "description": "The builder page's own address, with no build in it, as the server writes it: what AR's Share, Quick Look's page and the QR code send where the kit offers no link (1.7.0, D-1136).", "type": "string" },
 						"copied": { "description": "What the status says once the link is copied.", "type": "string" },
 						"added": { "description": "What the builder says once the build is in the cart.", "type": "string" },
 						"banner": {
@@ -880,7 +881,19 @@
 					"required": ["amount", "currency"],
 					"properties": {
 						"amount": { "description": "The total in whole minor units.", "type": "integer" },
-						"currency": { "description": "The answer's `currency`, as it is.", "type": "object", "additionalProperties": true }
+						"currency": {
+							"description": "The answer's `currency`, as it is.",
+							"type": "object",
+							"required": [ "code", "symbol", "decimals", "decimal_separator", "thousand_separator", "format" ],
+							"properties": {
+								"code": { "type": "string" },
+								"symbol": { "type": "string" },
+								"decimals": { "type": "integer", "minimum": 0 },
+								"decimal_separator": { "type": "string" },
+								"thousand_separator": { "type": "string" },
+								"format": { "type": "string" }
+							}
+						}
 					}
 				},
 				"scene": {

@@ -14,6 +14,7 @@ import type {
 	FormValidity,
 } from '@wordpress/dataviews';
 import { PlainDate } from './date';
+import type { Narrow, Titled } from './title-column';
 
 /** A value as DataForm's data holds it. */
 export type Value = string | number | boolean;
@@ -67,11 +68,11 @@ export type ListDescription = FieldDescription & {
 	/** From D-640: the columns a row carries and posts, shown neither in the table nor the modal. */
 	carried?: string[];
 	/** From D-792: what a phone's width shows of the table, as Field::narrow() describes it. */
-	narrow?: { title: string; description?: string; columns: string[] };
+	narrow?: Narrow;
 	/** From D-640: two columns shown as one range. */
 	range?: RangeDescription;
-	/** From D-1000: the table's title column at every width, as Field::titled() names it. */
-	titled?: string;
+	/** From D-1000: the table's title column at every width, as RowsTable::titled() says it (C-47). */
+	titled?: Titled;
 	/** From D-1000: the table's short headings, by column, as Field::headed() gives them. */
 	headed?: Record< string, string >;
 	/** From D-1000: the columns of figures, drawn at their cells' end. */
@@ -101,6 +102,9 @@ export type KitWords = {
 	remove: string;
 	moveUp: string;
 	moveDown: string;
+	/** From S9-7: a fixed set's arrow, with `%s` for its row's first cell. */
+	moveUpNamed: string;
+	moveDownNamed: string;
 	removed: string;
 	undo: string;
 	cancel: string;
@@ -108,7 +112,7 @@ export type KitWords = {
 };
 
 /** A card, as src/Admin/Form/Card.php describes it. */
-export type CardDescription = {
+type CardDescription = {
 	id: string;
 	label: string;
 	fields: string[];
@@ -250,81 +254,109 @@ function visibility(
 }
 
 /**
- * DataForm's fields.
+ * DataForm's fields, for a form's data or, where a list's columns are described, for one of its rows.
  *
  * @param  description The form's description.
  * @param  listEdit    What draws a list, where the form has one.
  * @param  drawnEdit   What shows a part of the server's form as it was drawn, where the form has one (D-609).
  * @throws {Error} A field shown as drawn, with nothing given to show it.
  */
-export function fieldsOf(
+export function fieldsOf< Item extends Data = Data >(
 	description: Description,
 	listEdit?: ListEdit,
 	drawnEdit?: DrawnEdit
-): Field< Data >[] {
+): Field< Item >[] {
 	return description.fields.map( ( field ) => {
 		if ( isList( field ) ) {
-			return listField( field, description, listEdit );
+			return listField< Item >( field, description, listEdit );
 		}
 		if ( 'drawn' === field.control ) {
-			if ( undefined === drawnEdit ) {
-				throw new Error(
-					`The form ${ description.id } shows ${ field.id } as the server drew it, and nothing to show it with.`
-				);
-			}
-			return {
-				id: field.id,
-				label: field.label,
-				type: 'text',
-				Edit: drawnEdit( field ),
-			} as Field< Data >;
+			return drawnField< Item >( field, description, drawnEdit );
 		}
-		const made: Record< string, unknown > = {
-			id: field.id,
-			label: field.label,
-			type: field.type,
-		};
-		const help = field.readOnly ? field.source : field.description;
-		if ( undefined !== help ) {
-			made.description = help;
-		}
-		const control =
-			field.control ??
-			( 'boolean' === field.type ? 'checkbox' : undefined );
-		if ( undefined !== field.suffix ) {
-			// A control with its unit after it is DataForm's configured control (dataform-controls/index.mjs).
-			made.Edit = {
-				control: control ?? field.type,
-				suffix: field.suffix,
-			};
-		} else if ( undefined !== control ) {
-			made.Edit = control;
-		} else if ( 'date' === field.type ) {
-			// One day, in the browser's own field: DataForm's own is a range's calendar, always open (D-793).
-			made.Edit = PlainDate;
-		}
-		if ( undefined !== field.elements ) {
-			made.elements = field.elements;
-		}
-		if ( undefined !== field.placeholder ) {
-			made.placeholder = field.placeholder;
-		}
-		if ( field.readOnly ) {
-			// DataForm's own readOnly draws the value alone in the regular layout, with no description
-			// (dataform-layouts/regular/index.mjs:67), so where the value comes from would be lost. The control is
-			// drawn turned off instead, with it as its description (D-620).
-			made.isDisabled = true;
-		}
-		const rules = rulesOf( field );
-		if ( undefined !== rules ) {
-			made.isValid = rules;
-		}
-		const shown = visibility( field );
-		if ( undefined !== shown ) {
-			made.isVisible = shown;
-		}
-		return made as Field< Data >;
+		return plainField< Item >( field );
 	} );
+}
+
+/**
+ * A field shown as the server drew it (D-609).
+ *
+ * @param  field       The field.
+ * @param  description The form's description.
+ * @param  drawnEdit   What shows it.
+ * @throws {Error} Nothing given to show it.
+ */
+function drawnField< Item extends Data >(
+	field: FieldDescription,
+	description: Description,
+	drawnEdit: DrawnEdit | undefined
+): Field< Item > {
+	if ( undefined === drawnEdit ) {
+		throw new Error(
+			`The form ${ description.id } shows ${ field.id } as the server drew it, and nothing to show it with.`
+		);
+	}
+	return {
+		id: field.id,
+		label: field.label,
+		type: 'text',
+		Edit: drawnEdit( field ),
+	} as Field< Item >;
+}
+
+/**
+ * The control DataForm draws a field with: its configured control where it has a unit after it, the control the
+ * server names, a checkbox for a boolean, or the browser's own date field; none for DataForm's own.
+ *
+ * @param field The field.
+ */
+function editOf( field: FieldDescription ): unknown {
+	const control =
+		field.control ?? ( 'boolean' === field.type ? 'checkbox' : undefined );
+	if ( undefined !== field.suffix ) {
+		// A control with its unit after it is DataForm's configured control (dataform-controls/index.mjs).
+		return { control: control ?? field.type, suffix: field.suffix };
+	}
+	if ( undefined !== control ) {
+		return control;
+	}
+	// One day, in the browser's own field: DataForm's own is a range's calendar, always open (D-793).
+	return 'date' === field.type ? PlainDate : undefined;
+}
+
+/**
+ * A field DataForm draws itself: its control, help, choices, placeholder, limits and when it shows.
+ *
+ * @param field The field.
+ */
+function plainField< Item extends Data >(
+	field: FieldDescription
+): Field< Item > {
+	const made: Record< string, unknown > = {
+		id: field.id,
+		label: field.label,
+		type: field.type,
+	};
+	const help = field.readOnly ? field.source : field.description;
+	const optional: Record< string, unknown > = {
+		description: help,
+		Edit: editOf( field ),
+		elements: field.elements,
+		placeholder: field.placeholder,
+		isValid: rulesOf( field ),
+		isVisible: visibility( field ),
+	};
+	for ( const [ key, value ] of Object.entries( optional ) ) {
+		if ( undefined !== value ) {
+			made[ key ] = value;
+		}
+	}
+	if ( field.readOnly ) {
+		// DataForm's own readOnly draws the value alone in the regular layout, with no description
+		// (dataform-layouts/regular/index.mjs:67), so where the value comes from would be lost. The control is drawn
+		// turned off instead, with it as its description (D-620).
+		made.isDisabled = true;
+	}
+	return made as Field< Item >;
 }
 
 /**
@@ -335,11 +367,11 @@ export function fieldsOf(
  * @param  listEdit    What draws a list.
  * @throws {Error} A list with nothing given to draw it, or no words to draw it with.
  */
-function listField(
+function listField< Item extends Data >(
 	list: ListDescription,
 	description: Description,
 	listEdit: ListEdit | undefined
-): Field< Data > {
+): Field< Item > {
 	if ( undefined === listEdit || undefined === description.kit ) {
 		throw new Error(
 			`The form ${ description.id } has the list ${ list.id }, and nothing to draw it with.`
@@ -358,7 +390,7 @@ function listField(
 	if ( undefined !== shown ) {
 		made.isVisible = shown;
 	}
-	return made as Field< Data >;
+	return made as Field< Item >;
 }
 
 /**

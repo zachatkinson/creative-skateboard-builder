@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
@@ -92,8 +92,10 @@ final class SavedBuilds {
 	 * @param Clock           $clock  When.
 	 * @param Logger          $logger Where a write the table refuses is said.
 	 * @param Money|null      $money  The currency prices are shown in, for the prices a build keeps (from 1.0.0).
+	 * @param Kits|null       $kits   @since 1.7.0. Whether a visitor may see the kit. Null only where it is built
+	 *                                with 1.6.0's arguments, which saves a build of any kit, as 1.6.0 did (D-1352).
 	 */
-	public function __construct( private SavedBuildStore $store, private BuildState $builds, private Uuids $uuids, private Clock $clock, private Logger $logger, private ?Money $money = null ) {}
+	public function __construct( private SavedBuildStore $store, private BuildState $builds, private Uuids $uuids, private Clock $clock, private Logger $logger, private ?Money $money = null, private ?Kits $kits = null ) {}
 
 	/**
 	 * Keep a build for a customer. With the UUID of a build of theirs, that build is saved again, its name kept where
@@ -102,6 +104,7 @@ final class SavedBuilds {
 	 *
 	 * @since 0.8.0
 	 * @since 1.5.0 NOT_OFFERED, for a kit whose Save build is off (D-650).
+	 * @since 1.7.0 NOT_READY for a kit that is not public: a draft, private or password-protected (S7-1, D-1104).
 	 *
 	 * @param int          $user     The customer's user ID, 0 when no one is signed in.
 	 * @param int          $kit      The kit product's ID.
@@ -114,6 +117,10 @@ final class SavedBuilds {
 	public function save( int $user, int $kit, array $picks, bool $assembly, string $name, string $uuid = '' ): array {
 		if ( $user < 1 ) {
 			return self::said( self::SIGNED_OUT );
+		}
+		// A kit no visitor may see is absent here as everywhere (D-112), and its build is not ready (S7-1, D-1104).
+		if ( null !== $this->kits && ! $this->kits->isPublic( $kit ) ) {
+			return self::said( self::NOT_READY );
 		}
 		$state = $this->counted( $kit, $picks, $assembly );
 		if ( null === $state ) {
@@ -187,36 +194,7 @@ final class SavedBuilds {
 	 * @param SavedBuild $build The build, the customer's own.
 	 */
 	public function changed( SavedBuild $build ): ?Reopened {
-		$check = $this->builds->check( $build->kit, $build->picks );
-		if ( null === $check ) {
-			return null;
-		}
-		try {
-			$state = $this->builds->of( $build->kit, $check->picks, null, State::REVIEW, $build->assembly );
-		} catch ( InvalidMoney ) {
-			return null;
-		}
-		if ( null === $state ) {
-			return null;
-		}
-		$currency = null === $this->money ? '' : $this->money->currency();
-		$changed  = array_map( static fn( $change ): string => $change->slot, $check->changes );
-		$prices   = array();
-		foreach ( $state->quote->lines as $line ) {
-			$then = in_array( $line->slot, $changed, true ) ? null : $build->prices?->of( $line->slot, $currency );
-			if ( null !== $then && $then !== $line->total ) {
-				$prices[] = array(
-					'slot' => $line->slot,
-					'part' => $line->part,
-					'then' => $then,
-					'now'  => $line->total,
-				);
-			}
-		}
-		if ( ! $check->changed() && array() === $prices ) {
-			return null;
-		}
-		return new Reopened( $build, $check, $state, $prices, $build->prices?->total( $currency ) );
+		return $this->check()->changed( $build );
 	}
 
 	/**
@@ -251,7 +229,8 @@ final class SavedBuilds {
 	}
 
 	/**
-	 * Delete one of a customer's builds. False when they have none with that UUID.
+	 * Delete one of a customer's builds. False when they have none with that UUID, or when the table refuses: that is
+	 * said in WooCommerce's log by the UUID alone, as a refused write is (DIFF-6, D-1765).
 	 *
 	 * @since 0.8.0
 	 *
@@ -259,7 +238,16 @@ final class SavedBuilds {
 	 * @param string $uuid The build's UUID.
 	 */
 	public function delete( int $user, string $uuid ): bool {
-		return $user > 0 && $this->store->delete( $user, $uuid );
+		if ( $user < 1 ) {
+			return false;
+		}
+		if ( $this->store->delete( $user, $uuid ) ) {
+			return true;
+		}
+		if ( null !== $this->store->find( $user, $uuid ) ) {
+			$this->logger->log( Logger::ERROR, 'A saved build could not be deleted.', array( 'uuid' => $uuid ) );
+		}
+		return false;
 	}
 
 	/**
@@ -298,6 +286,13 @@ final class SavedBuilds {
 	}
 
 	/**
+	 * What compares a saved build with the shop as it is now.
+	 */
+	private function check(): SavedBuildCheck {
+		return new SavedBuildCheck( $this->builds, $this->money );
+	}
+
+	/**
 	 * The build's state where the builder would send it to the cart, or null when it would send none.
 	 *
 	 * @param int          $kit      The kit.
@@ -305,12 +300,7 @@ final class SavedBuilds {
 	 * @param bool         $assembly Assembly.
 	 */
 	private function counted( int $kit, array $picks, bool $assembly ): ?State {
-		try {
-			$state = $this->builds->of( $kit, $picks, null, State::REVIEW, $assembly );
-		} catch ( InvalidMoney ) {
-			// Logged by the state.
-			return null;
-		}
+		$state = $this->check()->priced( $kit, $picks, $assembly );
 		if ( null === $state || ! $state->ready() ) {
 			return null;
 		}
@@ -331,7 +321,7 @@ final class SavedBuilds {
 		foreach ( $state->quote->lines as $line ) {
 			$lines[ $line->slot ] = $line->total;
 		}
-		return new SavedPrices( $this->money->currency(), $lines, $state->quote->total );
+		return new SavedPrices( $this->money->currency(), $lines, $state->quote->total, $this->money->settings()['decimals'] );
 	}
 
 	/**

@@ -5,7 +5,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setElement, stores } from './support/interactivity';
-import { NAME, reset } from '../../assets/src/builder/view';
+import { NAME } from '../../assets/src/builder/name';
+import { reset } from '../../assets/src/builder/reset';
+import '../../assets/src/builder/view';
 import { scene } from './support/scene';
 
 const quick = {
@@ -150,9 +152,9 @@ function page( anchor = true ): HTMLAnchorElement | null {
 					<div class="cbuild-3d__ar-overlay"><button type="button">Exit</button></div>
 				</div>
 				<p class="cbuild-3d__ar-note"><span class="cbuild-3d__ar-denied" hidden> Allow this site to use the camera to see the board at real size, then try again. </span></p>
-				<p class="cbuild-3d__ar-failed" hidden> The board can’t be shown at real size on this device. </p>
+				<p class="cbuild-3d__ar-failed" hidden> The board can't be shown at real size on this device. </p>
 			</div>
-			<p class="cbuild-3d__failed">The 3D view can’t be shown here.</p>
+			<p class="cbuild-3d__failed">The 3D view can't be shown here.</p>
 			<form id="cbuild-review-form"></form>
 			<dialog class="cbuild-3d__qr"><input class="cbuild-3d__qr-link" readonly></dialog>
 		</div>`;
@@ -265,6 +267,16 @@ describe( 'See it at real size', () => {
 		expect( quick.changed ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	// WebXR's overlay is WebXR's alone: a page a theme has changed without it still offers Quick Look.
+	it( 'offers Quick Look where the page has no WebXR overlay', async () => {
+		const anchor = page();
+		document.querySelector( '.cbuild-3d__ar-overlay' )!.remove();
+		await actions.three();
+		await settle();
+		expect( opened.ar ).toHaveBeenCalledTimes( 1 );
+		expect( needs().anchor ).toBe( anchor );
+	} );
+
 	it( 'tells nothing when the view changes before AR is ready', async () => {
 		page();
 		route.offered.mockResolvedValue( null );
@@ -281,10 +293,24 @@ describe( 'See it at real size', () => {
 		state.view.review = {
 			link: 'https://shop.test/build/?cbuild[deck]=7#x',
 			shares: false,
+			page: 'https://shop.test/build/',
 		};
 		await actions.three();
 		await settle();
 		expect( needs().offer.link ).toBe( 'https://shop.test/build/' );
+	} );
+
+	// S5-6: on plain permalinks the builder page is its query, which the link's origin and path alone lose.
+	it( 'sends the builder page as the server wrote it on plain permalinks, ?page_id=42', async () => {
+		page();
+		state.view.review = {
+			link: 'https://shop.test/?page_id=42&cbuild[deck]=7',
+			shares: false,
+			page: 'https://shop.test/?page_id=42',
+		};
+		await actions.three();
+		await settle();
+		expect( needs().offer.link ).toBe( 'https://shop.test/?page_id=42' );
 	} );
 
 	it( 'sends the page’s own address where the view has no review', async () => {
@@ -391,7 +417,7 @@ describe( 'See it at real size', () => {
 		const why = new Error( 'export' );
 		needs().failed( why );
 		expect( state.status ).toBe(
-			'The board can’t be shown at real size on this device.'
+			"The board can't be shown at real size on this device."
 		);
 		expect( warn ).toHaveBeenCalledWith(
 			'See it at real size failed (quick-look).',
@@ -463,7 +489,7 @@ describe( 'See it at real size', () => {
 			offline
 		);
 		expect( state.status ).toBe(
-			'The board can’t be shown at real size on this device.'
+			"The board can't be shown at real size on this device."
 		);
 		expect( state.ar ).toMatchObject( {
 			ready: false,
@@ -604,8 +630,8 @@ describe( 'See it at real size', () => {
 		reset();
 		expect( () => fail() ).not.toThrow();
 		expect( heard ).toHaveLength( 1 );
+		// reset() closes the 3D view as the view's own close does, so the next press opens it again.
 		page();
-		await actions.three();
 		opened.ar.mockRejectedValue( new Error( 'offline' ) );
 		await actions.three();
 		await settle();
@@ -626,6 +652,16 @@ describe( 'See it at real size', () => {
 		await actions.three();
 		await settle();
 		expect( heard ).toEqual( [] );
+		// Nor is the device asked about AR for a view that never drew.
+		expect( route.offered ).not.toHaveBeenCalled();
+		drawn.show.mockImplementationOnce( () => {
+			throw new Error( 'lost' );
+		} );
+		opened.open.mockImplementation( () => drawn );
+		await actions.three();
+		await settle();
+		expect( state.three.failed ).toBe( true );
+		expect( route.offered ).not.toHaveBeenCalled();
 	} );
 
 	// The options audit's N2 (D-1045): a canvas a plugin veils would be shown sharp at real size.
@@ -769,6 +805,19 @@ describe( 'See it at real size', () => {
 			// Said inside the dialog, as showModal() makes everything outside it inert (the review's A4).
 			expect( state.ar.copied ).toBe( 'Link copied.' );
 			expect( state.status ).toBe( '' );
+			// S9-11: pressed again, the dialog's status is emptied and says it again on the next frame.
+			const frames: FrameRequestCallback[] = [];
+			const frame = vi
+				.spyOn( window, 'requestAnimationFrame' )
+				.mockImplementation( ( run ) => frames.push( run ) );
+			await actions.arCopy();
+			expect(
+				state.ar.copied,
+				'emptied, so the region hears a change'
+			).toBe( '' );
+			frames.forEach( ( run ) => run( 0 ) );
+			expect( state.ar.copied ).toBe( 'Link copied.' );
+			frame.mockRestore();
 			written.mockRejectedValue( new Error( 'refused' ) );
 			const field = document.querySelector< HTMLInputElement >(
 				'.cbuild-3d__qr-link'
@@ -1042,6 +1091,30 @@ describe( 'See it at real size', () => {
 			// Told once the builder has gone, it throws nothing.
 			reset();
 			expect( () => xrNeeds().denied() ).not.toThrow();
+		} );
+
+		// S9-11: a polite region says nothing when its words are set to what it holds, so the camera declined a
+		// second time empties it and says the words again on the next frame.
+		it( 'says to allow the camera again where the shopper declines it a second time', async () => {
+			const frames: FrameRequestCallback[] = [];
+			const frame = vi
+				.spyOn( window, 'requestAnimationFrame' )
+				.mockImplementation( ( run ) => frames.push( run ) );
+			page();
+			await actions.three();
+			await settle();
+			xrNeeds().denied();
+			const words =
+				'Allow this site to use the camera to see the board at real size, then try again.';
+			expect( state.status ).toBe( words );
+			xrNeeds().denied();
+			expect(
+				state.status,
+				'emptied, so the region hears a change'
+			).toBe( '' );
+			frames.forEach( ( run ) => run( 0 ) );
+			expect( state.status ).toBe( words );
+			frame.mockRestore();
 		} );
 
 		it( 'gives the focus back to the button when the session ends', async () => {

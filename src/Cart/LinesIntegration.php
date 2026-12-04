@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
  * WooCommerce makes each integration's scripts dependencies of the block's own (WooCommerce 11.3.0,
  * src/Blocks/BlockTypes/AbstractBlock.php:211-215), so `lines.js` has registered its line filters before the block's
  * first drawing, which reads them once (D-173). The handle is registered here with no file, so a page whose cart holds
- * no build loads nothing of the plugin; `ShowHooks::lines()` gives it the file where the cart holds one.
+ * no build loads nothing of the plugin; `CartAssets::lines()` gives it the file where the cart holds one.
  */
 final class LinesIntegration implements IntegrationInterface {
 
@@ -27,7 +27,7 @@ final class LinesIntegration implements IntegrationInterface {
 	 * @since 0.6.0
 	 */
 	public function get_name(): string {
-		return 'creative-skateboard-builder';
+		return CartLineExtension::SPACE;
 	}
 
 	/**
@@ -36,8 +36,8 @@ final class LinesIntegration implements IntegrationInterface {
 	 * @since 0.6.0
 	 */
 	public function initialize(): void {
-		if ( ! wp_script_is( ShowHooks::HANDLE, 'registered' ) ) {
-			wp_register_script( ShowHooks::HANDLE, false, array(), CBUILD_VERSION, array( 'in_footer' => true ) );
+		if ( ! wp_script_is( CartAssets::HANDLE, 'registered' ) ) {
+			wp_register_script( CartAssets::HANDLE, false, array(), CBUILD_VERSION, array( 'in_footer' => true ) );
 		}
 	}
 
@@ -49,7 +49,7 @@ final class LinesIntegration implements IntegrationInterface {
 	 * @return list<string>
 	 */
 	public function get_script_handles(): array {
-		return array( ShowHooks::HANDLE );
+		return array( CartAssets::HANDLE );
 	}
 
 	/**

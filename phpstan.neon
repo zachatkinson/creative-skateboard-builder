@@ -1,5 +1,9 @@
 # Level 9 on everything the plugin ships (docs/STANDARDS.md). src/Domain runs again at level 10 from phpstan-domain.neon.
 # The strict, deprecation and disallowed-calls rules and szepeviktor/phpstan-wordpress load through phpstan/extension-installer.
+includes:
+    # Today's unused code, written down when the detector came in (D-1196): cleared in M17's wave 5, then kept empty.
+    - phpstan-dead-code-baseline.neon
+
 parameters:
     level: 9
     phpVersion: 80500
@@ -23,10 +27,71 @@ parameters:
         - vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
         - tools/wp-cli-stubs.php
     treatPhpDocTypesAsCertain: false
+    # Cognitive complexity (tomasvotruba/cognitive-complexity, approved by Zach 3 Dec 2026, D-1475): at most 15 per
+    # function or method, SonarSource's default (docs/STANDARDS.md). The class limit has no off switch in the
+    # extension's schema, so its rule is ignored by identifier below: a class's size is held by tools/size-allowed.txt
+    # and its cohesion by the split rule, not by a sum of its methods' scores.
+    # D-1476's interim ceiling came down to 15 at X-2, once the lanes had landed (D-1585).
+    cognitive_complexity:
+        function: 15
+        class: 40
+    # Unused public code (shipmonk/dead-code-detector, approved by Zach 2 Dec 2026, D-1196). tests/ is outside the
+    # paths, so a member only a test calls reads as dead. The provider for PHPStan's own extensions loads each class
+    # for real, which the WordPress and WooCommerce stubs can't give; the plugin ships no PHPStan extension.
+    shipmonkDeadCode:
+        # A run with --tmp-file and --instead-of, as an editor's or Infection's, saves no result cache, yet the
+        # detector's gc() deleted the offloaded usages it did not read, which the saved cache still named (D-1443).
+        cache:
+            offloadCollectorData: false
+        usageProviders:
+            phpstan:
+                enabled: false
     reportUnmatchedIgnoredErrors: true
+    ignoreErrors:
+        # The class-level cognitive complexity rule is off (D-1475): the limit is per function.
+        -
+            identifier: complexity.classLike
+            reportUnmatched: false
     # The banned calls (CLAUDE.md: Rules), as tools/gates.sh also checks them by grep. Time goes through Port\Clock;
     # the one outbound request is the update manifest's (Updates\HttpManifestSource).
+    # The database object stays in the repositories and the installer (CLAUDE.md: Data access, D-1561): any method of
+    # wpdb's, called on whatever variable holds it, is refused elsewhere. Gate 1 refuses the class named there too.
+    disallowedMethodCalls:
+        -
+            method: 'wpdb::*()'
+            message: 'SQL lives in src/Repository/ and src/Install/'
+            allowIn:
+                - src/Repository/*
+                - src/Install/*
+        # A DateTime built from nothing, or from a relative time, reads the clock (D-1562); gate 3 refuses the bare form
+        # by text.
+        -
+            method: 'DateTimeInterface::__construct()'
+            message: 'use Port\Clock (UTC)'
+            allowIn:
+                - src/Adapter/SystemClock.php
+            # A saved build's moment, given as a timestamp: WooCommerce's date reads no clock from '@<seconds>'.
+            allowInMethods:
+                - 'CreativeBranding\SkateboardBuilder\Front\MyBuildsView::when()'
+        # One copy of each adapter step the 1.6.0 audit's S4-10 found twice (D-1828): a part's owner is read through
+        # OwnedParts, and WordPress's disk is opened through Support\LocalDisk.
+        -
+            method: 'CreativeBranding\SkateboardBuilder\Adapter\Products::parentsOf()'
+            message: 'read a part with its owner through Adapter\OwnedParts (D-1828)'
+            allowIn:
+                - src/Adapter/OwnedParts.php
+        -
+            method: 'WP_Filesystem_Direct::__construct()'
+            message: 'open the disk through Support\LocalDisk (D-1828)'
+            allowIn:
+                - src/Support/LocalDisk.php
     disallowedFunctionCalls:
+        # A schema file is read through Support\SchemaFile (S4-10, D-1828).
+        -
+            function: 'wp_json_file_decode()'
+            message: 'read a schema through Support\SchemaFile (D-1828)'
+            allowIn:
+                - src/Support/SchemaFile.php
         -
             function: 'date()'
             message: 'use Port\Clock (UTC)'
@@ -185,3 +250,26 @@ parameters:
         -
             function: 'wp_schedule_single_event()'
             message: 'background work through Action Scheduler'
+        # Gate 2's last four, which PHPStan held nowhere: by name, through a callback or a string too (D-1570).
+        -
+            function:
+                - 'wp_cache_flush()'
+                - 'wp_cache_flush_runtime()'
+            message: 'it empties every other plugin''s entries with the builder''s; change a key, or flush the builder''s own group where the cache can (D-066)'
+        -
+            function:
+                - 'wp_sprintf()'
+                - 'wp_sprintf_l()'
+            message: 'join a list with Front\Words::joined(), in the plugin''s own words (D-460)'
+
+# A method this release calls on an object of a class the previous release shipped, which that release's class lacks
+# (D-1352, the instance half of D-1351's PreviousMembersTest).
+services:
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\PreviousMethodsRule
+        arguments:
+            members: %currentWorkingDirectory%/tests/Fixtures/previous-release/members.json
+            bootOnly: %currentWorkingDirectory%/tests/Fixtures/previous-release/boot-only.json
+            neverLoaded: %currentWorkingDirectory%/tests/Fixtures/previous-release/never-loaded.json
+        tags:
+            - phpstan.rules.rule

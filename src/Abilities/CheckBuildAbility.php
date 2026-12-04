@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Abilities;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,7 +38,7 @@ final class CheckBuildAbility extends BuildAbility {
 	 */
 	public function ability(): void {
 		wp_register_ability(
-			'creative-skateboard-builder/check-build',
+			self::NAME,
 			array(
 				'label'         => __( 'Check a build', 'creative-skateboard-builder' ),
 				'description'   => __( 'Says whether a build of a kit may go to the cart: every required slot filled, each part one of its slot\'s, in stock, and fitting the others. What is wrong is listed with its code and a sentence. A required slot with no pick is a problem: nothing is picked for the shopper.', 'creative-skateboard-builder' ),
@@ -62,7 +63,7 @@ final class CheckBuildAbility extends BuildAbility {
 				'properties'           => array(
 					'code'     => array(
 						'type' => 'string',
-						'enum' => array( 'slot_unknown', 'slot_empty', 'part_not_in_slot', 'part_sold_out', 'part_short', 'part_blocked' ),
+						'enum' => array_map( static fn( Problem $problem ): string => $problem->value, Problem::cases() ),
 					),
 					'slot'     => $text,
 					'part'     => array( 'type' => array( 'integer', 'null' ) ),

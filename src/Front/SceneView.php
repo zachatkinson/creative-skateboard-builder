@@ -10,10 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
+use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneContract;
+use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneTextures;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
@@ -40,11 +40,6 @@ final class SceneView {
 	 * @since 1.4.0
 	 */
 	public const string USE = '3d';
-
-	/**
-	 * The rendition's type a texture is: WebP, which every browser with WebGL 2 decodes into a texture.
-	 */
-	private const string TYPE = 'image/webp';
 
 	/**
 	 * Constructor.
@@ -93,44 +88,12 @@ final class SceneView {
 		foreach ( $counted as $slot => $part ) {
 			$picks = $picks->with( $slot, $part );
 		}
-		$scene = Scene::of( $picks, $state->kit->picture );
-		if ( null === $scene ) {
+		$shape = Scene::of( $picks, $state->kit->picture );
+		if ( null === $shape ) {
 			return null;
 		}
-		$art     = $this->artwork->of( Layout::of( $picks, $state->kit->picture ), $counted );
-		$texture = function ( string $slot ) use ( $counted, $art, $state ): ?string {
-			$part  = $counted[ $slot ] ?? null;
-			$drawn = null === $part ? null : ( $art[ $part->id ] ?? null );
-			if ( null === $part || null === $drawn || ComposedLayers::AS_IS !== $this->layers->answer( $part->id, $slot, $state->id, self::USE ) ) {
-				return null;
-			}
-			return self::url( $drawn );
-		};
-
-		$grip                     = $texture( SlotKey::GRIP );
-		$scene['deck']['texture'] = array(
-			'top'    => $grip,
-			'bottom' => $texture( SlotKey::DECK ),
-		);
-		if ( null !== $scene['wheels'] ) {
-			$scene['wheels']['texture'] = $texture( SlotKey::WHEELS );
-			// The photo is the wheel's picture too: held back with its layer where cbuild_composed_layer says so.
-			$wheels                  = $counted[ SlotKey::WHEELS ] ?? null;
-			$face                    = null === $wheels || null === $this->faces || ComposedLayers::AS_IS !== $this->layers->answer( $wheels->id, SlotKey::WHEELS, $state->id, self::USE ) ? null : $this->faces->of( $wheels->id );
-			$scene['wheels']['face'] = null === $face ? null : array(
-				'url'  => $face['url'],
-				'x'    => $face['x'],
-				'y'    => $face['y'],
-				'size' => $face['size'],
-			);
-			// The domain gives no colour; cbuild_scene, after this, may give its own.
-			if ( null !== $face ) {
-				$scene['wheels']['color'] = $face['tread'];
-			}
-		}
-		if ( null !== $scene['grip'] ) {
-			$scene['grip']['texture'] = $grip;
-		}
+		$art   = $this->artwork->of( Layout::of( $picks, $state->kit->picture ), $counted );
+		$scene = ( new SceneTextures( $this->layers, $this->faces, $art, $state->id ) )->onto( SceneContract::of( $shape ), $counted );
 		/**
 		 * Filters the 3D view's scene of a build: every part's size and place, in whole micrometres from the trucks'
 		 * midpoint on the deck's top face, and its textures. It answers after the domain, so a plugin may change a
@@ -162,16 +125,5 @@ final class SceneView {
 			$theirs['wheels'] = $after;
 		}
 		return $theirs;
-	}
-
-	/**
-	 * A texture's address: the largest WebP rendition made, two pixels to the millimetre where the image has them, or
-	 * the image's own file before its renditions are made.
-	 *
-	 * @param LayerArt $art The part's layer image.
-	 */
-	private static function url( LayerArt $art ): string {
-		$made = $art->sources[ self::TYPE ] ?? array();
-		return array() === $made ? $art->url : $made[ count( $made ) - 1 ]['url'];
 	}
 }

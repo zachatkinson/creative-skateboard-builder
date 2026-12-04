@@ -1,5 +1,5 @@
 /**
- * StrykerJS on the plugin's TypeScript, 95 % (docs/AUDIT.md: Mutation testing): the admin's script (D-086), and the
+ * StrykerJS on the plugin's TypeScript, 98 % (docs/AUDIT.md: Mutation testing; D-730): the admin's script (D-086), and the
  * builder's store from milestone 6. tools/mutate-js.sh runs it when assets/src has a file to mutate.
  *
  * @type {import('@stryker-mutator/api/core').PartialStrykerOptions}
@@ -26,7 +26,9 @@ export default {
 		'tests/Unit',
 		'tests/Integration',
 		'tests/Benchmark',
-		'tests/Fixtures',
+		// The fixtures but the presses, which tests/js/press-contract.test.ts reads (S5-2, D-1207, D-1208).
+		'tests/Fixtures/*',
+		'!tests/Fixtures/presses',
 		'tests/Support',
 		// The browser tests but their lock, which tests/js/e2e-lock.test.ts imports and runs (D-422, D-426).
 		'tests/e2e/*',
@@ -35,6 +37,12 @@ export default {
 		'!tests/e2e/support/lock.ts',
 		// And their command line, which tests/js/e2e-cli.test.ts imports (D-575), with the lock it takes.
 		'!tests/e2e/support/cli.ts',
+		// And the coverage fixture with its two helpers, which tests/js/e2e-coverage.test.ts imports (W5-cov, D-1241).
+		'!tests/e2e/support/coverage.ts',
+		'!tests/e2e/support/reached.ts',
+		'!tests/e2e/support/source-map.ts',
+		// And the lookup of localhost, which tests/js/e2e-loopback.test.ts imports (#226, D-1600).
+		'!tests/e2e/support/loopback.ts',
 	],
 	thresholds: { high: 100, low: 98, break: 98 },
 	coverageAnalysis: 'perTest',

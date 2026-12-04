@@ -56,6 +56,8 @@ final class ContainerTest extends TestCase {
 			array(
 				array( \CreativeBranding\SkateboardBuilder\Service\IndexJobs::class, 'renditions', \CreativeBranding\SkateboardBuilder\Service\PartRenditions::class ),
 				array( \CreativeBranding\SkateboardBuilder\Port\Reindex::class, 'renditions', \CreativeBranding\SkateboardBuilder\Service\PartRenditions::class ),
+				// 1.7.0's: what is kept of the kits' parts, a port of its own (D-1823).
+				array( \CreativeBranding\SkateboardBuilder\Service\IndexJobs::class, 'cache', \CreativeBranding\SkateboardBuilder\Port\KitCache::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\LayerImages::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'looks', \CreativeBranding\SkateboardBuilder\Port\PartLooks::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\StateAnswer::class, 'artwork', \CreativeBranding\SkateboardBuilder\Service\LayerArtwork::class ),
@@ -65,7 +67,6 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'saved', \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'remembered', \CreativeBranding\SkateboardBuilder\Front\RememberedWidth::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::class, 'money', \CreativeBranding\SkateboardBuilder\Port\Money::class ),
-				array( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'check', \CreativeBranding\SkateboardBuilder\Service\LayerCheck::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\PartLayers::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SpecExport::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\PartLayers::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\PageHooks::class, 'address', \CreativeBranding\SkateboardBuilder\Front\BuilderAddress::class ),
@@ -93,6 +94,13 @@ final class ContainerTest extends TestCase {
 		) {
 			$service = $container->get( $id );
 			self::assertInstanceOf( $type, ( new \ReflectionProperty( $service, $property ) )->getValue( $service ), $id );
+		}
+		// 1.0.0's layer check, on the plan the import holds since C-45 (D-1224).
+		$planner = ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'planner' ) )->getValue( $container->get( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class ) );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Service\LayerColumn::class, ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\ImportPlan::class, 'column' ) )->getValue( $planner ) );
+		// 1.7.0's: the build abilities' rate limit (D-1107), on their parent.
+		foreach ( array( \CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility::class, \CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility::class ) as $ability ) {
+			self::assertInstanceOf( \Closure::class, ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Abilities\BuildAbility::class, 'limit' ) )->getValue( $container->get( $ability ) ), $ability );
 		}
 		self::assertNull( ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Front\StateAnswer::class, 'artwork' ) )->getValue( ( new \ReflectionClass( \CreativeBranding\SkateboardBuilder\Front\StateAnswer::class ) )->newInstanceWithoutConstructor() ), 'none without the container' );
 	}
@@ -139,6 +147,39 @@ final class ContainerTest extends TestCase {
 		}
 	}
 
+	// S2-2, D-1113: the lists moved into src/Wiring/, one class a concern. Every service they name is built from them,
+	// each port as its adapter.
+	public function test_every_service_the_lists_name_is_built_from_them(): void {
+		$lists = array();
+		foreach ( array( 'bindings', 'factories', 'hookableClasses' ) as $list ) {
+			$lists[ $list ] = (array) ( new \ReflectionMethod( Container::class, $list ) )->invoke( null );
+		}
+		$ids = array_values( array_unique( array_merge( array_keys( $lists['bindings'] ), array_keys( $lists['factories'] ), array_keys( $lists['hookableClasses'] ) ) ) );
+		foreach ( $ids as $id ) {
+			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
+		}
+		self::assertSame( array( 49, 40, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736) and the kits\' cache (D-1823) aside' );
+	}
+
+	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
+	// schema was current; every WP-CLI call built the three commands' graphs; the state route read the kits as the REST
+	// API started. Each now waits for its first ask.
+	public function test_a_request_builds_no_migration_command_or_kits_before_one_is_wanted(): void {
+		$container = new Container();
+		$container->set( MigrationStore::class, new InMemoryMigrationStore() );
+		$container->hookablesFor( ...Scope::cases() );
+		foreach ( array( MigrationRunner::class, MigrationRegistry::class, \CreativeBranding\SkateboardBuilder\Cli\SpecsCommand::class, \CreativeBranding\SkateboardBuilder\Cli\CheckCommand::class, \CreativeBranding\SkateboardBuilder\Cli\ReindexCommand::class, \CreativeBranding\SkateboardBuilder\Port\Kits::class ) as $later ) {
+			self::assertFalse( $container->has( $later ), $later );
+		}
+		// The lists are read at the first build and kept: in 1.6.0 each build made every list's closures again.
+		$lists = new \ReflectionProperty( Container::class, 'lists' );
+		$kept  = (array) $lists->getValue( $container );
+		$built = count( (array) ( new \ReflectionProperty( Container::class, 'instances' ) )->getValue( $container ) );
+		$container->get( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
+		self::assertSame( $kept, $lists->getValue( $container ), 'the same closures, kept' );
+		self::assertLessThanOrEqual( 43, $built, 'what every scope\'s hookables build at boot' );
+	}
+
 	public function test_set_replaces_a_service_and_has_reports_it(): void {
 		$container = new Container();
 		self::assertFalse( $container->has( Clock::class ) );
@@ -162,7 +203,7 @@ final class ContainerTest extends TestCase {
 	public function test_the_registry_is_built_from_its_classes(): void {
 		$registry = ( new Container() )->get( MigrationRegistry::class );
 		$keys     = $registry->keys();
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2' ), $keys );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1' ), $keys );
 	}
 
 	public function test_an_unknown_service_throws(): void {
@@ -215,9 +256,9 @@ final class ContainerTest extends TestCase {
 	// Claude in Cowork's review of milestone 3, minor 9: mutation testing left the plugin's own scopes unpinned.
 	public function test_each_scope_builds_its_own_hookables_and_no_others(): void {
 		$scopes = array(
-			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\EmailHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility' ),
+			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\CustomerOrderHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility' ),
 			'Admin'      => array( 'Order\\WorkshopHooks', 'Admin\\SettingsHooks', 'Admin\\PartSpecsHooks', 'Admin\\BuildTabHooks', 'Admin\\BuilderHooks', 'Health\\SiteHealth' ),
-			'Cli'        => array( 'Hooks\\CliHooks', 'Health\\SiteHealth' ),
+			'Cli'        => array( 'Hooks\\CliCommands', 'Health\\SiteHealth' ),
 			'Cron'       => array( 'Health\\SiteHealth' ),
 			'Rest'       => array( 'Health\\SiteHealth', 'Rest\\StateRoute' ),
 			'Storefront' => array( 'Front\\StartButton', 'Front\\SeoHooks', 'Front\\ShareHooks' ),

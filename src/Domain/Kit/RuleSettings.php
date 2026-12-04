@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\HeightClass;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 /**
  * A kit's rule switches and tolerances (spec: Data model, `_cbuild_rules`; Compatibility rules). They apply when fit
@@ -85,15 +84,6 @@ final readonly class RuleSettings {
 		public array $riserSteps,
 		public bool $checkLength
 	) {}
-
-	/**
-	 * The settings a new kit starts from.
-	 *
-	 * @since 0.2.0
-	 */
-	public static function defaults(): self {
-		return self::fromDocument( self::DEFAULTS );
-	}
 
 	/**
 	 * From the rules document.

@@ -13,6 +13,8 @@
  * @package CreativeBranding\SkateboardBuilder
  */
 
+declare( strict_types=1 );
+
 defined( 'ABSPATH' ) || exit;
 
 if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
@@ -72,5 +74,5 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 		</div>
 		<?php require __DIR__ . '/three-ar.php'; ?>
 	</div>
-	<p class="cbuild-3d__failed" data-wp-bind--hidden="!state.three.failed"><?php esc_html_e( 'The 3D view can’t be shown here, so the board is drawn flat.', 'creative-skateboard-builder' ); ?></p>
+	<p class="cbuild-3d__failed" data-wp-bind--hidden="!state.three.failed"><?php esc_html_e( 'The 3D view can\'t be shown here, so the board is drawn flat.', 'creative-skateboard-builder' ); ?></p>
 </div>

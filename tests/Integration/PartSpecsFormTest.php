@@ -384,7 +384,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 
 		$html  = $this->panel( $deck );
 		$specs = self::forms( $html )['cbuild-part-specs'];
-		self::assertSame( array( 'deck_length' => 'Deck length was not saved: "long" is not a measurement. Type a number, or a fraction such as 8 1/4.' ), $specs['errors'] );
+		self::assertSame( array( 'deck_length' => 'Deck length was not saved: "long" is not a measurement. Use a number, or a fraction such as 8 1/4.' ), $specs['errors'] );
 		self::assertStringContainsString( '<a href="#cbuild-spec-deck-length" data-cbuild-field="deck_length">Deck length was not saved', $html, 'the kit\'s summary links to the server\'s control with no script, and says the label once (the walkthrough of M15, finding 11)' );
 		self::assertMatchesRegularExpression( '/cbuild-form__summary[^"]*" tabindex="-1" hidden>/', $html, "hidden: WooCommerce's notice names the refusal (D-772)" );
 		self::assertStringNotContainsString( '<b>long', $html );
@@ -411,7 +411,7 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 		$_POST['cbuild_variation_specs'] = wp_slash( array( 4 => array( 'wheel_diameter' => 'big' ) ) );
 		$this->hooks()->saveVariation( wc_get_product( $variation->get_id() ), 4 );
 		$errors = self::forms( $this->fields( wc_get_product( $variation->get_id() ), 4 ) )['cbuild-part-specs-4']['errors'];
-		self::assertSame( array( 'wheel_diameter' => 'Wheel diameter was not saved: "big" is not a measurement. Type a number, or a fraction such as 8 1/4.' ), $errors, 'without the notice\'s "Variation #": the field is the variation\'s' );
+		self::assertSame( array( 'wheel_diameter' => 'Wheel diameter was not saved: "big" is not a measurement. Use a number, or a fraction such as 8 1/4.' ), $errors, 'without the notice\'s "Variation #": the field is the variation\'s' );
 	}
 
 	public function test_a_hostile_post_saves_nothing_it_should_not_and_keeps_only_words_it_wrote(): void {

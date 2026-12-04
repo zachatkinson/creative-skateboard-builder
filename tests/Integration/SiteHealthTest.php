@@ -9,13 +9,16 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Health\SiteInfo;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
+use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -45,6 +48,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditio
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\PartCatalogue;
+use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -73,21 +77,25 @@ final class SiteHealthTest extends IntegrationTestCase {
 		return (array) apply_filters( 'site_status_tests', array( 'direct' => array( 'core' => array( 'label' => 'Core' ) ), 'async' => array() ) );
 	}
 
-	public function test_site_health_gains_three_direct_tests_and_keeps_its_own(): void {
+	public function test_site_health_gains_two_direct_tests_and_two_async_ones_and_keeps_its_own(): void {
 		$tests = $this->tests();
 		$ids = array_keys( $tests['direct'] );
 		self::assertSame( 'core', $ids[0] );
 		// WooCommerce adds its own between.
 		// On a network, a fourth: the must-use file that keeps deletions whole (#8, D-220).
-		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_pictures', 'cbuild_network' ) : array( 'cbuild_index', 'cbuild_jobs', 'cbuild_pictures' );
+		$ours = is_multisite() ? array( 'cbuild_index', 'cbuild_jobs', 'cbuild_network' ) : array( 'cbuild_index', 'cbuild_jobs' );
 		self::assertSame( $ours, array_slice( $ids, -count( $ours ) ) );
-		// WooCommerce 11.3.0 adds an async test of its own before it (D-139).
-		self::assertSame( array( 'cbuild_catalogue' ), array_slice( array_keys( $tests['async'] ), -1 ) );
-		self::assertSame( array(), array_values( array_filter( array_keys( $tests['async'] ), static fn ( string $id ): bool => str_starts_with( $id, 'cbuild_' ) && 'cbuild_catalogue' !== $id ) ) );
+		// WooCommerce 11.3.0 adds an async test of its own before them (D-139). The pictures' test reads every drawn
+		// part, so from 1.7.0 it is async too, under the ID 1.6.0 gave it (PERF-4, D-1775).
+		self::assertSame( array( 'cbuild_catalogue', 'cbuild_pictures' ), array_slice( array_keys( $tests['async'] ), -2 ) );
+		self::assertSame( array(), array_values( array_filter( array_keys( $tests['async'] ), static fn ( string $id ): bool => str_starts_with( $id, 'cbuild_' ) && ! in_array( $id, array( 'cbuild_catalogue', 'cbuild_pictures' ), true ) ) ) );
+		self::assertArrayNotHasKey( 'cbuild_pictures', $tests['direct'], 'the page does not wait for it' );
+		self::assertTrue( $tests['async']['cbuild_pictures']['has_rest'] );
+		self::assertSame( rest_url( 'cbuild/v1/site-health/composed-pictures' ), $tests['async']['cbuild_pictures']['test'] );
+		self::assertSame( array( $this->service( SiteHealth::class ), 'pictures' ), $tests['async']['cbuild_pictures']['async_direct_test'] );
 		self::assertSame( 'The skateboard builder\'s specs index', $tests['direct']['cbuild_index']['label'] );
 		self::assertIsCallable( $tests['direct']['cbuild_index']['test'] );
 		self::assertIsCallable( $tests['direct']['cbuild_jobs']['test'] );
-		self::assertIsCallable( $tests['direct']['cbuild_pictures']['test'] );
 		// What another plugin broke is handed on as it came.
 		self::assertSame( 'broken', $this->service( SiteHealth::class )->tests( 'broken' ) );
 		self::assertSame( 'broken', $this->service( SiteHealth::class )->info( 'broken' ) );
@@ -152,7 +160,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 	// Plan, milestone 7: "A host with neither image library makes no composed picture. It shows the deck's photo and
 	// says so in Site Health" (D-198).
 	public function test_a_host_that_cannot_draw_or_save_pictures_hears_of_it(): void {
-		$pictures = $this->tests()['direct']['cbuild_pictures']['test'];
+		$pictures = $this->tests()['async']['cbuild_pictures']['async_direct_test'];
 		$result   = $pictures();
 		self::assertSame( array( 'good', 'cbuild_pictures', 'The skateboard builder can compose pictures' ), array( $result['status'], $result['test'], $result['label'] ), 'wp-env has GD and Imagick' );
 
@@ -179,6 +187,69 @@ final class SiteHealthTest extends IntegrationTestCase {
 		foreach ( array( $result, $none, $locked ) as $said ) {
 			self::assertStringNotContainsStringIgnoringCase( 'email', $said['description'] );
 		}
+	}
+
+	// The 1.6.0 audit's S12-2: a host that has a library and a writable folder but fails to draw was told it could
+	// compose pictures. The last failure is kept until a draw succeeds, and Site Health says so meanwhile.
+	public function test_a_picture_that_failed_to_draw_is_reported_until_one_is_drawn(): void {
+		$kits = new InMemoryKits();
+		$kits->add( 77, Shop::kit(), Shop::parts() );
+		$layers              = new InMemoryLayerImages();
+		$layers->attachments = array( 101 => 10 );
+		$layers->images      = array( 10 => new ImageFacts( 'image/png', 420, 1626, true ) );
+		$files               = new class( new WpPictureFiles() ) implements PictureFiles, PictureFailure {
+			public ?string $refuse = PictureFiles::DRAW_FAILED;
+			public function __construct( private WpPictureFiles $real ) {}
+			public function draw( Composition $composition ): ?string {
+				return $this->refuse;
+			}
+			public function url( string $name ): ?string {
+				return $this->real->url( $name );
+			}
+			public function library( string $type ): ?string {
+				return $this->real->library( $type );
+			}
+			public function used( string $name, int $now ): void {
+				$this->real->used( $name, $now );
+			}
+			public function prune( int $before, int $mostBytes ): int {
+				return 0;
+			}
+			public function writable(): bool {
+				return $this->real->writable();
+			}
+			public function failure(): string {
+				return $this->real->failure();
+			}
+			public function failed( string $reason ): void {
+				$this->real->failed( $reason );
+			}
+		};
+		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ), $files );
+		$health              = new SiteHealth(
+			fn (): Health => $this->service( Health::class ),
+			fn (): ShopSettings => $this->service( ShopSettings::class ),
+			fn (): MigrationStore => $this->service( MigrationStore::class ),
+			fn (): CatalogueCheck => $this->service( CatalogueCheck::class ),
+			fn (): ComposedPictures => $pictures
+		);
+		$street              = array(
+			'deck'     => 101,
+			'trucks'   => 139,
+			'wheels'   => 301,
+			'bearings' => 501,
+			'hardware' => 601,
+			'grip'     => 701,
+		);
+
+		self::assertSame( 0, $pictures->compose( 77, $street ) );
+		$failed = $health->pictures();
+		self::assertSame( array( 'recommended', 'The skateboard builder could not draw a picture' ), array( $failed['status'], $failed['label'] ) );
+		self::assertStringContainsString( 'WooCommerce &gt; Status &gt; Logs has the reason', $failed['description'] );
+
+		$files->refuse = null;
+		self::assertSame( 3, $pictures->compose( 77, $street ) );
+		self::assertSame( array( 'good', 'The skateboard builder can compose pictures' ), array( $health->pictures()['status'], $health->pictures()['label'] ), 'a picture drawn clears it' );
 	}
 
 	public function test_parts_whose_layer_images_have_no_resized_copies_are_counted_in_the_pictures_test(): void {
@@ -368,11 +439,21 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertStringEndsWith( 'The check lists each finding with a link to where it is fixed. 5 parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page.</p>', $both['description'] );
 	}
 
-	public function test_the_route_answers_who_may_see_site_health_and_nobody_else(): void {
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function routes(): iterable {
+		yield 'the Catalogue check' => array( '/cbuild/v1/site-health/catalogue-check', 'cbuild_catalogue' );
+		yield 'the composed pictures (PERF-4, D-1775)' => array( '/cbuild/v1/site-health/composed-pictures', 'cbuild_pictures' );
+	}
+
+	/**
+	 * @dataProvider routes
+	 */
+	public function test_the_route_answers_who_may_see_site_health_and_nobody_else( string $route, string $test ): void {
 		$this->service( SiteHealth::class )->register();
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
 		do_action( 'rest_api_init', rest_get_server() );
-		$route = '/cbuild/v1/site-health/catalogue-check';
 		self::assertArrayHasKey( $route, rest_get_server()->get_routes( 'cbuild/v1' ) );
 		$this->truckThatDisagrees();
 
@@ -390,8 +471,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 		}
 		$answer = rest_get_server()->dispatch( new WP_REST_Request( 'GET', $route ) );
 		self::assertSame( 200, $answer->get_status() );
-		self::assertSame( 'recommended', $answer->get_data()['status'] );
-		self::assertSame( 'cbuild_catalogue', $answer->get_data()['test'] );
+		self::assertContains( $answer->get_data()['status'], array( 'good', 'recommended' ) );
+		self::assertSame( $test, $answer->get_data()['test'] );
 		self::assertSame( 404, rest_get_server()->dispatch( new WP_REST_Request( 'POST', $route ) )->get_status(), 'it changes nothing, and takes no post' );
 	}
 
@@ -429,6 +510,19 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( 'Up to date', $section['fields']['index']['value'], 'words on the page' );
 		self::assertSame( 'index_current', $section['fields']['index']['debug'], 'the code in what is copied' );
 		self::assertSame( 0, $section['fields']['failedJobs']['value'] );
+	}
+
+	// The cohesion review's C-96 (D-1234): the Info tab is filled by a class of its own, which the hook hands to.
+	public function test_the_info_tab_is_filled_by_site_info_and_anything_else_is_left_as_it_is(): void {
+		$info = new SiteInfo(
+			fn (): Health => $this->service( Health::class ),
+			fn (): ShopSettings => $this->service( ShopSettings::class ),
+			fn (): MigrationStore => $this->service( MigrationStore::class )
+		);
+		$own  = $info->info( array() );
+		self::assertSame( array( SiteHealth::SECTION ), array_keys( (array) $own ) );
+		self::assertSame( $own, $this->service( SiteHealth::class )->info( array() ) );
+		self::assertSame( 'broken', $info->info( 'broken' ) );
 	}
 
 	public function test_a_network_hears_when_the_must_use_file_cannot_be_written(): void {

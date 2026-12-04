@@ -6,4 +6,54 @@ parameters:
     paths:
         - src/Domain
     treatPhpDocTypesAsCertain: false
+    # Cognitive complexity (tomasvotruba/cognitive-complexity, approved by Zach 3 Dec 2026, D-1475): at most 15 per
+    # function or method, SonarSource's default (docs/STANDARDS.md). The class limit has no off switch in the
+    # extension's schema, so its rule is ignored by identifier below: a class's size is held by tools/size-allowed.txt
+    # and its cohesion by the split rule, not by a sum of its methods' scores.
+    # D-1476's interim ceiling came down to 15 at X-2, once the lanes had landed (D-1585).
+    cognitive_complexity:
+        function: 15
+        class: 40
+    # Infection runs this config on each mutant with --tmp-file and --instead-of, which saves no result cache. With
+    # its collected usages offloaded to tmpDir/dcd, the detector's gc() then deleted every file that run did not read,
+    # among them the one the saved result cache names for the unmutated class, and the next analysis failed with "DCD
+    # cache file not found" (D-1443). Kept in the result cache, the usages have no files to lose.
+    shipmonkDeadCode:
+        cache:
+            offloadCollectorData: false
     reportUnmatchedIgnoredErrors: true
+    # The dead-code detector (D-1196) reads usage from the whole plugin, which phpstan.neon analyses with src/Domain
+    # in it; here the domain is alone, so every member the services call would read as unused.
+    ignoreErrors:
+        # The class-level cognitive complexity rule is off (D-1475): the limit is per function.
+        -
+            identifier: complexity.classLike
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadMethod
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadConstant
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadProperty.neverRead
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadEnumCase
+            reportUnmatched: false
+        -
+            identifier: shipmonk.deadProperty.neverWritten
+            reportUnmatched: false
+
+# The domain calls PHP's functions and its own (D-1556) and throws its own exceptions (D-1557): gates 6 and 12 read
+# names as text, these read them as PHP resolves them. The WordPress stubs the extension installer loads are what tell
+# the first a function is WordPress's, so they stay on here.
+services:
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\DomainFunctionsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: CreativeBranding\SkateboardBuilder\Tools\PHPStan\DomainThrowsRule
+        tags:
+            - phpstan.rules.rule

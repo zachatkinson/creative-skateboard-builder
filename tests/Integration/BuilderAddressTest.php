@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
+use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\PageHooks;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
@@ -22,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use DateTimeImmutable;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * #113 (D-348): a kit's Build tab chooses the published page its Builder block is on. The kit's page sends a visitor
@@ -68,7 +70,7 @@ final class BuilderAddressTest extends IntegrationTestCase {
 		clean_post_cache( $this->kit );
 		$kit = wc_get_product( $this->kit );
 		self::assertInstanceOf( KitProduct::class, $kit );
-		$kit->setDocument( Options::META_KIT_SETTINGS, array( 'schema_version' => 1 ) + $settings );
+		StoredKit::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1 ) + $settings );
 		$kit->save();
 	}
 
@@ -81,7 +83,7 @@ final class BuilderAddressTest extends IntegrationTestCase {
 	 */
 	private function sent(): ?string {
 		$this->go_to( (string) get_permalink( $this->kit ) );
-		return $this->service( PageHooks::class )->elsewhere();
+		return ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) );
 	}
 
 	private function saved(): SavedBuild {
@@ -135,12 +137,12 @@ final class BuilderAddressTest extends IntegrationTestCase {
 		$this->settings( array( 'builder_page' => $page ) );
 		$there = (string) get_permalink( $page );
 		$this->go_to( add_query_arg( array( 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ', 'fbclid' => 'IwAR3x' ), (string) get_permalink( $this->kit ) ) );
-		self::assertSame( add_query_arg( array( 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ', 'fbclid' => 'IwAR3x' ), $there ), $this->service( PageHooks::class )->elsewhere() );
+		self::assertSame( add_query_arg( array( 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ', 'fbclid' => 'IwAR3x' ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
 
 		// With a build, the build after them; a value that is no text, or one with markup, is not carried as it came.
 		$this->go_to( add_query_arg( array( 'utm_campaign' => 'spring <b>sale</b>', 'odd' => array( 'a' => 'b' ) ), (string) get_permalink( $this->kit ) ) );
 		$_GET['cbuild'] = array( 'step' => 'trucks' );
-		self::assertSame( add_query_arg( array( 'utm_campaign' => rawurlencode( 'spring sale' ), 'cbuild' => array( 'step' => 'trucks' ) ), $there ), $this->service( PageHooks::class )->elsewhere() );
+		self::assertSame( add_query_arg( array( 'utm_campaign' => rawurlencode( 'spring sale' ), 'cbuild' => array( 'step' => 'trucks' ) ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
 		unset( $_GET['cbuild'] );
 	}
 
@@ -161,20 +163,20 @@ final class BuilderAddressTest extends IntegrationTestCase {
 		try {
 			$request( array( 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ', 'foo' => 'bar' ) );
 			unset( $_GET['utm_source'], $_GET['utm_medium'], $_GET['gclid'] );
-			self::assertSame( add_query_arg( array( 'foo' => 'bar', 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ' ), $there ), $this->service( PageHooks::class )->elsewhere() );
+			self::assertSame( add_query_arg( array( 'foo' => 'bar', 'utm_source' => 'newsletter', 'utm_medium' => 'email', 'gclid' => 'Cj0KCQ' ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
 
 			// Every argument a tracking one: $_GET is left empty, and the cache cuts the request's address too.
 			$request( array( 'utm_campaign' => 'spring', 'fbclid' => 'IwAR3x' ) );
 			unset( $_GET['utm_campaign'], $_GET['fbclid'] );
 			$_SERVER['REQUEST_URI'] = strtok( (string) $_SERVER['REQUEST_URI'], '?' );
-			self::assertSame( add_query_arg( array( 'utm_campaign' => 'spring', 'fbclid' => 'IwAR3x' ), $there ), $this->service( PageHooks::class )->elsewhere() );
+			self::assertSame( add_query_arg( array( 'utm_campaign' => 'spring', 'fbclid' => 'IwAR3x' ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
 
 			// $_GET's value is carried where both have the key; one from the query string is judged as $_GET's are.
 			$request( array( 'utm_term' => "it's <b>on</b>" ) );
 			$_GET['utm_term'] = 'kept';
-			self::assertSame( add_query_arg( array( 'utm_term' => 'kept' ), $there ), $this->service( PageHooks::class )->elsewhere() );
+			self::assertSame( add_query_arg( array( 'utm_term' => 'kept' ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
 			unset( $_GET['utm_term'] );
-			self::assertSame( add_query_arg( array( 'utm_term' => rawurlencode( "it's on" ) ), $there ), $this->service( PageHooks::class )->elsewhere() );
+			self::assertSame( add_query_arg( array( 'utm_term' => rawurlencode( "it's on" ) ), $there ), ( new \ReflectionMethod( PageHooks::class, 'elsewhere' ) )->invoke( $this->service( PageHooks::class ) ) );
 		} finally {
 			unset( $_SERVER['QUERY_STRING'] );
 		}
@@ -261,10 +263,21 @@ final class BuilderAddressTest extends IntegrationTestCase {
 		$own   = (string) get_permalink( $this->kit );
 		$hooks = new PageHooks( fn(): BuilderPage => $this->service( BuilderPage::class ), $this->service( BuilderPlace::class ) );
 		$this->go_to( $own );
-		self::assertNull( $hooks->elsewhere() );
+		self::assertNull( ( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks ) );
 		self::assertSame( $own, BuilderUrl::of( $this->kit ) );
 		$hooks = $hooks->withAddress( $this->address() );
-		self::assertSame( (string) get_permalink( $page ), $hooks->elsewhere(), 'with it, the chosen page' );
+		self::assertSame( (string) get_permalink( $page ), ( new \ReflectionMethod( $hooks, 'elsewhere' ) )->invoke( $hooks ), 'with it, the chosen page' );
+	}
+
+	// C-82: the fallback for a copy with no address is written once, and every caller asks it.
+	public function test_the_kits_address_is_the_chosen_page_and_the_kits_own_without_an_address(): void {
+		$page = $this->page();
+		$this->settings( array( 'builder_page' => $page ) );
+		self::assertSame( (string) get_permalink( $this->kit ), KitAddress::of( null, $this->kit ), 'a copy an earlier release built' );
+		self::assertSame( (string) get_permalink( $page ), KitAddress::of( $this->address(), $this->kit ) );
+		$kit = $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $this->kit );
+		self::assertNotNull( $kit );
+		self::assertSame( (string) get_permalink( $page ), KitAddress::of( $this->address(), $this->kit, $kit ), 'the kit as the caller read it' );
 	}
 
 	// The auditor's M12 minor 8: the Build tab listed the first 500 pages by title, so a Builder page past them could

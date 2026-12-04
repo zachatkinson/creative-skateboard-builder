@@ -2,6 +2,335 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One entry per milestone; `v1.0.0` closes milestone 10 (D-236).
 
+## [1.7.0] - 2026-12-04
+
+### Added
+
+- Five custom properties a theme sets on `.cbuild`: `--cbuild-focus-ring`, the width of the focus ring's light band; `--cbuild-dim`, how faint what can't be used now is; `--cbuild-measure`, the widest the panel's words run on a desktop; and `--cbuild-gutter-start` and `--cbuild-gutter-end`, the full-width builder's gutters (the 1.6.0 audit's S6-8, S6-10 and S6-13, D-1291).
+- `--cbuild-start-words` and `--cbuild-start-ink` are listed in HOOKS.md: the start button's script has set them since 1.3.0, and its TypeScript is now under the API's scan.
+- The public API's `cbuild_import_expiry` scheduled action is listed in HOOKS.md, and `composer api:check` now holds it and the order item keys `_cbuild_line_assembly` and `_cbuild_line_build`, in a group of their own, `shown_order_item_keys` (D-1705).
+
+### Changed
+
+- For developers: the shopper's page's functions are split to one job each, each at a cognitive complexity of 15 or less (D-1475, D-1476): the 3D deck's face, the address read and written, the comparison's column and the board's top.
+- The product page's follow-the-choice script reads jQuery from the window without a cast (the 1.6.0 audit's S5-3, D-1292).
+- For developers: the shopper's page's views since the complexity gate have no escaped mutant. Tests now pin the chips' groups, a named part's reasons, a part's several reasons, a card thumbnail's size rounded up, the replacing add's fields, an empty Show more, and an address left whole with no width remembered. A width asked, the change panel and Show more are written so that no value goes unused.
+- The 3D view reads the shop's maple and draws each part's picture on canvases made off the page with no element (`OffscreenCanvas`), so the builder's markup gate reads its entry as it reads the rest of the builder (the 1.6.0 audit's S5-5, D-1294).
+- `Words::between()` writes every range the builder shows, "7″ to 7.75″", and a card's price change shares the total's "Same price" and "Included" (the 1.6.0 audit's S3-19 and S3-20, D-1295). The words are unchanged.
+- For developers: the builder stylesheet's repeated blocks are written once, as Sass mixins: a tile's box, a thumbnail, the focus ring, the filters' pills, the bar's ground and clear space, and the 3D camera's rows. The built CSS is unchanged (D-1300).
+- For developers: the builder's stylesheet names the small measures its pieces share, and each piece's own one-off values, as Sass variables. The built CSS is unchanged (D-1299).
+- For developers: the builder's stylesheet is split into one partial per piece under `assets/src/builder/style/`, and `npm run check` refuses a stylesheet over 600 lines, as it does a TypeScript module. The built CSS is unchanged (D-1296).
+- For developers: Stylelint refuses a property set twice in one block, a weaker selector placed after a stronger one, nesting deeper than three, and a selector heavier than six classes (D-1297).
+- The Builder block's kit chooser searches the shop's kits alone, and its sidebar has a toggle to show the kit's name as the page's heading (the 1.6.0 audit's S5-12, D-1292).
+- The kit settings document's schema is titled `cbuild_kit_settings`, and the state route's schema says `view.money.currency` is the answer's own `currency` (S5-14, S5-3, D-1292).
+- The admin's forms tie each control to its note and its problem through one partial. A build's parts table, on the order and on the assembly ticket, is one partial, and so are the import's two lists of rows (the 1.6.0 audit's S6-5, D-1218).
+- The admin's screens print their styles from stylesheets the CSS linter reads, through one helper, and each forced priority says why (the 1.6.0 audit's S3-23 and S6-28, the cohesion review's C-62, D-1313).
+- The Build tab's and Settings' **Lead time** is labelled **Assembly time**, as the shopper reads it after "Assembly time:" (the 1.6.0 audit's S11-20).
+- The cart's build service is split by job: one class judges a build, one puts its lines in the cart, and one holds the builds taken between the two. `BuildCart` stays as the hooks' one door (the cohesion review's C-63, D-1223).
+- Each Build-tab card says its field labels and its title once, for the form with no script, the admin kit and a save's notices. Three notices now name their field as the card does: "With no range: the axle fits within", "For a wheel over the limit by up to" and "Fee ($)" (the cohesion review's C-88, D-1226).
+- The Build tab's Rules, Guides, Switches, Picture, Layout and Fields are mutation tested, each with unit tests of its own (the 1.6.0 audit's S13-3, D-1172).
+- The Build tab only draws: the save reads what the tab posted and what a refused save kept, and a class of its own gives a new kit's defaults (the cohesion review's C-91, D-1227).
+- WooCommerce > Builder decides what a request leads to (the spec sheet, the address a form leads to, or the page) in a service, and its hook only sends it (the 1.6.0 audit's S3-9, D-1219).
+- The admin kit's screens, Part specs and the cart read the build's script files through one reader, `BuiltScript`, and Part specs and the cart now load whatever their build lists as needed (the cohesion review's C-35, D-1236).
+- The cart's prices for a build are worked out by a class of their own, in minor units (the 1.6.0 audit's S2-23, D-1212).
+- The cart is reached one null-safe way, and every hook of the cart reads a line as a kit's, a part's or neither one way (the 1.6.0 audit's S4-3, D-1216).
+- The Catalogue check's screen is split into its lists, rows, table, last run and offer, each a class of its own (M17's L2-21, D-1184).
+- For developers: the admin's, the cart's and the order's functions read in named steps, each at a cognitive complexity of 15 or less, with nothing they do changed (D-1475): the order's reading (`OrderReading`), a kept import's state (`ImportState::fromArray()`), the shipping rates, the assembly tickets' page, an order put back in the cart, the workshop's ticket steps and view, a kit line's meta, the settings' save, the Build tab's slots and presets, the Layer image field, the admin kit's form, the Part specs panel, the presets document, a build's check and attach, a spec chart's form and a part's figures.
+- `Order\EmailHooks` is renamed `Order\CustomerOrderHooks`, since it serves My account and the order-received page as well as the emails. The old name is an alias until the previous release is 1.7.0 (the cohesion review's C-98, D-1315).
+- Site Health and the Catalogue check read the failed background work through one reader, `FailedWork` (the cohesion review's C-52, D-1235).
+- The admin kit describes a list in three pieces of its own, what it holds, how it is edited and how its table draws it, and a field is one control (M17's L2-22, D-1183).
+- The Catalogue check's findings are said by a class of their own (M17's L2-23, D-1191).
+- `Admin\Form\Errors::isEmpty()`, which nothing called, is removed (D-1194).
+- The Build tab's width guide and wheel guide are each drawn by a class of their own, `WidthGuideCard` and `WheelGuideCard`; the width guide is read once for both forms (the cohesion review's C-93, D-1233).
+- A Part specs field takes its note as its help through the admin kit's `Admin\Form\FittedHelp::on()`, counted in characters with no need of mbstring, and `PartSpecs\NoteAsHelp` goes (the cohesion review's C-42).
+- The Import tab's screen is split into its report, its tables and its cells, each a class of its own (M17's L2-23, D-1189).
+- The Import tab words the rows that cannot be read once, through `ImportReport::worded()`, for the tab with no script and the kit's table alike, and names a row's part one way, through `ImportPlan::part()` (the cohesion review's C-53).
+- A part's control IDs on Part specs come from its `Inputs`, which already hold their prefix, and `PartSpecs\Ids` goes (the cohesion review's C-38).
+- The kit editor makes each of a kit's documents in a class of its own, and the shop's and a kit's assembly fields are read by one reader (the 1.6.0 audit's S2-1, S2-5, S2-6, S2-21 and S2-27, D-1174).
+- The class that gives a kit's cart line its assembly entry and its Edit build link, and places both for each cart, is named `KitLineData`, for what it holds (the cohesion review's C-75).
+- The admin kit's shared words, a row's menu and "And N more." among them, are translated in one class, `KitWords`, and a table says how many rows it left out by itself (the cohesion review's C-49 and C-50, D-1231).
+- Money turns into whole minor units and back in one place, for a currency of any number of decimals (the 1.6.0 audit's S4-13, D-1211).
+- The order's hooks are split by job: one class writes a build to the order's items, one shows its lines, and one refuses a kit added by hand. The assembly sentences and a part's "slot: name" are worded in one place for the carts and the order (the cohesion review's C-89, C-90 and C-76, D-1225).
+- What an order keeps of a build is gathered by the order service, and the checkout's hook only reads the cart and writes the item (the 1.6.0 audit's S4-17, D-1215).
+- A field's label on the Build tab takes its unit's sign from the same place as every spec field's, so a translation names each unit one way (the 1.6.0 audit's S3-30, D-1176).
+- Where the Build tab's refusals are shown is `RefusalPlaces`' job and their words are `Refusals`', and each card names the field a notice of its section leads to (the cohesion review's C-92, D-1232).
+- The Build tab's save words its three notices of its own (rows typed over the builder's width guide, a preset holding a part its slot no longer offers, and parts with no set size) where the tab's other refusals are worded, in `Refusals` (the cohesion review's C-95).
+- Site Health and the Catalogue check read a size only the 3D view assumes, and count the parts findings are about, in one place on `CheckFinding` (the cohesion review's C-51).
+- Each Builder tab's form is acted on by a class of its own, which answers with what the page draws, so the Catalogue check, Spec charts and Import screens only draw (the cohesion review's C-48, D-1228).
+- The Build tab's documents and the plugin's settings read what a form sent through one reader, `SentFields`, which was the Build tab's `KitEditor\Typed` (the cohesion review's C-34, D-1238).
+- WooCommerce > Settings > Builder and the Build tab's Assembly card describe each field once, for the page with no script and for the admin kit, and the returns notice shows its note on the page too (the 1.6.0 audit's S3-1, S6-6 and S3-26, D-1175).
+- A refused term on WooCommerce > Settings > Builder names the field it is on as the save finds it, in place of the settings page mapping each code back to its field (the cohesion review's C-40).
+- The settings page's three field names, `cbuild_mapping`, `cbuild_order` and `cbuild_terms`, are written once, as `Settings\Controls` constants, which the page, its templates, its admin kit form and its submission all read (the cohesion review's C-44).
+- The shopper's session and customer are made in one place, for the prices by address and for the delivery line (the 1.6.0 audit's S4-11, D-1213).
+- The carts' showing of a build is split by job: its assets, the Store API's fields, the classic cart's filters, a line's item data and the Edit build link (the 1.6.0 audit's S4-4, D-1217).
+- `ShowHooks::SPACE` is removed; the name is `CartLineExtension::SPACE`. `ShowHooks::HANDLE` stays as a delegate to `CartAssets::HANDLE`, which the plugin uses, until 1.8.0 (S4-14, D-1217, D-1610).
+- The Site Health Info tab's section is written from the shop's settings and the plugin's state in methods of their own (M17's L2-23, D-1188).
+- The plugin's section on Site Health's Info tab is filled by `SiteInfo`, apart from the tests (the cohesion review's C-96, D-1234).
+- The specs import is split by job: one class reads the sheet into rows, one says what each row would do, and `SpecImport` runs a confirmed import (the cohesion review's C-45, D-1224).
+- The Catalogue check's sentences and the Import tab's cells name a spec, and show its value, from a key through `Labels::specNamed()` and `Labels::valueNamed()`, in place of looking the key up themselves (the cohesion review's C-56).
+- A row of a specs import is read by a class of its own, and a failed batch is logged through the logger's error level (M17's L2-23, the 1.6.0 audit's S2-15, D-1192).
+- The Spec tables screen is split into its list, words, refusal, rows and forms, each a class of its own (M17's L2-20, D-1185).
+- A part's specs are checked in three steps of their own: the figures, the deck range and the chart it names (M17's L2-23, D-1187).
+- The Build tab's switches are drawn from one ordered list in both forms, the 3D view's three among them, in place of special cases for the board's view and the trick buttons in each (the cohesion review's C-94).
+- A DataViews table's mount is printed by `Mount`, as a form's is, with one shell for both; `Table` only describes the table (the cohesion review's C-46, D-1229).
+- The duplication check reads the templates too, and each copy it still allows says why and which change removes it (D-1103, D-1171).
+- The Settings tab's terms are described one to a method, in the order their cards hold them, and the cards alone say which card holds which term (the cohesion review's C-39, D-1312).
+- Which specs the assembly ticket shows is chosen by `Order\TicketSpecs`. `WorkshopWords::ticketSpecs()` is deprecated and calls it, and the `cbuild_ticket_specs` filter is unchanged (the cohesion review's C-97, D-1314).
+- A screen's table and a list's table say their title column and what a phone's width shows in one shape, from one place on the server (`TitleColumn`) and one in the admin's script (`form/title-column.ts`); a list's title is now `{ title }`, as a table's is (the cohesion review's C-47, D-1230).
+- The admin kit's saved views and list columns are typed without `as unknown as` casts: a list's columns are described as fields of a row, and the saved views read core's preferences store as it is, saying so where it keeps no preference (D-1237).
+- A chart's typed rows are read by a class of their own, apart from the editor that saves the chart (M17's L2-23, D-1186).
+- The log port's `EMERGENCY`, `ALERT`, `CRITICAL`, `NOTICE` and `DEBUG` levels, which the plugin never logs at, are removed (D-1444).
+- The spec index's `partsBetween()` and `partsWith()` queries and `MigrationState::pending()`, which nothing called, are removed. The members the previous release still calls are marked `@api` with the reason, and the abilities register under their `NAME` (D-1445).
+- `KitDraft::refuses()`, `OrderReading::has()` and `PartRenditions::unrendered()`, which only tests called, are removed, and so is the order Build box's unused `CAPABILITY` constant (D-1446).
+- The picture's internal renderer port and its composed renderer, which nothing called through, are removed (D-1447).
+- `Domain\Picture\Layout`'s `assumed`, a copy of the board's that nothing read, is removed (D-1448).
+- The update check also holds the constructors of the classes the previous release builds with `new`, so one that no longer takes the arguments that release passes fails before the release. The swapper, the change list and the hidden-parts group take 1.6.0's arguments again (D-1450).
+- Without JavaScript, a step's two Apply buttons are named apart: Apply filters, under the chips, and Apply sort, beside Sort (the 1.6.0 audit's S11-13).
+- `Front\Builder::steps()`, `Front\BuilderPage::account()`, `Front\PageHooks::elsewhere()`, `Front\ShareHooks::keptUncached()` and `::seoPlugin()` are private: only their own class calls them (C-57).
+- What the plugin prints inline is built from TypeScript and CSS in `assets/src/inline/` (tools/inline-assets.cjs), so ESLint, tsc, Vitest, StrykerJS and Stylelint check it. The start button's script and rules come from there, as before on the page (the 1.6.0 audit's S3-10, L1-15).
+- My builds with nothing saved links to the builder: the first kit a visitor may see, by menu order (the 1.6.0 audit's S11-21).
+- "Build a complete with this deck" reads each kit once on a product's page, and a product no kit starts with asks for no kit's parts (the 1.6.0 audit's S12-7).
+- The check-build and price-build abilities are counted for each signed-in user under the shop's Rate limit setting, apart from the state route's count for an address. Past it they answer `rest_too_many_requests` with a 429; a user who can manage WooCommerce is not counted (D-1101).
+- The check-build and price-build abilities read picks as the state route does: a slot key the kit lacks is refused with `rest_invalid_param` and the route's sentence, not answered as `slot_unknown` in `refused`, and a key that isn't a slot key's shape is refused by the input schema (S3-5).
+- `composer api:check` compares the public API with the last release's and fails on an item that is gone, unless it was deprecated first or `tools/api-removed.txt` lists it with its decision. It also holds the Catalogue check's codes (D-1112).
+- For developers: the state route's arguments and refusals, which the build abilities share, are held by `Rest\BuildArguments`; the route's answers are unchanged (D-1127).
+- For developers: what keeps a part's card and look also forgets them with the part's variations, and the plugin's uploads folders and plain text from WordPress's markup each have one helper (D-1125).
+- For developers: `Options::cartItemFields()` is now `Cart\CartLineExtension::fields()` (C-110, D-1353).
+- The share card and the order emails ask for a build's picture once a request, as every page does, and an email asks for none where there is nothing to draw (C-104, D-1353).
+- For developers: the pictures' Site Health verdict is `Service\PictureHealth::of()`; `ComposedPictures::health()` answers with it (C-103, D-1353).
+- For developers: a build's picks with their slots are `Domain\Kit\SlotPicks::asked()`, and the repositories' placeholder lists `Repository\Marks::of()` (C-112, D-1353).
+- For developers: the kept part rows hook their own settle at shutdown, and WooCommerce's brands taxonomy is `Support\BrandTaxonomy::NAME` (C-68, D-1353).
+- For developers: words are asked of `Front\StateAnswer\OwnerWords` and `SizeWords`; `StateAnswer`'s forwarders stay for 1.6.0's callers (C-72, D-1353).
+- For developers: the integration suite's boot test no longer leaves the plugin's REST routes unregistered for a later test (#231, D-1353).
+- For developers: `PartsTableTest` checks the kept rows' own shutdown hook (C-68, D-1353).
+- For developers: lane 3's functions over a cognitive complexity of 15 are split into named steps, with no change in behaviour: `PartFactsRepository::replace()`, `Recommender::among()`, `DeckWidthRule::check()`, `SavedCheck::of()`, `ReservedSlotKeys::renamed()`, `BuildPackages::together()`, `TableSpecSource::read()`, `WooPartLooks::readPart()`, `Additions::of()`, `BuildState::walk()`, `WooShopFacts::of()`, `StepShelf::shelve()`, `StepShelf::of()`, `Resolution::of()`, `Specs::fromIndex()`, `Specs::fitted()`, `BuildValidator::validate()`, `WheelFace::samples()`, `Csv::parse()`, `BuildLines::room()`, `Products::variationNames()`, `WooKits::slotsOf()`, `WooSlotParts::of()`, `WooPartCards::read()`, `WooPartLayers::allNamed()`, `RequestUploads::csv()`, `DeckWidthRule::check()` again, its helpers reading their own values so it shares no clone with `BoltLengthRule` (D-1475).
+- For developers: the container's lists moved to `src/Wiring/`, one class a concern, and are read once a request. A request whose schema is current builds no migration runner, a WP-CLI call builds `wp cbuild`'s commands only when it may name them, and the state route reads the kits when it is asked (S2-2, S2-17, S12-8, D-1113).
+- For developers: the network file's and owed reindex's rules, and the privacy export's item, left the hook classes, and the options read past the cache drop it through one helper (D-1130).
+- For developers: a part's card and its look are kept by one reader, `Adapter\KeptByStamp`, keyed by part and by price context in the object cache and in the parts table alike, and what a price depends on is the `PriceContext` port (D-1119).
+- For developers: the build's state, the step's shelf, the migration runner and the reindex are each cut into methods of one phase, and the reindex and a part's save share one way to index parts (D-1118).
+- For developers: `Service\ShopDecimals::of()` gives the shop's decimals, from the shop's money. Nothing in this release calls `Port\Kits::decimals()`, which asks it and stays `@api` for 1.6.0's code until 1.8.0 (D-1131, D-1352, D-1581).
+- For developers: a step's page of options is sized and continued by `OptionPage`. `StateAnswer::SHOWN` is now `OptionPage::SHOWN` (D-1347).
+- For developers: the composed pictures are drawn by `Adapter\PictureRaster`, and `Adapter\WpPictureFiles` keeps their folder (D-1132).
+- For developers: a preset's tile picture, and whether it is drawn, are chosen by `PresetTile` (D-1348).
+- The update check holds only the public methods the previous release calls from outside each class, not every public method it had, so a method a split left behind can go once no earlier release calls it. `php tools/upgrade/calls.php` rebuilds its list from a release's source with no site (the M17 review's C-57, D-1271).
+- For developers: a release adds no constant and no static method to a class the previous release shipped. `PreviousMembersTest` checks this against the previous release's classes, which `tools/upgrade/calls.php` writes to `tests/Fixtures/previous-release/members.json` (D-1351).
+- For developers: the names this release added move to new classes, `Support\StoredNames` (the picture failure and erased-builds options), `Rest\RestNamespace`, `Port\UuidPattern` and `Service\PictureHealth` (D-1351).
+- For developers: the static methods this release added to the admin's classes move to new classes, each with one job: `Admin\UnitLabel::of()` (was `Labels::labelled()`), `Admin\SpecProblem::sentence()` (was `Sentences::specProblem()`), `Service\ThingsToFix::among()` (was `Health::toFix()`) and `Admin\BuildTab\AssemblyFields` (the Assembly card's field descriptions, `label()`, `note()` and `timeLabel()`). `SiteTime::day()` moves into `SpecTables\ChartList`, its one caller (D-1351).
+- For developers: the domain's new static methods move to new classes, each with one job: `Domain\Pricing\PartCost::of()` (was `Pricer::cost()`), `Domain\Rule\BearingSlot::filled()` (was `BearingRule::fills()`) and `Domain\Saved\KeptBuild::read()` (was `SavedBuild::fromArray()`, with the kept time's format). `Pricer` and `BearingRule` keep every member 1.6.0 had (D-1351).
+- For developers: `Support\Cast::id()` moves to `Support\PositiveId::of()`, a class of its own, and `PreviousMembersTest` lists no reach still to move (D-1351).
+- For developers: `BuildLink::requested()` and `BuildLink::sent()` move to `Front\RequestedBuild::link()` and `::sent()`, and `Words::between()` to `Front\RangeWords::of()` (D-1351).
+- For developers: `PreviousMembersTest` also reads a callback, `array( Name::class, 'method' )`, as the static call it makes later (D-1351).
+- For developers: the order lines' keys move to `Order\LineKeys`, `OrderLines::kitOf()` to `Order\PartKitItem::of()` and `WorkshopView::label()` to `Order\OrderSlotLabel::of()` (D-1351).
+- For developers: `Labels::specNamed()` and `::valueNamed()` move to `Admin\SpecByName::label()` and `::value()`, and `CheckFinding::parts()` to `Service\FindingParts::count()` (D-1351).
+- For developers: the Build tab's cards' titles move to `Admin\BuildTab\CardTitles::of()`, the new control labels to `ControlLabels`, the notices' fields to `NoticeFields`, `Save::fromPost()` and `::kept()` to `PostedTab::read()` and `KeptRefusal::take()`, and the save's own notices to `SaveNotices`. `PreviousMembersTest` owes nothing (D-1351).
+- For developers: a release adds no method that its code calls on an object of a class the previous release shipped. PHPStan's `PreviousMethodsRule` checks this against the previous release's classes, and it shares the boot-only list with `PreviousMembersTest` in `tests/Fixtures/previous-release/boot-only.json` (D-1352).
+- For developers: `Fields::span()` and `::keyed()` move to `Domain\Kit\RowSpan::of()` and `KeyedFields::of()`, `Board::wheelSide()` to `Domain\Picture\WheelSide::of()`, and `SavedBuild::toArray()` to `KeptBuild::write()` (D-1352).
+- For developers: `members.json` records public members alone, and the four reaches that exposed move: `Switches::on()` to `BuildTab\SwitchBox::value()`, `Sentences::ids()` to `Admin\IdList::of()`, `Field::ROWS` to `Form\RowsType::NAME` and `MyBuildsView::prime()` to `Front\BuildPartsMeta::prime()` (D-1352).
+- For developers: `tools/upgrade/calls.php` reads a member named with a keyword, such as `print()` or `for()`, so `members.json` lists every public member 1.6.0 had (D-1352).
+- For developers: `CheckFinding::isSceneOnly()` is now `Service\SceneOnly::is()` (D-1352).
+- For developers: `npm run upgrade` measures which of the previous release's classes the admin, cron, WP-CLI, update, queue and REST requests load before the files are swapped. A class none of them loads, listed in `never-loaded.json`, may gain methods, and the run fails once a request loads it (D-1352).
+- For developers: `OrderBuilds::sold()` is now `Service\SoldBuild::of()` (D-1352).
+- For developers: `LayerCheck::needs()` is now `Service\LayerNeeds::of()`, which `SpecImport` takes as an optional last constructor argument (D-1352).
+- For developers: `PartLayers::allNamed()` moves to a port of its own, `Port\NamedLayers`, which `WooPartLayers` implements and `SpecImport::withLayers()` takes as an optional third argument (D-1352).
+- For developers: the erasure marks move to a port of their own, `Port\ErasureMarks`, and `SavedBuilds::erase()` and `erasedSince()` to `Service\ErasedBuilds::erase()` and `since()`. `PrivacyHooks` and `SavedBuildHooks` take it as an optional last constructor argument (D-1352).
+- For developers: `Money::decimals()` is gone from the port; `Service\ShopDecimals::of()` reads the decimals from `Money::settings()` (D-1352).
+- For developers: `RateLimit::waitFor()` is now `Service\UserRateLimit::wait()`, and the count by the minute is `Service\MinuteCount` (D-1352).
+- For developers: `BuildState::isPublic()` is gone; `SavedBuilds` asks `Kits::isPublic()` through an optional last constructor argument (D-1352).
+- For developers: `PictureFiles::failure()` and `failed()` move to a port of their own, `Port\PictureFailure`, given to `ComposedPictures::withLayers()` (D-1352).
+- For developers: `Reindex::requestRenditionsAfter()` and `PartRenditions::unrenderedAfter()` are now `Service\RenditionBatch::after()`, which the renditions steps take as an optional closure; the drawn parts are `Service\DrawnParts::of()` (D-1352).
+- For developers: `BuildLink::atStart()` is now `Front\BuildStart::is()` (D-1352).
+- For developers: `MyBuildsView::start()` is now `Front\StartAddress::of()`, given to `SavedBuildHooks` as an optional last constructor argument (D-1352).
+- For developers: the previous-methods rule holds every call; its list of calls still to move is gone (D-1352).
+- For developers: the upgrade check notes a loaded class of the previous release that its fixture lacks, and no longer fails on it; a loaded never-loaded class still fails, and the run prints its loaded classes (D-1352).
+- For developers: the REST namespace, `cbuild/v1`, is one constant, `Rest\RestNamespace::NAME`, which the state route reads (D-1351).
+- For developers: what changed in a saved build since it was saved, and the build priced today, are worked out by `Service\SavedBuildCheck` (D-1133).
+- For developers: the 3D scene is measured as a `Domain\Scene\SceneShape`, and `Front\SceneView\SceneContract` writes it in the route's shape; `view.scene` and `cbuild_scene`'s argument are unchanged (D-1123).
+- Each of four rules is decided in one place: a product's ID, a deck width's name, a saved build's UUID and whether a product is a kit. An ID sent by Creative Search's ranking is read to 18 digits, as the plugin's other IDs are (D-1109).
+- For developers: `npm run check` refuses a TypeScript module or class over 600 lines and a function over 60, as gate 27 refuses PHP (D-1117).
+- For developers: a slot's size, as the address names it and a person reads it, is written by `SizeWords::measured()` alone (D-1342).
+- A part's edit screen and the Catalogue check, which ask which slots take a part, read an attribute's values once a request, not once for each slot and call (D-1341).
+- The specs index no longer keeps which source each value came from, which nothing read. Its two columns for it stay, unused, so a job the previous release started during the update still writes its rows, and 1.8.0 drops them. An update gives them an empty default and keeps every row (D-1344).
+- For developers: `SpecIndex::rowsOf()` is removed. Read a part's specs with `specsOf()`, and where they came from with `SpecIndexer::resolve()` (D-1344).
+- For developers: the specs import and the Part specs panel put a part's specs on it through one writer, `Support\SpecsMeta` (D-1114).
+- For developers: the state route's answer is written by one class a part, in `Front\StateAnswer\`, and `StateAnswer` puts them together; the answer is unchanged (D-1115).
+- For developers: whether a build is offered smart swaps, `cbuild_swaps` included, is decided by `Front\StateAnswer\SwapsOffer` (D-1134).
+- For developers: My builds' forms are answered by `Front\SavedBuildForms`, Undo's rules are kept by `Service\UndoStore` behind a `Port\ShopperSession`, and a saved build reads and writes itself as an array (`SavedBuild::toArray()` and `fromArray()`); `SavedBuildHooks` only registers hooks (D-1128).
+- For developers: `npm run upgrade` places a build through the old release's own cart and checkout, and checks that the update reads it as one build with each line in place (S14-8, D-1350).
+- For developers: the `WheelFaces` port answers why a wheel's photo gives no face, so the Catalogue check can say it; the 3D view is unchanged (D-1124).
+- For developers: `Adapter\WooKits` answers the `Kits` port, and reading kits, finding a slot's products, keeping the parts' rows and reading the shop's facts are each a class of their own (D-1116).
+- For developers: `composer analyse` and `npm run check` refuse a function whose cognitive complexity is over the limit, through `tomasvotruba/cognitive-complexity` in PHPStan and `eslint-plugin-sonarjs`'s `sonarjs/cognitive-complexity` rule. The limit is 15, SonarSource's default; until milestone 17's refactors land it stands at the worst score measured, and only comes down (D-1475, D-1476).
+- The admin's scripts keep their own types to themselves where nothing else reads them (M17's cohesion review, C-102a).
+- The admin kit's four modals draw their Cancel and answer buttons through one helper, and the Part specs form names its panel through the constant the panel's loader exports (M17's cohesion review, C-101).
+- The Build tab's links, the Part specs links and the kit's reach open a product tab and reach a control through one module (M17's cohesion review, C-100).
+- The admin kit reads the descriptions the server printed in one module, the list modal holds its own range check, and the Build tab's slot headings have a module apart from moving rows (M17's cohesion review, C-102).
+- A form, a table and the list of charts stand in front of the server's markup through one helper (M17's cohesion review, C-99).
+- For developers: which ready builds a budget keeps is worked out by `Domain\Guide\Budget`, not `ReadyBuilds` (C-113, D-1442).
+- For developers: a size's name, `8.25in` or `54mm`, is written and read by `Domain\Measure\SizeName`, not the shelf (C-111, D-1441).
+- Each of the domain's shared rules has one home: the bolt a riser needs, the sizes a ready build decides, a picture's fit in its box, a post's ID and a slot's key (the 1.7.0 release audit's SPEC-4, SPEC-5, SPEC-6, COH-3, COH-8 and COH-10, D-1730, D-1734, D-1739).
+- The plugin's own code calls each word's piece, writes the REST namespace once and asks one class whether a product is a kit (DIFF-4, DIFF-5, COH-1, COH-2, D-1731 to D-1733).
+- Order again's rule is a service, a refused build's part is named the same way on every route, My builds' view is a class of its own, and a build line's words sit with the builder's other words (COH-4 to COH-7, D-1735 to D-1738).
+- The builder's words read nothing of the admin's, and the architecture check holds it (SPEC-12, D-1743).
+- Site Health's composed pictures test, `cbuild_pictures`, is asynchronous: it reads every drawn part, so the page asks for it at `cbuild/v1/site-health/composed-pictures` once it has drawn, and no longer waits for it. Its ID is the same (D-1775).
+- The pictures test, the import's plan and the reindex's renditions read each part's slots from one read of the products, not one a part, and the renditions' update step lists the drawn parts' IDs without loading them, so each run loads only the 200 it queues (D-1774).
+- A product's page tries only each kit's first slot when it chooses the kit of "Build a complete with this deck", and asks which kits are public in one read, so more kits or slots no longer cost it a query each (D-1776).
+- Editing or deleting a brand's or an attribute's term no longer deletes every row of the parts table with its look and card. The rows are aged, so each is read again before it is used, and the new job `cbuild_refill_parts` reads them again in the background, 200 parts a run, so the next visitors do not pay for the whole catalogue (D-1773).
+- The new daily job `cbuild_purge_parts` deletes the parts table's rows no request has read for a day, such as those of prices no visitor is shown any more (D-1773). Both jobs are in the `creative-skateboard-builder-upkeep` group.
+- The job that draws a build's pictures no longer lists and measures the whole pictures folder before each drawing. The folder's size is counted by each prune and each picture drawn, in the new option `cbuild_picture_bytes`, and the job prunes first only when the folder is at its 200 MB cap; the daily prune still deletes pictures unshown for 30 days (D-1777).
+- Dashboard > Updates > Check again forgets the manifest through the source the updater holds, and the update requests' user agent is written once, as `Updates\ReleaseAgent::NAME`. A checksum mismatch now says "Check for updates again, then update." (D-1760).
+- With the 3D view on and wheels picked, an answer reads the wheels' face from what was kept for their photo in the hour, one query on a site with no object cache where it was three. A photo written over in place is read again at once; one edited in the Media Library within the hour (D-1778).
+- The state route's benchmark measures the wheels step with the 3D view on and wheels with a photo, and prints the first request after two idle hours, when every row of the parts table has aged (D-1778).
+- Each problem with a build says what to do: "Choose a part.", "Choose another part.", or for a part that does not fit, "Choose another part, or change the parts it does not fit." (D-1793).
+- The block template a kit's page takes is named "Builder kit" in the Site Editor, the product type's name, where it was "Skateboard kit" (D-1799).
+- The guided start's builds are named "Suggested build", in English and French, apart from the presets, which stay ready builds (D-1792).
+- The Spec tables list is drawn as every other list in the admin: each maker's name opens its chart, "Parts using it" is headed "Parts", and the list can be searched by maker and keeps the view each user chose. Read on still sorts by the day, while it shows the day as the site writes dates. Delete still asks first, saying how many parts lose the chart's figures. A list with no chart says what a chart is for and offers Add a chart, which opens the same window as the header's button (D-1826).
+- The review's "Sign in to save this build" goes to the shop's My account page, where WooCommerce signs its customers in, and signing in there brings the shopper back to the same build. A shop with no My account page still signs in through WordPress's own form (D-1702, D-1825).
+- For developers: `composer gates` refuses a test quarantined for an issue that is no longer open, asking GitHub through `gh`; offline it says so and passes, and in CI it fails (gate 32, the 1.6.0 audit's S9-6, D-1253).
+- For developers: `composer gates` refuses a line number in SECURITY.md, and a file, class method or function it cites that is no longer there (gate 31, the 1.6.0 audit's S14-3, D-1252).
+- A specs import that waits to be confirmed, with the ID of the user who sent its file, is now deleted an hour after the file was read by a job of its own, `cbuild_import_expiry`, not only when something next reads it (the 1.6.0 audit's S9-4, D-1584).
+- Every builder string with a placeholder now tells translators what fills it, and a spec beside its value in the Build box is a string of its own to translate (the 1.6.0 audit's S10-3, D-1580).
+- The uninstall's removal of the erased times is `Install\ErasedTimes::delete()`, and the renditions step's run size `Install\Migrations\RenditionsRunSize::PARTS`, not new members of classes 1.6.0 shipped. A unit test refuses a new public constant or static method on such a class that only its own class reaches (the second pass's CORE-8, D-1612).
+
+### Deprecated
+
+- `Admin\Form\Assets`. The admin kit's loader is `Admin\Form\KitAssets`, and the old class passes each call on to it until the previous release is 1.7.0 (the cohesion review's C-61, D-1317).
+- `Admin\PartSpecsLayout` and its constants. The Part specs panel's styles are a stylesheet, and its pairs are `SpecsForm::PAIRS`. The class stays for the update from 1.6.0 (the cohesion review's C-37, D-1316).
+- For developers: four Support classes that read a product's stored settings are deprecated, and 1.8.0 removes them. `Support\LayerMeta` reads through `Adapter\PartMeta` and `Domain\Picture\DrawnLayer`, `Support\PartRank` through `Adapter\PartMeta` and `Domain\Kit\RankText`, `Support\NotOffered` through `Adapter\PartMeta` and `Domain\Kit\KeptOut`, and `Support\StoredKit` through `Adapter\KitDocuments` and `Domain\Kit\StoredDocument` (the 1.6.0 audit's S2-18, D-1631).
+
+### Removed
+
+- `CheckScreen::kinds()`, `SpecTablesScreen::charts()` and `::adding()`, `BuildCart::charged()` and `KitEditor::keyFrom()`, kept for the previous release's container and called by tests alone since it pins only the calls 1.6.0 makes from outside a class (C-57). Their homes are `Check\FindingsTable`, `SpecTables\ChartList`, `SpecTables\ChartForms`, `CartPricing` and `KitEditor\SlotsDocument`. `ImportScreen::steps()` is private.
+- The bar's hidden link to the picture and its photo, with the `cbuild-bar__photo` class, and the link's `cbuild-bar__picture` class with its `--top` and `--turning` modifiers: the stage stays in view at every width, so no width showed them (S6-3, D-1141).
+- `Front\BuildLink::leave()` and `::replacing()`, which nothing in the plugin called since 1.6.0 (C-57).
+- For developers: `Support\Options::cssClasses()`, unused since 1.6.0 moved the list to `Support\ThemeClasses::all()` (D-1129).
+- For developers: `KitProduct::setDocument()`, which nothing called. Write a kit's document with `StoredKit::write()` (D-1345).
+- For developers: `PartRanks::ranks()`, which nothing called. Ask `PartRanks::of()` with the parts the kits read (D-1346).
+
+### Fixed
+
+- At a width between 63.99rem and 64rem, or 47.99rem and 48rem, the builder now takes one layout or the other, not parts of neither: its stylesheet asks for widths only at named breakpoints, in range syntax (D-1298).
+- Tests: every browser test that adds a build and reads the cart waits for the add's own answer through one helper, then reads the cart once, so neither load nor a slow read can fail it (#224, #225).
+- Tests: the 3D view's fallback tests wait for the cart's own answer to the add, not a fixed five seconds, so a busy machine can't fail them (#224).
+- Where the builder holds the page's h1, the product's name is its first heading: the board's title, "Your board", names the board's region and is no longer a heading before it (the 1.6.0 audit's S9-12, D-1290).
+- The builder's two-sentence messages, an empty search's and the status line's, are joined by a translatable pattern, so a language that writes no space between sentences can leave it out (the 1.6.0 audit's S3-18, D-1293).
+- Right to left, a full-width builder keeps a theme's left and right padding on their own sides, where the two differ (the 1.6.0 audit's S10-11, D-1291).
+- The size chips' focus ring has the same light band as every other control's (S6-10), and the 3D view's AR controls are as large as `--cbuild-target` sets (S6-13).
+- On a shop whose prices WooCommerce writes another way than its settings say, such as one that trims zeros, the total changes at once, rather than counting in one shape and landing in another (S5-13, D-1292).
+- A second Copy link, in the review or the QR dialog, and the camera declined a second time, are said again (S9-11).
+- Where setting up an AR session fails before it starts, the session ends and the view says it failed, rather than staying open with nothing to end it (S5-11).
+- The line that says a build is in the cart keeps its place on the review until the add answers, so a slow answer no longer pushes the theme's footer down (#228).
+- `wp cbuild specs import` says each count in a sentence of its own, singular or plural as the count needs (the 1.6.0 audit's S3-25, D-1220).
+- Order again's notice names the build it could not put back and the part that stopped it, as the cart does (the 1.6.0 audit's S11-19, D-1222).
+- The note under **Who chooses assembly** names both choices by their labels: "Always assembled adds the fee to every build. Never assembled leaves out assembly, its fee, the assembly time and the returns notice." Read alone, its second sentence had said the opposite (the 1.6.0 audit's S11-5).
+- With the builder's rows ticked, a width guide whose translated shoe size has a space at either end is no longer read as rows typed over (D-1172).
+- A request's yes for assembly is read in any case and with spaces around, as the plugin reads a yes elsewhere (S2-23, D-1212).
+- The Catalogue check reads each slot's parts once a run, not three times (the 1.6.0 audit's S2-20, D-1190).
+- The Catalogue check offers up to 100 parts picked in a few queries, not one a part, and takes no part ID with anything after its last digit (the 1.6.0 audit's S14-5 and S2-14, D-1184).
+- A part of a build that a coupon leaves out, through another plugin's filter or through a parent category of the kit's, no longer keeps the coupon's discount (the 1.6.0 audit's S4-2, D-1165).
+- Each finding of the Catalogue check ends with what fixes it (the 1.6.0 audit's S11-9, D-1191).
+- A build in the cart that a change in the shop stops says "Use Edit build to change it, or remove it to check out", and names each part that changed, such as "Wheels: Bones 54 mm is sold out.", in place of telling the shopper to remove the build and build it again (the 1.6.0 audit's S11-7).
+- A specs sheet that gives many parts a new layer image by its file name is shown in a fraction of the time: the names are looked up together and the kits read once, not once a row; a sheet matched by SKU finds its products a few dozen a query (the 1.6.0 audit's S2-4 and S4-16, D-1178, D-1179).
+- A part on an order is named with its slot even where the item it names as its kit has gone, as the coupon finds its kit (the 1.6.0 audit's S4-18, D-1214).
+- Tests: the dimmed width's test reads the width as fr-ca writes it, and the sideways phone's 3D test finds the board at the heading's inline end in right-to-left too (D-1301's two tests).
+- Tests: the browser tests' own reads of the site find `localhost` as the browser does, without the system's resolver, which on a loaded Mac took 5 s to answer it (#226, D-1600).
+- On a kit's Build tab, a preset's Choose opens one media modal, not two stacked, and closing it returns focus once (the 1.6.0 audit's S6-2).
+- In a list of the admin whose rows are moved by arrows, such as the Build tab's layers, each arrow names its row, "Move up Wheels", so a screen reader tells them apart (the 1.6.0 audit's S9-7, D-1169).
+- An order names a part's line with the same slot label as the build's description, in the language the order is shown in: a French email no longer reads "Plateau" in one place and "Deck" in the other (the 1.6.0 audit's S4-1).
+- An order placed in one language shows its kit's Assembly and Build in the language the order screen is read in. The two lines are stored under the keys `_cbuild_line_assembly` and `_cbuild_line_build`; orders placed before keep theirs and still read (the 1.6.0 audit's S10-5, D-1177).
+- A kit setting out of range names its own field's limit: a slot's units, the kit's slots or its presets, not every limit there is (the 1.6.0 audit's S11-2, D-1193).
+- The Build tab's notice for a preset whose part its slot no longer offers says what happens: the preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it (the 1.6.0 audit's S11-1).
+- The Build tab's notice for a preset whose parts don't fit names the rule as the Rules card does, such as "The rule "Wheels clear the trucks" does not let them go together.", not "Rule R3" (the 1.6.0 audit's S11-3, D-1166).
+- What a part is part of, and a kit's assembly with its Edit build link, are each one pattern a translator can order (the 1.6.0 audit's S4-15, D-1217).
+- A spec's refused value is said in one sentence on the import, in WP-CLI, on Part specs and on Spec tables. A set size of 0 in a CSV is refused as "must be more than 0", not "not a value this column takes", and a number too large is named on every surface (the 1.6.0 audit's S3-6, D-1167).
+- The list of charts reads the charts once, not twice (the 1.6.0 audit's S3-28, D-1185).
+- A chart's limits are said from the constants that hold them, in every language (the 1.6.0 audit's S3-26, D-1185).
+- With no script, the list of charts says the day a size was read in the site's date format (the 1.6.0 audit's S6-24, D-1185).
+- Add a chart scrolls the maker's name into view once it is focused (the 1.6.0 audit's S9-13, D-1185).
+- Tests: the board's turn-over tests wait for the builder to be ready and for the ready build's own answer before they look for the review, so a slow answer under load cannot fail them (#227).
+- The Catalogue check, Site Health and `wp cbuild check` count the same things to fix: background work that failed counts in Site Health too, and `wp cbuild check` no longer exits 1 on a part the shop keeps out of the builder, which it still lists (the 1.6.0 audit's S3-4, D-1168).
+- A measure typed with the unit's sign the admin shows after its field, such as "8,25 po" in French, is read as that unit in the Build tab, a part's specs and a maker's chart, where it was refused (the 1.6.0 audit's S10-9, D-1321).
+- In See it at real size on Android, the focus moves into the overlay on its first line when the session starts, and a screen reader reads "Point your phone at the floor." once the overlay shows (S9-8, D-1137).
+- Where a kit offers no build link, See it at real size's Share, Quick Look's page and the desktop's QR code open the builder page on a shop with plain permalinks, not the front page. The state's review carries the page's address as the server writes it (S5-6, D-1136).
+- The bar no longer draws a board of its own that no width showed, so each page and state answer carries one set of layer images, not two (S6-3, D-1139).
+- My builds' compare says how many builds it compares at once from the number it holds, worded through the count, so a language with more than one plural form can word it for each (the 1.6.0 audit's S6-26).
+- My builds' compare says "This build cannot be priced at the moment." for a build the shop's currency settings can't price, not that the shop no longer sells the kit (S3-12, D-1138).
+- A step that has nothing fitting the parts before it says the way on: "Change an earlier pick to see more." (the 1.6.0 audit's S11-12).
+- The review shows the kit's returns notice only for a build the shop will assemble: the shopper chose assembly, or the kit always assembles. A shopper who left assembly off no longer sees it (D-1288).
+- A page with a build in its address says `noindex` with a clean canonical under Rank Math, SEOPress and All in One SEO, through each plugin's own robots and canonical filters. Rank Math and All in One SEO take WordPress's robots away, so every build link was indexable there (S10-2, D-1135).
+- **Show 14 more** is worded through the count, so a language with more than one plural form can word it for each (the 1.6.0 audit's S14-4).
+- A saved build's changed part that has no name is said in a sentence of its own, such as "Wheels: the part chosen is no longer in the shop.", not with "a part" put in the named sentence, which French could not agree (the 1.6.0 audit's S11-10).
+- A published kit whose settings don't read, after a rollback or a hand edit, says "This builder isn't available right now" under the kit's name as the page's h1, and tells a shop manager why. Its page was blank, with no title (S12-1). A builder that fails where it holds the page's h1 keeps the h1 too.
+- A bearings step whose parts come in more than one bore heads its size chips "Bore" and names each bore in the unit pattern, as the other steps do, not with the spec's key; a grip step's are headed "Width" (S3-2).
+- Erase Personal Data now stops Undo under My builds bringing back a build the customer deleted just before the erasure. The eraser notes the time as the user option `{prefix}cbuild_erased`, which uninstall removes (S9-1).
+- The privacy notes say a deleted build kept for Undo can stay in a signed-in customer's session for 7 days, renewed while they visit, not 48 hours, and that it can't be brought back after its 15 minutes (S9-1, S14-12).
+- Export Personal Data gives each saved build's prices as they were when it was saved, each part's and the total, in the currency it was saved in, and the privacy policy text says the builds keep them (S9-2).
+- A step's cards and filter chips are ordered by their names with accents set aside, so "Élan" comes before "Zero" (D-1122).
+- A scheduled sale that changes many products no longer reads one post a product to forget what the builder keeps of them: their posts are read in one query (S12-12).
+- An update from 1.6.0 no longer stops with an error when a guided start runs during it: guided builds keep the constructor 1.6.0 calls (D-1343).
+- The state route's "Too many requests" refusal is worded in the language the page asked for, as its other answers are (S10-4).
+- A migration that fails logs its exception's class and code, not its message, which could quote what it was given. Every log line the integration suite writes is now checked for an email or IP address (D-1111).
+- A shop updated from before 1.0.0 no longer logs database errors from the builder while its update finishes in the background (D-1126).
+- Site Health says when the last composed picture could not be drawn (the option `cbuild_picture_failed`), and that the logs have the reason, until a picture is drawn. Before, a host with an image library and a writable folder was told all was well (D-1108).
+- An update from 1.6.0 no longer fails a composed picture job that was still running in the background. The job stopped on a stored setting's name that 1.6.0's code lacked (D-1351).
+- Save build refuses a kit that isn't public (a draft, private or password-protected kit), with the notice a build that isn't ready gets, so a signed-in customer can't learn its slots or assembly fee by saving it. Builds saved while the kit was public stay under My builds (S7-1).
+- The update step that queues the jobs making resized copies of each drawn part's layer image reads 200 parts a run and keeps its place, so a shop with thousands of drawn parts updates in runs that each end well inside a request, and a run cut short starts again where it stopped (S14-2).
+- The state route answers a failure it did not expect with `cbuild_unavailable`, in the shopper's language, and logs it once an hour for each kit, where it was a bare error with no log line (D-1120).
+- A saved build reopened with one pair of trucks, or one pack of bearings, left keeps that part. The check counted the slot's units, where the cart counts the packs a build takes, so it called the part sold out and changed it. The guided start's width counts decks the same way (S1-1).
+- A step narrowed by an attribute reads the values it asks for once, not once for each variation, so a product with many variations costs the state route no more queries than one with two (S12-4).
+- A product past a slot's 2,000-part cap is in no slot, as no step offers it: it gets no Start button, no renditions and no place in the part's slot list (S4-5).
+- A rider build's tile asks for its picture as a page does: not on a host that can't draw pictures, and once a request however many tiles show the same build (S2-3).
+- A copy kept for Undo whose time does not read is taken out of the session, and a view of My builds with nothing kept for Undo no longer writes the session (D-1128).
+- Deleting the plugin on PHP 7.4 no longer stops with a fatal error when a user has block editor preferences saved: the uninstall takes the builder's saved views out of them there too (S13-1).
+- CI checks that `src/Support/ThemeClasses.php` and `src/Install/NetworkFile.php`, which the uninstall loads, parse on PHP 7.4 (S13-5).
+- On WooCommerce 11.2, a step's variations no longer cost a term query each as they load: their parents' attribute terms are read once (D-1110).
+- The picture and the 3D view place the wheels across the deck by one rule, so a wheel wider than its axle no longer crosses the centre line in the picture alone (D-1121).
+- For developers: `composer analyse` and Infection no longer stop with "DCD cache file not found" after a mutant's analysis; the dead-code detector keeps its usages in PHPStan's result cache (D-1443).
+- My builds' Compare form and the builder's forms keep a page's own query the same way, through `FormFields::form()`: a fragment in the page's address no longer ends up in a field, and a list in its query is left out rather than sent empty (the 1.6.0 audit's S3-16, D-1707).
+- Adding a build the cart refuses now names the part that stops it, through the Store API and the form, as the cart's own check did (COH-5, D-1736).
+- A saved build whose deck has no layer image no longer gets a composed picture of its trucks and wheels on white: as on the builder's stage, nothing is drawn until the deck is, and My builds shows its placeholder (D-1763).
+- A My builds Delete the database refuses is now written to WooCommerce's log by the build's UUID, as a refused save or rename is (D-1765).
+- Erase Personal Data reports a saved build the customer just deleted as kept, with a note, while its copy for Undo stays in their shop session. It still can't be brought back (D-1769).
+- Export Personal Data shows a saved build's prices in the decimals they were saved in, so a build saved in a currency of no decimals is not shown at a hundredth of its price. A build saved from 1.7.0 keeps its decimals with its prices; one saved before is read as before (D-1771).
+- A waiting import's clear is queued again after a deactivation and by the update from 1.6.0, so the ID of the user who sent the file is gone at its hour, as PRIVACY.md says. The update's step is `upkeep_1` (D-1768).
+- The clear, `cbuild_import_expiry`, goes in an Action Scheduler group of its own, `creative-skateboard-builder-upkeep`, so rolling back to 1.6.0 within its hour no longer shows a failed background job in Site Health. Uninstall deletes that group too (D-1767).
+- While the state route fails in a way it did not expect, it marks the failure once an hour by its kind, not once for each kit ID a request names, so the options table no longer gains a row for each ID asked (D-1766).
+- On a builder page a cache kept from 1.6.0, AR's Share and the QR code send the builder page's address again where the kit offers no build link, not an empty one (D-1764).
+- On a network, deleting a site deletes its customers' erasure times too, through the must-use file, which a network admin's next visit to wp-admin rewrites (D-1770).
+- During an update from 1.6.0, the Catalogue check no longer shows an empty notice or a bare count for "Offer in the builder again", and the Spec tables list shows each chart's Read on date with no warning. The update check now holds each template's variables to the types and array keys 1.6.0 passes (D-1762).
+- Editing a blog category, a tag or a menu no longer marks the Catalogue check out of date. Only a product category, a brand or an attribute's term does (D-1772).
+- English strings write one apostrophe, the straight one, and name the Media Library as WordPress does; the i18n check refuses the others (D-1791).
+- Settings refuses a long assembly time by its field's name, "The assembly time is too long.", where it still said the lead time (D-1797).
+- In French the shop is « la boutique » in every string, where 24 said « le magasin », and the block editor's Kit help no longer capitalizes « ensemble » (D-1790).
+- The admin's limits, such as the most slots, presets, rows or characters a field takes, are said through plural forms, so a language with several of them can say each (D-1798).
+- The order emails say the assembly time after its label, "Assembly time: 2 business days", as the review does, where they printed the time alone (D-1804).
+- In forced colours View in 3D, pressed, has a Highlight border as the board's sides do, and a trick button disabled while a trick plays is in the system's grey (D-1802).
+- The builder's error summary and the Catalogue check's lists are headed by h2s, so no page's headings skip a level (D-1803).
+- The order-again notice, the Store API's refusal, My builds' Undo notice and four admin and CLI messages join their sentences through the translatable pattern, not a space written in PHP (D-1794).
+- My builds' failure notices say what happened to the build and to try again in a moment, without "please" (D-1795).
+- The suggested privacy policy text says that a deleted build stays in the session for Undo, for how long, and that an erasure's time is kept with the account (D-1796).
+- Each width guide row's Remove button is named by one translatable pattern with the row's name, as its arrows are (D-1800).
+- In a right-to-left page the old and the new step panel slide the same way as a step crosses over, through the new `--cbuild-panel-away` custom property, which the builder works out from `--cbuild-panel-shift` (D-1801).
+- On a phone the Build tab's slot cards keep a gap between a slot's name and its count, the count going under the name where the line has no room (D-1805).
+- On a phone the parts that do not fit and See why are 44 pixel targets, and the test that holds the phone's targets opens the error summary, the parts that do not fit and a search with See why (D-1806).
+- In the admin, a name holding `$&`, `$'` or `$$` is read as typed: a row's menu and its button, a slot's count, a removed row's sentence and a range's two ends no longer show the server's `%s` in its place (the 1.6.0 audit's S6-7).
+- In French, « Vous ne connaissez pas votre largeur ? » has the no-break space before its question mark that the other questions have, four sentences use the curly apostrophe, and the translation's header names this release and the repository's issues for reporting a slip (the 1.6.0 audit's S10-6, S10-7 and S10-8).
+- The admin's **Undo**, shown when a row is removed, stands next to the admin menu when the menu is folded, as it does when the menu is open (the 1.6.0 audit's S6-14).
+- A sold-out size now shows the not-allowed cursor when the pointer is over it. The chip's own pointer cursor had covered it.
+
+- Tests: the reduced-motion outline test records the outline when it is set, instead of polling for a mark that shows for 450 ms. A slow answer on the oldest versions let the mark fall between two polls (#230).
+- A part's ID sent to the cart with a trailing newline is no longer read as that part (D-1583).
+- On the settings' Attribute mapping, each line's Attribute field is described by the mapping's help, and by its whole-mapping problem when a save is refused, so a screen reader reads them from the field (D-1637).
+- The admin's and Site Health's two-sentence notes, and the Build tab's arrows, are written through translatable patterns, so a translation can reorder them or leave out the space between sentences (D-1635).
+- Compare asks for two or more saved builds, the number it shows no longer written in the sentence, and a Rename or Delete the shop's database refuses says the build could not be changed, not saved (D-1635).
+- An admin request that began on 1.6.0 and loaded its form fields no longer fails after the update with a call 1.6.0's `Admin\Form\Field` lacks. `Field::rows()` takes 1.6.0's parameters again, and its list methods and `ROWS_LIMIT` are back as `@api`. This release's lists are made with `Admin\Form\RowsField::of()`, and a note becomes a field's help through `Admin\Form\FittedHelp::on()`. A unit test requires each method both releases have to take the same arguments in both (D-1614).
+- An update from 1.6.0 no longer stops a request that began before the files were replaced and then reaches a member 1.7.0 had moved: `Shelf::named()`, `ReadyBuilds::affordable()`, `ShowHooks::HANDLE`, `ThemeClasses::CLASS_BAR_PHOTO`, `Table::close()` and `footnote()`, `BuilderView::STEP_FORM` and `REVIEW_FORM`, `SavedBuildHooks::UNDO_MINUTES` and 19 of `KitEditor`'s constants are kept, each answering from its new home, until 1.8.0. A unit test holds every reach of the previous release's code on this release's classes (the second pass's CORE-2, D-1610).
+- An update from 1.6.0 no longer leaves a page drawn across it broken: the builder keeps its layout classes, My builds shows no compare beside a single build and no warning, and the Catalogue check and the order's Build box draw their lists, where 1.6.0's code includes this release's template. A unit test holds each template to the variables the previous release's code gives it (the second pass's FRONT-1 and FRONT-2, D-1611).
+
+### Security
+
+- A layer image is no longer decoded when it holds more than 4,096 by 4,096 pixels, or when its file gives no size, in the composed pictures, the renditions and the upload check, as the wheel photos already were. The wheel photos read with the layers' libraries (D-1761).
+- An update package another plugin's filter has already downloaded for this plugin is held to the release's published SHA-256 too, and refused and deleted on a mismatch (D-1760).
+- For developers: the dev toolchain has no known advisory again. `ws` is held at 7.5.14 and 8.23.0 or later by an override, and `fast-xml-parser` and `http-proxy-middleware` move to their fixed releases, so the weekly canary's `npm audit --audit-level=high` passes. Nothing here reaches the zip (the 1.6.0 audit's S14-13, D-1251).
+
 ## [1.6.0] - 2026-12-02
 
 ### Added
@@ -1156,6 +1485,7 @@ Milestone 1, the foundation. Nothing a shopper or shop owner sees yet: the skele
   - A weekly canary on WordPress trunk and WooCommerce's pre-release, the release workflow with CycloneDX SBOMs, and Dependabot.
 - Docs: `HOOKS.md`, `SETTINGS.md`, `SECURITY.md`, `PRIVACY.md`, `A11Y.md`, `BENCHMARK.md`, `DECISIONS.md` (D-020 to D-048), `reviews/M1.md`, `README.md` and `readme.txt`; the POT file.
 
+[1.7.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.3.0...v1.4.0

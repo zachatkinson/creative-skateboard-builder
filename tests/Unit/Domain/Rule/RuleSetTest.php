@@ -61,12 +61,12 @@ final class RuleSetTest extends TestCase {
 	}
 
 	public function test_a_build_that_fits_has_no_findings(): void {
-		self::assertSame( array(), RuleSet::standard()->check( self::right(), RuleSettings::defaults() ) );
-		self::assertSame( array(), RuleSet::standard()->check( Picks::none(), RuleSettings::defaults() ) );
+		self::assertSame( array(), RuleSet::standard()->check( self::right(), RuleSettings::fromDocument( RuleSettings::DEFAULTS ) ) );
+		self::assertSame( array(), RuleSet::standard()->check( Picks::none(), RuleSettings::fromDocument( RuleSettings::DEFAULTS ) ) );
 	}
 
 	public function test_the_standard_set_is_r1_to_r6_in_order(): void {
-		$findings = RuleSet::standard()->check( self::wrong(), RuleSettings::defaults() );
+		$findings = RuleSet::standard()->check( self::wrong(), RuleSettings::fromDocument( RuleSettings::DEFAULTS ) );
 		self::assertSame( RuleId::fit(), array_column( $findings, 'rule' ) );
 		self::assertSame(
 			array(
@@ -97,7 +97,7 @@ final class RuleSetTest extends TestCase {
 
 	public function test_a_slot_is_read_with_the_slots_its_rules_read_and_by_none_where_its_rules_are_off(): void {
 		// Cowork's review, should-fix 5: a card's fit label names what the part was checked against.
-		$on  = RuleSettings::defaults();
+		$on  = RuleSettings::fromDocument( RuleSettings::DEFAULTS );
 		$set = RuleSet::standard();
 		self::assertSame( array( SlotKey::TRUCKS, SlotKey::GRIP ), $set->reading( SlotKey::DECK, $on ) );
 		self::assertSame( array( SlotKey::DECK, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::BEARINGS, SlotKey::SPACERS ), $set->reading( SlotKey::TRUCKS, $on ) );
@@ -115,7 +115,7 @@ final class RuleSetTest extends TestCase {
 
 	public function test_the_deck_width_and_mounting_rules_each_read_the_deck_with_the_trucks_alone(): void {
 		// R1 and R2 read the same two slots, so in the standard set either one hides the other's list.
-		$on = RuleSettings::defaults();
+		$on = RuleSettings::fromDocument( RuleSettings::DEFAULTS );
 		self::assertSame( array( SlotKey::DECK ), ( new RuleSet( array( new DeckWidthRule() ) ) )->reading( SlotKey::TRUCKS, $on ), 'R1' );
 		self::assertSame( array( SlotKey::DECK ), ( new RuleSet( array( new MountingRule() ) ) )->reading( SlotKey::TRUCKS, $on ), 'R2' );
 	}
@@ -139,10 +139,10 @@ final class RuleSetTest extends TestCase {
 			}
 		};
 		$set = new RuleSet( array( new DeckWidthRule(), $wider ) );
-		self::assertSame( array( SlotKey::DECK, SlotKey::WHEELS ), $set->reading( SlotKey::TRUCKS, RuleSettings::defaults() ) );
+		self::assertSame( array( SlotKey::DECK, SlotKey::WHEELS ), $set->reading( SlotKey::TRUCKS, RuleSettings::fromDocument( RuleSettings::DEFAULTS ) ) );
 	}
 
 	public function test_a_set_of_no_rules_finds_nothing(): void {
-		self::assertSame( array(), ( new RuleSet( array() ) )->check( self::wrong(), RuleSettings::defaults() ) );
+		self::assertSame( array(), ( new RuleSet( array() ) )->check( self::wrong(), RuleSettings::fromDocument( RuleSettings::DEFAULTS ) ) );
 	}
 }

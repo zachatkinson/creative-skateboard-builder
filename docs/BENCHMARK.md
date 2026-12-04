@@ -26,6 +26,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
   - [The admin screens' scripts (D-553, D-681)](#the-admin-screens-scripts-d-553-d-681)
   - [Lighthouse on the builder page](#lighthouse-on-the-builder-page)
 - [v1.6.0](#v160)
+- [v1.7.0](#v170)
   - [The builder's files](#the-builders-files)
   - [The server's budgets](#the-servers-budgets)
   - [Lighthouse on the builder page](#lighthouse-on-the-builder-page-1)
@@ -117,6 +118,8 @@ The query counts are one a product and a page's own:
 - **That one is WooCommerce reading a product's meta** when the product is built (`WC_Data_Store_WP::read_meta()`), a look-up by the product's ID on an indexed column, which WooCommerce caches in the object cache where a shop has one. Reading the meta past WooCommerce would save it and break the rule that products go through its CRUD (D-081).
 - **A batch late in the reindex's first pass** asks what an early one does: that pass walks the index's rows by ID, not by offset, and the test holds the last full batch to the second's count.
 - **The second pass** pages the shop's products by offset, through WooCommerce's own query (D-071).
+
+From 1.7.0 the update step that queues the renditions' jobs (`RenditionsMigration`) reads 200 parts a run and saves its place (S14-2). On 2 December 2026, on the same machine with WordPress 7.1.5 and WooCommerce 11.3.1, `test_the_renditions_update_queues_two_thousand_parts_a_batch_a_request` queued 2,000 drawn parts' jobs in 10 runs, 6.49 s in all, a run 680 ms and 830 queries at its most: each run is well inside a request, and the test holds it under 10 s.
 
 The test's limits were each broken on purpose and seen to fail: see `docs/reviews/M3.md`.
 
@@ -578,3 +581,77 @@ My builds with 100 builds: p95 474 ms, 105 queries. The import: 1,800 parts in 2
 ### Lighthouse on the builder page
 
 CI's Lighthouse job (newest) passed on 75b367d0 with the budgets of v1.5.0: LCP 2.5 s, CLS 0.1, TBT 200 ms, SEO 0.9 or more. See it at real size draws nothing until the 3D view opens, so the clean page's first paint is the page 1.5.0 drew.
+
+## v1.7.0
+
+Milestone 17 fixed the 1.6.0 audit's findings and the 1.7.0 release audit's. It changed the server's work in five places:
+
+- the parts table's rows are aged rather than deleted when a brand or attribute changes, and refilled in batches (D-1773);
+- the import's plan, a reindex's renditions, Site Health and a product page's Start button load their products once (D-1774 to D-1776);
+- a compose job counts the pictures folder rather than listing it (D-1777);
+- a wheel photo's face is kept for the hour (D-1778);
+- two query regressions the merges made were caught by CI and fixed before the tag (D-1663, D-1664).
+
+### The builder's files
+
+`npm run budget` on 4 December 2026, after `npm run build` on 8a125f59, Brotli 11 unless said:
+
+| File | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the store | 11,810 B (11,329 B in 1.6.0) | 15,360 B |
+| The styles, and their RTL twin | 8,516 B and 8,518 B (8,519 B and 8,514 B in 1.6.0) | 10,240 B |
+| `build/builder/three.js`, the 3D view | 147,857 B gzipped; 121,611 B with Brotli | 204,800 B gzipped |
+| `three.js` with `ar.js` | 160,736 B gzipped | 204,800 B gzipped |
+| `build/builder/qr.js` | 3,750 B | 15,360 B |
+| The admin's heaviest page as it loads (the Spec tables) | 136,096 B | 174,080 B |
+
+### The server's budgets
+
+`composer test:benchmark:integration` on lane 1 at 8a125f59, 4 December 2026, the machine otherwise quiet (load about 2): 10 tests, 1,268 assertions, passing. With 500 candidates in a step and 2,000 parts in the kit, p95 against 80 ms:
+
+| Request | Cold | Warm |
+| --- | --- | --- |
+| The step | 71.4 ms (44 queries) | 57.0 ms (20) |
+| A move | 72.0 ms | 57.6 ms |
+| A search with a chip and a sort | 68.8 ms | 55.3 ms |
+| The review with six slots picked and their swaps | 61.5 ms | 49.5 ms (21) |
+| The trucks step with a truck picked and its swaps | 71.2 ms | 62.4 ms |
+| A move with the 3D view on | 68.7 ms | 56.3 ms |
+| The wheels step with the 3D view on and wheels with a photo picked (new, D-1778) | 71.1 ms (45) | 56.7 ms |
+| The first request after one part moves | 65.4 ms | |
+
+Runs made while other lanes ran browser suites (load 5 to 14) put the step cold at 88 to 120 ms with the same query counts; this quiet run is the release's figure, as in v1.6.0.
+
+Not held to the budget, and printed so that it is known:
+
+- The first request after two idle hours, with every row aged: 674 ms and 112 queries, the same as a request with nothing kept (678 ms). D-1778 states that cost; no background refresh was added (D-1773).
+- The first request after a reindex of 2,000 parts: 59.3 ms, 44 queries.
+
+The rest:
+
+- The cart's add of a seven-part build: p95 30.8 ms, 58 queries.
+- My builds with 100 builds: p95 417 ms, 103 queries.
+- The import: 1,800 parts in 20 jobs, 12.2 s, a job 681 ms at its slowest.
+- The check: 0.53 s, 132 queries.
+- The renditions update: 2,000 parts in 10 runs, 1.40 s.
+
+### With Redis
+
+Redis 8.10 with Redis Object Cache 3.0.1, the same lane and commit. The time limit was lifted for this one run so every row ran, as in v1.0.0 (S14-7, O21):
+
+| Request | Cold | Warm |
+| --- | --- | --- |
+| The step | 99.8 ms (40 queries) | 58.9 ms (17) |
+| A move | 101.5 ms | 61.8 ms |
+| A search with a chip and a sort | 96.5 ms | 58.8 ms |
+| The review with six slots picked and their swaps | 67.2 ms | 48.2 ms |
+| The trucks step with a truck picked and its swaps | 98.7 ms | 62.9 ms |
+| A move with the 3D view on | 98.8 ms | 62.2 ms |
+| The wheels step with a photo picked | 104.7 ms (42) | 65.6 ms |
+| The first request after one part moves | 85.3 ms (41) | |
+
+**The cold rows are over the budget with Redis, as since 0.9.0 (O21).** "Cold" empties the whole cache before each request, which a Redis site sees only after a flush, and each miss is a round trip to Redis. Every warm row is inside the budget. The cart's add is p95 50.3 ms and 48 queries.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job runs on the release's pull request, with the budgets of v1.5.0: LCP 2.5 s, CLS 0.1, TBT 200 ms, SEO 0.9 or more.

@@ -13,6 +13,12 @@ site="${WP_BASE_URL:-http://localhost:$CBUILD_PORT}"
 version=$(node -p "require('./node_modules/@playwright/test/package.json').version")
 image="mcr.microsoft.com/playwright:v${version}-noble"
 
+# The site serves this checkout's build/, and a baseline made from a stale one would be wrong: the build is made first,
+# unless CBUILD_BUILT=1 says the caller has just made it (B8, D-1528).
+if [ "${CBUILD_BUILT:-}" != 1 ]; then
+	npm run build
+fi
+
 # A used site holds whatever earlier runs of the fixture left, which only ever adds: a page another branch published
 # was in every theme's header and moved each picture by a part of a pixel. So the browser site is reset first, through
 # the lane's own scripts as `npm run env:clean` and `env:start` do it (a raw `wp-env reset` loses the lane's port, and
@@ -59,7 +65,7 @@ if [ "$composed" -ne 1 ]; then
 	# owners say whether it could write there.
 	echo "The plugin's log, and who the web server is against who owns the uploads:" >&2
 	npx wp-env run cli -- sh -c 'tail -n 20 wp-content/uploads/wc-logs/creative-skateboard-builder-*.log' >&2 2> /dev/null || true
-	npx wp-env run wordpress -- sh -c 'id; ls -la wp-content/uploads wp-content/uploads/creative-skateboard-builder wp-content/uploads/creative-skateboard-builder/pictures 2>&1 | head -30' >&2 2> /dev/null || true
+	npx wp-env run wordpress -- sh -c 'id; ls -la wp-content/uploads wp-content/uploads/creative-skateboard-builder wp-content/uploads/creative-skateboard-builder/pictures 2>&1 | head -30' >&2 2> /dev/null || true # pipe-safe: sh in the container runs without pipefail
 	echo "What the page says now: its status, and each picture or layer address in it:" >&2
 	curl -s -o /dev/null -w '%{http_code}\n' "$builder" >&2 || true
 	curl -s "$builder" | grep -oE '[^"]{0,60}creative-skateboard-builder(\\?/)(pictures|layers)(\\?/)[^"]{0,60}|[^"]{0,40}preset__photo[^>]{0,200}|"src":"[^"]*"' | sort | uniq -c | head -40 >&2 || true # pipe-safe: a diagnostic, its status ignored

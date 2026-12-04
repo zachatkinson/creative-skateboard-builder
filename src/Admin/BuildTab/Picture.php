@@ -9,13 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows, RowsField};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -54,8 +55,9 @@ final class Picture {
 		$order   = $layers['order'];
 		$labels  = $layers['labels'];
 		$numbers = array();
-		foreach ( range( 1, max( 1, count( $order ) ) ) as $number ) {
-			$numbers[ (string) $number ] = 1 === $number ? __( '1, the bottom', 'creative-skateboard-builder' ) : number_format_i18n( $number );
+		$count   = count( $order );
+		for ( $number = 1; $number <= $count; ++$number ) {
+			$numbers[ $number ] = 1 === $number ? __( '1, the bottom', 'creative-skateboard-builder' ) : number_format_i18n( $number );
 		}
 		$fields = array();
 		foreach ( $order as $at => $key ) {
@@ -72,7 +74,7 @@ final class Picture {
 		$fields[] = $this->fields->field(
 			$id . '-wheelbase',
 			$name . '[wheelbase]',
-			__( 'Wheelbase where a deck gives none (in)', 'creative-skateboard-builder' ),
+			UnitLabel::of( ControlLabels::picture( 'wheelbase' ), Labels::sign( Unit::Inch ) ),
 			'text',
 			Cards::measure( is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' ),
 			array( 'note' => __( 'Where the picture puts the trucks on a deck whose wheelbase is not in its specs, from 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) )
@@ -91,35 +93,38 @@ final class Picture {
 	 */
 	public static function form( array $document, array $slots ): array {
 		$drawn  = self::layerOrder( $document, $slots );
-		$fields = array(
-			Field::rows(
-				'layers',
-				Cards::name( 'picture.layers' ),
-				__( 'Layers, from the bottom', 'creative-skateboard-builder' ),
-				array( Field::of( 'slot', '[slot]', __( 'Slot', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $drawn['labels'] ) ),
-				max( 1, count( $drawn['order'] ) )
+		$layers = Rows::of( 'layers', array( Field::of( 'slot', '[slot]', __( 'Slot', 'creative-skateboard-builder' ), 'text' )->control( 'select' )->choices( $drawn['labels'] ) ), max( 1, count( $drawn['order'] ) ) )
+			->editedBy(
+				RowEdits::of()
+					->words( '', '', __( 'No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save.', 'creative-skateboard-builder' ), '' )
+					->fixed(
+						/* translators: 1: a slot's label, such as Deck. 2: its new place among the picture's layers, from the bottom. 3: how many layers there are. */
+						__( '%1$s is now layer %2$d of %3$d, from the bottom.', 'creative-skateboard-builder' )
+					)
 			)
+			->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) );
+		$fields = array(
+			RowsField::of( $layers, Cards::name( 'picture.layers' ), ControlLabels::picture( 'layers' ) )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'The bottom layer is drawn first. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ) )
-				->words( '', '', __( 'No slot the picture draws yet. Add a deck, trucks, wheels or grip tape to the slots, and save.', 'creative-skateboard-builder' ), '' )
-				/* translators: 1: a slot's label, such as Deck. 2: its new place among the picture's layers, from the bottom. 3: how many layers there are. */
-				->fixed( __( '%1$s is now layer %2$d of %3$d, from the bottom.', 'creative-skateboard-builder' ) )
-				->listed( array_map( static fn( string $slot ): array => array( 'slot' => $slot ), $drawn['order'] ) )
 				->at( Cards::at( 'picture.layers.' . ( $drawn['order'][0] ?? SlotKey::DECK ) ) ),
-			Cards::typed( 'wheelbase', 'picture.wheelbase', __( 'Wheelbase where a deck gives none', 'creative-skateboard-builder' ), is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' )
+			Cards::typed( 'wheelbase', 'picture.wheelbase', ControlLabels::picture( 'wheelbase' ), is_string( $document['wheelbase'] ?? null ) ? $document['wheelbase'] : '' )
 				->suffix( Labels::sign( Unit::Inch ) )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'From 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', 'creative-skateboard-builder' ) ),
 			Field::says(
 				'picture_said',
-				__( 'Picture', 'creative-skateboard-builder' ),
+				CardTitles::of( Codes::PICTURE ),
 				array() === $drawn['order']
 					? __( 'None yet', 'creative-skateboard-builder' )
-					/* translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks". */
-					: sprintf( __( 'From the bottom: %s', 'creative-skateboard-builder' ), Words::joined( array_map( static fn( string $slot ): string => $drawn['labels'][ $slot ], $drawn['order'] ) ) )
+					: sprintf(
+						/* translators: %s: the slots the picture draws, bottom first, such as "Grip tape, Deck and Trucks". */
+						__( 'From the bottom: %s', 'creative-skateboard-builder' ),
+						ListWords::joined( array_map( static fn( string $slot ): string => $drawn['labels'][ $slot ], $drawn['order'] ) )
+					)
 			),
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'picture_card', __( 'Picture', 'creative-skateboard-builder' ), array( 'layers', 'wheelbase' ) )->closed( 'picture_said' ),
+			'card'   => Card::of( 'picture_card', CardTitles::of( Codes::PICTURE ), array( 'layers', 'wheelbase' ) )->closed( 'picture_said' ),
 		);
 	}
 

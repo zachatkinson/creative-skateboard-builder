@@ -14,8 +14,8 @@ use CreativeBranding\SkateboardBuilder\Admin\PartlySaved;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Service\KitDraft;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -67,25 +67,21 @@ final class Save {
 		$whole = '1' === ( $sent[ BuildTab::END ] ?? '' );
 		unset( $sent[ BuildTab::END ] );
 
-		$stored = StoredKit::named( $product );
+		$stored = HeldDocuments::of( $product );
 		$draft  = $this->editor->draft( $sent, $stored, wc_get_price_decimal_separator(), $this->place?->pages( $product->get_id() ) );
 		if ( ! $whole ) {
 			self::cut( $product, $draft );
 			return;
 		}
-		$keys = Options::kitDocumentNames();
 		foreach ( $draft->documents as $name => $document ) {
-			StoredKit::write( $product, $keys[ $name ], $document );
+			HeldDocuments::put( $product, $name, $document );
 		}
 
 		// The kit as the owner now sees it: what was saved, what was refused as typed, and what was left alone.
 		$shown    = array_replace( $stored, $draft->documents, $draft->refused );
 		$problems = self::refusals( $draft, $shown );
-		if ( Guides::typedOver( $sent ) ) {
-			Refusals::notice(
-				Cards::IDS . '-' . Cards::GUIDE . '-plugins',
-				__( 'Width guide: the rows you typed were not saved, since "Use the builder\'s rows" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' )
-			);
+		if ( WidthGuideCard::typedOver( $sent ) ) {
+			RefusalPlaces::notice( Cards::IDS . '-' . Cards::GUIDE . '-plugins', SaveNotices::typedOver() );
 		}
 		self::unoffered( $draft, $shown );
 		self::unsized( $draft, $shown );
@@ -129,12 +125,12 @@ final class Save {
 		foreach ( array_keys( $typed ) as $name ) {
 			$problems[] = array(
 				'document' => $name,
-				'field'    => Refusals::section( $name ),
+				'field'    => RefusalPlaces::section( $name ),
 				'error'    => Cards::IDS . '-error-cut-' . $name,
 				'text'     => $text,
 			);
 		}
-		Refusals::notice( BuildTab::PANEL, $text );
+		RefusalPlaces::notice( BuildTab::PANEL, $text );
 		PartlySaved::mark();
 		set_transient(
 			self::transient( $product->get_id() ),
@@ -155,14 +151,14 @@ final class Save {
 	 */
 	private static function refusals( KitDraft $draft, array $shown ): array {
 		foreach ( array_keys( $draft->refused ) as $name ) {
-			if ( KitEditor::SETTINGS === $name && isset( $draft->documents[ $name ] ) ) {
+			if ( Codes::SETTINGS === $name && isset( $draft->documents[ $name ] ) ) {
 				// The rest of the settings was saved: each field refused is named alone, and leads to itself (D-385).
-				foreach ( Refusals::refusedFields( $draft->problems ) as $field => $path ) {
-					Refusals::notice( Cards::id( KitEditor::SETTINGS, $path ), Refusals::refusedField( $field ) );
+				foreach ( RefusalPlaces::refusedFields( $draft->problems ) as $field => $path ) {
+					RefusalPlaces::notice( Cards::id( Codes::SETTINGS, $path ), Refusals::refusedField( $field ) );
 				}
 				continue;
 			}
-			Refusals::notice( Refusals::first( $name, $draft->problems ), Refusals::refused( $name ) );
+			RefusalPlaces::notice( RefusalPlaces::first( $name, $draft->problems ), Refusals::refused( $name ) );
 		}
 		$problems = array();
 		foreach ( $draft->problems as $at => $problem ) {
@@ -175,7 +171,7 @@ final class Save {
 				'text'     => $text,
 				'said'     => Refusals::said( $problem, $shown ),
 			);
-			Refusals::notice( $field, $text );
+			RefusalPlaces::notice( $field, $text );
 		}
 		if ( array() !== $draft->refused || array() !== $draft->problems ) {
 			PartlySaved::mark();
@@ -192,15 +188,9 @@ final class Save {
 	private static function unoffered( KitDraft $draft, array $shown ): void {
 		foreach ( $draft->unoffered as $kept ) {
 			$part = (int) ( $kept['values']['part'] ?? 0 );
-			Refusals::notice(
-				Cards::id( KitEditor::PRESETS, $kept['path'] ),
-				sprintf(
-					/* translators: 1: a preset's name. 2: a product's name. 3: a slot's label, such as Trucks. */
-					__( '%1$s holds %2$s, which the %3$s slot doesn\'t offer now. The preset is kept as it is, and its tile says so until the part is offered again.', 'creative-skateboard-builder' ),
-					$kept['values']['preset'] ?? '',
-					Cards::products( array( $part ) )[ $part ] ?? '',
-					Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' )
-				)
+			RefusalPlaces::notice(
+				Cards::id( Codes::PRESETS, $kept['path'] ),
+				SaveNotices::unoffered( $kept['values']['preset'] ?? '', Cards::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
 			);
 		}
 	}
@@ -213,20 +203,10 @@ final class Save {
 	 */
 	private static function unsized( KitDraft $draft, array $shown ): void {
 		foreach ( $draft->notes as $note ) {
-			$row = array_search( $note['slot'], array_column( Cards::rows( $shown[ KitEditor::SLOTS ] ?? null, 'slots' ), 'key' ), true );
-			Refusals::notice(
+			$row = array_search( $note['slot'], array_column( Cards::rows( $shown[ Codes::SLOTS ] ?? null, 'slots' ), 'key' ), true );
+			RefusalPlaces::notice(
 				Cards::IDS . '-slots' . ( false === $row ? '' : '-' . $row . '-units' ),
-				sprintf(
-					/* translators: 1: a number of parts. 2: a slot's label, such as Wheels. */
-					_n(
-						'%1$d part the %2$s slot takes has no set size, so the builder cannot tell how many a build needs and does not offer it. Fill in Number in a set on its Part specs.',
-						'%1$d parts the %2$s slot takes have no set size, so the builder cannot tell how many a build needs and does not offer them. Fill in Number in a set on their Part specs.',
-						$note['count'],
-						'creative-skateboard-builder'
-					),
-					$note['count'],
-					Cards::slotLabel( $shown, $note['slot'] )
-				)
+				SaveNotices::unsized( $note['count'], Cards::slotLabel( $shown, $note['slot'] ) )
 			);
 		}
 	}

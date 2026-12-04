@@ -164,7 +164,8 @@ final class OrderAgainTest extends CartTestCase {
 
 		self::assertSame( array( 'loose' => 1 ), self::lines(), 'the deck bought beside the build, and none of the build' );
 		$errors = self::errors();
-		self::assertContains( 'A build from that order cannot be bought as it was, so none of it was added. Build it again to order it.', $errors );
+		// The 1.6.0 audit's S11-19 (D-1222): the notice names the kit and the part that stops it.
+		self::assertCount( 1, preg_grep( '/\\AComplete from that order cannot be bought as it was, so none of it was added\\. Build it again to order it\\. \\S.*\\bGrip\\b/', $errors ), implode( "\n", $errors ) );
 		self::assertSame( array(), preg_grep( '/Choose the parts/', $errors ), 'and the kit is left out without the notice of a kit added bare' );
 	}
 
@@ -177,6 +178,6 @@ final class OrderAgainTest extends CartTestCase {
 		$this->again( $order );
 
 		self::assertSame( array( 'loose' => 1 ), self::lines() );
-		self::assertContains( 'A build from that order cannot be bought as it was, so none of it was added. Build it again to order it.', self::errors() );
+		self::assertContains( 'Complete from that order cannot be bought as it was, so none of it was added. Build it again to order it. Wheels: Wheels is sold out. Choose another part.', self::errors(), implode( "\n", self::errors() ) );
 	}
 }

@@ -107,6 +107,10 @@ interface Kits {
 	 * Forget what is kept of these products and variations, or of every one when none is named.
 	 *
 	 * @since 0.4.0
+	 * @since 1.7.0 This release asks `Port\KitCache`, which the same adapter answers (S2-19, D-1823).
+	 * @api 1.6.0's `IndexJobs` calls it through this port (`tests/Fixtures/previous-release/reaches.json`), and a
+	 *      request that began on 1.6.0 still runs it on this release's adapter (D-208, D-1610). It goes once the
+	 *      previous release is 1.7.0.
 	 *
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
@@ -118,19 +122,14 @@ interface Kits {
 	 * (issue #28). A product no kit's slot could offer is passed over.
 	 *
 	 * @since 0.6.0
+	 * @since 1.7.0 This release asks `Port\KitCache`, which the same adapter answers (S2-19, D-1823).
+	 * @api 1.6.0's `IndexJobs` calls it through this port (`tests/Fixtures/previous-release/reaches.json`), and a
+	 *      request that began on 1.6.0 still runs it on this release's adapter (D-208, D-1610). It goes once the
+	 *      previous release is 1.7.0.
 	 *
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
 	public function warm( int ...$ids ): void;
-
-	/**
-	 * A term of this taxonomy was edited or deleted: forget what is kept that it is written into.
-	 *
-	 * @since 0.4.0
-	 *
-	 * @param string $taxonomy The taxonomy.
-	 */
-	public function termMoved( string $taxonomy ): void;
 
 	/**
 	 * The keys of the slots, in these kits, whose sources take a product or variation, whether or not a shopper
@@ -157,6 +156,10 @@ interface Kits {
 	 * How many decimals the shop's prices have: the minor units every part's price is in.
 	 *
 	 * @since 0.4.0
+	 * @since 1.7.0 This release asks `Service\ShopDecimals::of()`, as a currency fact is the money's (C-64, D-1581).
+	 * @api 1.6.0's `BuildCart`, `BuildState`, `GuidedBuilds`, `StateAnswer`, `CompareView` and `MyBuildsView` call it
+	 *      (`tests/Fixtures/previous-release/members.json`), and a request that began on 1.6.0 still runs them on
+	 *      this release's adapter (D-208, D-1352). It goes once the previous release is 1.7.0.
 	 */
 	public function decimals(): int;
 

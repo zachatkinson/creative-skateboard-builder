@@ -12,12 +12,15 @@ declare( strict_types=1 );
 
 // phpcs:ignoreFile -- a test fixture outside the plugin.
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\Assets;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
+use CreativeBranding\SkateboardBuilder\Admin\Form\RowEdits;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
 
 const CBUILD_E2E_KIT = 'cbuild_e2e_admin_kit';
 
@@ -39,7 +42,7 @@ add_action(
 			'admin_enqueue_scripts',
 			static function ( string $page ) use ( $hook ): void {
 				if ( $page === $hook && defined( 'CBUILD_PATH' ) ) {
-					Assets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL );
+					KitAssets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL );
 				}
 			}
 		);
@@ -111,20 +114,25 @@ function cbuild_e2e_kit_page(): void {
 			Field::of( 'assembly', 'cbuild[assembly]', 'Offer assembly', 'boolean' )->value( $values['assembly'] ),
 			Field::of( 'unit', 'cbuild[unit]', 'Unit', 'text' )->control( 'select' )->choices( array( 'mm' => 'Millimetres', 'in' => 'Inches' ) )->value( $values['unit'] ),
 			Field::of( 'note', 'cbuild[note]', 'Note for inches', 'text' )->visibleWhen( 'unit', array( 'in' ) )->value( $values['note'] ),
-			Field::rows(
-				'guide',
+			RowsField::of(
+				Rows::of(
+					'guide',
+					array(
+						Field::of( 'size', '[size]', 'Shoe size', 'text' )->rules( true, null, null, 8 ),
+						Field::of( 'from', '[from]', 'From', 'number' ),
+						Field::of( 'to', '[to]', 'To', 'number' ),
+					),
+					3
+				)
+					->editedBy(
+						RowEdits::of()
+							->words( 'Add a row', 'Edit the row', 'No rows yet. Add the first shoe size.', 'The guide holds 3 rows at most.' )
+							->ordered( 'Shoe size %1$s is now row %2$d of %3$d.' )
+					)
+					->listed( $values['guide'] ),
 				'cbuild[guide]',
-				'Width guide',
-				array(
-					Field::of( 'size', '[size]', 'Shoe size', 'text' )->rules( true, null, null, 8 ),
-					Field::of( 'from', '[from]', 'From', 'number' ),
-					Field::of( 'to', '[to]', 'To', 'number' ),
-				),
-				3
-			)->help( 'Which board widths suit each shoe size.' )
-				->words( 'Add a row', 'Edit the row', 'No rows yet. Add the first shoe size.', 'The guide holds 3 rows at most.' )
-				->ordered( 'Shoe size %1$s is now row %2$d of %3$d.' )
-				->listed( $values['guide'] ),
+				'Width guide'
+			)->help( 'Which board widths suit each shoe size.' ),
 		),
 		array( Card::of( 'builds', 'Builds', array( 'lead_days', 'assembly', 'unit', 'note' ) ), Card::of( 'sizes', 'Sizes', array( 'guide' ) ) )
 	)->failed( $errors );

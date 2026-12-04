@@ -37,10 +37,18 @@ final readonly class BuildTerms {
 	 */
 	public const string DISCOUNT     = 'build_discount';
 	public const string COUPONS      = 'fixed_coupons';
-	public const string RATE         = 'rate_limit';
-	public const string PROXY        = 'trusted_proxy_header';
 	public const string KIT_DEFAULTS = 'kit_defaults';
 	public const string ORDER        = 'recommended_order';
+
+	/**
+	 * The route's settings' keys.
+	 *
+	 * @since 0.4.0
+	 * @api 1.6.0's classes read them (members.json). From 1.7.0 the route reads `Service\RouteTerms::RATE` and
+	 *      `::PROXY` (S1-17, D-1633), and 1.8.0 removes these.
+	 */
+	public const string RATE  = 'rate_limit';
+	public const string PROXY = 'trusted_proxy_header';
 
 	/**
 	 * Where a fixed-product coupon lands: on the kit's line alone, or on every part as well.
@@ -56,14 +64,17 @@ final readonly class BuildTerms {
 	 * the default.
 	 *
 	 * @since 1.5.0
+	 * @api 1.6.0's classes read it (members.json); this release reads `RecommendedOrder` (S1-12, D-1632).
 	 */
-	public const array ORDERS = array( 'best_selling', 'menu_order' );
+	public const array ORDERS = array( RecommendedOrder::BestSelling->value, RecommendedOrder::MenuOrder->value );
 
 	/**
 	 * How many times a minute one address may ask the state route: the default, and the least and the most a shop
 	 * may set.
 	 *
 	 * @since 0.4.0
+	 * @api 1.6.0's classes read them (members.json). From 1.7.0 the route reads `Service\RouteTerms`' (S1-17,
+	 *      D-1633), and 1.8.0 removes these.
 	 */
 	public const int RATE_DEFAULT = 120;
 	public const int RATE_MIN     = 10;
@@ -103,7 +114,7 @@ final readonly class BuildTerms {
 			self::rateFrom( $stored[ self::RATE ] ?? null ) ?? self::RATE_DEFAULT,
 			self::headerFrom( $stored[ self::PROXY ] ?? null ) ?? '',
 			self::assemblyFrom( $defaults['assembly'] ?? null ) ?? self::noAssembly(),
-			self::orderFrom( $stored[ self::ORDER ] ?? null ) ?? self::ORDERS[0]
+			self::orderFrom( $stored[ self::ORDER ] ?? null ) ?? RecommendedOrder::BestSelling->value
 		);
 	}
 
@@ -133,7 +144,7 @@ final readonly class BuildTerms {
 	 * @param mixed $value The setting.
 	 */
 	public static function orderFrom( mixed $value ): ?string {
-		return is_string( $value ) && in_array( $value, self::ORDERS, true ) ? $value : null;
+		return is_string( $value ) ? RecommendedOrder::tryFrom( $value )?->value : null;
 	}
 
 	/**
@@ -165,6 +176,8 @@ final readonly class BuildTerms {
 	 * The rate limit, or null when it is not a whole number the shop may set.
 	 *
 	 * @since 0.4.0
+	 * @api 1.6.0's classes call it (members.json). From 1.7.0 the route asks `Service\RouteTerms::rateFrom()`
+	 *      (S1-17, D-1633), and 1.8.0 removes this.
 	 *
 	 * @param mixed $value The setting.
 	 */
@@ -176,6 +189,8 @@ final readonly class BuildTerms {
 	 * The proxy's header, '' for none, or null when it is not a header's name.
 	 *
 	 * @since 0.4.0
+	 * @api 1.6.0's classes call it (members.json). From 1.7.0 the route asks `Service\RouteTerms::headerFrom()`
+	 *      (S1-17, D-1633), and 1.8.0 removes this.
 	 *
 	 * @param mixed $value The setting.
 	 */

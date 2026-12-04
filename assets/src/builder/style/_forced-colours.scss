@@ -1,0 +1,51 @@
+/**
+ * The builder in forced colours.
+ *
+ * @see ../style.scss
+ */
+
+@use "tokens" as *;
+
+/*
+ * Forced colours: the system's palette replaces every colour, so what a colour said is said by a border instead.
+ * The chosen card and a pressed filter keep a thicker border in the system's highlight.
+ */
+@media (forced-colors: active) {
+	/* Chosen: a border, not a colour. */
+	:where(#{$chosen}, .cbuild-filters__option[aria-pressed="true"]) {
+		border: 3px solid Highlight;
+	}
+
+	/* A chip's own border is set as a theme's button's is, so its pressed one must outweigh it. */
+	.cbuild .cbuild-chip[aria-pressed="true"],
+	.cbuild .cbuild-chips__control:checked + .cbuild-chip {
+		border: 3px solid Highlight;
+	}
+
+	:where(.cbuild-button--primary, .cbuild-step__next) {
+		border: 2px solid ButtonText;
+	}
+
+	/* A part picked is outlined in the system's highlight (D-413). */
+	:where(.cbuild-board__layer)::after {
+		border-color: Highlight;
+	}
+
+	/* The board's top is a picture, as its images are: its maple is not the system's ground. */
+	:where(.cbuild-board--top .cbuild-board__layer) {
+		forced-color-adjust: none;
+	}
+
+	/* Over a plain button's reset, which sets its border at two classes' weight (#96). */
+	.cbuild.cbuild .cbuild-picture__turn .cbuild-button[aria-pressed="true"] {
+		border: 3px solid Highlight;
+	}
+
+	/* The side shown keeps its tick where the system takes its fill (D-369). */
+	.cbuild.cbuild
+		.cbuild-picture__sides
+		.cbuild-button[aria-pressed="true"]::before {
+		background: ButtonText;
+		forced-color-adjust: none;
+	}
+}

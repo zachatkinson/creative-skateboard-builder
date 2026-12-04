@@ -455,7 +455,7 @@ const helpMeChoose = ( on: boolean | null ): void => {
 			on
 		) } ) { unset( $d['guide'] ); } else { $d['guide'] = ${ JSON.stringify(
 			on
-		) }; } $k->setDocument( '_cbuild_settings', $d ); $k->save();\n`
+		) }; } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();\n`
 	);
 	wp(
 		`eval-file wp-content/plugins/creative-skateboard-builder/tmp/${ name }`

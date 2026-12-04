@@ -590,11 +590,15 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$indexer = $this->service( \CreativeBranding\SkateboardBuilder\Service\SpecIndexer::class );
 		$indexer->index( $deck->get_id() );
 		$indexer->index( $wheel->get_id() );
-		$index = $this->service( \CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository::class );
-		$rows  = static fn( int $part ): array => array_combine(
-			array_map( static fn( $row ): string => $row->key->value, $index->rowsOf( $part ) ),
-			array_map( static fn( $row ): array => array( $row->text, $row->origin->value ), $index->rowsOf( $part ) )
-		);
+		$index = $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecIndex::class );
+		// What the index was written from, with where each value came from: the index keeps no source (D-1344).
+		$rows = static function ( int $part ) use ( $indexer ): array {
+			$kept = $indexer->resolve( $part )[ $part ]->resolution->rows();
+			return array_combine(
+				array_map( static fn( $row ): string => $row->key->value, $kept ),
+				array_map( static fn( $row ): array => array( $row->text, $row->origin->value ), $kept )
+			);
+		};
 		$deckRows = $rows( $deck->get_id() );
 		self::assertSame( array( '7.2500', 'field' ), $deckRows['nose_length'] );
 		self::assertSame( array( '21', 'field' ), $deckRows['kick_angle'] );
@@ -617,7 +621,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'id="cbuild-file-problem"', $page );
 		self::assertStringContainsString( 'The file has no column for what parts are matched by.', $page );
 		self::assertStringContainsString( 'The file has no spec columns, so there is nothing to import.', $page );
-		self::assertMatchesRegularExpression( '#<input\s+type="file"\s+id="cbuild-file"\s+name="cbuild_file"\s+accept="\.csv,text/csv"\s+aria-invalid="true" aria-describedby="cbuild-file-problem"#', $page );
+		self::assertMatchesRegularExpression( '#<input\s+type="file"\s+id="cbuild-file"\s+name="cbuild_file"\s+accept="\.csv,text/csv"\s+aria-describedby="cbuild-file-problem"\s+aria-invalid="true"#', $page );
 		self::assertStringContainsString( '<label for="cbuild-file">', $page );
 		self::assertStringContainsString( '<label for="cbuild-key">', $page );
 		self::assertStringContainsString( 'enctype="multipart/form-data"', $page );
@@ -723,6 +727,17 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertSame( ImportState::DONE, $import->state()?->status );
 		self::assertSame( array( 'wheelbase' => '14.0000' ), self::stored( $first->get_id() ) );
 		self::assertSame( array( 'wheelbase' => '14.2500' ), self::stored( $second->get_id() ) );
+	}
+
+	// D-1189: a row is counted once however many of its cells cannot be read, as each is listed apart.
+	public function test_a_row_with_two_cells_that_cannot_be_read_is_one_row_left_out(): void {
+		$deck = self::part( 'DK-7750', array( 'deck_width' => '7.7500' ) );
+		$this->as( 'shop_manager' );
+		$this->read( "id,deck_width,wheelbase\n{$deck->get_id()},wide,long\n" );
+		$page = self::drawn( $this->screen() );
+		self::assertStringContainsString( '1 row cannot be read, and would be left out.', $page );
+		self::assertStringContainsString( '<td>&quot;wide&quot; is not a measurement.', $page, 'each cell listed' );
+		self::assertStringContainsString( '<td>&quot;long&quot; is not a measurement.', $page );
 	}
 
 	public function test_an_import_that_stopped_says_so(): void {

@@ -75,6 +75,8 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	public function tear_down(): void {
 		error_reporting( $this->errorLevel ); // phpcs:ignore
 		parent::tear_down();
+		// Logs hold no names, emails or addresses (docs/AUDIT.md; the 1.6.0 audit's S9-3 and S13-2).
+		self::assertSame( array(), LogCollector::personal(), 'A log line of the plugin\'s names a person.' );
 	}
 
 	/**
@@ -326,7 +328,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 			as_get_scheduled_actions(
 				array(
 					'hook'     => $hook,
-					'group'    => Options::QUEUE_GROUP,
+					'group'    => in_array( $hook, \CreativeBranding\SkateboardBuilder\Port\Upkeep::jobs(), true ) ? \CreativeBranding\SkateboardBuilder\Port\Upkeep::GROUP : Options::QUEUE_GROUP,
 					'status'   => \ActionScheduler_Store::STATUS_PENDING,
 					'per_page' => 50,
 				),

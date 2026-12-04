@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
@@ -53,15 +52,17 @@ final class LayerCheck {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string     $cell   What the cell holds, trimmed.
-	 * @param PartLayers $layers The Media Library's images by name.
+	 * @param string         $cell   What the cell holds, trimmed.
+	 * @param PartLayers     $layers The Media Library's images by name.
+	 * @param list<int>|null $found  The images with that name, when a sheet's names were looked up together
+	 *                               (`PartLayers::allNamed()`, the 1.6.0 audit's S2-4); null to look it up here.
 	 * @return array{0: int, 1: list<array{code: string, text: string}>} The attachment's ID, 0 when it names none, and why.
 	 */
-	public static function named( string $cell, PartLayers $layers ): array {
+	public static function named( string $cell, PartLayers $layers, ?array $found = null ): array {
 		if ( ctype_digit( $cell ) ) {
 			return array( (int) $cell, array() );
 		}
-		$found = $layers->named( $cell );
+		$found ??= $layers->named( $cell );
 		if ( 1 === count( $found ) ) {
 			return array( $found[0], array() );
 		}
@@ -119,11 +120,12 @@ final class LayerCheck {
 	 * whole sheet (1.1.0, F18, #103). A part in no drawn slot is held to the cut-out's rule.
 	 *
 	 * @since 1.1.0
+	 * @api The 1.6.0 container's callers (D-208); the import asks `LayerNeeds` for a sheet's parts together.
 	 *
 	 * @param int $part The product's or variation's ID.
 	 */
 	public function cutOut( int $part ): bool {
-		return self::cutOutIn( $this->kits->slotsOf( $part, ...array_column( $this->kits->all(), 'kit' ) ) );
+		return ( new LayerNeeds( $this->indexer, $this->kits ) )->of( $part )[ $part ]['cutOut'];
 	}
 
 	/**
@@ -143,20 +145,12 @@ final class LayerCheck {
 	 * The size the picture draws a part at, from the first slot it fills that the picture draws and the specs in use.
 	 *
 	 * @since 1.0.0
+	 * @api The 1.6.0 container's callers (D-208); the import asks `LayerNeeds` for a sheet's parts together.
 	 *
 	 * @param int $part The product's or variation's ID.
 	 * @return array{int, int}|null Null when it fills no such slot, or lacks the spec the size comes from.
 	 */
 	public function size( int $part ): ?array {
-		// Read on each check, not kept: one process runs many queued jobs, and a kit may change between them.
-		$slots = array_values( array_intersect( Layout::DRAWN, $this->kits->slotsOf( $part, ...array_column( $this->kits->all(), 'kit' ) ) ) );
-		if ( array() === $slots || $part <= 0 ) {
-			return null;
-		}
-		$texts = array();
-		foreach ( $this->indexer->resolve( $part )[ $part ]->resolution->rows() as $row ) {
-			$texts[ $row->key->value ] = $row->text;
-		}
-		return Layout::drawn( $slots[0], Specs::fromIndex( $texts ) );
+		return ( new LayerNeeds( $this->indexer, $this->kits ) )->of( $part )[ $part ]['size'];
 	}
 }

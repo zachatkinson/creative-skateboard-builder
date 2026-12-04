@@ -82,7 +82,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 		self::assertSame(
 			array(
 				array( 'specs', array( 'mapping', 'order' ), null ),
-				array( 'builds', array( 'discount', 'coupons', 'recommended' ), null ),
+				array( 'pricing', array( 'discount', 'coupons', 'recommended' ), null ),
 				array( 'kits', array( 'default_on', 'fee', 'lead_time', 'returns_notice' ), 'kits_said' ),
 				array( 'requests', array( 'rate', 'header' ), 'requests_said' ),
 			),
@@ -182,6 +182,47 @@ final class SettingsFormTest extends IntegrationTestCase {
 
 		self::assertFalse( get_option( Options::SETTINGS ), 'all or nothing: the mapping is not saved either' );
 		self::assertSame( 'Put each source in one place: first, second and third.', $page->form()->toArray()['errors']['order'] ?? null );
+	}
+
+	/**
+	 * The 1.6.0 cohesion review's §1.3 (D-1181): each card's title and terms are said once, and each refusal is routed
+	 * once. The page's sections and the kit's cards hold the same terms in the same order, and the page's fields and
+	 * the kit's say each refusal in the same words.
+	 */
+	public function test_the_page_and_the_kit_hold_the_same_terms_per_card_and_say_each_refusal_alike(): void {
+		$page  = $this->page();
+		$cards = array();
+		foreach ( $page->form()->toArray()['cards'] as $card ) {
+			$cards[ $card['id'] ] = $card['fields'];
+		}
+		foreach ( array( 'pricing', 'kits', 'requests' ) as $card ) {
+			ob_start();
+			$page->termsField( array( 'group' => $card ) );
+			preg_match_all( '/(?<![-\w])id="cbuild-terms-([a-z_]+)"/', (string) ob_get_clean(), $drawn );
+			self::assertSame( $cards[ $card ], $drawn[1], $card . ': the page draws the card\'s terms in its order' );
+		}
+
+		$_POST['cbuild_terms'] = wp_slash( array( 'discount' => '0', 'coupons' => 'kit', 'rate' => '5', 'fee' => 'lots' ) + array_fill_keys( array( 'recommended', 'header', 'default_on', 'lead_time', 'returns_notice' ), '' ) );
+		$page                  = $this->send(
+			array(
+				array( 'attribute' => 'pa_width', 'spec' => 'deck_width', 'unit' => '' ),
+				array( 'attribute' => 'pa_holes', 'spec' => 'hole_pattern', 'unit' => 'mm' ),
+			),
+			array( 'table', 'table', 'attribute' )
+		);
+		$errors = $page->form()->toArray()['errors'];
+		ob_start();
+		$page->mappingField();
+		$page->orderField();
+		foreach ( array( 'pricing', 'kits', 'requests' ) as $card ) {
+			$page->termsField( array( 'group' => $card ) );
+		}
+		$drawn = html_entity_decode( (string) ob_get_clean(), ENT_QUOTES );
+		self::assertSame( array( 'order', 'mapping', 'rate', 'fee' ), array_keys( $errors ) );
+		self::assertSame( "Line 2: This spec is not a length, so it has no unit. Set the unit to the spec's own.", $errors['mapping'] );
+		foreach ( array( $errors['order'], $errors['rate'], $errors['fee'], "This spec is not a length, so it has no unit. Set the unit to the spec's own." ) as $said ) {
+			self::assertSame( 1, substr_count( $drawn, $said ), $said . ': once on the page' );
+		}
 	}
 
 	public function test_a_refusal_is_named_on_its_field_by_line_and_its_card_opens(): void {

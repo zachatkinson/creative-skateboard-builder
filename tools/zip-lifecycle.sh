@@ -78,6 +78,10 @@ wp plugin install "wp-content/plugins/$slug/tmp/$copy.zip" --activate >/dev/null
 again="$(read_state)"
 [ "$again" = "$installed" ] || fail "the second install: $again (version|tables|options|actions|errors)"
 wp plugin deactivate "$copy" >/dev/null
+# A user who opened the block editor holds core's preferences, which the uninstall reads to take the plugin's saved
+# views out (D-580): on PHP 7.4 too (S13-1).
+prefs='$k = $GLOBALS["wpdb"]->get_blog_prefix() . "persisted_preferences";'
+wp eval "$prefs"' update_user_meta( 1, $k, array( "core/edit-post" => array( "welcomeGuide" => false ), "creative-skateboard-builder/check" => array( "view" => array() ) ) );' >/dev/null
 # The site's own WP-CLI container gives the files, the network and the database settings; only the PHP is older.
 here="$(pwd)"
 cli=""
@@ -88,11 +92,11 @@ source tools/ports.sh
 for site in $(docker ps -q --filter label=com.docker.compose.service=wordpress --filter "publish=$CBUILD_PORT"); do
 	if docker inspect "$site" --format '{{range .Mounts}}{{println .Source}}{{end}}' | grep -x "$here" >/dev/null; then
 		project="$(docker inspect "$site" --format '{{index .Config.Labels "com.docker.compose.project"}}')"
-		cli="$(docker ps -q --filter label=com.docker.compose.service=cli --filter "label=com.docker.compose.project=$project" | head -n 1)"
+		cli="$(docker ps -q --filter label=com.docker.compose.service=cli --filter "label=com.docker.compose.project=$project" | sed -n 1p)"
 	fi
 done
 [ -n "$cli" ] || fail "wp-env's cli container was not found"
-network="$(docker inspect "$cli" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' | head -n 1)"
+network="$(docker inspect "$cli" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' | sed -n 1p)"
 docker inspect "$cli" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^WORDPRESS_' > tmp/old-php.env
 old_wp() {
 	docker run --rm --volumes-from "$cli" --network "$network" --env-file tmp/old-php.env \
@@ -106,6 +110,9 @@ if ! old_wp plugin uninstall "$copy" > tmp/old-php-uninstall.log 2>&1; then
 fi
 tail -n 2 tmp/old-php-uninstall.log
 below="$(read_state)"
+kept="$(wp eval "$prefs"' echo implode( ",", array_keys( (array) get_user_meta( 1, $k, true ) ) );' | tail -n 1)"
+[ "$kept" = "core/edit-post" ] || fail "after the uninstall on PHP $ran_on, the preferences hold: $kept"
+wp eval "$prefs"' delete_user_meta( 1, $k );' >/dev/null
 [ "$below" = "none|0|0|0|$errors" ] || fail "after the uninstall on PHP $ran_on: $below (version|tables|options|actions|errors)"
 if npx wp-env run cli -- test -d "wp-content/plugins/$copy" >/dev/null 2>&1; then fail "the plugin's folder is still there"; fi
 echo "   nothing left on PHP $ran_on: $below"

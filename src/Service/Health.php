@@ -105,8 +105,9 @@ final class Health {
 	 * @return array{status: string, code: string, failed: int}
 	 */
 	public function jobs(): array {
-		$failed = $this->queue->failed( self::since( ReindexState::fromArray( $this->reindex->load() ) ) );
-		$import = ImportState::fromArray( $this->import->load() );
+		$work   = ( new FailedWork( $this->reindex, $this->queue, $this->import ) )->read();
+		$failed = $work['failed'];
+		$import = $work['import'];
 		$code   = self::JOBS_FINE;
 		if ( $failed > 0 ) {
 			$code = self::JOBS_FAILED;
@@ -123,64 +124,46 @@ final class Health {
 	}
 
 	/**
-	 * What the Catalogue check found, for Site Health. Background work that failed is left out: the index's and the
-	 * jobs' tests report it, and one failure is not shown three times. Parts with no layer image are counted apart, by
-	 * part: they stay in the builder with their photo drawn, so they are not things that keep a part out (D-211). A size
-	 * only the 3D view assumes is left out too, from 1.4.0 (D-485).
+	 * What the Catalogue check found, for Site Health: the things to fix, as `ThingsToFix::among()` has them, counted as the
+	 * Catalogue check counts them (D-1168), and parts with no layer image counted apart, by part (D-211).
 	 *
 	 * @since 0.3.0
+	 * @since 1.7.0 Background work that failed is counted, as on the Catalogue check.
 	 *
 	 * @param list<CheckFinding> $found The check's findings.
 	 * @return array{status: string, code: string, findings: int, parts: int, layers: int}
 	 */
 	public static function catalogue( array $found ): array {
-		$findings = 0;
-		$parts    = array();
-		$layers   = array();
-		foreach ( $found as $finding ) {
-			// Background work has its own test, variations that share a card are what the builder does (D-281), and a
-			// part kept out is what the shop chose (#116).
-			if ( in_array( $finding->code, array( CatalogueCheck::REINDEX_FAILED, CatalogueCheck::IMPORT_FAILED, CatalogueCheck::JOBS_FAILED, CatalogueCheck::LOOK_SHARED, CatalogueCheck::NOT_OFFERED ), true ) ) {
-				continue;
-			}
-			// A size only the 3D view assumes leaves the part offered and drawn, so it is said, not a fix (D-485).
-			if ( CatalogueCheck::ASSUMED === $finding->code && CatalogueCheck::SCENE_ASSUMED === ( $finding->values['note'] ?? '' ) ) {
-				continue;
-			}
-			if ( CatalogueCheck::LAYER_MISSING === $finding->code ) {
-				$layers[ $finding->part ] = $finding->part;
-				continue;
-			}
-			++$findings;
-			if ( $finding->part > 0 ) {
-				$parts[ $finding->part ] = $finding->part;
-			}
-		}
-		$code = self::CHECK_CLEAR;
+		$fixes    = ThingsToFix::among( $found );
+		$parts    = FindingParts::count( array_filter( $fixes, static fn( CheckFinding $finding ): bool => $finding->part > 0 ) );
+		$layers   = FindingParts::count( array_filter( $found, static fn( CheckFinding $finding ): bool => CatalogueCheck::LAYER_MISSING === $finding->code ) );
+		$findings = count( $fixes );
+		$code     = self::CHECK_CLEAR;
 		if ( $findings > 0 ) {
 			$code = self::CHECK_FOUND;
-		} elseif ( array() !== $layers ) {
+		} elseif ( $layers > 0 ) {
 			$code = self::CHECK_LAYERS;
 		}
 		return array(
 			'status'   => self::CHECK_CLEAR === $code ? self::GOOD : self::RECOMMENDED,
 			'code'     => $code,
 			'findings' => $findings,
-			'parts'    => count( $parts ),
-			'layers'   => count( $layers ),
+			'parts'    => $parts,
+			'layers'   => $layers,
 		);
 	}
 
 	/**
-	 * The moment failed jobs count from: when the last reindex finished, or the beginning when none has.
+	 * The moment failed jobs count from, as `FailedWork::since()` says.
 	 *
 	 * @since 0.3.0
+	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
 	 * @param ReindexState|null $reindex The reindex's state.
 	 * @return int A UTC timestamp, 0 for the beginning.
 	 */
 	public static function since( ?ReindexState $reindex ): int {
-		return ReindexState::DONE === $reindex?->phase ? ( $reindex->finishedAt ?? 0 ) : 0;
+		return FailedWork::since( $reindex );
 	}
 
 	/**

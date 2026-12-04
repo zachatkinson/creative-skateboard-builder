@@ -1,7 +1,18 @@
 const wordpress = require( '@wordpress/scripts/config/eslint.config.cjs' );
+const sonarjs = require( 'eslint-plugin-sonarjs' );
 
 module.exports = [
 	...wordpress,
+	{
+		// Cognitive complexity, at most 15 per function, SonarSource's default (docs/STANDARDS.md; approved by Zach
+		// 3 Dec 2026, D-1475). Only this rule of eslint-plugin-sonarjs runs, and only on the plugin's own scripts, not
+		// on the tests. D-1476's interim ceiling came down to 15 at X-2, once the lanes had landed (D-1585).
+		files: [ 'assets/src/**/*.{js,ts}' ],
+		plugins: { sonarjs },
+		rules: {
+			'sonarjs/cognitive-complexity': [ 'error', 15 ],
+		},
+	},
 	{
 		// WordPress provides the @wordpress/* packages at runtime: the build marks them external
 		// (@wordpress/dependency-extraction-webpack-plugin), so they are not installed for the browser bundle.
@@ -34,6 +45,27 @@ module.exports = [
 							group: [ '../*', '!./*' ],
 							message:
 								'The admin kit imports only its own modules and WordPress packages (docs/ADMIN-KIT.md).',
+						},
+					],
+				},
+			],
+		},
+	},
+	{
+		// The admin's screens draw DataViews and DataForm through the kit alone, from the server's description, so a
+		// list is described once and drawn as every other (the 1.6.0 audit's S6-1, D-1826). Allowed: the Spec tables'
+		// Add chart modal, which draws the kit's own description of the maker's name in DataForm (D-1021).
+		files: [ 'assets/src/admin/*.ts' ],
+		ignores: [ 'assets/src/admin/spec-tables-add.ts' ],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: '@wordpress/dataviews',
+							message:
+								'A screen draws DataViews through the admin kit (assets/src/admin/form/, D-1826).',
 						},
 					],
 				},

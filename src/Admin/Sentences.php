@@ -9,23 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureError;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
-use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
-use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
-use CreativeBranding\SkateboardBuilder\Service\KitEditor;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
@@ -46,92 +43,13 @@ final class Sentences {
 	 * A finding of the Catalogue check as a sentence.
 	 *
 	 * @since 0.3.0
+	 * @api The previous release's container (PreviousContainerTest, D-208); `Check\FindingSentence::of()` is its home.
 	 *
 	 * @param CheckFinding $finding   The finding.
 	 * @param string       $slotLabel The label of the slot it names, where known (1.5.0); its key is said otherwise.
 	 */
 	public static function finding( CheckFinding $finding, string $slotLabel = '' ): string {
-		// A slot is named by its label where the caller knows it, as the kit's Slots card shows it, and by its key
-		// where not (the M15 walkthrough's #6).
-		$slot   = '' === $slotLabel ? $finding->slot : $slotLabel;
-		$key    = SpecKey::tryFrom( $finding->spec );
-		$spec   = null === $key ? $finding->spec : Labels::spec( $key );
-		$values = $finding->values;
-		$value  = static fn( string $name ): string => null === $key || '' === ( $values[ $name ] ?? '' ) ? ( $values[ $name ] ?? '' ) : Labels::value( $key, $values[ $name ] );
-		$source = static fn( string $name ): string => Labels::source( Origin::tryFrom( $values[ $name ] ?? '' ) ?? Origin::Field );
-		switch ( $finding->code ) {
-			case CatalogueCheck::DISAGREE:
-				/* translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value. */
-				return sprintf( __( '%1$s: two sources disagree. %2$s says %3$s, which is used. %4$s says %5$s.', 'creative-skateboard-builder' ), $spec, $source( 'kept_from' ), $value( 'kept' ), $source( 'other_from' ), $value( 'other' ) );
-			case CatalogueCheck::UNREAD:
-				if ( StoredSpecs::TABLE_MISSING === ( $values['reason'] ?? '' ) ) {
-					return __( 'It names a maker\'s chart that is no longer there. Choose another on its Part specs.', 'creative-skateboard-builder' );
-				}
-				if ( StoredSpecs::SIZE_MISSING === ( $values['reason'] ?? '' ) ) {
-					/* translators: %s: a size in a maker's chart. */
-					return sprintf( __( 'It names the size "%s", which its maker\'s chart does not have.', 'creative-skateboard-builder' ), $values['text'] ?? '' );
-				}
-				/* translators: 1: a spec's name. 2: a source. 3: what the source holds. */
-				return sprintf( __( '%1$s: %2$s holds "%3$s", which cannot be read as a value.', 'creative-skateboard-builder' ), $spec, $source( 'from' ), $values['text'] ?? '' );
-			case CatalogueCheck::REINDEX_FAILED:
-				return __( 'Reading every part again stopped after five failures. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' );
-			case CatalogueCheck::IMPORT_FAILED:
-				return __( 'The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' );
-			case CatalogueCheck::JOBS_FAILED:
-				/* translators: %s: a number of jobs. */
-				return sprintf( _n( '%s background job of the builder has failed.', '%s background jobs of the builder have failed.', (int) ( $values['count'] ?? '0' ), 'creative-skateboard-builder' ), number_format_i18n( (int) ( $values['count'] ?? '0' ) ) );
-			case CatalogueCheck::KIT_UNREAD:
-				return __( 'The builder cannot read this kit\'s settings, so no shopper can open it. Open its Build tab, put right what it names, and save.', 'creative-skateboard-builder' );
-			case CatalogueCheck::SLOT_EMPTY:
-				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( 'The slot "%s" has no parts.', 'creative-skateboard-builder' ), $slot );
-			case CatalogueCheck::SLOT_NO_STOCK:
-				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( 'The slot "%s" has nothing in stock.', 'creative-skateboard-builder' ), $slot );
-			case CatalogueCheck::SPEC_MISSING:
-				/* translators: 1: a spec's name. 2: a slot's label. */
-				return sprintf( __( '%1$s is missing, so the part is not offered in the slot "%2$s".', 'creative-skateboard-builder' ), $spec, $slot );
-			case CatalogueCheck::ASSUMED:
-				// One part's sizes together, the screen's one row for it (F52, D-633): two or more said as a list in the
-				// plugin's own words (D-460), one as before.
-				$names = array();
-				foreach ( explode( ',', $values['specs'] ?? '' ) as $name ) {
-					if ( '' !== $name ) {
-						$key     = SpecKey::tryFrom( $name );
-						$names[] = null === $key ? $name : Labels::spec( $key );
-					}
-				}
-				if ( CatalogueCheck::SCENE_ASSUMED === ( $values['note'] ?? '' ) && count( $names ) > 1 ) {
-					/* translators: %s: two or more specs' names, such as Nose length, Tail length and Concave depth. */
-					return sprintf( __( '%s are not filled in, so the 3D view draws the usual ones. The part is still offered.', 'creative-skateboard-builder' ), Words::joined( $names ) );
-				}
-				if ( CatalogueCheck::SCENE_ASSUMED === ( $values['note'] ?? '' ) ) {
-					/* translators: %s: a spec's name, such as Nose length. */
-					return sprintf( __( '%s is not filled in, so the 3D view draws the usual one. The part is still offered.', 'creative-skateboard-builder' ), $spec );
-				}
-				/* translators: %s: a spec's name. */
-				return sprintf( __( '%s is not filled in, so the builder assumes the usual one.', 'creative-skateboard-builder' ), $spec );
-			case CatalogueCheck::LAYER_MISSING:
-				/* translators: %s: a slot's label, such as Trucks. */
-				return sprintf( __( 'It has no layer image, so the picture shows its labelled photo in the slot "%s". Add one on its Part specs, under Picture.', 'creative-skateboard-builder' ), $slot );
-			case CatalogueCheck::LOOK_SHARED:
-				/* translators: 1: a list of variations' IDs, such as 11, 12. 2: a slot's label, such as Deck. */
-				return sprintf( __( 'Its variations %1$s share a photo, so the builder shows them as one card in the slot "%2$s" and asks for the rest after the pick.', 'creative-skateboard-builder' ), self::ids( $finding->values['parts'] ?? '' ), $slot );
-			case CatalogueCheck::NOT_OFFERED:
-				return PartsKeptOut::PRODUCT === ( $values['from'] ?? '' )
-					? __( 'Not offered in the builder is ticked on its product\'s Part specs, so no kit offers it or the product\'s other variations.', 'creative-skateboard-builder' )
-					: __( 'Not offered in the builder is ticked on its Part specs, so no kit offers it.', 'creative-skateboard-builder' );
-			case CatalogueCheck::PRESET:
-				$problems = array(
-					/* translators: 1: a preset's name. 2: a slot's label. */
-					'part_not_in_slot' => __( 'The preset "%1$s" names it for the slot "%2$s", and it is not one of that slot\'s parts now.', 'creative-skateboard-builder' ),
-					/* translators: 1: a preset's name. 2: a slot's label. */
-					'part_sold_out'    => __( 'The preset "%1$s" names it for the slot "%2$s", and it is sold out.', 'creative-skateboard-builder' ),
-				);
-				/* translators: 1: a preset's name. 2: a slot's label. */
-				return sprintf( $problems[ $values['problem'] ?? '' ] ?? __( 'The preset "%1$s" names it for the slot "%2$s", and it no longer fits the preset\'s other parts.', 'creative-skateboard-builder' ), $values['preset'] ?? '', $slot );
-		}
-		return $finding->code;
+		return FindingSentence::of( $finding, $slotLabel );
 	}
 
 	/**
@@ -194,18 +112,12 @@ final class Sentences {
 			SpecImport::TABLE_TWICE => sprintf( __( 'More than one chart is named "%s". Rename one under Spec tables.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: a size in a chart. */
 			SpecWriter::SIZE_MISSING => sprintf( __( 'The chart has no size "%s".', 'creative-skateboard-builder' ), $text ),
-			SpecWriter::SIZE_LONG => __( 'The size is too long. Use 40 characters or fewer.', 'creative-skateboard-builder' ),
+			/* translators: %s: the most characters a size holds, 40. */
+			SpecWriter::SIZE_LONG => sprintf( _n( 'The size is too long. Use %s character or fewer.', 'The size is too long. Use %s characters or fewer.', TableRow::MAX_SIZE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SIZE ) ),
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
 			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
 			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
-			/* translators: %s: what a cell held. */
-			MeasureError::Malformed->value => sprintf( __( '"%s" is not a measurement. Use a number, or a fraction such as 8 1/4.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what a cell held. */
-			MeasureError::ZeroDenominator->value => sprintf( __( 'The fraction in "%s" divides by zero.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what a cell held. */
-			MeasureError::Negative->value => sprintf( __( '"%s" is below zero.', 'creative-skateboard-builder' ), $text ),
-			/* translators: %s: what a cell held. */
-			default => self::layer( $code, $text ) ?? sprintf( __( '"%s" is not a value this column takes.', 'creative-skateboard-builder' ), $text ),
+			default => self::layer( $code, $text ) ?? SpecProblem::sentence( $code, $text ),
 		};
 	}
 
@@ -227,7 +139,7 @@ final class Sentences {
 			/* translators: %s: a file's name. */
 			LayerCheck::NOT_FOUND => sprintf( __( 'Layer image was not saved: no image in the Media Library has the file name "%s".', 'creative-skateboard-builder' ), $parts[0] ),
 			/* translators: 1: a file's name. 2: the attachment IDs of the images with that name, such as 12, 40. */
-			LayerCheck::AMBIGUOUS => sprintf( __( 'Layer image was not saved: more than one image in the Media Library has the file name "%1$s" (IDs %2$s). Use the ID of the one you mean.', 'creative-skateboard-builder' ), $parts[0], self::ids( $parts[1] ?? '' ) ),
+			LayerCheck::AMBIGUOUS => sprintf( __( 'Layer image was not saved: more than one image in the Media Library has the file name "%1$s" (IDs %2$s). Use the ID of the one you mean.', 'creative-skateboard-builder' ), $parts[0], IdList::of( $parts[1] ?? '' ) ),
 			/* translators: %s: a file's media type, such as image/jpeg. */
 			LayerError::WrongType->value => sprintf( __( 'Layer image was not saved: it is %s, and a layer must be a PNG, WebP or AVIF with a transparent background.', 'creative-skateboard-builder' ), $parts[0] ),
 			/* translators: %s: a file's media type, such as image/avif. */
@@ -243,22 +155,30 @@ final class Sentences {
 	 * What was wrong with a kit's setting, as a sentence that starts with the field's name.
 	 *
 	 * @since 0.4.0
+	 * @since 1.7.0 A rule is named as the Rules card names it, from its key, never by its number (the 1.6.0 audit's S11-3, D-1166).
 	 *
-	 * @param string                $code   The problem's code: a `DocumentError`, or one of `KitEditor`'s.
+	 * @param string                $code   The problem's code: a `DocumentError`, or one of `KitEditor\Codes`'s.
 	 * @param string                $field  The field's name, such as "The Trucks slot, Units per build".
-	 * @param array<string, string> $values What the words need: `preset`, `slot`, `part`, `rule` and `message`, where the code has them.
+	 * @param array<string, string> $values What the words need: `preset`, `slot`, `part`, `rule` (a rule's key, r1 to r6) and `message`, where the code has them.
 	 */
 	public static function kit( string $code, string $field, array $values = array() ): string {
 		$preset = $values['preset'] ?? '';
 		$slot   = $values['slot'] ?? '';
 		$part   = $values['part'] ?? '';
+		$rule   = '' === ( $values['rule'] ?? '' ) ? '' : Rules::name( $values['rule'] );
 		return match ( $code ) {
 			/* translators: %s: a field's name. */
 			DocumentError::Missing->value => sprintf( __( '%s: fill this in.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name. */
 			DocumentError::BadMeasure->value => sprintf( __( '%s: type a number, such as 0.25.', 'creative-skateboard-builder' ), $field ),
-			/* translators: 1: a field's name. 2: the most units a slot takes. 3: the most slots a kit takes. 4: the most presets a kit takes. */
-			DocumentError::OutOfRange->value => sprintf( __( '%1$s: this is more than the kit takes, or less. A slot takes 1 to %2$d units, a kit %3$d slots and %4$d presets, and text no more than its field allows.', 'creative-skateboard-builder' ), $field, Slot::MAX_UNITS, Slots::MAX, Kit::MAX_PRESETS ),
+			/* translators: %s: a field's name. */
+			DocumentError::OutOfRange->value => sprintf( __( '%s: the field does not take this. Shorten it, or choose one the field offers.', 'creative-skateboard-builder' ), $field ),
+			/* translators: 1: a field's name. 2: the most units a slot takes. */
+			Codes::UNITS_RANGE => sprintf( __( '%1$s: type a whole number from 1 to %2$d.', 'creative-skateboard-builder' ), $field, Slot::MAX_UNITS ),
+			/* translators: 1: a field's name. 2: the most slots a kit takes, 20. */
+			Codes::SLOTS_COUNT => sprintf( _n( '%1$s: a kit takes 1 to %2$s slot.', '%1$s: a kit takes 1 to %2$s slots.', Slots::MAX, 'creative-skateboard-builder' ), $field, number_format_i18n( Slots::MAX ) ),
+			/* translators: 1: a field's name. 2: the most presets a kit takes, 6. */
+			Codes::PRESETS_COUNT => sprintf( _n( '%1$s: a kit takes %2$s preset at most. Remove one to add another.', '%1$s: a kit takes %2$s presets at most. Remove one to add another.', Kit::MAX_PRESETS, 'creative-skateboard-builder' ), $field, number_format_i18n( Kit::MAX_PRESETS ) ),
 			/* translators: %s: a field's name. */
 			DocumentError::Duplicate->value => sprintf( __( '%s: the kit already has a slot of this kind. A kit takes one of each.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name. */
@@ -271,42 +191,31 @@ final class Sentences {
 			DocumentError::UnknownSlot->value => sprintf( __( '%s: the kit has no such slot now. Clear the part, or keep the slot.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name. */
 			DocumentError::SlotNotFilled->value => sprintf( __( '%s: choose a part. A build must have one.', 'creative-skateboard-builder' ), $field ),
-			KitEditor::LEAVE_PRESETS => __( 'The slots were not saved. A preset the kit already has names a slot these leave out, or leaves empty one a build must now have. Put that preset right, or remove it, in the same save.', 'creative-skateboard-builder' ),
+			Codes::LEAVE_PRESETS => __( 'The slots were not saved. A preset the kit already has names a slot these leave out, or leaves empty one a build must now have. Put that preset right, or remove it, in the same save.', 'creative-skateboard-builder' ),
 			/* translators: %s: a field's name. */
-			KitEditor::WHEELBASE_RANGE => sprintf( __( '%s: type a wheelbase from 10 to 20 in, or leave it empty.', 'creative-skateboard-builder' ), $field ),
+			Codes::WHEELBASE_RANGE => sprintf( __( '%s: type a wheelbase from 10 to 20 in, or leave it empty.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name, Builder page. */
-			KitEditor::BUILDER_PAGE => sprintf( __( '%s: choose one of the pages listed, or the kit\'s own page. A page is listed when it is published and holds this kit\'s Builder block.', 'creative-skateboard-builder' ), $field ),
+			Codes::BUILDER_PAGE => sprintf( __( '%s: choose one of the pages listed, or the kit\'s own page. A page is listed when it is published and holds this kit\'s Builder block.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name. */
-			KitEditor::GUIDE_WIDTH => sprintf( __( '%s: type a width from 5 to 12 in.', 'creative-skateboard-builder' ), $field ),
+			Codes::GUIDE_WIDTH => sprintf( __( '%s: type a width from 5 to 12 in.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: the field, such as "Wheel guide, Street, Smallest wheel". */
-			KitEditor::WHEEL_SIZE => sprintf( __( '%s: type a size from 40 to 90 mm.', 'creative-skateboard-builder' ), $field ),
+			Codes::WHEEL_SIZE => sprintf( __( '%s: type a size from 40 to 90 mm.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name, Assembly time in business days. */
-			KitEditor::LEAD_DAYS_FORM => sprintf( __( '%s: type a number of business days, such as 2, or a range with the fewer first, such as 2-4.', 'creative-skateboard-builder' ), $field ),
+			Codes::LEAD_DAYS_FORM => sprintf( __( '%s: type a number of business days, such as 2, or a range with the fewer first, such as 2-4.', 'creative-skateboard-builder' ), $field ),
 			/* translators: 1: a field's name, Assembly time in business days. 2: the most business days it may be, 60. */
-			KitEditor::LEAD_DAYS_RANGE => sprintf( __( '%1$s: type business days from 0 to %2$d, such as 2 or 2-4.', 'creative-skateboard-builder' ), $field, LeadDays::MAX ),
+			Codes::LEAD_DAYS_RANGE => sprintf( __( '%1$s: type business days from 0 to %2$d, such as 2 or 2-4.', 'creative-skateboard-builder' ), $field, LeadDays::MAX ),
 			/* translators: %s: a field's name. */
-			KitEditor::GUIDE_SHOE_TWICE => sprintf( __( '%s: the guide already has a row for this shoe size. Give each row its own.', 'creative-skateboard-builder' ), $field ),
-			KitEditor::NO_SLOTS => __( 'Presets need the kit\'s slots. Put the slots right and save, then add the presets.', 'creative-skateboard-builder' ),
+			Codes::GUIDE_SHOE_TWICE => sprintf( __( '%s: the guide already has a row for this shoe size. Give each row its own.', 'creative-skateboard-builder' ), $field ),
+			Codes::NO_SLOTS => __( 'Presets need the kit\'s slots. Put the slots right and save, then add the presets.', 'creative-skateboard-builder' ),
 			/* translators: 1: a field's name. 2: a product's name. 3: a slot's label. */
-			KitEditor::NOT_IN_SLOT => sprintf( __( '%1$s: %2$s is not a part the %3$s slot takes, or it cannot be bought now.', 'creative-skateboard-builder' ), $field, $part, $slot ),
-			KitEditor::BLOCKED => MessageCode::SpecMissing->value === ( $values['message'] ?? '' )
-				/* translators: 1: a field's name. 2: a product's name. 3: a rule's number, such as R1. */
-				? sprintf( __( '%1$s: %2$s lacks a spec that rule %3$s reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $values['rule'] ?? '' )
-				/* translators: 1: a field's name. 2: a product's name. 3: a rule's number, such as R1. 4: a preset's name. */
-				: sprintf( __( '%1$s: %2$s does not fit the other parts of "%4$s". Rule %3$s does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $values['rule'] ?? '', $preset ),
+			Codes::NOT_IN_SLOT => sprintf( __( '%1$s: %2$s is not a part the %3$s slot takes, or it cannot be bought now.', 'creative-skateboard-builder' ), $field, $part, $slot ),
+			Codes::BLOCKED => MessageCode::SpecMissing->value === ( $values['message'] ?? '' )
+				? sprintf( /* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. */ __( '%1$s: %2$s lacks a spec that the rule "%3$s" reads, so the builder does not offer it. Fill it in on its Part specs.', 'creative-skateboard-builder' ), $field, $part, $rule )
+				: sprintf( /* translators: 1: a field's name. 2: a product's name. 3: a rule's name, such as Wheels clear the trucks. 4: a preset's name. */ __( '%1$s: %2$s does not fit the other parts of "%4$s". The rule "%3$s" does not let them go together.', 'creative-skateboard-builder' ), $field, $part, $rule, $preset ),
 			/* translators: %s: a field's name. */
 			DocumentError::WrongType->value => sprintf( __( '%s: this is not a value the field takes.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a section's name. */
 			default => sprintf( __( '%s: what was sent could not be read. Load the page again and try once more.', 'creative-skateboard-builder' ), $field ),
 		};
-	}
-
-	/**
-	 * IDs the check joined with commas, as the locale writes a list: "11, 12 and 13".
-	 *
-	 * @param string $ids IDs joined with `, `.
-	 */
-	private static function ids( string $ids ): string {
-		return '' === $ids ? '' : Words::joined( explode( ', ', $ids ) );
 	}
 }

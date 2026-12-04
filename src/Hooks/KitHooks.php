@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Hooks;
 
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\KitVisibility;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
@@ -66,7 +67,7 @@ final class KitHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function express( mixed $offer, mixed $product ): mixed {
-		return $product instanceof WC_Product && $product->is_type( Options::PRODUCT_TYPE_KIT ) ? false : $offer;
+		return KitType::is( $product ) ? false : $offer;
 	}
 
 	/**

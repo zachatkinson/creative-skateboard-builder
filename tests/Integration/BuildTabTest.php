@@ -19,12 +19,14 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Support\StoredKit;
 
 /**
  * Spec, Admin, The kit's Build tab: a product data tab on kit products, saved through the product's own CRUD by who
@@ -401,7 +403,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame(
 			array(
 				'<a href="#cbuild-kit-assembly-fee">The kit&#039;s assembly settings were not saved. The Build tab shows them as you typed them, with what to put right.</a>',
-				'<a href="#cbuild-kit-assembly-fee">Fee: type a number, such as 0.25.</a>',
+				'<a href="#cbuild-kit-assembly-fee">Fee ($): type a number, such as 0.25.</a>',
 			),
 			self::notices()
 		);
@@ -472,7 +474,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		$sent                      = self::form();
 		$sent['slots'][0]['units'] = '0';
 		$this->send( $kit, $sent );
-		self::assertStringContainsString( 'The Deck slot, Units per build: this is more than the kit takes, or less.', self::notices()[1] );
+		self::assertStringContainsString( 'The Deck slot, Units per build: type a whole number from 1 to 99.', self::notices()[1] );
 
 		$typist = get_current_user_id();
 		$this->as( 'shop_manager' );
@@ -540,7 +542,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		$sent['slots'][0]['products']          = array( (string) $deck->get_id() );
 		$this->send( $kit, $sent );
-		self::assertSame( '<a href="#cbuild-kit-presets-0-picks-deck">Preset 1, Deck: Plain deck (#' . $deck->get_id() . ') lacks a spec that rule R6 reads, so the builder does not offer it. Fill it in on its Part specs.</a>', self::notices()[1] );
+		self::assertSame( '<a href="#cbuild-kit-presets-0-picks-deck">Preset 1, Deck: Plain deck (#' . $deck->get_id() . ') lacks a spec that the rule &quot;Grip tape covers the deck&quot; reads, so the builder does not offer it. Fill it in on its Part specs.</a>', self::notices()[1] );
 		self::assertSame( array(), self::stored( $kit->get_id() )[ Options::META_KIT_PRESETS ]['presets'] );
 
 		// With its specs, the preset saves.
@@ -650,10 +652,12 @@ final class BuildTabTest extends IntegrationTestCase {
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		$this->send( $kit, $sent );
 		self::assertSame(
-			array( '<a href="#cbuild-kit-presets-0-picks-deck">Street holds Plain deck (#' . $deck->get_id() . '), which the Deck slot doesn&#039;t offer now. The preset is kept as it is, and its tile says so until the part is offered again.</a>' ),
+			array( '<a href="#cbuild-kit-presets-0-picks-deck">Street holds Plain deck (#' . $deck->get_id() . '), which the Deck slot doesn&#039;t offer now. The preset is kept, hidden from shoppers until the part is offered again, and the Catalogue check lists it.</a>' ),
 			self::notices(),
 			'that alone: no "not saved"'
 		);
+		// The 1.6.0 audit's S11-1: the notice says what the builder does, which is not to show the preset (#104).
+		self::assertSame( array(), $this->service( BuildState::class )->of( $kit->get_id(), array() )?->shownPresets(), 'hidden, as the notice says' );
 		self::assertSame( $saved, self::stored( $kit->get_id() )[ Options::META_KIT_PRESETS ], 'the presets are as they were' );
 
 		// Edited, it is held to the slots as before.
@@ -710,6 +714,26 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'id="cbuild_build"', $this->panel( $kit ) );
 	}
 
+	// The M17 second pass's ADMIN-5 (D-1635): each arrow's hidden name was 'Move up' and the row's legend joined with a
+	// space, so a translation could not put the row's name first.
+	public function test_each_arrows_name_is_one_pattern_a_translation_can_reorder(): void {
+		$this->as( 'shop_manager' );
+		$reorder = static fn( string $translated, string $text ): string => match ( $text ) {
+			'Move up %s'   => '%s, up',
+			'Move down %s' => '%s, down',
+			default        => $translated,
+		};
+		add_filter( 'gettext_creative-skateboard-builder', $reorder, 10, 2 );
+		try {
+			$panel = $this->panel( KitFactory::kit() );
+		} finally {
+			remove_filter( 'gettext_creative-skateboard-builder', $reorder, 10 );
+		}
+		foreach ( array( 'up', 'down' ) as $control ) {
+			self::assertSame( 1, preg_match_all( '/id="cbuild-kit-slots-1-' . $control . '"><svg[^>]*>.*?<\/svg><span class="screen-reader-text">Slot: Trucks, ' . $control . '<\/span>/', $panel ), $control );
+		}
+	}
+
 	public function test_each_slot_is_a_card_headed_by_its_label_and_units_and_moved_by_icon_buttons_named_with_it(): void {
 		$this->as( 'shop_manager' );
 		// A slot has its attribute fold once the shop has an attribute. The row is rolled back after the test; the
@@ -740,6 +764,30 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertSame( 0, preg_match_all( '/<button[^>]*data-cbuild-move[^>]*>[^<]*<\/button>/', $panel ), 'no button is left with the bare name' );
 		self::assertSame( 0, preg_match_all( '/<button[^>]*data-cbuild-move[^>]*aria-labelledby/', $panel ), 'and none is named from the legend' );
 		self::assertSame( 0, preg_match_all( '/<summary(?![^>]*aria-labelledby)[^>]*id="cbuild-kit-presets-\d+-fold"/', $panel ), 'no preset\'s fold is left with the bare name' );
+	}
+
+	// The 1.6.0 audit's S3-30 (D-1176): a label with a unit takes the unit's sign from one place, so a translation that
+	// writes a sign its own way writes it so in every label, the Rules, Guides and Picture cards' among them.
+	public function test_every_label_with_a_unit_takes_the_units_sign_as_it_is_translated(): void {
+		$this->as( 'shop_manager' );
+		$signs = static function ( string $translation, string $text, string $context ): string {
+			$ours = array(
+				'inches, in the label of a field'      => 'IN-SIGN',
+				'millimetres, in the label of a field' => 'MM-SIGN',
+			);
+			return $ours[ $context ] ?? $translation;
+		};
+		add_filter( 'gettext_with_context_creative-skateboard-builder', $signs, 10, 3 );
+		try {
+			$panel = $this->panel( KitFactory::kit() );
+		} finally {
+			remove_filter( 'gettext_with_context_creative-skateboard-builder', $signs, 10 );
+		}
+		self::assertGreaterThan( 0, preg_match_all( '#<label\b[^>]*>([^<]*)</label>#', $panel, $labels ) );
+		self::assertSame( array(), preg_grep( '#\((?:in|mm)\)\s*$#', $labels[1] ), 'no label keeps a sign of its own' );
+		foreach ( array( 'Smallest wheel (MM-SIGN)', 'Largest wheel (MM-SIGN)', 'Deck width from (IN-SIGN)', 'Deck width to (IN-SIGN)', 'Wheelbase where a deck gives none (IN-SIGN)', 'Largest wheel on a low truck (MM-SIGN)', 'Allowed outside the maker&#039;s deck range (IN-SIGN)', 'Suggestion 1: the riser to suggest (IN-SIGN)' ) as $label ) {
+			self::assertContains( $label, $labels[1], $label );
+		}
 	}
 
 	// Cowork's review of 1.5.0, F1 (#200): each search's label has an ID, which the tab's script names WooCommerce's
@@ -1104,7 +1152,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		) as $case => [ $document, $board ] ) {
 			$product = wc_get_product( $kit->get_id() );
 			self::assertInstanceOf( KitProduct::class, $product );
-			$product->setDocument( Options::META_KIT_SETTINGS, $document );
+			StoredKit::write( $product, Options::META_KIT_SETTINGS, $document );
 			$product->save();
 			self::assertSame( $board, $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->board, $case );
 		}
@@ -1447,7 +1495,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#<fieldset id="cbuild-kit-settings-width_guide-rows-5" class="cbuild-kit-group cbuild-kit-adds" hidden>#', $panel, 'the rest wait for Add a row' );
 		self::assertSame( 12, preg_match_all( '#id="cbuild-kit-settings-width_guide-rows-\d+-shoe"#', $panel ), 'twelve rows at most' );
 		self::assertSame( 1, preg_match_all( '#<button type="button" class="button" data-cbuild-add data-cbuild-removed="%s removed. The rows after it moved up." data-cbuild-unticked="&quot;Use the builder&\#039;s rows&quot; is now unticked, so the rows you type are saved." hidden>Add a row</button>#', $panel ), 'shown by the script, with what it says' );
-		self::assertSame( 1, preg_match_all( '#<button type="button" class="button" data-cbuild-remove id="cbuild-kit-settings-width_guide-rows-1-remove" hidden>Remove <span class="screen-reader-text">Row 2</span></button>#', $panel ), 'each Remove named with its row' );
+		self::assertSame( 1, preg_match_all( '#<button type="button" class="button" data-cbuild-remove id="cbuild-kit-settings-width_guide-rows-1-remove" hidden><span aria-hidden="true">Remove</span><span class="screen-reader-text">Remove Row 2</span></button>#', $panel ), 'each Remove named with its row, by one pattern (UX-4)' );
 		self::assertMatchesRegularExpression( '#<input\s+type="text"\s+class="short"\s+id="cbuild-kit-settings-width_guide-rows-0-shoe"\s+name="[^"]+"\s+value="[^"]*"\s+autocomplete="off"\s+maxlength="40"#', $panel );
 
 		// The shop's own rows, typed with its separator and with markup, which is kept as plain text.

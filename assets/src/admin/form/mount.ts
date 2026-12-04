@@ -22,12 +22,14 @@ import {
 	type Value,
 } from './describe';
 import { drawnEdit } from './drawn';
-import { post, release } from './rows';
+import { describe } from './printed';
+import { standIn } from './stand-in';
+import { post, release } from './list-post';
 import { takeOver, write } from './inputs';
 import { guard } from './leaving';
 import { grouped } from './radios';
 import { summarise } from './summary';
-import { keepMenusNamed } from './table';
+import { keepMenusNamed } from './row-names';
 
 /** What DataForm is drawn with. */
 export type Drawn = {
@@ -48,20 +50,132 @@ export type Drawing = {
 export type Draw = ( where: HTMLElement, props: Drawn ) => Drawing;
 
 /**
- * The form's description, from the JSON the server printed beside it.
+ * A form's lists, by ID.
  *
- * @param  kit The mount.
- * @throws {Error} A description that can't be read: the server form is left as it is.
+ * @param description The form's description.
  */
-export function describe( kit: HTMLElement ): Description {
-	const json = kit.querySelector( ':scope > .cbuild-form__description' );
-	try {
-		return JSON.parse( json?.textContent ?? '' ) as Description;
-	} catch {
+function listsOf( description: Description ): Map< string, ListDescription > {
+	return new Map(
+		description.fields
+			.filter( isList )
+			.map( ( list ): [ string, ListDescription ] => [ list.id, list ] )
+	);
+}
+
+/**
+ * The server's controls inside a mount, which the kit writes to.
+ *
+ * @param  kit         The mount.
+ * @param  description The form's description.
+ * @throws {Error} A mount with no server controls.
+ */
+function serverOf( kit: HTMLElement, description: Description ): HTMLElement {
+	const server = kit.querySelector< HTMLElement >(
+		':scope > .cbuild-form__server'
+	);
+	if ( null === server ) {
 		throw new Error(
-			`The form ${ kit.dataset.cbuildForm ?? '' } has no description the script can read.`
+			`The form ${ description.id } has no server controls to write to.`
 		);
 	}
+	return server;
+}
+
+/**
+ * What writes DataForm's edits into the server's controls: a list's rows posted, any other field's value written. It
+ * gives back the edits as the kit's data takes them, and keeps the IDs edited, whose server messages are then gone.
+ *
+ * @param server      The server's controls.
+ * @param description The form's description.
+ * @param lists       The form's lists, by ID.
+ * @param edited      The IDs edited so far, added to.
+ */
+function writer(
+	server: HTMLElement,
+	description: Description,
+	lists: ReadonlyMap< string, ListDescription >,
+	edited: Set< string >
+): ( edits: Partial< Data > ) => Partial< Data > {
+	const names = new Map(
+		description.fields.map( ( field ) => [ field.id, field.name ] )
+	);
+	return ( edits ) => {
+		const taken: Partial< Data > = { ...edits };
+		for ( const [ id, given ] of Object.entries( edits ) ) {
+			const name = names.get( id );
+			if ( undefined === name ) {
+				continue;
+			}
+			// DataForm's number control gives undefined for a field emptied (validated-number.mjs:53).
+			const value = given ?? '';
+			taken[ id ] = value;
+			const list = lists.get( id );
+			if ( undefined !== list ) {
+				post( server, list, value as Row[] );
+			} else {
+				write( server, name, value as Value );
+			}
+			edited.add( id );
+		}
+		return taken;
+	};
+}
+
+/**
+ * Names what DataViews and WordPress leave unnamed in the drawing, and links the summary to its fields: each list
+ * row's menu by its row, "Actions for 8" (D-801), and WordPress 7.0's radio groups as 7.1's are (D-870).
+ *
+ * @param kit         The mount.
+ * @param app         The drawing's box.
+ * @param description The form's description.
+ * @return What takes the names away.
+ */
+function named(
+	kit: HTMLElement,
+	app: HTMLElement,
+	description: Description
+): () => void {
+	const unname =
+		undefined === description.kit
+			? () => {}
+			: keepMenusNamed( app, description.kit.actions );
+	const ungroup = grouped( app );
+	const unsummarise = summarise(
+		kit,
+		app,
+		new Map(
+			description.fields.map( ( field ) => [ field.id, field.label ] )
+		)
+	);
+	return () => {
+		unname();
+		ungroup();
+		unsummarise();
+	};
+}
+
+/**
+ * Takes the page's form over while the kit is mounted (inputs.ts), and warns before a changed page is left, unless the
+ * form says it need not (leaving.ts).
+ *
+ * @param kit         The mount.
+ * @param description The form's description.
+ * @param changed     Whether the kit has changed anything.
+ * @return What gives the form back.
+ */
+function held(
+	kit: HTMLElement,
+	description: Description,
+	changed: () => boolean
+): () => void {
+	const host = kit.closest( 'form' );
+	const giveBack = host ? takeOver( host ) : () => {};
+	const unguard =
+		false === description.leave ? () => {} : guard( host, changed );
+	return () => {
+		giveBack();
+		unguard();
+	};
 }
 
 /**
@@ -78,17 +192,7 @@ export function mount(
 	listEdit?: ListEdit
 ): () => void {
 	const description = describe( kit );
-	const server = kit.querySelector< HTMLElement >(
-		':scope > .cbuild-form__server'
-	);
-	if ( null === server ) {
-		throw new Error(
-			`The form ${ description.id } has no server controls to write to.`
-		);
-	}
-	const names = new Map(
-		description.fields.map( ( field ) => [ field.id, field.name ] )
-	);
+	const server = serverOf( kit, description );
 	// A change inside a part the server drew is a change too, though the kit's data holds nothing of it (D-609).
 	let touched = false;
 	const fields = fieldsOf(
@@ -98,26 +202,23 @@ export function mount(
 			touched = true;
 		} )
 	);
-	const lists = new Map(
-		description.fields
-			.filter( isList )
-			.map( ( list ): [ string, ListDescription ] => [ list.id, list ] )
-	);
+	const lists = listsOf( description );
 	const form = formOf( description );
 	let data = dataOf( description );
 	const loaded = JSON.stringify( data );
 	const edited = new Set< string >();
+	const take = writer( server, description, lists, edited );
 
-	const host = kit.closest( 'form' );
-	const giveBack = host ? takeOver( host ) : () => {};
-	const unguard =
-		false === description.leave
-			? () => {}
-			: guard( host, () => touched || JSON.stringify( data ) !== loaded );
-	const app = document.createElement( 'div' );
-	app.className = 'cbuild-form__app';
-	kit.insertBefore( app, server );
-	server.hidden = true;
+	const unhold = held(
+		kit,
+		description,
+		() => touched || JSON.stringify( data ) !== loaded
+	);
+	const { app, giveBack } = standIn(
+		kit,
+		server,
+		'cbuild-form__app cbuild-views'
+	);
 	for ( const list of lists.values() ) {
 		post( server, list, data[ list.id ] as Row[], false );
 	}
@@ -127,56 +228,21 @@ export function mount(
 		fields,
 		form,
 		validity: validityOf( description, edited ),
-		onChange,
+		onChange: ( edits ) => {
+			data = { ...data, ...take( edits ) } as Data;
+			drawing.update( props() );
+		},
 	} );
-	function onChange( edits: Partial< Data > ): void {
-		const taken: Partial< Data > = { ...edits };
-		for ( const [ id, given ] of Object.entries( edits ) ) {
-			const name = names.get( id );
-			if ( undefined === name ) {
-				continue;
-			}
-			// DataForm's number control gives undefined for a field emptied (validated-number.mjs:53).
-			const value = given ?? '';
-			taken[ id ] = value;
-			const list = lists.get( id );
-			if ( undefined !== list ) {
-				post( server as HTMLElement, list, value as Row[] );
-			} else {
-				write( server as HTMLElement, name, value as Value );
-			}
-			edited.add( id );
-		}
-		data = { ...data, ...taken } as Data;
-		drawing.update( props() );
-	}
 	const drawing = draw( app, props() );
-	// Each list row's menu named by its row, "Actions for 8", where DataViews names every one "Actions" (D-801).
-	const unname =
-		undefined === description.kit
-			? () => {}
-			: keepMenusNamed( app, description.kit.actions );
-	// WordPress 7.0's radio groups named as 7.1's are (D-870).
-	const ungroup = grouped( app );
-	const unsummarise = summarise(
-		kit,
-		app,
-		new Map(
-			description.fields.map( ( field ) => [ field.id, field.label ] )
-		)
-	);
+	const unname = named( kit, app, description );
 
 	return () => {
 		unname();
-		ungroup();
 		drawing.unmount();
-		app.remove();
 		for ( const list of lists.values() ) {
 			release( server, list );
 		}
-		server.hidden = false;
 		giveBack();
-		unguard();
-		unsummarise();
+		unhold();
 	};
 }

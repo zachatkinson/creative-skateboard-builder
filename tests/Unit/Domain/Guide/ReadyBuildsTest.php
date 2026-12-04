@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Guide;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
@@ -350,7 +351,9 @@ final class ReadyBuildsTest extends TestCase {
 			Shop::priced( Builds::deck( '8.125', 104 ), 6000, false ),
 			Builds::deck( '8.5', 105 ),
 		);
-		$width = static fn( string $from, ?string $to, array $among = array() ): ?string => ReadyBuilds::width( new Span( Parts::inches( $from ), null === $to ? null : Parts::inches( $to ) ), array() === $among ? $decks : $among )?->decimal();
+		$kit   = Shop::kit();
+		$engine = FitEngine::standard();
+		$width = static fn( string $from, ?string $to, array $among = array() ): ?string => ReadyBuilds::width( new Span( Parts::inches( $from ), null === $to ? null : Parts::inches( $to ) ), array_map( static fn( Part $deck ): Option => new Option( $deck, array(), $engine->quantity( $kit, SlotKey::DECK, $deck ) ), array() === $among ? $decks : $among ) )?->decimal();
 		self::assertSame( '8.0000', $width( '8', '8.25' ), '8 and 8.25 are as near 8.125, which is sold out: the narrower' );
 		self::assertSame( '8.2500', $width( '8.25', '8.5' ), 'as near: the narrower' );
 		self::assertSame( '8.0000', $width( '7.75', '8.25' ), 'the middle itself' );
@@ -365,13 +368,15 @@ final class ReadyBuildsTest extends TestCase {
 		self::assertNull( $width( '8', '8.5', array( Parts::of( array( 'deck_length' => '32' ), 109 ) ) ), 'a deck with no width is in no row' );
 	}
 
-	public function test_a_budget_keeps_the_builds_it_covers_or_the_cheapest_where_it_covers_none(): void {
-		self::assertSame( array( 0, 1, 2 ), ReadyBuilds::affordable( array( 15000, 20000, 30000 ), null ), 'no budget, every build' );
-		self::assertSame( array( 0, 1 ), ReadyBuilds::affordable( array( 15000, 20000, 30000 ), 20000 ), 'a build at the budget is in it' );
-		self::assertSame( array( 0 ), ReadyBuilds::affordable( array( 15000, 20000, 30000 ), 19999 ) );
-		self::assertSame( array( 1 ), ReadyBuilds::affordable( array( 15000, 12000 ), 10000 ), 'none in it: the cheapest alone' );
-		self::assertSame( array(), ReadyBuilds::affordable( array(), 10000 ), 'no builds, none' );
-		self::assertSame( array( 0 ), ReadyBuilds::affordable( array( 15000, 20000 ), 0 ), 'a budget of nothing: the cheapest' );
-		self::assertSame( array( 0 ), ReadyBuilds::affordable( array( 15000, 15000 ), 100 ), 'of two as cheap, the first' );
+	public function test_affordable_is_kept_for_the_previous_release_and_keeps_what_the_budget_covers(): void {
+		self::assertSame( array( 0, 1 ), ReadyBuilds::affordable( array( 15000, 20000, 30000 ), 20000 ), '1.6.0\'s GuidedBuilds (D-1610)' );
+		self::assertSame( array( 2 ), ReadyBuilds::affordable( array( 30000, 25000, 20000 ), 100 ), 'the cheapest alone where it covers none' );
+		self::assertSame( array( 0, 1 ), ReadyBuilds::affordable( array( 30000, 25000 ), null ) );
+	}
+
+	public function test_the_sizes_a_ready_build_decides_are_the_size_pickers_by_their_slots_size_spec(): void {
+		$code = (string) file_get_contents( __DIR__ . '/../../../../src/Domain/Guide/ReadyBuilds.php' );
+		self::assertSame( 0, preg_match_all( '/SpecKey::(?:AxleWidth|RiserThickness|BoltLength|GripWidth)\b/', $code ), 'S1-4: SizePicker::decides() and SlotSize::spec(), not a copy of their maps' );
+		self::assertMatchesRegularExpression( '/SizePicker::decides\(.*SlotSize::spec\(/s', $code );
 	}
 }

@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
+use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -72,6 +74,10 @@ final class LabelsTest extends TestCase {
 		// The Build tab's fields take a unit's sign alone, translated (D-802).
 		self::assertSame( 'in', Labels::sign( Unit::Inch ) );
 		self::assertSame( 'mm', Labels::sign( Unit::Millimetre ) );
+		// A label with a unit is drawn in one place, the unit's name among them (the 1.6.0 audit's S3-30, D-1176).
+		self::assertSame( 'Smallest wheel (mm)', UnitLabel::of( 'Smallest wheel', Labels::sign( Unit::Millimetre ) ) );
+		self::assertSame( 'Inches (in)', Labels::unit( Unit::Inch ) );
+		self::assertSame( 'Millimetres (mm)', Labels::unit( Unit::Millimetre ) );
 	}
 
 	public function test_units_sources_and_choices_have_names_and_an_unknown_choice_is_shown_as_it_is(): void {
@@ -150,5 +156,13 @@ final class LabelsTest extends TestCase {
 		self::assertSame( 'Stopped part way', Labels::index( Health::INDEX_STALLED ) );
 		self::assertSame( 'Not rebuilt: it stopped after its failures', Labels::index( Health::INDEX_FAILED ) );
 		self::assertSame( 'index_new', Labels::index( 'index_new' ) );
+	}
+
+	// The cohesion review's C-56: a spec's name and a value, from a key that may name no spec, said one way.
+	public function test_a_key_names_its_spec_and_its_value_or_is_shown_as_it_is(): void {
+		self::assertSame( Labels::spec( SpecKey::DeckWidth ), SpecByName::label( 'deck_width' ) );
+		self::assertSame( 'grip_colour', SpecByName::label( 'grip_colour' ) );
+		self::assertSame( Labels::value( SpecKey::DeckWidth, '8.25' ), SpecByName::value( 'deck_width', '8.25' ) );
+		self::assertSame( '8.25', SpecByName::value( 'grip_colour', '8.25' ) );
 	}
 }

@@ -13,13 +13,15 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Asking;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\PartCost;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingSlot;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
@@ -43,16 +45,6 @@ use function usort;
  * @since 1.3.0
  */
 final readonly class ReadyBuilds {
-
-	/**
-	 * The size the build decides for each slot whose size it decides, past the deck's, which the answers decide.
-	 */
-	private const array SIZES = array(
-		SlotKey::TRUCKS   => SpecKey::AxleWidth,
-		SlotKey::RISERS   => SpecKey::RiserThickness,
-		SlotKey::HARDWARE => SpecKey::BoltLength,
-		SlotKey::GRIP     => SpecKey::GripWidth,
-	);
 
 	/**
 	 * What the build asks of a slot.
@@ -81,21 +73,39 @@ final readonly class ReadyBuilds {
 	}
 
 	/**
+	 * The builds a budget covers, by their place among the builds: each whose total is no more than it, or, where it
+	 * covers none, the cheapest alone, the first of two as cheap. Every build where there is no budget.
+	 *
+	 * @since 1.3.0
+	 * @since 1.7.0 Asks `Budget::covers()`, which holds the rule now (C-113, D-1442).
+	 * @api 1.6.0's GuidedBuilds calls it, and a request that began on 1.6.0 still runs it on this release's
+	 *      ReadyBuilds (D-208, D-1610). It goes in 1.8.0.
+	 *
+	 * @param list<int> $totals Each build's total, in minor units.
+	 * @param int|null  $budget The budget, in minor units, or null for none.
+	 * @return list<int>
+	 */
+	public static function affordable( array $totals, ?int $budget ): array {
+		return Budget::covers( $totals, $budget );
+	}
+
+	/**
 	 * The width the builds are made at, from a row of the width guide: of the decks in stock in the row, the width
 	 * nearest its middle, or nearest its first width where it has no end; the narrower of two as near. Null where the
 	 * shop has no deck in stock in the row.
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param Span       $row   The row's widths.
-	 * @param list<Part> $decks The kit's decks.
+	 * @param Span         $row   The row's widths.
+	 * @param list<Option> $decks The kit's decks, as the engine finds them: in stock where the shop holds as many as a
+	 *                            build takes (R7).
 	 */
 	public static function width( Span $row, array $decks ): ?Measure {
 		$best = null;
 		$rank = array();
 		foreach ( $decks as $deck ) {
-			$width = $deck->specs->measure( SpecKey::DeckWidth );
-			if ( null === $width || ! $deck->covers( 1 ) || ! $row->holds( $width ) ) {
+			$width = $deck->part->specs->measure( SpecKey::DeckWidth );
+			if ( null === $width || ! $deck->available() || ! $row->holds( $width ) ) {
 				continue;
 			}
 			$ranked = array( $row->fromMiddle( $width ), $width->to( Unit::Inch )->tenThousandths );
@@ -149,33 +159,6 @@ final readonly class ReadyBuilds {
 	}
 
 	/**
-	 * The builds a budget covers, by their place among the builds: each whose total is no more than it, or, where it
-	 * covers none, the cheapest alone, the first of two as cheap. Every build where there is no budget.
-	 *
-	 * @since 1.3.0
-	 *
-	 * @param list<int> $totals Each build's total, in minor units.
-	 * @param int|null  $budget The budget, in minor units, or null for none.
-	 * @return list<int>
-	 */
-	public static function affordable( array $totals, ?int $budget ): array {
-		if ( null === $budget ) {
-			return array_keys( $totals );
-		}
-		$kept     = array();
-		$cheapest = array();
-		foreach ( $totals as $at => $total ) {
-			if ( $total <= $budget ) {
-				$kept[] = $at;
-			}
-			if ( array() === $cheapest || $total < $totals[ $cheapest[0] ] ) {
-				$cheapest = array( $at );
-			}
-		}
-		return array() === $kept ? $cheapest : $kept;
-	}
-
-	/**
 	 * One tier's build, slot by slot, with its key; or null where a slot the kit requires has nothing to take, or the
 	 * engine does not find every part of the whole fits.
 	 *
@@ -192,7 +175,7 @@ final readonly class ReadyBuilds {
 			$key = $slot->key;
 			// Wheels sold with their bearings fill the Bearings slot (D-246), and a slot the kit does not require is
 			// filled only where the build asks for it.
-			if ( ( SlotKey::BEARINGS === $key && BearingRule::included( $picks ) ) || ( ! $slot->required && array() === $this->asking->findings( $kit, $key, $picks ) ) ) {
+			if ( BearingSlot::filled( $key, $picks ) || ( ! $slot->required && array() === $this->asking->findings( $kit, $key, $picks ) ) ) {
 				continue;
 			}
 			$usable = $this->usable( $kit, $key, $picks, self::wanted( $key, $candidates[ $key ] ?? array(), $width, $wheels ) );
@@ -257,7 +240,7 @@ final readonly class ReadyBuilds {
 			}
 		}
 		$usable = array() === $fitting ? $offered : $fitting;
-		$spec   = self::SIZES[ $slot ] ?? null;
+		$spec   = self::sized( $slot );
 		if ( null === $spec ) {
 			return $usable;
 		}
@@ -304,13 +287,13 @@ final readonly class ReadyBuilds {
 	}
 
 	/**
-	 * What a build pays for an option: its price for as many as it takes.
+	 * What a build pays for an option at the shelf price, as the price works it out (the 1.6.0 audit's S1-2).
 	 *
 	 * @param Option $option The option.
 	 */
 	private static function cost( Option $option ): int {
 		// An offered part always has a quantity: one that gives no set size where the slot takes more is blocked (R7).
-		return $option->part->price * (int) $option->quantity;
+		return (int) PartCost::of( $option );
 	}
 
 	/**
@@ -329,5 +312,15 @@ final readonly class ReadyBuilds {
 			$ids[] = $option->part->id;
 		}
 		return implode( ',', $ids );
+	}
+
+	/**
+	 * The size spec the build decides for a slot whose size the size picker decides, past the deck's, which the
+	 * answers decide; null for any other slot (the 1.6.0 audit's S1-4).
+	 *
+	 * @param string $slot The slot's key.
+	 */
+	private static function sized( string $slot ): ?SpecKey {
+		return SlotKey::DECK !== $slot && SizePicker::decides( $slot ) ? SlotSize::spec( $slot ) : null;
 	}
 }
