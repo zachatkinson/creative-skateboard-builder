@@ -469,7 +469,8 @@ final class WordsTest extends TestCase {
 		self::assertSame( 'Wheels: Retna is sold out. Choose another part.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', 'Retna' ) );
 		self::assertSame( 'Wheels: the shop has fewer of Retna than a build takes. Choose another part.', RefusalWords::named( Problem::PartShort, 'Wheels', 'Retna' ) );
 		self::assertSame( 'Wheels: Retna is no longer offered here. Choose another part.', RefusalWords::named( Problem::PartNotInSlot, 'Wheels', 'Retna' ) );
-		self::assertSame( 'Wheels: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', RefusalWords::named( Problem::PartBlocked, 'Wheels', 'Retna' ), 'one with no sentence of its own says the slot\'s' );
+		self::assertSame( 'Wheels: Retna does not fit the rest of the build. Choose another part, or change the parts it does not fit.', RefusalWords::named( Problem::PartBlocked, 'Wheels', 'Retna' ), 'a part that no longer fits (1.7.0 F1, #239)' );
+		self::assertSame( 'Wheels: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', RefusalWords::named( Problem::PartBlocked, 'Wheels', '' ), 'and one with no name says the slot\'s' );
 		self::assertSame( 'Wheels: the part chosen is sold out. Choose another part.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', '' ), 'and one with no name' );
 	}
 

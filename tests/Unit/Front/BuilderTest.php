@@ -819,6 +819,13 @@ final class BuilderTest extends TestCase {
 		}
 	}
 
+	// Cowork's 1.7.0 review, F1 (#239): a part that no longer fits is named in the error summary, as a sold-out one is.
+	public function test_a_part_that_does_not_fit_is_named_in_the_review_s_error_summary(): void {
+		$view = $this->show( new BuildLink( array( SlotKey::DECK => 103 ) + self::STREET, null, BuildLink::REVIEW ) )['view'];
+		self::assertContains( 'Deck: Part 103 does not fit the rest of the build. Choose another part, or change the parts it does not fit.', array_column( $view['errors']['items'], 'text' ) );
+		self::assertContains( 'Trucks: Part 139 does not fit the rest of the build. Choose another part, or change the parts it does not fit.', array_column( $view['errors']['items'], 'text' ) );
+	}
+
 	// Spec, A step, Sold out: "A preset or link that holds one names it, and the build can't go to the cart until
 	// it's swapped".
 	public function test_a_sold_out_part_a_preset_brings_is_named_at_the_review_and_keeps_the_build_from_the_cart(): void {
@@ -1949,7 +1956,7 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', $view['review']['items'][1]['fit'] );
 		self::assertSame( 'cbuild[assembly]', end( $view['review']['fields'] )['name'] );
 		self::assertSame( '1', end( $view['review']['fields'] )['value'] );
-		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', $view['errors']['items'][1]['text'] );
+		self::assertSame( 'Trucks: Part 139 does not fit the rest of the build. Choose another part, or change the parts it does not fit.', $view['errors']['items'][1]['text'], 'named, as a sold-out part is (#239)' );
 		self::assertSame( self::url( array_map( 'strval', array( SlotKey::DECK => 103 ) + self::STREET ) + array( 'step' => 'trucks' ) ), $view['errors']['items'][1]['url'], 'Each problem links to its step.' );
 	}
 

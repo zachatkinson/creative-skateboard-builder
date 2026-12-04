@@ -372,7 +372,7 @@ final class CartAddTest extends CartTestCase {
 		yield 'slot_unknown' => array( 'slot_unknown', 'nose', 'This kit has no slot called "nose". Start the build again.' );
 		yield 'part_not_in_slot' => array( 'part_not_in_slot', 'deck', 'Deck: Wheels is no longer offered here. Choose another part.' );
 		yield 'part_short' => array( 'part_short', 'trucks', 'Trucks: the shop has fewer of Trucks than a build takes. Choose another part.' );
-		yield 'part_blocked' => array( 'part_blocked', 'deck', 'Deck: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.' );
+		yield 'part_blocked' => array( 'part_blocked', 'deck', 'Deck: Deck does not fit the rest of the build. Choose another part, or change the parts it does not fit.' );
 	}
 
 	/**

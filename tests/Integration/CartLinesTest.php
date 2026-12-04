@@ -406,4 +406,40 @@ final class CartLinesTest extends CartTestCase {
 		self::assertStringStartsWith( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out. Deck: Deck is no longer offered here.', $errors[0][1] ?? '' );
 		self::assertSame( self::classic(), $errors[0][1] ?? '', 'what the classic cart says, each build in the cart\'s order' );
 	}
+
+	/**
+	 * Cowork's 1.7.0 review, F1 (#239): a part that no longer fits after the build was carted was "the part chosen" in
+	 * both carts, where a sold-out one is named. Each part that no longer fits is named, by both carts.
+	 */
+	public function test_a_part_that_no_longer_fits_after_the_build_was_carted_is_named_by_both_carts(): void {
+		$this->added();
+		$deck = wc_get_product( $this->parts['deck'] );
+		$deck->update_meta_data(
+			Options::META_SPECS,
+			array(
+				'deck_width'   => '9.5000',
+				'deck_length'  => '32.0000',
+				'hole_pattern' => 'new_school',
+			)
+		);
+		$deck->save();
+		$this->service( SpecIndexer::class )->index( $deck->get_id() );
+		$named = array(
+			'Deck: Deck does not fit the rest of the build. Choose another part, or change the parts it does not fit.',
+			'Trucks: Trucks does not fit the rest of the build. Choose another part, or change the parts it does not fit.',
+		);
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_check_cart_items' );
+		$errors = self::errors();
+		foreach ( $named as $sentence ) {
+			self::assertContains( $sentence, $errors, implode( ' | ', $errors ) );
+		}
+		wc_clear_notices();
+
+		$said = implode( ' ', array_column( $this->storeErrors(), 1 ) );
+		foreach ( $named as $sentence ) {
+			self::assertStringContainsString( esc_html( $sentence ), $said, 'and the Store API names it too, in its one error (D-2007)' );
+		}
+	}
 }

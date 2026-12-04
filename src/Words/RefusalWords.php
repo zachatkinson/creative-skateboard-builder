@@ -102,6 +102,8 @@ final class RefusalWords {
 			Problem::PartShort     => sprintf( __( '%1$s: the shop has fewer of %2$s than a build takes. Choose another part.', 'creative-skateboard-builder' ), $label, $name ),
 			/* translators: 1: a slot's label, such as Trucks. 2: a part's name. */
 			Problem::PartNotInSlot => sprintf( __( '%1$s: %2$s is no longer offered here. Choose another part.', 'creative-skateboard-builder' ), $label, $name ),
+			/* translators: 1: a slot's label, such as Trucks. 2: a part's name. */
+			Problem::PartBlocked   => sprintf( __( '%1$s: %2$s does not fit the rest of the build. Choose another part, or change the parts it does not fit.', 'creative-skateboard-builder' ), $label, $name ),
 			default                => self::problem( $problem, $label ),
 		};
 	}
