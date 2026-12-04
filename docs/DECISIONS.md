@@ -1073,6 +1073,20 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1636 · The kits' order and the chips' limits are written once, and the classes 1.7.0 adds carry their @since](#d-1636--the-kits-order-and-the-chips-limits-are-written-once-and-the-classes-170-adds-carry-their-since--2026-12-03)
 - [D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board](#d-1637--the-build-tabs-row-selectors-are-written-once-the-mappings-help-describes-its-lines-and-the-stylesheets-drop-the-bars-board--2026-12-03)
 - [D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple](#d-1638--the-mutants-the-final-runs-found-savedchecks-pool-the-kits-order-the-shelfs-schema-and-the-saved-checks-tuple--2026-12-03)
+- [D-1730 · The domain's shared rules have one home each: the bolt for a riser, a ready build's sizes, and a picture's fit](#d-1730--the-domains-shared-rules-have-one-home-each-the-bolt-for-a-riser-a-ready-builds-sizes-and-a-pictures-fit--2026-12-03)
+- [D-1731 · The plugin's own code calls each word's piece, and the delegates test reads every delegate of Words](#d-1731--the-plugins-own-code-calls-each-words-piece-and-the-delegates-test-reads-every-delegate-of-words--2026-12-03)
+- [D-1732 · The REST namespace is written once](#d-1732--the-rest-namespace-is-written-once--2026-12-03)
+- [D-1733 · Whether a product is a kit is asked of KitType](#d-1733--whether-a-product-is-a-kit-is-asked-of-kittype--2026-12-03)
+- [D-1734 · An ID is read by one rule, Domain\Kit\PostId](#d-1734--an-id-is-read-by-one-rule-domainkitpostid--2026-12-03)
+- [D-1735 · Order again's rule is a service](#d-1735--order-agains-rule-is-a-service--2026-12-03)
+- [D-1736 · A refused build's part is named by Cart\Refusals through Port\PartNames](#d-1736--a-refused-builds-part-is-named-by-cartrefusals-through-portpartnames--2026-12-03)
+- [D-1737 · My builds' view is put together by MyBuildsPage](#d-1737--my-builds-view-is-put-together-by-mybuildspage--2026-12-03)
+- [D-1738 · A line's words move from Support to Front\Words](#d-1738--a-lines-words-move-from-support-to-frontwords--2026-12-03)
+- [D-1739 · A slot's key is one pattern, Domain\Kit\KeyPattern](#d-1739--a-slots-key-is-one-pattern-domainkitkeypattern--2026-12-03)
+- [D-1740 · The Support copies kept for 1.6.0 are held to the rules' new homes](#d-1740--the-support-copies-kept-for-160-are-held-to-the-rules-new-homes--2026-12-03)
+- [D-1741 · The real log's entry is read back whole](#d-1741--the-real-logs-entry-is-read-back-whole--2026-12-03)
+- [D-1742 · The unit suite's text shims answer as WordPress does](#d-1742--the-unit-suites-text-shims-answer-as-wordpress-does--2026-12-03)
+- [D-1743 · The builder's words read nothing of the admin's, and deptrac holds it](#d-1743--the-builders-words-read-nothing-of-the-admins-and-deptrac-holds-it--2026-12-03)
 
 ## The decisions
 
@@ -15757,5 +15771,159 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** Without Playwright's Chromium the case prints "skipped: … the update's job runs it" and the self-test holds. CI's job for Plugin Check, the zip and the update, which installs Chromium and runs `upload.mjs` for real, runs the self-test again with `CBUILD_REQUIRE_BROWSER=1`, under which a missing Chromium fails it rather than skipping.
 
 **Why:** installing a browser in the static job would add its minutes to every run for one case; the update's job has one already. The flag keeps the case from skipping unseen where it must run, as D-1566 holds a missing tool under CI.
+
+**Status:** Accepted.
+
+### D-1730 · The domain's shared rules have one home each: the bolt for a riser, a ready build's sizes, and a picture's fit · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-4, SPEC-5 and SPEC-6 (the 1.6.0 audit's S1-3, S1-4 and S1-5, which X-1 was to close). R4's shortest and usual bolt for a riser were worked out in `BoltLengthRule`, `RiserClearance` and `SizePicker`. `ReadyBuilds` kept its own map of the slots whose size it decides, a copy of `SizePicker`'s and `SlotSize`'s. `Composition` and `Renditions` each fitted a rectangle into a box and rounded it their own way.
+
+**Decision.**
+
+- `Domain\Rule\BoltLengths` holds `shortest()` and `usual()`, and the three rules ask it.
+- `ReadyBuilds` reads the slots it sizes from `SizePicker::decides()` and their spec from `SlotSize::spec()`, the deck aside.
+- `Domain\Picture\BoxFit::into()` fits a rectangle, rounding half up through `Rounding`; `Composition` uses it and `Renditions::fitted()` caps its answer at the image's own size. The top rendition's factor is `LayerImage::DENSITY`.
+
+**Why:** each rule was written two or three times, so a change to one copy would have left the others behind.
+
+**Tests.** `BoltLengthsTest`, `ReadyBuildsTest::test_the_sizes_a_ready_build_decides_are_the_size_pickers_by_their_slots_size_spec` and `BoxFitTest`, each red first. The duplication baseline drops the riser's clone.
+
+**Status:** Accepted.
+
+### D-1731 · The plugin's own code calls each word's piece, and the delegates test reads every delegate of Words · 2026-12-03
+
+**Context.** The 1.7.0 release audit's DIFF-4 and COH-1. Twelve calls in `Rest\BuildArguments`, `Cart\Refusals` and the `StateAnswer` pieces still went through `Front\Words`' one-line delegates, which stay only for 1.6.0's container (D-208). `WordsDelegatesTest` refused three of them by name.
+
+**Decision.** The twelve calls go to `RefusalWords`, `PriceWords`, `CardWords`, `FindingWords` and `NameWords`. `WordsDelegatesTest` reads every public `@api` method of `Words` by reflection and refuses a call to any of them, short or fully qualified, outside `Front\Words.php`.
+
+**Why:** with no caller of its own, each delegate can go once the previous release is 1.7.0, and a delegate added later is held without a change to the test.
+
+**Tests.** `WordsDelegatesTest` listed the twelve calls first.
+
+**Status:** Accepted.
+
+### D-1732 · The REST namespace is written once · 2026-12-03
+
+**Context.** The 1.7.0 release audit's DIFF-5 (S3-22). `Health\SiteHealth` kept a private copy of the namespace, and `Front\BuilderPage` wrote it out.
+
+**Decision.** Both read `Rest\RestNamespace::NAME`. `OneOwnerTest::test_the_rest_namespace_is_written_once` refuses the string anywhere else in `src`.
+
+**Why:** one home for a value the state route, its client and Site Health must agree on.
+
+**Status:** Accepted.
+
+### D-1733 · Whether a product is a kit is asked of KitType · 2026-12-03
+
+**Context.** The 1.7.0 release audit's COH-2 (S4-12). D-1109 made `Support\KitType::is()` the one test, but `BuildTab`, `CartHooks`, `ExpressHooks`, `KitHooks`, `KitByHand` and `OrderLines` still compared the product type themselves, and `CartHooks` and `ExpressHooks` kept private helpers for it.
+
+**Decision.** Every one asks `KitType::is()`; the private helpers and the imports they needed go. `OneOwnerTest::test_whether_a_product_is_a_kit_is_asked_of_kit_type` refuses the inline test.
+
+**Why:** a shop that adds a kit type through `Options::productTypes()` is then a kit everywhere at once.
+
+**Status:** Accepted.
+
+### D-1734 · An ID is read by one rule, Domain\Kit\PostId · 2026-12-03
+
+**Context.** The 1.7.0 release audit's COH-10 and COH-3. D-1109 put the rule for an ID sent as text in `Support\PositiveId`. A service may not reach Support, so `Service\BuildCheck` kept its own copy, and `Admin\Check\Offer`'s copy took nineteen digits, past `PHP_INT_MAX`. `Front\BuildLink` and `Adapter\CreativeSearchRanking` read IDs again by hand.
+
+**Decision.** `Domain\Kit\PostId::of()` holds the rule: an int above zero, or one to eighteen digits with no leading zero and no trailing newline; anything else is 0. The service, the offer, the build's address and Creative Search's answer call it. Support may reach neither the domain nor a port, so `Support\PositiveId`, new in 1.7.0 and never public, goes, and `KitType::is()` takes a product or an int its caller has read. `BuildLink` also keeps `number()`, which tells a slot sent as 0, left empty, from text that is no number; it is a different question.
+
+**Why:** one rule every layer can reach, and the nineteen-digit hole closed where it was still open.
+
+**Tests.** `PostIdTest`, with a guard over the three files that held copies; `OfferTest` posts two nineteen-digit IDs.
+
+**Status:** Accepted.
+
+### D-1735 · Order again's rule is a service · 2026-12-03
+
+**Context.** The 1.7.0 release audit's COH-4. `Cart\AgainHooks::whole()` matched each part's line to its kit's, asked `BuildAgain` which builds were whole, chose whom to tell and tied the lines, inside a Hookable that infection leaves out.
+
+**Decision.** `Service\OrderAgain` (1.7.0) holds the rule and the builds refused this request: `refuse()` and `whole()`, which answers the lines taken out, the kits to name, whether a build with no kit line is told of, and each kept line's ties. `AgainHooks` keeps `data()`, `validate()`, `whole()` and `register()` with their 1.6.0 signatures, reads the cart's lines for the service, writes its answer back and tells the notices. The service is a third constructor argument with a default, so 1.6.0's container builds the hooks as before (`PreviousContainerTest`).
+
+**Why:** one job a class, and the rule under unit tests and mutation.
+
+**Tests.** `OrderAgainTest`, and `OneOwnerTest::test_order_agains_lines_are_judged_by_the_service`.
+
+**Status:** Accepted.
+
+### D-1736 · A refused build's part is named by Cart\Refusals through Port\PartNames · 2026-12-03
+
+**Context.** The 1.7.0 release audit's COH-5. `LineHooks` and `AgainHooks` each built a map of part names for `Refusals`, and the cart's add routes sent none, so the Store API and the form said "the part chosen" where the cart's check named it.
+
+**Decision.** `Port\PartNames` (`Adapter\WooPartNames`, primed through `PartPosts`) names parts. `Refusals` reads the names of the parts its verdict's problems are about, once, and `sentences()` and `held()` drop the `$parts` parameter 1.7.0 added. Its second constructor argument is optional, so 1.6.0's container builds it with the kits alone, which names no part.
+
+**Why:** one owner for naming a part in a refusal, and the same sentence on every route.
+
+**Tests.** `RefusalsTest`, `OneOwnerTest::test_a_refused_builds_parts_are_named_by_the_refusals`; `CartAddTest` and `CartLinesTest` now expect the part's name.
+
+**Status:** Accepted.
+
+### D-1737 · My builds' view is put together by MyBuildsPage · 2026-12-03
+
+**Context.** The 1.7.0 release audit's COH-6. `SavedBuildHooks::page()` built the compare, the rows, the two-build rule, the Undo offer and the empty state's link, and tested `$this->compare` twice.
+
+**Decision.** `Front\MyBuildsPage` (1.7.0) answers `compared()` and `listed()`. `page()` asks it and requires the template, keeping the variables 1.6.0's copies of the templates read. The compare's closure is read into a local, so the second test goes. The Undo store is still built for the list alone.
+
+**Why:** a Hookable attaches hooks; the view model is a class of its own.
+
+**Tests.** `OneOwnerTest::test_my_builds_view_is_put_together_by_my_builds_page`; `CompareBuildsTest` and `SavedBuildsPageTest` hold the behaviour.
+
+**Status:** Accepted.
+
+### D-1738 · A line's words move from Support to Front\Words · 2026-12-03
+
+**Context.** The 1.7.0 release audit's COH-7. `Support\LineWords`, new in 1.7.0, says a build's lines to the shopper and knows the assembly choice's four outcomes. Support is small helpers with no domain knowledge (docs/STANDARDS.md).
+
+**Decision.** It is `Front\Words\LineWords`, beside the builder's other words, with its test. `OneOwnerTest::test_support_says_nothing_to_a_shopper` allows a translated string in Support's `Requirements` alone, which speaks before anything else loads.
+
+**Why:** the class is new in 1.7.0 and not public, so the move renames nothing a shop or 1.6.0 reaches.
+
+**Status:** Accepted.
+
+### D-1739 · A slot's key is one pattern, Domain\Kit\KeyPattern · 2026-12-03
+
+**Context.** The 1.7.0 release audit's COH-8. `Fields::isKey()`, `Rest\BuildArguments::KEY` and `schema/kit-slots.json` each wrote the key's pattern.
+
+**Decision.** `KeyPattern::BODY`, `::SCHEMA` and `::is()` hold it; `Fields::isKey()` asks `is()` and `BuildArguments::KEY` is `SCHEMA`. `Fields` is a 1.6.0 class and gains no member (D-1351). `KeyPatternTest` holds the schema file to `SCHEMA`, has both forms take and refuse eleven keys alike, and refuses the pattern written anywhere else in `src`.
+
+**Status:** Accepted.
+
+### D-1740 · The Support copies kept for 1.6.0 are held to the rules' new homes · 2026-12-03
+
+**Context.** The 1.7.0 release audit's COH-9. `PartRank`, `NotOffered`, `LayerMeta` and `StoredKit` stay unchanged for a request that began on 1.6.0 (D-208, D-1631), each with a copy of a rule that moved, and nothing compared a copy with its home.
+
+**Decision.** `DeprecatedCopiesTest`, in the integration suite, holds `PartRank::PATTERN` to `RankText::PATTERN` and reads ranks, Not offered boxes, layer images and kit documents through both, edges included. The copies go with 1.6.0's support.
+
+**Status:** Accepted.
+
+### D-1741 · The real log's entry is read back whole · 2026-12-03
+
+**Context.** The 1.7.0 release audit's COH-11. `MigrationTest::test_the_real_log_takes_the_entry` asserted only that a call returned, so it passed with the logger a no-op.
+
+**Decision.** The test suite's `LogCollector` keeps each entry's level, message and context, and the test asserts one `info` entry under the plugin's source with the migration in its context.
+
+**Status:** Accepted.
+
+### D-1742 · The unit suite's text shims answer as WordPress does · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-10 (S13-13). The unit shims for `esc_html()`, `esc_attr()`, `wp_strip_all_tags()` and `sanitize_text_field()` were simplified: a script's body stayed, a lone `<` went, text that is not UTF-8 was kept.
+
+**Decision.** `tests/Support/WordPressText` follows WordPress 7.1's `formatting.php` (line numbers in its docblock) and the shims answer through it. `tests/Integration/TextShimsTest` compares each with WordPress's own function over twelve texts on the integration site, and runs the width guide's and the ticket's filters once there. One difference is left and written down: WordPress also rewrites a malformed entity.
+
+**Status:** Accepted.
+
+### D-1743 · The builder's words read nothing of the admin's, and deptrac holds it · 2026-12-03
+
+**Context.** The 1.7.0 release audit's SPEC-12 (the 1.6.0 audit's S3-14, planned under X-1). `Front\Words\FindingWords` imported `Admin\Labels` for a spec's and a choice's names, and one deptrac layer held Front and Admin, so nothing stopped either reading the other.
+
+**Decision.**
+
+- `Front\Words\SpecWords` (1.7.0) holds a spec's and a choice's names. `Admin\Labels::spec()` and `::choice()`, which 1.6.0 reaches, ask it and stay `@api`.
+- deptrac has `Front` and `Admin` as layers of their own. `Admin` and the other presentation layers may depend on `Front`; `Front` may not depend on `Admin`. `OneOwnerTest::test_the_front_imports_nothing_of_the_admin` says the same in the unit suite. docs/STANDARDS.md says so.
+- The words stay in `Front\Words` rather than a new top-level namespace. The admin, the carts, the order, Privacy and Site Health read them, and the rule that matters is the direction, which the layers now hold. Moving the nine classes would rename every import in files the other M17 lanes are changing for no change in behaviour.
+
+**Why:** S3-14 asked for the words in a layer the admin and the builder share, with a rule; `Front\Words` is that layer in practice, and deptrac now refuses the one arrow that went the wrong way.
+
+**Tests.** Red: the guard listed `Front/FindingWords.php`. Deliberate break: `FindingWords` importing `Admin\Labels` again fails `composer arch` with "FindingWords must not depend on Admin\Labels".
 
 **Status:** Accepted.
