@@ -196,6 +196,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1319 · The Catalogue check's lists are named once, by Findings](#d-1319--the-catalogue-checks-lists-are-named-once-by-findings--2026-12-03)
 - [D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates](#d-1323--the-catalogue-checks-offered-sentence-and-the-build-boxs-problems-are-made-before-their-templates--2026-12-03)
 - [D-1820 · The catalogue and the specs sheet page the shop with one query, which differs only on the variable type](#d-1820--the-catalogue-and-the-specs-sheet-page-the-shop-with-one-query-which-differs-only-on-the-variable-type--2026-12-03)
+- [D-1952 · A grip sheet sized in one attribute gives its width and length, the smaller the width · 2026-12-04](#d-1952--a-grip-sheet-sized-in-one-attribute-gives-its-width-and-length-the-smaller-the-width--2026-12-04)
 
 ### Kits and their settings
 
@@ -16973,5 +16974,20 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 - **`schema/kit-settings.json`** names the eleven keys, and `docs/SETTINGS.md` and `docs/HOOKS.md` describe them.
 
 **Tests.** Red: `ViewControlsTest::test_a_kit_saved_before_1_8_0_offers_every_control`, "Error: Call to a member function tricks() on null", ViewControlsTest.php:46, before `KitSettings` carried the value. `ViewControlsTest`'s cases (each trick, zoom, pan and each view off alone; the master; "Opens on" with each view off; a key that is not a boolean refused) and `BuilderViewTest`'s `controls` in `view.three`.
+
+**Status:** Accepted.
+
+### D-1952 · A grip sheet sized in one attribute gives its width and length, the smaller the width · 2026-12-04
+
+**Context.** O19, left to milestone 18 by D-1701: shops often keep a grip sheet's size in one attribute, "9 × 33 in", where the plugin has two specs, `grip_width` and `grip_length`, and an attribute line feeds one spec. Such a value read as one measure was refused (`measure_malformed`), so the sheet had neither size and `GripRule` could not check it.
+
+**Decision.**
+
+- **Two sizes in one value give both specs,** where the attribute's line is for `grip_width` or `grip_length`. The forms read: a size, then `×`, `✕`, `x` (either case), `*` or the word `by`, then a size; each size as `MeasureParser` reads one (fractions, either decimal separator, `in`, `"`, `″` or `mm`). A unit written once, after either size, is both sizes'; an unmarked number is in the line's unit, or inches.
+- **The smaller size is the width,** the larger the length, whatever the order written. Grip is usually written width first, as the common "9 × 33 in" sheet is, but a shop's attribute is typed by hand, and a sheet is never wider than it is long, so the order is no evidence; the sizes are. A square sheet gives both the same.
+- **Everything else reads as it did:** a single size feeds the line's spec alone; another spec's line, or two sizes that do not both read ("Mob 9 x 33"), give the one reading or refusal as before, with the attribute's text kept for the Catalogue check.
+- **In a class of its own,** `Domain\Spec\SheetSize`, not on `AttributeMap`: 1.7.0 loads `AttributeMap` before the update swaps the files (`loaded.json`), so a method new to it would break the update's request (D-1351, D-1352). `Adapter\AttributeSpecSource` takes its readings from it. No spec key, table or setting is added.
+
+**Tests.** Red: `SpecSourcesTest::test_a_grip_sheet_sized_in_one_attribute_gives_its_width_and_length`, a part's `Size` of "9 × 33 in" read as `Unread( 'grip_width', '9 × 33 in', …, 'measure_malformed' )`, SpecSourcesTest.php:295. `SheetSizeTest`: the forms, the order, units, the map's unit, a decimal comma, a square sheet, a single size, other specs, and two sizes that don't read.
 
 **Status:** Accepted.

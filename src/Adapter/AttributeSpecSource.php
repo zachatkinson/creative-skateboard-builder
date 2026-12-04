@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SheetSize;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Port\SpecSource;
 use WC_Product;
@@ -75,7 +75,8 @@ final class AttributeSpecSource implements SpecSource {
 				if ( '' === $text ) {
 					continue;
 				}
-				$found[ $id ][] = Reading::typed( $map->spec, $text, Origin::Attribute, $ref, $separator, $map->unit );
+				// A grip sheet's size in one attribute gives its width and length (O19, D-1952).
+				array_push( $found[ $id ], ...SheetSize::readings( $map, $text, $ref, $separator ) );
 			}
 		}
 		return $found;

@@ -279,6 +279,29 @@ final class SpecSourcesTest extends IntegrationTestCase {
 		self::assertSame( array( 'pa_width', 'pa_length', 'Wheel base' ), array_column( $read[ $parent->get_id() ], 'ref' ), 'the parent\'s own are its own' );
 	}
 
+	// O19 (D-1952): a grip sheet's size in one attribute of its own, mapped to the sheet's width, gives its width and
+	// its length; another sheet's single size stays one.
+	public function test_a_grip_sheet_sized_in_one_attribute_gives_its_width_and_length(): void {
+		$sheet = new \WC_Product_Simple();
+		$sheet->set_name( 'Grip sheet' );
+		$sheet->set_attributes( array( self::ownAttribute( 'Size', '9 × 33 in' ) ) );
+		$sheet->save();
+		$narrow = new \WC_Product_Simple();
+		$narrow->set_name( 'Narrow sheet' );
+		$narrow->set_attributes( array( self::ownAttribute( 'Size', '9"' ) ) );
+		$narrow->save();
+		self::map( 'Size', 'grip_width' );
+		$read = $this->service( AttributeSpecSource::class )->read( $sheet->get_id(), $narrow->get_id() );
+		self::assertEquals(
+			array(
+				Reading::from( SpecKey::GripWidth, '9', Origin::Attribute, 'Size' ),
+				Reading::from( SpecKey::GripLength, '33', Origin::Attribute, 'Size' ),
+			),
+			$read[ $sheet->get_id() ]
+		);
+		self::assertEquals( array( Reading::from( SpecKey::GripWidth, '9', Origin::Attribute, 'Size' ) ), $read[ $narrow->get_id() ] );
+	}
+
 	public function test_a_variation_left_at_any_takes_nothing_from_the_attribute_its_parent_varies_by(): void {
 		[ $parent, $variations ] = self::variableDeck( '8.25' );
 		$variations[0]->set_attributes( array( 'pa_width' => '' ) );
