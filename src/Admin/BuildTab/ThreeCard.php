@@ -245,9 +245,10 @@ final class ThreeCard {
 		if ( ! Switches::board( $settings )->offers3d() ) {
 			return __( 'No 3D view', 'creative-skateboard-builder' );
 		}
-		return 0 === $off
-			? __( 'Every control on', 'creative-skateboard-builder' )
-			/* translators: %d: how many of the 3D view's switches are off. */
-			: sprintf( _n( '%d control off', '%d controls off', $off, 'creative-skateboard-builder' ), $off );
+		if ( 0 === $off ) {
+			return __( 'Every control on', 'creative-skateboard-builder' );
+		}
+		/* translators: %d: how many of the 3D view's switches are off. */
+		return sprintf( _n( '%d control off', '%d controls off', $off, 'creative-skateboard-builder' ), $off );
 	}
 }
