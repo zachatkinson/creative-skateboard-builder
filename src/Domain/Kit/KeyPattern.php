@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 
+use function preg_match;
+
 /**
  * A slot's key: a lower-case letter, then up to 31 lower-case letters, digits and underscores. The kit's own check
  * (`Fields::isKey()`), the state route's and the abilities' schema (`Rest\BuildArguments::KEY`) and
