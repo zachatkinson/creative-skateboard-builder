@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,5 +28,14 @@ final class StateAnswerForwardersTest extends TestCase {
 		}
 		sort( $found );
 		self::assertSame( array(), $found );
+	}
+
+	public function test_a_caller_from_1_6_0_still_reads_a_slots_label_as_a_translation_plugin_says_it(): void {
+		$GLOBALS['cbuild_test_filters']['cbuild_slot_label'] = static fn( string $label, string $slot, int $kit ): string => $label . ' (' . $slot . ', ' . $kit . ')';
+		try {
+			self::assertSame( 'Achsen (trucks, 77)', StateAnswer::label( 'Achsen', 'trucks', 77 ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_filters'] );
+		}
 	}
 }
