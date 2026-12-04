@@ -188,6 +188,8 @@ function adder( adding: Adding, description: Description ) {
 				{
 					variant: 'primary',
 					className: 'cbuild-header__action',
+					// An empty table's offer to add one presses it (table-view.ts, D-1826).
+					'data-cbuild-for': adding.link.getAttribute( 'href' ),
 					onClick: () => setOpen( true ),
 				},
 				String( adding.link.textContent ).trim()

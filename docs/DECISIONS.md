@@ -1086,6 +1086,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1637 · The Build tab's row selectors are written once, the mapping's help describes its lines, and the stylesheets drop the bar's board](#d-1637--the-build-tabs-row-selectors-are-written-once-the-mappings-help-describes-its-lines-and-the-stylesheets-drop-the-bars-board--2026-12-03)
 - [D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple](#d-1638--the-mutants-the-final-runs-found-savedchecks-pool-the-kits-order-the-shelfs-schema-and-the-saved-checks-tuple--2026-12-03)
 - [D-1700 · The signed manifest moves to milestone 18; the updater's three minors are fixed in milestone 17](#d-1700--the-signed-manifest-moves-to-milestone-18-the-updaters-three-minors-are-fixed-in-milestone-17--2026-12-03)
+- [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
 
 ## The decisions
 
@@ -15940,3 +15941,21 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 - **No tool counts them as clones.** The duplication gate (jscpd, 70 tokens, D-895) finds none, and `ContainerTest::test_each_with_this_release_adds_gives_a_copy_and_leaves_the_one_it_was_called_on_as_it_was` holds the copy rule for the with-ers it lists, and D-208 asks a test of each that a copy without its addition works: the rule a shared helper would have enforced is already tested.
 
 **Status:** Accepted. No code changes.
+
+### D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart · 2026-12-03
+
+**Context.** The 1.6.0 audit's S6-1 (a should-fix): `assets/src/admin/spec-tables-list.ts` drew its own DataViews from a description of its own (D-641), so each of the kit's later changes, D-1000's title column among them, had to be made to it by hand, and its headings were written in the template and the screen too. The kit's table (`Table::of()`, `table-view.ts`) had no row action that asks first and posts the page's form, and its empty state was words alone, so the list could not move onto it without losing its Delete question and its Add a chart.
+
+**Decision.** The kit gains three steps, each returning a copy, on a new class, `TableExtras`, which wraps a `Table`. They are not on `Table` itself: a request that began on 1.6.0 can hold that class without them, and the gate refuses a new method on it (D-1351, D-1352):
+
+- `asks( form, field, rows, words )`: a row action, one row at a time, whose modal is headed by the row's own question and says the row's own sentence, each given by the row's id (what its parts lose; nothing where the server could not count, D-710), then the words said of every row, with Keep it and a destructive Confirm. Confirm writes the row's id into the field of the page's form and sends it, so the nonce, the check and the notice are the server's, as with no script. This is DataViews' own pattern for a destructive action (`RenderModal` with `modalHeader`, as `@wordpress/fields`' Move to trash and Delete permanently draw theirs), which the kit already used for `picked()`.
+- `offers( label, link )`: under an empty table's words, a secondary button to add its first row, the empty state core's DataViews screens draw. Where the header has an action drawn for the same link (`data-cbuild-for`), it presses that, so Add a chart opens the header's modal (D-1021); otherwise it follows the link.
+- `headed( column, short )`: a short heading with the whole name kept for a screen reader, as D-1000 gave the forms' lists, so "Parts using it" stays "Parts".
+
+`ChartTable::of()` describes the list from the rows the template is given; the template prints it through `TableExtras::open()`, the kit table's mount, the server's table inside as the page with no script, and the delete form below it by id. `spec-tables.ts` mounts it with `mountTables()`; `spec-tables-list.ts` and its own description (`ChartList::described()`, new in 1.7.0) are gone. The list now also has the kit's search by maker and a kept view, as every other kit table.
+
+An ESLint rule refuses `@wordpress/dataviews` in a screen's own module (`assets/src/admin/*.ts`), the audit's test. Its one allowance is `spec-tables-add.ts`, the Add chart modal, which draws the kit's own description of the maker's name in DataForm (D-1021).
+
+**Why.** One description and one drawing for every list, as D-830 sets out; the asking action and the offer are what the old list did, now in the kit where the next list gets them. The template reads `read` with `read_on` as its fallback, since 1.6.0's caller gives rows without the day the site writes (D-1611).
+
+**Left as it is.** The Read on column sorts by the words it shows, the day as the site writes it, as the kit's text columns do. The old list sorted by the day as kept. A date column in the kit is later work; it is in the report for M18.

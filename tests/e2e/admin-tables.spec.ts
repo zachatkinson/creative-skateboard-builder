@@ -39,8 +39,7 @@ function misfits(
 	page: Page
 ): Promise< { tables: number; misfits: Misfit[]; page: number } > {
 	return page.evaluate( () => {
-		const apps =
-			'.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app';
+		const apps = '.cbuild-table__app, .cbuild-form__app';
 		const shown = Array.from(
 			document.querySelectorAll< HTMLElement >( '.dataviews-view-table' )
 		).filter(
@@ -195,7 +194,9 @@ test.describe( "The admin kit's tables fit their box", () => {
 			await page.setViewportSize( WIDTHS[ 0 ]! );
 			await page.goto( TABLES );
 			const chart = await page
-				.locator( '.cbuild-charts__app' )
+				.locator(
+					'[data-cbuild-table="cbuild-charts"] .cbuild-table__app'
+				)
 				.getByRole( 'link', { name: 'Independent', exact: true } )
 				.getAttribute( 'href' );
 			await fitsAtEachWidth( page, chart!, 1 );
@@ -219,7 +220,7 @@ test.describe( "The admin kit's tables fit their box", () => {
 		} );
 		await page.goto( TABLES );
 		await page
-			.locator( '.cbuild-charts__app' )
+			.locator( '[data-cbuild-table="cbuild-charts"] .cbuild-table__app' )
 			.getByRole( 'link', { name: 'Independent', exact: true } )
 			.click();
 		const kit = page.locator(
@@ -286,8 +287,7 @@ type Drawn = {
  */
 function drawn( page: Page, figures: string[] ): Promise< Drawn[] > {
 	return page.evaluate( ( numbers ) => {
-		const apps =
-			'.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app';
+		const apps = '.cbuild-table__app, .cbuild-form__app';
 		const shown = ( node: Node ) => {
 			const parent = node.parentElement;
 			return null !== parent && parent.getBoundingClientRect().width > 1;
@@ -573,7 +573,7 @@ async function importWaiting( page: Page ) {
 async function chartOf( page: Page ): Promise< string > {
 	await page.goto( TABLES );
 	return ( await page
-		.locator( '.cbuild-charts__app' )
+		.locator( '[data-cbuild-table="cbuild-charts"] .cbuild-table__app' )
 		.getByRole( 'link', { name: 'Independent', exact: true } )
 		.getAttribute( 'href' ) )!;
 }
@@ -688,7 +688,7 @@ test.describe( "The admin kit's tables look as core's do", () => {
 				).toBeVisible();
 				const named = await page
 					.locator(
-						':is(.cbuild-table__app, .cbuild-charts__app, .cbuild-form__app) .dataviews-view-table tbody tr'
+						':is(.cbuild-table__app, .cbuild-form__app) .dataviews-view-table tbody tr'
 					)
 					.evaluateAll( ( rows ) =>
 						rows.map( ( row ) => ( {

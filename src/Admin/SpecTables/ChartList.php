@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
-use CreativeBranding\SkateboardBuilder\Admin\Form\KitWords;
 use CreativeBranding\SkateboardBuilder\Admin\SiteTime;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
@@ -21,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Describes the charts as the list shows them, by name: each one's sizes, how many parts name it, the last day a size
- * was read, and what Delete asks (D-641). Where no part is counted, as in a copy an earlier release's container built,
+ * was read, and what Delete asks (D-641), which ChartTable gives the admin kit (D-1826). Where no part is counted, as in a copy an earlier release's container built,
  * no count is said (D-710).
  *
  * @since 1.7.0 From 1.5.0 to 1.6.0, `SpecTablesScreen::charts()`, `listed()` and `losing()`.
@@ -71,35 +70,6 @@ final class ChartList {
 			);
 		}
 		return $charts;
-	}
-
-	/**
-	 * What the list's script draws the table with: the charts and the words (D-641).
-	 *
-	 * @since 1.7.0
-	 *
-	 * @return array<string, mixed>
-	 */
-	public function described(): array {
-		return array(
-			'charts' => $this->charts(),
-			'words'  => array(
-				'maker'      => __( 'Maker', 'creative-skateboard-builder' ),
-				'sizes'      => __( 'Sizes', 'creative-skateboard-builder' ),
-				'parts'      => __( 'Parts using it', 'creative-skateboard-builder' ),
-				// Its heading, short, so it keeps to one line; the whole name stays its name for a screen reader (D-1000).
-				'partsShort' => __( 'Parts', 'creative-skateboard-builder' ),
-				'readOn'     => __( 'Read on', 'creative-skateboard-builder' ),
-				'edit'       => __( 'Edit', 'creative-skateboard-builder' ),
-				'actions'    => KitWords::menu(),
-				'delete'     => __( 'Delete', 'creative-skateboard-builder' ),
-				'gone'       => __( 'A deleted chart cannot be brought back.', 'creative-skateboard-builder' ),
-				'confirm'    => __( 'Delete the chart', 'creative-skateboard-builder' ),
-				'keep'       => __( 'Keep it', 'creative-skateboard-builder' ),
-				'empty'      => __( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', 'creative-skateboard-builder' ),
-				'add'        => __( 'Add a chart', 'creative-skateboard-builder' ),
-			),
-		);
 	}
 
 	/**

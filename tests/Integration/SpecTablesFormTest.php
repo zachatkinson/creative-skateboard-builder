@@ -155,28 +155,38 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * The list's description, as the page prints it beside the server's table.
+	 * The list's description, as the page prints it for the admin kit beside the server's table (D-1826).
 	 *
 	 * @param string $page The page.
 	 * @return array<string, mixed>
 	 */
 	private static function listed( string $page ): array {
-		self::assertSame( 1, preg_match( '#<script type="application/json" class="cbuild-charts__description">(.*?)</script>#s', $page, $found ) );
+		self::assertSame( 1, preg_match( '#<div class="cbuild-table" data-cbuild-table="cbuild-charts"><script type="application/json" class="cbuild-table__description">(.*?)</script>#s', $page, $found ) );
 		$list = json_decode( $found[1], true );
 		self::assertIsArray( $list );
 		return $list;
 	}
 
 	/**
-	 * The charts the list's description holds, as the page prints it.
+	 * The charts the list's description holds, as the page prints it: each row with its id and count as numbers.
 	 *
 	 * @param SpecTablesScreen $screen The screen.
 	 * @return list<array<string, mixed>>
 	 */
 	private static function charts( SpecTablesScreen $screen ): array {
-		$charts = self::listed( self::drawn( $screen ) )['charts'];
-		self::assertIsArray( $charts );
-		return array_values( $charts );
+		$rows = self::listed( self::drawn( $screen ) )['rows'];
+		self::assertIsArray( $rows );
+		return array_map(
+			static fn( array $row ): array => array_merge(
+				$row,
+				array(
+					'id'    => (int) $row['id'],
+					'parts' => (int) $row['parts'],
+					'lose'  => $row['said'],
+				)
+			),
+			array_values( $rows )
+		);
 	}
 
 	/**
@@ -210,33 +220,30 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 
 		$page = self::drawn( $this->screen() );
 		$list = self::listed( $page );
-		$byId = array_column( $list['charts'], null, 'id' );
+		$byId = array_column( $list['rows'], null, 'id' );
 		self::assertSame(
 			array(
-				'id'       => $indy,
-				'name'     => 'Independent',
-				'sizes'    => 2,
-				'parts'    => 3,
-				'read_on'  => '2026-11-12',
+				'id'       => (string) $indy,
+				'maker'    => 'Independent',
+				'sizes'    => '2',
+				'parts'    => '3',
 				'read'     => 'November 12, 2026',
 				'url'      => admin_url( 'admin.php?page=cbuild&table=' . $indy ),
-				'delete'   => admin_url( 'admin.php?page=cbuild&table=' . $indy . '&delete=1' ),
 				'question' => 'Delete the chart Independent?',
-				'lose'     => '3 parts name this chart and will lose its figures.',
+				'said'     => '3 parts name this chart and will lose its figures.',
 			),
 			$byId[ $indy ],
-			'the last day a size was read'
+			'the last day a size was read, said as the site writes dates'
 		);
-		self::assertSame( '1 part names this chart and will lose its figures.', $byId[ $thunder ]['lose'] );
-		self::assertSame( '', $byId[ $thunder ]['read_on'], 'a chart no size of which was read says no day' );
+		self::assertSame( '1 part names this chart and will lose its figures.', $byId[ $thunder ]['said'] );
+		self::assertSame( '', $byId[ $thunder ]['read'], 'a chart no size of which was read says no day' );
 		self::assertStringNotContainsString( '</script><b>', $page, "a maker's name cannot end the description early" );
-		self::assertSame(
-			array( 'maker', 'sizes', 'parts', 'partsShort', 'readOn', 'edit', 'actions', 'delete', 'gone', 'confirm', 'keep', 'empty', 'add' ),
-			array_keys( $list['words'] )
-		);
-		self::assertSame( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['words']['empty'] );
-		self::assertSame( 'Parts', $list['words']['partsShort'], 'Parts using it, headed short (D-1000)' );
-		self::assertSame( 'Actions for %s', $list['words']['actions'], "each row's menu, named by its chart (D-801)" );
+		$columns = array_column( $list['columns'], null, 'id' );
+		self::assertSame( array( 'maker', 'sizes', 'parts', 'read' ), array_keys( $columns ) );
+		self::assertSame( 'Parts', $columns['parts']['short'], 'Parts using it, headed short (D-1000)' );
+		self::assertSame( 'Actions for %s', $list['menu'], "each row's menu, named by its chart (D-801)" );
+		self::assertSame( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['empty'] );
+		self::assertSame( 'cbuild-chart-delete', $list['asks']['form'], "each Delete posts the page's own form (D-1826)" );
 
 		// With no script the server's table is the list, with the same columns and a way to delete each chart.
 		self::assertStringContainsString( '<th scope="col">Parts using it</th>', $page );
@@ -247,7 +254,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<td>November 12, 2026</td>', $page );
 		self::assertStringNotContainsString( '<td>2026-11-12</td>', $page );
 		self::assertStringContainsString( 'href="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $indy . '&delete=1' ) ) . '"', $page );
-		self::assertMatchesRegularExpression( '#<form method="post" action="[^"]*" class="cbuild-charts__delete" hidden>\s*<input type="hidden" name="_wpnonce" value="[0-9a-f]{10}" />#', $page, "the script sends the server's own delete form" );
+		self::assertMatchesRegularExpression( '#<form method="post" action="[^"]*" id="cbuild-chart-delete" hidden>\s*<input type="hidden" name="_wpnonce" value="[0-9a-f]{10}" />#', $page, "the script sends the server's own delete form" );
 		self::assertSame( 1, substr_count( $page, 'id="_wpnonce"' ), 'one nonce has an id: the add form\'s' );
 
 		$this->as( 'subscriber' );
