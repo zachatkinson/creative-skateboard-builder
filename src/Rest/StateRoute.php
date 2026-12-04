@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Service\Phases;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use Throwable;
 use WP_Error;
 use WP_REST_Request;
@@ -259,6 +260,9 @@ final class StateRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	private function within( WP_REST_Request $request ) {
+		// The two options every answer reads that WordPress does not load with the rest: the plugin's settings, which
+		// the limit reads first, and the My account page's ID, which the review's Sign in links (D-1664). One query.
+		wp_prime_option_caches( array( Options::SETTINGS, 'woocommerce_myaccount_page_id' ) );
 		$limit  = ( $this->limit )();
 		$header = $limit->header();
 		// The connection's own address, which counts requests and is never kept (Service\RateLimit). The route's answers

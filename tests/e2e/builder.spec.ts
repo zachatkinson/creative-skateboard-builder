@@ -9097,9 +9097,10 @@ test.describe( 'Saved builds', () => {
 			name: 'Sign in to save this build',
 		} );
 		await expect( signIn ).toBeVisible();
-		// The shop's My account page, where WooCommerce signs its customers in (D-1702, D-1825).
+		// The shop's My account page, where WooCommerce signs its customers in (D-1702, D-1825), by its ID, which
+		// WordPress sends on to the page's own address (D-1664).
 		const to = new URL( ( await signIn.getAttribute( 'href' ) ) || '' );
-		expect( to.pathname ).toBe( '/my-account/' );
+		expect( to.searchParams.get( 'page_id' ) ).toMatch( /^[1-9]\d*$/ );
 		const back = to.searchParams.get( 'redirect_to' ) || '';
 		expect( back ).toContain( 'cbuild' );
 		expect( back ).toContain( String( id( 'builder-test-deck-8-0' ) ) );

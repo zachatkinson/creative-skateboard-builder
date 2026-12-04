@@ -770,6 +770,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1661 · A self-test case that needs a browser runs in the job that has one, and the static job says it left it out](#d-1661--a-self-test-case-that-needs-a-browser-runs-in-the-job-that-has-one-and-the-static-job-says-it-left-it-out--2026-12-03)
 - [D-1662 · Zach's three calls for 1.7.0: the required browser checks follow the sharded jobs, the demo's three settings, and "Builder kit"](#d-1662--zachs-three-calls-for-170-the-required-browser-checks-follow-the-sharded-jobs-the-demos-three-settings-and-builder-kit--2026-12-03)
 - [D-1663 · Whether a product ID is a kit is read through wc_get_product(), not the product factory's type lookup](#d-1663--whether-a-product-id-is-a-kit-is-read-through-wc_get_product-not-the-product-factorys-type-lookup--2026-12-04)
+- [D-1664 · Sign in links the My account page by its ID, so the state route's answer loads no page for it](#d-1664--sign-in-links-the-my-account-page-by-its-id-so-the-state-routes-answer-loads-no-page-for-it--2026-12-04)
 - [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 - [D-1706 · The changelog's check refuses a fragment holding a control byte](#d-1706--the-changelogs-check-refuses-a-fragment-holding-a-control-byte--2026-12-03)
@@ -15862,6 +15863,18 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.** `KitType::is()` loads an ID through `wc_get_product()` and reads the loaded product's type, as the checks it replaced did. A `WC_Product` is read as before.
 
 **Why.** The add's budget holds, and the one rule D-1733 asked for stays in one place.
+
+**Status:** Accepted.
+
+### D-1664 · Sign in links the My account page by its ID, so the state route's answer loads no page for it · 2026-12-04
+
+**Context.** D-1825 sent "Sign in to save this build" to WooCommerce's My account page through `wc_get_page_permalink()`. The review's link is in every answer of the state route, and the page's address loads the page, so a cold move went from 44 queries to 46 and CI's benchmark at 2,000 parts failed: "The state route's queries, a move, cold. Failed asserting that 46 is equal to 45 or is less than 45" (run 47251873258). Bisected on lane 2 to acf8b28a.
+
+**Decision.** The link is the site's home address with `page_id` (the My account page's ID) and `redirect_to`. WordPress's canonical redirect sends it on to the page's own address with `redirect_to` kept (checked on lane 2: `301 /my-account/?redirect_to=…`). A shop with no My account page still signs in through `wp_login_url()`. The page's ID is an option WooCommerce does not autoload, so the state route reads it in one query with the plugin's own settings, which it read alone before (`wp_prime_option_caches()` at the start of `StateRoute::within()`).
+
+**Why.** The budget holds without loosening it, and the cost moves from every cold answer to the one click that needs it: a redirect. D-1136 already links the builder's page by `?page_id=N` for AR.
+
+**Risk.** The link a guest hovers shows `?page_id=N` rather than the page's address. A site that turns canonical redirects off would show the page at `?page_id=N`, which WordPress still serves.
 
 **Status:** Accepted.
 

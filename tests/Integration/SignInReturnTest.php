@@ -42,10 +42,16 @@ final class SignInReturnTest extends IntegrationTestCase {
 			)
 		);
 		update_option( 'woocommerce_myaccount_page_id', $account );
-		$to = SignInReturn::address( self::build() );
-		self::assertStringStartsWith( (string) get_permalink( $account ), $to );
+		clean_post_cache( $account );
+		$queries = get_num_queries();
+		$to      = SignInReturn::address( self::build() );
+		self::assertSame( $queries, get_num_queries(), 'the address asks the database nothing' );
+		// The page by its ID, which WordPress's canonical redirect sends on to its address with redirect_to kept: the
+		// page's own address would load it on every cold answer of the state route, two queries more (D-1664).
+		self::assertStringStartsWith( home_url( '/' ), $to );
 		$query = array();
 		wp_parse_str( (string) wp_parse_url( $to, PHP_URL_QUERY ), $query );
+		self::assertSame( (string) $account, $query['page_id'] ?? null );
 		self::assertSame( self::build(), $query['redirect_to'] ?? null );
 	}
 

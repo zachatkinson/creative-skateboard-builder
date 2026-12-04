@@ -37,10 +37,19 @@ final class SignInReturn {
 	 * @param string $back The build's address.
 	 */
 	public static function address( string $back ): string {
-		if ( wc_get_page_id( 'myaccount' ) < 1 ) {
+		$account = wc_get_page_id( 'myaccount' );
+		if ( $account < 1 ) {
 			return wp_login_url( $back );
 		}
-		return add_query_arg( 'redirect_to', rawurlencode( $back ), wc_get_page_permalink( 'myaccount' ) );
+		// The page by its ID, which WordPress's canonical redirect sends on to the page's address, redirect_to kept.
+		// The address itself loads the page, two queries on every cold answer of the state route (D-1664).
+		return add_query_arg(
+			array(
+				'page_id'     => $account,
+				'redirect_to' => rawurlencode( $back ),
+			),
+			home_url( '/' )
+		);
 	}
 
 	/**
