@@ -1087,6 +1087,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1638 · The mutants the final runs found: SavedCheck's pool, the kits' order, the shelf's schema and the saved check's tuple](#d-1638--the-mutants-the-final-runs-found-savedchecks-pool-the-kits-order-the-shelfs-schema-and-the-saved-checks-tuple--2026-12-03)
 - [D-1700 · The signed manifest moves to milestone 18; the updater's three minors are fixed in milestone 17](#d-1700--the-signed-manifest-moves-to-milestone-18-the-updaters-three-minors-are-fixed-in-milestone-17--2026-12-03)
 - [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
+- [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
 
 ## The decisions
 
@@ -15959,3 +15960,11 @@ An ESLint rule refuses `@wordpress/dataviews` in a screen's own module (`assets/
 **Why.** One description and one drawing for every list, as D-830 sets out; the asking action and the offer are what the old list did, now in the kit where the next list gets them. The template reads `read` with `read_on` as its fallback, since 1.6.0's caller gives rows without the day the site writes (D-1611).
 
 **Left as it is.** The Read on column sorts by the words it shows, the day as the site writes it, as the kit's text columns do. The old list sorted by the day as kept. A date column in the kit is later work; it is in the report for M18.
+
+### D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch · 2026-12-03
+
+**Context.** L1-7 in M17's release audit: find the cause of #197 or record the evidence. The one sighting was on 8564cfb6, CI's Browser (webkit, tablet), at `builder.spec.ts:4124` on kadence: "Target page, context or browser has been closed" during `page.goto`, 27 s into a 60 s test. No assertion failed, the same test passed on storefront straight after, and the commit changed no builder code.
+
+**Evidence.** The logs of every failed job in the 26 failed `ci.yml` runs from 1 Dec 06:40 UTC to 3 Dec 23:30 UTC were searched for "has been closed", with no hit. That window held 97 runs: 38 passed, 27 failed and 32 were cancelled. Playwright retries nothing (`retries: 0`), so a recurrence would have failed its run. The evidence is on the issue.
+
+**Decision.** No code or test changes. A page the browser closes during navigation is WebKit's web process ending, which no code on the page can cause or prevent. The issue stays open as the watch: if it recurs, WebKit's crash log comes off the runner first.
