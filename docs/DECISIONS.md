@@ -525,6 +525,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1314 · The ticket's specs are chosen by a class of their own, and the previous release's call to the words still answers](#d-1314--the-tickets-specs-are-chosen-by-a-class-of-their-own-and-the-previous-releases-call-to-the-words-still-answers--2026-12-03)
 - [D-1315 · The customer's order hooks are named for the customer's order, and 1.6.0's name is an alias of them](#d-1315--the-customers-order-hooks-are-named-for-the-customers-order-and-160s-name-is-an-alias-of-them--2026-12-03)
 - [D-1804 · The order emails say the assembly time after its label, through the review's pattern](#d-1804--the-order-emails-say-the-assembly-time-after-its-label-through-the-reviews-pattern--2026-12-03)
+- [D-2006 · A part that no longer fits is named where a sold-out one is, and French says sold out one way](#d-2006--a-part-that-no-longer-fits-is-named-where-a-sold-out-one-is-and-french-says-sold-out-one-way--2026-12-04)
 - [D-2007 · The Cart block says a changed build in the builder's words, through the Store API's per-line check, and the sign-in form keeps WooCommerce's redirect field alone · 2026-12-04](#d-2007--the-cart-block-says-a-changed-build-in-the-builders-words-through-the-store-apis-per-line-check-and-the-sign-in-form-keeps-woocommerces-redirect-field-alone--2026-12-04)
 
 ### Saved builds and privacy
@@ -17416,6 +17417,20 @@ Gate 39 reads every `src/` file the main file and `uninstall.php` name and refus
 `gd()` no longer fills its grid with clear black or keeps its alpha for saving before it resamples the photo. With blending off, `imagecopyresampled()` writes every pixel of the grid as it reads it, its opacity with it, so neither the fill nor `imagesavealpha()` changed a sample, and every mutant of them escaped. The rest are killed by tests: the size of a photo whose metadata lists no width, read with no warning; each sample's red, green, blue and opacity from a PNG; a damaged JPEG, which is no grid, says nothing and puts the handler back; Imagick never asked once GD has read the photo, through the unit suite's `wp_get_image_mime()`, which keeps each file asked about; the no-script fields' names in the 3D view card; each of `ViewControls`' keys saved and kept; and a part with no ID, or trucks with no baseplate, in `SceneTextures`.
 
 **Why.** An equivalent is listed with its reason rather than met by code bent around it. The fill was code that did nothing once blending was off, so it goes rather than being listed.
+
+**Status:** Accepted.
+
+### D-2006 · A part that no longer fits is named where a sold-out one is, and French says sold out one way · 2026-12-04
+
+**Context.** Cowork's 1.7.0 review. F1 (#239, should-fix): 1.7.0 names a sold-out part, but a part that no longer fits was "the part chosen" in the builder's error summary and in both carts, since `RefusalWords::named()` had no arm for `Problem::PartBlocked`. F3 (#241, minor): the French said sold out two ways on one page, "n’est plus en stock" in the error summary and "est épuisée" in the review's row, and "Choose another part" as both "Choisissez une autre pièce" and "Choisissez-en une autre".
+
+**Decision.**
+
+- **The no-fit line names the part** wherever `named()` words a problem with a part: the error summary at the review, a link's refused picks, the classic cart and the Store API cart. "Trucks: Indy 139 does not fit the rest of the build. Choose another part, or change the parts it does not fit." Without a name it says what it said.
+- **The review's row keeps the slot's sentence,** "the part chosen", for sold out and no fit alike: the row shows the part's name in its own cell beside it, so naming it again would say it twice. That row is `ProblemAnswer::of()`'s message, which the state route sends unchanged.
+- **One French for each.** Sold out is "en rupture de stock" in every string, the shopper's and the admin's: the shelf's switch and the Catalogue check already said it, WooCommerce's French says it for out of stock, and it needs no agreement with a part's name, where "épuisé" would have to agree. Choose another part is "Choisissez une autre pièce" in every string. The card's tag reads "%s, en rupture de stock".
+
+**Tests.** Red: `WordsTest::test_a_problem_about_a_part_names_the_part`, `BuilderTest::test_a_part_that_does_not_fit_is_named_in_the_review_s_error_summary`, `CartLinesTest::test_a_part_that_no_longer_fits_after_the_build_was_carted_is_named_by_both_carts` and `CartAddTest`'s "part_blocked" case, each with "the part chosen" where the name belongs. Deliberate break: the arm's label and name swapped. Red: `FrenchWordingTest::test_the_shipped_french_says_it_one_way`, which reads the shipped `.po` as `FrenchTypographyTest` does and lists each string that says sold out or Choose another part another way.
 
 **Status:** Accepted.
 
