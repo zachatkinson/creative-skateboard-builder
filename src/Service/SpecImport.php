@@ -158,6 +158,13 @@ final class SpecImport {
 	private ?WheelPacks $packs = null;
 
 	/**
+	 * The `pack_wheels` column's reader, made with the packs and handed to the plan (D-1902).
+	 *
+	 * @var PackColumn|null
+	 */
+	private ?PackColumn $column = null;
+
+	/**
 	 * A copy with the `pack_wheels` column read and written (M18, L2-3, D-1902).
 	 *
 	 * @since 1.8.0
@@ -165,9 +172,9 @@ final class SpecImport {
 	 * @param WheelPacks $packs The packs.
 	 */
 	public function withPacks( WheelPacks $packs ): self {
-		$copy          = clone $this;
-		$copy->packs   = $packs;
-		$copy->planner = $this->planner->withPacks( $packs );
+		$copy         = clone $this;
+		$copy->packs  = $packs;
+		$copy->column = new PackColumn( $packs, $this->parts );
 		return $copy;
 	}
 
@@ -308,7 +315,7 @@ final class SpecImport {
 	 *         A row is counted from 2: the heading is row 1.
 	 */
 	public function plan( ImportState $state, int $from, int $count ): array {
-		return $this->planner->plan( $state, $from, $count );
+		return $this->planner->plan( $state, $from, $count, $this->column );
 	}
 
 	/**

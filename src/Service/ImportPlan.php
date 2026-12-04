@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
-use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,12 +35,6 @@ final class ImportPlan {
 	 */
 	private ?LayerColumn $column = null;
 
-	/**
-	 * The `pack_wheels` column's reader, since 1.8.0; without it the column is passed over (D-1902).
-	 *
-	 * @var PackColumn|null
-	 */
-	private ?PackColumn $packs = null;
 
 	/**
 	 * Constructor.
@@ -70,31 +63,22 @@ final class ImportPlan {
 		return $copy;
 	}
 
-	/**
-	 * A copy that reads the `pack_wheels` column (M18, L2-3, D-1902).
-	 *
-	 * @since 1.8.0
-	 *
-	 * @param WheelPacks $packs The packs.
-	 */
-	public function withPacks( WheelPacks $packs ): self {
-		$copy        = clone $this;
-		$copy->packs = new PackColumn( $packs, $this->parts );
-		return $copy;
-	}
 
 	/**
 	 * What some of an import's rows would do now.
 	 *
 	 * @since 1.7.0 From SpecImport (0.3.0)
 	 *
-	 * @param ImportState $state The import.
-	 * @param int         $from  The first row, from 0.
-	 * @param int         $count How many rows.
+	 * @param ImportState     $state The import.
+	 * @param int             $from  The first row, from 0.
+	 * @param int             $count How many rows.
+	 * @param PackColumn|null $column The `pack_wheels` column's reader, since 1.8.0; without it the column is passed over
+	 *                             (D-1902). An argument, not a copy's, as a request that began on 1.7.0 may hold its
+	 *                             ImportPlan (D-1352).
 	 * @return list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>
 	 *         A row is counted from 2: the heading is row 1.
 	 */
-	public function plan( ImportState $state, int $from, int $count ): array {
+	public function plan( ImportState $state, int $from, int $count, ?PackColumn $column = null ): array {
 		$keys = array();
 		foreach ( $state->rows as $row ) {
 			$keys[] = SpecRow::key( (string) SpecRow::cell( $state, $row, $state->key ), $state->key );
@@ -104,7 +88,7 @@ final class ImportPlan {
 		$page           = array_slice( $keys, $from, $count );
 		[ $ids, $held ] = $this->held( $state, $page );
 		$layers         = $this->layers( $state, $rows, $page, $ids );
-		$packs          = $this->packs( $state, $rows, $page, $ids );
+		$packs          = self::packs( $column, $state, $rows, $page, $ids );
 		$charts         = $this->tables->all();
 		$plan           = array();
 		foreach ( $rows as $at => $row ) {
@@ -264,14 +248,15 @@ final class ImportPlan {
 	 * The `pack_wheels` column of some rows, read for them together, or null where the file has no such column or the
 	 * import reads no packs (D-1902).
 	 *
-	 * @param ImportState        $state The import.
-	 * @param list<list<string>> $rows  The rows.
-	 * @param list<string>       $keys  Each row's key, as the rows are matched by it.
-	 * @param array<string, int> $ids   The part each key names.
+	 * @param PackColumn|null    $reader The column's reader, or none.
+	 * @param ImportState        $state  The import.
+	 * @param list<list<string>> $rows   The rows.
+	 * @param list<string>       $keys   Each row's key, as the rows are matched by it.
+	 * @param array<string, int> $ids    The part each key names.
 	 */
-	private function packs( ImportState $state, array $rows, array $keys, array $ids ): ?PackColumn {
+	private static function packs( ?PackColumn $reader, ImportState $state, array $rows, array $keys, array $ids ): ?PackColumn {
 		$column = $state->columns[ PackColumn::NAME ] ?? null;
-		if ( null === $this->packs || null === $column ) {
+		if ( null === $reader || null === $column ) {
 			return null;
 		}
 		$parts = array();
@@ -282,7 +267,7 @@ final class ImportPlan {
 				$cells[ $at ] = $rows[ $at ][ $column ] ?? '';
 			}
 		}
-		return $this->packs->page( $parts, $cells );
+		return $reader->page( $parts, $cells );
 	}
 
 	/**

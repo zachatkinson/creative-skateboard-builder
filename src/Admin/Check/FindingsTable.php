@@ -54,7 +54,7 @@ final class FindingsTable {
 		Findings::SCENES => self::KIND_SCENE,
 		Findings::LOOKS  => self::KIND_SHARED,
 		Findings::OUT    => self::KIND_KEPT,
-		Findings::PACKS  => self::KIND_PACK,
+		PackList::NAME   => self::KIND_PACK,
 	);
 
 	/**

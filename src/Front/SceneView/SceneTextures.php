@@ -49,7 +49,7 @@ final readonly class SceneTextures {
 	 * @param array<int, LayerArt> $art     The drawn parts' layer images, by part ID.
 	 * @param int                  $kit     The kit product's ID.
 	 * @param PartColours|null     $colours The parts' colours from their photos, or none (from 1.8.0, D-1953).
-	 * @param WheelPackFaces|null      $packs   A wheel pack's four faces, or none (from 1.8.0, D-1954).
+	 * @param WheelPackFaces|null  $packs   A wheel pack's four faces, or none (from 1.8.0, D-1954).
 	 */
 	public function __construct( private ComposedLayers $layers, private ?WheelFaces $faces, private array $art, private int $kit, private ?PartColours $colours = null, private ?WheelPackFaces $packs = null ) {}
 

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\Findings;
+use CreativeBranding\SkateboardBuilder\Admin\Check\PackList;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
@@ -31,7 +32,7 @@ final class FindingsTest extends TestCase {
 			},
 			2
 		);
-		self::assertSame( array( Findings::FIXES, Findings::LAYERS, Findings::SCENES, Findings::LOOKS, Findings::OUT, Findings::PACKS ), array_keys( $listed ) );
+		self::assertSame( array( Findings::FIXES, Findings::LAYERS, Findings::SCENES, Findings::LOOKS, Findings::OUT, PackList::NAME ), array_keys( $listed ) );
 		self::assertSame(
 			array(
 				'rows' => array( array( 'part' => 1 ), array( 'part' => 2 ) ),

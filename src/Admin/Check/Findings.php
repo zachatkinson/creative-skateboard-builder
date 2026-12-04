@@ -69,13 +69,6 @@ final readonly class Findings {
 	public const string OUT = 'out';
 
 	/**
-	 * The name `lists()` and `listed()` give the list of mixed packs whose faces fall back (D-1903).
-	 *
-	 * @since 1.8.0
-	 */
-	public const string PACKS = 'packs';
-
-	/**
 	 * The lists.
 	 *
 	 * @param list<CheckFinding> $fixes  What keeps a part out, or offers it by the wrong figure.
@@ -143,12 +136,12 @@ final readonly class Findings {
 	 */
 	public function lists(): array {
 		return array(
-			self::FIXES  => $this->fixes,
-			self::LAYERS => $this->layers,
-			self::SCENES => $this->scenes,
-			self::LOOKS  => $this->looks,
-			self::OUT    => $this->out,
-			self::PACKS  => $this->packs,
+			self::FIXES    => $this->fixes,
+			self::LAYERS   => $this->layers,
+			self::SCENES   => $this->scenes,
+			self::LOOKS    => $this->looks,
+			self::OUT      => $this->out,
+			PackList::NAME => $this->packs,
 		);
 	}
 
