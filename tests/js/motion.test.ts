@@ -10,6 +10,7 @@ import {
 	framesFor,
 	outline,
 	side,
+	type Layer,
 } from '../../assets/src/builder/board-moments';
 import { carted, close, measured } from '../../assets/src/builder/boxes';
 import { count } from '../../assets/src/builder/count';
@@ -258,23 +259,28 @@ describe( 'cues', () => {
 		key: `wheels-${ n }`,
 		src: 'w.png',
 	} ) );
+	const odd = { key: 'de-1ck', src: 'a.png' };
+	const grip = { key: 'grip-1', src: 'g.png' };
+	const grip12 = { key: 'grip-12', src: 'g.png' };
+	const other = { key: 'deck-1', src: 'other.png' };
+	const hardware = { key: 'hardware-1', src: 'h.png' };
 
 	it( 'names a layer’s slot by its key with the number at its end alone taken off', () => {
-		expect( cues( [], [ { key: 'de-1ck', src: 'a.png' } ] ) ).toEqual( [
-			{ moment: 'swapped', index: 0, delay: 0 },
+		expect( cues( [], [ odd ] ) ).toEqual( [
+			{ moment: 'swapped', index: 0, delay: 0, layer: odd },
 		] );
 	} );
 
 	it( 'settles a deck picked onto an empty stage', () => {
 		expect( cues( [], [ deck ] ) ).toEqual( [
-			{ moment: 'deck', index: 0, delay: 0 },
+			{ moment: 'deck', index: 0, delay: 0, layer: deck },
 		] );
 	} );
 
 	it( 'slides each truck in 60 ms after the one before, and each wheel 40 ms', () => {
 		expect( cues( [ deck ], [ deck, ...trucks ] ) ).toEqual( [
-			{ moment: 'trucks', index: 1, delay: 0 },
-			{ moment: 'trucks', index: 2, delay: 60 },
+			{ moment: 'trucks', index: 1, delay: 0, layer: trucks[ 0 ] },
+			{ moment: 'trucks', index: 2, delay: 60, layer: trucks[ 1 ] },
 		] );
 		expect(
 			cues( [ deck, ...trucks ], [ deck, ...trucks, ...wheels ] ).map(
@@ -284,25 +290,22 @@ describe( 'cues', () => {
 	} );
 
 	it( 'lays the grip on the top, and swaps a part whose picture changed', () => {
-		expect(
-			cues( [ deck ], [ deck, { key: 'grip-1', src: 'g.png' } ] )
-		).toEqual( [ { moment: 'grip', index: 1, delay: 0 } ] );
+		expect( cues( [ deck ], [ deck, grip ] ) ).toEqual( [
+			{ moment: 'grip', index: 1, delay: 0, layer: grip },
+		] );
 		// A layer's number of two digits names its slot as one does (#176).
-		expect(
-			cues( [ deck ], [ deck, { key: 'grip-12', src: 'g.png' } ] )
-		).toEqual( [ { moment: 'grip', index: 1, delay: 0 } ] );
-		expect(
-			cues(
-				[ deck, ...trucks ],
-				[ { key: 'deck-1', src: 'other.png' }, ...trucks ]
-			)
-		).toEqual( [ { moment: 'swapped', index: 0, delay: 0 } ] );
+		expect( cues( [ deck ], [ deck, grip12 ] ) ).toEqual( [
+			{ moment: 'grip', index: 1, delay: 0, layer: grip12 },
+		] );
+		expect( cues( [ deck, ...trucks ], [ other, ...trucks ] ) ).toEqual( [
+			{ moment: 'swapped', index: 0, delay: 0, layer: other },
+		] );
 	} );
 
 	it( 'settles a part of a slot with no moment of its own as a swap, and leaves an unchanged board still', () => {
-		expect(
-			cues( [ deck ], [ deck, { key: 'hardware-1', src: 'h.png' } ] )
-		).toEqual( [ { moment: 'swapped', index: 1, delay: 0 } ] );
+		expect( cues( [ deck ], [ deck, hardware ] ) ).toEqual( [
+			{ moment: 'swapped', index: 1, delay: 0, layer: hardware },
+		] );
 		expect( cues( [ deck, ...trucks ], [ deck, ...trucks ] ) ).toEqual(
 			[]
 		);
@@ -315,8 +318,9 @@ describe( 'cues', () => {
 
 describe( 'frames', () => {
 	const cue = (
-		moment: 'deck' | 'trucks' | 'wheels' | 'grip' | 'swapped'
-	) => ( { moment, index: 0, delay: 0 } );
+		moment: 'deck' | 'trucks' | 'wheels' | 'grip' | 'swapped',
+		layer: Layer
+	) => ( { moment, index: 0, delay: 0, layer } );
 
 	it( 'moves transform and opacity alone, ending where the part is drawn', () => {
 		for ( const moment of [
@@ -325,7 +329,7 @@ describe( 'frames', () => {
 			'wheels',
 			'swapped',
 		] as const ) {
-			const shown = framesFor( cue( moment ), { key: 'x-1' } );
+			const shown = framesFor( cue( moment, { key: 'x-1' } ) );
 			expect( keysOf( shown ) ).toEqual( [ 'opacity', 'transform' ] );
 			expect( shown[ 0 ]!.opacity ).toBe( 0 );
 			expect( shown.at( -1 ) ).toEqual( {
@@ -333,7 +337,7 @@ describe( 'frames', () => {
 				transform: 'none',
 			} );
 		}
-		expect( framesFor( cue( 'grip' ), { key: 'grip-1' } ) ).toEqual( [
+		expect( framesFor( cue( 'grip', { key: 'grip-1' } ) ) ).toEqual( [
 			{ transform: 'scaleY(0)' },
 			{ transform: 'none' },
 		] );
@@ -341,13 +345,13 @@ describe( 'frames', () => {
 
 	it( 'settles the deck from just above, the trucks onto their holes, and a swap where the old part was', () => {
 		expect(
-			framesFor( cue( 'deck' ), { key: 'deck-1' } )[ 0 ]!.transform
+			framesFor( cue( 'deck', { key: 'deck-1' } ) )[ 0 ]!.transform
 		).toBe( 'translateY(-4%) scale(1.03)' );
 		expect(
-			framesFor( cue( 'trucks' ), { key: 'trucks-1' } )[ 0 ]!.transform
+			framesFor( cue( 'trucks', { key: 'trucks-1' } ) )[ 0 ]!.transform
 		).toBe( 'translateY(-40%)' );
 		expect(
-			framesFor( cue( 'swapped' ), { key: 'deck-1' } )[ 0 ]!.transform
+			framesFor( cue( 'swapped', { key: 'deck-1' } ) )[ 0 ]!.transform
 		).toBe( 'translateY(-8%)' );
 	} );
 
@@ -360,10 +364,10 @@ describe( 'frames', () => {
 			key: 'wheels-2',
 			style: '--cbuild-layer-y:10%;--cbuild-layer-x:80%',
 		};
-		expect( framesFor( cue( 'wheels' ), left )[ 0 ]!.transform ).toBe(
+		expect( framesFor( cue( 'wheels', left ) )[ 0 ]!.transform ).toBe(
 			'translateX(-60%) rotate(-90deg)'
 		);
-		expect( framesFor( cue( 'wheels' ), right )[ 0 ]!.transform ).toBe(
+		expect( framesFor( cue( 'wheels', right ) )[ 0 ]!.transform ).toBe(
 			'translateX(60%) rotate(-90deg)'
 		);
 	} );

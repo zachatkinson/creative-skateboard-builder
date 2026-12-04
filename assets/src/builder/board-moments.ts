@@ -15,9 +15,14 @@ export const STAGGER = { trucks: 60, wheels: 40 } as const;
 export type Layer = { key: string; src?: string; style?: string };
 
 /**
- * A moment for one layer: which, on which layer by its place in the list, and after how long.
+ * A moment for one layer: which, on which layer and by its place in the list, and after how long.
  */
-export type Cue = { moment: Moment; index: number; delay: number };
+export type Cue = {
+	moment: Moment;
+	index: number;
+	delay: number;
+	layer: Layer;
+};
 
 /**
  * The moment of a part new to the board, by its slot. A part of another slot settles as a swap does.
@@ -50,20 +55,20 @@ export function cues( before: Layer[], after: Layer[] ): Cue[] {
 	after.forEach( ( layer, index ) => {
 		if ( was.has( layer.key ) ) {
 			if ( was.get( layer.key ) !== layer.src ) {
-				found.push( { moment: 'swapped', index, delay: 0 } );
+				found.push( { moment: 'swapped', index, delay: 0, layer } );
 			}
 			return;
 		}
 		const moment = BY_SLOT[ layer.key.replace( /-\d+$/, '' ) ];
 		if ( ! moment ) {
-			found.push( { moment: 'swapped', index, delay: 0 } );
+			found.push( { moment: 'swapped', index, delay: 0, layer } );
 			return;
 		}
 		const seen = counted[ moment ] ?? 0;
 		counted[ moment ] = seen + 1;
 		const stagger =
 			'trucks' === moment || 'wheels' === moment ? STAGGER[ moment ] : 0;
-		found.push( { moment, index, delay: seen * stagger } );
+		found.push( { moment, index, delay: seen * stagger, layer } );
 	} );
 	return found;
 }
@@ -79,12 +84,11 @@ export function side( layer: Layer ): number {
 }
 
 /**
- * A moment's frames on a layer, `transform` and `opacity` alone.
+ * A moment's frames on its layer, `transform` and `opacity` alone.
  *
- * @param cue   The moment.
- * @param layer The layer it plays on.
+ * @param cue The moment.
  */
-export function framesFor( cue: Cue, layer: Layer ): Keyframe[] {
+export function framesFor( cue: Cue ): Keyframe[] {
 	const shown = { opacity: 1, transform: 'none' };
 	switch ( cue.moment ) {
 		case 'deck':
@@ -101,7 +105,7 @@ export function framesFor( cue: Cue, layer: Layer ): Keyframe[] {
 			return [
 				{
 					opacity: 0,
-					transform: `translateX(${ side( layer ) * 60 }%) rotate(-90deg)`,
+					transform: `translateX(${ side( cue.layer ) * 60 }%) rotate(-90deg)`,
 				},
 				shown,
 			];
@@ -128,18 +132,9 @@ export function build(
 	after: Layer[],
 	quiet: boolean
 ): void {
-	eachCue( board, before, after, ( element, cue ) => {
-		const layer = after[ cue.index ];
-		if ( layer ) {
-			play(
-				element,
-				cue.moment,
-				framesFor( cue, layer ),
-				quiet,
-				cue.delay
-			);
-		}
-	} );
+	eachCue( board, before, after, ( element, cue ) =>
+		play( element, cue.moment, framesFor( cue ), quiet, cue.delay )
+	);
 }
 
 /**
