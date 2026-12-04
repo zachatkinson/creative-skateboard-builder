@@ -4578,7 +4578,12 @@ test.describe( "The builder's styles", () => {
 	// size beside the picked wheels, each at the builder's --cbuild-dim.
 	test( 'dims a width with no deck in stock and a sold-out size of the wheels picked', async ( {
 		page,
-	} ) => {
+	}, info ) => {
+		// The width as the language writes it: fr-ca's decimal comma, its words in English.
+		const width = ( name: string ) =>
+			page.getByRole( 'button', {
+				name: inLocale( info.project.name, name ),
+			} );
 		const dim = ( shown: Locator ) =>
 			shown.evaluate( ( chip ) => getComputedStyle( chip ).opacity );
 		const stock = ( status: string ) =>
@@ -4591,20 +4596,14 @@ test.describe( "The builder's styles", () => {
 		try {
 			stock( 'outofstock' );
 			await page.goto( linkTo( { step: 'deck' } ) );
-			await expect(
-				page.getByRole( 'button', { name: '8.25″, 0 in stock' } )
-			).toHaveClass( /cbuild-chip--dimmed/ );
+			await expect( width( '8.25″, 0 in stock' ) ).toHaveClass(
+				/cbuild-chip--dimmed/
+			);
 			expect(
-				await dim(
-					page.getByRole( 'button', { name: '8.25″, 0 in stock' } )
-				),
+				await dim( width( '8.25″, 0 in stock' ) ),
 				'the width with none in stock'
 			).toBe( '0.55' );
-			expect(
-				await dim(
-					page.getByRole( 'button', { name: '8″, 1 in stock' } )
-				)
-			).toBe( '1' );
+			expect( await dim( width( '8″, 1 in stock' ) ) ).toBe( '1' );
 			stock( 'instock' );
 			// One look of wheels in 52 and 54 mm, the 54 sold out.
 			runPhp(

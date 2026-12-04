@@ -1910,16 +1910,24 @@ test.describe( '3D view (milestone 14)', () => {
 					),
 					shown: box( document.querySelector( selector ) ),
 					moves: box( document.querySelector( '.cbuild-3d__moves' ) ),
+					rtl:
+						'rtl' ===
+						getComputedStyle( document.documentElement ).direction,
 				};
 			}, shown );
+		// Beside the heading at its inline end: to its right, or in right-to-left to its left.
+		const past = ( seen: Awaited< ReturnType< typeof boxes > > ) =>
+			seen.rtl
+				? seen.heading!.left - seen.shown!.right
+				: seen.shown!.left - seen.heading!.right;
 		const board = '.cbuild__stage .cbuild-board:not(.cbuild-board--top)';
 		await expect( page.locator( board ) ).toBeVisible();
 		const before = await boxes( board );
 		expect( before.shown, 'the board' ).not.toBeNull();
 		expect(
-			before.shown!.left,
-			'the board beside the heading'
-		).toBeGreaterThanOrEqual( before.heading!.right );
+			past( before ),
+			'the board beside the heading, at its inline end'
+		).toBeGreaterThanOrEqual( 0 );
 		await page.evaluate( () =>
 			( window as Window & { cbuildIdle?: () => void } ).cbuildIdle?.()
 		);
@@ -1929,9 +1937,9 @@ test.describe( '3D view (milestone 14)', () => {
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
 		const after = await boxes( '.cbuild-3d__frame' );
 		expect(
-			after.shown!.left,
-			'the frame beside the heading'
-		).toBeGreaterThanOrEqual( after.heading!.right );
+			past( after ),
+			'the frame beside the heading, at its inline end'
+		).toBeGreaterThanOrEqual( 0 );
 		expect(
 			after.moves!.top,
 			'the turn and zoom under the frame'
