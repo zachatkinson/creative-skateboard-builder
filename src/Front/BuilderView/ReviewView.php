@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Front\SignInReturn;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -156,7 +157,8 @@ final class ReviewView {
 			'saves'      => $state->kit->settings->saves,
 			'save'       => __( 'Save build', 'creative-skateboard-builder' ),
 			'saveName'   => __( 'Name it (optional)', 'creative-skateboard-builder' ),
-			'signIn'     => wp_login_url( $url( $link->shared()->at( State::REVIEW ) ) ),
+			// From 1.7.0 the shop's My account page, which comes back to the build (D-1702, D-1825).
+			'signIn'     => SignInReturn::address( $url( $link->shared()->at( State::REVIEW ) ) ),
 			'signInText' => __( 'Sign in to save this build', 'creative-skateboard-builder' ),
 		);
 	}

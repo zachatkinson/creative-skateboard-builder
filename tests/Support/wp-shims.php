@@ -215,3 +215,11 @@ if ( ! function_exists( 'wc_get_products' ) ) {
 		return $GLOBALS['cbuild_test_product_ids'] ?? array();
 	}
 }
+
+// The shop's pages, for Front\SignInReturn: none unless a test names one, as WooCommerce answers -1 for a page it has
+// not been given.
+if ( ! function_exists( 'wc_get_page_id' ) ) {
+	function wc_get_page_id( string $page ): int {
+		return $GLOBALS['cbuild_test_page_ids'][ $page ] ?? -1;
+	}
+}

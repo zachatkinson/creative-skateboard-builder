@@ -1089,6 +1089,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
 - [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
+- [D-1825 · Sign in comes back to the build through a `redirect` field on WooCommerce's form, for a builder's address alone](#d-1825--sign-in-comes-back-to-the-build-through-a-redirect-field-on-woocommerces-form-for-a-builders-address-alone--2026-12-03)
 
 ## The decisions
 
@@ -15991,3 +15992,17 @@ An ESLint rule refuses `@wordpress/dataviews` in a screen's own module (`assets/
 All are new classes, so no 1.6.0 class gains a member (D-1351). PHPStan's disallowed calls keep each step in its one place: `Products::parentsOf()` outside `OwnedParts`, `new WP_Filesystem_Direct` outside `LocalDisk`, and `wp_json_file_decode()` outside `SchemaFile` are refused.
 
 **Why.** The audit asked for one helper per pair, with a check that holds it. jscpd no longer finds these copies at 70 tokens, so the disallowed-calls rules are the check: they name the one place in the message they fail with.
+
+### D-1825 · Sign in comes back to the build through a `redirect` field on WooCommerce's form, for a builder's address alone · 2026-12-03
+
+**Context.** D-1702 decided that the review's Sign in goes to My account with the build as `redirect_to`, and that the plugin gives WooCommerce's form the `redirect` field it reads. It was not built (the 1.7.0 release audit, SPEC-17).
+
+**Decision.**
+
+- **`Front\SignInReturn`**, a class of its own and new in 1.7.0, so no class 1.6.0 shipped changes. `address()` gives `wc_get_page_permalink( 'myaccount' )` with `redirect_to`, where `wc_get_page_id( 'myaccount' )` names a page, and `wp_login_url()` with the build otherwise. `ReviewView::keep()` asks it.
+- **The field.** It answers `woocommerce_login_form` (`templates/myaccount/form-login.php:47`) with `<input type="hidden" name="redirect">` holding the request's `redirect_to`, only when `wp_validate_redirect()` keeps the address on the site and its query carries `BuildLink::PARAM`. Any other `redirect_to` is left to the shop, so the plugin adds no open way back for another plugin's links, and a theme or plugin that prints its own field is not given a second one for them. WooCommerce checks the address again with `wp_validate_redirect()` before it sends the customer there (`class-wc-form-handler.php:1268`). A failed sign-in posts the form to the same address, so the field is there again.
+- **Registered by `SavedBuildHooks`,** whose Save build the sign-in is for, beside its own hooks: a Hookable of its own would add one more service built at every boot, past `ContainerTest`'s ceiling of 43.
+
+**Evidence.** Checked in WooCommerce 11.3.1 in wp-env: `WC_Form_Handler::process_login()` (`includes/class-wc-form-handler.php:1258-1268`) reads `$_POST['redirect']`, else the referer, which is My account's own address, else My account. `SignInReturnTest` (integration) holds the address with and without a My account page, the field for a build's address, and no field for no `redirect_to`, an address on the site that is no builder's, a builder's address off the site and one with no scheme. The builder's browser case follows Sign in, signs in on WooCommerce's form and lands on the same build with Save build offered.
+
+**Status:** Accepted.
