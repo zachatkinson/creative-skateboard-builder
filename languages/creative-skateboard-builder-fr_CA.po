@@ -1158,8 +1158,8 @@ msgstr "Au récapitulatif, enregistre le montage dans Mes montages du client, ou
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:266
-msgid "At the review, the build's link with Copy link, to share it. Off, a link shared before still opens."
-msgstr "Au récapitulatif, le lien du montage avec Copier le lien, pour le partager. Décoché, un lien déjà partagé s’ouvre encore."
+msgid "At the review, the build's link with Copy link, to share it. Off, a link shared before still opens, and the QR code opens the builder."
+msgstr "Au récapitulatif, le lien du montage avec Copier le lien. Décoché, un lien déjà partagé s’ouvre encore et le code QR ouvre le configurateur."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:267
