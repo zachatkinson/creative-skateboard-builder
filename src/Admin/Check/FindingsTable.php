@@ -82,7 +82,7 @@ final class FindingsTable {
 		return array(
 			self::KIND_OUT      => __( 'Keeps a part out', 'creative-skateboard-builder' ),
 			self::KIND_DISAGREE => __( 'Sources disagree', 'creative-skateboard-builder' ),
-			self::KIND_ASSUMED  => __( 'Offered with the usual assumed', 'creative-skateboard-builder' ),
+			self::KIND_ASSUMED  => __( 'Offered with a usual value assumed', 'creative-skateboard-builder' ),
 			self::KIND_LAYER    => __( 'No layer image', 'creative-skateboard-builder' ),
 			self::KIND_SCENE    => __( 'Sizes the 3D view assumes', 'creative-skateboard-builder' ),
 			self::KIND_SHARED   => __( 'Shares a card', 'creative-skateboard-builder' ),

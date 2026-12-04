@@ -850,9 +850,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2002 · Gate 39 refuses a typed constant in a file loaded below the floor · 2026-12-04](#d-2002--gate-39-refuses-a-typed-constant-in-a-file-loaded-below-the-floor--2026-12-04)
 - [D-2003 · Three of 1.8.0's escaped mutants are equivalent, and the photo grid's clear fill goes · 2026-12-04](#d-2003--three-of-180s-escaped-mutants-are-equivalent-and-the-photo-grids-clear-fill-goes--2026-12-04)
 - [D-2004 · The 3D view's board has its floor in its grid row, not its frame, and a desktop's stage scrolls when the rows need more · 2026-12-04](#d-2004--the-3d-views-board-has-its-floor-in-its-grid-row-not-its-frame-and-a-desktops-stage-scrolls-when-the-rows-need-more--2026-12-04)
-- [D-2008 · The Catalogue check's assumed spec is a kind of its own, "Offered with the usual assumed", still among the things to fix · 2026-12-04](#d-2008--the-catalogue-checks-assumed-spec-is-a-kind-of-its-own-offered-with-the-usual-assumed-still-among-the-things-to-fix--2026-12-04)
+- [D-2008 · The Catalogue check's assumed spec is a kind of its own, "Offered with a usual value assumed", still among the things to fix · 2026-12-04](#d-2008--the-catalogue-checks-assumed-spec-is-a-kind-of-its-own-offered-with-a-usual-value-assumed-still-among-the-things-to-fix--2026-12-04)
 - [D-2009 · Two browser flakes fixed at their cause: a trick pressed as the canvas leaves the screen, and a press held until the model's making is · 2026-12-04](#d-2009--two-browser-flakes-fixed-at-their-cause-a-trick-pressed-as-the-canvas-leaves-the-screen-and-a-press-held-until-the-models-making-is--2026-12-04)
 - [D-2012 · The Store API cart looks the builds over once a request, the hook leaves the decision to HeldSentences, and the index job reads the parts' photos · 2026-12-04](#d-2012--the-store-api-cart-looks-the-builds-over-once-a-request-the-hook-leaves-the-decision-to-heldsentences-and-the-index-job-reads-the-parts-photos--2026-12-04)
+- [D-2010 · The Catalogue check asks the 3D view's own rule for a pack's plain faces, and the packs are read checked and in batches · 2026-12-04](#d-2010--the-catalogue-check-asks-the-3d-views-own-rule-for-a-packs-plain-faces-and-the-packs-are-read-checked-and-in-batches--2026-12-04)
 - [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
 - [D-1960 · The integration suite runs in a new order each time, as the unit suites do, with each test that leaned on another fixed · 2026-12-04](#d-1960--the-integration-suite-runs-in-a-new-order-each-time-as-the-unit-suites-do-with-each-test-that-leaned-on-another-fixed--2026-12-04)
 - [D-2013 · The domain's path-coverage run sets Xdebug's filter before the tests load, and the photo readers find the ground in one call a grid · 2026-12-04](#d-2013--the-domains-path-coverage-run-sets-xdebugs-filter-before-the-tests-load-and-the-photo-readers-find-the-ground-in-one-call-a-grid--2026-12-04)
@@ -17525,13 +17526,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 
 **Status:** Accepted.
 
-### D-2008 · The Catalogue check's assumed spec is a kind of its own, "Offered with the usual assumed", still among the things to fix · 2026-12-04
+### D-2008 · The Catalogue check's assumed spec is a kind of its own, "Offered with a usual value assumed", still among the things to fix · 2026-12-04
 
 **Context.** Cowork's 1.7.0 review, F4 (#242): the Catalogue check's table labelled a rule's `spec_assumed` finding "Keeps a part out" (`FindingsTable::kindsOf()`), as 1.6.0's `CheckScreen::kind()` did. Such a part is offered: the engine notes the assumption at the severity `fits`. On the demo that is the hole pattern on about 955 decks, so an owner reading the Kind column would take nearly all of the shop's decks to be missing from the builder.
 
-**Decision.** A thing to fix whose code is `CatalogueCheck::ASSUMED` has the kind `assumed`, "Offered with the usual assumed", beside "Keeps a part out" and "Sources disagree"; every other thing to fix keeps a part out, as before. The label says both halves of the truth, that the part is offered and that a spec was assumed, with no comma, since DataViews joins a filter's chosen kinds with commas ("Keeps a part out, Sources disagree, Offered with the usual assumed"). It stays among the things to fix, which D-485 and the notice count and Site Health reports, so the table still opens on it: the shop should still fill the spec in where the usual one is wrong. Only the kind's label and value change; the finding, its sentence and the counts don't. The 3D view's assumed sizes keep their own kind, "Sizes the 3D view assumes", from their own list.
+**Decision.** A thing to fix whose code is `CatalogueCheck::ASSUMED` has the kind `assumed`, "Offered with a usual value assumed", beside "Keeps a part out" and "Sources disagree"; every other thing to fix keeps a part out, as before. The label says both halves of the truth, that the part is offered and that a spec was assumed, with no comma, since DataViews joins a filter's chosen kinds with commas ("Keeps a part out, Sources disagree, Offered with a usual value assumed"). It stays among the things to fix, which D-485 and the notice count and Site Health reports, so the table still opens on it: the shop should still fill the spec in where the usual one is wrong. Only the kind's label and value change; the finding, its sentence and the counts don't. The 3D view's assumed sizes keep their own kind, "Sizes the 3D view assumes", from their own list.
 
 **Tests.** Red: `CheckScreenTest::test_every_finding_is_one_table_of_the_kit_that_opens_on_the_things_to_fix`, "opens on the things to fix, as the notice counts them", the shown kinds `out`, `disagree` without `assumed`. With the filter's default in place, a deliberate break (the old `kindsOf()` line back) failed with "the hole pattern, the 3D view's sizes and the part kept out, each a kind", `'out'` where `'assumed'` was expected. `check.spec.ts` reads the default filter's three kinds.
+
+**Renamed by D-2010.** The label was "Offered with the usual assumed" until the M18 audit found it unclear (the usual what?); D-2010 renamed it "Offered with a usual value assumed", in French "Offerte avec une valeur habituelle supposée", still with no comma.
 
 **Also (#243, Cowork's 1.7.0 F5).** The check's rows name a part with `PlainText::of( $product->get_name() )`, as the builder's cards do (`WooPartCards`). A variation's name, which WooCommerce writes from its product's title, holds the title's curly apostrophe as `&#8217;`, and the table, which prints its rows as text, showed the entity. Its tags are stripped too, as on the cards: a name written `Stage 11 <b>149</b>` reads "Stage 11 149" in the table and on the page with no script, where it read with its tags escaped; nothing of the markup is drawn either way. Red: `CheckScreenTest::test_a_parts_name_is_plain_text_in_the_table_and_on_the_page`, "the name as the builder's card reads it", `'Philly&#8217;s deck'` where `'Philly’s deck'` was expected; the deliberate break (the bare `get_name()` back) failed with the same line.
 
@@ -17550,6 +17553,16 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 - **#237, in the test.** The test holds the making of the next model until its press has landed: an init script wraps `HTMLCanvasElement.prototype.toBlob`, which three's `USDZExporter.parseAsync()` awaits for each texture (`three/examples/jsm/exporters/USDZExporter.js:308`, 0.187.0), and the deck always has one. The test waits until the hold has caught a write, so the press comes while the model is being made, presses, reads no click and still one model, then releases it, and the rest of the test runs as before. No timeout and no assertion changed.
 
 **Tests.** #238: red, `three-stage.test.ts`'s four "brings the canvas into view for a trick asked just after it went … before the observer says so" cases, `expected "vi.fn()" to be called with arguments: [ { block: 'nearest', …(1) } ]`; its four "plays a trick at once where the canvas is …" cases hold the edges and the box with no size. In the browser, `3d.spec.ts`'s new "a trick pressed as the canvas leaves the screen brings it into view and plays there" scrolls the canvas away and presses in one task, so the press always comes before the observer: red on chromium-phone, webkit-phone and webkit-desktop at the line `the board brought back into view`, `Received: viewport ratio 0`; green on all six engine projects with the fix. #237: the old test with a two-second wait before the forced press failed as CI did, at `expect( ( await seen( page ) ).clicked ).toBe( 0 )`, `Received: 1`; the held test with the same wait passed on webkit-desktop and webkit-phone.
+
+**Status:** Accepted.
+
+### D-2010 · The Catalogue check asks the 3D view's own rule for a pack's plain faces, and the packs are read checked and in batches · 2026-12-04
+
+**Context.** M18's spec review and the auditor, on the packs of L2-3 and L3-5 and on D-2008's label.
+
+**Decision.**
+
+- **The assumed kind's label.** "Offered with the usual assumed" left the reader asking the usual what. It is "Offered with a usual value assumed", in French "Offerte avec une valeur habituelle supposée", still with no comma, since DataViews joins a filter's chosen kinds with commas. Red: `CheckScreenTest::test_every_finding_is_one_table_of_the_kit_that_opens_on_the_things_to_fix`, "Offered with the usual assumed" where "Offered with a usual value assumed" was expected (CheckScreenTest.php:703).
 
 **Status:** Accepted.
 
@@ -17797,82 +17810,6 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 
 **Status:** Accepted. French is not read by a person (D-260), so these checks hold it.
 
-### D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04
-
-**Context.** CI run 47463737631: `3d.spec.ts`'s "a trick pressed as the canvas leaves the screen brings it into view and plays there" (#238, D-2009) failed on WebKit, desktop and phone, on the newest and oldest legs, every time, with "the board rose where it could be seen", received 0; it passes on a Mac. The trace shows the trick's buttons went disabled and came back 1.5 s later, `SHOWN`: the trick landed unplayed by its timer. D-2009's `Frames::visible` saw the box off the screen at the press, so the player waited and `bring()` scrolled the canvas back smoothly. The trick then starts only when the `IntersectionObserver` says the canvas shows. On CI's WebKit the smooth scroll had brought the canvas back before the observer next looked, so it saw the canvas neither leave nor return and never called back: nothing asked for a frame, and the trick waited until its timer landed it. The product's, not the test's: a shopper on WebKit pressing a trick as the canvas scrolls away saw nothing play.
-
-**Decision.** Where the observer has not said the canvas left when a trick is asked off the screen, `Frames::look()` reads the canvas's box each frame, for `SHOWN` at most, and once the box is back does what the observer's word does (`shows()`), which starts the trick. Where the observer has said the canvas left, `shows()` still waits for its word that it is back. `close()` cancels the looking frame.
-
-**Tests.** `three-stage.test.ts`: "plays a trick asked off the screen once its box is back, though the observer never says it left", red with "from its start, once its box shows: expected 0 to be greater than 0", and "stops looking at the box once a trick asked off the screen has waited its time, or the view closes". StrykerJS on the changed lines kills all 14 mutants; `now < until` against `<=` is marked equivalent. The browser test runs unchanged on webkit-desktop and webkit-phone with `--repeat-each=10`.
-
-**Status:** Accepted.
-
-### D-2040 · Imagick's samples of a photo are pinned by a test, and the grid's unreachable defaults go · 2026-12-04
-
-**Context.** CI's mutation run on m18-3d at 2e002da6 (run 47463734875) scored 95 % on the changed lines outside the domain, against the 98 % floor (D-750): 50 mutants escaped. 30 were in `Adapter\PhotoGrid::imagick()`, which reads a photo where GD cannot, and two in its `jpeg()`. CI's mutation job has Imagick and this Mac's PHP has not, so its one test, `test_imagick_alone_reads_a_jpeg_where_it_is_loaded`, asked only that a red JPEG read as red: nothing held where each sample came from, which channel was which, how long a row was, or that the photo was shrunk at all. The run was reproduced in a throwaway container from the wp-env cli image (PHP 8.5.13, Imagick 3.8.1 on ImageMagick 7.1.2, with its JPEG, PNG and WebP coders added), with CI's command: 1132 killed, 50 escaped, the same 1182 mutants.
-
-**Decision.**
-
-- `PhotoGridTest::test_imagick_samples_each_square_of_the_photo_by_its_own_channels_row_by_row` reads a 4 by 4 PNG of four coloured squares into a 2 by 2 grid with Imagick alone, and holds every channel of every sample within 8 of what ImageMagick's triangle filter gives. Each channel of each colour is at least 50 from the others and from 255, so a channel read from the wrong index, a row cut at 3, 5 or 4 ÷ across samples, a grid read from (1, 0) or (0, 1), or the photo left unshrunk fails it. The 8 leaves room for another ImageMagick's rounding. The five left, the blur's two, the map that only names the four channels and `jpeg()`'s two, are D-2043's.
-- `test_a_file_of_no_image_type_is_no_grid_by_imagick`: WordPress gives `false` for a file of no image type, which is read as no type and asks no coder; without the cast, `false` reached `WpLayerFile::imagick()`'s string parameter and threw.
-- `test_imagick_reads_no_jpeg_where_it_is_not_loaded` holds, where Imagick is missing, that its JPEG reader asks nothing of the missing class.
-- `exportImagePixels()` with `PIXEL_CHAR` gives four whole numbers a pixel, as its stub says, so the `intval` over them and the `?? 0` after each channel never changed a sample. They go rather than being listed, as the clear fill did (D-2003).
-- `composer check` met an order the shuffled suite had not given before (seed 1796437936): `WpWheelFacesTest` left the unit shim's list of files whose type was asked behind, and `PhotoGridTest::test_the_grid_is_the_first_librarys_to_read_the_file_and_no_later_one_is_asked`, run after it, found `/uploads/wheel.jpg` twice before its own file. `WpWheelFacesTest` clears the list after each test, and `PhotoGridTest` before each.
-
-**Red runs:** the cast taken out, `test_a_file_of_no_image_type_is_no_grid_by_imagick` failed with `TypeError: …WpLayerFile::imagick(): Argument #2 ($type) must be of type string, false given`. Deliberate breaks, in the container: `resizeImage()` taken out failed the samples test with "channel 0 at 0, 0 … 230 matches expected 191"; green read from blue's place failed it with "channel 1 at 0, 0 … 119 matches expected 60". The order: seed 1796437936 failed with "Imagick not asked once GD has read it", `/uploads/wheel.jpg` listed twice, and passes with the lists cleared.
-
-**Status:** Accepted.
-
-### D-2041 · Each photo reader's answer, once its grid is read or not, is held by a test of its own · 2026-12-04
-
-**Context.** Of the 50 mutants CI's run 47463734875 left alive (D-2040), 9 were in the readers PhotoReading runs for each adapter (COH-1, D-2012), and none needed Imagick to kill. `PhotoReadingTest` gives each reader a file no library reads, so PhotoReading answers for it: nothing held what `PhotoFaces::face()` says of a grid not read, what `WpWheelPacks::read()` asks the grid for and keeps, or what `WpPartColours::read()` keeps of a colour. And `PhotoReadingTest`'s one reader that gives its own answer gave one key, so an answer cut to its first key passed.
-
-**Decision.** `PhotoReadersTest` runs each reader on a grid made in the test: a wheel's face where the grid is not read is refused as unreadable; a pack photo in a row of four asks for 256 by 64 samples and keeps `GridSplit::faces()`' four faces, and none where the grid is not read; a part's colour is kept as its finish and its colour, `#285ac8` for a blue band on white, and nothing where the grid is not read. `PhotoReadingTest`'s reader answers with two keys, kept whole.
-
-**Red runs:** deliberate breaks, each failing its test: `PhotoFaces::face()` answering `array()` for a grid not read, "Failed asserting that two arrays are identical"; `WpWheelPacks::read()` asking for `$size[1]` by `$size[1]`, "a row of four: four cells across, one down"; its `?? array()` turned round; `WpPartColours::read()`'s `'color' =>` made `'color' >`; and PhotoReading's answer cut to its first key, "a reader that never samples the file is not refused, and its answer is kept whole".
-
-**Status:** Accepted.
-
-### D-2042 · The held refusals' look is kept by each line's key, and each slot is named by its kit's label · 2026-12-04
-
-**Context.** Nine of run 47463734875's survivors (D-2040) were in `Cart\HeldSentences`, which keeps one look over the cart while its lines stay as they were (D-2012). `HeldRefusalsTest` changed each of a line's fields but its key, so a print without the key passed; and it counted each build's lead sentence but not the slot sentences, so a refused build read with kit 0, whose slots are named by their keys, passed too.
-
-**Decision.** `test_a_line_put_back_under_another_key_looks_the_cart_over_again` takes a plain line out and puts it back, the same product, quantity and build, under another key: the refusals are kept by key, so the cart is looked over again. `test_the_first_refused_build_says_every_refused_build_and_the_others_say_nothing` counts "Wheels: the part chosen is sold out. Choose another part." three times, the slot named by its kit's label. The other seven are `held()`'s fallbacks for a refused key with no line or no build, which `BuildLines::tidy()` never gives: D-2043.
-
-**Red runs:** deliberate breaks: the key taken out of `print()` failed the new test with "Failed asserting that 0 is not identical to 0."; the kit's `??` turned round, kit 0 for every build, failed the other with "each slot by its kit's label / Failed asserting that 0 is identical to 3."
-
-**Status:** Accepted.
-
-### D-2043 · Twelve of 1.8.0's escaped mutants are equivalent, for reasons of Imagick's and of the cart's · 2026-12-04
-
-**Context.** After D-2040 to D-2042, twelve of run 47463734875's 50 survivors were left. No test can tell any of them from the code in CI's mutation job, which has Imagick 3.8 on ImageMagick 7 with its JPEG and PNG coders, as Ubuntu 26.04 ships it (`imagemagick-7.q16` 7.1.2) and the wp-env image has it.
-
-**Decision.** Each is listed in `infection.json5` with its reason, as D-2003's were:
-
-- `IncrementInteger` and `DecrementInteger` of `resizeImage()`'s blur in `PhotoGrid::imagick()`, by `ignoreSourceCodeByRegex` on that call alone, so the export's corner and the row's length on the lines after it are still mutated. Imagick built on ImageMagick 7 takes the blur and does not use it: the same 9 by 7 photo shrunk with blurs of 0, 0.5, 1, 2 and 5 gave the same samples, byte for byte. The argument is required, so it stays at ImageMagick's own 1.
-- `UnwrapArrayMap` in `PhotoGrid::imagick()`: each four values Imagick gives a pixel are already a list of four, and the map names them a sample's red, green, blue and opacity for static analysis alone.
-- `LogicalOr` in `PhotoGrid::jpeg()`: where Imagick is loaded with its JPEG coder, both sides of the guard are false, joined by `or` or `and`. Where Imagick is missing, `PhotoGridTest::test_imagick_reads_no_jpeg_where_it_is_not_loaded` holds it, on this Mac.
-- `ConcatOperandRemoval` of `'JPEG:'` in `PhotoGrid::jpeg()`: it is called only once `wp_get_image_mime()` has read the file's first bytes as a JPEG, and ImageMagick tells a file's type by the same bytes, so the coder named or not, it reads the same.
-- `IncrementInteger`, `DecrementInteger` and `NullSafePropertyCall` in `HeldSentences::held()`, seven in all: its fallbacks for a refused key with no line in the cart (`?? 0` after the line's product, twice, and `$line?->build`) or a line whose build does not read (`?? 0` after the kit). `BuildLines::tidy()` refuses only a line of the cart it has just read, and only one whose build reads, and `held()` is given the same cart's lines, so none is reached. They stay for static analysis, which cannot know it.
-
-**Why.** An equivalent is listed with its reason rather than met by code bent around it (D-2003). `held()`'s method holds no other whole number or null-safe call, so listing the method lists these alone.
-
-**Red runs:** none: each is a mutant no test can fail. CI's command rerun in the container after D-2040 to D-2043: 1157 of 1159 mutants killed outside the domain, the blur's two ignored and the method-listed ten not made, Covered Code MSI 100 % (95 % before); the domain's 237 of 237.
-
-**Status:** Accepted.
-
-### D-2044 · A test holds the blur's equivalence to the Imagick it runs on · 2026-12-04
-
-**Context.** D-2043 lists `resizeImage()`'s blur mutants as equivalent because ImageMagick 7 ignores the blur for the triangle filter. CI's log never prints its ImageMagick version: the reason was measured in a wp-env image (ImageMagick 7.1.2-35) and inferred for CI from Ubuntu 26.04's package. If CI's Imagick ever honoured the blur, the listing would hide two mutants a test could kill.
-
-**Decision.** `PhotoGridTest::test_the_imagick_in_hand_shrinks_alike_whatever_the_blur_so_the_blur_mutants_stay_equivalent` shrinks one 9 by 7 photo with blurs of 0, 1 and 2 and holds the pixels the same, naming the ImageMagick version in its message. It runs wherever Imagick has its PNG coder, as in CI's static and mutation jobs, and skips with that reason elsewhere. If it fails, D-2043's two blur entries come off the list.
-
-**Why.** An equivalent mutant's reason is a claim about the code it runs on; a test keeps the claim true where it matters rather than on one machine once.
-
-**Red run:** deliberate break, the blur of 0 shrunk by the point filter instead: `a blur of 0 shrinks as 1 does, on ImageMagick 7.1.2-35 Q16-HDRI aarch64` / `Failed asserting that two strings are identical.` at PhotoGridTest.php:183. Restored: OK (2 tests, 26 assertions) with the sampling test, in the wp-env image with ImageMagick's coders.
-
-**Status:** Accepted.
-
 ### D-2030 · A failure on a shopper's request is logged by its class and code, never its message · 2026-12-04
 
 **Context.** The 1.8.0 release audit's SEC-4. `Rest\StateRoute::unavailable()` and `Front\BuilderPage::render()` wrote the failure's message to the log on a shopper's request. The message is whatever the code that failed wrote, often another plugin's filter, and may quote an address, against D-1111's rule for the migrations' log and `docs/PRIVACY.md`.
@@ -17967,6 +17904,82 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 
 **Status:** Accepted.
 
+### D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04
+
+**Context.** CI run 47463737631: `3d.spec.ts`'s "a trick pressed as the canvas leaves the screen brings it into view and plays there" (#238, D-2009) failed on WebKit, desktop and phone, on the newest and oldest legs, every time, with "the board rose where it could be seen", received 0; it passes on a Mac. The trace shows the trick's buttons went disabled and came back 1.5 s later, `SHOWN`: the trick landed unplayed by its timer. D-2009's `Frames::visible` saw the box off the screen at the press, so the player waited and `bring()` scrolled the canvas back smoothly. The trick then starts only when the `IntersectionObserver` says the canvas shows. On CI's WebKit the smooth scroll had brought the canvas back before the observer next looked, so it saw the canvas neither leave nor return and never called back: nothing asked for a frame, and the trick waited until its timer landed it. The product's, not the test's: a shopper on WebKit pressing a trick as the canvas scrolls away saw nothing play.
+
+**Decision.** Where the observer has not said the canvas left when a trick is asked off the screen, `Frames::look()` reads the canvas's box each frame, for `SHOWN` at most, and once the box is back does what the observer's word does (`shows()`), which starts the trick. Where the observer has said the canvas left, `shows()` still waits for its word that it is back. `close()` cancels the looking frame.
+
+**Tests.** `three-stage.test.ts`: "plays a trick asked off the screen once its box is back, though the observer never says it left", red with "from its start, once its box shows: expected 0 to be greater than 0", and "stops looking at the box once a trick asked off the screen has waited its time, or the view closes". StrykerJS on the changed lines kills all 14 mutants; `now < until` against `<=` is marked equivalent. The browser test runs unchanged on webkit-desktop and webkit-phone with `--repeat-each=10`.
+
+**Status:** Accepted.
+
+### D-2040 · Imagick's samples of a photo are pinned by a test, and the grid's unreachable defaults go · 2026-12-04
+
+**Context.** CI's mutation run on m18-3d at 2e002da6 (run 47463734875) scored 95 % on the changed lines outside the domain, against the 98 % floor (D-750): 50 mutants escaped. 30 were in `Adapter\PhotoGrid::imagick()`, which reads a photo where GD cannot, and two in its `jpeg()`. CI's mutation job has Imagick and this Mac's PHP has not, so its one test, `test_imagick_alone_reads_a_jpeg_where_it_is_loaded`, asked only that a red JPEG read as red: nothing held where each sample came from, which channel was which, how long a row was, or that the photo was shrunk at all. The run was reproduced in a throwaway container from the wp-env cli image (PHP 8.5.13, Imagick 3.8.1 on ImageMagick 7.1.2, with its JPEG, PNG and WebP coders added), with CI's command: 1132 killed, 50 escaped, the same 1182 mutants.
+
+**Decision.**
+
+- `PhotoGridTest::test_imagick_samples_each_square_of_the_photo_by_its_own_channels_row_by_row` reads a 4 by 4 PNG of four coloured squares into a 2 by 2 grid with Imagick alone, and holds every channel of every sample within 8 of what ImageMagick's triangle filter gives. Each channel of each colour is at least 50 from the others and from 255, so a channel read from the wrong index, a row cut at 3, 5 or 4 ÷ across samples, a grid read from (1, 0) or (0, 1), or the photo left unshrunk fails it. The 8 leaves room for another ImageMagick's rounding. The five left, the blur's two, the map that only names the four channels and `jpeg()`'s two, are D-2043's.
+- `test_a_file_of_no_image_type_is_no_grid_by_imagick`: WordPress gives `false` for a file of no image type, which is read as no type and asks no coder; without the cast, `false` reached `WpLayerFile::imagick()`'s string parameter and threw.
+- `test_imagick_reads_no_jpeg_where_it_is_not_loaded` holds, where Imagick is missing, that its JPEG reader asks nothing of the missing class.
+- `exportImagePixels()` with `PIXEL_CHAR` gives four whole numbers a pixel, as its stub says, so the `intval` over them and the `?? 0` after each channel never changed a sample. They go rather than being listed, as the clear fill did (D-2003).
+- `composer check` met an order the shuffled suite had not given before (seed 1796437936): `WpWheelFacesTest` left the unit shim's list of files whose type was asked behind, and `PhotoGridTest::test_the_grid_is_the_first_librarys_to_read_the_file_and_no_later_one_is_asked`, run after it, found `/uploads/wheel.jpg` twice before its own file. `WpWheelFacesTest` clears the list after each test, and `PhotoGridTest` before each.
+
+**Red runs:** the cast taken out, `test_a_file_of_no_image_type_is_no_grid_by_imagick` failed with `TypeError: …WpLayerFile::imagick(): Argument #2 ($type) must be of type string, false given`. Deliberate breaks, in the container: `resizeImage()` taken out failed the samples test with "channel 0 at 0, 0 … 230 matches expected 191"; green read from blue's place failed it with "channel 1 at 0, 0 … 119 matches expected 60". The order: seed 1796437936 failed with "Imagick not asked once GD has read it", `/uploads/wheel.jpg` listed twice, and passes with the lists cleared.
+
+**Status:** Accepted.
+
+### D-2041 · Each photo reader's answer, once its grid is read or not, is held by a test of its own · 2026-12-04
+
+**Context.** Of the 50 mutants CI's run 47463734875 left alive (D-2040), 9 were in the readers PhotoReading runs for each adapter (COH-1, D-2012), and none needed Imagick to kill. `PhotoReadingTest` gives each reader a file no library reads, so PhotoReading answers for it: nothing held what `PhotoFaces::face()` says of a grid not read, what `WpWheelPacks::read()` asks the grid for and keeps, or what `WpPartColours::read()` keeps of a colour. And `PhotoReadingTest`'s one reader that gives its own answer gave one key, so an answer cut to its first key passed.
+
+**Decision.** `PhotoReadersTest` runs each reader on a grid made in the test: a wheel's face where the grid is not read is refused as unreadable; a pack photo in a row of four asks for 256 by 64 samples and keeps `GridSplit::faces()`' four faces, and none where the grid is not read; a part's colour is kept as its finish and its colour, `#285ac8` for a blue band on white, and nothing where the grid is not read. `PhotoReadingTest`'s reader answers with two keys, kept whole.
+
+**Red runs:** deliberate breaks, each failing its test: `PhotoFaces::face()` answering `array()` for a grid not read, "Failed asserting that two arrays are identical"; `WpWheelPacks::read()` asking for `$size[1]` by `$size[1]`, "a row of four: four cells across, one down"; its `?? array()` turned round; `WpPartColours::read()`'s `'color' =>` made `'color' >`; and PhotoReading's answer cut to its first key, "a reader that never samples the file is not refused, and its answer is kept whole".
+
+**Status:** Accepted.
+
+### D-2042 · The held refusals' look is kept by each line's key, and each slot is named by its kit's label · 2026-12-04
+
+**Context.** Nine of run 47463734875's survivors (D-2040) were in `Cart\HeldSentences`, which keeps one look over the cart while its lines stay as they were (D-2012). `HeldRefusalsTest` changed each of a line's fields but its key, so a print without the key passed; and it counted each build's lead sentence but not the slot sentences, so a refused build read with kit 0, whose slots are named by their keys, passed too.
+
+**Decision.** `test_a_line_put_back_under_another_key_looks_the_cart_over_again` takes a plain line out and puts it back, the same product, quantity and build, under another key: the refusals are kept by key, so the cart is looked over again. `test_the_first_refused_build_says_every_refused_build_and_the_others_say_nothing` counts "Wheels: the part chosen is sold out. Choose another part." three times, the slot named by its kit's label. The other seven are `held()`'s fallbacks for a refused key with no line or no build, which `BuildLines::tidy()` never gives: D-2043.
+
+**Red runs:** deliberate breaks: the key taken out of `print()` failed the new test with "Failed asserting that 0 is not identical to 0."; the kit's `??` turned round, kit 0 for every build, failed the other with "each slot by its kit's label / Failed asserting that 0 is identical to 3."
+
+**Status:** Accepted.
+
+### D-2043 · Twelve of 1.8.0's escaped mutants are equivalent, for reasons of Imagick's and of the cart's · 2026-12-04
+
+**Context.** After D-2040 to D-2042, twelve of run 47463734875's 50 survivors were left. No test can tell any of them from the code in CI's mutation job, which has Imagick 3.8 on ImageMagick 7 with its JPEG and PNG coders, as Ubuntu 26.04 ships it (`imagemagick-7.q16` 7.1.2) and the wp-env image has it.
+
+**Decision.** Each is listed in `infection.json5` with its reason, as D-2003's were:
+
+- `IncrementInteger` and `DecrementInteger` of `resizeImage()`'s blur in `PhotoGrid::imagick()`, by `ignoreSourceCodeByRegex` on that call alone, so the export's corner and the row's length on the lines after it are still mutated. Imagick built on ImageMagick 7 takes the blur and does not use it: the same 9 by 7 photo shrunk with blurs of 0, 0.5, 1, 2 and 5 gave the same samples, byte for byte. The argument is required, so it stays at ImageMagick's own 1.
+- `UnwrapArrayMap` in `PhotoGrid::imagick()`: each four values Imagick gives a pixel are already a list of four, and the map names them a sample's red, green, blue and opacity for static analysis alone.
+- `LogicalOr` in `PhotoGrid::jpeg()`: where Imagick is loaded with its JPEG coder, both sides of the guard are false, joined by `or` or `and`. Where Imagick is missing, `PhotoGridTest::test_imagick_reads_no_jpeg_where_it_is_not_loaded` holds it, on this Mac.
+- `ConcatOperandRemoval` of `'JPEG:'` in `PhotoGrid::jpeg()`: it is called only once `wp_get_image_mime()` has read the file's first bytes as a JPEG, and ImageMagick tells a file's type by the same bytes, so the coder named or not, it reads the same.
+- `IncrementInteger`, `DecrementInteger` and `NullSafePropertyCall` in `HeldSentences::held()`, seven in all: its fallbacks for a refused key with no line in the cart (`?? 0` after the line's product, twice, and `$line?->build`) or a line whose build does not read (`?? 0` after the kit). `BuildLines::tidy()` refuses only a line of the cart it has just read, and only one whose build reads, and `held()` is given the same cart's lines, so none is reached. They stay for static analysis, which cannot know it.
+
+**Why.** An equivalent is listed with its reason rather than met by code bent around it (D-2003). `held()`'s method holds no other whole number or null-safe call, so listing the method lists these alone.
+
+**Red runs:** none: each is a mutant no test can fail. CI's command rerun in the container after D-2040 to D-2043: 1157 of 1159 mutants killed outside the domain, the blur's two ignored and the method-listed ten not made, Covered Code MSI 100 % (95 % before); the domain's 237 of 237.
+
+**Status:** Accepted.
+
+### D-2044 · A test holds the blur's equivalence to the Imagick it runs on · 2026-12-04
+
+**Context.** D-2043 lists `resizeImage()`'s blur mutants as equivalent because ImageMagick 7 ignores the blur for the triangle filter. CI's log never prints its ImageMagick version: the reason was measured in a wp-env image (ImageMagick 7.1.2-35) and inferred for CI from Ubuntu 26.04's package. If CI's Imagick ever honoured the blur, the listing would hide two mutants a test could kill.
+
+**Decision.** `PhotoGridTest::test_the_imagick_in_hand_shrinks_alike_whatever_the_blur_so_the_blur_mutants_stay_equivalent` shrinks one 9 by 7 photo with blurs of 0, 1 and 2 and holds the pixels the same, naming the ImageMagick version in its message. It runs wherever Imagick has its PNG coder, as in CI's static and mutation jobs, and skips with that reason elsewhere. If it fails, D-2043's two blur entries come off the list.
+
+**Why.** An equivalent mutant's reason is a claim about the code it runs on; a test keeps the claim true where it matters rather than on one machine once.
+
+**Red run:** deliberate break, the blur of 0 shrunk by the point filter instead: `a blur of 0 shrinks as 1 does, on ImageMagick 7.1.2-35 Q16-HDRI aarch64` / `Failed asserting that two strings are identical.` at PhotoGridTest.php:183. Restored: OK (2 tests, 26 assertions) with the sampling test, in the wp-env image with ImageMagick's coders.
+
+**Status:** Accepted.
+
 ### D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05
 
 **Context.** #247: `npm run upgrade:all -- --every` failed from 0.1.0, "after the update, the specs index is empty". The same run on v1.7.0 fails the same way, so it is older than this milestone, and the plugin was never at fault. 0.1.0 is the skeleton release and stores no specs, and neither 0.1.0's nor 0.2.0's browser fixture writes one; 0.3.0's is the first that does. Step 1 of `tools/upgrade.sh` removes the plugin's data first, so on those two the index has nothing to hold, and the check that it has rows (354fda92, D-1344) could never pass on them.
@@ -18041,6 +18054,23 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 
 **Status:** Accepted.
 
+### D-2051 · What the kits' slots offer is Port\KitOffers, answered by Adapter\WooKitOffers · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-16: `Port\Kits` held three jobs (reading the kits, what their slots offer, and what is kept of their parts), and `Adapter\WooKits` answered all three in 583 lines. The cache was already `Port\KitCache` (D-1823). VERIFIED.md: keep `Port\Kits` whole until 1.9.0.
+
+**Decision.**
+
+- `Port\KitOffers` declares the offers: `candidates()`, `parts()`, `offered()`, `together()` and `picked()`. `Port\Kits` extends it and no longer declares them itself, so every method 1.7.0 calls through `Kits` is still one of its methods, and the dead-code check counts each call through `Kits` as a call of the offer.
+- `Adapter\WooKitOffers` answers it, holding the parts held while work reads many builds together. `WooKits` keeps its constructor and its with-ers, which 1.7.0's container calls (D-208), builds its `WooKitOffers` from its own meta, prices and kept rows in each copy, and passes the five calls on; `forget()` and `termMoved()` let the held parts go through `WooKitOffers::drop()`.
+- `Service\KitEditor\PresetCheck` and `Notes`, which ask only `parts()`, take `KitOffers`. 1.7.0's `KitEditor` builds them with a `Kits`, which is a `KitOffers`, so their constructors accept what it passes.
+- `KitOffersTest` holds the port's methods, `Kits`' inheriting them, `WooKits` without the held parts, and the two checks' narrower type.
+
+**Why.** One job a port and a class, as STANDARDS.md and D-1823 ask, inside the limits 1.7.0's reach sets; 1.9.0 has the rest of `Kits`' readers that only read offers ask for `KitOffers`, and takes the offers out of `Kits`' own members list.
+
+**Red run:** `KitOffersTest`: `ReflectionException: Class "…\Port\KitOffers" does not exist` at KitOffersTest.php:32 and :38; with the port in place and the checks not yet narrowed, `test_the_kit_editors_checks_that_read_only_offers_are_given_the_offers`: `Failed asserting that two strings are identical.` at KitOffersTest.php:54. Deliberate break, `WooKitOffers::offered()` passing over the parts held while work is done together: `PartsTableTest::test_work_done_together_reads_a_slots_parts_once_and_holds_nothing_after` failed with `Failed asserting that 1 is identical to 0.` at PartsTableTest.php:369.
+
+**Status:** Accepted.
+
 ### D-2052 · An order item's role is asked of Order\ItemRole · 2026-12-04
 
 **Context.** The 1.8.0 release audit's COH-9: ten readers of an order asked an item's `_cbuild_role` for themselves, each with its own `instanceof WC_Order_Item_Product` and its own comparison with `Options::ROLE_KIT` or `ROLE_PART`: `PartRowIndent`, `PartKitItem` (twice), `OrderLineWords` (three times), `KitLineBuild`, `KitThumbnail`, `BuildWriter`, `OrderLines` and `Cart\AgainHooks`.
@@ -18069,22 +18099,6 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 
 **Status:** Accepted.
 
-### D-2055 · The owner's words are Words\OwnerWords, and 1.7.0's StateAnswer\OwnerWords asks it until 1.9.0 · 2026-12-04
-
-**Context.** The 1.8.0 release audit's COH-13: the carts and the order (`Cart\Refusals`, `Cart\BuildLine`, `Order\OrderSlotLabel`, `Order\BuildWriter`) read the owner's slot labels, preset names and texts from `Front\StateAnswer\OwnerWords`, a part of the shopper's state answer, so the cart and the order reached into the builder's front for words that are the shop's.
-
-**Decision.**
-
-- `Words\OwnerWords` says them, as `Front\StateAnswer\OwnerWords` did; every reader of `src/` asks it. `OneOwnerTest::test_the_owners_words_are_read_from_words` lists any file that says `OwnerWords::` without importing `Words\OwnerWords`.
-- 1.7.0's classes reach `Front\StateAnswer\OwnerWords` (`reaches.json`), and a request that began on 1.7.0 runs on this release's files (D-208, D-1838, D-1956). It stays, `@deprecated 1.8.0`, each method asking `Words\OwnerWords`, marked `@api`; 1.9.0 removes it. `DeprecatedCopiesTest::test_the_owners_words_are_said_alike` holds the two alike, with another plugin's answer to each filter and one that is no text.
-- `StateAnswer::label()` and `text()`, which 1.7.0's callers ask, say the words through `Words\OwnerWords` too.
-
-**Why.** Words a shop owner writes belong with the plugin's other words, which the builder, the carts and the order all read; the order no longer depends on the shopper's state answer to name a slot.
-
-**Red run:** `OneOwnerTest::test_the_owners_words_are_read_from_words`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:186, listing the fourteen readers (`Cart/BuildLine.php`, `Cart/Refusals.php`, the builder's views, `Front/StateAnswer.php` and its parts, `Front/WidthGuide.php`, `Order/BuildWriter.php` and `Order/OrderSlotLabel.php`). Deliberate break, the 1.7.0 copy's `preset()` answering the name it was given: `OwnerWords::preset(), call 0`, `Failed asserting that two strings are identical.` at DeprecatedCopiesTest.php:129.
-
-**Status:** Accepted.
-
 ### D-2054 · A kit line's picture is put together by Cart\LinePicture · 2026-12-04
 
 **Context.** The 1.8.0 release audit's COH-4: `Cart\ThumbnailHooks` held logic of its own: which picture a kit's cart line shows (the composed picture, or the deck's photo where none is ready), its `<img>`, and the Store API's images, with the rule for the deck's photo written twice.
@@ -18101,6 +18115,22 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 
 **Status:** Accepted.
 
+### D-2055 · The owner's words are Words\OwnerWords, and 1.7.0's StateAnswer\OwnerWords asks it until 1.9.0 · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-13: the carts and the order (`Cart\Refusals`, `Cart\BuildLine`, `Order\OrderSlotLabel`, `Order\BuildWriter`) read the owner's slot labels, preset names and texts from `Front\StateAnswer\OwnerWords`, a part of the shopper's state answer, so the cart and the order reached into the builder's front for words that are the shop's.
+
+**Decision.**
+
+- `Words\OwnerWords` says them, as `Front\StateAnswer\OwnerWords` did; every reader of `src/` asks it. `OneOwnerTest::test_the_owners_words_are_read_from_words` lists any file that says `OwnerWords::` without importing `Words\OwnerWords`.
+- 1.7.0's classes reach `Front\StateAnswer\OwnerWords` (`reaches.json`), and a request that began on 1.7.0 runs on this release's files (D-208, D-1838, D-1956). It stays, `@deprecated 1.8.0`, each method asking `Words\OwnerWords`, marked `@api`; 1.9.0 removes it. `DeprecatedCopiesTest::test_the_owners_words_are_said_alike` holds the two alike, with another plugin's answer to each filter and one that is no text.
+- `StateAnswer::label()` and `text()`, which 1.7.0's callers ask, say the words through `Words\OwnerWords` too.
+
+**Why.** Words a shop owner writes belong with the plugin's other words, which the builder, the carts and the order all read; the order no longer depends on the shopper's state answer to name a slot.
+
+**Red run:** `OneOwnerTest::test_the_owners_words_are_read_from_words`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:186, listing the fourteen readers (`Cart/BuildLine.php`, `Cart/Refusals.php`, the builder's views, `Front/StateAnswer.php` and its parts, `Front/WidthGuide.php`, `Order/BuildWriter.php` and `Order/OrderSlotLabel.php`). Deliberate break, the 1.7.0 copy's `preset()` answering the name it was given: `OwnerWords::preset(), call 0`, `Failed asserting that two strings are identical.` at DeprecatedCopiesTest.php:129.
+
+**Status:** Accepted.
+
 ### D-2056 · A part's layer, Not offered and rank are read from its meta by Support\PartSettings · 2026-12-04
 
 **Context.** The 1.8.0 release audit's COH-11: the Part specs panel (`Admin\PartSpecs\HeldSettings`) read a part's layer, its "Not offered in the builder" box and its rank from the product's meta beside `Adapter\PartMeta`, which read the same three keys for the builder.
@@ -18114,23 +18144,6 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** One place that knows where the three settings are stored, as the layers respect deptrac's and 1.7.0's limits (VERIFIED.md's note on COH-11).
 
 **Red run:** `OneOwnerTest::test_a_parts_builder_settings_are_read_from_its_meta_once`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:205, listing `Adapter/PartMeta.php` and `Admin/HeldSettings.php`. Deliberate break, `PartSettings::notOffered()` reading the rank's key: `NotOfferedTest::test_the_panel_draws_the_box_on_a_product_and_on_each_variation` failed at NotOfferedTest.php:270, and the box's keeping out at NotOfferedTest.php:196, so the panel and the builder both read through it.
-
-**Status:** Accepted.
-
-### D-2051 · What the kits' slots offer is Port\KitOffers, answered by Adapter\WooKitOffers · 2026-12-04
-
-**Context.** The 1.8.0 release audit's COH-16: `Port\Kits` held three jobs (reading the kits, what their slots offer, and what is kept of their parts), and `Adapter\WooKits` answered all three in 583 lines. The cache was already `Port\KitCache` (D-1823). VERIFIED.md: keep `Port\Kits` whole until 1.9.0.
-
-**Decision.**
-
-- `Port\KitOffers` declares the offers: `candidates()`, `parts()`, `offered()`, `together()` and `picked()`. `Port\Kits` extends it and no longer declares them itself, so every method 1.7.0 calls through `Kits` is still one of its methods, and the dead-code check counts each call through `Kits` as a call of the offer.
-- `Adapter\WooKitOffers` answers it, holding the parts held while work reads many builds together. `WooKits` keeps its constructor and its with-ers, which 1.7.0's container calls (D-208), builds its `WooKitOffers` from its own meta, prices and kept rows in each copy, and passes the five calls on; `forget()` and `termMoved()` let the held parts go through `WooKitOffers::drop()`.
-- `Service\KitEditor\PresetCheck` and `Notes`, which ask only `parts()`, take `KitOffers`. 1.7.0's `KitEditor` builds them with a `Kits`, which is a `KitOffers`, so their constructors accept what it passes.
-- `KitOffersTest` holds the port's methods, `Kits`' inheriting them, `WooKits` without the held parts, and the two checks' narrower type.
-
-**Why.** One job a port and a class, as STANDARDS.md and D-1823 ask, inside the limits 1.7.0's reach sets; 1.9.0 has the rest of `Kits`' readers that only read offers ask for `KitOffers`, and takes the offers out of `Kits`' own members list.
-
-**Red run:** `KitOffersTest`: `ReflectionException: Class "…\Port\KitOffers" does not exist` at KitOffersTest.php:32 and :38; with the port in place and the checks not yet narrowed, `test_the_kit_editors_checks_that_read_only_offers_are_given_the_offers`: `Failed asserting that two strings are identical.` at KitOffersTest.php:54. Deliberate break, `WooKitOffers::offered()` passing over the parts held while work is done together: `PartsTableTest::test_work_done_together_reads_a_slots_parts_once_and_holds_nothing_after` failed with `Failed asserting that 1 is identical to 0.` at PartsTableTest.php:369.
 
 **Status:** Accepted.
 

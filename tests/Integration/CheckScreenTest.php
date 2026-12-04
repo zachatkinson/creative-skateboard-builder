@@ -698,9 +698,9 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertSame( array( 'kept' ), $table['picked']['values'] ?? null );
 		self::assertSame( 'Parts picked: %s', $table['picked']['words']['count'] ?? null );
 		$rows = array_column( is_array( $table['rows'] ?? null ) ? $table['rows'] : array(), null, 'kind' );
-		// A rule's assumed spec keeps nothing out: the part is offered with the usual assumed (#242, D-2008).
+		// A rule's assumed spec keeps nothing out: the part is offered with a usual value assumed (#242, D-2008, D-2010).
 		self::assertSame( array( 'assumed', 'scene', 'kept' ), array_keys( $rows ), 'the hole pattern, the 3D view\'s sizes and the part kept out, each a kind' );
-		self::assertSame( 'Offered with the usual assumed', FindingsTable::kinds()['assumed'] ?? null );
+		self::assertSame( 'Offered with a usual value assumed', FindingsTable::kinds()['assumed'] ?? null );
 		self::assertSame( (string) $kept->get_id(), $rows['kept']['id'] ?? null, 'a part kept out is posted by its ID' );
 		self::assertSame( 'Kept deck', $rows['kept']['part'] ?? null, 'the name alone, its SKU apart (D-1000)' );
 		self::assertSame( 'KD-1', $rows['kept']['sku'] ?? null );
