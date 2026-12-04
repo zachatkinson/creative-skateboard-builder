@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
+use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -117,6 +118,7 @@ final class Sentences {
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
 			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
 			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
+			PackWheels::NOT_WHEEL, PackWheels::ITSELF, PackWheels::TOO_MANY => PackWords::problem( $code, $text ) ?? $code,
 			default => self::layer( $code, $text ) ?? SpecProblem::sentence( $code, $text ),
 		};
 	}

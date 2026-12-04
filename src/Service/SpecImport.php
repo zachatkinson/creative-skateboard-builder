@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -146,6 +147,28 @@ final class SpecImport {
 		$copy          = clone $this;
 		$copy->layers  = $layers;
 		$copy->planner = $this->planner->withLayers( $check, $layers, $this->needs, $named );
+		return $copy;
+	}
+
+	/**
+	 * The packs a batch lists wheels in, since 1.8.0, given by the container through `withPacks()`. Without them the
+	 * `pack_wheels` column is passed over, as an earlier release's container builds this class (D-208, D-1902).
+	 *
+	 * @var WheelPacks|null
+	 */
+	private ?WheelPacks $packs = null;
+
+	/**
+	 * A copy with the `pack_wheels` column read and written (M18, L2-3, D-1902).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelPacks $packs The packs.
+	 */
+	public function withPacks( WheelPacks $packs ): self {
+		$copy          = clone $this;
+		$copy->packs   = $packs;
+		$copy->planner = $this->planner->withPacks( $packs );
 		return $copy;
 	}
 
@@ -282,7 +305,7 @@ final class SpecImport {
 	 * @param ImportState $state The import.
 	 * @param int         $from  The first row, from 0.
 	 * @param int         $count How many rows.
-	 * @return list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>
+	 * @return list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>
 	 *         A row is counted from 2: the heading is row 1.
 	 */
 	public function plan( ImportState $state, int $from, int $count ): array {
@@ -309,6 +332,9 @@ final class SpecImport {
 				$this->parts->write( $row['part'], $row['fields'], $row['table'], $row['size'] );
 				if ( self::KEEP_LAYER !== $row['layer'] && null !== $this->layers ) {
 					$this->layers->assign( $row['part'], $row['layer'] );
+				}
+				if ( null !== ( $row['pack'] ?? null ) && null !== $this->packs ) {
+					$this->packs->write( $row['part'], $row['pack'] );
 				}
 			}
 			$changed = count( $summary['changed'] );
@@ -344,8 +370,8 @@ final class SpecImport {
 	 *
 	 * @since 0.4.0
 	 *
-	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
-	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
+	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
+	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
 	 */
 	public static function summary( array $plan ): array {
 		return ImportPlan::summary( $plan );

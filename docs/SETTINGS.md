@@ -18,6 +18,8 @@ Everything a shop owner can set, with its default and its range. A setting is ad
 - [The Build tab on the admin kit (1.5.0)](#the-build-tab-on-the-admin-kit-150)
   - [The Part specs panel on the admin kit (1.5.0)](#the-part-specs-panel-on-the-admin-kit-150)
 - [The Recommended order (1.5.0)](#the-recommended-order-150)
+- [Milestone 18 (1.8.0)](#milestone-18-180)
+  - [Mixed pack (L2-3)](#mixed-pack-l2-3)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -261,6 +263,19 @@ One more key of `cbuild_settings`, on WooCommerce > Settings > Builder, in the *
 | Setting | Key | Choices | Default | Who can change it | What it does |
 | --- | --- | --- | --- | --- | --- |
 | Recommended order | `recommended_order` | `best_selling` (Featured, then by popularity), `menu_order` (The shop's own order) | `best_selling` (the key left out, as for every shop saved before 1.5.0) | `manage_woocommerce` | How each step of the builder lists its parts while a shopper has not chosen another sort. **Featured, then by popularity**, as before: the step's recommended part, then the shop's featured products, then the best sellers, then by name. **The shop's own order**: the step's recommended part, then the menu order the Products screen's **Sorting** sets (a product's **Menu order** in its Advanced tab), lowest first, then by name; featured and sales count for nothing. The recommendation stays first either way: it is the part that fits the build, not merchandising. A variation is placed by its product's menu order. A change shows on the next step listed, and a Sorting move at once, with no save; the shelf keeps no order of its own. A query Creative Search ranks, and the sorts a shopper picks (price, newest), are as they were. Anything else sent is refused with "Choose the Recommended order from the list."; a form that sends none keeps the shop's, and a stored value this release does not know reads as the first. |
+
+## Milestone 18 (1.8.0)
+
+### Mixed pack (L2-3)
+
+On a wheel product's Part specs tab, in a card of its own, **Mixed pack**, after the specs and before "In the builder", kept as `_cbuild_pack` product meta, `array{ wheels: list<int>, mixed: bool }` (D-1901). The card shows where a kit's wheels slot takes the product, or where it holds a pack, so one can be taken off a part no kit takes now. It is not on a variation. It is shut unless the product holds a pack. A product saved before 1.8.0 has none.
+
+| Setting | Key | Choices | Default | What it does |
+| --- | --- | --- | --- | --- |
+| Wheels in this pack | `wheels` in `_cbuild_pack` | up to four products, by WooCommerce's own product search, in order, sorted by dragging | none | Where the product is a pack of different wheels, the wheels sold alone that are in it. The 3D view gives each wheel the face of its photo, in order. A product that is not published, or that no kit's wheels slot takes, the pack itself, and a fifth wheel are refused, each named in WooCommerce's notice, and the rest are kept. The specs sheet's `pack_wheels` column reads and writes the list. |
+| Mixed pack | `mixed` in `_cbuild_pack` | ticked, not ticked | not ticked | Ticked, each of the first four gallery photos shows one wheel, in order, for a pack whose wheels are not sold alone. Used where no wheel is listed. |
+
+A pack that lists no wheel the builder can use, with no gallery photo for the tick, is drawn with plain faces, and the Catalogue check lists it under **Packs with plain faces**, not as a fix (D-1903). Both are saved by who may edit products, through WooCommerce's product save and its nonce, in `woocommerce_admin_process_product_object`. A save without the card, as another plugin's, leaves the pack as it is; the card sent with nothing listed and the tick off takes it off.
 
 ## Options beside the settings
 

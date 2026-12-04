@@ -4,7 +4,7 @@ Tags: woocommerce, skateboard, product builder, configurator, bundle
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.5
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Creative Skateboard Builder lets a shopper put a complete skateboard together fr
 
 = Features =
 
-This is version 1.7.0.
+This is version 1.8.0.
 
 * **The builder page.** A kit's page is the builder: the board on one side, the steps on the other, and the total at the foot. The Builder block puts it on any other page.
 * **One step a slot.** The shopper goes one step a slot, picks a deck by the width they ride, and sees one card a look with only the parts that fit what they picked.
@@ -38,6 +38,7 @@ This is version 1.7.0.
 * **More kit choices, from 1.5.0.** A kit's Build tab can show the board as the 2D picture, in 3D from the start, or both, give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens. A shop can list each step's parts in its own menu order.
 * **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 * **Other SEO plugins, from 1.7.0.** A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as it is under Yoast SEO.
+* **Mixed wheel packs, from 1.8.0.** A wheel product sold as a pack of different wheels can list the wheels in it, or read them from its gallery, so the 3D view gives each wheel its own face. The Catalogue check lists a pack it can't.
 
 = Accessibility and languages =
 
@@ -129,6 +130,9 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change one; the list and the changelog name each.
 
 == Changelog ==
+
+= 1.8.0 =
+* A wheel product sold as a mixed pack can list the wheels in it, up to four in order, or read them from its gallery, on its Part specs tab and in the specs sheet. The Catalogue check lists a pack whose wheels would be drawn with plain faces.
 
 = 1.7.0 =
 * A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as under Yoast SEO.
@@ -318,6 +322,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 * Foundation: the plugin skeleton, the two tables, the upgrade steps, uninstall, the update check, the test harness and the CI gates. Nothing a shopper or shop owner sees yet.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Update from the updater or by uploading the zip; no step is needed.
 
 = 1.7.0 =
 Update from the updater or by uploading the zip; no step is needed.

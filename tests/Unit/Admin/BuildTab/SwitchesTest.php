@@ -83,7 +83,7 @@ final class SwitchesTest extends TestCase {
 				'A card whose part a suggested build uses says which, such as "Picked for Street".',
 				'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.',
 				'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.',
-				'On phones that can, a button in the 3D view shows the board in the room at its real size.',
+				'On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone.',
 				'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.',
 				'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.',
 			),

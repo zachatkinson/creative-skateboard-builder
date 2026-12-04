@@ -52,6 +52,11 @@ $cbuild_found = $lists ?? array(
 		'more' => $aside,
 	),
 );
+// A request that began on 1.7.0, whose Findings has no packs, lists none (D-1903, D-1611).
+$cbuild_found['packs'] ??= array(
+	'rows' => array(),
+	'more' => 0,
+);
 ?>
 <div class="wrap">
 	<?php
@@ -101,7 +106,7 @@ $cbuild_found = $lists ?? array(
 	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue
 	// changed since, the stale run's sentence, not a notice each.
 	if ( $ran ) {
-		if ( 0 === $count && 0 === $unlaid && array() === $cbuild_found['looks']['rows'] && array() === $cbuild_found['scenes']['rows'] ) {
+		if ( 0 === $count && 0 === $unlaid && array() === $cbuild_found['looks']['rows'] && array() === $cbuild_found['scenes']['rows'] && array() === $cbuild_found['packs']['rows'] ) {
 			$cbuild_kind   = 'success';
 			$cbuild_result = __( 'The check found nothing to fix.', 'creative-skateboard-builder' );
 		} elseif ( 0 === $count ) {
@@ -168,6 +173,14 @@ $cbuild_found = $lists ?? array(
 			__( 'Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part\'s Part specs to offer it again.', 'creative-skateboard-builder' ),
 			$cbuild_found['out']['rows'],
 			$cbuild_found['out']['more'],
+			__( 'What it says', 'creative-skateboard-builder' ),
+		),
+		array(
+			'cbuild-packs',
+			__( 'Packs with plain faces', 'creative-skateboard-builder' ),
+			__( 'These wheel products are set as mixed packs, but nothing they hold gives the 3D view a face for each wheel, so it draws plain faces. Each is still offered.', 'creative-skateboard-builder' ),
+			$cbuild_found['packs']['rows'],
+			$cbuild_found['packs']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),
 		),
 	);

@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\PackFaces;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -50,6 +51,7 @@ final class FindingSentence {
 			CatalogueCheck::ASSUMED => self::assumed( $finding ),
 			CatalogueCheck::NOT_OFFERED => self::keptOut( $finding ),
 			CatalogueCheck::PRESET => self::preset( $finding, $slot ),
+			PackFaces::FALLS_BACK => __( 'No wheel it lists is a published wheel part, and its gallery has no photo for Mixed pack to read, so the 3D view draws the pack\'s wheels with plain faces. List its wheels on its Part specs, or tick Mixed pack and add a photo of each wheel to its gallery.', 'creative-skateboard-builder' ),
 			default => $finding->code,
 		};
 	}

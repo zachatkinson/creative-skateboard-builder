@@ -1,0 +1,73 @@
+<?php
+/**
+ * The Part specs panel's Mixed pack card, as it is saved.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
+
+use CreativeBranding\SkateboardBuilder\Admin\PackWords;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
+use CreativeBranding\SkateboardBuilder\Service\PackWheels;
+use CreativeBranding\SkateboardBuilder\Support\PackMeta;
+use WC_Product;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Puts "Wheels in this pack" and the "Mixed pack" tick, as they were sent, on the product WooCommerce is about to
+ * write, in `woocommerce_admin_process_product_object` (WooCommerce 11.3.1,
+ * `includes/admin/meta-boxes/class-wc-meta-box-product-data.php:447`), so the pack goes in with the product's own save
+ * (M18, L2-3, D-1901). Each wheel is held to `PackWheels`; one refused is said in WooCommerce's notices and the rest
+ * are kept.
+ *
+ * @since 1.8.0
+ */
+final class PackSave {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelPacks $packs Which wheels are published wheel parts.
+	 */
+	public function __construct( private WheelPacks $packs ) {}
+
+	/**
+	 * Save the card where it was sent: its hidden field says so, as a select with nothing chosen and a box not ticked
+	 * send nothing. A save without it, as another plugin's, leaves the pack.
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WC_Product $product The product about to be saved.
+	 * @param Inputs     $inputs  Where the card's fields were posted.
+	 */
+	public function store( WC_Product $product, Inputs $inputs ): void {
+		if ( $inputs->variable() || null === $inputs->sent( PackForm::MARKER ) ) {
+			return;
+		}
+		$sent  = $inputs->sent( PackForm::WHEELS );
+		$asked = array();
+		foreach ( is_array( $sent ) ? $sent : array() as $wheel ) {
+			$id = is_string( $wheel ) && ctype_digit( $wheel ) ? (int) $wheel : 0;
+			if ( $id > 0 ) {
+				$asked[] = $id;
+			}
+		}
+		$kept = PackWheels::kept( $asked, $product->get_id(), array() === $asked ? array() : $this->packs->wheelParts( ...$asked ) );
+		foreach ( $kept['refused'] as $refused ) {
+			$wheel = wc_get_product( $refused['part'] );
+			/* translators: %s: a product's ID. */
+			$name = $wheel instanceof WC_Product ? $wheel->get_name() : sprintf( __( 'Product %s', 'creative-skateboard-builder' ), (string) $refused['part'] );
+			RefusalNotice::tell( $product, PackForm::WHEELS, (string) PackWords::problem( $refused['code'], $name ) );
+		}
+		$mixed = $inputs->sent( PackForm::MIXED );
+		PackMeta::put( $product, $kept['wheels'], is_string( $mixed ) && '1' === sanitize_text_field( $mixed ) );
+	}
+}

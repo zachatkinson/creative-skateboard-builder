@@ -366,7 +366,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		$field     = self::field( $described, 'ar' );
 
 		self::assertSame( 'See it at real size', $field['label'] );
-		self::assertSame( 'On phones that can, a button in the 3D view shows the board in the room at its real size.', $field['description'] ?? null );
+		self::assertSame( 'On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone.', $field['description'] ?? null );
 		self::assertSame( '1', $field['value'] ?? null, 'on, for a kit saved before 1.6.0' );
 		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), $field['visibleWhen'] );
 		$layout = self::card( $described, 'layout_card' )['fields'];

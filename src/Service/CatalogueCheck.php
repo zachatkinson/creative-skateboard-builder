@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -199,13 +200,35 @@ final class CatalogueCheck {
 	}
 
 	/**
+	 * The shop's mixed wheel packs, since 1.8.0, given by the container through `withPacks()`. A check an earlier
+	 * release's container builds has none, and lists no pack (D-208, D-1903).
+	 *
+	 * @var WheelPacks|null
+	 */
+	private ?WheelPacks $packs = null;
+
+	/**
+	 * A copy that lists each mixed pack whose faces fall back (M18, L2-3, D-1903).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelPacks $packs The packs.
+	 */
+	public function withPacks( WheelPacks $packs ): self {
+		$check        = clone $this;
+		$check->packs = $packs;
+		return $check;
+	}
+
+	/**
 	 * Run the check.
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return list<CheckFinding> Background work first, then each kit, then each part by ID, then the parts the
 	 *                            picture lacks a layer image of, which a new shop has many of and which stop no sale
-	 *                            (D-193). None when all is well.
+	 *                            (D-193), then the mixed packs whose faces fall back (D-1903). None when all
+	 *                            is well.
 	 */
 	public function run(): array {
 		$found  = $this->work();
@@ -233,7 +256,8 @@ final class CatalogueCheck {
 			}
 			$full = count( $ids ) >= self::BATCH;
 		} while ( $full );
-		return array( ...$found, ...$layers, ...$shared );
+		$packs = null === $this->packs ? array() : PackFaces::findings( $this->packs );
+		return array( ...$found, ...$layers, ...$shared, ...$packs );
 	}
 
 	/**
