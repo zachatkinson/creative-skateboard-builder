@@ -81,6 +81,23 @@ final class BuildPackagesTest extends TestCase {
 		self::assertSame( 110.0, $out[1]['contents_cost'] );
 	}
 
+	public function test_the_first_of_two_split_builds_is_gathered_as_well_as_the_last(): void {
+		$out = BuildPackages::together(
+			array(
+				self::package( array( 'deck1' => 70 ) ),
+				self::package( array( 'trucks1' => 54 ) ),
+				self::package( array( 'deck2' => 60 ) ),
+				self::package( array( 'trucks2' => 50 ) ),
+			),
+			array( array( 'deck1', 'trucks1' ), array( 'deck2', 'trucks2' ) )
+		);
+		self::assertSame( array( 0, 2 ), array_keys( $out ), 'each move\'s emptied package is gone, the first build\'s too' );
+		self::assertSame( array( 'deck1', 'trucks1' ), array_keys( $out[0]['contents'] ) );
+		self::assertSame( 124.0, $out[0]['contents_cost'] );
+		self::assertSame( array( 'deck2', 'trucks2' ), array_keys( $out[2]['contents'] ) );
+		self::assertSame( 110.0, $out[2]['contents_cost'] );
+	}
+
 	public function test_packages_under_a_shops_own_keys_keep_them_where_nothing_moves(): void {
 		$split = array(
 			'north' => self::package( array( 'deck' => 70 ) ),
