@@ -71,9 +71,9 @@ git commit -qam two
 
 git switch -q one
 check "two lanes' decisions and translations merge with no conflict" "git merge -q --no-edit two >/dev/null 2>&1"
-check "the index lines are in number order" "grep -A2 '^- \[D-1 ' docs/DECISIONS.md | tr '\n' ' ' | grep -q 'D-1 .*D-470 .*D-490'"
+check "the index lines are in number order" "grep -A2 '^- \[D-1 ' docs/DECISIONS.md | tr '\n' ' ' | grep 'D-1 .*D-470 .*D-490' > /dev/null"
 check "the entries are in number order" "[ \"\$(grep -o '^### D-[0-9]*' docs/DECISIONS.md | tr '\n' ' ')\" = '### D-1 ### D-470 ### D-490 ' ]"
-check "every entry has a blank line before it" "[ \"\$(grep -c -B1 '^### D-' docs/DECISIONS.md | head -1)\" ] && ! grep -B1 '^### D-' docs/DECISIONS.md | grep -v '^### D-' | grep -v '^--$' | grep -q ."
+check "every entry has a blank line before it" "[ \"\$(grep -c -B1 '^### D-' docs/DECISIONS.md | sed -n 1p)\" ] && ! grep -B1 '^### D-' docs/DECISIONS.md | grep -v '^### D-' | grep -v '^--$' | grep . > /dev/null"
 check "no conflict marker is left" "! grep -q '^<<<<<<<\|^>>>>>>>' docs/DECISIONS.md languages/fr.po"
 check "both lanes' translations are kept" "grep -q 'msgstr \"Trucks\"' languages/fr.po && grep -q 'msgstr \"Roues\"' languages/fr.po"
 check "the base's translation is kept once" "[ \"\$(grep -c 'msgid \"Deck\"' languages/fr.po)\" = 1 ]"
@@ -109,7 +109,7 @@ awk '/^### D-490/ { print "### D-480 · Six"; print ""; print "From six."; print
 git commit -qam six
 check "two lanes' entries above a shared one merge with no conflict" "git merge -q --no-edit five >/dev/null 2>&1"
 check "those entries are in number order" "[ \"\$(grep -o '^### D-[0-9]*' docs/DECISIONS.md | tr '\n' ' ')\" = '### D-1 ### D-470 ### D-480 ### D-490 ' ]"
-check "the shared entry after them still has a blank line before it" "! grep -B1 '^### D-' docs/DECISIONS.md | grep -v '^### D-' | grep -v '^--$' | grep -q ."
+check "the shared entry after them still has a blank line before it" "! grep -B1 '^### D-' docs/DECISIONS.md | grep -v '^### D-' | grep -v '^--$' | grep . > /dev/null"
 
 # The translations' landing (D-922): two lane commits that each changed only the .po are cherry-picked onto one tree
 # with no conflict, and tools/land-i18n.sh, with a stand-in for Composer, commits the generated files alone, as a
@@ -222,7 +222,7 @@ check "a heading Keep a Changelog doesn't name fails the check" "! php '$frag/to
 rm "$frag/changelog.d/l3-bad.md"
 php "$frag/tools/changelog.php" --assemble 1.4.0 2026-12-01 >/dev/null
 check "assembly names the release with its date" "grep -q '^## \[1.4.0\] - 2026-12-01$' '$frag/CHANGELOG.md'"
-check "Added comes before Fixed, with both lanes' bullets" "awk '/^## \[1.4.0\]/,/^## \[1.3.0\]/' '$frag/CHANGELOG.md' | tr '\n' ' ' | grep -q '### Added  - A thing. - Another thing.  ### Fixed  - A fix'"
+check "Added comes before Fixed, with both lanes' bullets" "awk '/^## \[1.4.0\]/,/^## \[1.3.0\]/' '$frag/CHANGELOG.md' | tr '\n' ' ' | grep '### Added  - A thing. - Another thing.  ### Fixed  - A fix' > /dev/null"
 check "the release's compare link is added" "grep -q '^\[1.4.0\]: https://github.com/example/repo/compare/v1.3.0...v1.4.0$' '$frag/CHANGELOG.md'"
 check "the fragments are removed" "[ -z \"\$(ls '$frag/changelog.d')\" ]"
 check "the old entry is kept" "grep -q '^- Old.$' '$frag/CHANGELOG.md'"

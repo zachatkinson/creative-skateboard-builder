@@ -68,7 +68,7 @@ check "verify.sh --full runs it before either whole browser step" "awk '
 	/(step|shown|browser) npx playwright test --project=chromium-desktop --workers=1/ && !d { d = NR }
 	/(step|shown|browser) \"\\\$\\{whole\\[@\\]\\}\"/ && !w { w = NR }
 	END { exit !(f && f < d && f < w) }' tools/verify.sh"
-check "and only with --full" "grep -B1 -E '(step|shown|browser) bash tools/fresh-lane.sh' tools/verify.sh | grep -q 'full\" -eq 1'"
+check "and only with --full" "grep -B1 -E '(step|shown|browser) bash tools/fresh-lane.sh' tools/verify.sh | grep 'full\" -eq 1' > /dev/null"
 
 if [ "$fail" -ne 0 ]; then
 	echo "fresh-lane selftest: FAILED"

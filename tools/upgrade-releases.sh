@@ -29,7 +29,7 @@ if [ -n "$floor" ] && ! is_version "$floor"; then
 	echo "upgrade-releases: the support floor '$floor' is no version" >&2
 	exit 2
 fi
-below() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n 1)" = "$1" ]; }
+below() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | sed -n 1p)" = "$1" ]; }
 kept=""
 while read -r tag; do
 	if [ -z "$tag" ] || ! below "$tag" "$version"; then continue; fi

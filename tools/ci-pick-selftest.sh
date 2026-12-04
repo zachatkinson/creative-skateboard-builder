@@ -36,13 +36,13 @@ check "a part given to a job with no matrix fails" "! pick workflow_dispatch sta
 # Every job either is the manual run's named job or is skipped on one: its `if:` names it, or it needs a job that does.
 workflow=.github/workflows/ci.yml
 for job in static js mutation integration suite browsers; do
-	check "ci.yml's ${job} job runs alone on a manual run that names it" "awk -v job='${job}' '\$0 == \"  \" job \":\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -qF \"inputs.job == '${job}'\""
-	check "and the manual run offers it" "awk '/^      job:\$/ { on = 1 } on && /options:/ { print; exit }' '$workflow' | grep -qE '(\\[| )${job}(,|\\])'"
+	check "ci.yml's ${job} job runs alone on a manual run that names it" "awk -v job='${job}' '\$0 == \"  \" job \":\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -F \"inputs.job == '${job}'\" > /dev/null"
+	check "and the manual run offers it" "awk '/^      job:\$/ { on = 1 } on && /options:/ { print; exit }' '$workflow' | grep -E '(\\[| )${job}(,|\\])' > /dev/null"
 done
 for job in browser-checks e2e e2e-merge; do
-	check "ci.yml's ${job} job runs with the browsers job on a manual run" "awk -v job='${job}' '\$0 == \"  \" job \":\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -qF \"inputs.job == 'browsers'\""
+	check "ci.yml's ${job} job runs with the browsers job on a manual run" "awk -v job='${job}' '\$0 == \"  \" job \":\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -F \"inputs.job == 'browsers'\" > /dev/null"
 done
-check "suite-merge runs with the suite" "awk '\$0 == \"  suite-merge:\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -qF \"inputs.job == 'suite'\""
+check "suite-merge runs with the suite" "awk '\$0 == \"  suite-merge:\" { on = 1; next } on && /^  [a-z-]+:\$/ { on = 0 } on && /^    if:/ { print }' '$workflow' | grep -F \"inputs.job == 'suite'\" > /dev/null"
 
 if [ "$fail" -ne 0 ]; then
 	echo "ci-pick selftest: FAILED"

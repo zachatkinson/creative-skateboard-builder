@@ -12,7 +12,7 @@ work="$(mktemp -d "${TMPDIR:-/tmp}/e2e-shards.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
 check "every project's plan holds each of its files once" "node tools/e2e-shards.mjs plan > /dev/null"
-check "a shard's filters are anchored file paths" "node tools/e2e-shards.mjs filters webkit-tablet 1 | grep -qxF '/tests/e2e/builder\\.spec\\.ts\$'"
+check "a shard's filters are anchored file paths" "node tools/e2e-shards.mjs filters webkit-tablet 1 | grep -xF '/tests/e2e/builder\\.spec\\.ts\$' > /dev/null"
 check "a shard past the count fails" "! node tools/e2e-shards.mjs filters no-js 2 2> /dev/null"
 
 # report <status> <last> <title>...: a JSON report of no-js, one spec per title in tests/e2e/a.spec.ts.

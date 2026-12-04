@@ -630,7 +630,7 @@ while [ -n "$map_specs" ]; do
 	[ "${#map_expr}" -gt "$grep_limit" ] || break
 	# The spec with the most named tests runs whole, until the -g fits.
 	spec="$(awk -F '\t' '$1 == "e2e-map" { n[$2]++ } END { for (s in n) print n[s] "\t" s }' "$picks" \
-		| grep -F "$(printf '%s\n' "$map_specs")" | sort -rn | head -1 | cut -f2)"
+		| grep -F "$(printf '%s\n' "$map_specs")" | sort -rn | sed -n 1p | cut -f2)"
 	echo "  browser ${spec}  (its tests' titles pass the ${grep_limit}-character limit of a -g: run whole)"
 	whole_specs="$(printf '%s\n%s' "$whole_specs" "$spec" | sed '/^$/d' | sort -u)"
 	map_specs="$(printf '%s\n' "$map_specs" | grep -vxF "$spec" || true)"

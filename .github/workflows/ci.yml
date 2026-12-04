@@ -340,7 +340,7 @@ jobs:
           coverage: none
       - name: The main file parses on PHP 7.4
         run: |
-          php -v | head -n 1 | grep -F 'PHP 7.4'
+          php -v | sed -n 1p | grep -F 'PHP 7.4'
           php -l creative-skateboard-builder.php
           php -l uninstall.php
           # Below the floors uninstall.php loads its classes itself, past the autoloader (D-043), and the main file loads
@@ -860,7 +860,7 @@ jobs:
           SLUG: ${{ matrix.slug }}
         run: |
           # In the artifact's folder, or straight in tmp/units where it was the lone match.
-          if ! cat "tmp/units/unit-${SLUG}--checks/checks.txt" tmp/units/checks.txt 2>/dev/null | grep -qx passed; then
+          if ! cat "tmp/units/unit-${SLUG}--checks/checks.txt" tmp/units/checks.txt 2>/dev/null | grep -x passed > /dev/null; then
             echo "Plugin Check, the zip's lifecycle or the update did not pass, or did not finish."; exit 1
           fi
       # Whatever the step above found, so a failed update still shows what the shards ran.

@@ -34,7 +34,7 @@ EOF
 	run() { php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress --memory-limit=2G --configuration="$work/$config" "$@" 2>&1 || true; }
 	run > /dev/null
 	run --tmp-file="$mutant" --instead-of="$target" > /dev/null
-	if run | grep -q 'DCD cache file not found'; then
+	if run | grep 'DCD cache file not found' > /dev/null; then
 		echo "FAIL: $config: the analysis after a mutant's lost the dead-code detector's cache (D-1443)"
 		failed=1
 	else

@@ -31,7 +31,7 @@ if [ -z "$previous" ]; then
 	if grep -qx "$version" <<< "$published"; then
 		tag="$version"
 	else
-		tag="$(printf '%s\n%s\n' "$published" "$version" | sort -V | uniq | grep -B1 -x "$version" | head -n 1)"
+		tag="$(printf '%s\n%s\n' "$published" "$version" | sort -V | uniq | grep -B1 -x "$version" | sed -n 1p)"
 		[ -n "$tag" ] && [ "$tag" != "$version" ] || { echo "upgrade: no release below $version" >&2; exit 1; }
 	fi
 	mkdir -p tmp/releases
@@ -165,7 +165,7 @@ wp plugin install "$here/tmp/upgrade/old.zip" --force --activate >/dev/null
 # agency's own builds, which no shop runs, and their readme said to deactivate the plugin first: they are updated so,
 # and the check of their container in the update's request is not made.
 clean=1
-[ "$(printf '%s\n%s\n' "$from" 0.6.0 | sort -V | head -n 1)" = 0.6.0 ] || clean=0
+[ "$(printf '%s\n%s\n' "$from" 0.6.0 | sort -V | sed -n 1p)" = 0.6.0 ] || clean=0
 
 if [ "$clean" = 0 ]; then
 	echo "2. Not made for $from, from before 0.6.0: updated deactivated, as its readme said (D-208)."
@@ -227,7 +227,7 @@ kits="${kits%% *}"
 kits="${kits#kits:}"
 # A release from 0.4.0 on whose own fixture made no kit fails here, with what the fixture said, not later at the grip
 # no kit offers: CI's run on #173 stopped there on 0.9.0 and said nothing of why (D-539).
-if [ "$kits" = 0 ] && [ "$(printf '%s\n' 0.4.0 "$from" | sort -V | head -n 1)" = 0.4.0 ]; then
+if [ "$kits" = 0 ] && [ "$(printf '%s\n' 0.4.0 "$from" | sort -V | sed -n 1p)" = 0.4.0 ]; then
 	answer="${said:-the fixture of v$from was not found, so it did not run}"
 	# shellcheck disable=SC2001 # sed indents every line of the answer; a parameter expansion would miss the first.
 	echo "$answer" | sed 's/^/   /'
@@ -345,7 +345,7 @@ presets="$(sed -n 's/.*presets \([0-9]*\) of \([0-9]*\) priced.*/\1 \2/p' <<<"$r
 case "$read" in *"kits with 3D on $three, both $both, in 3D first $first;"*) ;; *) fail "after the update, $from's kits had the 3D view on $three times, both views $both and 3D first $first, and now: $read" ;; esac
 [ "$user" = 0 ] || case "$read" in *"saved builds 1"*) ;; *) fail "after the update, $from's saved build was not listed: $read" ;; esac
 # A build saved before 1.0.0 kept no prices; one saved by 1.0.0 or later kept them, and shows the total it kept (D-254).
-if [ "$(printf '%s\n' 1.0.0 "$from" | sort -V | head -n 1)" = 1.0.0 ]; then
+if [ "$(printf '%s\n' 1.0.0 "$from" | sort -V | sed -n 1p)" = 1.0.0 ]; then
 	[ "$user" = 0 ] || case "$read" in *"saved builds 1, 0 reopened with no prices then, 1 with the prices kept"*) ;; *) fail "after the update, $from's saved build did not reopen with the prices it kept: $read" ;; esac
 else
 	[ "$user" = 0 ] || case "$read" in *"saved builds 1, 1 reopened with no prices then"*) ;; *) fail "after the update, $from's saved build reopened with prices it never kept: $read" ;; esac

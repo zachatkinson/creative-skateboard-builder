@@ -34,7 +34,7 @@ case "${1:-}" in
 		here="$(pwd)"
 		for container in $(docker ps -q --filter label=com.docker.compose.service=wordpress 2>/dev/null); do
 			if docker inspect "$container" --format '{{range .Mounts}}{{println .Source}}{{end}}' | grep -x "$here" >/dev/null; then
-				published="$(docker port "$container" 80/tcp 2>/dev/null | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | head -n 1)"
+				published="$(docker port "$container" 80/tcp 2>/dev/null | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | sed -n 1p)"
 				if [ -n "$published" ] && [ "$published" != "$CBUILD_PORT" ] && [ "$published" != "$CBUILD_TESTS_PORT" ]; then
 					echo "This checkout's sites already run on :$published, not :$CBUILD_PORT and :$CBUILD_TESTS_PORT. Run it with the lane they were started in, or stop them first." >&2
 					exit 1
@@ -51,7 +51,7 @@ pin() {
 	if ! [ -f "$file" ] || ! grep -q "$1" "$file"; then
 		file="$config"
 	fi
-	sed -n "s#.*${1}\\([0-9][0-9.]*[0-9]\\)\\.zip.*#\\1#p" "$file" | head -n 1
+	sed -n "s#.*${1}\\([0-9][0-9.]*[0-9]\\)\\.zip.*#\\1#p" "$file" | sed -n 1p
 }
 
 # running <command…>: the version a WP-CLI command prints in the site, the last line that is one. Straight after a fresh

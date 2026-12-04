@@ -269,10 +269,10 @@ fi
 # and script as their `ver` where SCRIPT_DEBUG is off (wp-includes/blocks.php:410), so a block.json left behind serves
 # a cached stylesheet of an earlier release against this one's markup (the auditor's M10 review, 5).
 if gate 16; then
-	plugin="$(sed -nE "s/.*define\( 'CBUILD_VERSION', '([^']+)'.*/\1/p" creative-skateboard-builder.php | head -1)"
+	plugin="$(sed -nE "s/.*define\( 'CBUILD_VERSION', '([^']+)'.*/\1/p" creative-skateboard-builder.php | sed -n 1p)"
 	for block in assets/src/*/block.json; do
 		[ -f "$block" ] || continue
-		said="$(sed -nE 's/^[[:space:]]*"version": "([^"]+)".*/\1/p' "$block" | head -1)"
+		said="$(sed -nE 's/^[[:space:]]*"version": "([^"]+)".*/\1/p' "$block" | sed -n 1p)"
 		if [ "$said" != "$plugin" ]; then
 			echo "Gate 16: $block says version ${said:-none}, and the plugin is ${plugin:-none}."; status=1
 		fi
@@ -338,7 +338,7 @@ fi
 # readme.txt, as the self-test's, has nothing to hold.
 if gate 21; then
 	if [ -f readme.txt ]; then
-		stable="$(sed -nE 's/^Stable tag:[[:space:]]*([0-9]+\.[0-9]+)\.[0-9]+[[:space:]]*$/\1/p' readme.txt | head -1)"
+		stable="$(sed -nE 's/^Stable tag:[[:space:]]*([0-9]+\.[0-9]+)\.[0-9]+[[:space:]]*$/\1/p' readme.txt | sed -n 1p)"
 		features="$(awk '/^= Features =/{on=1; next} /^=/{on=0} on' readme.txt)"
 		if [ -z "$stable" ]; then
 			echo "Gate 21: readme.txt has no Stable tag of the form X.Y.Z."; status=1
@@ -388,35 +388,39 @@ fi
 # 24. A command that streams, piped into a reader that stops early, under pipefail: grep -q, grep -m and head exit at
 # their match, the writer still writing ends on a broken pipe, and the pipeline fails though the match was found.
 # D-1028's check read a page it had found as missing, and D-1035's left out fr-ca for a large new file. The writers
-# are those whose output can pass a pipe's 64 KB: curl, wget, gh, find, cat, git's listings and docker logs. Read the
-# output whole first (`out="$(cmd)"; grep -q … <<< "$out"`), or use the writer's own stop (`find … -print -quit`). A
-# line that is safe all the same says why in a `# pipe-safe:` comment.
+# are any command: a race needs no 64 KB, only a second write after the reader has stopped, so php, node, awk, sed or a
+# tool's --version lost it too (#233, S9 of the site-tools self-test). Workflow steps run under pipefail as well. Read
+# the output whole first (`out="$(cmd)"; grep -q … <<< "$out"`), let the reader read to the end (`| grep … > /dev/null`,
+# `| sed -n 1p`), or use the writer's own stop (`find … -print -quit`). A line that is safe all the same (one write:
+# printf of one line, tail -n 1) says why in a `# pipe-safe:` comment.
 if gate 24; then
 	if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
-		shells="$(git ls-files -- '*.sh' '.githooks/*' ':!tests/Fixtures/' 2> /dev/null || true)"
+		shells="$(git ls-files -- '*.sh' '.githooks/*' '.github/*.yml' ':!tests/Fixtures/' 2> /dev/null || true)"
 	else
-		shells="$(find . -name '*.sh' -not -path './tests/Fixtures/*' 2> /dev/null || true)"
+		shells="$(find . \( -name '*.sh' -o -path './.github/*.yml' \) -not -path './tests/Fixtures/*' 2> /dev/null || true)"
 	fi
-	writer='(^|[|;&({`$]|[[:space:]])(curl|wget|gh|find|cat|git[[:space:]]+(diff|log|show|ls-files|ls-tree)|docker[[:space:]]+logs)[[:space:]]'
-	reader='[|][[:space:]]*(grep[[:space:]]+(-[a-zA-Z0-9]*[qm][a-zA-Z0-9]*|--quiet|--max-count)|head)([[:space:]]|$|[)])'
+	reader='[|][[:space:]]*(grep[[:space:]]+(-[a-zA-Z0-9]*[qm][a-zA-Z0-9]*|--quiet|--max-count)|head)([[:space:]]|$|[)])' # pipe-safe: the reader's pattern, not a pipe
 	hits=""
 	while IFS= read -r script; do
 		[ -n "$script" ] && [ -f "$script" ] || continue
-		grep -qE 'set -[A-Za-z]*o pipefail|set -o pipefail' "$script" || continue
+		case "$script" in
+			*.yml) ;; # A step's bash runs with -o pipefail (shell: bash, as ci.yml's defaults set it).
+			*) grep -qE 'set -[A-Za-z]*o pipefail|set -o pipefail' "$script" || continue ;;
+		esac
 		# Each command whole: a line continued with a backslash is joined to the next, and a comment after the code is
 		# left out, so a writer at the start of the line, or on the line before, is seen (D-1558).
-		hits+="$(awk -v reader="$reader" -v writer="$writer" -v file="${script#./}" '
+		hits+="$(awk -v reader="$reader" -v file="${script#./}" '
 			/\\$/ && !/^[[:space:]]*#/ { if (start == 0) start = FNR; text = text substr($0, 1, length($0) - 1) " "; next }
 			{ line = text $0; at = start ? start : FNR; text = ""; start = 0 }
 			line ~ /^[[:space:]]*#/ || line ~ /# pipe-safe:/ { next }
 			{ code = line; sub(/[[:space:]]#.*$/, "", code) }
-			code ~ reader && code ~ writer { print file ":" at ":" line }
+			code ~ reader { print file ":" at ":" line }
 		' "$script")"
 		hits+=$'\n'
 	done <<<"$shells"
 	hits="$(grep -v '^$' <<<"$hits" || true)"
 	if [ -n "$hits" ]; then
-		echo "Gate 24: a command that streams, piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
+		echo "Gate 24: a command piped into grep -q, grep -m or head under pipefail; read its output whole first, or say why it is safe in a '# pipe-safe:' comment:"; echo "$hits"; status=1
 	fi
 fi
 

@@ -18,7 +18,7 @@ npx wp-env run cli -- bash -c "rm -rf wp-content/plugins/${copy} && mkdir -p wp-
 npx wp-env run cli -- bash -c "cd wp-content/plugins/${copy} && unzip -qo /var/www/html/wp-content/plugins/creative-skateboard-builder/${zip} && mv creative-skateboard-builder/* . && rmdir creative-skateboard-builder" >/dev/null
 out="$(npx wp-env run cli -- wp plugin check "${copy}" --slug=creative-skateboard-builder --format=csv --fields=line,column,type,code,message 2>&1)" || { echo "$out"; exit 1; }
 echo "$out"
-if grep -E ',(ERROR|WARNING),' <<<"$out" | grep -qvE ',plugin_updater_detected,'; then
+if grep -E ',(ERROR|WARNING),' <<<"$out" | grep -vE ',plugin_updater_detected,' > /dev/null; then
 	echo "Plugin Check found problems." >&2
 	exit 1
 fi

@@ -14,7 +14,7 @@ for container in $(docker ps -q --filter label=com.docker.compose.service=wordpr
 		project="$(docker inspect "$container" --format '{{index .Config.Labels "com.docker.compose.project"}}')"
 	fi
 done
-cli="$(docker ps -q --filter "label=com.docker.compose.project=$project" --filter label=com.docker.compose.service=cli | head -n 1)"
+cli="$(docker ps -q --filter "label=com.docker.compose.project=$project" --filter label=com.docker.compose.service=cli | sed -n 1p)"
 if [ -z "$cli" ]; then
 	echo "The integration site's cli container was not found." >&2
 	exit 1

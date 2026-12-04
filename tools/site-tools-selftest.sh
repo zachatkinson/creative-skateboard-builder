@@ -101,7 +101,7 @@ set +e
 # shellcheck disable=SC2034 # read by check's eval.
 code=$?
 set -e
-check "plugin-check.sh fails with Plugin Check's answer, and removes its copy all the same (F9)" "[ \"\$code\" != 0 ] && grep -q 'the check could not run' '$work/pc.out' && tail -n 1 '$work/pc.log' | grep -q 'rm -rf wp-content/plugins/cbuild-check'"
+check "plugin-check.sh fails with Plugin Check's answer, and removes its copy all the same (F9)" "[ \"\$code\" != 0 ] && grep -q 'the check could not run' '$work/pc.out' && tail -n 1 '$work/pc.log' | grep -q 'rm -rf wp-content/plugins/cbuild-check'" # pipe-safe: tail -n 1 writes one line
 
 # F8: the login form never comes, and what the browser had is kept: the site is an empty folder served on a port of its
 # own, whose login page is a 404. It needs Playwright's Chromium. CI's static job has no browser, so the case says so and
@@ -332,8 +332,10 @@ junit 1 ATest=40.04 BTest=2.5
 junit 2 CTest=9.96
 check "weigh writes each class's time from the shards' reports, a gone class dropped (S9)" \
 	'php "$sh9/tools/integration-shards.php" weigh "$sh9/f" > /dev/null && [ "$(jq -c .seconds "$sh9/tools/integration-shards.json")" = "{\"ATest\":40.0,\"BTest\":2.5,\"CTest\":10.0}" ] && [ "$(jq .shards "$sh9/tools/integration-shards.json")" = 2 ]'
+# The plan is read whole before it is searched: piped into grep -q, which stops at its first match, the planner's next
+# line met a closed pipe and it exited 255, which pipefail made a failure whenever grep won the race (#233).
 check "and the split follows them: the heaviest class alone in its shard (S9)" \
-	'php "$sh9/tools/integration-shards.php" plan | grep -qx "Shard 1 of 2: 1 classes, about 40 s"'
+	'plan="$(php "$sh9/tools/integration-shards.php" plan)" && grep -qx "Shard 1 of 2: 1 classes, about 40 s" <<< "$plan"'
 junit 2 BTest=1
 cp "$sh9/tools/integration-shards.json" "$sh9/before.json"
 check "a part run's reports write nothing, naming the class with no time (S9)" \

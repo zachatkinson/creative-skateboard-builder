@@ -14,7 +14,7 @@ version=0.11.0
 
 shellcheck=""
 # CBUILD_SHELLCHECK_PINNED=1 skips the PATH's, to run the pinned download where one is installed.
-if [ -z "${CBUILD_SHELLCHECK_PINNED:-}" ] && command -v shellcheck > /dev/null && shellcheck --version | grep -qx "version: ${version}"; then
+if [ -z "${CBUILD_SHELLCHECK_PINNED:-}" ] && command -v shellcheck > /dev/null && shellcheck --version | grep -x "version: ${version}" > /dev/null; then
 	shellcheck="$(command -v shellcheck)"
 else
 	case "$(uname -s)-$(uname -m)" in

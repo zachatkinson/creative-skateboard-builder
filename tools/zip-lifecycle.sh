@@ -92,11 +92,11 @@ source tools/ports.sh
 for site in $(docker ps -q --filter label=com.docker.compose.service=wordpress --filter "publish=$CBUILD_PORT"); do
 	if docker inspect "$site" --format '{{range .Mounts}}{{println .Source}}{{end}}' | grep -x "$here" >/dev/null; then
 		project="$(docker inspect "$site" --format '{{index .Config.Labels "com.docker.compose.project"}}')"
-		cli="$(docker ps -q --filter label=com.docker.compose.service=cli --filter "label=com.docker.compose.project=$project" | head -n 1)"
+		cli="$(docker ps -q --filter label=com.docker.compose.service=cli --filter "label=com.docker.compose.project=$project" | sed -n 1p)"
 	fi
 done
 [ -n "$cli" ] || fail "wp-env's cli container was not found"
-network="$(docker inspect "$cli" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' | head -n 1)"
+network="$(docker inspect "$cli" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' | sed -n 1p)"
 docker inspect "$cli" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^WORDPRESS_' > tmp/old-php.env
 old_wp() {
 	docker run --rm --volumes-from "$cli" --network "$network" --env-file tmp/old-php.env \

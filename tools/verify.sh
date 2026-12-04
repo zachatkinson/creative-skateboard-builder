@@ -53,7 +53,7 @@ browser_for() {
 			assets/src/builder/*.ts)
 				{ [ -n "$(browser_map_specs "$file")" ] || [ -n "$(browser_map_inherited "$file")" ]; } && continue ;;
 		esac
-		if printf '%s\n' "$file" | grep -qE "$whole_browser"; then
+		if printf '%s\n' "$file" | grep -E "$whole_browser" > /dev/null; then
 			echo full
 			return 0
 		fi
