@@ -236,3 +236,19 @@ if ( ! function_exists( 'wc_get_page_id' ) ) {
 		return $GLOBALS['cbuild_test_page_ids'][ $page ] ?? -1;
 	}
 }
+if ( ! function_exists( 'home_url' ) ) {
+	function home_url( string $path = '' ): string {
+		return 'https://shop.test' . $path;
+	}
+}
+if ( ! function_exists( 'add_query_arg' ) ) {
+	// The one form the plugin calls outside the integration suite: the arguments, then the address. As WordPress's, the
+	// values are not encoded here.
+	function add_query_arg( array $args, string $url ): string {
+		$pairs = array();
+		foreach ( $args as $key => $value ) {
+			$pairs[] = $key . '=' . $value;
+		}
+		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . implode( '&', $pairs );
+	}
+}
