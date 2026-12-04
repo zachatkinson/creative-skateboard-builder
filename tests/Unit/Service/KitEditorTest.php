@@ -67,7 +67,7 @@ final class KitEditorTest extends TestCase {
 				public function refusal( string $key, mixed $document ): ?string {
 					return $this->refuses[ $key ] ?? null;
 				}
-			}
+			}, new \CreativeBranding\SkateboardBuilder\Service\ShopFit()
 		);
 	}
 

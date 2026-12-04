@@ -58,7 +58,7 @@ final class BuildStateTest extends TestCase {
 		$this->kits     = new InMemoryKits();
 		$this->settings = new InMemoryShopSettings();
 		$this->logger   = new FakeLogger();
-		$this->state    = new BuildState( $this->kits, $this->settings, $this->logger, $this->money );
+		$this->state    = new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 		$this->kits->add( self::KIT, self::kit(), self::shop() );
 	}
 

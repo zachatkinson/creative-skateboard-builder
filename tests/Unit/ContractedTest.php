@@ -23,4 +23,29 @@ final class ContractedTest extends TestCase {
 		self::assertFalse( method_exists( \CreativeBranding\SkateboardBuilder\Port\Kits::class, 'decimals' ) );
 		self::assertFalse( method_exists( \CreativeBranding\SkateboardBuilder\Adapter\WooKits::class, 'decimals' ) );
 	}
+
+	// X-3 (D-1630): one fit engine a request, `Service\ShopFit`, given to each service that checks fit; no service makes
+	// its own where it is built with 1.6.0's arguments.
+	public function test_every_service_that_checks_fit_is_given_the_shops_engine(): void {
+		$services = array(
+			\CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class,
+			\CreativeBranding\SkateboardBuilder\Service\StepShelf::class,
+			\CreativeBranding\SkateboardBuilder\Service\BuildState::class,
+			\CreativeBranding\SkateboardBuilder\Service\BuildSwaps::class,
+			\CreativeBranding\SkateboardBuilder\Service\BuildCart::class,
+			\CreativeBranding\SkateboardBuilder\Service\GuidedBuilds::class,
+			\CreativeBranding\SkateboardBuilder\Service\KitEditor::class,
+			\CreativeBranding\SkateboardBuilder\Front\GuidedStart::class,
+		);
+		$optional = array();
+		foreach ( $services as $service ) {
+			foreach ( ( new \ReflectionClass( $service ) )->getConstructor()?->getParameters() ?? array() as $parameter ) {
+				$type = $parameter->getType();
+				if ( $type instanceof \ReflectionNamedType && \CreativeBranding\SkateboardBuilder\Service\ShopFit::class === $type->getName() && $parameter->isOptional() ) {
+					$optional[] = $service;
+				}
+			}
+		}
+		self::assertSame( array(), $optional );
+	}
 }

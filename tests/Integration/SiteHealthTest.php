@@ -225,7 +225,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 				$this->real->failed( $reason );
 			}
 		};
-		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ), $files );
+		$pictures            = ( new ComposedPictures( $kits, new BuildState( $kits, $this->service( ShopSettings::class ), $this->service( Logger::class ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, $this->service( Queue::class ), $this->service( Clock::class ), $this->service( Logger::class ) ) )->withLayers( $this->service( ComposedLayers::class ), $files );
 		$health              = new SiteHealth(
 			fn (): Health => $this->service( Health::class ),
 			fn (): ShopSettings => $this->service( ShopSettings::class ),
@@ -416,7 +416,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 			),
 			'Complete'
 		);
-		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ) ) )->withLayers( $this->service( LayerImages::class ) );
+		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withLayers( $this->service( LayerImages::class ) );
 		return ( new SiteHealth(
 			fn (): Health => $this->service( Health::class ),
 			fn (): ShopSettings => $this->service( ShopSettings::class ),

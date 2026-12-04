@@ -17051,5 +17051,6 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Decision.** Each removal goes in its own commit, with `PreviousReachesTest`, `PreviousMembersTest` and `PreviousContainerTest` green against 1.7.0's fixtures, so nothing 1.7.0's own code reaches goes. `tests/Unit/ContractedTest.php` holds each one gone.
 
 - **C-64 (D-1581).** `Port\Kits::decimals()` and `Adapter\WooKits::decimals()` go, with the fake's and `WooKitsTest`'s case. `Service\ShopDecimals::of()` gives the decimals; 1.7.0's code never called the kits port's.
+- **X-3 (D-1630).** `ShopFit $fit` is required in `CatalogueCheck`, `StepShelf`, `BuildState`, `BuildSwaps`, `BuildCart`, `GuidedBuilds`, `KitEditor` and `Front\GuidedStart`: each is given the request's one engine, and none makes its own. Only `GuidedBuilds` is built with `new` by 1.7.0's code, with four arguments (`constructions.json`), and 1.7.0's container autowires the rest. `ShopFitTest`'s built-without-one case goes; the tests that build a service by hand pass an engine. `GuidedBuilds`' `?Kits $kits` stays: 1.7.0's `GuidedStart` still passes it first.
 
 **Status:** Accepted.

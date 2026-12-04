@@ -46,7 +46,7 @@ final readonly class GuidedBuilds {
 	 * @param Kits|null $kits  Nothing here reads it; null from this release's callers.
 	 * @param PartCards $cards The parts' cards, for a build's picture.
 	 * @param Money     $money Writes an amount as the shop does.
-	 * @param ShopFit   $fit   The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
+	 * @param ShopFit   $fit   The shop's one fit engine (S2-22, D-1630), required from 1.8.0 (D-1956).
 	 */
 	public function __construct(
 		/**
@@ -59,7 +59,7 @@ final readonly class GuidedBuilds {
 		public ?Kits $kits,
 		private PartCards $cards,
 		private Money $money,
-		private ShopFit $fit = new ShopFit()
+		private ShopFit $fit
 	) {}
 
 	/**

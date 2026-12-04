@@ -214,9 +214,9 @@ final class KitEditor {
 	 *
 	 * @param Kits            $kits    Finds the parts a slot's sources take.
 	 * @param DocumentSchemas $schemas The documents' schemas.
-	 * @param ShopFit         $fit     The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
+	 * @param ShopFit         $fit     The shop's one fit engine (S2-22, D-1630), required from 1.8.0 (D-1956).
 	 */
-	public function __construct( Kits $kits, DocumentSchemas $schemas, private ShopFit $fit = new ShopFit() ) {
+	public function __construct( Kits $kits, DocumentSchemas $schemas, private ShopFit $fit ) {
 		$this->problems = new DocumentProblems( $schemas );
 		$this->settings = new SettingsAcceptance( $this->problems );
 		$this->presets  = new PresetCheck( $kits, $this->problems, $this->fit->engine );

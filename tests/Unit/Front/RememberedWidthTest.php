@@ -44,7 +44,7 @@ final class RememberedWidthTest extends TestCase {
 		$kits = new InMemoryKits();
 		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
 		$this->store      = new InMemorySavedBuilds();
-		$saved            = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ), new CountingUuids(), new FakeClock(), new FakeLogger() );
+		$saved            = new SavedBuilds( $this->store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger() );
 		$this->remembered = new RememberedWidth( $saved, $kits );
 		$GLOBALS['cbuild_test_user'] = self::USER;
 	}

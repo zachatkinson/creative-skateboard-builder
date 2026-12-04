@@ -111,7 +111,7 @@ final class CatalogueCheck {
 	 * @param ReindexStore  $reindex   Where the reindex is.
 	 * @param ImportStore   $import    The import in hand.
 	 * @param Queue         $queue     The background queue.
-	 * @param ShopFit       $fit       The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
+	 * @param ShopFit       $fit       The shop's one fit engine (S2-22, D-1630), required from 1.8.0 (D-1956).
 	 */
 	public function __construct(
 		private Kits $kits,
@@ -120,7 +120,7 @@ final class CatalogueCheck {
 		private ReindexStore $reindex,
 		private ImportStore $import,
 		private Queue $queue,
-		private ShopFit $fit = new ShopFit()
+		private ShopFit $fit
 	) {}
 
 	/**

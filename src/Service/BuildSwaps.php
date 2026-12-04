@@ -40,9 +40,9 @@ final class BuildSwaps {
 	 * @since 1.3.0
 	 *
 	 * @param PartRanks $ranks The shop's ranks of its parts.
-	 * @param ShopFit   $fit   The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
+	 * @param ShopFit   $fit   The shop's one fit engine (S2-22, D-1630), required from 1.8.0 (D-1956).
 	 */
-	public function __construct( private PartRanks $ranks, private ShopFit $fit = new ShopFit() ) {}
+	public function __construct( private PartRanks $ranks, private ShopFit $fit ) {}
 
 	/**
 	 * The slots whose picks are asked about, in step order: on the review every picked slot's but the deck's, on a

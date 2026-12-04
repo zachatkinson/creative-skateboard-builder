@@ -51,7 +51,7 @@ final class SavedBuildCheckTest extends TestCase {
 		$this->kits  = new InMemoryKits();
 		$this->money = new FakeMoney();
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$this->check = new SavedBuildCheck( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money ), $this->money );
+		$this->check = new SavedBuildCheck( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $this->money );
 	}
 
 	public function test_the_build_is_priced_today_at_its_review_and_none_where_the_currency_cannot_price_it(): void {

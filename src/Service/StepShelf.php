@@ -67,9 +67,9 @@ final class StepShelf {
 	 * @param Ranking      $ranking  A search engine's ranking.
 	 * @param TextFolding  $folding  How search folds text.
 	 * @param ShopSettings $settings The attribute mapping.
-	 * @param ShopFit      $fit      The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
+	 * @param ShopFit      $fit      The shop's one fit engine (S2-22, D-1630), required from 1.8.0 (D-1956).
 	 */
-	public function __construct( private PartLooks $looks, private PartCards $cards, private Ranking $ranking, private TextFolding $folding, private ShopSettings $settings, private ShopFit $fit = new ShopFit() ) {
+	public function __construct( private PartLooks $looks, private PartCards $cards, private Ranking $ranking, private TextFolding $folding, private ShopSettings $settings, private ShopFit $fit ) {
 		$this->sizes = new SizePicker( $this->fit->engine );
 	}
 

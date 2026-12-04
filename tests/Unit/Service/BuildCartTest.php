@@ -79,7 +79,7 @@ final class BuildCartTest extends TestCase {
 		$this->settings = new InMemoryShopSettings();
 		$this->uuids    = new CountingUuids();
 		$this->money    = new FakeMoney();
-		$this->builds   = new BuildCart( $this->kits, $this->cart, $this->settings, $this->uuids, $this->money );
+		$this->builds   = new BuildCart( $this->kits, $this->cart, $this->settings, $this->uuids, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
 	}
 
