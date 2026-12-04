@@ -180,6 +180,16 @@ final class StepShelfTest extends TestCase {
 		self::assertSame( array( 'black', 'white', 'mint' ), array_map( static fn( $chip ): string => $chip->value, $colours[0]->chips ), 'Black, Ébène, Mint' );
 	}
 
+	public function test_looks_alike_in_every_other_way_are_ordered_by_their_products_name_not_their_brands(): void {
+		foreach ( array( 301, 302, 303 ) as $id ) {
+			$retna                     = $this->looks->facts[ $id ];
+			$this->looks->facts[ $id ] = new LookFact( $retna->product, $retna->photo, $retna->layer, 'Alpha Cruiser', $retna->attributes, $retna->labels, false, 0, 0 );
+		}
+		$cubes                   = $this->looks->facts[304];
+		$this->looks->facts[304] = new LookFact( $cubes->product, $cubes->photo, $cubes->layer, 'Zulu Cubes', $cubes->attributes, $cubes->labels, false, 0, 0 );
+		self::assertSame( array( '10:1:0', '10:2:0', '20:3:0' ), self::keys( $this->wheels()->looks ), 'the recommendation, then Spitfire\'s Alpha before Bones\' Zulu' );
+	}
+
 	public function test_search_folds_the_query_and_matches_brand_names_product_names_and_values(): void {
 		self::assertSame( array( '10:1:0', '10:2:0' ), self::keys( $this->wheels( new ShelfQuery( query: 'SPIT' ) )->looks ), 'the brand\'s name, Spitfire' );
 		self::assertSame( array( '20:3:0' ), self::keys( $this->wheels( new ShelfQuery( query: 'retro' ) )->looks ), 'Rétro, folded' );
