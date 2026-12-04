@@ -48,14 +48,50 @@ final class PreviousContainerTest extends TestCase {
 	private static function previous(): string {
 		$class = 'CreativeBranding\\SkateboardBuilder\\PreviousContainer';
 		if ( ! class_exists( $class, false ) ) {
+			foreach ( self::wiring() as $file ) {
+				self::load( self::previousWiring( (string) file_get_contents( $file ) ) );
+			}
 			$code = (string) preg_replace( '/(?<![\\\\\w])Container(?![\w\\\\])/', 'PreviousContainer', (string) file_get_contents( self::FIXTURES . 'Container.php.txt' ) );
-			$file = (string) tempnam( sys_get_temp_dir(), 'cbuild-previous-' );
-			file_put_contents( $file, $code );
-			require $file;
-			unlink( $file );
+			self::load( (string) preg_replace( '/(?<![\\\\\w])Wiring\\\\/', 'PreviousWiring\\\\', $code ) );
 		}
 		/** @var class-string $class */
 		return $class;
+	}
+
+	/**
+	 * The previous release's `src/Wiring/` files, kept beside its container (D-1113, D-1950). From 1.7.0 its container
+	 * reads its lists there, all at its first build, which a request that began on it made before any file was
+	 * replaced: the update's request builds from that release's lists, not this one's.
+	 *
+	 * @return list<string>
+	 */
+	private static function wiring(): array {
+		$files = glob( self::FIXTURES . 'Wiring/*.php.txt' );
+		return false === $files ? array() : $files;
+	}
+
+	/**
+	 * A previous `src/Wiring/` file in a namespace of its own, `PreviousWiring`, given the previous container where it
+	 * names `Container`.
+	 *
+	 * @param string $code The file's code.
+	 */
+	private static function previousWiring( string $code ): string {
+		$code = str_replace( 'namespace CreativeBranding\\SkateboardBuilder\\Wiring;', 'namespace CreativeBranding\\SkateboardBuilder\\PreviousWiring;', $code );
+		$code = str_replace( 'CreativeBranding\\SkateboardBuilder\\Wiring\\', 'CreativeBranding\\SkateboardBuilder\\PreviousWiring\\', $code );
+		return str_replace( 'use CreativeBranding\\SkateboardBuilder\\Container;', 'use CreativeBranding\\SkateboardBuilder\\PreviousContainer as Container;', $code );
+	}
+
+	/**
+	 * Loads PHP code through a file of its own.
+	 *
+	 * @param string $code The code.
+	 */
+	private static function load( string $code ): void {
+		$file = (string) tempnam( sys_get_temp_dir(), 'cbuild-previous-' );
+		file_put_contents( $file, $code );
+		require $file;
+		unlink( $file );
 	}
 
 	/**
@@ -168,6 +204,19 @@ final class PreviousContainerTest extends TestCase {
 		self::assertSame( array(), $failed, 'a class the previous release built keeps the constructor it can build; what this release adds comes through a with…() that Container::additions() calls (D-208)' );
 		self::assertSame( self::WOOCOMMERCE_BOUND, $unloaded, 'the classes left to npm run upgrade, which need WooCommerce to load' );
 		self::assertGreaterThan( 200, count( $ids ), 'the whole list asked' );
+	}
+
+	// D-1113's note, D-1950: each `Wiring\` class the previous container names is the previous release's own, from the
+	// fixture, so its lists are the ones the update's request reads, not this release's.
+	public function test_the_previous_container_reads_the_previous_releases_wiring(): void {
+		self::previous();
+		preg_match_all( '/(?<![\\\\\w])Wiring\\\\(\w+)/', (string) file_get_contents( self::FIXTURES . 'Container.php.txt' ), $named );
+		$named = array_values( array_unique( $named[1] ) );
+		self::assertNotSame( array(), $named, 'the previous container names its lists in src/Wiring/' );
+		foreach ( $named as $class ) {
+			self::assertFileExists( self::FIXTURES . 'Wiring/' . $class . '.php.txt', 'the fixture keeps the previous release\'s ' . $class );
+			self::assertTrue( class_exists( 'CreativeBranding\\SkateboardBuilder\\PreviousWiring\\' . $class, false ), $class . ' is loaded as the previous release\'s' );
+		}
 	}
 
 	public function test_a_widened_or_rewritten_type_still_takes_what_the_previous_releases_callers_pass(): void {

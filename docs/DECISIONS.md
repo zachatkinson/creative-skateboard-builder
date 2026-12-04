@@ -643,6 +643,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1612 · A constant or static method new on a class the previous release shipped is reached from another class, or goes on a class of its own](#d-1612--a-constant-or-static-method-new-on-a-class-the-previous-release-shipped-is-reached-from-another-class-or-goes-on-a-class-of-its-own--2026-12-03)
 - [D-1613 · EmailHooks' alias stays for the update checks alone, with the right reason](#d-1613--emailhooks-alias-stays-for-the-update-checks-alone-with-the-right-reason--2026-12-03)
 - [D-1614 · Field keeps 1.6.0's list calls and signature, and its new calls go on classes of their own](#d-1614--field-keeps-160s-list-calls-and-signature-and-its-new-calls-go-on-classes-of-their-own--2026-12-03)
+- [D-1950 · The previous release is 1.7.0, and its container's lists in src/Wiring/ are kept beside it · 2026-12-04](#d-1950--the-previous-release-is-170-and-its-containers-lists-in-srcwiring-are-kept-beside-it--2026-12-04)
 
 ### Tooling, CI and tests
 
@@ -16939,5 +16940,20 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Decision.** `bash tools/lane.sh <n> bash tools/focused.sh --landing [<base-ref>]` runs the handback (D-1832) on the landing tree against `origin/main`, or the base given. So the landing's push follows the same block the lanes hand back: the focused tests, `composer test:coverage`, `composer infection:diff`, StrykerJS's diff run and `composer i18n:check`, among the rest. It is a mode of `focused.sh` because the landing already runs it there. The handback calls `focused.sh` without the flag, so the two don't loop. `--landing` takes no other option. It doesn't fetch: the lead fetches `origin` first, so the base is main as CI will see it.
 
 **Evidence.** Red: `tools/landing-selftest.sh`, "FAILED: focused.sh --landing runs the handback against origin/main", and "FAILED: and against the base it is given", before the mode.
+
+**Status:** Accepted.
+
+### D-1950 · The previous release is 1.7.0, and its container's lists in src/Wiring/ are kept beside it · 2026-12-04
+
+**Context.** W0-1 of milestone 18: v1.7.0 is tagged (3b720a50), so 1.8.0 updates from 1.7.0 and `tests/Fixtures/previous-release/` must be 1.7.0's (D-880). D-1113 left a note for this release: 1.7.0's `Container` reads its lists in `src/Wiring/`, which `PreviousContainerTest` took from the release under test.
+
+**Decision.**
+
+- **The fixtures are 1.7.0's.** 1.7.0 was not yet on the releases repository when the lane began (its CI on `main` was still running), so its zip was built from the tag with `tools/build-zip.sh` and given to `npm run upgrade` on lane 3. From that run: `services.json` (549 services) and `loaded.json` (448 classes, over admin, cron, cli, update, queue and rest requests, none of `never-loaded.json`'s); then `php tools/upgrade/calls.php <git archive v1.7.0> …` for `constructions.json` (212 classes) and `members.json` (758), and `php tests/Support/write-previous-reaches.php <git archive v1.7.0> 1.7.0` for `reaches.json` (1,888 reaches, 56 template includes). `never-loaded.json` stays empty. `boot-only.json`'s proofs now cite 1.7.0: `InstallHooks`, `PriceHooks` and `OrderHooks` in `Scope::Everywhere` (`src/Wiring/Hookables.php:45`, `:61`, `:68` at v1.7.0), and every `Wiring` class, which 1.7.0's `Container` reads when made and at its first build (`src/Container.php:95`, `:199` to `:203`), during `Plugin::boot()` (`src/Plugin.php:173`).
+- **1.7.0's `src/Wiring/` is kept beside its container,** as `Wiring/<class>.php.txt`. `PreviousContainerTest` loads each in a namespace of its own, `PreviousWiring`, with `Container` read as the previous container, and points the container's `Wiring\` at it. A request that began on 1.7.0 read all its lists at its first build, before any file was replaced, so it builds from 1.7.0's lists; the test now does too. `tools/upgrade.sh` compares each file with the downloaded release's, and its message says to copy them and to remake `reaches.json`.
+- **The tests that held 1.6.0's facts** hold 1.7.0's: `PreviousCallsTest`'s committed-fixture case (1.7.0 calls `KitEditor::draft`, and reaches `KitEditor::fieldOf`, the delegate its split left, from nowhere), and `PreviousMethodsRuleTest`, which reads 1.7.0's members less the two methods its cases call as new, since 1.7.0 has `WooPartLooks::withPrices()`.
+- **`templates/admin/check.php` loses its 1.6.0 fallback** (part of D-1611's removal, L3-8): 1.7.0's `CheckScreen` sets `$lists` (`src/Admin/CheckScreen.php:158` at v1.7.0), and `PreviousTemplateScopesTest` fails on the ten 1.6.0 variables the fallback read without a default once 1.7.0 is the caller.
+
+**Tests.** Red: `PreviousContainerTest::test_the_previous_releases_container_builds_each_of_its_services_from_these_classes`, with 1.7.0's container and 1.6.0's services, "Order\EmailHooks is not built: Service Closure is not instantiable and has no binding.", PreviousContainerTest.php:204; `PreviousTemplateScopesTest`, "templates/admin/check.php: $rows, included from src/Admin/CheckScreen.php:173", PreviousTemplateScopesTest.php:40. New: `PreviousContainerTest::test_the_previous_container_reads_the_previous_releases_wiring`. Break: `Wiring/Bindings.php.txt` taken out, and both container cases failed, `Class "…\PreviousWiring\Bindings" not found` and the fixture's file missing, PreviousContainerTest.php:174 and :217.
 
 **Status:** Accepted.

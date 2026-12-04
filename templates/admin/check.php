@@ -28,30 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// 1.6.0's CheckScreen sets no `$lists`: it gives each list's rows and how many it leaves out as variables of their own,
-// and a request that began on it can include this template once the files are replaced (D-1611).
-$cbuild_found = $lists ?? array(
-	'fixes'  => array(
-		'rows' => $rows,
-		'more' => $more,
-	),
-	'layers' => array(
-		'rows' => $bare,
-		'more' => $past,
-	),
-	'scenes' => array(
-		'rows' => $scene,
-		'more' => $drawn,
-	),
-	'looks'  => array(
-		'rows' => $alike,
-		'more' => $beyond,
-	),
-	'out'    => array(
-		'rows' => $kept,
-		'more' => $aside,
-	),
-);
+$cbuild_found = $lists;
 ?>
 <div class="wrap">
 	<?php
