@@ -450,6 +450,30 @@ describe( 'open, to the letter', () => {
 		expect( made.textures[ 0 ]!.image ).toBe( image );
 	} );
 
+	// A sheet the browser makes but gives no 2D pen for, as where its canvases have run out, is left unused.
+	it( 'puts the image itself on its part where a sheet is made but has no pen to draw with', () => {
+		vi.stubGlobal(
+			'OffscreenCanvas',
+			class {
+				constructor(
+					public width: number,
+					public height: number
+				) {}
+
+				getContext() {
+					return null;
+				}
+			}
+		);
+		const { view } = opened();
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		const image = document.createElement( 'img' );
+		made.loads[ 0 ]![ 1 ]( image );
+		expect( made.textures[ 0 ]!.image ).toBe( image );
+	} );
+
 	it( 'draws again once an image arrives', () => {
 		const { view } = opened();
 		const textured = scene();
