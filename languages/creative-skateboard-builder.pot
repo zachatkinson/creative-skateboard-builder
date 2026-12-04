@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-04T04:07:05+00:00\n"
+"POT-Creation-Date: 2026-12-04T04:51:35+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: creative-skateboard-builder.php:3
 #: src/Abilities/CatalogueCheckAbility.php:65
 #: src/Health/SiteInfo.php:57
-#: src/Privacy/PrivacyHooks.php:209
+#: src/Privacy/PrivacyHooks.php:214
 msgid "Creative Skateboard Builder"
 msgstr ""
 
@@ -5605,14 +5605,7 @@ msgstr ""
 msgid "A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:202
-msgid "When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them."
-msgstr ""
-
-#: src/Privacy/PrivacyHooks.php:203
-msgid "Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it."
-msgstr ""
-
+#. translators: %s: how many minutes a deleted build can be brought back for, such as 15.
 #: src/Privacy/PrivacyHooks.php:205
 #, php-format
 msgid "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
@@ -5620,15 +5613,23 @@ msgid_plural "When you delete a saved build, a copy of it stays in your session 
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Privacy/PrivacyHooks.php:206
+#: src/Privacy/PrivacyHooks.php:208
+msgid "When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them."
+msgstr ""
+
+#: src/Privacy/PrivacyHooks.php:209
+msgid "Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it."
+msgstr ""
+
+#: src/Privacy/PrivacyHooks.php:211
 msgid "When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:207
+#: src/Privacy/PrivacyHooks.php:212
 msgid "A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts' images."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:208
+#: src/Privacy/PrivacyHooks.php:213
 msgid "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
 msgstr ""
 
