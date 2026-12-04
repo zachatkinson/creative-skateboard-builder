@@ -801,6 +801,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1835 · The handback fails on an untracked file left under tests/ · 2026-12-04](#d-1835--the-handback-fails-on-an-untracked-file-left-under-tests--2026-12-04)
 - [D-1836 · The landing tree runs the handback against origin/main, through focused.sh --landing · 2026-12-04](#d-1836--the-landing-tree-runs-the-handback-against-originmain-through-focusedsh---landing--2026-12-04)
 - [D-1837 · The handback's i18n check reads the POT and compiled files made in the tree, as the landing makes them · 2026-12-04](#d-1837--the-handbacks-i18n-check-reads-the-pot-and-compiled-files-made-in-the-tree-as-the-landing-makes-them--2026-12-04)
+- [D-1838 · The four Support classes 1.8.0 no longer uses stay until 1.9.0, with the update checks as they are · 2026-12-04](#d-1838--the-four-support-classes-180-no-longer-uses-stay-until-190-with-the-update-checks-as-they-are--2026-12-04)
 - [D-1850 · AR's QR code and Quick Look's page carry the build at the step shown until it is ready · 2026-12-04](#d-1850--ars-qr-code-and-quick-looks-page-carry-the-build-at-the-step-shown-until-it-is-ready--2026-12-04)
 - [D-1851 · Without the build's link, the QR dialog says the phone opens the builder · 2026-12-04](#d-1851--without-the-builds-link-the-qr-dialog-says-the-phone-opens-the-builder--2026-12-04)
 - [D-1852 · From a pick until its model is made, Quick Look's button is busy and opens nothing, and a pick costs one export · 2026-12-04](#d-1852--from-a-pick-until-its-model-is-made-quick-looks-button-is-busy-and-opens-nothing-and-a-pick-costs-one-export--2026-12-04)
@@ -17328,3 +17329,9 @@ The first sort labelled #210 and #93 "real", FFFFF: lane 1's site had been left 
 **Decision.** Not built. A shopper who never opens 3D or AR would save about 1.4 kB and under 6 ms, against a TBT already at 0 and an LCP the script does not touch, while every shopper who presses would wait a round trip longer and the store would need a facade for the state it reads before the press. A kit with 3D or AR switched off (D-1951) saves the same 1.4 kB and nothing measurable. WordPress's script modules would allow it: `view.js` already imports three.js's chunk on demand through webpack's own loader, which needs nothing from the import map, on WordPress 7.0 and 7.1 alike, and the no-JS page has no script either way. Revisit when `view.js` comes within 1.5 kB of its 15 kB budget (it is at 11.8 kB), or when Lighthouse lists it in its bootup time.
 
 **Status:** Accepted.
+
+### D-1838 · The four Support classes 1.8.0 no longer uses stay until 1.9.0, with the update checks as they are · 2026-12-04
+
+Lane 3 found that D-1631's four `Support` classes have no caller in 1.8.0 but `DeprecatedCopiesTest`. They can't be deleted while `PreviousContainerTest` and `graph.php check` ask 1.7.0's container for every class it can build: a request that began on 1.7.0 may still build them while the files are replaced. Deleting them in 1.8.0 would need those checks narrowed, and a check is not weakened to make room for a change.
+
+Zach left the call to best practice (4 Dec): "solve it to best practice". Expand and contract removes a member one release after the last code that reaches it, so the four classes go in 1.9.0, when the previous release is 1.8.0 and nothing reaches them. The checks stay as they are. The cost is four unused files for one release. They join D-1956's deferrals.
