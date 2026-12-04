@@ -18,12 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * customers in, with the build's address as `redirect_to`; where the shop has no My account page, to WordPress's own
  * form, which reads `redirect_to` itself (D-217, D-1702).
  *
- * WooCommerce does not read `redirect_to`. After its form signs a customer in, `WC_Form_Handler::process_login()` goes
- * to `$_POST['redirect']`, else the referer, else My account (WooCommerce 11.3.1,
- * `includes/class-wc-form-handler.php:1258-1268`), and its form prints no `redirect` field. So `SavedBuildHooks` answers
- * `woocommerce_login_form` with this class's field, holding the request's `redirect_to`, only when it is a builder's address
- * (it carries `BuildLink::PARAM`) that `wp_validate_redirect()` keeps on the site. WooCommerce checks it again before
- * it goes there (D-1825).
+ * After its form signs a customer in, `WC_Form_Handler::process_login()` goes to `$_POST['redirect']`, else the referer,
+ * else My account, checking the address with `wp_validate_redirect()` (WooCommerce 11.3.1,
+ * `includes/class-wc-form-handler.php:1258-1268`). WooCommerce 11.2.0 and later print the request's `redirect_to` as
+ * that `redirect` field at the end of the login form (`BlockTypesController::redirect_to_field()`,
+ * `src/Blocks/BlockTypesController.php:88` and `:464-470` in 11.3.1), so the address Sign in goes to is all the way
+ * back needs. `field()` is no longer hooked: it printed a second field, holding the same address (Cowork's 1.7.0
+ * review, F6, #244, D-2007). It stays for 1.7.0's `SavedBuildHooks`, which a request begun before an update may
+ * still run (D-1825).
  *
  * @since 1.7.0
  */
@@ -53,9 +55,14 @@ final class SignInReturn {
 	}
 
 	/**
-	 * The hidden `redirect` field on WooCommerce's sign-in form, where the request asks to come back to a build.
+	 * The hidden `redirect` field on WooCommerce's sign-in form, where the request asks to come back to a build: only
+	 * for a builder's address (it carries `BuildLink::PARAM`) that `wp_validate_redirect()` keeps on the site.
 	 *
 	 * @since 1.7.0
+	 * @since 1.8.0 No longer hooked: WooCommerce prints the field itself (D-2007).
+	 *
+	 * @api 1.7.0's `SavedBuildHooks` hooks it by name on `woocommerce_login_form`, in a request begun before an update
+	 * (D-1825, D-2007).
 	 */
 	public static function field(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- An address to go back to, read as WordPress's login reads it: checked by back(), escaped on output, and checked again by WooCommerce.
