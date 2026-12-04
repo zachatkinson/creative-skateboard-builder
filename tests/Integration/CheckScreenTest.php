@@ -191,7 +191,8 @@ final class CheckScreenTest extends IntegrationTestCase {
 		$page = self::checked( $this->screen() );
 		self::assertStringContainsString( 'The check found 3 things to fix.', $page );
 		self::assertStringContainsString( 'role="region" aria-labelledby="cbuild-found" tabindex="0"', $page );
-		self::assertStringContainsString( 'Stage 11 &lt;b&gt;149&lt;/b&gt; (TR-149)</a>', $page );
+		// The name's markup is stripped, as the builder's cards strip it, and nothing of it is drawn (#243, D-2008).
+		self::assertStringContainsString( 'Stage 11 149 (TR-149)</a>', $page );
 		self::assertStringContainsString( 'post=' . $truck->get_id() . '&#038;action=edit#cbuild-spec-axle-width"', $page, 'at the field of the spec the sources disagree on (D-791)' );
 		self::assertStringContainsString( 'Axle width: two sources disagree. The maker&#039;s chart says 8.5 in, which is used. The part&#039;s own field says 8 in.', $page );
 		// A variation's fields are on its parent's screen, in the variation.
@@ -397,6 +398,20 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertSame( 0, substr_count( substr( $page, 0, (int) strpos( $page, 'id="cbuild-kept"' ) ), 'Not offered in the builder is ticked' ) );
 		// A part kept out is in no kit, so its list has no Kit column of empty cells.
 		self::assertStringNotContainsString( '<th scope="col">Kit</th>', substr( $page, (int) strpos( $page, 'id="cbuild-kept"' ) ), 'no Kit column' );
+	}
+
+	// Cowork's 1.7.0 review, F5 (#243): a variation's name, which WooCommerce writes from its product's title, holds
+	// the title's curly apostrophe as an entity. The table prints its rows as text, so the name is decoded, as the
+	// builder's cards decode it (PlainText::of()).
+	public function test_a_parts_name_is_plain_text_in_the_table_and_on_the_page(): void {
+		$kept  = self::keptPart( 'Philly&#8217;s deck' );
+		$kits  = new InMemoryKits();
+		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->withKeptOut( $this->service( PartsKeptOut::class ) );
+		$this->as( 'shop_manager' );
+		$page = self::checked( ( new CheckScreen( $check, $kits, $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) ) );
+		$rows = array_column( is_array( self::table()['rows'] ?? null ) ? self::table()['rows'] : array(), null, 'id' );
+		self::assertSame( "Philly\u{2019}s deck", $rows[ (string) $kept->get_id() ]['part'] ?? null, 'the name as the builder\'s card reads it' );
+		self::assertStringContainsString( "#cbuild-spec-not-offered\">Philly\u{2019}s deck</a>", $page, 'the page with no script reads it the same' );
 	}
 
 	// The M14 walkthrough (D-532): Site Health said 11 things to fix where the check said 43, the difference the sizes

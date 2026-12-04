@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -121,8 +122,10 @@ final class FindingRows {
 	private function about( CheckFinding $finding, string $build ): array {
 		$product = 0 === $finding->part ? null : wc_get_product( $finding->part );
 		if ( $product instanceof \WC_Product ) {
-			// The page with no script names a part with its SKU in brackets; the kit's table, its SKU under its name.
-			$name = $product->get_name();
+			// The page with no script names a part with its SKU in brackets; the kit's table, its SKU under its name. The
+			// name is plain text, as the builder's cards read it: a variation's holds its title's curly quotes as
+			// entities, which the table, printing text, showed as written (#243).
+			$name = PlainText::of( $product->get_name() );
 			$sku  = $product->get_sku();
 			return array(
 				'about' => '' === $sku ? $name : $name . ' (' . $sku . ')',
