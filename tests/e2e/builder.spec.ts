@@ -1751,7 +1751,9 @@ test.describe( 'The builder with JavaScript', () => {
 		} );
 		await expect( error ).toBeVisible();
 		await mark( page );
-		await error.click();
+		// On its words, as a shopper clicks it: the link wraps onto two lines at this width, and the middle of its box
+		// is the gap between them, which Firefox does not count as the link (CI on 6115b57e).
+		await error.click( { position: { x: 4, y: 4 } } );
 		await expect( summary ).toBeHidden();
 		await page.goBack();
 		await expect( summary ).toBeVisible();
