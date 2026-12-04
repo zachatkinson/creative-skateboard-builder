@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-04T04:51:39+00:00\n"
+"PO-Revision-Date: 2026-12-04T07:15:23+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.7.0\n"
@@ -3608,18 +3608,18 @@ msgid "Your budget was left out: type an amount, such as %s."
 msgstr "Votre budget a été laissé de côté : tapez un montant, comme %s."
 
 #. translators: %s: the cheapest build's total, such as $184.00.
-#: src/Front/BuilderView/GuideView.php:222
+#: src/Front/BuilderView/GuideView.php:231
 #, php-format
 msgid "No build comes within your budget. The closest is %s."
 msgstr "Aucun montage n’entre dans votre budget. Le plus proche coûte %s."
 
 #. translators: %s: the cheapest build's total, such as $184.00.
-#: src/Front/BuilderView/GuideView.php:223
+#: src/Front/BuilderView/GuideView.php:232
 msgid "Every build here is within your budget."
 msgstr "Chaque montage ici entre dans votre budget."
 
 #. translators: %s: how many builds, such as 3.
-#: src/Front/BuilderView/GuideView.php:228
+#: src/Front/BuilderView/GuideView.php:237
 #, php-format
 msgid "%s build fits and is in stock."
 msgid_plural "%s builds fit and are in stock."
@@ -3627,13 +3627,13 @@ msgstr[0] "%s montage compatible et en stock."
 msgstr[1] "%s montages compatibles et en stock."
 
 #. translators: %s: an amount of money, such as $12.00.
-#: src/Front/BuilderView/GuideView.php:254
+#: src/Front/BuilderView/GuideView.php:263
 #, php-format
 msgid "Over your budget by %s."
 msgstr "Dépasse votre budget de %s."
 
 #. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/GuideView.php:279
+#: src/Front/BuilderView/GuideView.php:288
 #, php-format
 msgid "Build your own at %s"
 msgstr "Faire le vôtre en %s"

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-04T04:51:35+00:00\n"
+"POT-Creation-Date: 2026-12-04T07:15:19+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -3609,18 +3609,18 @@ msgid "Your budget was left out: type an amount, such as %s."
 msgstr ""
 
 #. translators: %s: the cheapest build's total, such as $184.00.
-#: src/Front/BuilderView/GuideView.php:222
+#: src/Front/BuilderView/GuideView.php:231
 #, php-format
 msgid "No build comes within your budget. The closest is %s."
 msgstr ""
 
 #. translators: %s: the cheapest build's total, such as $184.00.
-#: src/Front/BuilderView/GuideView.php:223
+#: src/Front/BuilderView/GuideView.php:232
 msgid "Every build here is within your budget."
 msgstr ""
 
 #. translators: %s: how many builds, such as 3.
-#: src/Front/BuilderView/GuideView.php:228
+#: src/Front/BuilderView/GuideView.php:237
 #, php-format
 msgid "%s build fits and is in stock."
 msgid_plural "%s builds fit and are in stock."
@@ -3628,13 +3628,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: an amount of money, such as $12.00.
-#: src/Front/BuilderView/GuideView.php:254
+#: src/Front/BuilderView/GuideView.php:263
 #, php-format
 msgid "Over your budget by %s."
 msgstr ""
 
 #. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/GuideView.php:279
+#: src/Front/BuilderView/GuideView.php:288
 #, php-format
 msgid "Build your own at %s"
 msgstr ""
