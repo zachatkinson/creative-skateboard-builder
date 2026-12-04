@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
-use WP_Filesystem_Direct;
+use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -47,9 +47,7 @@ final class RequestUploads implements Uploads {
 		$why  = array() === $file ? UploadRefused::MISSING : self::refused( $error, $name, $path, $size, $most );
 		$text = null;
 		if ( '' === $why ) {
-			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
-			$text = ( new WP_Filesystem_Direct( null ) )->get_contents( $path );
+			$text = LocalDisk::open()->get_contents( $path );
 		}
 		if ( ! is_string( $text ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- One of the class's own codes, which the screen turns into a sentence and escapes.

@@ -146,15 +146,14 @@ final class WooPartCards implements PartCards {
 	 * @return array<int, array<mixed>>
 	 */
 	private function fresh( array $ids ): array {
-		$missed = $this->products->load( ...$ids );
 		// The variations' parents, read once for them all (the auditor's 1.0.0 minor 5): a variation's reviews are its
 		// product's (#137), and one with no photo and no layer image of its own shows its parent's.
-		$parents = $this->products->parentsOf( $missed );
-		$layers  = array();
-		$images  = array();
-		foreach ( $missed as $id => $product ) {
+		$owned  = OwnedParts::of( $this->products, $this->products->load( ...$ids ) );
+		$layers = array();
+		$images = array();
+		foreach ( $owned as $id => [ $product, $owner ] ) {
 			// The photo, else the layer image the card falls back to (D-282), read with the rest in one query.
-			$layers[ $id ] = PartMeta::drawn( $product, $parents[ $product->get_parent_id() ] ?? null );
+			$layers[ $id ] = PartMeta::drawn( $product, $owner );
 			$photo         = Cast::int( $product->get_image_id() );
 			$photo         = $photo > 0 ? $photo : $layers[ $id ];
 			if ( $photo > 0 ) {
@@ -163,8 +162,8 @@ final class WooPartCards implements PartCards {
 		}
 		_prime_post_caches( array_values( array_unique( $images ) ), false, true );
 		$cards = array();
-		foreach ( $missed as $id => $product ) {
-			$cards[ $id ] = self::card( $product, $layers[ $id ], $parents[ $product->get_parent_id() ] ?? $product );
+		foreach ( $owned as $id => [ $product, $owner ] ) {
+			$cards[ $id ] = self::card( $product, $layers[ $id ], $owner ?? $product );
 		}
 		return $cards;
 	}

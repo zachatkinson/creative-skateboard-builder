@@ -1088,6 +1088,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1700 · The signed manifest moves to milestone 18; the updater's three minors are fixed in milestone 17](#d-1700--the-signed-manifest-moves-to-milestone-18-the-updaters-three-minors-are-fixed-in-milestone-17--2026-12-03)
 - [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
 - [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
+- [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
 
 ## The decisions
 
@@ -15969,3 +15970,24 @@ An ESLint rule refuses `@wordpress/dataviews` in a screen's own module (`assets/
 **Evidence.** The logs of every failed job in the 26 failed `ci.yml` runs from 1 Dec 06:40 UTC to 3 Dec 23:30 UTC were searched for "has been closed", with no hit. That window held 97 runs: 38 passed, 27 failed and 32 were cancelled. Playwright retries nothing (`retries: 0`), so a recurrence would have failed its run. The evidence is on the issue.
 
 **Decision.** No code or test changes. A page the browser closes during navigation is WebKit's web process ending, which no code on the page can cause or prevent. The issue stays open as the watch: if it recurs, WebKit's crash log comes off the runner first.
+
+### D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds · 2026-12-03
+
+**Context.** The 1.6.0 audit's S4-10 found adapter steps written twice, where a fix to one copy would miss the other. D-1820 took the page query. The rest were:
+
+- the own-else-parent read with its priming, in the cards and the looks;
+- the same loop in the three spec sources;
+- WordPress's direct disk started in `DiskFiles` and `NetworkFile`, and inline in `RequestUploads` and the uninstaller;
+- the schemas decoded in `KitSchemas` and `OptionShopSettings`;
+- `WooPartLayers::owned()` reading `_cbuild_layer` itself, a product at a time, beside the rule `PartMeta` keeps.
+
+**Decision.**
+
+- `Adapter\OwnedParts::of()` gives each loaded part with its owner, a variation's variable product read once for them all, or null, and primes the parts' and the owners' meta together where it is handed the meta port. The three spec sources, the cards, the looks and the shop facts start from it.
+- `Support\LocalDisk::open()` loads `WP_Filesystem_Direct`'s classes and opens it, for the four places that read or write a file. `uninstall.php` loads it in its fallback list, beside the uninstaller.
+- `Support\SchemaFile::read()` decodes a schema from `schema/`, or gives null, for the kits' documents and the settings.
+- `WooPartLayers::owned()` loads its parts through `Products`, in one query, and reads each one's own image through `PartMeta::layer()`. It answers in the order asked, as before.
+
+All are new classes, so no 1.6.0 class gains a member (D-1351). PHPStan's disallowed calls keep each step in its one place: `Products::parentsOf()` outside `OwnedParts`, `new WP_Filesystem_Direct` outside `LocalDisk`, and `wp_json_file_decode()` outside `SchemaFile` are refused.
+
+**Why.** The audit asked for one helper per pair, with a check that holds it. jscpd no longer finds these copies at 70 tokens, so the disallowed-calls rules are the check: they name the one place in the message they fail with.

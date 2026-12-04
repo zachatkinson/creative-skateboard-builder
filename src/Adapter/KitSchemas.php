@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
+use CreativeBranding\SkateboardBuilder\Support\SchemaFile;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -72,8 +73,8 @@ final class KitSchemas implements DocumentSchemas {
 			return null;
 		}
 		if ( ! isset( $this->read[ $key ] ) ) {
-			$schema = wp_json_file_decode( CBUILD_PATH . 'schema/' . self::FILES[ $key ], array( 'associative' => true ) );
-			if ( ! is_array( $schema ) ) {
+			$schema = SchemaFile::read( self::FILES[ $key ] );
+			if ( null === $schema ) {
 				return null;
 			}
 			$this->read[ $key ] = $schema;

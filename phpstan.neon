@@ -73,7 +73,25 @@ parameters:
             # A saved build's moment, given as a timestamp: WooCommerce's date reads no clock from '@<seconds>'.
             allowInMethods:
                 - 'CreativeBranding\SkateboardBuilder\Front\MyBuildsView::when()'
+        # One copy of each adapter step the 1.6.0 audit's S4-10 found twice (D-1828): a part's owner is read through
+        # OwnedParts, and WordPress's disk is opened through Support\LocalDisk.
+        -
+            method: 'CreativeBranding\SkateboardBuilder\Adapter\Products::parentsOf()'
+            message: 'read a part with its owner through Adapter\OwnedParts (D-1828)'
+            allowIn:
+                - src/Adapter/OwnedParts.php
+        -
+            method: 'WP_Filesystem_Direct::__construct()'
+            message: 'open the disk through Support\LocalDisk (D-1828)'
+            allowIn:
+                - src/Support/LocalDisk.php
     disallowedFunctionCalls:
+        # A schema file is read through Support\SchemaFile (S4-10, D-1828).
+        -
+            function: 'wp_json_file_decode()'
+            message: 'read a schema through Support\SchemaFile (D-1828)'
+            allowIn:
+                - src/Support/SchemaFile.php
         -
             function: 'date()'
             message: 'use Port\Clock (UTC)'

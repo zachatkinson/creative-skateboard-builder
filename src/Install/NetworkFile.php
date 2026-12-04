@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\Tables;
-use WP_Filesystem_Direct;
+use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -103,7 +103,7 @@ final class NetworkFile {
 			return true;
 		}
 		// Line endings aside: an SFTP deploy can turn them into Windows', and the file is the same (F5).
-		return is_readable( self::path() ) && self::content() === str_replace( "\r\n", "\n", (string) self::disk()->get_contents( self::path() ) );
+		return is_readable( self::path() ) && self::content() === str_replace( "\r\n", "\n", (string) LocalDisk::open()->get_contents( self::path() ) );
 	}
 
 	/**
@@ -119,7 +119,7 @@ final class NetworkFile {
 		if ( ! wp_mkdir_p( WPMU_PLUGIN_DIR ) || ! wp_is_writable( WPMU_PLUGIN_DIR ) ) {
 			return false;
 		}
-		return self::disk()->put_contents( self::path(), self::content(), 0644 );
+		return LocalDisk::open()->put_contents( self::path(), self::content(), 0644 );
 	}
 
 	/**
@@ -142,17 +142,8 @@ final class NetworkFile {
 	 */
 	public static function remove(): void {
 		$path = self::path();
-		if ( is_file( $path ) && false !== strpos( (string) self::disk()->get_contents( $path ), 'Written by Creative Skateboard Builder' ) ) {
-			self::disk()->delete( $path );
+		if ( is_file( $path ) && false !== strpos( (string) LocalDisk::open()->get_contents( $path ), 'Written by Creative Skateboard Builder' ) ) {
+			LocalDisk::open()->delete( $path );
 		}
-	}
-
-	/**
-	 * WordPress's direct file access, loaded where it is not yet.
-	 */
-	private static function disk(): WP_Filesystem_Direct {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
-		return new WP_Filesystem_Direct( null );
 	}
 }
