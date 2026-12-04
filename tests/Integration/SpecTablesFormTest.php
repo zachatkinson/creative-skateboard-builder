@@ -227,8 +227,9 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 				'maker'    => 'Independent',
 				'sizes'    => '2',
 				'parts'    => '3',
-				'read'     => 'November 12, 2026',
-				'url'      => admin_url( 'admin.php?page=cbuild&table=' . $indy ),
+				'read'      => 'November 12, 2026',
+				'url'       => admin_url( 'admin.php?page=cbuild&table=' . $indy ),
+				'sort-read' => '2026-11-12',
 				'question' => 'Delete the chart Independent?',
 				'said'     => '3 parts name this chart and will lose its figures.',
 			),
@@ -237,6 +238,8 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		);
 		self::assertSame( '1 part names this chart and will lose its figures.', $byId[ $thunder ]['said'] );
 		self::assertSame( '', $byId[ $thunder ]['read'], 'a chart no size of which was read says no day' );
+		self::assertSame( '', $byId[ $thunder ]['sort-read'], 'and sorts as no day' );
+		self::assertSame( 'sort-read', array_column( $list['columns'], 'sortBy', 'id' )['read'] ?? null, 'Read on sorts by the day as kept (D-1826)' );
 		self::assertStringNotContainsString( '</script><b>', $page, "a maker's name cannot end the description early" );
 		$columns = array_column( $list['columns'], null, 'id' );
 		self::assertSame( array( 'maker', 'sizes', 'parts', 'read' ), array_keys( $columns ) );

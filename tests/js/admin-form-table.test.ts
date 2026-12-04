@@ -371,6 +371,57 @@ describe( 'a column and its values', () => {
 		document.documentElement.lang = '';
 	} );
 
+	// D-1826: the Spec tables' Read on shows the day as the site writes it, and sorts by the day as kept.
+	it( 'sorts a column by the value the row keeps for it, and shows its words', () => {
+		const days: TableDescription = {
+			...table,
+			columns: [
+				{
+					id: 'read',
+					label: 'Read on',
+					search: false,
+					sortBy: 'sort-read',
+				},
+			],
+			rows: [
+				{
+					id: '1',
+					read: 'November 12, 2026',
+					'sort-read': '2026-11-12',
+				},
+				{
+					id: '2',
+					read: 'December 2, 2026',
+					'sort-read': '2026-12-02',
+				},
+				{ id: '3', read: 'April 30, 2026', 'sort-read': '2026-04-30' },
+			],
+		};
+		const [ field ] = fieldsOfTable( days );
+		const value = field!.getValue as ( args: { item: Record_ } ) => unknown;
+		expect( value( { item: days.rows[ 0 ]! } ) ).toBe( '2026-11-12' );
+		expect( value( { item: { id: '4' } as Record_ } ) ).toBe( '' );
+		const render = field!.render as ( args: { item: Record_ } ) => unknown;
+		expect( render( { item: days.rows[ 0 ]! } ) ).toBe(
+			'November 12, 2026'
+		);
+		expect( render( { item: { id: '4' } as Record_ } ) ).toBe( '' );
+		const sorted = filterSortAndPaginate(
+			days.rows,
+			{
+				type: 'table',
+				fields: [ 'read' ],
+				page: 1,
+				perPage: 10,
+				sort: { field: 'read', direction: 'asc' },
+			},
+			fieldsOfTable( days )
+		).data.map( ( row ) => row.id );
+		expect( sorted ).toEqual( [ '3', '1', '2' ] );
+		const drawn = () => 'drawn';
+		expect( fieldsOfTable( days, () => drawn )[ 0 ]!.render ).toBe( drawn );
+	} );
+
 	it( "writes a number in the browser's own way where the page names no language", () => {
 		expect( written( 1200, '' ) ).toBe( ( 1200 ).toLocaleString() );
 		expect( written( 1200, 'en-CA' ) ).toBe( '1,200' );

@@ -51,6 +51,7 @@ final class ChartTableTest extends TestCase {
 					'parts'    => '3',
 					'read'     => 'November 12, 2026',
 					'url'      => '/wp-admin/admin.php?page=cbuild&table=7',
+					'sort-read' => '2026-11-12',
 					'question' => 'Delete the chart Independent?',
 					'said'     => '3 parts name this chart and will lose its figures.',
 				),
@@ -62,6 +63,7 @@ final class ChartTableTest extends TestCase {
 		self::assertSame( 'integer', $columns['sizes']['type'] ?? null );
 		self::assertSame( 'integer', $columns['parts']['type'] ?? null );
 		self::assertSame( 'Parts', $columns['parts']['short'] ?? null, 'Parts using it, headed short (D-1000)' );
+		self::assertSame( 'sort-read', $columns['read']['sortBy'] ?? null, 'Read on sorts by the day as kept, not its words (D-1826)' );
 		self::assertSame( array( 'title' => 'maker' ), $described['titled'] ?? null );
 		self::assertSame( 'cbuild-chart-delete', $described['asks']['form'] ?? null );
 		self::assertSame( 'cbuild_table', $described['asks']['field'] ?? null );

@@ -46,9 +46,10 @@ final class ChartTable {
 	public static function of( array $charts ): TableExtras {
 		$rows  = array();
 		$asked = array();
+		$days  = array();
 		foreach ( $charts as $chart ) {
-			$id           = self::text( $chart['id'] ?? '' );
-			$rows[]       = array(
+			$id     = self::text( $chart['id'] ?? '' );
+			$rows[] = array(
 				'id'    => $id,
 				'maker' => self::text( $chart['name'] ?? '' ),
 				'url'   => self::text( $chart['url'] ?? '' ),
@@ -56,6 +57,8 @@ final class ChartTable {
 				'parts' => self::text( $chart['parts'] ?? 0 ),
 				'read'  => self::text( $chart['read'] ?? $chart['read_on'] ?? '' ),
 			);
+			// Read on sorts by the day as kept, not by its words (D-1826).
+			$days[ $id ]  = self::text( $chart['read_on'] ?? '' );
 			$asked[ $id ] = array(
 				'question' => self::text( $chart['question'] ?? '' ),
 				'said'     => self::text( $chart['lose'] ?? '' ),
@@ -84,6 +87,7 @@ final class ChartTable {
 		return TableExtras::of( $table )
 			// Its heading, short, so it keeps to one line; the whole name stays its name for a screen reader (D-1000).
 			->headed( 'parts', __( 'Parts', 'creative-skateboard-builder' ) )
+			->sortedBy( 'read', $days )
 			->asks(
 				self::DELETE_FORM,
 				'cbuild_table',

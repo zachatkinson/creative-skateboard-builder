@@ -17,12 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A described table with three things more (the 1.6.0 audit's S6-1, D-1826), each a step that returns a copy:
+ * A described table with four things more (the 1.6.0 audit's S6-1, D-1826), each a step that returns a copy:
  *
  * - asks(): a row action that asks first, with the row's own question and what it does to that row, then posts the
  *   row's id through the page's own form, as the server's page does with no script, such as Delete;
  * - offers(): under an empty table's words, the way to add its first row;
- * - headed(): a column's heading short, its whole name kept for a screen reader (D-1000).
+ * - headed(): a column's heading short, its whole name kept for a screen reader (D-1000);
+ * - sortedBy(): a column sorted by a value its rows keep beside their words, such as a day kept as YYYY-MM-DD.
  *
  * A class of its own, not steps on `Table`, which a request that began on 1.6.0 can hold without them (D-1351, D-1352).
  *
@@ -43,6 +44,13 @@ final class TableExtras {
 	 * @var array<string, string>
 	 */
 	private array $short = array();
+
+	/**
+	 * Each column sorted by a value its rows keep beside their words: the values, by the row's id, by column id.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private array $sorts = array();
 
 	/**
 	 * Each row's question and what it does to that row, by the row's id.
@@ -134,11 +142,27 @@ final class TableExtras {
 	 * @throws InvalidArgumentException A column the table has not.
 	 */
 	public function headed( string $column, string $short ): self {
-		if ( ! in_array( $column, array_column( self::columns( $this->table->toArray() ), 'id' ), true ) ) {
-			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" has no column "%s".', $this->table->id, $column ) ) );
-		}
+		$this->known( $column );
 		$copy                   = clone $this;
 		$copy->short[ $column ] = $short;
+		return $copy;
+	}
+
+	/**
+	 * The table with a column sorted by a value each row keeps beside the words it shows, such as a day kept as
+	 * YYYY-MM-DD under the day as the site writes it (D-1826). The value is under `sort-` and the column's id.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param string                $column The column's id.
+	 * @param array<string, string> $values Each row's value, by the row's id; a row with none sorts as ''.
+	 *
+	 * @throws InvalidArgumentException A column the table has not.
+	 */
+	public function sortedBy( string $column, array $values ): self {
+		$this->known( $column );
+		$copy                   = clone $this;
+		$copy->sorts[ $column ] = $values;
 		return $copy;
 	}
 
@@ -154,24 +178,18 @@ final class TableExtras {
 		$columns   = array();
 		foreach ( self::columns( $described ) as $column ) {
 			$id        = is_string( $column['id'] ?? null ) ? $column['id'] : '';
-			$columns[] = isset( $this->short[ $id ] ) ? array_merge( $column, array( 'short' => $this->short[ $id ] ) ) : $column;
+			$columns[] = array_merge(
+				$column,
+				isset( $this->short[ $id ] ) ? array( 'short' => $this->short[ $id ] ) : array(),
+				isset( $this->sorts[ $id ] ) ? array( 'sortBy' => 'sort-' . $id ) : array()
+			);
 		}
 		$described['columns'] = $columns;
-		if ( isset( $this->extra['asks'] ) ) {
-			$rows = array();
-			foreach ( is_array( $described['rows'] ?? null ) ? $described['rows'] : array() as $row ) {
-				$row    = (array) $row;
-				$asked  = $this->asked[ is_scalar( $row['id'] ?? null ) ? (string) $row['id'] : '' ] ?? null;
-				$rows[] = array_merge(
-					$row,
-					array(
-						'question' => $asked['question'] ?? '',
-						'said'     => $asked['said'] ?? '',
-					)
-				);
-			}
-			$described['rows'] = $rows;
+		$rows                 = array();
+		foreach ( is_array( $described['rows'] ?? null ) ? $described['rows'] : array() as $row ) {
+			$rows[] = $this->rowOf( (array) $row );
 		}
+		$described['rows'] = $rows;
 		return array_merge( $described, $this->extra );
 	}
 
@@ -183,6 +201,37 @@ final class TableExtras {
 	 */
 	public function open(): string {
 		return MountShell::open( 'cbuild-table', $this->table->id, $this->toArray(), '' );
+	}
+
+	/**
+	 * A row with what it keeps beside its words: its sort values, and its question where the table asks.
+	 *
+	 * @param array<mixed> $row The row, as the table describes it.
+	 * @return array<mixed>
+	 */
+	private function rowOf( array $row ): array {
+		$id = is_scalar( $row['id'] ?? null ) ? (string) $row['id'] : '';
+		foreach ( $this->sorts as $column => $values ) {
+			$row[ 'sort-' . $column ] = $values[ $id ] ?? '';
+		}
+		if ( isset( $this->extra['asks'] ) ) {
+			$row['question'] = $this->asked[ $id ]['question'] ?? '';
+			$row['said']     = $this->asked[ $id ]['said'] ?? '';
+		}
+		return $row;
+	}
+
+	/**
+	 * Refuses a column the table has not.
+	 *
+	 * @param string $column The column's id.
+	 *
+	 * @throws InvalidArgumentException A column the table has not.
+	 */
+	private function known( string $column ): void {
+		if ( ! in_array( $column, array_column( self::columns( $this->table->toArray() ), 'id' ), true ) ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" has no column "%s".', $this->table->id, $column ) ) );
+		}
 	}
 
 	/**

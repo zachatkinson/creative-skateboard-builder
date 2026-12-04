@@ -22,8 +22,10 @@ export type TableColumn = {
 	link?: string;
 	elements?: Array< { value: string; label: string } >;
 	shown?: string[];
-	/** From 1.7.0: the heading's short words, as Table::headed() gives them (D-1826). */
+	/** From 1.7.0: the heading's short words, as TableExtras::headed() gives them (D-1826). */
 	short?: string;
+	/** From 1.7.0: the row's key whose value the column sorts by, as TableExtras::sortedBy() gives it (D-1826). */
+	sortBy?: string;
 };
 
 /** The action on the rows picked, as Table::picked() describes it. */
@@ -188,7 +190,16 @@ export function fieldsOfTable(
 			enableSorting: true,
 			enableGlobalSearch: column.search,
 			getValue: ( { item }: { item: Record_ } ) =>
-				shownAs( column, item[ column.id ] ?? '' ),
+				undefined === column.sortBy
+					? shownAs( column, item[ column.id ] ?? '' )
+					: ( item[ column.sortBy ] ?? '' ),
+			// A column sorted by another value shows its own words (D-1826).
+			...( undefined === column.sortBy
+				? {}
+				: {
+						render: ( { item }: { item: Record_ } ) =>
+							item[ column.id ] ?? '',
+					} ),
 			...( undefined === column.elements
 				? { filterBy: false as const }
 				: {

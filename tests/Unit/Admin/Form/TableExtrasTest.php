@@ -122,6 +122,27 @@ final class TableExtrasTest extends TestCase {
 		);
 	}
 
+	// D-1826: Read on shows the day as the site writes it, and sorts by the day as kept.
+	public function test_a_column_is_sorted_by_a_value_each_row_keeps_beside_its_words(): void {
+		$described = TableExtras::of( self::charts() )->sortedBy(
+			'maker',
+			array(
+				'7' => 'independent',
+				'8' => 'thunder',
+			)
+		)->toArray();
+		$columns   = $described['columns'];
+		$rows      = $described['rows'];
+		self::assertIsArray( $columns );
+		self::assertIsArray( $rows );
+		self::assertSame( 'sort-maker', $columns[0]['sortBy'] ?? null );
+		self::assertArrayNotHasKey( 'sortBy', (array) $columns[1] );
+		self::assertSame( 'independent', $rows[0]['sort-maker'] ?? null );
+		self::assertSame( 'Independent', $rows[0]['maker'] ?? null, 'the words shown are as they were' );
+		self::assertSame( 'thunder', $rows[1]['sort-maker'] ?? null );
+		self::assertSame( '', TableExtras::of( self::charts() )->sortedBy( 'maker', array() )->toArray()['rows'][0]['sort-maker'] ?? null, 'a row with no value sorts as nothing' );
+	}
+
 	public function test_a_column_is_headed_short_and_keeps_its_whole_name(): void {
 		$plain = TableExtras::of( self::charts() );
 		$short = $plain->headed( 'parts', 'Parts' );
@@ -145,6 +166,7 @@ final class TableExtrasTest extends TestCase {
 			'an offer with no link'                  => array( static fn( TableExtras $t ) => $t->offers( 'Add', '' ), 'offer' ),
 			'an offer with no words'                 => array( static fn( TableExtras $t ) => $t->offers( ' ', '#add' ), 'offer' ),
 			'a short heading on a column it has not' => array( static fn( TableExtras $t ) => $t->headed( 'b', 'B' ), 'no column' ),
+			'a sort on a column it has not'          => array( static fn( TableExtras $t ) => $t->sortedBy( 'b', array() ), 'no column' ),
 		);
 	}
 
