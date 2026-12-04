@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-04T16:20:15+00:00\n"
+"PO-Revision-Date: 2026-12-04T20:34:17+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.8.0\n"
@@ -647,7 +647,7 @@ msgid "Where the picture puts the trucks on a deck whose wheelbase is not in its
 msgstr "L’endroit où l’illustration place les trucks sur une planche dont l’empattement ne figure pas dans ses caractéristiques, de 10 à 20 po. Laissez vide pour la valeur habituelle d’une planche de cette largeur et de cette longueur."
 
 #: src/Admin/BuildTab/Picture.php:96
-#: src/Admin/Check/FindingsTable.php:133
+#: src/Admin/Check/FindingsTable.php:148
 #: templates/admin/parts-table.php:22
 msgid "Slot"
 msgstr "Emplacement"
@@ -1451,22 +1451,22 @@ msgstr "Vos lignes"
 msgid "Off, the guide is left out of the page, and its rows are kept."
 msgstr "Décoché, le guide est retiré de la page, et ses lignes sont conservées."
 
-#: src/Admin/Check/FindingRows.php:96
+#: src/Admin/Check/FindingRows.php:97
 msgid "The kit's Build tab"
 msgstr "L’onglet Montage de l’ensemble"
 
 #. translators: %s: a product's ID.
-#: src/Admin/Check/FindingRows.php:142
+#: src/Admin/Check/FindingRows.php:145
 #: src/Admin/PartSpecs/PackSave.php:67
 #, php-format
 msgid "Product %s"
 msgstr "Produit %s"
 
-#: src/Admin/Check/FindingRows.php:144
+#: src/Admin/Check/FindingRows.php:147
 msgid "Background work"
 msgstr "Tâches en arrière-plan"
 
-#: src/Admin/Check/FindingRows.php:152
+#: src/Admin/Check/FindingRows.php:155
 msgid "The kit's slots"
 msgstr "Les emplacements de l’ensemble"
 
@@ -1591,41 +1591,45 @@ msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s »
 msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it no longer fits the preset's other parts. Choose parts that fit on the kit's Build tab under Presets."
 msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle n’est plus compatible avec les autres pièces du modèle prêt. Choisissez des pièces compatibles dans l’onglet Montage de l’ensemble, sous Modèles prêts."
 
-#: src/Admin/Check/FindingsTable.php:69
+#: src/Admin/Check/FindingsTable.php:83
 msgid "Keeps a part out"
 msgstr "Écarte une pièce"
 
-#: src/Admin/Check/FindingsTable.php:70
+#: src/Admin/Check/FindingsTable.php:84
 msgid "Sources disagree"
 msgstr "Les sources ne concordent pas"
 
-#: src/Admin/Check/FindingsTable.php:71
+#: src/Admin/Check/FindingsTable.php:85
+msgid "Offered with the usual assumed"
+msgstr "Offerte avec la valeur habituelle supposée"
+
+#: src/Admin/Check/FindingsTable.php:86
 msgid "No layer image"
 msgstr "Sans image de calque"
 
-#: src/Admin/Check/FindingsTable.php:72
+#: src/Admin/Check/FindingsTable.php:87
 #: templates/admin/check.php:133
 msgid "Sizes the 3D view assumes"
 msgstr "Tailles que la vue 3D suppose"
 
-#: src/Admin/Check/FindingsTable.php:73
+#: src/Admin/Check/FindingsTable.php:88
 msgid "Shares a card"
 msgstr "Partage une carte"
 
-#: src/Admin/Check/FindingsTable.php:74
+#: src/Admin/Check/FindingsTable.php:89
 msgid "Kept out on purpose"
 msgstr "Écartée volontairement"
 
-#: src/Admin/Check/FindingsTable.php:75
+#: src/Admin/Check/FindingsTable.php:90
 msgid "Pack with plain faces"
 msgstr "Lot aux faces unies"
 
-#: src/Admin/Check/FindingsTable.php:128
+#: src/Admin/Check/FindingsTable.php:143
 #: templates/admin/check.php:121
 msgid "What it found"
 msgstr "Ce qu’elle a trouvé"
 
-#: src/Admin/Check/FindingsTable.php:130
+#: src/Admin/Check/FindingsTable.php:145
 #: src/Admin/Import/ReportTables.php:65
 #: src/Admin/Import/ReportTables.php:104
 #: templates/account/compare.php:28
@@ -1635,68 +1639,68 @@ msgstr "Ce qu’elle a trouvé"
 msgid "Part"
 msgstr "Pièce"
 
-#: src/Admin/Check/FindingsTable.php:131
+#: src/Admin/Check/FindingsTable.php:146
 #: src/Admin/Import/Cells.php:37
 #: templates/admin/parts-table.php:24
 msgid "SKU"
 msgstr "UGS"
 
-#: src/Admin/Check/FindingsTable.php:132
+#: src/Admin/Check/FindingsTable.php:147
 #: src/Privacy/SavedBuildExport.php:52
 #: templates/admin/check.php:195
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr "Ensemble"
 
-#: src/Admin/Check/FindingsTable.php:134
+#: src/Admin/Check/FindingsTable.php:149
 msgid "Kind"
 msgstr "Type"
 
-#: src/Admin/Check/FindingsTable.php:135
+#: src/Admin/Check/FindingsTable.php:150
 #: templates/admin/check.php:119
 msgid "What to fix"
 msgstr "Quoi corriger"
 
-#: src/Admin/Check/FindingsTable.php:141
+#: src/Admin/Check/FindingsTable.php:156
 msgid "Fix"
 msgstr "Corriger"
 
 #. translators: %s: what a finding is about, such as a part's name. Read by a screen reader as a button's name.
-#: src/Admin/Check/FindingsTable.php:143
+#: src/Admin/Check/FindingsTable.php:158
 #, php-format
 msgid "Fix %s"
 msgstr "Corriger %s"
 
-#: src/Admin/Check/FindingsTable.php:151
+#: src/Admin/Check/FindingsTable.php:166
 msgid "Search by name or SKU"
 msgstr "Chercher par nom ou UGS"
 
-#: src/Admin/Check/FindingsTable.php:167
+#: src/Admin/Check/FindingsTable.php:182
 #: templates/admin/check.php:233
 msgid "Offer in the builder again"
 msgstr "Offrir de nouveau dans le configurateur"
 
-#: src/Admin/Check/FindingsTable.php:168
+#: src/Admin/Check/FindingsTable.php:183
 msgid "Not offered in the builder is unticked on the parts picked, or on their product, and each kit whose slots take them offers them again."
 msgstr "Non proposé dans le configurateur est décoché sur les pièces choisies, ou sur leur produit, et chaque ensemble dont les emplacements les acceptent les offre de nouveau."
 
 #. translators: %s: how many parts are picked.
-#: src/Admin/Check/FindingsTable.php:170
+#: src/Admin/Check/FindingsTable.php:185
 #, php-format
 msgid "Parts picked: %s"
 msgstr "Pièces choisies : %s"
 
-#: src/Admin/Check/FindingsTable.php:171
+#: src/Admin/Check/FindingsTable.php:186
 msgid "Offer them again"
 msgstr "Les offrir de nouveau"
 
-#: src/Admin/Check/FindingsTable.php:172
+#: src/Admin/Check/FindingsTable.php:187
 #: src/Admin/Form/KitWords.php:45
 #: templates/admin/spec-tables.php:91
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/Admin/Check/FindingsTable.php:177
+#: src/Admin/Check/FindingsTable.php:192
 msgid "No finding matches. Change the filters to see the others."
 msgstr "Aucun résultat ne correspond. Changez les filtres pour voir les autres."
 
@@ -3340,7 +3344,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr "Le fichier n’a pas de colonne %s. Ajoutez-en une, ou associez les pièces par l’autre colonne avec --key."
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:359
+#: src/Front/Builder.php:360
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr "%1$s est maintenant en %2$s."
@@ -3486,10 +3490,10 @@ msgstr "Choix le plus proche : %s"
 
 #. translators: 1: a slot's label, such as Deck. 2: the part's name.
 #: src/Front/BuilderView/ChangesView.php:45
-#: src/Front/Words/LineWords.php:36
-#: src/Front/Words/NameWords.php:42
-#: src/Front/Words/NameWords.php:102
 #: src/Order/WorkshopWords.php:219
+#: src/Words/LineWords.php:36
+#: src/Words/NameWords.php:42
+#: src/Words/NameWords.php:102
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s : %2$s"
@@ -3804,7 +3808,7 @@ msgid "See the page for %s"
 msgstr "Voir la fiche du produit %s"
 
 #: src/Front/BuilderView/PartCard.php:163
-#: src/Front/Words/ListWords.php:96
+#: src/Words/ListWords.php:96
 msgctxt "between values in a list"
 msgid ", "
 msgstr ", "
@@ -4224,7 +4228,7 @@ msgid "Your build"
 msgstr "Votre montage"
 
 #: src/Front/BuilderView/SummaryView.php:61
-#: src/Front/Words/NameWords.php:97
+#: src/Words/NameWords.php:97
 msgid "Nothing is chosen yet."
 msgstr "Rien n’est encore choisi."
 
@@ -4307,7 +4311,7 @@ msgid "Deck width by shoe size"
 msgstr "Largeur de planche selon la pointure"
 
 #: src/Front/BuilderView/WidthQuestion.php:99
-#: src/Front/Words/SpecWords.php:39
+#: src/Words/SpecWords.php:39
 msgid "Deck width"
 msgstr "Largeur de la planche"
 
@@ -4378,12 +4382,6 @@ msgstr "Un produit en kit : son configurateur sur toute la largeur de la page, 
 #, php-format
 msgid "%1$s - %2$s"
 msgstr "%1$s - %2$s"
-
-#. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
-#: src/Front/RangeWords.php:35
-#, php-format
-msgid "%1$s to %2$s"
-msgstr "%1$s à %2$s"
 
 #: src/Front/SavedBuildForms.php:54
 msgid "That form has expired. Try again."
@@ -4471,7 +4469,7 @@ msgid "Build a complete with this deck"
 msgstr "Monter un skate complet avec cette planche"
 
 #: src/Front/StateAnswer/SizeWords.php:41
-#: src/Front/Words/SpecWords.php:43
+#: src/Words/SpecWords.php:43
 msgid "Axle width"
 msgstr "Largeur de l’essieu"
 
@@ -4492,823 +4490,23 @@ msgid "Length"
 msgstr "Longueur"
 
 #. translators: %s: a US shoe size, such as 7.
-#: src/Front/WidthGuide.php:134
+#: src/Front/WidthGuide.php:136
 #, php-format
 msgid "%s or smaller"
 msgstr "%s ou moins"
 
 #. translators: %s: a size, such as 59 mm, or a US shoe size, such as 9.
-#: src/Front/WidthGuide.php:150
-#: src/Front/Words.php:97
+#: src/Front/WidthGuide.php:152
+#: src/Words/MeasureWords.php:80
 #, php-format
 msgid "%s and larger"
 msgstr "%s et plus"
 
 #. translators: %s: a deck width, such as 8.25″.
-#: src/Front/WidthGuide.php:166
+#: src/Front/WidthGuide.php:168
 #, php-format
 msgid "%s and wider"
 msgstr "%s et plus large"
-
-#. translators: %s: a number of inches. The double prime is the inch sign; French writes "%s po", with a no-break space.
-#: src/Front/Words.php:81
-#, php-format
-msgctxt "inches"
-msgid "%s″"
-msgstr "%s po"
-
-#. translators: %s: a number of millimetres. The space before mm is a no-break space, written as itself: make-pot copies an escape as written, and the msgid would never match (D-228).
-#: src/Front/Words.php:84
-#, php-format
-msgctxt "millimetres"
-msgid "%s mm"
-msgstr "%s mm"
-
-#. translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days.
-#: src/Front/Words/AssemblyWords.php:33
-#, php-format
-msgid "Assembly time: %s"
-msgstr "Délai d’assemblage : %s"
-
-#. translators: %s: how many other widths a deck is made in, such as 6.
-#: src/Front/Words/CardWords.php:41
-#, php-format
-msgid "Also in %s other width"
-msgid_plural "Also in %s other widths"
-msgstr[0] "Aussi en %s autre largeur"
-msgstr[1] "Aussi en %s autres largeurs"
-
-#. translators: %s: one size, or two joined as the site's language joins a list, such as 8″ and 8.5″.
-#: src/Front/Words/CardWords.php:44
-#, php-format
-msgid "Also in %s"
-msgstr "Aussi en %s"
-
-#. translators: %s: the one size a deck is made in, such as 8.25″.
-#: src/Front/Words/CardWords.php:59
-#, php-format
-msgid "Only in %s"
-msgstr "Seulement en %s"
-
-#. translators: %s: ready builds' names joined as the site's language joins a list, such as Street and Cruiser.
-#: src/Front/Words/CardWords.php:75
-#, php-format
-msgid "Picked for %s"
-msgstr "Choisi pour %s"
-
-#. translators: 1: an average star rating, such as 4.5. 2: how many reviews it is the average of.
-#: src/Front/Words/CardWords.php:90
-#, php-format
-msgid "%1$s out of 5, %2$s review"
-msgid_plural "%1$s out of 5, %2$s reviews"
-msgstr[0] "%1$s sur 5, %2$s avis"
-msgstr[1] "%1$s sur 5, %2$s avis"
-
-#. translators: 1: an average star rating, such as 4.5. 2: how many reviews it is the average of. Shown beside the stars.
-#: src/Front/Words/CardWords.php:108
-#, php-format
-msgctxt "a rating and its count of reviews"
-msgid "%1$s (%2$s)"
-msgstr "%1$s (%2$s)"
-
-#. translators: %s: a riser's thickness, such as ⅛″.
-#: src/Front/Words/FindingWords.php:54
-#, php-format
-msgid "Needs %s risers with your trucks"
-msgstr "Demande des risers de %s avec vos trucks"
-
-#. translators: 1: the wheels' diameter, such as 56 mm. 2: a riser's thickness, such as ½″.
-#: src/Front/Words/FindingWords.php:70
-#, php-format
-msgid "Your %1$s wheels need %2$s risers with these trucks."
-msgstr "Vos roues de %1$s demandent des risers de %2$s avec ces trucks."
-
-#. translators: %s: a spec's name, such as Deck width.
-#: src/Front/Words/FindingWords.php:98
-#, php-format
-msgid "%s is not filled in for this part, so its fit cannot be checked."
-msgstr "La caractéristique %s n’est pas remplie pour cette pièce, donc sa compatibilité ne peut pas être vérifiée."
-
-#. translators: 1: the narrowest deck the trucks take. 2: the widest. 3: the deck's width.
-#: src/Front/Words/FindingWords.php:119
-#, php-format
-msgid "The trucks are made for decks from %1$s to %2$s wide. The deck is %3$s."
-msgstr "Les trucks sont faits pour des planches de %1$s à %2$s de large. La planche mesure %3$s."
-
-#. translators: 1: the narrowest deck the trucks take. 2: the deck's width.
-#: src/Front/Words/FindingWords.php:123
-#, php-format
-msgid "The trucks are made for decks %1$s wide and over. The deck is %2$s."
-msgstr "Les trucks sont faits pour des planches de %1$s de large ou plus. La planche mesure %2$s."
-
-#. translators: 1: the widest deck the trucks take. 2: the deck's width.
-#: src/Front/Words/FindingWords.php:126
-#, php-format
-msgid "The trucks are made for decks up to %1$s wide. The deck is %2$s."
-msgstr "Les trucks sont faits pour des planches d’au plus %1$s de large. La planche mesure %2$s."
-
-#. translators: 1: the axle's width. 2: how much narrower it is. 3: the deck's width.
-#: src/Front/Words/FindingWords.php:129
-#, php-format
-msgid "The trucks' axle is %1$s, which is %2$s narrower than the %3$s deck."
-msgstr "L’essieu des trucks mesure %1$s, soit %2$s de moins que la planche de %3$s."
-
-#. translators: 1: the axle's width. 2: how much wider it is. 3: the deck's width.
-#: src/Front/Words/FindingWords.php:132
-#, php-format
-msgid "The trucks' axle is %1$s, which is %2$s wider than the %3$s deck."
-msgstr "L’essieu des trucks mesure %1$s, soit %2$s de plus que la planche de %3$s."
-
-#. translators: 1: the deck's hole pattern, such as New school. 2: the baseplate's.
-#: src/Front/Words/FindingWords.php:135
-#, php-format
-msgid "The deck's hole pattern is %1$s and the trucks' baseplate is %2$s."
-msgstr "Le perçage de la planche est %1$s et celui de la plaque de base des trucks est %2$s."
-
-#. translators: %s: a hole pattern, such as New school.
-#: src/Front/Words/FindingWords.php:138
-#, php-format
-msgid "The deck gives no hole pattern, so the usual one is taken: %s."
-msgstr "La planche n’indique pas de perçage, donc le perçage courant est retenu : %s."
-
-#. translators: 1: the wheels' diameter. 2: how far over the trucks' limit they are. 3: the limit. 4: a riser's thickness.
-#: src/Front/Words/FindingWords.php:152
-#, php-format
-msgid "Wheels of %1$s are %2$s over what the trucks clear, which is %3$s. A riser of %4$s or thicker makes the room."
-msgstr "Des roues de %1$s dépassent de %2$s la limite des trucks, qui est de %3$s. Un riser de %4$s ou plus épais donne l’espace nécessaire."
-
-#. translators: 1: the wheels' diameter. 2: how far over the trucks' limit they are. 3: the limit.
-#: src/Front/Words/FindingWords.php:155
-#, php-format
-msgid "Wheels of %1$s are %2$s over what the trucks clear, which is %3$s. That is more than a riser makes up for."
-msgstr "Des roues de %1$s dépassent de %2$s la limite des trucks, qui est de %3$s. C’est plus qu’un riser ne peut compenser."
-
-#. translators: %s: a riser's thickness.
-#: src/Front/Words/FindingWords.php:158
-#, php-format
-msgid "Needs %s risers, and none are in stock."
-msgstr "Il faut des risers de %s, et aucun n’est en stock."
-
-#. translators: %s: a riser's thickness.
-#: src/Front/Words/FindingWords.php:161
-#, php-format
-msgid "Needs %s risers, and no bolts here are long enough for them."
-msgstr "Il faut des risers de %s, et aucun boulon offert ici n’est assez long pour eux."
-
-#. translators: %s: a riser's thickness.
-#: src/Front/Words/FindingWords.php:164
-#, php-format
-msgid "Needs %s risers, and this kit has none."
-msgstr "Il faut des risers de %s, et cet ensemble n’en a pas."
-
-#. translators: 1: the trucks' height, such as Low. 2: a wheel diameter.
-#: src/Front/Words/FindingWords.php:167
-#, php-format
-msgid "The trucks give no largest wheel, so the usual one for their height (%1$s) is taken: %2$s."
-msgstr "Les trucks n’indiquent pas de diamètre de roue maximal, donc la valeur courante pour leur hauteur (%1$s) est retenue : %2$s."
-
-#. translators: 1: the bolts' length. 2: a riser's thickness. 3: the shortest bolts that reach.
-#: src/Front/Words/FindingWords.php:182
-#, php-format
-msgid "Bolts of %1$s are too short with a %2$s riser. Use %3$s or longer."
-msgstr "Des boulons de %1$s sont trop courts avec un riser de %2$s. Utilisez des boulons de %3$s ou plus longs."
-
-#. translators: 1: the bolts' length. 2: the shortest bolts that reach.
-#: src/Front/Words/FindingWords.php:185
-#, php-format
-msgid "Bolts of %1$s are too short. Use %2$s or longer."
-msgstr "Des boulons de %1$s sont trop courts. Utilisez des boulons de %2$s ou plus longs."
-
-#. translators: 1: the bolts' length. 2: a riser's thickness. 3: the usual length.
-#: src/Front/Words/FindingWords.php:189
-#, php-format
-msgid "Bolts of %1$s are longer than a %2$s riser needs. The usual length is %3$s."
-msgstr "Des boulons de %1$s sont plus longs que ce qu’un riser de %2$s demande. La longueur courante est de %3$s."
-
-#. translators: 1: the bolts' length. 2: the usual length.
-#: src/Front/Words/FindingWords.php:192
-#, php-format
-msgid "Bolts of %1$s are longer than a board with no riser needs. The usual length is %2$s."
-msgstr "Des boulons de %1$s sont plus longs que ce qu’une planche sans riser demande. La longueur courante est de %2$s."
-
-#. translators: 1: a riser's thickness. 2: the shortest bolts that reach through it.
-#: src/Front/Words/FindingWords.php:195
-#, php-format
-msgid "No bolts here are long enough for a %1$s riser. It takes %2$s or longer."
-msgstr "Aucun boulon offert ici n’est assez long pour un riser de %1$s. Il faut des boulons de %2$s ou plus."
-
-#. translators: 1: the bearings' bore. 2: the axle's diameter.
-#: src/Front/Words/FindingWords.php:209
-#, php-format
-msgid "The bearings' bore is %1$s and the trucks' axle is %2$s."
-msgstr "L’alésage des roulements est de %1$s et l’essieu des trucks est de %2$s."
-
-#. translators: %s: an axle's diameter.
-#: src/Front/Words/FindingWords.php:212
-#, php-format
-msgid "The trucks give no axle size, so the usual one is taken: %s."
-msgstr "Les trucks n’indiquent pas de taille d’essieu, donc la taille courante est retenue : %s."
-
-#: src/Front/Words/FindingWords.php:214
-msgid "The bearings have spacers built in, so they take no others."
-msgstr "Les roulements ont des entretoises intégrées, donc ils n’en prennent pas d’autres."
-
-#: src/Front/Words/FindingWords.php:216
-msgid "The wheels come with their bearings, so they take no others."
-msgstr "Les roues sont vendues avec leurs roulements, donc elles n’en prennent pas d’autres."
-
-#. translators: 1: the grip's width. 2: the deck's width.
-#: src/Front/Words/FindingWords.php:230
-#, php-format
-msgid "The grip is %1$s wide and the deck is %2$s."
-msgstr "Le grip mesure %1$s de large et la planche, %2$s."
-
-#. translators: 1: the grip's length. 2: the deck's length.
-#: src/Front/Words/FindingWords.php:233
-#, php-format
-msgid "The grip is %1$s long and the deck is %2$s."
-msgstr "Le grip mesure %1$s de long et la planche, %2$s."
-
-#: src/Front/Words/FindingWords.php:235
-msgid "The deck gives no length, so the grip's length is not checked."
-msgstr "La planche n’indique pas de longueur, donc la longueur du grip n’est pas vérifiée."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:264
-#, php-format
-msgid "%s part hidden: a spec its fit is checked by is not filled in."
-msgid_plural "%s parts hidden: a spec their fit is checked by is not filled in."
-msgstr[0] "%s pièce masquée : une caractéristique qui sert à vérifier sa compatibilité n’est pas remplie."
-msgstr[1] "%s pièces masquées : une caractéristique qui sert à vérifier leur compatibilité n’est pas remplie."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:268
-#, php-format
-msgid "%s part hidden: the trucks are made for another width of deck."
-msgid_plural "%s parts hidden: the trucks are made for another width of deck."
-msgstr[0] "%s pièce masquée : les trucks sont faits pour une autre largeur de planche."
-msgstr[1] "%s pièces masquées : les trucks sont faits pour une autre largeur de planche."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:271
-#, php-format
-msgid "%s part hidden: the trucks would be too narrow for the deck."
-msgid_plural "%s parts hidden: the trucks would be too narrow for the deck."
-msgstr[0] "%s pièce masquée : les trucks seraient trop étroits pour la planche."
-msgstr[1] "%s pièces masquées : les trucks seraient trop étroits pour la planche."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:274
-#, php-format
-msgid "%s part hidden: the trucks would be too wide for the deck."
-msgid_plural "%s parts hidden: the trucks would be too wide for the deck."
-msgstr[0] "%s pièce masquée : les trucks seraient trop larges pour la planche."
-msgstr[1] "%s pièces masquées : les trucks seraient trop larges pour la planche."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:277
-#, php-format
-msgid "%s part hidden: the mounting holes would not line up."
-msgid_plural "%s parts hidden: the mounting holes would not line up."
-msgstr[0] "%s pièce masquée : les trous de fixation ne seraient pas alignés."
-msgstr[1] "%s pièces masquées : les trous de fixation ne seraient pas alignés."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:280
-#, php-format
-msgid "%s part hidden: the bolts would be too short."
-msgid_plural "%s parts hidden: the bolts would be too short."
-msgstr[0] "%s pièce masquée : les boulons seraient trop courts."
-msgstr[1] "%s pièces masquées : les boulons seraient trop courts."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:283
-#, php-format
-msgid "%s part hidden: the risers it needs are not in stock."
-msgid_plural "%s parts hidden: the risers they need are not in stock."
-msgstr[0] "%s pièce masquée : les risers qu’il lui faut ne sont pas en stock."
-msgstr[1] "%s pièces masquées : les risers qu’il leur faut ne sont pas en stock."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:286
-#, php-format
-msgid "%s part hidden: no bolts here are long enough for the risers it needs."
-msgid_plural "%s parts hidden: no bolts here are long enough for the risers they need."
-msgstr[0] "%s pièce masquée : aucun boulon offert ici n’est assez long pour les risers qu’il lui faut."
-msgstr[1] "%s pièces masquées : aucun boulon offert ici n’est assez long pour les risers qu’il leur faut."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:289
-#, php-format
-msgid "%s part hidden: it needs risers, and this kit has none."
-msgid_plural "%s parts hidden: they need risers, and this kit has none."
-msgstr[0] "%s pièce masquée : il lui faut des risers, et cet ensemble n’en a pas."
-msgstr[1] "%s pièces masquées : il leur faut des risers, et cet ensemble n’en a pas."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:292
-#, php-format
-msgid "%s part hidden: no bolts here are long enough for it."
-msgid_plural "%s parts hidden: no bolts here are long enough for them."
-msgstr[0] "%s pièce masquée : aucun boulon offert ici n’est assez long pour elle."
-msgstr[1] "%s pièces masquées : aucun boulon offert ici n’est assez long pour elles."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:295
-#, php-format
-msgid "%s part hidden: the bearings would not fit the axle."
-msgid_plural "%s parts hidden: the bearings would not fit the axle."
-msgstr[0] "%s pièce masquée : les roulements ne seraient pas compatibles avec l’essieu."
-msgstr[1] "%s pièces masquées : les roulements ne seraient pas compatibles avec l’essieu."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:298
-#, php-format
-msgid "%s part hidden: the bearings have spacers built in."
-msgid_plural "%s parts hidden: the bearings have spacers built in."
-msgstr[0] "%s pièce masquée : les roulements ont des entretoises intégrées."
-msgstr[1] "%s pièces masquées : les roulements ont des entretoises intégrées."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:301
-#, php-format
-msgid "%s part hidden: the wheels come with their bearings."
-msgid_plural "%s parts hidden: the wheels come with their bearings."
-msgstr[0] "%s pièce masquée : les roues sont vendues avec leurs roulements."
-msgstr[1] "%s pièces masquées : les roues sont vendues avec leurs roulements."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:304
-#, php-format
-msgid "%s part hidden: the grip would be narrower than the deck."
-msgid_plural "%s parts hidden: the grip would be narrower than the deck."
-msgstr[0] "%s pièce masquée : le grip serait plus étroit que la planche."
-msgstr[1] "%s pièces masquées : le grip serait plus étroit que la planche."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:307
-#, php-format
-msgid "%s part hidden: the grip would be shorter than the deck."
-msgid_plural "%s parts hidden: the grip would be shorter than the deck."
-msgstr[0] "%s pièce masquée : le grip serait plus court que la planche."
-msgstr[1] "%s pièces masquées : le grip serait plus court que la planche."
-
-#. translators: %s: a number of parts.
-#: src/Front/Words/FindingWords.php:310
-#, php-format
-msgid "%s part hidden: it does not fit the rest of the build."
-msgid_plural "%s parts hidden: they do not fit the rest of the build."
-msgstr[0] "%s pièce masquée : elle n’est pas compatible avec le reste du montage."
-msgstr[1] "%s pièces masquées : elles ne sont pas compatibles avec le reste du montage."
-
-#: src/Front/Words/GuideWords.php:39
-msgctxt "where a shopper skates"
-msgid "Street"
-msgstr "Rue"
-
-#: src/Front/Words/GuideWords.php:40
-msgctxt "where a shopper skates"
-msgid "Skatepark"
-msgstr "Planchodrome"
-
-#: src/Front/Words/GuideWords.php:41
-msgctxt "where a shopper skates"
-msgid "Bowl and transition"
-msgstr "Bowl et courbes"
-
-#: src/Front/Words/GuideWords.php:42
-msgctxt "where a shopper skates"
-msgid "Cruising"
-msgstr "Balade"
-
-#. translators: %s: wheel sizes, such as 50 mm to 54 mm.
-#: src/Front/Words/GuideWords.php:59
-#, php-format
-msgid "Wheels of %s suit street skating."
-msgstr "Des roues de %s conviennent à la rue."
-
-#. translators: %s: wheel sizes, such as 53 mm to 56 mm.
-#: src/Front/Words/GuideWords.php:61
-#, php-format
-msgid "Wheels of %s suit a skatepark."
-msgstr "Des roues de %s conviennent au skatepark."
-
-#. translators: %s: wheel sizes, such as 55 mm to 58 mm.
-#: src/Front/Words/GuideWords.php:63
-#, php-format
-msgid "Wheels of %s suit bowls and transition."
-msgstr "Des roues de %s conviennent aux bowls et aux courbes."
-
-#. translators: %s: wheel sizes, such as 59 mm to 65 mm.
-#: src/Front/Words/GuideWords.php:65
-#, php-format
-msgid "Wheels of %s suit cruising."
-msgstr "Des roues de %s conviennent à la balade."
-
-#: src/Front/Words/GuideWords.php:78
-msgctxt "a suggested build from the guided start"
-msgid "Budget build"
-msgstr "Montage économique"
-
-#: src/Front/Words/GuideWords.php:79
-msgctxt "a suggested build from the guided start"
-msgid "Mid-range build"
-msgstr "Montage intermédiaire"
-
-#: src/Front/Words/GuideWords.php:80
-msgctxt "a suggested build from the guided start"
-msgid "High-end build"
-msgstr "Montage haut de gamme"
-
-#: src/Front/Words/GuideWords.php:81
-msgctxt "a suggested build from the guided start"
-msgid "Suggested build"
-msgstr "Montage suggéré"
-
-#: src/Front/Words/GuideWords.php:94
-msgid "The lowest-priced part that fits in each slot."
-msgstr "La pièce compatible la moins chère à chaque emplacement."
-
-#: src/Front/Words/GuideWords.php:95
-msgid "A part from the middle of the prices in each slot."
-msgstr "Une pièce au milieu des prix à chaque emplacement."
-
-#: src/Front/Words/GuideWords.php:96
-msgid "The highest-priced part that fits in each slot."
-msgstr "La pièce compatible la plus chère à chaque emplacement."
-
-#: src/Front/Words/GuideWords.php:97
-msgid "The one build the shop can make from these answers."
-msgstr "Le seul montage que la boutique peut faire avec ces réponses."
-
-#: src/Front/Words/LineWords.php:51
-msgid "not added"
-msgstr "non ajouté"
-
-#: src/Front/Words/LineWords.php:52
-msgid "free"
-msgstr "gratuit"
-
-#: src/Front/Words/LineWords.php:92
-msgid "Assembly: not added"
-msgstr "Assemblage : non ajouté"
-
-#: src/Front/Words/LineWords.php:93
-msgid "Assembly: free"
-msgstr "Assemblage : gratuit"
-
-#. translators: %s: the assembly fee, such as $15.00.
-#: src/Front/Words/LineWords.php:95
-#, php-format
-msgid "Assembly: %s"
-msgstr "Assemblage : %s"
-
-#. translators: 1: values joined by commas, such as 7.75″, 8.125″. 2: the last value, such as 9″.
-#: src/Front/Words/ListWords.php:32
-#, php-format
-msgid "%1$s or %2$s"
-msgstr "%1$s ou %2$s"
-
-#. translators: 1: items joined by commas, or the first of two, such as wheels, bearings. 2: the last item, such as hardware.
-#: src/Front/Words/ListWords.php:47
-#, php-format
-msgctxt "the last two items in a list"
-msgid "%1$s and %2$s"
-msgstr "%1$s et %2$s"
-
-#. translators: 1: a sentence, such as "Hard Hat is now 8.5″.". 2: the sentence after it.
-#: src/Front/Words/ListWords.php:62
-#, php-format
-msgid "%1$s %2$s"
-msgstr "%1$s %2$s"
-
-#. translators: 1: a slot's label, such as Wheels. 2: a brand's name. 3: a size, such as 54 mm.
-#: src/Front/Words/NameWords.php:36
-#, php-format
-msgid "%1$s: %2$s, %3$s"
-msgstr "%1$s : %2$s, %3$s"
-
-#. translators: 1: a brand's name, such as Retna. 2: a size, such as 54 mm.
-#: src/Front/Words/NameWords.php:58
-#, php-format
-msgctxt "a brand and a size"
-msgid "%1$s %2$s"
-msgstr "%1$s %2$s"
-
-#: src/Front/Words/NameWords.php:74
-msgid "A complete"
-msgstr "Une complète"
-
-#. translators: %s: the build's parts, as "Rascals, Independent 8.5 in and Retna 54 mm".
-#: src/Front/Words/NameWords.php:77
-#, php-format
-msgid "Complete: %s"
-msgstr "Complète : %s"
-
-#. translators: %s: the deck's width, such as 8.25 in.
-#: src/Front/Words/NameWords.php:81
-#, php-format
-msgid "%s complete"
-msgstr "Complète %s"
-
-#. translators: 1: the deck's width, such as 8.25 in. 2: the build's parts, as "Rascals, Independent 8.5 in and Retna 54 mm".
-#: src/Front/Words/NameWords.php:84
-#, php-format
-msgid "%1$s complete: %2$s"
-msgstr "Complète %1$s : %2$s"
-
-#. translators: Between two parts of the build, as in "Deck: …; Trucks: …".
-#: src/Front/Words/NameWords.php:105
-#: src/Order/WorkshopWords.php:222
-msgctxt "between the parts of a build"
-msgid "; "
-msgstr " ; "
-
-#. translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …".
-#: src/Front/Words/NameWords.php:107
-#, php-format
-msgid "The build so far: %s."
-msgstr "Votre montage jusqu’ici : %s."
-
-#. translators: Leave as "lowercase" where a slot's label, such as Grip tape, starts with a small letter inside a sentence, as in English and French. Write anything else, such as "keep", where it keeps its capital, as in German.
-#: src/Front/Words/NameWords.php:120
-msgctxt "a slot label inside a sentence"
-msgid "lowercase"
-msgstr "lowercase"
-
-#. translators: %s: an amount of money, such as $12.00. The plus sign says it is added to the total.
-#: src/Front/Words/PriceWords.php:36
-#, php-format
-msgctxt "added to the total"
-msgid "+%s"
-msgstr "+%s"
-
-#. translators: %s: an amount of money, such as $5.00. The minus sign says it comes off the total.
-#: src/Front/Words/PriceWords.php:39
-#, php-format
-msgctxt "taken off the total"
-msgid "−%s"
-msgstr "−%s"
-
-#: src/Front/Words/PriceWords.php:42
-msgctxt "a part that costs the same as the one picked"
-msgid "Same price"
-msgstr "Même prix"
-
-#: src/Front/Words/PriceWords.php:44
-msgctxt "a part the total counts already"
-msgid "Included"
-msgstr "Inclus"
-
-#. translators: %s: an amount of money, such as $12.00. What a part adds to the total, against the part picked.
-#: src/Front/Words/PriceWords.php:63
-#, php-format
-msgid "+%s over your pick"
-msgstr "+%s de plus que votre choix"
-
-#. translators: %s: an amount of money, such as $8.00. What a part takes off the total, against the part picked.
-#: src/Front/Words/PriceWords.php:66
-#, php-format
-msgid "%s less"
-msgstr "%s de moins"
-
-#: src/Front/Words/RefusalWords.php:36
-msgid "Choose the parts for this build first, then add it to the cart."
-msgstr "Choisissez d’abord les pièces de ce montage, puis ajoutez-le au panier."
-
-#: src/Front/Words/RefusalWords.php:38
-msgid "This build is no longer sold. Nothing was added to the cart."
-msgstr "Ce montage n’est plus vendu. Rien n’a été ajouté au panier."
-
-#: src/Front/Words/RefusalWords.php:40
-msgid "This build cannot be sold as it is. Nothing was added to the cart."
-msgstr "Ce montage ne peut pas être vendu tel quel. Rien n’a été ajouté au panier."
-
-#: src/Front/Words/RefusalWords.php:42
-msgid "This build cannot be priced at the moment. Nothing was added to the cart."
-msgstr "Le prix de ce montage ne peut pas être établi pour le moment. Rien n’a été ajouté au panier."
-
-#: src/Front/Words/RefusalWords.php:44
-msgid "One of the parts could not be added, so nothing of the build was. Check the parts and add the build again."
-msgstr "Une des pièces n’a pas pu être ajoutée, alors aucune pièce du montage ne l’a été. Vérifiez les pièces et ajoutez le montage de nouveau."
-
-#: src/Front/Words/RefusalWords.php:46
-msgid "A part of a build comes in the quantity the build needs. Change the quantity of the build instead."
-msgstr "Une pièce d’un montage vient dans la quantité dont le montage a besoin. Modifiez plutôt la quantité du montage."
-
-#: src/Front/Words/RefusalWords.php:48
-msgid "A build in your cart had lost one of its parts and was removed. Add the build again."
-msgstr "Un montage de votre panier avait perdu une de ses pièces et a été retiré. Ajoutez le montage de nouveau."
-
-#. translators: %s: a slot's key, as the request sent it.
-#: src/Front/Words/RefusalWords.php:65
-#, php-format
-msgid "This kit has no slot called \"%s\". Start the build again."
-msgstr "Cet ensemble n’a pas d’emplacement nommé « %s ». Recommencez le montage."
-
-#. translators: %s: a slot's label, such as Trucks.
-#: src/Front/Words/RefusalWords.php:68
-#, php-format
-msgid "%s: nothing is chosen yet. Choose a part."
-msgstr "%s : rien n’est encore choisi. Choisissez une pièce."
-
-#. translators: %s: a slot's label, such as Trucks.
-#: src/Front/Words/RefusalWords.php:71
-#, php-format
-msgid "%s: the part chosen is not one this kit offers here. Choose another part."
-msgstr "%s : la pièce choisie ne fait pas partie de celles que cet ensemble offre ici. Choisissez une autre pièce."
-
-#. translators: %s: a slot's label, such as Wheels.
-#: src/Front/Words/RefusalWords.php:74
-#, php-format
-msgid "%s: the part chosen is sold out. Choose another part."
-msgstr "%s : la pièce choisie est en rupture de stock. Choisissez une autre pièce."
-
-#. translators: %s: a slot's label, such as Trucks.
-#: src/Front/Words/RefusalWords.php:77
-#, php-format
-msgid "%s: the shop has fewer of the part chosen than a build takes. Choose another part."
-msgstr "%s : la boutique a moins d’exemplaires de la pièce choisie qu’il n’en faut pour un montage. Choisissez une autre pièce."
-
-#. translators: %s: a slot's label, such as Trucks.
-#: src/Front/Words/RefusalWords.php:80
-#, php-format
-msgid "%s: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit."
-msgstr "%s : la pièce choisie n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
-
-#. translators: 1: a slot's label, such as Wheels. 2: a part's name.
-#: src/Front/Words/RefusalWords.php:100
-#, php-format
-msgid "%1$s: %2$s is sold out. Choose another part."
-msgstr "%1$s : %2$s est en rupture de stock. Choisissez une autre pièce."
-
-#. translators: 1: a slot's label, such as Wheels. 2: a part's name.
-#: src/Front/Words/RefusalWords.php:102
-#, php-format
-msgid "%1$s: the shop has fewer of %2$s than a build takes. Choose another part."
-msgstr "%1$s : la boutique a moins d’exemplaires de la pièce %2$s qu’il n’en faut pour un montage. Choisissez une autre pièce."
-
-#. translators: 1: a slot's label, such as Trucks. 2: a part's name.
-#: src/Front/Words/RefusalWords.php:104
-#, php-format
-msgid "%1$s: %2$s is no longer offered here. Choose another part."
-msgstr "%1$s : %2$s ne fait plus partie de l’offre ici. Choisissez une autre pièce."
-
-#: src/Front/Words/SpecWords.php:40
-msgid "Deck length"
-msgstr "Longueur de la planche"
-
-#: src/Front/Words/SpecWords.php:41
-msgid "Wheelbase"
-msgstr "Empattement"
-
-#: src/Front/Words/SpecWords.php:42
-msgid "Deck hole pattern"
-msgstr "Perçage de la planche"
-
-#: src/Front/Words/SpecWords.php:44
-msgid "Narrowest deck"
-msgstr "Planche la plus étroite"
-
-#: src/Front/Words/SpecWords.php:45
-msgid "Widest deck"
-msgstr "Planche la plus large"
-
-#: src/Front/Words/SpecWords.php:46
-msgid "Truck height"
-msgstr "Hauteur du truck"
-
-#: src/Front/Words/SpecWords.php:47
-msgid "Truck height class"
-msgstr "Catégorie de hauteur du truck"
-
-#: src/Front/Words/SpecWords.php:48
-msgid "Largest wheel without risers"
-msgstr "Roue maximale sans risers"
-
-#: src/Front/Words/SpecWords.php:49
-msgid "Baseplate hole pattern"
-msgstr "Perçage de la base"
-
-#: src/Front/Words/SpecWords.php:50
-msgid "Axle diameter"
-msgstr "Diamètre de l’essieu"
-
-#: src/Front/Words/SpecWords.php:51
-msgid "Wheel diameter"
-msgstr "Diamètre de la roue"
-
-#: src/Front/Words/SpecWords.php:52
-msgid "Riser thickness"
-msgstr "Épaisseur des risers"
-
-#: src/Front/Words/SpecWords.php:53
-msgid "Bolt length"
-msgstr "Longueur des boulons"
-
-#: src/Front/Words/SpecWords.php:54
-msgid "Bearing bore"
-msgstr "Alésage du roulement"
-
-#: src/Front/Words/SpecWords.php:55
-msgid "Spacers built in"
-msgstr "Entretoises intégrées"
-
-#: src/Front/Words/SpecWords.php:56
-msgid "Bearings included"
-msgstr "Roulements inclus"
-
-#: src/Front/Words/SpecWords.php:57
-msgid "Grip width"
-msgstr "Largeur du grip"
-
-#: src/Front/Words/SpecWords.php:58
-msgid "Grip length"
-msgstr "Longueur du grip"
-
-#: src/Front/Words/SpecWords.php:59
-msgid "Number in a set"
-msgstr "Nombre par jeu"
-
-#: src/Front/Words/SpecWords.php:60
-msgid "Nose length"
-msgstr "Longueur du nez"
-
-#: src/Front/Words/SpecWords.php:61
-msgid "Tail length"
-msgstr "Longueur de la queue"
-
-#: src/Front/Words/SpecWords.php:62
-msgid "Concave depth"
-msgstr "Profondeur du concave"
-
-#: src/Front/Words/SpecWords.php:63
-msgid "Kick angle"
-msgstr "Angle du relevé"
-
-#: src/Front/Words/SpecWords.php:64
-msgid "Wheel width"
-msgstr "Largeur de la roue"
-
-#: src/Front/Words/SpecWords.php:78
-msgid "New school"
-msgstr "New school"
-
-#: src/Front/Words/SpecWords.php:79
-msgid "Old school"
-msgstr "Old school"
-
-#: src/Front/Words/SpecWords.php:80
-msgid "Both"
-msgstr "Les deux"
-
-#: src/Front/Words/SpecWords.php:81
-msgid "Low"
-msgstr "Bas"
-
-#: src/Front/Words/SpecWords.php:82
-msgid "Mid"
-msgstr "Moyen"
-
-#: src/Front/Words/SpecWords.php:83
-msgid "High"
-msgstr "Haut"
-
-#. translators: %s: an amount of money, such as $3.00.
-#: src/Front/Words/SwapWords.php:39
-#, php-format
-msgid "Same board for %s less"
-msgstr "Même planche pour %s de moins"
-
-#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
-#: src/Front/Words/SwapWords.php:43
-#, php-format
-msgid "For less: %1$s, %2$s less"
-msgstr "Moins cher : %1$s, %2$s de moins"
-
-#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
-#: src/Front/Words/SwapWords.php:47
-#, php-format
-msgid "Step up: %1$s, %2$s more"
-msgstr "Un cran au-dessus : %1$s, %2$s de plus"
-
-#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
-#: src/Front/Words/SwapWords.php:50
-#, php-format
-msgid "Step up: %1$s, %2$s less"
-msgstr "Un cran au-dessus : %1$s, %2$s de moins"
-
-#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
-#: src/Front/Words/SwapWords.php:51
-#, php-format
-msgid "Step up: %s, same price"
-msgstr "Un cran au-dessus : %s, même prix"
-
-#. translators: %s: slots' labels joined as the site's language joins a list, such as wheels and hardware.
-#: src/Front/Words/SwapWords.php:64
-#, php-format
-msgid "Swapped: %s."
-msgstr "Remplacement : %s."
 
 #: src/Health/SiteHealth.php:136
 msgid "The skateboard builder's specs index"
@@ -5705,6 +4903,13 @@ msgstr[1] "%s planches à assembler"
 msgid "Restock refunded items covers a whole refund. Where the grip is already applied, refund the unused parts first with it ticked, then the grip and the rest in a second refund with it cleared."
 msgstr "L’option de remise en stock des articles remboursés s’applique à tout un remboursement. Si le grip est déjà posé, remboursez d’abord les pièces inutilisées avec l’option cochée, puis le grip et le reste dans un second remboursement avec l’option décochée."
 
+#. translators: Between two parts of the build, as in "Deck: …; Trucks: …".
+#: src/Order/WorkshopWords.php:222
+#: src/Words/NameWords.php:105
+msgctxt "between the parts of a build"
+msgid "; "
+msgstr " ; "
+
 #. translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …".
 #: src/Order/WorkshopWords.php:224
 #, php-format
@@ -5901,6 +5106,811 @@ msgstr "Cette mise à jour de Creative Skateboard Builder n’a pas pu être vé
 #: src/Updates/Updater.php:234
 msgid "The Creative Skateboard Builder update did not match its published checksum, so it was not installed. Check for updates again, then update."
 msgstr "La mise à jour de Creative Skateboard Builder ne correspondait pas à sa somme de contrôle publiée, alors elle n’a pas été installée. Vérifiez de nouveau les mises à jour, puis mettez à jour."
+
+#. translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days.
+#: src/Words/AssemblyWords.php:33
+#, php-format
+msgid "Assembly time: %s"
+msgstr "Délai d’assemblage : %s"
+
+#. translators: %s: how many other widths a deck is made in, such as 6.
+#: src/Words/CardWords.php:41
+#, php-format
+msgid "Also in %s other width"
+msgid_plural "Also in %s other widths"
+msgstr[0] "Aussi en %s autre largeur"
+msgstr[1] "Aussi en %s autres largeurs"
+
+#. translators: %s: one size, or two joined as the site's language joins a list, such as 8″ and 8.5″.
+#: src/Words/CardWords.php:44
+#, php-format
+msgid "Also in %s"
+msgstr "Aussi en %s"
+
+#. translators: %s: the one size a deck is made in, such as 8.25″.
+#: src/Words/CardWords.php:59
+#, php-format
+msgid "Only in %s"
+msgstr "Seulement en %s"
+
+#. translators: %s: ready builds' names joined as the site's language joins a list, such as Street and Cruiser.
+#: src/Words/CardWords.php:75
+#, php-format
+msgid "Picked for %s"
+msgstr "Choisi pour %s"
+
+#. translators: 1: an average star rating, such as 4.5. 2: how many reviews it is the average of.
+#: src/Words/CardWords.php:90
+#, php-format
+msgid "%1$s out of 5, %2$s review"
+msgid_plural "%1$s out of 5, %2$s reviews"
+msgstr[0] "%1$s sur 5, %2$s avis"
+msgstr[1] "%1$s sur 5, %2$s avis"
+
+#. translators: 1: an average star rating, such as 4.5. 2: how many reviews it is the average of. Shown beside the stars.
+#: src/Words/CardWords.php:108
+#, php-format
+msgctxt "a rating and its count of reviews"
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+#. translators: %s: a riser's thickness, such as ⅛″.
+#: src/Words/FindingWords.php:53
+#, php-format
+msgid "Needs %s risers with your trucks"
+msgstr "Demande des risers de %s avec vos trucks"
+
+#. translators: 1: the wheels' diameter, such as 56 mm. 2: a riser's thickness, such as ½″.
+#: src/Words/FindingWords.php:69
+#, php-format
+msgid "Your %1$s wheels need %2$s risers with these trucks."
+msgstr "Vos roues de %1$s demandent des risers de %2$s avec ces trucks."
+
+#. translators: %s: a spec's name, such as Deck width.
+#: src/Words/FindingWords.php:97
+#, php-format
+msgid "%s is not filled in for this part, so its fit cannot be checked."
+msgstr "La caractéristique %s n’est pas remplie pour cette pièce, donc sa compatibilité ne peut pas être vérifiée."
+
+#. translators: 1: the narrowest deck the trucks take. 2: the widest. 3: the deck's width.
+#: src/Words/FindingWords.php:118
+#, php-format
+msgid "The trucks are made for decks from %1$s to %2$s wide. The deck is %3$s."
+msgstr "Les trucks sont faits pour des planches de %1$s à %2$s de large. La planche mesure %3$s."
+
+#. translators: 1: the narrowest deck the trucks take. 2: the deck's width.
+#: src/Words/FindingWords.php:122
+#, php-format
+msgid "The trucks are made for decks %1$s wide and over. The deck is %2$s."
+msgstr "Les trucks sont faits pour des planches de %1$s de large ou plus. La planche mesure %2$s."
+
+#. translators: 1: the widest deck the trucks take. 2: the deck's width.
+#: src/Words/FindingWords.php:125
+#, php-format
+msgid "The trucks are made for decks up to %1$s wide. The deck is %2$s."
+msgstr "Les trucks sont faits pour des planches d’au plus %1$s de large. La planche mesure %2$s."
+
+#. translators: 1: the axle's width. 2: how much narrower it is. 3: the deck's width.
+#: src/Words/FindingWords.php:128
+#, php-format
+msgid "The trucks' axle is %1$s, which is %2$s narrower than the %3$s deck."
+msgstr "L’essieu des trucks mesure %1$s, soit %2$s de moins que la planche de %3$s."
+
+#. translators: 1: the axle's width. 2: how much wider it is. 3: the deck's width.
+#: src/Words/FindingWords.php:131
+#, php-format
+msgid "The trucks' axle is %1$s, which is %2$s wider than the %3$s deck."
+msgstr "L’essieu des trucks mesure %1$s, soit %2$s de plus que la planche de %3$s."
+
+#. translators: 1: the deck's hole pattern, such as New school. 2: the baseplate's.
+#: src/Words/FindingWords.php:134
+#, php-format
+msgid "The deck's hole pattern is %1$s and the trucks' baseplate is %2$s."
+msgstr "Le perçage de la planche est %1$s et celui de la plaque de base des trucks est %2$s."
+
+#. translators: %s: a hole pattern, such as New school.
+#: src/Words/FindingWords.php:137
+#, php-format
+msgid "The deck gives no hole pattern, so the usual one is taken: %s."
+msgstr "La planche n’indique pas de perçage, donc le perçage courant est retenu : %s."
+
+#. translators: 1: the wheels' diameter. 2: how far over the trucks' limit they are. 3: the limit. 4: a riser's thickness.
+#: src/Words/FindingWords.php:151
+#, php-format
+msgid "Wheels of %1$s are %2$s over what the trucks clear, which is %3$s. A riser of %4$s or thicker makes the room."
+msgstr "Des roues de %1$s dépassent de %2$s la limite des trucks, qui est de %3$s. Un riser de %4$s ou plus épais donne l’espace nécessaire."
+
+#. translators: 1: the wheels' diameter. 2: how far over the trucks' limit they are. 3: the limit.
+#: src/Words/FindingWords.php:154
+#, php-format
+msgid "Wheels of %1$s are %2$s over what the trucks clear, which is %3$s. That is more than a riser makes up for."
+msgstr "Des roues de %1$s dépassent de %2$s la limite des trucks, qui est de %3$s. C’est plus qu’un riser ne peut compenser."
+
+#. translators: %s: a riser's thickness.
+#: src/Words/FindingWords.php:157
+#, php-format
+msgid "Needs %s risers, and none are in stock."
+msgstr "Il faut des risers de %s, et aucun n’est en stock."
+
+#. translators: %s: a riser's thickness.
+#: src/Words/FindingWords.php:160
+#, php-format
+msgid "Needs %s risers, and no bolts here are long enough for them."
+msgstr "Il faut des risers de %s, et aucun boulon offert ici n’est assez long pour eux."
+
+#. translators: %s: a riser's thickness.
+#: src/Words/FindingWords.php:163
+#, php-format
+msgid "Needs %s risers, and this kit has none."
+msgstr "Il faut des risers de %s, et cet ensemble n’en a pas."
+
+#. translators: 1: the trucks' height, such as Low. 2: a wheel diameter.
+#: src/Words/FindingWords.php:166
+#, php-format
+msgid "The trucks give no largest wheel, so the usual one for their height (%1$s) is taken: %2$s."
+msgstr "Les trucks n’indiquent pas de diamètre de roue maximal, donc la valeur courante pour leur hauteur (%1$s) est retenue : %2$s."
+
+#. translators: 1: the bolts' length. 2: a riser's thickness. 3: the shortest bolts that reach.
+#: src/Words/FindingWords.php:181
+#, php-format
+msgid "Bolts of %1$s are too short with a %2$s riser. Use %3$s or longer."
+msgstr "Des boulons de %1$s sont trop courts avec un riser de %2$s. Utilisez des boulons de %3$s ou plus longs."
+
+#. translators: 1: the bolts' length. 2: the shortest bolts that reach.
+#: src/Words/FindingWords.php:184
+#, php-format
+msgid "Bolts of %1$s are too short. Use %2$s or longer."
+msgstr "Des boulons de %1$s sont trop courts. Utilisez des boulons de %2$s ou plus longs."
+
+#. translators: 1: the bolts' length. 2: a riser's thickness. 3: the usual length.
+#: src/Words/FindingWords.php:188
+#, php-format
+msgid "Bolts of %1$s are longer than a %2$s riser needs. The usual length is %3$s."
+msgstr "Des boulons de %1$s sont plus longs que ce qu’un riser de %2$s demande. La longueur courante est de %3$s."
+
+#. translators: 1: the bolts' length. 2: the usual length.
+#: src/Words/FindingWords.php:191
+#, php-format
+msgid "Bolts of %1$s are longer than a board with no riser needs. The usual length is %2$s."
+msgstr "Des boulons de %1$s sont plus longs que ce qu’une planche sans riser demande. La longueur courante est de %2$s."
+
+#. translators: 1: a riser's thickness. 2: the shortest bolts that reach through it.
+#: src/Words/FindingWords.php:194
+#, php-format
+msgid "No bolts here are long enough for a %1$s riser. It takes %2$s or longer."
+msgstr "Aucun boulon offert ici n’est assez long pour un riser de %1$s. Il faut des boulons de %2$s ou plus."
+
+#. translators: 1: the bearings' bore. 2: the axle's diameter.
+#: src/Words/FindingWords.php:208
+#, php-format
+msgid "The bearings' bore is %1$s and the trucks' axle is %2$s."
+msgstr "L’alésage des roulements est de %1$s et l’essieu des trucks est de %2$s."
+
+#. translators: %s: an axle's diameter.
+#: src/Words/FindingWords.php:211
+#, php-format
+msgid "The trucks give no axle size, so the usual one is taken: %s."
+msgstr "Les trucks n’indiquent pas de taille d’essieu, donc la taille courante est retenue : %s."
+
+#: src/Words/FindingWords.php:213
+msgid "The bearings have spacers built in, so they take no others."
+msgstr "Les roulements ont des entretoises intégrées, donc ils n’en prennent pas d’autres."
+
+#: src/Words/FindingWords.php:215
+msgid "The wheels come with their bearings, so they take no others."
+msgstr "Les roues sont vendues avec leurs roulements, donc elles n’en prennent pas d’autres."
+
+#. translators: 1: the grip's width. 2: the deck's width.
+#: src/Words/FindingWords.php:229
+#, php-format
+msgid "The grip is %1$s wide and the deck is %2$s."
+msgstr "Le grip mesure %1$s de large et la planche, %2$s."
+
+#. translators: 1: the grip's length. 2: the deck's length.
+#: src/Words/FindingWords.php:232
+#, php-format
+msgid "The grip is %1$s long and the deck is %2$s."
+msgstr "Le grip mesure %1$s de long et la planche, %2$s."
+
+#: src/Words/FindingWords.php:234
+msgid "The deck gives no length, so the grip's length is not checked."
+msgstr "La planche n’indique pas de longueur, donc la longueur du grip n’est pas vérifiée."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:263
+#, php-format
+msgid "%s part hidden: a spec its fit is checked by is not filled in."
+msgid_plural "%s parts hidden: a spec their fit is checked by is not filled in."
+msgstr[0] "%s pièce masquée : une caractéristique qui sert à vérifier sa compatibilité n’est pas remplie."
+msgstr[1] "%s pièces masquées : une caractéristique qui sert à vérifier leur compatibilité n’est pas remplie."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:267
+#, php-format
+msgid "%s part hidden: the trucks are made for another width of deck."
+msgid_plural "%s parts hidden: the trucks are made for another width of deck."
+msgstr[0] "%s pièce masquée : les trucks sont faits pour une autre largeur de planche."
+msgstr[1] "%s pièces masquées : les trucks sont faits pour une autre largeur de planche."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:270
+#, php-format
+msgid "%s part hidden: the trucks would be too narrow for the deck."
+msgid_plural "%s parts hidden: the trucks would be too narrow for the deck."
+msgstr[0] "%s pièce masquée : les trucks seraient trop étroits pour la planche."
+msgstr[1] "%s pièces masquées : les trucks seraient trop étroits pour la planche."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:273
+#, php-format
+msgid "%s part hidden: the trucks would be too wide for the deck."
+msgid_plural "%s parts hidden: the trucks would be too wide for the deck."
+msgstr[0] "%s pièce masquée : les trucks seraient trop larges pour la planche."
+msgstr[1] "%s pièces masquées : les trucks seraient trop larges pour la planche."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:276
+#, php-format
+msgid "%s part hidden: the mounting holes would not line up."
+msgid_plural "%s parts hidden: the mounting holes would not line up."
+msgstr[0] "%s pièce masquée : les trous de fixation ne seraient pas alignés."
+msgstr[1] "%s pièces masquées : les trous de fixation ne seraient pas alignés."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:279
+#, php-format
+msgid "%s part hidden: the bolts would be too short."
+msgid_plural "%s parts hidden: the bolts would be too short."
+msgstr[0] "%s pièce masquée : les boulons seraient trop courts."
+msgstr[1] "%s pièces masquées : les boulons seraient trop courts."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:282
+#, php-format
+msgid "%s part hidden: the risers it needs are not in stock."
+msgid_plural "%s parts hidden: the risers they need are not in stock."
+msgstr[0] "%s pièce masquée : les risers qu’il lui faut ne sont pas en stock."
+msgstr[1] "%s pièces masquées : les risers qu’il leur faut ne sont pas en stock."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:285
+#, php-format
+msgid "%s part hidden: no bolts here are long enough for the risers it needs."
+msgid_plural "%s parts hidden: no bolts here are long enough for the risers they need."
+msgstr[0] "%s pièce masquée : aucun boulon offert ici n’est assez long pour les risers qu’il lui faut."
+msgstr[1] "%s pièces masquées : aucun boulon offert ici n’est assez long pour les risers qu’il leur faut."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:288
+#, php-format
+msgid "%s part hidden: it needs risers, and this kit has none."
+msgid_plural "%s parts hidden: they need risers, and this kit has none."
+msgstr[0] "%s pièce masquée : il lui faut des risers, et cet ensemble n’en a pas."
+msgstr[1] "%s pièces masquées : il leur faut des risers, et cet ensemble n’en a pas."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:291
+#, php-format
+msgid "%s part hidden: no bolts here are long enough for it."
+msgid_plural "%s parts hidden: no bolts here are long enough for them."
+msgstr[0] "%s pièce masquée : aucun boulon offert ici n’est assez long pour elle."
+msgstr[1] "%s pièces masquées : aucun boulon offert ici n’est assez long pour elles."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:294
+#, php-format
+msgid "%s part hidden: the bearings would not fit the axle."
+msgid_plural "%s parts hidden: the bearings would not fit the axle."
+msgstr[0] "%s pièce masquée : les roulements ne seraient pas compatibles avec l’essieu."
+msgstr[1] "%s pièces masquées : les roulements ne seraient pas compatibles avec l’essieu."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:297
+#, php-format
+msgid "%s part hidden: the bearings have spacers built in."
+msgid_plural "%s parts hidden: the bearings have spacers built in."
+msgstr[0] "%s pièce masquée : les roulements ont des entretoises intégrées."
+msgstr[1] "%s pièces masquées : les roulements ont des entretoises intégrées."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:300
+#, php-format
+msgid "%s part hidden: the wheels come with their bearings."
+msgid_plural "%s parts hidden: the wheels come with their bearings."
+msgstr[0] "%s pièce masquée : les roues sont vendues avec leurs roulements."
+msgstr[1] "%s pièces masquées : les roues sont vendues avec leurs roulements."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:303
+#, php-format
+msgid "%s part hidden: the grip would be narrower than the deck."
+msgid_plural "%s parts hidden: the grip would be narrower than the deck."
+msgstr[0] "%s pièce masquée : le grip serait plus étroit que la planche."
+msgstr[1] "%s pièces masquées : le grip serait plus étroit que la planche."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:306
+#, php-format
+msgid "%s part hidden: the grip would be shorter than the deck."
+msgid_plural "%s parts hidden: the grip would be shorter than the deck."
+msgstr[0] "%s pièce masquée : le grip serait plus court que la planche."
+msgstr[1] "%s pièces masquées : le grip serait plus court que la planche."
+
+#. translators: %s: a number of parts.
+#: src/Words/FindingWords.php:309
+#, php-format
+msgid "%s part hidden: it does not fit the rest of the build."
+msgid_plural "%s parts hidden: they do not fit the rest of the build."
+msgstr[0] "%s pièce masquée : elle n’est pas compatible avec le reste du montage."
+msgstr[1] "%s pièces masquées : elles ne sont pas compatibles avec le reste du montage."
+
+#: src/Words/GuideWords.php:38
+msgctxt "where a shopper skates"
+msgid "Street"
+msgstr "Rue"
+
+#: src/Words/GuideWords.php:39
+msgctxt "where a shopper skates"
+msgid "Skatepark"
+msgstr "Planchodrome"
+
+#: src/Words/GuideWords.php:40
+msgctxt "where a shopper skates"
+msgid "Bowl and transition"
+msgstr "Bowl et courbes"
+
+#: src/Words/GuideWords.php:41
+msgctxt "where a shopper skates"
+msgid "Cruising"
+msgstr "Balade"
+
+#. translators: %s: wheel sizes, such as 50 mm to 54 mm.
+#: src/Words/GuideWords.php:58
+#, php-format
+msgid "Wheels of %s suit street skating."
+msgstr "Des roues de %s conviennent à la rue."
+
+#. translators: %s: wheel sizes, such as 53 mm to 56 mm.
+#: src/Words/GuideWords.php:60
+#, php-format
+msgid "Wheels of %s suit a skatepark."
+msgstr "Des roues de %s conviennent au skatepark."
+
+#. translators: %s: wheel sizes, such as 55 mm to 58 mm.
+#: src/Words/GuideWords.php:62
+#, php-format
+msgid "Wheels of %s suit bowls and transition."
+msgstr "Des roues de %s conviennent aux bowls et aux courbes."
+
+#. translators: %s: wheel sizes, such as 59 mm to 65 mm.
+#: src/Words/GuideWords.php:64
+#, php-format
+msgid "Wheels of %s suit cruising."
+msgstr "Des roues de %s conviennent à la balade."
+
+#: src/Words/GuideWords.php:77
+msgctxt "a suggested build from the guided start"
+msgid "Budget build"
+msgstr "Montage économique"
+
+#: src/Words/GuideWords.php:78
+msgctxt "a suggested build from the guided start"
+msgid "Mid-range build"
+msgstr "Montage intermédiaire"
+
+#: src/Words/GuideWords.php:79
+msgctxt "a suggested build from the guided start"
+msgid "High-end build"
+msgstr "Montage haut de gamme"
+
+#: src/Words/GuideWords.php:80
+msgctxt "a suggested build from the guided start"
+msgid "Suggested build"
+msgstr "Montage suggéré"
+
+#: src/Words/GuideWords.php:93
+msgid "The lowest-priced part that fits in each slot."
+msgstr "La pièce compatible la moins chère à chaque emplacement."
+
+#: src/Words/GuideWords.php:94
+msgid "A part from the middle of the prices in each slot."
+msgstr "Une pièce au milieu des prix à chaque emplacement."
+
+#: src/Words/GuideWords.php:95
+msgid "The highest-priced part that fits in each slot."
+msgstr "La pièce compatible la plus chère à chaque emplacement."
+
+#: src/Words/GuideWords.php:96
+msgid "The one build the shop can make from these answers."
+msgstr "Le seul montage que la boutique peut faire avec ces réponses."
+
+#: src/Words/LineWords.php:51
+msgid "not added"
+msgstr "non ajouté"
+
+#: src/Words/LineWords.php:52
+msgid "free"
+msgstr "gratuit"
+
+#: src/Words/LineWords.php:92
+msgid "Assembly: not added"
+msgstr "Assemblage : non ajouté"
+
+#: src/Words/LineWords.php:93
+msgid "Assembly: free"
+msgstr "Assemblage : gratuit"
+
+#. translators: %s: the assembly fee, such as $15.00.
+#: src/Words/LineWords.php:95
+#, php-format
+msgid "Assembly: %s"
+msgstr "Assemblage : %s"
+
+#. translators: 1: values joined by commas, such as 7.75″, 8.125″. 2: the last value, such as 9″.
+#: src/Words/ListWords.php:32
+#, php-format
+msgid "%1$s or %2$s"
+msgstr "%1$s ou %2$s"
+
+#. translators: 1: items joined by commas, or the first of two, such as wheels, bearings. 2: the last item, such as hardware.
+#: src/Words/ListWords.php:47
+#, php-format
+msgctxt "the last two items in a list"
+msgid "%1$s and %2$s"
+msgstr "%1$s et %2$s"
+
+#. translators: 1: a sentence, such as "Hard Hat is now 8.5″.". 2: the sentence after it.
+#: src/Words/ListWords.php:62
+#, php-format
+msgid "%1$s %2$s"
+msgstr "%1$s %2$s"
+
+#. translators: %s: a number of inches. The double prime is the inch sign; French writes "%s po", with a no-break space.
+#: src/Words/MeasureWords.php:64
+#, php-format
+msgctxt "inches"
+msgid "%s″"
+msgstr "%s po"
+
+#. translators: %s: a number of millimetres. The space before mm is a no-break space, written as itself: make-pot copies an escape as written, and the msgid would never match (D-228).
+#: src/Words/MeasureWords.php:67
+#, php-format
+msgctxt "millimetres"
+msgid "%s mm"
+msgstr "%s mm"
+
+#. translators: 1: a slot's label, such as Wheels. 2: a brand's name. 3: a size, such as 54 mm.
+#: src/Words/NameWords.php:36
+#, php-format
+msgid "%1$s: %2$s, %3$s"
+msgstr "%1$s : %2$s, %3$s"
+
+#. translators: 1: a brand's name, such as Retna. 2: a size, such as 54 mm.
+#: src/Words/NameWords.php:58
+#, php-format
+msgctxt "a brand and a size"
+msgid "%1$s %2$s"
+msgstr "%1$s %2$s"
+
+#: src/Words/NameWords.php:74
+msgid "A complete"
+msgstr "Une complète"
+
+#. translators: %s: the build's parts, as "Rascals, Independent 8.5 in and Retna 54 mm".
+#: src/Words/NameWords.php:77
+#, php-format
+msgid "Complete: %s"
+msgstr "Complète : %s"
+
+#. translators: %s: the deck's width, such as 8.25 in.
+#: src/Words/NameWords.php:81
+#, php-format
+msgid "%s complete"
+msgstr "Complète %s"
+
+#. translators: 1: the deck's width, such as 8.25 in. 2: the build's parts, as "Rascals, Independent 8.5 in and Retna 54 mm".
+#: src/Words/NameWords.php:84
+#, php-format
+msgid "%1$s complete: %2$s"
+msgstr "Complète %1$s : %2$s"
+
+#. translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …".
+#: src/Words/NameWords.php:107
+#, php-format
+msgid "The build so far: %s."
+msgstr "Votre montage jusqu’ici : %s."
+
+#. translators: Leave as "lowercase" where a slot's label, such as Grip tape, starts with a small letter inside a sentence, as in English and French. Write anything else, such as "keep", where it keeps its capital, as in German.
+#: src/Words/NameWords.php:120
+msgctxt "a slot label inside a sentence"
+msgid "lowercase"
+msgstr "lowercase"
+
+#. translators: %s: an amount of money, such as $12.00. The plus sign says it is added to the total.
+#: src/Words/PriceWords.php:36
+#, php-format
+msgctxt "added to the total"
+msgid "+%s"
+msgstr "+%s"
+
+#. translators: %s: an amount of money, such as $5.00. The minus sign says it comes off the total.
+#: src/Words/PriceWords.php:39
+#, php-format
+msgctxt "taken off the total"
+msgid "−%s"
+msgstr "−%s"
+
+#: src/Words/PriceWords.php:42
+msgctxt "a part that costs the same as the one picked"
+msgid "Same price"
+msgstr "Même prix"
+
+#: src/Words/PriceWords.php:44
+msgctxt "a part the total counts already"
+msgid "Included"
+msgstr "Inclus"
+
+#. translators: %s: an amount of money, such as $12.00. What a part adds to the total, against the part picked.
+#: src/Words/PriceWords.php:63
+#, php-format
+msgid "+%s over your pick"
+msgstr "+%s de plus que votre choix"
+
+#. translators: %s: an amount of money, such as $8.00. What a part takes off the total, against the part picked.
+#: src/Words/PriceWords.php:66
+#, php-format
+msgid "%s less"
+msgstr "%s de moins"
+
+#. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
+#: src/Words/RangeWords.php:35
+#, php-format
+msgid "%1$s to %2$s"
+msgstr "%1$s à %2$s"
+
+#: src/Words/RefusalWords.php:36
+msgid "Choose the parts for this build first, then add it to the cart."
+msgstr "Choisissez d’abord les pièces de ce montage, puis ajoutez-le au panier."
+
+#: src/Words/RefusalWords.php:38
+msgid "This build is no longer sold. Nothing was added to the cart."
+msgstr "Ce montage n’est plus vendu. Rien n’a été ajouté au panier."
+
+#: src/Words/RefusalWords.php:40
+msgid "This build cannot be sold as it is. Nothing was added to the cart."
+msgstr "Ce montage ne peut pas être vendu tel quel. Rien n’a été ajouté au panier."
+
+#: src/Words/RefusalWords.php:42
+msgid "This build cannot be priced at the moment. Nothing was added to the cart."
+msgstr "Le prix de ce montage ne peut pas être établi pour le moment. Rien n’a été ajouté au panier."
+
+#: src/Words/RefusalWords.php:44
+msgid "One of the parts could not be added, so nothing of the build was. Check the parts and add the build again."
+msgstr "Une des pièces n’a pas pu être ajoutée, alors aucune pièce du montage ne l’a été. Vérifiez les pièces et ajoutez le montage de nouveau."
+
+#: src/Words/RefusalWords.php:46
+msgid "A part of a build comes in the quantity the build needs. Change the quantity of the build instead."
+msgstr "Une pièce d’un montage vient dans la quantité dont le montage a besoin. Modifiez plutôt la quantité du montage."
+
+#: src/Words/RefusalWords.php:48
+msgid "A build in your cart had lost one of its parts and was removed. Add the build again."
+msgstr "Un montage de votre panier avait perdu une de ses pièces et a été retiré. Ajoutez le montage de nouveau."
+
+#. translators: %s: a slot's key, as the request sent it.
+#: src/Words/RefusalWords.php:65
+#, php-format
+msgid "This kit has no slot called \"%s\". Start the build again."
+msgstr "Cet ensemble n’a pas d’emplacement nommé « %s ». Recommencez le montage."
+
+#. translators: %s: a slot's label, such as Trucks.
+#: src/Words/RefusalWords.php:68
+#, php-format
+msgid "%s: nothing is chosen yet. Choose a part."
+msgstr "%s : rien n’est encore choisi. Choisissez une pièce."
+
+#. translators: %s: a slot's label, such as Trucks.
+#: src/Words/RefusalWords.php:71
+#, php-format
+msgid "%s: the part chosen is not one this kit offers here. Choose another part."
+msgstr "%s : la pièce choisie ne fait pas partie de celles que cet ensemble offre ici. Choisissez une autre pièce."
+
+#. translators: %s: a slot's label, such as Wheels.
+#: src/Words/RefusalWords.php:74
+#, php-format
+msgid "%s: the part chosen is sold out. Choose another part."
+msgstr "%s : la pièce choisie est en rupture de stock. Choisissez une autre pièce."
+
+#. translators: %s: a slot's label, such as Trucks.
+#: src/Words/RefusalWords.php:77
+#, php-format
+msgid "%s: the shop has fewer of the part chosen than a build takes. Choose another part."
+msgstr "%s : la boutique a moins d’exemplaires de la pièce choisie qu’il n’en faut pour un montage. Choisissez une autre pièce."
+
+#. translators: %s: a slot's label, such as Trucks.
+#: src/Words/RefusalWords.php:80
+#, php-format
+msgid "%s: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit."
+msgstr "%s : la pièce choisie n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
+
+#. translators: 1: a slot's label, such as Wheels. 2: a part's name.
+#: src/Words/RefusalWords.php:100
+#, php-format
+msgid "%1$s: %2$s is sold out. Choose another part."
+msgstr "%1$s : %2$s est en rupture de stock. Choisissez une autre pièce."
+
+#. translators: 1: a slot's label, such as Wheels. 2: a part's name.
+#: src/Words/RefusalWords.php:102
+#, php-format
+msgid "%1$s: the shop has fewer of %2$s than a build takes. Choose another part."
+msgstr "%1$s : la boutique a moins d’exemplaires de la pièce %2$s qu’il n’en faut pour un montage. Choisissez une autre pièce."
+
+#. translators: 1: a slot's label, such as Trucks. 2: a part's name.
+#: src/Words/RefusalWords.php:104
+#, php-format
+msgid "%1$s: %2$s is no longer offered here. Choose another part."
+msgstr "%1$s : %2$s ne fait plus partie de l’offre ici. Choisissez une autre pièce."
+
+#. translators: 1: a slot's label, such as Trucks. 2: a part's name.
+#: src/Words/RefusalWords.php:106
+#, php-format
+msgid "%1$s: %2$s does not fit the rest of the build. Choose another part, or change the parts it does not fit."
+msgstr "%1$s : %2$s n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
+
+#: src/Words/SpecWords.php:40
+msgid "Deck length"
+msgstr "Longueur de la planche"
+
+#: src/Words/SpecWords.php:41
+msgid "Wheelbase"
+msgstr "Empattement"
+
+#: src/Words/SpecWords.php:42
+msgid "Deck hole pattern"
+msgstr "Perçage de la planche"
+
+#: src/Words/SpecWords.php:44
+msgid "Narrowest deck"
+msgstr "Planche la plus étroite"
+
+#: src/Words/SpecWords.php:45
+msgid "Widest deck"
+msgstr "Planche la plus large"
+
+#: src/Words/SpecWords.php:46
+msgid "Truck height"
+msgstr "Hauteur du truck"
+
+#: src/Words/SpecWords.php:47
+msgid "Truck height class"
+msgstr "Catégorie de hauteur du truck"
+
+#: src/Words/SpecWords.php:48
+msgid "Largest wheel without risers"
+msgstr "Roue maximale sans risers"
+
+#: src/Words/SpecWords.php:49
+msgid "Baseplate hole pattern"
+msgstr "Perçage de la base"
+
+#: src/Words/SpecWords.php:50
+msgid "Axle diameter"
+msgstr "Diamètre de l’essieu"
+
+#: src/Words/SpecWords.php:51
+msgid "Wheel diameter"
+msgstr "Diamètre de la roue"
+
+#: src/Words/SpecWords.php:52
+msgid "Riser thickness"
+msgstr "Épaisseur des risers"
+
+#: src/Words/SpecWords.php:53
+msgid "Bolt length"
+msgstr "Longueur des boulons"
+
+#: src/Words/SpecWords.php:54
+msgid "Bearing bore"
+msgstr "Alésage du roulement"
+
+#: src/Words/SpecWords.php:55
+msgid "Spacers built in"
+msgstr "Entretoises intégrées"
+
+#: src/Words/SpecWords.php:56
+msgid "Bearings included"
+msgstr "Roulements inclus"
+
+#: src/Words/SpecWords.php:57
+msgid "Grip width"
+msgstr "Largeur du grip"
+
+#: src/Words/SpecWords.php:58
+msgid "Grip length"
+msgstr "Longueur du grip"
+
+#: src/Words/SpecWords.php:59
+msgid "Number in a set"
+msgstr "Nombre par jeu"
+
+#: src/Words/SpecWords.php:60
+msgid "Nose length"
+msgstr "Longueur du nez"
+
+#: src/Words/SpecWords.php:61
+msgid "Tail length"
+msgstr "Longueur de la queue"
+
+#: src/Words/SpecWords.php:62
+msgid "Concave depth"
+msgstr "Profondeur du concave"
+
+#: src/Words/SpecWords.php:63
+msgid "Kick angle"
+msgstr "Angle du relevé"
+
+#: src/Words/SpecWords.php:64
+msgid "Wheel width"
+msgstr "Largeur de la roue"
+
+#: src/Words/SpecWords.php:78
+msgid "New school"
+msgstr "New school"
+
+#: src/Words/SpecWords.php:79
+msgid "Old school"
+msgstr "Old school"
+
+#: src/Words/SpecWords.php:80
+msgid "Both"
+msgstr "Les deux"
+
+#: src/Words/SpecWords.php:81
+msgid "Low"
+msgstr "Bas"
+
+#: src/Words/SpecWords.php:82
+msgid "Mid"
+msgstr "Moyen"
+
+#: src/Words/SpecWords.php:83
+msgid "High"
+msgstr "Haut"
+
+#. translators: %s: an amount of money, such as $3.00.
+#: src/Words/SwapWords.php:39
+#, php-format
+msgid "Same board for %s less"
+msgstr "Même planche pour %s de moins"
+
+#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
+#: src/Words/SwapWords.php:43
+#, php-format
+msgid "For less: %1$s, %2$s less"
+msgstr "Moins cher : %1$s, %2$s de moins"
+
+#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
+#: src/Words/SwapWords.php:47
+#, php-format
+msgid "Step up: %1$s, %2$s more"
+msgstr "Un cran au-dessus : %1$s, %2$s de plus"
+
+#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
+#: src/Words/SwapWords.php:50
+#, php-format
+msgid "Step up: %1$s, %2$s less"
+msgstr "Un cran au-dessus : %1$s, %2$s de moins"
+
+#. translators: 1: a part's name. 2: an amount of money, such as $2.00.
+#: src/Words/SwapWords.php:51
+#, php-format
+msgid "Step up: %s, same price"
+msgstr "Un cran au-dessus : %s, même prix"
+
+#. translators: %s: slots' labels joined as the site's language joins a list, such as wheels and hardware.
+#: src/Words/SwapWords.php:64
+#, php-format
+msgid "Swapped: %s."
+msgstr "Remplacement : %s."
 
 #: templates/account/compare.php:18
 msgid "Back to My builds"
@@ -6655,13 +6665,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#. translators: 1: a slot's label, such as Trucks. 2: a part's name.
-#: src/Words/RefusalWords.php:106
-#, php-format
-msgid "%1$s: %2$s does not fit the rest of the build. Choose another part, or change the parts it does not fit."
-msgstr "%1$s : %2$s n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
-
-#: src/Admin/Check/FindingsTable.php
-msgid "Offered with the usual assumed"
-msgstr "Offerte avec la valeur habituelle supposée"
