@@ -71,4 +71,10 @@ final class ContractedTest extends TestCase {
 			self::assertFalse( defined( $root . $gone ), $gone );
 		}
 	}
+
+	// C-97, C-98 (D-1613): 1.6.0's name for the customer's order hooks and its ticket's specs, which 1.7.0 reaches neither of.
+	public function test_the_email_hooks_name_and_the_words_ticket_specs_are_gone(): void {
+		self::assertFileDoesNotExist( dirname( __DIR__, 2 ) . '/src/Order/EmailHooks.php' );
+		self::assertFalse( method_exists( \CreativeBranding\SkateboardBuilder\Order\WorkshopWords::class, 'ticketSpecs' ) );
+	}
 }
