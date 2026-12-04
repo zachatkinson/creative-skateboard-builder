@@ -102,6 +102,12 @@ final class RateLimitTest extends TestCase {
 		self::assertSame( 0, $this->limit->wait( '203.0.113.7' ), 'an address' );
 	}
 
+	// docs/SECURITY.md, v1.7.0: a user's count is kept as an address's is, under a salted hash of `user|<ID>` and the minute.
+	public function test_a_users_count_is_kept_under_a_salted_hash_of_their_id_named_as_a_users(): void {
+		( new UserRateLimit( new MinuteCount( $this->tally, $this->clock, $this->settings ) ) )->wait( 7 );
+		self::assertSame( array( substr( hash_hmac( 'sha256', intdiv( self::START, 60 ) . '|user|7', 'a secret of the site' ), 0, 40 ) ), array_keys( $this->tally->counts ) );
+	}
+
 	public function test_what_is_kept_is_a_salted_hash_for_two_minutes_and_never_the_address(): void {
 		$this->limit->wait( '203.0.113.7' );
 		$key = (string) array_key_first( $this->tally->counts );
