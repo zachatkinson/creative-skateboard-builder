@@ -2911,6 +2911,14 @@ msgstr "Un tableau donne aux trucks leur largeur d’essieu et leurs planches pa
 msgid "Add a chart"
 msgstr "Ajouter un tableau"
 
+#: src/Admin/SpecTables/ChartTable.php:69
+msgid "Charts"
+msgstr "Tableaux"
+
+#: src/Admin/SpecTables/ChartTable.php:80
+msgid "Search by maker"
+msgstr "Rechercher par fabricant"
+
 #: src/Admin/SpecTables/ChartList.php:114
 msgid "No part names this chart."
 msgstr "Aucune pièce ne nomme ce tableau."
