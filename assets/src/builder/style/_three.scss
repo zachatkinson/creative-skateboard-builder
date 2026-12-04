@@ -112,7 +112,11 @@
    scheme, or a theme's own for the view alone (D-500). */
 :where(.cbuild-3d__frame) {
 	position: relative;
-	min-block-size: 16rem;
+
+	/* Its floor is a short screen's (F5, D-1855): on a desktop's stage 720 px high, with See it at real size under the
+	   canvas and the camera's rows under it, a 16rem floor ran the canvas over the rows under its own and took their
+	   presses. */
+	min-block-size: 10rem;
 	border-radius: calc(var(--cbuild-radius) / 2);
 	background: var(--cbuild-3d-ground, var(--cbuild-ground));
 }

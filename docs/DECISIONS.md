@@ -17005,4 +17005,6 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 
 **Also.** `tests/e2e/support/cart.ts` reads the cart at `/?rest_route=/wc/store/v1/cart`, which answers under plain permalinks too: F4's case failed on both phones when the file's plain-permalinks case had switched the site meanwhile ("Unexpected token '<', "<!DOCTYPE "... is not valid JSON").
 
+**Amended (the desktop).** The frame's floor goes from 16rem to 10rem, a short screen's. On a desktop's stage 720 px high the stage's rows left the frame's row 168 px, and the 16rem frame ran 88 px past it: over the scale note and the keys' line before this decision, and over See it at real size once it came first, which then lost its presses to the canvas (`ar.spec.ts`, nine cases on chromium-desktop). Red: `ar.spec.ts` "on a desktop 720 px high, the canvas runs over nothing under it, and the button takes its press", "the frame over .cbuild-3d__ar", "Expected: <= 186.9375, Received: 263.703125".
+
 **Status:** Accepted.

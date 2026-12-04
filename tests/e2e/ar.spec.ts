@@ -659,6 +659,34 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await expect( button( page ) ).toBeInViewport();
 	} );
 
+	// F5 (D-1855): with the button under the canvas, a desktop's stage 720 px high ran the canvas's 16rem frame over it,
+	// and the press went to the canvas; it had run over the scale note and the keys' line before. The frame takes no
+	// more than its row, so nothing under it is covered.
+	test( 'on a desktop 720 px high, the canvas runs over nothing under it, and the button takes its press', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			! info.project.name.endsWith( '-desktop' ),
+			'The desktop projects hold the stage beside the panel.'
+		);
+		await page.setViewportSize( { width: 1280, height: 720 } );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toBeVisible();
+		const frame = await page.locator( '.cbuild-3d__frame' ).boundingBox();
+		for ( const under of [
+			'.cbuild-3d__ar',
+			'.cbuild-3d__note',
+			'.cbuild-3d__keys',
+		] ) {
+			const box = await page.locator( under ).boundingBox();
+			expect(
+				frame!.y + frame!.height,
+				`the frame over ${ under }`
+			).toBeLessThanOrEqual( box!.y + 0.5 );
+		}
+		await button( page ).click( { trial: true, timeout: 5000 } );
+	} );
+
 	// The privacy risk's check (M16.md, Privacy): opening AR sends nothing anywhere a page without it doesn't, but its
 	// own script, and never the model; the USDZ is a blob: in the page's memory.
 	test( 'makes the same requests with Quick Look as without, but its own chunk', async ( {
