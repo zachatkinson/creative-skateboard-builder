@@ -77,4 +77,13 @@ final class ContractedTest extends TestCase {
 		self::assertFileDoesNotExist( dirname( __DIR__, 2 ) . '/src/Order/EmailHooks.php' );
 		self::assertFalse( method_exists( \CreativeBranding\SkateboardBuilder\Order\WorkshopWords::class, 'ticketSpecs' ) );
 	}
+
+	// D-1611: 1.7.0's callers set each variable these templates read, so the defaults kept for 1.6.0's callers go.
+	public function test_the_templates_read_what_1_7_0s_callers_set_with_no_default_for_1_6_0s(): void {
+		$root = dirname( __DIR__, 2 ) . '/templates/';
+		foreach ( array( 'builder/builder.php' => '$root ??', 'account/my-builds.php' => '$start ??', 'admin/order-build.php' => '$problems ??' ) as $template => $default ) {
+			self::assertStringNotContainsString( $default, (string) file_get_contents( $root . $template ), $template );
+		}
+		self::assertStringNotContainsString( 'count( $rows ) > 1', (string) file_get_contents( $root . 'account/my-builds.php' ), '1.7.0 counts the rows' );
+	}
 }

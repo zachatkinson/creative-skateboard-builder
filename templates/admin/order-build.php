@@ -17,16 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// 1.6.0's BuildBox sets no `$problems`, and a request that began on it can include this template once the files are
-// replaced: the order's, then each build's, as 1.6.0's template gathered them (D-1611).
-$cbuild_problems = $problems ?? \CreativeBranding\SkateboardBuilder\Order\BoxProblems::of( $view );
 ?>
 <div class="cbuild-order">
-	<?php if ( array() !== $cbuild_problems ) : ?>
+	<?php if ( array() !== $problems ) : ?>
 		<div class="notice notice-warning inline cbuild-order__mismatch">
 			<p><strong><?php esc_html_e( 'The order\'s lines no longer match the build. Check them before you print the assembly ticket.', 'creative-skateboard-builder' ); ?></strong></p>
 			<ul>
-				<?php foreach ( $cbuild_problems as $cbuild_problem ) : ?>
+				<?php foreach ( $problems as $cbuild_problem ) : ?>
 					<li><?php echo esc_html( $cbuild_problem ); ?></li>
 				<?php endforeach; ?>
 			</ul>

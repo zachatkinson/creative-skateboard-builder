@@ -14,8 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The order's problems, then each build's, in one list. `BuildBox` gives it to the box's template, and the template
- * asks it itself where the caller is 1.6.0's `BuildBox`, which gave none (D-1611).
+ * The order's problems, then each build's, in one list. `BuildBox` gives it to the box's template (D-1611).
  *
  * @since 1.7.0
  */
