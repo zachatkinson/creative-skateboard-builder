@@ -680,5 +680,21 @@ if gate 38; then
 	fi
 fi
 
+# 39. A typed class constant (PHP 8.3) in a file the main file or uninstall.php loads: those must parse on PHP 7.4, so a
+# host below the floor sees the notice, and deleting the plugin there works (D-023, D-043). PHPCompatibility has no
+# sniff for it, and a lane runs PHP 8.5 alone: 1.8.0's Support\PackMeta broke the zip's uninstall on PHP 7.4 (D-2002).
+if gate 39; then
+	loaded="$(grep -ohE "src/[A-Za-z/]+\.php" uninstall.php "$main" 2> /dev/null | sort -u || true)"
+	hits=''
+	for file in $loaded; do
+		if [ -f "$file" ]; then
+			hits+="$(grep -nHE '^\s*((public|protected|private|final)\s+)*const\s+[A-Za-z_\\?|]+\s+[A-Za-z_][A-Za-z0-9_]*\s*=' "$file" || true)"
+		fi
+	done
+	if [ -n "$hits" ]; then
+		echo "Gate 39: a typed constant in a file loaded below the floor, which PHP 7.4 cannot parse; leave it untyped:"; echo "$hits"; status=1
+	fi
+fi
+
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi
 exit "$status"

@@ -816,6 +816,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1860 · The truck, the bolts and the bearings take the scene's colours and finishes, and a pack's wheels each their own face · 2026-12-04](#d-1860--the-truck-the-bolts-and-the-bearings-take-the-scenes-colours-and-finishes-and-a-packs-wheels-each-their-own-face--2026-12-04)
 - [D-1861 · The 3D and AR glue stays in view.js: on demand it would save 1.4 kB and no measurable time, and cost the first press a request · 2026-12-04](#d-1861--the-3d-and-ar-glue-stays-in-viewjs-on-demand-it-would-save-14-kb-and-no-measurable-time-and-cost-the-first-press-a-request--2026-12-04)
 - [D-2000 · Landing wave 1: one port per job for the packs, and the packs' new members off the classes 1.7.0 shipped · 2026-12-04](#d-2000--landing-wave-1-one-port-per-job-for-the-packs-and-the-packs-new-members-off-the-classes-170-shipped--2026-12-04)
+- [D-2002 · Gate 39 refuses a typed constant in a file loaded below the floor · 2026-12-04](#d-2002--gate-39-refuses-a-typed-constant-in-a-file-loaded-below-the-floor--2026-12-04)
 - [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
 
 ### Releases and the repository
@@ -17353,3 +17354,9 @@ Zach left the call to best practice (4 Dec): "solve it to best practice". Expand
 **Tests.** Red: `ThreeCardTest::test_each_control_is_named_as_its_button_is_and_said_once`, "Error: Class \"CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard\" not found", ThreeCardTest.php:74. Red: `admin-form-describe.test.ts` "shows a field with more than one condition only while every one holds", "expected true to be false", against the first condition alone. `FormTest`'s two-condition cases. `BuildTabFormTest::test_the_3d_view_card_saves_each_control_and_opens_only_on_a_view_left_on`; `build-tab.spec.ts` "the 3D view card shows each trick with the Trick buttons, and where it opens lists only the views left on".
 
 **Status:** Accepted.
+
+### D-2002 · Gate 39 refuses a typed constant in a file loaded below the floor · 2026-12-04
+
+CI's zip lifecycle on #236 failed at step 5, the uninstall on PHP 7.4: `Parse error: syntax error, unexpected 'KEY' (T_STRING), expecting '='` in `src/Support/PackMeta.php` line 33. Lane 2 gave the new class typed constants (PHP 8.3), and `uninstall.php` loads it past the autoloader below the floors (D-023, D-043). A lane runs PHP 8.5 alone, and PHPCompatibility, at `testVersion 7.4-` too, has no sniff for a typed constant, so only CI saw it.
+
+Gate 39 reads every `src/` file the main file and `uninstall.php` name and refuses a typed constant in any of them, with a self-test snippet. `PackMeta`'s constants are untyped, as `Options`' are. Other syntax PHP 7.4 rejects stays with CI's 7.4 parse step: this is the one the lint misses that a lane is likely to write.

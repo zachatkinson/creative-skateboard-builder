@@ -30,14 +30,14 @@ final class PackMeta {
 	 *
 	 * @since 1.8.0
 	 */
-	public const string KEY = '_cbuild_pack';
+	public const KEY = '_cbuild_pack';
 
 	/**
 	 * The most wheels a pack lists: a set of four.
 	 *
 	 * @since 1.8.0
 	 */
-	public const int MOST = 4;
+	public const MOST = 4;
 
 	/**
 	 * A stored pack, in its shape: positive IDs in order, each once, four at most; ticked only by `true`.
