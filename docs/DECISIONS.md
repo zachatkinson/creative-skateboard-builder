@@ -771,6 +771,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1662 · Zach's three calls for 1.7.0: the required browser checks follow the sharded jobs, the demo's three settings, and "Builder kit"](#d-1662--zachs-three-calls-for-170-the-required-browser-checks-follow-the-sharded-jobs-the-demos-three-settings-and-builder-kit--2026-12-03)
 - [D-1663 · Whether a product ID is a kit is read through wc_get_product(), not the product factory's type lookup](#d-1663--whether-a-product-id-is-a-kit-is-read-through-wc_get_product-not-the-product-factorys-type-lookup--2026-12-04)
 - [D-1664 · Sign in links the My account page by its ID, so the state route's answer loads no page for it](#d-1664--sign-in-links-the-my-account-page-by-its-id-so-the-state-routes-answer-loads-no-page-for-it--2026-12-04)
+- [D-1665 · The pictures' query test fills WooCommerce's term counts before it measures · 2026-12-04](#d-1665--the-pictures-query-test-fills-woocommerces-term-counts-before-it-measures--2026-12-04)
 - [D-1675 · Five of RowsField's mutants are equivalent: it reads strings and lists that Rows already holds as strings and lists](#d-1675--five-of-rowsfields-mutants-are-equivalent-it-reads-strings-and-lists-that-rows-already-holds-as-strings-and-lists--2026-12-04)
 - [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
@@ -15880,6 +15881,14 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Risk.** The link a guest hovers shows `?page_id=N` rather than the page's address. A site that turns canonical redirects off would show the page at `?page_id=N`, which WordPress still serves.
 
 **Status:** Accepted.
+
+### D-1665 · The pictures' query test fills WooCommerce's term counts before it measures · 2026-12-04
+
+CI's HPOS-off leg on d6173d6c failed `RenditionsUpgradeTest::test_the_pictures_test_asks_no_more_of_the_database_however_many_drawn_parts_have_no_copies` with 71 queries against 67. The test passes alone. Repeated 12 times on lane 1 it failed 3 times, and the counts for 5 and for 50 parts each moved between 67, 69, 71 and 76.
+
+The measured queries, logged, differ only in WooCommerce's work, not the plugin's. `wc_change_term_counts()` (woocommerce/includes/wc-term-functions.php:640) runs on every `get_terms` result for product_cat, product_tag and product_brand, including `wp_get_object_terms()`'s. It fills the `wc_term_counts` transient with each term it hasn't counted, and saving a product empties it, so the test's new products leave it empty. `set_transient()` then writes the timeout again only when `time()` has moved on since the last write, so a measurement that crosses a second pays two more queries for each write.
+
+The test now reads every product term once before `wp_cache_flush()`, as a shop anyone has visited already has. The measurement then holds the plugin's reads alone, for 5 parts and for 50. The assertion is unchanged. With the change the test passes 20 of 20 on HPOS off and on.
 
 ### D-1675 · Five of RowsField's mutants are equivalent: it reads strings and lists that Rows already holds as strings and lists · 2026-12-04
 

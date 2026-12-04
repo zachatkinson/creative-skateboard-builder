@@ -65,6 +65,15 @@ final class RenditionsUpgradeTest extends CartTestCase {
 			}
 		};
 		$asked    = function () use ( $wpdb ): array {
+			// WooCommerce keeps the product terms' counts in a transient it fills as terms are read, and saving a product
+			// empties it. Filled here, as on a shop anyone has visited, so the count is this plugin's reads alone and not
+			// WooCommerce's write, whose timeout is written again only when the clock has passed a second (D-1665).
+			get_terms(
+				array(
+					'taxonomy'   => array( 'product_cat', 'product_tag', 'product_brand' ),
+					'hide_empty' => false,
+				)
+			);
 			wp_cache_flush();
 			$before = $wpdb->num_queries;
 			$parts  = $this->service( PartRenditions::class )->unrenderedParts();
