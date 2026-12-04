@@ -12,8 +12,10 @@ namespace CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
+use CreativeBranding\SkateboardBuilder\Port\PartColours;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,8 +47,9 @@ final readonly class SceneTextures {
 	 * @param WheelFaces|null      $faces   The wheels' faces, or none, and the wheels have none.
 	 * @param array<int, LayerArt> $art     The drawn parts' layer images, by part ID.
 	 * @param int                  $kit     The kit product's ID.
+	 * @param PartColours|null     $colours The parts' colours from their photos, or none (from 1.8.0, D-1953).
 	 */
-	public function __construct( private ComposedLayers $layers, private ?WheelFaces $faces, private array $art, private int $kit ) {}
+	public function __construct( private ComposedLayers $layers, private ?WheelFaces $faces, private array $art, private int $kit, private ?PartColours $colours = null ) {}
 
 	/**
 	 * The scene with its textures, and the wheels' face and tread colour where their photo gives them.
@@ -68,6 +71,27 @@ final readonly class SceneTextures {
 		}
 		if ( null !== $scene['grip'] ) {
 			$scene['grip']['texture'] = $grip;
+		}
+		return $this->coloured( $scene );
+	}
+
+	/**
+	 * The scene with the hanger, the bolts' heads and the bearings in the colours their photos show, and the
+	 * baseplate raw metal (L3-3, L3-4, D-1953). A part whose photo gives none keeps none, and the view draws its usual
+	 * colour; `cbuild_scene`, after this, may give its own.
+	 *
+	 * @param array<string, mixed> $scene The scene, its textures on.
+	 * @return array<string, mixed>
+	 */
+	private function coloured( array $scene ): array {
+		foreach ( array( 'trucks', 'bolts', 'bearings' ) as $key ) {
+			$part = $scene[ $key ] ?? null;
+			if ( is_array( $part ) && is_int( $part['part'] ?? null ) ) {
+				$scene[ $key ] = array_merge( $part, $this->colours?->of( $part['part'] ) ?? array() );
+			}
+		}
+		if ( is_array( $scene['trucks'] ?? null ) && is_array( $scene['trucks']['baseplate'] ?? null ) ) {
+			$scene['trucks']['baseplate']['color'] = PartColour::RAW;
 		}
 		return $scene;
 	}

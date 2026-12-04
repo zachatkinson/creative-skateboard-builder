@@ -58,6 +58,7 @@ final class Bindings {
 			Port\Ranking::class          => Adapter\CreativeSearchRanking::class,
 			Port\ComposedLayers::class   => Adapter\WpComposedLayers::class,
 			Port\WheelFaces::class       => Adapter\WpWheelFaces::class,
+			Port\PartColours::class      => Adapter\WpPartColours::class,
 			Port\TextFolding::class      => Adapter\WpTextFolding::class,
 			Port\PartFacts::class        => Repository\PartFactsRepository::class,
 			Port\PartRows::class         => Repository\PartFactsRepository::class,

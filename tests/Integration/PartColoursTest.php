@@ -1,0 +1,101 @@
+<?php
+/**
+ * The parts' colours, read from their featured photos on real WordPress.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Adapter\WpLayerFile;
+use CreativeBranding\SkateboardBuilder\Adapter\WpPartColours;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
+use CreativeBranding\SkateboardBuilder\Port\PartColours;
+use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use WC_Product_Simple;
+
+/**
+ * L3-4 (D-1953): a truck's photo gives its hanger's finish, and a bearing's or a bolt's photo gives its colour, read as
+ * the wheels' faces are, from the featured photo's `medium` file. The photos are drawn here: a truck seen from the side
+ * on white, its hanger in its finish, with red bushings and a dark kingpin. The answer is kept for the photo.
+ */
+final class PartColoursTest extends IntegrationTestCase {
+
+	/**
+	 * A part whose featured photo is a truck drawn in this colour.
+	 *
+	 * @param array{int, int, int} $metal The hanger's colour.
+	 * @param string               $type  `jpeg` or `png`.
+	 * @param bool                 $whole A whole truck, or a speck of its colour alone.
+	 * @return int The product's ID.
+	 */
+	private static function part( array $metal, string $type = 'jpeg', bool $whole = true ): int {
+		$image = imagecreatetruecolor( 800, 800 );
+		self::assertNotFalse( $image );
+		imagefill( $image, 0, 0, (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		if ( $whole ) {
+			// The hanger's triangle and its axle, the baseplate under them, the bushings and the kingpin.
+			imagefilledpolygon( $image, array( 80, 300, 720, 300, 400, 520 ), (int) imagecolorallocate( $image, ...$metal ) );
+			imagefilledrectangle( $image, 40, 280, 760, 330, (int) imagecolorallocate( $image, ...$metal ) );
+			imagefilledrectangle( $image, 250, 540, 550, 600, (int) imagecolorallocate( $image, ...$metal ) );
+			imagefilledrectangle( $image, 360, 440, 440, 540, (int) imagecolorallocate( $image, 220, 40, 30 ) );
+			imagefilledrectangle( $image, 390, 400, 410, 600, (int) imagecolorallocate( $image, 30, 30, 30 ) );
+		} else {
+			imagefilledrectangle( $image, 380, 380, 420, 420, (int) imagecolorallocate( $image, ...$metal ) );
+		}
+		$path = sys_get_temp_dir() . '/cbuild-part-' . wp_generate_password( 8, false ) . '.' . $type;
+		'png' === $type ? imagepng( $image, $path ) : imagejpeg( $image, $path, 90 );
+		$photo = (int) self::factory()->attachment->create_upload_object( $path );
+		unlink( $path );
+		$product = new WC_Product_Simple();
+		$product->set_name( 'Part ' . wp_generate_password( 4, false ) );
+		$product->set_image_id( $photo );
+		return $product->save();
+	}
+
+	public function test_the_container_reads_the_colours_with_the_adapter(): void {
+		self::assertInstanceOf( WpPartColours::class, $this->service( PartColours::class ) );
+	}
+
+	public function test_a_raw_a_black_and_a_gold_truck_are_named_and_a_coloured_one_keeps_its_colour(): void {
+		$colours = new WpPartColours();
+		self::assertSame( array( 'finish' => 'raw', 'color' => PartColour::RAW ), $colours->of( self::part( array( 176, 180, 186 ) ) ) );
+		self::assertSame( array( 'finish' => 'black', 'color' => PartColour::BLACK ), $colours->of( self::part( array( 34, 34, 38 ), 'png' ) ) );
+		self::assertSame( array( 'finish' => 'gold', 'color' => PartColour::GOLD ), $colours->of( self::part( array( 201, 166, 75 ) ) ) );
+		$blue = $colours->of( self::part( array( 30, 80, 200 ), 'png' ) );
+		self::assertNotNull( $blue );
+		self::assertSame( 'colour', $blue['finish'] );
+		self::assertSame( '#1e50c8', $blue['color'], 'a PNG keeps its colour to the value' );
+	}
+
+	public function test_a_part_with_no_photo_a_photo_of_nothing_or_one_over_the_cap_gives_none(): void {
+		$bare = new WC_Product_Simple();
+		$bare->set_name( 'No photo' );
+		self::assertNull( ( new WpPartColours() )->of( $bare->save() ), 'no photo' );
+		self::assertNull( ( new WpPartColours() )->of( self::part( array( 176, 180, 186 ), 'png', false ) ), 'a speck, too little of a part' );
+		self::assertNull( ( new WpPartColours( WpLayerFile::LIBRARIES, 100 ) )->of( self::part( array( 176, 180, 186 ) ) ), 'over the cap, not decoded' );
+		self::assertNull( ( new WpPartColours( array() ) )->of( self::part( array( 176, 180, 186 ) ) ), 'no library to read it with' );
+	}
+
+	public function test_the_answer_is_kept_for_the_photo_and_a_file_written_over_is_read_again(): void {
+		$part    = self::part( array( 176, 180, 186 ) );
+		$colours = new WpPartColours();
+		self::assertSame( 'raw', $colours->of( $part )['finish'] ?? null );
+		self::assertSame( 'raw', ( new WpPartColours( array() ) )->of( $part )['finish'] ?? null, 'kept: no library is needed to answer again' );
+		$attachment = (int) get_post_thumbnail_id( $part );
+		$kept       = get_transient( 'cbuild_part_colour_' . $attachment );
+		self::assertIsArray( $kept );
+		self::assertIsString( $kept['file'] );
+		$black = imagecreatetruecolor( 300, 300 );
+		self::assertNotFalse( $black );
+		imagefill( $black, 0, 0, (int) imagecolorallocate( $black, 34, 34, 38 ) );
+		imagejpeg( $black, $kept['file'], 90 );
+		touch( $kept['file'], time() + 5 );
+		clearstatcache();
+		self::assertSame( 'black', $colours->of( $part )['finish'] ?? null, 'the file written over is read again at once' );
+		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $kept['file'], 'at' => filemtime( $kept['file'] ), 'colour' => 'not one' ) );
+		self::assertNull( $colours->of( $part ), 'what was kept that is no colour is none' );
+	}
+}

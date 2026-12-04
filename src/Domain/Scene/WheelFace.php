@@ -156,7 +156,7 @@ final class WheelFace {
 		$at     = array();
 		foreach ( $grid as $y => $row ) {
 			foreach ( $row as $x => $pixel ) {
-				$ground = self::ground( $pixel );
+				$ground = Ground::is( $pixel );
 				if ( self::edge( $x, $block, $side ) && self::edge( $y, $block, $side ) ) {
 					++$corner;
 					$plain += $ground ? 1 : 0;
@@ -212,16 +212,6 @@ final class WheelFace {
 	}
 
 	/**
-	 * Whether a sample is the ground: clear, or white.
-	 *
-	 * @param array{int, int, int, int} $pixel Red, green, blue and opacity.
-	 */
-	private static function ground( array $pixel ): bool {
-		[ $red, $green, $blue, $alpha ] = $pixel;
-		return $alpha < 26 || ( min( $red, $green, $blue ) >= 232 && max( $red, $green, $blue ) - min( $red, $green, $blue ) <= 12 );
-	}
-
-	/**
 	 * Whether the box holds one round wheel, and if so its tread's colour. Each sample is in a band: a hundredth of the
 	 * squared diameter, measured in half-samples from the box's centre, so the circle's edge is band 100. Outside it,
 	 * in the box's corners, a quarter of the samples are wheel at most, which a set or a box is not; and the wheel
@@ -239,7 +229,7 @@ final class WheelFace {
 		$tread   = array( 0, 0, 0, 0 );
 		foreach ( $box as $y => $row ) {
 			foreach ( $row as $x => $pixel ) {
-				$wheel = ! self::ground( $pixel );
+				$wheel = ! Ground::is( $pixel );
 				$band  = intdiv( 100 * ( ( 2 * $x + 1 - $size ) ** 2 + ( 2 * $y + 1 - $size ) ** 2 ), $size * $size );
 				if ( $band >= 100 ) {
 					++$outside;

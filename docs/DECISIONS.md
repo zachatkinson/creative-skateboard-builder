@@ -483,6 +483,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1384 · The 3D canvas's input gates are input.ts's; steps.ts is the camera's steps alone](#d-1384--the-3d-canvass-input-gates-are-inputtss-stepsts-is-the-cameras-steps-alone--2026-12-02)
 - [D-1385 · The 3D stage's pieces share one callback base, one progress and one window lookup](#d-1385--the-3d-stages-pieces-share-one-callback-base-one-progress-and-one-window-lookup--2026-12-02)
 - [D-1480 · My builds and the share card ask for a build's picture through wanted()](#d-1480--my-builds-and-the-share-card-ask-for-a-builds-picture-through-wanted--2026-12-03)
+- [D-1953 · The hanger, bearings and bolts take the colour their photos show, named raw, black, gold or a colour · 2026-12-04](#d-1953--the-hanger-bearings-and-bolts-take-the-colour-their-photos-show-named-raw-black-gold-or-a-colour--2026-12-04)
 
 ### Cart, checkout and orders
 
@@ -16989,5 +16990,22 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 - **In a class of its own,** `Domain\Spec\SheetSize`, not on `AttributeMap`: 1.7.0 loads `AttributeMap` before the update swaps the files (`loaded.json`), so a method new to it would break the update's request (D-1351, D-1352). `Adapter\AttributeSpecSource` takes its readings from it. No spec key, table or setting is added.
 
 **Tests.** Red: `SpecSourcesTest::test_a_grip_sheet_sized_in_one_attribute_gives_its_width_and_length`, a part's `Size` of "9 × 33 in" read as `Unread( 'grip_width', '9 × 33 in', …, 'measure_malformed' )`, SpecSourcesTest.php:295. `SheetSizeTest`: the forms, the order, units, the map's unit, a decimal comma, a square sheet, a single size, other specs, and two sizes that don't read.
+
+**Status:** Accepted.
+
+### D-1953 · The hanger, bearings and bolts take the colour their photos show, named raw, black, gold or a colour · 2026-12-04
+
+**Context.** M18's realism notes, items 2 and 3 (Zach, 2 Dec): the hanger's colour read from the truck's photo on the server, as D-572 reads a wheel's face; raw, black, gold or a colour; the baseplate silver; the bearings and the bolts' heads coloured from their parts. The browser decides nothing. Plan items L3-3 and L3-4.
+
+**Decision.**
+
+- **One colour reader in the domain,** `Domain\Scene\PartColour`, for every part: the part is what in the photo is neither clear nor white (`Domain\Scene\Ground`, now shared with `WheelFace`), and its colour is the middle sample of each channel, so the bushings, the kingpin's nut and the shading, each a small share, are outvoted by the body. A mean would be pulled toward them; the test with red over three samples in eight holds the median to the metal.
+- **The names.** Grey, the channels within 32: black under a lightness of 90, else raw. Gold: red brightest at 110 or more, green next, the hue 30 to 60 degrees and the spread at most 160, so brass and anodised gold are gold, and yellow paint (spread 215) and copper (hue 19) are colours. Raw, black and gold are drawn in their own colours (`RAW` `#b8bcc2`, `BLACK` `#26272b`, `GOLD` `#c9a54e`), so the view can draw them as metal; a colour is the photo's.
+- **Too little of a part:** under one sample in 40 the photo gives none, and the view keeps its usual colour. A white part is the ground, as a wheel on white is, so it gives none.
+- **The adapter** (`Adapter\WpPartColours`, behind `Port\PartColours`) reads the featured photo's `medium` file into 64 by 64 samples through `Adapter\PhotoGrid`, split from `WpWheelFaces` so the two decode alike and hold the same pixel cap. The answer is kept a day in `cbuild_part_colour_<attachment ID>` with the file and its time: one query on a state answer, a file written over read again at once, an edit in the Media Library (a new file name) within the day.
+- **The contract:** `trucks.color` and `trucks.finish` (the hanger), `trucks.baseplate.color` (always `RAW`), `bolts.color` and `bolts.finish`, and a new `bearings` with its part, colour and finish, null where none are picked. Each is null where the photo gives none; `cbuild_scene` may give its own after. `schema/state.json` is lane 1's file and its digest is in the API snapshot, which the landing writes: the keys' description (optional, so an answer of `cbuild_scene` made before 1.8.0 stays valid) is handed to the landing as a patch, and the scene's schema allows keys it does not list until then.
+- **Not in this:** the bushings' colour from a `bushing_colour` spec. Adding a case to `SpecKey`, which 1.7.0 loads before the update swaps the files, is a constant new on a previous release's class: PreviousMembersTest and PreviousReachesTest (D-1351, D-1612) refuse it whichever way it is reached, and the brief stops a lane short of changing those tests. Left to Zach, with the scene ready to carry it.
+
+**Tests.** Red: `PartColourTest`, "Class `PartColour` not found" (PartColourTest.php:102); `SceneViewTest::test_the_hanger_bearings_and_bolts_take_their_photos_colours_and_the_baseplate_is_raw`, "Call to undefined method SceneView::withColours()" (SceneViewTest.php:295). `PartColoursTest` draws the photos in wp-env: raw, black, gold and blue trucks, JPEG and PNG.
 
 **Status:** Accepted.

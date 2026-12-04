@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
@@ -21,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePartColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -278,6 +280,39 @@ final class SceneViewTest extends TestCase {
 		$same = $view->of( $state );
 		self::assertIsArray( $same );
 		self::assertSame( 'https://example.com/wheel.jpg', $same['wheels']['face']['url'] ?? null, 'the texture left as it was, the face kept' );
+	}
+
+	// L3-3 and L3-4 (D-1953): the hanger, the bearings and the bolts take the colour their photos show, as the domain
+	// names it; the baseplate is raw metal; a part whose photo gives none, or with no reader, has none, and the view
+	// draws its usual colour.
+	public function test_the_hanger_bearings_and_bolts_take_their_photos_colours_and_the_baseplate_is_raw(): void {
+		$colours          = new FakePartColours();
+		$colours->colours = array(
+			144 => array( 'finish' => 'gold', 'color' => PartColour::GOLD ),
+			501 => array( 'finish' => 'colour', 'color' => '#c81e28' ),
+			601 => array( 'finish' => 'black', 'color' => PartColour::BLACK ),
+		);
+		$view  = ( new SceneView( new LayerArtwork( $this->images, $this->renditions ), $this->layers ) )->withColours( $colours );
+		$scene = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ), self::PICKS + array( SlotKey::BEARINGS => 501 ) ) );
+		self::assertIsArray( $scene );
+		self::assertSame( array( 'gold', PartColour::GOLD ), array( $scene['trucks']['finish'], $scene['trucks']['color'] ), 'the hanger' );
+		self::assertSame( PartColour::RAW, $scene['trucks']['baseplate']['color'], 'the baseplate, raw' );
+		self::assertSame( array( 'part' => 501, 'color' => '#c81e28', 'finish' => 'colour' ), $scene['bearings'] );
+		self::assertSame( array( 'black', PartColour::BLACK ), array( $scene['bolts']['finish'], $scene['bolts']['color'] ), 'the bolts\' heads' );
+		self::assertSame( array( 144, 601, 501 ), $colours->asked, 'each coloured part asked once' );
+
+		$colours->colours = array();
+		$plain            = $view->of( $this->state( array( 'schema_version' => 1, 'view_3d' => true ) ) );
+		self::assertIsArray( $plain );
+		self::assertSame( array( null, null ), array( $plain['trucks']['finish'], $plain['trucks']['color'] ), 'a photo that gives none' );
+		self::assertSame( PartColour::RAW, $plain['trucks']['baseplate']['color'] );
+		self::assertNull( $plain['bearings'], 'no bearings picked' );
+		self::assertSame( array( null, null ), array( $plain['bolts']['finish'], $plain['bolts']['color'] ) );
+
+		$none = $this->scene( $this->state( array( 'schema_version' => 1, 'view_3d' => true ), self::PICKS + array( SlotKey::BEARINGS => 501 ) ) );
+		self::assertSame( array( null, null ), array( $none['trucks']['finish'], $none['trucks']['color'] ), 'no reader' );
+		self::assertSame( array( 'part' => 501, 'color' => null, 'finish' => null ), $none['bearings'] );
+		self::assertSame( PartColour::RAW, $none['trucks']['baseplate']['color'] );
 	}
 
 	public function test_a_scene_with_no_faces_given_has_none(): void {

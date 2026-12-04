@@ -89,8 +89,9 @@ final class SceneTest extends TestCase {
 			'trucks'  => $scene->trucks,
 			'wheels'  => $scene->wheels,
 			'risers'  => $scene->risers,
-			'bolts'   => $scene->bolts,
-			'grip'    => $scene->grip,
+			'bolts'    => $scene->bolts,
+			'grip'     => $scene->grip,
+			'bearings' => $scene->bearings,
 		);
 	}
 
@@ -488,10 +489,17 @@ final class SceneTest extends TestCase {
 		self::assertSame( array( 207963, 88775, -66000 ), $place );
 	}
 
+	// L3-3 (D-1953): the bearings are the part the build counts, for the edge to colour from its photo.
+	public function test_the_bearings_are_the_part_the_build_counts(): void {
+		self::assertNull( self::scene( self::whole() )['bearings'], 'no bearings picked' );
+		$bearings = self::scene( self::whole( array( SlotKey::BEARINGS => Parts::of( array( 'bearing_bore' => '8' ), 707 ) ) ) );
+		self::assertSame( 707, $bearings['bearings'] );
+	}
+
 	public function test_an_empty_slot_is_null(): void {
 		$scene = self::scene( Parts::picks( array( SlotKey::DECK => self::deck() ) ) );
 
-		self::assertSame( array( null, null, null, null, null ), array( $scene['trucks'], $scene['wheels'], $scene['risers'], $scene['bolts'], $scene['grip'] ) );
+		self::assertSame( array( null, null, null, null, null, null ), array( $scene['trucks'], $scene['wheels'], $scene['risers'], $scene['bolts'], $scene['grip'], $scene['bearings'] ) );
 		self::assertSame( array(), $scene['assumed'] );
 	}
 

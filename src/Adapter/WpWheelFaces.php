@@ -13,9 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use GdImage;
-use Imagick;
-use ImagickException;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -141,7 +138,7 @@ final class WpWheelFaces implements WheelFaces {
 	 * @return array{file: string, at: int, face: array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}}|null
 	 */
 	private function answer( int $attachment ): ?array {
-		$file = $attachment > 0 ? self::path( $attachment ) : null;
+		$file = $attachment > 0 ? PhotoGrid::path( $attachment ) : null;
 		$url  = $attachment > 0 ? wp_get_attachment_image_url( $attachment, 'medium_large' ) : false;
 		if ( null === $file || false === $url ) {
 			return null;
@@ -182,22 +179,14 @@ final class WpWheelFaces implements WheelFaces {
 	 * @return array{x: int, y: int, size: int, tread: string}|array{refused: string}
 	 */
 	private function read( int $attachment, string $file ): array {
-		$meta   = wp_get_attachment_metadata( $attachment );
-		$width  = is_array( $meta ) && isset( $meta['width'] ) && is_int( $meta['width'] ) ? $meta['width'] : 0;
-		$height = is_array( $meta ) && isset( $meta['height'] ) && is_int( $meta['height'] ) ? $meta['height'] : 0;
-		$size   = wp_getimagesize( $file );
-		// Where the file gives no size, the photo's listed size holds the cap: no size WordPress made of it is larger.
-		$pixels = is_array( $size ) ? (int) $size[0] * (int) $size[1] : $width * $height;
+		[ $width, $height, $pixels ] = PhotoGrid::size( $attachment, $file );
 		if ( 0 === $pixels ) {
 			return $this->refused( self::UNSIZED, $attachment, $pixels );
 		}
 		if ( $pixels > $this->most ) {
 			return $this->refused( self::TOO_LARGE, $attachment, $pixels );
 		}
-		$grid = null;
-		foreach ( $this->libraries as $library ) {
-			$grid ??= 'gd' === $library ? self::gd( $file ) : self::imagick( $file );
-		}
+		$grid = PhotoGrid::grid( $file, $this->libraries, self::SIDE, self::SIDE );
 		if ( null === $grid ) {
 			return $this->refused( self::UNREADABLE, $attachment, $pixels );
 		}
@@ -235,111 +224,5 @@ final class WpWheelFaces implements WheelFaces {
 			)
 		);
 		return array( 'refused' => $why );
-	}
-
-	/**
-	 * The file to read: the photo's `medium` size where WordPress made one, else the photo.
-	 *
-	 * @param int $attachment The attachment's ID.
-	 */
-	private static function path( int $attachment ): ?string {
-		$whole = get_attached_file( $attachment );
-		if ( ! is_string( $whole ) || '' === $whole ) {
-			return null;
-		}
-		$meta  = wp_get_attachment_metadata( $attachment );
-		$small = is_array( $meta ) && isset( $meta['sizes']['medium']['file'] ) && is_string( $meta['sizes']['medium']['file'] ) ? dirname( $whole ) . '/' . $meta['sizes']['medium']['file'] : null;
-		foreach ( array( $small, $whole ) as $path ) {
-			if ( null !== $path && is_readable( $path ) ) {
-				return $path;
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * The grid, by GD, or null where GD cannot read the file. Its type is the file's own, from its first bytes; JPEG is
-	 * read here, and PNG, WebP and AVIF as the layer images are (WpLayerFile). GD's alpha runs from 0, opaque, to 127,
-	 * clear; the grid's from 0, clear, to 255, opaque.
-	 *
-	 * @param string $file The file.
-	 * @return list<list<array{int, int, int, int}>>|null
-	 */
-	private static function gd( string $file ): ?array {
-		$type = wp_get_image_mime( $file );
-		if ( 'image/jpeg' === $type ) {
-			$image = null;
-			if ( function_exists( 'imagecreatefromjpeg' ) ) {
-				set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Held for one decode, and put back below.
-				try {
-					$image = imagecreatefromjpeg( $file );
-				} finally {
-					restore_error_handler();
-				}
-			}
-		} else {
-			$image = is_string( $type ) ? WpLayerFile::gd( $file, $type ) : null;
-		}
-		if ( ! $image instanceof GdImage ) {
-			return null;
-		}
-		$small = imagecreatetruecolor( self::SIDE, self::SIDE );
-		if ( ! $small instanceof GdImage ) {
-			return null;
-		}
-		imagealphablending( $small, false );
-		imagesavealpha( $small, true );
-		imagefill( $small, 0, 0, (int) imagecolorallocatealpha( $small, 0, 0, 0, 127 ) );
-		imagecopyresampled( $small, $image, 0, 0, 0, 0, self::SIDE, self::SIDE, imagesx( $image ), imagesy( $image ) );
-		$grid = array();
-		for ( $y = 0; $y < self::SIDE; $y++ ) {
-			$row = array();
-			for ( $x = 0; $x < self::SIDE; $x++ ) {
-				$colour = (int) imagecolorat( $small, $x, $y );
-				$row[]  = array( ( $colour >> 16 ) & 0xFF, ( $colour >> 8 ) & 0xFF, $colour & 0xFF, intdiv( ( 127 - ( ( $colour >> 24 ) & 0x7F ) ) * 255, 127 ) );
-			}
-			$grid[] = $row;
-		}
-		return $grid;
-	}
-
-	/**
-	 * The grid, by Imagick with the coder of the file's own type, or null where it cannot read it.
-	 *
-	 * @param string $file The file.
-	 * @return list<list<array{int, int, int, int}>>|null
-	 */
-	private static function imagick( string $file ): ?array {
-		$type = (string) wp_get_image_mime( $file );
-		try {
-			$image = 'image/jpeg' === $type ? self::jpeg( $file ) : WpLayerFile::imagick( $file, $type );
-			if ( null === $image ) {
-				return null;
-			}
-			$image->resizeImage( self::SIDE, self::SIDE, Imagick::FILTER_TRIANGLE, 1 );
-			$pixels = $image->exportImagePixels( 0, 0, self::SIDE, self::SIDE, 'RGBA', Imagick::PIXEL_CHAR );
-		} catch ( ImagickException ) {
-			return null;
-		}
-		$grid = array();
-		foreach ( array_chunk( array_map( 'intval', $pixels ), 4 * self::SIDE ) as $row ) {
-			$grid[] = array_map( static fn( array $pixel ): array => array( $pixel[0] ?? 0, $pixel[1] ?? 0, $pixel[2] ?? 0, $pixel[3] ?? 0 ), array_chunk( $row, 4 ) );
-		}
-		return $grid;
-	}
-
-	/**
-	 * A JPEG read with Imagick's own coder, or null where it has none. The other types are read as the layer images
-	 * are (WpLayerFile, S4-9).
-	 *
-	 * @param string $file The file.
-	 */
-	private static function jpeg( string $file ): ?Imagick {
-		if ( ! class_exists( Imagick::class ) || array() === Imagick::queryFormats( 'JPEG' ) ) {
-			return null;
-		}
-		$image = new Imagick();
-		$image->readImage( 'JPEG:' . $file );
-		return $image;
 	}
 }

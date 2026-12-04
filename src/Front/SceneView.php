@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneContract;
 use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneTextures;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
+use CreativeBranding\SkateboardBuilder\Port\PartColours;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -59,6 +60,26 @@ final class SceneView {
 	private ?WheelFaces $faces = null;
 
 	/**
+	 * The parts' colours, from their photos (L3-4). Without them the parts have none.
+	 *
+	 * @var PartColours|null
+	 */
+	private ?PartColours $colours = null;
+
+	/**
+	 * This view, with the hanger, the bearings and the bolts in the colours their photos show (L3-3, D-1953).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param PartColours $colours The parts' colours.
+	 */
+	public function withColours( PartColours $colours ): self {
+		$view          = clone $this;
+		$view->colours = $colours;
+		return $view;
+	}
+
+	/**
 	 * This view, with the wheels' faces read from their photos.
 	 *
 	 * @since 1.5.0
@@ -93,7 +114,7 @@ final class SceneView {
 			return null;
 		}
 		$art   = $this->artwork->of( Layout::of( $picks, $state->kit->picture ), $counted );
-		$scene = ( new SceneTextures( $this->layers, $this->faces, $art, $state->id ) )->onto( SceneContract::of( $shape ), $counted );
+		$scene = ( new SceneTextures( $this->layers, $this->faces, $art, $state->id, $this->colours ) )->onto( SceneContract::of( $shape ), $counted );
 		/**
 		 * Filters the 3D view's scene of a build: every part's size and place, in whole micrometres from the trucks'
 		 * midpoint on the deck's top face, and its textures. It answers after the domain, so a plugin may change a

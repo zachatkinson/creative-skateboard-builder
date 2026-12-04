@@ -153,7 +153,8 @@ final class Scene {
 				'thickness' => $riser,
 			),
 			$fixed,
-			$grip?->id
+			$grip?->id,
+			$picks->part( SlotKey::BEARINGS )?->id
 		);
 	}
 
