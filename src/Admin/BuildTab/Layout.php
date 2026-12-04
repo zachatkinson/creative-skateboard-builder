@@ -43,7 +43,8 @@ final class Layout {
 	public function __construct( private Fields $fields, private ?Page $page ) {}
 
 	/**
-	 * The Layout section's groups: how it is laid out, where shoppers find it, and what it shows.
+	 * The Layout section's groups: how it is laid out, where shoppers find it, what it shows, and from 1.8.0 the 3D
+	 * view's controls, which the admin kit shows in a card of their own (D-1904).
 	 *
 	 * @since 1.6.0
 	 *
@@ -91,6 +92,8 @@ final class Layout {
 			Cards::group( $id . '-fields', $fields ),
 			Cards::group( $id . '-found', $found, __( 'Where shoppers find it', 'creative-skateboard-builder' ) ),
 			Cards::group( $id . '-shown', ( new Switches( $this->fields ) )->groups( $settings ), __( 'Shown in the builder', 'creative-skateboard-builder' ) ),
+			// From 1.8.0 the 3D view's controls, the admin kit's 3D view card (D-1904).
+			( new ThreeCard( $this->fields ) )->group( $settings ),
 		);
 	}
 

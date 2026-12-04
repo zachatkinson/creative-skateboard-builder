@@ -302,7 +302,8 @@ final class Field {
 
 	/**
 	 * The field shown only while another field of the form holds one of some values (DataForm's `isVisible`, which
-	 * takes a function the server cannot send).
+	 * takes a function the server cannot send). From 1.8.0 a second call adds a condition, and the field shows while
+	 * every one holds, as a trick's switch does under the 3D view and the Trick buttons (D-1904).
 	 *
 	 * @since 1.5.0
 	 *
@@ -310,7 +311,10 @@ final class Field {
 	 * @param list<string> $values The values it shows for.
 	 */
 	public function visibleWhen( string $field, array $values ): self {
-		return $this->with( 'visibleWhen', array( $field => $values ) );
+		$when           = $this->extra['visibleWhen'] ?? null;
+		$when           = is_array( $when ) ? $when : array();
+		$when[ $field ] = $values;
+		return $this->with( 'visibleWhen', $when );
 	}
 
 	/**

@@ -127,6 +127,18 @@ final class FormTest extends TestCase {
 			static fn() => Form::of( 'f', array( Field::of( 'a', 'a', 'A', 'text' )->visibleWhen( 'z', array( '1' ) ) ), array() ),
 			'z',
 		);
+		yield 'a second condition on a field the form has not (D-1904)' => array(
+			static fn() => Form::of( 'f', array( Field::of( 'b', 'b', 'B', 'text' ), Field::of( 'a', 'a', 'A', 'text' )->visibleWhen( 'b', array( '1' ) )->visibleWhen( 'y', array( '1' ) ) ), array() ),
+			'y',
+		);
+	}
+
+	public function test_a_field_shown_with_two_others_keeps_both_conditions_in_order(): void {
+		$field = Field::of( 'trick', 'trick', 'Trick', 'boolean' )->visibleWhen( 'board_view', array( '3d', 'both' ) )->visibleWhen( 'tricks', array( 'true' ) );
+		self::assertSame( array( 'board_view' => array( '3d', 'both' ), 'tricks' => array( 'true' ) ), $field->toArray()['visibleWhen'] ?? null, 'each condition kept, the first first (D-1904)' );
+		self::assertSame( 'board_view', $field->condition() );
+		self::assertSame( array( 'tricks' => array( 'false' ) ), Field::of( 'a', 'a', 'A', 'text' )->visibleWhen( 'tricks', array( 'true' ) )->visibleWhen( 'tricks', array( 'false' ) )->toArray()['visibleWhen'] ?? null, 'a condition on the same field again replaces it' );
+		Form::of( 'f', array( Field::of( 'board_view', 'b', 'B', 'text' ), Field::of( 'tricks', 't', 'T', 'boolean' ), $field ), array() );
 	}
 
 	/**

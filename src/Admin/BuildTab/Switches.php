@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
 use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,15 +31,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Switches {
 
 	/**
-	 * The switches in the order they are shown, the board's view and where the 3D view opens among them: one list for
-	 * both forms (the cohesion review's C-94).
+	 * The switches in the order they are shown, the board's view among them: one list for both forms (the cohesion
+	 * review's C-94). From 1.8.0 the trick buttons, where the 3D view opens and See it at real size are the 3D view
+	 * card's (`ThreeCard`, D-1904).
 	 */
-	private const KEYS = array( 'guide', 'picks', 'ratings', 'board_view', 'tricks', 'view_3d_opens', 'ar', 'save_build', 'build_link' );
-
-	/**
-	 * The switches shown only while the board's view includes the 3D view (F53, #192, D-690).
-	 */
-	private const THREE_D = array( 'tricks', 'view_3d_opens', 'ar' );
+	private const KEYS = array( 'guide', 'picks', 'ratings', 'board_view', 'save_build', 'build_link' );
 
 	/**
 	 * Constructor.
@@ -52,8 +47,7 @@ final class Switches {
 	public function __construct( private Fields $fields ) {}
 
 	/**
-	 * The switches with no script: a box each, the board's view a list, and where the 3D view opens and See it at real
-	 * size after the trick buttons, hidden as they are until the 3D view is saved on, posting what the kit has.
+	 * The switches with no script: a box each, and the board's view a list. The 3D view's are `ThreeCard`'s from 1.8.0.
 	 *
 	 * @since 1.6.0
 	 *
@@ -62,23 +56,14 @@ final class Switches {
 	 */
 	public function groups( array $settings ): array {
 		$fields = array();
-		$hidden = ! self::board( $settings )->offers3d();
 		foreach ( self::KEYS as $key ) {
-			// Drawn always, so the admin kit shows the 3D view's switches the moment it is chosen (F53, #192, D-609);
-			// with no script they are hidden until the 3D view is saved on, and post what the kit has (D-474).
-			$waits    = $hidden && in_array( $key, self::THREE_D, true );
-			$fields[] = match ( $key ) {
-				'board_view'    => $this->boardBox( $settings ),
-				'view_3d_opens' => $this->opens( $settings, $waits ),
-				default         => $this->box( $key, self::label( $key ), self::note( $key ), $settings, $waits ),
-			};
+			$fields[] = 'board_view' === $key ? $this->boardBox( $settings ) : $this->box( $key, self::label( $key ), self::note( $key ), $settings );
 		}
 		return $fields;
 	}
 
 	/**
-	 * The switches in the admin kit's form, the trick buttons, where the 3D view opens and See it at real size shown
-	 * as the board's view includes 3D (F53, #192, D-690).
+	 * The switches in the admin kit's form. The 3D view's are `ThreeCard`'s from 1.8.0 (D-1904).
 	 *
 	 * @since 1.6.0
 	 *
@@ -97,16 +82,9 @@ final class Switches {
 					->help( self::boardHelp() )
 					->value( self::board( $settings )->value )
 					->at( Cards::IDS . '-settings-board_view' ),
-				// Where the 3D view opens (the options audit's T2, D-660).
-				'view_3d_opens' => Field::of( 'view_3d_opens', Cards::name( 'settings.view_3d_opens' ), self::label( 'view_3d_opens' ), 'text' )
-					->control( 'select' )
-					->choices( self::places() )
-					->help( self::help( 'view_3d_opens' ) )
-					->value( self::opening( $settings ) )
-					->at( Cards::IDS . '-settings-view_3d_opens' ),
 				default         => self::toggle( $key, $settings ),
 			};
-			$fields[] = in_array( $key, self::THREE_D, true ) ? $field->visibleWhen( 'board_view', Cards::SOLID ) : $field;
+			$fields[] = $field;
 		}
 		return $fields;
 	}
@@ -165,10 +143,9 @@ final class Switches {
 	 * @param string       $label    Its label.
 	 * @param string       $note     What it does.
 	 * @param array<mixed> $settings The settings document to show.
-	 * @param bool         $hidden   Whether it waits, hidden, for the 3D view.
 	 * @return array<string, mixed>
 	 */
-	private function box( string $key, string $label, string $note, array $settings, bool $hidden ): array {
+	private function box( string $key, string $label, string $note, array $settings ): array {
 		return $this->fields->field(
 			Cards::IDS . '-settings-' . $key,
 			Cards::FIELD . '[settings][' . $key . ']',
@@ -178,7 +155,6 @@ final class Switches {
 			array(
 				'note'     => $note,
 				'unticked' => '0',
-				'hidden'   => $hidden,
 			)
 		);
 	}
@@ -205,28 +181,6 @@ final class Switches {
 	}
 
 	/**
-	 * Where the 3D view opens, with no script (the options audit's T2, D-660), hidden as the trick buttons are.
-	 *
-	 * @param array<mixed> $settings The settings document to show.
-	 * @param bool         $hidden   Whether it waits, hidden, for the 3D view.
-	 * @return array<string, mixed>
-	 */
-	private function opens( array $settings, bool $hidden ): array {
-		return $this->fields->field(
-			Cards::IDS . '-settings-view_3d_opens',
-			Cards::FIELD . '[settings][view_3d_opens]',
-			self::label( 'view_3d_opens' ),
-			'select',
-			self::opening( $settings ),
-			array(
-				'options' => self::places(),
-				'note'    => self::help( 'view_3d_opens' ),
-				'hidden'  => $hidden,
-			)
-		);
-	}
-
-	/**
 	 * A switch in the admin kit's form.
 	 *
 	 * @param string       $key      The switch's key in the settings.
@@ -246,7 +200,6 @@ final class Switches {
 			'guide'      => __( 'At the builder\'s start, offers a few optional questions that lead to suggested builds. Off, the builder starts at its first step with no questions.', 'creative-skateboard-builder' ),
 			'picks'      => __( 'A card whose part a suggested build uses says which, such as "Picked for Street". Off, no card says it.', 'creative-skateboard-builder' ),
 			'ratings'    => __( 'A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce\'s star ratings are off.', 'creative-skateboard-builder' ),
-			'tricks'     => __( 'The 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. None plays until it is pressed.', 'creative-skateboard-builder' ),
 			default      => self::help( $key ),
 		};
 	}
@@ -261,35 +214,9 @@ final class Switches {
 			'guide'      => /* translators: A field's help, 140 characters at most. */ __( 'A few optional questions at the builder\'s start that lead to suggested builds.', 'creative-skateboard-builder' ),
 			'picks'      => /* translators: A field's help, 140 characters at most. */ __( 'A card whose part a suggested build uses says which, such as "Picked for Street".', 'creative-skateboard-builder' ),
 			'ratings'    => /* translators: A field's help, 140 characters at most. */ __( 'A card whose part has reviews shows its star and score, while WooCommerce\'s star ratings are on.', 'creative-skateboard-builder' ),
-			'tricks'     => /* translators: A field's help, 140 characters at most. */ __( 'In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed.', 'creative-skateboard-builder' ),
 			'save_build' => /* translators: A field's help, 140 characters at most. */ __( 'At the review, saves the build to the shopper\'s My builds, or offers a way to sign in. Off, builds saved before stay.', 'creative-skateboard-builder' ),
-			'build_link' => /* translators: A field's help, 140 characters at most. */ __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens.', 'creative-skateboard-builder' ),
-			'view_3d_opens' => /* translators: A field's help, 140 characters at most. */ __( 'Where the camera starts each time the 3D view opens. Shoppers can still turn it and use every view button.', 'creative-skateboard-builder' ),
-			default      => /* translators: A field's help, 140 characters at most. */ __( 'On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone.', 'creative-skateboard-builder' ),
+			default      => /* translators: A field's help, 140 characters at most. */ __( 'At the review, the build\'s link with Copy link, to share it. Off, a link shared before still opens, and the QR code opens the builder.', 'creative-skateboard-builder' ),
 		};
-	}
-
-	/**
-	 * The places the 3D view may open on, by the names its buttons have (the options audit's T2, D-660).
-	 *
-	 * @return array<string, string>
-	 */
-	private static function places(): array {
-		return array(
-			ViewOpens::Build->value   => __( 'The build, as Reset view shows it', 'creative-skateboard-builder' ),
-			ViewOpens::Graphic->value => __( 'The graphic, as Graphic close-up shows it', 'creative-skateboard-builder' ),
-			ViewOpens::Top->value     => __( 'The top, as Top shows it', 'creative-skateboard-builder' ),
-		);
-	}
-
-	/**
-	 * Where the kit's 3D view opens: the place it stores, or the build for one it does not know or has none.
-	 *
-	 * @param array<mixed> $settings The settings document to show.
-	 */
-	private static function opening( array $settings ): string {
-		$opens = $settings['view_3d_opens'] ?? null;
-		return ( is_string( $opens ) ? ViewOpens::tryFrom( $opens ) : null )->value ?? ViewOpens::Build->value;
 	}
 
 	/**

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fresh;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\HeldDocuments;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\KeptRefusal;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Layout;
@@ -389,6 +390,7 @@ final class BuildTab {
 			Assembly::form( $shown[ Codes::ASSEMBLY ] ?? array(), $settings ),
 			Picture::form( $shown[ Codes::PICTURE ] ?? array(), $shown[ Codes::SLOTS ] ?? array() ),
 			$this->layout( new Fields() )->form( $shown[ Codes::LAYOUT ] ?? array(), $settings, $kit ),
+			ThreeCard::form( $settings ),
 			WidthGuideCard::form( $settings ),
 			WheelGuideCard::form( $settings ),
 		);

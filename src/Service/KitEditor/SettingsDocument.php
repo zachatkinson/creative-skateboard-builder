@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
 
@@ -32,7 +33,7 @@ final class SettingsDocument {
 	/**
 	 * The boxes that send 0 unticked: smart swaps (#135, D-397), Help me choose, the cards' picks and ratings (1.3.0,
 	 * D-409), the 3D view and its tricks (1.4.0, D-474), See it at real size (1.6.0, D-909), and Save build and the
-	 * build's link (1.5.0, D-650).
+	 * build's link (1.5.0, D-650). From 1.8.0 each of the 3D view's controls, `ViewControls`' keys (D-1904).
 	 */
 	private const BOXES = array( 'swaps', 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link' );
 
@@ -65,7 +66,7 @@ final class SettingsDocument {
 		if ( is_array( $sent['wheel_guide'] ?? null ) ) {
 			$document['wheel_guide'] = WheelGuideSection::from( $sent['wheel_guide'], $separator );
 		}
-		foreach ( self::BOXES as $key ) {
+		foreach ( array( ...self::BOXES, ...array_values( ViewControls::TRICKS ), ViewControls::ZOOM, ViewControls::PAN, ...array_values( ViewControls::VIEWS ) ) as $key ) {
 			$document = self::field( $document, $sent, $stored, $key, static fn( string $box ): bool => '' !== $box && '0' !== $box );
 		}
 		$document = self::board( $document, $sent, $stored );
