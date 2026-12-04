@@ -1164,6 +1164,21 @@ final class BuilderViewTest extends TestCase {
 			)
 		);
 		self::assertSame( array( array( 'text' => '1 build fits and is in stock.' ) ), $any['reasons'] );
+
+		// Builds with a budget left out: said first, then the count.
+		$left = $this->guide(
+			BuildLink::read( array( '_guide' => array( 'budget' => 'ten', 'asked' => '1' ) ) ),
+			array(
+				'shoe'   => '',
+				'width'  => null,
+				'noDeck' => false,
+				'wheels' => null,
+				'budget' => null,
+				'over'   => false,
+				'builds' => array( self::recommendedBuild( Tier::Only, array( SlotKey::DECK => 101 ), '$140.00' ) ),
+			)
+		);
+		self::assertSame( array( array( 'text' => 'Your budget was left out: type an amount, such as 150.' ), array( 'text' => '1 build fits and is in stock.' ) ), $left['reasons'] );
 	}
 
 	// #137, D-392, D-409: a card names the ready builds that pick it, by the answer's names for their places, and its

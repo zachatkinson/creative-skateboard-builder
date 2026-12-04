@@ -213,10 +213,19 @@ final class GuideView {
 			/* translators: %s: an example amount, such as 150. */
 			$reasons[] = sprintf( __( 'Your budget was left out: type an amount, such as %s.', 'creative-skateboard-builder' ), number_format_i18n( 150 ) );
 		}
-		if ( array() === $builds ) {
-			return $reasons;
-		}
-		$over = Cast::bool( $recommended['over'] ?? null );
+		return array() === $builds ? $reasons : array( ...$reasons, ...self::fits( $recommended, $builds ) );
+	}
+
+	/**
+	 * Why, of builds there are: against the budget where one was given, and how many.
+	 *
+	 * @param array<string, mixed>  $recommended What `GuidedStart` recommends.
+	 * @param non-empty-list<mixed> $builds      The builds recommended.
+	 * @return non-empty-list<string>
+	 */
+	private static function fits( array $recommended, array $builds ): array {
+		$reasons = array();
+		$over    = Cast::bool( $recommended['over'] ?? null );
 		if ( is_int( $recommended['budget'] ?? null ) ) {
 			$reasons[] = $over
 				? sprintf( /* translators: %s: the cheapest build's total, such as $184.00. */ __( 'No build comes within your budget. The closest is %s.', 'creative-skateboard-builder' ), Cast::str( Cast::map( $builds[0] )['total'] ?? null ) )
