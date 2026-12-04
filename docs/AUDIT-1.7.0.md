@@ -2,7 +2,7 @@
 
 The whole codebase at the landed M17 stack, 3 December 2026. As D-1091 sets, the audit read the whole tree, not the milestone's diff. Fresh agents read it by area, with the code and the rules and no milestone review, and a second fresh agent was told to disprove each finding from the code at 9aaf2d6d. Where the two disagreed, the verifier's verdict and severity stand. 105 findings were verified: 0 blockers, 25 should-fix and 80 minor.
 
-Every should-fix and every minor was fixed in milestone 17, before the tag. Zach's standing rule is that minors are fixed too (D-1703). Four exceptions are stated where they fall and again under [Open after the tag](#open-after-the-tag): PERF-5's benchmark section waits on a quiet-machine run before the tag, SPEC-11 rides on that run and has no commit of its own, SPEC-12 was fixed in part, and SPEC-23's flakes were investigated but not fixed.
+Every should-fix and every minor was fixed in milestone 17, before the tag. Zach's standing rule is that minors are fixed too (D-1703). Two exceptions are stated where they fall and again under [Open after the tag](#open-after-the-tag): SPEC-12 was fixed in part, and SPEC-23's flakes were investigated but not fixed. PERF-5 and SPEC-11, BENCHMARK.md's v1.7.0 section, were measured on a quiet machine at the end and written before the tag.
 
 Each dimension's verdict is the code's as it stands on the landed stack, by AUDIT.md's rules: **Pass** where every finding in it is fixed, **Pass with notes** where only a minor is left in part, and **Fail** where a should-fix stands.
 
@@ -64,7 +64,7 @@ The measures, from `docs/reviews/M17.md`'s gates on f069cf34, lanes 1 and 2:
 | Integration | 1,076 tests, 16 skipped, on lane 1; the object-cache variant 1,025 OK on group C's stack |
 | Vitest and `npm run check` | Passed |
 | Budgets | The store 11,810 B of 15,360 B; styles 8,486 B of 10,240 B; 3D 147,857 B and 3D with AR 160,736 B gzipped of 204,800 B; QR 3,750 B; the heaviest admin page 135,316 B of 174,080 B |
-| Benchmarks | Query counts within budget on lane 2: the state route 44 cold and 20 warm, 45 for wheels with a photo; the cart's add 58. Timing waits on PERF-5's quiet run |
+| Benchmarks | 10 tests pass on a quiet lane 1 at 8a125f59: the state route at p95 61 to 72 ms cold, 44 queries, and 50 to 62 ms warm, 20 queries, against 80 ms; the cart's add 58 queries. With Redis the cold rows are over, as since 0.9.0 (BENCHMARK.md, v1.7.0) |
 | The update | 1.6.0 to 1.7.0 through the upload screen; the straddle proof draws 1.6.0's builder page on 1.7.0's files |
 | Not yet in | The full CI run, Infection, StrykerJS, the browser projects, Lighthouse and Plugin Check on the merge commit (CI gates the merge, D-1660) |
 
@@ -77,7 +77,7 @@ What holds: one home for each rule the audits found twice, among them the kit's 
 - **SPEC-6**, should-fix, `src/Domain/Picture/Composition.php:140`. `Composition` and `Renditions` each kept a private copy of half-up rounding and of the fit (S1-5). Fixed: cfdbdcf7 (D-1730).
 - **SPEC-12**, minor, `src/Front/Words/FindingWords.php:12`. The builder's words imported `Admin\Labels`, and no deptrac rule kept Front and Admin apart (S3-14). Fixed in part: c6974fb4 (D-1743). The builder's words no longer read the admin's, and deptrac and `OneOwnerTest` hold the direction. The words stay in `Front\Words`, and moving them to a shared namespace is milestone 18's.
 - **SPEC-18**, should-fix, `docs/DECISIONS.md:11804`. S6-1, the Spec tables list drawn from the admin kit's table, was left undone by a decision that was not Zach's deferral. Fixed: e0b2b6d6, with 593ea783 for the list's sort (D-1826).
-- **SPEC-19**, should-fix, `docs/reviews/M17.md:384`. About twenty findings the plan placed in M17 had no commit and no decision moving them. Fixed: each placed item was built or recorded. S4-10 by 8776ae5a, 5021401d and b1107107 (D-1820, D-1828); S2-13 by 9a1e97be (D-1821); S2-9, S12-3 and S12-10 by d215d9a5 (D-1822); S2-19 by bc2b35aa (D-1823); S3-13 left by decision in 9b5da867 (D-1824); S8-3 moved to milestone 18 (D-1700); the rest under SPEC-2, SPEC-4 to SPEC-10 and SPEC-12 to SPEC-17. S14-7's Redis run is part of PERF-5's pending run.
+- **SPEC-19**, should-fix, `docs/reviews/M17.md:384`. About twenty findings the plan placed in M17 had no commit and no decision moving them. Fixed: each placed item was built or recorded. S4-10 by 8776ae5a, 5021401d and b1107107 (D-1820, D-1828); S2-13 by 9a1e97be (D-1821); S2-9, S12-3 and S12-10 by d215d9a5 (D-1822); S2-19 by bc2b35aa (D-1823); S3-13 left by decision in 9b5da867 (D-1824); S8-3 moved to milestone 18 (D-1700); the rest under SPEC-2, SPEC-4 to SPEC-10 and SPEC-12 to SPEC-17. S14-7's Redis run is in BENCHMARK.md's v1.7.0 section (PERF-5).
 - **SPEC-22**, minor, `docs/reviews/M17.md:482`. The plan's owner calls were not recorded in DECISIONS.md. Fixed: 60db919e (D-1701, D-1702, D-1703).
 - **SPEC-24**, minor, `src/Front/SavedBuildHooks.php:1`. No decision settled whether the builder's and My builds' hidden GET fields must match (S3-16). Fixed: 76723a48, one helper, `FormFields::form()` (D-1707).
 - **DIFF-4**, should-fix, `src/Rest/BuildArguments.php:85`. Twelve calls in the plugin's own code, two in classes new in 1.7.0, still went through the `Front\Words` delegates. Fixed: 66d2f93a (D-1731).
@@ -179,12 +179,12 @@ What holds, on query counts: products are loaded once on the imports, the rendit
 
 - **SPEC-8**, minor, `src/Service/ComposedPictures.php:278`. `prune()` globbed and statted the pictures folder before every job (S12-11). Fixed: c5907489 (D-1777).
 - **SPEC-9**, minor, `src/Adapter/KeptPartFacts.php:91`. A brand or attribute term edit deleted every parts-table row, and no daily purge existed (S12-3, S12-10). Fixed: e3c7f985 (D-1773).
-- **SPEC-11**, minor, `docs/BENCHMARK.md:543`. BENCHMARK.md had no Redis run of the state route for 1.7.0 and no v1.7.0 section (S14-7, O21). No commit found. It is the same work as PERF-5 and waits on that run.
+- **SPEC-11**, minor, `docs/BENCHMARK.md:543`. BENCHMARK.md had no Redis run of the state route for 1.7.0 and no v1.7.0 section (S14-7, O21). Fixed with PERF-5: BENCHMARK.md's v1.7.0 section holds the Redis run of every row.
 - **PERF-1**, should-fix, `src/Adapter/WooKits.php:390`. Editing or deleting any brand or attribute term deleted every row of the parts table in every price context. Fixed: e3c7f985 (D-1773).
 - **PERF-2**, minor, `src/Hooks/CardHooks.php:196`. A term edit in any taxonomy marked the Catalogue check out of date and built the Kits graph. Fixed: 829d9ac4 (D-1772).
 - **PERF-3**, minor, `src/Adapter/KeptPartFacts.php:149`. The first request into a step after an idle spell re-read every candidate, and no benchmark measured it. Fixed: 4ece6bd1, the cost measured and stated (D-1778).
 - **PERF-4**, should-fix, `src/Health/SiteHealth.php:262`. The Site Health pictures test ran directly on every load and its queries grew with the catalogue. Fixed: f63515d5 (D-1774, D-1775), with 3254c3c8 for its route after the merge.
-- **PERF-5**, should-fix, `docs/BENCHMARK.md:28`. BENCHMARK.md has no v1.7.0 section, though M17 rewrote the state route's hot path, and the Redis run and S12-4's saving are unmeasured. Pending: a quiet-machine run of `composer test:benchmark:integration`, with the Redis run, written into a v1.7.0 section before the tag. No commit yet.
+- **PERF-5**, should-fix, `docs/BENCHMARK.md:28`. BENCHMARK.md has no v1.7.0 section, though M17 rewrote the state route's hot path, and the Redis run and S12-4's saving are unmeasured. Fixed: a quiet-machine run of `composer test:benchmark:integration` on lane 1, with the Redis run, written into BENCHMARK.md's v1.7.0 section. The state route's cold p95 is 71.4 ms against 1.6.0's 72.1 ms.
 - **PERF-6**, minor, `src/Adapter/WpWheelFaces.php:87`. With the 3D view on and wheels picked, every answer read the wheel photo's post, meta and file, and no benchmark gave wheels a photo. Fixed: 4ece6bd1, with a4afc11e for the object-cache variant (D-1778). The face is kept for the hour by photo, and the benchmark has the step. Keeping the face in the parts table's look was considered and not chosen (D-1778).
 - **PERF-7**, minor, `src/Service/RenditionBatch.php:52`. Each renditions run read every drawn part to choose 200, so its work grew with the square of the catalogue. Fixed: f63515d5, the drawn parts listed by ID (D-1774).
 - **PERF-8**, minor, `src/Front/StartButton.php:229`. The Start button cost one product query per kit and checked every slot of every kit. Fixed: f63515d5 (D-1776).
@@ -193,7 +193,7 @@ What holds, on query counts: products are loaded once on the imports, the rendit
 - **PERF-11**, minor, `src/Repository/PartFactsRepository.php:158`. Parts-table rows were kept for every price context and never purged. Fixed: e3c7f985 (D-1773).
 - **PERF-12**, minor, `src/Service/LayerNeeds.php:59`. `LayerNeeds::of()` loaded each part on its own, one product query per row. Fixed: f63515d5 (D-1774).
 
-**Verdict: Fail until PERF-5's run is written, then Pass.** Every other finding is fixed, and the query counts are within budget. By AUDIT.md's rules a should-fix not yet fixed holds the dimension at Fail.
+**Verdict: Pass.** Every finding is fixed, the query counts and the timings are within budget, and the Redis cold rows stand over it as they have since 0.9.0 (O21).
 
 ## 9. Testing
 
@@ -265,10 +265,8 @@ What holds: every problem with a build ends with what to do (D-1793); "Builder k
 
 | Outcome | Should-fix | Minor | Total |
 | --- | --- | --- | --- |
-| Fixed | 24 | 77 | 101 |
+| Fixed | 25 | 78 | 103 |
 | Fixed in part (SPEC-12, SPEC-23) | 0 | 2 | 2 |
-| Pending (PERF-5) | 1 | 0 | 1 |
-| No commit found (SPEC-11) | 0 | 1 | 1 |
 | **Verified findings** | **25** | **80** | **105** |
 
 The walkthrough's three findings, WALK-1 to WALK-3, are fixed and are not in these counts.
@@ -277,7 +275,6 @@ The walkthrough's three findings, WALK-1 to WALK-3, are fixed and are not in the
 
 | Item | Status | Owner | When |
 | --- | --- | --- | --- |
-| PERF-5 and SPEC-11 | BENCHMARK.md's v1.7.0 section, with the Redis run of the state route (S14-7, O21): pending a quiet-machine run | Claude Code | Before the tag |
 | SPEC-12 | The builder's words read nothing of the admin's (D-1743); moving the words to a shared namespace is milestone 18's | Milestone 18 | 1.8.0 |
 | SPEC-23, #177 | Investigated without a cause (D-1829); the quarantine stays and the issue stays open | Claude Code | The next sighting |
 | #93 | Investigated without a cause; the diagnostic now says whether init ran (D-1830); the issue stays open | Claude Code | The next sighting |
@@ -289,10 +286,9 @@ The walkthrough's three findings, WALK-1 to WALK-3, are fixed and are not in the
 
 Each needs his decision or his time rather than code. The UX and copy calls below were decided, recorded and flagged under his standing approval.
 
-1. **PERF-5, the quiet run.** The v1.7.0 timings and the Redis run need a machine with no other lane busy. Until they are written, Performance stands at Fail by AUDIT.md's rules.
-2. **S8-3, the signed manifest.** Milestone 18, with the key made with Zach (D-1700). 1.7.0's updater must read the signed manifest when it comes.
-3. **O2 and O4.** The 1.7.0 screen-reader passes and the hallway test are owed; D-1099's waiver covers 1.1.0 to 1.6.0 only (D-1701).
-4. **Calls recorded for him to see:**
+1. **S8-3, the signed manifest.** Milestone 18, with the key made with Zach (D-1700). 1.7.0's updater must read the signed manifest when it comes.
+2. **O2 and O4.** The 1.7.0 screen-reader passes and the hallway test are owed; D-1099's waiver covers 1.1.0 to 1.6.0 only (D-1701).
+3. **Calls recorded for him to see:**
    - Sign in goes to My account with a return to the build (D-1702, D-1825).
    - The guided start's builds are "Suggested builds" and a preset stays a ready build (D-1792).
    - In French the shop is « la boutique » (D-1790); English writes the straight apostrophe and "Media Library" (D-1791).
