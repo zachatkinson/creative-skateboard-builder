@@ -79,6 +79,7 @@ interface Needs {
 	ready: ( missing: string[] ) => void;
 	failed: ( why?: unknown ) => void;
 	tapped: () => void;
+	stale?: () => void;
 }
 
 interface XrNeeds {
@@ -110,6 +111,7 @@ interface Defined {
 			ready: boolean;
 			plain: boolean;
 			failed: boolean;
+			busy: boolean;
 			desk: boolean;
 			denied: boolean;
 			copied: string;
@@ -201,6 +203,7 @@ beforeEach( () => {
 		ready: false,
 		plain: false,
 		failed: false,
+		busy: false,
 		desk: false,
 		denied: false,
 		copied: '',
@@ -400,6 +403,23 @@ describe( 'See it at real size', () => {
 		await settle();
 		actions.ar();
 		expect( quick.press ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// F2 (#212, D-1852): from a change after a model was made until the next, the button says it is busy and stays.
+	it( 'says the button is busy while Quick Look makes the board after a change, and frees it once made', async () => {
+		page();
+		await actions.three();
+		await settle();
+		needs().ready( [] );
+		expect( state.ar ).toMatchObject( { ready: true, busy: false } );
+		needs().stale!();
+		expect( state.ar ).toMatchObject( { ready: true, busy: true } );
+		expect( state.arShown ).toBe( true );
+		needs().ready( [] );
+		expect( state.ar.busy ).toBe( false );
+		needs().stale!();
+		await actions.three();
+		expect( state.ar.busy ).toBe( false );
 	} );
 
 	it( 'gives everything back and hides the button when the view closes', async () => {

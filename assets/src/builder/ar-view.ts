@@ -102,6 +102,7 @@ export function arAtRest(): State[ 'ar' ] {
 		ready: false,
 		plain: false,
 		failed: false,
+		busy: false,
 		desk: false,
 		denied: false,
 		copied: '',
@@ -221,6 +222,10 @@ export async function real(
 		ready: made,
 		failed: refused,
 		tapped,
+		// The view changed after the model was made: the button says it is busy until the board shown is made (F2).
+		stale: () => {
+			state.ar.busy = true;
+		},
 	} );
 }
 
@@ -253,6 +258,7 @@ function modelled(
 			state.ar.failed = false;
 		}
 		state.ar.ready = true;
+		state.ar.busy = false;
 		const graphic = scened( state.view )?.deck.texture.bottom;
 		state.ar.plain =
 			missing.includes( 'deck' ) &&

@@ -1160,6 +1160,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
 - [D-1850 · AR's QR code and Quick Look's page carry the build at the step shown until it is ready · 2026-12-04](#d-1850--ars-qr-code-and-quick-looks-page-carry-the-build-at-the-step-shown-until-it-is-ready--2026-12-04)
 - [D-1851 · Without the build's link, the QR dialog says the phone opens the builder · 2026-12-04](#d-1851--without-the-builds-link-the-qr-dialog-says-the-phone-opens-the-builder--2026-12-04)
+- [D-1852 · From a pick until its model is made, Quick Look's button is busy and opens nothing, and a pick costs one export · 2026-12-04](#d-1852--from-a-pick-until-its-model-is-made-quick-looks-button-is-busy-and-opens-nothing-and-a-pick-costs-one-export--2026-12-04)
 
 ## The decisions
 
@@ -16965,3 +16966,19 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Evidence.** Red: `ThreeViewTest::test_the_qr_dialog_says_the_phone_opens_the_builder_where_the_kit_offers_no_build_link`, "without the link: Shows a code to open the builder on your phone. Failed asserting that '<div class="cbuild-3d"…' contains…". `ar.spec.ts`'s plain-permalinks case reads the new field, dialog line and code name.
 
 **Status:** Accepted.
+
+### D-1852 · From a pick until its model is made, Quick Look's button is busy and opens nothing, and a pick costs one export · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F2 (#212), reopens D-1038. A pick made with the 3D view open wrote the new total and link into Quick Look's anchor at once, while the model stayed the one made before the pick until the view had been still for `QUIET` and the next export ended, and the button stayed shown. A press in that gap opened the old board under a banner whose Add to cart adds the new build. On the test shop the gap ran 2.3 to 2.5 s, not D-1038's "one change behind, for under a second": a pick that brings a picture made one export without it, thrown away, and a second with it.
+
+**Decision.** D-1038 is amended; its quiet wait and one export at a time stay.
+
+- **Only the board shown.** From a change after a model was made, the anchor holds no `href` and `press()` opens nothing, until the model of the board after the change is made. A model a change overtook while it was being made is never offered. A new offer (total, link, banner) is written only onto a model of the board shown.
+- **The button says so.** Quick Look tells the store (`stale`), which sets `state.ar.busy`; the button stays where it is with `aria-disabled="true"`, styled as a disabled trick button and GrayText in forced colours, and a press does nothing, as a trick button does while a trick plays. It doesn't hide, so nothing moves and the focus stays.
+- **One export a pick.** The export waits while a part's texture is asked for, isn't drawn and wasn't refused (`export.waiting()`). The image loader marks a failed image `refused` and tells the view of a change, as an arrival does, so the wait ends either way. A picture that does neither waits no longer than `PATIENCE` quiet waits (20, ten seconds), and the model is then made as it is.
+
+**Why.** A press must open what the page shows: Apple's banner adds the build the page holds, so a model from before a pick under it adds a board the shopper wasn't shown. Keeping the button and saying it is busy follows WAI-ARIA's `aria-disabled` for a control that is briefly unavailable but should stay perceivable and focusable (WAI-ARIA 1.2, aria-disabled; APG, "Focusability of disabled controls"), which the builder already does for its trick buttons (D-503). Hiding it, or opening the old model, are what the issue describes.
+
+**Evidence.** Red: `three-ar-quicklook.test.ts` "holds no model and opens nothing from a change until the board after it is made, and says so", "expected "vi.fn()" to be called once, but got 0 times". Red: `three-open.test.ts` "marks an image that fails as refused and tells the view of a change, and draws nothing", "expected undefined to be true". `ar.spec.ts` "opens nothing old from a pick until the board after it is made, in one export": a forced press in the gap clicks no anchor, the next opens a new `blob:`, and two models were made in all; 9 of 9 on chromium-desktop, firefox-desktop and webkit-phone.
+
+**Status:** Accepted. Amends D-1038.

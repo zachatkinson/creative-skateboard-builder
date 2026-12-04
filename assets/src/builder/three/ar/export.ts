@@ -124,6 +124,27 @@ export function missing( board: Object3D ): Slot[] {
 }
 
 /**
+ * Whether the board still waits on a picture: a part whose texture was asked for, isn't drawn yet, and wasn't refused
+ * (F2, D-1852). Its arrival or its refusal tells the view of a change, so Quick Look exports once, with it.
+ *
+ * @param board The 3D view's board group.
+ */
+export function waiting( board: Object3D ): boolean {
+	let found = false;
+	board.traverse( ( object ) => {
+		if ( ! ( object instanceof Mesh ) ) {
+			return;
+		}
+		const material = object.material as MeshStandardMaterial;
+		const texture = asked( material );
+		if ( texture && ! material.map && true !== texture.userData.refused ) {
+			found = true;
+		}
+	} );
+	return found;
+}
+
+/**
  * The export's root: the board at rest, in metres, y up, standing on its lowest point.
  *
  * @param board The 3D view's board group, in the scene's axes and millimetres, a group a slot.

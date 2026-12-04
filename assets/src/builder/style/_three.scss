@@ -307,8 +307,10 @@
 	}
 }
 
-/* While a trick plays the trick buttons say they are disabled, and still take focus, so it stays where it was. */
-.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"] {
+/* While a trick plays the trick buttons say they are disabled, and still take focus, so it stays where it was. See it
+   at real size says so too while the board after a pick is made for it (F2, D-1852). */
+.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"],
+.cbuild.cbuild .cbuild-3d__ar-button[aria-disabled="true"] {
 	color: var(--cbuild-muted);
 	cursor: not-allowed;
 }
@@ -321,7 +323,8 @@
 		border: 3px solid Highlight;
 	}
 
-	.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"] {
+	.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"],
+	.cbuild.cbuild .cbuild-3d__ar-button[aria-disabled="true"] {
 		border-color: GrayText;
 		color: GrayText;
 	}

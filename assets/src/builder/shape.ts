@@ -59,6 +59,11 @@ export interface State {
 		failed: boolean;
 		/** Whether the button offers the build's link as a QR code: a desktop's, where the device has no AR (D-1046). */
 		desk: boolean;
+		/**
+		 * Whether the button is busy: the view changed after Quick Look's model was made, so the press opens nothing until
+		 * the board shown is made (F2, D-1852).
+		 */
+		busy: boolean;
 		/** Whether the shopper declined the camera at the last press, so its line says to allow it (D-1072). */
 		denied: boolean;
 		/** What the QR dialog's own status says: that its link was copied, or nothing (the review's A4, D-1073). */

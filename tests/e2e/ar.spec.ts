@@ -226,6 +226,47 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await axe( page, 'See it at real size', '.cbuild-3d__ar' );
 	} );
 
+	// F2 (#212, D-1852): a pick with the view open made the old model the one a press opened, under the new build's
+	// banner. From the pick until the board shown is made, the button is busy and a press opens nothing; then one
+	// export, with the pick, is what it opens.
+	test( 'opens nothing old from a pick until the board after it is made, in one export', async ( {
+		page,
+	} ) => {
+		await quickLooks( page );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toBeVisible();
+		await expect( button( page ) ).toHaveAttribute(
+			'aria-disabled',
+			'false'
+		);
+		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
+		const first = await anchor.getAttribute( 'href' );
+		expect( first ).toMatch( /^blob:/ );
+		await page
+			.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
+			.check();
+		await expect( button( page ) ).toHaveAttribute(
+			'aria-disabled',
+			'true'
+		);
+		await expect( anchor ).not.toHaveAttribute( 'href', /.+/ );
+		// Playwright waits for a button that says it is disabled; a shopper's press doesn't.
+		await button( page ).click( { force: true } );
+		expect( ( await seen( page ) ).clicked ).toBe( 0 );
+		await expect( button( page ) ).toHaveAttribute(
+			'aria-disabled',
+			'false'
+		);
+		await button( page ).click();
+		const after = await seen( page );
+		expect( after.clicked ).toBe( 1 );
+		expect( after.href ).toMatch( /^blob:/ );
+		expect( after.href.split( '#' )[ 0 ] ).not.toBe(
+			first!.split( '#' )[ 0 ]
+		);
+		expect( after.made ).toBe( 2 );
+	} );
+
 	// Where the device says no: a phone keeps the button's place unseen; a desktop, where a mouse points, offers the
 	// build's link as a QR code (D-1046). Neither loads AR's code.
 	test( 'loads no AR code where the device says no, and on a desktop offers the link as a QR code', async ( {

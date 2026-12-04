@@ -45,7 +45,7 @@ export function images(
 ): Needs[ 'texture' ] {
 	const loader = new ImageLoader();
 	const page = view.location.href;
-	return ( url, arrived, under ) => {
+	return ( url, arrived, under, refused ) => {
 		const from = source( url, page );
 		if ( ! from ) {
 			return null;
@@ -58,20 +58,29 @@ export function images(
 		const texture = new Texture();
 		texture.colorSpace = SRGBColorSpace;
 		texture.anisotropy = 4;
-		loader.load( from.url, ( image ) => {
-			const drawn = sheet();
-			const pen = drawn?.getContext( '2d' ) ?? null;
-			if ( drawn && pen ) {
-				drawn.width = image.naturalWidth || image.width;
-				drawn.height = image.naturalHeight || image.height;
-				pen.fillStyle = under;
-				pen.fillRect( 0, 0, drawn.width, drawn.height );
-				pen.drawImage( image, 0, 0, drawn.width, drawn.height );
+		loader.load(
+			from.url,
+			( image ) => {
+				const drawn = sheet();
+				const pen = drawn?.getContext( '2d' ) ?? null;
+				if ( drawn && pen ) {
+					drawn.width = image.naturalWidth || image.width;
+					drawn.height = image.naturalHeight || image.height;
+					pen.fillStyle = under;
+					pen.fillRect( 0, 0, drawn.width, drawn.height );
+					pen.drawImage( image, 0, 0, drawn.width, drawn.height );
+				}
+				texture.image = drawn && pen ? drawn : image;
+				texture.needsUpdate = true;
+				arrived();
+			},
+			undefined,
+			() => {
+				// Never drawn: AR's export waits for it no longer, and is told so (F2, D-1852).
+				texture.userData.refused = true;
+				refused?.();
 			}
-			texture.image = drawn && pen ? drawn : image;
-			texture.needsUpdate = true;
-			arrived();
-		} );
+		);
 		return texture;
 	};
 }
