@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
  * @since 1.4.0 The 3D view and its trick buttons.
  * @since 1.5.0 Where the 3D view opens, Save build, the build's link, who decides assembly, each slot's question and
  *              the board's view.
+ * @since 1.8.0 Which of the 3D view's controls it offers.
  */
 final readonly class KitSettings {
 
@@ -83,8 +84,11 @@ final readonly class KitSettings {
 	 *                                           no builder.
 	 * @param bool                  $tricks      Whether the 3D view offers its trick buttons (1.4.0, `tricks`, D-474). On by
 	 *                                           default; it matters only with the 3D view on.
+	 * @param ViewControls          $controls    Which of the 3D view's controls it offers (1.8.0, D-1951): each trick under
+	 *                                           `tricks`, zoom, pan and each view button, every one on by default.
 	 * @param string                $view3dOpens Where the 3D view opens, one of `OPENS` (1.5.0, `view_3d_opens`, D-660). The
-	 *                                   build by default; it matters only with the 3D view on.
+	 *                                   build by default, and from 1.8.0 where that view's button is off; it matters
+	 *                                   only with the 3D view on.
 	 * @param bool                  $ar          Whether the 3D view offers See it at real size, the board in the room (1.6.0,
 	 *                                           `ar`, D-909). On by default, for a kit saved before 1.6.0 too; it matters only
 	 *                                           with the 3D view on, and the device's own test decides whether it shows.
@@ -97,7 +101,32 @@ final readonly class KitSettings {
 	 * @param array<string, string> $questions Each slot's question as its step's heading asks it, by the slot's key, for
 	 *                                   the slots the owner gave one (1.5.0, `slot_questions`, C1, D-652).
 	 */
-	private function __construct( public bool $startButton, public ?int $builderPage, public SizeGuide $guide, public ?LeadDays $leadDays, public WheelGuide $wheels, public bool $swaps, public bool $guided, public bool $cardPicks, public bool $cardRatings, public BoardView $board, public bool $tricks, public string $view3dOpens, public bool $ar, public bool $saves, public bool $shares, public AssemblyChoice $assembly, private array $questions ) {
+	private function __construct(
+		public bool $startButton,
+		public ?int $builderPage,
+		public SizeGuide $guide,
+		public ?LeadDays $leadDays,
+		public WheelGuide $wheels,
+		public bool $swaps,
+		public bool $guided,
+		public bool $cardPicks,
+		public bool $cardRatings,
+		public BoardView $board,
+		/**
+		 * The Trick buttons switch, the master of each trick's own (D-1951).
+		 *
+		 * @api 1.7.0's ThreeSwitches reads it (`src/Front/BuilderView/ThreeSwitches.php:56` at v1.7.0), and its code may
+		 *      run on this class in the request that replaces the files; this release reads `$controls->tricks()`.
+		 */
+		public bool $tricks,
+		public ViewControls $controls,
+		public string $view3dOpens,
+		public bool $ar,
+		public bool $saves,
+		public bool $shares,
+		public AssemblyChoice $assembly,
+		private array $questions
+	) {
 		$this->view3d = $board->offers3d();
 	}
 
@@ -149,6 +178,9 @@ final readonly class KitSettings {
 		// One with no slot_questions, as every kit saved before 1.5.0, asks each step in the builder's words (D-652).
 		$asked     = $root->objectOrEmpty( 'slot_questions' );
 		$questions = KeyedFields::of( $asked, static fn( string $slot ): string => $asked->text( $slot, self::MAX_QUESTION ) );
+		// One with no key for a 3D control, as every kit saved before 1.8.0, offers it; where the view it opens on has
+		// its button off, it opens on the build (D-1951).
+		$controls = ViewControls::fromFields( $root, $shows( 'tricks' ) );
 		// One with no builder_page has its builder on the kit's own page; one with no save_build or build_link, as every kit
 		// saved before 1.5.0, offers both (D-650); one with no ar, as every kit saved before 1.6.0, offers See it at real
 		// size with its 3D view (D-909).
@@ -164,7 +196,8 @@ final readonly class KitSettings {
 			cardRatings: $shows( 'ratings' ),
 			board: $board,
 			tricks: $shows( 'tricks' ),
-			view3dOpens: self::opens( $root ),
+			controls: $controls,
+			view3dOpens: $controls->opens( ViewOpens::from( self::opens( $root ) ) )->value,
 			ar: $shows( 'ar' ),
 			saves: $shows( 'save_build' ),
 			shares: $shows( 'build_link' ),

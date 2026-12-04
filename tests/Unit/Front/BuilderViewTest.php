@@ -1470,13 +1470,43 @@ final class BuilderViewTest extends TestCase {
 					'tricks' => $tricks,
 					'ar'     => $expected[5] ?? $shown,
 					'canvas' => 'cbuild-3d__canvas',
-					'opens'  => $expected[3] ?? 'reset',
-					'veiled' => false,
+					'opens'    => $expected[3] ?? 'reset',
+					'veiled'   => false,
+					'controls' => array(
+						'tricks' => false === ( $settings['tricks'] ?? true ) ? array() : array( 'ollie', 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' ),
+						'views'  => array( 'top', 'under', 'side', 'graphic' ),
+						'zoom'   => true,
+						'pan'    => true,
+					),
 				),
 				$three( $settings, $start ),
 				$case
 			);
 		}
+		// 1.8.0 (D-1951): the kit's controls, each its own switch; with every trick off the group is off too.
+		$none = $three( array( 'view_3d' => true ) + array_fill_keys( array( 'trick_ollie', 'trick_kickflip', 'trick_heelflip', 'trick_shove_it', 'trick_360_flip' ), false ), $start );
+		self::assertFalse( $none['tricks'], 'every trick off' );
+		self::assertSame( array(), $none['controls']['tricks'] );
+		$some = $three(
+			array(
+				'view_3d'      => true,
+				'trick_ollie'  => false,
+				'view_zoom'    => false,
+				'view_graphic' => false,
+			),
+			$start
+		);
+		self::assertTrue( $some['tricks'], 'some tricks on' );
+		self::assertSame(
+			array(
+				'tricks' => array( 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' ),
+				'views'  => array( 'top', 'under', 'side' ),
+				'zoom'   => false,
+				'pan'    => true,
+			),
+			$some['controls'],
+			'each switch off leaves its control out'
+		);
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part, string $slot ): array => 102 === $part && SlotKey::DECK === $slot ? array( 'is-flagged' ) : $classes;
 		self::assertSame( 'cbuild-3d__canvas is-flagged', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 102 ), null, SlotKey::TRUCKS ) )['canvas'] );
 		// The options audit's N2 (M16): a canvas a plugin veils is not shown sharp at real size, so the view says so.

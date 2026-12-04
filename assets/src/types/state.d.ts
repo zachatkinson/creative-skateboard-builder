@@ -903,7 +903,7 @@ export interface CbuildState {
 			 */
 			first: boolean;
 			/**
-			 * Whether the 3D view offers its trick buttons: only with the view.
+			 * Whether the 3D view offers its trick buttons: only with the view. From 1.8.0 false where the kit turns every trick off (D-1951).
 			 */
 			tricks: boolean;
 			/**
@@ -919,9 +919,30 @@ export interface CbuildState {
 			 */
 			veiled: boolean;
 			/**
-			 * From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know.
+			 * From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know, and from 1.8.0 for a view whose button the kit turns off (D-1951).
 			 */
 			opens: 'reset' | 'graphic' | 'top';
+			/**
+			 * From 1.8.0 (D-1951): the 3D view's controls the kit offers, each its own switch and on unless the kit turns it off. Turning and Reset view are always offered.
+			 */
+			controls: {
+				/**
+				 * The trick buttons offered, by value, in the order they show; none where the kit's Trick buttons are off.
+				 */
+				tricks: ('ollie' | 'kickflip' | 'heelflip' | 'pop-shove-it' | '360-flip')[];
+				/**
+				 * The view buttons offered but Reset view, by value, in the order they show.
+				 */
+				views: ('top' | 'under' | 'side' | 'graphic')[];
+				/**
+				 * Whether the view zooms: the wheel, a pinch and the zoom buttons.
+				 */
+				zoom: boolean;
+				/**
+				 * Whether the view pans: the board moved by dragging it.
+				 */
+				pan: boolean;
+			};
 		};
 		[k: string]: unknown;
 	};

@@ -222,6 +222,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1800 · A Build tab row's Remove is named by one pattern with the row's name](#d-1800--a-build-tab-rows-remove-is-named-by-one-pattern-with-the-rows-name--2026-12-03)
 - [D-1805 · A Build tab slot's name and count keep a real gap, the count wrapping under the name](#d-1805--a-build-tab-slots-name-and-count-keep-a-real-gap-the-count-wrapping-under-the-name--2026-12-03)
 - [D-1823 · What is kept of the kits' parts is a port of its own, `KitCache`](#d-1823--what-is-kept-of-the-kits-parts-is-a-port-of-its-own-kitcache--2026-12-03)
+- [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 
 ### The state route and the public API
 
@@ -16955,5 +16956,22 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 - **`templates/admin/check.php` loses its 1.6.0 fallback** (part of D-1611's removal, L3-8): 1.7.0's `CheckScreen` sets `$lists` (`src/Admin/CheckScreen.php:158` at v1.7.0), and `PreviousTemplateScopesTest` fails on the ten 1.6.0 variables the fallback read without a default once 1.7.0 is the caller.
 
 **Tests.** Red: `PreviousContainerTest::test_the_previous_releases_container_builds_each_of_its_services_from_these_classes`, with 1.7.0's container and 1.6.0's services, "Order\EmailHooks is not built: Service Closure is not instantiable and has no binding.", PreviousContainerTest.php:204; `PreviousTemplateScopesTest`, "templates/admin/check.php: $rows, included from src/Admin/CheckScreen.php:173", PreviousTemplateScopesTest.php:40. New: `PreviousContainerTest::test_the_previous_container_reads_the_previous_releases_wiring`. Break: `Wiring/Bindings.php.txt` taken out, and both container cases failed, `Class "…\PreviousWiring\Bindings" not found` and the fixture's file missing, PreviousContainerTest.php:174 and :217.
+
+**Status:** Accepted.
+
+### D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04
+
+**Context.** L3-1 of milestone 18, from Zach's note of 2 December (m18-notes, "3D view controls, each switchable per kit"): the owner turns each of the 3D view's buttons on and off, tricks, zoom and pan, and each view button, every one on by default, as every optional shopper feature is (memory: feature switches per kit). Lane 1's L1-7 (the markup) and lane 2's L2-5 (the Build tab's switches) build on it in wave 2.
+
+**Decision.**
+
+- **One value in the domain.** `Domain\Kit\ViewControls` holds the controls a kit offers, and `KitSettings::$controls` carries it. Its lists are the one place the controls are named: `TRICKS` (each trick's button value with its key: `trick_ollie`, `trick_kickflip`, `trick_heelflip`, `trick_shove_it`, `trick_360_flip`), `VIEWS` (`view_top`, `view_under`, `view_side`, `view_graphic`), `ZOOM` (`view_zoom`) and `PAN` (`view_pan`), the keys the plan names. Each key left out reads as on, so every kit saved before 1.8.0 shows what it showed; a key there and not a boolean is refused as every switch is.
+- **`tricks` stays the master.** With it off no trick shows, whatever a trick's own key says, and a trick's own key is then not read. With every trick off, the state answer's `view.three.tricks` is false too, so the markup draws no empty group. `KitSettings::$tricks` is kept, marked `@api`, since 1.7.0's ThreeSwitches reads it in the request that replaces the files.
+- **Turning and Reset view are no switches**, as the note says: without turning the view is a still picture, and Reset view is the way back.
+- **"Opens on" falls back to the build.** Where `view_3d_opens` names a view whose button is off, `KitSettings::$view3dOpens` is `build`, so the view never opens on a place the shopper cannot go back to by its button. The stored choice is kept, so turning the button on again restores it.
+- **The state answer carries them.** `view.three.controls` (`schema/state.json`): `tricks` and `views`, the values offered in the buttons' order, and `zoom` and `pan`. `Front\BuilderView\ThreeSwitches`, lane 1's file, gains the four lines that send them, since the dead-code check refuses a domain member no code reads and the state answer is where the plan sends them ("one list of controls in the domain, sent by the state answer and read by the template"). The template's changes stay lane 1's (L1-7), and the Build tab's lane 2's (L2-5).
+- **`schema/kit-settings.json`** names the eleven keys, and `docs/SETTINGS.md` and `docs/HOOKS.md` describe them.
+
+**Tests.** Red: `ViewControlsTest::test_a_kit_saved_before_1_8_0_offers_every_control`, "Error: Call to a member function tricks() on null", ViewControlsTest.php:46, before `KitSettings` carried the value. `ViewControlsTest`'s cases (each trick, zoom, pan and each view off alone; the master; "Opens on" with each view off; a key that is not a boolean refused) and `BuilderViewTest`'s `controls` in `view.three`.
 
 **Status:** Accepted.
