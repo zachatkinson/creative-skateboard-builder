@@ -817,6 +817,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1861 · The 3D and AR glue stays in view.js: on demand it would save 1.4 kB and no measurable time, and cost the first press a request · 2026-12-04](#d-1861--the-3d-and-ar-glue-stays-in-viewjs-on-demand-it-would-save-14-kb-and-no-measurable-time-and-cost-the-first-press-a-request--2026-12-04)
 - [D-2000 · Landing wave 1: one port per job for the packs, and the packs' new members off the classes 1.7.0 shipped · 2026-12-04](#d-2000--landing-wave-1-one-port-per-job-for-the-packs-and-the-packs-new-members-off-the-classes-170-shipped--2026-12-04)
 - [D-2002 · Gate 39 refuses a typed constant in a file loaded below the floor · 2026-12-04](#d-2002--gate-39-refuses-a-typed-constant-in-a-file-loaded-below-the-floor--2026-12-04)
+- [D-2003 · Three of 1.8.0's escaped mutants are equivalent, and the photo grid's clear fill goes · 2026-12-04](#d-2003--three-of-180s-escaped-mutants-are-equivalent-and-the-photo-grids-clear-fill-goes--2026-12-04)
 - [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
 
 ### Releases and the repository
@@ -17360,3 +17361,19 @@ Zach left the call to best practice (4 Dec): "solve it to best practice". Expand
 CI's zip lifecycle on #236 failed at step 5, the uninstall on PHP 7.4: `Parse error: syntax error, unexpected 'KEY' (T_STRING), expecting '='` in `src/Support/PackMeta.php` line 33. Lane 2 gave the new class typed constants (PHP 8.3), and `uninstall.php` loads it past the autoloader below the floors (D-023, D-043). A lane runs PHP 8.5 alone, and PHPCompatibility, at `testVersion 7.4-` too, has no sniff for a typed constant, so only CI saw it.
 
 Gate 39 reads every `src/` file the main file and `uninstall.php` name and refuses a typed constant in any of them, with a self-test snippet. `PackMeta`'s constants are untyped, as `Options`' are. Other syntax PHP 7.4 rejects stays with CI's 7.4 parse step: this is the one the lint misses that a lane is likely to write.
+
+### D-2003 · Three of 1.8.0's escaped mutants are equivalent, and the photo grid's clear fill goes · 2026-12-04
+
+**Context.** CI's mutation run on the changed lines of #236 scored 97 % outside the domain against the 98 % floor: 16 mutants escaped, in `Adapter\PhotoGrid`, `Admin\BuildTab\ThreeCard`, `Front\SceneView\SceneTextures` and `Service\KitEditor\SettingsDocument`. Zach's rule is that every killable mutant is killed (D-730). `PhotoGrid::grid()` had no test that read a photo, so killing its `Foreach_` mutant covered `gd()` for the first time, and Infection then mutated its lines too.
+
+**Decision.** Three are marked equivalent in `infection.json5`, as no test could tell them from the code:
+
+- `UnwrapArrayValues` of `ViewControls::TRICKS` and `ViewControls::VIEWS` in `SettingsDocument::from()`: the list is read for its values alone, and the two share no key, so spread with their keys they give the same values in the same order.
+- `UnwrapFinally` in `PhotoGrid::gd()`: the handler held for the JPEG decode answers every error itself, so nothing the decode raises is thrown, and the handler is put back after it either way.
+- `CastInt` of `imagecolorat()` in `PhotoGrid::gd()`: it gives false only for a pixel outside the image, and the loop reads only those inside it. The cast is for static analysis alone.
+
+`gd()` no longer fills its grid with clear black or keeps its alpha for saving before it resamples the photo. With blending off, `imagecopyresampled()` writes every pixel of the grid as it reads it, its opacity with it, so neither the fill nor `imagesavealpha()` changed a sample, and every mutant of them escaped. The rest are killed by tests: the size of a photo whose metadata lists no width, read with no warning; each sample's red, green, blue and opacity from a PNG; a damaged JPEG, which is no grid, says nothing and puts the handler back; Imagick never asked once GD has read the photo, through the unit suite's `wp_get_image_mime()`, which keeps each file asked about; the no-script fields' names in the 3D view card; each of `ViewControls`' keys saved and kept; and a part with no ID, or trucks with no baseplate, in `SceneTextures`.
+
+**Why.** An equivalent is listed with its reason rather than met by code bent around it. The fill was code that did nothing once blending was off, so it goes rather than being listed.
+
+**Status:** Accepted.

@@ -162,7 +162,10 @@
 			"ignore": [
 				// Equivalent (D-750): the cast is of a string of at most 20 digits, added to 0 or 1. PHP adds a string of
 				// digits as the number it is, and one past PHP_INT_MAX as a float, which is over MOST_BUDGET either way.
-				"CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers::amount"
+				"CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers::amount",
+				// Equivalent (D-2003): imagecolorat() gives false only for a pixel outside the image, and the loop reads
+				// only those inside it. The cast is for static analysis alone.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd"
 			]
 		},
 		"CastString": {
@@ -189,7 +192,17 @@
 			"ignore": [
 				// Equivalent (D-1675): everything RowsField reads in order, rows and columns, Rows, RowEdits and
 				// RowsTable already hold as lists.
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::items"
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::items",
+				// Equivalent (D-2003): the list is read for its values alone, and ViewControls' tricks and views share no
+				// key, so spread with their keys they give the same values in the same order.
+				"CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\SettingsDocument::from"
+			]
+		},
+		"UnwrapFinally": {
+			"ignore": [
+				// Equivalent (D-2003): the handler held for the decode answers every error itself, so nothing the decode
+				// raises is thrown, and the handler is put back after it with or without the finally.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd"
 			]
 		}
 	},
