@@ -248,6 +248,8 @@ hb_stub() { # <name> <what it logs and does>
 # "npm run <script>", "focused" or "verify". The named one fails.
 hb_stub composer 'echo "composer $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
 if [ "$1" = check ] && [ -n "${CBUILD_STUB_LEAVE:-}" ]; then mkdir -p tests/Support/left && echo x > tests/Support/left/inline.php; fi
+if [ "$1" = i18n:pot ]; then echo made >> languages/plugin.pot; fi
+if [ "$1" = i18n:compile ]; then echo made > languages/plugin.l10n.php; fi
 [ "composer $1" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails composer $1"; exit 1; }'
 hb_stub npm 'echo "npm $*" >> "$CBUILD_STUB_LOG"
 [ "npm $1 ${2:-}" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails npm $1 ${2:-}"; exit 1; }'
@@ -268,7 +270,8 @@ git init -q -b main "$hb"
 	git config user.email selftest@example.com
 	git config user.name selftest
 	git config commit.gpgsign false
-	mkdir -p tools src/Domain assets/src docs tests/Unit
+	mkdir -p tools src/Domain assets/src docs tests/Unit languages
+	printf 'msgid ""\n' > languages/plugin.pot
 	cp "$root/tools/handback.sh" "$root/tools/ports.sh" tools/
 	printf '/tmp/\n' > .gitignore
 	printf '<?php\n' > src/Domain/Fit.php
@@ -285,6 +288,10 @@ hb_base="$(git -C "$hb" rev-parse main)"
 handback main > "$work/hb-docs.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a lane whose every step passes hands back green" "[ '$hb_code' = 0 ] && [ \"\$(tail -n 1 '$work/hb-docs.out')\" = 'Handback: green.' ]"
 check "it runs composer check, npm run check, the types, the build, the i18n check and focused.sh against the base" "grep -qx 'composer check' '$hb_log' && grep -qx 'npm run check' '$hb_log' && grep -qx 'npm run types' '$hb_log' && grep -qx 'npm run build' '$hb_log' && grep -qx 'composer i18n:check' '$hb_log' && grep -qx 'focused $hb_base' '$hb_log'"
+# A lane commits only its .po; the landing makes the POT and the compiled files (D-922). So the i18n check reads them
+# made in the tree, as tools/land-i18n.sh makes them, and the tree is put back after (D-1837).
+check "the i18n check runs on the POT and compiled files made as the landing makes them, after i18n:pot, i18n:po and i18n:compile" "[ \"\$(grep -E '^composer i18n:' '$hb_log' | tr '\n' ' ')\" = 'composer i18n:pot composer i18n:po composer i18n:compile composer i18n:check ' ]"
+check "and leaves languages/ as the commit holds it" "[ -z \"\$(git -C '$hb' status --porcelain)\" ]"
 check "a docs change skips the domain's coverage, Infection, StrykerJS, the budget, the benchmarks and the audits, each with its reason" "! grep -qE 'test:coverage|infection|mutate:js|budget|test:benchmark|audit:deps' '$hb_log' && [ \"\$(grep -c '^  skipped ' '$work/hb-docs.out')\" = 6 ]"
 (
 	cd "$hb"

@@ -794,6 +794,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1834 · A red step doesn't stop the handback, so one run shows every red line · 2026-12-04](#d-1834--a-red-step-doesnt-stop-the-handback-so-one-run-shows-every-red-line--2026-12-04)
 - [D-1835 · The handback fails on an untracked file left under tests/ · 2026-12-04](#d-1835--the-handback-fails-on-an-untracked-file-left-under-tests--2026-12-04)
 - [D-1836 · The landing tree runs the handback against origin/main, through focused.sh --landing · 2026-12-04](#d-1836--the-landing-tree-runs-the-handback-against-originmain-through-focusedsh---landing--2026-12-04)
+- [D-1837 · The handback's i18n check reads the POT and compiled files made in the tree, as the landing makes them · 2026-12-04](#d-1837--the-handbacks-i18n-check-reads-the-pot-and-compiled-files-made-in-the-tree-as-the-landing-makes-them--2026-12-04)
 
 ### Releases and the repository
 
@@ -16948,6 +16949,12 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Evidence.** Red: `tools/landing-selftest.sh`, "FAILED: focused.sh --landing runs the handback against origin/main", and "FAILED: and against the base it is given", before the mode.
 
 **Status:** Accepted.
+
+### D-1837 · The handback's i18n check reads the POT and compiled files made in the tree, as the landing makes them · 2026-12-04
+
+Lane 2's first handback in milestone 18 was red at `composer i18n:check`, and so at focused.sh's fallback to /verify, which stops at the same step. Its new strings were in its `.po` but not in the POT or the compiled `.mo`, `.l10n.php` and JSON. Under D-922 a lane commits only the `.po`, and `tools/land-i18n.sh` makes the rest on the landing tree. So the handback, which checks a commit, could never be green for a lane that adds a string.
+
+The handback's i18n step now runs `composer i18n:pot`, `i18n:po` and `i18n:compile`, in the same order `land-i18n.sh` runs them, then `composer i18n:check`. It always puts `languages/` back as the commit holds it afterwards, whatever the check gave. The check still runs CI's own command, the translators gate included. Red: `tools/landing-selftest.sh`, "the i18n check runs on the POT and compiled files made as the landing makes them, after i18n:pot, i18n:po and i18n:compile". Green with the step.
 
 ### D-1950 · The previous release is 1.7.0, and its container's lists in src/Wiring/ are kept beside it · 2026-12-04
 
