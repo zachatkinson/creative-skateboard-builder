@@ -798,34 +798,39 @@ describe( 'count', () => {
 		expect( shown.at( -1 ) ).toBe( '$112.50' );
 	} );
 
+	// Each with the server's string the frames would write, so only the reason named stops the count.
 	it( 'changes at once where it is calm, where nothing changed, or where the browser has no frames', () => {
 		const shown: string[] = [];
 		count(
 			100,
 			200,
-			'calm',
+			'$2.00',
 			dollars,
 			( text ) => shown.push( text ),
 			true
 		);
+		expect( shown, 'calm' ).toEqual( [ '$2.00' ] );
+		expect( frames, 'calm' ).toEqual( [] );
 		count(
 			200,
 			200,
-			'same',
+			'$2.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
+		expect( shown, 'the same' ).toEqual( [ '$2.00', '$2.00' ] );
+		expect( frames, 'the same' ).toEqual( [] );
 		vi.stubGlobal( 'requestAnimationFrame', undefined );
 		count(
 			100,
-			200,
-			'none',
+			300,
+			'$3.00',
 			dollars,
 			( text ) => shown.push( text ),
 			false
 		);
-		expect( shown ).toEqual( [ 'calm', 'same', 'none' ] );
+		expect( shown, 'no frames' ).toEqual( [ '$2.00', '$2.00', '$3.00' ] );
 	} );
 
 	it( 'lands at once when cut short, or when a newer total starts counting', () => {
