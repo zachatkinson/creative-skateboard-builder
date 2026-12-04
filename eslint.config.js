@@ -52,6 +52,27 @@ module.exports = [
 		},
 	},
 	{
+		// The admin's screens draw DataViews and DataForm through the kit alone, from the server's description, so a
+		// list is described once and drawn as every other (the 1.6.0 audit's S6-1, D-1826). Allowed: the Spec tables'
+		// Add chart modal, which draws the kit's own description of the maker's name in DataForm (D-1021).
+		files: [ 'assets/src/admin/*.ts' ],
+		ignores: [ 'assets/src/admin/spec-tables-add.ts' ],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: '@wordpress/dataviews',
+							message:
+								'A screen draws DataViews through the admin kit (assets/src/admin/form/, D-1826).',
+						},
+					],
+				},
+			],
+		},
+	},
+	{
 		// three.js stays out of the builder's own script, the modules directly under assets/src/builder/: the 3D chunk
 		// under three/ loads it on the press, and AR's chunk from inside it (D-908, the milestone 16 review's S13). A
 		// type's import is erased from the build, so it is allowed.

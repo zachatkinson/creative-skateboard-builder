@@ -190,3 +190,36 @@ if ( ! function_exists( 'get_woocommerce_currency_symbol' ) ) {
 		return '$';
 	}
 }
+
+// WooCommerce's product query and the types and statuses it is asked for, for Adapter\ProductPages: each call's
+// arguments are kept, and a test sets the IDs it answers.
+if ( ! function_exists( 'wc_get_product_types' ) ) {
+	function wc_get_product_types(): array {
+		return array(
+			'simple'   => 'Simple product',
+			'grouped'  => 'Grouped product',
+			'external' => 'External/Affiliate product',
+			'variable' => 'Variable product',
+			'cbuild_kit' => 'Skateboard builder kit',
+		);
+	}
+}
+if ( ! function_exists( 'get_post_stati' ) ) {
+	function get_post_stati(): array {
+		return array( 'publish' => 'publish', 'draft' => 'draft', 'private' => 'private', 'trash' => 'trash' );
+	}
+}
+if ( ! function_exists( 'wc_get_products' ) ) {
+	function wc_get_products( array $args ) {
+		$GLOBALS['cbuild_test_product_queries'][] = $args;
+		return $GLOBALS['cbuild_test_product_ids'] ?? array();
+	}
+}
+
+// The shop's pages, for Front\SignInReturn: none unless a test names one, as WooCommerce answers -1 for a page it has
+// not been given.
+if ( ! function_exists( 'wc_get_page_id' ) ) {
+	function wc_get_page_id( string $page ): int {
+		return $GLOBALS['cbuild_test_page_ids'][ $page ] ?? -1;
+	}
+}

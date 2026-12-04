@@ -53,13 +53,12 @@ final class WooShopFacts {
 	public function of( int $now, int ...$ids ): array {
 		$products = $this->products->load( ...$ids );
 		$all      = $products + $this->products->load( ...self::children( $products ) );
-		$parents  = $this->products->parentsOf( $all ) + $all;
-		$owners   = array();
+		// "Not offered in the builder" is read from each part's meta and its product's: together, not one a part.
+		$owned  = OwnedParts::of( $this->products, $all, $this->meta );
+		$owners = array();
 		foreach ( $all as $id => $part ) {
 			$owners[ $id ] = $part->is_type( 'variation' ) ? $part->get_parent_id() : $id;
 		}
-		// "Not offered in the builder" is read from each part's meta and its product's: together, not one a part.
-		$this->meta?->prime( ...array_keys( $parents ) );
 		$brands = $this->brands( ...array_values( $owners ) );
 		$specs  = array() === $all ? array() : $this->index->specsOf( ...array_keys( $all ) );
 		$facts  = array();
@@ -67,8 +66,7 @@ final class WooShopFacts {
 			$facts[ $id ] = new PartFact( $id, 0, false, '', 0, false, null, array(), array(), $now );
 		}
 		foreach ( $all as $id => $part ) {
-			$parent       = $part->is_type( 'variation' ) ? ( $parents[ $part->get_parent_id() ] ?? null ) : null;
-			$facts[ $id ] = self::fact( $id, $part, $parent, $brands[ $owners[ $id ] ] ?? '', isset( $specs[ $id ] ) ? $specs[ $id ]->toIndex() : array(), $now );
+			$facts[ $id ] = self::fact( $id, $part, $owned[ $id ][1], $brands[ $owners[ $id ] ] ?? '', isset( $specs[ $id ] ) ? $specs[ $id ]->toIndex() : array(), $now );
 		}
 		return $facts;
 	}

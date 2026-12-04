@@ -50,12 +50,14 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 	 * @return array<int, array{own: int, variation: bool}>
 	 */
 	public function owned( int ...$parts ): array {
-		$owned = array();
+		// Read together, and the layer image by the one rule every reader keeps (the 1.6.0 audit's S4-10, D-1828).
+		$loaded = ( new Products() )->load( ...$parts );
+		$owned  = array();
 		foreach ( $parts as $part ) {
-			$product = wc_get_product( $part );
-			if ( $product instanceof WC_Product ) {
+			$product = $loaded[ $part ] ?? null;
+			if ( null !== $product ) {
 				$owned[ $part ] = array(
-					'own'       => max( 0, Cast::int( $product->get_meta( Options::META_LAYER, true ) ) ),
+					'own'       => PartMeta::layer( $product ),
 					'variation' => $product->is_type( 'variation' ),
 				);
 			}

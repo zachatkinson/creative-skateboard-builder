@@ -238,7 +238,7 @@ final class WpLayerRenditions implements LayerRenditions {
 	 * its full-size image until it is, and Site Health counts the parts with none.
 	 *
 	 * @param string $path  Where it was to go.
-	 * @param string $step  resize, save or type.
+	 * @param string $step  quality, resize, save or type.
 	 * @param string $error What the editor threw, if it threw.
 	 */
 	private function failed( string $path, string $step, string $error = '' ): void {

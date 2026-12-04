@@ -9017,11 +9017,31 @@ test.describe( 'Saved builds', () => {
 			name: 'Sign in to save this build',
 		} );
 		await expect( signIn ).toBeVisible();
+		// The shop's My account page, where WooCommerce signs its customers in (D-1702, D-1825).
 		const to = new URL( ( await signIn.getAttribute( 'href' ) ) || '' );
-		expect( to.pathname ).toContain( 'wp-login.php' );
+		expect( to.pathname ).toBe( '/my-account/' );
 		const back = to.searchParams.get( 'redirect_to' ) || '';
 		expect( back ).toContain( 'cbuild' );
 		expect( back ).toContain( String( id( 'builder-test-deck-8-0' ) ) );
+		// Signing in on WooCommerce's form comes back to the same build, with Save build offered. A customer of this
+		// test's own, so no other test's cart is theirs (#145).
+		const user = 'e2e-signin';
+		const pass = randomUUID();
+		runPhp(
+			`$u = get_user_by( 'login', '${ user }' ); if ( ! $u ) { wp_insert_user( array( 'user_login' => '${ user }', 'user_email' => 'shopper+41@example.com', 'user_pass' => '${ pass }', 'role' => 'customer' ) ); } else { wp_set_password( '${ pass }', $u->ID ); }`
+		);
+		await signIn.click();
+		await expect( page ).toHaveURL( /\/my-account\// );
+		await page.locator( '#username' ).fill( user );
+		await page.locator( '#password' ).fill( pass );
+		await page.getByRole( 'button', { name: 'Log in' } ).click();
+		await expect( heading( page ) ).toHaveText( /: Check your build$/ );
+		expect( new URL( page.url() ).searchParams.toString() ).toContain(
+			'cbuild'
+		);
+		await expect(
+			page.getByRole( 'button', { name: 'Save build' } )
+		).toBeVisible();
 	} );
 
 	// The real-theme runs (Zach, 26 November; D-466): in 1.3.0 the compare's lost rules (D-450) and F32 and F33 all

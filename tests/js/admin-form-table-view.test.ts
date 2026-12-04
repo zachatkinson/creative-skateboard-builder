@@ -14,9 +14,12 @@ import { headed, linksOf } from '../../assets/src/admin/form/cells';
 import { useNarrow } from '../../assets/src/admin/form/phone-view';
 import {
 	drawTable,
+	emptied,
 	mountTables,
+	pressFor,
 	titleLink,
 } from '../../assets/src/admin/form/table-view';
+import { post } from '../../assets/src/admin/form/table-actions';
 import { mount, roots, type Element } from './support/editor';
 
 const picked = {
@@ -497,6 +500,202 @@ describe( 'the action on the rows picked', () => {
 				( action ) => action.id
 			)
 		).toEqual( [ 'open' ] );
+	} );
+} );
+
+// The 1.6.0 audit's S6-1 (D-1826): a row's Delete, as the Spec tables list had it, asks first with the row's own
+// question and what it loses, then posts the row's id through the screen's own form.
+describe( 'the row action that asks first', () => {
+	const asks = {
+		form: 'cbuild-chart-delete',
+		field: 'cbuild_table',
+		question: 'question',
+		said: 'lose',
+		words: {
+			label: 'Delete',
+			gone: 'A deleted chart cannot be brought back.',
+			confirm: 'Delete the chart',
+			keep: 'Keep it',
+		},
+	};
+	const chart: Record_ = {
+		id: '7',
+		part: 'Independent',
+		link: '/7',
+		kind: 'out',
+		says: '',
+		question: 'Delete the chart Independent?',
+		lose: '2 parts name this chart and will lose its figures.',
+	};
+	const asking = { ...without( 'picked' ), asks };
+
+	it( "is last, one row at a time, with the row's question as its header", () => {
+		const action = drawn( asking ).props.actions.at( -1 )! as Action & {
+			modalHeader: ( items: Record_[] ) => string;
+		};
+		expect( action.id ).toBe( 'asks' );
+		expect( action.label ).toBe( 'Delete' );
+		expect( action.supportsBulk ).toBeUndefined();
+		expect( action.modalHeader( [ chart ] ) ).toBe(
+			'Delete the chart Independent?'
+		);
+	} );
+
+	it( "says what the row loses and that it cannot be undone, then posts its id through the screen's form, or keeps it", () => {
+		document.body.innerHTML = `<form id="cbuild-chart-delete" hidden><input type="hidden" name="cbuild_action" value="delete"><input type="hidden" name="cbuild_table" value=""></form>`;
+		const action = drawn( asking ).props.actions.at( -1 )!;
+		const closeModal = vi.fn();
+		const ask = action.RenderModal!( { items: [ chart ], closeModal } );
+		expect( ask.type ).toBe( 'div' );
+		expect( ask.props.className ).toBe( 'cbuild-table__ask' );
+		const [ lose, gone, buttons ] = ask.children as Element[];
+		expect( lose!.type ).toBe( 'p' );
+		expect( lose!.children ).toEqual( [
+			'2 parts name this chart and will lose its figures.',
+		] );
+		expect( gone!.type ).toBe( 'p' );
+		expect( gone!.children ).toEqual( [
+			'A deleted chart cannot be brought back.',
+		] );
+		const [ keep, confirm ] = buttons!.children as Element[];
+		expect( keep!.children ).toEqual( [ 'Keep it' ] );
+		expect( keep!.props.onClick ).toBe( closeModal );
+		expect( confirm!.children ).toEqual( [ 'Delete the chart' ] );
+		expect( confirm!.props.isDestructive ).toBe( true );
+		const form = document.querySelector( 'form' )!;
+		const sent = vi.spyOn( form, 'submit' ).mockImplementation( () => {} );
+		( confirm!.props.onClick as () => void )();
+		expect( sent ).toHaveBeenCalledOnce();
+		expect(
+			form.querySelector< HTMLInputElement >( '[name="cbuild_table"]' )!
+				.value
+		).toBe( '7' );
+	} );
+
+	it( 'says nothing of what the row loses where the server could not count it', () => {
+		const action = drawn( asking ).props.actions.at( -1 )!;
+		const ask = action.RenderModal!( {
+			items: [ { ...chart, lose: '' } ],
+			closeModal: vi.fn(),
+		} );
+		expect( ask.children[ 0 ] ).toBeNull();
+	} );
+
+	it( 'posts nothing where the page has no such form, or the form no such field', () => {
+		const submit = vi.fn();
+		post( asks, chart, submit );
+		document.body.innerHTML = `<div id="cbuild-chart-delete"><input name="cbuild_table"></div>`;
+		post( asks, chart, submit );
+		document.body.innerHTML = `<form id="cbuild-chart-delete"><input name="cbuild_other"></form>`;
+		post( asks, chart, submit );
+		expect( submit ).not.toHaveBeenCalled();
+		document.body.innerHTML = `<form id="cbuild-chart-delete"><input name="cbuild_table"></form>`;
+		post( asks, chart, submit );
+		expect( submit ).toHaveBeenCalledWith(
+			document.querySelector( 'form' )
+		);
+	} );
+
+	it( 'is not there where the table has none', () => {
+		expect(
+			drawn( without( 'picked' ) ).props.actions.map(
+				( action ) => action.id
+			)
+		).not.toContain( 'asks' );
+	} );
+} );
+
+// S6-1 (D-1826): "Parts using it" headed "Parts", as the Spec tables list was (D-1000).
+describe( "a column's short heading", () => {
+	it( 'is shown short, its whole name kept for a screen reader, and the other columns as they were', () => {
+		const short = {
+			...table,
+			columns: table.columns.map( ( column ) =>
+				'kind' === column.id ? { ...column, short: 'Why' } : column
+			),
+		};
+		const fields = drawn( short ).props.fields as Array< {
+			id: string;
+			header?: unknown;
+		} >;
+		expect( fields.map( ( field ) => field.id ) ).toEqual( [
+			'part',
+			'kind',
+			'says',
+		] );
+		expect( fields[ 1 ]!.header ).toEqual( headed( 'Why', 'Kind' ) );
+		expect( 'header' in fields[ 0 ]! ).toBe( false );
+		expect( 'header' in fields[ 2 ]! ).toBe( false );
+	} );
+} );
+
+// S6-1 (D-1826): an empty list says what it is for and offers the way to add its first row.
+/**
+ * What an empty table shows, as the editor's double draws it.
+ *
+ * @param description The table.
+ */
+function empty_( description: TableDescription ): Element | undefined {
+	return emptied( description ) as unknown as Element | undefined;
+}
+
+describe( "an empty table's offer", () => {
+	const offering = {
+		...table,
+		rows: [],
+		empty: 'A chart gives trucks their axle width.',
+		offer: { label: 'Add a chart', link: '#cbuild-add' },
+	};
+
+	it( 'is a button under the words, going where the offer goes', () => {
+		const empty = empty_( offering )!;
+		expect( empty.type ).toBe( 'div' );
+		expect( empty.props.className ).toBe( 'cbuild-table__empty' );
+		const [ words, offer ] = empty.children as Element[];
+		expect( words!.type ).toBe( 'p' );
+		expect( words!.children ).toEqual( [
+			'A chart gives trucks their axle width.',
+		] );
+		expect( offer!.type ).toBe( 'Button' );
+		expect( offer!.props.variant ).toBe( 'secondary' );
+		expect( offer!.props.href ).toBe( '#cbuild-add' );
+		expect( offer!.children ).toEqual( [ 'Add a chart' ] );
+		expect( table_( offering ).views().empty!.props.className ).toBe(
+			'cbuild-table__empty'
+		);
+	} );
+
+	it( "presses the header's action that goes to the same place, where the page has one", () => {
+		document.body.innerHTML = `<button data-cbuild-for="#cbuild-add">Add chart</button><button data-cbuild-for="#other">Other</button>`;
+		const [ add, other ] = Array.from(
+			document.querySelectorAll( 'button' )
+		);
+		const pressed = vi.fn();
+		add!.addEventListener( 'click', pressed );
+		other!.addEventListener( 'click', pressed );
+		const event = { preventDefault: vi.fn() };
+		const offer = empty_( offering )!.children[ 1 ] as Element;
+		( offer.props.onClick as ( e: typeof event ) => void )( event );
+		expect( event.preventDefault ).toHaveBeenCalledOnce();
+		expect( pressed ).toHaveBeenCalledOnce();
+		expect( pressed.mock.calls[ 0 ]![ 0 ].target ).toBe( add );
+	} );
+
+	it( 'follows its own link where the page has no such action', () => {
+		const event = { preventDefault: vi.fn() };
+		pressFor( '#cbuild-add', event );
+		expect( event.preventDefault ).not.toHaveBeenCalled();
+	} );
+
+	it( 'is only words where the table offers nothing, and nothing where it says nothing', () => {
+		const { offer: _offer, ...plain } = offering;
+		const words = empty_( plain )!;
+		expect( words.type ).toBe( 'p' );
+		expect( words.children ).toEqual( [
+			'A chart gives trucks their axle width.',
+		] );
+		const { empty: _empty, ...silent } = offering;
+		expect( empty_( silent ) ).toBeUndefined();
 	} );
 } );
 

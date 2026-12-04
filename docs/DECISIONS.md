@@ -81,6 +81,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1317 · The admin kit's loader is KitAssets, and Form\Assets passes 1.6.0's calls to it](#d-1317--the-admin-kits-loader-is-kitassets-and-formassets-passes-160s-calls-to-it--2026-12-03)
 - [D-1318 · A screen loaded later registers what it needs on a handle of its own](#d-1318--a-screen-loaded-later-registers-what-it-needs-on-a-handle-of-its-own--2026-12-03)
 - [D-1320 · Whether a sentence starts with its field's label is told one way](#d-1320--whether-a-sentence-starts-with-its-fields-label-is-told-one-way--2026-12-03)
+- [D-1824 · D-208's with-ers stay written out, one in each class](#d-1824--d-208s-with-ers-stay-written-out-one-in-each-class--2026-12-03)
 
 ### Fit rules and pricing in the domain
 
@@ -194,6 +195,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-620 · The admin kit draws a unit after a field, a read-only field with its source, and a kit once it is ready](#d-620--the-admin-kit-draws-a-unit-after-a-field-a-read-only-field-with-its-source-and-a-kit-once-it-is-ready--2026-11-29)
 - [D-1319 · The Catalogue check's lists are named once, by Findings](#d-1319--the-catalogue-checks-lists-are-named-once-by-findings--2026-12-03)
 - [D-1323 · The Catalogue check's offered sentence and the Build box's problems are made before their templates](#d-1323--the-catalogue-checks-offered-sentence-and-the-build-boxs-problems-are-made-before-their-templates--2026-12-03)
+- [D-1820 · The catalogue and the specs sheet page the shop with one query, which differs only on the variable type](#d-1820--the-catalogue-and-the-specs-sheet-page-the-shop-with-one-query-which-differs-only-on-the-variable-type--2026-12-03)
 
 ### Kits and their settings
 
@@ -216,6 +218,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-474 · The 3D view is off until a kit turns it on, and its trick buttons show only then](#d-474--the-3d-view-is-off-until-a-kit-turns-it-on-and-its-trick-buttons-show-only-then--2026-11-26)
 - [D-476 · The 3D view is on for a new kit, and off for a kit saved before 1.4.0](#d-476--the-3d-view-is-on-for-a-new-kit-and-off-for-a-kit-saved-before-140--2026-11-26)
 - [D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them](#d-1312--the-settings-tabs-terms-are-described-one-to-a-method-in-the-order-cards-holds-them--2026-12-03)
+- [D-1823 · What is kept of the kits' parts is a port of its own, `KitCache`](#d-1823--what-is-kept-of-the-kits-parts-is-a-port-of-its-own-kitcache--2026-12-03)
 
 ### The state route and the public API
 
@@ -547,6 +550,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1581 · The cart's services read the shop's decimals from its money, and `Kits::decimals()` stays for 1.6.0's callers](#d-1581--the-carts-services-read-the-shops-decimals-from-its-money-and-kitsdecimals-stays-for-160s-callers--2026-12-03)
 - [D-1582 · X-2's cohesion moves: each rule read from its one owner in the services, the route and the order](#d-1582--x-2s-cohesion-moves-each-rule-read-from-its-one-owner-in-the-services-the-route-and-the-order--2026-12-03)
 - [D-1583 · The second pass's findings in the cart's check and the customer's order hooks](#d-1583--the-second-passs-findings-in-the-carts-check-and-the-customers-order-hooks--2026-12-03)
+- [D-1821 · The saved builds' columns and a kept time are each written once, on classes of their own](#d-1821--the-saved-builds-columns-and-a-kept-time-are-each-written-once-on-classes-of-their-own--2026-12-03)
 
 ### Languages
 
@@ -589,6 +593,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-365 · The state route's Server-Timing names the shelf, the cards and the decks' boards](#d-365--the-state-routes-server-timing-names-the-shelf-the-cards-and-the-decks-boards--2026-11-24)
 - [D-405 · A width's press takes the lead and the guided start away, and the brand row keeps its line until it is laid out again](#d-405--a-widths-press-takes-the-lead-and-the-guided-start-away-and-the-brand-row-keeps-its-line-until-it-is-laid-out-again--2026-11-25)
 - [D-434 · A part's rank is kept beside its facts and carried by the part, so smart swaps load no product](#d-434--a-parts-rank-is-kept-beside-its-facts-and-carried-by-the-part-so-smart-swaps-load-no-product--2026-11-26)
+- [D-1822 · The parts table's keep rules are the domain's, and the repository only stores](#d-1822--the-parts-tables-keep-rules-are-the-domains-and-the-repository-only-stores--2026-12-03)
 
 ### Compatibility, upgrades and uninstall
 
@@ -1096,6 +1101,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1741 · The real log's entry is read back whole](#d-1741--the-real-logs-entry-is-read-back-whole--2026-12-03)
 - [D-1742 · The unit suite's text shims answer as WordPress does](#d-1742--the-unit-suites-text-shims-answer-as-wordpress-does--2026-12-03)
 - [D-1743 · The builder's words read nothing of the admin's, and deptrac holds it](#d-1743--the-builders-words-read-nothing-of-the-admins-and-deptrac-holds-it--2026-12-03)
+- [D-1825 · Sign in comes back to the build through a `redirect` field on WooCommerce's form, for a builder's address alone](#d-1825--sign-in-comes-back-to-the-build-through-a-redirect-field-on-woocommerces-form-for-a-builders-address-alone--2026-12-03)
+- [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
+- [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
+- [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
 
 ## The decisions
 
@@ -16054,3 +16063,125 @@ Once an outside shop runs the plugin, which the support floor in `tools/upgrade-
 **Tests.** Red: the guard listed `Front/FindingWords.php`. Deliberate break: `FindingWords` importing `Admin\Labels` again fails `composer arch` with "FindingWords must not depend on Admin\Labels".
 
 **Status:** Accepted.
+
+### D-1820 · The catalogue and the specs sheet page the shop with one query, which differs only on the variable type · 2026-12-03
+
+**Context.** The 1.6.0 audit's S4-10, left without a commit in milestone 17 (the 1.7.0 release audit). `WooPartCatalogue::page()` and `WooPartSpecs::page()` each wrote the same `wc_get_products()` query, and `Products::load()` a third copy of its type list, so a fix to one (the statuses asked for, say) would miss the others. The two pages differ on `variable`: the catalogue leaves the variable type out, the specs sheet keeps it.
+
+**Decision.** Both are right, for their own job, as D-076 decided: a variable product is not a part, so the catalogue, which the index and the Catalogue check page, leaves it out and pages its variations; the specs sheet gives it a row, since it names the chart its variations take their sizes from and holds the values they inherit, and an export without it could not be imported back unchanged. The query is now written once, in the new `Adapter\ProductPages::ids( $page, $size, $variable )`, with the type list in `ProductPages::types()`, which `Products::load()` asks as well. `ProductPages` is a class of its own, so no class 1.6.0 shipped gains a static method (D-1612), and both `page()` methods keep their signatures.
+
+**Evidence.** Red: `ProductPagesTest::test_the_query_is_written_once`, "WooPartCatalogue lists the product types itself". `test_the_catalogue_and_the_specs_sheet_ask_one_query_but_for_the_variable_type` holds both queries' arguments; deliberate break, the catalogue asking with the variable type: it failed on the type list.
+
+**Status:** Accepted.
+
+### D-1821 · The saved builds' columns and a kept time are each written once, on classes of their own · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-13, left without a commit in milestone 17 (the 1.7.0 release audit). Its first part, the placeholder lists, is `Repository\Marks` (D-1353). The rest: `SavedBuildRepository` wrote its column list three times, in `of()`, `find()` and the insert in `put()`, and `SpecIndexRepository::replace()` wrote a time to UTC with its own copy of what `KeptBuild` did for the saved builds.
+
+**Decision.**
+
+- **The columns** are `Repository\SavedBuildColumns::LIST`, a class of its own, since 1.6.0 shipped `SavedBuildRepository` and a constant new on it would fail a request begun on 1.6.0 (D-1351). Each statement joins it in, under a `phpcs:ignore` naming it as the one thing joined, as `SpecIndexRepository` does for its rows. A unit test reads the table's columns from `Install\Schema` and holds the list to them, so a column added to the table and not the list fails.
+- **A kept time** is `Domain\Time\Moment`: `write()` gives UTC to the second with no zone, as a `datetime` column holds it, and `read()` takes it back or gives null. `KeptBuild` and `SpecIndexRepository` both use it. `KeptBuild::MOMENT`, new in 1.7.0 and read nowhere else, is gone; nothing 1.6.0 reaches changes.
+
+**Evidence.** Red: `SavedBuildColumnsTest::test_the_list_is_the_tables_columns_but_its_id`, "Class … SavedBuildColumns not found"; `test_the_repository_writes_no_list_of_its_own`; `MomentTest::test_no_class_writes_a_time_its_own_way` on `Repository/SpecIndexRepository.php`. Deliberate break, the index's inline format put back: that case failed. `SavedBuildRepositoryTest` and `SpecIndexRepositoryTest` are the integration suite's, run in a lane.
+
+**Status:** Accepted.
+
+### D-1822 · The parts table's keep rules are the domain's, and the repository only stores · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-9, placed in M17's L3-25 and left without a commit (the 1.7.0 release audit). `PartFactsRepository` held D-289's rules beside its SQL: how long a kept look or card is believed (`KEPT_FOR`, an hour, and the `until <= now` check in `decoded()`), and when a card outlasts a rewrite of a part's facts (`same()`, its price and stock unchanged). A rule change meant reading SQL, and the rules had no test but the integration suite's `KeptLooksTest`.
+
+**Decision.** The rules are `Domain\Kit\KeepRules`: `until()` and `believed()` for the hour, and `cardKept()` for the card, given what the row held and what is written now as price, in stock and stock. The look's rule, that it outlasts any rewrite, is its class comment, since nothing has to be decided for it. The domain is the place rather than a service, because the repository has to ask while it writes and deptrac lets a repository reach the domain but no service. `PartFactsRepository` reads the row and asks; its private `KEPT_FOR` and `same()` are gone, which nothing outside the class reached. The purge of the parts table (S12-3, S12-10) is group C's and is not touched here. `KeptLooksTest` is unchanged.
+
+**Evidence.** Red: `KeepRulesTest::test_the_repository_only_stores`, "PartFactsRepository decides HOUR_IN_SECONDS", and the two rule cases, "Class …\Domain\Kit\KeepRules not found". Deliberate break, the card kept with the stock left out of the comparison: `test_a_card_outlasts_a_rewrite_only_while_its_price_and_stock_are_the_same` failed. `KeptLooksTest` runs in a lane.
+
+**Status:** Accepted.
+
+### D-1823 · What is kept of the kits' parts is a port of its own, `KitCache` · 2026-12-03
+
+**Context.** The 1.6.0 audit's S2-19: `Port\Kits` had 14 methods, and `decimals()` two sources. The decimals half is D-1581 (`ShopDecimals`, with `Kits::decimals()` kept `@api`). The split was placed in M17's L3-25 and left without a commit (the 1.7.0 release audit).
+
+**Decision.**
+
+- **`Port\KitCache`** holds the three methods that tell what is kept of the parts (D-116) that something moved, or fill it in: `forget()`, `warm()` and `termMoved()`. `WooKits` answers both ports, and the container gives one object under both: `KitCache` is a factory that asks for `Kits`.
+- **`Port\Kits` drops `termMoved()`**, which 1.6.0's code never called through the port (its `CardHooks` called it on a closure's untyped answer, which is still `WooKits`, which keeps the method). It keeps `forget()` and `warm()` as `@api`: 1.6.0's `IndexJobs` calls them through `Kits` (`reaches.json`), and they go once the previous release is 1.7.0, as `decimals()` does. Kits has 13 methods now and 10 then.
+- **`CardHooks` and `IndexJobs` are given `KitCache`.** `CardHooks`' constructor takes a closure, so 1.6.0's container, which passes one answering `Kits`, still builds it. `IndexJobs` keeps `Kits` in its constructor, since 1.6.0's container builds it by reflection and, asked for a `KitCache` it has no binding for, would stop the request that replaces the files (D-208). It is given the cache by `withCache()`, which only this release's container calls (`Wiring\Additions`); a copy 1.6.0 built tells `Kits`, which answers the same.
+- **The container hands an already-built service on as it is.** `build()` gave a factory's answer the additions of its class (D-208) even when the factory answered with a service already built, so `KitCache` got a second copy of `WooKits` through `withMeta()` and `withPrices()`, and `forget()` on it would not have emptied the parts `together()` holds on the first. A factory's answer that is already one of the built services now skips that step.
+
+**Evidence.** Red: `KitCacheTest`, "Class …\Port\KitCache not found" in three cases, and `test_kits_keeps_only_what_the_previous_release_calls_through_it` on `termMoved`. With the port in place, `test_the_kits_and_their_cache_are_one_object` failed, "Failed asserting that two variables reference the same object", until `build()` handed the built service on; that is the deliberate break too. `ContainerTest` counts 40 factories, and its additions case, `IndexJobs`' `cache`, was red first: "Property …\IndexJobs::$cache does not exist". `PreviousContainerTest`, `PreviousReachesTest` and `PreviousMembersTest` pass.
+
+**Status:** Accepted.
+
+### D-1824 · D-208's with-ers stay written out, one in each class · 2026-12-03
+
+**Context.** The 1.6.0 audit's S3-13, plausible: D-208's with-er boilerplate cloned in five classes, "check against D-208, then share". Placed in M17's L3-25 and left without a commit or a decision (the 1.7.0 release audit). There are 39 with-ers in `src/` now. Most are the same three statements: clone, set a property, return the copy (`IndexJobs::withRenditions()`, `CatalogueCheck::withLayers()`, `withLooks()` and `withKeptOut()`, `PartFactsRepository::withSchema()`, `WooKits::withMeta()` and `withPrices()`, and the rest). Some set two properties or build what they set (`ImportPlan::withLayers()`, `SpecImport::withLayers()`), and `BuildAbility::withLimit()` sets its own property and is written once, on the abstract class.
+
+**Decision.** Each copy stays, for these reasons:
+
+- **What is shared is the shape, not the code.** Each sets a different property, of a different port's type. A shared helper, a trait's `with( string $property, mixed $value ): static`, would set the property by its name. PHPStan, at level 9 on `src/`, then checks neither the name nor the value's type, where today it checks both on every with-er, and a renamed property would fail only when the with-er ran. The three lines are the cheapest way to keep that check.
+- **D-208 allows sharing but gives no reason to.** It asks only that what a release adds to a class an earlier release built comes through a copy, which only this release's container makes. A trait would meet that too, and it is not what failed before: each break D-208 records was a constructor or a missing binding.
+- **No tool counts them as clones.** The duplication gate (jscpd, 70 tokens, D-895) finds none, and `ContainerTest::test_each_with_this_release_adds_gives_a_copy_and_leaves_the_one_it_was_called_on_as_it_was` holds the copy rule for the with-ers it lists, and D-208 asks a test of each that a copy without its addition works: the rule a shared helper would have enforced is already tested.
+
+**Status:** Accepted. No code changes.
+
+### D-1825 · Sign in comes back to the build through a `redirect` field on WooCommerce's form, for a builder's address alone · 2026-12-03
+
+**Context.** D-1702 decided that the review's Sign in goes to My account with the build as `redirect_to`, and that the plugin gives WooCommerce's form the `redirect` field it reads. It was not built (the 1.7.0 release audit, SPEC-17).
+
+**Decision.**
+
+- **`Front\SignInReturn`**, a class of its own and new in 1.7.0, so no class 1.6.0 shipped changes. `address()` gives `wc_get_page_permalink( 'myaccount' )` with `redirect_to`, where `wc_get_page_id( 'myaccount' )` names a page, and `wp_login_url()` with the build otherwise. `ReviewView::keep()` asks it.
+- **The field.** It answers `woocommerce_login_form` (`templates/myaccount/form-login.php:47`) with `<input type="hidden" name="redirect">` holding the request's `redirect_to`, only when `wp_validate_redirect()` keeps the address on the site and its query carries `BuildLink::PARAM`. Any other `redirect_to` is left to the shop, so the plugin adds no open way back for another plugin's links, and a theme or plugin that prints its own field is not given a second one for them. WooCommerce checks the address again with `wp_validate_redirect()` before it sends the customer there (`class-wc-form-handler.php:1268`). A failed sign-in posts the form to the same address, so the field is there again.
+- **Registered by `SavedBuildHooks`,** whose Save build the sign-in is for, beside its own hooks: a Hookable of its own would add one more service built at every boot, past `ContainerTest`'s ceiling of 43.
+
+**Evidence.** Checked in WooCommerce 11.3.1 in wp-env: `WC_Form_Handler::process_login()` (`includes/class-wc-form-handler.php:1258-1268`) reads `$_POST['redirect']`, else the referer, which is My account's own address, else My account. `SignInReturnTest` (integration) holds the address with and without a My account page, the field for a build's address, and no field for no `redirect_to`, an address on the site that is no builder's, a builder's address off the site and one with no scheme. The builder's browser case follows Sign in, signs in on WooCommerce's form and lands on the same build with Save build offered.
+
+**Status:** Accepted.
+
+### D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart · 2026-12-03
+
+**Context.** The 1.6.0 audit's S6-1 (a should-fix): `assets/src/admin/spec-tables-list.ts` drew its own DataViews from a description of its own (D-641), so each of the kit's later changes, D-1000's title column among them, had to be made to it by hand, and its headings were written in the template and the screen too. The kit's table (`Table::of()`, `table-view.ts`) had no row action that asks first and posts the page's form, and its empty state was words alone, so the list could not move onto it without losing its Delete question and its Add a chart.
+
+**Decision.** The kit gains four steps, each returning a copy, on a new class, `TableExtras`, which wraps a `Table`. They are not on `Table` itself: a request that began on 1.6.0 can hold that class without them, and the gate refuses a new method on it (D-1351, D-1352):
+
+- `asks( form, field, rows, words )`: a row action, one row at a time, whose modal is headed by the row's own question and says the row's own sentence, each given by the row's id (what its parts lose; nothing where the server could not count, D-710), then the words said of every row, with Keep it and a destructive Confirm. Confirm writes the row's id into the field of the page's form and sends it, so the nonce, the check and the notice are the server's, as with no script. This is DataViews' own pattern for a destructive action (`RenderModal` with `modalHeader`, as `@wordpress/fields`' Move to trash and Delete permanently draw theirs), which the kit already used for `picked()`.
+- `offers( label, link )`: under an empty table's words, a secondary button to add its first row, the empty state core's DataViews screens draw. Where the header has an action drawn for the same link (`data-cbuild-for`), it presses that, so Add a chart opens the header's modal (D-1021); otherwise it follows the link.
+- `headed( column, short )`: a short heading with the whole name kept for a screen reader, as D-1000 gave the forms' lists, so "Parts using it" stays "Parts".
+- `sortedBy( column, values )`: a column that sorts by a value each row keeps beside the words it shows, by the row's id.
+
+`ChartTable::of()` describes the list from the rows the template is given; the template prints it through `TableExtras::open()`, the kit table's mount, the server's table inside as the page with no script, and the delete form below it by id. `spec-tables.ts` mounts it with `mountTables()`; `spec-tables-list.ts` and its own description (`ChartList::described()`, new in 1.7.0) are gone. The list now also has the kit's search by maker and a kept view, as every other kit table.
+
+An ESLint rule refuses `@wordpress/dataviews` in a screen's own module (`assets/src/admin/*.ts`), the audit's test. Its one allowance is `spec-tables-add.ts`, the Add chart modal, which draws the kit's own description of the maker's name in DataForm (D-1021).
+
+**Why.** One description and one drawing for every list, as D-830 sets out; the asking action and the offer are what the old list did, now in the kit where the next list gets them. The template reads `read` with `read_on` as its fallback, since 1.6.0's caller gives rows without the day the site writes (D-1611).
+
+**Read on.** The column shows the day as the site writes it (S6-24), and sorts by the day as kept, YYYY-MM-DD. Each row carries that value beside its words through `TableExtras::sortedBy()`, under `sort-read`; the field sorts on it and shows the words. Corrected the same day: the list's first move onto the kit sorted the column by its words, so a day in December came before one in November of the same year, which the old list never did.
+
+### D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch · 2026-12-03
+
+**Context.** L1-7 in M17's release audit: find the cause of #197 or record the evidence. The one sighting was on 8564cfb6, CI's Browser (webkit, tablet), at `builder.spec.ts:4124` on kadence: "Target page, context or browser has been closed" during `page.goto`, 27 s into a 60 s test. No assertion failed, the same test passed on storefront straight after, and the commit changed no builder code.
+
+**Evidence.** The logs of every failed job in the 26 failed `ci.yml` runs from 1 Dec 06:40 UTC to 3 Dec 23:30 UTC were searched for "has been closed", with no hit. That window held 97 runs: 38 passed, 27 failed and 32 were cancelled. Playwright retries nothing (`retries: 0`), so a recurrence would have failed its run. The evidence is on the issue.
+
+**Decision.** No code or test changes. A page the browser closes during navigation is WebKit's web process ending, which no code on the page can cause or prevent. The issue stays open as the watch: if it recurs, WebKit's crash log comes off the runner first.
+
+### D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds · 2026-12-03
+
+**Context.** The 1.6.0 audit's S4-10 found adapter steps written twice, where a fix to one copy would miss the other. D-1820 took the page query. The rest were:
+
+- the own-else-parent read with its priming, in the cards and the looks;
+- the same loop in the three spec sources;
+- WordPress's direct disk started in `DiskFiles` and `NetworkFile`, and inline in `RequestUploads` and the uninstaller;
+- the schemas decoded in `KitSchemas` and `OptionShopSettings`;
+- `WooPartLayers::owned()` reading `_cbuild_layer` itself, a product at a time, beside the rule `PartMeta` keeps.
+
+**Decision.**
+
+- `Adapter\OwnedParts::of()` gives each loaded part with its owner, a variation's variable product read once for them all, or null, and primes the parts' and the owners' meta together where it is handed the meta port. The three spec sources, the cards, the looks and the shop facts start from it.
+- `Support\LocalDisk::open()` loads `WP_Filesystem_Direct`'s classes and opens it, for the four places that read or write a file. `uninstall.php` loads it in its fallback list, beside the uninstaller.
+- `Support\SchemaFile::read()` decodes a schema from `schema/`, or gives null, for the kits' documents and the settings.
+- `WooPartLayers::owned()` loads its parts through `Products`, in one query, and reads each one's own image through `PartMeta::layer()`. It answers in the order asked, as before.
+
+All are new classes, so no 1.6.0 class gains a member (D-1351). PHPStan's disallowed calls keep each step in its one place: `Products::parentsOf()` outside `OwnedParts`, `new WP_Filesystem_Direct` outside `LocalDisk`, and `wp_json_file_decode()` outside `SchemaFile` are refused.
+
+**Why.** The audit asked for one helper per pair, with a check that holds it. jscpd no longer finds these copies at 70 tokens, so the disallowed-calls rules are the check: they name the one place in the message they fail with.

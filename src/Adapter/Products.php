@@ -47,7 +47,7 @@ final class Products {
 			$found = wc_get_products(
 				array(
 					'include' => $ids,
-					'type'    => array_merge( array_keys( wc_get_product_types() ), array( 'variation' ) ),
+					'type'    => ProductPages::types( true ),
 					'status'  => array_keys( get_post_stati() ),
 					'limit'   => count( $ids ),
 					'orderby' => 'none',

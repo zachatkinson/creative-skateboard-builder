@@ -7,12 +7,13 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotSources;
+use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 
 /**
  * Kits made from documents, each slot's parts given.
  */
-final class InMemoryKits implements Kits {
+final class InMemoryKits implements Kits, KitCache {
 
 	/**
 	 * The kits, by ID.

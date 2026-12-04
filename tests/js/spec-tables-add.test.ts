@@ -232,6 +232,8 @@ describe( "the header's button and the modal", () => {
 		expect( button.type ).toBe( 'Button' );
 		expect( button.props.variant ).toBe( 'primary' );
 		expect( button.props.className ).toBe( 'cbuild-header__action' );
+		// Named by where the link went, so an empty list's offer to add one presses it (D-1826).
+		expect( button.props[ 'data-cbuild-for' ] ).toBe( '#cbuild-add' );
 		expect( button.children ).toEqual( [ 'Add chart' ] );
 		expect( modal ).toBe( false );
 	} );

@@ -56,6 +56,8 @@ final class ContainerTest extends TestCase {
 			array(
 				array( \CreativeBranding\SkateboardBuilder\Service\IndexJobs::class, 'renditions', \CreativeBranding\SkateboardBuilder\Service\PartRenditions::class ),
 				array( \CreativeBranding\SkateboardBuilder\Port\Reindex::class, 'renditions', \CreativeBranding\SkateboardBuilder\Service\PartRenditions::class ),
+				// 1.7.0's: what is kept of the kits' parts, a port of its own (D-1823).
+				array( \CreativeBranding\SkateboardBuilder\Service\IndexJobs::class, 'cache', \CreativeBranding\SkateboardBuilder\Port\KitCache::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\LayerImages::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'looks', \CreativeBranding\SkateboardBuilder\Port\PartLooks::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\StateAnswer::class, 'artwork', \CreativeBranding\SkateboardBuilder\Service\LayerArtwork::class ),
@@ -156,7 +158,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 47, 39, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352) and the parts\' names (D-1736) aside' );
+		self::assertSame( array( 47, 40, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the parts\' names (D-1736) and the kits\' cache (D-1823) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the

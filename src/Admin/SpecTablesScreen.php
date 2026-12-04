@@ -180,7 +180,6 @@ final class SpecTablesScreen {
 		$back                = self::url();
 		$listed              = $this->listed( $tables );
 		$charts              = $listed->charts();
-		$list                = $listed->described();
 		$name                = $this->refused->name ?? '';
 		$problem             = $this->refused?->first() ?? '';
 		$adding              = ChartForms::adding( $this->refused );

@@ -9,8 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Saved;
 
-use DateTimeImmutable;
-use DateTimeZone;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 
 /**
  * A saved build as it is kept, written and read back. Not on `SavedBuild`, which a request that began on 1.6.0 can
@@ -19,13 +18,6 @@ use DateTimeZone;
  * @since 1.7.0
  */
 final class KeptBuild {
-
-	/**
-	 * How a time is kept: UTC, to the second, with no zone written. `write()` writes it.
-	 *
-	 * @since 1.7.0
-	 */
-	public const string MOMENT = 'Y-m-d H:i:s';
 
 	/**
 	 * The build, or null where what was kept is not that whole: a UUID, the user and kit as whole numbers, assembly as
@@ -40,8 +32,8 @@ final class KeptBuild {
 		if ( ! is_array( $kept ) || ! is_string( $kept['uuid'] ?? null ) || '' === $kept['uuid'] || ! is_int( $kept['user'] ?? null ) || ! is_int( $kept['kit'] ?? null ) || ! is_array( $kept['picks'] ?? null ) || ! is_bool( $kept['assembly'] ?? null ) || ! is_string( $kept['name'] ?? null ) ) {
 			return null;
 		}
-		$created = self::moment( $kept['created'] ?? null );
-		$updated = self::moment( $kept['updated'] ?? null );
+		$created = Moment::read( $kept['created'] ?? null );
+		$updated = Moment::read( $kept['updated'] ?? null );
 		if ( null === $created || null === $updated ) {
 			return null;
 		}
@@ -63,7 +55,6 @@ final class KeptBuild {
 	 * @return array{uuid: string, user: int, kit: int, picks: array<string, int>, assembly: bool, name: string, created: string, updated: string, prices: array{currency: string, lines: array<string, int>, total: int}|null}
 	 */
 	public static function write( SavedBuild $build ): array {
-		$utc = new DateTimeZone( 'UTC' );
 		return array(
 			'uuid'     => $build->uuid,
 			'user'     => $build->user,
@@ -71,19 +62,9 @@ final class KeptBuild {
 			'picks'    => $build->picks,
 			'assembly' => $build->assembly,
 			'name'     => $build->name,
-			'created'  => $build->created->setTimezone( $utc )->format( self::MOMENT ),
-			'updated'  => $build->updated->setTimezone( $utc )->format( self::MOMENT ),
+			'created'  => Moment::write( $build->created ),
+			'updated'  => Moment::write( $build->updated ),
 			'prices'   => $build->prices?->toArray(),
 		);
-	}
-
-	/**
-	 * A time as it is kept, or null where it does not read as one.
-	 *
-	 * @param mixed $kept What was kept.
-	 */
-	private static function moment( mixed $kept ): ?DateTimeImmutable {
-		$at = is_string( $kept ) ? DateTimeImmutable::createFromFormat( self::MOMENT, $kept, new DateTimeZone( 'UTC' ) ) : false;
-		return false === $at ? null : $at;
 	}
 }

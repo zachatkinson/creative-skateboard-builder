@@ -55,12 +55,9 @@ final class FieldSpecSource implements SpecSource {
 	 * @return array<int, list<Reading|\CreativeBranding\SkateboardBuilder\Domain\Spec\Unread>>
 	 */
 	public function read( int ...$partIds ): array {
-		$products = $this->products->load( ...$partIds );
-		$parents  = $this->products->parentsOf( $products );
-		$found    = array_fill_keys( $partIds, array() );
-		foreach ( $products as $id => $product ) {
+		$found = array_fill_keys( $partIds, array() );
+		foreach ( OwnedParts::of( $this->products, $this->products->load( ...$partIds ) ) as $id => [ $product, $parent ] ) {
 			$own       = self::fields( $product );
-			$parent    = $parents[ $product->get_parent_id() ] ?? null;
 			$inherited = null === $parent ? array() : self::fields( $parent );
 			foreach ( SpecKey::cases() as $key ) {
 				if ( isset( $own[ $key->value ] ) ) {

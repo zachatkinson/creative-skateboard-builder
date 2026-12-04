@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Hooks;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -68,7 +68,7 @@ final class CardHooks implements Hookable {
 	 * @since 0.4.0
 	 *
 	 * @param Closure(): PartCards        $cards Builds the cards, when one of the hooks fires.
-	 * @param Closure(): Kits             $kits  Builds the kits, when one does.
+	 * @param Closure(): KitCache         $kits  Builds what is kept of the kits' parts, when one does (D-1823).
 	 * @param (Closure(): CheckRuns)|null $runs  Builds the Catalogue check's last run, when one does (1.5.0, D-790).
 	 */
 	public function __construct( private Closure $cards, private Closure $kits, private ?Closure $runs = null ) {}

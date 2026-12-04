@@ -5,7 +5,7 @@ import type { Action } from '@wordpress/dataviews';
 import { createElement } from '@wordpress/element';
 import { buttons } from './buttons';
 import { counted, send, takes } from './picked';
-import type { Picked, Record_, TableDescription } from './table';
+import type { Asks, Picked, Record_, TableDescription } from './table';
 
 /**
  * The pencil WordPress's icons draw for Edit (`@wordpress/icons`' `pencil`), drawn here so the kit imports no package of
@@ -97,7 +97,66 @@ function pickedAction( picked: Picked, kit: HTMLElement ): Action< Record_ > {
 }
 
 /**
- * The table's actions: the one that opens a row's address, and the one on the rows picked.
+ * Posts the server's own form for one row: its id written into the form's field, then the form sent, with its nonce,
+ * as the server's page does with no script (S6-1, D-1826).
+ *
+ * @param asks   What the action posts.
+ * @param row    The row.
+ * @param submit What sends the form: the browser's own, or a stand-in in the tests.
+ */
+export function post(
+	asks: Asks,
+	row: Record_,
+	submit: ( form: HTMLFormElement ) => void = ( form ) => form.submit()
+): void {
+	const form = document.getElementById( asks.form );
+	const field =
+		form instanceof HTMLFormElement
+			? form.querySelector< HTMLInputElement >(
+					`input[name="${ asks.field }"]`
+				)
+			: null;
+	if ( null === field ) {
+		return;
+	}
+	field.value = row.id;
+	submit( field.form! );
+}
+
+/**
+ * The row action that asks first, with the row's own question and what it does to the row, then posts the row through
+ * the server's form (S6-1, D-1826). One row at a time, as the server's page asks of one.
+ *
+ * @param asks What the action asks and posts.
+ */
+function askAction( asks: Asks ): Action< Record_ > {
+	return {
+		id: 'asks',
+		label: asks.words.label,
+		modalHeader: ( [ item ] ) => item![ asks.question ]!,
+		RenderModal: ( { items: [ item ], closeModal } ) =>
+			createElement(
+				'div',
+				{ className: 'cbuild-table__ask' },
+				// A count the server could not make says nothing of what the row loses (D-710).
+				'' === item![ asks.said ]
+					? null
+					: createElement( 'p', null, item![ asks.said ] ),
+				createElement( 'p', null, asks.words.gone ),
+				buttons(
+					{ words: asks.words.keep, onClick: closeModal },
+					{
+						words: asks.words.confirm,
+						destructive: true,
+						onClick: () => post( asks, item! ),
+					}
+				)
+			),
+	};
+}
+
+/**
+ * The table's actions: the one that opens a row's address, the one on the rows picked, and the one that asks first.
  *
  * @param table The table.
  * @param kit   The mount, whose form an action on the rows picked posts.
@@ -112,5 +171,6 @@ export function actionsOf(
 		...( undefined === table.picked
 			? []
 			: [ pickedAction( table.picked, kit ) ] ),
+		...( undefined === table.asks ? [] : [ askAction( table.asks ) ] ),
 	];
 }

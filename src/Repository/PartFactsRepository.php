@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Repository;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KeepRules;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RankText;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
@@ -40,12 +41,6 @@ final class PartFactsRepository implements PartFacts {
 	 * The looks or cards kept in one statement: each is a few kilobytes.
 	 */
 	private const int KEPT = 100;
-
-	/**
-	 * How long a kept look or card is believed, in seconds: as long as the object cache keeps them, so that what
-	 * no save tells of, a term renamed, shows within the hour (D-289).
-	 */
-	private const int KEPT_FOR = HOUR_IN_SECONDS;
 
 	/**
 	 * The key a part's rank is kept under beside its specs (D-434): no spec key starts with an underscore, so the
@@ -137,9 +132,8 @@ final class PartFactsRepository implements PartFacts {
 		}
 		$marks = Marks::of( '%d', count( $ids ) );
 		$looks = $this->looks();
-		// A part's look and card outlast a rewrite of its facts, a reindex's included (D-289): the look holds nothing
-		// a fact does, and the card is kept only where its price and stock are the same. A save changes the stamp
-		// each is kept against, so it is read again then.
+		// A part's look and card outlast a rewrite of its facts, a reindex's included, as `KeepRules` says (D-289). A
+		// save changes the stamp each is kept against, so it is read again then.
 		$before = $looks ? self::before( $context, $facts ) : array();
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE context = %s AND ( part_id IN (' . $marks . ') OR parent_id IN (' . $marks . ') )', array( Tables::parts(), $context, ...$ids, ...$ids ) ) );
@@ -229,7 +223,7 @@ final class PartFactsRepository implements PartFacts {
 		foreach ( array_chunk( $values, self::KEPT, true ) as $chunk ) {
 			$cases = array();
 			$args  = array( Tables::parts(), $column );
-			$until = $this->clock->now()->getTimestamp() + self::KEPT_FOR;
+			$until = KeepRules::until( $this->clock->now()->getTimestamp() );
 			foreach ( $chunk as $id => $value ) {
 				$cases[] = 'WHEN %d THEN %s';
 				array_push(
@@ -360,7 +354,7 @@ final class PartFactsRepository implements PartFacts {
 	}
 
 	/**
-	 * The look a row kept, which outlasts any change to the part's facts.
+	 * The look a row kept: `KeepRules` keeps it through any change to the part's facts.
 	 *
 	 * @param object|null $old The row before.
 	 */
@@ -370,29 +364,18 @@ final class PartFactsRepository implements PartFacts {
 	}
 
 	/**
-	 * The card a row kept, while the part's price and stock are what they were when it was kept.
+	 * The card a row kept, where `KeepRules` keeps it through this rewrite.
 	 *
 	 * @param object|null $old  The row before.
 	 * @param PartFact    $fact What is written.
 	 */
 	private static function keptCard( ?object $old, PartFact $fact ): ?string {
-		if ( null === $old || ! self::same( $old, $fact ) ) {
+		$card = $old->card ?? null;
+		if ( null === $old || ! is_string( $card ) ) {
 			return null;
 		}
-		$card = $old->card ?? null;
-		return is_string( $card ) ? $card : null;
-	}
-
-	/**
-	 * Whether a row's price and stock are a fact's.
-	 *
-	 * @param object   $old  The row before.
-	 * @param PartFact $fact What is written.
-	 */
-	private static function same( object $old, PartFact $fact ): bool {
-		return Cast::int( $old->price ?? null ) === $fact->price
-			&& ( 1 === Cast::int( $old->in_stock ?? null ) ) === $fact->inStock
-			&& ( null === ( $old->stock ?? null ) ? null : Cast::int( $old->stock ) ) === $fact->stock;
+		$was = array( Cast::int( $old->price ?? null ), 1 === Cast::int( $old->in_stock ?? null ), null === ( $old->stock ?? null ) ? null : Cast::int( $old->stock ) );
+		return KeepRules::cardKept( $was, array( $fact->price, $fact->inStock, $fact->stock ) ) ? $card : null;
 	}
 
 	/**
@@ -416,7 +399,7 @@ final class PartFactsRepository implements PartFacts {
 			return null;
 		}
 		$value = json_decode( $column, true );
-		if ( ! is_array( $value ) || Cast::int( $value['until'] ?? null ) <= $now || ! is_array( $value['kept'] ?? null ) ) {
+		if ( ! is_array( $value ) || ! KeepRules::believed( Cast::int( $value['until'] ?? null ), $now ) || ! is_array( $value['kept'] ?? null ) ) {
 			return null;
 		}
 		return $value['kept'];

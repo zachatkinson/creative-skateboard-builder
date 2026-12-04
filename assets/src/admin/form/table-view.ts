@@ -9,8 +9,9 @@ import {
 	type Field,
 	type View,
 } from '@wordpress/dataviews';
+import { Button } from '@wordpress/components';
 import { createElement, createRoot, useState } from '@wordpress/element';
-import { linkOf } from './cells';
+import { headed, linkOf } from './cells';
 import { keptView, shownView, useNarrow } from './phone-view';
 import { keepNamed, nameButtons, nameMenus } from './row-names';
 import {
@@ -51,6 +52,75 @@ function itemLink( link: string | undefined ) {
 		}: { item: Record_ } & Record< string, unknown > ) =>
 			createElement( 'a', { ...props, href: item[ link ] ?? '' } ),
 	};
+}
+
+/**
+ * The fields with each short heading the table gives, its column's whole name kept for a screen reader (D-1000,
+ * D-1826).
+ *
+ * @param table  The table.
+ * @param fields Its fields.
+ */
+export function shortened(
+	table: TableDescription,
+	fields: Field< Record_ >[]
+): Field< Record_ >[] {
+	return fields.map( ( field, at ) => {
+		const column = table.columns[ at ]!;
+		return undefined === column.short
+			? field
+			: { ...field, header: headed( column.short, column.label ) };
+	} );
+}
+
+/** A press, as far as an offer reads it. */
+type Pressed = Pick< Event, 'preventDefault' >;
+
+/**
+ * Presses the page's header action that goes where an offer does, where the page has one: an Add chart that opens in
+ * a modal (D-1021). Where it has none, the offer's own link is followed.
+ *
+ * @param link  Where the offer goes.
+ * @param event The press.
+ */
+export function pressFor( link: string, event: Pressed ): void {
+	const action = document.querySelector< HTMLElement >(
+		`[data-cbuild-for="${ CSS.escape( link ) }"]`
+	);
+	if ( null !== action ) {
+		event.preventDefault();
+		action.click();
+	}
+}
+
+/**
+ * What an empty table shows: its words, and what it offers, the way to add its first row (S6-1, D-1826).
+ *
+ * @param table The table.
+ */
+export function emptied( table: TableDescription ) {
+	if ( undefined === table.empty ) {
+		return undefined;
+	}
+	const words = createElement( 'p', null, table.empty );
+	const offer = table.offer;
+	if ( undefined === offer ) {
+		return words;
+	}
+	return createElement(
+		'div',
+		{ className: 'cbuild-table__empty' },
+		words,
+		createElement(
+			Button,
+			{
+				variant: 'secondary',
+				href: offer.link,
+				onClick: ( event: Pressed ) => pressFor( offer.link, event ),
+			},
+			offer.label
+		)
+	);
 }
 
 /**
@@ -105,10 +175,7 @@ function Table( {
 			paginationInfo,
 			defaultLayouts: { table: {} },
 			...itemLink( link ),
-			empty:
-				undefined === table.empty
-					? undefined
-					: createElement( 'p', null, table.empty ),
+			empty: emptied( table ),
 		} ),
 		undefined !== table.footnote &&
 			createElement(
@@ -141,8 +208,13 @@ export const drawTable: TableDraw = ( where, table, kept ) => {
 		createElement( Table, {
 			table,
 			// The title column is drawn as a link by DataViews' own (renderItemLink), so its words alone here.
-			fields: fieldsOfTable( table, ( column ) =>
-				column.id === table.titled?.title ? undefined : linkOf( column )
+			fields: shortened(
+				table,
+				fieldsOfTable( table, ( column ) =>
+					column.id === table.titled?.title
+						? undefined
+						: linkOf( column )
+				)
 			),
 			actions: actionsOf( table, kit ),
 			start: titledView( table, start ?? viewOf( table ) ),

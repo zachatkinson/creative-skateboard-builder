@@ -202,7 +202,12 @@ final class Container {
 		);
 		$factory       = $this->lists['factories'][ $id ] ?? null;
 		$service       = null === $factory ? $this->construct( $this->lists['bindings'][ $id ] ?? $id ) : $factory( $this );
-		$add           = $this->lists['additions'][ $service::class ] ?? null;
+		// A factory that answers with a service already built, one object under two ports, hands it on as it is: it
+		// was given its additions when it was built, and a second round would make a copy (D-1823).
+		if ( null !== $factory && in_array( $service, $this->instances, true ) ) {
+			return $service;
+		}
+		$add = $this->lists['additions'][ $service::class ] ?? null;
 		return null === $add ? $service : $add( $service, $this );
 	}
 

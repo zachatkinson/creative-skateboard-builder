@@ -121,13 +121,10 @@ final class WooPartLooks implements PartLooks {
 	 * @return array<int, array<mixed>>
 	 */
 	private function fresh( array $ids ): array {
-		$products = $this->products->load( ...$ids );
-		$owners   = $this->products->parentsOf( $products );
 		// The layer image is the products' meta, which WooCommerce reads a product at a time unless it is primed.
-		$this->meta->prime( ...array_merge( array_keys( $products ), array_keys( $owners ) ) );
 		$read = array();
-		foreach ( $products as $id => $product ) {
-			$read[ $id ] = self::readPart( $product, $owners[ $product->get_parent_id() ] ?? null );
+		foreach ( OwnedParts::of( $this->products, $this->products->load( ...$ids ), $this->meta ) as $id => [ $product, $owner ] ) {
+			$read[ $id ] = self::readPart( $product, $owner );
 		}
 		$labels = self::labels( $read );
 		foreach ( $read as $id => $one ) {

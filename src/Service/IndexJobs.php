@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\PartCatalogue;
@@ -77,7 +78,7 @@ final class IndexJobs implements Reindex {
 	 * @param ShopSettings  $settings  The mapping.
 	 * @param Clock         $clock     The time.
 	 * @param Logger        $logger    Where failures go.
-	 * @param Kits          $kits      Told of the parts a batch indexed.
+	 * @param Kits          $kits      Told of the parts a batch indexed, in a copy 1.6.0's container built (D-1823).
 	 * @param SavedSources  $saved     What each save changed.
 	 */
 	public function __construct(
@@ -102,6 +103,13 @@ final class IndexJobs implements Reindex {
 	 * @var PartRenditions|null
 	 */
 	private ?PartRenditions $renditions = null;
+
+	/**
+	 * What is kept of the kits' parts, given by `withCache()`; none in a copy 1.6.0's container built.
+	 *
+	 * @var KitCache|null
+	 */
+	private ?KitCache $cache = null;
 
 	/**
 	 * Queue the index job of every drawn part whose layer image has no resized copy (D-214). An update's step asks for
@@ -139,6 +147,20 @@ final class IndexJobs implements Reindex {
 	public function withRenditions( PartRenditions $renditions ): self {
 		$jobs             = clone $this;
 		$jobs->renditions = $renditions;
+		return $jobs;
+	}
+
+	/**
+	 * The same jobs, telling what is kept of the kits' parts through its own port (S2-19, D-1823). Only this release's
+	 * container calls it (D-208); a copy 1.6.0's built tells `Kits`, which answers the same.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @param KitCache $cache What is kept of the kits' parts.
+	 */
+	public function withCache( KitCache $cache ): self {
+		$jobs        = clone $this;
+		$jobs->cache = $cache;
 		return $jobs;
 	}
 
@@ -394,9 +416,10 @@ final class IndexJobs implements Reindex {
 		$this->indexer->index( ...$parts );
 		// What a build is told of these parts holds their specs as the index had them. Theirs alone: the rest of the
 		// shop's parts stay as they are while the reindex runs.
-		$this->kits->forget( ...$parts );
+		$cache = $this->cache ?? $this->kits;
+		$cache->forget( ...$parts );
 		// And written again here, in the background, so that no visitor's request reads the shop for them.
-		$this->kits->warm( ...$parts );
+		$cache->warm( ...$parts );
 	}
 
 	/**

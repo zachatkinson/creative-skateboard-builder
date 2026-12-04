@@ -22,6 +22,10 @@ export type TableColumn = {
 	link?: string;
 	elements?: Array< { value: string; label: string } >;
 	shown?: string[];
+	/** From 1.7.0: the heading's short words, as TableExtras::headed() gives them (D-1826). */
+	short?: string;
+	/** From 1.7.0: the row's key whose value the column sorts by, as TableExtras::sortedBy() gives it (D-1826). */
+	sortBy?: string;
 };
 
 /** The action on the rows picked, as Table::picked() describes it. */
@@ -38,6 +42,25 @@ export type Picked = {
 		cancel: string;
 	};
 };
+
+/**
+ * A row action that asks first, with the row's own question and sentence, then posts the row's id through the
+ * screen's own form, as Table::asks() describes it (S6-1, D-1826).
+ */
+export type Asks = {
+	/** The id of the server's form it posts. */
+	form: string;
+	/** The name of the form's input the row's id is written into. */
+	field: string;
+	/** The name each row's question is under. */
+	question: string;
+	/** The name each row's sentence is under. */
+	said: string;
+	words: { label: string; gone: string; confirm: string; keep: string };
+};
+
+/** What an empty table offers, as Table::offers() describes it (S6-1, D-1826). */
+export type Offer = { label: string; link: string };
 
 /** How wide a column of sentences is drawn, in DataViews' `layout.styles`. */
 type Sized = Record< string, { minWidth: string; maxWidth: string } >;
@@ -60,8 +83,12 @@ export type TableDescription = {
 	/** From D-1000: the columns of sentences, each held between two widths, as Table::sized() describes them. */
 	sized?: Sized;
 	picked?: Picked;
+	/** From 1.7.0: a row action that asks first (D-1826). */
+	asks?: Asks;
 	kept?: string;
 	empty?: string;
+	/** From 1.7.0: what the table offers where it is empty (D-1826). */
+	offer?: Offer;
 	footnote?: string;
 };
 
@@ -163,7 +190,16 @@ export function fieldsOfTable(
 			enableSorting: true,
 			enableGlobalSearch: column.search,
 			getValue: ( { item }: { item: Record_ } ) =>
-				shownAs( column, item[ column.id ] ?? '' ),
+				undefined === column.sortBy
+					? shownAs( column, item[ column.id ] ?? '' )
+					: ( item[ column.sortBy ] ?? '' ),
+			// A column sorted by another value shows its own words (D-1826).
+			...( undefined === column.sortBy
+				? {}
+				: {
+						render: ( { item }: { item: Record_ } ) =>
+							item[ column.id ] ?? '',
+					} ),
 			...( undefined === column.elements
 				? { filterBy: false as const }
 				: {

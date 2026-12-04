@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
+use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -169,9 +170,7 @@ final class Uninstaller {
 		if ( ! is_string( $base ) || '' === $base || ! is_dir( $base . '/' . Options::UPLOADS_FOLDER ) ) {
 			return;
 		}
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
-		( new \WP_Filesystem_Direct( null ) )->rmdir( $base . '/' . Options::UPLOADS_FOLDER, true );
+		LocalDisk::open()->rmdir( $base . '/' . Options::UPLOADS_FOLDER, true );
 	}
 
 	/**

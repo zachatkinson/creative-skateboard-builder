@@ -188,8 +188,14 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await reset( page );
 
 		await page.goto( PAGE );
-		const charts = page.locator( '.cbuild-charts__app' );
-		await expect( page.locator( '.cbuild-charts__server' ) ).toBeHidden();
+		const charts = page.locator(
+			'[data-cbuild-table="cbuild-charts"] .cbuild-table__app'
+		);
+		await expect(
+			page.locator(
+				'[data-cbuild-table="cbuild-charts"] .cbuild-table__server'
+			)
+		).toBeHidden();
 		await expect(
 			charts.getByRole( 'columnheader', { name: 'Parts using it' } )
 		).toBeVisible();

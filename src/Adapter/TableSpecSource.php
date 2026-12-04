@@ -84,12 +84,9 @@ final class TableSpecSource implements SpecSource {
 	 * @return array<int, array{0: int, 1: string}>
 	 */
 	private function names( int ...$partIds ): array {
-		$products = $this->products->load( ...$partIds );
-		$parents  = $this->products->parentsOf( $products );
-		$named    = array();
-		foreach ( $products as $id => $product ) {
+		$named = array();
+		foreach ( OwnedParts::of( $this->products, $this->products->load( ...$partIds ) ) as $id => [ $product, $parent ] ) {
 			$own    = self::named( $product );
-			$parent = $parents[ $product->get_parent_id() ] ?? null;
 			$theirs = null === $parent ? array( 0, '' ) : self::named( $parent );
 			$name   = array( 0 === $own[0] ? $theirs[0] : $own[0], '' === $own[1] ? $theirs[1] : $own[1] );
 			if ( array( 0, '' ) !== $name ) {
