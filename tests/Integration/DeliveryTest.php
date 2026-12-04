@@ -128,14 +128,17 @@ final class DeliveryTest extends CartTestCase {
 
 	public function test_a_shopper_with_no_address_held_is_not_guessed_at_and_a_guest_is_given_no_session(): void {
 		$this->zone( 'ON', array( 'flat_rate' => array( 'cost' => '12', 'tax_status' => 'none' ) ) );
-		WC()->customer->set_shipping_country( 'CA' );
-		WC()->customer->set_shipping_state( 'ON' );
-		self::assertSame( '', $this->line( 18200 ), 'the shop\'s default, not the shopper\'s' );
-
-		$customer      = WC()->customer;
-		$session       = WC()->session;
-		WC()->customer = null;
+		$customer = WC()->customer;
+		$session  = WC()->session;
 		try {
+			// A guest's own customer, with nothing held: not the one an earlier test in this process left, which may
+			// hold a postcode, a signed-in shopper's ID or a worked-out shipping (L3-14's shuffled run, D-1960).
+			WC()->customer = new \WC_Customer( 0, false );
+			WC()->customer->set_shipping_country( 'CA' );
+			WC()->customer->set_shipping_state( 'ON' );
+			self::assertSame( '', $this->line( 18200 ), 'the shop\'s default, not the shopper\'s' );
+
+			WC()->customer = null;
 			self::assertSame( '', $this->line( 18200 ) );
 			self::assertNull( WC()->customer, 'no customer made for a guest with no session' );
 		} finally {
@@ -150,6 +153,10 @@ final class DeliveryTest extends CartTestCase {
 		// with the Checkout block never saw the line. WooCommerce's default fills the country and state alone
 		// (WC_Customer_Data_Store_Session::set_defaults()), so a postcode or a city is the shopper's own.
 		$this->zone( 'ON', array( 'free_shipping' => array( 'requires' => '' ) ) );
+		// The process's customer, as an earlier test left it, may have worked out shipping already: this shopper has
+		// not (L3-14's shuffled run, D-1960). Put back as it was after.
+		$worked = WC()->customer->has_calculated_shipping();
+		WC()->customer->set_calculated_shipping( false );
 		$request = new \WP_REST_Request( 'POST', '/wc/store/v1/cart/update-customer' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body(
@@ -164,9 +171,13 @@ final class DeliveryTest extends CartTestCase {
 				)
 			)
 		);
-		self::assertSame( 200, rest_get_server()->dispatch( $request )->get_status() );
-		self::assertFalse( WC()->customer->has_calculated_shipping(), 'as WooCommerce leaves it' );
-		self::assertSame( 'Free shipping to Ontario.', $this->line( 18200 ) );
+		try {
+			self::assertSame( 200, rest_get_server()->dispatch( $request )->get_status() );
+			self::assertFalse( WC()->customer->has_calculated_shipping(), 'as WooCommerce leaves it' );
+			self::assertSame( 'Free shipping to Ontario.', $this->line( 18200 ) );
+		} finally {
+			WC()->customer->set_calculated_shipping( $worked );
+		}
 	}
 
 	public function test_with_nobody_answering_and_no_address_there_is_nothing_to_show(): void {
