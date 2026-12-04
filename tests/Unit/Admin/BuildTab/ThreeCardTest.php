@@ -74,10 +74,13 @@ final class ThreeCardTest extends TestCase {
 			array_map( array( ThreeCard::class, 'label' ), ThreeCard::ids() )
 		);
 		$fields = self::form( array() );
+		$drawn  = self::drawn( array() );
 		foreach ( ThreeCard::ids() as $key ) {
 			self::assertSame( ThreeCard::label( $key ), $fields[ $key ]['label'], $key );
 			self::assertSame( 'cbuild_kit[settings][' . $key . ']', $fields[ $key ]['name'], $key );
 			self::assertSame( 'cbuild-kit-settings-' . $key, $fields[ $key ]['at'], $key );
+			self::assertSame( ThreeCard::label( $key ), $drawn[ $key ]['label'], $key . ' with no script' );
+			self::assertSame( 'cbuild_kit[settings][' . $key . ']', $drawn[ $key ]['name'], $key . ' with no script, posted where the script\'s is' );
 		}
 	}
 
