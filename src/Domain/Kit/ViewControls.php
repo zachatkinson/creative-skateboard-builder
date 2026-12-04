@@ -63,10 +63,10 @@ final readonly class ViewControls {
 	/**
 	 * Constructor.
 	 *
-	 * @param list<string> $tricks The tricks offered, by value, in order.
-	 * @param bool         $zoom   Whether the view zooms.
-	 * @param bool         $pan    Whether the view pans.
-	 * @param list<string> $views  The view buttons offered, by value, in order.
+	 * @param list<string>          $tricks The tricks offered, by value, in order.
+	 * @param bool                  $zoom   Whether the view zooms.
+	 * @param bool                  $pan    Whether the view pans.
+	 * @param array<string, string> $views The view buttons offered: each value with its key, in order.
 	 */
 	private function __construct( private array $tricks, public bool $zoom, public bool $pan, private array $views ) {}
 
@@ -87,7 +87,7 @@ final readonly class ViewControls {
 			$tricks ? self::offered( self::TRICKS, $on ) : array(),
 			$on( self::ZOOM ),
 			$on( self::PAN ),
-			self::offered( self::VIEWS, $on ),
+			array_filter( self::VIEWS, $on ),
 		);
 	}
 
@@ -110,7 +110,7 @@ final readonly class ViewControls {
 	 * @return list<string>
 	 */
 	public function views(): array {
-		return $this->views;
+		return array_keys( $this->views );
 	}
 
 	/**
@@ -122,7 +122,8 @@ final readonly class ViewControls {
 	 * @param ViewOpens $opens Where the kit says the view opens.
 	 */
 	public function opens( ViewOpens $opens ): ViewOpens {
-		return ViewOpens::Build === $opens || in_array( $opens->value, $this->views, true ) ? $opens : ViewOpens::Build;
+		// The build has no button of its own, so it is never among the views: it stays the build.
+		return isset( $this->views[ $opens->value ] ) ? $opens : ViewOpens::Build;
 	}
 
 	/**
