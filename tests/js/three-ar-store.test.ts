@@ -218,6 +218,7 @@ beforeEach( () => {
 	fine = false;
 	HTMLDialogElement.prototype.showModal = vi.fn();
 	state.status = '';
+	( state as unknown as { added: boolean } ).added = false;
 	state.view = {
 		kit: 77,
 		step: { slot: 'deck' },
@@ -628,6 +629,31 @@ describe( 'See it at real size', () => {
 			link: 'https://shop.test/b/',
 			banner: null,
 		} );
+	} );
+
+	// F4 (#214, D-1853): once the build is in the cart, the banner's Add to cart would add a second; it goes until the
+	// build changes, whose new view brings it back.
+	it( 'leaves the banner off once the build is in the cart, until a new view', async () => {
+		page();
+		const banner = {
+			action: 'Add to cart',
+			title: 'Complete',
+			price: '$184.00',
+		};
+		( state.view.review as Record< string, unknown > ).banner = banner;
+		( state as unknown as { added: boolean } ).added = true;
+		await actions.three();
+		await settle();
+		expect( needs().offer.banner ).toBeNull();
+		callbacks.scene();
+		expect( quick.offer ).toHaveBeenLastCalledWith(
+			expect.objectContaining( { banner: null } )
+		);
+		( state as unknown as { added: boolean } ).added = false;
+		callbacks.scene();
+		expect( quick.offer ).toHaveBeenLastCalledWith(
+			expect.objectContaining( { banner } )
+		);
 	} );
 
 	it( 'offers nothing on a new view before AR is ready', () => {

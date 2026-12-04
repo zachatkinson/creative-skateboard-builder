@@ -1161,6 +1161,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1850 · AR's QR code and Quick Look's page carry the build at the step shown until it is ready · 2026-12-04](#d-1850--ars-qr-code-and-quick-looks-page-carry-the-build-at-the-step-shown-until-it-is-ready--2026-12-04)
 - [D-1851 · Without the build's link, the QR dialog says the phone opens the builder · 2026-12-04](#d-1851--without-the-builds-link-the-qr-dialog-says-the-phone-opens-the-builder--2026-12-04)
 - [D-1852 · From a pick until its model is made, Quick Look's button is busy and opens nothing, and a pick costs one export · 2026-12-04](#d-1852--from-a-pick-until-its-model-is-made-quick-looks-button-is-busy-and-opens-nothing-and-a-pick-costs-one-export--2026-12-04)
+- [D-1853 · Quick Look's banner goes once its build is in the cart, until the build changes · 2026-12-04](#d-1853--quick-looks-banner-goes-once-its-build-is-in-the-cart-until-the-build-changes--2026-12-04)
 
 ## The decisions
 
@@ -16982,3 +16983,13 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Evidence.** Red: `three-ar-quicklook.test.ts` "holds no model and opens nothing from a change until the board after it is made, and says so", "expected "vi.fn()" to be called once, but got 0 times". Red: `three-open.test.ts` "marks an image that fails as refused and tells the view of a change, and draws nothing", "expected undefined to be true". `ar.spec.ts` "opens nothing old from a pick until the board after it is made, in one export": a forced press in the gap clicks no anchor, the next opens a new `blob:`, and two models were made in all; 9 of 9 on chromium-desktop, firefox-desktop and webkit-phone.
 
 **Status:** Accepted. Amends D-1038.
+
+### D-1853 · Quick Look's banner goes once its build is in the cart, until the build changes · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F4 (#214): Apple closes Quick Look when its banner is tapped (WWDC20, "Shop online with AR Quick Look"), and the page adds the build and says "The build is in your cart. View cart". Pressed again, See it at real size opened the same banner, Add to cart with the same price, and a second tap added a second build. The issue offers "View cart" as the banner's action, or no banner until the build changes.
+
+**Decision.** Once the unchanged build is in the cart, the banner goes: `offering()` sends none while `state.added` is set, and the add re-offers at once, so the fragment is rewritten on the model in hand without another export. A new view, which clears `added`, brings the banner back. Not "View cart": the tap is one event whose meaning Quick Look can't show beside the model, the page under it already says "The build is in your cart. View cart", and a banner whose tap leaves the page would end the AR session the shopper is in to open the cart. Without a banner Quick Look shows the board alone, as it does for a build that isn't ready.
+
+**Evidence.** Red: `three-ar-store.test.ts` "leaves the banner off once the build is in the cart, until a new view", "expected { action: 'Add to cart', …(2) } to be null". `ar.spec.ts` "leaves Quick Look's banner off once its tap has put the build in the cart" sends Apple's tap to the anchor, waits for the add's 201, and finds the fragment without `callToAction` (chromium-desktop and webkit-phone).
+
+**Status:** Accepted.

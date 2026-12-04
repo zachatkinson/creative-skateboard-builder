@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { axe } from './support/axe';
+import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import type { Browser, BrowserContextOptions } from '@playwright/test';
 import { expect, test, Page, SITE } from './support/test';
@@ -265,6 +266,58 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			first!.split( '#' )[ 0 ]
 		);
 		expect( after.made ).toBe( 2 );
+	} );
+
+	// F4 (#214, D-1853): Apple closes Quick Look on the banner's tap and the page adds the build; the banner then went
+	// on offering Add to cart, and a second tap added a second. It goes until the build changes.
+	test( 'leaves Quick Look’s banner off once its tap has put the build in the cart', async ( {
+		page,
+	} ) => {
+		await quickLooks( page );
+		const at = new URL( fixture().three.page );
+		const { parts } = fixture();
+		for ( const [ slot, sku ] of [
+			[ 'deck', 'builder-test-deck-8-0' ],
+			[ 'trucks', 'builder-test-trucks-139' ],
+			[ 'wheels', 'builder-test-wheels-52' ],
+			[ 'bearings', 'builder-test-bearings' ],
+			[ 'hardware', 'builder-test-bolts-1' ],
+			[ 'grip', 'builder-test-grip' ],
+		] as const ) {
+			at.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
+		}
+		at.searchParams.set( 'cbuild[step]', 'review' );
+		await page.goto( at.toString() );
+		test.skip(
+			null ===
+				( await page.evaluate( () =>
+					document.createElement( 'canvas' ).getContext( 'webgl2' )
+						? 1
+						: null
+				) ),
+			'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
+		);
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect( button( page ) ).toBeVisible();
+		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
+		await expect( anchor ).toHaveAttribute(
+			'href',
+			/callToAction=Add%20to%20cart/
+		);
+		expect(
+			await addedToCart( page, () =>
+				anchor.evaluate( ( element ) =>
+					element.dispatchEvent(
+						new MessageEvent( 'message', {
+							data: '_apple_ar_quicklook_button_tapped',
+						} )
+					)
+				)
+			)
+		).toContain( 'Builder test grip' );
+		await expect( page.locator( '.cbuild-review__added' ) ).toBeVisible();
+		await expect( anchor ).toHaveAttribute( 'href', /^blob:/ );
+		await expect( anchor ).not.toHaveAttribute( 'href', /callToAction/ );
 	} );
 
 	// Where the device says no: a phone keeps the button's place unseen; a desktop, where a mouse points, offers the
