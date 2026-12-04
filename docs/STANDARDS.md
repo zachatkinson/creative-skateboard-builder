@@ -74,7 +74,8 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 - `Service` depends on `Domain` and `Port`.
 - `Adapter` and `Repository` implement ports and may use WordPress.
 - The presentation layers depend on services and the domain, never on adapters or repositories directly. The container wires the adapters in.
-- `Front` and `Admin` are layers of their own. `Admin` and the other presentation layers may read `Front`'s words (`Front\Words`), and `Front` reads nothing of `Admin`'s (D-1743).
+- `Front` and `Admin` are layers of their own, and `Front` reads nothing of `Admin`'s (D-1743).
+- The words are a layer of their own, `Words` (`src/Words/`): `Front`, `Admin`, the other presentation layers and `Core` may read them, and they read only `Domain` and `Service`, nothing of `Admin`'s or `Front`'s (SPEC-12, D-2001).
 
 **No template overrides in 1.0.** A template a theme copies becomes an API we would have to version. Themes restyle the builder through its documented classes and custom properties; plugins change its content through filters.
 

@@ -82,6 +82,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1318 · A screen loaded later registers what it needs on a handle of its own](#d-1318--a-screen-loaded-later-registers-what-it-needs-on-a-handle-of-its-own--2026-12-03)
 - [D-1320 · Whether a sentence starts with its field's label is told one way](#d-1320--whether-a-sentence-starts-with-its-fields-label-is-told-one-way--2026-12-03)
 - [D-1824 · D-208's with-ers stay written out, one in each class](#d-1824--d-208s-with-ers-stay-written-out-one-in-each-class--2026-12-03)
+- [D-2001 · The words move from Front\Words to a namespace and deptrac layer of their own, Words, with 1.7.0's names kept until 1.9.0](#d-2001--the-words-move-from-frontwords-to-a-namespace-and-deptrac-layer-of-their-own-words-with-170s-names-kept-until-190--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -17376,6 +17377,23 @@ Zach left the call to best practice (4 Dec): "solve it to best practice". Expand
 - **Not done:** no test is isolated in its own process (`@runInSeparateProcess`), which would hide the leaks and cost minutes; and Action Scheduler's tables keep their own clearing in `set_up()` (D-1205's note).
 
 **Evidence.** With every fix but the last, the whole suite (1,086 tests, 16 skipped) passed in the written order and under seeds 1, 2 and 3, and DeliveryTest under seed 4. With `executionOrder="random"` in the file it ran under seeds 5, 6 and 7 and HPOS off once; seed 7 found the renditions' first leak, and after its fix seeds 7, 8 and 9 passed and HPOS off found the second (seed 1796402581). After that fix, HPOS off under 1796402581 and under a new seed (1796404580) and seed 7 passed. In every run of this branch PreviousTemplatesTest's check case failed: it fails alone at the base, d2d1f162, and the landing's 15025570 with its later template change (D-1950) fixes it; it was never an order dependence.
+
+**Status:** Accepted.
+
+### D-2001 · The words move from Front\Words to a namespace and deptrac layer of their own, Words, with 1.7.0's names kept until 1.9.0 · 2026-12-04
+
+**Context.** X-1 of milestone 18, the rest of the 1.7.0 release audit's SPEC-12 (the 1.6.0 audit's S3-14). D-1743 kept the builder's words in `Front\Words\` and had deptrac hold their direction, Front reading nothing of Admin's, but the admin, the carts, the order, Privacy, Site Health and the CLI all read words that lived under the shopper's pages. And two of them, `FindingWords` and `GuideWords`, asked `Front\Words` itself for a length and a span, which asked `Front\RangeWords`: the words were not a layer of their own.
+
+**Decision.**
+
+- **The eleven classes of `Front\Words\`** (`AssemblyWords`, `CardWords`, `FindingWords`, `GuideWords`, `LineWords`, `ListWords`, `NameWords`, `PriceWords`, `RefusalWords`, `SpecWords`, `SwapWords`) are now `CreativeBranding\SkateboardBuilder\Words\`, in `src/Words/`, unchanged. Every caller in `src/`, the templates, the tests and the tools names them there.
+- **A length's words move with them.** `Front\Words::measure()` and `::span()`, the class's only words of its own, are `Words\MeasureWords`, and `Front\RangeWords` is `Words\RangeWords`. So the words read the domain and `Service\CartRefusal` alone.
+- **deptrac's `Words` layer** sits beside `Front`. `Front`, `Admin`, the presentation layers (the carts, the order, Privacy, Site Health, the CLI, the route) and `Core` may read it; it reads `Domain` and `Service`, nothing of Admin's or of the shopper's pages. `OneOwnerTest` reads `src/Words/` too for the admin imports and the assembly line's words.
+- **1.7.0's names stay until 1.9.0.** All eleven classes, `Front\RangeWords` and `Front\Words::measure()` and `::span()` shipped in 1.7.0, and `reaches.json` shows 1.7.0's code reaching every one of their members, so a request that began on 1.7.0 can still call them while the files are replaced (D-208). Each is kept at its old name, `@deprecated 1.8.0`, with only those members, each `@api` and asking its moved class in one line, as `Support\PartRank` is kept: no copy of a rule to drift. Delegating keeps every signature 1.7.0 calls, so `PreviousReachesTest`, `PreviousMembersTest`, `PreviousContainerTest` and PHPStan's `cbuild.previousMethod` rule pass unchanged, and the `@api` tags keep the dead-code detector's baseline empty. `Front\Words` is now delegates alone, and is deprecated as a whole. Expand and contract removes them one release after the last code that reaches them, as D-1838 does for the four `Support` classes: in 1.9.0.
+
+**Why:** S3-14 asked for the words in a layer the admin and the builder share, with a rule. D-1743 held the rule in `Front`; a namespace of their own says it in the name, and taking the lengths along means the layer reads nothing above it.
+
+**Tests.** `DeprecatedCopiesTest` has a case per copy: each of its members, called with the same arguments at both names, says the same, and the case first checks every member of the moved class is called. Red: `test_assembly_words_are_said_alike`, "CreativeBranding\SkateboardBuilder\Front\Words\AssemblyWords is kept for 1.7.0" (DeprecatedCopiesTest.php:110), with the copies set aside, and all eleven alike; `test_range_words_are_said_alike` the same for `Front\RangeWords`; `test_a_length_is_said_alike_by_words`, "Class \"CreativeBranding\SkateboardBuilder\Words\MeasureWords\" does not exist". Deliberate break: `ListWords`'s copy of `joined()` asking `either()` fails "ListWords::joined(), call 2". `WordsDelegatesTest` counts `measure()` among `Front\Words`'s delegates, so no caller in `src/` or the templates asks it.
 
 **Status:** Accepted.
 
