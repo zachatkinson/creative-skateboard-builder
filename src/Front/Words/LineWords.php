@@ -7,7 +7,7 @@
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Support;
+namespace CreativeBranding\SkateboardBuilder\Front\Words;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Words a build's lines the same wherever they are read, in the carts, on the order and in the builder's summary: a
  * part named with its slot, and what the kit's line charges for assembly, by what `AssemblyChoice::said()` says of it
- * (the cohesion review's C-76 and C-90, D-1225).
+ * (the cohesion review's C-76 and C-90, D-1225). It moved from Support, which holds no words, beside the builder's
+ * other words (the 1.7.0 release audit's COH-7, D-1738).
  *
  * @since 1.7.0
  */

@@ -82,7 +82,7 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	public function test_the_assembly_line_is_worded_by_line_words(): void {
-		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), "/__\\( 'Assembly: (?:not added|free|%s)'/" ), 'C-90: through Support\\LineWords' );
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), "/__\\( 'Assembly: (?:not added|free|%s)'/", 'LineWords.php' ), 'C-90: through Front\\Words\\LineWords' );
 	}
 
 	public function test_the_owners_words_and_a_parts_size_are_asked_of_their_own_classes(): void {
@@ -123,5 +123,15 @@ final class OneOwnerTest extends TestCase {
 			}
 		}
 		self::assertSame( array(), $found, 'COH-6: Front\\MyBuildsPage, which page() asks' );
+	}
+
+	public function test_support_says_nothing_to_a_shopper(): void {
+		$found = array();
+		foreach ( glob( __DIR__ . '/../../../src/Support/*.php' ) ?: array() as $file ) {
+			if ( 1 === preg_match( '/\\b(?:__|_n|_x|esc_html__)\\( /', (string) file_get_contents( $file ) ) ) {
+				$found[] = basename( $file );
+			}
+		}
+		self::assertSame( array( 'Requirements.php' ), $found, 'COH-7: Support is helpers with no domain knowledge (docs/STANDARDS.md); a line\'s words are Front\\Words\\LineWords. Requirements says the plugin cannot run, before anything else loads.' );
 	}
 }
