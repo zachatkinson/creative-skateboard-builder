@@ -15896,7 +15896,7 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Decision.**
 
 - **The required checks.** The main branch's ruleset (27576433) drops "Browser (rtl, chromium tablet)", which no job has reported since D-1197 split it, and requires "Browser (rtl)", "Browser (chromium tablet)" and "Browser (oldest, webkit phone)" in its place, each from GitHub Actions (integration 15368). It requires 24 checks now. The lead made the change through the rulesets API; without it, #218 could not have merged, because the old name never reports.
-- **The demo's three settings,** made by Zach in the demo's wp-admin after it updates to 1.7.0, since nothing here touches the demo: the build discount at 10, the returns notice on, and assembly not preselected.
+- **The demo's three settings,** made by Zach in the demo's wp-admin after it updates to 1.7.0, since nothing here touches the demo: the build discount at 10 in Settings; then, on each kit's Build tab, assembly not chosen at the start, and the returns notice's text as the shop wants it, since a kit's returns notice is text with no on or off. Settings' New kits only shapes kits made later (corrected 4 Dec from Cowork's 1.7.0 review, #245).
 - **"Builder kit"** is the kit's one name everywhere, as D-1799 decided.
 
 **Status:** Accepted.
