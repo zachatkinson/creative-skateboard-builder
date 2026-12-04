@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Support;
 
 use WC_Product;
-use WC_Product_Factory;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,6 +35,9 @@ final class KitType {
 		if ( $product instanceof WC_Product ) {
 			return in_array( $product->get_type(), Options::productTypes(), true );
 		}
-		return is_int( $product ) && $product > 0 && in_array( WC_Product_Factory::get_product_type( $product ), Options::productTypes(), true );
+		// An ID is read through wc_get_product(), which the request has most often loaded already: the product
+		// factory's own type lookup asks the type's terms again, two queries more on the cart's add (D-1663).
+		$loaded = is_int( $product ) && $product > 0 ? wc_get_product( $product ) : null;
+		return $loaded instanceof WC_Product && in_array( $loaded->get_type(), Options::productTypes(), true );
 	}
 }

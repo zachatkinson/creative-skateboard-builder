@@ -769,6 +769,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1660 · CI runs the full set before a merge; a local --full runs only to reproduce a CI failure or when CI cannot answer](#d-1660--ci-runs-the-full-set-before-a-merge-a-local---full-runs-only-to-reproduce-a-ci-failure-or-when-ci-cannot-answer--2026-12-03)
 - [D-1661 · A self-test case that needs a browser runs in the job that has one, and the static job says it left it out](#d-1661--a-self-test-case-that-needs-a-browser-runs-in-the-job-that-has-one-and-the-static-job-says-it-left-it-out--2026-12-03)
 - [D-1662 · Zach's three calls for 1.7.0: the required browser checks follow the sharded jobs, the demo's three settings, and "Builder kit"](#d-1662--zachs-three-calls-for-170-the-required-browser-checks-follow-the-sharded-jobs-the-demos-three-settings-and-builder-kit--2026-12-03)
+- [D-1663 · Whether a product ID is a kit is read through wc_get_product(), not the product factory's type lookup](#d-1663--whether-a-product-id-is-a-kit-is-read-through-wc_get_product-not-the-product-factorys-type-lookup--2026-12-04)
 - [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 - [D-1706 · The changelog's check refuses a fragment holding a control byte](#d-1706--the-changelogs-check-refuses-a-fragment-holding-a-control-byte--2026-12-03)
@@ -15851,6 +15852,16 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 - **The required checks.** The main branch's ruleset (27576433) drops "Browser (rtl, chromium tablet)", which no job has reported since D-1197 split it, and requires "Browser (rtl)", "Browser (chromium tablet)" and "Browser (oldest, webkit phone)" in its place, each from GitHub Actions (integration 15368). It requires 24 checks now. The lead made the change through the rulesets API; without it, #218 could not have merged, because the old name never reports.
 - **The demo's three settings,** made by Zach in the demo's wp-admin after it updates to 1.7.0, since nothing here touches the demo: the build discount at 10, the returns notice on, and assembly not preselected.
 - **"Builder kit"** is the kit's one name everywhere, as D-1799 decided.
+
+**Status:** Accepted.
+
+### D-1663 · Whether a product ID is a kit is read through wc_get_product(), not the product factory's type lookup · 2026-12-04
+
+**Context.** D-1733 (COH-2) put every "is this a kit?" behind `Support\KitType::is()`. For a product's ID it asked `WC_Product_Factory::get_product_type()`, where CartHooks' own check had loaded the product with `wc_get_product()`. The factory's lookup reads the type's terms again even when the request has loaded the product, so the cart's add of a seven-part build went from 58 queries to 60 and CI's benchmark at 2,000 parts failed: "Failed asserting that 60 is equal to 58 or is less than 58" (run 47251882947).
+
+**Decision.** `KitType::is()` loads an ID through `wc_get_product()` and reads the loaded product's type, as the checks it replaced did. A `WC_Product` is read as before.
+
+**Why.** The add's budget holds, and the one rule D-1733 asked for stays in one place.
 
 **Status:** Accepted.
 
