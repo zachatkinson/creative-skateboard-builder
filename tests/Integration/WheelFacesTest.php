@@ -104,15 +104,17 @@ final class WheelFacesTest extends IntegrationTestCase {
 	public function test_within_the_hour_the_answer_costs_one_query_and_a_file_written_over_is_read_again(): void {
 		$part = self::wheel();
 		self::assertRedWheel( ( new WpWheelFaces() )->of( $part ) );
-		wp_cache_flush();
-		// What any request has read before: the site's autoloaded options, and the wheels' product with its meta.
-		wp_load_alloptions();
-		get_post( $part );
-		get_post_meta( $part );
+		// As a new request finds it: the photo's post and meta not read, and the kept answer, where transients are
+		// options, not in memory. With a persistent object cache it is in the cache, and costs no query.
+		$photo = (int) get_post_thumbnail_id( $part );
+		clean_post_cache( $photo );
+		wp_cache_delete( '_transient_cbuild_wheel_face_seen_' . $photo, 'options' );
+		wp_cache_delete( '_transient_timeout_cbuild_wheel_face_seen_' . $photo, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
 		global $wpdb;
 		$before = $wpdb->num_queries;
 		self::assertRedWheel( ( new WpWheelFaces( array() ) )->of( $part ) );
-		self::assertSame( 1, $wpdb->num_queries - $before, 'the answer kept for the photo, alone' );
+		self::assertSame( wp_using_ext_object_cache() ? 0 : 1, $wpdb->num_queries - $before, 'the answer kept for the photo, alone' );
 
 		$file = (string) get_attached_file( (int) get_post_thumbnail_id( $part ) );
 		$meta = wp_get_attachment_metadata( (int) get_post_thumbnail_id( $part ) );

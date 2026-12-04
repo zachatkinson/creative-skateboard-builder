@@ -452,9 +452,13 @@ final class StateRouteTest extends IntegrationTestCase {
 		foreach ( array( 900000001, 900000002, 900000003 ) as $kit ) {
 			$fail->invoke( $route, $kit, new \RuntimeException( 'The limiter broke.' ) );
 		}
-		global $wpdb;
-		$marks = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_cbuild_logged_route' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test reads the marks' rows.
-		self::assertSame( 1, $marks, 'one mark for the failure, not one for each ID a visitor names' );
+		// The marks' rows are counted where transients are options; with a persistent object cache they are in the
+		// cache, and the one line logged for three IDs is what shows one mark.
+		if ( ! wp_using_ext_object_cache() ) {
+			global $wpdb;
+			$marks = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_cbuild_logged_route' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test reads the marks' rows.
+			self::assertSame( 1, $marks, 'one mark for the failure, not one for each ID a visitor names' );
+		}
 		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged );
 		self::assertStringContainsString( '900000001', $logged[0], 'the kit asked about stays in the line' );
@@ -1265,7 +1269,13 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertNull( $this->answer( $review )['view']['scene']['wheels']['face'] ?? null, 'no photo, no face' );
 		[ $warm, $cold ] = array( $reviewed( false ), $reviewed( true ) );
 		self::assertSame( $warm, $without[0], 'the face costs a warm review no query' );
-		self::assertSame( $cold + 1, $without[1], 'and a cold one the face kept for its photo alone' );
+		if ( wp_using_ext_object_cache() ) {
+			// With a persistent object cache, "cold" empties the whole cache, the kept face with it: at most the photo's
+			// post and meta are read again, which a shop's cache holds between requests.
+			self::assertLessThanOrEqual( $cold + 2, $without[1], 'and a cold one, its cache emptied, the photo\'s post and meta at most' );
+		} else {
+			self::assertSame( $cold + 1, $without[1], 'and a cold one the face kept for its photo alone' );
+		}
 	}
 
 	/**
