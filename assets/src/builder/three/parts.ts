@@ -11,6 +11,7 @@ import {
 	Group,
 	LatheGeometry,
 	Mesh,
+	type MeshStandardMaterial,
 	Vector2,
 } from 'three';
 import {
@@ -25,7 +26,7 @@ import {
 	surface,
 	type Face,
 } from './shapes';
-import type { Scene, Slot, Wheels } from './scene';
+import type { Scene, Slot, Spot, Wheels } from './scene';
 import { sized, truckMeshes } from './truck';
 import {
 	COLOURS,
@@ -125,7 +126,8 @@ export function trucks( scene: Scene ): Group | null {
 	const looks = {
 		// The hanger and the baseplate in the colours the trucks' photo gave, and the hanger's finish (D-1953, D-1860).
 		hanger: finished( given.color, given.finish, COLOURS.truck ),
-		baseplate: finished( given.baseplate.color, 'raw', COLOURS.baseplate ),
+		// The baseplate is always raw metal (D-1953), the finish a part with none is drawn in.
+		baseplate: finished( given.baseplate.color, null, COLOURS.baseplate ),
 		bushings: material( null, COLOURS.bushing, 0.7 ),
 		steel: material( null, COLOURS.steel, 0.3, 0.9 ),
 	};
@@ -189,58 +191,103 @@ export function wheels( scene: Scene, textures: Textures ): Group | null {
 		return null;
 	}
 	const made = group( 'wheels', wheel.part );
-	const lathe = ( points: [ number, number ][] ): LatheGeometry =>
-		new LatheGeometry(
-			points.map( ( [ r, y ] ) => new Vector2( r, y ) ),
-			48
-		);
-	const colour = wheel.color ?? COLOURS.wheel;
+	const one = wheelMaker( wheel, textures );
+	const faces = facesOf( wheel );
+	wheel.places.forEach( ( place, at ) =>
+		made.add( one( place, faces[ at ] ?? null ) )
+	);
+	if ( scene.bearings ) {
+		made.add( ...bearings( wheel, scene.bearings ) );
+	}
+	return made;
+}
+
+/**
+ * A wheel's lathe of a profile's points, turned about its y in 48 steps.
+ *
+ * @param points The profile's points, radius and y.
+ */
+function lathe( points: [ number, number ][] ): LatheGeometry {
+	return new LatheGeometry(
+		points.map( ( [ r, y ] ) => new Vector2( r, y ) ),
+		48
+	);
+}
+
+/**
+ * What a map keeps for a key, made and kept the first time it is asked for.
+ *
+ * @param map  The map.
+ * @param key  The key.
+ * @param make What makes it.
+ */
+function kept< T >( map: Map< string, T >, key: string, make: () => T ): T {
+	return map.get( key ) ?? map.set( key, make() ).get( key )!;
+}
+
+/**
+ * What makes each wheel at its place, plain or from its face. Wheels that share a face share its shapes and materials,
+ * as the four of one face always have: the plain shape and its urethane, the rest of the profile, each box's outer
+ * half, each photo with its tread, and each tread.
+ *
+ * @param wheel    The wheels.
+ * @param textures Where their textures come from.
+ */
+function wheelMaker(
+	wheel: Wheels,
+	textures: Textures
+): ( place: Spot, shown: Faced | null ) => Mesh | Group {
 	const whole = profile( wheel );
 	const { outer, rest } = halves( whole );
 	const radius = mm( wheel.diameter ) / 2;
-	// Wheels that share a face share its shapes and materials, as the four of one face always have.
-	const shared = new Map< string, unknown >();
-	const once = < T >( key: string, make: () => T ): T => {
-		if ( ! shared.has( key ) ) {
-			shared.set( key, make() );
-		}
-		return shared.get( key ) as T;
-	};
-	wheel.places.forEach( ( place, at ) => {
-		const shown = facesOf( wheel )[ at ] ?? null;
+	let plain: Mesh | undefined;
+	let inside: LatheGeometry | undefined;
+	const outsides = new Map< string, LatheGeometry >();
+	const photos = new Map< string, MeshStandardMaterial >();
+	const treads = new Map< string, MeshStandardMaterial >();
+	return ( place, shown ) => {
 		if ( null === shown ) {
 			// A lathe turns about its y, as the axle runs along the scene's.
-			const one = new Mesh(
-				once( 'shape', () => lathe( whole ) ),
-				once( 'urethane', () =>
-					textured( textures, wheel.texture, colour, 0.55 )
+			plain ??= new Mesh(
+				lathe( whole ),
+				textured(
+					textures,
+					wheel.texture,
+					wheel.color ?? COLOURS.wheel,
+					0.55
 				)
 			);
+			const one = new Mesh( plain.geometry, plain.material );
 			one.position.set( ...spot( place ) );
-			made.add( one );
-			return;
+			return one;
 		}
-		const box = `${ shown.x },${ shown.y },${ shown.w },${ shown.h }`;
-		const outside = once( 'outer ' + box, () =>
-			mapped( lathe( outer ), radius, shown )
+		const outside = kept(
+			outsides,
+			`${ shown.x },${ shown.y },${ shown.w },${ shown.h }`,
+			() => mapped( lathe( outer ), radius, shown )
 		);
-		const inside = once( 'rest', () => lathe( rest ) );
-		const photo = once( `photo ${ shown.url } ${ shown.tread }`, () =>
-			textured( textures, shown.url, shown.tread, 0.55 )
-		);
-		const urethane = once( 'tread ' + shown.tread, () =>
-			material( null, shown.tread, 0.55 )
-		);
+		inside ??= lathe( rest );
 		const one = new Group();
-		one.add( new Mesh( outside, photo ), new Mesh( inside, urethane ) );
+		one.add(
+			new Mesh(
+				outside,
+				kept( photos, `${ shown.url } ${ shown.tread }`, () =>
+					textured( textures, shown.url, shown.tread, 0.55 )
+				)
+			),
+			new Mesh(
+				inside,
+				kept( treads, shown.tread, () =>
+					material( null, shown.tread, 0.55 )
+				)
+			)
+		);
 		one.position.set( ...spot( place ) );
 		if ( ( place[ 1 ] ?? 0 ) > 0 ) {
 			one.rotation.z = Math.PI;
 		}
-		made.add( one );
-	} );
-	made.add( ...bearings( scene ) );
-	return made;
+		return one;
+	};
 }
 
 /**
@@ -270,16 +317,15 @@ function mapped(
 
 /**
  * The bearings, two to a wheel, one in each seat, in the colour and finish their photo gave, or steel (D-1953): each a
- * direct child of the wheels' group, so the outward check reads its faces. None where the build counts none.
+ * direct child of the wheels' group, so the outward check reads its faces.
  *
- * @param scene The scene.
+ * @param wheel The wheels.
+ * @param given The bearings.
  */
-function bearings( scene: Scene ): Mesh[] {
-	const wheel = scene.wheels;
-	const given = scene.bearings;
-	if ( ! wheel || ! given ) {
-		return [];
-	}
+function bearings(
+	wheel: Wheels,
+	given: NonNullable< Scene[ 'bearings' ] >
+): Mesh[] {
 	const ring = new LatheGeometry(
 		bearingRing( wheel ).map( ( [ r, y ] ) => new Vector2( r, y ) ),
 		24

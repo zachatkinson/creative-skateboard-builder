@@ -441,6 +441,7 @@ describe( 'wheels', () => {
 		expect( four ).toHaveLength( 4 );
 		expect( four[ 0 ]!.geometry ).toBeInstanceOf( LatheGeometry );
 		expect( four[ 1 ]!.geometry ).toBe( four[ 0 ]!.geometry );
+		expect( four[ 3 ]!.material ).toBe( four[ 0 ]!.material );
 		expect(
 			( four[ 0 ]!.geometry as LatheGeometry ).parameters.segments
 		).toBe( 48 );
@@ -645,6 +646,12 @@ describe( 'wheels of a pack', () => {
 				spot( packed().wheels!.places[ at ]! )
 			);
 		} );
+		// Each face its own shape and photo; the rest of the profile is one for all.
+		const [ a, b ] = [ four[ 0 ]!, four[ 1 ]! ].map( meshes );
+		expect( b![ 0 ]!.geometry ).not.toBe( a![ 0 ]!.geometry );
+		expect( b![ 0 ]!.material ).not.toBe( a![ 0 ]!.material );
+		expect( b![ 1 ]!.material ).not.toBe( a![ 1 ]!.material );
+		expect( b![ 1 ]!.geometry ).toBe( a![ 1 ]!.geometry );
 		// The pack's own photo is no wheel's face once the four are there.
 		expect( load ).not.toHaveBeenCalledWith(
 			'/pack.jpg',
@@ -677,6 +684,12 @@ describe( 'wheels of a pack', () => {
 			expect.any( Function ),
 			'#c81e28'
 		);
+		// One face for the four: one outer shape, one photo, one rest and one tread between them.
+		const [ first, last ] = [ four[ 0 ]!, four[ 3 ]! ].map( meshes );
+		expect( last![ 0 ]!.geometry ).toBe( first![ 0 ]!.geometry );
+		expect( last![ 0 ]!.material ).toBe( first![ 0 ]!.material );
+		expect( last![ 1 ]!.geometry ).toBe( first![ 1 ]!.geometry );
+		expect( last![ 1 ]!.material ).toBe( first![ 1 ]!.material );
 		delete made.wheels!.faces;
 		expect( wheels( made, { load } )?.children ?? [] ).toHaveLength( 4 );
 	} );

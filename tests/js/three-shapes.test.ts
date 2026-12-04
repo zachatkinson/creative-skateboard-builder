@@ -12,10 +12,12 @@ import {
 	ends,
 	face,
 	halfWidth,
+	bearingRing,
 	halves,
 	mm,
 	photoUv,
 	profile,
+	seated,
 	rise,
 	spot,
 	stations,
@@ -456,6 +458,30 @@ describe( 'photoUv', () => {
 		expect( photoUv( 27, 0, 27, row )[ 0 ] ).toBeCloseTo( 0.5, 9 );
 		expect( photoUv( 0, 27, 27, row )[ 1 ] ).toBeCloseTo( 1, 9 );
 		expect( photoUv( 0, -27, 27, row )[ 1 ] ).toBeCloseTo( 0, 9 );
+	} );
+} );
+
+// L1-8 (D-1860): a bearing fills the outer seat, its face just inside the wheel's.
+describe( 'bearingRing', () => {
+	it( 'is a ring from the axle’s hole to just inside the seat, its face 0.4 mm in', () => {
+		const wheel = scene().wheels!;
+		const { half, seat, depth, hole } = seated( wheel );
+		expect( [ half, seat, depth, hole ] ).toEqual( [ 16, 11, 7, 4 ] );
+		const front = -half + 0.4;
+		expect( bearingRing( wheel ) ).toEqual( [
+			[ seat * 0.96, front ],
+			[ seat * 0.96, -half + depth ],
+			[ hole, -half + depth ],
+			[ hole, front ],
+			[ seat * 0.96, front ],
+		] );
+	} );
+
+	it( 'sets its face in by a quarter of a shallow seat', () => {
+		const wheel = { ...scene().wheels!, width: 3000 };
+		const { half, depth } = seated( wheel );
+		expect( depth ).toBeCloseTo( 1.2, 9 );
+		expect( bearingRing( wheel )[ 0 ]![ 1 ] ).toBeCloseTo( -half + 0.3, 9 );
 	} );
 } );
 

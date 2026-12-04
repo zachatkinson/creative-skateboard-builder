@@ -55,6 +55,7 @@ export function steps( controls: OrbitControls ): Record< Step, () => void > {
  */
 function pan( controls: OrbitControls, x: number, y: number ): () => void {
 	return () => {
+		// Stryker disable next-line OptionalChaining: the controls are made on the canvas, so their element is never null; the type allows it.
 		if ( ( controls.domElement?.clientHeight ?? 0 ) > 0 ) {
 			controls.object.updateMatrix();
 			controls.pan( x, y );
