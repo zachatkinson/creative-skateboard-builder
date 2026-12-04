@@ -203,10 +203,27 @@ describe( 'the Builder block', () => {
 	// S5-12: block.json's `title` had no control, so a page that needs the kit's name as its h1 was edited as code.
 	it( 'offers a toggle in the sidebar for the kit’s name as the page’s heading', () => {
 		const [ toggle ] = find( edit( 7, true ).render(), 'ToggleControl' );
-		expect( toggle?.props.checked ).toBe( true );
-		expect( toggle?.props.label ).toBe(
-			"Show the kit's name as the page's heading"
+		expect( toggle?.props ).toMatchObject( {
+			__nextHasNoMarginBottom: true,
+			label: "Show the kit's name as the page's heading",
+			help: "For a page with no title of its own. The name is then the page's main heading.",
+			checked: true,
+		} );
+		const [ off ] = find( edit( 7, false ).render(), 'ToggleControl' );
+		expect( off?.props.checked, 'off where the title is off' ).toBe(
+			false
 		);
+		const [ unset ] = find(
+			mount( settings.edit, {
+				attributes: { kit: 7 },
+				setAttributes: () => undefined,
+			} ).render(),
+			'ToggleControl'
+		);
+		expect( unset?.props.checked, 'off where it was never set' ).toBe(
+			false
+		);
+		set = [];
 		const change = toggle?.props.onChange as ( on: boolean ) => void;
 		change( false );
 		expect( set ).toEqual( [ { title: false } ] );
