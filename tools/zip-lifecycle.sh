@@ -38,8 +38,10 @@ restore() {
 }
 trap restore EXIT
 
-# version | the plugin's tables | its options and transients | actions in its group | a PHP error naming the copy
-state='global $wpdb; $g = $wpdb->prefix . "actionscheduler_groups"; $a = $wpdb->prefix . "actionscheduler_actions"; $log = WP_CONTENT_DIR . "/debug.log"; echo get_option( "cbuild_db_version", "none" ), "|", (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s", $wpdb->esc_like( $wpdb->prefix . "cbuild_" ) . "%" ) ), "|", (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", "cbuild\\_%", "\\_transient%cbuild\\_%" ) ), "|", (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$a} a INNER JOIN {$g} g ON g.group_id = a.group_id WHERE g.slug = %s", "creative-skateboard-builder" ) ), "|", is_readable( $log ) ? preg_match_all( "#PHP (Fatal|Warning|Deprecated|Notice)[^\n]*cbuild-zip#", (string) file_get_contents( $log ) ) : 0;'
+# version | the plugin's tables | its options and transients | actions in each of its groups, every group
+# Install\QueueGroups::all() names, read from this checkout's src/ where no copy of the plugin is loaded, as after the
+# uninstall (#234, D-1958) | a PHP error naming the copy
+state='global $wpdb; spl_autoload_register( static function ( $c ) { $b = chr( 92 ); $n = "CreativeBranding" . $b . "SkateboardBuilder" . $b; $f = WP_PLUGIN_DIR . "/creative-skateboard-builder/src/" . str_replace( $b, "/", substr( $c, strlen( $n ) ) ) . ".php"; if ( 0 === strpos( $c, $n ) && is_readable( $f ) ) { require $f; } } ); $q = \CreativeBranding\SkateboardBuilder\Install\QueueGroups::all(); $g = $wpdb->prefix . "actionscheduler_groups"; $a = $wpdb->prefix . "actionscheduler_actions"; $log = WP_CONTENT_DIR . "/debug.log"; echo get_option( "cbuild_db_version", "none" ), "|", (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s", $wpdb->esc_like( $wpdb->prefix . "cbuild_" ) . "%" ) ), "|", (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", "cbuild\\_%", "\\_transient%cbuild\\_%" ) ), "|", (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$a} a INNER JOIN {$g} g ON g.group_id = a.group_id WHERE g.slug IN (" . implode( ",", array_fill( 0, count( $q ), "%s" ) ) . ")", ...$q ) ), "|", is_readable( $log ) ? preg_match_all( "#PHP (Fatal|Warning|Deprecated|Notice)[^\n]*cbuild-zip#", (string) file_get_contents( $log ) ) : 0;'
 read_state() { wp eval "$state" | tail -n 1; }
 active() { wp plugin get "$copy" --field=status | tail -n 1; }
 
@@ -54,10 +56,11 @@ echo "2. Install the zip and activate it."
 wp plugin install "wp-content/plugins/$slug/tmp/$copy.zip" --activate | tail -n 2
 [ "$(active)" = active ] || fail "the zip did not activate"
 installed="$(read_state)"
-# Activation asks for every part to be read again (D-082): the reindex's state is one more option, and its job the one
-# action, waiting or already run. From 0.8.0 the first request after it records the account endpoints the rewrite
-# rules were made with (`cbuild_endpoints`, D-217): one more option still.
-[ "$installed" = "$schema|3|3|1|$errors" ] || [ "$installed" = "$schema|3|4|1|$errors" ] || fail "after the install: $installed (version|tables|options|actions|errors)"
+# Activation asks for every part to be read again (D-082): the reindex's state is one more option, and its job one
+# action, waiting or already run; the daily purge of the parts table, in the upkeep group, is the other (D-1773, #234).
+# From 0.8.0 the first request after it records the account endpoints the rewrite rules were made with
+# (`cbuild_endpoints`, D-217): one more option still.
+[ "$installed" = "$schema|3|3|2|$errors" ] || [ "$installed" = "$schema|3|4|2|$errors" ] || fail "after the install: $installed (version|tables|options|actions|errors)"
 echo "   version|tables|options|actions|errors: $installed"
 
 echo "3. Install the same zip over itself."

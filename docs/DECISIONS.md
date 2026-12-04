@@ -651,6 +651,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1950 · The previous release is 1.7.0, and its container's lists in src/Wiring/ are kept beside it · 2026-12-04](#d-1950--the-previous-release-is-170-and-its-containers-lists-in-srcwiring-are-kept-beside-it--2026-12-04)
 - [D-1955 · 1.8.0 drops the specs index's source columns with schema_5, the contract half of D-1344 · 2026-12-04](#d-1955--180-drops-the-specs-indexs-source-columns-with-schema_5-the-contract-half-of-d-1344--2026-12-04)
 - [D-1956 · 1.8.0 removes what 1.7.0 kept only for 1.6.0's code, one commit a decision · 2026-12-04](#d-1956--180-removes-what-170-kept-only-for-160s-code-one-commit-a-decision--2026-12-04)
+- [D-1958 · The zip lifecycle counts every queue group the uninstaller clears · 2026-12-04](#d-1958--the-zip-lifecycle-counts-every-queue-group-the-uninstaller-clears--2026-12-04)
 
 ### Tooling, CI and tests
 
@@ -17080,3 +17081,13 @@ The handback's i18n step now runs `composer i18n:pot`, `i18n:po` and `i18n:compi
 **SizePicker and the recommender's size rank: not shared.** They rank different things. The recommender ranks a slot's parts around the middle price, and puts a size the build asks for first. The size picker ranks one look's sizes against what the build needs: the deck's width, the usual bolt length, the smallest grip. They meet only on risers when the wheels ask for a thickness. There both put a riser that covers it first, then the nearest. They would differ only on a riser with no thickness, which the recommender puts last and the picker would not, and the engine offers no such riser. `SizePickerTest::test_a_riser_with_no_thickness_is_not_offered_so_the_ranks_agree_on_what_is` pins that. A `SizeRank::of()` would add a class and couple two ranks for a case no shopper meets.
 
 **Sources.** `src/Domain/Rule/BearingRule.php:112` (R5's block); `src/Domain/Fit/Recommender.php:144` and `src/Domain/Fit/SizePicker.php:86`; AUDIT-1.6.0 S1-16; D-246; D-1351 (no new statics on 1.7.0's classes).
+
+### D-1958 · The zip lifecycle counts every queue group the uninstaller clears · 2026-12-04
+
+**Context.** #234: `tools/zip-lifecycle.sh` counted the scheduled actions of the group `creative-skateboard-builder` alone. From 1.7.0 the upkeep jobs run in `creative-skateboard-builder-upkeep` (D-1767, D-1773), so an uninstall that left one behind still read as clean.
+
+**Decision.** The lifecycle's state counts the actions of every group `Install\QueueGroups::all()` names, the list the uninstaller clears, so a third group needs no edit here. The state reads the class from this checkout's `src/` through an autoloader of its own, which answers only where no loaded copy of the plugin does: after the uninstall nothing is loaded, and the checkout's `vendor/autoload.php` can't be required beside the zip's, as both declare the same Composer loader class. The install now leaves two actions, the reindex job and the daily purge of the parts table.
+
+**Checks.** On lane 3 the lifecycle passes: `11|3|4|2|1` after the install, `none|0|0|0|1` after each uninstall. The deliberate break, an uninstaller that clears only the main group, fails it: "the site is not clean before the install: none|0|0|1|1". Step 1 uninstalls the checkout's copy with the same code and leaves the purge behind.
+
+**Sources.** #234; `src/Install/QueueGroups.php:34`; `src/Install/Uninstaller.php:192`, `:216`.
