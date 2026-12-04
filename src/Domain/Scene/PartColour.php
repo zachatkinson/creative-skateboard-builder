@@ -88,13 +88,16 @@ final readonly class PartColour {
 		if ( $side < self::LEAST ) {
 			return null;
 		}
-		$part = array();
 		foreach ( $grid as $row ) {
 			if ( count( $row ) !== $side ) {
 				return null;
 			}
-			foreach ( $row as $pixel ) {
-				if ( ! Ground::is( $pixel ) ) {
+		}
+		$ground = Ground::of( $grid );
+		$part   = array();
+		foreach ( $grid as $y => $row ) {
+			foreach ( $row as $x => $pixel ) {
+				if ( ! $ground[ $y ][ $x ] ) {
 					$part[] = $pixel;
 				}
 			}

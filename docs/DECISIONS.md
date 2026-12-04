@@ -825,6 +825,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2008 · The Catalogue check's assumed spec is a kind of its own, "Offered with the usual assumed", still among the things to fix · 2026-12-04](#d-2008--the-catalogue-checks-assumed-spec-is-a-kind-of-its-own-offered-with-the-usual-assumed-still-among-the-things-to-fix--2026-12-04)
 - [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
 - [D-1960 · The integration suite runs in a new order each time, as the unit suites do, with each test that leaned on another fixed · 2026-12-04](#d-1960--the-integration-suite-runs-in-a-new-order-each-time-as-the-unit-suites-do-with-each-test-that-leaned-on-another-fixed--2026-12-04)
+- [D-2013 · The domain's path-coverage run sets Xdebug's filter before the tests load, and the photo readers find the ground in one call a grid · 2026-12-04](#d-2013--the-domains-path-coverage-run-sets-xdebugs-filter-before-the-tests-load-and-the-photo-readers-find-the-ground-in-one-call-a-grid--2026-12-04)
 
 ### Releases and the repository
 
@@ -17486,5 +17487,27 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Tests.** Red: `CheckScreenTest::test_every_finding_is_one_table_of_the_kit_that_opens_on_the_things_to_fix`, "opens on the things to fix, as the notice counts them", the shown kinds `out`, `disagree` without `assumed`. With the filter's default in place, a deliberate break (the old `kindsOf()` line back) failed with "the hole pattern, the 3D view's sizes and the part kept out, each a kind", `'out'` where `'assumed'` was expected. `check.spec.ts` reads the default filter's three kinds.
 
 **Also (#243, Cowork's 1.7.0 F5).** The check's rows name a part with `PlainText::of( $product->get_name() )`, as the builder's cards do (`WooPartCards`). A variation's name, which WooCommerce writes from its product's title, holds the title's curly apostrophe as `&#8217;`, and the table, which prints its rows as text, showed the entity. Its tags are stripped too, as on the cards: a name written `Stage 11 <b>149</b>` reads "Stage 11 149" in the table and on the page with no script, where it read with its tags escaped; nothing of the markup is drawn either way. Red: `CheckScreenTest::test_a_parts_name_is_plain_text_in_the_table_and_on_the_page`, "the name as the builder's card reads it", `'Philly&#8217;s deck'` where `'Philly’s deck'` was expected; the deliberate break (the bare `get_name()` back) failed with the same line.
+
+**Status:** Accepted.
+
+### D-2013 · The domain's path-coverage run sets Xdebug's filter before the tests load, and the photo readers find the ground in one call a grid · 2026-12-04
+
+**Context.** CI's static job ran past its 15-minute limit on the M18 pull request: `composer test:coverage`'s path-coverage shards took over 9 minutes, against about 7 in 1.7.0. Locally at 8fe28d4b the whole of `tools/coverage.sh` took 7 min 38 s: the unit suite with line coverage 50 s, six of the eight shards about a minute, and the two with the photo readers 5 min 34 s (`PartColourTest`'s shard) and 6 min 51 s (`WheelFaceTest` and `GridSplitTest`'s). `PartColourTest` alone took 294 s with path coverage and 1 s without. Its tests' times grew with their order, not their cases: the same data set took 1.6 s alone and 53 s last, and `PartColour::read()` called twelve times in a row took 0.04 s, then 0.12, up to 0.32. The report was not the cost: writing the shard's `.cov` took 0.04 s, and `read()`'s path map is 26 paths.
+
+**Cause.** Xdebug 3.5.1's path coverage keeps, for the whole process, a table of each measured call's branches (`visited_branches`, `src/coverage/code_coverage.c:1339`, 2,048 slots, freed only at the request's end, line 1364), keyed by the branch, the one before it and the call's number, and looks every branch taken up in it (`src/coverage/branch_info.c:390-395`). Each call adds its own entries, so every later branch is slower, and a run's time grows with the square of the calls it measures. 20,000 calls of a two-branch function took 0.11 s, and the same 20,000 after 60,000 more 1.49 s. Two things made 1.8.0's calls many:
+
+- **The tests were measured.** Xdebug decides whether a function is measured when its file is compiled (`xdebug_coverage_init_oparray()`, line 1087), and PHPUnit sets the filter only after it has built the test suite (`TextUI/Application.php`, `buildTestSuite()` at 235 before `CodeCoverage::instance()->init()` at 260). So every test was measured, with its helpers: `PartColourTest::pixel()` ran once a sample, 4,096 times a photo.
+- **The domain called a function once a sample.** `PartColour::read()` and `WheelFace`'s two loops called `Ground::is()` for each sample, and `WheelFace` its `edge()` too: 16,384 calls for each of `GridSplit`'s packs.
+
+**Decision.**
+
+- `tests/bootstrap-domain.php` sets Xdebug's filter to `src/Domain/` in the path run (`CBUILD_COVERAGE_PRELOAD`), before it loads the domain and before PHPUnit loads the tests. What is measured is unchanged, as PHPUnit's own filter names the domain's files alone; only the tests and the libraries loaded after it stop being measured.
+- `Ground::is()` becomes `Ground::of()`, which reads a whole grid in one call and gives whether each sample is the ground. `PartColour` and `WheelFace` read it, and `WheelFace` works out which rows and columns are near the edge once a grid, not once a sample. Each reading behaves as before; every case of `PartColourTest`, `WheelFaceTest`, `GridSplitTest` and `PackFacesTest` is unchanged.
+
+`CoverageFilterTest` holds the first in the path run: no function of the test's own file is measured. It failed without the filter ("Failed asserting that two arrays are identical", with its own test method listed), and is skipped in the other runs, where Xdebug's coverage isn't on.
+
+**Numbers** (this Mac, ten cores, with other lanes' runs beside it). `PartColourTest` with path coverage: 294 s before, 92 s with `Ground::of()` alone, 20 s with the filter alone, 3 s with both. `WheelFaceTest`: 36 s with the filter alone, 15 s with `Ground::of()` alone, 3 s with both. `GridSplitTest`: 57 s before, 45 s with the filter alone, 3 s with both. The whole of `composer test:coverage`: 7 min 38 s before, 1 min 27 s and 1 min 48 s in two runs after, its shards 40 to 51 s in place of 6 min 51 s. Every floor holds: 100 % of `src/Domain`'s lines and its 2,411 branches.
+
+**Not done.** No floor moved, no file left out of the path run, no timeout raised and no test case changed. Running each test file in a process of its own would also empty the table, but at half a second's start a file, and it would leave the cause in place.
 
 **Status:** Accepted.

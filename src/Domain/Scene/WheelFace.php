@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Scene;
 use function abs;
 use function array_column;
 use function array_key_last;
+use function array_keys;
 use function array_map;
 use function array_slice;
 use function count;
@@ -154,10 +155,13 @@ final class WheelFace {
 		$corner = 0;
 		$plain  = 0;
 		$at     = array();
-		foreach ( $grid as $y => $row ) {
-			foreach ( $row as $x => $pixel ) {
-				$ground = Ground::is( $pixel );
-				if ( self::edge( $x, $block, $side ) && self::edge( $y, $block, $side ) ) {
+		$edge   = array();
+		foreach ( array_keys( $grid ) as $line ) {
+			$edge[] = self::edge( $line, $block, $side );
+		}
+		foreach ( Ground::of( $grid ) as $y => $row ) {
+			foreach ( $row as $x => $ground ) {
+				if ( $edge[ $x ] && $edge[ $y ] ) {
 					++$corner;
 					$plain += $ground ? 1 : 0;
 				}
@@ -227,9 +231,10 @@ final class WheelFace {
 		$outside = 0;
 		$covered = 0;
 		$tread   = array( 0, 0, 0, 0 );
+		$ground  = Ground::of( $box );
 		foreach ( $box as $y => $row ) {
 			foreach ( $row as $x => $pixel ) {
-				$wheel = ! Ground::is( $pixel );
+				$wheel = ! $ground[ $y ][ $x ];
 				$band  = intdiv( 100 * ( ( 2 * $x + 1 - $size ) ** 2 + ( 2 * $y + 1 - $size ) ** 2 ), $size * $size );
 				if ( $band >= 100 ) {
 					++$outside;

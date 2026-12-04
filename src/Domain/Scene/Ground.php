@@ -21,14 +21,26 @@ use function min;
 final class Ground {
 
 	/**
-	 * Whether a sample is the ground: under a tenth opaque, or white within 12 of grey.
+	 * Which of a grid's samples are the ground: under a tenth opaque, or white within 12 of grey. The whole grid is read
+	 * in one call, not a call a sample: Xdebug's path coverage keeps a record of each call's branches for the whole run,
+	 * and looks every branch up in it, so a call a sample made the coverage run's time grow with the square of the
+	 * samples read (D-2013).
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param array{int, int, int, int} $pixel Red, green, blue and opacity, each 0 to 255.
+	 * @param list<list<array{int, int, int, int}>> $grid The samples, row by row, each red, green, blue and opacity from 0
+	 *                                                    to 255.
+	 * @return list<list<bool>> Whether each sample is the ground, row by row.
 	 */
-	public static function is( array $pixel ): bool {
-		[ $red, $green, $blue, $alpha ] = $pixel;
-		return $alpha < 26 || ( min( $red, $green, $blue ) >= 232 && max( $red, $green, $blue ) - min( $red, $green, $blue ) <= 12 );
+	public static function of( array $grid ): array {
+		$ground = array();
+		foreach ( $grid as $row ) {
+			$is = array();
+			foreach ( $row as [ $red, $green, $blue, $alpha ] ) {
+				$is[] = $alpha < 26 || ( min( $red, $green, $blue ) >= 232 && max( $red, $green, $blue ) - min( $red, $green, $blue ) <= 12 );
+			}
+			$ground[] = $is;
+		}
+		return $ground;
 	}
 }
