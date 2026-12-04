@@ -313,6 +313,20 @@
 	cursor: not-allowed;
 }
 
+/* In forced colours, after the rules they stand in for, which outweigh them earlier in the file: View in 3D pressed is
+   marked as the board's sides are, its accent fill being the system's to take, and a trick button disabled while a
+   trick plays is in the system's grey, as Next is (UX-6, D-1802). */
+@media (forced-colors: active) {
+	.cbuild.cbuild .cbuild-3d__open[aria-pressed="true"] {
+		border: 3px solid Highlight;
+	}
+
+	.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"] {
+		border-color: GrayText;
+		color: GrayText;
+	}
+}
+
 /* With reduced motion, or the kit's Motion subtle, no trick is offered: a button that did nothing would say less than
    none (D-503). */
 @media (prefers-reduced-motion: reduce) {

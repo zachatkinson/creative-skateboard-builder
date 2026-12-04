@@ -350,6 +350,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1793 · Each problem with a build ends with what to do](#d-1793--each-problem-with-a-build-ends-with-what-to-do--2026-12-03)
 - [D-1799 · The kit is a "Builder kit" in the Site Editor too, and the page's own title is one object's state](#d-1799--the-kit-is-a-builder-kit-in-the-site-editor-too-and-the-pages-own-title-is-one-objects-state--2026-12-03)
 - [D-1801 · The old step panel's slide has its own property, so the right-to-left stylesheet turns neither keyframe](#d-1801--the-old-step-panels-slide-has-its-own-property-so-the-right-to-left-stylesheet-turns-neither-keyframe--2026-12-03)
+- [D-1802 · In forced colours View in 3D pressed has a Highlight border, and a disabled trick is in GrayText](#d-1802--in-forced-colours-view-in-3d-pressed-has-a-highlight-border-and-a-disabled-trick-is-in-graytext--2026-12-03)
 - [D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline](#d-1803--the-error-summary-and-the-catalogue-checks-lists-are-h2s-and-a-test-reads-each-pages-outline--2026-12-03)
 
 ### Accessibility
@@ -15986,5 +15987,17 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** the direction is said once, by the property the page's direction and the way it goes set; a second turn by the stylesheet's tool undid it.
 
 **Tests.** Red: `builder.spec.ts`, "the old panel and the new one slide the same way, in the page's direction", in the rtl project, "going on, both slide toward the start edge", -"out": 16 +"out": -16; it passed in chromium-desktop and chromium-phone. Deliberate break: the keyframe back to `calc(-1 * var(--cbuild-panel-shift, 16px))` failed it the same way. The built `style-index-rtl.css` now reads `translateX(var(--cbuild-panel-away,-16px))`.
+
+**Status:** Accepted.
+
+### D-1802 · In forced colours View in 3D pressed has a Highlight border, and a disabled trick is in GrayText · 2026-12-03
+
+**Context.** The 1.7.0 release audit's UX-6. Under forced colours the system's palette takes the accent fill that marks View in 3D pressed (`cbuild-pressed`, `_three.scss`), and only the board's sides had a 3 px Highlight border (D-369), though A11Y.md says View in 3D is "marked as the board's sides are". A trick button disabled while a trick plays was told only by `--cbuild-muted` text, which the system's palette replaces too.
+
+**Decision.** In a forced-colours block at the end of `_three.scss`, `.cbuild.cbuild .cbuild-3d__open[aria-pressed="true"]` takes `border: 3px solid Highlight`, as the sides do, and `.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"]` takes `GrayText` for its text and border, as Next does (`_bar.scss`). Both at the doubled class's weight, over a theme's button. They sit after the rules they stand in for, not in `_forced-colours.scss`: `_three.scss` loads last, and its disabled rule, at the same weight, had won over one there.
+
+**Why:** WCAG 1.4.1 and 1.4.11 in forced colours: a state said by colour alone is lost when the system takes the colours (Microsoft, [Styling for Windows high contrast with forced colors](https://blogs.windows.com/msedgedev/2020/09/17/styling-for-windows-high-contrast-with-new-standards-for-forced-colors/)).
+
+**Tests.** Red: `3d.spec.ts`, "in forced colours View in 3D pressed has a Highlight border and a disabled trick is in GrayText", in chromium-desktop, chromium-phone and rtl: -"border": 3 +"border": 1, -"grey": true +"grey": false. Deliberate break: the disabled rule without `color: GrayText` failed it, -"grey": true +"grey": false.
 
 **Status:** Accepted.
