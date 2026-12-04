@@ -24,9 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class OrderAgain {
 
 	/**
-	 * The past builds refused while WooCommerce filled the cart, each told already.
+	 * The past builds refused while WooCommerce filled the cart, each told already, by themselves.
 	 *
-	 * @var array<string, true>
+	 * @var array<string, string>
 	 */
 	private array $refused = array();
 
@@ -38,7 +38,7 @@ final class OrderAgain {
 	 * @param string $build The order's identifier of the build.
 	 */
 	public function refuse( string $build ): void {
-		$this->refused[ $build ] = true;
+		$this->refused[ $build ] = $build;
 	}
 
 	/**
