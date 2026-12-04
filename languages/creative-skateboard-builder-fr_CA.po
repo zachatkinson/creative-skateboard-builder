@@ -6556,3 +6556,48 @@ msgstr "Un code QR pour le lien du configurateur"
 #: templates/builder/three-ar.php:47
 msgid "Link to the builder"
 msgstr "Lien vers le configurateur"
+
+#: src/Admin/BuildTab/ThreeCard.php
+msgctxt "the 3D view's zoom, a switch"
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/Admin/BuildTab/ThreeCard.php
+msgctxt "the 3D view's pan, a switch"
+msgid "Pan"
+msgstr "Déplacement"
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/ThreeCard.php
+msgid "The mouse wheel, a pinch and the zoom buttons. Off, the board stays the size it opens at."
+msgstr "La molette, le pincement et les boutons de zoom. Décoché, la planche garde la taille à laquelle elle s’ouvre."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/ThreeCard.php
+msgid "Moving the board across the view, to bring a part to the middle. Off, the board stays in the middle."
+msgstr "Déplacer la planche dans la vue, pour amener une pièce au centre. Décoché, la planche reste au centre."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/ThreeCard.php
+msgid "Where the camera starts each time the 3D view opens: the build, or a view whose button is on."
+msgstr "Là où la caméra se place chaque fois que la vue 3D s’ouvre : le montage, ou une vue dont le bouton est coché."
+
+#. translators: A card's help, under its heading, 140 characters at most.
+#: src/Admin/BuildTab/ThreeCard.php
+msgid "Shown with the 3D view, chosen in Layout's Board view. Turning the board and Reset view are always there."
+msgstr "Affiché avec la vue 3D, choisie dans Vue de la planche, sous Disposition. Tourner la planche et Vue de départ restent toujours là."
+
+#: src/Admin/BuildTab/ThreeCard.php
+msgid "No 3D view"
+msgstr "Pas de vue 3D"
+
+#: src/Admin/BuildTab/ThreeCard.php
+msgid "Every control on"
+msgstr "Toutes les commandes activées"
+
+#. translators: %d: how many of the 3D view's switches are off.
+#: src/Admin/BuildTab/ThreeCard.php
+msgid "%d control off"
+msgid_plural "%d controls off"
+msgstr[0] "%d commande désactivée"
+msgstr[1] "%d commandes désactivées"
