@@ -771,6 +771,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1662 · Zach's three calls for 1.7.0: the required browser checks follow the sharded jobs, the demo's three settings, and "Builder kit"](#d-1662--zachs-three-calls-for-170-the-required-browser-checks-follow-the-sharded-jobs-the-demos-three-settings-and-builder-kit--2026-12-03)
 - [D-1663 · Whether a product ID is a kit is read through wc_get_product(), not the product factory's type lookup](#d-1663--whether-a-product-id-is-a-kit-is-read-through-wc_get_product-not-the-product-factorys-type-lookup--2026-12-04)
 - [D-1664 · Sign in links the My account page by its ID, so the state route's answer loads no page for it](#d-1664--sign-in-links-the-my-account-page-by-its-id-so-the-state-routes-answer-loads-no-page-for-it--2026-12-04)
+- [D-1685 · Twelve of the 1.7.0 escaped mutants in services showed redundant code, which goes; one needs Imagick](#d-1685--twelve-of-the-170-escaped-mutants-in-services-showed-redundant-code-which-goes-one-needs-imagick--2026-12-04)
 - [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
 - [D-1541 · --split keeps its split by project: the measured halves differ by 40 seconds](#d-1541----split-keeps-its-split-by-project-the-measured-halves-differ-by-40-seconds--2026-12-03)
 - [D-1706 · The changelog's check refuses a fragment holding a control byte](#d-1706--the-changelogs-check-refuses-a-fragment-holding-a-control-byte--2026-12-03)
@@ -15877,6 +15878,27 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 **Why.** The budget holds without loosening it, and the cost moves from every cold answer to the one click that needs it: a redirect. D-1136 already links the builder's page by `?page_id=N` for AR.
 
 **Risk.** The link a guest hovers shows `?page_id=N` rather than the page's address. A site that turns canonical redirects off would show the page at `?page_id=N`, which WordPress still serves.
+
+**Status:** Accepted.
+
+### D-1685 · Twelve of the 1.7.0 escaped mutants in services showed redundant code, which goes; one needs Imagick · 2026-12-04
+
+**Context.** CI's mutation job on #218 (d6173d6c) let 164 mutants escape on the lines the pull request changes, which held the covered MSI at 97 % against the 98 % floor. 31 of them are in the services' and adapters' files agent C took. Zach's rule is that every killable mutant is killed (D-730).
+
+**Decision.** 18 are killed by unit tests of what the code is for. Twelve, in eight places, showed code that did nothing a test could see, so the code goes rather than being marked equivalent:
+
+- `PartsUpkeepJobs::refill()` loses its default `$after = 0`. Its one caller, `Hooks\PartsUpkeepHooks::refill()`, always passes one, and `max( 0, $after )` read a default of 0 and of -1 alike (DecrementInteger, line 64).
+- `OrderAgain::refuse()` keeps a refused build under itself, not `true`: only `isset()` reads it (TrueValue, line 41).
+- `IndexJobs::batch()` gives the parts each once without `array_values()`. They are only spread into the indexer, the cache and the renditions, which number them anew (UnwrapArrayValues, line 442).
+- `RenditionBatch::after()` drops `array_values()` on the parts offered: `array_slice()` numbers the batch anew, and the offered parts are only counted (UnwrapArrayValues, line 54).
+- `PartRenditions::missing()` and `LayerNeeds::of()` pass their parts and kits to `PartSlotsOf::each()` as they are (UnwrapArrayValues, lines 110 and 58). `PartRenditions::kitsAll()` reads the kits with `array_column()`, as `LayerNeeds` does, so they are a list. `PartSlots::slotsOfEach()` and `PartSlotsOf::each()` now take `array<int>`: `WooKits` and the one-part fallback only walk the IDs and spread them, and a named argument's key spreads into `Products::load()` as any other.
+- `PresetCheck` sets each slot's parts with `=`, not `??=`: they start empty and a kit's slot keys are each once (AssignCoalesce, line 131).
+- `DocumentProblems::code()` matches a slot's units with `1 === preg_match()`. The `(bool)` cast inside `&&` changed nothing, as `&&` gives a bool (CastBool, line 169).
+- `SpecWriter::named()` gives the part's own chart and size beside a refusal, which `draft()` used to put back in place of the 0 and the blank it gave (DecrementInteger and IncrementInteger, line 196).
+
+The unit shims gain `add_action()` and `has_action()`, which record the actions added, for `KeptPartFacts`.
+
+**One left.** `WpLayerFile::imagick()`'s `! PixelCap::holds()` (LogicalNot, line 151) differs from its mutant only where Imagick reads PNG. Without Imagick, or with no PNG coder (D-191), the first test refuses the file either way. Neither this Mac's PHP nor the mutation job's has Imagick. `PixelCapTest` asserts the read within the cap where Imagick has the coder, so a PHP with it kills the mutant. It is not marked equivalent: a test can tell.
 
 **Status:** Accepted.
 
