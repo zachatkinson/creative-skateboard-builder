@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\CompareForm;
 use PHPUnit\Framework\TestCase;
 
@@ -74,5 +75,31 @@ final class FormFieldsTest extends TestCase {
 		$code = (string) file_get_contents( dirname( __DIR__, 4 ) . '/src/Front/CompareForm.php' );
 		self::assertStringNotContainsString( 'parse_', $code );
 		self::assertStringContainsString( 'FormFields::form(', $code );
+	}
+
+	public function test_a_steps_form_carries_the_picks_as_they_are_and_last_the_build_in_the_cart_it_replaces(): void {
+		$replace = '0f8fad5b-d9cb-469f-a165-70867728950e';
+		$link    = new BuildLink( array( 'deck' => 101, 'trucks' => 139 ), replace: $replace );
+		$was     = array(
+			array(
+				'name'  => 'cbuild[_was][deck]',
+				'value' => '101',
+			),
+			array(
+				'name'  => 'cbuild[_was][trucks]',
+				'value' => '139',
+			),
+		);
+		self::assertSame(
+			array(
+				...$was,
+				array(
+					'name'  => 'cbuild[_replace]',
+					'value' => $replace,
+				),
+			),
+			FormFields::tail( $link, 'trucks', false, '', array( 'deck', 'trucks', 'wheels' ) )
+		);
+		self::assertSame( $was, FormFields::tail( new BuildLink( $link->picks ), 'trucks', false, '', array( 'deck', 'trucks', 'wheels' ) ), 'a build that replaces none carries none' );
 	}
 }

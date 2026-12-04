@@ -37,6 +37,11 @@ final class OwnTitleTest extends TestCase {
 		self::assertFalse( $own->asking(), 'and stops once it has read' );
 	}
 
+	public function test_quotes_and_the_entities_of_html5_in_the_title_read_as_their_characters(): void {
+		$GLOBALS['cbuild_test_document_title'] = static fn(): string => 'Tom&#039;s &quot;Park&quot; &apos;Shop&apos;';
+		self::assertSame( 'Tom\'s "Park" \'Shop\'', ( new OwnTitle() )->read() );
+	}
+
 	public function test_a_title_that_fails_still_ends_the_asking(): void {
 		$own = new OwnTitle();
 		$GLOBALS['cbuild_test_document_title'] = static fn(): string => throw new \RuntimeException( 'a theme\'s filter failed' );

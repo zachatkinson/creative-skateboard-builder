@@ -58,7 +58,7 @@ final class FormFields {
 	 * @return array{string, list<array{name: string, value: string}>}
 	 */
 	public static function form( string $base ): array {
-		$parts = explode( '?', explode( '#', $base, 2 )[0], 2 );
+		$parts = explode( '?', explode( '#', $base )[0], 2 );
 		$carry = array();
 		parse_str( $parts[1] ?? '', $query );
 		foreach ( $query as $name => $value ) {

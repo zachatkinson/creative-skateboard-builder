@@ -103,7 +103,7 @@ final class Refusals {
 				$ids[ $problem->part ] = $problem->part;
 			}
 		}
-		return null === $this->names || array() === $ids ? array() : ( $this->names )()->names( ...array_values( $ids ) );
+		return null === $this->names || array() === $ids ? array() : ( $this->names )()->names( ...$ids );
 	}
 
 	/**

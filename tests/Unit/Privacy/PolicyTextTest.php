@@ -28,4 +28,17 @@ final class PolicyTextTest extends TestCase {
 		self::assertStringContainsString( '<p>When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for 15 minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.</p>', $text );
 		self::assertStringContainsString( '<p>When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back.</p>', $text );
 	}
+
+	public function test_the_policy_is_six_paragraphs_each_with_its_own_words_and_nothing_between_them(): void {
+		unset( $GLOBALS['cbuild_test_policy'] );
+		( new PrivacyHooks( static fn(): never => throw new LogicException( 'the policy reads no builds' ) ) )->policy();
+		$text = $GLOBALS['cbuild_test_policy']['Creative Skateboard Builder'] ?? '';
+		self::assertSame( 6, preg_match_all( '#<p>([^<]+)</p>#', $text, $paragraphs ) );
+		self::assertSame( $text, '<p>' . implode( '</p><p>', $paragraphs[1] ) . '</p>', 'no words outside a paragraph and no paragraph empty' );
+		self::assertSame(
+			array( 'When you are signed', 'Saved builds are kept', 'When you delete a', 'When we erase your', 'A link to a', 'When you use See' ),
+			array_map( static fn( string $said ): string => implode( ' ', array_slice( explode( ' ', $said ), 0, 4 ) ), $paragraphs[1] ),
+			'in the order a reader needs them'
+		);
+	}
 }
