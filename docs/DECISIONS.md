@@ -216,6 +216,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1312 · The Settings tab's terms are described one to a method, in the order Cards holds them](#d-1312--the-settings-tabs-terms-are-described-one-to-a-method-in-the-order-cards-holds-them--2026-12-03)
 - [D-1797 · Settings refuses a long assembly time by the name its field has](#d-1797--settings-refuses-a-long-assembly-time-by-the-name-its-field-has--2026-12-03)
 - [D-1800 · A Build tab row's Remove is named by one pattern with the row's name](#d-1800--a-build-tab-rows-remove-is-named-by-one-pattern-with-the-rows-name--2026-12-03)
+- [D-1805 · A Build tab slot's name and count keep a real gap, the count wrapping under the name](#d-1805--a-build-tab-slots-name-and-count-keep-a-real-gap-the-count-wrapping-under-the-name--2026-12-03)
 
 ### The state route and the public API
 
@@ -15999,5 +16000,17 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** WCAG 1.4.1 and 1.4.11 in forced colours: a state said by colour alone is lost when the system takes the colours (Microsoft, [Styling for Windows high contrast with forced colors](https://blogs.windows.com/msedgedev/2020/09/17/styling-for-windows-high-contrast-with-new-standards-for-forced-colors/)).
 
 **Tests.** Red: `3d.spec.ts`, "in forced colours View in 3D pressed has a Highlight border and a disabled trick is in GrayText", in chromium-desktop, chromium-phone and rtl: -"border": 3 +"border": 1, -"grey": true +"grey": false. Deliberate break: the disabled rule without `color: GrayText` failed it, -"grey": true +"grey": false.
+
+**Status:** Accepted.
+
+### D-1805 · A Build tab slot's name and count keep a real gap, the count wrapping under the name · 2026-12-03
+
+**Context.** The 1.7.0 walkthrough's WALK-3: at 390 pixels the Hardware card's heading read "Hardware8 per build". The heading is a flex row with an 8 pixel gap, but the name was `flex: 1 1 auto` with `min-inline-size: 0`, so it shrank below its word and the word ran over the gap into the count.
+
+**Decision.** The name keeps its default minimum, its longest word, and the heading wraps (`flex-wrap: wrap`) with a 12 pixel gap between the name and the count and 4 pixels between lines: where the line has no room, the count goes under the name. In `assets/src/inline/admin-build-tab.css`, the Build tab's own stylesheet. Each half holds the gap on its own (the wrap with the name still free to shrink, or the name's minimum without the wrap); both are kept, so a long name moves its count under it rather than out of the card.
+
+**Why:** a name and a number that touch read as one word; wrapping keeps both whole at any width, where truncating the name would hide which slot the card is.
+
+**Tests.** Red: `build-tab.spec.ts`, "at a phone's width each slot's name and count stand apart", in chromium-desktop and chromium-phone: -Array [] +"Hardware: 3 px"; the test then measured the gap left to right in the rtl project too, and reads it by the page's direction. Deliberate break: the rule as it was, no wrap and a name free to shrink, is the red run; the wrap alone or the minimum alone passed it.
 
 **Status:** Accepted.

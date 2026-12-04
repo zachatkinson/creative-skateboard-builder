@@ -515,6 +515,53 @@ test.describe( 'The Build tab', () => {
 		await axe( page, 'the Build tab with a slot open', PANEL );
 	} );
 
+	// The 1.7.0 walkthrough's WALK-3 (D-1805): at 390 pixels the Hardware card's name ran into its count, "8 per
+	// build". Each name keeps its words whole, with a real gap before its count, which wraps under it where the line
+	// has no room.
+	test( "at a phone's width each slot's name and count stand apart", async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await expect( page.locator( '#cbuild-kit-slots-1' ) ).toBeVisible();
+		const crowded = await page
+			.locator( `${ PANEL } .cbuild-kit-slot > details > summary` )
+			.evaluateAll( ( summaries ) =>
+				summaries.flatMap( ( summary ) => {
+					const name = summary.querySelector(
+						'.cbuild-kit-slot__name'
+					);
+					const count = summary.querySelector< HTMLElement >(
+						'.cbuild-kit-slot__count'
+					);
+					if ( ! name || ! count || count.hidden ) {
+						return [];
+					}
+					const words = document.createRange();
+					words.selectNodeContents( name );
+					const text = words.getBoundingClientRect();
+					const box = name.getBoundingClientRect();
+					const own = count.getBoundingClientRect();
+					const beside = own.top < text.bottom - 1;
+					// In a right-to-left page the count is to the name's left.
+					const rtl = 'rtl' === getComputedStyle( summary ).direction;
+					const apart = rtl
+						? text.left - own.right
+						: own.left - text.right;
+					const gap = beside ? apart : 8;
+					const over = rtl
+						? text.left < box.left - 0.5
+						: text.right > box.right + 0.5;
+					return over || gap < 8
+						? [ `${ name.textContent }: ${ Math.round( gap ) } px` ]
+						: [];
+				} )
+			);
+		expect( crowded ).toEqual( [] );
+	} );
+
 	// #114: the Width guide, in its card (D-609). The shop's own rows, a list shown while the builder's are not used,
 	// started from the builder's; a row removed and one added in the list's modal, saved; the guide hidden; and the
 	// builder's rows put back, which leaves the kit as it was found.
