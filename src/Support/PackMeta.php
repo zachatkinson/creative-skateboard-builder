@@ -51,7 +51,10 @@ final class PackMeta {
 		$stored = is_array( $stored ) ? $stored : array();
 		$wheels = array();
 		foreach ( is_array( $stored['wheels'] ?? null ) ? $stored['wheels'] : array() as $wheel ) {
-			$id = is_int( $wheel ) || ( is_string( $wheel ) && ctype_digit( $wheel ) ) ? (int) $wheel : 0;
+			if ( ! is_int( $wheel ) && ! ( is_string( $wheel ) && ctype_digit( $wheel ) ) ) {
+				continue;
+			}
+			$id = (int) $wheel;
 			if ( $id > 0 && ! in_array( $id, $wheels, true ) ) {
 				$wheels[] = $id;
 			}

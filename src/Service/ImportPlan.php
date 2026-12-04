@@ -277,8 +277,10 @@ final class ImportPlan {
 		$parts = array();
 		$cells = array();
 		foreach ( $keys as $at => $key ) {
-			$parts[ $at ] = $ids[ $key ] ?? 0;
-			$cells[ $at ] = $rows[ $at ][ $column ] ?? '';
+			if ( isset( $ids[ $key ] ) ) {
+				$parts[ $at ] = $ids[ $key ];
+				$cells[ $at ] = $rows[ $at ][ $column ] ?? '';
+			}
 		}
 		return $this->packs->page( $parts, $cells );
 	}

@@ -114,6 +114,7 @@ final class PackWheelsTest extends TestCase {
 			),
 			'positive IDs, in order, once each'
 		);
+		self::assertSame( array( 3, 5 ), PackMeta::read( array( 'wheels' => array( 3, 'x', '5', 2.5, '0', -2, 3 ) ) )['wheels'], 'a word or a fraction is no ID' );
 		self::assertSame(
 			array( 1, 2, 3, 4 ),
 			PackMeta::read( array( 'wheels' => array( 1, 2, 3, 4, 5 ) ) )['wheels'],

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\ProblemWords;
+use CreativeBranding\SkateboardBuilder\Admin\PackWords;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
@@ -174,5 +175,20 @@ final class SentencesTest extends TestCase {
 		self::assertSame( 'Preset 1:  is not a part the  slot takes, or it cannot be bought now.', Sentences::kit( 'preset_part_not_in_slot', 'Preset 1' ) );
 		self::assertSame( 'Preset 1:  does not fit the other parts of "". The rule "" does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
 		self::assertSame( 'Preset 1:  lacks a spec that the rule "" reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
+	}
+
+	// L2-3, D-1901: a pack's refusals, said the same on the product screen and in the import's results.
+	public function test_each_wheel_a_pack_cannot_list_has_its_sentence(): void {
+		$sentences = array(
+			'pack_not_wheel' => 'WH-A is not listed in the pack: it is not a published product that a kit\'s wheels slot takes.',
+			'pack_itself'    => 'WH-A is not listed in the pack: a pack cannot list itself.',
+			'pack_too_many'  => 'WH-A is not listed in the pack: a pack lists 4 wheels at most.',
+		);
+		foreach ( $sentences as $code => $sentence ) {
+			self::assertSame( $sentence, PackWords::problem( $code, 'WH-A' ), $code );
+			self::assertSame( $sentence, Sentences::rowProblem( $code, 'WH-A' ), 'the import says the same: ' . $code );
+		}
+		self::assertNull( PackWords::problem( 'part_missing', 'WH-A' ), 'not a pack\'s code' );
+		self::assertSame( 'No product is "WH-A".', Sentences::rowProblem( 'part_missing', 'WH-A' ) );
 	}
 }

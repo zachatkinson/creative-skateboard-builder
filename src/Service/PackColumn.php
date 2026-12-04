@@ -92,10 +92,10 @@ final class PackColumn {
 			}
 		}
 		$page->held   = array() === $asked ? array() : $this->packs->held( ...$asked );
-		$page->found  = $this->found( array_values( array_unique( $names ) ) );
+		$page->found  = $this->found( array_unique( $names ) );
 		$page->wheels = array() === $page->found ? array() : $this->packs->wheelParts( ...array_values( array_unique( $page->found ) ) );
 		$listed       = array_merge( array_values( $page->found ), ...array_column( $page->held, 'wheels' ) );
-		$page->names  = array() === $listed ? array() : $this->packs->named( ...array_values( array_unique( $listed ) ) );
+		$page->names  = array() === $listed ? array() : $this->packs->named( ...array_unique( $listed ) );
 		return $page;
 	}
 
@@ -152,7 +152,7 @@ final class PackColumn {
 	 */
 	public function cells( int ...$parts ): array {
 		$held  = $this->packs->held( ...$parts );
-		$named = $this->packs->named( ...array_values( array_unique( array_merge( array(), ...array_column( $held, 'wheels' ) ) ) ) );
+		$named = $this->packs->named( ...array_unique( array_merge( array(), ...array_column( $held, 'wheels' ) ) ) );
 		$cells = array();
 		foreach ( $held as $part => $pack ) {
 			if ( array() !== $pack['wheels'] ) {
@@ -169,13 +169,20 @@ final class PackColumn {
 	 * @return list<string>
 	 */
 	private static function split( string $cell ): array {
-		return array_values( array_filter( array_map( 'trim', explode( ',', $cell ) ), static fn( string $name ): bool => '' !== $name ) );
+		$names = array();
+		foreach ( explode( ',', $cell ) as $name ) {
+			$name = trim( $name );
+			if ( '' !== $name ) {
+				$names[] = $name;
+			}
+		}
+		return $names;
 	}
 
 	/**
 	 * The product each name names: `id:` and an ID names the product of that ID, anything else is a SKU.
 	 *
-	 * @param list<string> $names The names.
+	 * @param array<int, string> $names The names, each once.
 	 * @return array<string, int>
 	 */
 	private function found( array $names ): array {
@@ -186,11 +193,14 @@ final class PackColumn {
 			$id = str_starts_with( strtolower( $name ), WheelPacks::BY_ID ) ? substr( $name, strlen( WheelPacks::BY_ID ) ) : null;
 			if ( null === $id ) {
 				$skus[] = $name;
-			} elseif ( ctype_digit( $id ) && (int) $id > 0 ) {
-				$ids[ $name ] = (int) $id;
+				continue;
+			}
+			$number = (int) $id;
+			if ( ctype_digit( $id ) && $number > 0 ) {
+				$ids[ $name ] = $number;
 			}
 		}
-		$real = array() === $ids ? array() : $this->packs->named( ...array_values( $ids ) );
+		$real = array() === $ids ? array() : $this->packs->named( ...array_values( array_unique( $ids ) ) );
 		foreach ( $ids as $name => $id ) {
 			if ( isset( $real[ $id ] ) ) {
 				$found[ $name ] = $id;

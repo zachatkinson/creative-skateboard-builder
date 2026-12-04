@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartSpecs;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecTables;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryWheelPacks;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -139,5 +140,29 @@ final class SpecExportTest extends TestCase {
 		);
 		$rows = Csv::parse( (string) $this->export->withLayers( $layers )->page( 1 ) );
 		self::assertSame( array( 'katie.png', '', '' ), array_column( $rows, 5 ) );
+	}
+
+	// L2-3, D-1902: the last column names a pack's wheels by SKU, or id: and the ID; a part with no pack, and every part
+	// where the export is built without the packs, writes it empty.
+	public function test_the_pack_wheels_column_names_a_packs_wheels_by_sku_or_id(): void {
+		$this->parts->add( 21, 'WH-A', array(), 0, '', 'Wheel A' );
+		$this->parts->add( 22, '', array(), 0, '', 'Wheel B' );
+		$this->parts->add( 30, 'PK-1', array(), 0, '', 'Pack' );
+		$packs        = new InMemoryWheelPacks();
+		$packs->skus  = array(
+			21 => 'WH-A',
+			22 => '',
+			30 => 'PK-1',
+		);
+		$packs->packs = array(
+			30 => array(
+				'wheels' => array( 22, 21 ),
+				'mixed'  => false,
+			),
+		);
+		$packed = $this->export->withPacks( $packs );
+		$last   = count( SpecSheet::columns() ) - 1;
+		self::assertSame( array( '', '', 'id:22, WH-A' ), array_column( Csv::parse( (string) $packed->page( 1 ) ), $last ) );
+		self::assertSame( array( '', '', '' ), array_column( Csv::parse( (string) $this->export->page( 1 ) ), $last ), 'the export it was made from reads no packs' );
 	}
 }
