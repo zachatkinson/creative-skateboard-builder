@@ -63,6 +63,22 @@ final class PixelCapTest extends TestCase {
 		self::assertTrue( PixelCap::holds( $this->file, 200 ) );
 	}
 
+	public function test_a_file_whose_header_gives_no_size_holds_no_pixels(): void {
+		self::assertSame( 0, PixelCap::of( $this->file ), 'none, not a count below none' );
+		self::assertFalse( PixelCap::holds( $this->file ) );
+	}
+
+	// D-191: Imagick may be missing, or load with no coder for a type; then it reads nothing, within the cap or over it.
+	public function test_imagick_reads_a_file_within_the_cap_only_where_it_has_the_types_coder(): void {
+		$GLOBALS['cbuild_test_image_sizes'][ $this->file ] = array( 4, 3 );
+		$read = WpLayerFile::imagick( $this->file, 'image/png' );
+		if ( WpLayerFile::imagickReads( 'image/png' ) ) {
+			self::assertInstanceOf( \Imagick::class, $read );
+		} else {
+			self::assertNull( $read );
+		}
+	}
+
 	public function test_the_wheel_photos_are_read_by_the_layers_libraries(): void {
 		self::assertSame( WpLayerFile::LIBRARIES, ( new ReflectionProperty( WpWheelFaces::class, 'libraries' ) )->getValue( new WpWheelFaces() ), 'one list of libraries (S4-9)' );
 	}
