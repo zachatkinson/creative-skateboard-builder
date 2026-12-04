@@ -18,7 +18,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use WC_Product_Simple;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 
 /**
  * Spec (configurator): Ways in that skip the hunt, "Build a complete with this deck" (D-253): a deck's own product page
@@ -177,7 +177,7 @@ final class StartButtonTest extends IntegrationTestCase {
 		$off = static function ( int $kit ): void {
 			$product = wc_get_product( $kit );
 			self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-			StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'start_button' => false ) );
+			StoredDocuments::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'start_button' => false ) );
 			$product->save();
 		};
 		$off( $this->first );
@@ -220,7 +220,7 @@ final class StartButtonTest extends IntegrationTestCase {
 		$before = $this->shown( $this->deck );
 		self::assertStringStartsWith( BuilderUrl::of( $this->first ), html_entity_decode( (string) preg_replace( '/\A.*href="([^"]*)".*\z/s', '$1', $before ) ) );
 		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
-		StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'start_button' => true ) );
+		StoredDocuments::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'start_button' => true ) );
 		$product->save();
 		self::assertSame( $before, $this->shown( $this->deck ) );
 	}
@@ -237,7 +237,7 @@ final class StartButtonTest extends IntegrationTestCase {
 		);
 		$product = wc_get_product( $this->first );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'builder_page' => $page ) );
+		StoredDocuments::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'builder_page' => $page ) );
 		$product->save();
 		$href = static fn( string $html ): string => html_entity_decode( (string) preg_replace( '/\A.*href="([^"]*)".*\z/s', '$1', $html ) );
 		$link = $href( $this->shown( $this->deck ) );

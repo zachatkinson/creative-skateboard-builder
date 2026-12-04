@@ -18,7 +18,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use RuntimeException;
 use WC_AJAX;
 use WC_Product_Simple;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 
 /**
  * Spec, Cart, checkout and orders, Adding a build: the same three steps whichever way it arrives, the Store API
@@ -83,7 +83,7 @@ final class CartAddTest extends CartTestCase {
 			'always' => array( true, '15.00' ),
 			'never'  => array( false, '0.00' ),
 		) as $choice => [ $assembled, $price ] ) {
-			StoredKit::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => $choice ) );
+			KitDocuments::write( $product, \CreativeBranding\SkateboardBuilder\Support\Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => $choice ) );
 			$product->save();
 			foreach ( array( true, false, 'yes', '0' ) as $sent ) {
 				WC()->cart->empty_cart();

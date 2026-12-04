@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 
 /**
  * Spec, The builder, The total: the arrival date and the shipping words each come from a filter the shop answers.
@@ -181,7 +181,7 @@ final class DeliveryTest extends CartTestCase {
 
 	public function test_each_filter_is_given_the_build_and_its_answer_is_shown_as_plain_text(): void {
 		$kit = wc_get_product( $this->kit );
-		StoredKit::write(
+		KitDocuments::write(
 			$kit,
 			Options::META_KIT_ASSEMBLY,
 			array(
@@ -247,7 +247,7 @@ final class DeliveryTest extends CartTestCase {
 	// date while a part is on backorder. The trucks are sold singly and a build takes two; the risers are left empty.
 	public function test_both_filters_are_given_the_assembly_time_and_each_part_with_its_quantity_by_the_state_route(): void {
 		$kit = wc_get_product( $this->kit );
-		StoredKit::write(
+		KitDocuments::write(
 			$kit,
 			Options::META_KIT_SETTINGS,
 			array(
@@ -299,7 +299,7 @@ final class DeliveryTest extends CartTestCase {
 		self::assertSame( $this->picks(), $given['cbuild_delivery_line']['parts'], 'and the same parts' );
 
 		$kit = wc_get_product( $this->kit );
-		StoredKit::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1 ) );
+		KitDocuments::write( $kit, Options::META_KIT_SETTINGS, array( 'schema_version' => 1 ) );
 		$kit->save();
 		$ask( true );
 		self::assertSame( '', $given['cbuild_delivery_line']['lead_days'], 'a kit with no time set has none' );

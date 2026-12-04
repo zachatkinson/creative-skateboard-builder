@@ -386,7 +386,7 @@ $sample_kit  = new KitProduct( $sample_post instanceof WP_Post ? $sample_post->I
 $sample_kit->set_name( 'Sample complete' );
 $sample_kit->set_slug( 'sample-complete' );
 $sample_kit->set_status( 'publish' );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$sample_kit,
 	'_cbuild_slots',
 	array(
@@ -394,8 +394,8 @@ $sample_kit->set_status( 'publish' );
 		'slots'          => $sample_slots,
 	)
 );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $sample_kit, '_cbuild_rules', RuleSettings::DEFAULTS );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $sample_kit, '_cbuild_rules', RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$sample_kit,
 	'_cbuild_presets',
 	array(
@@ -403,7 +403,7 @@ $sample_kit->set_status( 'publish' );
 		'presets'        => array(),
 	)
 );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$sample_kit,
 	'_cbuild_assembly',
 	array(

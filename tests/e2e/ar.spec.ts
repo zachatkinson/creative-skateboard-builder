@@ -308,7 +308,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			'string' === typeof stored ? JSON.parse( stored ) : stored;
 		const keep = ( document: Record< string, unknown > ) =>
 			wp(
-				`eval '$kit = new \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( ${ kit } ); \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $kit, "_cbuild_settings", json_decode( base64_decode( "${ Buffer.from(
+				`eval '$kit = new \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( ${ kit } ); \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $kit, "_cbuild_settings", json_decode( base64_decode( "${ Buffer.from(
 					JSON.stringify( document )
 				).toString( 'base64' ) }" ), true ) ); $kit->save();'`
 			);
