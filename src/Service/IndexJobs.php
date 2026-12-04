@@ -410,7 +410,7 @@ final class IndexJobs implements Reindex {
 	/**
 	 * Index these parts, and keep what a build is told of them as the index has them.
 	 *
-	 * @param non-empty-list<int> $parts Parts' IDs.
+	 * @param non-empty-array<int, int> $parts Parts' IDs.
 	 */
 	private function refresh( array $parts ): void {
 		$this->indexer->index( ...$parts );
@@ -427,7 +427,7 @@ final class IndexJobs implements Reindex {
 	 * shop's next page of parts.
 	 *
 	 * @param ReindexState $state Where the reindex is.
-	 * @return array{list<int>, list<int>, int} The IDs held, the parts they stand for, and the place after them.
+	 * @return array{list<int>, array<int, int>, int} The IDs held, the parts they stand for, each once, and the place after them.
 	 */
 	private function batch( ReindexState $state ): array {
 		if ( ReindexState::ROWS !== $state->phase ) {
@@ -439,7 +439,7 @@ final class IndexJobs implements Reindex {
 		foreach ( $held as $id ) {
 			array_push( $parts, ...$this->standing( $id ) );
 		}
-		return array( $held, array_values( array_unique( $parts ) ), array() === $held ? $state->position : $held[ count( $held ) - 1 ] );
+		return array( $held, array_unique( $parts ), array() === $held ? $state->position : $held[ count( $held ) - 1 ] );
 	}
 
 	/**

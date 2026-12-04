@@ -33,8 +33,8 @@ interface PartSlots {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param list<int> $parts Products' and variations' IDs.
-	 * @param Kit       ...$kits The kits.
+	 * @param array<int> $parts   Products' and variations' IDs, by any keys: only the IDs are read.
+	 * @param Kit        ...$kits The kits.
 	 * @return array<int, list<string>> By part, every part asked for.
 	 */
 	public function slotsOfEach( array $parts, Kit ...$kits ): array;

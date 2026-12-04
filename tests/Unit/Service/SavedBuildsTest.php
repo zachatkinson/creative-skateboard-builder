@@ -303,7 +303,7 @@ final class SavedBuildsTest extends TestCase {
 		self::assertSame( SavedBuilds::SAVED, $this->builds->restore( $build ), 'there already, on a full account, with no write' );
 		self::assertSame( array(), $this->logger->lines, 'no write was tried' );
 		$this->store->refuse = false;
-		$this->builds->delete( 1, $build->uuid );
+		self::assertTrue( $this->builds->delete( 1, $build->uuid ), 'user 1 deletes their own' );
 		self::assertSame( SavedBuilds::SAVED, $this->builds->restore( $build ), 'user 1' );
 		self::assertEquals( $build, $this->builds->find( 1, $build->uuid ) );
 	}

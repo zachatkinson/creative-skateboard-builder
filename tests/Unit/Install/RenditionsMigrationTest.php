@@ -167,6 +167,27 @@ final class RenditionsMigrationTest extends TestCase {
 		self::assertCount( 5, $unsized->scheduledDistinct, 'and 1.2.0\'s step the same' );
 	}
 
+	public function test_a_batch_reads_as_many_parts_as_it_is_asked_for_and_at_least_one(): void {
+		$kits   = new InMemoryKits();
+		$index  = new InMemorySpecIndex();
+		$layers = new InMemoryLayerImages();
+		$decks  = array();
+		foreach ( range( 101, 103 ) as $at => $id ) {
+			$decks[]                    = Builds::deck( '8.25', $id );
+			$kits->slotsOf[ $id ]       = array( 'deck' );
+			$layers->attachments[ $id ] = 10 + $at;
+			$layers->images[ 10 + $at ] = new ImageFacts( 'image/png', 420, 1626, true );
+			$index->replace( $id, array( new IndexedSpec( SpecKey::DeckWidth, '8.2500', Origin::Field ) ), new \DateTimeImmutable( '2026-12-02' ) );
+		}
+		$kits->add( 7, KitDocuments::kit(), array( 'deck' => $decks ) );
+		$batch = new RenditionBatch( $kits, new PartRenditions( $kits, $index, $layers, new InMemoryLayerRenditions() ), new FakeQueue(), new FakeClock() );
+
+		self::assertSame( array( 'queued' => 1, 'last' => 101 ), $batch->after( 0, 1 ) );
+		self::assertSame( array( 'queued' => 1, 'last' => 101 ), $batch->after( 0, 0 ), 'a batch of none reads one' );
+		self::assertSame( array( 'queued' => 2, 'last' => 102 ), $batch->after( 0, 2 ) );
+		self::assertSame( array( 'queued' => 1, 'last' => null ), $batch->after( 102, 2 ), 'the last part, with none after it' );
+	}
+
 	/**
 	 * The update's batches, over these fakes.
 	 *

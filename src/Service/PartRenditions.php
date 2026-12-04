@@ -107,7 +107,7 @@ final class PartRenditions {
 		$kits  = $this->kitsAll();
 		$specs = $this->index->specsOf( ...$parts );
 		// Every part's slots in one product read where the kits can, not a query a part (PERF-4, PERF-12, D-1774).
-		$slots   = PartSlotsOf::each( $this->kits, array_values( $parts ), array_values( $kits ) );
+		$slots   = PartSlotsOf::each( $this->kits, $parts, $kits );
 		$missing = array();
 		foreach ( $parts as $part ) {
 			$drawn = $this->drawn( $part, $kits, $specs, true, $slots[ $part ] ?? null );
@@ -121,10 +121,10 @@ final class PartRenditions {
 	/**
 	 * Every kit.
 	 *
-	 * @return array<int, Kit>
+	 * @return list<Kit>
 	 */
 	private function kitsAll(): array {
-		return array_map( static fn( array $kit ): Kit => $kit['kit'], $this->kits->all() );
+		return array_column( $this->kits->all(), 'kit' );
 	}
 
 	/**
@@ -135,7 +135,7 @@ final class PartRenditions {
 	 * nothing to make: no layer image, or no slot that draws it at a size.
 	 *
 	 * @param int               $part   The part's ID.
-	 * @param array<int, Kit>   $kits   Every kit.
+	 * @param list<Kit>         $kits   Every kit.
 	 * @param array<int, Specs> $specs  The parts' specs.
 	 * @param bool              $stored Whether to take the image's pixels from what the Media Library stored, opening
 	 *                                  no file, where making the renditions reads the file itself.

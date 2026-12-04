@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
@@ -18,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\GuidedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
@@ -213,6 +215,13 @@ final class GuidedBuildsTest extends TestCase {
 	}
 
 	// #134: each slot's parts the builds are made from are those the state read, offered and hidden alike.
+	public function test_a_width_guides_row_comes_to_any_deck_the_kit_offers_not_only_its_first(): void {
+		$width = fn( string $from, string $to ): ?string => GuidedBuilds::width( $this->state(), new Span( Parts::inches( $from ), Parts::inches( $to ) ) )?->decimal();
+		self::assertSame( '8.0000', $width( '7.9', '8.1' ) );
+		self::assertSame( '8.5000', $width( '8.4', '8.6' ), 'the last deck offered' );
+		self::assertNull( $width( '9', '10' ), 'no deck in the row' );
+	}
+
 	public function test_the_builds_are_made_from_each_slots_parts_offered_and_hidden(): void {
 		$ids   = static fn( array $parts ): array => array_map( static fn( Part $part ): int => $part->id, $parts );
 		$start = GuidedBuilds::candidates( $this->state() );

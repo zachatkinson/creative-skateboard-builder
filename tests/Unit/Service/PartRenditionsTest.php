@@ -194,6 +194,8 @@ final class PartRenditionsTest extends TestCase {
 		$this->layers->layered = array( 101, 102, 103 );
 		$this->kits->slotsOf   = array_fill_keys( array( 101, 102, 103 ), array( 'deck' ) );
 		$this->made()->make( 102 );
+		$this->kits->slotsAsked = array();
 		self::assertSame( array( 101, 103 ), $this->made()->missing( 101, 102, 103 ) );
+		self::assertCount( 3, $this->kits->slotsAsked, 'each part\'s slots asked once, for all of them together' );
 	}
 }

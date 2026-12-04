@@ -130,7 +130,7 @@ final class KeptPartFacts {
 	 * @since 1.7.0
 	 */
 	public function settle(): void {
-		$moved       = array_values( $this->moved );
+		$moved       = $this->moved;
 		$every       = $this->every;
 		$aged        = $this->aged;
 		$this->moved = array();

@@ -306,6 +306,24 @@ final class ComposedPicturesTest extends TestCase {
 		self::assertSame( array( 'status' => Health::GOOD, 'code' => ComposedPictures::HEALTH_FINE ), $this->pictures->health() );
 	}
 
+	// S12-2: a job with nothing to draw neither draws every picture it has nor fails, so the failure stands.
+	public function test_a_job_with_nothing_to_draw_leaves_the_last_failure_reported(): void {
+		$this->files->refuse = PictureFiles::MOVE_FAILED;
+		$this->pictures->compose( self::KIT, self::STREET );
+		$this->files->refuse = null;
+
+		self::assertSame( 0, $this->pictures->compose( self::KIT, array() ) );
+		self::assertSame( PictureFiles::MOVE_FAILED, $this->files->failure, 'still the last failure' );
+		self::assertSame( PictureHealth::FAILED, $this->pictures->health()['code'] );
+	}
+
+	public function test_a_pick_of_a_slot_the_kit_has_not_finds_no_picture_and_reads_no_part(): void {
+		$readings = $this->kits->readings;
+		self::assertNull( $this->pictures->url( self::KIT, self::STREET + array( 'tail' => 101 ), ComposedPictures::CART ) );
+		self::assertFalse( $this->pictures->drawable( self::KIT, array( 'tail' => 101 ), ComposedPictures::CART ) );
+		self::assertSame( $readings, $this->kits->readings, 'refused before the shop is read' );
+	}
+
 	// D-1352: built as 1.6.0's container builds it, with no place to keep a failure, it keeps none and says none.
 	public function test_built_as_the_previous_release_builds_it_a_failure_is_neither_kept_nor_reported(): void {
 		$before              = ( new ComposedPictures( ...$this->built ) )->withLayers( $this->answers );
