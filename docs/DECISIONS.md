@@ -15898,6 +15898,8 @@ The milestone's second-pass review (`m17-second-pass.md`) sent four findings to 
 
 The unit shims gain `add_action()` and `has_action()`, which record the actions added, for `KeptPartFacts`.
 
+**Coverage the new tests brought.** A mutant no unit test runs is not counted on a pull request's lines, so a test that runs more of a class brings that class's other mutants in. `KeptPartFactsTest` ran `ageAll()`, `settle()` and `age()`, and 15 more mutants on them escaped: each is killed by the test's two cases of the settle (once a request, and every row deleted with no clock or no rows), and `settle()`'s `array_values()` on the moved products goes, as they are only spread. `WooPartLooksTest` reaches `withPrices()` only through `looks()`, which with no part runs `KeptByStamp::of()` and `PartPosts::of()` for nothing: it says `#[CoversMethod( WooPartLooks::class, 'withPrices' )]`, as the looks themselves are the integration suite's.
+
 **One left.** `WpLayerFile::imagick()`'s `! PixelCap::holds()` (LogicalNot, line 151) differs from its mutant only where Imagick reads PNG. Without Imagick, or with no PNG coder (D-191), the first test refuses the file either way. Neither this Mac's PHP nor the mutation job's has Imagick. `PixelCapTest` asserts the read within the cap where Imagick has the coder, so a PHP with it kills the mutant. It is not marked equivalent: a test can tell.
 
 **Status:** Accepted.
