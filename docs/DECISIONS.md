@@ -1158,6 +1158,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
 - [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
+- [D-1850 · AR's QR code and Quick Look's page carry the build at the step shown until it is ready · 2026-12-04](#d-1850--ars-qr-code-and-quick-looks-page-carry-the-build-at-the-step-shown-until-it-is-ready--2026-12-04)
 
 ## The decisions
 
@@ -16939,5 +16940,17 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Decision.** `bash tools/lane.sh <n> bash tools/focused.sh --landing [<base-ref>]` runs the handback (D-1832) on the landing tree against `origin/main`, or the base given. So the landing's push follows the same block the lanes hand back: the focused tests, `composer test:coverage`, `composer infection:diff`, StrykerJS's diff run and `composer i18n:check`, among the rest. It is a mode of `focused.sh` because the landing already runs it there. The handback calls `focused.sh` without the flag, so the two don't loop. `--landing` takes no other option. It doesn't fetch: the lead fetches `origin` first, so the base is main as CI will see it.
 
 **Evidence.** Red: `tools/landing-selftest.sh`, "FAILED: focused.sh --landing runs the handback against origin/main", and "FAILED: and against the base it is given", before the mode.
+
+**Status:** Accepted.
+
+### D-1850 · AR's QR code and Quick Look's page carry the build at the step shown until it is ready · 2026-12-04
+
+**Context.** Cowork's 1.6.0 review, F1 (#211): See it at real size's QR code and Quick Look's `canonicalWebPageURL` carried the review's link, `cbuild[step]=review`, at every step. Before the build is ready, the review's link lands on the first step left with "Fix these before going on" and a title that starts "Error:" (`Front\Builder::landing()`), so a phone scanning a desktop's code for a deck alone opened on an error. D-902 and D-1046 named the link but not its step. The issue offers two steps: the one the shopper is on, or the first one left.
+
+**Decision.** The view's review gains `arLink`, written by the server (`ReviewView::keep()`): `BuildLink::shared()` at the review once the answer says the build is ready, and at the step shown until then. `shareable()` sends it wherever the kit offers the build's link, and the review's `link` where a page a cache kept from 1.7.0 has none. Link to this build itself keeps the review's step (D-157). The step shown, not the first one left, because the desktop's page has already landed on it: the same link lands the same way, so it can never stop on an error, and the phone continues where the shopper is, as Apple's Handoff guidance asks of an activity moved between devices ("continue it on another device", Human Interface Guidelines, Handoff). At the review with a build that isn't ready, the phone shows the review as the desktop does, with its problems.
+
+`arLink` isn't in `schema/state.json` yet: lane 3 holds that file in wave 1, and `additionalProperties` lets it through. Lane 1 describes it there in wave 2, and `npm run types` then types it; until then the store reads it as `unknown` and checks it is a string.
+
+**Evidence.** Red: `BuilderTest::test_ars_link_opens_the_review_only_once_the_build_is_ready_and_the_step_shown_until_then`, "Undefined array key "arLink"". Red: `three-ar-store.test.ts` "sends the build as it stands, at the step the server gave AR, not the review's link", expected `…cbuild[step]=trucks`, received `…cbuild[step]=review`. `ar.spec.ts` "with a deck alone, the QR code opens the build on its trucks, with no error" opens the dialog's link and finds Trucks, with no error and no "Error" title.
 
 **Status:** Accepted.

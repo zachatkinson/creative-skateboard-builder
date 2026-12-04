@@ -1681,6 +1681,28 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'Save changes', $replaced );
 	}
 
+	// F1 (#211, D-1850): the link AR carries, in the QR code and as Quick Look's page, opens the build as it stands: the
+	// review once the build is ready, and the step the shopper is on until then, so a phone never opens on an error.
+	public function test_ars_link_opens_the_review_only_once_the_build_is_ready_and_the_step_shown_until_then(): void {
+		$step = static function ( string $url ): string {
+			parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
+			$build = $query['cbuild'] ?? array();
+			return is_array( $build ) && is_string( $build['step'] ?? null ) ? $build['step'] : '';
+		};
+		$deck  = array( SlotKey::DECK => self::STREET[ SlotKey::DECK ] );
+		$alone = $this->show( new BuildLink( $deck, null, SlotKey::TRUCKS ) )['view']['review'];
+		self::assertSame( State::REVIEW, $step( $alone['link'] ), 'Link to this build keeps its step (D-157).' );
+		self::assertSame( SlotKey::TRUCKS, $step( $alone['arLink'] ), 'a deck alone: the trucks it is on' );
+		self::assertSame( self::url( array( SlotKey::DECK => (string) self::STREET[ SlotKey::DECK ], 'step' => SlotKey::TRUCKS ) ), $alone['arLink'], 'the shared link, at the step: BuildLink::shared()' );
+		$picked = $this->show( new BuildLink( $deck, null, SlotKey::DECK ) )['view']['review'];
+		self::assertSame( SlotKey::DECK, $step( $picked['arLink'] ), 'back on the deck: the deck' );
+		$ready = $this->show( new BuildLink( self::STREET, null, SlotKey::DECK ) )['view']['review'];
+		self::assertTrue( $ready['ready'] );
+		self::assertSame( $ready['link'], $ready['arLink'], 'a ready build: its review, from any step' );
+		$review = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
+		self::assertSame( $review['link'], $review['arLink'] );
+	}
+
 	// The options audit's S1 and S2 (D-650): the review offers Save build and the build's link unless the kit turns
 	// each off; a kit saved before 1.5.0 offers both. The link itself is still the view's, so a shared one opens.
 	public function test_the_review_offers_save_build_and_the_link_unless_the_kit_turns_each_off(): void {

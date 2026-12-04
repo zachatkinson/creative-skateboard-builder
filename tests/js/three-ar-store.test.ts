@@ -288,6 +288,38 @@ describe( 'See it at real size', () => {
 		expect( quick.changed ).not.toHaveBeenCalled();
 	} );
 
+	// F1 (#211, D-1850): a deck alone sends the build at the step shown, as the server wrote AR's link, not the
+	// review's, which a phone opened as an error.
+	it( 'sends the build as it stands, at the step the server gave AR, not the review’s link', async () => {
+		page();
+		state.view.review = {
+			link: 'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=review',
+			arLink: 'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=trucks',
+			shares: true,
+			page: 'https://shop.test/build/',
+		};
+		await actions.three();
+		await settle();
+		expect( needs().offer.link ).toBe(
+			'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=trucks'
+		);
+	} );
+
+	// A page a cache kept from 1.7.0 has no AR link: the review's, as 1.7.0 sent.
+	it( 'sends the review’s link where the view has no AR link of its own', async () => {
+		page();
+		state.view.review = {
+			link: 'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=review',
+			arLink: 7,
+			shares: true,
+		};
+		await actions.three();
+		await settle();
+		expect( needs().offer.link ).toBe(
+			'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=review'
+		);
+	} );
+
 	it( 'sends the builder page’s link where the kit offers no shared link (D-902)', async () => {
 		page();
 		state.view.review = {

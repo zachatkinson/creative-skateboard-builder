@@ -290,6 +290,49 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		expect( asked ).toEqual( [] );
 	} );
 
+	// F1 (#211, D-1850): before the build is ready the code carries the step shown, so the phone opens the build as it
+	// stands, never the review's error ("Fix these before going on").
+	test( 'with a deck alone, the QR code opens the build on its trucks, with no error', async ( {
+		page,
+	} ) => {
+		const at = new URL( fixture().three.page );
+		at.searchParams.set(
+			'cbuild[deck]',
+			String( fixture().parts[ 'builder-test-deck-8-0' ] )
+		);
+		at.searchParams.set( 'cbuild[step]', 'trucks' );
+		await page.goto( at.toString() );
+		test.skip(
+			null ===
+				( await page.evaluate( () =>
+					document.createElement( 'canvas' ).getContext( 'webgl2' )
+						? 1
+						: null
+				) ) ||
+				! ( await page.evaluate(
+					() => window.matchMedia( '(pointer: fine)' ).matches
+				) ),
+			'The QR code is a desktop’s, in the 3D view.'
+		);
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await button( page ).click();
+		const link = await page
+			.getByRole( 'dialog', {
+				name: 'See it at real size on your phone',
+			} )
+			.getByRole( 'textbox', { name: 'Link to this build' } )
+			.inputValue();
+		expect( new URL( link ).searchParams.get( 'cbuild[step]' ) ).toBe(
+			'trucks'
+		);
+		await page.goto( link );
+		await expect(
+			page.getByRole( 'heading', { name: /^Step \d+ of \d+:/, level: 2 } )
+		).toHaveText( /Trucks|trucks/ );
+		await expect( page ).not.toHaveTitle( /^Error/ );
+		await expect( page.locator( '.cbuild-errors' ) ).toBeHidden();
+	} );
+
 	// S5-6: with Link to this build off, the code sends the builder page's own address. On plain permalinks that is its
 	// query, `?page_id=N`, which the browser's origin and path alone lost: the phone opened the shop's front page.
 	test( 'on plain permalinks, with no build link, the QR code opens the builder page itself', async ( {
