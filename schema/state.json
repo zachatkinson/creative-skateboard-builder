@@ -799,6 +799,7 @@
 					"required": ["link", "page", "copied", "added", "banner"],
 					"properties": {
 						"link": { "description": "The build's shared link.", "type": "string" },
+						"arLink": { "description": "From 1.8.0, the build's link as AR's QR code and Quick Look's page send it: at the review once the build is ready, and at the step shown until then, so a phone never opens it as an error (F1, D-1850). Missing on a page a cache kept from 1.7.0, which sends the review's link.", "type": "string" },
 						"shares": { "description": "Whether the kit offers the build's link (1.5.0). Without it, AR's Share sends the builder page's address (1.6.0, D-902).", "type": "boolean" },
 						"page": { "description": "The builder page's own address, with no build in it, as the server writes it: what AR's Share, Quick Look's page and the QR code send where the kit offers no link (1.7.0, D-1136).", "type": "string" },
 						"copied": { "description": "What the status says once the link is copied.", "type": "string" },

@@ -639,6 +639,10 @@ export interface CbuildState {
 			 */
 			link: string;
 			/**
+			 * From 1.8.0, the build's link as AR's QR code and Quick Look's page send it: at the review once the build is ready, and at the step shown until then, so a phone never opens it as an error (F1, D-1850). Missing on a page a cache kept from 1.7.0, which sends the review's link.
+			 */
+			arLink?: string;
+			/**
 			 * Whether the kit offers the build's link (1.5.0). Without it, AR's Share sends the builder page's address (1.6.0, D-902).
 			 */
 			shares?: boolean;

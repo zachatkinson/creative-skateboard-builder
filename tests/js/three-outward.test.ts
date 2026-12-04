@@ -82,6 +82,7 @@ describe( 'the deck’s faces', () => {
 describe( 'the other parts’ faces', () => {
 	const built = scene();
 	built.risers = { part: 404, thickness: 6000 };
+	built.bearings = { part: 77, color: null, finish: null };
 
 	it.each( [
 		[ 'trucks', trucks( built ) ],

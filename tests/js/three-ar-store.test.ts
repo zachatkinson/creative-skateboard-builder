@@ -314,7 +314,6 @@ describe( 'See it at real size', () => {
 		page();
 		state.view.review = {
 			link: 'https://shop.test/build/?cbuild[deck]=7&cbuild[step]=review',
-			arLink: 7,
 			shares: true,
 		};
 		await actions.three();
