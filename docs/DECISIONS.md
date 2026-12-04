@@ -354,6 +354,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1802 · In forced colours View in 3D pressed has a Highlight border, and a disabled trick is in GrayText](#d-1802--in-forced-colours-view-in-3d-pressed-has-a-highlight-border-and-a-disabled-trick-is-in-graytext--2026-12-03)
 - [D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline](#d-1803--the-error-summary-and-the-catalogue-checks-lists-are-h2s-and-a-test-reads-each-pages-outline--2026-12-03)
 - [D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test](#d-1806--a-phones-44-pixel-targets-for-the-links-on-lines-of-their-own-each-state-opened-in-the-test--2026-12-03)
+- [D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code](#d-1807--the-storefront-light-phone-reviews-baseline-is-remade-the-environment-moved-one-line-by-a-pixel-not-the-code--2026-12-03)
 
 ### Accessibility
 
@@ -16025,5 +16026,15 @@ French for both is in the `.po`. PRIVACY.md's line on the policy text names them
 **Why:** the spec's "Targets: 44 px on a phone", which A11Y.md claims for these links.
 
 **Tests.** Red: `builder.spec.ts`, "gives every control a target of at least 44 CSS pixels on a phone", on chromium-phone, "the parts that do not fit", +"cbuild-hidden__name 181x26" +"cbuild-hidden__name 182x26". Deliberate breaks: `.cbuild-hidden__name` out of the rule failed it the same way; `.cbuild-found__why` out failed "a search with See why", +"cbuild-found__why 69x26", in chromium-phone, webkit-phone and firefox-phone.
+
+**Status:** Accepted.
+
+### D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code · 2026-12-03
+
+**Context.** VIS-1: CI's visual job failed `storefront-light-phone-review.png` by 122 pixels (ratio 0.01), last remade in c8ab5ee0 (#228, D-1311). The suspects were the stylesheet's split (D-1296 to D-1301) and FRONT-4's board selector (D-1637).
+
+**Finding.** On lane 2 the run fails the same way, 122 pixels. The pixels are one line: the phone bar's "Show the parts", drawn one pixel higher; "Total", the amount, Back and Add to cart do not move. Not the stylesheet: the builder's SCSS put back as it was at c8ab5ee0, built and run, fails by the same 122 pixels. Not the code since: c8ab5ee0 itself, checked out whole and run against the baseline it made, fails by the same 122 pixels. So what moved the line is the run's environment since that baseline was made, the Playwright container's or wp-env's images, not a change in the plugin; a one-pixel step of one text line is how a font's or a layout's rounding moves.
+
+**Decision.** That baseline alone is remade with `bash tools/visual.sh --grep "storefront, light.*phone" --update-snapshots`; the run then passes. The whole visual project, run at the head of this branch with the UX changes D-1799 to D-1806, failed only this one image, so no other baseline moves.
 
 **Status:** Accepted.
