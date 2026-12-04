@@ -16,6 +16,7 @@ import {
 import {
 	edge,
 	face,
+	bearingRing,
 	halves,
 	mm,
 	photoUv,
@@ -24,10 +25,11 @@ import {
 	surface,
 	type Face,
 } from './shapes';
-import type { Scene, Slot } from './scene';
+import type { Scene, Slot, Wheels } from './scene';
 import { sized, truckMeshes } from './truck';
 import {
 	COLOURS,
+	finished,
 	material,
 	stripes,
 	textured,
@@ -121,8 +123,9 @@ export function trucks( scene: Scene ): Group | null {
 	}
 	const made = group( 'trucks', given.part );
 	const looks = {
-		hanger: material( null, given.color ?? COLOURS.truck, 0.35, 0.8 ),
-		baseplate: material( null, COLOURS.baseplate, 0.4, 0.8 ),
+		// The hanger and the baseplate in the colours the trucks' photo gave, and the hanger's finish (D-1953, D-1860).
+		hanger: finished( given.color, given.finish, COLOURS.truck ),
+		baseplate: finished( given.baseplate.color, 'raw', COLOURS.baseplate ),
 		bushings: material( null, COLOURS.bushing, 0.7 ),
 		steel: material( null, COLOURS.steel, 0.3, 0.9 ),
 	};
@@ -132,11 +135,50 @@ export function trucks( scene: Scene ): Group | null {
 	return made;
 }
 
+/** A wheel's face in a photo: the photo's address and the box, in ten-thousandths of its width and height. */
+interface Faced {
+	url: string;
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+	/** The tread's colour, for the wheel's sides and inner face. */
+	tread: string;
+}
+
 /**
- * The wheels at their places: a lathe of the wheel's own profile, turned about the axle. Where the wheels have a face
- * (M15), each is two lathes of the profile's halves: the outer half mapped from the wheel's photo, projected along the
- * axle, and the rest in the tread's colour. The profile's outer half is toward -y, so a wheel on the +y side is turned
- * half round about the vertical: its outer half faces out, and its photo reads the right way round from that side.
+ * Each wheel's face, in the places' order: a pack's own four (D-1954), or else the wheels' one face for every wheel
+ * (M15), or none.
+ *
+ * @param wheel The wheels.
+ */
+function facesOf( wheel: Wheels ): ( Faced | null )[] {
+	const colour = wheel.color ?? COLOURS.wheel;
+	const pack = wheel.faces ?? [];
+	const one = wheel.face ?? null;
+	return wheel.places.map(
+		( _place, at ) =>
+			pack[ at ] ??
+			( null === one
+				? null
+				: {
+						url: one.url,
+						x: one.x,
+						y: one.y,
+						w: one.size,
+						h: one.size,
+						tread: colour,
+					} )
+	);
+}
+
+/**
+ * The wheels at their places: a lathe of the wheel's own profile, turned about the axle. Where a wheel has a face
+ * (M15), it is two lathes of the profile's halves: the outer half mapped from the face's photo, projected along the
+ * axle, and the rest in the tread's colour. A pack of four gives each wheel its own face and tread, in the places'
+ * order (D-1954, D-1860); otherwise the wheels' one face is every wheel's. The profile's outer half is toward -y, so a
+ * wheel on the +y side is turned half round about the vertical: its outer half faces out, and its photo reads the right
+ * way round from that side. The bearings the build counts sit in each wheel's two seats (D-1953, D-1860).
  *
  * @param scene    The scene.
  * @param textures Where its texture comes from.
@@ -153,40 +195,42 @@ export function wheels( scene: Scene, textures: Textures ): Group | null {
 			48
 		);
 	const colour = wheel.color ?? COLOURS.wheel;
-	const shown = wheel.face ?? null;
-	if ( null === shown ) {
-		// A lathe turns about its y, as the axle runs along the scene's.
-		const shape = lathe( profile( wheel ) );
-		const urethane = textured( textures, wheel.texture, colour, 0.55 );
-		for ( const place of wheel.places ) {
-			const one = new Mesh( shape, urethane );
+	const whole = profile( wheel );
+	const { outer, rest } = halves( whole );
+	const radius = mm( wheel.diameter ) / 2;
+	// Wheels that share a face share its shapes and materials, as the four of one face always have.
+	const shared = new Map< string, unknown >();
+	const once = < T >( key: string, make: () => T ): T => {
+		if ( ! shared.has( key ) ) {
+			shared.set( key, make() );
+		}
+		return shared.get( key ) as T;
+	};
+	wheel.places.forEach( ( place, at ) => {
+		const shown = facesOf( wheel )[ at ] ?? null;
+		if ( null === shown ) {
+			// A lathe turns about its y, as the axle runs along the scene's.
+			const one = new Mesh(
+				once( 'shape', () => lathe( whole ) ),
+				once( 'urethane', () =>
+					textured( textures, wheel.texture, colour, 0.55 )
+				)
+			);
 			one.position.set( ...spot( place ) );
 			made.add( one );
+			return;
 		}
-		return made;
-	}
-	const { outer, rest } = halves( profile( wheel ) );
-	const radius = mm( wheel.diameter ) / 2;
-	const outside = lathe( outer );
-	const position = outside.getAttribute( 'position' );
-	const uv = outside.getAttribute( 'uv' );
-	// Stryker disable next-line EqualityOperator: a point past the last is written nowhere, as a typed array keeps its length.
-	for ( let at = 0; at < position.count; at++ ) {
-		uv.setXY(
-			at,
-			...photoUv(
-				position.getX( at ),
-				position.getZ( at ),
-				radius,
-				shown
-			)
+		const box = `${ shown.x },${ shown.y },${ shown.w },${ shown.h }`;
+		const outside = once( 'outer ' + box, () =>
+			mapped( lathe( outer ), radius, shown )
 		);
-	}
-	uv.needsUpdate = true;
-	const inside = lathe( rest );
-	const photo = textured( textures, shown.url, colour, 0.55 );
-	const urethane = material( null, colour, 0.55 );
-	for ( const place of wheel.places ) {
+		const inside = once( 'rest', () => lathe( rest ) );
+		const photo = once( `photo ${ shown.url } ${ shown.tread }`, () =>
+			textured( textures, shown.url, shown.tread, 0.55 )
+		);
+		const urethane = once( 'tread ' + shown.tread, () =>
+			material( null, shown.tread, 0.55 )
+		);
 		const one = new Group();
 		one.add( new Mesh( outside, photo ), new Mesh( inside, urethane ) );
 		one.position.set( ...spot( place ) );
@@ -194,8 +238,63 @@ export function wheels( scene: Scene, textures: Textures ): Group | null {
 			one.rotation.z = Math.PI;
 		}
 		made.add( one );
-	}
+	} );
+	made.add( ...bearings( scene ) );
 	return made;
+}
+
+/**
+ * A wheel's outer half mapped from its face's photo, projected along the axle.
+ *
+ * @param outside The outer half's lathe.
+ * @param radius  The wheel's radius, in millimetres.
+ * @param box     The face's box in its photo.
+ */
+function mapped(
+	outside: LatheGeometry,
+	radius: number,
+	box: Faced
+): LatheGeometry {
+	const position = outside.getAttribute( 'position' );
+	const uv = outside.getAttribute( 'uv' );
+	// Stryker disable next-line EqualityOperator: a point past the last is written nowhere, as a typed array keeps its length.
+	for ( let at = 0; at < position.count; at++ ) {
+		uv.setXY(
+			at,
+			...photoUv( position.getX( at ), position.getZ( at ), radius, box )
+		);
+	}
+	uv.needsUpdate = true;
+	return outside;
+}
+
+/**
+ * The bearings, two to a wheel, one in each seat, in the colour and finish their photo gave, or steel (D-1953): each a
+ * direct child of the wheels' group, so the outward check reads its faces. None where the build counts none.
+ *
+ * @param scene The scene.
+ */
+function bearings( scene: Scene ): Mesh[] {
+	const wheel = scene.wheels;
+	const given = scene.bearings;
+	if ( ! wheel || ! given ) {
+		return [];
+	}
+	const ring = new LatheGeometry(
+		bearingRing( wheel ).map( ( [ r, y ] ) => new Vector2( r, y ) ),
+		24
+	);
+	const look = finished( given.color, given.finish, COLOURS.steel );
+	return wheel.places.flatMap( ( place ) =>
+		[ 0, Math.PI ].map( ( turn ) => {
+			const one = new Mesh( ring, look );
+			one.name = 'bearing';
+			one.position.set( ...spot( place ) );
+			// The second seat is the first turned half round about the vertical, as a far wheel is.
+			one.rotation.z = turn;
+			return one;
+		} )
+	);
 }
 
 /**
@@ -239,7 +338,11 @@ export function bolts( scene: Scene ): Group | null {
 		return null;
 	}
 	const made = group( 'bolts', bolt.part );
-	const steel = material( null, COLOURS.bolt, 0.4, 0.7 );
+	// The heads in the colour and finish the hardware's photo gave; without them, as before (D-1953, D-1860).
+	const steel = finished( bolt.color, bolt.finish, COLOURS.bolt, {
+		roughness: 0.4,
+		metalness: 0.7,
+	} );
 	const length = mm( bolt.length );
 	const head = new CylinderGeometry( BOLT.head, BOLT.head, BOLT.rise, 16 );
 	const shank = new CylinderGeometry( BOLT.shank, BOLT.shank, length, 8 );
@@ -298,7 +401,8 @@ export function drawnFrom( slot: Slot, scene: Scene ): string {
 	const of: Record< Slot, unknown[] > = {
 		deck: [ board, scene.grip ?? null ],
 		trucks: [ scene.trucks ?? null, board.thickness, scene.risers ?? null ],
-		wheels: [ scene.wheels ?? null ],
+		// The bearings sit in the wheels' seats, so they are drawn with them (D-1860).
+		wheels: [ scene.wheels ?? null, scene.bearings ?? null ],
 		risers: [ scene.risers ?? null, board.thickness, scene.trucks ?? null ],
 		// The deck's sizes alone: its textures change with a grip or a graphic, and the bolts stand on neither (F13).
 		bolts: [ scene.bolts ?? null, { ...board, texture: null } ],

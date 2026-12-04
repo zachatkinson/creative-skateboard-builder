@@ -423,7 +423,7 @@ describe( 'spot', () => {
 
 describe( 'photoUv', () => {
 	// The face's box: from 625 to 9375 ten-thousandths of the photo across and down.
-	const box = { x: 625, y: 625, size: 8750 };
+	const box = { x: 625, y: 625, w: 8750, h: 8750 };
 
 	it( 'puts the axle at the box’s centre and the tread’s edge at its sides', () => {
 		const [ u, v ] = photoUv( 0, 0, 27, box );
@@ -439,9 +439,23 @@ describe( 'photoUv', () => {
 	} );
 
 	it( 'follows a box off the photo’s centre', () => {
-		const [ u, v ] = photoUv( 0, 0, 27, { x: 1000, y: 2000, size: 6000 } );
+		const [ u, v ] = photoUv( 0, 0, 27, {
+			x: 1000,
+			y: 2000,
+			w: 6000,
+			h: 6000,
+		} );
 		expect( u ).toBeCloseTo( 0.4, 9 );
 		expect( v ).toBeCloseTo( 1 - 0.5, 9 );
+	} );
+
+	// A pack's face from a row of four (D-1954): its own width and height, each in its side's ten-thousandths.
+	it( 'spans a box as wide and as high as it is given', () => {
+		const row = { x: 2500, y: 0, w: 2500, h: 10000 };
+		expect( photoUv( -27, 0, 27, row )[ 0 ] ).toBeCloseTo( 0.25, 9 );
+		expect( photoUv( 27, 0, 27, row )[ 0 ] ).toBeCloseTo( 0.5, 9 );
+		expect( photoUv( 0, 27, 27, row )[ 1 ] ).toBeCloseTo( 1, 9 );
+		expect( photoUv( 0, -27, 27, row )[ 1 ] ).toBeCloseTo( 0, 9 );
 	} );
 } );
 

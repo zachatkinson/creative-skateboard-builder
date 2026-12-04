@@ -811,6 +811,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1857 · #228's held-answer shifts wait for one design change; the test's failure is load's · 2026-12-04](#d-1857--228s-held-answer-shifts-wait-for-one-design-change-the-tests-failure-is-loads--2026-12-04)
 - [D-1858 · The shopper-side flakes sorted on lane 1: every M17 fix holds alone · 2026-12-04](#d-1858--the-shopper-side-flakes-sorted-on-lane-1-every-m17-fix-holds-alone--2026-12-04)
 - [D-1859 · The 3D view shows only the controls the kit leaves on, and pan moves the board by a drag, two fingers or Shift and the arrows · 2026-12-04](#d-1859--the-3d-view-shows-only-the-controls-the-kit-leaves-on-and-pan-moves-the-board-by-a-drag-two-fingers-or-shift-and-the-arrows--2026-12-04)
+- [D-1860 · The truck, the bolts and the bearings take the scene's colours and finishes, and a pack's wheels each their own face · 2026-12-04](#d-1860--the-truck-the-bolts-and-the-bearings-take-the-scenes-colours-and-finishes-and-a-packs-wheels-each-their-own-face--2026-12-04)
 - [D-2000 · Landing wave 1: one port per job for the packs, and the packs' new members off the classes 1.7.0 shipped · 2026-12-04](#d-2000--landing-wave-1-one-port-per-job-for-the-packs-and-the-packs-new-members-off-the-classes-170-shipped--2026-12-04)
 - [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
 
@@ -17294,5 +17295,20 @@ The first sort labelled #210 and #93 "real", FFFFF: lane 1's site had been left 
 - **No pan buttons.** WCAG 2.2's 2.5.7 (Dragging Movements) asks a single-pointer way for what a drag does. Pan is not the only way to any part of the board: the Top, Underside, Side and Graphic close-up buttons, the turns and the zoom buttons each reach it with one press, and Reset view comes back. The keyboard has its own pan (2.1.1). So the view adds no row of four buttons a phone would scroll past. Flagged to Zach as an owner call; a kit that wants none turns Pan off.
 
 **Evidence.** Red: `ThreeViewTest::test_each_control_the_kit_turns_off_is_left_out_and_the_hint_names_only_those_left_on`, "every control on", the hint still "Drag or use the arrow keys to turn the board, and + and − to zoom." (ThreeViewTest.php:379). Red: `three-stage.test.ts` "moves the board with Shift and the arrow keys where the kit offers pan", "expected 0 to be greater than 1" (:840), and "zooms by neither the keys nor the wheel where the kit turns zoom off", "+: expected true to be false" (:882). Deliberate break: the pan's arrows swapped fail "expected 54.64 to be less than -1" (:866).
+
+**Status:** Accepted.
+
+### D-1860 · The truck, the bolts and the bearings take the scene's colours and finishes, and a pack's wheels each their own face · 2026-12-04
+
+**Context.** L1-8 of milestone 18. Lane 3's scene carries the hanger's, the baseplate's, the bolts' and the bearings' colours with a finish (`raw`, `black`, `gold` or `colour`, D-1953), and a pack's four faces in the places' order (`wheels.faces`, D-1954). The 3D view drew the trucks and bolts in `materials.ts`'s fixed `COLOURS`, drew no bearings, and gave every wheel the one face.
+
+**Decision.**
+
+- **Colours from the scene,** the fixed ones only where the scene gives none (null, or a `cbuild_scene` answer from before 1.8.0): the hanger, its seat and pivot in `trucks.color`, the baseplate in `trucks.baseplate.color`, the bolts in `bolts.color`, the bearings in `bearings.color` or steel. The bushings and the truck's nuts keep theirs: the scene has no bushing colour yet (D-1953).
+- **Each finish its own look,** `materials.ts`'s `FINISHES`: raw and gold bright metal (metalness 0.8 and 0.85, roughness 0.35 and 0.3), black a duller metal (0.6, 0.45), a colour paint or anodising over metal (0.3, 0.5). A hanger without a finish is raw, as it was drawn; bolts without one keep their old look (0.7, 0.4); the baseplate is always raw. The values are PBR's usual split, metals at a metalness near 1 and paint near 0 (Khronos, glTF 2.0 metallic-roughness), held short of the ends since a photo's colour already carries the light it was taken in.
+- **Bearings in the wheels' seats.** Two to a wheel, a ring in each seat from the axle's hole to just inside the seat, its face 0.4 mm inside the wheel's so the two never draw over each other, wound against the seat so its faces look out. They are drawn in the wheels' group, and `drawnFrom( 'wheels' )` reads `bearings`, so a change of bearings swaps the wheels alone.
+- **A pack's four faces,** `faces[ i ]` on the wheel at `places[ i ]`, each with its own photo, box and tread colour for its sides; the pack's own photo is then no wheel's face. Without a pack, every wheel takes the one `face`, as in 1.5.0. `photoUv` takes a box's width and height apart (`w`, `h`), so a face split from a row of four is a quarter of the photo wide and all of it high. Wheels sharing a face share its shapes and materials.
+
+**Evidence.** Red: `three-parts.test.ts`, "takes the hanger's and the baseplate's colours from the scene, and draws each finish", "Cannot read properties of undefined (reading 'black')" (:376); "maps each wheel from its own face, in the places' order", "wheel 0: expected 'c81e28' to be '112233'" (:626); "sit in both seats of every wheel", "expected [] to have a length of 8" (:705); "are drawn with the wheels", "expected [] to deeply equal [ 'wheels' ]" (:748); "draws the hardware in the colour and finish its photo gives", "expected '2f3034' to be 'c9a54e'" (:831). `three-outward.test.ts` reads the bearings' faces.
 
 **Status:** Accepted.
