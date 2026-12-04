@@ -1595,10 +1595,6 @@ msgstr "Écarte une pièce"
 msgid "Sources disagree"
 msgstr "Les sources ne concordent pas"
 
-#: src/Admin/Check/FindingsTable.php:85
-msgid "Offered with the usual assumed"
-msgstr "Offerte avec la valeur habituelle supposée"
-
 #: src/Admin/Check/FindingsTable.php:86
 msgid "No layer image"
 msgstr "Sans image de calque"
@@ -6779,3 +6775,7 @@ msgstr "Ordre des roues de ce lot"
 #, php-format
 msgid "%1$s is now wheel %2$d of %3$d."
 msgstr "%1$s est maintenant la roue %2$d sur %3$d."
+
+#: src/Admin/Check/FindingsTable.php:85
+msgid "Offered with a usual value assumed"
+msgstr "Offerte avec une valeur habituelle supposée"
