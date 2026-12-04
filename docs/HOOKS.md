@@ -647,7 +647,7 @@ The server keeps it so, whichever cart or plugin makes the change:
 - **Quantity.** Setting the kit's line's quantity sets each part's line to `quantities[slot]` times it, before the totals are worked out. A part's line set alone goes back.
 - **Removal.** Removing any line of a build removes all of it. Putting one back, as the classic cart's Undo does, puts all of it back, or none where a line can no longer be restored.
 - **The Store API's limits.** A part's line has `quantity_limits.editable` false. A kit's line's `quantity_limits.maximum` is no more than its scarcest part allows, beside what the cart's other lines hold of that part, and never less than 1.
-- **The check before paying.** On `woocommerce_check_cart_items`, which the cart page, both checkouts and every Store API cart response run, a build that has lost a line is removed with what is left of it, and each whole build is judged again as the shop is then. What is found is an error notice, which stops the order; the Store API lists it under the cart's `errors`.
+- **The check before paying.** On `woocommerce_check_cart_items`, which the cart page, both checkouts and every Store API cart response run, a build that has lost a line is removed with what is left of it, and each whole build is judged again as the shop is then. What is found is an error notice, which stops the order. The Store API checks each line first, on `woocommerce_store_api_validate_cart_item`, where the plugin says the same as one error under the cart's `errors`, in place of WooCommerce's stock errors: `cbuild_build_refused`, status 409, its message every refused build's sentences one after another and its `data.problems` each one's problems, or `cbuild_build_incomplete` where a build that came apart was removed and none is refused. The Cart block shows a notice for each code, so the shopper reads every sentence (#240, D-2007).
 - **Prices.** The kit's line is priced at the assembly fee or nothing, and each part's line at the shop's price less the setting `build_discount`, on `woocommerce_before_calculate_totals` at priority 999. A plugin that sets a line's price does so at an earlier priority, and the discount is taken from its price.
 - **Coupons.** On `woocommerce_coupon_is_valid_for_product`, a part's line answers with its kit's: see `fixed_coupons` in `docs/SETTINGS.md`.
 - **The count.** `woocommerce_cart_contents_count` leaves the parts' lines out, so a build counts as its kit's line does.
@@ -655,7 +655,7 @@ The server keeps it so, whichever cart or plugin makes the change:
 | Code | Since | Status | When |
 | --- | --- | --- | --- |
 | `cbuild_part_locked` | 0.5.0 | 400 | A part's line's quantity was set alone. The classic cart's Update cart says the same in a notice. |
-| `cbuild_build_incomplete` | 0.5.0 | A notice | A build in the cart had lost its kit's line or one of its parts, and the rest of it was removed. |
+| `cbuild_build_incomplete` | 0.5.0 | A notice, or 409 in the Store API's cart | A build in the cart had lost its kit's line or one of its parts, and the rest of it was removed. |
 
 A kit's line raised past what the shop has of a part is refused as `cbuild_build_refused`, with a `part_short` problem for each such part.
 

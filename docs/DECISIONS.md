@@ -524,6 +524,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1314 · The ticket's specs are chosen by a class of their own, and the previous release's call to the words still answers](#d-1314--the-tickets-specs-are-chosen-by-a-class-of-their-own-and-the-previous-releases-call-to-the-words-still-answers--2026-12-03)
 - [D-1315 · The customer's order hooks are named for the customer's order, and 1.6.0's name is an alias of them](#d-1315--the-customers-order-hooks-are-named-for-the-customers-order-and-160s-name-is-an-alias-of-them--2026-12-03)
 - [D-1804 · The order emails say the assembly time after its label, through the review's pattern](#d-1804--the-order-emails-say-the-assembly-time-after-its-label-through-the-reviews-pattern--2026-12-03)
+- [D-2007 · The Cart block says a changed build in the builder's words, through the Store API's per-line check, and the sign-in form keeps WooCommerce's redirect field alone · 2026-12-04](#d-2007--the-cart-block-says-a-changed-build-in-the-builders-words-through-the-store-apis-per-line-check-and-the-sign-in-form-keeps-woocommerces-redirect-field-alone--2026-12-04)
 
 ### Saved builds and privacy
 
@@ -17397,5 +17398,29 @@ Gate 39 reads every `src/` file the main file and `uninstall.php` name and refus
 `gd()` no longer fills its grid with clear black or keeps its alpha for saving before it resamples the photo. With blending off, `imagecopyresampled()` writes every pixel of the grid as it reads it, its opacity with it, so neither the fill nor `imagesavealpha()` changed a sample, and every mutant of them escaped. The rest are killed by tests: the size of a photo whose metadata lists no width, read with no warning; each sample's red, green, blue and opacity from a PNG; a damaged JPEG, which is no grid, says nothing and puts the handler back; Imagick never asked once GD has read the photo, through the unit suite's `wp_get_image_mime()`, which keeps each file asked about; the no-script fields' names in the 3D view card; each of `ViewControls`' keys saved and kept; and a part with no ID, or trucks with no baseplate, in `SceneTextures`.
 
 **Why.** An equivalent is listed with its reason rather than met by code bent around it. The fill was code that did nothing once blending was off, so it goes rather than being listed.
+
+**Status:** Accepted.
+
+### D-2007 · The Cart block says a changed build in the builder's words, through the Store API's per-line check, and the sign-in form keeps WooCommerce's redirect field alone · 2026-12-04
+
+**Context.** Cowork's 1.7.0 review, F2 (#240, should-fix) and F6 (#244, minor). The demo's cart is WooCommerce's Cart block, and there a build the shop changed after it was carted was not said as the classic cart says it. Checked in WooCommerce 11.3.1 as wp-env installed it, `src/StoreApi/Utilities/CartController.php`:
+
+- `validate_cart()` (:480) runs `validate_cart_items()` (:481) first. That calls `validate_cart_item()` (:581) for each line, which throws `OutOfStockException` for a product not in stock (:701-706) before it fires `woocommerce_store_api_validate_cart_item` (:754), the hook a line's own check answers. A `RouteException` from that hook is reported in place of every stock error (:595-604); the stock errors are reported only when there is none (:608-616).
+- Only after that does `validate_cart()` run `woocommerce_check_cart_items` (:531), where `LineHooks::check()` says a changed build for the classic cart, and every notice added there becomes an error of the one code `woocommerce_rest_cart_item_error` (:533).
+- `CartSchema::get_cart_errors()` (`src/StoreApi/Schemas/V1/CartSchema.php:441-457`) lists each message of a code as its own error with that code, and the Cart block makes a notice of each with the code as its ID (`assets/client/blocks/wc-blocks-data.js`: `{id:e.code,context:...}`), so each one replaces the one before.
+
+So a sold-out part said only WooCommerce's "Please remove it from your cart", of a part's line that has no remove button, and a part that no longer fits said only the last of the builder's three lines; the line that names the kit and Edit build was lost.
+
+**Decision (#240).** A new hook class, `Cart\StoreHeldHooks` (D-1351: 1.7.0's `LineHooks` gains no method), answers `woocommerce_store_api_validate_cart_item`, the Store API's documented per-line extension point. On the first kit's line whose build the shop would no longer sell, it throws one `RouteException` of `cbuild_build_refused`, status 409: its message is every refused build's sentences one after another, as the classic cart says them (`Refusals::held()`: the kit, "Use Edit build to change it, or remove it to check out.", then each part that changed), and its `data.problems` each one's problems. A build that came apart is taken out by the first kit's line checked, which says so first, as `cbuild_build_incomplete` where no build is refused.
+
+- **One error, not one a line.** The block keys a notice by its code, so the sentences go in one message. `cbuild_build_refused` and `cbuild_build_incomplete` are already in the public API's snapshot; a code per build or per line would be new public names.
+- **The documented extension point.** `woocommerce_store_api_cart_errors` (:499) runs after `validate_cart_items()`, so it is never reached when a part is out of stock; the per-line hook is the one that runs first and whose errors WooCommerce reports in place of its own.
+- **The classic cart is unchanged.** `LineHooks::check()` still answers `woocommerce_check_cart_items` for the cart page and both checkouts. In the Store API it runs only when the per-line check found nothing, so nothing is said twice.
+- **Mutation.** `StoreHeldHooks` throws WooCommerce's `RouteException` and reads `WC()`, so it joins the other cart hooks in `infection.json5`'s list of classes that cannot load without WooCommerce (D-137, D-138). What it says is `Cart\HeldSentences`' (new, unit-tested and mutated: a build that came apart first, then each refused build in the cart's order), and the deciding is `BuildLines::tidy()`'s.
+- **Boot.** The hook is built for every request, as the cart's other hooks are, so `ContainerTest`'s count of what boot builds goes from 43 to 44: the hook itself, since `HeldSentences` is made in its factory and `Refusals` is shared with `LineHooks`.
+
+**Decision (#244).** WooCommerce prints the request's `redirect_to` as the login form's `redirect` field itself: `BlockTypesController::redirect_to_field()` on `woocommerce_login_form_end` (`src/Blocks/BlockTypesController.php:88` and `:464-470` in 11.3.1; `:88` and `:442-448` in 11.2.1; and in 11.2.0's source, the support floor). The plugin's field, on `woocommerce_login_form`, made a second, holding the same address. It is no longer hooked, so the form holds one. `SignInReturn::field()` stays, marked `@api`, for 1.7.0's `SavedBuildHooks`, which a request begun before an update may still run; its docblock (:17-27) now says WooCommerce prints the field.
+
+**Evidence.** Integration: `CartLinesTest`'s two Store API cases (a sold-out part; a part no longer offered, in two builds, against what the classic cart says), red on WooCommerce's `woocommerce_rest_product_out_of_stock` and on six `woocommerce_rest_cart_item_error` errors; `SignInReturnTest`'s whole form, red on two fields. Browser: `cart.spec.ts`'s two Cart block cases, each on a part of the test's own, red on "Please remove it from your cart" and on the Trucks line alone, green on chromium, WebKit and Firefox at both widths.
 
 **Status:** Accepted.

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
 	test,
@@ -9,6 +9,7 @@ import {
 	SITE,
 } from './support/test';
 import { axe } from './support/axe';
+import { wp } from './support/cli';
 
 /**
  * Milestone 5: a build in the three carts (spec: Cart, checkout and orders, Showing it). The builder that sends a
@@ -46,6 +47,74 @@ async function add( page: Page, quantity = 1 ) {
 		}
 	);
 	expect( answer.status(), await answer.text() ).toBe( 201 );
+}
+
+/**
+ * Adds a build to the browser's cart through the Store API with some of its parts swapped for others.
+ *
+ * @param page  The page, for its session.
+ * @param picks The parts in place of the fixture's, by slot.
+ */
+async function addWith( page: Page, picks: Record< string, number > ) {
+	const { kit, picks: fixed } = fixture();
+	const cart = await page.request.get( '/wp-json/wc/store/v1/cart' );
+	const answer = await page.request.post(
+		'/wp-json/wc/store/v1/cart/add-item',
+		{
+			headers: { Nonce: cart.headers().nonce ?? '' },
+			data: {
+				id: kit,
+				quantity: 1,
+				cbuild: { picks: { ...fixed, ...picks } },
+			},
+		}
+	);
+	expect( answer.status(), await answer.text() ).toBe( 201 );
+}
+
+/**
+ * Runs PHP in the browser site, the plugin loaded, and gives what it echoes.
+ *
+ * @param code The PHP.
+ */
+function php( code: string ): string {
+	// A file per worker: two workers writing one file could each run the other's code.
+	const name = `e2e-cart-eval-${ process.pid }.php`;
+	writeFileSync(
+		path.join( process.cwd(), 'tmp', name ),
+		`<?php\n${ code }\n`
+	);
+	return wp(
+		`eval-file wp-content/plugins/creative-skateboard-builder/tmp/${ name }`
+	).trim();
+}
+
+/**
+ * A part of this test's own, a copy of the fixture's part in a slot under another name, so changing it changes no
+ * other test's build. Gives its ID.
+ *
+ * @param slot The slot.
+ * @param name Its name.
+ */
+function ownPart( slot: string, name: string ): number {
+	const from = fixture().picks[ slot ];
+	return Number(
+		php(
+			`$f = wc_get_product( ${ from } ); $p = new WC_Product_Simple(); $p->set_name( '${ name }' ); $p->set_regular_price( $f->get_regular_price() ); $p->set_status( 'publish' ); $p->set_category_ids( $f->get_category_ids() ); $p->update_meta_data( '_cbuild_specs', $f->get_meta( '_cbuild_specs' ) ); $p->save(); CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer::class )->index( $p->get_id() ); echo $p->get_id();`
+		)
+	);
+}
+
+/**
+ * Changes a part as the shop would, and indexes it again.
+ *
+ * @param id   The part.
+ * @param code PHP that changes `$p`.
+ */
+function change( id: number, code: string ): void {
+	php(
+		`$p = wc_get_product( ${ id } ); ${ code } $p->save(); CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer::class )->index( $p->get_id() );`
+	);
 }
 
 const JS_OFF = 'no-js';
@@ -154,6 +223,67 @@ test.describe( 'A build in the Cart block', () => {
 		await page.waitForTimeout( 500 );
 		await expect( notices, 'and none comes after it' ).toHaveCount( 1 );
 	} );
+
+	// Cowork's 1.7.0 review, F2 (#240, D-2007): a build the shop changed after it was carted said only WooCommerce's
+	// "Please remove it" of a part's line with no remove button, or only the last of the builder's lines. The block
+	// now shows the builder's one notice: the kit, Edit build or remove it, and the part that changed.
+	for ( const [ title, slot, label, said, shopChange ] of [
+		[
+			'a part sold out',
+			'wheels',
+			'Wheels',
+			'is sold out. Choose another part.',
+			"$p->set_stock_status( 'outofstock' );",
+		],
+		[
+			'a part that no longer fits',
+			'trucks',
+			'Trucks',
+			'the part chosen does not fit the rest of the build.',
+			"$p->update_meta_data( '_cbuild_specs', array( 'deck_min' => '9.0000', 'deck_max' => '9.5000' ) + (array) $p->get_meta( '_cbuild_specs' ) );",
+		],
+	] as const ) {
+		test( `says what to do of a build with ${ title }, in the builder's words`, async ( {
+			page,
+		} ) => {
+			const name = `Cart test ${ slot } ${ process.pid } ${ Date.now() }`;
+			const part = ownPart( slot, name );
+			try {
+				await page.goto( '/cart/' );
+				await addWith( page, { [ slot ]: part } );
+				change( part, shopChange );
+				await page.goto( '/cart/' );
+
+				const notice = page.locator(
+					'.wc-block-components-notice-banner.is-error'
+				);
+				await expect( notice ).toHaveCount( 1 );
+				await expect( notice ).toContainText(
+					/cannot be bought as it is now\. Use Edit build to change it, or remove it to check out\./
+				);
+				await expect( notice ).toContainText( `${ label }: ` );
+				await expect( notice ).toContainText( said );
+				await expect( notice ).not.toContainText( 'Please remove it' );
+				// The ways on it names are on the kit's line: Edit build, and remove.
+				const kit = page.locator(
+					'.wc-block-cart-items__row.cbuild-kit'
+				);
+				await expect(
+					kit.getByRole( 'link', { name: 'Edit build' } )
+				).toHaveCount( 1 );
+				await expect(
+					kit.locator( '.wc-block-cart-item__remove-link' )
+				).toBeVisible();
+				await axe(
+					page,
+					`the Cart block's notice of ${ title }`,
+					'.wc-block-cart'
+				);
+			} finally {
+				php( `wc_get_product( ${ part } )->delete( true );` );
+			}
+		} );
+	}
 
 	// Cowork's review, blocker 1: on the demo the Cart block drew before the plugin's script had registered its
 	// filters, and nothing drew it again, so no build was grouped. Here the script is held back, as a slow or

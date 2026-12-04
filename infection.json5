@@ -91,6 +91,8 @@
 			"Cart/PriceHooks.php",
 			"Cart/ShipHooks.php",
 			"Cart/ShowHooks.php",
+			// The Store API cart's answer for a changed build (D-2007): throws WooCommerce's RouteException.
+			"Cart/StoreHeldHooks.php",
 			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
 			// mutated it until PreviousContainerTest named it, and then Infection could not load it (D-1060).
 			"Cart/LinesIntegration.php",
