@@ -773,6 +773,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1664 · Sign in links the My account page by its ID, so the state route's answer loads no page for it](#d-1664--sign-in-links-the-my-account-page-by-its-id-so-the-state-routes-answer-loads-no-page-for-it--2026-12-04)
 - [D-1665 · The pictures' query test fills WooCommerce's term counts before it measures · 2026-12-04](#d-1665--the-pictures-query-test-fills-woocommerces-term-counts-before-it-measures--2026-12-04)
 - [D-1666 · The mutation job loads Imagick · 2026-12-04](#d-1666--the-mutation-job-loads-imagick--2026-12-04)
+- [D-1667 · The mutation job has 150 minutes on a pull request too, and the focused browser tool reads file names as themselves · 2026-12-04](#d-1667--the-mutation-job-has-150-minutes-on-a-pull-request-too-and-the-focused-browser-tool-reads-file-names-as-themselves--2026-12-04)
 - [D-1675 · Five of RowsField's mutants are equivalent: it reads strings and lists that Rows already holds as strings and lists](#d-1675--five-of-rowsfields-mutants-are-equivalent-it-reads-strings-and-lists-that-rows-already-holds-as-strings-and-lists--2026-12-04)
 - [D-1685 · Twelve of the 1.7.0 escaped mutants in services showed redundant code, which goes; one needs Imagick](#d-1685--twelve-of-the-170-escaped-mutants-in-services-showed-redundant-code-which-goes-one-needs-imagick--2026-12-04)
 - [D-1600 · The test runner answers localhost as the loopback address, as the browsers do, not through the system's resolver](#d-1600--the-test-runner-answers-localhost-as-the-loopback-address-as-the-browsers-do-not-through-the-systems-resolver--2026-12-03)
@@ -15897,6 +15898,12 @@ The test now reads every product term once before `wp_cache_flush()`, as a shop 
 Of the 164 mutants CI's mutation job found on #218's lines, one could only be killed where PHP has Imagick: `src/Adapter/WpLayerFile.php:151` LogicalNot on `! PixelCap::holds( $path )`. Without Imagick, `imagickReads()` is false and the method returns null with or without the mutant. `PixelCapTest::test_imagick_reads_a_file_within_the_cap_only_where_it_has_the_types_coder` kills it wherever Imagick has the PNG coder.
 
 The mutation job's setup-php step now adds `extensions: imagick`. Most WordPress hosts run Imagick, so the branch the shops take is the branch that is mutated. It is an extension of the PHP the job already sets up, not a new tool, and it changes no other job.
+
+### D-1667 · The mutation job has 150 minutes on a pull request too, and the focused browser tool reads file names as themselves · 2026-12-04
+
+**The limit.** On #218's run at 210cf671, the mutation job's Infection passed in 17 minutes. Its StrykerJS was cancelled at the job's 60-minute limit for a pull request, with 2,173 of 5,585 mutants tested and none surviving. D-1029's 60 assumed a pull request changes at most about 37 % of the TypeScript, and M17's changes about 45 %: on CI that is about 105 minutes. A pull request now has the same 150 minutes as main. The check is the same, with the same floors. A small pull request still finishes in minutes, so the higher limit only matters for a large one. Locally the same diff ran to 99.80 %, and its 11 survivors are killed (D's commits).
+
+**CodeQL.** The same run's CodeQL flagged `tools/browser-php.mjs:129`, a regular expression built from a file's short name without escaping it ("Regular expression injection"). The names come from the repository's own `src/`, so nothing outside could reach it, but a name holding a dot matched other names. `escaped()` now quotes the name's characters. Red: `tests/js/browser-php.test.ts`, "reads a file name as itself, not as a pattern", got `[ 'src/Front/Alpha.php' ]` where it expected `[]`. Green with the fix, which is the deliberate break in reverse.
 
 ### D-1675 · Five of RowsField's mutants are equivalent: it reads strings and lists that Rows already holds as strings and lists · 2026-12-04
 

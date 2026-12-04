@@ -79,6 +79,16 @@ export function kebab( name ) {
 }
 
 /**
+ * A file's name as a regular expression matches it, its characters read as themselves.
+ *
+ * @param {string} text The text.
+ * @return {string} It, escaped.
+ */
+function escaped( text ) {
+	return text.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+}
+
+/**
  * Who uses each file's class: a file names it in full (a use statement or \A\B), or by its short name beside it in its
  * folder, as tools/focused.sh's referrers_of() reads them.
  *
@@ -126,7 +136,7 @@ export function usersOf( files, read ) {
 			const short = path.posix.basename( sibling, '.php' );
 			if (
 				sibling !== file &&
-				new RegExp( `\\b${ short }\\b` ).test( code )
+				new RegExp( `\\b${ escaped( short ) }\\b` ).test( code )
 			) {
 				users.get( sibling ).add( file );
 			}

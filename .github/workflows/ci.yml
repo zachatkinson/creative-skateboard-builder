@@ -402,8 +402,10 @@ jobs:
     # Infection does, and its limit is 60: on bd5e48b8 Infection's changed lines took 3 minutes and StrykerJS 98 over
     # all 12,400 lines, and M15's pull request, the largest yet, changed 37 % of them, about 36 minutes of mutants, 48
     # on a runner a third slower. Main still mutates everything, so it keeps 150; it ran the job on none of its last
-    # ten pushes, each a merge whose code a pull request's full run had passed (D-188, D-1081).
-    timeout-minutes: ${{ github.event_name == 'push' && 150 || 60 }}
+    # ten pushes, each a merge whose code a pull request's full run had passed (D-188, D-1081). M17's pull request
+    # changed 5,585 of StrykerJS's mutants, and 60 minutes cut it off at 2,173 with none surviving, so a pull request
+    # has the same 150 as main (D-1667).
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
