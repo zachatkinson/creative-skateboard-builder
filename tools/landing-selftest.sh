@@ -122,7 +122,12 @@ set -euo pipefail
 echo "$1" >> "$CBUILD_STUB_LOG"
 [ "$1" != "${CBUILD_STUB_FAIL:-}" ] || exit 1
 case "$1" in
-	i18n:pot) grep -h '^msgid ' languages/*.po | sort -u > languages/x.pot ;;
+	i18n:pot)
+		grep -h '^msgid ' languages/*.po | sort -u > languages/x.pot
+		if [ -n "${CBUILD_STUB_WARN:-}" ]; then
+			echo 'Warning: The string "%s left" contains placeholders but has no "translators:" comment to clarify their meaning. (src/a.php:3)'
+		fi
+		;;
 	i18n:compile)
 		rm -f languages/*.mo languages/*.l10n.php languages/*.json
 		for po in languages/*.po; do
@@ -145,7 +150,7 @@ git config user.name selftest
 git config commit.gpgsign false
 git config merge.po.driver "php $root/tools/merge-po.php %O %A %B"
 mkdir -p tools languages
-cp "$root/tools/land-i18n.sh" "$root/tools/ports.sh" tools/
+cp "$root/tools/land-i18n.sh" "$root/tools/ports.sh" "$root/tools/i18n-translators.sh" tools/
 printf 'languages/*.po merge=po\n.distignore export-ignore\n.gitattributes export-ignore\n' > .gitattributes
 printf '.distignore\n.gitattributes\n' > .distignore
 printf '<?php\ndeclare( strict_types=1 );\n' > creative-skateboard-builder.php
@@ -187,6 +192,8 @@ git rm -q --cached staged.txt && rm staged.txt
 printf '\n#: d.php:1\nmsgid "Bearings"\nmsgstr "Roulements"\n' >> languages/fr.po
 git commit -qam "Lane three: the bearings' word"
 check "a failed check commits nothing" "! CBUILD_STUB_FAIL=i18n:check-po land >/dev/null 2>&1 && [ \"\$(git log -1 --format=%s)\" = \"Lane three: the bearings' word\" ]"
+git checkout -q -- languages && git clean -qfd languages
+check "a make-pot warning, as composer i18n:check reads it, stops the landing before i18n:po, with nothing committed (CI on 6115b57e)" ": > '$CBUILD_STUB_LOG' && ! CBUILD_STUB_WARN=1 land >/dev/null 2>&1 && ! grep -qx i18n:po '$CBUILD_STUB_LOG' && [ \"\$(git log -1 --format=%s)\" = \"Lane three: the bearings' word\" ]"
 git checkout -q -- languages && git clean -qfd languages
 check "a failed build commits nothing, with no POT made (B2)" ": > '$CBUILD_STUB_LOG' && ! CBUILD_STUB_FAIL=build land >/dev/null 2>&1 && ! grep -q i18n:pot '$CBUILD_STUB_LOG'"
 echo scratch > scratch.txt

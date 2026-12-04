@@ -39,6 +39,9 @@ if [ -z "${CBUILD_COMPOSER:-}" ] && ! curl -sf "http://localhost:${CBUILD_PORT}/
 	exit 1
 fi
 
+# Each step's output, outside the tree, so it is no file the commit could take.
+step_log="$(mktemp)"
+trap 'rm -f "$step_log"' EXIT
 if [ "${CBUILD_BUILT:-}" != 1 ]; then
 	echo "== npm run build"
 	if ! "${npm[@]}" run build; then
@@ -48,8 +51,16 @@ if [ "${CBUILD_BUILT:-}" != 1 ]; then
 fi
 for script in i18n:pot i18n:po i18n:compile i18n:check-po; do
 	echo "== composer ${script}"
-	if ! "${composer[@]}" "$script"; then
+	if ! "${composer[@]}" "$script" > "$step_log" 2>&1; then
+		cat "$step_log"
 		echo "land-i18n: composer ${script} failed; nothing was committed." >&2
+		exit 1
+	fi
+	cat "$step_log"
+	# make-pot's warnings, as composer i18n:check reads them: a placeholder with no translators comment, or one string
+	# with two meanings, fails CI's check after the push, so it stops the landing here (CI on 6115b57e).
+	if [ "$script" = i18n:pot ] && ! bash tools/i18n-translators.sh "$step_log"; then
+		echo "land-i18n: make-pot warned about a string; nothing was committed." >&2
 		exit 1
 	fi
 done
