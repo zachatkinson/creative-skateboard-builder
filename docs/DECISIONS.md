@@ -1162,6 +1162,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1851 · Without the build's link, the QR dialog says the phone opens the builder · 2026-12-04](#d-1851--without-the-builds-link-the-qr-dialog-says-the-phone-opens-the-builder--2026-12-04)
 - [D-1852 · From a pick until its model is made, Quick Look's button is busy and opens nothing, and a pick costs one export · 2026-12-04](#d-1852--from-a-pick-until-its-model-is-made-quick-looks-button-is-busy-and-opens-nothing-and-a-pick-costs-one-export--2026-12-04)
 - [D-1853 · Quick Look's banner goes once its build is in the cart, until the build changes · 2026-12-04](#d-1853--quick-looks-banner-goes-once-its-build-is-in-the-cart-until-the-build-changes--2026-12-04)
+- [D-1854 · The 3D view's trucks are built in detail from the scene's sizes, in a module of their own · 2026-12-04](#d-1854--the-3d-views-trucks-are-built-in-detail-from-the-scenes-sizes-in-a-module-of-their-own--2026-12-04)
 - [D-1855 · See it at real size comes just under the canvas, before the view's rows · 2026-12-04](#d-1855--see-it-at-real-size-comes-just-under-the-canvas-before-the-views-rows--2026-12-04)
 
 ## The decisions
@@ -16992,6 +16993,16 @@ A whole run, `composer infection`, takes 11 to 14 minutes on CI's runner (D-107)
 **Decision.** Once the unchanged build is in the cart, the banner goes: `offering()` sends none while `state.added` is set, and the add re-offers at once, so the fragment is rewritten on the model in hand without another export. A new view, which clears `added`, brings the banner back. Not "View cart": the tap is one event whose meaning Quick Look can't show beside the model, the page under it already says "The build is in your cart. View cart", and a banner whose tap leaves the page would end the AR session the shopper is in to open the cart. Without a banner Quick Look shows the board alone, as it does for a build that isn't ready.
 
 **Evidence.** Red: `three-ar-store.test.ts` "leaves the banner off once the build is in the cart, until a new view", "expected { action: 'Add to cart', …(2) } to be null". `ar.spec.ts` "leaves Quick Look's banner off once its tap has put the build in the cart" sends Apple's tap to the anchor, waits for the add's 201, and finds the fragment without `callToAction` (chromium-desktop and webkit-phone).
+
+**Status:** Accepted.
+
+### D-1854 · The 3D view's trucks are built in detail from the scene's sizes, in a module of their own · 2026-12-04
+
+**Context.** Milestone 18's 3D realism (Zach, 2 December; `m18-notes.md`, item 1): `parts.ts`'s `trucks()` drew each truck as a box for the baseplate, a block, a cylinder for the hanger and the axle, in one colour. The look is to be our own, built in code to the scene's sizes, with no copied assets; skatewarehouse.co.uk's builder was studied for the technique alone.
+
+**Decision.** `assets/src/builder/three/truck.ts` builds each truck from `sized()`, which reads the scene alone: the axle's centre (the server's, F9), the deck's and any riser's thickness, the axle's and the hanger's widths and the baseplate's size. From the deck down: the baseplate; the kingpin, leaning in toward the board's middle, through a washer, the top bushing, the hanger's seat, the bottom bushing, a washer and its nut; the pivot out toward the board's end; the hanger as a triangle seen from the front, its base along the axle and its apex at the seat, with the arm between seat and pivot; the axle to its full width with a washer and a nut at each end. The kingpin's stack sits at fixed fractions of the drop from the baseplate to the axle (`STACK`), so a short truck and a tall one keep the same order, every piece above the axle. The hanger stops short of the axle's nuts, however wide the scene says it is. Every mesh is a direct child of the slot's group, so `three-outward.test.ts` checks each one's faces. Materials: the hanger, seat and pivot in the truck's colour (`truck.color`), the baseplate silver, the bushings urethane and the hardware steel (`COLOURS.baseplate`, `bushing`, `steel`), until lane 3's scene colours land and L1-8 draws them. `TRUCK` moves to `truck.ts`, re-exported by `parts.ts`.
+
+**Evidence.** Red: `three-truck.test.ts`, "Failed to resolve import "../../assets/src/builder/three/truck"", before the module. It holds every piece inside the axle's width, the drop from the deck's (or riser's) underside to the axle's underside and the baseplate's length, for the fixture, a tall and a short truck, risers, a hanger as wide as its axle and a centre off the line. It also pins the fixture's truck piece by piece (each piece's place and its shape's sizes, the hanger's section point by point), so StrykerJS kills every mutant in `truck.ts` (129 of 129, after `closePath()`, which an extruded shape does for itself, and an unread field went). `npm run budget`: the 3D chunk 157,296 B gzipped, and 170,299 B with AR's, of 204,800 B.
 
 **Status:** Accepted.
 

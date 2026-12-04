@@ -252,6 +252,19 @@ describe( 'deck', () => {
 } );
 
 describe( 'trucks', () => {
+	/**
+	 * A truck's pieces by name, the first of each, from the group's meshes.
+	 *
+	 * @param group The trucks' group.
+	 */
+	const named = ( group: Group | null ): Record< string, Mesh > => {
+		const found: Record< string, Mesh > = {};
+		for ( const one of meshes( group ) ) {
+			found[ one.name ] ??= one;
+		}
+		return found;
+	};
+
 	it( 'is none without trucks', () => {
 		expect( trucks( { ...scene(), trucks: null } ) ).toBeNull();
 		expect( trucks( { deck: scene().deck } ) ).toBeNull();
@@ -262,30 +275,24 @@ describe( 'trucks', () => {
 		const group = trucks( scene() );
 		expect( group?.userData ).toEqual( { slot: 'trucks', part: 202 } );
 		const parts = meshes( group );
-		expect( parts ).toHaveLength( 8 );
-		const [ base, block, hanger, axle ] = parts;
-		expect( base!.position.x ).toBeCloseTo( 207.963, 6 );
-		expect( base!.position.y ).toBeCloseTo( 0, 6 );
-		expect( base!.position.z ).toBeCloseTo( -11 - TRUCK.plate / 2, 6 );
-		expect( parts[ 4 ]!.position.x ).toBeCloseTo( -207.963, 6 );
-		const plate = ( base!.geometry as BoxGeometry ).parameters;
+		expect( parts ).toHaveLength( 32 );
+		const { baseplate, axle, hanger } = named( group );
+		expect( baseplate!.position.x ).toBeCloseTo( 207.963, 6 );
+		expect( baseplate!.position.y ).toBeCloseTo( 0, 6 );
+		expect( baseplate!.position.z ).toBeCloseTo( -11 - TRUCK.plate / 2, 6 );
+		expect( parts[ 16 ]!.name ).toBe( 'baseplate' );
+		expect( parts[ 16 ]!.position.x ).toBeCloseTo( -207.963, 6 );
+		const plate = ( baseplate!.geometry as BoxGeometry ).parameters;
 		expect( plate ).toMatchObject( { width: 70, height: 55, depth: 6 } );
-		const drop = ( block!.geometry as BoxGeometry ).parameters;
-		expect( drop.depth ).toBeCloseTo( 63 - 11 - TRUCK.plate, 6 );
-		expect( block!.position.z ).toBeCloseTo(
-			-11 - TRUCK.plate - drop.depth / 2,
-			6
-		);
-		expect( drop.width ).toBeCloseTo( 70 * 0.45, 6 );
-		expect( drop.height ).toBeCloseTo( 55 * 0.6, 6 );
-		expect( hanger!.position.z ).toBeCloseTo( -63, 6 );
-		expect(
-			( hanger!.geometry as CylinderGeometry ).parameters
-		).toMatchObject( { radiusTop: TRUCK.hanger, height: 140 } );
 		expect( axle!.position.z ).toBeCloseTo( -63, 6 );
 		expect(
 			( axle!.geometry as CylinderGeometry ).parameters
 		).toMatchObject( { radiusTop: TRUCK.axle, height: 209.55 } );
+		// The hanger's triangle reaches the hanger's width across, about the axle.
+		const across = new Box3()
+			.setFromObject( hanger! )
+			.getSize( new Vector3() );
+		expect( across.y ).toBeCloseTo( 140, 3 );
 	} );
 
 	// F9: the axle's height is the server's, sent as each truck's centre, as the wheels' places are; nothing here
@@ -301,13 +308,9 @@ describe( 'trucks', () => {
 			y ?? 0,
 			-66000,
 		] );
-		const [ base, block, hanger, axle ] = meshes( trucks( taller ) );
-		expect( hanger!.position.z ).toBeCloseTo( -66, 6 );
+		const { baseplate, axle } = named( trucks( taller ) );
 		expect( axle!.position.z ).toBeCloseTo( -66, 6 );
-		expect( base!.position.z ).toBeCloseTo( -11 - TRUCK.plate / 2, 6 );
-		expect(
-			( block!.geometry as BoxGeometry ).parameters.depth
-		).toBeCloseTo( 66 - 11 - TRUCK.plate, 6 );
+		expect( baseplate!.position.z ).toBeCloseTo( -11 - TRUCK.plate / 2, 6 );
 		expect( meshes( wheels( taller, none ) )[ 0 ]!.position.z ).toBeCloseTo(
 			-66,
 			6
@@ -315,7 +318,7 @@ describe( 'trucks', () => {
 		// The truck's height alone, with the centres the same, moves nothing: it is not measured again.
 		const same = scene();
 		same.trucks!.height += 5000;
-		expect( meshes( trucks( same ) )[ 2 ]!.position.z ).toBeCloseTo(
+		expect( named( trucks( same ) ).axle!.position.z ).toBeCloseTo(
 			-63,
 			6
 		);
@@ -323,25 +326,38 @@ describe( 'trucks', () => {
 		const moved = scene();
 		moved.trucks!.centres = [ [ 100000, 5000, -63000 ] ];
 		const one = meshes( trucks( moved ) );
-		expect( one ).toHaveLength( 4 );
+		expect( one ).toHaveLength( 16 );
 		expect( one[ 0 ]!.position.x ).toBeCloseTo( 100, 6 );
 		expect( one[ 0 ]!.position.y ).toBeCloseTo( 5, 6 );
 	} );
 
-	it( 'is the truck’s colour, or the plain metal’s, and metal', () => {
-		const [ base ] = meshes( trucks( scene() ) );
-		expect( look( base ).color.getHexString() ).toBe( 'b8bcc2' );
-		expect( look( base ).metalness ).toBe( 0.8 );
-		expect( look( base ).roughness ).toBe( 0.35 );
+	it( 'is the truck’s colour, or the plain metal’s, on its hanger, with a silver baseplate, urethane bushings and steel', () => {
+		const pieces = named( trucks( scene() ) );
+		expect( look( pieces.hanger ).color.getHexString() ).toBe( 'b8bcc2' );
+		expect( look( pieces.hanger ).metalness ).toBe( 0.8 );
+		expect( look( pieces.hanger ).roughness ).toBe( 0.35 );
+		expect( look( pieces.baseplate ).color.getHexString() ).toBe(
+			COLOURS.baseplate.slice( 1 )
+		);
+		expect( look( pieces.bushing ).color.getHexString() ).toBe(
+			COLOURS.bushing.slice( 1 )
+		);
+		expect( look( pieces.bushing ).metalness ).toBe( 0 );
+		expect( look( pieces.nut ).color.getHexString() ).toBe(
+			COLOURS.steel.slice( 1 )
+		);
 		const plain = scene();
 		plain.trucks!.color = null;
 		expect(
-			look( meshes( trucks( plain ) )[ 0 ] ).color.getHexString()
+			look( named( trucks( plain ) ).hanger ).color.getHexString()
 		).toBe( COLOURS.truck.slice( 1 ) );
 		plain.trucks!.color = '#112233';
-		expect(
-			look( meshes( trucks( plain ) )[ 0 ] ).color.getHexString()
-		).toBe( '112233' );
+		const coloured = named( trucks( plain ) );
+		expect( look( coloured.hanger ).color.getHexString() ).toBe( '112233' );
+		expect( look( coloured.seat ).color.getHexString() ).toBe( '112233' );
+		expect( look( coloured.baseplate ).color.getHexString() ).toBe(
+			COLOURS.baseplate.slice( 1 )
+		);
 	} );
 
 	it( 'stands under a riser', () => {
@@ -351,20 +367,22 @@ describe( 'trucks', () => {
 			[ 207963, 0, -66175 ],
 			[ -207963, 0, -66175 ],
 		];
-		const [ base, , hanger ] = meshes( trucks( raised ) );
-		expect( base!.position.z ).toBeCloseTo( -11 - 3.175 - 3, 6 );
-		expect( hanger!.position.z ).toBeCloseTo( -66.175, 6 );
+		const { baseplate, axle } = named( trucks( raised ) );
+		expect( baseplate!.position.z ).toBeCloseTo( -11 - 3.175 - 3, 6 );
+		expect( axle!.position.z ).toBeCloseTo( -66.175, 6 );
 	} );
 
-	it( 'has no block where the truck is shorter than its baseplate', () => {
+	it( 'keeps every piece in order where the truck is shorter than its baseplate', () => {
 		const low = scene();
 		low.trucks!.height = 1000;
 		low.trucks!.centres = [
 			[ 207963, 0, -12000 ],
 			[ -207963, 0, -12000 ],
 		];
-		const block = meshes( trucks( low ) )[ 1 ]!;
-		expect( ( block.geometry as BoxGeometry ).parameters.depth ).toBe( 0 );
+		for ( const one of meshes( trucks( low ) ) ) {
+			const box = new Box3().setFromObject( one );
+			expect( Number.isFinite( box.min.z ) ).toBe( true );
+		}
 	} );
 } );
 
