@@ -241,7 +241,7 @@ final class ThreeCard {
 	 * @param array<mixed> $settings The settings document to show.
 	 */
 	private static function controls( array $settings ): ViewControls {
-		return ViewControls::of( static fn( string $key ): bool => '1' === SwitchBox::value( $settings, $key ), true );
+		return ViewControls::of( static fn( string $key ): bool => '1' === SwitchBox::value( $settings, $key ) );
 	}
 
 	/**

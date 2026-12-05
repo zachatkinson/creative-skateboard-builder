@@ -92,6 +92,10 @@ final class SentencesTest extends TestCase {
 			self::assertSame( 'Deck width: ' . $said, ChartWords::figure( 'Deck width', '0', $code ), 'Spec tables: ' . $code );
 		}
 		self::assertSame( '"0" must be more than 0.', Sentences::rowProblem( 'spec_not_positive', '0' ), 'a set size of 0 in a CSV' );
+		// The bushings' colour, no SpecKey case, by its own name; a key this version has no name for, by the key (D-2011).
+		$unknown = SpecProblem::sentence( 'spec_unknown_choice', 'teal' );
+		self::assertSame( 'Bushing colour was not saved: ' . $unknown, ProblemWords::of( 'bushing_colour', 'spec_unknown_choice', 'teal' ) );
+		self::assertSame( 'grip_grit was not saved: ' . $unknown, ProblemWords::of( 'grip_grit', 'spec_unknown_choice', 'teal' ) );
 	}
 
 	// D-287: the Layer image field and the import say why an image was refused in the same sentence; any other code

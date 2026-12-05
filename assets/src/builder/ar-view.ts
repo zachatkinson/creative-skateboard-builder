@@ -345,6 +345,7 @@ export function offerAgain( state: State ): void {
 }
 
 /** Whether a press has said the board is being made since it last changed (D-2011). */
+// Stryker disable next-line BooleanLiteral: equivalent, never read before a stale board sets it false, as busy turns true only then.
 let toldBusy = false;
 
 /**

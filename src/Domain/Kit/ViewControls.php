@@ -82,7 +82,8 @@ final readonly class ViewControls {
 	 * @throws InvalidDocument When a control's key is there and not a boolean.
 	 */
 	public static function fromFields( Fields $root, bool $tricks ): self {
-		return self::of( static fn( string $key ): bool => ! $root->has( $key ) || $root->flag( $key ), $tricks );
+		// With the Trick buttons switch off, no trick's key is read and none is offered.
+		return self::of( static fn( string $key ): bool => ( $tricks || ! in_array( $key, self::TRICKS, true ) ) && ( ! $root->has( $key ) || $root->flag( $key ) ) );
 	}
 
 	/**
@@ -91,12 +92,11 @@ final readonly class ViewControls {
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param callable(string): bool $on     Whether a control's key is on.
-	 * @param bool                   $tricks The Trick buttons switch (`tricks`).
+	 * @param callable(string): bool $on Whether a control's key is on, a trick's with the Trick buttons switch.
 	 */
-	public static function of( callable $on, bool $tricks ): self {
+	public static function of( callable $on ): self {
 		return new self(
-			$tricks ? self::offered( self::TRICKS, $on ) : array(),
+			self::offered( self::TRICKS, $on ),
 			$on( self::ZOOM ),
 			$on( self::PAN ),
 			array_filter( self::VIEWS, $on ),
