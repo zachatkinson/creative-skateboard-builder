@@ -655,3 +655,35 @@ Redis 8.10 with Redis Object Cache 3.0.1, the same lane and commit. The time lim
 ### Lighthouse on the builder page
 
 CI's Lighthouse job runs on the release's pull request, with the budgets of v1.5.0: LCP 2.5 s, CLS 0.1, TBT 200 ms, SEO 0.9 or more.
+
+## v1.8.0
+
+Milestone 18 changed the server's work in three places the 1.8.0 audit named (D-2012):
+
+- the Store API's cart answer looks a cart's builds over once, where each kit line looked the whole cart over again: N builds cost N² + N re-checks, now 2N (`CartLinesTest` holds three builds to three times one);
+- a part's colour and a wheel's or pack's faces are read from the photos in the index job a save queues and kept 30 days, so a state route answer or a builder page reads what is kept and decodes no photo (`StateRouteTest`);
+- a split pack's photo is loaded once in the browser, not once for each of its four wheels.
+
+### The server's budgets
+
+`composer test:benchmark` on 4 December 2026 at e1775135: 1 test, 108 assertions, passing.
+
+`composer test:benchmark:integration` on lane 1 at e1775135, 4 December 2026, Xdebug off. **The machine was not quiet:** lanes 2 and 3 each ran a /verify throughout (load 5 to 11), and the runner's fixed work took 9.02 ms against the reference 7.05 ms, a scale of 1.28. The budgets are not scaled off CI, so the run failed one row, the state route cold, at 83.3 ms against 80 ms. That test stops at its first failure, so its warm rows and the rows after the cold step were not printed; the figure divided by the scale, about 65 ms, is in line with v1.7.0's 71.4 ms. A quiet rerun before the tag gives the release's figures, as in v1.6.0 and v1.7.0.
+
+| Request | p95 | Queries |
+| --- | --- | --- |
+| The state route, the step cold, 500 candidates and 2,000 parts | 83.3 ms (median 76.9 ms) | 44 |
+| The state route for a visitor whose session holds a 7-part build | 13.7 ms; 11.2 ms with the shopper known | 47; 46 |
+| The Store API cart read with one 7-part build | 33.8 ms; 4.0 ms with the same seven products and no build | 28; 10 |
+| The Store API add of a 7-part build | 40.5 ms (median 38.0 ms) | 51 |
+
+The import and the export, with 2,000 parts:
+
+- The export: 2,000 rows, 148 kB, 0.61 s, 2,107 queries.
+- The import: 1,800 parts in 20 jobs of 100, 14.1 s, a job 869 ms at its slowest and 8,216 queries at its most; the saved import is 217 kB.
+- The dry run by SKU: 2,000 rows read in 0.28 s, planned in 0.28 s; 5,000 rows read in 0.01 s and planned in 0.30 s.
+- The reindex: 2,000 parts in 22 batches, 1.02 s; the renditions update: 2,000 parts in 10 runs, 1.66 s.
+- The check: 0.66 s, 136 queries.
+- My builds with 100 builds: p95 538 ms, 103 queries.
+
+An earlier run the same hour, at load 11 and the same scale, put the state route cold at 100.2 ms and My builds at 733 ms, over their budgets; the query counts were the same.
