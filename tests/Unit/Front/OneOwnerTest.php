@@ -186,6 +186,19 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array(), $found, 'COH-13: Words\\OwnerWords; Front\\StateAnswer\\OwnerWords asks it for 1.7.0 until 1.9.0' );
 	}
 
+	// The 1.8.0 release audit's COH-4: the cart's thumbnail hooks decided which picture a kit's line shows, and wrote
+	// its <img> and the Store API's images, with the deck's photo read twice.
+	public function test_a_kit_lines_picture_is_put_together_by_line_picture(): void {
+		$hooks = (string) file_get_contents( __DIR__ . '/../../../src/Cart/ThumbnailHooks.php' );
+		$found = array();
+		foreach ( array( '<img', 'wc_get_product(', 'wp_get_attachment_image_src(', '->wanted(', '->shown(' ) as $call ) {
+			if ( str_contains( $hooks, $call ) ) {
+				$found[] = $call;
+			}
+		}
+		self::assertSame( array(), $found, 'COH-4: Cart\\LinePicture::html() and images()' );
+	}
+
 	public function test_the_front_imports_nothing_of_the_admin(): void {
 		self::assertSame( array(), self::writers( array( 'Front', 'Words' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Words\\SpecWords, which Admin\\Labels asks' );
 	}

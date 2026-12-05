@@ -10,10 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
-use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,19 +25,30 @@ if ( ! defined( 'ABSPATH' ) ) {
  * templates/cart/mini-cart.php:52); `woocommerce_store_api_cart_item_images` with the line's images, as
  * ImageAttachmentSchema's objects, the line and its key, where an image with no `id`, or a `src` or `thumbnail`
  * with no host, is dropped (src/StoreApi/Schemas/V1/CartItemSchema.php:168). The part lines are left as they are.
+ * Which picture a line shows, and how it is written, is `Cart\LinePicture`'s (the 1.8.0 release audit's COH-4,
+ * D-2054).
  *
  * @since 0.7.0
  */
 final class ThumbnailHooks implements Hookable {
 
 	/**
-	 * Constructor.
+	 * A kit's line's picture.
+	 *
+	 * @var LinePicture
+	 */
+	private LinePicture $picture;
+
+	/**
+	 * Constructor. It still takes the pictures' service as a closure, as 1.7.0's container builds it (D-208).
 	 *
 	 * @since 0.7.0
 	 *
 	 * @param Closure(): ComposedPictures $pictures Builds the pictures' service, when a kit's line is shown.
 	 */
-	public function __construct( private Closure $pictures ) {}
+	public function __construct( Closure $pictures ) {
+		$this->picture = new LinePicture( $pictures );
+	}
 
 	/**
 	 * Attach hooks.
@@ -61,24 +70,7 @@ final class ThumbnailHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function thumbnail( mixed $html, mixed $line ): mixed {
-		$picture = $this->picture( $line );
-		if ( null === $picture ) {
-			return $html;
-		}
-		if ( null !== $picture['src'] ) {
-			return sprintf(
-				'<img src="%1$s" width="%2$d" height="%3$d" alt="%4$s" class="attachment-woocommerce_thumbnail cbuild-cart-picture" loading="lazy" decoding="async" />',
-				esc_url( $picture['src'] ),
-				ComposedPictures::CANVASES[ ComposedPictures::CART ][0],
-				ComposedPictures::CANVASES[ ComposedPictures::CART ][1],
-				esc_attr( $picture['name'] )
-			);
-		}
-		if ( ! $picture['shown'] ) {
-			return $html;
-		}
-		$deck = wc_get_product( $picture['deck'] );
-		return $deck instanceof WC_Product ? $deck->get_image( 'woocommerce_thumbnail', array( 'alt' => $picture['name'] ) ) : $html;
+		return $this->picture->html( $html, $line );
 	}
 
 	/**
@@ -91,71 +83,6 @@ final class ThumbnailHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function images( mixed $images, mixed $line ): mixed {
-		$picture = $this->picture( $line );
-		if ( null === $picture ) {
-			return $images;
-		}
-		if ( null !== $picture['src'] ) {
-			return array(
-				(object) array(
-					'id'        => 0,
-					'src'       => $picture['src'],
-					'thumbnail' => $picture['src'],
-					'srcset'    => '',
-					'sizes'     => '',
-					'name'      => $picture['name'],
-					'alt'       => $picture['name'],
-				),
-			);
-		}
-		if ( ! $picture['shown'] ) {
-			return $images;
-		}
-		$deck  = wc_get_product( $picture['deck'] );
-		$image = $deck instanceof WC_Product ? (int) $deck->get_image_id() : 0;
-		$full  = $image > 0 ? wp_get_attachment_image_src( $image, 'full' ) : false;
-		$small = $image > 0 ? wp_get_attachment_image_src( $image, 'woocommerce_thumbnail' ) : false;
-		if ( false === $full || false === $small ) {
-			return $images;
-		}
-		return array(
-			(object) array(
-				'id'        => $image,
-				'src'       => $full[0],
-				'thumbnail' => $small[0],
-				'srcset'    => (string) wp_get_attachment_image_srcset( $image, 'full' ),
-				'sizes'     => (string) wp_get_attachment_image_sizes( $image, 'full' ),
-				'name'      => get_the_title( $image ),
-				'alt'       => $picture['name'],
-			),
-		);
-	}
-
-	/**
-	 * A kit's line's picture: the composed picture's address, or null while it is not made, with the deck to show
-	 * until then, whether it may be shown, and the kit's name for the alt text. Null for a line that is no kit's, or a
-	 * build with no deck. A picture not made is asked for, as a page asks: one drawn when the cart was filled is no
-	 * longer found once another plugin's answer for a part changes, and the new one is drawn (D-309).
-	 *
-	 * @param mixed $line The cart line.
-	 * @return array{src: string|null, deck: int, shown: bool, name: string}|null
-	 */
-	private function picture( mixed $line ): ?array {
-		$build = LineRoles::build( $line );
-		$deck  = $build?->picks[ SlotKey::DECK ] ?? null;
-		if ( null === $build || null === $deck ) {
-			return null;
-		}
-		$kit      = is_array( $line ) && ( $line['data'] ?? null ) instanceof WC_Product ? $line['data'] : null;
-		$pictures = ( $this->pictures )();
-		// One read of the build a call, and the queue asked once a picture a request (the auditor's 1.1.0 minor 7).
-		$src = $pictures->wanted( $build->kit, $build->picks, ComposedPictures::CART );
-		return array(
-			'src'   => $src,
-			'deck'  => $deck,
-			// The deck's photo stands in only where another plugin draws it as it is (D-309).
-			'shown' => $pictures->shown( $build->kit, SlotKey::DECK, $deck, ComposedPictures::CART ),
-			'name'  => null === $kit ? '' : wp_strip_all_tags( $kit->get_name() ),
-		);
+		return $this->picture->images( $images, $line );
 	}
 }

@@ -88,6 +88,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2052 · An order item's role is asked of Order\ItemRole · 2026-12-04](#d-2052--an-order-items-role-is-asked-of-orderitemrole--2026-12-04)
 - [D-2053 · WooKits says what makes a kit public once · 2026-12-04](#d-2053--wookits-says-what-makes-a-kit-public-once--2026-12-04)
 - [D-2055 · The owner's words are Words\OwnerWords, and 1.7.0's StateAnswer\OwnerWords asks it until 1.9.0 · 2026-12-04](#d-2055--the-owners-words-are-wordsownerwords-and-170s-stateanswerownerwords-asks-it-until-190--2026-12-04)
+- [D-2054 · A kit line's picture is put together by Cart\LinePicture · 2026-12-04](#d-2054--a-kit-lines-picture-is-put-together-by-cartlinepicture--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -18076,5 +18077,21 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** Words a shop owner writes belong with the plugin's other words, which the builder, the carts and the order all read; the order no longer depends on the shopper's state answer to name a slot.
 
 **Red run:** `OneOwnerTest::test_the_owners_words_are_read_from_words`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:186, listing the fourteen readers (`Cart/BuildLine.php`, `Cart/Refusals.php`, the builder's views, `Front/StateAnswer.php` and its parts, `Front/WidthGuide.php`, `Order/BuildWriter.php` and `Order/OrderSlotLabel.php`). Deliberate break, the 1.7.0 copy's `preset()` answering the name it was given: `OwnerWords::preset(), call 0`, `Failed asserting that two strings are identical.` at DeprecatedCopiesTest.php:129.
+
+**Status:** Accepted.
+
+### D-2054 · A kit line's picture is put together by Cart\LinePicture · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-4: `Cart\ThumbnailHooks` held logic of its own: which picture a kit's cart line shows (the composed picture, or the deck's photo where none is ready), its `<img>`, and the Store API's images, with the rule for the deck's photo written twice.
+
+**Decision.**
+
+- `Cart\LinePicture` puts the picture together: `html()` for the classic cart's thumbnail and `images()` for the Store API's, both from one private `picture()`, which reads the deck once and only when the composed picture is missing and the deck's photo is shown.
+- `ThumbnailHooks` keeps its constructor, which 1.7.0's container calls with the pictures' closure (D-208), builds a `LinePicture` from it, and passes each filter on. `OneOwnerTest::test_a_kit_lines_picture_is_put_together_by_line_picture` holds `<img`, `wc_get_product(`, `wp_get_attachment_image_src(`, `->wanted(` and `->shown(` out of `ThumbnailHooks.php`.
+- `docs/SECURITY.md`'s 1.1.0 entry names `LinePicture::picture()`, where the gate on named members found `ThumbnailHooks::picture()` gone.
+
+**Why.** Hooks call services and hold no logic (CLAUDE.md: One engine); one rule for the deck's photo, so the classic cart and the block cart show the same picture.
+
+**Red run:** `OneOwnerTest::test_a_kit_lines_picture_is_put_together_by_line_picture`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:199, with `<img`, `wc_get_product(`, `wp_get_attachment_image_src(`, `->wanted(` and `->shown(` in `ThumbnailHooks.php`. Deliberate break, `LinePicture::picture()` reading the deck's photo whether or not it is shown: `CartPictureTest::test_a_flag_set_after_the_carts_picture_was_drawn_draws_it_again_and_shows_no_deck_meanwhile` failed with `Failed asserting that 38 is not identical to 38.` at CartPictureTest.php:207.
 
 **Status:** Accepted.
