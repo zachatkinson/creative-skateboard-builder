@@ -233,8 +233,10 @@ final class StateRoute implements Hookable {
 	/**
 	 * The answer to a failure the route did not expect: logged once an hour for the failure's class, since a broken
 	 * route on a busy builder would otherwise write a line on every pick, and said in plain words, naming nothing of the
-	 * failure. The mark is not keyed by the kit: the ID is the request's, and may not have been checked yet, so each ID a
-	 * visitor named would write a row of its own (SEC-7, D-1766). The line still names the kit.
+	 * failure. The line takes the failure's class and code, never its message, which may quote what a plugin put in it,
+	 * a shopper's address among it (SEC-4, D-2030). The mark is not keyed by the kit: the ID is the request's, and may
+	 * not have been checked yet, so each ID a visitor named would write a row of its own (SEC-7, D-1766). The line still
+	 * names the kit.
 	 *
 	 * @param int       $kit     The kit asked about.
 	 * @param Throwable $failure What failed.
@@ -247,7 +249,7 @@ final class StateRoute implements Hookable {
 			array(
 				'kit'   => $kit,
 				'class' => $failure::class,
-				'error' => $failure->getMessage(),
+				'code'  => $failure->getCode(),
 			)
 		);
 		return BuildArguments::unavailable();

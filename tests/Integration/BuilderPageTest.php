@@ -1130,16 +1130,37 @@ final class BuilderPageTest extends IntegrationTestCase {
 					'message' => 'The builder could not be shown.',
 					'context' => array(
 						'kit'   => $this->kit,
-						'error' => 'A plugin broke.',
+						'class' => RuntimeException::class,
+						'code'  => 0,
 					),
 				),
 			),
 			$logger->lines,
-			'The kit and the error, and nothing of the request.'
+			'The kit and the failure\'s class and code, and nothing of the request or the message (SEC-4).'
 		);
 		$this->page( $logger )->render( $this->kit, $this->deck(), get_permalink( $this->kit ) );
 		self::assertCount( 1, $logger->lines, 'A broken builder on a busy page is logged once an hour, not on every view.' );
 		self::assertSame( array( 'render_' . $this->kit => true ), $logger->keys );
+	}
+
+	// The 1.8.0 release audit's SEC-4: a shopper's request logged the failure's message, which may quote what a plugin
+	// put in it, an address among it (D-1111, docs/PRIVACY.md). The log takes the class and the code; the message is the
+	// shop manager's notice alone. As MigrationTest's case of a message that quotes an address.
+	public function test_a_failure_whose_message_quotes_an_address_logs_its_class_and_code_and_not_the_message(): void {
+		add_filter(
+			'cbuild_part_classes',
+			static function (): array {
+				throw new RuntimeException( 'no row for shopper+1@example.com from 203.0.113.7', 28 );
+			}
+		);
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries = array();
+		$html    = $this->page( $this->service( Logger::class ) )->render( $this->kit, $this->deck(), get_permalink( $this->kit ) );
+		$entries = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries, static fn( array $entry ): bool => 'The builder could not be shown.' === $entry['message'] ) );
+
+		self::assertCount( 1, $entries, 'the failure is logged' );
+		self::assertSame( array( RuntimeException::class, 28 ), array( $entries[0]['context']['class'] ?? null, $entries[0]['context']['code'] ?? null ) );
+		self::assertStringNotContainsString( 'example.com', (string) wp_json_encode( $entries[0] ), 'the message stays out of the log' );
+		self::assertStringNotContainsString( 'example.com', $html, 'and off a shopper\'s page' );
 	}
 
 	public function test_a_shop_manager_reads_why_a_render_failed_escaped(): void {

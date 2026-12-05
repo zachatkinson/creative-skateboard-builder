@@ -553,6 +553,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1707 · The builder's forms and My builds' compare read a page's address into a GET form through one helper](#d-1707--the-builders-forms-and-my-builds-compare-read-a-pages-address-into-a-get-form-through-one-helper--2026-12-03)
 - [D-1795 · A saved build's failure notices say what happened and what to do, and no string says "please"](#d-1795--a-saved-builds-failure-notices-say-what-happened-and-what-to-do-and-no-string-says-please--2026-12-03)
 - [D-1796 · The suggested privacy policy text says what a Delete leaves for Undo and what an erasure keeps](#d-1796--the-suggested-privacy-policy-text-says-what-a-delete-leaves-for-undo-and-what-an-erasure-keeps--2026-12-03)
+- [D-2030 · A failure on a shopper's request is logged by its class and code, never its message · 2026-12-04](#d-2030--a-failure-on-a-shoppers-request-is-logged-by-its-class-and-code-never-its-message--2026-12-04)
 
 ### SEO and sharing
 
@@ -17847,5 +17848,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Why.** An equivalent mutant's reason is a claim about the code it runs on; a test keeps the claim true where it matters rather than on one machine once.
 
 **Red run:** deliberate break, the blur of 0 shrunk by the point filter instead: `a blur of 0 shrinks as 1 does, on ImageMagick 7.1.2-35 Q16-HDRI aarch64` / `Failed asserting that two strings are identical.` at PhotoGridTest.php:183. Restored: OK (2 tests, 26 assertions) with the sampling test, in the wp-env image with ImageMagick's coders.
+
+**Status:** Accepted.
+
+### D-2030 · A failure on a shopper's request is logged by its class and code, never its message · 2026-12-04
+
+**Context.** The 1.8.0 release audit's SEC-4. `Rest\StateRoute::unavailable()` and `Front\BuilderPage::render()` wrote the failure's message to the log on a shopper's request. The message is whatever the code that failed wrote, often another plugin's filter, and may quote an address, against D-1111's rule for the migrations' log and `docs/PRIVACY.md`.
+
+**Decision.** Both log the kit, the exception's class and its code, as `MigrationRunner` does. The message goes only in `BuilderPage::failed()`'s notice, which a shop manager alone reads on the page. `docs/PRIVACY.md`'s two log rows say so.
+
+**Tests.** `StateRouteTest` and `BuilderPageTest::test_a_failure_whose_message_quotes_an_address_logs_its_class_and_code_and_not_the_message`, modelled on `MigrationTest`'s case of that name: a `RuntimeException` whose message quotes `shopper+1@example.com` and `203.0.113.7`, code 28. Red: both failed with `[null, null]` for the class and code (BuilderPageTest.php:1161, StateRouteTest.php:464), and `test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once` found "A plugin of the shop broke." in the line.
 
 **Status:** Accepted.

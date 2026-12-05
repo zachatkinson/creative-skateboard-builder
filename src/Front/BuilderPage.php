@@ -152,14 +152,17 @@ final class BuilderPage {
 			while ( ob_get_level() > $level ) {
 				ob_end_clean();
 			}
-			// Once an hour a kit: a broken builder on a busy page would otherwise write a line on every view.
+			// Once an hour a kit: a broken builder on a busy page would otherwise write a line on every view. The line
+			// takes the failure's class and code; its message, which may quote what a plugin put in it, is the shop
+			// manager's notice alone (SEC-4, D-2030).
 			$this->logger->hourly(
 				'render_' . $kit,
 				Logger::ERROR,
 				'The builder could not be shown.',
 				array(
 					'kit'   => $kit,
-					'error' => $failure->getMessage(),
+					'class' => $failure::class,
+					'code'  => $failure->getCode(),
 				)
 			);
 			return self::failed( $titled ? get_the_title( $kit ) : '', $failure->getMessage() );

@@ -439,8 +439,30 @@ final class StateRouteTest extends IntegrationTestCase {
 		}
 		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged, 'logged once' );
-		self::assertStringContainsString( 'A plugin of the shop broke.', $logged[0] );
+		self::assertStringContainsString( 'RuntimeException', $logged[0] );
+		self::assertStringNotContainsString( 'A plugin of the shop broke.', $logged[0], 'the class and the code, not the message (SEC-4)' );
 		self::assertSame( 200, $this->ask()->get_status(), 'and answered again once the failure is gone' );
+	}
+
+	// The 1.8.0 release audit's SEC-4: a shopper's request logged the failure's message, which may quote what a plugin
+	// put in it, an address among it (D-1111, docs/PRIVACY.md). The log takes the class and the code, as MigrationTest's
+	// case of a message that quotes an address.
+	public function test_a_failure_whose_message_quotes_an_address_logs_its_class_and_code_and_not_the_message(): void {
+		$broken = static function (): never {
+			throw new \RuntimeException( 'no row for shopper+1@example.com from 203.0.113.7', 28 );
+		};
+		add_filter( 'cbuild_price_context', $broken );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries = array();
+		try {
+			$answer = $this->ask();
+		} finally {
+			remove_filter( 'cbuild_price_context', $broken );
+		}
+		self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
+		$entries = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries, static fn( array $entry ): bool => 'The state route could not answer.' === $entry['message'] ) );
+		self::assertCount( 1, $entries, 'the failure is logged' );
+		self::assertSame( array( \RuntimeException::class, 28 ), array( $entries[0]['context']['class'] ?? null, $entries[0]['context']['code'] ?? null ) );
+		self::assertStringNotContainsString( 'example.com', (string) wp_json_encode( $entries[0] ), 'the message stays out of the log' );
 	}
 
 	// The release audit's SEC-7: the once-an-hour mark was keyed by the kit ID the request named, before it is checked,
