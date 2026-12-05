@@ -81,7 +81,12 @@ final class PhotoGrid {
 	public static function grid( string $file, array $libraries, int $across, int $down ): ?array {
 		$grid = null;
 		foreach ( $libraries as $library ) {
-			$grid ??= 'gd' === $library ? self::gd( $file, $across, $down ) : self::imagick( $file, $across, $down );
+			// Each library by its own name, and none for a name it does not know (TEST-2, D-2022).
+			$grid ??= match ( $library ) {
+				'gd'      => self::gd( $file, $across, $down ),
+				'imagick' => self::imagick( $file, $across, $down ),
+				default   => null,
+			};
 		}
 		return $grid;
 	}

@@ -64,17 +64,15 @@ final class DrawnParts {
 			sort( $ids );
 			return $ids;
 		}
-		$parts = array();
+		$ids = array();
 		foreach ( $kits->all() as $entry ) {
 			foreach ( $entry['kit']->slots->all() as $slot ) {
 				if ( in_array( $slot->key, Layout::DRAWN, true ) ) {
-					foreach ( $slots->found( $slot->sources ) as $part ) {
-						$parts[ $part ] = $part;
-					}
+					$ids = array( ...$ids, ...$slots->found( $slot->sources ) );
 				}
 			}
 		}
-		$ids = array_keys( $parts );
+		$ids = array_unique( $ids );
 		sort( $ids );
 		return $ids;
 	}

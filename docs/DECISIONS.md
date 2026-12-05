@@ -832,6 +832,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2013 · The domain's path-coverage run sets Xdebug's filter before the tests load, and the photo readers find the ground in one call a grid · 2026-12-04](#d-2013--the-domains-path-coverage-run-sets-xdebugs-filter-before-the-tests-load-and-the-photo-readers-find-the-ground-in-one-call-a-grid--2026-12-04)
 - [D-2017 · The builder's reaches outside its root are listed among AUDIT.md's exceptions, and gate 41 holds them to a list · 2026-12-04](#d-2017--the-builders-reaches-outside-its-root-are-listed-among-auditmds-exceptions-and-gate-41-holds-them-to-a-list--2026-12-04)
 - [D-2018 · Infection's 98 % outside the domain is of the lines a unit test runs; milestone 19 sorts every class and turns on --with-uncovered · 2026-12-04](#d-2018--infections-98--outside-the-domain-is-of-the-lines-a-unit-test-runs-milestone-19-sorts-every-class-and-turns-on---with-uncovered--2026-12-04)
+- [D-2022 · 1.8.0's untested classes get unit tests of their own, the five survivors are killed, and the moved words say 1.8.0 · 2026-12-04](#d-2022--180s-untested-classes-get-unit-tests-of-their-own-the-five-survivors-are-killed-and-the-moved-words-say-180--2026-12-04)
 
 ### Releases and the repository
 
@@ -17618,5 +17619,19 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** The three go, each read from its home: `Rows::LIMIT`, `StateAnswer\SizeWords::sizeName()` and `RequestedBuild::link()`. What 1.7.0's code does reach stays until 1.9.0 with D-1838's list: `StateAnswer::size()`, `label()` and `text()`, and `BuilderPage::sent()`, whose note now says so. `RowsFieldTest`'s 1.6.0 case reads `Rows::LIMIT`, and `StateAnswerDetailTest` asks `SizeWords`.
 
 **Tests.** `ContractedTest::test_the_members_1_7_0s_code_reaches_none_of_are_gone`, which also holds that `sent()` and `size()` stay. Red: "Failed asserting that true is false." with the three in place. `PreviousReachesTest` and `PreviousContainerTest` pass unchanged.
+
+**Status:** Accepted.
+
+### D-2022 · 1.8.0's untested classes get unit tests of their own, the five survivors are killed, and the moved words say 1.8.0 · 2026-12-04
+
+**Context.** The 1.8.0 release audit's TEST-1 (its unit half), TEST-2 and UPD-9. Infection mutates only the lines the unit suite covers (no `--with-uncovered`), and five 1.8.0 classes were barely covered: `Support\PackMeta` 13 of 23 lines, `Service\PartSlotsOf` 7 of 22, `Service\DrawnParts` 12 of 21, `Words\MeasureWords` 12 of 14 and `Service\LayerColumn` 50 of 57. CI's diff run 47424051094 left five mutants alive: `PhotoGrid.php:84` (GD and Imagick swapped), `RefusalWords.php:98` (`named()`'s default arm removed), and StrykerJS's `three/assembly.ts:95` and `three/images.ts:81` (`changed?.()` and `refused?.()` called bare) and `cart-actions.ts:65` (`offerAgain( state )` removed, F4 held only by `ar.spec.ts`). And the twelve classes moved to `Words\` in 1.8.0 (D-2001) still said `@since 1.7.0`, their old names' version.
+
+**Decision.**
+
+- **TEST-1.** `PackMetaTest` (the reading and `holds()`; `put()` writes a `WC_Product`, the integration suite's), `PartSlotsOfTest` and `DrawnPartsTest`, both paths each: kits that answer for many through a new fake, `InMemoryPartSlotKits` (`Kits` and `PartSlots` together, as `Adapter\WooKits` is), and kits that can't; `MeasureWordsTest` for a span's three forms; and `LayerCheckTest` for a column built without `LayerNeeds`, which asks the check part by part and answers alike. Infection on the five classes: 296 of 296 killed. Three mutants were equivalent as written, so the code no longer offers them: `DrawnParts::ids()` collects a list and takes `array_unique()` (an `array_keys()` of a map keyed by its values was), and `PartSlotsOf::starting()` spreads the kits' map itself (an `array_values()` before a spread was).
+- **TEST-2.** `PhotoGrid::grid()` asks each library by its name in a `match`, with none for a name it doesn't know. CI's mutation job has Imagick, which read the test JPEG as GD did, so a swap lived there: `test_imagick_alone_reads_a_jpeg_where_it_is_loaded` runs where Imagick is loaded and kills the `imagick` arm's removal; where it isn't (this Mac), that one mutant has nothing to tell it from no grid, and lives. `WordsTest` asks `named()` of a problem about no part, a name given. Vitest: `three-open.test.ts` refuses an image for a view with no `changed` and for `images()` with no `refused`, and `three-ar-store.test.ts` adds the build through the review's form and expects Quick Look offered again with its banner off.
+- **UPD-9.** Each moved class says `@since 1.8.0` and the 1.7.0 name it replaces. `ClassSinceTest::test_each_class_the_previous_release_lacks_is_since_this_release` holds that a class `members.json` lacks says this release first.
+
+**Red runs:** `ClassSinceTest`'s case listed the twelve, "…\Words\AssemblyWords @since 1.7.0" first. Each survivor, put back by hand, fails its new test: `three-open.test.ts` "marks an image that fails as refused where the view has no change to tell of" and "marks a refused image where no one asked to be told"; `three-ar-store.test.ts` "offers Quick Look the build again once the add answers, its banner off"; the ternary swap fails `PhotoGridTest`'s three GD tests.
 
 **Status:** Accepted.

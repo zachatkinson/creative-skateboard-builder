@@ -4,7 +4,7 @@
  * the press opens it; the view's close gives everything back; a chunk that fails says so (D-912).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setElement, stores } from './support/interactivity';
+import { setConfig, setElement, stores } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
 import { reset } from '../../assets/src/builder/reset';
 import '../../assets/src/builder/view';
@@ -130,6 +130,7 @@ interface Defined {
 		arTurnLeft: () => void;
 		arTurnRight: () => void;
 		arExit: () => void;
+		add: ( event: SubmitEvent ) => Promise< void >;
 	};
 	callbacks: { init: () => void; scene: () => void };
 }
@@ -652,6 +653,42 @@ describe( 'See it at real size', () => {
 		callbacks.scene();
 		expect( quick.offer ).toHaveBeenLastCalledWith(
 			expect.objectContaining( { banner } )
+		);
+	} );
+
+	// TEST-2 (the 1.8.0 release audit): F4 was held only by the browser test; this one adds as the review's form does.
+	it( 'offers Quick Look the build again once the add answers, its banner off', async () => {
+		page();
+		const banner = {
+			action: 'Add to cart',
+			title: 'Complete',
+			price: '$184.00',
+		};
+		( state.view.review as Record< string, unknown > ).banner = banner;
+		await actions.three();
+		await settle();
+		expect( needs().offer.banner ).toBe( banner );
+		const cart = window.location.origin + '/wp-json/wc/store/v1/cart';
+		setConfig( NAME, { cart } );
+		vi.stubGlobal( 'fetch', ( input: string ) =>
+			Promise.resolve(
+				input === cart
+					? new Response( '{}', { headers: { Nonce: 'n' } } )
+					: new Response( '{}', { status: 201 } )
+			)
+		);
+		const form = document.querySelector< HTMLFormElement >(
+			'#cbuild-review-form'
+		)!;
+		form.innerHTML =
+			'<input type="hidden" name="add-to-cart" value="77"><input type="hidden" name="cbuild[picks][deck]" value="7">';
+		setElement( form );
+		quick.offer.mockClear();
+		await actions.add( new SubmitEvent( 'submit', { cancelable: true } ) );
+		vi.unstubAllGlobals();
+		expect( quick.offer ).toHaveBeenCalledOnce();
+		expect( quick.offer ).toHaveBeenLastCalledWith(
+			expect.objectContaining( { banner: null } )
 		);
 	} );
 

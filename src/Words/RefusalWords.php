@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Why a build or a pick cannot go on, as a sentence.
  *
- * @since 1.7.0
+ * @since 1.8.0 Replaces `Front\Words\RefusalWords`, its 1.7.0 name, kept deprecated until 1.9.0 (D-2001).
  */
 final class RefusalWords {
 

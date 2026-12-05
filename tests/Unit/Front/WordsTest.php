@@ -472,6 +472,9 @@ final class WordsTest extends TestCase {
 		self::assertSame( 'Wheels: Retna does not fit the rest of the build. Choose another part, or change the parts it does not fit.', RefusalWords::named( Problem::PartBlocked, 'Wheels', 'Retna' ), 'a part that no longer fits (1.7.0 F1, #239)' );
 		self::assertSame( 'Wheels: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', RefusalWords::named( Problem::PartBlocked, 'Wheels', '' ), 'and one with no name says the slot\'s' );
 		self::assertSame( 'Wheels: the part chosen is sold out. Choose another part.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', '' ), 'and one with no name' );
+		// TEST-2 (the 1.8.0 release audit): a problem about no part says the slot's, a part's name given or not.
+		self::assertSame( RefusalWords::problem( Problem::SlotEmpty, 'Wheels' ), RefusalWords::named( Problem::SlotEmpty, 'Wheels', 'Retna' ) );
+		self::assertSame( RefusalWords::problem( Problem::SlotUnknown, 'Wheels' ), RefusalWords::named( Problem::SlotUnknown, 'Wheels', 'Retna' ) );
 	}
 
 	public function test_a_part_on_the_share_card_is_named_by_its_brand_and_its_size_or_either_alone(): void {

@@ -101,6 +101,23 @@ final class PhotoGridTest extends TestCase {
 		self::assertNull( PhotoGrid::grid( $file, array(), 1, 1 ), 'no library, no grid' );
 	}
 
+	// TEST-2 (the 1.8.0 release audit, D-2022): each library is asked by its own name, and a name it does not know asks
+	// none. CI's mutation run has Imagick, which read a JPEG as GD did, so a mutant that swapped the two lived there.
+	public function test_a_library_it_does_not_know_reads_nothing(): void {
+		self::assertNull( PhotoGrid::grid( $this->jpeg(), array( 'vips' ), 1, 1 ) );
+		self::assertIsArray( PhotoGrid::grid( $this->jpeg(), array( 'vips', 'gd' ), 1, 1 ), 'and the next is asked' );
+	}
+
+	// Run where Imagick is loaded, as in CI's mutation job; with no Imagick, nothing of it to read.
+	public function test_imagick_alone_reads_a_jpeg_where_it_is_loaded(): void {
+		if ( ! class_exists( \Imagick::class ) ) {
+			self::markTestSkipped( 'Imagick is not loaded here.' );
+		}
+		$grid = PhotoGrid::grid( $this->jpeg(), array( 'imagick' ), 1, 1 );
+		self::assertIsArray( $grid );
+		self::assertGreaterThan( 240, $grid[0][0][0] ?? 0 );
+	}
+
 	// GD's alpha runs from 0, opaque, to 127, clear; the grid's from 0, clear, to 255, opaque. Each sample keeps its own
 	// opacity, not blended over the black a new image starts as.
 	public function test_each_sample_is_its_red_green_blue_and_opacity_as_gd_reads_them(): void {

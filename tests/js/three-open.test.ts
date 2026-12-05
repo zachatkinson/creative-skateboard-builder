@@ -121,6 +121,7 @@ vi.mock( 'three/addons/environments/RoomEnvironment.js', async () => {
 
 const { open, tricks: TRICKS } =
 	await import( '../../assets/src/builder/three/index' );
+const { images } = await import( '../../assets/src/builder/three/images' );
 
 beforeEach( () => {
 	made.renderers.length = 0;
@@ -251,6 +252,33 @@ describe( 'open', () => {
 		view.close();
 		made.refusals[ 0 ]!();
 		expect( changed ).toHaveBeenCalledOnce();
+	} );
+
+	// TEST-2 (the 1.8.0 release audit): a view opened with no change to tell of, as the builder's own is before AR, is
+	// told of none when an image fails, and nothing throws.
+	it( 'marks an image that fails as refused where the view has no change to tell of', () => {
+		const canvas = document.createElement( 'canvas' );
+		document.body.append( canvas );
+		const view = open( { canvas, reduced: () => false, failed: vi.fn() } );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		expect( () => made.refusals[ 0 ]!() ).not.toThrow();
+		expect( made.textures[ 0 ]!.userData.refused ).toBe( true );
+		view.close();
+	} );
+
+	// TEST-2: an image asked for with nothing to tell of its refusal is still marked, and nothing throws.
+	it( 'marks a refused image where no one asked to be told', () => {
+		const arrived = vi.fn();
+		const texture = images( window, () => null )(
+			'/graphic.png',
+			arrived,
+			'#fff'
+		);
+		expect( () => made.refusals.at( -1 )!() ).not.toThrow();
+		expect( texture!.userData.refused ).toBe( true );
+		expect( arrived ).not.toHaveBeenCalled();
 	} );
 
 	it( 'gives a texture its colour space and a sharper angle', () => {

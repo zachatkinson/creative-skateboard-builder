@@ -85,7 +85,7 @@ final class PartSlotsOf {
 			return array();
 		}
 		$firsts   = array_intersect_key( $firsts, array_flip( $slots->publicOf( ...array_keys( $firsts ) ) ) );
-		$taken    = $slots->takenBy( $product, ...array_map( static fn( Slot $slot ): SlotSources => $slot->sources, array_values( $firsts ) ) );
+		$taken    = $slots->takenBy( $product, ...array_map( static fn( Slot $slot ): SlotSources => $slot->sources, $firsts ) );
 		$starting = array();
 		foreach ( array_keys( $firsts ) as $at => $kit ) {
 			if ( $taken[ $at ] ?? false ) {
