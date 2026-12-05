@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use WC_Product_Simple;
+use WP_Locale_Switcher;
 
 /**
  * The 3D view's switch, its view and its template.
@@ -191,6 +192,32 @@ final class ThreeViewTest extends IntegrationTestCase {
 			self::assertStringContainsString( $said, $alone, 'without the link: ' . $said );
 		}
 		self::assertDoesNotMatchRegularExpression( '~this build|this board~', $alone, 'nothing promises the build' );
+	}
+
+	// F3 in the plugin's French (M18.md:134, D-2010): the same words in both switch states, each translated, so neither
+	// promises "ce montage" where the code holds the builder alone.
+	public function test_the_qr_dialog_says_the_same_in_french_in_both_switch_states(): void {
+		$settings = array( 'view_3d' => true, 'board_view' => '3d' );
+		$sent     = array( 'deck' => (string) $this->deck );
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+		self::assertTrue( switch_to_locale( 'fr_CA' ) );
+		self::assertTrue( load_textdomain( 'creative-skateboard-builder', CBUILD_PATH . 'languages/creative-skateboard-builder-fr_CA.mo', 'fr_CA' ) );
+		try {
+			$shared = self::rendered( $this->view( $settings, $sent ) );
+			$alone  = self::rendered( $this->view( $settings + array( 'build_link' => false ), $sent ) );
+		} finally {
+			unload_textdomain( 'creative-skateboard-builder' );
+			restore_previous_locale();
+		}
+		foreach ( array( 'Affiche un code pour ouvrir ce montage sur votre téléphone.', 'Balayez le code avec votre téléphone pour voir cette planche en vraie grandeur.', '>Lien vers ce montage</label>', 'alt="Un code QR pour le lien de ce montage"' ) as $said ) {
+			self::assertStringContainsString( $said, $shared, 'with the link: ' . $said );
+		}
+		foreach ( array( 'Affiche un code pour ouvrir le configurateur sur votre téléphone.', 'Balayez le code avec votre téléphone pour y ouvrir le configurateur, puis montez votre planche pour la voir en vraie grandeur.', '>Lien vers le configurateur</label>', 'alt="Un code QR pour le lien du configurateur"' ) as $said ) {
+			self::assertStringContainsString( $said, $alone, 'without the link: ' . $said );
+		}
+		self::assertDoesNotMatchRegularExpression( '~ce montage|cette planche|this build|this board~', $alone, 'nothing promises the build, in either language' );
 	}
 
 	// F5 (#215, D-1855): on a phone See it at real size sat after the view's three rows of buttons, below the fold. It

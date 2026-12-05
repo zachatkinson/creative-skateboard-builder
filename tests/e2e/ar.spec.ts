@@ -13,10 +13,11 @@ import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import type { Browser, BrowserContextOptions } from '@playwright/test';
-import { expect, test, Page, SITE } from './support/test';
+import { expect, test, Locator, Page, SITE } from './support/test';
 import { immersive, recorded, session } from './support/xr';
 
 interface Fixture {
+	page: string;
 	parts: Record< string, number >;
 	three: { kit: number; page: string; quiet: string };
 }
@@ -497,6 +498,43 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		).toHaveText( /Trucks|trucks/ );
 		await expect( page ).not.toHaveTitle( /^Error/ );
 		await expect( page.locator( '.cbuild-errors' ) ).toBeHidden();
+	} );
+
+	// F6 (#216, M18.md:94, D-2010): an address reads left to right, so in a right-to-left page the review's link and the
+	// QR dialog's are laid out left to right, and each shows its start.
+	test( 'in a right-to-left page the review’s link and the QR dialog’s read left to right', async ( {
+		page,
+	}, info ) => {
+		test.skip( 'rtl' !== info.project.name, 'The rtl project alone.' );
+		const direction = ( field: Locator ) =>
+			field.evaluate(
+				( element ) => getComputedStyle( element ).direction
+			);
+		await page.goto( fixture().page );
+		await page
+			.locator( '.cbuild-presets' )
+			.getByRole( 'button', { name: 'Start from Street' } )
+			.click();
+		const review = page
+			.locator( '.cbuild-review' )
+			.getByLabel( 'Link to this build' );
+		await expect( review ).toBeVisible();
+		expect(
+			await page.evaluate(
+				() => getComputedStyle( document.body ).direction
+			)
+		).toBe( 'rtl' );
+		expect( await direction( review ) ).toBe( 'ltr' );
+
+		await open( page, fixture().three.page );
+		await button( page ).click();
+		const qr = page
+			.getByRole( 'dialog', {
+				name: 'See it at real size on your phone',
+			} )
+			.getByRole( 'textbox', { name: 'Link to this build' } );
+		await expect( qr ).toBeVisible();
+		expect( await direction( qr ) ).toBe( 'ltr' );
 	} );
 
 	// S5-6: with Link to this build off, the code sends the builder page's own address. On plain permalinks that is its
