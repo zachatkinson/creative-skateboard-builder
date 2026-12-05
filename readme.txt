@@ -32,12 +32,13 @@ This is version 1.8.0.
 * **Parts kept out, from 1.2.0.** A part's Part specs can keep it out of the builder while it stays in the shop.
 * **Compare, from 1.3.0.** Under My builds, a customer can see up to three saved builds side by side at today's prices, with what differs said in words.
 * **Help me choose, from 1.3.0.** At the builder's start, a shopper can answer a shoe size, where they skate and a budget, each optional, and see up to three ready builds from parts in stock that fit, with why.
-* **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, drawn to scale from the parts' sizes, and see it from the top, the underside or close to the graphic. Where the browser can't draw it, the board is drawn flat as before.
+* **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, and from 1.8.0 move it, drawn to scale from the parts' sizes, and see it from the top, the underside or close to the graphic. Where the browser can't draw it, the board is drawn flat as before.
 * **The admin, from 1.5.0.** The builder's settings, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check are drawn as WordPress's own cards and tables: rare settings wait in shut cards, lists are edited in a modal, a change that can't be saved is named on its field, and long tables filter, search and keep each user's view. Where the admin's own script doesn't load, each screen is the server's form, as before.
 * **The board at real size, from 1.6.0.** On an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size, with an Add to cart banner where the build is ready. On Android, in a browser with WebXR such as Chrome, the same button places the board on the floor, where Turn left and Turn right turn it. On a computer, it shows a QR code that opens the build on a phone. A kit can turn it off.
 * **More kit choices, from 1.5.0.** A kit's Build tab can show the board as the 2D picture, in 3D from the start, or both, give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens. A shop can list each step's parts in its own menu order.
 * **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 * **Other SEO plugins, from 1.7.0.** A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as it is under Yoast SEO.
+* **The 3D view's controls, from 1.8.0.** A kit's Build tab turns each trick, zoom, pan and each view button on or off, every one on to start. The 3D view draws the trucks in detail, and the hanger, the bolts and the bearings in the colours their photos show.
 * **Mixed wheel packs, from 1.8.0.** A wheel product sold as a pack of different wheels can list the wheels in it, or read them from its gallery, so the 3D view gives each wheel its own face. The Catalogue check lists a pack it can't.
 
 = Accessibility and languages =
@@ -93,8 +94,9 @@ Everything the plugin made:
 * Its scheduled actions
 * The resized layer images and composed pictures in `uploads/creative-skateboard-builder/`
 * On a network, the must-use file it wrote
+* What it kept on products, such as each part's specs, layer image and mixed pack, and each kit's settings
 
-Products and orders are never touched. The build details on past orders stay, because they are part of the shop's records.
+The products and orders themselves stay. The build details on past orders stay, because they are part of the shop's records.
 
 = Does it work on a multisite network? =
 
@@ -133,6 +135,15 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 
 = 1.8.0 =
 * A wheel product sold as a mixed pack can list the wheels in it, up to four in order, or read them from its gallery, on its Part specs tab and in the specs sheet. The Catalogue check lists a pack whose wheels would be drawn with plain faces.
+* In the 3D view each wheel of a pack of four shows its own face.
+* The 3D view draws the trucks in detail, and the hanger, the bolts and the bearings in the colours their photos show.
+* A kit's Build tab has a 3D view card that turns each trick, zoom, pan and each view button on or off. The view shows only the controls left on.
+* The 3D view can move the board: drag with Shift or two fingers, or press Shift and an arrow key. Reset view brings it back.
+* A grip sheet sized in one attribute, such as 9 x 33 in, gives both its width and its length.
+* See it at real size opens the build at the step the shopper is on, never shows the board from before a pick, and sits just under the 3D view.
+* The Cart block says a build the shop changed after it was carted in one notice, as the classic cart does.
+* A part that no longer fits the rest of the build is named in the builder and in both carts, as a sold-out part is.
+* Fixes from the 1.7.0 review and the 1.8.0 release audit, listed in CHANGELOG.md.
 
 = 1.7.0 =
 * A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as under Yoast SEO.
