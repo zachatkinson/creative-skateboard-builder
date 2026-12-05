@@ -83,7 +83,6 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Front\StateAnswer::class, 'swaps', \CreativeBranding\SkateboardBuilder\Service\BuildSwaps::class ),
 				// 1.8.0's: the mixed wheel packs (D-1901 to D-1903).
 				array( \CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel::class, 'packs', \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ),
-				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'packs', \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'packs', \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ),
 				array( \CreativeBranding\SkateboardBuilder\Service\SpecExport::class, 'packs', \CreativeBranding\SkateboardBuilder\Service\PackColumn::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::class, 'compare', \Closure::class ),
@@ -100,6 +99,11 @@ final class ContainerTest extends TestCase {
 			$service = $container->get( $id );
 			self::assertInstanceOf( $type, ( new \ReflectionProperty( $service, $property ) )->getValue( $service ), $id );
 		}
+		// 1.8.0's: the check's packs, held with the 3D view's reading of their faces (D-2010).
+		$pair = ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'packs' ) )->getValue( $container->get( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class ) );
+		self::assertIsArray( $pair );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class, $pair[0] );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\WheelPackFaces::class, $pair[1] );
 		// 1.0.0's layer check, on the plan the import holds since C-45 (D-1224).
 		$planner = ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'planner' ) )->getValue( $container->get( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class ) );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Service\LayerColumn::class, ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\ImportPlan::class, 'column' ) )->getValue( $planner ) );

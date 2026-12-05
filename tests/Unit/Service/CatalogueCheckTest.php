@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelPacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryImportStore;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
@@ -37,6 +38,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryReindexStore;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryWheelPacks;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -399,6 +401,29 @@ final class CatalogueCheckTest extends TestCase {
 		self::assertSame( array(), $this->looks->asked );
 		$this->check->run();
 		self::assertNotSame( array(), $this->looks->asked, 'the check it was called on' );
+	}
+
+	// D-2010: a check given the packs and the 3D view's reading of their faces lists, last, each pack the view finds
+	// no face for; withPacks() gives a copy, so the check it was called on lists none, as 1.7.0's did.
+	public function test_a_pack_the_3d_view_finds_no_face_for_is_listed_last_and_a_check_without_packs_lists_none(): void {
+		$this->kits->add( 5, KitDocuments::kit(), self::stocked() );
+		$packs        = new InMemoryWheelPacks();
+		$packs->packs = array(
+			40 => array(
+				'wheels' => array( 21, 22 ),
+				'mixed'  => false,
+			),
+			41 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+		);
+		$faces        = new FakeWheelPacks();
+		$faces->faces = array( 40 => array( array( 'url' => 'a.jpg' ) ) );
+		$before       = self::lines( $this->check->run() );
+		$found        = self::lines( $this->check->withPacks( $packs, $faces )->run() );
+		self::assertSame( array( ...$before, 'pack_faces_fall_back part=41 kit=0' ), $found );
+		self::assertSame( $before, self::lines( $this->check->run() ), 'the check withPacks() was called on' );
 	}
 
 	// D-208: withLooks() gives a copy, so the check it was called on still says nothing of shared cards.

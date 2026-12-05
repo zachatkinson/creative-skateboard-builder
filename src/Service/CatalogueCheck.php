@@ -201,19 +201,13 @@ final class CatalogueCheck {
 	}
 
 	/**
-	 * The shop's mixed wheel packs, since 1.8.0, given by the container through `withPacks()`. A check an earlier
-	 * release's container builds has none, and lists no pack (D-208, D-1903).
+	 * The shop's mixed wheel packs, since 1.8.0, with the 3D view's reading of each pack's faces, given together by
+	 * the container through `withPacks()`. A check an earlier release's container builds has neither, and lists no
+	 * pack (D-208, D-1903, D-2010).
 	 *
-	 * @var WheelPacks|null
+	 * @var array{WheelPacks, WheelPackFaces}|null
 	 */
-	private ?WheelPacks $packs = null;
-
-	/**
-	 * The 3D view's reading of each pack's faces, given with the packs (D-2010).
-	 *
-	 * @var WheelPackFaces|null
-	 */
-	private ?WheelPackFaces $faces = null;
+	private ?array $packs = null;
 
 	/**
 	 * A copy that lists each mixed pack whose faces fall back, as the 3D view reads them (M18, L2-3, D-1903, D-2010).
@@ -225,8 +219,7 @@ final class CatalogueCheck {
 	 */
 	public function withPacks( WheelPacks $packs, WheelPackFaces $faces ): self {
 		$check        = clone $this;
-		$check->packs = $packs;
-		$check->faces = $faces;
+		$check->packs = array( $packs, $faces );
 		return $check;
 	}
 
@@ -266,7 +259,7 @@ final class CatalogueCheck {
 			}
 			$full = count( $ids ) >= self::BATCH;
 		} while ( $full );
-		$packs = null === $this->packs || null === $this->faces ? array() : PackFaces::findings( $this->packs, $this->faces );
+		$packs = null === $this->packs ? array() : PackFaces::findings( ...$this->packs );
 		return array( ...$found, ...$layers, ...$shared, ...$packs );
 	}
 

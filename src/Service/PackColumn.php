@@ -214,12 +214,10 @@ final class PackColumn {
 	 * Wheels as a sheet names them, the one rule (D-2010): each by its SKU, or `id:` and its ID where it has none, as
 	 * WooCommerce's own product CSV names one; a comma and a space between.
 	 *
-	 * @since 1.8.0
-	 *
 	 * @param list<int>          $wheels The wheels, in order.
 	 * @param array<int, string> $skus   Their SKUs, '' or missing for none.
 	 */
-	public static function listed( array $wheels, array $skus ): string {
+	private static function listed( array $wheels, array $skus ): string {
 		return implode( ', ', array_map( static fn( int $wheel ): string => '' === ( $skus[ $wheel ] ?? '' ) ? WheelPacks::BY_ID . $wheel : $skus[ $wheel ], $wheels ) );
 	}
 
