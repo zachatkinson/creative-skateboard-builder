@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\SignInReturn;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Words\AssemblyWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;

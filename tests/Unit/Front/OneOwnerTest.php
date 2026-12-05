@@ -173,6 +173,19 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( 1, substr_count( $kits, '->get_post_password()' ), 'COH-10: WooKits::isPublic() asks publicOf()' );
 	}
 
+	// The 1.8.0 release audit's COH-13: the carts and the order read the owner's words from the shopper's state answer.
+	public function test_the_owners_words_are_read_from_words(): void {
+		$found = array();
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$code = (string) file_get_contents( (string) $file );
+			if ( str_contains( $code, 'OwnerWords::' ) && ! str_contains( $code, "\nuse CreativeBranding\\SkateboardBuilder\\Words\\OwnerWords;\n" ) && ! str_ends_with( (string) $file, 'Front/StateAnswer/OwnerWords.php' ) ) {
+				$found[] = substr( (string) $file, strlen( __DIR__ . '/../../../src/' ) );
+			}
+		}
+		sort( $found );
+		self::assertSame( array(), $found, 'COH-13: Words\\OwnerWords; Front\\StateAnswer\\OwnerWords asks it for 1.7.0 until 1.9.0' );
+	}
+
 	public function test_the_front_imports_nothing_of_the_admin(): void {
 		self::assertSame( array(), self::writers( array( 'Front', 'Words' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Words\\SpecWords, which Admin\\Labels asks' );
 	}

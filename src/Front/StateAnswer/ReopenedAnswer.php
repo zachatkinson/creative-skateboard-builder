@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\State;
 

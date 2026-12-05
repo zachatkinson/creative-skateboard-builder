@@ -295,4 +295,23 @@ final class DeprecatedCopiesTest extends IntegrationTestCase {
 			Words::class
 		);
 	}
+
+	// The 1.8.0 release audit's COH-13 (D-2055): the owner's words, which the carts and the order read too, are
+	// `Words\OwnerWords`, and 1.7.0's `Front\StateAnswer\OwnerWords` asks it until 1.9.0. Another plugin's answer is
+	// said alike, and one that is no text leaves the owner's words alike.
+	public function test_the_owners_words_are_said_alike(): void {
+		$said = static fn( mixed $text, mixed ...$about ): mixed => 'Rails' === $text ? 'Glissières' : ( 'Odd' === $text ? 7 : $text . ' ' . implode( '|', array_map( 'strval', $about ) ) );
+		foreach ( array( 'cbuild_slot_label', 'cbuild_preset_label', 'cbuild_kit_text' ) as $filter ) {
+			add_filter( $filter, $said, 10, 4 );
+		}
+		self::saidAlike(
+			'OwnerWords',
+			array(
+				'label'  => array( array( 'Rails', 'rails', 5 ), array( 'Deck', 'deck', 5 ), array( 'Odd', 'deck', 5 ) ),
+				'preset' => array( array( 'Street', 0, 5 ), array( 'Odd', 1, 5 ) ),
+				'text'   => array( array( 'Help', 'slot_help', 5, 'deck' ), array( 'Two weeks', 'lead_time', 5 ), array( 'Odd', 'lead_time', 5 ) ),
+			),
+			'CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer\\OwnerWords'
+		);
+	}
 }

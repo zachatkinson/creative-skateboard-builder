@@ -87,6 +87,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2050 · A part is said with its slot by LineWords alone, and a build's parts are joined by NameWords::parts() · 2026-12-04](#d-2050--a-part-is-said-with-its-slot-by-linewords-alone-and-a-builds-parts-are-joined-by-namewordsparts--2026-12-04)
 - [D-2052 · An order item's role is asked of Order\ItemRole · 2026-12-04](#d-2052--an-order-items-role-is-asked-of-orderitemrole--2026-12-04)
 - [D-2053 · WooKits says what makes a kit public once · 2026-12-04](#d-2053--wookits-says-what-makes-a-kit-public-once--2026-12-04)
+- [D-2055 · The owner's words are Words\OwnerWords, and 1.7.0's StateAnswer\OwnerWords asks it until 1.9.0 · 2026-12-04](#d-2055--the-owners-words-are-wordsownerwords-and-170s-stateanswerownerwords-asks-it-until-190--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -18059,5 +18060,21 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** One rule for a public kit, which the builder's page, the state route, the start button and the saved builds all ask.
 
 **Red run:** `OneOwnerTest::test_whether_a_kit_is_public_is_said_once_by_the_kits`: `Failed asserting that 2 is identical to 1.` at OneOwnerTest.php:173. Deliberate break, `publicOf()` without its password check: `PublicKitsTest` failed with the kit with a password among the public ones (`+ 1 => 15`) at PublicKitsTest.php:41, so `isPublic()` follows `publicOf()`.
+
+**Status:** Accepted.
+
+### D-2055 · The owner's words are Words\OwnerWords, and 1.7.0's StateAnswer\OwnerWords asks it until 1.9.0 · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-13: the carts and the order (`Cart\Refusals`, `Cart\BuildLine`, `Order\OrderSlotLabel`, `Order\BuildWriter`) read the owner's slot labels, preset names and texts from `Front\StateAnswer\OwnerWords`, a part of the shopper's state answer, so the cart and the order reached into the builder's front for words that are the shop's.
+
+**Decision.**
+
+- `Words\OwnerWords` says them, as `Front\StateAnswer\OwnerWords` did; every reader of `src/` asks it. `OneOwnerTest::test_the_owners_words_are_read_from_words` lists any file that says `OwnerWords::` without importing `Words\OwnerWords`.
+- 1.7.0's classes reach `Front\StateAnswer\OwnerWords` (`reaches.json`), and a request that began on 1.7.0 runs on this release's files (D-208, D-1838, D-1956). It stays, `@deprecated 1.8.0`, each method asking `Words\OwnerWords`, marked `@api`; 1.9.0 removes it. `DeprecatedCopiesTest::test_the_owners_words_are_said_alike` holds the two alike, with another plugin's answer to each filter and one that is no text.
+- `StateAnswer::label()` and `text()`, which 1.7.0's callers ask, say the words through `Words\OwnerWords` too.
+
+**Why.** Words a shop owner writes belong with the plugin's other words, which the builder, the carts and the order all read; the order no longer depends on the shopper's state answer to name a slot.
+
+**Red run:** `OneOwnerTest::test_the_owners_words_are_read_from_words`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:186, listing the fourteen readers (`Cart/BuildLine.php`, `Cart/Refusals.php`, the builder's views, `Front/StateAnswer.php` and its parts, `Front/WidthGuide.php`, `Order/BuildWriter.php` and `Order/OrderSlotLabel.php`). Deliberate break, the 1.7.0 copy's `preset()` answering the name it was given: `OwnerWords::preset(), call 0`, `Failed asserting that two strings are identical.` at DeprecatedCopiesTest.php:129.
 
 **Status:** Accepted.

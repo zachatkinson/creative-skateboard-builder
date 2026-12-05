@@ -22,7 +22,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\DeckBoards;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\NamedParts;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OptionAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OptionPage;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\PictureAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\PresetAnswers;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ProblemAnswer;
@@ -352,6 +352,7 @@ final class StateAnswer {
 	 * @since 0.5.0 Public, for the cart's sentences.
 	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for the order's callers and an
 	 *              earlier release's classes (D-208); the front and the cart ask it (C-72).
+	 * @since 1.8.0 `Words\OwnerWords` says it (COH-13, D-2055).
 	 *
 	 * @param string $label The owner's label.
 	 * @param string $slot  The slot's key.
@@ -367,6 +368,7 @@ final class StateAnswer {
 	 * @since 0.4.0
 	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for the order's callers and an
 	 *              earlier release's classes (D-208); the front and the cart ask it (C-72).
+	 * @since 1.8.0 `Words\OwnerWords` says it (COH-13, D-2055).
 	 *
 	 * @param string $text  The owner's words.
 	 * @param string $field Which text it is.
