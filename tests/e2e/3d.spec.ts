@@ -1015,12 +1015,18 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await open( page );
-		const moves = page.getByRole( 'group', { name: 'Turn and zoom' } );
+		const moves = page.getByRole( 'group', {
+			name: 'Turn, zoom and move',
+		} );
 		await expect( moves.getByRole( 'button' ) ).toHaveText( [
 			'Turn left',
 			'Turn right',
 			'Zoom in',
 			'Zoom out',
+			'Move left',
+			'Move right',
+			'Move up',
+			'Move down',
 		] );
 		const camera = async () => {
 			await still( page );
@@ -1067,6 +1073,145 @@ test.describe( '3D view (milestone 14)', () => {
 			hint.locator( '.cbuild-3d__keys-fine' ),
 			'the keys’ wording'
 		).toBeVisible( { visible: ! coarse } );
+	} );
+
+	// The M18 spec review's minor and the auditor's should-fix (D-2011): with every control the kit can turn off off,
+	// the view offers the turns and Reset view alone, the wheel zooms nothing even with the canvas focused, and it
+	// meets WCAG 2.2 AA; with pan alone back on, its buttons move the board with no drag and no key (2.5.7), and Reset
+	// view brings it back. The kit is the 3D test kit's, saved and put back as it was.
+	test( 'with every control off it offers the turns and Reset view alone and zooms nothing, and pan moves the board by its buttons', async ( {
+		page,
+		isMobile,
+	} ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		const { kit } = fixture().three;
+		// The document is kept as JSON in the meta, which WP-CLI writes as JSON again.
+		const stored: unknown = JSON.parse(
+			wp( `post meta get ${ kit } _cbuild_settings --format=json` )
+		);
+		const settings = (
+			'string' === typeof stored ? JSON.parse( stored ) : stored
+		) as Record< string, unknown >;
+		const keep = ( document: Record< string, unknown > ) =>
+			wp(
+				`eval '$kit = new \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( ${ kit } ); \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $kit, "_cbuild_settings", json_decode( base64_decode( "${ Buffer.from(
+					JSON.stringify( document )
+				).toString( 'base64' ) }" ), true ) ); $kit->save();'`
+			);
+		const off = Object.fromEntries(
+			[
+				'trick_ollie',
+				'trick_kickflip',
+				'trick_heelflip',
+				'trick_shove_it',
+				'trick_360_flip',
+				'view_zoom',
+				'view_pan',
+				'view_top',
+				'view_under',
+				'view_side',
+				'view_graphic',
+			].map( ( key ) => [ key, false ] )
+		);
+		const camera = async () => {
+			await still( page );
+			const [ x, y, z, tx, ty, tz ] = ( await probe( page ) )!.camera;
+			return {
+				distance: Math.hypot( x! - tx!, y! - ty!, z! - tz! ),
+				target: [ tx!, ty!, tz! ],
+			};
+		};
+		try {
+			keep( { ...settings, ...off } );
+			await open( page );
+			await expect(
+				page
+					.getByRole( 'group', { name: 'Views of the board' } )
+					.getByRole( 'button' )
+			).toHaveText( [ 'Reset view' ] );
+			await expect( page.locator( '.cbuild-3d__tricks' ) ).toHaveCount(
+				0
+			);
+			const moves = page.getByRole( 'group', { name: 'Turn the board' } );
+			await expect( moves.getByRole( 'button' ) ).toHaveText( [
+				'Turn left',
+				'Turn right',
+			] );
+			await axe( page, 'the 3D view, every control off', '.cbuild' );
+			if ( ! isMobile ) {
+				const canvas = page.locator( '.cbuild-3d__canvas' );
+				await canvas.focus();
+				await canvas.evaluate( ( shown ) =>
+					shown.scrollIntoView( { block: 'center' } )
+				);
+				const box = ( await canvas.boundingBox() )!;
+				await page.mouse.move(
+					box.x + box.width / 2,
+					box.y + box.height / 2
+				);
+				const before = await camera();
+				await page.mouse.wheel( 0, 300 );
+				await page.keyboard.press( '+' );
+				expect(
+					( await camera() ).distance,
+					'zoom off: neither the wheel nor + zooms, the canvas focused'
+				).toBeCloseTo( before.distance, 0 );
+			}
+
+			keep( { ...settings, ...off, view_pan: true } );
+			await open( page );
+			const panned = page.getByRole( 'group', { name: 'Turn and move' } );
+			await expect( panned.getByRole( 'button' ) ).toHaveText( [
+				'Turn left',
+				'Turn right',
+				'Move left',
+				'Move right',
+				'Move up',
+				'Move down',
+			] );
+			const start = await camera();
+			for ( const [ name, back ] of [
+				[ 'Move left', 'Move right' ],
+				[ 'Move up', 'Move down' ],
+			] as const ) {
+				await panned.getByRole( 'button', { name } ).click();
+				const moved = await camera();
+				expect(
+					Math.hypot(
+						...moved.target.map(
+							( one, at ) => one - start.target[ at ]!
+						)
+					),
+					`${ name }: the board moved`
+				).toBeGreaterThan( 1 );
+				expect( moved.distance, `${ name }: no nearer` ).toBeCloseTo(
+					start.distance,
+					0
+				);
+				await panned.getByRole( 'button', { name: back } ).click();
+				const returned = ( await camera() ).target;
+				returned.forEach( ( one, at ) =>
+					expect( one, `${ back }: back` ).toBeCloseTo(
+						start.target[ at ]!,
+						0
+					)
+				);
+			}
+			await panned.getByRole( 'button', { name: 'Move left' } ).click();
+			await page
+				.getByRole( 'group', { name: 'Views of the board' } )
+				.getByRole( 'button', { name: 'Reset view' } )
+				.click();
+			( await camera() ).target.forEach( ( one, at ) =>
+				expect( one, 'Reset view: the middle' ).toBeCloseTo(
+					start.target[ at ]!,
+					0
+				)
+			);
+			await axe( page, 'the 3D view, pan alone on', '.cbuild-3d__moves' );
+		} finally {
+			keep( settings );
+		}
 	} );
 
 	// F51 (#190, Cowork's review of 1.4.0; D-589): the wheel over the canvas zoomed the board wherever the pointer

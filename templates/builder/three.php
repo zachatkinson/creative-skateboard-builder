@@ -112,13 +112,32 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 			<?php endforeach; ?>
 		</div>
 		<?php endif; ?>
-		<?php // The keys' and the gestures' own moves, as buttons a screen reader and a switch can reach (F49, D-589); zoom's only where the kit offers it. ?>
-		<div class="cbuild-3d__moves" role="group" aria-label="<?php echo $cbuild_zoom ? esc_attr__( 'Turn and zoom', 'creative-skateboard-builder' ) : esc_attr__( 'Turn the board', 'creative-skateboard-builder' ); ?>">
+		<?php
+		// The keys' and the gestures' own moves, as buttons a screen reader and a switch can reach (F49, D-589); zoom's
+		// and pan's only where the kit offers them. Pan's four are its way without a drag or a key (WCAG 2.2's 2.5.7,
+		// D-2011). The group is named for what it holds, one whole name a case.
+		if ( $cbuild_zoom && $cbuild_pan ) {
+			$cbuild_moves = __( 'Turn, zoom and move', 'creative-skateboard-builder' );
+		} elseif ( $cbuild_zoom ) {
+			$cbuild_moves = __( 'Turn and zoom', 'creative-skateboard-builder' );
+		} elseif ( $cbuild_pan ) {
+			$cbuild_moves = __( 'Turn and move', 'creative-skateboard-builder' );
+		} else {
+			$cbuild_moves = __( 'Turn the board', 'creative-skateboard-builder' );
+		}
+		?>
+		<div class="cbuild-3d__moves" role="group" aria-label="<?php echo esc_attr( $cbuild_moves ); ?>">
 			<button class="cbuild-button" type="button" value="left" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Turn left', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" value="right" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Turn right', 'creative-skateboard-builder' ); ?></button>
 			<?php if ( $cbuild_zoom ) : ?>
 			<button class="cbuild-button" type="button" value="in" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Zoom in', 'creative-skateboard-builder' ); ?></button>
 			<button class="cbuild-button" type="button" value="out" data-wp-on--click="actions.nudge"><?php esc_html_e( 'Zoom out', 'creative-skateboard-builder' ); ?></button>
+			<?php endif; ?>
+			<?php if ( $cbuild_pan ) : ?>
+			<button class="cbuild-button" type="button" value="pan-left" data-wp-on--click="actions.nudge"><?php echo esc_html_x( 'Move left', 'move the board in the 3D view', 'creative-skateboard-builder' ); ?></button>
+			<button class="cbuild-button" type="button" value="pan-right" data-wp-on--click="actions.nudge"><?php echo esc_html_x( 'Move right', 'move the board in the 3D view', 'creative-skateboard-builder' ); ?></button>
+			<button class="cbuild-button" type="button" value="pan-up" data-wp-on--click="actions.nudge"><?php echo esc_html_x( 'Move up', 'move the board in the 3D view', 'creative-skateboard-builder' ); ?></button>
+			<button class="cbuild-button" type="button" value="pan-down" data-wp-on--click="actions.nudge"><?php echo esc_html_x( 'Move down', 'move the board in the 3D view', 'creative-skateboard-builder' ); ?></button>
 			<?php endif; ?>
 		</div>
 	</div>

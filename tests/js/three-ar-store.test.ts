@@ -154,7 +154,7 @@ function page( anchor = true ): HTMLAnchorElement | null {
 					${ anchor ? '<a class="cbuild-3d__ar-anchor" rel="ar" hidden><img alt=""></a>' : '' }
 					<div class="cbuild-3d__ar-overlay"><button type="button">Exit</button></div>
 				</div>
-				<p class="cbuild-3d__ar-note"><span class="cbuild-3d__ar-denied" hidden> Allow this site to use the camera to see the board at real size, then try again. </span></p>
+				<p class="cbuild-3d__ar-note"><span class="cbuild-3d__ar-denied" hidden> Allow this site to use the camera to see the board at real size, then try again. </span><span class="cbuild-3d__ar-busy" hidden> Getting the board ready. </span></p>
 				<p class="cbuild-3d__ar-failed" hidden> The board can't be shown at real size on this device. </p>
 			</div>
 			<p class="cbuild-3d__failed">The 3D view can't be shown here.</p>
@@ -192,6 +192,7 @@ beforeEach( () => {
 	opened.ar.mockResolvedValue( loaded );
 	opened.source.mockReturnValue( { url: '', foreign: false } );
 	loaded.quickLook.mockReturnValue( quick );
+	quick.press.mockReturnValue( true );
 	loaded.webXr.mockReturnValue( session );
 	route.offered.mockResolvedValue( 'quicklook' );
 	state.three = {
@@ -421,6 +422,40 @@ describe( 'See it at real size', () => {
 		needs().stale!();
 		await actions.three();
 		expect( state.ar.busy ).toBe( false );
+	} );
+
+	// The auditor's minor (D-2011): a press while the board is being made opened nothing and said nothing for up to
+	// 10 s. It says so once in the status, and again only once the board has changed again after it was made.
+	it( 'says the board is being made, once, when pressed while busy, and opens nothing', async () => {
+		page();
+		await actions.three();
+		await settle();
+		needs().ready( [] );
+		needs().stale!();
+		// Quick Look's own press refuses a stale board (quicklook.ts).
+		quick.press.mockReturnValue( false );
+		state.status = '';
+		await actions.ar();
+		expect( state.status ).toBe( 'Getting the board ready.' );
+		state.status = 'Something else said.';
+		await actions.ar();
+		expect( state.status, 'once while busy' ).toBe(
+			'Something else said.'
+		);
+		needs().ready( [] );
+		needs().stale!();
+		await actions.ar();
+		expect( state.status, 'a new wait says it again' ).toBe(
+			'Getting the board ready.'
+		);
+		needs().ready( [] );
+		quick.press.mockReturnValue( true );
+		state.status = '';
+		await actions.ar();
+		expect(
+			state.status,
+			'made: the press opens it, and says nothing of waiting'
+		).not.toBe( 'Getting the board ready.' );
 	} );
 
 	it( 'gives everything back and hides the button when the view closes', async () => {

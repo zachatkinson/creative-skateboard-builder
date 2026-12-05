@@ -337,8 +337,8 @@ final class ThreeViewTest extends IntegrationTestCase {
 		$all    = array(
 			'places' => array_merge( array( 'reset' ), $views ),
 			'tricks' => $tricks,
-			'moves'  => array( 'left', 'right', 'in', 'out' ),
-			'named'  => 'Turn and zoom',
+			'moves'  => array( 'left', 'right', 'in', 'out', 'pan-left', 'pan-right', 'pan-up', 'pan-down' ),
+			'named'  => 'Turn, zoom and move',
 			'hint'   => self::HINTS['zoom pan'],
 		);
 		$cases  = array( 'every control on' => array( array(), $all ) );
@@ -353,13 +353,23 @@ final class ThreeViewTest extends IntegrationTestCase {
 			array_replace(
 				$all,
 				array(
-					'moves' => array( 'left', 'right' ),
-					'named' => 'Turn the board',
+					'moves' => array( 'left', 'right', 'pan-left', 'pan-right', 'pan-up', 'pan-down' ),
+					'named' => 'Turn and move',
 					'hint'  => self::HINTS['pan'],
 				)
 			),
 		);
-		$cases['view_pan off']  = array( array( ViewControls::PAN => false ), array_replace( $all, array( 'hint' => self::HINTS['zoom'] ) ) );
+		$cases['view_pan off']  = array(
+			array( ViewControls::PAN => false ),
+			array_replace(
+				$all,
+				array(
+					'moves' => array( 'left', 'right', 'in', 'out' ),
+					'named' => 'Turn and zoom',
+					'hint'  => self::HINTS['zoom'],
+				)
+			),
+		);
 		$cases['both off']      = array(
 			array(
 				ViewControls::ZOOM => false,
@@ -382,6 +392,16 @@ final class ThreeViewTest extends IntegrationTestCase {
 			self::assertStringContainsString( '>Turn left</button>', $html, $case );
 			self::assertStringContainsString( '>Turn right</button>', $html, $case );
 		}
+		// The auditor's should-fix (D-2011): pan, on by default, has a button for each way, so it needs no drag and no
+		// keyboard (WCAG 2.2's 2.5.7, AUDIT 5); each through the turns' and zooms' own action.
+		$html = self::rendered( $this->view( array( 'view_3d' => true ) ) );
+		foreach ( array( 'pan-left' => 'Move left', 'pan-right' => 'Move right', 'pan-up' => 'Move up', 'pan-down' => 'Move down' ) as $value => $name ) {
+			self::assertStringContainsString( '<button class="cbuild-button" type="button" value="' . $value . '" data-wp-on--click="actions.nudge">' . $name . '</button>', $html, $name );
+		}
+		self::assertStringNotContainsString( 'Move left', self::rendered( $this->view( array( 'view_3d' => true, ViewControls::PAN => false ) ) ), 'none where the kit turns pan off' );
+		$cached = $this->view( array( 'view_3d' => true ) );
+		unset( $cached['three']['controls'] );
+		self::assertStringNotContainsString( 'Move left', self::rendered( $cached ), 'nor in a view a cache kept from 1.7.0, which had no pan' );
 	}
 
 	/**

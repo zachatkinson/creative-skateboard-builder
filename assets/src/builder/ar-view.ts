@@ -226,6 +226,7 @@ export async function real(
 		// The view changed after the model was made: the button says it is busy until the board shown is made (F2).
 		stale: () => {
 			state.ar.busy = true;
+			toldBusy = false;
 		},
 	} );
 }
@@ -343,6 +344,9 @@ export function offerAgain( state: State ): void {
 	quick?.offer( offering( state ) );
 }
 
+/** Whether a press has said the board is being made since it last changed (D-2011). */
+let toldBusy = false;
+
 /**
  * See it at real size pressed (D-902, D-906, D-1046): WebXR's session asked for, before anything is awaited; on a
  * desktop, the QR code; or what is ready opened in Quick Look, inside the press, so the browser counts it the shopper's
@@ -362,6 +366,10 @@ export async function pressAr( state: State ): Promise< void > {
 	}
 	if ( quick?.press() ) {
 		realised( state, 'opened' );
+	} else if ( state.ar.busy && ! toldBusy ) {
+		// Quick Look refuses a board still being made: the status says why, once a wait (D-2011).
+		toldBusy = true;
+		sayAgain( state, 'status', words( '.cbuild-3d__ar-busy' ) );
 	}
 }
 

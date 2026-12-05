@@ -1945,6 +1945,32 @@ final class StateRouteTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The M18 spec review's minor (D-2011): the plan asked that the 3D description name the truck's parts. It names the
+	 * build's parts by their products, deliberately: the canvas is labelled with the flat board's own sentence, the same
+	 * with the 3D view on or off, and the truck's baseplate, kingpin, bushings, washers and nuts are every truck's, drawn
+	 * from its sizes, so naming them would say nothing the shopper chose. The bushings' colour changes the picture alone.
+	 */
+	public function test_the_3d_description_names_the_trucks_product_not_its_pieces_and_is_the_flat_boards(): void {
+		$whole     = $this->whole( null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
+		$this->kit = $whole['kit'];
+		$review    = array( 'cbuild' => array( 'step' => 'review' ) + array_map( 'strval', $whole['picks'] ) );
+		$said      = $this->answer( $review )['view'];
+		self::assertIsArray( $said['scene'], 'a 3D scene to describe' );
+		$sentence = (string) $said['picture']['description'];
+		$trucks   = wc_get_product( $whole['picks']['trucks'] );
+		self::assertStringContainsString( 'Trucks: ' . $trucks->get_name(), $sentence, 'the trucks, by their product' );
+		foreach ( array( 'baseplate', 'kingpin', 'bushing', 'hanger', 'washer', 'pivot' ) as $piece ) {
+			self::assertStringNotContainsStringIgnoringCase( $piece, $sentence, $piece );
+		}
+
+		$trucks->update_meta_data( Options::META_SPECS, array( 'bushing_colour' => 'red' ) + (array) $trucks->get_meta( Options::META_SPECS, true ) );
+		$trucks->save();
+		self::assertSame( $sentence, $this->answer( $review )['view']['picture']['description'], 'the bushings\' colour, the picture\'s alone' );
+
+		self::assertStringStartsWith( 'The build so far: Deck: ', $sentence, 'the flat board\'s own sentence' );
+	}
+
+	/**
 	 * A set of wheels in the whole kit's wheels category, indexed.
 	 *
 	 * @param string $name     Its name.
