@@ -90,6 +90,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2055 · The owner's words are Words\OwnerWords, and 1.7.0's StateAnswer\OwnerWords asks it until 1.9.0 · 2026-12-04](#d-2055--the-owners-words-are-wordsownerwords-and-170s-stateanswerownerwords-asks-it-until-190--2026-12-04)
 - [D-2054 · A kit line's picture is put together by Cart\LinePicture · 2026-12-04](#d-2054--a-kit-lines-picture-is-put-together-by-cartlinepicture--2026-12-04)
 - [D-2056 · A part's layer, Not offered and rank are read from its meta by Support\PartSettings · 2026-12-04](#d-2056--a-parts-layer-not-offered-and-rank-are-read-from-its-meta-by-supportpartsettings--2026-12-04)
+- [D-2051 · What the kits' slots offer is Port\KitOffers, answered by Adapter\WooKitOffers · 2026-12-04](#d-2051--what-the-kits-slots-offer-is-portkitoffers-answered-by-adapterwookitoffers--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -18110,5 +18111,22 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** One place that knows where the three settings are stored, as the layers respect deptrac's and 1.7.0's limits (VERIFIED.md's note on COH-11).
 
 **Red run:** `OneOwnerTest::test_a_parts_builder_settings_are_read_from_its_meta_once`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:205, listing `Adapter/PartMeta.php` and `Admin/HeldSettings.php`. Deliberate break, `PartSettings::notOffered()` reading the rank's key: `NotOfferedTest::test_the_panel_draws_the_box_on_a_product_and_on_each_variation` failed at NotOfferedTest.php:270, and the box's keeping out at NotOfferedTest.php:196, so the panel and the builder both read through it.
+
+**Status:** Accepted.
+
+### D-2051 · What the kits' slots offer is Port\KitOffers, answered by Adapter\WooKitOffers · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-16: `Port\Kits` held three jobs (reading the kits, what their slots offer, and what is kept of their parts), and `Adapter\WooKits` answered all three in 583 lines. The cache was already `Port\KitCache` (D-1823). VERIFIED.md: keep `Port\Kits` whole until 1.9.0.
+
+**Decision.**
+
+- `Port\KitOffers` declares the offers: `candidates()`, `parts()`, `offered()`, `together()` and `picked()`. `Port\Kits` extends it and no longer declares them itself, so every method 1.7.0 calls through `Kits` is still one of its methods, and the dead-code check counts each call through `Kits` as a call of the offer.
+- `Adapter\WooKitOffers` answers it, holding the parts held while work reads many builds together. `WooKits` keeps its constructor and its with-ers, which 1.7.0's container calls (D-208), builds its `WooKitOffers` from its own meta, prices and kept rows in each copy, and passes the five calls on; `forget()` and `termMoved()` let the held parts go through `WooKitOffers::drop()`.
+- `Service\KitEditor\PresetCheck` and `Notes`, which ask only `parts()`, take `KitOffers`. 1.7.0's `KitEditor` builds them with a `Kits`, which is a `KitOffers`, so their constructors accept what it passes.
+- `KitOffersTest` holds the port's methods, `Kits`' inheriting them, `WooKits` without the held parts, and the two checks' narrower type.
+
+**Why.** One job a port and a class, as STANDARDS.md and D-1823 ask, inside the limits 1.7.0's reach sets; 1.9.0 has the rest of `Kits`' readers that only read offers ask for `KitOffers`, and takes the offers out of `Kits`' own members list.
+
+**Red run:** `KitOffersTest`: `ReflectionException: Class "…\Port\KitOffers" does not exist` at KitOffersTest.php:32 and :38; with the port in place and the checks not yet narrowed, `test_the_kit_editors_checks_that_read_only_offers_are_given_the_offers`: `Failed asserting that two strings are identical.` at KitOffersTest.php:54. Deliberate break, `WooKitOffers::offered()` passing over the parts held while work is done together: `PartsTableTest::test_work_done_together_reads_a_slots_parts_once_and_holds_nothing_after` failed with `Failed asserting that 1 is identical to 0.` at PartsTableTest.php:369.
 
 **Status:** Accepted.

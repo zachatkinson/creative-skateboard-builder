@@ -6,3 +6,4 @@
 - For developers: the owner's slot labels, preset names and texts are `Words\OwnerWords`, which the carts and the order read; `Front\StateAnswer\OwnerWords` is deprecated, asks it, and goes in 1.9.0 (COH-13, D-2055).
 - For developers: a kit line's cart picture is put together by `Cart\LinePicture`, which reads the deck's photo once; `Cart\ThumbnailHooks` passes its filters on (COH-4, D-2054).
 - For developers: a part's layer, "Not offered in the builder" box and rank are read from its meta by `Support\PartSettings`, which the Part specs panel and the builder's adapter both ask (COH-11, D-2056).
+- For developers: what the kits' slots offer is `Port\KitOffers`, answered by `Adapter\WooKitOffers`; `Port\Kits` extends it and keeps every method 1.7.0 calls until 1.9.0, and the kit editor's preset and notes checks take the narrower port (COH-16, D-2051).
