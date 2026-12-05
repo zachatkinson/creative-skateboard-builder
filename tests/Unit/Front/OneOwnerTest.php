@@ -199,6 +199,12 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array(), $found, 'COH-4: Cart\\LinePicture::html() and images()' );
 	}
 
+	// The 1.8.0 release audit's COH-11: the Part specs panel read a part's layer, Not offered and rank from its meta
+	// beside the adapters' reader. 1.7.0's Support readers, kept for 1.6.0 alone, go in 1.9.0 (D-1838).
+	public function test_a_parts_builder_settings_are_read_from_its_meta_once(): void {
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Words' ), '/get_meta\\( Options::META_(?:LAYER|NOT_OFFERED|RANK)\\b/' ), 'COH-11: Support\\PartSettings, which the panel and the adapters ask, and the domain reads its values' );
+	}
+
 	public function test_the_front_imports_nothing_of_the_admin(): void {
 		self::assertSame( array(), self::writers( array( 'Front', 'Words' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Words\\SpecWords, which Admin\\Labels asks' );
 	}

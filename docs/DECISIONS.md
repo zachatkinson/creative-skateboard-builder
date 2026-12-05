@@ -89,6 +89,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2053 · WooKits says what makes a kit public once · 2026-12-04](#d-2053--wookits-says-what-makes-a-kit-public-once--2026-12-04)
 - [D-2055 · The owner's words are Words\OwnerWords, and 1.7.0's StateAnswer\OwnerWords asks it until 1.9.0 · 2026-12-04](#d-2055--the-owners-words-are-wordsownerwords-and-170s-stateanswerownerwords-asks-it-until-190--2026-12-04)
 - [D-2054 · A kit line's picture is put together by Cart\LinePicture · 2026-12-04](#d-2054--a-kit-lines-picture-is-put-together-by-cartlinepicture--2026-12-04)
+- [D-2056 · A part's layer, Not offered and rank are read from its meta by Support\PartSettings · 2026-12-04](#d-2056--a-parts-layer-not-offered-and-rank-are-read-from-its-meta-by-supportpartsettings--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -18093,5 +18094,21 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** Hooks call services and hold no logic (CLAUDE.md: One engine); one rule for the deck's photo, so the classic cart and the block cart show the same picture.
 
 **Red run:** `OneOwnerTest::test_a_kit_lines_picture_is_put_together_by_line_picture`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:199, with `<img`, `wc_get_product(`, `wp_get_attachment_image_src(`, `->wanted(` and `->shown(` in `ThumbnailHooks.php`. Deliberate break, `LinePicture::picture()` reading the deck's photo whether or not it is shown: `CartPictureTest::test_a_flag_set_after_the_carts_picture_was_drawn_draws_it_again_and_shows_no_deck_meanwhile` failed with `Failed asserting that 38 is not identical to 38.` at CartPictureTest.php:207.
+
+**Status:** Accepted.
+
+### D-2056 · A part's layer, Not offered and rank are read from its meta by Support\PartSettings · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-11: the Part specs panel (`Admin\PartSpecs\HeldSettings`) read a part's layer, its "Not offered in the builder" box and its rank from the product's meta beside `Adapter\PartMeta`, which read the same three keys for the builder.
+
+**Decision.**
+
+- `Support\PartSettings` reads the three raw values: `layer()`, `notOffered()` and `rank()`. `HeldSettings` and `PartMeta` both ask it.
+- What each value means is the domain's (`DrawnLayer`, `KeptOut`, `RankText`), and deptrac lets Support reach WordPress alone, so each reader still asks the domain for the meaning. The audit's one reader is therefore one reader of the meta, with the domain's reading beside it in each caller, not a reader of meaning in Support.
+- 1.7.0's own Support readers, kept for 1.6.0 (D-1838), are not touched, and no class 1.7.0 reaches gains a member. `OneOwnerTest::test_a_parts_builder_settings_are_read_from_its_meta_once` holds `get_meta( Options::META_LAYER`, `META_NOT_OFFERED` and `META_RANK` out of every folder but Support.
+
+**Why.** One place that knows where the three settings are stored, as the layers respect deptrac's and 1.7.0's limits (VERIFIED.md's note on COH-11).
+
+**Red run:** `OneOwnerTest::test_a_parts_builder_settings_are_read_from_its_meta_once`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:205, listing `Adapter/PartMeta.php` and `Admin/HeldSettings.php`. Deliberate break, `PartSettings::notOffered()` reading the rank's key: `NotOfferedTest::test_the_panel_draws_the_box_on_a_product_and_on_each_variation` failed at NotOfferedTest.php:270, and the box's keeping out at NotOfferedTest.php:196, so the panel and the builder both read through it.
 
 **Status:** Accepted.

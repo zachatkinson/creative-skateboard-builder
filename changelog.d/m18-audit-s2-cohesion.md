@@ -5,3 +5,4 @@
 - For developers: `Adapter\WooKits::isPublic()` asks `publicOf()`, so what makes a kit public is said once (COH-10, D-2053).
 - For developers: the owner's slot labels, preset names and texts are `Words\OwnerWords`, which the carts and the order read; `Front\StateAnswer\OwnerWords` is deprecated, asks it, and goes in 1.9.0 (COH-13, D-2055).
 - For developers: a kit line's cart picture is put together by `Cart\LinePicture`, which reads the deck's photo once; `Cart\ThumbnailHooks` passes its filters on (COH-4, D-2054).
+- For developers: a part's layer, "Not offered in the builder" box and rank are read from its meta by `Support\PartSettings`, which the Part specs panel and the builder's adapter both ask (COH-11, D-2056).
