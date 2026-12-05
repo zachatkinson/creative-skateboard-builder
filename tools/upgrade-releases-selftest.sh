@@ -57,6 +57,21 @@ said="$(printf '%s\n' $later | bash upgrade-releases.sh 1.6.0 --every 2>&1 >/dev
 count=$((count + 1))
 case "$said" in *'--every is deprecated'*'--release'*) ;; *) echo "upgrade-releases, --every says nothing of --release: '$said'"; status=1 ;; esac
 
+# The release updated live, in one request with both releases' code: the previous one, or this one once it is
+# published (D-1037). An update from any older release is made deactivated (D-2046, Zach 5 Dec).
+check 'live: the previous release' 1.3.0 '' "$published" '1.2.0'
+live() { # what, version, the releases, the answer
+	local got
+	# shellcheck disable=SC2086 # One release a line.
+	got="$(printf '%s\n' $3 | bash upgrade-releases.sh --live "$2" 2>/dev/null || true)"
+	count=$((count + 1))
+	if [ "$got" != "$4" ]; then echo "upgrade-releases --live, $1: got '${got}', want '$4'"; status=1; fi
+}
+live 'the newest release below this build' 1.8.0 "$later" '1.6.0'
+live 'below this build, by version' 1.6.0 '1.5.1 1.10.0 1.2.0 1.5.0' '1.5.1'
+live 'this build itself, once it is published' 1.5.0 "$later" '1.5.0'
+live 'none below this build' 0.0.9 "$published" ''
+
 refuse 'no release below this one' 0.1.0 '' "$published"
 refuse 'no release from the oldest supported below this one' 1.0.0 --release "$published"
 CBUILD_SUPPORT_FLOOR=1.5.0 refuse 'a floor with no release from it below this one' 1.5.0 '' "$published 1.5.0"
@@ -90,5 +105,20 @@ for tag in $(git tag -l 'v*' | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$'
 	count=$((count + 1))
 	case " $listed " in *" $tag:"*) ;; *) echo "upgrade-releases lists no schema version for $tag, below $build: add it to schemas."; status=1 ;; esac
 done
+# The readme's upgrade notice for this build names the release below which an update is made deactivated: the newest
+# tag below this build, the release updated live (D-2046).
+newest=''
+for tag in $(git tag -l 'v*' | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' || true); do
+	{ [ "$tag" != "$build" ] && ! at_or_above "$tag" "$build"; } || continue
+	{ [ -z "$newest" ] || at_or_above "$tag" "$newest"; } && newest="$tag"
+done
+if [ -n "$newest" ]; then
+	notice="$(awk -v head="= $build =" 'f && /^= / { exit } f { print } $0 == head && seen { f = 1 } /^== Upgrade Notice ==/ { seen = 1 }' ../readme.txt)"
+	count=$((count + 1))
+	case "$notice" in
+		*"From a release before $newest, deactivate the plugin before updating, then activate it again."*) ;;
+		*) echo "readme.txt's $build upgrade notice does not say: From a release before $newest, deactivate the plugin before updating, then activate it again."; status=1 ;;
+	esac
+fi
 if [ "$status" -eq 0 ]; then echo "Upgrade releases self-test: ${count} cases."; fi
 exit "$status"

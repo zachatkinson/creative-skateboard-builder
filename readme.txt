@@ -335,7 +335,7 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 == Upgrade Notice ==
 
 = 1.8.0 =
-Update from the updater or by uploading the zip; no step is needed. Updates are supported from 1.0.0 and later releases.
+Update from the updater or by uploading the zip; from 1.7.0 no step is needed. From a release before 1.7.0, deactivate the plugin before updating, then activate it again. Updates are supported from 1.0.0 and later releases.
 
 = 1.7.0 =
 Update from the updater or by uploading the zip; no step is needed.

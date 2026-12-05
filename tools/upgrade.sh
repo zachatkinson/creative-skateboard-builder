@@ -161,14 +161,17 @@ wp plugin uninstall "$slug" --skip-delete >/dev/null
 wp plugin install "$here/tmp/upgrade/old.zip" --force --activate >/dev/null
 [ "$(wp plugin get "$copy" --field=version | tail -n 1)" = "$from" ] || fail "$from did not install"
 
-# From 0.6.0 the update is made clean in one request with both releases' code (D-208). Before it, the releases were the
-# agency's own builds, which no shop runs, and their readme said to deactivate the plugin first: they are updated so,
-# and the check of their container in the update's request is not made.
+# The update is made live, in one request with both releases' code (D-208), from the previous release alone. From an
+# older one it is made deactivated, as the readme's upgrade notice says, and the check of its container in the update's
+# request is not made: an older release's code may call what later releases removed (D-2046, Zach 5 Dec). Before 0.6.0,
+# the releases were the agency's own builds, updated deactivated as their readme said (D-208).
+published="${published:-$(gh release list -R "$releases" --limit 100 --json tagName --jq '.[].tagName' | sed -n "s/^$slug-//p")}"
+live="$(printf '%s\n' "$published" | bash tools/upgrade-releases.sh --live "$version")" || fail "the release updated live to $version was not found"
 clean=1
-[ "$(printf '%s\n%s\n' "$from" 0.6.0 | sort -V | sed -n 1p)" = 0.6.0 ] || clean=0
+[ "$(printf '%s\n%s\n' "$from" "$live" | sort -V | sed -n 1p)" = "$live" ] || clean=0
 
 if [ "$clean" = 0 ]; then
-	echo "2. Not made for $from, from before 0.6.0: updated deactivated, as its readme said (D-208)."
+	echo "2. From $from, before $live: updated deactivated, as the readme's upgrade notice says (D-2046)."
 else
 echo "2. $from's container, asked for each of its services from $version's files."
 wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
@@ -380,5 +383,5 @@ echo "   after: $read; no failed job."
 if [ "$clean" = 1 ]; then
 	echo "Upgrade: $from updates to $version through the upload screen, and its container fits $version's files."
 else
-	echo "Upgrade: $from updates to $version through the upload screen, deactivated first (D-208)."
+	echo "Upgrade: $from updates to $version through the upload screen, deactivated first (D-208, D-2046)."
 fi

@@ -14,6 +14,7 @@
 # CBUILD_SUPPORTED_FROM and CBUILD_SCHEMAS, and holds schemas below to each release's tag.
 # Run: printf '%s\n' 1.0.0 1.1.0 | bash tools/upgrade-releases.sh 1.3.0 [--release]
 #      bash tools/upgrade-releases.sh --schemas | --supported-from
+#      printf '%s\n' 1.6.0 1.7.0 | bash tools/upgrade-releases.sh --live 1.8.0
 set -euo pipefail
 
 # The oldest release a shop still runs and must update from. Set it once a shop other than the demo runs the plugin
@@ -32,6 +33,18 @@ known="${CBUILD_SCHEMAS-$schemas}"
 case "${1:-}" in
 	--schemas) printf '%s\n' "$known"; exit 0 ;;
 	--supported-from) printf '%s\n' "$from"; exit 0 ;;
+	--live)
+		# The release updated live, in one request with both releases' code: this build itself once it is published
+		# (D-1037), and otherwise the newest release below it. An update from any older release is made deactivated, so
+		# no older release's code runs beside this one's (D-2046).
+		[[ "${2:-}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "upgrade-releases: '${2:-}' is no version" >&2; exit 2; }
+		all="$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' || true)"
+		if grep -qx -- "$2" <<< "$all"; then printf '%s\n' "$2"; exit 0; fi
+		live="$(printf '%s\n%s\n' "$all" "$2" | grep . | sort -uV | grep -B1 -x -- "$2" | sed -n 1p)"
+		[ -n "$live" ] && [ "$live" != "$2" ] || { echo "upgrade-releases: no release below $2" >&2; exit 1; }
+		printf '%s\n' "$live"
+		exit 0
+		;;
 esac
 version="${1:-}"
 release=0

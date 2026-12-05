@@ -4128,6 +4128,8 @@ Cowork's recheck of 0.7.0, M6 (minor): with Yoast active, the printed `og:url` s
 
 Cowork's recheck of 0.7.0 noted that the readme's upgrade notice asked sites older than 0.6.0 to deactivate the plugin before uploading. D-208 found that releases before 0.6.0 were the agency's own builds, run by no shop, and the one site with the plugin, the demo, runs 0.7.0. So 0.8.0's notice says to update as usual, and 0.7.0's notice drops the step. 0.7.0's changelog entry keeps its line, as the record of what that release said.
 
+**Status:** Narrowed by D-2046: from a release before the previous one, the notice asks to deactivate the plugin before updating.
+
 ### D-217 · Saved builds: forms on My builds, no REST route, and 100 a customer · 2026-11-17
 
 The roadmap asks for saved builds under My builds, "save, rename, delete and open, with nonces; owner-only; re-checked on opening", with IDOR tests. The spec leaves the mechanics open.
@@ -13442,7 +13444,7 @@ All three actions classes join the screens in Infection's list of request-bound 
 
 **Tests.** `tests/js/e2e-coverage.test.ts`: the VLQ fields, the pieces' offsets and sources, the offsets a function ran (the top level and a skipped block left out), the modules reached, and the message for a build without source maps.
 
-**Status:** Accepted.
+**Status:** Accepted. Narrowed by D-2046: the previous release alone is updated live; an update from an older release is made deactivated.
 
 ### D-1242 · focused.sh and verify.sh pick a builder module's specs from the map; a shared root, a new module or one the map doesn't know runs the whole set · 2026-12-02
 
@@ -17993,5 +17995,21 @@ The readme's 1.8.0 upgrade notice says updates are supported from 1.0.0. `README
 
 - Red on the old script: "upgrade-releases, release: (b) each release whose schema changed from the one before: got '', want '1.0.0 1.2.0 1.5.0 1.5.1'", with every release case. The alias case printed "got '0.1.0 0.2.0 ... 1.5.1'".
 - Deliberate breaks: without rule (b), its case gets "'1.0.0 1.5.0 1.5.1'". Without rule (c), its case gets "'1.0.0 1.2.0 1.5.1 2.0.0 2.0.1'", 1.6.0 missing.
+
+**The first release run.** For 1.8.0 it updated live from 1.0.0, 1.2.0, 1.6.0 and 1.7.0, and only 1.7.0 passed. The other three stopped at the check of the old release's container in the update's request (admin), where the old code still loaded calls what later releases removed. 1.2.0 and 1.6.0 called five removed methods: `Adapter\WooKits::decimals()`, `Port\Kits::decimals()`, `Front\BuilderPage::requested()`, `Front\StateAnswer::sizeName()` and `Order\WorkshopWords::ticketSpecs()`, which 1.7.0 removed, keeping only 1.6.0's live update in mind. 1.0.0 called those and two more: `Service\PartRenditions::unrendered()` is gone, and its container cannot build `Admin\CheckScreen` with no binding for `Port\PartsKeptOut`. D-1352 holds a release to the previous one's code alone, so an update that skips a release was never covered.
+
+**Zach's call, 5 December: option B.** An update from any release before the previous one is made deactivated: deactivate, replace, activate, as D-208 does for releases before 0.6.0. The previous release keeps the live update in one request. The reasons:
+
+- D-208 already chose this for the same problem.
+- WordPress core's own updates run no plugin code during the update (maintenance mode).
+- Shims for every removed method would be a burden that grows with each release.
+
+The data still migrates and is still tested from every release in the run, 1.0.0 included: only the check of the old container is not made on that path.
+
+- **`tools/upgrade-releases.sh --live <version>`** names the release updated live: this build once it is published (D-1037), otherwise the newest release below it. `tools/upgrade.sh` makes the update deactivated from any release below it.
+- **The readme's 1.8.0 upgrade notice:** "From a release before 1.7.0, deactivate the plugin before updating, then activate it again." Each release's notice names its own previous release. The self-test fails when the build's notice does not name the newest tag below it, so the line moves with every release.
+- D-1352 is narrowed and D-216 is narrowed by this decision. Not done, for Zach: CLAUDE.md's `npm run upgrade` / `upgrade:all` line still describes `--every`. An agent's message is not leave to change CLAUDE.md, so the wording is left to the owner.
+
+**Tests, the deactivated path.** Six cases join the self-test, 51 in all: four for `--live`, one that the routine run is still the previous release, and the readme's notice. Red: "upgrade-releases --live, the newest release below this build: got '', want '1.6.0'", and "readme.txt's 1.8.0 upgrade notice does not say: From a release before 1.7.0, ...". Deliberate break: `--live` taking the release above gives '2.0.0', '1.10.0' and '0.1.0'.
 
 **Status:** Accepted.
