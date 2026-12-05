@@ -91,6 +91,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2054 · A kit line's picture is put together by Cart\LinePicture · 2026-12-04](#d-2054--a-kit-lines-picture-is-put-together-by-cartlinepicture--2026-12-04)
 - [D-2056 · A part's layer, Not offered and rank are read from its meta by Support\PartSettings · 2026-12-04](#d-2056--a-parts-layer-not-offered-and-rank-are-read-from-its-meta-by-supportpartsettings--2026-12-04)
 - [D-2051 · What the kits' slots offer is Port\KitOffers, answered by Adapter\WooKitOffers · 2026-12-04](#d-2051--what-the-kits-slots-offer-is-portkitoffers-answered-by-adapterwookitoffers--2026-12-04)
+- [D-2057 · What a check run found is said by Admin\Check\RunResult · 2026-12-04](#d-2057--what-a-check-run-found-is-said-by-admincheckrunresult--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -18128,5 +18129,23 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** One job a port and a class, as STANDARDS.md and D-1823 ask, inside the limits 1.7.0's reach sets; 1.9.0 has the rest of `Kits`' readers that only read offers ask for `KitOffers`, and takes the offers out of `Kits`' own members list.
 
 **Red run:** `KitOffersTest`: `ReflectionException: Class "…\Port\KitOffers" does not exist` at KitOffersTest.php:32 and :38; with the port in place and the checks not yet narrowed, `test_the_kit_editors_checks_that_read_only_offers_are_given_the_offers`: `Failed asserting that two strings are identical.` at KitOffersTest.php:54. Deliberate break, `WooKitOffers::offered()` passing over the parts held while work is done together: `PartsTableTest::test_work_done_together_reads_a_slots_parts_once_and_holds_nothing_after` failed with `Failed asserting that 1 is identical to 0.` at PartsTableTest.php:369.
+
+**Status:** Accepted.
+
+### D-2057 · What a check run found is said by Admin\Check\RunResult · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-12: `templates/admin/check.php` decided for itself what a run found, from the lists it counted, and its fallback for 1.6.0's `$offered`, an int or null, was dead: this release's and 1.7.0's `CheckScreen` both pass a string. The audit also read the template's leaving the parts kept out on purpose out of its count as a fault, as `Findings::others()` counts them.
+
+**Decision.**
+
+- `Admin\Check\RunResult::of( $fixes, $notes )` says `FIXES`, `NOTES` or `NOTHING`. `CheckScreen` passes the template its `$result`; the template asks `RunResult::of()` where 1.7.0's `CheckScreen` passes none.
+- That part of the finding is wrong on the code: leaving the parts kept out on purpose out was the design, not a slip. A part the owner keeps out is no note: a run that found only those says "The check found nothing to fix." above their list, as `CheckScreenTest::test_parts_kept_out_are_said_in_a_list_of_their_own_with_a_link_to_their_box` holds (CheckScreenTest.php:393); "Nothing the check found keeps a part out of the builder." would contradict the list under it. So the notes are `others()` less the parts kept out, and the behaviour is unchanged.
+- In a request that began on 1.7.0, the template's fallback takes the kept-out list's rows from `others()`; past the list's shown length that can say "Nothing the check found keeps a part out" where 1.7.0 said nothing to fix, for that one request.
+- `RunResult` is a class of its own, not constants and a static method on `Findings`: 1.7.0 shipped `Findings`, and a release adds no constant or static method to a class the previous release shipped (D-1351; `PreviousMembersTest`).
+- The `$offered` fallback is gone: the template reads a string or nothing. Its `@var string|int|null` stays, as `PreviousTemplateScopesTest` holds 1.7.0's declared type (D-1950); 1.9.0 narrows it.
+
+**Why.** The notice is said where the findings are, and the template only shows it.
+
+**Red run:** `RunResultTest::test_a_run_is_said_by_its_things_to_fix_and_its_notes`: `Error: Class "…\Admin\Check\RunResult" not found` at RunResultTest.php:26. Deliberate break, `CheckScreen` counting the parts kept out among the notes, as the audit proposed: `CheckScreenTest::test_parts_kept_out_are_said_in_a_list_of_their_own_with_a_link_to_their_box` failed, the page without "The check found nothing to fix.", at CheckScreenTest.php:393; and `RunResult::of()` leaving out the notes gave `'nothing'` for `'notes'` at RunResultTest.php:27.
 
 **Status:** Accepted.
