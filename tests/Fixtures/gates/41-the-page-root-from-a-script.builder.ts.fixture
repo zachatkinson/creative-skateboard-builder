@@ -1,0 +1,4 @@
+export function clip( root: Element ): void {
+	const page = root.ownerDocument.documentElement;
+	page.style.overflow = 'hidden';
+}

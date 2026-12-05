@@ -1,0 +1,6 @@
+export function lift( root: Element ): void {
+	const outer = root.parentElement;
+	if ( outer ) {
+		outer.style.overflow = 'visible';
+	}
+}

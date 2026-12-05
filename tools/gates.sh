@@ -34,6 +34,8 @@
 #  33. A cast through unknown in the plugin's TypeScript (S5-3).
 #  34. An !important in the plugin's stylesheets without its reason in a comment beside it (D-1501).
 #  40. SECURITY.md without a walk line of the plugin's version under each of A01 to A10 (the 1.8.0 audit's SEC-1, D-2014).
+#  41. The shopper's scripts or styles reaching outside the builder's root, but in a file tools/outside-root-allowed.txt
+#      lists with its decision (the 1.8.0 audit's JS-3, D-2017).
 # Gate 1 also covers the database's clock in a statement (1c); SQL built from strings is PHPCS's (D-1561). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -707,6 +709,44 @@ if gate 40; then
 		walked="$(grep -cF -- "- **v${version}:**" docs/SECURITY.md || true)"
 		if [ "$walked" -lt 10 ]; then
 			echo "Gate 40: docs/SECURITY.md walks ${version} in ${walked} of A01 to A10; write a line under each check:"; status=1
+		fi
+	fi
+fi
+
+# 41. The shopper's scripts and styles reaching outside the builder's root (docs/AUDIT.md: what is never done, and the
+# exceptions; the 1.8.0 audit's JS-3, D-2017). Under assets/src/builder and assets/src/cart, a script that names the
+# page's root, the body or an ancestor (`documentElement`, `document.body`, `parentElement`), or a stylesheet's rule
+# on `:root`, `html` or `body`, is in a file tools/outside-root-allowed.txt lists with its decision. On the plugin's own
+# tree, not another the self-tests point the gates at, an entry whose file is gone or reaches outside no more fails too,
+# so the list stays the code's.
+if gate 41; then
+	allowed="$tools/outside-root-allowed.txt"
+	front=()
+	for dir in assets/src/builder assets/src/cart; do
+		if [ -d "$dir" ]; then front+=( "$dir" ); fi
+	done
+	hits=""
+	if [ "${#front[@]}" -gt 0 ]; then
+		hits="$(grep -rnE 'documentElement|document\.body|parentElement' "${front[@]}" --include='*.ts' --include='*.tsx' 2> /dev/null | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|/\*)' || true)"
+		hits+=$'\n'"$(grep -rnE '^\s*(:root|html|body)([][[:space:].:#{,>~+]|$)' "${front[@]}" --include='*.scss' --include='*.css' 2> /dev/null || true)"
+	fi
+	unlisted=""
+	while IFS= read -r hit; do
+		[ -n "$hit" ] || continue
+		file="${hit%%:*}"
+		if ! grep -qE "^${file//./\\.} D-[0-9]+ " "$allowed"; then unlisted+="$hit"$'\n'; fi
+	done <<<"$hits"
+	if [ -n "$unlisted" ]; then
+		echo "Gate 41: the builder reaches outside its root; keep it inside, or list the file with its decision in tools/outside-root-allowed.txt and docs/AUDIT.md:"; printf '%s' "$unlisted"; status=1
+	fi
+	if [ -z "${CBUILD_GATES_ROOT:-}" ]; then
+		stale=""
+		while IFS= read -r entry; do
+			listed="${entry%% *}"
+			if ! grep -q "^${listed//./\\.}:" <<<"$hits"; then stale+="$entry"$'\n'; fi
+		done < <(grep -vE '^(#|$)' "$allowed")
+		if [ -n "$stale" ]; then
+			echo "Gate 41: tools/outside-root-allowed.txt lists a file that is gone or no longer reaches outside the builder's root; take it off:"; printf '%s' "$stale"; status=1
 		fi
 	fi
 fi

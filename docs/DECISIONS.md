@@ -828,6 +828,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1959 · The verify self-test chooses free ports for its stand-in sites each run · 2026-12-04](#d-1959--the-verify-self-test-chooses-free-ports-for-its-stand-in-sites-each-run--2026-12-04)
 - [D-1960 · The integration suite runs in a new order each time, as the unit suites do, with each test that leaned on another fixed · 2026-12-04](#d-1960--the-integration-suite-runs-in-a-new-order-each-time-as-the-unit-suites-do-with-each-test-that-leaned-on-another-fixed--2026-12-04)
 - [D-2013 · The domain's path-coverage run sets Xdebug's filter before the tests load, and the photo readers find the ground in one call a grid · 2026-12-04](#d-2013--the-domains-path-coverage-run-sets-xdebugs-filter-before-the-tests-load-and-the-photo-readers-find-the-ground-in-one-call-a-grid--2026-12-04)
+- [D-2017 · The builder's reaches outside its root are listed among AUDIT.md's exceptions, and gate 41 holds them to a list · 2026-12-04](#d-2017--the-builders-reaches-outside-its-root-are-listed-among-auditmds-exceptions-and-gate-41-holds-them-to-a-list--2026-12-04)
 
 ### Releases and the repository
 
@@ -17565,3 +17566,17 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Why:** a note that names a release already out says either that something was removed that wasn't, or nothing. Holding the note to the version makes the next release's author retarget it or remove the member.
 
 **Status:** Accepted. Amends D-1838.
+
+### D-2017 · The builder's reaches outside its root are listed among AUDIT.md's exceptions, and gate 41 holds them to a list · 2026-12-04
+
+**Context.** The 1.8.0 release audit's JS-3. `docs/AUDIT.md` never allows styles leaking outside the builder's root, and lists its exceptions "and only these" (the 1.6.0 audit's S14-6). Three of the builder's own reaches were not among them: `unclip()` in `assets/src/builder/bar.ts` rewrites a theme ancestor's `overflow` and `display` so the phone bar can stick (D-163); the bar's and the stage's measured heights are custom properties on `<html>`, read by `:root` rules for the page's scroll padding (`clearance.ts`, `_bar.scss`, `_focus.scss`; D-160, D-272); and the view transition marks `<html>` with `cbuild-crossing`, `cbuild-calm` and `cbuild-back` (`motion.ts`, `_motion.scss`; D-161). Each is decided; none was listed, and nothing would refuse a fourth.
+
+**Decision.**
+
+- `docs/AUDIT.md`'s exceptions gain **Outside the builder's root**, naming the three and their decisions, and the test probe's read of an attribute on the root (D-492).
+- Gate 41 reads the shopper's scripts and stylesheets, `assets/src/builder` and `assets/src/cart`: a script that names `documentElement`, `document.body` or `parentElement`, or a stylesheet rule on `:root`, `html` or `body`, must be in a file `tools/outside-root-allowed.txt` lists with its decision. On the plugin's own tree, an entry whose file is gone or reaches outside no more fails too, so the list can't outlive the code; a tree a self-test points the gates at (`CBUILD_GATES_ROOT`) is held to the first half alone, as the landing self-test's has no front at all.
+- Self-test: `41-the-page-root-from-a-script.builder.ts`, `41-an-ancestor-from-a-script.builder.ts` and `41-a-rule-on-the-page-root.scss` are refused. Deliberate breaks: with `motion.ts` taken off the list, the gate named `assets/src/builder/motion.ts:148`; with an entry for `cut.ts`, which reaches nothing outside, it named the entry.
+
+**Not done.** The gate reads names, not behaviour: a write to an element found some other way, such as `closest()` past the root, is the review's to find.
+
+**Status:** Accepted.
