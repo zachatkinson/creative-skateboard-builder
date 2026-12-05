@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-04T20:34:17+00:00\n"
+"PO-Revision-Date: 2026-12-05T01:36:49+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.8.0\n"
@@ -1457,7 +1457,7 @@ msgstr "L’onglet Montage de l’ensemble"
 
 #. translators: %s: a product's ID.
 #: src/Admin/Check/FindingRows.php:145
-#: src/Admin/PartSpecs/PackSave.php:67
+#: src/Admin/PartSpecs/PackSave.php:68
 #, php-format
 msgid "Product %s"
 msgstr "Produit %s"
@@ -2330,11 +2330,6 @@ msgstr[1] "La taille est trop longue. Utilisez %s caractères ou moins."
 msgid "The narrowest deck, %1$s, is wider than the widest deck, %2$s."
 msgstr "La planche la plus étroite, %1$s, est plus large que la planche la plus large, %2$s."
 
-#: src/Admin/SpecTables/ChartWords.php:40
-#: src/Admin/SpecTables/ChartWords.php:58
-msgid "That chart is no longer there."
-msgstr "Ce tableau n’existe plus."
-
 #: src/Admin/Sentences.php:120
 msgid "That chart is no longer there. Choose another."
 msgstr "Ce tableau n’existe plus. Choisissez-en un autre."
@@ -2969,6 +2964,7 @@ msgid "Keep it"
 msgstr "Le garder"
 
 #: src/Admin/SpecTables/ChartTable.php:102
+#: templates/admin/spec-tables.php:33
 #: templates/admin/spec-tables.php:92
 msgid "Add a chart"
 msgstr "Ajouter un tableau"
@@ -2984,6 +2980,11 @@ msgstr "Le tableau a été enregistré. Toutes les pièces sont relues, en arri�
 #: src/Admin/SpecTables/ChartWords.php:39
 msgid "The chart was deleted."
 msgstr "Le tableau a été supprimé."
+
+#: src/Admin/SpecTables/ChartWords.php:40
+#: src/Admin/SpecTables/ChartWords.php:58
+msgid "That chart is no longer there."
+msgstr "Ce tableau n’existe plus."
 
 #: src/Admin/SpecTables/ChartWords.php:54
 msgid "Type the maker's name."
@@ -4383,7 +4384,7 @@ msgid "A kit product: its builder at the page's width, then its description, spe
 msgstr "Un produit de type ensemble : son configurateur sur toute la largeur de la page, puis sa description, ses caractéristiques et ses avis."
 
 #. translators: 1: the builder's step, such as "Step 2 of 7: Trucks". 2: the page's own title, such as "Build a complete - The shop".
-#: src/Front/PageTitle.php:73
+#: src/Front/PageTitle.php:74
 #, php-format
 msgid "%1$s - %2$s"
 msgstr "%1$s - %2$s"
@@ -4806,11 +4807,11 @@ msgstr "%s se compose dans le configurateur, alors on ne peut pas l’ajouter à
 msgid "Print assembly tickets"
 msgstr "Imprimer les fiches d’assemblage"
 
-#: src/Order/TicketPage.php:151
+#: src/Order/TicketPage.php:152
 msgid "You are not allowed to print assembly tickets."
 msgstr "Vous n’avez pas la permission d’imprimer les fiches d’assemblage."
 
-#: src/Order/TicketPage.php:155
+#: src/Order/TicketPage.php:156
 msgid "This link to the assembly tickets has expired. Go back to the order and print it again."
 msgstr "Ce lien vers les fiches d’assemblage a expiré. Retournez à la commande et imprimez-la de nouveau."
 
@@ -6376,11 +6377,6 @@ msgstr "Supprimer ce tableau"
 msgid "A truck maker's size chart: for each size, the axle width, the decks it fits and the rest. A truck that names its size in a chart, on its Part specs, takes that row's figures."
 msgstr "Le tableau des tailles d’un fabricant de trucks : pour chaque taille, la largeur de l’essieu, les planches avec lesquelles il est compatible et le reste. Un truck qui nomme sa taille dans un tableau, dans ses Caractéristiques de la pièce, prend les valeurs de cette ligne."
 
-#: templates/admin/spec-tables.php:33
-#: templates/admin/spec-tables.php:117
-msgid "Add chart"
-msgstr "Ajouter le tableau"
-
 #: templates/admin/spec-tables.php:50
 msgid "There are no charts yet."
 msgstr "Il n’y a pas encore de tableau."
@@ -6390,6 +6386,10 @@ msgstr "Il n’y a pas encore de tableau."
 #, php-format
 msgid "Delete the chart %s"
 msgstr "Supprimer le tableau %s"
+
+#: templates/admin/spec-tables.php:117
+msgid "Add chart"
+msgstr "Ajouter le tableau"
 
 #: templates/admin/tickets.php:29
 #: templates/admin/tickets.php:34

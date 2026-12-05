@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-04T20:34:13+00:00\n"
+"POT-Creation-Date: 2026-12-05T01:36:44+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -609,12 +609,12 @@ msgid "Creative Search corrects typing errors and ranks matches. The builder's o
 msgstr ""
 
 #: src/Admin/BuildTab/Page.php:58
-msgid "The page shoppers build on. The kit's own page, \"Build a complete with this deck\" and the cart's Edit build send them there. The list holds the published pages that hold this kit's Builder block. A page that is taken down or loses the block is not used, and shoppers go to the kit's own page."
+msgid "The page shoppers build on. The kit's own page, \"Build a complete with this deck\" and the cart's Edit build send them there. The list holds the published pages that hold this kit's Skateboard builder block. A page that is taken down or loses the block is not used, and shoppers go to the kit's own page."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Page.php:80
-msgid "The page shoppers build on. It lists the published pages that hold this kit's Builder block."
+msgid "The page shoppers build on. It lists the published pages that hold this kit's Skateboard builder block."
 msgstr ""
 
 #: src/Admin/BuildTab/Page.php:93
@@ -1114,7 +1114,7 @@ msgid "See it at real size"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:178
-msgid "Save with the 3D view or both chosen to choose its trick buttons and where it opens."
+msgid "To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save."
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:200
@@ -1458,7 +1458,7 @@ msgstr ""
 
 #. translators: %s: a product's ID.
 #: src/Admin/Check/FindingRows.php:145
-#: src/Admin/PartSpecs/PackSave.php:67
+#: src/Admin/PartSpecs/PackSave.php:68
 #, php-format
 msgid "Product %s"
 msgstr ""
@@ -2028,20 +2028,22 @@ msgstr ""
 #. translators: %s: a product's name or SKU.
 #: src/Admin/PackWords.php:37
 #, php-format
-msgid "%s is not listed in the pack: it is not a published product that a kit's wheels slot takes."
+msgid "%s is not listed in the pack: it is not a published product that a kit's wheels slot takes. Choose a published wheel."
 msgstr ""
 
 #. translators: %s: a product's name or SKU.
 #: src/Admin/PackWords.php:39
 #, php-format
-msgid "%s is not listed in the pack: a pack cannot list itself."
+msgid "%s is not listed in the pack: a pack cannot list itself. Choose the wheels it holds."
 msgstr ""
 
 #. translators: 1: a product's name or SKU. 2: the most wheels a pack lists, 4.
 #: src/Admin/PackWords.php:41
 #, php-format
-msgid "%1$s is not listed in the pack: a pack lists %2$s wheels at most."
-msgstr ""
+msgid "%1$s is not listed in the pack: a pack lists %2$s wheel at most. Remove one to list another."
+msgid_plural "%1$s is not listed in the pack: a pack lists %2$s wheels at most. Remove one to list another."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Admin/PartlySaved.php:63
 msgid "Product updated, apart from what the notice above says was not saved."
@@ -2251,7 +2253,7 @@ msgid "The file is not saved as UTF-8. Save it as CSV UTF-8 and choose it again.
 msgstr ""
 
 #: src/Admin/Sentences.php:70
-msgid "The file has no rows under its headings."
+msgid "The file has no rows under its headings. Add a row for each part, and choose the file again."
 msgstr ""
 
 #: src/Admin/Sentences.php:71
@@ -2275,7 +2277,7 @@ msgid "An import is running. Wait for it to finish."
 msgstr ""
 
 #: src/Admin/Sentences.php:103
-msgid "The row does not say which part it is for."
+msgid "The row does not say which part it is for. Fill in its id or sku."
 msgstr ""
 
 #. translators: %s: an ID or a SKU.
@@ -2311,7 +2313,7 @@ msgstr ""
 #. translators: %s: a size in a chart.
 #: src/Admin/Sentences.php:115
 #, php-format
-msgid "The chart has no size \"%s\"."
+msgid "The chart has no size \"%s\". Add it under Spec tables, or use a size the chart has."
 msgstr ""
 
 #. translators: %s: the most characters a size holds, 40.
@@ -2330,9 +2332,7 @@ msgid "The narrowest deck, %1$s, is wider than the widest deck, %2$s."
 msgstr ""
 
 #: src/Admin/Sentences.php:120
-#: src/Admin/SpecTables/ChartWords.php:40
-#: src/Admin/SpecTables/ChartWords.php:58
-msgid "That chart is no longer there."
+msgid "That chart is no longer there. Choose another."
 msgstr ""
 
 #. translators: %s: what was typed in the Layer image field.
@@ -2464,7 +2464,7 @@ msgstr ""
 #. translators: %s: a field's name, Builder page.
 #: src/Admin/Sentences.php:200
 #, php-format
-msgid "%s: choose one of the pages listed, or the kit's own page. A page is listed when it is published and holds this kit's Builder block."
+msgid "%s: choose one of the pages listed, or the kit's own page. A page is listed when it is published and holds this kit's Skateboard builder block."
 msgstr ""
 
 #. translators: %s: a field's name.
@@ -2626,7 +2626,7 @@ msgid "Put each source in one place: first, second and third."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:44
-msgid "Enter a percentage below 100 with up to two decimals, or 0 for none."
+msgid "Type a percentage below 100 with up to two decimals, or 0 for none."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:45
@@ -2640,15 +2640,15 @@ msgstr ""
 #. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
 #: src/Admin/Settings/ProblemWords.php:48
 #, php-format
-msgid "Enter a whole number from %1$d to %2$d."
+msgid "Type a whole number from %1$d to %2$d."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:49
-msgid "Enter the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most."
+msgid "Type the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:50
-msgid "Enter an amount with up to four decimals, or 0 for none."
+msgid "Type an amount with up to four decimals, or 0 for none."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:51
@@ -2840,13 +2840,13 @@ msgstr ""
 #. translators: %s: what was sent for a spec.
 #: src/Admin/SpecProblem.php:42
 #, php-format
-msgid "\"%s\" has a fraction that divides by zero."
+msgid "\"%s\" has a fraction that divides by zero. Use a number, or a fraction such as 8 1/4."
 msgstr ""
 
 #. translators: %s: what was sent for a spec.
 #: src/Admin/SpecProblem.php:44
 #, php-format
-msgid "\"%s\" is below zero."
+msgid "\"%s\" is below zero. Use 0 or more."
 msgstr ""
 
 #. translators: %s: what was sent for a spec.
@@ -2858,7 +2858,7 @@ msgstr ""
 #. translators: %s: what was sent for a spec.
 #: src/Admin/SpecProblem.php:48
 #, php-format
-msgid "\"%s\" is too large a number."
+msgid "\"%s\" is too large a number. Use a smaller one."
 msgstr ""
 
 #. translators: %s: what was sent for a spec.
@@ -2965,6 +2965,7 @@ msgid "Keep it"
 msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:102
+#: templates/admin/spec-tables.php:33
 #: templates/admin/spec-tables.php:92
 msgid "Add a chart"
 msgstr ""
@@ -2979,6 +2980,11 @@ msgstr ""
 
 #: src/Admin/SpecTables/ChartWords.php:39
 msgid "The chart was deleted."
+msgstr ""
+
+#: src/Admin/SpecTables/ChartWords.php:40
+#: src/Admin/SpecTables/ChartWords.php:58
+msgid "That chart is no longer there."
 msgstr ""
 
 #: src/Admin/SpecTables/ChartWords.php:54
@@ -4379,7 +4385,7 @@ msgid "A kit product: its builder at the page's width, then its description, spe
 msgstr ""
 
 #. translators: 1: the builder's step, such as "Step 2 of 7: Trucks". 2: the page's own title, such as "Build a complete - The shop".
-#: src/Front/PageTitle.php:73
+#: src/Front/PageTitle.php:74
 #, php-format
 msgid "%1$s - %2$s"
 msgstr ""
@@ -4432,8 +4438,8 @@ msgstr ""
 #. translators: %s: how many builds a customer may keep, such as 100.
 #: src/Front/SavedBuildForms.php:188
 #, php-format
-msgid "You have %s saved build, the most kept. Delete it to save another."
-msgid_plural "You have %s saved builds, the most kept. Delete one to save another."
+msgid "You have %s saved build, the most you can keep. Delete it to save another."
+msgid_plural "You have %s saved builds, the most you can keep. Delete one to save another."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -4802,11 +4808,11 @@ msgstr ""
 msgid "Print assembly tickets"
 msgstr ""
 
-#: src/Order/TicketPage.php:151
+#: src/Order/TicketPage.php:152
 msgid "You are not allowed to print assembly tickets."
 msgstr ""
 
-#: src/Order/TicketPage.php:155
+#: src/Order/TicketPage.php:156
 msgid "This link to the assembly tickets has expired. Go back to the order and print it again."
 msgstr ""
 
@@ -6372,11 +6378,6 @@ msgstr ""
 msgid "A truck maker's size chart: for each size, the axle width, the decks it fits and the rest. A truck that names its size in a chart, on its Part specs, takes that row's figures."
 msgstr ""
 
-#: templates/admin/spec-tables.php:33
-#: templates/admin/spec-tables.php:117
-msgid "Add chart"
-msgstr ""
-
 #: templates/admin/spec-tables.php:50
 msgid "There are no charts yet."
 msgstr ""
@@ -6385,6 +6386,10 @@ msgstr ""
 #: templates/admin/spec-tables.php:74
 #, php-format
 msgid "Delete the chart %s"
+msgstr ""
+
+#: templates/admin/spec-tables.php:117
+msgid "Add chart"
 msgstr ""
 
 #: templates/admin/tickets.php:29
