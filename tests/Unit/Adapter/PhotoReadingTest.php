@@ -121,10 +121,20 @@ final class PhotoReadingTest extends TestCase {
 		$sampled = array();
 		$reader  = static function ( int $width, int $height, Closure $grid ) use ( &$sampled ): array {
 			$sampled = array( $width, $height );
-			return array( 'answer' => 'mine' );
+			return array(
+				'answer' => 'mine',
+				'and'    => 'all of it',
+			);
 		};
 		$answer  = ( new ReflectionMethod( PhotoReading::class, 'decoded' ) )->invoke( new PhotoReading( array(), new FakeLogger() ), 'part_colour_', 7, self::FILE, $reader );
-		self::assertSame( array( 'answer' => 'mine' ), $answer, 'a reader that never samples the file is not refused' );
+		self::assertSame(
+			array(
+				'answer' => 'mine',
+				'and'    => 'all of it',
+			),
+			$answer,
+			'a reader that never samples the file is not refused, and its answer is kept whole'
+		);
 		self::assertSame( array( 0, 0 ), $sampled, 'the listed sides, none listed' );
 	}
 }

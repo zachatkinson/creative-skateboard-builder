@@ -839,6 +839,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2022 · 1.8.0's untested classes get unit tests of their own, the five survivors are killed, and the moved words say 1.8.0 · 2026-12-04](#d-2022--180s-untested-classes-get-unit-tests-of-their-own-the-five-survivors-are-killed-and-the-moved-words-say-180--2026-12-04)
 - [D-2023 · The builder's script carries any pick's key for the server to judge, and `reset()` forgets every module's own state · 2026-12-04](#d-2023--the-builders-script-carries-any-picks-key-for-the-server-to-judge-and-reset-forgets-every-modules-own-state--2026-12-04)
 - [D-2040 · Imagick's samples of a photo are pinned by a test, and the grid's unreachable defaults go · 2026-12-04](#d-2040--imagicks-samples-of-a-photo-are-pinned-by-a-test-and-the-grids-unreachable-defaults-go--2026-12-04)
+- [D-2041 · Each photo reader's answer, once its grid is read or not, is held by a test of its own · 2026-12-04](#d-2041--each-photo-readers-answer-once-its-grid-is-read-or-not-is-held-by-a-test-of-its-own--2026-12-04)
 
 ### Releases and the repository
 
@@ -17759,5 +17760,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 - `composer check` met an order the shuffled suite had not given before (seed 1796437936): `WpWheelFacesTest` left the unit shim's list of files whose type was asked behind, and `PhotoGridTest::test_the_grid_is_the_first_librarys_to_read_the_file_and_no_later_one_is_asked`, run after it, found `/uploads/wheel.jpg` twice before its own file. `WpWheelFacesTest` clears the list after each test, and `PhotoGridTest` before each.
 
 **Red runs:** the cast taken out, `test_a_file_of_no_image_type_is_no_grid_by_imagick` failed with `TypeError: …WpLayerFile::imagick(): Argument #2 ($type) must be of type string, false given`. Deliberate breaks, in the container: `resizeImage()` taken out failed the samples test with "channel 0 at 0, 0 … 230 matches expected 191"; green read from blue's place failed it with "channel 1 at 0, 0 … 119 matches expected 60". The order: seed 1796437936 failed with "Imagick not asked once GD has read it", `/uploads/wheel.jpg` listed twice, and passes with the lists cleared.
+
+**Status:** Accepted.
+
+### D-2041 · Each photo reader's answer, once its grid is read or not, is held by a test of its own · 2026-12-04
+
+**Context.** Of the 50 mutants CI's run 47463734875 left alive (D-2040), 9 were in the readers PhotoReading runs for each adapter (COH-1, D-2012), and none needed Imagick to kill. `PhotoReadingTest` gives each reader a file no library reads, so PhotoReading answers for it: nothing held what `PhotoFaces::face()` says of a grid not read, what `WpWheelPacks::read()` asks the grid for and keeps, or what `WpPartColours::read()` keeps of a colour. And `PhotoReadingTest`'s one reader that gives its own answer gave one key, so an answer cut to its first key passed.
+
+**Decision.** `PhotoReadersTest` runs each reader on a grid made in the test: a wheel's face where the grid is not read is refused as unreadable; a pack photo in a row of four asks for 256 by 64 samples and keeps `GridSplit::faces()`' four faces, and none where the grid is not read; a part's colour is kept as its finish and its colour, `#285ac8` for a blue band on white, and nothing where the grid is not read. `PhotoReadingTest`'s reader answers with two keys, kept whole.
+
+**Red runs:** deliberate breaks, each failing its test: `PhotoFaces::face()` answering `array()` for a grid not read, "Failed asserting that two arrays are identical"; `WpWheelPacks::read()` asking for `$size[1]` by `$size[1]`, "a row of four: four cells across, one down"; its `?? array()` turned round; `WpPartColours::read()`'s `'color' =>` made `'color' >`; and PhotoReading's answer cut to its first key, "a reader that never samples the file is not refused, and its answer is kept whole".
 
 **Status:** Accepted.
