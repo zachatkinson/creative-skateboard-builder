@@ -28,7 +28,8 @@ final class WpWheelFacesTest extends TestCase {
 	private const FILE = '/uploads/wheel.jpg';
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_attachment_meta'], $GLOBALS['cbuild_test_image_sizes'] );
+		// The types asked of the photo too, or PhotoGridTest, run after it, finds them in its own list (D-2040).
+		unset( $GLOBALS['cbuild_test_attachment_meta'], $GLOBALS['cbuild_test_image_sizes'], $GLOBALS['cbuild_test_mimes_read'] );
 	}
 
 	public function test_it_reads_with_gd_then_imagick_and_caps_a_file_at_the_most_pixels(): void {

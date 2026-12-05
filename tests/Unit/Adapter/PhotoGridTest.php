@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\PhotoGrid;
+use CreativeBranding\SkateboardBuilder\Adapter\WpLayerFile;
 use ErrorException;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,8 @@ final class PhotoGridTest extends TestCase {
 		if ( ! function_exists( 'imagecreatefromjpeg' ) || ! function_exists( 'imagecreatefrompng' ) ) {
 			self::markTestSkipped( 'Needs GD with JPEG and PNG.' );
 		}
+		// Each test's list of the files whose type was asked starts empty, whatever ran before it (D-2040).
+		unset( $GLOBALS['cbuild_test_mimes_read'] );
 	}
 
 	protected function tearDown(): void {
@@ -116,6 +119,59 @@ final class PhotoGridTest extends TestCase {
 		$grid = PhotoGrid::grid( $this->jpeg(), array( 'imagick' ), 1, 1 );
 		self::assertIsArray( $grid );
 		self::assertGreaterThan( 240, $grid[0][0][0] ?? 0 );
+	}
+
+	// Imagick samples a PNG through the layer images' reader (WpLayerFile, S4-9): the file shrunk to the grid with its
+	// triangle filter, then each sample's red, green, blue and opacity in that order, row by row from the top left. The
+	// photo is four squares of four colours, and the filter takes about a fifth of each sample from its neighbours, so
+	// each sample is its own square's colour drawn toward theirs. Each channel of each colour is at least 50 from the
+	// others and from 255, so a channel read from the wrong place, a row cut at the wrong length, a grid read off its
+	// corner or a photo not shrunk at all is told apart (D-2040). Run where Imagick has its PNG coder, as in CI.
+	public function test_imagick_samples_each_square_of_the_photo_by_its_own_channels_row_by_row(): void {
+		if ( ! WpLayerFile::imagickReads( 'image/png' ) ) {
+			self::markTestSkipped( 'Imagick with its PNG coder is not loaded here.' );
+		}
+		$file    = $this->file();
+		$image   = imagecreatetruecolor( 4, 4 );
+		$squares = array( array( 230, 20, 120 ), array( 20, 120, 230 ), array( 120, 230, 20 ), array( 230, 120, 20 ) );
+		for ( $y = 0; $y < 4; $y++ ) {
+			for ( $x = 0; $x < 4; $x++ ) {
+				imagesetpixel( $image, $x, $y, (int) imagecolorallocate( $image, ...$squares[ 2 * intdiv( $y, 2 ) + intdiv( $x, 2 ) ] ) );
+			}
+		}
+		imagepng( $image, $file );
+		$GLOBALS['cbuild_test_image_sizes'][ $file ] = array( 4, 4 );
+
+		$grid = PhotoGrid::grid( $file, array( 'imagick' ), 2, 2 );
+		self::assertIsArray( $grid );
+		$seen = array( array( array( 191, 60, 119, 255 ), array( 73, 110, 187, 255 ) ), array( array( 145, 189, 37, 255 ), array( 191, 131, 48, 255 ) ) );
+		self::assertCount( 2, $grid, 'two rows' );
+		foreach ( $seen as $y => $row ) {
+			self::assertCount( 2, $grid[ $y ], "two samples in row {$y}" );
+			foreach ( $row as $x => $sample ) {
+				self::assertCount( 4, $grid[ $y ][ $x ], "four channels at {$x}, {$y}" );
+				foreach ( $sample as $channel => $value ) {
+					self::assertEqualsWithDelta( $value, $grid[ $y ][ $x ][ $channel ] ?? null, 8, "channel {$channel} at {$x}, {$y}" );
+				}
+			}
+		}
+	}
+
+	// A file of no image type has no coder: Imagick is not asked, and there is no grid. WordPress gives false for its
+	// type, which is read as no type (D-2040).
+	public function test_a_file_of_no_image_type_is_no_grid_by_imagick(): void {
+		$file = $this->file();
+		file_put_contents( $file, str_repeat( 'Not a photo. ', 100 ) );
+		self::assertFalse( wp_get_image_mime( $file ) );
+		self::assertNull( PhotoGrid::grid( $file, array( 'imagick' ), 1, 1 ) );
+	}
+
+	// With no Imagick loaded, its JPEG reader reads nothing and asks nothing of the missing class (D-2040).
+	public function test_imagick_reads_no_jpeg_where_it_is_not_loaded(): void {
+		if ( class_exists( \Imagick::class ) ) {
+			self::markTestSkipped( 'Imagick is loaded here.' );
+		}
+		self::assertNull( PhotoGrid::grid( $this->jpeg(), array( 'imagick' ), 1, 1 ) );
 	}
 
 	// GD's alpha runs from 0, opaque, to 127, clear; the grid's from 0, clear, to 255, opaque. Each sample keeps its own

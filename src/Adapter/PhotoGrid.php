@@ -160,8 +160,8 @@ final class PhotoGrid {
 			return null;
 		}
 		$grid = array();
-		foreach ( array_chunk( array_map( 'intval', $pixels ), 4 * $across ) as $row ) {
-			$grid[] = array_map( static fn( array $pixel ): array => array( $pixel[0] ?? 0, $pixel[1] ?? 0, $pixel[2] ?? 0, $pixel[3] ?? 0 ), array_chunk( $row, 4 ) );
+		foreach ( array_chunk( $pixels, 4 * $across ) as $row ) {
+			$grid[] = array_map( static fn( array $pixel ): array => array( $pixel[0], $pixel[1], $pixel[2], $pixel[3] ), array_chunk( $row, 4 ) );
 		}
 		return $grid;
 	}

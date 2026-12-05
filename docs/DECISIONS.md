@@ -838,6 +838,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2018 · Infection's 98 % outside the domain is of the lines a unit test runs; milestone 19 sorts every class and turns on --with-uncovered · 2026-12-04](#d-2018--infections-98--outside-the-domain-is-of-the-lines-a-unit-test-runs-milestone-19-sorts-every-class-and-turns-on---with-uncovered--2026-12-04)
 - [D-2022 · 1.8.0's untested classes get unit tests of their own, the five survivors are killed, and the moved words say 1.8.0 · 2026-12-04](#d-2022--180s-untested-classes-get-unit-tests-of-their-own-the-five-survivors-are-killed-and-the-moved-words-say-180--2026-12-04)
 - [D-2023 · The builder's script carries any pick's key for the server to judge, and `reset()` forgets every module's own state · 2026-12-04](#d-2023--the-builders-script-carries-any-picks-key-for-the-server-to-judge-and-reset-forgets-every-modules-own-state--2026-12-04)
+- [D-2040 · Imagick's samples of a photo are pinned by a test, and the grid's unreachable defaults go · 2026-12-04](#d-2040--imagicks-samples-of-a-photo-are-pinned-by-a-test-and-the-grids-unreachable-defaults-go--2026-12-04)
 
 ### Releases and the repository
 
@@ -17744,3 +17745,19 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Red runs:** `FrenchTypographyTest::test_a_word_the_glossary_refuses_is_refused` failed with each of the fixture's four entries unrefused, "says « magasin »" first. Deliberate break: the « magasin » rule taken out failed it on that entry alone.
 
 **Status:** Accepted. French is not read by a person (D-260), so these checks hold it.
+
+### D-2040 · Imagick's samples of a photo are pinned by a test, and the grid's unreachable defaults go · 2026-12-04
+
+**Context.** CI's mutation run on m18-3d at 2e002da6 (run 47463734875) scored 95 % on the changed lines outside the domain, against the 98 % floor (D-750): 50 mutants escaped. 30 were in `Adapter\PhotoGrid::imagick()`, which reads a photo where GD cannot, and two in its `jpeg()`. CI's mutation job has Imagick and this Mac's PHP has not, so its one test, `test_imagick_alone_reads_a_jpeg_where_it_is_loaded`, asked only that a red JPEG read as red: nothing held where each sample came from, which channel was which, how long a row was, or that the photo was shrunk at all. The run was reproduced in a throwaway container from the wp-env cli image (PHP 8.5.13, Imagick 3.8.1 on ImageMagick 7.1.2, with its JPEG, PNG and WebP coders added), with CI's command: 1132 killed, 50 escaped, the same 1182 mutants.
+
+**Decision.**
+
+- `PhotoGridTest::test_imagick_samples_each_square_of_the_photo_by_its_own_channels_row_by_row` reads a 4 by 4 PNG of four coloured squares into a 2 by 2 grid with Imagick alone, and holds every channel of every sample within 8 of what ImageMagick's triangle filter gives. Each channel of each colour is at least 50 from the others and from 255, so a channel read from the wrong index, a row cut at 3, 5 or 4 ÷ across samples, a grid read from (1, 0) or (0, 1), or the photo left unshrunk fails it. The 8 leaves room for another ImageMagick's rounding. The five left, the blur's two, the map that only names the four channels and `jpeg()`'s two, are D-2043's.
+- `test_a_file_of_no_image_type_is_no_grid_by_imagick`: WordPress gives `false` for a file of no image type, which is read as no type and asks no coder; without the cast, `false` reached `WpLayerFile::imagick()`'s string parameter and threw.
+- `test_imagick_reads_no_jpeg_where_it_is_not_loaded` holds, where Imagick is missing, that its JPEG reader asks nothing of the missing class.
+- `exportImagePixels()` with `PIXEL_CHAR` gives four whole numbers a pixel, as its stub says, so the `intval` over them and the `?? 0` after each channel never changed a sample. They go rather than being listed, as the clear fill did (D-2003).
+- `composer check` met an order the shuffled suite had not given before (seed 1796437936): `WpWheelFacesTest` left the unit shim's list of files whose type was asked behind, and `PhotoGridTest::test_the_grid_is_the_first_librarys_to_read_the_file_and_no_later_one_is_asked`, run after it, found `/uploads/wheel.jpg` twice before its own file. `WpWheelFacesTest` clears the list after each test, and `PhotoGridTest` before each.
+
+**Red runs:** the cast taken out, `test_a_file_of_no_image_type_is_no_grid_by_imagick` failed with `TypeError: …WpLayerFile::imagick(): Argument #2 ($type) must be of type string, false given`. Deliberate breaks, in the container: `resizeImage()` taken out failed the samples test with "channel 0 at 0, 0 … 230 matches expected 191"; green read from blue's place failed it with "channel 1 at 0, 0 … 119 matches expected 60". The order: seed 1796437936 failed with "Imagick not asked once GD has read it", `/uploads/wheel.jpg` listed twice, and passes with the lists cleared.
+
+**Status:** Accepted.
