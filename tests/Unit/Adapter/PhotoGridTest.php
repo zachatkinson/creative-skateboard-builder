@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 use CreativeBranding\SkateboardBuilder\Adapter\PhotoGrid;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerFile;
 use ErrorException;
+use Imagick;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -155,6 +156,32 @@ final class PhotoGridTest extends TestCase {
 				}
 			}
 		}
+	}
+
+	// The two blur mutants on PhotoGrid::imagick()'s resizeImage() are listed as equivalent because the Imagick it runs on
+	// ignores the blur for the triangle filter (D-2043). This holds that reason to the Imagick in hand: the same photo
+	// shrunk with a blur of 0, 1 and 2 gives the same pixels. If an Imagick ever honours the blur, this fails, and the
+	// listing goes, so the two mutants are made and killed again (D-2044).
+	public function test_the_imagick_in_hand_shrinks_alike_whatever_the_blur_so_the_blur_mutants_stay_equivalent(): void {
+		if ( ! WpLayerFile::imagickReads( 'image/png' ) ) {
+			self::markTestSkipped( 'Imagick with its PNG coder is not loaded here.' );
+		}
+		$file  = $this->file();
+		$image = imagecreatetruecolor( 9, 7 );
+		for ( $y = 0; $y < 7; $y++ ) {
+			for ( $x = 0; $x < 9; $x++ ) {
+				imagesetpixel( $image, $x, $y, (int) imagecolorallocate( $image, ( 37 * $x ) % 256, ( 53 * $y ) % 256, ( 29 * ( $x + $y ) ) % 256 ) );
+			}
+		}
+		imagepng( $image, $file );
+		$shrunk  = static function ( float $blur ) use ( $file ): string {
+			$picture = new Imagick( $file );
+			$picture->resizeImage( 3, 2, Imagick::FILTER_TRIANGLE, $blur );
+			return implode( ',', $picture->exportImagePixels( 0, 0, 3, 2, 'RGBA', Imagick::PIXEL_CHAR ) );
+		};
+		$version = Imagick::getVersion()['versionString'];
+		self::assertSame( $shrunk( 1 ), $shrunk( 0 ), "a blur of 0 shrinks as 1 does, on {$version}" );
+		self::assertSame( $shrunk( 1 ), $shrunk( 2 ), "a blur of 2 shrinks as 1 does, on {$version}" );
 	}
 
 	// A file of no image type has no coder: Imagick is not asked, and there is no grid. WordPress gives false for its

@@ -842,6 +842,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2041 · Each photo reader's answer, once its grid is read or not, is held by a test of its own · 2026-12-04](#d-2041--each-photo-readers-answer-once-its-grid-is-read-or-not-is-held-by-a-test-of-its-own--2026-12-04)
 - [D-2042 · The held refusals' look is kept by each line's key, and each slot is named by its kit's label · 2026-12-04](#d-2042--the-held-refusals-look-is-kept-by-each-lines-key-and-each-slot-is-named-by-its-kits-label--2026-12-04)
 - [D-2043 · Twelve of 1.8.0's escaped mutants are equivalent, for reasons of Imagick's and of the cart's · 2026-12-04](#d-2043--twelve-of-180s-escaped-mutants-are-equivalent-for-reasons-of-imagicks-and-of-the-carts--2026-12-04)
+- [D-2044 · A test holds the blur's equivalence to the Imagick it runs on · 2026-12-04](#d-2044--a-test-holds-the-blurs-equivalence-to-the-imagick-it-runs-on--2026-12-04)
 
 ### Releases and the repository
 
@@ -17800,5 +17801,17 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Why.** An equivalent is listed with its reason rather than met by code bent around it (D-2003). `held()`'s method holds no other whole number or null-safe call, so listing the method lists these alone.
 
 **Red runs:** none: each is a mutant no test can fail. CI's command rerun in the container after D-2040 to D-2043: 1157 of 1159 mutants killed outside the domain, the blur's two ignored and the method-listed ten not made, Covered Code MSI 100 % (95 % before); the domain's 237 of 237.
+
+**Status:** Accepted.
+
+### D-2044 · A test holds the blur's equivalence to the Imagick it runs on · 2026-12-04
+
+**Context.** D-2043 lists `resizeImage()`'s blur mutants as equivalent because ImageMagick 7 ignores the blur for the triangle filter. CI's log never prints its ImageMagick version: the reason was measured in a wp-env image (ImageMagick 7.1.2-35) and inferred for CI from Ubuntu 26.04's package. If CI's Imagick ever honoured the blur, the listing would hide two mutants a test could kill.
+
+**Decision.** `PhotoGridTest::test_the_imagick_in_hand_shrinks_alike_whatever_the_blur_so_the_blur_mutants_stay_equivalent` shrinks one 9 by 7 photo with blurs of 0, 1 and 2 and holds the pixels the same, naming the ImageMagick version in its message. It runs wherever Imagick has its PNG coder, as in CI's static and mutation jobs, and skips with that reason elsewhere. If it fails, D-2043's two blur entries come off the list.
+
+**Why.** An equivalent mutant's reason is a claim about the code it runs on; a test keeps the claim true where it matters rather than on one machine once.
+
+**Red run:** deliberate break, the blur of 0 shrunk by the point filter instead: `a blur of 0 shrinks as 1 does, on ImageMagick 7.1.2-35 Q16-HDRI aarch64` / `Failed asserting that two strings are identical.` at PhotoGridTest.php:183. Restored: OK (2 tests, 26 assertions) with the sampling test, in the wp-env image with ImageMagick's coders.
 
 **Status:** Accepted.
