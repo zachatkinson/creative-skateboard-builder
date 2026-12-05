@@ -136,13 +136,14 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 = 1.8.0 =
 * A wheel product sold as a mixed pack can list the wheels in it, up to four in order, or read them from its gallery, on its Part specs tab and in the specs sheet. The Catalogue check lists a pack whose wheels would be drawn with plain faces.
 * In the 3D view each wheel of a pack of four shows its own face.
-* The 3D view draws the trucks in detail, and the hanger, the bolts and the bearings in the colours their photos show.
+* The 3D view draws the trucks in detail, the hanger, the bolts and the bearings in the colours their photos show, and the bushings in the colour of a truck's new Bushing colour spec.
 * A kit's Build tab has a 3D view card that turns each trick, zoom, pan and each view button on or off. The view shows only the controls left on.
-* The 3D view can move the board: drag with Shift or two fingers, or press Shift and an arrow key. Reset view brings it back.
+* The 3D view can move the board: drag with Shift or two fingers, press Shift and an arrow key, or use its Move buttons. Reset view brings it back.
 * A grip sheet sized in one attribute, such as 9 x 33 in, gives both its width and its length.
 * See it at real size opens the build at the step the shopper is on, never shows the board from before a pick, and sits just under the 3D view.
 * The Cart block says a build the shop changed after it was carted in one notice, as the classic cart does.
 * A part that no longer fits the rest of the build is named in the builder and in both carts, as a sold-out part is.
+* Site Health says when an update of the builder's data has failed twice.
 * Fixes from the 1.7.0 review and the 1.8.0 release audit, listed in CHANGELOG.md.
 
 = 1.7.0 =
