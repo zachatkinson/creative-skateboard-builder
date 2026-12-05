@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
 
 use CreativeBranding\SkateboardBuilder\Words\LineWords;
+use CreativeBranding\SkateboardBuilder\Words\NameWords;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,5 +42,34 @@ final class LineWordsTest extends TestCase {
 			array_map( static fn( string $said ): string => LineWords::assemblyText( $said, $fee ), array( 'unsaid', 'none', 'free', 'fee' ) ),
 			'C-90: the builder\'s summary says it as text, not HTML, so the fee is left as written'
 		);
+	}
+
+	public function test_a_builds_parts_are_joined_by_their_slots_once_for_every_sentence_that_says_them(): void {
+		self::assertSame( '', NameWords::parts( array() ) );
+		self::assertSame(
+			'Deck: Philly\'s, Rascals; Trucks: Stage 11, raw',
+			NameWords::parts( array( array( 'Deck', 'Philly\'s, Rascals' ), array( 'Trucks', 'Stage 11, raw' ) ) ),
+			'COH-3: the builder\'s description and the workshop\'s join the parts in one place'
+		);
+	}
+
+	public function test_a_part_and_its_slot_are_worded_in_one_place(): void {
+		$root  = dirname( __DIR__, 3 ) . '/';
+		$files = array_merge(
+			glob( $root . 'src/{,*/,*/*/,*/*/*/}*.php', GLOB_BRACE ) ?: array(),
+			glob( $root . 'templates/{,*/,*/*/}*.php', GLOB_BRACE ) ?: array()
+		);
+		$found = array();
+		foreach ( $files as $file ) {
+			// The 1.7.0 names kept until 1.9.0 ask the moved classes; they word nothing of their own.
+			if ( str_contains( $file, '/src/Front/Words/' ) ) {
+				continue;
+			}
+			$count = substr_count( (string) file_get_contents( $file ), "__( '%1\$s: %2\$s'" );
+			if ( $count > 0 ) {
+				$found[ substr( $file, strlen( $root ) ) ] = $count;
+			}
+		}
+		self::assertSame( array( 'src/Words/LineWords.php' => 1 ), $found, 'COH-3: a slot and its part are said by LineWords::named() alone' );
 	}
 }

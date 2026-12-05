@@ -38,8 +38,7 @@ final class NameWords {
 		if ( '' === $brand && '' === $size ) {
 			return $label;
 		}
-		/* translators: 1: a slot's label, such as Deck. 2: the part's name. */
-		return sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, '' === $brand ? $size : $brand );
+		return LineWords::named( $label, '' === $brand ? $size : $brand );
 	}
 
 	/**
@@ -96,15 +95,26 @@ final class NameWords {
 		if ( array() === $parts ) {
 			return __( 'Nothing is chosen yet.', 'creative-skateboard-builder' );
 		}
+		/* translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …". */
+		return sprintf( __( 'The build so far: %s.', 'creative-skateboard-builder' ), self::parts( $parts ) );
+	}
+
+	/**
+	 * A build's parts, each said by its slot as `LineWords::named()` says it, joined as "Deck: …; Trucks: …": the one
+	 * list the builder's description and the workshop's both say (the 1.8.0 release audit's COH-3, D-2050). Empty for
+	 * no part.
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param list<array{0: string, 1: string}> $parts Each part's slot label and name, in step order.
+	 */
+	public static function parts( array $parts ): string {
 		$said = array();
 		foreach ( $parts as [ $label, $name ] ) {
-			/* translators: 1: a slot's label, such as Deck. 2: the part's name. */
-			$said[] = sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, $name );
+			$said[] = LineWords::named( $label, $name );
 		}
 		/* translators: Between two parts of the build, as in "Deck: …; Trucks: …". */
-		$between = _x( '; ', 'between the parts of a build', 'creative-skateboard-builder' );
-		/* translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …". */
-		return sprintf( __( 'The build so far: %s.', 'creative-skateboard-builder' ), implode( $between, $said ) );
+		return implode( _x( '; ', 'between the parts of a build', 'creative-skateboard-builder' ), $said );
 	}
 
 	/**

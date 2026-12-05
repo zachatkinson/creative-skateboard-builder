@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
+use CreativeBranding\SkateboardBuilder\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -213,15 +214,8 @@ final class WorkshopWords {
 		if ( array() === $parts ) {
 			return '';
 		}
-		$said = array();
-		foreach ( $parts as [ $label, $name ] ) {
-			/* translators: 1: a slot's label, such as Deck. 2: the part's name. */
-			$said[] = sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, $name );
-		}
-		/* translators: Between two parts of the build, as in "Deck: …; Trucks: …". */
-		$between = _x( '; ', 'between the parts of a build', 'creative-skateboard-builder' );
 		/* translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …". */
-		return sprintf( __( 'The build: %s.', 'creative-skateboard-builder' ), implode( $between, $said ) );
+		return sprintf( __( 'The build: %s.', 'creative-skateboard-builder' ), NameWords::parts( $parts ) );
 	}
 
 	/**

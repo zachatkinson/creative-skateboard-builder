@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\LineWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -41,8 +42,7 @@ final class ChangesView {
 	public static function changes( State $state, array $changes, BuildLink $link, array $lines, callable $label ): array {
 		$kept = array();
 		foreach ( Cast::strings( $changes['kept'] ?? null ) as $slot ) {
-			/* translators: 1: a slot's label, such as Deck. 2: the part's name. */
-			$kept[] = array( 'text' => sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label( $slot ), Cast::str( $lines[ $slot ]['name'] ?? null ) ) );
+			$kept[] = array( 'text' => LineWords::named( $label( $slot ), Cast::str( $lines[ $slot ]['name'] ?? null ) ) );
 		}
 		$items = array();
 		foreach ( Cast::items( $changes['changes'] ?? null ) as $change ) {

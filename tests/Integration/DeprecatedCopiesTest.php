@@ -112,7 +112,14 @@ final class DeprecatedCopiesTest extends IntegrationTestCase {
 		$old = '' === $old ? 'CreativeBranding\\SkateboardBuilder\\Front\\Words\\' . $name : $old;
 		$new = 'CreativeBranding\\SkateboardBuilder\\Words\\' . $name;
 		self::assertTrue( class_exists( $old ), $old . ' is kept for 1.7.0' );
-		$methods = array_map( static fn( \ReflectionMethod $method ): string => $method->name, ( new \ReflectionClass( $new ) )->getMethods( \ReflectionMethod::IS_PUBLIC ) );
+		$methods = array();
+		foreach ( ( new \ReflectionClass( $new ) )->getMethods( \ReflectionMethod::IS_PUBLIC ) as $method ) {
+			// A method the moved class gained in 1.8.0 has no 1.7.0 name to keep: no 1.7.0 code reaches it (COH-3, D-2050).
+			if ( ! method_exists( $old, $method->name ) && 1 === preg_match( '/@since 1\.8\.0\n/', (string) $method->getDocComment() ) ) {
+				continue;
+			}
+			$methods[] = $method->name;
+		}
 		sort( $methods );
 		$called = array_keys( $calls );
 		sort( $called );

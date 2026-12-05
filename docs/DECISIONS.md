@@ -84,6 +84,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1824 · D-208's with-ers stay written out, one in each class](#d-1824--d-208s-with-ers-stay-written-out-one-in-each-class--2026-12-03)
 - [D-2001 · The words move from Front\Words to a namespace and deptrac layer of their own, Words, with 1.7.0's names kept until 1.9.0](#d-2001--the-words-move-from-frontwords-to-a-namespace-and-deptrac-layer-of-their-own-words-with-170s-names-kept-until-190--2026-12-04)
 - [D-2020 · Every sent ID is read by PostId, and PackMeta keeps a copy held equal to it · 2026-12-04](#d-2020--every-sent-id-is-read-by-postid-and-packmeta-keeps-a-copy-held-equal-to-it--2026-12-04)
+- [D-2050 · A part is said with its slot by LineWords alone, and a build's parts are joined by NameWords::parts() · 2026-12-04](#d-2050--a-part-is-said-with-its-slot-by-linewords-alone-and-a-builds-parts-are-joined-by-namewordsparts--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -17863,16 +17864,6 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 
 **Status:** Accepted.
 
-### D-2047 · The project holds the OpenSSF Best Practices passing badge, and SECURITY.md promises a fix within 60 days · 2026-12-05
-
-**Context.** Scorecard's CII-Best-Practices check was open: the project had no OpenSSF Best Practices badge (bestpractices.dev, formerly the CII badge). Zach asked for it on 5 Dec 2026, with the Fuzzing check (fast-check, milestone 19).
-
-**Decision.** The badge entry is project 17522, at the passing level: all 67 criteria answered, 61 Met and 6 N/A, each with its evidence in this repository (<https://www.bestpractices.dev/projects/17522>). The README shows its badge beside Scorecard's. SECURITY.md adds the fix-time promise the criterion `vulnerabilities_fixed_60_days` measures: medium severity or higher fixed and released within 60 days of the report, a critical one as fast as we can, named under Security in the release notes with its advisory or CVE.
-
-**Why.** The badge's criteria are the OpenSSF's published baseline for an open-source project's practices, and Scorecard reads the badge. A written fix time turns the badge's "none outstanding" answer into a promise a reporter can hold the project to.
-
-**Status:** Accepted.
-
 ### D-2030 · A failure on a shopper's request is logged by its class and code, never its message · 2026-12-04
 
 **Context.** The 1.8.0 release audit's SEC-4. `Rest\StateRoute::unavailable()` and `Front\BuilderPage::render()` wrote the failure's message to the log on a shopper's request. The message is whatever the code that failed wrote, often another plugin's filter, and may quote an address, against D-1111's rule for the migrations' log and `docs/PRIVACY.md`.
@@ -18011,5 +18002,32 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 - D-1352 is narrowed and D-216 is narrowed by this decision. Not done, for Zach: CLAUDE.md's `npm run upgrade` / `upgrade:all` line still describes `--every`. An agent's message is not leave to change CLAUDE.md, so the wording is left to the owner.
 
 **Tests, the deactivated path.** Six cases join the self-test, 51 in all: four for `--live`, one that the routine run is still the previous release, and the readme's notice. Red: "upgrade-releases --live, the newest release below this build: got '', want '1.6.0'", and "readme.txt's 1.8.0 upgrade notice does not say: From a release before 1.7.0, ...". Deliberate break: `--live` taking the release above gives '2.0.0', '1.10.0' and '0.1.0'.
+
+**Status:** Accepted.
+
+### D-2047 · The project holds the OpenSSF Best Practices passing badge, and SECURITY.md promises a fix within 60 days · 2026-12-05
+
+**Context.** Scorecard's CII-Best-Practices check was open: the project had no OpenSSF Best Practices badge (bestpractices.dev, formerly the CII badge). Zach asked for it on 5 Dec 2026, with the Fuzzing check (fast-check, milestone 19).
+
+**Decision.** The badge entry is project 17522, at the passing level: all 67 criteria answered, 61 Met and 6 N/A, each with its evidence in this repository (<https://www.bestpractices.dev/projects/17522>). The README shows its badge beside Scorecard's. SECURITY.md adds the fix-time promise the criterion `vulnerabilities_fixed_60_days` measures: medium severity or higher fixed and released within 60 days of the report, a critical one as fast as we can, named under Security in the release notes with its advisory or CVE.
+
+**Why.** The badge's criteria are the OpenSSF's published baseline for an open-source project's practices, and Scorecard reads the badge. A written fix time turns the badge's "none outstanding" answer into a promise a reporter can hold the project to.
+
+**Status:** Accepted.
+
+### D-2050 · A part is said with its slot by LineWords alone, and a build's parts are joined by NameWords::parts() · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-3: `Order\WorkshopWords::described()` copied `Words\NameWords::built()` line for line, and the slot-and-part pattern "%1$s: %2$s" was written out again in `NameWords::boxed()` and `built()`, `WorkshopWords::described()` and `Front\BuilderView\ChangesView::changes()`, beside `Words\LineWords::named()`, which the carts and the order already used.
+
+**Decision.**
+
+- `NameWords::parts()` joins a build's parts, each said by `LineWords::named()`, with the language's "; ". `built()` ("The build so far: …") and `WorkshopWords::described()` ("The build: …") each wrap it in their own sentence, so the two still read as they did.
+- `NameWords::boxed()` and the change panel's kept parts ask `LineWords::named()`.
+- `LineWordsTest::test_a_part_and_its_slot_are_worded_in_one_place` counts `__( '%1$s: %2$s'` in `src/` and `templates/`, the 1.7.0 names in `Front\Words\` left out, and holds it to `LineWords.php` once. The pattern's `_x()` forms, with their own context (a spec and its value, a label and why it was refused, a part and what it cost), are other sentences and are not counted.
+- `parts()` is new in 1.8.0, so `Front\Words\NameWords`, kept for 1.7.0's callers (D-2001), does not gain it: no 1.7.0 code reaches it. `DeprecatedCopiesTest::saidAlike()` passes over a method the copy lacks only where its docblock says `@since 1.8.0`, and still asks every other method of the moved class of the copy.
+
+**Why.** One way to say a part with its slot, so a translation or a change to it reaches the builder, the cart, the order and the workshop alike.
+
+**Red run:** `LineWordsTest::test_a_builds_parts_are_joined_by_their_slots_once_for_every_sentence_that_says_them`: `Error: Call to undefined method …\Words\NameWords::parts()` at LineWordsTest.php:48; `test_a_part_and_its_slot_are_worded_in_one_place`: `Failed asserting that two arrays are identical.` at LineWordsTest.php:73, with WorkshopWords.php once, NameWords.php twice and ChangesView.php once beside LineWords.php. Deliberate break, `parts()` saying each name without its slot: `'Philly's, Rascals; Stage 11, raw'` for `'Deck: Philly's, Rascals; Trucks: Stage 11, raw'` at LineWordsTest.php:49.
 
 **Status:** Accepted.
