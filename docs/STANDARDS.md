@@ -132,7 +132,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   - An entry goes out of date by its key changing (a part's last change, the index's generation), never by a flush. `wp_cache_flush()` and `wp_cache_flush_runtime()` are banned (gate 2): they empty every other plugin's entries too.
   - `wp_cache_flush_group()` and the `*_multiple` functions only behind `wp_cache_supports()`, with a path that works where the cache has neither.
   - No global group: on a network, each site's entries are its own.
-- **Background work:** Action Scheduler, in the `creative-skateboard-builder` group. Actions are unique where duplicates would waste work, and idempotent always. No WP-Cron for anything that must run.
+- **Background work:** Action Scheduler, in the `creative-skateboard-builder` group; from 1.7.0 the upkeep jobs that a rollback's Site Health must not count as failed (the import's expiry and the parts table's refill and purge, `Port\Upkeep::jobs()`) in `creative-skateboard-builder-upkeep` (D-1767, D-1773). Actions are unique where duplicates would waste work, and idempotent always. No WP-Cron for anything that must run.
 - **Settings:** through WooCommerce's settings API (WooCommerce > Settings > Builder), with every option described in `docs/SETTINGS.md`.
 - **Internationalisation:** the spec's French section. The text domain loads on `init`. Translations ship as `.po`, `.mo` and `.l10n.php`.
 - **Privacy:** an exporter, an eraser and policy text through the core privacy API.

@@ -14,7 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 /**
  * Every part's size and place in the board's three dimensions, as `Scene` measures them (S1-8, D-1123): whole
  * micrometres and tenths of a degree, from the trucks' midpoint on the deck's top face. It says nothing of how the
- * route writes it: `Front\SceneContract` maps it to `view.scene`, textures and colours included.
+ * route writes it: `Front\SceneView\SceneContract` maps it to `view.scene`, textures and colours included.
  *
  * @phpstan-type Point array{int, int}
  * @phpstan-type Deck array{part: int, width: int, length: int, wheelbase: int, nose: int, tail: int, concave: int, kick: int, thickness: int, plies: int, holes: array{pattern: string, spacing: int, columns: int, points: list<Point>}}

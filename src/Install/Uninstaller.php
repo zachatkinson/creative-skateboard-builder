@@ -84,9 +84,9 @@ final class Uninstaller {
 		foreach ( Options::names() as $option ) {
 			delete_option( $option );
 		}
-		// Every transient the options table holds, by prefix, each through delete_transient() so the cached copy of
-		// its option goes with the row. With a persistent object cache transients are not rows at all, and the cache
-		// group's flush below is what clears the plugin's own entries.
+		// Every transient the options table holds, by prefix, through delete_transient(). A persistent object cache
+		// keeps them in its own transient group instead, which the flush below does not reach: each stays until its own
+		// expiry, an hour to 30 days, and holds nothing about a person (D-2019).
 		$prefix = '_transient_' . Options::TRANSIENT_PREFIX;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( $prefix ) . '%' ) );

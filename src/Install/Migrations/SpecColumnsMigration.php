@@ -56,7 +56,8 @@ final class SpecColumnsMigration implements Migration {
 		unset( $cursor );
 		$left = RetiredColumns::drop( Tables::specs(), ...self::COLUMNS );
 		if ( array() !== $left ) {
-			// The message goes to the log and the migration's state, never to a page.
+			// The message goes to the migration's state in `cbuild_migrations`, never to a page; the log has the
+			// exception's class and code alone (`MigrationRunner::failed()`, D-1111).
 			throw new PluginException( esc_html( sprintf( 'The specs index still has %s.', implode( ', ', $left ) ) ) );
 		}
 		return Cursor::done();

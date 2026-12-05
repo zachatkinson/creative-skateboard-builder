@@ -344,7 +344,8 @@ final class Options {
 	}
 
 	/**
-	 * Every Action Scheduler action the plugin schedules.
+	 * Every Action Scheduler action the plugin schedules in its own group. The upkeep group's three, the import's
+	 * expiry and the parts table's refill and purge, are `Port\Upkeep::jobs()` (D-1767, D-1773).
 	 *
 	 * @since 0.1.0
 	 *

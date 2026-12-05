@@ -660,6 +660,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1955 · 1.8.0 drops the specs index's source columns with schema_5, the contract half of D-1344 · 2026-12-04](#d-1955--180-drops-the-specs-indexs-source-columns-with-schema_5-the-contract-half-of-d-1344--2026-12-04)
 - [D-1956 · 1.8.0 removes what 1.7.0 kept only for 1.6.0's code, one commit a decision · 2026-12-04](#d-1956--180-removes-what-170-kept-only-for-160s-code-one-commit-a-decision--2026-12-04)
 - [D-1958 · The zip lifecycle counts every queue group the uninstaller clears · 2026-12-04](#d-1958--the-zip-lifecycle-counts-every-queue-group-the-uninstaller-clears--2026-12-04)
+- [D-2019 · Under a persistent object cache, the plugin's transients outlive uninstall until they expire, and the documents say so · 2026-12-04](#d-2019--under-a-persistent-object-cache-the-plugins-transients-outlive-uninstall-until-they-expire-and-the-documents-say-so--2026-12-04)
+- [D-2016 · schema_5's drop is the recorded exception to "within a major release, migrations only add", and a rollback to 1.7.0 keeps the table without the two columns · 2026-12-04](#d-2016--schema_5s-drop-is-the-recorded-exception-to-within-a-major-release-migrations-only-add-and-a-rollback-to-170-keeps-the-table-without-the-two-columns--2026-12-04)
 
 ### Tooling, CI and tests
 
@@ -17122,7 +17124,7 @@ The handback's i18n step now runs `composer i18n:pot`, `i18n:po` and `i18n:compi
 - **`schema_5`, `Install\Migrations\SpecColumnsMigration`,** appended to the registry, `MigrationRegistry::VERSION` 10 to 11. It drops whichever of the two columns the table still has, in one `ALTER TABLE` through `Install\RetiredColumns::drop()` (each name a `%i` placeholder; a class of its own, as `Schema` is 1.7.0's, D-1351), and throws where one is left, so the runner logs it and tries again. A second run, or a site installed on 1.8.0, finds nothing to drop. The drop and its test come back from 354fda92, which M17 reverted for the expand half.
 - **`Schema`'s CREATE TABLE** has neither column, so a new site never has them.
 - **The update's window.** A 1.7.0 queue runner still at work after the files are replaced writes rows that name neither column, as 1.7.0 always did, so its writes land before the drop and after it. 1.6.0's runner, which named them, is no longer updated from (the support floor is the previous release, D-1950).
-- **A rollback** to 1.7.0 re-adds both columns with their empty defaults when its schema runs, and 1.7.0 neither reads nor writes them, so nothing breaks; the values the columns held are gone, and nothing read them.
+- **A rollback** to 1.7.0 keeps the table without the two columns: 1.7.0's runner finds the stored schema, 11, ahead of its own, 10, and runs no step, so its schema never re-adds them (corrected by D-2016; this bullet first said it did). 1.7.0 neither reads nor writes them, so nothing breaks; the values the columns held are gone, and nothing read them.
 - **`npm run upgrade`** from the published 1.7.0 now holds the table to `part_id,spec,number,text,indexed_at` after the update, with its rows.
 **Tests.** Red: `MigrationTest::test_a_site_on_1_7_0_loses_the_spec_index_source_columns_and_keeps_its_rows`, "a new site never has them", the columns still there. Green: 1.7.0's table with rows 1.6.0 and 1.7.0 wrote, a write while the migration waits, the drop with no database error, a 1.7.0 runner's write after, every row read back, and a second run. It replaces 1.7.0's case for the expand half. `SpecIndexRepositoryTest` holds the table to no source column. `MigrationRegistryTest`, `ContainerTest` and `ActivationTest` list `schema_5`.
 
@@ -17526,3 +17528,22 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Not done.** The gate counts lines; it does not judge them. That stays the reviewer's walk.
 
 **Status:** Accepted.
+
+### D-2019 · Under a persistent object cache, the plugin's transients outlive uninstall until they expire, and the documents say so · 2026-12-04
+
+**Context.** The 1.8.0 release audit's UPD-6. `Uninstaller` deletes each transient it finds in the options table by its prefix, and flushes the `cbuild` cache group where the cache can. Under a persistent object cache WordPress keeps transients in the cache's own `transient` group (`wp-includes/option.php`, `set_transient()`), not in the options table, so uninstall finds none of them, and the flush of `cbuild` doesn't reach them. Its comment said the flush clears them, and `docs/PRIVACY.md` said uninstall deletes every transient of the plugin's.
+
+**Decision.** The comment and the documents are corrected; the code is not changed. Each transient has an end of its own, from an hour to 30 days (`docs/PRIVACY.md`'s table), holds nothing about a person, and is read by no code once the plugin is gone. Keeping them in the `cbuild` group under a persistent cache would change where 1.7.0's code, still running during an update, finds them, for no gain to a shop that has uninstalled. A shop that wants them gone at once clears its object cache.
+
+**Status:** Accepted.
+
+### D-2016 · schema_5's drop is the recorded exception to "within a major release, migrations only add", and a rollback to 1.7.0 keeps the table without the two columns · 2026-12-04
+
+**Context.** The 1.8.0 release audit's UPD-3 and DOCS-14. `docs/AUDIT.md` (Upgrades) says that within a major release migrations only add, and nothing is dropped or renamed until the next major. 1.8.0's `schema_5` drops the specs index's `source` and `source_ref` (D-1344, D-1955), with no exception recorded. And D-1955's rollback bullet said 1.7.0 re-adds both columns when its schema runs. It doesn't: 1.7.0's runner asks `version_compare( '11', '10', '<' )`, finds nothing behind, and runs no step, on a request or on activation, so its `dbDelta()` never sees the table.
+
+**Decision.**
+
+- `docs/AUDIT.md` lists the exception under the rule: `schema_5` drops two columns 1.7.0 neither read nor wrote, the contract half of an expand and contract Zach chose on 3 December (D-1344). Rolling back one minor release still leaves a working shop, which is what the rule protects. Any other drop within 1.x needs its own entry there and Zach's word.
+- D-1955's rollback bullet is corrected: a rollback to 1.7.0 keeps the table as 1.8.0 left it, without the two columns, since 1.7.0's runner finds the schema ahead of its own and runs nothing. 1.7.0 neither reads nor writes them, so nothing breaks; their values are gone, and nothing read them.
+
+**Status:** Accepted. Amends D-1955.

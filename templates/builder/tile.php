@@ -2,7 +2,8 @@
 /**
  * A ready build's tile, in a list of them (spec: Presets; #134): one GET form whose button starts the build at the
  * review. Each shows its picture, its name, a line on what it is, its total and anything to note. The shop's presets
- * and the guided start's builds are both these tiles, from one view (`BuilderView::tile()`), bound to `context.tile`.
+ * and the guided start's builds are both these tiles, from one view (`BuilderView\PresetsView::tile()`), bound to
+ * `context.tile`.
  *
  * @package CreativeBranding\SkateboardBuilder
  */

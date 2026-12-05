@@ -269,7 +269,7 @@ The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 - Long migrations run in Action Scheduler batches with a saved cursor.
 - The shop keeps working while a migration runs.
 - A half-finished migration or reindex recovers cleanly. A test stops one after batch N, runs it again, and gets the same result as an uninterrupted run, with no duplicate rows.
-- Within a major release, migrations only add. Nothing is dropped or renamed until the next major, so rolling back one minor release leaves a working shop.
+- Within a major release, migrations only add. Nothing is dropped or renamed until the next major, so rolling back one minor release leaves a working shop. The one exception in 1.x: 1.8.0's `schema_5` drops the specs index's `source` and `source_ref`, which 1.7.0 neither reads nor writes, the contract half of an expand and contract Zach chose (D-1344, D-1955); a rollback to 1.7.0 still works, as its runner finds the schema ahead and changes nothing (D-2016). Any other drop needs its own entry here and Zach's word.
 - Uninstalling, then installing again, works.
 
 **The platform.**

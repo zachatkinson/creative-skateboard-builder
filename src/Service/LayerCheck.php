@@ -55,7 +55,7 @@ final class LayerCheck {
 	 * @param string         $cell   What the cell holds, trimmed.
 	 * @param PartLayers     $layers The Media Library's images by name.
 	 * @param list<int>|null $found  The images with that name, when a sheet's names were looked up together
-	 *                               (`PartLayers::allNamed()`, the 1.6.0 audit's S2-4); null to look it up here.
+	 *                               (`Port\NamedLayers::allNamed()`, the 1.6.0 audit's S2-4); null to look it up here.
 	 * @return array{0: int, 1: list<array{code: string, text: string}>} The attachment's ID, 0 when it names none, and why.
 	 */
 	public static function named( string $cell, PartLayers $layers, ?array $found = null ): array {

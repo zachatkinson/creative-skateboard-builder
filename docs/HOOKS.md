@@ -463,7 +463,7 @@ It is annotated read-only and idempotent and shown in REST, so WordPress serves 
 
 ### Site Health
 
-Two direct tests and two asynchronous tests on Tools > Site Health, and a section on its Info tab. Until 1.7.0 `cbuild_pictures` was direct; it reads every drawn part, so from 1.7.0 the page asks for it over REST once it has drawn, under the same ID, and WordPress's weekly check calls it (D-1775).
+Two direct tests, three on a network, and two asynchronous tests on Tools > Site Health, and a section on its Info tab. Until 1.7.0 `cbuild_pictures` was direct; it reads every drawn part, so from 1.7.0 the page asks for it over REST once it has drawn, under the same ID, and WordPress's weekly check calls it (D-1775).
 
 | Test | Since | Good | Recommended | Critical |
 | --- | --- | --- | --- | --- |
@@ -1071,8 +1071,8 @@ From 1.4.0, where a kit's View in 3D is on, the picture holds the 3D view (#139,
 | `cbuild-3d__stage` | 1.4.0 | The open view: the canvas, its notes and the camera's buttons |
 | `cbuild-3d__frame` | 1.4.0 | The canvas's box, `position: relative`, painted `--cbuild-3d-ground`, and a plugin's place for a veil over the view, as `.cbuild__stage` is over the board. Once the view opens it is never replaced: an element a plugin puts in it stays through a part's change, a step's and the view closed and opened again, and it covers the canvas alone, never the camera's buttons. On a tablet and a phone it is 4 by 3; a theme may set its `aspect-ratio` or height |
 | `cbuild-3d__canvas` | 1.4.0 | The canvas, with the classes `cbuild_part_classes` gives the deck picked after its own, as the board's layers have them. **@since 1.5.0** also the grip's and the wheels', since the view draws their images too, each class once (F45, D-584). They stay through every redraw and part change |
-| `cbuild-3d__places` | 1.4.0 | The camera's buttons: Reset view, Top, Underside, Side (#171) and Graphic close-up |
-| `cbuild-3d__tricks` | 1.4.0 | The trick buttons, where `view.three.tricks` is true: Ollie, Kickflip, Heelflip, Pop shove-it and 360 flip, each with `aria-disabled` true while a trick plays. Hidden with reduced motion and where the root has `cbuild--subtle` (D-502, D-503) |
+| `cbuild-3d__places` | 1.4.0 | The camera's buttons: Reset view, Top, Underside, Side (#171) and Graphic close-up. **@since 1.8.0** only the view buttons the kit leaves on, Reset view always first (D-1859, D-1951) |
+| `cbuild-3d__tricks` | 1.4.0 | The trick buttons, where `view.three.tricks` is true: Ollie, Kickflip, Heelflip, Pop shove-it and 360 flip, each with `aria-disabled` true while a trick plays. Hidden with reduced motion and where the root has `cbuild--subtle` (D-502, D-503). **@since 1.8.0** only the tricks the kit leaves on, in the same order (D-1859, D-1951) |
 | `cbuild-3d__failed` | 1.4.0 | The message shown where the view can't be drawn, with the board back |
 | `cbuild-3d__ar` | 1.6.0 | See it at real size, in the open view where `view.three.ar` is true: its button, its note and, unseen, WebXR's overlay and the QR dialog. It keeps its place, unseen, until the device has said yes and the first model is ready, so nothing moves when the button shows (D-1043) |
 | `cbuild-3d__ar-button` | 1.6.0 | See it at real size's button: Quick Look, WebXR's session or, on a desktop with no AR, the QR dialog (D-1046) |
