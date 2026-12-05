@@ -10,17 +10,42 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelPacks;
+use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
-use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
+use CreativeBranding\SkateboardBuilder\Adapter\PhotoFaces;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PackMeta;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WC_Product_Simple;
 
 /**
  * L3-5 (m18-notes, 3D realism 4; D-1954): a pack of four wheels, one product, gives each wheel its face from the
  * wheels listed in its `_cbuild_pack`, its gallery where it is ticked as mixed, or its featured photo split two by two
- * or in a row; a wheel with no pack meta gives none. The photos are drawn here, each wheel face-on on white.
+ * or in a row; a wheel with no pack meta gives none. The photos are drawn here, each wheel face-on on white. Each
+ * wheel made here is in the category a kit's wheels slot takes, so a listed one is a published wheel part (D-2010).
  */
 final class WheelPacksTest extends IntegrationTestCase {
+
+	/**
+	 * The category the kit's wheels slot takes.
+	 */
+	private static int $category = 0;
+
+	public function set_up(): void {
+		parent::set_up();
+		self::$category = self::factory()->term->create( array( 'taxonomy' => 'product_cat' ) );
+		$slots          = KitDocuments::slots();
+		foreach ( $slots['slots'] as $at => $slot ) {
+			if ( 'wheels' === $slot['key'] ) {
+				$slots['slots'][ $at ]['sources'] = array( 'categories' => array( self::$category ) );
+			}
+		}
+		KitFactory::kit( 'Wheels', array( Options::META_KIT_SLOTS => $slots ) );
+	}
 
 	private const RED = array( 200, 30, 40 );
 
@@ -56,9 +81,11 @@ final class WheelPacksTest extends IntegrationTestCase {
 		$product->set_image_id( $photo );
 		$product->set_gallery_image_ids( $gallery );
 		if ( null !== $pack ) {
-			$product->update_meta_data( \CreativeBranding\SkateboardBuilder\Support\PackMeta::KEY, $pack );
+			$product->update_meta_data( PackMeta::KEY, $pack );
 		}
-		return $product->save();
+		$id = $product->save();
+		wp_set_object_terms( $id, array( self::$category ), 'product_cat' );
+		return $id;
 	}
 
 	/**
@@ -126,13 +153,37 @@ final class WheelPacksTest extends IntegrationTestCase {
 		self::assertSame( array(), $packs->faces( self::wheels( $one, array(), 'not a pack' ) ), 'meta that is no pack' );
 		self::assertSame( array(), $packs->faces( self::wheels( 0, array(), array( 'mixed' => true ) ) ), 'nothing to read' );
 		self::assertSame( array(), $packs->faces( 999999 ), 'no product' );
-		self::assertSame( array(), ( new WpWheelPacks( $this->service( \CreativeBranding\SkateboardBuilder\Port\WheelFaces::class ), new \CreativeBranding\SkateboardBuilder\Adapter\PhotoFaces(), array(), 100 ) )->faces( self::wheels( self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 ), array(), array( 'wheels' => array() ) ) ), 'over the cap, not decoded' );
+		self::assertSame( array(), ( new WpWheelPacks( $this->service( WheelFaces::class ), new PhotoFaces(), $this->service( WheelPacks::class ), array(), 100 ) )->faces( self::wheels( self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 ), array(), array( 'wheels' => array() ) ) ), 'over the cap, not decoded' );
 
 		$square = self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 );
 		$pack   = self::wheels( $square, array(), array( 'wheels' => array() ) );
 		self::assertCount( 4, $packs->faces( $pack ) );
-		$reader = new WpWheelPacks( $this->service( \CreativeBranding\SkateboardBuilder\Port\WheelFaces::class ), new \CreativeBranding\SkateboardBuilder\Adapter\PhotoFaces(), array() );
+		$reader = new WpWheelPacks( $this->service( WheelFaces::class ), new PhotoFaces(), $this->service( WheelPacks::class ), array() );
 		self::assertCount( 4, $reader->faces( $pack ), 'kept: no library is needed to answer again' );
 		self::assertSame( array(), $reader->faces( self::wheels( self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 ), array(), array( 'wheels' => array() ) ) ), 'a new photo with no library: none' );
+	}
+
+	// The M18 spec review (D-2010): the listed wheels are read in the meta's own shape, each once and four at most, as
+	// `PackMeta::read()` holds them, and checked on read as on save (M18.md:91): a wheel drafted since the pack was
+	// saved, or never a wheel part, gives no face, so the list is passed over whole and its photo isn't sent.
+	public function test_the_listed_wheels_are_read_in_the_metas_shape_and_each_must_still_be_a_published_wheel_part(): void {
+		$packs = $this->service( WheelPackFaces::class );
+		$red   = self::wheels( self::photo( array( self::RED ) ) );
+		$blue  = self::wheels( self::photo( array( self::BLUE ) ) );
+		self::assertSame( array( 'red', 'blue', 'red', 'blue' ), self::treads( $packs->faces( self::wheels( 0, array(), array( 'wheels' => array( $red, $red, $red, $red, $blue ), 'mixed' => false ) ) ) ), 'a wheel listed twice is listed once, so the fifth is read' );
+
+		$green = self::wheels( self::photo( array( self::GREEN ) ) );
+		$gold  = self::wheels( self::photo( array( self::YELLOW ) ) );
+		$pack  = self::wheels( 0, array(), array( 'wheels' => array( $red, $blue, $green, $gold ), 'mixed' => false ) );
+		self::assertCount( 4, $packs->faces( $pack ), 'each published' );
+		$drafted = wc_get_product( $gold );
+		$drafted->set_status( 'draft' );
+		$drafted->save();
+		self::assertSame( array(), $packs->faces( $pack ), 'one drafted: the list is passed over whole, and nothing else gives faces' );
+
+		$loose = new WC_Product_Simple();
+		$loose->set_name( 'Wheel no kit takes' );
+		$loose->set_image_id( self::photo( array( self::GREEN ) ) );
+		self::assertSame( array(), $packs->faces( self::wheels( 0, array(), array( 'wheels' => array( $loose->save() ), 'mixed' => false ) ) ), 'never a wheel part' );
 	}
 }

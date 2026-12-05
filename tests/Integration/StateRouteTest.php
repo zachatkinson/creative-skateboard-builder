@@ -2102,6 +2102,35 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertStringStartsWith( 'The build so far: Deck: ', $sentence, 'the flat board\'s own sentence' );
 	}
 
+	// The M18 spec review (D-2010): a pack's listed wheels are checked as published wheel parts when the 3D view reads
+	// them, as when the pack was saved (M18.md:91). One drafted since gives no face, so its photo never reaches the
+	// answer: the list is passed over whole, as D-1954 passes over a source that gives some faces and not all.
+	public function test_a_packs_wheel_drafted_since_the_pack_was_saved_keeps_its_photo_out_of_the_answer(): void {
+		$whole     = $this->whole( null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
+		$this->kit = $whole['kit'];
+		$listed    = array();
+		foreach ( array( 'Red', 'Blue', 'Green', 'Gold' ) as $name ) {
+			$wheel   = $this->wheels( $name . ' single', '3' );
+			$product = wc_get_product( $wheel );
+			$product->set_image_id( LayerFiles::wheel() );
+			$product->save();
+			$listed[] = $wheel;
+		}
+		$pack = wc_get_product( $whole['picks']['wheels'] );
+		PackMeta::put( $pack, $listed, false );
+		$pack->save();
+		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
+		$photo  = (string) wp_get_attachment_image_url( (int) get_post_thumbnail_id( $listed[3] ), 'medium_large' );
+		self::assertContains( $photo, array_column( $this->answer( $review )['view']['scene']['wheels']['faces'], 'url' ), 'published: its face is drawn' );
+
+		$drafted = wc_get_product( $listed[3] );
+		$drafted->set_status( 'draft' );
+		$drafted->save();
+		$answer = $this->answer( $review );
+		self::assertSame( array(), $answer['view']['scene']['wheels']['faces'], 'one wheel drafted: no faces from the list' );
+		self::assertStringNotContainsString( $photo, (string) wp_json_encode( $answer, JSON_UNESCAPED_SLASHES ), 'the drafted wheel\'s photo is nowhere in the answer' );
+	}
+
 	/**
 	 * A set of wheels in the whole kit's wheels category, indexed.
 	 *

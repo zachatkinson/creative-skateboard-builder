@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WC_Product;
@@ -24,10 +25,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Reads a wheel part's `_cbuild_pack` and gives the domain each source of its faces, read only when the domain asks
- * (`PackFaces`, D-1954): a listed wheel's face and a gallery photo's as `WpWheelFaces` reads a featured photo, kept as
- * it keeps them, and the featured photo split by `GridSplit`, read once for each file it is and the answer kept for 30
- * days, as a wheel's face is. A part with no pack meta is no pack, and nothing is read.
+ * Reads a wheel part's `_cbuild_pack` through `PackMeta::read()` and gives the domain each source of its faces, read
+ * only when the domain asks (`PackFaces`, D-1954): a listed wheel's face and a gallery photo's as `WpWheelFaces` reads
+ * a featured photo, kept as it keeps them, and the featured photo split by `GridSplit`, read once for each file it is
+ * and the answer kept for 30 days, as a wheel's face is. A part with no pack meta is no pack, and nothing is read. The
+ * listed wheels are checked on read as on save (D-2010): one that is no published wheel part now gives no face.
  *
  * @phpstan-type Face array{url: string, x: int, y: int, w: int, h: int, tread: string}
  *
@@ -49,11 +51,12 @@ final class WpWheelPacks implements WheelPackFaces {
 	 *
 	 * @param WheelFaces   $faces     The listed wheels' faces.
 	 * @param PhotoFaces   $photos    A gallery photo's face.
+	 * @param WheelPacks   $packs     Which listed wheels are published wheel parts now.
 	 * @param list<string> $libraries `gd`, `imagick`: the tests pass one to read with it alone.
 	 * @param int          $most      The most pixels a file split may hold: the tests pass a smaller cap.
 	 * @param Logger|null  $logger    Where a photo refused is logged, once.
 	 */
-	public function __construct( private WheelFaces $faces, private PhotoFaces $photos, array $libraries = WpLayerFile::LIBRARIES, int $most = PixelCap::MOST, ?Logger $logger = null ) {
+	public function __construct( private WheelFaces $faces, private PhotoFaces $photos, private WheelPacks $packs, array $libraries = WpLayerFile::LIBRARIES, int $most = PixelCap::MOST, ?Logger $logger = null ) {
 		$this->reading = new PhotoReading( $libraries, $logger, $most );
 	}
 
@@ -67,45 +70,39 @@ final class WpWheelPacks implements WheelPackFaces {
 	 */
 	public function faces( int $part ): array {
 		$product = wc_get_product( $part );
-		$pack    = $product instanceof WC_Product ? $product->get_meta( PackMeta::KEY, true ) : null;
-		if ( ! $product instanceof WC_Product || ! is_array( $pack ) ) {
+		$stored  = $product instanceof WC_Product ? $product->get_meta( PackMeta::KEY, true ) : null;
+		if ( ! $product instanceof WC_Product || ! is_array( $stored ) ) {
 			return array();
 		}
-		$wheels = self::ids( $pack['wheels'] ?? null );
-		$mixed  = true === ( $pack['mixed'] ?? null );
-		self::prime( $wheels );
+		$pack = PackMeta::read( $stored );
+		// A wheel drafted, made private or deleted since the pack was saved is no published wheel part now: it gives
+		// no face, so its photo never reaches the answer, and the domain passes the list over whole (M18.md:91).
+		$wheels = array() === $pack['wheels'] ? array() : $this->published( $pack['wheels'] );
 		return PackFaces::of(
-			$wheels,
-			$mixed,
+			$pack['wheels'],
+			$pack['mixed'],
 			array_values( array_map( 'intval', $product->get_gallery_image_ids() ) ),
-			fn( int $wheel ): ?array => self::boxed( $this->faces->of( $wheel ) ),
+			fn( int $wheel ): ?array => in_array( $wheel, $wheels, true ) ? self::boxed( $this->faces->of( $wheel ) ) : null,
 			fn( int $photo ): ?array => self::boxed( $this->photos->of( $photo ) ),
 			fn(): ?array => $this->split( Cast::int( $product->get_image_id() ) ),
 		);
 	}
 
 	/**
-	 * The listed wheels' posts, their meta and terms, and their faces' kept readings, read together before each is
-	 * asked for: a query each, not three a wheel (the 1.8.0 release audit's PERF-1, D-2038).
+	 * The listed wheels that are published wheel parts now, with their posts, meta and terms read together first, and
+	 * then the kept readings of those wheels' faces alone: a query each, not three a wheel (the 1.8.0 release audit's
+	 * PERF-1, D-2038), and once a call (D-2010).
 	 *
-	 * @param list<int> $wheels The listed wheels' product IDs.
-	 */
-	private static function prime( array $wheels ): void {
-		if ( array() === $wheels ) {
-			return;
-		}
-		_prime_post_caches( $wheels, true, true );
-		PhotoReading::prime( 'wheel_face_', array_map( static fn( int $wheel ): int => (int) get_post_thumbnail_id( $wheel ), $wheels ) );
-	}
-
-	/**
-	 * The listed wheels' IDs, each a positive whole number, in order.
-	 *
-	 * @param mixed $wheels What the meta holds.
+	 * @param non-empty-list<int> $listed The listed wheels' product IDs.
 	 * @return list<int>
 	 */
-	private static function ids( mixed $wheels ): array {
-		return is_array( $wheels ) ? array_values( array_filter( array_map( 'intval', array_filter( $wheels, 'is_numeric' ) ), static fn( int $id ): bool => $id > 0 ) ) : array();
+	private function published( array $listed ): array {
+		_prime_post_caches( $listed, true, true );
+		$wheels = $this->packs->wheelParts( ...$listed );
+		if ( array() !== $wheels ) {
+			PhotoReading::prime( 'wheel_face_', array_map( static fn( int $wheel ): int => (int) get_post_thumbnail_id( $wheel ), $wheels ) );
+		}
+		return $wheels;
 	}
 
 	/**
