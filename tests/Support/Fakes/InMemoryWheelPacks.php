@@ -31,13 +31,6 @@ final class InMemoryWheelPacks implements WheelPacks {
 	public array $packs = array();
 
 	/**
-	 * Each pack's gallery count.
-	 *
-	 * @var array<int, int>
-	 */
-	public array $gallery = array();
-
-	/**
 	 * Each product's SKU, '' for none.
 	 *
 	 * @var array<int, string>
@@ -45,9 +38,9 @@ final class InMemoryWheelPacks implements WheelPacks {
 	public array $skus = array();
 
 	/**
-	 * Each write, as [pack, wheels].
+	 * Each write, as [pack, wheels, the tick or null].
 	 *
-	 * @var list<array{0: int, 1: list<int>}>
+	 * @var list<array{0: int, 1: list<int>, 2: bool|null}>
 	 */
 	public array $written = array();
 
@@ -69,17 +62,14 @@ final class InMemoryWheelPacks implements WheelPacks {
 	}
 
 	public function all(): array {
-		$all = array();
-		foreach ( $this->packs as $id => $pack ) {
-			$all[ $id ] = $pack + array( 'gallery' => $this->gallery[ $id ] ?? 0 );
-		}
+		$all = $this->packs;
 		ksort( $all );
 		return $all;
 	}
 
-	public function write( int $pack, array $wheels ): void {
-		$this->written[] = array( $pack, $wheels );
-		$mixed           = $this->packs[ $pack ]['mixed'] ?? false;
+	public function write( int $pack, array $wheels, ?bool $ticked = null ): void {
+		$this->written[] = array( $pack, $wheels, $ticked );
+		$mixed           = $ticked ?? $this->packs[ $pack ]['mixed'] ?? false;
 		if ( array() === $wheels && ! $mixed ) {
 			unset( $this->packs[ $pack ] );
 			return;
@@ -90,14 +80,8 @@ final class InMemoryWheelPacks implements WheelPacks {
 		);
 	}
 
-	public function named( int ...$parts ): array {
-		$this->calls[] = array( 'named', $parts );
-		$named = array();
-		foreach ( $parts as $part ) {
-			if ( isset( $this->skus[ $part ] ) ) {
-				$named[ $part ] = '' === $this->skus[ $part ] ? self::BY_ID . $part : $this->skus[ $part ];
-			}
-		}
-		return $named;
+	public function skus( int ...$parts ): array {
+		$this->calls[] = array( 'skus', $parts );
+		return array_intersect_key( $this->skus, array_flip( $parts ) );
 	}
 }

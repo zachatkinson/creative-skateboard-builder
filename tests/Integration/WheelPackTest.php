@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\PackColumn;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
@@ -36,6 +37,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 
 /**
  * M18's L2-3: a wheel product sold as a mixed pack lists up to four wheel products, in order, and a "Mixed pack" tick,
@@ -159,7 +161,7 @@ final class WheelPackTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<details class="cbuild-pack" open>', $panel, 'open where the product holds a pack' );
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_pack" value="1" />', $panel );
 		self::assertMatchesRegularExpression( '#<label for="cbuild-spec-pack-wheels" id="cbuild-spec-pack-wheels-label">Wheels in this pack</label>#', $panel );
-		self::assertMatchesRegularExpression( '#<select\s+class="wc-product-search"\s+multiple="multiple"[^>]*id="cbuild-spec-pack-wheels"\s+name="cbuild_pack_wheels\[\]"\s+data-sortable="true"[^>]*data-action="woocommerce_json_search_products_and_variations"\s+data-exclude="' . $pack->get_id() . '"#', $panel, 'WooCommerce\'s own search, sorted by dragging, never offering the pack itself' );
+		self::assertMatchesRegularExpression( '#<select\s+class="wc-product-search cbuild-pack__wheels"\s+multiple="multiple"\s+data-width="50%"\s+id="cbuild-spec-pack-wheels"\s+name="cbuild_pack_wheels\[\]"\s+data-sortable="true"[^>]*data-action="woocommerce_json_search_products_and_variations"\s+data-exclude="' . $pack->get_id() . '"#', $panel, 'WooCommerce\'s own search, sorted by dragging, never offering the pack itself' );
 		self::assertMatchesRegularExpression( '#<option value="' . $blue->get_id() . '" selected="selected">Blue 52 \(BLUE-52\)</option>\s*<option value="' . $red->get_id() . '" selected="selected">Red 52 \(RED-52\)</option>#', $panel, 'in the pack\'s order' );
 		self::assertMatchesRegularExpression( '#<input\s+type="checkbox"\s+class="checkbox"\s+id="cbuild-spec-pack-mixed"\s+name="cbuild_pack_mixed"\s+value="1"\s+checked=\'checked\'#', $panel );
 		self::assertStringContainsString( 'data-cbuild-form="cbuild-part-pack"', $panel, 'the admin kit\'s mount' );
@@ -309,16 +311,26 @@ final class WheelPackTest extends IntegrationTestCase {
 		self::assertSame( 'DECK is not listed in the pack: it is not a published product that a kit\'s wheels slot takes. Choose a published wheel.', Sentences::rowProblem( PackWheels::NOT_WHEEL, 'DECK' ) );
 	}
 
+	// D-1903, and D-2010: the check asks the 3D view's own reading of each pack, so a list with one wheel drafted or
+	// deleted, a listed wheel whose photo gives no face, and a tick with fewer than four gallery photos all fall back
+	// as the view draws them; four listed wheels with faces, four gallery photos or a photo the split reads don't.
 	public function test_the_catalogue_check_lists_a_pack_whose_faces_fall_back_apart_and_not_as_a_fix(): void {
-		$wheel   = self::product( 'Wheel' );
+		$faced = array();
+		foreach ( array( 'Red', 'Blue', 'Green' ) as $name ) {
+			$faced[ $name ] = self::product( $name . ' wheel' );
+			$faced[ $name ]->set_image_id( LayerFiles::wheel() );
+			$faced[ $name ]->save();
+		}
+		$plain   = self::product( 'Wheel with no photo' );
 		$gone    = self::product( 'Gone wheel', '', 'draft' );
-		$listed  = self::product( 'Listed pack' );
-		$ticked  = self::product( 'Ticked pack' );
-		$photos  = self::product( 'Photo pack' );
-		$fallsto = self::product( 'Plain pack' );
-		self::kit( array( $wheel->get_id(), $listed->get_id(), $ticked->get_id(), $photos->get_id(), $fallsto->get_id() ) );
-		$photo = self::factory()->attachment->create();
-		$store = static function ( \WC_Product $pack, array $wheels, bool $mixed, array $gallery = array() ): void {
+		$deleted = self::product( 'Deleted wheel' );
+		$packs   = array();
+		foreach ( array( 'Listed', 'One photo', 'Ticked', 'Plain', 'One drafted', 'One deleted', 'Two photos', 'Four photos', 'Faceless', 'Split' ) as $name ) {
+			$packs[ $name ] = self::product( $name . ' pack' );
+		}
+		$wheels = array_map( static fn( \WC_Product $wheel ): int => $wheel->get_id(), $faced );
+		self::kit( array( ...array_values( $wheels ), $plain->get_id(), $gone->get_id(), $deleted->get_id() ) );
+		$store = static function ( \WC_Product $pack, array $wheels, bool $mixed, array $gallery = array(), int $photo = 0 ): void {
 			$pack->update_meta_data(
 				PackMeta::KEY,
 				array(
@@ -327,17 +339,29 @@ final class WheelPackTest extends IntegrationTestCase {
 				)
 			);
 			$pack->set_gallery_image_ids( $gallery );
+			$pack->set_image_id( $photo );
 			$pack->save();
 		};
-		$store( $listed, array( $wheel->get_id() ), false );
-		$store( $photos, array(), true, array( $photo ) );
-		$store( $ticked, array(), true );
-		$store( $fallsto, array( $gone->get_id() ), false );
+		$store( $packs['Listed'], array( $wheels['Red'] ), false );
+		$store( $packs['One photo'], array(), true, array( LayerFiles::wheel() ) );
+		$store( $packs['Ticked'], array(), true );
+		$store( $packs['Plain'], array( $gone->get_id() ), false );
+		$store( $packs['One drafted'], array( ...array_values( $wheels ), $gone->get_id() ), false );
+		$store( $packs['One deleted'], array( ...array_values( $wheels ), $deleted->get_id() ), false );
+		$store( $packs['Two photos'], array(), true, array( LayerFiles::wheel(), LayerFiles::wheel() ) );
+		$store( $packs['Four photos'], array(), true, array( LayerFiles::wheel(), LayerFiles::wheel(), LayerFiles::wheel(), LayerFiles::wheel() ) );
+		$store( $packs['Faceless'], array( $wheels['Red'], $plain->get_id() ), false );
+		$store( $packs['Split'], array(), true, array(), LayerFiles::wheels( array( array( 200, 30, 40 ), array( 30, 80, 200 ), array( 40, 160, 60 ), array( 230, 200, 30 ) ), 2, 2 ) );
+		$deleted->delete( true );
+		$listed = $packs['Listed'];
+		$ticked = $packs['Ticked'];
 
 		$found = array_values( array_filter( $this->service( CatalogueCheck::class )->run(), static fn( CheckFinding $finding ): bool => PackFaces::FALLS_BACK === $finding->code ) );
-		self::assertSame( array( $ticked->get_id(), $fallsto->get_id() ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found ), 'a tick with no gallery photo, and a list whose one wheel is no published wheel part' );
+		$falls = array( 'One photo', 'Ticked', 'Plain', 'One drafted', 'One deleted', 'Two photos', 'Faceless' );
+		self::assertSame( array_map( static fn( string $name ): int => $packs[ $name ]->get_id(), $falls ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found ), 'each that the 3D view draws plain, and none it draws with faces' );
+		self::assertNotContains( $listed->get_id(), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found ) );
 		self::assertSame( array(), ThingsToFix::among( $found ), 'not a thing to fix' );
-		self::assertStringStartsWith( 'No wheel it lists is a published wheel part', FindingSentence::of( $found[0] ) );
+		self::assertStringStartsWith( 'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo', FindingSentence::of( $found[0] ) );
 
 		$screen = ( new CheckScreen( $this->service( CatalogueCheck::class ), $this->service( Kits::class ), $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) );
 		$_POST['cbuild_action'] = 'check';
@@ -349,6 +373,63 @@ final class WheelPackTest extends IntegrationTestCase {
 		unset( $_POST['cbuild_action'], $_REQUEST['_wpnonce'] );
 		self::assertStringContainsString( '<h2 id="cbuild-packs">Packs with plain faces</h2>', $page );
 		self::assertStringContainsString( 'post=' . $ticked->get_id() . '&#038;action=edit#cbuild-spec-pack-wheels">Ticked pack</a>', $page, 'a link to the pack\'s field' );
+	}
+
+	// The auditor's M18 finding (D-2010): the import's page read each pack, each wheel and each wheel's slots in turn,
+	// some eight queries a row. The products a page names are loaded together and their slots asked at once, so a
+	// row's four wheels cost nothing more; what is left a row is WooCommerce's own read of the pack's meta and a share
+	// of the SKUs' pages, under two queries.
+	public function test_an_import_page_of_100_packs_of_four_wheels_costs_under_two_queries_a_row_more_than_10(): void {
+		$wheels = array();
+		$packs  = array();
+		$cells  = array();
+		for ( $row = 0; $row < 100; $row++ ) {
+			$packs[ $row ] = self::product( 'Pack ' . $row, 'PACK-' . $row )->get_id();
+			$four          = array();
+			for ( $n = 0; $n < 4; $n++ ) {
+				$four[]   = 'W-' . $row . '-' . $n;
+				$wheels[] = self::product( 'Wheel ' . $row . '-' . $n, 'W-' . $row . '-' . $n )->get_id();
+			}
+			$cells[ $row ] = implode( ', ', $four );
+		}
+		self::kit( $wheels );
+		$column = $this->service( PackColumn::class );
+		$asked  = static function ( int $rows ) use ( $column, $packs, $cells ): int {
+			global $wpdb;
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$page   = $column->page( array_slice( $packs, 0, $rows ), array_slice( $cells, 0, $rows ) );
+			$count  = $wpdb->num_queries - $before;
+			self::assertCount( 4, $page->asked( $cells[ $rows - 1 ], $packs[ $rows - 1 ] )[0] ?? array(), 'the last row lists its four' );
+			return $count;
+		};
+		$ten     = $asked( 10 );
+		$hundred = $asked( 100 );
+		self::assertLessThanOrEqual( $ten + 2 * 90, $hundred, "10 rows asked {$ten} queries, 100 asked {$hundred}" );
+	}
+
+	// The auditor's M18 finding (D-2010): the card's save read every ID posted. It reads a pack's four and a few more,
+	// so a form posted with a thousand asks no more queries than one posted with eight.
+	public function test_a_card_posted_with_a_thousand_wheels_reads_only_the_first_few(): void {
+		$wheels = array();
+		foreach ( array( 'A', 'B', 'C', 'D' ) as $letter ) {
+			$wheels[] = self::product( 'Wheel ' . $letter )->get_id();
+		}
+		$pack = self::product( 'Mixed pack' );
+		self::kit( $wheels );
+		$this->send( $pack, $wheels );
+		$asked = function ( array $posted ) use ( $pack, $wheels ): int {
+			global $wpdb;
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$held   = $this->send( $pack, $posted );
+			$count  = $wpdb->num_queries - $before;
+			self::assertSame( $wheels, is_array( $held ) ? $held['wheels'] : null, 'the four listed first are kept' );
+			return $count;
+		};
+		$eight    = $asked( array( ...$wheels, 9999001, 9999002, 9999003, 9999004 ) );
+		$thousand = $asked( array( ...$wheels, ...range( 9999001, 9999996 ) ) );
+		self::assertLessThanOrEqual( $eight + 5, $thousand, "8 posted asked {$eight} queries, 1,000 asked {$thousand}" );
 	}
 
 	/**

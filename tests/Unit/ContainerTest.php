@@ -147,7 +147,7 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Admin\CheckScreen::class, 'runs', static fn( object $earlier ): object => $earlier->withRuns( $container->get( \CreativeBranding\SkateboardBuilder\Port\CheckRuns::class ) ) ),
 				// 1.8.0's: the mixed wheel packs (D-1901 to D-1903).
 				array( \CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ) ) ),
-				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ) ) ),
+				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ), $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPackFaces::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::class, 'compare', static fn( object $earlier ): object => $earlier->withCompare( static fn(): object => $container->get( \CreativeBranding\SkateboardBuilder\Front\CompareView::class ) ) ),
 			) as [ $class, $property, $with ]
 		) {

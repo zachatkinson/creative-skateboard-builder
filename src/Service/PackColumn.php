@@ -57,7 +57,7 @@ final class PackColumn {
 	private array $wheels = array();
 
 	/**
-	 * How a sheet names each product the page's packs list, now or once written.
+	 * The SKU of each product the page's packs list, now or once written, '' for none: `listed()` names them.
 	 *
 	 * @var array<int, string>
 	 */
@@ -96,7 +96,7 @@ final class PackColumn {
 		$page->found  = $this->found( array_unique( $names ) );
 		$page->wheels = array() === $page->found ? array() : $this->packs->wheelParts( ...array_values( array_unique( $page->found ) ) );
 		$listed       = array_merge( array_values( $page->found ), ...array_column( $page->held, 'wheels' ) );
-		$page->names  = array() === $listed ? array() : $this->packs->named( ...array_unique( $listed ) );
+		$page->names  = array() === $listed ? array() : $this->packs->skus( ...array_unique( $listed ) );
 		return $page;
 	}
 
@@ -126,7 +126,7 @@ final class PackColumn {
 		}
 		$kept = PackWheels::kept( $asked, $part, $this->wheels );
 		foreach ( $kept['refused'] as $refused ) {
-			$problems[] = self::problem( $refused['code'], $this->names[ $refused['part'] ] ?? WheelPacks::BY_ID . $refused['part'] );
+			$problems[] = self::problem( $refused['code'], self::listed( array( $refused['part'] ), $this->names ) );
 		}
 		$was = $this->held[ $part ]['wheels'] ?? array();
 		if ( array() !== $problems || $was === $kept['wheels'] ) {
@@ -137,8 +137,8 @@ final class PackColumn {
 			array(),
 			array(
 				'key'  => self::NAME,
-				'from' => $this->listed( $was ),
-				'to'   => $this->listed( $kept['wheels'] ),
+				'from' => self::listed( $was, $this->names ),
+				'to'   => self::listed( $kept['wheels'], $this->names ),
 			),
 		);
 	}
@@ -153,11 +153,11 @@ final class PackColumn {
 	 */
 	public function cells( int ...$parts ): array {
 		$held  = $this->packs->held( ...$parts );
-		$named = $this->packs->named( ...array_unique( array_merge( array(), ...array_column( $held, 'wheels' ) ) ) );
+		$skus  = $this->packs->skus( ...array_unique( array_merge( array(), ...array_column( $held, 'wheels' ) ) ) );
 		$cells = array();
 		foreach ( $held as $part => $pack ) {
 			if ( array() !== $pack['wheels'] ) {
-				$cells[ $part ] = implode( ', ', array_map( static fn( int $wheel ): string => $named[ $wheel ] ?? WheelPacks::BY_ID . $wheel, $pack['wheels'] ) );
+				$cells[ $part ] = self::listed( $pack['wheels'], $skus );
 			}
 		}
 		return $cells;
@@ -201,7 +201,7 @@ final class PackColumn {
 				$ids[ $name ] = $number;
 			}
 		}
-		$real = array() === $ids ? array() : $this->packs->named( ...array_values( array_unique( $ids ) ) );
+		$real = array() === $ids ? array() : $this->packs->skus( ...array_values( array_unique( $ids ) ) );
 		foreach ( $ids as $name => $id ) {
 			if ( isset( $real[ $id ] ) ) {
 				$found[ $name ] = $id;
@@ -211,12 +211,16 @@ final class PackColumn {
 	}
 
 	/**
-	 * Wheels as a sheet names them.
+	 * Wheels as a sheet names them, the one rule (D-2010): each by its SKU, or `id:` and its ID where it has none, as
+	 * WooCommerce's own product CSV names one; a comma and a space between.
 	 *
-	 * @param list<int> $wheels The wheels.
+	 * @since 1.8.0
+	 *
+	 * @param list<int>          $wheels The wheels, in order.
+	 * @param array<int, string> $skus   Their SKUs, '' or missing for none.
 	 */
-	private function listed( array $wheels ): string {
-		return implode( ', ', array_map( fn( int $wheel ): string => $this->names[ $wheel ] ?? WheelPacks::BY_ID . $wheel, $wheels ) );
+	public static function listed( array $wheels, array $skus ): string {
+		return implode( ', ', array_map( static fn( int $wheel ): string => '' === ( $skus[ $wheel ] ?? '' ) ? WheelPacks::BY_ID . $wheel : $skus[ $wheel ], $wheels ) );
 	}
 
 	/**

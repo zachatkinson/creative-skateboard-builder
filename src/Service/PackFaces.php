@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,10 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A wheel product set as a mixed pack, by its tick or its list, where nothing it holds would give the 3D view a face:
- * no wheel it lists is a published wheel part now, and it has no gallery photo the tick would read (M18, L2-3, D-1903).
- * The 3D view then draws its wheels with the plain face. Said, not a fix: the pack is offered and drawn. Read from the
- * stored pack and the gallery's count; the domain's order of the faces' sources (lane 3's L3-5) refines it.
+ * A wheel product set as a mixed pack, by its tick or its list, whose wheels the 3D view would draw with no face of
+ * their own (M18, L2-3, D-1903). The check asks the 3D view's own reading (`Port\WheelPackFaces`, whose adapter runs
+ * `Domain\Scene\PackFaces::of()`), so the two can't disagree (D-2010): a listed wheel that is no published wheel part
+ * now or whose photo gives no face, fewer than four gallery photos for a ticked pack, and a featured photo that no
+ * split reads all count, as the view counts them. Said, not a fix: the pack is offered and drawn.
  *
  * @since 1.8.0
  */
@@ -37,20 +39,14 @@ final class PackFaces {
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param WheelPacks $packs The packs.
+	 * @param WheelPacks     $packs The packs.
+	 * @param WheelPackFaces $faces The 3D view's reading of each pack's faces.
 	 * @return list<CheckFinding>
 	 */
-	public static function findings( WheelPacks $packs ): array {
-		$all = $packs->all();
-		if ( array() === $all ) {
-			return array();
-		}
-		$wheels = $packs->wheelParts( ...array_values( array_unique( array_merge( array(), ...array_column( $all, 'wheels' ) ) ) ) );
-		$found  = array();
-		foreach ( $all as $pack => $held ) {
-			$listed  = array_intersect( $held['wheels'], $wheels );
-			$gallery = $held['mixed'] && $held['gallery'] > 0;
-			if ( array() === $listed && ! $gallery ) {
+	public static function findings( WheelPacks $packs, WheelPackFaces $faces ): array {
+		$found = array();
+		foreach ( array_keys( $packs->all() ) as $pack ) {
+			if ( array() === $faces->faces( $pack ) ) {
 				$found[] = new CheckFinding( self::FALLS_BACK, $pack );
 			}
 		}

@@ -80,9 +80,9 @@ final class PackColumnTest extends TestCase {
 		self::assertSame(
 			array(
 				array( 'held', array( 30, 31, 31 ) ),
-				array( 'named', array( 23 ) ),
+				array( 'skus', array( 23 ) ),
 				array( 'wheelParts', array( 23, 21 ) ),
-				array( 'named', array( 23, 21, 22, 24 ) ),
+				array( 'skus', array( 23, 21, 22, 24 ) ),
 			),
 			$this->packs->calls,
 			'the packs of the rows with a part and a cell; the names given by ID once, those that are no ID left out; the wheels found; the names of the wheels found and listed now'
@@ -180,6 +180,6 @@ final class PackColumnTest extends TestCase {
 			),
 			$this->column->cells( 30, 31, 32, 33, 7 )
 		);
-		self::assertSame( array( 'named', array( 22, 24, 21 ) ), $this->packs->calls[1] );
+		self::assertSame( array( 'skus', array( 22, 24, 21 ) ), $this->packs->calls[1] );
 	}
 }

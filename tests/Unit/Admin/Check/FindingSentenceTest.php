@@ -220,7 +220,7 @@ final class FindingSentenceTest extends TestCase {
 			),
 			'a pack with plain faces'                => array(
 				$finding( 'pack_faces_fall_back' ),
-				'No wheel it lists is a published wheel part, and its gallery has no photo for Mixed pack to read, so the 3D view draws the pack\'s wheels with plain faces. List its wheels on its Part specs, or tick Mixed pack and add a photo of each wheel to its gallery.',
+				'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack\'s wheels with plain faces. List published wheels with face-on photos on its Part specs, or tick Mixed pack and add four photos to its gallery, one of each wheel.',
 			),
 			'a code with no sentence'                => array( $finding( 'something_new', 'decks', 'deck_width' ), 'something_new' ),
 		);

@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
+use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -208,15 +209,24 @@ final class CatalogueCheck {
 	private ?WheelPacks $packs = null;
 
 	/**
-	 * A copy that lists each mixed pack whose faces fall back (M18, L2-3, D-1903).
+	 * The 3D view's reading of each pack's faces, given with the packs (D-2010).
+	 *
+	 * @var WheelPackFaces|null
+	 */
+	private ?WheelPackFaces $faces = null;
+
+	/**
+	 * A copy that lists each mixed pack whose faces fall back, as the 3D view reads them (M18, L2-3, D-1903, D-2010).
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param WheelPacks $packs The packs.
+	 * @param WheelPacks     $packs The packs.
+	 * @param WheelPackFaces $faces The 3D view's reading of each pack's faces.
 	 */
-	public function withPacks( WheelPacks $packs ): self {
+	public function withPacks( WheelPacks $packs, WheelPackFaces $faces ): self {
 		$check        = clone $this;
 		$check->packs = $packs;
+		$check->faces = $faces;
 		return $check;
 	}
 
@@ -256,7 +266,7 @@ final class CatalogueCheck {
 			}
 			$full = count( $ids ) >= self::BATCH;
 		} while ( $full );
-		$packs = null === $this->packs ? array() : PackFaces::findings( $this->packs );
+		$packs = null === $this->packs || null === $this->faces ? array() : PackFaces::findings( $this->packs, $this->faces );
 		return array( ...$found, ...$layers, ...$shared, ...$packs );
 	}
 

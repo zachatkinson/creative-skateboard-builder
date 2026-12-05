@@ -76,7 +76,7 @@ final class GridSplit {
 		}
 		[ $across, $down ] = $cells;
 		$faces             = array();
-		for ( $cell = 0; $cell < 4; $cell++ ) {
+		for ( $cell = 0; $cell < PackFaces::WHEELS; $cell++ ) {
 			$column = $cell % $across;
 			$row    = intdiv( $cell, $across );
 			$rows   = array_slice( $grid, $row * self::CELL, self::CELL );

@@ -35,7 +35,6 @@ final class ImportPlan {
 	 */
 	private ?LayerColumn $column = null;
 
-
 	/**
 	 * Constructor.
 	 *
@@ -62,7 +61,6 @@ final class ImportPlan {
 		$copy->column = new LayerColumn( $check, $layers, $needs, $named );
 		return $copy;
 	}
-
 
 	/**
 	 * What some of an import's rows would do now.

@@ -154,10 +154,11 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 			<input type="hidden" name="<?php echo esc_attr( $cbuild_pack['marker'] ); ?>" value="1" />
 			<p class="<?php echo esc_attr( $cbuild_row ); ?>" id="<?php echo esc_attr( $cbuild_pack['id'] . '-field' ); ?>">
 				<label for="<?php echo esc_attr( $cbuild_pack['id'] ); ?>" id="<?php echo esc_attr( $cbuild_pack['id'] . '-label' ); ?>"><?php echo esc_html( $cbuild_pack['label'] ); ?></label>
+				<?php // Half the row, as WooCommerce's own product searches are: the stylesheet's class before the search starts, and selectWoo's data-width after, which sizes it even in a closed card. ?>
 				<select
-					class="wc-product-search"
+					class="wc-product-search cbuild-pack__wheels"
 					multiple="multiple"
-					style="width: 50%;"
+					data-width="50%"
 					id="<?php echo esc_attr( $cbuild_pack['id'] ); ?>"
 					name="<?php echo esc_attr( $cbuild_pack['name'] ); ?>"
 					data-sortable="true"

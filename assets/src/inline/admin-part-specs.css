@@ -123,3 +123,8 @@
 .cbuild-part-specs .cbuild-pack-order__name {
 	flex: 1 1 12em;
 }
+
+/* "Wheels in this pack": half the row, as WooCommerce's own product searches are, before selectWoo takes it over (D-2010). */
+.cbuild-part-specs .cbuild-pack__wheels {
+	width: 50%;
+}
