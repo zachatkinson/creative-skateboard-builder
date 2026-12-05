@@ -1596,6 +1596,9 @@ test.describe( 'The builder with JavaScript', () => {
 		] );
 		await ride( page, '8.25″' );
 		await pickDeck( page, '8.25' );
+		// The pick's answer moves Next: a press that goes down before it and comes up after is lost (CI run 47463737631,
+		// Firefox on a tablet), as the four tests d038d58a made wait.
+		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toBeFocused();
 		expect(
