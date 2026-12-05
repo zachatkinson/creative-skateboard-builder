@@ -178,6 +178,42 @@
 				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map"
 			]
 		},
+		"ConcatOperandRemoval": {
+			"ignore": [
+				// Equivalent (D-2043): PhotoGrid reads a file with Imagick's JPEG coder only once its first bytes say it is a
+				// JPEG, and ImageMagick tells a file's type by the same bytes, so the coder named or not, it reads the same.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::jpeg"
+			]
+		},
+		"DecrementInteger": {
+			"ignore": [
+				// Equivalent (D-2043): BuildLines::tidy() refuses only a line of the cart it reads, whose build reads, so
+				// every refused key has its line and its kit, and no fallback for one without is reached.
+				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
+			],
+			"ignoreSourceCodeByRegex": [
+				// Equivalent (D-2043): Imagick built on ImageMagick 7, as CI's and wp-env's are, takes resizeImage()'s blur
+				// and does not use it.
+				"\\$image->resizeImage\\(.+"
+			]
+		},
+		"IncrementInteger": {
+			"ignore": [
+				// Equivalent (D-2043), as for DecrementInteger.
+				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
+			],
+			"ignoreSourceCodeByRegex": [
+				// Equivalent (D-2043), as for DecrementInteger.
+				"\\$image->resizeImage\\(.+"
+			]
+		},
+		"LogicalOr": {
+			"ignore": [
+				// Equivalent where Imagick is loaded with its JPEG coder, as in CI's mutation job (D-2043): both sides are
+				// false, joined either way. Where it is not loaded, PhotoGridTest kills it.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::jpeg"
+			]
+		},
 		"MatchArmRemoval": {
 			"ignore": [
 				// Equivalent (D-1675): RowsTable says only the six keys the other arms read, so the default is never met.
@@ -189,7 +225,16 @@
 				// Equivalent (D-1675): a list's headings and the columns it names are strings before RowsField reads them,
 				// as RowsTable::headed() trims each heading and Rows refuses a column that is not one of its ids.
 				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::table",
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::strings"
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::strings",
+				// Equivalent (D-2043): each four values Imagick gives a pixel are already a list of four; the map names them
+				// a sample's red, green, blue and opacity for static analysis alone.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::imagick"
+			]
+		},
+		"NullSafePropertyCall": {
+			"ignore": [
+				// Equivalent (D-2043): every refused key has its line, as for DecrementInteger.
+				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
 			]
 		},
 		"UnwrapArrayValues": {

@@ -841,6 +841,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2040 · Imagick's samples of a photo are pinned by a test, and the grid's unreachable defaults go · 2026-12-04](#d-2040--imagicks-samples-of-a-photo-are-pinned-by-a-test-and-the-grids-unreachable-defaults-go--2026-12-04)
 - [D-2041 · Each photo reader's answer, once its grid is read or not, is held by a test of its own · 2026-12-04](#d-2041--each-photo-readers-answer-once-its-grid-is-read-or-not-is-held-by-a-test-of-its-own--2026-12-04)
 - [D-2042 · The held refusals' look is kept by each line's key, and each slot is named by its kit's label · 2026-12-04](#d-2042--the-held-refusals-look-is-kept-by-each-lines-key-and-each-slot-is-named-by-its-kits-label--2026-12-04)
+- [D-2043 · Twelve of 1.8.0's escaped mutants are equivalent, for reasons of Imagick's and of the cart's · 2026-12-04](#d-2043--twelve-of-180s-escaped-mutants-are-equivalent-for-reasons-of-imagicks-and-of-the-carts--2026-12-04)
 
 ### Releases and the repository
 
@@ -17781,5 +17782,23 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** `test_a_line_put_back_under_another_key_looks_the_cart_over_again` takes a plain line out and puts it back, the same product, quantity and build, under another key: the refusals are kept by key, so the cart is looked over again. `test_the_first_refused_build_says_every_refused_build_and_the_others_say_nothing` counts "Wheels: the part chosen is sold out. Choose another part." three times, the slot named by its kit's label. The other seven are `held()`'s fallbacks for a refused key with no line or no build, which `BuildLines::tidy()` never gives: D-2043.
 
 **Red runs:** deliberate breaks: the key taken out of `print()` failed the new test with "Failed asserting that 0 is not identical to 0."; the kit's `??` turned round, kit 0 for every build, failed the other with "each slot by its kit's label / Failed asserting that 0 is identical to 3."
+
+**Status:** Accepted.
+
+### D-2043 · Twelve of 1.8.0's escaped mutants are equivalent, for reasons of Imagick's and of the cart's · 2026-12-04
+
+**Context.** After D-2040 to D-2042, twelve of run 47463734875's 50 survivors were left. No test can tell any of them from the code in CI's mutation job, which has Imagick 3.8 on ImageMagick 7 with its JPEG and PNG coders, as Ubuntu 26.04 ships it (`imagemagick-7.q16` 7.1.2) and the wp-env image has it.
+
+**Decision.** Each is listed in `infection.json5` with its reason, as D-2003's were:
+
+- `IncrementInteger` and `DecrementInteger` of `resizeImage()`'s blur in `PhotoGrid::imagick()`, by `ignoreSourceCodeByRegex` on that call alone, so the export's corner and the row's length on the lines after it are still mutated. Imagick built on ImageMagick 7 takes the blur and does not use it: the same 9 by 7 photo shrunk with blurs of 0, 0.5, 1, 2 and 5 gave the same samples, byte for byte. The argument is required, so it stays at ImageMagick's own 1.
+- `UnwrapArrayMap` in `PhotoGrid::imagick()`: each four values Imagick gives a pixel are already a list of four, and the map names them a sample's red, green, blue and opacity for static analysis alone.
+- `LogicalOr` in `PhotoGrid::jpeg()`: where Imagick is loaded with its JPEG coder, both sides of the guard are false, joined by `or` or `and`. Where Imagick is missing, `PhotoGridTest::test_imagick_reads_no_jpeg_where_it_is_not_loaded` holds it, on this Mac.
+- `ConcatOperandRemoval` of `'JPEG:'` in `PhotoGrid::jpeg()`: it is called only once `wp_get_image_mime()` has read the file's first bytes as a JPEG, and ImageMagick tells a file's type by the same bytes, so the coder named or not, it reads the same.
+- `IncrementInteger`, `DecrementInteger` and `NullSafePropertyCall` in `HeldSentences::held()`, seven in all: its fallbacks for a refused key with no line in the cart (`?? 0` after the line's product, twice, and `$line?->build`) or a line whose build does not read (`?? 0` after the kit). `BuildLines::tidy()` refuses only a line of the cart it has just read, and only one whose build reads, and `held()` is given the same cart's lines, so none is reached. They stay for static analysis, which cannot know it.
+
+**Why.** An equivalent is listed with its reason rather than met by code bent around it (D-2003). `held()`'s method holds no other whole number or null-safe call, so listing the method lists these alone.
+
+**Red runs:** none: each is a mutant no test can fail. CI's command rerun in the container after D-2040 to D-2043: 1157 of 1159 mutants killed outside the domain, the blur's two ignored and the method-listed ten not made, Covered Code MSI 100 % (95 % before); the domain's 237 of 237.
 
 **Status:** Accepted.
