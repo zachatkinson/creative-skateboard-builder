@@ -3532,13 +3532,6 @@ msgstr "Utiliser ces pièces"
 msgid "Choose myself"
 msgstr "Choisir moi-même"
 
-#. translators: 1: a chip, such as a brand. 2: how many it leaves: decks, wheels and so on (#84).
-#: src/Front/BuilderView/ChipsView.php:45
-#, php-format
-msgctxt "a chip and how many it lists"
-msgid "%1$s, %2$s"
-msgstr "%1$s, %2$s"
-
 #. translators: %s: how many more brands there are to filter by, such as 7. The button shows their chips.
 #: src/Front/BuilderView/ChipsView.php:79
 #, php-format
@@ -6768,3 +6761,11 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: 1: a chip, such as a brand. 2: how many parts it leaves, such as 12.
+#: src/Front/BuilderView/ChipsView.php:46
+#, php-format
+msgid "%1$s, %2$s part"
+msgid_plural "%1$s, %2$s parts"
+msgstr[0] "%1$s, %2$s pièce"
+msgstr[1] "%1$s, %2$s pièces"
