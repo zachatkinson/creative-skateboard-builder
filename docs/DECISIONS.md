@@ -417,6 +417,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-516 · Show builds takes focus to the builds, and Skip shuts the questions and takes it to the step](#d-516--show-builds-takes-focus-to-the-builds-and-skip-shuts-the-questions-and-takes-it-to-the-step--2026-11-26)
 - [D-479 · Help me choose's press is the move's own, handed back with its answer alone](#d-479--help-me-chooses-press-is-the-moves-own-handed-back-with-its-answer-alone--2026-11-26)
 - [D-388 · Focus is kept clear of what the bar says over itself, in Firefox too](#d-388--focus-is-kept-clear-of-what-the-bar-says-over-itself-in-firefox-too--2026-11-24)
+- [D-2058 · A filter chip is named with what its number counts · 2026-12-04](#d-2058--a-filter-chip-is-named-with-what-its-number-counts--2026-12-04)
 
 ### Motion
 
@@ -18147,5 +18148,17 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** The notice is said where the findings are, and the template only shows it.
 
 **Red run:** `RunResultTest::test_a_run_is_said_by_its_things_to_fix_and_its_notes`: `Error: Class "…\Admin\Check\RunResult" not found` at RunResultTest.php:26. Deliberate break, `CheckScreen` counting the parts kept out among the notes, as the audit proposed: `CheckScreenTest::test_parts_kept_out_are_said_in_a_list_of_their_own_with_a_link_to_their_box` failed, the page without "The check found nothing to fix.", at CheckScreenTest.php:393; and `RunResult::of()` leaving out the notes gave `'nothing'` for `'notes'` at RunResultTest.php:27.
+
+**Status:** Accepted.
+
+### D-2058 · A filter chip is named with what its number counts · 2026-12-04
+
+**Context.** The 1.8.0 release audit's UX-9: a brand chip's accessible name was "Independent, 12": the number its face shows, with nothing to say it counts the parts the chip would leave.
+
+**Decision.** `Front\BuilderView\ChipsView` names a chip with `_n( '%1$s, %2$s part', '%1$s, %2$s parts' )`, so a screen reader hears "Independent, 12 parts", and French "Independent, 12 pièces", with each language's plural. The chip's face is unchanged. `ChipsViewTest` holds the name, `shelf.spec.ts` the accessible name on every project, and `french.spec.ts` the French plural.
+
+**Why.** WCAG 2.5.3 and 1.3.1: a bare number heard after a name says nothing of what it counts.
+
+**Red run:** `ChipsViewTest::test_a_chip_is_named_by_its_label_and_how_many_parts_it_leaves`: `Failed asserting that two arrays are identical.` with `'Independent, 12'` for `'Independent, 12 parts'` at ChipsViewTest.php:36, and `BuilderShelfTest::test_a_long_step_has_search_chips_and_sort_as_fields_of_its_form`: `'Bones, 15'` for `'Bones, 15 parts'` at BuilderShelfTest.php:452. Deliberate break, `_n()` given 1 for every count: `'Independent, 12 part'` and `'Venture, 1,200 part'` at ChipsViewTest.php:36. In the browser: `shelf.spec.ts` "narrows by a brand…" holds "Alder, 12 parts" as the accessible name on chromium-desktop and webkit-phone, and `french.spec.ts` "names a brand chip with the parts it leaves, in French" holds every wheel chip's name to French's plural on fr-ca.
 
 **Status:** Accepted.

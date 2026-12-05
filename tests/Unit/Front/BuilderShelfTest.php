@@ -448,8 +448,8 @@ final class BuilderShelfTest extends TestCase {
 		self::assertSame( array( 'Bones', 'Ricta', 'Spitfire' ), array_column( $brand['inputs'], 'text' ) );
 		self::assertSame( 'cbuild[_chips][brand][]', $brand['inputs'][0]['name'] );
 		self::assertSame( array( '15', '15', '15' ), array_column( $brand['inputs'], 'count' ), 'what each leaves, its sold-out looks with it' );
-		// Heard as words, not "Bones 15" (the auditor's M10 review, 13).
-		self::assertSame( 'Bones, 15', $brand['inputs'][0]['said'] );
+		// Heard as words, not "Bones 15" (the auditor's M10 review, 13), with what the number counts (UX-9, D-2058).
+		self::assertSame( 'Bones, 15 parts', $brand['inputs'][0]['said'] );
 
 		self::assertTrue( $shelf['sort']['shown'] );
 		self::assertSame( 'cbuild[_sort]', $shelf['sort']['name'] );
