@@ -33,6 +33,7 @@
 #  32. A test's quarantine citing an issue that is not open (S9-6, D-1253).
 #  33. A cast through unknown in the plugin's TypeScript (S5-3).
 #  34. An !important in the plugin's stylesheets without its reason in a comment beside it (D-1501).
+#  40. SECURITY.md without a walk line of the plugin's version under each of A01 to A10 (the 1.8.0 audit's SEC-1, D-2014).
 # Gate 1 also covers the database's clock in a statement (1c); SQL built from strings is PHPCS's (D-1561). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -693,6 +694,20 @@ if gate 39; then
 	done
 	if [ -n "$hits" ]; then
 		echo "Gate 39: a typed constant in a file loaded below the floor, which PHP 7.4 cannot parse; leave it untyped:"; echo "$hits"; status=1
+	fi
+fi
+
+# 40. SECURITY.md walks every release (the 1.8.0 audit's SEC-1, D-2014): 1.8.0 reached its audit with no line under any of
+# A01 to A10. The version the main file defines must have ten `- **v<version>:**` lines, one a check. The walk is
+# written in the commit that moves the version, or before it. A tree with no SECURITY.md or no version, as most of the
+# self-test's, has nothing to hold.
+if gate 40; then
+	version="$(sed -nE "s/^define\( 'CBUILD_VERSION', '([0-9]+\.[0-9]+\.[0-9]+)' \);$/\1/p" "$main" 2> /dev/null | sed -n 1p)"
+	if [ -n "$version" ] && [ -f docs/SECURITY.md ]; then
+		walked="$(grep -cF -- "- **v${version}:**" docs/SECURITY.md || true)"
+		if [ "$walked" -lt 10 ]; then
+			echo "Gate 40: docs/SECURITY.md walks ${version} in ${walked} of A01 to A10; write a line under each check:"; status=1
+		fi
 	fi
 fi
 

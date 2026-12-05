@@ -39,13 +39,16 @@ for fixture in "$fixtures"/*.fixture; do
 		*.distignore) cp "$fixture" "$root/.distignore" ;;
 		*.readme.txt) cp "$fixture" "$root/readme.txt" ;;
 		# SECURITY.md's walks, a living document or the decisions, beside a class whose one method, held(), and one
-		# constant, KEPT, they may cite (gate 31).
+		# constant, KEPT, they may cite (gate 31). A walk's snippet has a main file at 1.8.0, for gate 40 to count.
 		*.SECURITY.md | *.living.md | *.decisions.md)
 			mkdir -p "$root/docs"
 			case "$name" in
 				*.SECURITY.md) cp "$fixture" "$root/docs/SECURITY.md" ;;
 				*.living.md) cp "$fixture" "$root/docs/PROBE.md" ;;
 				*) cp "$fixture" "$root/docs/DECISIONS.md" ;;
+			esac
+			case "$name" in
+				*walk*.SECURITY.md) printf '<?php\ndeclare( strict_types=1 );\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.8.0'"'"' );\n' > "$root/creative-skateboard-builder.php" ;;
 			esac
 			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic const KEPT = 1;\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
 			;;

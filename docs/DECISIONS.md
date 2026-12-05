@@ -1197,6 +1197,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1826 · The Spec tables list is the admin kit's table, whose Delete asks first and whose empty list offers to add a chart](#d-1826--the-spec-tables-list-is-the-admin-kits-table-whose-delete-asks-first-and-whose-empty-list-offers-to-add-a-chart--2026-12-03)
 - [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
+- [D-2014 · SECURITY.md walks 1.8.0, and gate 40 refuses a version with fewer than ten walk lines · 2026-12-04](#d-2014--securitymd-walks-180-and-gate-40-refuses-a-version-with-fewer-than-ten-walk-lines--2026-12-04)
 
 ## The decisions
 
@@ -17509,5 +17510,19 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Numbers** (this Mac, ten cores, with other lanes' runs beside it). `PartColourTest` with path coverage: 294 s before, 92 s with `Ground::of()` alone, 20 s with the filter alone, 3 s with both. `WheelFaceTest`: 36 s with the filter alone, 15 s with `Ground::of()` alone, 3 s with both. `GridSplitTest`: 57 s before, 45 s with the filter alone, 3 s with both. The whole of `composer test:coverage`: 7 min 38 s before, 1 min 27 s and 1 min 48 s in two runs after, its shards 40 to 51 s in place of 6 min 51 s. Every floor holds: 100 % of `src/Domain`'s lines and its 2,411 branches.
 
 **Not done.** No floor moved, no file left out of the path run, no timeout raised and no test case changed. Running each test file in a process of its own would also empty the table, but at half a second's start a file, and it would leave the cause in place.
+
+**Status:** Accepted.
+
+### D-2014 · SECURITY.md walks 1.8.0, and gate 40 refuses a version with fewer than ten walk lines · 2026-12-04
+
+**Context.** The 1.8.0 release audit (DOCS-1, SEC-1) found `docs/SECURITY.md`'s walk ending at v1.7.0 under all ten checks, though 1.8.0 adds a save (the Mixed pack card), a Store API check (`StoreHeldHooks`), a schema change (`schema_5`), MD5 cache keys and a log line, and defers the manifest's signature again (D-1831). Nothing held the walk to the release: gate 31 checks what a line cites, not that a line is there.
+
+**Decision.**
+
+- A `- **v1.8.0:**` line under each of A01 to A10, naming the classes and methods it walked, never a line number, and A08 citing D-1831. Where the release audit's own fixes (SEC-2 to SEC-6) change what a line says, the line names the finding.
+- Gate 40 reads the version from `define( 'CBUILD_VERSION', … )` in the main file and fails unless `docs/SECURITY.md` has ten `- **v<version>:**` lines, one a check. The walk is written in the commit that moves the version, or before it, so a milestone that moves the version early writes its walk early and adds to it. A tree with no version or no SECURITY.md passes, as the self-test's do.
+- `0-clean-a-whole-walk.SECURITY.md.fixture` (ten lines) passes and `40-a-walk-short-of-the-release.SECURITY.md.fixture` (nine) is refused; the self-test gives a snippet whose name holds `walk` a main file at 1.8.0. Deliberate break: with A10's line taken out, the gate said "docs/SECURITY.md walks 1.8.0 in 9 of A01 to A10".
+
+**Not done.** The gate counts lines; it does not judge them. That stays the reviewer's walk.
 
 **Status:** Accepted.
