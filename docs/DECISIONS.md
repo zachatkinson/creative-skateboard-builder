@@ -829,6 +829,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1960 · The integration suite runs in a new order each time, as the unit suites do, with each test that leaned on another fixed · 2026-12-04](#d-1960--the-integration-suite-runs-in-a-new-order-each-time-as-the-unit-suites-do-with-each-test-that-leaned-on-another-fixed--2026-12-04)
 - [D-2013 · The domain's path-coverage run sets Xdebug's filter before the tests load, and the photo readers find the ground in one call a grid · 2026-12-04](#d-2013--the-domains-path-coverage-run-sets-xdebugs-filter-before-the-tests-load-and-the-photo-readers-find-the-ground-in-one-call-a-grid--2026-12-04)
 - [D-2017 · The builder's reaches outside its root are listed among AUDIT.md's exceptions, and gate 41 holds them to a list · 2026-12-04](#d-2017--the-builders-reaches-outside-its-root-are-listed-among-auditmds-exceptions-and-gate-41-holds-them-to-a-list--2026-12-04)
+- [D-2018 · Infection's 98 % outside the domain is of the lines a unit test runs; milestone 19 sorts every class and turns on --with-uncovered · 2026-12-04](#d-2018--infections-98--outside-the-domain-is-of-the-lines-a-unit-test-runs-milestone-19-sorts-every-class-and-turns-on---with-uncovered--2026-12-04)
 
 ### Releases and the repository
 
@@ -17580,3 +17581,16 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Not done.** The gate reads names, not behaviour: a write to an element found some other way, such as `closest()` past the root, is the review's to find.
 
 **Status:** Accepted.
+
+### D-2018 · Infection's 98 % outside the domain is of the lines a unit test runs; milestone 19 sorts every class and turns on --with-uncovered · 2026-12-04
+
+**Context.** The 1.8.0 release audit's TEST-1. `infection.json5` said everything in `src/` is mutated but the classes it lists. Infection runs without `--with-uncovered` (`tools/infection.sh`, CI's `composer infection` and its diff run), so a line no unit test runs makes no mutant, and the 98 % (D-061, D-750) is of the mutants on lines the unit suite reaches. About 60 classes off the exclude list have under 90 % of their lines run by a unit test, among them `WooWheelPacks` (1 of 52), `WpWheelPacks` (1 of 53), `WpPartColours` (1 of 32), `PhotoFaces` (22 of 81) and `CompareView` (2 of 164); the integration suite proves them in wp-env, where Infection doesn't run. The floor's scope is Zach's (D-038), and he chose on 4 December.
+
+**Decision.**
+
+- For 1.8.0 the floor stays as it runs: 98 % of the mutants on unit-covered lines outside the domain, and 100 % of the domain's, whose every line and branch the unit suite runs (`composer test:coverage`). `infection.json5`'s header says so, and points here.
+- Milestone 19 sorts every class in `src/` outside the domain: one that can't run without WordPress or WooCommerce goes on the exclude list with its reason, as D-087 has it; any other gets the unit tests that cover it (the release audit's TEST-1 unit tests for `PackMeta`, `PartSlotsOf`, `DrawnParts`, `MeasureWords` and `LayerColumn` start that in 1.8.0). Then `--with-uncovered` goes on in `tools/infection.sh`, so an uncovered line counts against the floor rather than out of it.
+
+**Why:** the floor is not lowered and no class leaves the run to pass it; the header now says what the number measures, and the gap has an owner and a milestone.
+
+**Status:** Accepted (Zach, 4 December).
