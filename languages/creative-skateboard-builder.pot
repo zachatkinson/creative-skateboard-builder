@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-05T03:32:25+00:00\n"
+"POT-Creation-Date: 2026-12-05T17:59:59+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -1510,7 +1510,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Admin/Check/FindingSentence.php:96
-#: src/Front/BuilderPage.php:135
+#: src/Front/BuilderPage.php:136
 msgid "The builder cannot read this kit's settings, so no shopper can open it. Open its Build tab, put right what it names, and save."
 msgstr ""
 
@@ -2223,7 +2223,7 @@ msgstr ""
 msgid "%1$s, size %2$s"
 msgstr ""
 
-#: src/Admin/PartSpecsPanel.php:187
+#: src/Admin/PartSpecsPanel.php:188
 #: templates/admin/part-specs.php:44
 msgid "Part specs"
 msgstr ""
@@ -3352,16 +3352,16 @@ msgstr ""
 msgid "%1$s is now %2$s."
 msgstr ""
 
-#: src/Front/BuilderPage.php:219
+#: src/Front/BuilderPage.php:223
 msgid "The shop did not answer in time. Try again in a moment."
 msgstr ""
 
-#: src/Front/BuilderPage.php:256
+#: src/Front/BuilderPage.php:260
 msgid "This builder isn't available right now."
 msgstr ""
 
 #. translators: %s: why the builder could not be shown, as the error said it.
-#: src/Front/BuilderPage.php:260
+#: src/Front/BuilderPage.php:264
 #, php-format
 msgid "Shown to shop managers only: %s"
 msgstr ""
@@ -4511,190 +4511,206 @@ msgstr ""
 msgid "%s and wider"
 msgstr ""
 
-#: src/Health/SiteHealth.php:136
+#: src/Health/SiteHealth.php:138
 msgid "The skateboard builder's specs index"
 msgstr ""
 
-#: src/Health/SiteHealth.php:140
+#: src/Health/SiteHealth.php:142
 msgid "The skateboard builder's background jobs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:145
+#: src/Health/SiteHealth.php:147
 msgid "The skateboard builder on a network"
 msgstr ""
 
-#: src/Health/SiteHealth.php:152
+#: src/Health/SiteHealth.php:154
 msgid "The skateboard builder's Catalogue check"
 msgstr ""
 
-#: src/Health/SiteHealth.php:158
+#: src/Health/SiteHealth.php:160
 msgid "The skateboard builder's composed pictures"
 msgstr ""
 
-#: src/Health/SiteHealth.php:180
+#: src/Health/SiteHealth.php:182
 msgid "The skateboard builder's specs index was not rebuilt"
 msgstr ""
 
-#: src/Health/SiteHealth.php:181
+#: src/Health/SiteHealth.php:183
 msgid "Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with \"Read every part again\" on the Catalogue check. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:184
+#: src/Health/SiteHealth.php:186
 msgid "The skateboard builder's specs index stopped part way"
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:186
+#: src/Health/SiteHealth.php:188
 #, php-format
 msgid "Reading every part again got as far as %s part and has no job waiting to go on. Start it again with \"Read every part again\" on the Catalogue check."
 msgid_plural "Reading every part again got as far as %s parts and has no job waiting to go on. Start it again with \"Read every part again\" on the Catalogue check."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:189
+#: src/Health/SiteHealth.php:191
 msgid "The skateboard builder's specs index is being rebuilt"
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:191
+#: src/Health/SiteHealth.php:193
 #, php-format
 msgid "Every part is being read again in the background, 100 at a time: %s so far. Parts keep what they held until they are reached."
 msgstr ""
 
-#: src/Health/SiteHealth.php:195
+#: src/Health/SiteHealth.php:197
 msgid "The skateboard builder's specs index is up to date"
 msgstr ""
 
-#: src/Health/SiteHealth.php:196
+#: src/Health/SiteHealth.php:198
 msgid "The index holds each part's specs, and a part is read again in the background whenever it is saved."
 msgstr ""
 
-#: src/Health/SiteHealth.php:211
+#: src/Health/SiteHealth.php:213
 msgid "Open Import and export"
 msgstr ""
 
-#: src/Health/SiteHealth.php:213
+#: src/Health/SiteHealth.php:215
 msgid "The skateboard builder's last specs import stopped before its end"
 msgstr ""
 
-#: src/Health/SiteHealth.php:213
+#: src/Health/SiteHealth.php:215
 msgid "A batch of the import failed four times, so the parts after it were not written. Import the file again: a part already written takes the same values. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:216
+#: src/Health/SiteHealth.php:218
 msgid "The skateboard builder's specs import has no job left to run it"
 msgstr ""
 
-#: src/Health/SiteHealth.php:216
+#: src/Health/SiteHealth.php:218
 msgid "An import is part way through and nothing is queued to go on, as happens when the plugin is switched off while one runs. Opening Import and export starts it again from where it stopped."
 msgstr ""
 
-#: src/Health/SiteHealth.php:219
+#. translators: 1: an update's name, as the log names it. 2: how many times it has failed.
+#: src/Health/SiteHealth.php:223
+#, php-format
+msgid "The skateboard builder's data update %1$s has failed %2$s time"
+msgid_plural "The skateboard builder's data update %1$s has failed %2$s times"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Health/SiteHealth.php:224
+msgid "Open the logs"
+msgstr ""
+
+#: src/Health/SiteHealth.php:225
+msgid "An update to the builder's data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
+msgstr ""
+
+#: src/Health/SiteHealth.php:228
 msgid "No background job of the skateboard builder has failed"
 msgstr ""
 
-#: src/Health/SiteHealth.php:219
+#: src/Health/SiteHealth.php:228
 msgid "The builder indexes parts and writes imports in the background. A job that fails is tried again, and shows here if it still fails."
 msgstr ""
 
 #. translators: %s: a number of jobs.
-#: src/Health/SiteHealth.php:222
+#: src/Health/SiteHealth.php:231
 #, php-format
 msgid "%s background job of the skateboard builder has failed"
 msgid_plural "%s background jobs of the skateboard builder have failed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:223
+#: src/Health/SiteHealth.php:232
 msgid "A part whose job failed may be indexed with what it held before. The Catalogue check lists what needs fixing, and WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:224
+#: src/Health/SiteHealth.php:233
 msgid "See the failed jobs"
 msgstr ""
 
-#: src/Health/SiteHealth.php:242
+#: src/Health/SiteHealth.php:266
 msgid "Deleting a site or an account removes the skateboard builder's data"
 msgstr ""
 
-#: src/Health/SiteHealth.php:243
+#: src/Health/SiteHealth.php:267
 msgid "A must-use file names the builder's tables, so deleting a site drops them and deleting an account deletes its saved builds, on every site of the network."
 msgstr ""
 
-#: src/Health/SiteHealth.php:250
+#: src/Health/SiteHealth.php:274
 msgid "Deleting a site or an account may leave the skateboard builder's data behind"
 msgstr ""
 
 #. translators: 1: a file's name; 2: a folder's path.
-#: src/Health/SiteHealth.php:252
+#: src/Health/SiteHealth.php:276
 #, php-format
 msgid "The builder could not write %1$s to %2$s. Without it, a site deleted where the builder is not active for the whole network keeps its tables, and an account deleted from the network keeps its saved builds on such a site. Make the folder writable by the web server, then open any wp-admin page and the builder writes it."
 msgstr ""
 
-#: src/Health/SiteHealth.php:267
+#: src/Health/SiteHealth.php:291
 msgid "The skateboard builder cannot compose pictures on this server"
 msgstr ""
 
-#: src/Health/SiteHealth.php:267
+#: src/Health/SiteHealth.php:291
 msgid "PHP has neither GD nor Imagick able to read PNG and WebP and write WebP and JPEG, so carts and share cards show the deck's photo instead of the built board. The page's own picture is not affected. Your host can turn on GD or Imagick with WebP."
 msgstr ""
 
-#: src/Health/SiteHealth.php:270
+#: src/Health/SiteHealth.php:294
 msgid "The skateboard builder cannot save composed pictures"
 msgstr ""
 
-#: src/Health/SiteHealth.php:270
+#: src/Health/SiteHealth.php:294
 msgid "The uploads folder cannot be written, so carts and share cards show the deck's photo instead of the built board. Your host can make wp-content/uploads writable by the web server."
 msgstr ""
 
-#: src/Health/SiteHealth.php:273
+#: src/Health/SiteHealth.php:297
 msgid "The skateboard builder could not draw a picture"
 msgstr ""
 
-#: src/Health/SiteHealth.php:273
+#: src/Health/SiteHealth.php:297
 msgid "The last composed picture could not be drawn, so its cart and share card show the deck's photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn."
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:280
+#: src/Health/SiteHealth.php:304
 #, php-format
 msgid "%s part's layer image has no resized copies"
 msgid_plural "%s parts' layer images have no resized copies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:281
+#: src/Health/SiteHealth.php:305
 msgid "The builder draws each part from copies of its layer image in AVIF and WebP at the sizes it shows, made in the background when the part is saved. Without them the page loads the full-size image, which is slower."
 msgstr ""
 
-#: src/Health/SiteHealth.php:287
+#: src/Health/SiteHealth.php:311
 msgid "This server's image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then \"Read every part again\" on the Catalogue check makes them in the background."
 msgstr ""
 
-#: src/Health/SiteHealth.php:289
+#: src/Health/SiteHealth.php:313
 msgid "Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, \"Read every part again\" on the Catalogue check makes the missing copies in the background."
 msgstr ""
 
-#: src/Health/SiteHealth.php:291
+#: src/Health/SiteHealth.php:315
 msgid "\"Read every part again\" on the Catalogue check makes the missing copies in the background, a part at a time."
 msgstr ""
 
-#: src/Health/SiteHealth.php:297
+#: src/Health/SiteHealth.php:321
 msgid "The skateboard builder can compose pictures"
 msgstr ""
 
-#: src/Health/SiteHealth.php:297
+#: src/Health/SiteHealth.php:321
 msgid "Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted."
 msgstr ""
 
 #. translators: %s: the names of five parts, as a list.
-#: src/Health/SiteHealth.php:320
+#: src/Health/SiteHealth.php:344
 #, php-format
 msgid "Among them: %s."
 msgstr ""
 
 #. translators: %s: the names of the parts, as a list.
-#: src/Health/SiteHealth.php:323
+#: src/Health/SiteHealth.php:347
 #, php-format
 msgid "The part without them: %s."
 msgid_plural "The parts without them: %s."
@@ -4702,7 +4718,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:342
+#: src/Health/SiteHealth.php:366
 #: templates/admin/check.php:126
 #, php-format
 msgid "%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
@@ -4711,27 +4727,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:346
+#: src/Health/SiteHealth.php:370
 #, php-format
 msgid "The skateboard builder's Catalogue check found %s part with no layer image"
 msgid_plural "The skateboard builder's Catalogue check found %s parts with no layer image"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:347
+#: src/Health/SiteHealth.php:371
 msgid "Nothing it found keeps a part out of the builder."
 msgstr ""
 
-#: src/Health/SiteHealth.php:350
+#: src/Health/SiteHealth.php:374
 msgid "The skateboard builder's Catalogue check found nothing to fix"
 msgstr ""
 
-#: src/Health/SiteHealth.php:350
+#: src/Health/SiteHealth.php:374
 msgid "The check reads every part and lists sources that disagree and values that cannot be read. It found none."
 msgstr ""
 
 #. translators: %s: a number of findings.
-#: src/Health/SiteHealth.php:353
+#: src/Health/SiteHealth.php:377
 #, php-format
 msgid "The skateboard builder's Catalogue check found %s thing to fix"
 msgid_plural "The skateboard builder's Catalogue check found %s things to fix"
@@ -4739,18 +4755,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of parts.
-#: src/Health/SiteHealth.php:355
+#: src/Health/SiteHealth.php:379
 #, php-format
 msgid "What it found is in %s part. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed."
 msgid_plural "What it found is in %s parts. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Health/SiteHealth.php:375
+#: src/Health/SiteHealth.php:399
 msgid "Open the Catalogue check"
 msgstr ""
 
-#: src/Health/SiteHealth.php:393
+#: src/Health/SiteHealth.php:417
 #: build/builder/index.js:1
 msgid "Skateboard builder"
 msgstr ""
@@ -5073,7 +5089,7 @@ msgid "The builder could not answer just now. Try again in a moment."
 msgstr ""
 
 #. translators: %s: the argument's name, such as picks.
-#: src/Rest/StateRoute.php:341
+#: src/Rest/StateRoute.php:344
 #, php-format
 msgid "A build link takes the place of %s: send one or the other."
 msgstr ""
