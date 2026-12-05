@@ -13,6 +13,14 @@ import { root } from './root';
 let swappedFrom = '';
 
 /**
+ * Forget the control a smart swap was pressed on: for a test, which gives each its own page (TEST-3, D-2023).
+ */
+export function forgetSwapped(): void {
+	// Stryker disable next-line StringLiteral: any name no control has is forgotten alike; focus goes to the heading.
+	swappedFrom = '';
+}
+
+/**
  * What the shopper reads first after a step changes, by the template's classes.
  *
  * @param view The view now shown.

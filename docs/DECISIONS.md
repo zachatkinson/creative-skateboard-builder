@@ -833,6 +833,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2017 · The builder's reaches outside its root are listed among AUDIT.md's exceptions, and gate 41 holds them to a list · 2026-12-04](#d-2017--the-builders-reaches-outside-its-root-are-listed-among-auditmds-exceptions-and-gate-41-holds-them-to-a-list--2026-12-04)
 - [D-2018 · Infection's 98 % outside the domain is of the lines a unit test runs; milestone 19 sorts every class and turns on --with-uncovered · 2026-12-04](#d-2018--infections-98--outside-the-domain-is-of-the-lines-a-unit-test-runs-milestone-19-sorts-every-class-and-turns-on---with-uncovered--2026-12-04)
 - [D-2022 · 1.8.0's untested classes get unit tests of their own, the five survivors are killed, and the moved words say 1.8.0 · 2026-12-04](#d-2022--180s-untested-classes-get-unit-tests-of-their-own-the-five-survivors-are-killed-and-the-moved-words-say-180--2026-12-04)
+- [D-2023 · The builder's script carries any pick's key for the server to judge, and `reset()` forgets every module's own state · 2026-12-04](#d-2023--the-builders-script-carries-any-picks-key-for-the-server-to-judge-and-reset-forgets-every-modules-own-state--2026-12-04)
 
 ### Releases and the repository
 
@@ -17633,5 +17634,18 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 - **UPD-9.** Each moved class says `@since 1.8.0` and the 1.7.0 name it replaces. `ClassSinceTest::test_each_class_the_previous_release_lacks_is_since_this_release` holds that a class `members.json` lacks says this release first.
 
 **Red runs:** `ClassSinceTest`'s case listed the twelve, "…\Words\AssemblyWords @since 1.7.0" first. Each survivor, put back by hand, fails its new test: `three-open.test.ts` "marks an image that fails as refused where the view has no change to tell of" and "marks a refused image where no one asked to be told"; `three-ar-store.test.ts` "offers Quick Look the build again once the add answers, its banner off"; the ternary swap fails `PhotoGridTest`'s three GD tests.
+
+**Status:** Accepted.
+
+### D-2023 · The builder's script carries any pick's key for the server to judge, and `reset()` forgets every module's own state · 2026-12-04
+
+**Context.** The 1.8.0 release audit's JS-2 and TEST-3. `cart.ts` read a pick's field with its own copy of the slot key's rule, `[a-z][a-z0-9_]*` with no cap, where `Domain\Kit\KeyPattern` caps it at 32. A key outside the copy, such as `Deck-2`, was dropped from the add without a word, though the form without the script sends it and the server judges it. And `reset()`, which gives each Vitest test its own page, forgot ten modules' own state: a press's undo, a width folded at its press, an add on its way, a search waiting, a swap's control, the moments running and the crossing, a count, the calm outlines, a row of chips waiting for its frame and the press noted early. A test that left one behind could pass or fail by the order the shuffled run gave it (D-1204).
+
+**Decision.**
+
+- **JS-2.** `PICK` is `/^cbuild\[picks\]\[([^\]]+)\]$/`: any key the form names, carried as named. The server's `KeyPattern` is the one rule, so the script holds no copy to drift. `cart.test.ts` adds `Deck-2` and a 40-character key and drops an empty one.
+- **TEST-3.** Each of the ten modules exports a forget, or already had one (`forgetUndo`, `stopPlaying`, `landCount`, `dropOutlines`), and `reset()` calls them all. `reset.test.ts` dirties each, calls `reset()`, and reads it back by what it does: the undo is not run, the width is not refolded, the next add is sent, no search timer is left, focus goes to the heading and not the swap's control, the animation is finished and the crossing gone, the count shows its last frame, the outline is off, the row is not laid and the release clicks nothing. Only tests import `reset()`, so the builder's script carries no new code.
+
+**Red runs:** `cart.test.ts` "carries any key the form names a pick by, for the server to judge" failed with `"Deck-2": 5` missing from the picks. `reset.test.ts` with the old `reset()` failed all ten, "forgets the undo a press held" first: `expected "vi.fn()" to not be called at all, but actually been called 1 times`.
 
 **Status:** Accepted.

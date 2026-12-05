@@ -22,6 +22,14 @@ const SEARCH_WAIT = 150;
  */
 let typing: number | undefined;
 
+/**
+ * Forget the search waiting to be sent: for a test, which gives each its own page (TEST-3, D-2023).
+ */
+export function forgetTyping(): void {
+	window.clearTimeout( typing );
+	typing = undefined;
+}
+
 export const formState = {
 	get dimmed(): boolean {
 		return state.live && false === state.view.bar?.next.ready;

@@ -19,6 +19,13 @@ import { offerAgain } from './ar-view';
  */
 let adding = false;
 
+/**
+ * Forget an add on its way: for a test, which gives each its own page (TEST-3, D-2023).
+ */
+export function forgetAdding(): void {
+	adding = false;
+}
+
 export const cartActions = {
 	add: withSyncEvent( async ( event: SubmitEvent ): Promise< void > => {
 		const form = getElement().ref;
