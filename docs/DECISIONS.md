@@ -554,6 +554,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1795 · A saved build's failure notices say what happened and what to do, and no string says "please"](#d-1795--a-saved-builds-failure-notices-say-what-happened-and-what-to-do-and-no-string-says-please--2026-12-03)
 - [D-1796 · The suggested privacy policy text says what a Delete leaves for Undo and what an erasure keeps](#d-1796--the-suggested-privacy-policy-text-says-what-a-delete-leaves-for-undo-and-what-an-erasure-keeps--2026-12-03)
 - [D-2030 · A failure on a shopper's request is logged by its class and code, never its message · 2026-12-04](#d-2030--a-failure-on-a-shoppers-request-is-logged-by-its-class-and-code-never-its-message--2026-12-04)
+- [D-2031 · A part's fields are saved by whoever may edit that product, not whoever may edit products · 2026-12-04](#d-2031--a-parts-fields-are-saved-by-whoever-may-edit-that-product-not-whoever-may-edit-products--2026-12-04)
 
 ### SEO and sharing
 
@@ -17858,5 +17859,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** Both log the kit, the exception's class and its code, as `MigrationRunner` does. The message goes only in `BuilderPage::failed()`'s notice, which a shop manager alone reads on the page. `docs/PRIVACY.md`'s two log rows say so.
 
 **Tests.** `StateRouteTest` and `BuilderPageTest::test_a_failure_whose_message_quotes_an_address_logs_its_class_and_code_and_not_the_message`, modelled on `MigrationTest`'s case of that name: a `RuntimeException` whose message quotes `shopper+1@example.com` and `203.0.113.7`, code 28. Red: both failed with `[null, null]` for the class and code (BuilderPageTest.php:1161, StateRouteTest.php:464), and `test_a_failure_the_route_did_not_expect_is_answered_unavailable_and_logged_once` found "A plugin of the shop broke." in the line.
+
+**Status:** Accepted.
+
+### D-2031 · A part's fields are saved by whoever may edit that product, not whoever may edit products · 2026-12-04
+
+**Context.** The 1.8.0 release audit's SEC-5 and SEC-6. `Admin\PartSpecsPanel::store()` saves the part's fields, layer, offer, rank and wheel pack on WooCommerce's product save hooks, which any code can fire. It asked `edit_products`, which a role that may edit only its own products holds, so such a role wrote another author's part. Its docblock said WooCommerce checks the product. WooCommerce's own variation save asks `edit_product` on the product (`includes/class-wc-ajax.php`, `save_variations()`), and the Catalogue check's Offer asks `edit_post` on the part's owner.
+
+**Decision.** `store()` asks `edit_post` on the product that owns the part (`Owners::of()`, a variation's parent), and its docblock says so with the WooCommerce source. The wheel pack's card is saved inside `store()`, so it takes the same check.
+
+**Tests.** `PartSpecsPanelTest::test_a_role_that_edits_only_its_own_products_saves_nothing_on_anothers`: a role with `edit_products` and `edit_published_products` but not `edit_others_products`. Red at PartSpecsPanelTest.php:637, the other author's deck width became 9. `WheelPackTest::test_a_subscriber_who_sends_the_card_saves_no_pack` passed before the change; a deliberate break that skips the check failed it with "no _cbuild_pack".
 
 **Status:** Accepted.

@@ -622,6 +622,30 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame( array( 'deck_width' => '8.2500' ), wc_get_product( $product->get_id() )->get_meta( Options::META_SPECS, true ) );
 	}
 
+	// The 1.8.0 release audit's SEC-5: the save asked `edit_products`, which a role that may edit only its own products
+	// holds, so it wrote a part's fields on another author's product. It asks `edit_post` on the product that owns the
+	// part, as the Catalogue check's Offer does, and WooCommerce's own save (class-wc-ajax.php) asks `edit_product`.
+	public function test_a_role_that_edits_only_its_own_products_saves_nothing_on_anothers(): void {
+		$product = self::simple( array( 'deck_width' => '8.2500' ) );
+		add_role( 'cbuild_own_products', 'Own products', array( 'read' => true, 'edit_products' => true, 'edit_published_products' => true ) );
+		try {
+			$author = self::factory()->user->create( array( 'role' => 'cbuild_own_products' ) );
+			wp_set_current_user( $author );
+			self::assertTrue( current_user_can( 'edit_products' ) );
+			self::assertFalse( current_user_can( 'edit_post', $product->get_id() ), 'the product is the admin\'s' );
+			$same = $this->send( $product, array( 'deck_width' => '9' ), '' );
+			self::assertSame( array( 'deck_width' => '8.2500' ), $same->get_meta( Options::META_SPECS, true ), 'another author\'s product keeps its fields' );
+
+			wp_update_post( array( 'ID' => $product->get_id(), 'post_author' => $author ) );
+			clean_post_cache( $product->get_id() );
+			self::assertTrue( current_user_can( 'edit_post', $product->get_id() ) );
+			$own = $this->send( $product, array( 'deck_width' => '9' ), '' );
+			self::assertSame( array( 'deck_width' => '9.0000' ), $own->get_meta( Options::META_SPECS, true ), 'its own product takes them' );
+		} finally {
+			remove_role( 'cbuild_own_products' );
+		}
+	}
+
 	/**
 	 * The 1.6.0 cohesion review's §1.2 (D-1180): the product's tab and a variation's row are saved by the one code, each
 	 * through its own names, so a save reads only its own: the tab none of the rows', a row none of the tab's or another

@@ -213,6 +213,19 @@ final class WheelPackTest extends IntegrationTestCase {
 		self::assertSame( '', $this->send( $pack, array() ), 'the card with nothing listed and no tick takes the pack off' );
 	}
 
+	// The 1.8.0 release audit's SEC-6: any code can fire the product's save hook, so the card's save checks who may edit
+	// the product. A subscriber's post leaves no pack.
+	public function test_a_subscriber_who_sends_the_card_saves_no_pack(): void {
+		$red  = self::product( 'Red 52' )->get_id();
+		$blue = self::product( 'Blue 52' )->get_id();
+		$pack = self::product( 'Party pack' );
+		self::kit( array( $red, $blue, $pack->get_id() ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+
+		self::assertSame( '', $this->send( $pack, array( $red, $blue ), true ), 'no _cbuild_pack' );
+		self::assertFalse( metadata_exists( 'post', $pack->get_id(), PackMeta::KEY ) );
+	}
+
 	public function test_the_sheets_pack_wheels_column_lists_wheels_by_sku_or_id_and_the_export_writes_it(): void {
 		$red  = self::product( 'Red', 'RED' );
 		$blue = self::product( 'Blue' );

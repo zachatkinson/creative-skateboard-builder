@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\Check\Owners;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
@@ -272,14 +273,17 @@ final class PartSpecsPanel {
 	}
 
 	/**
-	 * Save a part's fields into the product or variation WooCommerce is about to write. Any code can fire the hooks, and
-	 * WooCommerce's save_variations() checks no capability of its own, so it is checked here.
+	 * Save a part's fields into the product or variation WooCommerce is about to write. Any code can fire the hooks, so
+	 * who may edit this product is checked here: `edit_post` on the product that owns the part, a variation's parent,
+	 * as the Catalogue check's Offer asks. WooCommerce's own variation save asks `edit_product`
+	 * (includes/class-wc-ajax.php, save_variations()), and a role with `edit_products` alone may edit only its own
+	 * (SEC-5, D-2031).
 	 *
 	 * @param WC_Product $product The product or variation.
 	 * @param Inputs     $inputs  Where its fields were posted.
 	 */
 	private function store( WC_Product $product, Inputs $inputs ): void {
-		if ( ! current_user_can( 'edit_products' ) ) {
+		if ( ! current_user_can( 'edit_post', Owners::of( $product ) ) ) {
 			return;
 		}
 		$this->part->forget();
