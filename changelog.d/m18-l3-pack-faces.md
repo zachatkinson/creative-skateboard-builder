@@ -4,4 +4,4 @@
 
 ### Changed
 
-- For developers: `view.scene`'s wheels gain `faces`, the four faces of a wheel pack, each with its photo's address, its box in ten-thousandths of the photo's width and height and its tread's colour, and empty for wheels that are no pack. The new port `Port\WheelPacks` has the adapter `Adapter\WpWheelPacks`.
+- For developers: `view.scene`'s wheels gain `faces`, the four faces of a wheel pack, each with its photo's address, its box in ten-thousandths of the photo's width and height and its tread's colour, and empty for wheels that are no pack. The new ports `Port\WheelPacks`, which wheels a pack lists, and `Port\WheelPackFaces`, the faces its photos give, have the adapters `Adapter\WooWheelPacks` and `Adapter\WpWheelPacks`.

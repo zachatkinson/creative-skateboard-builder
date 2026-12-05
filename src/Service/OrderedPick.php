@@ -40,7 +40,7 @@ final readonly class OrderedPick {
 		 *
 		 * @api 1.6.0's OrderReading builds a pick with it as its first argument, and its code may run on this class in the
 		 *      update's request (D-208, D-1450).
-		 * @deprecated 1.7.0 Taken and not kept: 1.6.0 builds this with 8 arguments (D-1450); goes in 1.8.0.
+		 * @deprecated 1.7.0 Taken and not kept: 1.7.0's `OrderReading` builds this with 8 arguments (D-1450); goes in 1.9.0 (D-1956).
 		 */
 		public string $slot,
 		public string $label,
@@ -54,7 +54,7 @@ final readonly class OrderedPick {
 		 *
 		 * @api 1.6.0's OrderReading builds a pick with it as its eighth argument, and its code may run on this class in the
 		 *      update's request (D-208, D-1450).
-		 * @deprecated 1.7.0 Taken and not kept: 1.6.0 builds this with 8 arguments (D-1450); goes in 1.8.0.
+		 * @deprecated 1.7.0 Taken and not kept: 1.7.0's `OrderReading` builds this with 8 arguments (D-1450); goes in 1.9.0 (D-1956).
 		 */
 		public int $item
 	) {}

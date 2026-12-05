@@ -1,0 +1,99 @@
+<?php
+/**
+ * A note that something goes in a release is not left behind once that release is out.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The 1.8.0 release audit's DOCS-4 and UPD-4 (D-2015): notes in `src/` said a member "goes in 1.8.0" or "1.8.0
+ * removes it" while 1.8.0 kept it for 1.9.0. A note that names a release at or below the plugin's version, as one in
+ * which something goes, is either done or wrong: the member is removed, or the note names the release it now waits
+ * for. The plugin's code, templates and scripts are read; the history (the changelog, the decisions) is not.
+ */
+final class RemovalNotesTest extends TestCase {
+
+	private const ROOT = __DIR__ . '/../../';
+
+	/**
+	 * A release named as the one in which something goes: "goes in 1.8.0", "go in 1.8.0", "1.8.0 removes it" or "1.8.0
+	 * moves them".
+	 */
+	private const PATTERN = '/\bgo(?:es)?\s+in\s+(\d+\.\d+\.\d+)\b|\b(\d+\.\d+\.\d+)\s+(?:removes|moves)\s+(?:it|this|these|them)\b/i';
+
+	/**
+	 * The releases a text names as ones in which something goes, at or below the version.
+	 *
+	 * @param string $text    The text.
+	 * @param string $version The plugin's version.
+	 * @return list<string>
+	 */
+	private static function due( string $text, string $version ): array {
+		// A note wrapped over a docblock's or a comment's lines reads as one line.
+		$text = (string) preg_replace( '/\n\s*(?:\*|\/\/)\s*/', ' ', $text );
+		preg_match_all( self::PATTERN, $text, $found, PREG_SET_ORDER );
+		$due = array();
+		foreach ( $found as $match ) {
+			$release = '' !== $match[1] ? $match[1] : (string) ( $match[2] ?? '' );
+			if ( version_compare( $release, $version, '<=' ) ) {
+				$due[] = $release;
+			}
+		}
+		return $due;
+	}
+
+	/**
+	 * @return array<string, array{string, string, list<string>}>
+	 */
+	public static function notes(): array {
+		return array(
+			'goes in this release'         => array( 'It goes in 1.8.0.', '1.8.0', array( '1.8.0' ) ),
+			'go in an earlier release'     => array( 'They go in 1.7.0.', '1.8.0', array( '1.7.0' ) ),
+			'removes it in this release'   => array( '1.6.0 can still run them (D-208). 1.8.0 removes it.', '1.8.0', array( '1.8.0' ) ),
+			'removes these, wrapped'       => array( "(S1-17, D-1633), and 1.8.0\n\t *      removes these.", '1.8.0', array( '1.8.0' ) ),
+			'moves them in this release'   => array( 'this class asks them; 1.8.0 moves them here.', '1.8.0', array( '1.8.0' ) ),
+			'goes in, capitalised'         => array( '`Rows` holds it. Goes in 1.8.0.', '1.8.0', array( '1.8.0' ) ),
+			'goes in the next release'     => array( 'It goes in 1.9.0 (D-1838).', '1.8.0', array() ),
+			'removes it in a later release' => array( '1.9.0 removes it.', '1.8.0', array() ),
+			'a release that drops columns' => array( '1.8.0 drops them, the contract half.', '1.8.0', array() ),
+			'a past name'                  => array( '`Front\Words\` until 1.8.0 (D-2001).', '1.8.0', array() ),
+		);
+	}
+
+	/**
+	 * @param string       $text    The text.
+	 * @param string       $version The plugin's version.
+	 * @param list<string> $due     What is found due.
+	 */
+	#[DataProvider( 'notes' )]
+	public function test_a_note_is_due_when_its_release_is_out( string $text, string $version, array $due ): void {
+		self::assertSame( $due, self::due( $text, $version ) );
+	}
+
+	public function test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes(): void {
+		self::assertSame( 1, preg_match( "/define\\( 'CBUILD_VERSION', '([0-9.]+)' \\);/", (string) file_get_contents( self::ROOT . 'creative-skateboard-builder.php' ), $version ) );
+		$files = array( 'creative-skateboard-builder.php', 'uninstall.php' );
+		foreach ( array( 'src', 'templates', 'assets/src' ) as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				if ( 1 === preg_match( '/\.(php|ts|tsx|scss|css|json)$/', (string) $file ) ) {
+					$files[] = substr( (string) $file, strlen( self::ROOT ) );
+				}
+			}
+		}
+		self::assertGreaterThan( 500, count( $files ) );
+		$stale = array();
+		foreach ( $files as $path ) {
+			foreach ( self::due( (string) file_get_contents( self::ROOT . $path ), $version[1] ) as $release ) {
+				$stale[] = $path . ': ' . $release;
+			}
+		}
+		self::assertSame( array(), $stale, 'A note names a release that is out as the one in which something goes: remove it, or name the release it now waits for.' );
+	}
+}

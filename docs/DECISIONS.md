@@ -1200,6 +1200,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1827 · #197, WebKit's page closed on the tablet, is the engine's and has not recurred: no change, the issue kept as the watch](#d-1827--197-webkits-page-closed-on-the-tablet-is-the-engines-and-has-not-recurred-no-change-the-issue-kept-as-the-watch--2026-12-03)
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
 - [D-2014 · SECURITY.md walks 1.8.0, and gate 40 refuses a version with fewer than ten walk lines · 2026-12-04](#d-2014--securitymd-walks-180-and-gate-40-refuses-a-version-with-fewer-than-ten-walk-lines--2026-12-04)
+- [D-2015 · What stays until 1.9.0 is said where it is, in D-1838's list and in a Deprecated entry, and a unit test refuses a note that names a release already out · 2026-12-04](#d-2015--what-stays-until-190-is-said-where-it-is-in-d-1838s-list-and-in-a-deprecated-entry-and-a-unit-test-refuses-a-note-that-names-a-release-already-out--2026-12-04)
 
 ## The decisions
 
@@ -17302,6 +17303,8 @@ Lane 3 found that D-1631's four `Support` classes have no caller in 1.8.0 but `D
 
 Zach left the call to best practice (4 Dec): "solve it to best practice". Expand and contract removes a member one release after the last code that reaches it, so the four classes go in 1.9.0, when the previous release is 1.8.0 and nothing reaches them. The checks stay as they are. The cost is four unused files for one release. They join D-1956's deferrals.
 
+**Amended by D-2015** (the 1.8.0 release audit's removals, ruled by 1.7.0's `services.json` and `reaches.json`). Five more join the list for 1.9.0: `Admin\PartSpecsLayout` and `Admin\Form\Assets`, which 1.7.0's container lists; `PageTitle::base()`, with `::asking()`, which reads the flag it sets; `StateAnswer::size()`, `::label()` and `::text()`; and `BuilderPage::sent()`.
+
 ### D-1859 · The 3D view shows only the controls the kit leaves on, and pan moves the board by a drag, two fingers or Shift and the arrows · 2026-12-04
 
 **Context.** L1-7 of milestone 18: lane 3's `ViewControls` (D-1951) sends `view.three.controls`, each of the 3D view's controls a switch of the kit's, on by default. The page is to leave out each control that is off, and its hint to name only the moves left on; turning and Reset view are always there. The view had never panned: `world.ts` set `enablePan` false, so the Pan switch, on by default, had nothing to turn on.
@@ -17547,3 +17550,18 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 - D-1955's rollback bullet is corrected: a rollback to 1.7.0 keeps the table as 1.8.0 left it, without the two columns, since 1.7.0's runner finds the schema ahead of its own and runs nothing. 1.7.0 neither reads nor writes them, so nothing breaks; their values are gone, and nothing read them.
 
 **Status:** Accepted. Amends D-1955.
+
+### D-2015 · What stays until 1.9.0 is said where it is, in D-1838's list and in a Deprecated entry, and a unit test refuses a note that names a release already out · 2026-12-04
+
+**Context.** The 1.8.0 release audit (DOCS-4, UPD-4) found notes in `src/` that said a member "goes in 1.8.0" or "1.8.0 removes it", though 1.8.0 keeps each for 1.9.0: the four `Support` classes (D-1838), `BuildTerms`' route terms and `RouteTerms`' note (D-1956's S1-17), `OrderedPick`'s and `Mismatch`'s taken parameters (D-1450), `PageTitle::asking()` and `::base()`, and `Field`'s list API (D-1900). CHANGELOG.md's 1.7.0 Deprecated section promised that 1.8.0 removes the four `Support` classes, and no 1.8.0 fragment said what stays. Nothing refused a note once its release was out. The audit's removals rule (`services.json`, `reaches.json`) also kept five more for 1.9.0.
+
+**Decision.**
+
+- **D-1838's list gains five,** each held by 1.7.0's container or its code (`tests/Fixtures/previous-release/services.json`, `reaches.json`): `Admin\PartSpecsLayout` and `Admin\Form\Assets` (both in `services.json`), `PageTitle::base()` with `::asking()`, which reads the flag `base()` sets, `StateAnswer::size()`, `::label()` and `::text()`, and `BuilderPage::sent()`. D-1838 is amended to say so.
+- **Each note names the release it now waits for,** 1.9.0, with its decision, or, where no release can yet be named, the condition (`Field`'s list API stays while a release a shop updates from draws its lists through it, D-1900). `Field::ROWS_LIMIT`, which no 1.7.0 class reaches, is the release audit's to remove (JS-4).
+- **A `### Deprecated` fragment** (`changelog.d/m18-d1-deprecated.md`) names everything that stays until 1.9.0, and says that the four `Support` classes 1.7.0's entry said 1.8.0 removes stay until 1.9.0. The released 1.7.0 section is not rewritten: the correction is the 1.8.0 entry.
+- **`RemovalNotesTest`** reads the plugin's code, templates and scripts, with a docblock's wrapped lines read as one, and fails on "goes in X", "go in X", "X removes it", "X removes these" or "X moves them" where X is at or below `CBUILD_VERSION`. A data provider holds what it finds and what it leaves: "1.8.0 drops them", a past fact, and "until 1.8.0", a past name, pass. Red before the notes were retargeted: 29 notes in ten files, `src/Admin/Form/Field.php: 1.8.0` first.
+
+**Why:** a note that names a release already out says either that something was removed that wasn't, or nothing. Holding the note to the version makes the next release's author retarget it or remove the member.
+
+**Status:** Accepted. Amends D-1838.
