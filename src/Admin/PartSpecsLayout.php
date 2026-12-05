@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The Part specs panel's look as 1.6.0's PartSpecsPanel reads it. Nothing of this release reads it: the styles are
  * assets/src/inline/admin-part-specs.css (D-1313) and the pairs are `SpecsForm::PAIRS` (the cohesion review's C-37).
- * The class goes once the previous release is 1.7.0.
+ * 1.7.0's container still lists it, so the class goes in 1.9.0 (D-2015).
  *
  * @since 1.6.0
  * @deprecated 1.7.0
@@ -30,7 +30,7 @@ final class PartSpecsLayout {
 	 * @deprecated 1.7.0 The panel prints assets/src/inline/admin-part-specs.css (`InlineStyles::PART_SPECS`, L2-29).
 	 *
 	 * @api 1.6.0's PartSpecsPanel adds it to its style (`src/Admin/PartSpecsPanel.php:216` at v1.6.0), and its code may
-	 *      run on this class in the update's request (D-208, D-1450); it goes once the previous release is 1.7.0.
+	 *      run on this class in the update's request (D-208, D-1450); it goes in 1.9.0 (D-2015).
 	 */
 	public const STYLES = '.cbuild-part-specs summary{padding:8px 12px;cursor:pointer;font-weight:600}'
 		// The layer's preview: the part's box at the template's scale, on a chequer that shows what is transparent.
@@ -65,7 +65,7 @@ final class PartSpecsLayout {
 	 * @deprecated 1.7.0 `SpecsForm::PAIRS` (C-37).
 	 *
 	 * @api 1.6.0's PartSpecsPanel pairs its cards by it (`src/Admin/PartSpecsPanel.php:407` at v1.6.0), and its code may
-	 *      run on this class in the update's request (D-208, D-1450); it goes once the previous release is 1.7.0.
+	 *      run on this class in the update's request (D-208, D-1450); it goes in 1.9.0 (D-2015).
 	 *
 	 * @var list<array{string, string}>
 	 */

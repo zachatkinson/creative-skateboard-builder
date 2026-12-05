@@ -64,8 +64,8 @@ interface Kits extends KitOffers {
 	 * @since 0.4.0
 	 * @since 1.7.0 This release asks `Port\KitCache`, which the same adapter answers (S2-19, D-1823).
 	 * @api 1.6.0's `IndexJobs` calls it through this port (`tests/Fixtures/previous-release/reaches.json`), and a
-	 *      request that began on 1.6.0 still runs it on this release's adapter (D-208, D-1610). It goes once the
-	 *      previous release is 1.7.0.
+	 *      request that began on 1.6.0 still runs it on this release's adapter (D-208, D-1610). It goes in 1.9.0
+	 *      (D-2015).
 	 *
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
@@ -79,8 +79,8 @@ interface Kits extends KitOffers {
 	 * @since 0.6.0
 	 * @since 1.7.0 This release asks `Port\KitCache`, which the same adapter answers (S2-19, D-1823).
 	 * @api 1.6.0's `IndexJobs` calls it through this port (`tests/Fixtures/previous-release/reaches.json`), and a
-	 *      request that began on 1.6.0 still runs it on this release's adapter (D-208, D-1610). It goes once the
-	 *      previous release is 1.7.0.
+	 *      request that began on 1.6.0 still runs it on this release's adapter (D-208, D-1610). It goes in 1.9.0
+	 *      (D-2015).
 	 *
 	 * @param int ...$ids Products' and variations' IDs.
 	 */

@@ -24,9 +24,10 @@ final class RemovalNotesTest extends TestCase {
 
 	/**
 	 * A release named as the one in which something goes: "goes in 1.8.0", "go in 1.8.0", "1.8.0 removes it" or "1.8.0
-	 * moves them".
+	 * moves them"; or the release after which it goes: "goes once the previous release is 1.7.0", due in any release
+	 * after 1.7.0 (the 1.8.0 release audit's COH-6).
 	 */
-	private const PATTERN = '/\bgo(?:es)?\s+in\s+(\d+\.\d+\.\d+)\b|\b(\d+\.\d+\.\d+)\s+(?:removes|moves)\s+(?:it|this|these|them)\b/i';
+	private const PATTERN = '/\bgo(?:es)?\s+in\s+(\d+\.\d+\.\d+)\b|\b(\d+\.\d+\.\d+)\s+(?:removes|moves)\s+(?:it|this|these|them)\b|\bgo(?:es)?\s+once\s+the\s+previous\s+release\s+is\s+(\d+\.\d+\.\d+)\b/i';
 
 	/**
 	 * The releases a text names as ones in which something goes, at or below the version.
@@ -41,6 +42,13 @@ final class RemovalNotesTest extends TestCase {
 		preg_match_all( self::PATTERN, $text, $found, PREG_SET_ORDER );
 		$due = array();
 		foreach ( $found as $match ) {
+			$after = (string) ( $match[3] ?? '' );
+			if ( '' !== $after ) {
+				if ( version_compare( $after, $version, '<' ) ) {
+					$due[] = $after;
+				}
+				continue;
+			}
 			$release = '' !== $match[1] ? $match[1] : (string) ( $match[2] ?? '' );
 			if ( version_compare( $release, $version, '<=' ) ) {
 				$due[] = $release;
@@ -64,6 +72,8 @@ final class RemovalNotesTest extends TestCase {
 			'removes it in a later release' => array( '1.9.0 removes it.', '1.8.0', array() ),
 			'a release that drops columns' => array( '1.8.0 drops them, the contract half.', '1.8.0', array() ),
 			'a past name'                  => array( '`Front\Words\` until 1.8.0 (D-2001).', '1.8.0', array() ),
+			'goes after a release that is out' => array( "the class goes once the previous\n\t *      release is 1.7.0.", '1.8.0', array( '1.7.0' ) ),
+			'goes after this release'      => array( 'It goes once the previous release is 1.8.0.', '1.8.0', array() ),
 		);
 	}
 

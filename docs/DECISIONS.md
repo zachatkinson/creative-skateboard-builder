@@ -17690,6 +17690,8 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 
 **Why:** a note that names a release already out says either that something was removed that wasn't, or nothing. Holding the note to the version makes the next release's author retarget it or remove the member.
 
+**Amended at the 1.8.0 tag (COH-6).** Six notes still said a member "goes once the previous release is 1.7.0", a wording the test did not read: `Admin\PartSpecsLayout` (three), `Admin\Form\Assets`, and `Port\Kits::forget()` and `::warm()`. Each now says it goes in 1.9.0, and `Port\Kits::forget()` and `::warm()` join this list: 1.7.0's `reaches.json` reaches `warm()`, and `forget()` goes with it rather than alone in a release candidate. `RemovalNotesTest` reads the wording too, due in any release after the one it names. Red run: `test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes` listed the six at RemovalNotesTest.php:107. Deliberate break: due at the named release itself, the case "goes after this release" failed at RemovalNotesTest.php:87.
+
 **Status:** Accepted. Amends D-1838.
 
 ### D-2016 · schema_5's drop is the recorded exception to "within a major release, migrations only add", and a rollback to 1.7.0 keeps the table without the two columns · 2026-12-04
