@@ -4612,6 +4612,22 @@ msgstr "Une pièce dont la tâche a échoué peut être indexée avec ce qu’el
 msgid "See the failed jobs"
 msgstr "Voir les tâches qui ont échoué"
 
+#. translators: 1: an update's name, as the log names it. 2: how many times it has failed.
+#: src/Health/SiteHealth.php:223
+#, php-format
+msgid "The skateboard builder's data update %1$s has failed %2$s time"
+msgid_plural "The skateboard builder's data update %1$s has failed %2$s times"
+msgstr[0] "La mise à jour des données %1$s du configurateur de planches à roulettes a échoué %2$s fois"
+msgstr[1] "La mise à jour des données %1$s du configurateur de planches à roulettes a échoué %2$s fois"
+
+#: src/Health/SiteHealth.php:224
+msgid "Open the logs"
+msgstr "Ouvrir les journaux"
+
+#: src/Health/SiteHealth.php:225
+msgid "An update to the builder's data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
+msgstr "Une mise à jour des données du configurateur est essayée de nouveau chaque heure jusqu’à ce qu’elle se termine. D’ici là, le configurateur peut montrer ce qu’il contenait avant. WooCommerce > État > Journaux donne la raison de chaque échec, sous creative-skateboard-builder."
+
 #: src/Health/SiteHealth.php:242
 msgid "Deleting a site or an account removes the skateboard builder's data"
 msgstr "Supprimer un site ou un compte retire les données du configurateur de planches à roulettes"
