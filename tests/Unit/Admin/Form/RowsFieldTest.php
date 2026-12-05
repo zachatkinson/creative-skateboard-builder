@@ -103,10 +103,9 @@ final class RowsFieldTest extends TestCase {
 		Field::of( 'size', 'size', 'Size', 'text' )->listed( array() );
 	}
 
-	public function test_1_6_0s_row_limit_is_the_lists(): void {
-		self::assertSame( Rows::LIMIT, Field::ROWS_LIMIT );
+	public function test_a_list_holds_the_lists_rows_at_most(): void {
 		$this->expectException( InvalidArgumentException::class );
-		Field::rows( 'guide', 'g', 'Guide', self::columns(), Field::ROWS_LIMIT + 1 );
+		Field::rows( 'guide', 'g', 'Guide', self::columns(), Rows::LIMIT + 1 );
 	}
 
 	/**

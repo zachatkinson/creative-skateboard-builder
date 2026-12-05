@@ -44,14 +44,6 @@ final class Field {
 	public const HELP_LIMIT = 140;
 
 	/**
-	 * The most rows a list holds.
-	 *
-	 * @api Kept for a request that began on 1.6.0 (D-208, D-1614); `Rows::LIMIT` is its home. No 1.7.0 class reaches
-	 *      it (D-1900), and the 1.8.0 release audit takes it out (JS-4).
-	 */
-	public const ROWS_LIMIT = Rows::LIMIT;
-
-	/**
 	 * What the field says of itself beyond its id, name, label and type, keyed as the script reads it.
 	 *
 	 * @var array<string, mixed>
@@ -167,7 +159,7 @@ final class Field {
 	 * @param string      $name    The input name its rows are posted under.
 	 * @param string      $label   Its label, translated.
 	 * @param list<Field> $columns Its columns, each posted inside its row: a name that starts with "[".
-	 * @param int         $max     The most rows it holds, ROWS_LIMIT at most.
+	 * @param int         $max     The most rows it holds, Rows::LIMIT at most.
 	 *
 	 * @throws InvalidArgumentException A list that cannot be drawn.
 	 */

@@ -327,18 +327,8 @@ final class BuilderPage {
 	}
 
 	/**
-	 * The build in the address of this request, as `RequestedBuild::link()` reads it. 1.6.0's hooks call it here, so it
-	 * stays until the update check's fixture is 1.7.0's (C-83, D-1285).
-	 *
-	 * @since 0.6.0
-	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).
-	 */
-	public static function requested(): BuildLink {
-		return RequestedBuild::link();
-	}
-
-	/**
-	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. Kept as `requested()` is.
+	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. 1.7.0's code reaches it, so it stays
+	 * until 1.9.0 (D-1838).
 	 *
 	 * @since 0.6.0
 	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).

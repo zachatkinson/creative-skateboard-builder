@@ -661,8 +661,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1955 · 1.8.0 drops the specs index's source columns with schema_5, the contract half of D-1344 · 2026-12-04](#d-1955--180-drops-the-specs-indexs-source-columns-with-schema_5-the-contract-half-of-d-1344--2026-12-04)
 - [D-1956 · 1.8.0 removes what 1.7.0 kept only for 1.6.0's code, one commit a decision · 2026-12-04](#d-1956--180-removes-what-170-kept-only-for-160s-code-one-commit-a-decision--2026-12-04)
 - [D-1958 · The zip lifecycle counts every queue group the uninstaller clears · 2026-12-04](#d-1958--the-zip-lifecycle-counts-every-queue-group-the-uninstaller-clears--2026-12-04)
-- [D-2019 · Under a persistent object cache, the plugin's transients outlive uninstall until they expire, and the documents say so · 2026-12-04](#d-2019--under-a-persistent-object-cache-the-plugins-transients-outlive-uninstall-until-they-expire-and-the-documents-say-so--2026-12-04)
 - [D-2016 · schema_5's drop is the recorded exception to "within a major release, migrations only add", and a rollback to 1.7.0 keeps the table without the two columns · 2026-12-04](#d-2016--schema_5s-drop-is-the-recorded-exception-to-within-a-major-release-migrations-only-add-and-a-rollback-to-170-keeps-the-table-without-the-two-columns--2026-12-04)
+- [D-2019 · Under a persistent object cache, the plugin's transients outlive uninstall until they expire, and the documents say so · 2026-12-04](#d-2019--under-a-persistent-object-cache-the-plugins-transients-outlive-uninstall-until-they-expire-and-the-documents-say-so--2026-12-04)
+- [D-2021 · Field::ROWS_LIMIT, StateAnswer::sizeName() and BuilderPage::requested() go in 1.8.0 · 2026-12-04](#d-2021--fieldrows_limit-stateanswersizename-and-builderpagerequested-go-in-180--2026-12-04)
 
 ### Tooling, CI and tests
 
@@ -17607,5 +17608,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 - `OneOwnerTest::test_a_sent_id_is_read_by_post_id` counts `ctype_digit(` in each file of `src/` but `PostId.php`, against a list of the eight that read digits that are no post's ID (a count, a time, a sheet's key, a spec, a layer's place, and digits as no file name), so a ninth copy fails it.
 
 **Red:** the gate listed `LayerCheck`, `LayerSave`, `PackColumn`, `PackMeta`, `PackSave` and `PresetsDocument`, and `TicketPage.php` twice. `TicketPageTest::test_an_order_with_a_leading_zero_or_past_eighteen_digits_is_no_order` got `7, 9223372036854775807, 5` for `5`; `PackMetaTest`'s `'007'` case got `[7]`.
+
+**Status:** Accepted.
+
+### D-2021 · Field::ROWS_LIMIT, StateAnswer::sizeName() and BuilderPage::requested() go in 1.8.0 · 2026-12-04
+
+**Context.** The 1.8.0 release audit's JS-4, with DOCS-5, COH-7 and COH-8's `ROWS_LIMIT`, as the verifiers ruled them by `tests/Fixtures/previous-release/services.json` and `reaches.json`. Three members were kept only for a request that began on 1.6.0, and 1.7.0's own code reaches none of them: `Admin\Form\Field::ROWS_LIMIT` ("It goes in 1.8.0"), `Front\StateAnswer::sizeName()` and `Front\BuilderPage::requested()` (`reaches.json` counts it 0). The previous release is 1.7.0 (D-1950), so no request that meets 1.8.0's files can call them.
+
+**Decision.** The three go, each read from its home: `Rows::LIMIT`, `StateAnswer\SizeWords::sizeName()` and `RequestedBuild::link()`. What 1.7.0's code does reach stays until 1.9.0 with D-1838's list: `StateAnswer::size()`, `label()` and `text()`, and `BuilderPage::sent()`, whose note now says so. `RowsFieldTest`'s 1.6.0 case reads `Rows::LIMIT`, and `StateAnswerDetailTest` asks `SizeWords`.
+
+**Tests.** `ContractedTest::test_the_members_1_7_0s_code_reaches_none_of_are_gone`, which also holds that `sent()` and `size()` stay. Red: "Failed asserting that true is false." with the three in place. `PreviousReachesTest` and `PreviousContainerTest` pass unchanged.
 
 **Status:** Accepted.

@@ -331,20 +331,6 @@ final class StateAnswer {
 	}
 
 	/**
-	 * What a slot's size is called: a deck's width, wheels' diameter.
-	 *
-	 * @since 1.0.0
-	 * @since 1.7.0 `StateAnswer\SizeWords` names it, and the front asks it there (C-72).
-	 * @api 1.6.0's classes call it (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.6.0
-	 *      still runs them (D-208, D-1445).
-	 *
-	 * @param string $slot The slot's key.
-	 */
-	public static function sizeName( string $slot ): string {
-		return SizeWords::sizeName( $slot );
-	}
-
-	/**
 	 * A part's size, as the answer carries it, and as a share card names it (D-200).
 	 *
 	 * @since 0.7.0
