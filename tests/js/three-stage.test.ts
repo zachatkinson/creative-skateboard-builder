@@ -1921,6 +1921,75 @@ describe( 'play', () => {
 		}
 	);
 
+	// CI's WebKit on Linux (#238, D-2039): the smooth scroll brought the canvas back before the observer next looked, so
+	// it never said the canvas left or came back, and the trick waited to be seen until its timer landed it unplayed.
+	// The frames look at the canvas's box themselves while a trick waits.
+	it( 'plays a trick asked off the screen once its box is back, though the observer never says it left', async () => {
+		const { shown, renderer, board } = open();
+		renderer.domElement.scrollIntoView = vi.fn();
+		shown.show( scene(), false );
+		frame();
+		const box = { top: -300, bottom: 0, left: 0, right: 300 };
+		renderer.domElement.getBoundingClientRect = () =>
+			( { ...box, width: 300, height: 300 } ) as DOMRect;
+		const played = shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		frame();
+		vi.advanceTimersByTime( 450 );
+		frame();
+		expect( shown.probe().playing, 'waits while it is off' ).toBe( true );
+		expect( board().position.z, 'not started out of sight' ).toBe( 0 );
+		Object.assign( box, { top: 0, bottom: 300 } );
+		frame();
+		vi.advanceTimersByTime( 450 );
+		frame();
+		expect(
+			board().position.z,
+			'from its start, once its box shows'
+		).toBeGreaterThan( 0 );
+		vi.advanceTimersByTime( 900 );
+		frame();
+		await expect( played ).resolves.toBe( true );
+	} );
+
+	it( 'stops looking at the box once a trick asked off the screen has waited its time, or the view closes', async () => {
+		const away = () =>
+			( {
+				top: -300,
+				bottom: 0,
+				left: 0,
+				right: 300,
+				width: 300,
+				height: 300,
+			} ) as DOMRect;
+		const unseen = open();
+		unseen.renderer.domElement.scrollIntoView = vi.fn();
+		unseen.shown.show( scene(), false );
+		frame();
+		unseen.renderer.domElement.getBoundingClientRect = away;
+		unseen.shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		vi.advanceTimersByTime( 1600 );
+		expect( unseen.board().position.z, 'never seen, never played' ).toBe(
+			0
+		);
+		expect( vi.getTimerCount(), 'no look left' ).toBe( 0 );
+		unseen.shown.close();
+
+		const closing = open();
+		closing.renderer.domElement.scrollIntoView = vi.fn();
+		closing.shown.show( scene(), false );
+		frame();
+		closing.renderer.domElement.getBoundingClientRect = away;
+		closing.shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		closing.shown.close();
+		expect( vi.getTimerCount(), 'the look taken back' ).toBe( 0 );
+	} );
+
 	it.each( [
 		[ 'on the screen', { top: 0, bottom: 1, left: 0, right: 1 }, 300, 300 ],
 		[

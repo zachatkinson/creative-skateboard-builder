@@ -493,6 +493,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1953 · The hanger, bearings and bolts take the colour their photos show, named raw, black, gold or a colour · 2026-12-04](#d-1953--the-hanger-bearings-and-bolts-take-the-colour-their-photos-show-named-raw-black-gold-or-a-colour--2026-12-04)
 - [D-1954 · A wheel pack's four faces come from its listed wheels, its gallery or its photo split, in that order · 2026-12-04](#d-1954--a-wheel-packs-four-faces-come-from-its-listed-wheels-its-gallery-or-its-photo-split-in-that-order--2026-12-04)
 - [D-2011 · The spec review's and the auditor's 3D findings: the bushings' colour spec, pan buttons, one view list, the controls-off check · 2026-12-04](#d-2011--the-spec-reviews-and-the-auditors-3d-findings-the-bushings-colour-spec-pan-buttons-one-view-list-the-controls-off-check--2026-12-04)
+- [D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04](#d-2039--a-trick-waiting-to-be-seen-looks-at-the-canvass-box-each-frame-where-the-observer-may-never-say-the-canvas-left--2026-12-04)
 
 ### Cart, checkout and orders
 
@@ -17772,6 +17773,16 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Red runs:** `FrenchTypographyTest::test_a_word_the_glossary_refuses_is_refused` failed with each of the fixture's four entries unrefused, "says « magasin »" first. Deliberate break: the « magasin » rule taken out failed it on that entry alone.
 
 **Status:** Accepted. French is not read by a person (D-260), so these checks hold it.
+
+### D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04
+
+**Context.** CI run 47463737631: `3d.spec.ts`'s "a trick pressed as the canvas leaves the screen brings it into view and plays there" (#238, D-2009) failed on WebKit, desktop and phone, on the newest and oldest legs, every time, with "the board rose where it could be seen", received 0; it passes on a Mac. The trace shows the trick's buttons went disabled and came back 1.5 s later, `SHOWN`: the trick landed unplayed by its timer. D-2009's `Frames::visible` saw the box off the screen at the press, so the player waited and `bring()` scrolled the canvas back smoothly. The trick then starts only when the `IntersectionObserver` says the canvas shows. On CI's WebKit the smooth scroll had brought the canvas back before the observer next looked, so it saw the canvas neither leave nor return and never called back: nothing asked for a frame, and the trick waited until its timer landed it. The product's, not the test's: a shopper on WebKit pressing a trick as the canvas scrolls away saw nothing play.
+
+**Decision.** Where the observer has not said the canvas left when a trick is asked off the screen, `Frames::look()` reads the canvas's box each frame, for `SHOWN` at most, and once the box is back does what the observer's word does (`shows()`), which starts the trick. Where the observer has said the canvas left, `shows()` still waits for its word that it is back. `close()` cancels the looking frame.
+
+**Tests.** `three-stage.test.ts`: "plays a trick asked off the screen once its box is back, though the observer never says it left", red with "from its start, once its box shows: expected 0 to be greater than 0", and "stops looking at the box once a trick asked off the screen has waited its time, or the view closes". StrykerJS on the changed lines kills all 14 mutants; `now < until` against `<=` is marked equivalent. The browser test runs unchanged on webkit-desktop and webkit-phone with `--repeat-each=10`.
+
+**Status:** Accepted.
 
 ### D-2040 · Imagick's samples of a photo are pinned by a test, and the grid's unreachable defaults go · 2026-12-04
 
