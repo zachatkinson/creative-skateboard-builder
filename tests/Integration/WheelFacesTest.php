@@ -15,6 +15,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use Imagick;
 use WC_Product_Simple;
+use WC_Product_Variable;
+use WC_Product_Variation;
 
 /**
  * M15, the wheel faces: a wheel part's featured photo, single and face-on on white or nothing, gives its face, in
@@ -75,6 +77,19 @@ final class WheelFacesTest extends IntegrationTestCase {
 
 		self::assertRedWheel( $face );
 		self::assertSame( wp_get_attachment_image_url( (int) get_post_thumbnail_id( $part ), 'medium_large' ), $face['url'] ?? null );
+	}
+
+	public function test_a_wheel_sold_in_sizes_with_no_photo_of_its_own_gives_its_products_face(): void {
+		$product = new WC_Product_Variable();
+		$product->set_name( 'Wheels in sizes' );
+		$product->set_image_id( (int) get_post_thumbnail_id( self::wheel() ) );
+		$size = new WC_Product_Variation();
+		$size->set_parent_id( $product->save() );
+		$size = $size->save();
+
+		$face = ( new WpWheelFaces() )->of( $size );
+		self::assertRedWheel( $face );
+		self::assertSame( wp_get_attachment_image_url( $product->get_image_id(), 'medium_large' ), $face['url'] ?? null, 'as WC_Product_Variation::get_image_id(): its product\'s photo' );
 	}
 
 	public function test_a_png_on_nothing_gives_its_face(): void {

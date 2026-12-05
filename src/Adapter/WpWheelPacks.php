@@ -99,7 +99,7 @@ final class WpWheelPacks implements WheelPackFaces {
 		_prime_post_caches( $listed, true, true );
 		$wheels = PublishedParts::of( ...$listed );
 		if ( array() !== $wheels ) {
-			PhotoReading::prime( 'wheel_face_', array_map( static fn( int $wheel ): int => (int) get_post_thumbnail_id( $wheel ), $wheels ) );
+			PhotoReading::prime( 'wheel_face_', PartPhoto::ofEach( $wheels ) );
 		}
 		return $wheels;
 	}

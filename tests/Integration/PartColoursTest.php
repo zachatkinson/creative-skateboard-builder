@@ -15,6 +15,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Port\PartColours;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Product_Simple;
+use WC_Product_Variable;
+use WC_Product_Variation;
 
 /**
  * L3-4 (D-1953): a truck's photo gives its hanger's finish, and a bearing's or a bolt's photo gives its colour, read as
@@ -53,6 +55,23 @@ final class PartColoursTest extends IntegrationTestCase {
 		$product->set_name( 'Part ' . wp_generate_password( 4, false ) );
 		$product->set_image_id( $photo );
 		return $product->save();
+	}
+
+	/**
+	 * A truck sold in sizes: a variable product whose featured photo is a truck drawn in this colour, and one of its
+	 * sizes, a variation with no photo of its own.
+	 *
+	 * @param array{int, int, int} $metal The hanger's colour.
+	 * @return int The variation's ID.
+	 */
+	private static function size( array $metal ): int {
+		$photo   = (int) get_post_thumbnail_id( self::part( $metal ) );
+		$product = new WC_Product_Variable();
+		$product->set_name( 'Trucks ' . wp_generate_password( 4, false ) );
+		$product->set_image_id( $photo );
+		$variation = new WC_Product_Variation();
+		$variation->set_parent_id( $product->save() );
+		return $variation->save();
 	}
 
 	public function test_the_container_reads_the_colours_with_the_adapter(): void {
@@ -103,18 +122,29 @@ final class PartColoursTest extends IntegrationTestCase {
 		self::assertNull( $colours->of( $part ), 'what was kept that is no colour is none' );
 	}
 
+	public function test_a_size_with_no_photo_of_its_own_is_read_from_its_products_photo_and_one_with_its_own_from_that(): void {
+		$colours = new WpPartColours();
+		$size    = self::size( array( 201, 166, 75 ) );
+		self::assertSame( 0, (int) get_post_thumbnail_id( $size ), 'the size has no photo of its own' );
+		self::assertSame( array( 'finish' => 'gold', 'color' => PartColour::GOLD ), $colours->of( $size ), 'as WC_Product_Variation::get_image_id(): its product\'s photo' );
+		$own = wc_get_product( self::size( array( 201, 166, 75 ) ) );
+		self::assertInstanceOf( WC_Product_Variation::class, $own );
+		$own->set_image_id( (int) get_post_thumbnail_id( self::part( array( 34, 34, 38 ) ) ) );
+		self::assertSame( array( 'finish' => 'black', 'color' => PartColour::BLACK ), $colours->of( $own->save() ), 'its own photo, not its product\'s' );
+	}
+
 	public function test_the_kept_readings_of_several_parts_are_read_in_one_query(): void {
 		if ( wp_using_ext_object_cache() ) {
 			self::markTestSkipped( 'With a persistent object cache the transients are not in the options table.' );
 		}
-		$parts   = array( self::part( array( 176, 180, 186 ) ), self::part( array( 34, 34, 38 ) ), self::part( array( 200, 160, 60 ) ) );
+		$parts   = array( self::part( array( 176, 180, 186 ) ), self::part( array( 34, 34, 38 ) ), self::size( array( 200, 160, 60 ) ) );
 		$colours = new WpPartColours();
 		foreach ( $parts as $part ) {
 			$colours->of( $part );
 		}
 		$names = array();
 		foreach ( $parts as $part ) {
-			$seen    = 'cbuild_part_colour_seen_' . get_post_thumbnail_id( $part );
+			$seen    = 'cbuild_part_colour_seen_' . ( get_post_thumbnail_id( $part ) ? get_post_thumbnail_id( $part ) : get_post_thumbnail_id( wp_get_post_parent_id( $part ) ) );
 			$names[] = '_transient_' . $seen;
 			$names[] = '_transient_timeout_' . $seen;
 		}
@@ -139,7 +169,7 @@ final class PartColoursTest extends IntegrationTestCase {
 			self::assertNotNull( $colours->of( $part ) );
 		}
 		remove_filter( 'query', $count );
-		self::assertSame( array( 1, 1 ), array( $primed, $asked ), 'PERF-1 (D-2038): the three kept readings in one query, none after' );
+		self::assertSame( array( 1, 1 ), array( $primed, $asked ), 'PERF-1 (D-2038): the three kept readings, a size\'s its product\'s, in one query, none after' );
 
 		$asked = 0;
 		$forget();

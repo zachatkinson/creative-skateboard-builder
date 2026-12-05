@@ -19,10 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A part's photo is its product's featured image, read as the wheels' faces are, through `PhotoReading` (COH-1,
- * D-2012): at `medium` where WordPress made it, into a grid of 64 by 64 samples, a file over the pixel cap or of no
- * known size not decoded, the answer kept for 30 days and read first in the index job a save queues (`PartPhotos`).
- * The domain names the colour (`PartColour`, D-1953).
+ * A part's photo is its featured image, or its product's for a size with none of its own (`PartPhoto`, D-2060), read
+ * as the wheels' faces are, through `PhotoReading` (COH-1, D-2012): at `medium` where WordPress made it, into a grid
+ * of 64 by 64 samples, a file over the pixel cap or of no known size not decoded, the answer kept for 30 days and read
+ * first in the index job a save queues (`PartPhotos`). The domain names the colour (`PartColour`, D-1953).
  *
  * @since 1.8.0
  */
@@ -67,7 +67,7 @@ final class WpPartColours implements PartColours {
 	 * @return array{finish: string, color: string}|null
 	 */
 	public function of( int $part ): ?array {
-		$read = $this->reading->read( self::KIND, (int) get_post_thumbnail_id( $part ), self::read( ... ) );
+		$read = $this->reading->read( self::KIND, PartPhoto::of( $part ), self::read( ... ) );
 		return null === $read ? null : self::colour( $read['answer'] );
 	}
 
@@ -79,7 +79,7 @@ final class WpPartColours implements PartColours {
 	 * @param list<int> $parts The parts' product IDs.
 	 */
 	public function prime( array $parts ): void {
-		PhotoReading::prime( self::KIND, array_map( static fn( int $part ): int => (int) get_post_thumbnail_id( $part ), $parts ) );
+		PhotoReading::prime( self::KIND, PartPhoto::ofEach( $parts ) );
 	}
 
 	/**

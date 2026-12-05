@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A wheel's photo is its product's featured image. It is read at WordPress's `medium` size where that was made, else
- * whole, into a grid of 64 by 64 samples: by GD, from the file's own bytes, or by Imagick where GD cannot read it. The
- * domain decides from the grid (WheelFace). The answer, a face or a refusal, is kept in a transient named by the file
+ * A wheel's photo is its featured image, or its product's for a size with none of its own (`PartPhoto`, D-2060). It is
+ * read at WordPress's `medium` size where that was made, else whole, into a grid of 64 by 64 samples: by GD, from the
+ * file's own bytes, or by Imagick where GD cannot read it. The domain decides from the grid (WheelFace). The answer, a face or a refusal, is kept in a transient named by the file
  * and its time, so a new photo is read again and the old answer is let lapse. A file over `MOST_PIXELS` is not decoded,
  * as it would be inside a shopper's request. Where the file gives no size, the size WordPress listed for the photo
  * holds the cap, and a photo of no known size is not decoded. A file refused is logged once, with the answer kept for
@@ -76,6 +76,6 @@ final class WpWheelFaces implements WheelFaces {
 	 * @return array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}|null
 	 */
 	public function of( int $part ): ?array {
-		return ( new PhotoFaces( $this->libraries, $this->logger, $this->most ) )->of( (int) get_post_thumbnail_id( $part ) );
+		return ( new PhotoFaces( $this->libraries, $this->logger, $this->most ) )->of( PartPhoto::of( $part ) );
 	}
 }
