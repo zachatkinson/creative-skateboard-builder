@@ -597,6 +597,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1794 · A list of translated sentences is joined pair by pair through the two-sentence pattern](#d-1794--a-list-of-translated-sentences-is-joined-pair-by-pair-through-the-two-sentence-pattern--2026-12-03)
 - [D-1798 · A fixed maximum counted in a sentence goes through _n()](#d-1798--a-fixed-maximum-counted-in-a-sentence-goes-through-_n--2026-12-03)
 - [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
+- [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
 
 ### Performance
 
@@ -17674,3 +17675,21 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **For the landing to run:** `SettingsPageTest`, `SettingsFormTest`, `SavedBuildsPageTest`, `WheelPackTest` and `SpecTablesScreenTest`, and `admin-header.spec.ts`, `admin-layout.spec.ts` and `settings.spec.ts`, whose assertions follow the words. The visual baselines of Spec tables' header change with "Add a chart".
 
 **Status:** Accepted.
+
+### D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04
+
+**Context.** The 1.8.0 release audit's UX-4 and UX-5. D-1790 made « boutique » the shop's word, and four « magasin » were left (the Build tab's assembly help and charge, the builder's notice to managers and the currency refusal); nothing refused them. UX-5 found five more words said two ways: « kit » beside « ensemble » for a kit; « Planchodrome » for the guide's Skatepark beside « skatepark » in its sentence; « skate complet » on the start button beside « planche complète » in the bar and « Complète » in a build's name; « caractéristiques de la pièce » in lower case beside the tab's « Caractéristiques de la pièce »; and the AR hint's « Glissez » beside the 3D hints' « Faites glisser ».
+
+**Decision.** These join D-233's glossary:
+
+- **« ensemble »** for a kit, as D-1790 already writes « cet ensemble ». « La page de l’ensemble », « Un produit de type ensemble ». The line role's literal value `kit`, which a sheet types, stays.
+- **« planchodrome »** for a skatepark, the Canadian term and the one France's Journal officiel took in 2023 (« Site aménagé pour la pratique de la planche à roulettes. Équivalent étranger : skateboard park, skate park. »). The guide's label was already « Planchodrome »; its sentence now says « au planchodrome ».
+- **« planche complète »** for a complete, as the bar says it. The start button is « Monter une planche complète à partir de celle-ci », and a build's names « Une planche complète », « Planche complète : %s », « Planche complète %s ». The block's keyword « complète » stays a keyword.
+- **« Caractéristiques de la pièce »**, capitalised as the tab's name, with « sous » as every other refusal points to it.
+- **« Faites glisser »** for a drag, as three hints of four said it.
+
+`cbuild_typography()` (tools/i18n-lib.php), which `composer i18n:check` and `FrenchTypographyTest` run over the shipped French, refuses « magasin », « skatepark », « skate complet » and « Glissez », each naming the glossary's word. `ensemble` has no rule: « kit » is the line role's value in one string. `tests/Fixtures/i18n/glossary-fr_CA.po` holds one entry for each refused word.
+
+**Red runs:** `FrenchTypographyTest::test_a_word_the_glossary_refuses_is_refused` failed with each of the fixture's four entries unrefused, "says « magasin »" first. Deliberate break: the « magasin » rule taken out failed it on that entry alone.
+
+**Status:** Accepted. French is not read by a person (D-260), so these checks hold it.
