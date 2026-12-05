@@ -529,6 +529,31 @@ final class SavedBuildsPageTest extends CartTestCase {
 		self::assertStringContainsString( 'A part has changed since you saved it. Open the build to see which.', (string) ob_get_clean() );
 	}
 
+	// The 1.8.0 release audit's SEC-8: the saved build named in the address was looked up whatever string it was, a
+	// query for each. It is read as a UUID first, as SavedBuildForms, CompareView and BuildLink read one, and anything
+	// else asks the database nothing.
+	public function test_a_saved_build_in_the_address_that_is_no_uuid_asks_the_database_nothing(): void {
+		wp_set_current_user( $this->ana );
+		$asked = array();
+		$count = static function ( string $query ) use ( &$asked ): string {
+			if ( str_contains( $query, Tables::builds() ) ) {
+				$asked[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $count );
+		try {
+			foreach ( array( 'not a uuid', str_repeat( 'a', 200 ), '00000000-0000-4000-8000-00000000000G' ) as $sent ) {
+				$_GET[ MyBuildsView::PARAM ] = $sent;
+				self::assertSame( '', ( new SaveBuildState( $this->service( SavedBuilds::class ) ) )->of()['saved'], $sent );
+			}
+		} finally {
+			remove_filter( 'query', $count );
+			unset( $_GET[ MyBuildsView::PARAM ] );
+		}
+		self::assertSame( array(), $asked, 'no saved build is looked up' );
+	}
+
 	/**
 	 * The milestone 8 walkthrough: a build's picture sat inline with its name, so a two-word name wrapped around it. On
 	 * My builds, and there alone, the picture takes its own line above the name, on the plugin's own handle (D-450).

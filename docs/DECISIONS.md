@@ -556,6 +556,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1796 · The suggested privacy policy text says what a Delete leaves for Undo and what an erasure keeps](#d-1796--the-suggested-privacy-policy-text-says-what-a-delete-leaves-for-undo-and-what-an-erasure-keeps--2026-12-03)
 - [D-2030 · A failure on a shopper's request is logged by its class and code, never its message · 2026-12-04](#d-2030--a-failure-on-a-shoppers-request-is-logged-by-its-class-and-code-never-its-message--2026-12-04)
 - [D-2031 · A part's fields are saved by whoever may edit that product, not whoever may edit products · 2026-12-04](#d-2031--a-parts-fields-are-saved-by-whoever-may-edit-that-product-not-whoever-may-edit-products--2026-12-04)
+- [D-2033 · A saved build in the page's address is read as a UUID before it is looked up · 2026-12-04](#d-2033--a-saved-build-in-the-pages-address-is-read-as-a-uuid-before-it-is-looked-up--2026-12-04)
 
 ### SEO and sharing
 
@@ -17880,5 +17881,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** `Support\PublicPost::is()` answers for both: `publish`, `is_post_publicly_viewable()`, and an empty `post_password`. A page this visitor has unlocked is still locked to the next, so it is never where a builder's links point; the route falls back to the kit's own builder.
 
 **Tests.** `StateRouteTest::test_a_page_with_a_password_is_not_where_the_builder_is_even_once_this_visitor_has_typed_it`, with the visitor's `wp-postpass_` cookie set. Red at StateRouteTest.php:522: the view's links carried the page's `page_id`.
+
+**Status:** Accepted.
+
+### D-2033 · A saved build in the page's address is read as a UUID before it is looked up · 2026-12-04
+
+**Context.** The 1.8.0 release audit's SEC-8. `Front\SaveBuildState::of()` looked up the saved build named in the address whatever string it was, a query on the builds table for each view, where `SavedBuildForms`, `CompareView` and `BuildLink` read a saved build's ID as a UUID first.
+
+**Decision.** `of()` checks `Port\UuidPattern::PATTERN` before `find()`; anything else is no saved build and asks the database nothing.
+
+**Tests.** `SavedBuildsPageTest::test_a_saved_build_in_the_address_that_is_no_uuid_asks_the_database_nothing`, counting the queries on the builds table. Red: three SELECTs, one for each string sent.
 
 **Status:** Accepted.
