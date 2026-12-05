@@ -18166,21 +18166,24 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 
 ### D-2059 · A width with no deck in stock is dimmed by colour, and the Mixed pack's search is named and ordered by keyboard · 2026-12-04
 
-**Context.** The 1.8.0 release audit's accessibility findings UX-3, and UX-1 and UX-2, which follow in their own commits.
+**Context.** The 1.8.0 release audit's accessibility findings UX-3, UX-1 and UX-2, each in its own commit.
 
 - UX-1: the Mixed pack's "Wheels in this pack" search had no accessible name: `build-searches.ts` named the searches of the Build tab's panel alone.
+- UX-2: the Mixed pack's wheels were put in order only by dragging their Select2 chips, which WCAG 2.2's 2.5.7 (dragging movements) and 2.1.1 (keyboard) refuse.
 - UX-3: a width with no deck in stock is a live button, dimmed by `opacity: 0.55`, which left its text at 2.19:1 on Storefront.
 
 **Decision.**
 
 - UX-1: `searches()` takes the panel it names, and `part-specs.ts` names the Part specs panel's once the page is ready, after WooCommerce has drawn its searches.
+- UX-2: under the search, a list named "Order of the wheels in this pack" gives each wheel Move up and Move down, named with the wheel, the one with nowhere to go switched off (`pack-order.ts`). A move reorders the select's options, which is the order posted and saved, tells the form and Select2 of the change, keeps focus on the wheel moved and says through `wp.a11y.speak()` "%1$s is now wheel %2$d of %3$d.", as the Build tab's layers say theirs. The server writes every word (`PackForm`), so the page's French is the .po's. The list is hidden with fewer than two wheels, and with no script, where the select's own order is posted.
 - UX-3: the dimmed width's text takes `--cbuild-muted`, which the theme's colours clamp to 4.5:1 (D-380), in place of the opacity, and its count is muted with it, not twice; a pressed width keeps the colour on the accent.
 
-**Why.** WCAG 2.2: 4.1.2 (a name for every control) and 1.4.3 (text contrast).
+**Why.** WCAG 2.2: 4.1.2 (a name for every control), 2.5.7 and 2.1.1 (a single pointer and the keyboard for what dragging does), and 1.4.3 (text contrast).
 
 **Red run:**
 
 - UX-3, `builder.spec.ts` "dims a width with no deck in stock…" on chromium-desktop and webkit-phone: `the width with none in stock is a live button, not faded`, `Expected: "1"`, `Received: "0.55"` at builder.spec.ts:4641; with that line left out, axe on Storefront: `color-contrast`, `insufficient color contrast of 2.16 (foreground color: #adadad, background color: #fbfbfb …)` at builder.spec.ts:4650. Deliberate break, the dimmed width's text at #c8c8c8: `insufficient color contrast of 1.61` at builder.spec.ts:4650.
 - UX-1, `build-tab.test.ts` "names the searches of the panel it is given…": `expected null to be 'group'` at build-tab.test.ts:784, and `part-specs.test.ts` "names the Mixed pack's search by its label once the page is ready" at part-specs.test.ts:601; in the browser, `part-specs.spec.ts` "the Mixed pack's search is named" on chromium-desktop with 1.8.0's scripts before the fix: `element(s) not found` for the group named "Wheels in this pack" at part-specs.spec.ts:607. Deliberate break, `part-specs.ts` calling `searches()` without the panel: `expected null to be 'group'` at part-specs.test.ts:601. Green on chromium-desktop and webkit-phone, axe on the panel.
+- UX-2, `pack-order.test.ts`: `Failed to resolve import "../../assets/src/admin/pack-order"` at pack-order.test.ts:8, and `part-specs.test.ts` "gives the Mixed pack's wheels their moves once the page is ready": `expected true to be false` at part-specs.test.ts:639; in the browser, `part-specs.spec.ts` "the Mixed pack's wheels are put in order by keyboard" on chromium-desktop: `Expected: 3`, `Received: 0` for the list's rows at part-specs.spec.ts:647. Deliberate break, the move leaving the options where they were: "moves a wheel, so the form posts the new order…" and two more fail at pack-order.test.ts:107. Green on chromium-desktop, webkit-phone and fr-ca, with the saved `_cbuild_pack` order, axe on the panel, and in the plugin's French the list "Ordre des roues de ce lot", "Monter" and "… est maintenant la roue 1 sur 3." said.
 
 **Status:** Accepted.

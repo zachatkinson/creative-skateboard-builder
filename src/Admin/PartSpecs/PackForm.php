@@ -23,12 +23,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A wheel product sold as a mixed pack names the wheels in it, so the 3D view can give each wheel its own face
- * (M18, L2-3, D-1901): up to four wheel products by WooCommerce's own product search, in order, and a "Mixed pack" tick
+ * (M18, L2-3, D-1901): up to four wheel products by WooCommerce's own product search, in order, by dragging or by each
+ * wheel's Move up and Move down (UX-2, D-2059), and a "Mixed pack" tick
  * for a gallery of a photo a wheel. The server draws both, which are the page with no script; the admin kit shows the
  * search as the server drew it (`Field::drawn()`, D-609), as the Build tab's own product searches are, and the tick as
  * its toggle, from this one description (D-830).
  *
- * @phpstan-type Pack array{id: string, name: string, marker: string, label: string, note: string, placeholder: string, own: int, open: bool, wheels: list<array{id: int, label: string}>, mixed: array{id: string, name: string, checked: bool, label: string, note: string}}
+ * @phpstan-type Pack array{id: string, name: string, marker: string, label: string, note: string, placeholder: string, own: int, open: bool, wheels: list<array{id: int, label: string}>, order: array{label: string, up: string, down: string, moved: string}, mixed: array{id: string, name: string, checked: bool, label: string, note: string}}
  *
  * @since 1.8.0
  */
@@ -86,6 +87,14 @@ final class PackForm {
 			'own'         => $product->get_id(),
 			'open'        => PackMeta::holds( $pack ),
 			'wheels'      => $wheels,
+			// The wheels' order by keyboard, which pack-order.ts draws under the search (UX-2, D-2059).
+			'order'       => array(
+				'label' => __( 'Order of the wheels in this pack', 'creative-skateboard-builder' ),
+				'up'    => __( 'Move up', 'creative-skateboard-builder' ),
+				'down'  => __( 'Move down', 'creative-skateboard-builder' ),
+				/* translators: 1: a wheel's name. 2: its place in the pack, such as 2. 3: how many wheels the pack lists. */
+				'moved' => __( '%1$s is now wheel %2$d of %3$d.', 'creative-skateboard-builder' ),
+			),
 			'mixed'       => array(
 				'id'      => $inputs->id( self::MIXED ),
 				'name'    => $inputs->name( self::MIXED ),
