@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\PhotoFaces;
+use CreativeBranding\SkateboardBuilder\Adapter\PhotoReading;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
@@ -38,14 +39,16 @@ final class WpWheelFacesTest extends TestCase {
 	}
 
 	/**
-	 * The answer PhotoFaces' read() gives the photo, as WpWheelFaces reads a part's (D-1954), with no library to read it with, so it is a refusal; and what was logged.
+	 * The answer PhotoReading gives the photo as WpWheelFaces reads a part's, through PhotoFaces' reader (COH-1,
+	 * D-2012), with no library to read it with, so it is a refusal; and what was logged.
 	 *
-	 * @param int        $most   The cap.
-	 * @param FakeLogger $log    Where a refusal is logged.
+	 * @param int             $most The cap.
+	 * @param FakeLogger|null $log  Where a refusal is logged.
 	 * @return array<string, mixed>
 	 */
-	private static function read( int $most, FakeLogger $log ): array {
-		$answer = ( new ReflectionMethod( PhotoFaces::class, 'read' ) )->invoke( new PhotoFaces( array(), $log, $most ), 7, self::FILE );
+	private static function read( int $most, ?FakeLogger $log ): array {
+		$face   = ( new ReflectionMethod( PhotoFaces::class, 'face' ) )->getClosure();
+		$answer = ( new ReflectionMethod( PhotoReading::class, 'decoded' ) )->invoke( new PhotoReading( array(), $log, $most ), 'wheel_face_', 7, self::FILE, $face );
 		self::assertIsArray( $answer );
 		return $answer;
 	}
@@ -59,13 +62,13 @@ final class WpWheelFacesTest extends TestCase {
 		$log = new FakeLogger();
 
 		self::assertSame( array( 'refused' => WpWheelFaces::TOO_LARGE ), self::read( 199, $log ) );
-		self::assertSame( 'A wheel photo was not read for the 3D view: it holds more pixels than the cap.', $log->lines[0]['message'] );
+		self::assertSame( 'A part photo was not read for the 3D view: it holds more pixels than the cap.', $log->lines[0]['message'] );
 		self::assertSame( Logger::WARNING, $log->lines[0]['level'] );
-		self::assertSame( array( 'refused' => 'too_large', 'attachment' => 7, 'pixels' => 200 ), $log->lines[0]['context'] );
+		self::assertSame( array( 'refused' => 'too_large', 'read' => 'wheel_face', 'attachment' => 7, 'pixels' => 200 ), $log->lines[0]['context'] );
 
 		self::assertSame( array( 'refused' => WpWheelFaces::UNREADABLE ), self::read( 200, $log ), 'at the cap it goes on to the libraries' );
-		self::assertSame( 'A wheel photo could not be read for the 3D view.', $log->lines[1]['message'] );
-		self::assertSame( array( 'refused' => 'unreadable', 'attachment' => 7, 'pixels' => 200 ), $log->lines[1]['context'] );
+		self::assertSame( 'A part photo could not be read for the 3D view.', $log->lines[1]['message'] );
+		self::assertSame( array( 'refused' => 'unreadable', 'read' => 'wheel_face', 'attachment' => 7, 'pixels' => 200 ), $log->lines[1]['context'] );
 	}
 
 	public function test_the_files_size_is_counted_in_whole_pixels_and_a_refusal_needs_no_logger(): void {
@@ -75,8 +78,7 @@ final class WpWheelFacesTest extends TestCase {
 		self::assertSame( array( 'refused' => WpWheelFaces::TOO_LARGE ), self::read( 199, $log ) );
 		self::assertSame( 200, $log->lines[0]['context']['pixels'] );
 
-		$quiet = ( new ReflectionMethod( PhotoFaces::class, 'read' ) )->invoke( new PhotoFaces( array(), null, 199 ), 7, self::FILE );
-		self::assertSame( array( 'refused' => WpWheelFaces::TOO_LARGE ), $quiet, 'with no logger, refused all the same' );
+		self::assertSame( array( 'refused' => WpWheelFaces::TOO_LARGE ), self::read( 199, null ), 'with no logger, refused all the same' );
 	}
 
 	// M16's review, S11: where wp_getimagesize() gave nothing, the whole photo was decoded with no cap.
@@ -88,7 +90,7 @@ final class WpWheelFacesTest extends TestCase {
 		$log = new FakeLogger();
 
 		self::assertSame( array( 'refused' => WpWheelFaces::TOO_LARGE ), self::read( 800 * 600 - 1, $log ) );
-		self::assertSame( array( 'refused' => 'too_large', 'attachment' => 7, 'pixels' => 480000 ), $log->lines[0]['context'] );
+		self::assertSame( array( 'refused' => 'too_large', 'read' => 'wheel_face', 'attachment' => 7, 'pixels' => 480000 ), $log->lines[0]['context'] );
 
 		self::assertSame( array( 'refused' => WpWheelFaces::UNREADABLE ), self::read( 800 * 600, $log ), 'at the cap it goes on to the libraries' );
 		self::assertSame( 480000, $log->lines[1]['context']['pixels'] );
@@ -99,9 +101,9 @@ final class WpWheelFacesTest extends TestCase {
 
 		self::assertSame( 'unsized', WpWheelFaces::UNSIZED );
 		self::assertSame( array( 'refused' => WpWheelFaces::UNSIZED ), self::read( WpWheelFaces::MOST_PIXELS, $log ) );
-		self::assertSame( 'A wheel photo was not read for the 3D view: its size is not known, so the cap can\'t be held.', $log->lines[0]['message'] );
+		self::assertSame( 'A part photo was not read for the 3D view: its size is not known, so the cap can\'t be held.', $log->lines[0]['message'] );
 		self::assertSame( Logger::WARNING, $log->lines[0]['level'] );
-		self::assertSame( array( 'refused' => 'unsized', 'attachment' => 7, 'pixels' => 0 ), $log->lines[0]['context'] );
+		self::assertSame( array( 'refused' => 'unsized', 'read' => 'wheel_face', 'attachment' => 7, 'pixels' => 0 ), $log->lines[0]['context'] );
 
 		$GLOBALS['cbuild_test_attachment_meta'][7] = array( 'width' => 800 );
 		self::assertSame( array( 'refused' => WpWheelFaces::UNSIZED ), self::read( WpWheelFaces::MOST_PIXELS, $log ), 'a width with no height is no size' );

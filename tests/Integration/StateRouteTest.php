@@ -2141,4 +2141,66 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( array(), $offered( null ), 'and off' );
 		remove_all_filters( 'cbuild_swaps' );
 	}
+
+	/**
+	 * A truck's photo, drawn on white: its hanger, axle and baseplate in raw metal, red bushings and a dark kingpin, as
+	 * `PartColoursTest` draws one.
+	 *
+	 * @return int The photo's attachment ID.
+	 */
+	private static function trucksPhoto(): int {
+		$image = imagecreatetruecolor( 800, 800 );
+		self::assertNotFalse( $image );
+		$metal = (int) imagecolorallocate( $image, 176, 180, 186 );
+		imagefill( $image, 0, 0, (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		imagefilledpolygon( $image, array( 80, 300, 720, 300, 400, 520 ), $metal );
+		imagefilledrectangle( $image, 40, 280, 760, 330, $metal );
+		imagefilledrectangle( $image, 250, 540, 550, 600, $metal );
+		imagefilledrectangle( $image, 360, 440, 440, 540, (int) imagecolorallocate( $image, 220, 40, 30 ) );
+		imagefilledrectangle( $image, 390, 400, 410, 600, (int) imagecolorallocate( $image, 30, 30, 30 ) );
+		$path = sys_get_temp_dir() . '/cbuild-trucks-' . wp_generate_password( 8, false ) . '.jpeg';
+		imagejpeg( $image, $path, 90 );
+		$photo = (int) self::factory()->attachment->create_upload_object( $path );
+		unlink( $path );
+		return $photo;
+	}
+
+	// The 1.8.0 audit (D-2012): a part's colour was read from its photo, by GD or Imagick, inside the state route the
+	// first time an answer asked for it, and kept for a day. The index job a save queues reads it now, and keeps it for
+	// 30 days, as a wheel's face is kept, so the route reads only what was kept.
+	public function test_a_saved_photo_is_read_by_the_index_job_and_the_route_decodes_nothing(): void {
+		$this->terms( 100000 );
+		$whole     = $this->whole(
+			null,
+			null,
+			array(
+				'schema_version' => 1,
+				'view_3d'        => true,
+			)
+		);
+		$this->kit = $whole['kit'];
+		$photo     = self::trucksPhoto();
+		$trucks    = wc_get_product( $whole['picks']['trucks'] );
+		$trucks->set_image_id( $photo );
+		$trucks->save();
+		self::workAll();
+
+		$kept = get_transient( 'cbuild_part_colour_' . $photo );
+		self::assertIsArray( $kept, 'the save\'s index job read the photo' );
+		self::assertSame( 'raw', $kept['answer']['finish'] ?? null );
+		if ( ! wp_using_ext_object_cache() ) {
+			self::assertGreaterThan( time() + 29 * DAY_IN_SECONDS, (int) get_option( '_transient_timeout_cbuild_part_colour_' . $photo ), 'kept as long as a wheel\'s face' );
+		}
+
+		// The photo's bytes made black, the file's time kept: a decode would now read the trucks black.
+		self::assertIsString( $kept['file'] );
+		$black = imagecreatetruecolor( 300, 300 );
+		self::assertNotFalse( $black );
+		imagefill( $black, 0, 0, (int) imagecolorallocate( $black, 34, 34, 38 ) );
+		imagejpeg( $black, $kept['file'], 90 );
+		touch( $kept['file'], (int) $kept['at'] );
+		clearstatcache();
+		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
+		self::assertSame( 'raw', $this->answer( $review )['view']['scene']['trucks']['finish'] ?? null, 'the kept colour: nothing decoded in the route' );
+	}
 }

@@ -9,13 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\GridSplit;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,9 +36,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WpWheelPacks implements WheelPackFaces {
 
 	/**
-	 * How long a split's answer is kept: a month, as a wheel's face is.
+	 * Reads the featured photo and keeps its split (COH-1, D-2012).
+	 *
+	 * @var PhotoReading
 	 */
-	private const int KEEP = 30 * 86400;
+	private PhotoReading $reading;
 
 	/**
 	 * Constructor.
@@ -48,8 +51,11 @@ final class WpWheelPacks implements WheelPackFaces {
 	 * @param PhotoFaces   $photos    A gallery photo's face.
 	 * @param list<string> $libraries `gd`, `imagick`: the tests pass one to read with it alone.
 	 * @param int          $most      The most pixels a file split may hold: the tests pass a smaller cap.
+	 * @param Logger|null  $logger    Where a photo refused is logged, once.
 	 */
-	public function __construct( private WheelFaces $faces, private PhotoFaces $photos, private array $libraries = WpLayerFile::LIBRARIES, private int $most = PixelCap::MOST ) {}
+	public function __construct( private WheelFaces $faces, private PhotoFaces $photos, array $libraries = WpLayerFile::LIBRARIES, int $most = PixelCap::MOST, ?Logger $logger = null ) {
+		$this->reading = new PhotoReading( $libraries, $logger, $most );
+	}
 
 	/**
 	 * {@inheritDoc}
@@ -113,18 +119,12 @@ final class WpWheelPacks implements WheelPackFaces {
 	 * @return list<Face>|null
 	 */
 	private function split( int $attachment ): ?array {
-		$file = $attachment > 0 ? PhotoGrid::path( $attachment ) : null;
-		$url  = $attachment > 0 ? wp_get_attachment_image_url( $attachment, 'medium_large' ) : false;
-		if ( null === $file || false === $url ) {
+		$read = $this->reading->read( 'pack_split_', $attachment, self::read( ... ) );
+		$url  = $read['url'] ?? null;
+		if ( null === $read || null === $url ) {
 			return null;
 		}
-		$key  = Options::TRANSIENT_PREFIX . 'pack_split_' . md5( $attachment . '|' . $file . '|' . (string) filemtime( $file ) );
-		$kept = get_transient( $key );
-		if ( ! is_array( $kept ) ) {
-			$kept = array( 'faces' => $this->read( $attachment, $file ) );
-			set_transient( $key, $kept, self::KEEP );
-		}
-		$faces = is_array( $kept['faces'] ?? null ) ? $kept['faces'] : array();
+		$faces = is_array( $read['answer']['faces'] ?? null ) ? $read['answer']['faces'] : array();
 		$split = array();
 		foreach ( $faces as $face ) {
 			if ( ! is_array( $face ) || ! is_int( $face['x'] ?? null ) || ! is_int( $face['y'] ?? null ) || ! is_int( $face['w'] ?? null ) || ! is_int( $face['h'] ?? null ) || ! is_string( $face['tread'] ?? null ) ) {
@@ -143,19 +143,16 @@ final class WpWheelPacks implements WheelPackFaces {
 	}
 
 	/**
-	 * The split's boxes, read from the file, or none.
+	 * The split's boxes, read from the grid, or none where the photo is of neither shape or a cell gives no face.
 	 *
-	 * @param int    $attachment The photo's attachment ID.
-	 * @param string $file       The file read.
-	 * @return list<array{x: int, y: int, w: int, h: int, tread: string}>
+	 * @param int                                                                               $width  The photo's listed width.
+	 * @param int                                                                               $height The photo's listed height.
+	 * @param Closure(positive-int, positive-int): (list<list<array{int, int, int, int}>>|null) $grid   Samples the file.
+	 * @return array{faces: list<array{x: int, y: int, w: int, h: int, tread: string}>}
 	 */
-	private function read( int $attachment, string $file ): array {
-		[ $width, $height, $pixels ] = PhotoGrid::size( $attachment, $file );
-		$size                        = GridSplit::grid( $width, $height );
-		if ( null === $size || 0 === $pixels || $pixels > $this->most ) {
-			return array();
-		}
-		$grid = PhotoGrid::grid( $file, $this->libraries, $size[0], $size[1] );
-		return null === $grid ? array() : GridSplit::faces( $width, $height, $grid ) ?? array();
+	private static function read( int $width, int $height, Closure $grid ): array {
+		$size    = GridSplit::grid( $width, $height );
+		$samples = null === $size ? null : $grid( $size[0], $size[1] );
+		return array( 'faces' => null === $samples ? array() : GridSplit::faces( $width, $height, $samples ) ?? array() );
 	}
 }

@@ -95,7 +95,11 @@ final class PartColoursTest extends IntegrationTestCase {
 		touch( $kept['file'], time() + 5 );
 		clearstatcache();
 		self::assertSame( 'black', $colours->of( $part )['finish'] ?? null, 'the file written over is read again at once' );
-		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $kept['file'], 'at' => filemtime( $kept['file'] ), 'colour' => 'not one' ) );
+		// Kept for the hour too, with the photo's address (PhotoReading, D-2012): each kept answer, made no colour.
+		$seen = get_transient( 'cbuild_part_colour_seen_' . $attachment );
+		self::assertIsArray( $seen );
+		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $kept['file'], 'at' => filemtime( $kept['file'] ), 'answer' => array( 'finish' => 'not one' ) ) );
+		set_transient( 'cbuild_part_colour_seen_' . $attachment, array( 'answer' => array( 'color' => 'not one' ) ) + $seen );
 		self::assertNull( $colours->of( $part ), 'what was kept that is no colour is none' );
 	}
 }

@@ -112,6 +112,14 @@ final class IndexJobs implements Reindex {
 	private ?KitCache $cache = null;
 
 	/**
+	 * Reads the parts' photos for the 3D view, given by `withPhotos()`; none in a copy an earlier release's container
+	 * built (D-208, D-2012).
+	 *
+	 * @var PartPhotos|null
+	 */
+	private ?PartPhotos $photos = null;
+
+	/**
 	 * Queue the index job of every drawn part whose layer image has no resized copy (D-214). An update's step asks for
 	 * them, in the request that finishes the update, so each job is due AFTER_UPDATE seconds on: a queue runner the
 	 * earlier release started before its files were replaced would otherwise claim it, and run it with that release's
@@ -161,6 +169,20 @@ final class IndexJobs implements Reindex {
 	public function withCache( KitCache $cache ): self {
 		$jobs        = clone $this;
 		$jobs->cache = $cache;
+		return $jobs;
+	}
+
+	/**
+	 * The same jobs, reading the parts' photos for the 3D view as they index them, so a shopper's request reads only
+	 * what is kept (D-2012). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param PartPhotos $photos Reads the parts' photos.
+	 */
+	public function withPhotos( PartPhotos $photos ): self {
+		$jobs         = clone $this;
+		$jobs->photos = $photos;
 		return $jobs;
 	}
 
@@ -420,6 +442,8 @@ final class IndexJobs implements Reindex {
 		$cache->forget( ...$parts );
 		// And written again here, in the background, so that no visitor's request reads the shop for them.
 		$cache->warm( ...$parts );
+		// And their photos read for the 3D view, so that no visitor's request decodes one (D-2012).
+		$this->photos?->warm( ...$parts );
 	}
 
 	/**

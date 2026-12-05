@@ -442,4 +442,30 @@ final class CartLinesTest extends CartTestCase {
 			self::assertStringContainsString( esc_html( $sentence ), $said, 'and the Store API names it too, in its one error (D-2007)' );
 		}
 	}
+
+	// The 1.8.0 audit (D-2012): WooCommerce checks each line of the Store API's cart on every cart answer, and each kit's
+	// line looked the whole cart over again, so N builds cost N² + N re-checks an answer. Each build is now re-checked
+	// once for the per-line checks and once for woocommerce_check_cart_items, however many the cart holds. A re-check
+	// asks whether the kit is public, which reads the kit's password through WooCommerce's getter and its filter.
+	public function test_the_store_api_cart_re_checks_each_build_as_often_however_many_the_cart_holds(): void {
+		$checked = 0;
+		$count   = static function ( mixed $password ) use ( &$checked ): mixed {
+			++$checked;
+			return $password;
+		};
+		$asked   = function () use ( &$checked, $count ): int {
+			$checked = 0;
+			add_filter( 'woocommerce_product_get_post_password', $count );
+			$status = $this->cart( 'GET', '' )->get_status();
+			remove_filter( 'woocommerce_product_get_post_password', $count );
+			self::assertSame( 200, $status );
+			return $checked;
+		};
+		$this->added();
+		$one = $asked();
+		$this->added();
+		$this->added();
+		self::assertGreaterThan( 0, $one, 'one build, re-checked' );
+		self::assertSame( 3 * $one, $asked(), 'three builds, each re-checked as often as one alone' );
+	}
 }

@@ -13,8 +13,10 @@ use CreativeBranding\SkateboardBuilder\Cart\HeldSentences;
 use CreativeBranding\SkateboardBuilder\Cart\Refusals;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
+use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
+use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
@@ -39,7 +41,13 @@ final class HeldSentencesTest extends TestCase {
 	protected function setUp(): void {
 		$kits = new InMemoryKits();
 		$kits->add( self::KIT, Shop::kit(), Shop::parts() );
-		$this->said = new HeldSentences( new Refusals( fn(): Kits => $kits, fn(): PartNames => new InMemoryPartNames() ) );
+		$names      = new InMemoryPartNames();
+		$this->said = new HeldSentences(
+			new Refusals( fn(): Kits => $kits, fn(): PartNames => $names ),
+			fn(): BuildLines => self::fail( 'no kit line is checked here' ),
+			fn(): Cart => self::fail( 'no cart is read here' ),
+			fn(): PartNames => $names
+		);
 	}
 
 	/**

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\PixelCap;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Port\LayerRenditions;
@@ -260,6 +261,31 @@ final class LayerRenditionsTest extends IntegrationTestCase {
 		self::assertNotSame( array(), $logger->lines );
 		self::assertSame( array( 'resize' ), array_values( array_unique( array_map( static fn( array $line ): mixed => $line['context']['step'] ?? null, $logger->lines ) ) ) );
 		self::assertSame( 'The resize ran out of memory.', $logger->lines[0]['context']['error'] ?? null );
+	}
+
+	// The release audit's SEC-2 (D-2012): the editor decoded the whole file with no cap, where every reader of a layer
+	// image holds PixelCap's (D-1761). A shop with big_image_size_threshold off keeps a 5,000 by 4,000 upload whole,
+	// 20 million pixels, over the cap: no rendition is made, and it is logged once.
+	public function test_a_layer_image_over_the_pixel_cap_makes_no_rendition_and_is_logged_once(): void {
+		add_filter( 'big_image_size_threshold', '__return_false' );
+		$image = LayerFiles::attachment( 420, 1626 );
+		remove_filter( 'big_image_size_threshold', '__return_false' );
+		$large = imagecreate( 5000, 4000 );
+		self::assertNotFalse( $large );
+		imagecolorallocate( $large, 20, 40, 60 );
+		imagepng( $large, (string) get_attached_file( $image ) );
+		clearstatcache();
+		self::assertFalse( PixelCap::holds( (string) get_attached_file( $image ) ), '20 million pixels, over the cap' );
+		$logger = new FakeLogger();
+		delete_transient( Options::RENDITIONS_FAILED );
+
+		( new WpLayerRenditions( $logger ) )->make( $image, self::SIZES );
+		( new WpLayerRenditions( $logger ) )->make( $image, self::SIZES );
+
+		self::assertSame( array(), $this->renditions()->sources( $image, self::SIZES ), 'no rendition' );
+		self::assertSame( array( 'rendition_size_avif' => true ), $logger->keys, 'logged once an hour' );
+		self::assertSame( 'size', $logger->lines[0]['context']['step'] ?? null );
+		self::assertSame( 1, get_transient( Options::RENDITIONS_FAILED ), 'Site Health names the logs (D-214)' );
 	}
 
 	public function test_an_image_that_is_gone_or_no_image_makes_nothing(): void {

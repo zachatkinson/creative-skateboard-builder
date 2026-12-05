@@ -79,6 +79,12 @@ final class WpLayerRenditions implements LayerRenditions {
 		}
 		[ 'path' => $file, 'type' => $type ] = $layer;
 		$this->clear( $where['dir'], $attachment, $stem );
+		// The editor decodes the whole file, and a file over the cap, or whose header gives no size, is decoded by no
+		// reader of a layer image (D-1761): none is made, and it is logged once (SEC-2, D-2012).
+		if ( ! PixelCap::holds( $file ) ) {
+			$this->failed( $where['dir'] . '/' . self::name( $attachment, $stem, $sizes[0], array_values( Renditions::TYPES )[0] ), 'size' );
+			return;
+		}
 		$original = wp_getimagesize( $file );
 		foreach ( Renditions::TYPES as $mime => $extension ) {
 			foreach ( $sizes as $size ) {
@@ -245,7 +251,7 @@ final class WpLayerRenditions implements LayerRenditions {
 	 * its full-size image until it is, and Site Health counts the parts with none.
 	 *
 	 * @param string $path  Where it was to go.
-	 * @param string $step  quality, resize, save or type.
+	 * @param string $step  size, quality, resize, save or type.
 	 * @param string $error What the editor threw, if it threw.
 	 */
 	private function failed( string $path, string $step, string $error = '' ): void {

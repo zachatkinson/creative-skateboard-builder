@@ -10,14 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
-use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Service\Build;
-use CreativeBranding\SkateboardBuilder\Service\BuildLines;
-use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
-use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,7 +27,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * stock errors: one error of `cbuild_build_refused`, raised on the first such build's kit line, says every build the
  * shop would no longer sell, in the classic cart's sentences one after another (the kit, Edit build or remove it,
  * each part that changed). A build that came apart is taken out by the first kit's line checked, which says so first,
- * as `cbuild_build_incomplete` where no build is refused. The hook holds no rule: the service judges each build.
+ * as `cbuild_build_incomplete` where no build is refused. The hook holds no rule: `HeldSentences` decides which line
+ * says what, from one look over the cart a request while its lines stay as they are (D-2012), and the service judges
+ * each build.
  *
  * @since 1.8.0
  */
@@ -44,10 +40,9 @@ final class StoreHeldHooks implements Hookable {
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param Closure(): BuildLines $lines Builds the service, when a kit's line is checked.
-	 * @param HeldSentences         $said  Puts what was found in words.
+	 * @param HeldSentences $said Decides what a kit's line says, and puts it in words.
 	 */
-	public function __construct( private Closure $lines, private HeldSentences $said ) {}
+	public function __construct( private HeldSentences $said ) {}
 
 	/**
 	 * Attach hooks.
@@ -59,6 +54,20 @@ final class StoreHeldHooks implements Hookable {
 		// stock checks, from validate_cart_items() (:581), which reports a RouteException in place of every stock
 		// error (:595-606), before validate_cart() runs woocommerce_check_cart_items (:531).
 		add_action( 'woocommerce_store_api_validate_cart_item', array( $this, 'check' ), 10, 2 );
+		// Each REST request looks the cart over afresh: the shop may have changed since the last (D-2012).
+		add_filter( 'rest_pre_dispatch', array( $this, 'fresh' ), 10, 1 );
+	}
+
+	/**
+	 * A REST request is about to be served: the last look over the cart is forgotten.
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param mixed $result What the request is answered with so far, passed on as it is.
+	 */
+	public function fresh( mixed $result ): mixed {
+		$this->said->forget();
+		return $result;
 	}
 
 	/**
@@ -77,38 +86,18 @@ final class StoreHeldHooks implements Hookable {
 		if ( ! is_array( $item ) || ! isset( $item[ Options::CART_BUILD ] ) || ! is_string( $item['key'] ?? null ) ) {
 			return;
 		}
-		$tidied  = ( $this->lines )()->tidy();
-		$refused = $tidied->refused;
-		$first   = array_key_first( $refused ) === $item['key'];
-		if ( 0 === $tidied->dropped && ! $first ) {
+		$held = $this->said->refusal( $item['key'] );
+		if ( null === $held ) {
 			return;
 		}
-		[ $message, $problems ] = $this->said->said( $tidied->dropped, $first ? self::held( $refused ) : array() );
-		$refusal                = new RouteException(
-			esc_html( ( $first ? CartRefusal::BuildRefused : CartRefusal::BuildIncomplete )->value ),
-			esc_html( $message ),
+		$refusal = new RouteException(
+			esc_html( $held->code->value ),
+			esc_html( $held->message ),
 			409,
 			array(
-				'problems' => $problems,
+				'problems' => $held->problems,
 			) // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- codes, slot keys and IDs, sent as JSON.
 		);
 		throw $refusal;
-	}
-
-	/**
-	 * Each refused build's verdict, with its kit product ID and the kit's line's name as the cart holds them.
-	 *
-	 * @param array<string, Verdict> $refused Each refused build's verdict, by its kit's line's cart key.
-	 * @return list<array{Verdict, int, string}>
-	 */
-	private static function held( array $refused ): array {
-		$cart = WC()->cart?->get_cart() ?? array();
-		$held = array();
-		foreach ( $refused as $key => $verdict ) {
-			$line   = $cart[ $key ] ?? array();
-			$data   = $line['data'] ?? null;
-			$held[] = array( $verdict, Build::read( $line[ Options::CART_BUILD ] ?? null )->kit ?? 0, $data instanceof WC_Product ? $data->get_name() : '' );
-		}
-		return $held;
 	}
 }

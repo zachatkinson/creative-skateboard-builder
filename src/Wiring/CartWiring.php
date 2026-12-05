@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
 use CreativeBranding\SkateboardBuilder\Cart\StoreHeldHooks;
 use CreativeBranding\SkateboardBuilder\Cart\ThumbnailHooks;
 use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
@@ -47,7 +48,7 @@ final class CartWiring {
 		return array(
 			CartHooks::class      => static fn( Container $c ): object => new CartHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
 			LineHooks::class      => static fn( Container $c ): object => new LineHooks( $c->lazy( BuildLines::class ), $c->get( Refusals::class ) ),
-			StoreHeldHooks::class => static fn( Container $c ): object => new StoreHeldHooks( $c->lazy( BuildLines::class ), new HeldSentences( $c->get( Refusals::class ) ) ),
+			StoreHeldHooks::class => static fn( Container $c ): object => new StoreHeldHooks( new HeldSentences( $c->get( Refusals::class ), $c->lazy( BuildLines::class ), $c->lazy( Cart::class ), $c->lazy( PartNames::class ) ) ),
 			ThumbnailHooks::class => static fn( Container $c ): object => new ThumbnailHooks( $c->lazy( ComposedPictures::class ) ),
 			AgainHooks::class     => static fn( Container $c ): object => new AgainHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
 			PriceHooks::class     => static fn( Container $c ): object => new PriceHooks( $c->lazy( BuildCart::class ) ),

@@ -9,20 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\PartColours;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * A part's photo is its product's featured image, read as the wheels' faces are (`PhotoGrid`, `WpWheelFaces`): at
- * `medium` where WordPress made it, into a grid of 64 by 64 samples, a file over the pixel cap or of no known size not
- * decoded. The domain names the colour (`PartColour`, D-1953). The answer is kept for a day by the photo's ID with the
- * file and its time, so a state route answer reads it in one query, a photo written over in place is read again at once,
- * and one edited in the Media Library, which keeps its file under a new name, within the day.
+ * A part's photo is its product's featured image, read as the wheels' faces are, through `PhotoReading` (COH-1,
+ * D-2012): at `medium` where WordPress made it, into a grid of 64 by 64 samples, a file over the pixel cap or of no
+ * known size not decoded, the answer kept for 30 days and read first in the index job a save queues (`PartPhotos`).
+ * The domain names the colour (`PartColour`, D-1953).
  *
  * @since 1.8.0
  */
@@ -34,9 +34,16 @@ final class WpPartColours implements PartColours {
 	private const int SIDE = WpWheelFaces::SIDE;
 
 	/**
-	 * The transient's name before a photo's attachment ID.
+	 * What is read, the start of the kept answer's name.
 	 */
-	private const string KEPT = Options::TRANSIENT_PREFIX . 'part_colour_';
+	private const string KIND = 'part_colour_';
+
+	/**
+	 * Reads the photo and keeps its colour (COH-1, D-2012).
+	 *
+	 * @var PhotoReading
+	 */
+	private PhotoReading $reading;
 
 	/**
 	 * Constructor.
@@ -45,8 +52,11 @@ final class WpPartColours implements PartColours {
 	 *
 	 * @param list<string> $libraries `gd`, `imagick`: the tests pass one to read with it alone.
 	 * @param int          $most      The most pixels a file read may hold: the tests pass a smaller cap.
+	 * @param Logger|null  $logger    Where a photo refused is logged, once.
 	 */
-	public function __construct( private array $libraries = WpLayerFile::LIBRARIES, private int $most = PixelCap::MOST ) {}
+	public function __construct( array $libraries = WpLayerFile::LIBRARIES, int $most = PixelCap::MOST, ?Logger $logger = null ) {
+		$this->reading = new PhotoReading( $libraries, $logger, $most );
+	}
 
 	/**
 	 * {@inheritDoc}
@@ -57,43 +67,23 @@ final class WpPartColours implements PartColours {
 	 * @return array{finish: string, color: string}|null
 	 */
 	public function of( int $part ): ?array {
-		$attachment = (int) get_post_thumbnail_id( $part );
-		if ( $attachment <= 0 ) {
-			return null;
-		}
-		$kept = get_transient( self::KEPT . $attachment );
-		if ( is_array( $kept ) && is_string( $kept['file'] ?? null ) && is_int( $kept['at'] ?? null ) && is_file( $kept['file'] ) && filemtime( $kept['file'] ) === $kept['at'] ) {
-			return self::colour( $kept['colour'] ?? null );
-		}
-		$file = PhotoGrid::path( $attachment );
-		if ( null === $file ) {
-			return null;
-		}
-		$colour = $this->read( $attachment, $file );
-		set_transient(
-			self::KEPT . $attachment,
-			array(
-				'file'   => $file,
-				'at'     => (int) filemtime( $file ),
-				'colour' => $colour,
-			),
-			DAY_IN_SECONDS
-		);
-		return $colour;
+		$read = $this->reading->read( self::KIND, (int) get_post_thumbnail_id( $part ), self::read( ... ) );
+		return null === $read ? null : self::colour( $read['answer'] );
 	}
 
 	/**
-	 * The photo's colour, or null where it is over the cap, of no known size, unreadable or shows too little of a part.
+	 * The photo's colour, or no colour where it shows too little of a part.
 	 *
-	 * @param int    $attachment The photo's attachment ID.
-	 * @param string $file       The file read.
-	 * @return array{finish: string, color: string}|null
+	 * @param int                                                                               $width  The photo's listed width.
+	 * @param int                                                                               $height The photo's listed height.
+	 * @param Closure(positive-int, positive-int): (list<list<array{int, int, int, int}>>|null) $grid   Samples the file.
+	 * @return array{finish?: string, color?: string}
 	 */
-	private function read( int $attachment, string $file ): ?array {
-		$pixels = PhotoGrid::size( $attachment, $file )[2];
-		$grid   = $pixels > 0 && $pixels <= $this->most ? PhotoGrid::grid( $file, $this->libraries, self::SIDE, self::SIDE ) : null;
-		$read   = null === $grid ? null : PartColour::read( $grid );
-		return null === $read ? null : array(
+	private static function read( int $width, int $height, Closure $grid ): array {
+		unset( $width, $height );
+		$samples = $grid( self::SIDE, self::SIDE );
+		$read    = null === $samples ? null : PartColour::read( $samples );
+		return null === $read ? array() : array(
 			'finish' => $read->finish->value,
 			'color'  => $read->color,
 		);
