@@ -815,7 +815,8 @@ $cbuild_first_page = (int) wp_insert_post(
 		'post_status'  => 'publish',
 		'post_name'    => 'three-first-page',
 		'post_title'   => 'Build a complete, seen in 3D',
-		'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $cbuild_first_kit->get_id() . '} /-->',
+		// An intro, as the builder's own page has, so Lighthouse's SEO run reads a description here too (PERF-2, D-2038).
+		'post_content' => '<!-- wp:paragraph --><p>Pick a deck, then turn the board in 3D as each part goes on.</p><!-- /wp:paragraph -->' . "\n" . '<!-- wp:creative-skateboard-builder/builder {"kit":' . $cbuild_first_kit->get_id() . '} /-->',
 	)
 );
 

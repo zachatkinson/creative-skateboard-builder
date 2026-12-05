@@ -61,6 +61,6 @@ $cbuild_shares = false !== ( $shown['view']['review']['shares'] ?? true );
 			<button class="cbuild-button" type="button" data-wp-on--click="actions.arExit"><?php esc_html_e( 'Exit', 'creative-skateboard-builder' ); ?></button>
 		</p>
 	</div>
-	<a class="cbuild-3d__ar-anchor" rel="ar" hidden><img alt="" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></a>
+	<a class="cbuild-3d__ar-anchor" id="cbuild-3d-ar-anchor" rel="ar" hidden><img alt="" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></a>
 </div>
 <p class="cbuild-3d__ar-failed" hidden data-wp-bind--hidden="!state.ar.failed"><?php esc_html_e( 'The board can\'t be shown at real size on this device.', 'creative-skateboard-builder' ); ?></p>

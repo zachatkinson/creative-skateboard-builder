@@ -211,6 +211,15 @@ final class ThreeViewTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '~<input class="cbuild-3d__qr-link" id="cbuild-3d-qr-link" type="url" dir="ltr" readonly~', $html );
 	}
 
+	// PERF-2 (D-2038): Lighthouse counts an anchor with no address as one a search engine cannot follow, unless it has an
+	// ID or a role. Quick Look's anchor has none until its model is made, so it carries an ID: a role could change how
+	// Safari finds `rel="ar"` with an image as its first child, and a page holds one builder (D-144).
+	public function test_the_quick_look_anchor_has_an_id_and_keeps_rel_ar_with_its_image_first(): void {
+		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );
+		self::assertMatchesRegularExpression( '~<a class="cbuild-3d__ar-anchor" id="cbuild-3d-ar-anchor" rel="ar" hidden><img alt="" width="1" height="1" src="data:image/gif;base64,[^"]+"></a>~', $html );
+		self::assertSame( 1, substr_count( $html, 'id="cbuild-3d-ar-anchor"' ), 'one anchor, one ID' );
+	}
+
 	// Board view (1.5.0, #156, D-690): each view in the server's view and its templates. The 3D view is offered for the
 	// 3D view and both; only the 3D view opens first, with no View in 3D, its stage laid out from the first paint and
 	// gone only where the view has fallen back, and its picture marked so the stylesheet lays it out for the view.
