@@ -18062,7 +18062,7 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 
 - **`tools/upgrade-releases.sh --live <version>`** names the release updated live: this build once it is published (D-1037), otherwise the newest release below it. `tools/upgrade.sh` makes the update deactivated from any release below it.
 - **The readme's 1.8.0 upgrade notice:** "From a release before 1.7.0, deactivate the plugin before updating, then activate it again." Each release's notice names its own previous release. The self-test fails when the build's notice does not name the newest tag below it, so the line moves with every release.
-- D-1352 is narrowed and D-216 is narrowed by this decision. Not done, for Zach: CLAUDE.md's `npm run upgrade` / `upgrade:all` line still describes `--every`. An agent's message is not leave to change CLAUDE.md, so the wording is left to the owner.
+- D-1352 is narrowed and D-216 is narrowed by this decision. Not done, for Zach: CLAUDE.md's `npm run upgrade` / `upgrade:all` line still describes `--every`. An agent's message is not leave to change CLAUDE.md, so the wording is left to the owner. Done since: Zach approved the wording on 5 December, and 52ee38b2 describes the release run and its window there.
 
 **Tests, the deactivated path.** Six cases join the self-test, 51 in all: four for `--live`, one that the routine run is still the previous release, and the readme's notice. Red: "upgrade-releases --live, the newest release below this build: got '', want '1.6.0'", and "readme.txt's 1.8.0 upgrade notice does not say: From a release before 1.7.0, ...". Deliberate break: `--live` taking the release above gives '2.0.0', '1.10.0' and '0.1.0'.
 
