@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelPacks;
 use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Product_Simple;
 
@@ -38,22 +39,7 @@ final class WheelPacksTest extends IntegrationTestCase {
 	 * @return int The attachment's ID.
 	 */
 	private static function photo( array $treads, int $across = 1, int $down = 1 ): int {
-		$cell  = 400;
-		$image = imagecreatetruecolor( $cell * $across, $cell * $down );
-		self::assertNotFalse( $image );
-		imagefill( $image, 0, 0, (int) imagecolorallocate( $image, 255, 255, 255 ) );
-		foreach ( $treads as $at => $tread ) {
-			$x = ( $at % $across ) * $cell + 200;
-			$y = intdiv( $at, $across ) * $cell + 200;
-			imagefilledellipse( $image, $x, $y, 350, 350, (int) imagecolorallocate( $image, ...$tread ) );
-			imagefilledellipse( $image, $x, $y, 210, 210, (int) imagecolorallocate( $image, 60, 60, 60 ) );
-			imagefilledellipse( $image, $x, $y, 70, 70, (int) imagecolorallocate( $image, 255, 255, 255 ) );
-		}
-		$path = sys_get_temp_dir() . '/cbuild-pack-' . wp_generate_password( 8, false ) . '.png';
-		imagepng( $image, $path );
-		$photo = (int) self::factory()->attachment->create_upload_object( $path );
-		unlink( $path );
-		return $photo;
+		return LayerFiles::wheels( $treads, $across, $down );
 	}
 
 	/**

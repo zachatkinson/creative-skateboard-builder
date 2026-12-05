@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
@@ -1141,6 +1142,23 @@ final class StateRouteTest extends IntegrationTestCase {
 		);
 	}
 
+	/**
+	 * A cold review's queries with more read from photos: as many more as measured with no persistent object cache;
+	 * with one, "cold" empties the whole cache, so at most that many, the photos' posts and meta among them.
+	 *
+	 * @param int    $before The cold review's queries before.
+	 * @param int    $after  Its queries after.
+	 * @param int    $more   How many more, measured.
+	 * @param string $what   What was added.
+	 */
+	private static function photoCold( int $before, int $after, int $more, string $what ): void {
+		if ( wp_using_ext_object_cache() ) {
+			self::assertLessThanOrEqual( $before + $more, $after, $what );
+			return;
+		}
+		self::assertSame( $before + $more, $after, $what );
+	}
+
 	// The auditor's should-fix 8, milestone 4: the plan promised a query count on the route, and only the benchmark's
 	// time would have noticed a query for each option.
 	/**
@@ -1336,6 +1354,47 @@ final class StateRouteTest extends IntegrationTestCase {
 		} else {
 			self::assertSame( $cold + 1, $without[1], 'and a cold one the face kept for its photo alone' );
 		}
+
+		// The 1.8.0 release audit's PERF-1: 1.8.0 reads more of the scene from photos, the colours of the trucks, the
+		// bolts and the bearings (D-1953), and a pack's four faces, from the wheels it lists or its own photo split two
+		// by two (D-1954). Warm, each costs the review nothing; cold, the readings kept for each photo.
+		foreach ( array( 'trucks', 'hardware', 'bearings' ) as $slot ) {
+			$product = wc_get_product( $whole['picks'][ $slot ] );
+			$product->set_image_id( LayerFiles::attachment( 400, 400, false ) );
+			$product->save();
+		}
+		$settled();
+		$scene = $this->answer( $review )['view']['scene'];
+		self::assertSame( array( true, true, true ), array( isset( $scene['trucks']['color'] ), isset( $scene['bolts']['color'] ), isset( $scene['bearings']['color'] ) ), 'each coloured from its photo' );
+		$coloured = array( $reviewed( false ), $reviewed( true ) );
+		self::assertSame( $warm, $coloured[0], 'the colours cost a warm review no query' );
+		self::photoCold( $cold, $coloured[1], 3, 'the colours, one reading kept for each of the three photos' );
+
+		$listed = array();
+		foreach ( array( array( 200, 30, 40 ), array( 30, 90, 200 ), array( 40, 160, 60 ), array( 230, 200, 30 ) ) as $at => $tread ) {
+			$listed[] = $this->wheels( 'Listed ' . $at, '10' );
+			$product  = wc_get_product( $listed[ $at ] );
+			$product->set_image_id( LayerFiles::wheels( array( $tread ) ) );
+			$product->save();
+		}
+		$pack = wc_get_product( $whole['picks']['wheels'] );
+		$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => $listed, 'mixed' => true ) );
+		$pack->save();
+		$settled();
+		self::assertCount( 4, $this->answer( $review )['view']['scene']['wheels']['faces'], 'the pack\'s four faces, from its listed wheels' );
+		$listing = array( $reviewed( false ), $reviewed( true ) );
+		self::assertSame( $warm, $listing[0], 'a listed pack costs a warm review no query' );
+		self::photoCold( $coloured[1], $listing[1], 12, 'the listed wheels\' faces: each wheel\'s product, its meta and its kept face, four wheels at most' );
+
+		$pack = wc_get_product( $whole['picks']['wheels'] );
+		$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => array(), 'mixed' => true ) );
+		$pack->set_image_id( LayerFiles::wheels( array( array( 200, 30, 40 ), array( 30, 90, 200 ), array( 40, 160, 60 ), array( 230, 200, 30 ) ), 2, 2 ) );
+		$pack->save();
+		$settled();
+		self::assertCount( 4, $this->answer( $review )['view']['scene']['wheels']['faces'], 'the pack\'s four faces, split from its photo' );
+		$split = array( $reviewed( false ), $reviewed( true ) );
+		self::assertSame( $warm, $split[0], 'a split photo costs a warm review no query' );
+		self::photoCold( $coloured[1], $split[1], 2, 'the split photo: its attachment and its kept split' );
 	}
 
 	/**

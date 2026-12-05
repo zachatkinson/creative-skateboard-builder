@@ -77,4 +77,31 @@ final class LayerFiles {
 		unlink( $path );
 		return (int) $id;
 	}
+
+	/**
+	 * A photo of wheels face-on on white, each in its own cell of the grid, in the Media Library: a pack's photo, which
+	 * a mixed pack's four faces are split from two by two (D-1954).
+	 *
+	 * @param list<array{int, int, int}> $treads Each wheel's tread, in reading order.
+	 * @param int                        $across Cells across.
+	 * @param int                        $down   Cells down.
+	 * @return int The attachment's ID.
+	 */
+	public static function wheels( array $treads, int $across = 1, int $down = 1 ): int {
+		$cell  = 400;
+		$image = imagecreatetruecolor( $cell * $across, $cell * $down );
+		imagefill( $image, 0, 0, (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		foreach ( $treads as $at => $tread ) {
+			$x = ( $at % $across ) * $cell + 200;
+			$y = intdiv( $at, $across ) * $cell + 200;
+			imagefilledellipse( $image, $x, $y, 350, 350, (int) imagecolorallocate( $image, ...$tread ) );
+			imagefilledellipse( $image, $x, $y, 210, 210, (int) imagecolorallocate( $image, 60, 60, 60 ) );
+			imagefilledellipse( $image, $x, $y, 70, 70, (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		}
+		$path = sys_get_temp_dir() . '/cbuild-pack-' . wp_generate_password( 8, false ) . '.png';
+		imagepng( $image, $path );
+		$id = ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
+		unlink( $path );
+		return (int) $id;
+	}
 }
