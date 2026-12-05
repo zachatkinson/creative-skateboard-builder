@@ -6769,3 +6769,13 @@ msgid "%1$s, %2$s part"
 msgid_plural "%1$s, %2$s parts"
 msgstr[0] "%1$s, %2$s pièce"
 msgstr[1] "%1$s, %2$s pièces"
+
+#: src/Admin/PartSpecs/PackForm.php
+msgid "Order of the wheels in this pack"
+msgstr "Ordre des roues de ce lot"
+
+#. translators: 1: a wheel's name. 2: its place in the pack, such as 2. 3: how many wheels the pack lists.
+#: src/Admin/PartSpecs/PackForm.php
+#, php-format
+msgid "%1$s is now wheel %2$d of %3$d."
+msgstr "%1$s est maintenant la roue %2$d sur %3$d."
