@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-05T01:36:49+00:00\n"
+"PO-Revision-Date: 2026-12-05T03:32:31+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.8.0\n"
@@ -5115,6 +5115,60 @@ msgstr "La mise à jour de Creative Skateboard Builder ne correspondait pas à s
 msgid "Assembly time: %s"
 msgstr "Délai d’assemblage : %s"
 
+#: src/Words/BushingWords.php:32
+msgid "Bushing colour"
+msgstr "Couleur des gommes"
+
+#: src/Words/BushingWords.php:44
+msgctxt "a bushing colour"
+msgid "Black"
+msgstr "Noir"
+
+#: src/Words/BushingWords.php:45
+msgctxt "a bushing colour"
+msgid "White"
+msgstr "Blanc"
+
+#: src/Words/BushingWords.php:46
+msgctxt "a bushing colour"
+msgid "Grey"
+msgstr "Gris"
+
+#: src/Words/BushingWords.php:47
+msgctxt "a bushing colour"
+msgid "Red"
+msgstr "Rouge"
+
+#: src/Words/BushingWords.php:48
+msgctxt "a bushing colour"
+msgid "Orange"
+msgstr "Orange"
+
+#: src/Words/BushingWords.php:49
+msgctxt "a bushing colour"
+msgid "Yellow"
+msgstr "Jaune"
+
+#: src/Words/BushingWords.php:50
+msgctxt "a bushing colour"
+msgid "Green"
+msgstr "Vert"
+
+#: src/Words/BushingWords.php:51
+msgctxt "a bushing colour"
+msgid "Blue"
+msgstr "Bleu"
+
+#: src/Words/BushingWords.php:52
+msgctxt "a bushing colour"
+msgid "Purple"
+msgstr "Violet"
+
+#: src/Words/BushingWords.php:53
+msgctxt "a bushing colour"
+msgid "Pink"
+msgstr "Rose"
+
 #. translators: %s: how many other widths a deck is made in, such as 6.
 #: src/Words/CardWords.php:41
 #, php-format
@@ -6491,6 +6545,10 @@ msgstr "Le graphisme n’est pas montré en vraie grandeur, car son image est su
 msgid "Allow this site to use the camera to see the board at real size, then try again."
 msgstr "Autorisez ce site à utiliser la caméra pour voir la planche en vraie grandeur, puis réessayez."
 
+#: templates/builder/three-ar.php:38
+msgid "Getting the board ready."
+msgstr "Préparation de la planche."
+
 #: templates/builder/three-ar.php:42
 msgid "See it at real size on your phone"
 msgstr "La voir en vraie grandeur sur votre téléphone"
@@ -6606,9 +6664,17 @@ msgctxt "skateboard tricks the 3D view plays"
 msgid "Tricks"
 msgstr "Figures"
 
+#: templates/builder/three.php:120
+msgid "Turn, zoom and move"
+msgstr "Tourner, zoomer et déplacer"
+
 #: templates/builder/three.php:122
 msgid "Turn and zoom"
 msgstr "Tourner et zoomer"
+
+#: templates/builder/three.php:124
+msgid "Turn and move"
+msgstr "Tourner et déplacer"
 
 #: templates/builder/three.php:126
 msgid "Turn the board"
@@ -6621,6 +6687,26 @@ msgstr "Zoom avant"
 #: templates/builder/three.php:134
 msgid "Zoom out"
 msgstr "Zoom arrière"
+
+#: templates/builder/three.php:137
+msgctxt "move the board in the 3D view"
+msgid "Move left"
+msgstr "Déplacer à gauche"
+
+#: templates/builder/three.php:138
+msgctxt "move the board in the 3D view"
+msgid "Move right"
+msgstr "Déplacer à droite"
+
+#: templates/builder/three.php:139
+msgctxt "move the board in the 3D view"
+msgid "Move up"
+msgstr "Déplacer vers le haut"
+
+#: templates/builder/three.php:140
+msgctxt "move the board in the 3D view"
+msgid "Move down"
+msgstr "Déplacer vers le bas"
 
 #: templates/builder/three.php:144
 msgid "The 3D view can't be shown here, so the board is drawn flat."
@@ -6666,89 +6752,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#: src/Words/BushingWords.php:32
-msgid "Bushing colour"
-msgstr "Couleur des gommes"
-
-#: src/Words/BushingWords.php:44
-msgctxt "a bushing colour"
-msgid "Black"
-msgstr "Noir"
-
-#: src/Words/BushingWords.php:45
-msgctxt "a bushing colour"
-msgid "White"
-msgstr "Blanc"
-
-#: src/Words/BushingWords.php:46
-msgctxt "a bushing colour"
-msgid "Grey"
-msgstr "Gris"
-
-#: src/Words/BushingWords.php:47
-msgctxt "a bushing colour"
-msgid "Red"
-msgstr "Rouge"
-
-#: src/Words/BushingWords.php:48
-msgctxt "a bushing colour"
-msgid "Orange"
-msgstr "Orange"
-
-#: src/Words/BushingWords.php:49
-msgctxt "a bushing colour"
-msgid "Yellow"
-msgstr "Jaune"
-
-#: src/Words/BushingWords.php:50
-msgctxt "a bushing colour"
-msgid "Green"
-msgstr "Vert"
-
-#: src/Words/BushingWords.php:51
-msgctxt "a bushing colour"
-msgid "Blue"
-msgstr "Bleu"
-
-#: src/Words/BushingWords.php:52
-msgctxt "a bushing colour"
-msgid "Purple"
-msgstr "Violet"
-
-#: src/Words/BushingWords.php:53
-msgctxt "a bushing colour"
-msgid "Pink"
-msgstr "Rose"
-
-#: templates/builder/three-ar.php:38
-msgid "Getting the board ready."
-msgstr "Préparation de la planche."
-
-#: templates/builder/three.php:120
-msgid "Turn, zoom and move"
-msgstr "Tourner, zoomer et déplacer"
-
-#: templates/builder/three.php:124
-msgid "Turn and move"
-msgstr "Tourner et déplacer"
-
-#: templates/builder/three.php:137
-msgctxt "move the board in the 3D view"
-msgid "Move left"
-msgstr "Déplacer à gauche"
-
-#: templates/builder/three.php:138
-msgctxt "move the board in the 3D view"
-msgid "Move right"
-msgstr "Déplacer à droite"
-
-#: templates/builder/three.php:139
-msgctxt "move the board in the 3D view"
-msgid "Move up"
-msgstr "Déplacer vers le haut"
-
-#: templates/builder/three.php:140
-msgctxt "move the board in the 3D view"
-msgid "Move down"
-msgstr "Déplacer vers le bas"

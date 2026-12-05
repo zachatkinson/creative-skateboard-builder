@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-05T01:36:44+00:00\n"
+"POT-Creation-Date: 2026-12-05T03:32:25+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -317,37 +317,37 @@ msgid "Always assembled"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:181
-#: src/Admin/PartSpecs/Groups.php:146
+#: src/Admin/PartSpecs/Groups.php:183
 msgid "Deck"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:182
-#: src/Admin/PartSpecs/Groups.php:147
+#: src/Admin/PartSpecs/Groups.php:184
 msgid "Trucks"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:183
-#: src/Admin/PartSpecs/Groups.php:148
+#: src/Admin/PartSpecs/Groups.php:185
 msgid "Wheels"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:184
-#: src/Admin/PartSpecs/Groups.php:149
+#: src/Admin/PartSpecs/Groups.php:186
 msgid "Risers"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:185
-#: src/Admin/PartSpecs/Groups.php:151
+#: src/Admin/PartSpecs/Groups.php:188
 msgid "Bearings"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:186
-#: src/Admin/PartSpecs/Groups.php:150
+#: src/Admin/PartSpecs/Groups.php:187
 msgid "Hardware"
 msgstr ""
 
 #: src/Admin/BuildTab/Cards.php:187
-#: src/Admin/PartSpecs/Groups.php:152
+#: src/Admin/PartSpecs/Groups.php:189
 msgid "Grip tape"
 msgstr ""
 
@@ -1175,10 +1175,6 @@ msgstr ""
 msgid "Both: the 2D picture with View in 3D"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:94
-msgid "The 3D view offers buttons that play an ollie, a kickflip, a heelflip, a pop shove-it and a 360 flip. None plays until it is pressed."
-msgstr ""
-
 #. translators: A card's help, under its heading, 140 characters at most.
 #: src/Admin/BuildTab/ThreeCard.php:135
 msgid "Shown with the 3D view, chosen in Layout's Board view. Turning the board and Reset view are always there."
@@ -1284,16 +1280,16 @@ msgstr ""
 msgid "The top, as Top shows it"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:246
+#: src/Admin/BuildTab/ThreeCard.php:255
 msgid "No 3D view"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:249
+#: src/Admin/BuildTab/ThreeCard.php:258
 msgid "Every control on"
 msgstr ""
 
 #. translators: %d: how many of the 3D view's switches are off.
-#: src/Admin/BuildTab/ThreeCard.php:252
+#: src/Admin/BuildTab/ThreeCard.php:261
 #, php-format
 msgid "%d control off"
 msgid_plural "%d controls off"
@@ -1989,7 +1985,7 @@ msgid "°"
 msgstr ""
 
 #: src/Admin/Labels.php:164
-#: src/Admin/PartSpecs/Groups.php:122
+#: src/Admin/PartSpecs/Groups.php:159
 #: src/Health/SiteInfo.php:117
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/SavedBuildExport.php:61
@@ -1997,7 +1993,7 @@ msgid "Yes"
 msgstr ""
 
 #: src/Admin/Labels.php:164
-#: src/Admin/PartSpecs/Groups.php:123
+#: src/Admin/PartSpecs/Groups.php:160
 #: src/Health/SiteInfo.php:117
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/SavedBuildExport.php:61
@@ -2061,7 +2057,7 @@ msgstr ""
 msgid "A truck that names its size in a chart takes that row's figures."
 msgstr ""
 
-#: src/Admin/PartSpecs/Groups.php:153
+#: src/Admin/PartSpecs/Groups.php:190
 msgid "Sold in sets"
 msgstr ""
 
@@ -2183,27 +2179,27 @@ msgid "Ticked, each of the first four gallery photos shows one wheel, in order. 
 msgstr ""
 
 #. translators: %s: the size that was chosen.
-#: src/Admin/PartSpecs/ProblemWords.php:42
+#: src/Admin/PartSpecs/ProblemWords.php:44
 #, php-format
 msgid "The maker's chart was not saved: the chart has no size %s now. Choose again."
 msgstr ""
 
-#: src/Admin/PartSpecs/ProblemWords.php:43
+#: src/Admin/PartSpecs/ProblemWords.php:45
 msgid "The maker's chart was not saved: that chart is no longer there. Choose again."
 msgstr ""
 
-#: src/Admin/PartSpecs/ProblemWords.php:44
+#: src/Admin/PartSpecs/ProblemWords.php:46
 msgid "The maker's chart was not saved. Choose again."
 msgstr ""
 
 #. translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in.
-#: src/Admin/PartSpecs/ProblemWords.php:49
+#: src/Admin/PartSpecs/ProblemWords.php:51
 #, php-format
 msgid "Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: why what was sent was refused, a sentence.
-#: src/Admin/PartSpecs/ProblemWords.php:53
+#: src/Admin/PartSpecs/ProblemWords.php:56
 #, php-format
 msgid "%1$s was not saved: %2$s"
 msgstr ""
@@ -5120,6 +5116,60 @@ msgstr ""
 msgid "Assembly time: %s"
 msgstr ""
 
+#: src/Words/BushingWords.php:32
+msgid "Bushing colour"
+msgstr ""
+
+#: src/Words/BushingWords.php:44
+msgctxt "a bushing colour"
+msgid "Black"
+msgstr ""
+
+#: src/Words/BushingWords.php:45
+msgctxt "a bushing colour"
+msgid "White"
+msgstr ""
+
+#: src/Words/BushingWords.php:46
+msgctxt "a bushing colour"
+msgid "Grey"
+msgstr ""
+
+#: src/Words/BushingWords.php:47
+msgctxt "a bushing colour"
+msgid "Red"
+msgstr ""
+
+#: src/Words/BushingWords.php:48
+msgctxt "a bushing colour"
+msgid "Orange"
+msgstr ""
+
+#: src/Words/BushingWords.php:49
+msgctxt "a bushing colour"
+msgid "Yellow"
+msgstr ""
+
+#: src/Words/BushingWords.php:50
+msgctxt "a bushing colour"
+msgid "Green"
+msgstr ""
+
+#: src/Words/BushingWords.php:51
+msgctxt "a bushing colour"
+msgid "Blue"
+msgstr ""
+
+#: src/Words/BushingWords.php:52
+msgctxt "a bushing colour"
+msgid "Purple"
+msgstr ""
+
+#: src/Words/BushingWords.php:53
+msgctxt "a bushing colour"
+msgid "Pink"
+msgstr ""
+
 #. translators: %s: how many other widths a deck is made in, such as 6.
 #: src/Words/CardWords.php:41
 #, php-format
@@ -6496,6 +6546,10 @@ msgstr ""
 msgid "Allow this site to use the camera to see the board at real size, then try again."
 msgstr ""
 
+#: templates/builder/three-ar.php:38
+msgid "Getting the board ready."
+msgstr ""
+
 #: templates/builder/three-ar.php:42
 msgid "See it at real size on your phone"
 msgstr ""
@@ -6537,12 +6591,12 @@ msgid "The board is placed at real size."
 msgstr ""
 
 #: templates/builder/three-ar.php:59
-#: templates/builder/three.php:117
+#: templates/builder/three.php:130
 msgid "Turn left"
 msgstr ""
 
 #: templates/builder/three-ar.php:60
-#: templates/builder/three.php:118
+#: templates/builder/three.php:131
 msgid "Turn right"
 msgstr ""
 
@@ -6611,23 +6665,51 @@ msgctxt "skateboard tricks the 3D view plays"
 msgid "Tricks"
 msgstr ""
 
-#: templates/builder/three.php:116
+#: templates/builder/three.php:120
+msgid "Turn, zoom and move"
+msgstr ""
+
+#: templates/builder/three.php:122
 msgid "Turn and zoom"
 msgstr ""
 
-#: templates/builder/three.php:116
+#: templates/builder/three.php:124
+msgid "Turn and move"
+msgstr ""
+
+#: templates/builder/three.php:126
 msgid "Turn the board"
 msgstr ""
 
-#: templates/builder/three.php:120
+#: templates/builder/three.php:133
 msgid "Zoom in"
 msgstr ""
 
-#: templates/builder/three.php:121
+#: templates/builder/three.php:134
 msgid "Zoom out"
 msgstr ""
 
-#: templates/builder/three.php:125
+#: templates/builder/three.php:137
+msgctxt "move the board in the 3D view"
+msgid "Move left"
+msgstr ""
+
+#: templates/builder/three.php:138
+msgctxt "move the board in the 3D view"
+msgid "Move right"
+msgstr ""
+
+#: templates/builder/three.php:139
+msgctxt "move the board in the 3D view"
+msgid "Move up"
+msgstr ""
+
+#: templates/builder/three.php:140
+msgctxt "move the board in the 3D view"
+msgid "Move down"
+msgstr ""
+
+#: templates/builder/three.php:144
 msgid "The 3D view can't be shown here, so the board is drawn flat."
 msgstr ""
 
