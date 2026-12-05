@@ -17,6 +17,9 @@ use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
@@ -155,6 +158,33 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( '1 background job of the skateboard builder has failed', $result['label'] );
 		self::assertStringContainsString( 'page=wc-status&#038;tab=action-scheduler&#038;status=failed">See the failed jobs</a>', $result['actions'] );
 		self::assertStringContainsString( 'page=cbuild&#038;tab=check">Open the Catalogue check</a>', $result['actions'] );
+	}
+
+	// The 1.8.0 release audit's UPD-2: a failing update of the builder's data was tried each hour for ever, and only
+	// cbuild_migrations knew. Once it has failed twice, the jobs test says so, with its name and where its reasons are.
+	public function test_an_update_of_the_data_that_has_failed_twice_reaches_site_health(): void {
+		$store = $this->service( MigrationStore::class );
+		$jobs  = $this->tests()['direct']['cbuild_jobs']['test'];
+		$before = get_option( Options::MIGRATIONS, array() );
+		$once  = new MigrationState( 'cbuild_future_update', MigrationStatus::Failed, Cursor::start(), 1_700_000_000, null, 1, 'gone', 1_700_003_600 );
+		$store->save( $once->key, $once->toArray() );
+		try {
+			self::assertSame( 'good', $jobs()['status'], 'once may be a moment\'s trouble' );
+			$twice = new MigrationState( 'cbuild_future_update', MigrationStatus::Failed, Cursor::start(), 1_700_000_000, null, 2, 'gone', 1_700_007_200 );
+			$store->save( $twice->key, $twice->toArray() );
+			$result = $jobs();
+			self::assertSame( 'recommended', $result['status'] );
+			self::assertSame( 'cbuild_jobs', $result['test'] );
+			self::assertSame( 'The skateboard builder\'s data update cbuild_future_update has failed 2 times', $result['label'] );
+			self::assertStringContainsString( 'under creative-skateboard-builder', $result['description'] );
+			self::assertStringContainsString( 'page=wc-status&#038;tab=logs">Open the logs</a>', $result['actions'] );
+			self::assertStringNotContainsString( 'gone', $result['description'] . $result['actions'], 'the error stays in the log' );
+			$done = new MigrationState( 'cbuild_future_update', MigrationStatus::Done, Cursor::start(), 1_700_000_000, 1_700_010_000, 3 );
+			$store->save( $done->key, $done->toArray() );
+			self::assertSame( 'good', $jobs()['status'], 'finished, it is quiet again' );
+		} finally {
+			update_option( Options::MIGRATIONS, $before );
+		}
 	}
 
 	// Plan, milestone 7: "A host with neither image library makes no composed picture. It shows the deck's photo and

@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
@@ -215,6 +217,13 @@ final class SiteHealth implements Hookable {
 		if ( Health::IMPORT_STALLED === $verdict['code'] ) {
 			return self::result( self::TEST_JOBS, $verdict['status'], __( 'The skateboard builder\'s specs import has no job left to run it', 'creative-skateboard-builder' ), __( 'An import is part way through and nothing is queued to go on, as happens when the plugin is switched off while one runs. Opening Import and export starts it again from where it stopped.', 'creative-skateboard-builder' ), $import );
 		}
+		$stuck = $this->stuck();
+		if ( null !== $stuck ) {
+			/* translators: 1: an update's name, as the log names it. 2: how many times it has failed. */
+			$label = sprintf( _n( 'The skateboard builder\'s data update %1$s has failed %2$s time', 'The skateboard builder\'s data update %1$s has failed %2$s times', $stuck->attempts, 'creative-skateboard-builder' ), $stuck->key, number_format_i18n( $stuck->attempts ) );
+			$logs  = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ), esc_html__( 'Open the logs', 'creative-skateboard-builder' ) );
+			return self::result( self::TEST_JOBS, 'recommended', $label, __( 'An update to the builder\'s data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), $logs );
+		}
 		if ( Health::JOBS_FAILED !== $verdict['code'] ) {
 			return self::result( self::TEST_JOBS, $verdict['status'], __( 'No background job of the skateboard builder has failed', 'creative-skateboard-builder' ), __( 'The builder indexes parts and writes imports in the background. A job that fails is tried again, and shows here if it still fails.', 'creative-skateboard-builder' ), '' );
 		}
@@ -224,6 +233,21 @@ final class SiteHealth implements Hookable {
 		$actions = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-status&tab=action-scheduler&status=failed' ) ), esc_html__( 'See the failed jobs', 'creative-skateboard-builder' ) )
 			. ' | ' . self::openCheck();
 		return self::result( self::TEST_JOBS, $verdict['status'], $label, $says, $actions );
+	}
+
+	/**
+	 * The first update of the builder's data that has failed at least twice, as `cbuild_migrations` holds it: once may
+	 * be a moment's trouble, and the runner tries again within the hour, but an update that keeps failing would
+	 * otherwise be tried each hour for ever with nothing said (UPD-2, D-2035).
+	 */
+	private function stuck(): ?MigrationState {
+		foreach ( ( $this->migrations )()->states() as $key => $data ) {
+			$state = MigrationState::fromArray( $key, $data );
+			if ( MigrationStatus::Failed === $state->status && $state->attempts >= 2 ) {
+				return $state;
+			}
+		}
+		return null;
 	}
 
 	/**

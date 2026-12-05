@@ -673,6 +673,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2019 · Under a persistent object cache, the plugin's transients outlive uninstall until they expire, and the documents say so · 2026-12-04](#d-2019--under-a-persistent-object-cache-the-plugins-transients-outlive-uninstall-until-they-expire-and-the-documents-say-so--2026-12-04)
 - [D-2021 · Field::ROWS_LIMIT, StateAnswer::sizeName() and BuilderPage::requested() go in 1.8.0 · 2026-12-04](#d-2021--fieldrows_limit-stateanswersizename-and-builderpagerequested-go-in-180--2026-12-04)
 - [D-2034 · The previous release's kit schemas are held to that release's tag, and the rollback test sends every switch of this one · 2026-12-05](#d-2034--the-previous-releases-kit-schemas-are-held-to-that-releases-tag-and-the-rollback-test-sends-every-switch-of-this-one--2026-12-05)
+- [D-2035 · Site Health says when an update of the builder's data has failed twice · 2026-12-05](#d-2035--site-health-says-when-an-update-of-the-builders-data-has-failed-twice--2026-12-05)
 
 ### Tooling, CI and tests
 
@@ -17902,5 +17903,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** The seven fixtures are v1.7.0's. `tests/Unit/Tools/PreviousSchemasTest` holds each equal to `git show v<release>:schema/<file>`, the release read from `tests/Fixtures/previous-release/reaches.json`, which each release refreshes; a checkout without the tag skips it, and CI's checkout has every tag. `RollbackTest` sends the eleven switches off, checks they pass 1.7.0's schemas, are stored and read back off, and its comments say 1.7.0.
 
 **Tests.** Red: `PreviousSchemasTest`, "kit-settings.json is v1.7.0's ... Failed asserting that two strings are equal." Deliberate break: the 1.5.0 file put back fails it the same way.
+
+**Status:** Accepted.
+
+### D-2035 · Site Health says when an update of the builder's data has failed twice · 2026-12-05
+
+**Context.** The 1.8.0 release audit's UPD-2. A migration that fails is tried again each hour for ever (`MigrationRunner`), and only `cbuild_migrations` knew: neither `Service\Health` nor `Health\SiteHealth` read it, so a shop whose update kept failing heard nothing.
+
+**Decision.** The background jobs test reads the migration states first after the import's own cases. A migration whose status is `failed` after two runs or more makes the test recommended, naming the update's key, how many times it has failed, and that WooCommerce > Status > Logs has the reasons under creative-skateboard-builder, with a link to the logs. One failure stays quiet, as a moment's trouble the next hour's run may clear; the error itself stays in the log.
+
+**Tests.** `SiteHealthTest::test_an_update_of_the_data_that_has_failed_twice_reaches_site_health`. Red at SiteHealthTest.php:176, "good" where "recommended" was expected. Deliberate break: saying so after one failure fails it at :172, "once may be a moment's trouble".
 
 **Status:** Accepted.
