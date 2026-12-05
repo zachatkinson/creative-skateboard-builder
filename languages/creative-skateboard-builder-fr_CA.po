@@ -1466,10 +1466,6 @@ msgstr "Tâches en arrière-plan"
 msgid "The kit's slots"
 msgstr "Les emplacements de l’ensemble"
 
-#: src/Admin/Check/FindingSentence.php:54
-msgid "No wheel it lists is a published wheel part, and its gallery has no photo for Mixed pack to read, so the 3D view draws the pack's wheels with plain faces. List its wheels on its Part specs, or tick Mixed pack and add a photo of each wheel to its gallery."
-msgstr "Aucune roue qu’il liste n’est une pièce de roue publiée, et sa galerie n’a aucune photo à lire pour Lot mixte, donc la vue 3D dessine les roues du lot avec des faces unies. Listez ses roues dans ses Caractéristiques de la pièce, ou cochez Lot mixte et ajoutez à sa galerie une photo de chaque roue."
-
 #. translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value.
 #: src/Admin/Check/FindingSentence.php:71
 #, php-format
@@ -6779,3 +6775,7 @@ msgstr "%1$s est maintenant la roue %2$d sur %3$d."
 #: src/Admin/Check/FindingsTable.php:85
 msgid "Offered with a usual value assumed"
 msgstr "Offerte avec une valeur habituelle supposée"
+
+#: src/Admin/Check/FindingSentence.php:54
+msgid "The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack's wheels with plain faces. List published wheels with face-on photos on its Part specs, or tick Mixed pack and add four photos to its gallery, one of each wheel."
+msgstr "La vue 3D ne trouve pas de face pour chaque roue dans les roues qu’il liste, sa galerie ou sa propre photo, donc elle dessine les roues du lot avec des faces unies. Listez des roues publiées avec des photos de face dans ses Caractéristiques de la pièce, ou cochez Lot mixte et ajoutez à sa galerie quatre photos, une de chaque roue."
