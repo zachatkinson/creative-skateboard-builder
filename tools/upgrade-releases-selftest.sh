@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# The cases of tools/upgrade-releases.sh (D-414, D-549): the releases on creative-releases, this build's version, the
-# mode and the support floor (CBUILD_SUPPORT_FLOOR, in place of the script's own), then the releases `npm run
-# upgrade:all` must update from, in order. Part of composer gates.
+# The cases of tools/upgrade-releases.sh (D-414, D-549, D-2046): the releases on creative-releases, this build's version,
+# the mode, and the script's values each given in place of its own (CBUILD_SUPPORT_FLOOR, CBUILD_SUPPORTED_FROM and
+# CBUILD_SCHEMAS), then the releases `npm run upgrade:all` must update from, in order. Last, the script's own list of
+# schema versions is held to each release's tag. Part of composer gates.
 set -euo pipefail
 cd "$(dirname "$0")"
 status=0
@@ -10,26 +11,12 @@ published='0.1.0 0.2.0 0.3.0 0.3.1 0.4.0 0.6.0 0.7.0 0.8.0 0.9.0 1.0.0 1.1.0 1.2
 check() { # what, version, mode, the releases, the answer
 	local got
 	# shellcheck disable=SC2086 # The mode is one word or none.
-	got="$(printf '%s\n' $4 | bash upgrade-releases.sh "$2" $3 | tr '\n' ' ' | sed 's/ $//' || true)"
+	got="$(printf '%s\n' $4 | bash upgrade-releases.sh "$2" $3 2>/dev/null | tr '\n' ' ' | sed 's/ $//' || true)"
 	count=$((count + 1))
 	if [ "$got" != "$5" ]; then
 		echo "upgrade-releases, $1: got '${got}', want '$5'"; status=1
 	fi
 }
-# With no support floor set (no shop but the demo runs the plugin): the previous release alone.
-check 'no floor: the previous release alone' 1.3.0 '' "$published" '1.2.0'
-check 'no floor: the previous release, in version order' 1.3.0 '' '1.2.0 0.10.0 1.10.0 1.0.0' '1.2.0'
-check 'no floor: not this one, nor a later one' 1.1.0 '' "$published" '1.0.0'
-check 'every release below this one' 1.3.0 --every "$published" "$published"
-check 'every release below this one, in version order' 1.3.0 --every '1.2.0 0.10.0 0.9.0 1.0.0' '0.9.0 0.10.0 1.0.0 1.2.0'
-check 'every release, not this one, nor a later one' 1.1.0 --every "$published" '0.1.0 0.2.0 0.3.0 0.3.1 0.4.0 0.6.0 0.7.0 0.8.0 0.9.0 1.0.0'
-# With a floor: every release of this major from the floor, and the last of each major before.
-later="$published 1.3.0 1.4.0 1.5.0 1.5.1 1.6.0 2.0.0 2.1.0"
-CBUILD_SUPPORT_FLOOR=1.5.0 check 'floor 1.5.0 at 1.7.0: 1.5.0 on' 1.7.0 '' "$later" '1.5.0 1.5.1 1.6.0'
-CBUILD_SUPPORT_FLOOR=1.5.0 check 'floor 1.5.0 at 2.1.0: the last 1.x and 2.0.0' 2.1.0 '' "$later" '1.6.0 2.0.0'
-CBUILD_SUPPORT_FLOOR=1.5.0 check 'floor 1.5.0 at 1.5.1: 1.5.0 alone' 1.5.1 '' "$later" '1.5.0'
-CBUILD_SUPPORT_FLOOR=2.0.0 check 'a floor in this major leaves the last major out' 2.1.0 '' "$later" '2.0.0'
-CBUILD_SUPPORT_FLOOR=1.5.0 check '--every ignores the floor' 1.3.0 --every "$published" "$published"
 refuse() { # what, version, mode, the releases
 	# shellcheck disable=SC2086 # The mode is one word or none.
 	if printf '%s\n' $4 | bash upgrade-releases.sh "$2" $3 >/dev/null 2>&1; then
@@ -37,11 +24,71 @@ refuse() { # what, version, mode, the releases
 	fi
 	count=$((count + 1))
 }
+
+# The routine run, every CI run: with no support floor, the previous release alone (D-549).
+export CBUILD_SUPPORT_FLOOR=''
+check 'no floor: the previous release alone' 1.3.0 '' "$published" '1.2.0'
+check 'no floor: the previous release, in version order' 1.3.0 '' '1.2.0 0.10.0 1.10.0 1.0.0' '1.2.0'
+check 'no floor: not this one, nor a later one' 1.1.0 '' "$published" '1.0.0'
+# With a floor: every release of this major from the floor, and the last of each major before.
+later="$published 1.3.0 1.4.0 1.5.0 1.5.1 1.6.0 2.0.0 2.1.0"
+CBUILD_SUPPORT_FLOOR=1.5.0 check 'floor 1.5.0 at 1.7.0: 1.5.0 on' 1.7.0 '' "$later" '1.5.0 1.5.1 1.6.0'
+CBUILD_SUPPORT_FLOOR=1.5.0 check 'floor 1.5.0 at 2.1.0: the last 1.x and 2.0.0' 2.1.0 '' "$later" '1.6.0 2.0.0'
+CBUILD_SUPPORT_FLOOR=1.5.0 check 'floor 1.5.0 at 1.5.1: 1.5.0 alone' 1.5.1 '' "$later" '1.5.0'
+CBUILD_SUPPORT_FLOOR=2.0.0 check 'a floor in this major leaves the last major out' 2.1.0 '' "$later" '2.0.0'
+
+# The release run (D-2046), before every release tag: a set chosen by risk, as WordPress core's update tests choose
+# theirs. These releases' schema versions change at 1.2.0, 1.5.1 and 2.0.0.
+export CBUILD_SUPPORTED_FROM=1.0.0
+export CBUILD_SCHEMAS='1.0.0:7 1.1.0:7 1.2.0:8 1.3.0:8 1.4.0:8 1.5.0:8 1.5.1:9 1.6.0:9 2.0.0:10 2.0.1:10 2.1.0:10'
+check 'release: (a) the two most recent, (d) the oldest supported' 1.4.0 --release "$later" '1.0.0 1.2.0 1.3.0'
+check 'release: (a) one release alone' 1.1.0 --release '1.0.0' '1.0.0'
+check 'release: (b) each release whose schema changed from the one before' 1.6.0 --release "$later" '1.0.0 1.2.0 1.5.0 1.5.1'
+check 'release: (c) the last release of each earlier major' 2.1.0 --release "$later 2.0.1" '1.0.0 1.2.0 1.5.1 1.6.0 2.0.0 2.0.1'
+check 'release: (d) the oldest supported, always' 1.3.0 --release "$published" '1.0.0 1.1.0 1.2.0'
+check 'release: nothing below the oldest supported' 1.3.0 --release "$published 0.10.0" '1.0.0 1.1.0 1.2.0'
+check 'release: each once, in version order' 1.3.0 --release '1.2.0 1.1.0 1.0.0 1.2.0' '1.0.0 1.1.0 1.2.0'
+check 'release: no release at or above this build' 1.5.0 --release "$later" '1.0.0 1.2.0 1.3.0 1.4.0'
+CBUILD_SUPPORTED_FROM=1.2.0 check 'release: (d) the oldest supported moves with it' 1.6.0 --release "$later" '1.2.0 1.5.0 1.5.1'
+CBUILD_SUPPORTED_FROM=1.3.0 CBUILD_SUPPORT_FLOOR=1.5.0 check 'release: a floor later than the oldest supported starts it' 1.6.0 --release "$later" '1.5.0 1.5.1'
+check '--every: the release run, by its old name' 1.6.0 --every "$later" '1.0.0 1.2.0 1.5.0 1.5.1'
+# shellcheck disable=SC2086 # One release a line.
+said="$(printf '%s\n' $later | bash upgrade-releases.sh 1.6.0 --every 2>&1 >/dev/null || true)"
+count=$((count + 1))
+case "$said" in *'--every is deprecated'*'--release'*) ;; *) echo "upgrade-releases, --every says nothing of --release: '$said'"; status=1 ;; esac
+
 refuse 'no release below this one' 0.1.0 '' "$published"
-refuse 'no release below this one, every' 0.1.0 --every "$published"
+refuse 'no release from the oldest supported below this one' 1.0.0 --release "$published"
 CBUILD_SUPPORT_FLOOR=1.5.0 refuse 'a floor with no release from it below this one' 1.5.0 '' "$published 1.5.0"
 CBUILD_SUPPORT_FLOOR=v1.5 refuse 'a floor that is no version' 1.7.0 '' "$published"
+CBUILD_SUPPORTED_FROM=v1.0 refuse 'an oldest supported that is no version' 1.7.0 --release "$published"
+CBUILD_SUPPORTED_FROM='' refuse 'no oldest supported' 1.7.0 --release "$published"
+CBUILD_SCHEMAS='1.0.0:7 1.2.0:8' refuse 'a release in the window with no schema version listed' 1.3.0 --release "$published"
+CBUILD_SCHEMAS='1.0.0:7 1.1.0:seven 1.2.0:8' refuse 'a schema version that is no number' 1.3.0 --release "$published"
 refuse 'an unknown option' 1.3.0 --sample "$published"
 refuse 'a version that is no version' v1.3.0 '' "$published"
+
+# The script's own list against each release's own code, where its tag is here: the schema version
+# (`MigrationRegistry::VERSION`) at the tag, and every tag from the oldest supported to below this build listed.
+unset CBUILD_SUPPORT_FLOOR CBUILD_SUPPORTED_FROM CBUILD_SCHEMAS
+listed="$(bash upgrade-releases.sh --schemas)"
+oldest="$(bash upgrade-releases.sh --supported-from)"
+build="$(grep -E '^ \* Version:' ../creative-skateboard-builder.php | awk '{print $3}')"
+schema_at() { git show "v$1:src/Install/Migrations/MigrationRegistry.php" 2>/dev/null | grep -E 'const (int )?VERSION' | sed -n 1p | sed -E "s/.*= *'?([0-9]+)'?;.*/\1/" || true; }
+at_or_above() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | sed -n 1p)" = "$2" ]; }
+for pair in $listed; do
+	tag="${pair%%:*}"
+	at="$(schema_at "$tag")"
+	count=$((count + 1))
+	if [ -n "$at" ] && [ "$at" != "${pair#*:}" ]; then
+		echo "upgrade-releases lists $tag's schema version as ${pair#*:}, and its tag has $at."; status=1
+	fi
+done
+for tag in $(git tag -l 'v*' | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' || true); do
+	at_or_above "$tag" "$oldest" || continue
+	{ [ "$tag" != "$build" ] && ! at_or_above "$tag" "$build"; } || continue
+	count=$((count + 1))
+	case " $listed " in *" $tag:"*) ;; *) echo "upgrade-releases lists no schema version for $tag, below $build: add it to schemas."; status=1 ;; esac
+done
 if [ "$status" -eq 0 ]; then echo "Upgrade releases self-test: ${count} cases."; fi
 exit "$status"

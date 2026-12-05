@@ -185,7 +185,7 @@ jobs:
           # own browser site (D-258): its name, its engines and its command. The updates are from published releases,
           # each with the shop's data made on it (D-232): those a shop could update from, by the support floor in
           # tools/upgrade-releases.sh, the previous release alone while it is unset (D-549); `npm run upgrade:all --
-          # --every` runs every release, before a major and when a migration changes. The visual part runs in
+          # --release` runs the set chosen by risk from 1.0.0 before every release tag (D-2046). The visual part runs in
           # Playwright's own Linux image, as locally, so the baselines are one machine's pictures (D-162).
           part() { jq -nc --arg part "$1" --arg engines "$2" --arg run "$3" '$ARGS.named'; }
           parts=(

@@ -677,6 +677,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2034 · The previous release's kit schemas are held to that release's tag, and the rollback test sends every switch of this one · 2026-12-05](#d-2034--the-previous-releases-kit-schemas-are-held-to-that-releases-tag-and-the-rollback-test-sends-every-switch-of-this-one--2026-12-05)
 - [D-2035 · Site Health says when an update of the builder's data has failed twice · 2026-12-05](#d-2035--site-health-says-when-an-update-of-the-builders-data-has-failed-twice--2026-12-05)
 - [D-2036 · Uninstall removes every post meta key under the plugin's prefix, and its test seeds what 1.8.0 keeps · 2026-12-05](#d-2036--uninstall-removes-every-post-meta-key-under-the-plugins-prefix-and-its-test-seeds-what-180-keeps--2026-12-05)
+- [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
 
 ### Tooling, CI and tests
 
@@ -8578,7 +8579,7 @@ All were red against the old script but the cases it already met.
 
 **The time saved:** CI's updates job ran six releases at 1.4.0. It now runs one. The job's time on this milestone's first CI run is to be added here.
 
-**Status:** Accepted.
+**Status:** Accepted. Superseded in part by D-2046: `--every` becomes `--release`, a set chosen by risk from 1.0.0, the oldest supported release, run before every release tag.
 
 ### D-550 · The browser tests' lock is taken only from a dead holder, and cleared in place under a clearer's lock · 2026-11-27
 
@@ -17961,5 +17962,36 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Tests.** `StateRouteTest::test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has`: red at StateRouteTest.php:1373, "three photos' colours cost a cold review what one costs, Failed asserting that 40 is identical to 38". Deliberate break: taking `WpWheelPacks`' prime out fails it at :1398, "four listed wheels cost a review what one costs". `PartColoursTest::test_the_kept_readings_of_several_parts_are_read_in_one_query`: with `prime()` returning at once it fails at :142 with 0 and 3 for 1 and 1. `SceneTexturesTest::test_the_parts_with_an_id_are_primed_together_in_order_before_any_is_asked_for`. The test's rate limit is `BuildTerms::RATE_MAX`: the 100,000 it set was over the most, so it fell back to 120 a minute, which the longer test passed.
 
 **PERF-2.** `tools/lhci.sh` runs Lighthouse a fourth time, on the page that opens on the 3D view (`three-first-page`) in Kadence, with the same assertions, after warming it twice. It first scored 0.85 for SEO against 0.9 in all five runs, for two audits: the fixture page had no text for a description, and Quick Look's hidden anchor (`templates/builder/three-ar.php`) has no address until its model is made, which `crawlable-anchors` counts unless the anchor has an ID or a role (`lighthouse/core/audits/seo/crawlable-anchors.js:65`, `:70`). The fixture page gains an intro, as the builder's own test page has. The anchor gains `id="cbuild-3d-ar-anchor"`, not a role: an ID leaves how Safari finds `rel="ar"` with an image as its first child as it was, and a page holds one builder (D-144), as the template's other IDs assume. `ThreeViewTest::test_the_quick_look_anchor_has_an_id_and_keeps_rel_ar_with_its_image_first`, red at ThreeViewTest.php:219 before the ID. With both fixes all four runs pass; the 3D page scores 0.92 for SEO, LCP 2.24 to 2.30 s, TBT 0, CLS 0. The AR spec passes on webkit-phone and rtl (35 passed, 19 skipped by project), and `3d.spec.ts` and `board-view.spec.ts` on chromium-desktop (55 passed, 8 skipped).
+
+**Status:** Accepted.
+
+### D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05
+
+**Context.** #247: `npm run upgrade:all -- --every` failed from 0.1.0, "after the update, the specs index is empty". The same run on v1.7.0 fails the same way, so it is older than this milestone, and the plugin was never at fault. 0.1.0 is the skeleton release and stores no specs, and neither 0.1.0's nor 0.2.0's browser fixture writes one; 0.3.0's is the first that does. Step 1 of `tools/upgrade.sh` removes the plugin's data first, so on those two the index has nothing to hold, and the check that it has rows (354fda92, D-1344) could never pass on them.
+
+Zach, 5 December: no one will ever update from 0.1.0 to 1.8.0; updates from a 0.x release are not supported. Only the demo runs the plugin, on 1.7.0. He asked for researched practice, not every release.
+
+**Sources.**
+
+- WordPress core's update tests (`wordpress-develop`, `.github/workflows/upgrade-testing.yml`, read 5 December): "the two most recent releases" fully; "the next 6 oldest versions" more lightly; "of the remaining versions of WordPress still receiving security updates, only test the ones where the database version was updated since the previous major release"; "the oldest version of WordPress receiving security updates should always be tested". Its version lists are kept by hand in the workflow.
+- Kubernetes' version skew policy: a cluster is upgraded one minor version at a time, and only the supported skews are tested.
+- GitLab's upgrade paths: required upgrade stops, the releases with migrations an install must pass through, not every release.
+
+All three test a bounded set chosen by risk, never every release.
+
+**Decision.** `tools/upgrade-releases.sh` has three runs.
+
+- **Routine, every CI run:** unchanged (D-549). `support_floor` stays unset, since the floor is the oldest release a shop still runs and that is the demo on 1.7.0, so the run is the previous release alone. Setting the floor to 1.0.0 would have made CI's updates job update from eight releases every full run, for no shop that exists.
+- **`--release`, before every release tag, at the audit:** from `supported_from` on (or the floor, where that is later), and below this build, each once in version order: (a) the two most recent releases; (b) each release whose schema version differs from the release before it; (c) the last release of each earlier major; (d) `supported_from` itself, the oldest supported, always. For 1.8.0 that is 1.0.0, 1.2.0, 1.6.0 and 1.7.0: 1.2.0 moved the schema from 7 to 8, and 1.7.0 from 8 to 10.
+- **`--every`:** a deprecated name for `--release`, which says so on stderr.
+
+`supported_from=1.0.0` is a named value: the support window's start, raised by Zach's call. An older install updates in steps. Each release's schema version (`MigrationRegistry::VERSION`) is a hand-kept list in the script, `schemas`, as WordPress keeps its own. A release in the window with none listed is refused. The self-test holds the list to each release's tag, and fails when a tag in the window is missing from it, so the list is extended as each release is tagged.
+
+The readme's 1.8.0 upgrade notice says updates are supported from 1.0.0. `README.md`'s Upgrades row, `tools/upgrade-all.sh` and `ci.yml` name the run. D-549 is superseded in part. #247 is closed as out of scope under the window.
+
+**Tests.** `tools/upgrade-releases-selftest.sh` (in `composer gates`), 45 cases. They cover each rule (a) to (d), each release once and in order, nothing at or above the build, nothing below the oldest supported, a floor later than it, and the `--every` alias and its notice. Refused: an oldest supported that is no version or none, a release in the window with no schema version, and a schema version that is no number. The list is also held to the tags v1.0.0 to v1.7.0.
+
+- Red on the old script: "upgrade-releases, release: (b) each release whose schema changed from the one before: got '', want '1.0.0 1.2.0 1.5.0 1.5.1'", with every release case. The alias case printed "got '0.1.0 0.2.0 ... 1.5.1'".
+- Deliberate breaks: without rule (b), its case gets "'1.0.0 1.5.0 1.5.1'". Without rule (c), its case gets "'1.0.0 1.2.0 1.5.1 2.0.0 2.0.1'", 1.6.0 missing.
 
 **Status:** Accepted.
