@@ -1167,7 +1167,8 @@ final class StateRouteTest extends IntegrationTestCase {
 	 * @param bool $three Whether the kits' 3D view is on.
 	 */
 	public function test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has( bool $three ): void {
-		$this->terms( 100000 );
+		// The most requests a minute the shop may allow: past it, the setting falls back to the default, 120.
+		$this->terms( BuildTerms::RATE_MAX );
 		$settings = $three ? array(
 			'schema_version' => 1,
 			'view_3d'        => true,
@@ -1358,17 +1359,24 @@ final class StateRouteTest extends IntegrationTestCase {
 		// The 1.8.0 release audit's PERF-1: 1.8.0 reads more of the scene from photos, the colours of the trucks, the
 		// bolts and the bearings (D-1953), and a pack's four faces, from the wheels it lists or its own photo split two
 		// by two (D-1954). Warm, each costs the review nothing; cold, the readings kept for each photo.
-		foreach ( array( 'trucks', 'hardware', 'bearings' ) as $slot ) {
-			$product = wc_get_product( $whole['picks'][ $slot ] );
-			$product->set_image_id( LayerFiles::attachment( 400, 400, false ) );
-			$product->save();
-		}
-		$settled();
+		// The readings are read together, so the cold review asks as many queries for one photo as for three (the
+		// coordinator's call on PERF-1: primed, not a cap moved).
+		$photographed = function ( array $slots ) use ( $whole, $settled, $reviewed ): int {
+			foreach ( $slots as $slot ) {
+				$product = wc_get_product( $whole['picks'][ $slot ] );
+				$product->set_image_id( LayerFiles::attachment( 400, 400, false ) );
+				$product->save();
+			}
+			$settled();
+			return $reviewed( true );
+		};
+		$one = $photographed( array( 'trucks' ) );
+		self::assertSame( $one, $photographed( array( 'hardware', 'bearings' ) ), 'three photos\' colours cost a cold review what one costs' );
 		$scene = $this->answer( $review )['view']['scene'];
 		self::assertSame( array( true, true, true ), array( isset( $scene['trucks']['color'] ), isset( $scene['bolts']['color'] ), isset( $scene['bearings']['color'] ) ), 'each coloured from its photo' );
 		$coloured = array( $reviewed( false ), $reviewed( true ) );
 		self::assertSame( $warm, $coloured[0], 'the colours cost a warm review no query' );
-		self::photoCold( $cold, $coloured[1], 3, 'the colours, one reading kept for each of the three photos' );
+		self::photoCold( $cold, $coloured[1], 1, 'the colours, the readings kept for the three photos, read together' );
 
 		$listed = array();
 		foreach ( array( array( 200, 30, 40 ), array( 30, 90, 200 ), array( 40, 160, 60 ), array( 230, 200, 30 ) ) as $at => $tread ) {
@@ -1377,14 +1385,19 @@ final class StateRouteTest extends IntegrationTestCase {
 			$product->set_image_id( LayerFiles::wheels( array( $tread ) ) );
 			$product->save();
 		}
-		$pack = wc_get_product( $whole['picks']['wheels'] );
-		$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => $listed, 'mixed' => true ) );
-		$pack->save();
-		$settled();
+		$listing = function ( array $wheels ) use ( $whole, $settled, $reviewed ): array {
+			$pack = wc_get_product( $whole['picks']['wheels'] );
+			$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => $wheels, 'mixed' => true ) );
+			$pack->save();
+			$settled();
+			return array( $reviewed( false ), $reviewed( true ) );
+		};
+		$single  = $listing( array_slice( $listed, 0, 1 ) );
+		$listing = $listing( $listed );
 		self::assertCount( 4, $this->answer( $review )['view']['scene']['wheels']['faces'], 'the pack\'s four faces, from its listed wheels' );
-		$listing = array( $reviewed( false ), $reviewed( true ) );
+		self::assertSame( $single, $listing, 'four listed wheels cost a review what one costs, warm and cold' );
 		self::assertSame( $warm, $listing[0], 'a listed pack costs a warm review no query' );
-		self::photoCold( $coloured[1], $listing[1], 12, 'the listed wheels\' faces: each wheel\'s product, its meta and its kept face, four wheels at most' );
+		self::photoCold( $coloured[1], $listing[1], 4, 'the listed wheels\' faces: their posts, meta, terms and kept faces, read together' );
 
 		$pack = wc_get_product( $whole['picks']['wheels'] );
 		$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => array(), 'mixed' => true ) );
@@ -2329,7 +2342,8 @@ final class StateRouteTest extends IntegrationTestCase {
 	// first time an answer asked for it, and kept for a day. The index job a save queues reads it now, and keeps it for
 	// 30 days, as a wheel's face is kept, so the route reads only what was kept.
 	public function test_a_saved_photo_is_read_by_the_index_job_and_the_route_decodes_nothing(): void {
-		$this->terms( 100000 );
+		// The most requests a minute the shop may allow: past it, the setting falls back to the default, 120.
+		$this->terms( BuildTerms::RATE_MAX );
 		$whole     = $this->whole(
 			null,
 			null,

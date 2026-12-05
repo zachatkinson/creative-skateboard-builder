@@ -89,6 +89,15 @@ final readonly class SceneTextures {
 	 * @return array<string, mixed>
 	 */
 	private function coloured( array $scene ): array {
+		$parts = array();
+		foreach ( array( 'trucks', 'bolts', 'bearings' ) as $key ) {
+			$part = $scene[ $key ] ?? null;
+			if ( is_array( $part ) && is_int( $part['part'] ?? null ) ) {
+				$parts[] = $part['part'];
+			}
+		}
+		// Their photos' kept readings in one query (PERF-1, D-2038).
+		$this->colours?->prime( $parts );
 		foreach ( array( 'trucks', 'bolts', 'bearings' ) as $key ) {
 			$part = $scene[ $key ] ?? null;
 			if ( is_array( $part ) && is_int( $part['part'] ?? null ) ) {

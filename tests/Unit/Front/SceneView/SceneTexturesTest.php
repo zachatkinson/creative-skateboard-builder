@@ -54,6 +54,20 @@ final class SceneTexturesTest extends TestCase {
 		self::assertSame( array( 501 ), $colours->asked );
 	}
 
+	public function test_the_parts_with_an_id_are_primed_together_in_order_before_any_is_asked_for(): void {
+		$colours = new FakePartColours();
+		self::onto(
+			array(
+				'trucks'   => array( 'part' => 144 ),
+				'bolts'    => array( 'length' => 25 ),
+				'bearings' => array( 'part' => 501 ),
+			),
+			$colours
+		);
+		self::assertSame( array( array( 144, 501 ) ), $colours->primed, 'PERF-1 (D-2038): one prime, the parts with an ID alone' );
+		self::assertSame( array( 144, 501 ), $colours->asked );
+	}
+
 	public function test_trucks_with_no_baseplate_are_given_none(): void {
 		$colours = new FakePartColours();
 		$scene   = self::onto( array( 'trucks' => array( 'part' => 144 ) ), $colours );

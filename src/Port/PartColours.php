@@ -32,4 +32,14 @@ interface PartColours {
 	 * @return array{finish: string, color: string}|null
 	 */
 	public function of( int $part ): ?array;
+
+	/**
+	 * Read what is kept for these parts' photos together, before `of()` is asked for each: one query, not one a photo
+	 * (PERF-1, D-2038).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param list<int> $parts The parts' product IDs.
+	 */
+	public function prime( array $parts ): void;
 }

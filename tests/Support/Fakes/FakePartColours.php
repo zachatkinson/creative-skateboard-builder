@@ -31,6 +31,22 @@ final class FakePartColours implements PartColours {
 	public array $asked = array();
 
 	/**
+	 * The parts primed together, a list each time.
+	 *
+	 * @var list<list<int>>
+	 */
+	public array $primed = array();
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param list<int> $parts The parts' product IDs.
+	 */
+	public function prime( array $parts ): void {
+		$this->primed[] = $parts;
+	}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @param int $part The part's product ID.

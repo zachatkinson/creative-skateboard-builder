@@ -634,6 +634,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-434 · A part's rank is kept beside its facts and carried by the part, so smart swaps load no product](#d-434--a-parts-rank-is-kept-beside-its-facts-and-carried-by-the-part-so-smart-swaps-load-no-product--2026-11-26)
 - [D-1822 · The parts table's keep rules are the domain's, and the repository only stores](#d-1822--the-parts-tables-keep-rules-are-the-domains-and-the-repository-only-stores--2026-12-03)
 - [D-2037 · A builder page keeps a failure to show the builder for the rest of its request · 2026-12-05](#d-2037--a-builder-page-keeps-a-failure-to-show-the-builder-for-the-rest-of-its-request--2026-12-05)
+- [D-2038 · The 3D scene reads its photos' kept readings together, and Lighthouse looks at the 3D page · 2026-12-05](#d-2038--the-3d-scene-reads-its-photos-kept-readings-together-and-lighthouse-looks-at-the-3d-page--2026-12-05)
 
 ### Compatibility, upgrades and uninstall
 
@@ -17935,5 +17936,17 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** `shown()` keeps the `Throwable` too and throws it again to the next caller. The title and the card still answer null, and the render still logs and says it once.
 
 **Tests.** `BuilderPageTest::test_a_failure_is_worked_out_once_a_request_for_the_title_the_card_and_the_render`, counting `cbuild_part_classes`' calls. Red at BuilderPageTest.php:1130, "Failed asserting that 3 is identical to 1". Deliberate break: keeping only a success again fails it the same way.
+
+**Status:** Accepted.
+
+### D-2038 · The 3D scene reads its photos' kept readings together, and Lighthouse looks at the 3D page · 2026-12-05
+
+**Context.** The 1.8.0 release audit's PERF-1 and PERF-2. The 3D view colours the trucks, the bolts and the bearings from their photos, and a mixed pack draws its faces from its listed wheels. Each photo's kept reading was a query of its own on a site with no persistent object cache, and each listed wheel cost three (its post, its meta and its kept face). StateRouteTest measured 1 a colour photo and 3 a listed wheel, cold.
+
+**Decision.** `Adapter\PhotoReading::prime()` reads the kept readings of several photos with `wp_prime_option_caches()` in one query, and does nothing where a persistent object cache keeps the transients. `Port\PartColours` gains `prime()`, which `SceneTextures` calls once with the parts that have an ID before it asks for each colour. `WpWheelPacks` primes the listed wheels' posts, meta and terms with `_prime_post_caches()` and their faces' readings before it reads them. No query cap moves: the coordinator's call was to prime, not to raise a cap.
+
+**Measured.** In StateRouteTest, cold, three colour photos cost what one does (1 query more than none) and four listed wheels cost what one does (4 more). In StateRouteBenchmarkTest, the three new shapes stay above the cold caps after priming: the colours 47 against 46, a pack of four listed wheels 48 against 45, a split pack photo 46 against 45 (warm 21, 20 and 20, inside). The benchmark's new shapes are held for Zach's call on the caps, and not committed.
+
+**Tests.** `StateRouteTest::test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has`: red at StateRouteTest.php:1373, "three photos' colours cost a cold review what one costs, Failed asserting that 40 is identical to 38". Deliberate break: taking `WpWheelPacks`' prime out fails it at :1398, "four listed wheels cost a review what one costs". `PartColoursTest::test_the_kept_readings_of_several_parts_are_read_in_one_query`: with `prime()` returning at once it fails at :142 with 0 and 3 for 1 and 1. `SceneTexturesTest::test_the_parts_with_an_id_are_primed_together_in_order_before_any_is_asked_for`. The test's rate limit is `BuildTerms::RATE_MAX`: the 100,000 it set was over the most, so it fell back to 120 a minute, which the longer test passed.
 
 **Status:** Accepted.

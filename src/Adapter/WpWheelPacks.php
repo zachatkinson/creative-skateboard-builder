@@ -71,14 +71,31 @@ final class WpWheelPacks implements WheelPackFaces {
 		if ( ! $product instanceof WC_Product || ! is_array( $pack ) ) {
 			return array();
 		}
+		$wheels = self::ids( $pack['wheels'] ?? null );
+		$mixed  = true === ( $pack['mixed'] ?? null );
+		self::prime( $wheels );
 		return PackFaces::of(
-			self::ids( $pack['wheels'] ?? null ),
-			true === ( $pack['mixed'] ?? null ),
+			$wheels,
+			$mixed,
 			array_values( array_map( 'intval', $product->get_gallery_image_ids() ) ),
 			fn( int $wheel ): ?array => self::boxed( $this->faces->of( $wheel ) ),
 			fn( int $photo ): ?array => self::boxed( $this->photos->of( $photo ) ),
 			fn(): ?array => $this->split( Cast::int( $product->get_image_id() ) ),
 		);
+	}
+
+	/**
+	 * The listed wheels' posts, their meta and terms, and their faces' kept readings, read together before each is
+	 * asked for: a query each, not three a wheel (the 1.8.0 release audit's PERF-1, D-2038).
+	 *
+	 * @param list<int> $wheels The listed wheels' product IDs.
+	 */
+	private static function prime( array $wheels ): void {
+		if ( array() === $wheels ) {
+			return;
+		}
+		_prime_post_caches( $wheels, true, true );
+		PhotoReading::prime( 'wheel_face_', array_map( static fn( int $wheel ): int => (int) get_post_thumbnail_id( $wheel ), $wheels ) );
 	}
 
 	/**

@@ -102,4 +102,50 @@ final class PartColoursTest extends IntegrationTestCase {
 		set_transient( 'cbuild_part_colour_seen_' . $attachment, array( 'answer' => array( 'color' => 'not one' ) ) + $seen );
 		self::assertNull( $colours->of( $part ), 'what was kept that is no colour is none' );
 	}
+
+	public function test_the_kept_readings_of_several_parts_are_read_in_one_query(): void {
+		if ( wp_using_ext_object_cache() ) {
+			self::markTestSkipped( 'With a persistent object cache the transients are not in the options table.' );
+		}
+		$parts   = array( self::part( array( 176, 180, 186 ) ), self::part( array( 34, 34, 38 ) ), self::part( array( 200, 160, 60 ) ) );
+		$colours = new WpPartColours();
+		foreach ( $parts as $part ) {
+			$colours->of( $part );
+		}
+		$names = array();
+		foreach ( $parts as $part ) {
+			$seen    = 'cbuild_part_colour_seen_' . get_post_thumbnail_id( $part );
+			$names[] = '_transient_' . $seen;
+			$names[] = '_transient_timeout_' . $seen;
+		}
+		$forget = static function () use ( $names ): void {
+			foreach ( $names as $name ) {
+				wp_cache_delete( $name, 'options' );
+			}
+			wp_cache_delete( 'notoptions', 'options' );
+		};
+		$asked = 0;
+		$count = static function ( string $query ) use ( &$asked ): string {
+			++$asked;
+			return $query;
+		};
+		// A part whose photo was never read primes nothing of its own: it is read when it is asked for.
+		$unread = self::part( array( 0, 0, 0 ) );
+		$forget();
+		add_filter( 'query', $count );
+		$colours->prime( array_merge( $parts, array( $unread ) ) );
+		$primed = $asked;
+		foreach ( $parts as $part ) {
+			self::assertNotNull( $colours->of( $part ) );
+		}
+		remove_filter( 'query', $count );
+		self::assertSame( array( 1, 1 ), array( $primed, $asked ), 'PERF-1 (D-2038): the three kept readings in one query, none after' );
+
+		$asked = 0;
+		$forget();
+		add_filter( 'query', $count );
+		$colours->prime( array() );
+		remove_filter( 'query', $count );
+		self::assertSame( 0, $asked, 'no part, no query' );
+	}
 }

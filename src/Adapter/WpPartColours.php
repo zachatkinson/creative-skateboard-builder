@@ -72,6 +72,17 @@ final class WpPartColours implements PartColours {
 	}
 
 	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param list<int> $parts The parts' product IDs.
+	 */
+	public function prime( array $parts ): void {
+		PhotoReading::prime( self::KIND, array_map( static fn( int $part ): int => (int) get_post_thumbnail_id( $part ), $parts ) );
+	}
+
+	/**
 	 * The photo's colour, or no colour where it shows too little of a part.
 	 *
 	 * @param int                                                                               $width  The photo's listed width.

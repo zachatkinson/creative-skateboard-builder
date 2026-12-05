@@ -137,6 +137,33 @@ final class PhotoReading {
 	}
 
 	/**
+	 * Read what is kept for these photos in one query, before each is asked for: the scene reads several photos in
+	 * one answer, and each kept answer would otherwise be a query of its own on a site with no persistent object cache
+	 * (the 1.8.0 release audit's PERF-1, D-2038). With one, the transients are not in the options table.
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param string    $kind        What is read, as `read()` takes it.
+	 * @param list<int> $attachments The photos' attachment IDs; 0 for none.
+	 */
+	public static function prime( string $kind, array $attachments ): void {
+		if ( wp_using_ext_object_cache() ) {
+			return;
+		}
+		$names = array();
+		foreach ( $attachments as $attachment ) {
+			if ( $attachment > 0 ) {
+				$name    = Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment;
+				$names[] = '_transient_' . $name;
+				$names[] = '_transient_timeout_' . $name;
+			}
+		}
+		if ( array() !== $names ) {
+			wp_prime_option_caches( $names );
+		}
+	}
+
+	/**
 	 * The answer kept for the hour, while the file it was read from is as it was, or while the photo still has none.
 	 *
 	 * @param string $key The transient's name.
