@@ -418,6 +418,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-479 · Help me choose's press is the move's own, handed back with its answer alone](#d-479--help-me-chooses-press-is-the-moves-own-handed-back-with-its-answer-alone--2026-11-26)
 - [D-388 · Focus is kept clear of what the bar says over itself, in Firefox too](#d-388--focus-is-kept-clear-of-what-the-bar-says-over-itself-in-firefox-too--2026-11-24)
 - [D-2058 · A filter chip is named with what its number counts · 2026-12-04](#d-2058--a-filter-chip-is-named-with-what-its-number-counts--2026-12-04)
+- [D-2059 · A width with no deck in stock is dimmed by colour, and the Mixed pack's search is named and ordered by keyboard · 2026-12-04](#d-2059--a-width-with-no-deck-in-stock-is-dimmed-by-colour-and-the-mixed-packs-search-is-named-and-ordered-by-keyboard--2026-12-04)
 
 ### Motion
 
@@ -18160,5 +18161,23 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** WCAG 2.5.3 and 1.3.1: a bare number heard after a name says nothing of what it counts.
 
 **Red run:** `ChipsViewTest::test_a_chip_is_named_by_its_label_and_how_many_parts_it_leaves`: `Failed asserting that two arrays are identical.` with `'Independent, 12'` for `'Independent, 12 parts'` at ChipsViewTest.php:36, and `BuilderShelfTest::test_a_long_step_has_search_chips_and_sort_as_fields_of_its_form`: `'Bones, 15'` for `'Bones, 15 parts'` at BuilderShelfTest.php:452. Deliberate break, `_n()` given 1 for every count: `'Independent, 12 part'` and `'Venture, 1,200 part'` at ChipsViewTest.php:36. In the browser: `shelf.spec.ts` "narrows by a brand…" holds "Alder, 12 parts" as the accessible name on chromium-desktop and webkit-phone, and `french.spec.ts` "names a brand chip with the parts it leaves, in French" holds every wheel chip's name to French's plural on fr-ca.
+
+**Status:** Accepted.
+
+### D-2059 · A width with no deck in stock is dimmed by colour, and the Mixed pack's search is named and ordered by keyboard · 2026-12-04
+
+**Context.** The 1.8.0 release audit's accessibility findings UX-3, and UX-1 and UX-2, which follow in their own commits.
+
+- UX-3: a width with no deck in stock is a live button, dimmed by `opacity: 0.55`, which left its text at 2.19:1 on Storefront.
+
+**Decision.**
+
+- UX-3: the dimmed width's text takes `--cbuild-muted`, which the theme's colours clamp to 4.5:1 (D-380), in place of the opacity, and its count is muted with it, not twice; a pressed width keeps the colour on the accent.
+
+**Why.** WCAG 2.2: 1.4.3 (text contrast).
+
+**Red run:**
+
+- UX-3, `builder.spec.ts` "dims a width with no deck in stock…" on chromium-desktop and webkit-phone: `the width with none in stock is a live button, not faded`, `Expected: "1"`, `Received: "0.55"` at builder.spec.ts:4641; with that line left out, axe on Storefront: `color-contrast`, `insufficient color contrast of 2.16 (foreground color: #adadad, background color: #fbfbfb …)` at builder.spec.ts:4650. Deliberate break, the dimmed width's text at #c8c8c8: `insufficient color contrast of 1.61` at builder.spec.ts:4650.
 
 **Status:** Accepted.

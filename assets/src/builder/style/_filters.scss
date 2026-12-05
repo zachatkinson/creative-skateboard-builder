@@ -207,6 +207,18 @@ $-settle: 4s;
 	font-weight: 400;
 }
 
+/* A width with no deck in stock: a live button, which can still be pressed, so its words keep their contrast in the
+   builder's muted colour, clamped to 4.5:1 on any ground (D-380), where opacity faded them to 2.19:1 on Storefront
+   (the 1.8.0 release audit's UX-3, D-2059). Its count is muted with it, not twice. A pressed chip's words are the
+   colour on the accent, so it is left as it is. */
+.cbuild .cbuild-chip--dimmed:not([aria-pressed="true"]) {
+	color: var(--cbuild-muted);
+}
+
+.cbuild .cbuild-chip--dimmed .cbuild-chip__count {
+	color: inherit;
+}
+
 .cbuild .cbuild-chip[aria-pressed="true"],
 .cbuild .cbuild-chips__control:checked + .cbuild-chip {
 	border-color: var(--cbuild-accent);
@@ -355,10 +367,6 @@ $-settle: 4s;
 
 .cbuild .cbuild-chips__control:disabled + .cbuild-chip {
 	cursor: not-allowed;
-}
-
-:where(.cbuild-chip--dimmed) {
-	opacity: var(--cbuild-dim);
 }
 
 :where(.cbuild-search__row) {
