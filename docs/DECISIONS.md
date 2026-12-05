@@ -83,6 +83,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1320 · Whether a sentence starts with its field's label is told one way](#d-1320--whether-a-sentence-starts-with-its-fields-label-is-told-one-way--2026-12-03)
 - [D-1824 · D-208's with-ers stay written out, one in each class](#d-1824--d-208s-with-ers-stay-written-out-one-in-each-class--2026-12-03)
 - [D-2001 · The words move from Front\Words to a namespace and deptrac layer of their own, Words, with 1.7.0's names kept until 1.9.0](#d-2001--the-words-move-from-frontwords-to-a-namespace-and-deptrac-layer-of-their-own-words-with-170s-names-kept-until-190--2026-12-04)
+- [D-2020 · Every sent ID is read by PostId, and PackMeta keeps a copy held equal to it · 2026-12-04](#d-2020--every-sent-id-is-read-by-postid-and-packmeta-keeps-a-copy-held-equal-to-it--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -17534,25 +17535,6 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 
 **Status:** Accepted.
 
-### D-2019 · Under a persistent object cache, the plugin's transients outlive uninstall until they expire, and the documents say so · 2026-12-04
-
-**Context.** The 1.8.0 release audit's UPD-6. `Uninstaller` deletes each transient it finds in the options table by its prefix, and flushes the `cbuild` cache group where the cache can. Under a persistent object cache WordPress keeps transients in the cache's own `transient` group (`wp-includes/option.php`, `set_transient()`), not in the options table, so uninstall finds none of them, and the flush of `cbuild` doesn't reach them. Its comment said the flush clears them, and `docs/PRIVACY.md` said uninstall deletes every transient of the plugin's.
-
-**Decision.** The comment and the documents are corrected; the code is not changed. Each transient has an end of its own, from an hour to 30 days (`docs/PRIVACY.md`'s table), holds nothing about a person, and is read by no code once the plugin is gone. Keeping them in the `cbuild` group under a persistent cache would change where 1.7.0's code, still running during an update, finds them, for no gain to a shop that has uninstalled. A shop that wants them gone at once clears its object cache.
-
-**Status:** Accepted.
-
-### D-2016 · schema_5's drop is the recorded exception to "within a major release, migrations only add", and a rollback to 1.7.0 keeps the table without the two columns · 2026-12-04
-
-**Context.** The 1.8.0 release audit's UPD-3 and DOCS-14. `docs/AUDIT.md` (Upgrades) says that within a major release migrations only add, and nothing is dropped or renamed until the next major. 1.8.0's `schema_5` drops the specs index's `source` and `source_ref` (D-1344, D-1955), with no exception recorded. And D-1955's rollback bullet said 1.7.0 re-adds both columns when its schema runs. It doesn't: 1.7.0's runner asks `version_compare( '11', '10', '<' )`, finds nothing behind, and runs no step, on a request or on activation, so its `dbDelta()` never sees the table.
-
-**Decision.**
-
-- `docs/AUDIT.md` lists the exception under the rule: `schema_5` drops two columns 1.7.0 neither read nor wrote, the contract half of an expand and contract Zach chose on 3 December (D-1344). Rolling back one minor release still leaves a working shop, which is what the rule protects. Any other drop within 1.x needs its own entry there and Zach's word.
-- D-1955's rollback bullet is corrected: a rollback to 1.7.0 keeps the table as 1.8.0 left it, without the two columns, since 1.7.0's runner finds the schema ahead of its own and runs nothing. 1.7.0 neither reads nor writes them, so nothing breaks; their values are gone, and nothing read them.
-
-**Status:** Accepted. Amends D-1955.
-
 ### D-2015 · What stays until 1.9.0 is said where it is, in D-1838's list and in a Deprecated entry, and a unit test refuses a note that names a release already out · 2026-12-04
 
 **Context.** The 1.8.0 release audit (DOCS-4, UPD-4) found notes in `src/` that said a member "goes in 1.8.0" or "1.8.0 removes it", though 1.8.0 keeps each for 1.9.0: the four `Support` classes (D-1838), `BuildTerms`' route terms and `RouteTerms`' note (D-1956's S1-17), `OrderedPick`'s and `Mismatch`'s taken parameters (D-1450), `PageTitle::asking()` and `::base()`, and `Field`'s list API (D-1900). CHANGELOG.md's 1.7.0 Deprecated section promised that 1.8.0 removes the four `Support` classes, and no 1.8.0 fragment said what stays. Nothing refused a note once its release was out. The audit's removals rule (`services.json`, `reaches.json`) also kept five more for 1.9.0.
@@ -17567,6 +17549,17 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Why:** a note that names a release already out says either that something was removed that wasn't, or nothing. Holding the note to the version makes the next release's author retarget it or remove the member.
 
 **Status:** Accepted. Amends D-1838.
+
+### D-2016 · schema_5's drop is the recorded exception to "within a major release, migrations only add", and a rollback to 1.7.0 keeps the table without the two columns · 2026-12-04
+
+**Context.** The 1.8.0 release audit's UPD-3 and DOCS-14. `docs/AUDIT.md` (Upgrades) says that within a major release migrations only add, and nothing is dropped or renamed until the next major. 1.8.0's `schema_5` drops the specs index's `source` and `source_ref` (D-1344, D-1955), with no exception recorded. And D-1955's rollback bullet said 1.7.0 re-adds both columns when its schema runs. It doesn't: 1.7.0's runner asks `version_compare( '11', '10', '<' )`, finds nothing behind, and runs no step, on a request or on activation, so its `dbDelta()` never sees the table.
+
+**Decision.**
+
+- `docs/AUDIT.md` lists the exception under the rule: `schema_5` drops two columns 1.7.0 neither read nor wrote, the contract half of an expand and contract Zach chose on 3 December (D-1344). Rolling back one minor release still leaves a working shop, which is what the rule protects. Any other drop within 1.x needs its own entry there and Zach's word.
+- D-1955's rollback bullet is corrected: a rollback to 1.7.0 keeps the table as 1.8.0 left it, without the two columns, since 1.7.0's runner finds the schema ahead of its own and runs nothing. 1.7.0 neither reads nor writes them, so nothing breaks; their values are gone, and nothing read them.
+
+**Status:** Accepted. Amends D-1955.
 
 ### D-2017 · The builder's reaches outside its root are listed among AUDIT.md's exceptions, and gate 41 holds them to a list · 2026-12-04
 
@@ -17594,3 +17587,25 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Why:** the floor is not lowered and no class leaves the run to pass it; the header now says what the number measures, and the gap has an owner and a milestone.
 
 **Status:** Accepted (Zach, 4 December).
+
+### D-2019 · Under a persistent object cache, the plugin's transients outlive uninstall until they expire, and the documents say so · 2026-12-04
+
+**Context.** The 1.8.0 release audit's UPD-6. `Uninstaller` deletes each transient it finds in the options table by its prefix, and flushes the `cbuild` cache group where the cache can. Under a persistent object cache WordPress keeps transients in the cache's own `transient` group (`wp-includes/option.php`, `set_transient()`), not in the options table, so uninstall finds none of them, and the flush of `cbuild` doesn't reach them. Its comment said the flush clears them, and `docs/PRIVACY.md` said uninstall deletes every transient of the plugin's.
+
+**Decision.** The comment and the documents are corrected; the code is not changed. Each transient has an end of its own, from an hour to 30 days (`docs/PRIVACY.md`'s table), holds nothing about a person, and is read by no code once the plugin is gone. Keeping them in the `cbuild` group under a persistent cache would change where 1.7.0's code, still running during an update, finds them, for no gain to a shop that has uninstalled. A shop that wants them gone at once clears its object cache.
+
+**Status:** Accepted.
+
+### D-2020 · Every sent ID is read by PostId, and PackMeta keeps a copy held equal to it · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-5 (with JS-1, a regression of the 1.7.0 audit's COH-10): five classes read a sent ID with `ctype_digit()` and `(int)` again, past `Domain\Kit\PostId`: `Admin\PartSpecs\PackSave`, `Support\PackMeta`, `Service\PackColumn`, `Admin\PartSpecs\LayerSave` and `Order\TicketPage::ids()`. Two more were found with them: `Service\LayerCheck::named()` and `Service\KitEditor\PresetsDocument`'s rider photo. Each took "007" as 7 and twenty digits as `PHP_INT_MAX`, where `PostId` gives 0.
+
+**Decision.**
+
+- Each asks `PostId::of()`. `LayerCheck::named()` still takes digits as an ID and never as a file name, so "007" is no image (checked after, as 0 was), not a name looked up. `TicketPage.php:113` reads how many more orders the bulk action left out, a count, and is left as it is.
+- `Support\PackMeta` can't reach the domain: deptrac lets Support reach WordPress alone, and both its readers, the admin and the adapters, reach it. It can't move to Domain (it writes a `WC_Product`) or to Adapter (the admin can't reach that). It keeps a private `id()` with `PostId`'s rule, and `PackMetaTest` holds the two equal over 24 values. This is the exception COH-5 allowed.
+- `OneOwnerTest::test_a_sent_id_is_read_by_post_id` counts `ctype_digit(` in each file of `src/` but `PostId.php`, against a list of the eight that read digits that are no post's ID (a count, a time, a sheet's key, a spec, a layer's place, and digits as no file name), so a ninth copy fails it.
+
+**Red:** the gate listed `LayerCheck`, `LayerSave`, `PackColumn`, `PackMeta`, `PackSave` and `PresetsDocument`, and `TicketPage.php` twice. `TicketPageTest::test_an_order_with_a_leading_zero_or_past_eighteen_digits_is_no_order` got `7, 9223372036854775807, 5` for `5`; `PackMetaTest`'s `'007'` case got `[7]`.
+
+**Status:** Accepted.

@@ -207,6 +207,8 @@ final class LayerCheckTest extends TestCase {
 			14 => 'deck-kelly.webp',
 		);
 		self::assertSame( array( 40, array() ), LayerCheck::named( '40', $layers ), 'digits are an ID, checked after' );
+		self::assertSame( array( 0, array() ), LayerCheck::named( '040', $layers ), 'digits with a leading zero are no ID (COH-5): no image, checked after' );
+		self::assertSame( array( 0, array() ), LayerCheck::named( '99999999999999999999', $layers ), 'nor are twenty digits' );
 		self::assertSame( array( 11, array() ), LayerCheck::named( 'deck-katie.png', $layers ) );
 		self::assertSame(
 			array(

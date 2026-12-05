@@ -124,6 +124,20 @@ final class PackColumnTest extends TestCase {
 		);
 	}
 
+	// The 1.8.0 release audit's COH-5: `id:` and digits PostId reads; a leading zero or twenty digits names no wheel.
+	public function test_an_id_with_a_leading_zero_or_past_eighteen_digits_names_no_wheel(): void {
+		$page = $this->column->page( array( 31 ), array( 'id:023, id:99999999999999999999' ) );
+		self::assertSame(
+			array(
+				array( 'held', array( 31 ) ),
+				array( 'named', array( 21 ) ),
+			),
+			$this->packs->calls,
+			'no ID to look up; the name of the wheel it lists now'
+		);
+		self::assertSame( array( 'part_missing', 'part_missing' ), array_column( $page->asked( 'id:023, id:99999999999999999999', 31 )[1], 'code' ) );
+	}
+
 	public function test_a_wheel_refused_is_named_as_the_sheet_names_it_or_by_its_id(): void {
 		$this->parts->add( 25, 'WH-E' );
 		$page = $this->column->page( array( 30 ), array( 'PK-1, WH-E' ) );

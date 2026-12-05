@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -65,7 +66,8 @@ final class PresetsDocument {
 		// A rider photo, by its attachment's ID (D-252); anything else is kept as sent, for the schema to refuse.
 		$image = SentFields::text( $row, 'image' );
 		if ( '' !== $image ) {
-			$preset['image'] = ctype_digit( $image ) ? (int) $image : $image;
+			$id              = PostId::of( $image );
+			$preset['image'] = $id > 0 ? $id : $image;
 		}
 		return $preset;
 	}

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\PackWords;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
@@ -55,7 +56,7 @@ final class PackSave {
 		$sent  = $inputs->sent( PackForm::WHEELS );
 		$asked = array();
 		foreach ( is_array( $sent ) ? $sent : array() as $wheel ) {
-			$id = is_string( $wheel ) && ctype_digit( $wheel ) ? (int) $wheel : 0;
+			$id = PostId::of( $wheel );
 			if ( $id > 0 ) {
 				$asked[] = $id;
 			}

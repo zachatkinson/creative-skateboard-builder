@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -47,8 +48,8 @@ final class LayerCheck {
 	public function __construct( private LayerImages $images, private SpecIndexer $indexer, private Kits $kits ) {}
 
 	/**
-	 * The image a cell names: digits are an attachment's ID, anything else an image's file name, which must name one
-	 * image alone.
+	 * The image a cell names: digits are an attachment's ID, as `Domain\Kit\PostId` reads one (0 for "007", the 1.8.0
+	 * release audit's COH-5), anything else an image's file name, which must name one image alone.
 	 *
 	 * @since 1.0.0
 	 *
@@ -60,7 +61,7 @@ final class LayerCheck {
 	 */
 	public static function named( string $cell, PartLayers $layers, ?array $found = null ): array {
 		if ( ctype_digit( $cell ) ) {
-			return array( (int) $cell, array() );
+			return array( PostId::of( $cell ), array() );
 		}
 		$found ??= $layers->named( $cell );
 		if ( 1 === count( $found ) ) {

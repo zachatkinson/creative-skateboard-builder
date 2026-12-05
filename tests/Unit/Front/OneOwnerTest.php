@@ -135,6 +135,33 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array( 'Requirements.php' ), $found, 'COH-7: Support is helpers with no domain knowledge (docs/STANDARDS.md); a line\'s words are Words\\LineWords. Requirements says the plugin cannot run, before anything else loads.' );
 	}
 
+	// The 1.8.0 release audit's COH-5 (and JS-1): five classes read a sent ID with ctype_digit() and (int) again, where
+	// "007" was 7 and twenty digits were PHP_INT_MAX. What is left reads digits that are no post's ID, each counted.
+	public function test_a_sent_id_is_read_by_post_id(): void {
+		$found = array();
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$count = substr_count( (string) file_get_contents( (string) $file ), 'ctype_digit(' );
+			if ( $count > 0 && 'PostId.php' !== basename( (string) $file ) ) {
+				$found[ basename( (string) $file ) ] = $count;
+			}
+		}
+		ksort( $found );
+		self::assertSame(
+			array(
+				'LayerCheck.php'          => 1, // Digits are an image's ID, which PostId reads, and never its file name.
+				'LayerColumn.php'         => 1, // The same: digits are no file name to look up.
+				'MigrationRepository.php' => 1, // A lock's time.
+				'PictureDocument.php'     => 1, // A layer's place in the order.
+				'Reading.php'             => 1, // A count spec.
+				'SpecRow.php'             => 1, // A sheet's key column, matched with its zeros taken off.
+				'Specs.php'               => 1, // A count spec.
+				'TicketPage.php'          => 1, // How many more orders the bulk action left out.
+			),
+			$found,
+			'COH-5: Domain\\Kit\\PostId::of(); Support\\PackMeta, which cannot reach the domain, is held equal to it by PackMetaTest'
+		);
+	}
+
 	public function test_the_front_imports_nothing_of_the_admin(): void {
 		self::assertSame( array(), self::writers( array( 'Front', 'Words' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Words\\SpecWords, which Admin\\Labels asks' );
 	}

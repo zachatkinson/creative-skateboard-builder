@@ -51,11 +51,8 @@ final class PackMeta {
 		$stored = is_array( $stored ) ? $stored : array();
 		$wheels = array();
 		foreach ( is_array( $stored['wheels'] ?? null ) ? $stored['wheels'] : array() as $wheel ) {
-			if ( ! is_int( $wheel ) && ! ( is_string( $wheel ) && ctype_digit( $wheel ) ) ) {
-				continue;
-			}
-			$id = (int) $wheel;
-			if ( $id > 0 && ! in_array( $id, $wheels, true ) ) {
+			$id = self::id( $wheel );
+			if ( null !== $id && ! in_array( $id, $wheels, true ) ) {
 				$wheels[] = $id;
 			}
 		}
@@ -63,6 +60,20 @@ final class PackMeta {
 			'wheels' => array_slice( $wheels, 0, self::MOST ),
 			'mixed'  => true === ( $stored['mixed'] ?? null ),
 		);
+	}
+
+	/**
+	 * A wheel's ID, or null: `Domain\Kit\PostId::of()`'s rule, which Support can't reach (deptrac: Support reaches
+	 * WordPress alone). A positive whole number, or its digits with no leading zero, no sign and nothing after, up to 18
+	 * of them. PackMetaTest holds the two equal (the 1.8.0 release audit's COH-5, D-2020).
+	 *
+	 * @param mixed $wheel What a wheel's place holds.
+	 */
+	private static function id( mixed $wheel ): ?int {
+		if ( is_int( $wheel ) ) {
+			return $wheel > 0 ? $wheel : null;
+		}
+		return is_string( $wheel ) && 1 === preg_match( '/\A[1-9][0-9]{0,17}\z/', $wheel ) ? (int) $wheel : null;
 	}
 
 	/**

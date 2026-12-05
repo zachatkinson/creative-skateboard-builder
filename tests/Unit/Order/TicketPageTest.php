@@ -27,6 +27,11 @@ final class TicketPageTest extends TestCase {
 		self::assertSame( array( array( 12, 7, 30 ), 0 ), TicketPage::ids( '12, 7,12,0,-3,abc,30,,7.5' ) );
 	}
 
+	// The 1.8.0 release audit's COH-5: an order's ID is read by Domain\Kit\PostId, as every other ID is.
+	public function test_an_order_with_a_leading_zero_or_past_eighteen_digits_is_no_order(): void {
+		self::assertSame( array( array( 5 ), 0 ), TicketPage::ids( '007,99999999999999999999,5' ) );
+	}
+
 	public function test_anything_but_a_string_asks_for_no_order(): void {
 		self::assertSame( array( array(), 0 ), TicketPage::ids( array( '12' ) ) );
 		self::assertSame( array( array(), 0 ), TicketPage::ids( null ) );

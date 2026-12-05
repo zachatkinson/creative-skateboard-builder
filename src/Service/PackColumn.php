@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 
@@ -195,8 +196,8 @@ final class PackColumn {
 				$skus[] = $name;
 				continue;
 			}
-			$number = (int) $id;
-			if ( ctype_digit( $id ) && $number > 0 ) {
+			$number = PostId::of( $id );
+			if ( $number > 0 ) {
 				$ids[ $name ] = $number;
 			}
 		}
