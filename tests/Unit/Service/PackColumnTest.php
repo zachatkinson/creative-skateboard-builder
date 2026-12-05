@@ -130,7 +130,7 @@ final class PackColumnTest extends TestCase {
 		self::assertSame(
 			array(
 				array( 'held', array( 31 ) ),
-				array( 'named', array( 21 ) ),
+				array( 'skus', array( 21 ) ),
 			),
 			$this->packs->calls,
 			'no ID to look up; the name of the wheel it lists now'

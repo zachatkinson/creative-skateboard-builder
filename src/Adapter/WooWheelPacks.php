@@ -54,7 +54,7 @@ final class WooWheelPacks implements WheelPacks {
 	 * @return list<int>
 	 */
 	public function wheelParts( int ...$parts ): array {
-		$published = self::published( ...$parts );
+		$published = PublishedParts::of( ...$parts );
 		if ( array() === $published ) {
 			return array();
 		}
@@ -163,36 +163,5 @@ final class WooWheelPacks implements WheelPacks {
 	 */
 	private static function many( Kits $kits ): ?PartSlots {
 		return $kits instanceof PartSlots ? $kits : null;
-	}
-
-	/**
-	 * Those of these products and variations that are published, a variation's product too, in the order asked: their
-	 * posts read in one query, and the variations' products in one more.
-	 *
-	 * @param int ...$parts The products' and variations' IDs.
-	 * @return list<int>
-	 */
-	private static function published( int ...$parts ): array {
-		$parts = array_values( array_filter( $parts, static fn( int $part ): bool => $part > 0 ) );
-		_prime_post_caches( $parts, false, false );
-		$parents = array();
-		foreach ( $parts as $part ) {
-			if ( 'product_variation' === get_post_type( $part ) ) {
-				$parents[] = (int) wp_get_post_parent_id( $part );
-			}
-		}
-		_prime_post_caches( array_values( array_filter( $parents, static fn( int $owner ): bool => $owner > 0 ) ), false, false );
-		return array_values(
-			array_filter(
-				$parts,
-				static function ( int $part ): bool {
-					$type = get_post_type( $part );
-					if ( 'publish' !== get_post_status( $part ) || ! in_array( $type, array( 'product', 'product_variation' ), true ) ) {
-						return false;
-					}
-					return 'product' === $type || 'publish' === get_post_status( (int) wp_get_post_parent_id( $part ) );
-				}
-			)
-		);
 	}
 }

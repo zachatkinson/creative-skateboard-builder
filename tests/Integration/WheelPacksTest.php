@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelPacks;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
-use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Adapter\PhotoFaces;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
@@ -153,20 +152,20 @@ final class WheelPacksTest extends IntegrationTestCase {
 		self::assertSame( array(), $packs->faces( self::wheels( $one, array(), 'not a pack' ) ), 'meta that is no pack' );
 		self::assertSame( array(), $packs->faces( self::wheels( 0, array(), array( 'mixed' => true ) ) ), 'nothing to read' );
 		self::assertSame( array(), $packs->faces( 999999 ), 'no product' );
-		self::assertSame( array(), ( new WpWheelPacks( $this->service( WheelFaces::class ), new PhotoFaces(), $this->service( WheelPacks::class ), array(), 100 ) )->faces( self::wheels( self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 ), array(), array( 'wheels' => array() ) ) ), 'over the cap, not decoded' );
+		self::assertSame( array(), ( new WpWheelPacks( $this->service( WheelFaces::class ), new PhotoFaces(), array(), 100 ) )->faces( self::wheels( self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 ), array(), array( 'wheels' => array() ) ) ), 'over the cap, not decoded' );
 
 		$square = self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 );
 		$pack   = self::wheels( $square, array(), array( 'wheels' => array() ) );
 		self::assertCount( 4, $packs->faces( $pack ) );
-		$reader = new WpWheelPacks( $this->service( WheelFaces::class ), new PhotoFaces(), $this->service( WheelPacks::class ), array() );
+		$reader = new WpWheelPacks( $this->service( WheelFaces::class ), new PhotoFaces(), array() );
 		self::assertCount( 4, $reader->faces( $pack ), 'kept: no library is needed to answer again' );
 		self::assertSame( array(), $reader->faces( self::wheels( self::photo( array( self::RED, self::BLUE, self::GREEN, self::YELLOW ), 2, 2 ), array(), array( 'wheels' => array() ) ) ), 'a new photo with no library: none' );
 	}
 
 	// The M18 spec review (D-2010): the listed wheels are read in the meta's own shape, each once and four at most, as
-	// `PackMeta::read()` holds them, and checked on read as on save (M18.md:91): a wheel drafted since the pack was
-	// saved, or never a wheel part, gives no face, so the list is passed over whole and its photo isn't sent.
-	public function test_the_listed_wheels_are_read_in_the_metas_shape_and_each_must_still_be_a_published_wheel_part(): void {
+	// `PackMeta::read()` holds them, and checked on read (M18.md:91): a wheel drafted since the pack was saved, or a
+	// post that is no product, gives no face, so the list is passed over whole and its photo isn't sent.
+	public function test_the_listed_wheels_are_read_in_the_metas_shape_and_each_must_still_be_a_published_product(): void {
 		$packs = $this->service( WheelPackFaces::class );
 		$red   = self::wheels( self::photo( array( self::RED ) ) );
 		$blue  = self::wheels( self::photo( array( self::BLUE ) ) );
@@ -181,9 +180,8 @@ final class WheelPacksTest extends IntegrationTestCase {
 		$drafted->save();
 		self::assertSame( array(), $packs->faces( $pack ), 'one drafted: the list is passed over whole, and nothing else gives faces' );
 
-		$loose = new WC_Product_Simple();
-		$loose->set_name( 'Wheel no kit takes' );
-		$loose->set_image_id( self::photo( array( self::GREEN ) ) );
-		self::assertSame( array(), $packs->faces( self::wheels( 0, array(), array( 'wheels' => array( $loose->save() ), 'mixed' => false ) ) ), 'never a wheel part' );
+		$post = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		set_post_thumbnail( $post, self::photo( array( self::GREEN ) ) );
+		self::assertSame( array(), $packs->faces( self::wheels( 0, array(), array( 'wheels' => array( $post ), 'mixed' => false ) ) ), 'a published post, no product' );
 	}
 }
