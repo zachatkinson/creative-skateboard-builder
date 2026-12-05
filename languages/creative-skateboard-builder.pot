@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-05T17:59:59+00:00\n"
+"POT-Creation-Date: 2026-12-05T20:46:28+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -159,7 +159,7 @@ msgstr ""
 #: src/Admin/BuilderHooks.php:127
 #: src/Admin/SettingsPage.php:76
 #: templates/admin/builder-header.php:56
-#: templates/admin/check.php:43
+#: templates/admin/check.php:44
 #: templates/admin/import.php:38
 #: templates/admin/spec-tables.php:28
 msgid "Builder"
@@ -169,7 +169,7 @@ msgstr ""
 #: src/Cart/KitLineData.php:106
 #: src/Order/BuildBox.php:88
 #: src/Order/OrderLineWords.php:200
-#: src/Order/WorkshopWords.php:252
+#: src/Order/WorkshopWords.php:246
 #: templates/account/my-builds.php:67
 #: templates/account/my-builds.php:78
 #: templates/admin/tickets.php:72
@@ -1454,7 +1454,7 @@ msgstr ""
 
 #. translators: %s: a product's ID.
 #: src/Admin/Check/FindingRows.php:145
-#: src/Admin/PartSpecs/PackSave.php:68
+#: src/Admin/PartSpecs/PackSave.php:67
 #, php-format
 msgid "Product %s"
 msgstr ""
@@ -1468,7 +1468,7 @@ msgid "The kit's slots"
 msgstr ""
 
 #: src/Admin/Check/FindingSentence.php:54
-msgid "No wheel it lists is a published wheel part, and its gallery has no photo for Mixed pack to read, so the 3D view draws the pack's wheels with plain faces. List its wheels on its Part specs, or tick Mixed pack and add a photo of each wheel to its gallery."
+msgid "The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack's wheels with plain faces. List published wheels with face-on photos on its Part specs, or tick Mixed pack and add four photos to its gallery, one of each wheel."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value.
@@ -1597,7 +1597,7 @@ msgid "Sources disagree"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:85
-msgid "Offered with the usual assumed"
+msgid "Offered with a usual value assumed"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:86
@@ -1605,7 +1605,7 @@ msgid "No layer image"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:87
-#: templates/admin/check.php:133
+#: templates/admin/check.php:137
 msgid "Sizes the 3D view assumes"
 msgstr ""
 
@@ -1622,7 +1622,7 @@ msgid "Pack with plain faces"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:143
-#: templates/admin/check.php:121
+#: templates/admin/check.php:125
 msgid "What it found"
 msgstr ""
 
@@ -1644,7 +1644,7 @@ msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:147
 #: src/Privacy/SavedBuildExport.php:52
-#: templates/admin/check.php:195
+#: templates/admin/check.php:199
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr ""
@@ -1654,7 +1654,7 @@ msgid "Kind"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:150
-#: templates/admin/check.php:119
+#: templates/admin/check.php:123
 msgid "What to fix"
 msgstr ""
 
@@ -1673,7 +1673,7 @@ msgid "Search by name or SKU"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:182
-#: templates/admin/check.php:233
+#: templates/admin/check.php:237
 msgid "Offer in the builder again"
 msgstr ""
 
@@ -1722,7 +1722,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: a date, as the site writes dates, such as November 29, 2026. 2: a time, as the site writes times, such as 2:02 pm.
-#: src/Admin/CheckScreen.php:193
+#: src/Admin/CheckScreen.php:195
 #, php-format
 msgid "Last run on %1$s at %2$s"
 msgstr ""
@@ -1733,10 +1733,12 @@ msgid "Edit"
 msgstr ""
 
 #: src/Admin/Form/KitWords.php:37
+#: src/Admin/PartSpecs/PackForm.php:93
 msgid "Move up"
 msgstr ""
 
 #: src/Admin/Form/KitWords.php:38
+#: src/Admin/PartSpecs/PackForm.php:94
 msgid "Move down"
 msgstr ""
 
@@ -1815,7 +1817,7 @@ msgid "Layer image"
 msgstr ""
 
 #: src/Admin/Import/Cells.php:41
-#: src/Admin/PartSpecs/PackForm.php:83
+#: src/Admin/PartSpecs/PackForm.php:84
 msgid "Wheels in this pack"
 msgstr ""
 
@@ -2160,21 +2162,31 @@ msgstr ""
 msgid "Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s pixels across or %4$s along."
 msgstr ""
 
-#: src/Admin/PartSpecs/PackForm.php:84
+#: src/Admin/PartSpecs/PackForm.php:85
 msgid "Where this product is a pack of different wheels, the wheels sold alone that are in it, in order, four at most. The 3D view gives each wheel the face of its photo."
 msgstr ""
 
-#: src/Admin/PartSpecs/PackForm.php:85
+#: src/Admin/PartSpecs/PackForm.php:86
 msgid "Search for a wheel"
 msgstr ""
 
-#: src/Admin/PartSpecs/PackForm.php:93
-#: src/Admin/PartSpecs/PackForm.php:116
+#: src/Admin/PartSpecs/PackForm.php:92
+msgid "Order of the wheels in this pack"
+msgstr ""
+
+#. translators: 1: a wheel's name. 2: its place in the pack, such as 2. 3: how many wheels the pack lists.
+#: src/Admin/PartSpecs/PackForm.php:96
+#, php-format
+msgid "%1$s is now wheel %2$d of %3$d."
+msgstr ""
+
+#: src/Admin/PartSpecs/PackForm.php:102
+#: src/Admin/PartSpecs/PackForm.php:125
 #: templates/admin/part-specs.php:153
 msgid "Mixed pack"
 msgstr ""
 
-#: src/Admin/PartSpecs/PackForm.php:94
+#: src/Admin/PartSpecs/PackForm.php:103
 msgid "Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above."
 msgstr ""
 
@@ -3130,12 +3142,12 @@ msgctxt "a short column heading for a truck's baseplate hole pattern"
 msgid "Baseplate"
 msgstr ""
 
-#: src/Cart/AgainHooks.php:227
+#: src/Cart/AgainHooks.php:228
 msgid "A build from that order cannot be bought as it was, so none of it was added. Build it again to order it."
 msgstr ""
 
 #. translators: %s: a kit's name, such as Build a complete.
-#: src/Cart/AgainHooks.php:228
+#: src/Cart/AgainHooks.php:229
 #, php-format
 msgid "%s from that order cannot be bought as it was, so none of it was added. Build it again to order it."
 msgstr ""
@@ -3224,13 +3236,13 @@ msgid "%s cannot be bought as it is now. Use Edit build to change it, or remove 
 msgstr ""
 
 #: src/Cli/CheckCommand.php:96
-#: templates/admin/check.php:88
+#: templates/admin/check.php:92
 msgid "The check found nothing to fix."
 msgstr ""
 
 #. translators: %s: a number of findings.
 #: src/Cli/CheckCommand.php:101
-#: templates/admin/check.php:95
+#: templates/admin/check.php:99
 #, php-format
 msgid "The check found %s thing to fix."
 msgid_plural "The check found %s things to fix."
@@ -3491,16 +3503,6 @@ msgstr ""
 msgid "Closest fit: %s"
 msgstr ""
 
-#. translators: 1: a slot's label, such as Deck. 2: the part's name.
-#: src/Front/BuilderView/ChangesView.php:45
-#: src/Order/WorkshopWords.php:219
-#: src/Words/LineWords.php:36
-#: src/Words/NameWords.php:42
-#: src/Words/NameWords.php:102
-#, php-format
-msgid "%1$s: %2$s"
-msgstr ""
-
 #: src/Front/BuilderView/ChangesView.php:143
 msgid "Your build has changed"
 msgstr ""
@@ -3533,31 +3535,32 @@ msgstr ""
 msgid "Choose myself"
 msgstr ""
 
-#. translators: 1: a chip, such as a brand. 2: how many it leaves: decks, wheels and so on (#84).
-#: src/Front/BuilderView/ChipsView.php:45
+#. translators: 1: a chip, such as a brand. 2: how many parts it leaves, such as 12.
+#: src/Front/BuilderView/ChipsView.php:46
 #, php-format
-msgctxt "a chip and how many it lists"
-msgid "%1$s, %2$s"
-msgstr ""
+msgid "%1$s, %2$s part"
+msgid_plural "%1$s, %2$s parts"
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: how many more brands there are to filter by, such as 7. The button shows their chips.
-#: src/Front/BuilderView/ChipsView.php:79
+#: src/Front/BuilderView/ChipsView.php:80
 #, php-format
 msgid "%s more brand"
 msgid_plural "%s more brands"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Front/BuilderView/ChipsView.php:85
+#: src/Front/BuilderView/ChipsView.php:86
 msgid "Show fewer"
 msgstr ""
 
-#: src/Front/BuilderView/ChipsView.php:102
+#: src/Front/BuilderView/ChipsView.php:103
 msgid "Filters"
 msgstr ""
 
 #. translators: %s: how many filter choices are chosen, such as 2.
-#: src/Front/BuilderView/ChipsView.php:105
+#: src/Front/BuilderView/ChipsView.php:106
 #, php-format
 msgid "Filters, %s chosen"
 msgid_plural "Filters, %s chosen"
@@ -4231,7 +4234,7 @@ msgid "Your build"
 msgstr ""
 
 #: src/Front/BuilderView/SummaryView.php:61
-#: src/Words/NameWords.php:97
+#: src/Words/NameWords.php:96
 msgid "Nothing is chosen yet."
 msgstr ""
 
@@ -4341,7 +4344,7 @@ msgid "%s more than the lowest"
 msgstr ""
 
 #: src/Front/CompareView.php:280
-#: src/Order/WorkshopWords.php:191
+#: src/Order/WorkshopWords.php:192
 msgid "Not assembled"
 msgstr ""
 
@@ -4719,7 +4722,7 @@ msgstr[1] ""
 
 #. translators: %s: a number of parts.
 #: src/Health/SiteHealth.php:366
-#: templates/admin/check.php:126
+#: templates/admin/check.php:130
 #, php-format
 msgid "%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
 msgid_plural "%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
@@ -4829,114 +4832,107 @@ msgid "This link to the assembly tickets has expired. Go back to the order and p
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Order/WorkshopWords.php:52
+#: src/Order/WorkshopWords.php:53
 #, php-format
 msgid "The %s line is no longer on the order."
 msgstr ""
 
 #. translators: 1: a slot's label, such as Wheels; 2: how many the line holds; 3: how many the build needs.
-#: src/Order/WorkshopWords.php:55
+#: src/Order/WorkshopWords.php:56
 #, php-format
 msgid "The %1$s line has %2$s, and the build needs %3$s."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Order/WorkshopWords.php:58
+#: src/Order/WorkshopWords.php:59
 #, php-format
 msgid "The %s line was added again without the build's details, so it is no longer tied to the build."
 msgstr ""
 
 #. translators: %s: the kit's name on the order.
-#: src/Order/WorkshopWords.php:61
+#: src/Order/WorkshopWords.php:62
 #, php-format
 msgid "%s is a kit's line with no build behind it. It was added outside the builder, so there is no ticket to print for it."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:63
+#: src/Order/WorkshopWords.php:64
 msgid "The build's kit line is no longer on the order. Its parts are listed from their own lines."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:65
+#: src/Order/WorkshopWords.php:66
 msgid "The record of this build as it was sold cannot be read. Its parts are listed from their own lines."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:68
+#: src/Order/WorkshopWords.php:69
 msgid "The build's kit line is on the order twice."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Order/WorkshopWords.php:69
+#: src/Order/WorkshopWords.php:70
 #, php-format
 msgid "The %s line is on the order twice."
 msgstr ""
 
 #. translators: 1: a slot's label, such as Trucks; 2: the product the line now holds; 3: the product the build was sold with.
-#: src/Order/WorkshopWords.php:72
+#: src/Order/WorkshopWords.php:73
 #, php-format
 msgid "The %1$s line is now %2$s. The build was sold with %3$s."
 msgstr ""
 
 #. translators: %s: a line's name on the order.
-#: src/Order/WorkshopWords.php:75
+#: src/Order/WorkshopWords.php:76
 #, php-format
 msgid "%s is tied to this build, but the build was sold without it."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:78
+#: src/Order/WorkshopWords.php:79
 msgid "A line of the order no longer matches the build. Check its lines before you print the assembly ticket."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:132
+#: src/Order/WorkshopWords.php:133
 msgid "Lay the grip tape on the deck, press it down and trim it to the edge."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:136
+#: src/Order/WorkshopWords.php:137
 msgid "Bolt the trucks to the deck, with the risers between them."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:137
+#: src/Order/WorkshopWords.php:138
 msgid "Bolt the trucks to the deck."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:140
+#: src/Order/WorkshopWords.php:141
 msgid "Press the bearings into the wheels."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:143
+#: src/Order/WorkshopWords.php:144
 msgid "Put the wheels on the trucks and tighten the axle nuts until each wheel spins without wobbling."
 msgstr ""
 
-#: src/Order/WorkshopWords.php:145
+#: src/Order/WorkshopWords.php:146
 msgid "Check every bolt and nut, and spin each wheel."
 msgstr ""
 
 #. translators: %s: a number of boards.
-#: src/Order/WorkshopWords.php:189
+#: src/Order/WorkshopWords.php:190
 #, php-format
 msgid "%s board to assemble"
 msgid_plural "%s boards to assemble"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Order/WorkshopWords.php:201
+#: src/Order/WorkshopWords.php:202
 msgid "Restock refunded items covers a whole refund. Where the grip is already applied, refund the unused parts first with it ticked, then the grip and the rest in a second refund with it cleared."
 msgstr ""
 
-#. translators: Between two parts of the build, as in "Deck: …; Trucks: …".
-#: src/Order/WorkshopWords.php:222
-#: src/Words/NameWords.php:105
-msgctxt "between the parts of a build"
-msgid "; "
-msgstr ""
-
 #. translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …".
-#: src/Order/WorkshopWords.php:224
+#: src/Order/WorkshopWords.php:218
 #, php-format
 msgid "The build: %s."
 msgstr ""
 
 #. translators: %s: a number of boards.
-#: src/Order/WorkshopWords.php:238
+#: src/Order/WorkshopWords.php:232
 #, php-format
 msgid "%s board, assembled by the shop."
 msgid_plural "%s boards, assembled by the shop."
@@ -4944,7 +4940,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of boards.
-#: src/Order/WorkshopWords.php:239
+#: src/Order/WorkshopWords.php:233
 #, php-format
 msgid "%s board, not assembled. The parts ship as they are."
 msgid_plural "%s boards, not assembled. The parts ship as they are."
@@ -4952,13 +4948,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: which build, from 1; 2: how many builds the order holds; 3: the kit's name.
-#: src/Order/WorkshopWords.php:257
+#: src/Order/WorkshopWords.php:251
 #, php-format
 msgid "Build %1$s of %2$s: %3$s"
 msgstr ""
 
 #. translators: 1: which board, from 1; 2: how many boards of the build.
-#: src/Order/WorkshopWords.php:270
+#: src/Order/WorkshopWords.php:264
 #, php-format
 msgid "Board %1$s of %2$s"
 msgstr ""
@@ -5597,6 +5593,12 @@ msgstr ""
 msgid "The one build the shop can make from these answers."
 msgstr ""
 
+#. translators: 1: a slot's label, such as Deck. 2: the part's name.
+#: src/Words/LineWords.php:36
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
 #: src/Words/LineWords.php:51
 msgid "not added"
 msgstr ""
@@ -5659,42 +5661,48 @@ msgid "%1$s: %2$s, %3$s"
 msgstr ""
 
 #. translators: 1: a brand's name, such as Retna. 2: a size, such as 54 mm.
-#: src/Words/NameWords.php:58
+#: src/Words/NameWords.php:57
 #, php-format
 msgctxt "a brand and a size"
 msgid "%1$s %2$s"
 msgstr ""
 
-#: src/Words/NameWords.php:74
+#: src/Words/NameWords.php:73
 msgid "A complete"
 msgstr ""
 
 #. translators: %s: the build's parts, as "Rascals, Independent 8.5 in and Retna 54 mm".
-#: src/Words/NameWords.php:77
+#: src/Words/NameWords.php:76
 #, php-format
 msgid "Complete: %s"
 msgstr ""
 
 #. translators: %s: the deck's width, such as 8.25 in.
-#: src/Words/NameWords.php:81
+#: src/Words/NameWords.php:80
 #, php-format
 msgid "%s complete"
 msgstr ""
 
 #. translators: 1: the deck's width, such as 8.25 in. 2: the build's parts, as "Rascals, Independent 8.5 in and Retna 54 mm".
-#: src/Words/NameWords.php:84
+#: src/Words/NameWords.php:83
 #, php-format
 msgid "%1$s complete: %2$s"
 msgstr ""
 
 #. translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …".
-#: src/Words/NameWords.php:107
+#: src/Words/NameWords.php:99
 #, php-format
 msgid "The build so far: %s."
 msgstr ""
 
+#. translators: Between two parts of the build, as in "Deck: …; Trucks: …".
+#: src/Words/NameWords.php:117
+msgctxt "between the parts of a build"
+msgid "; "
+msgstr ""
+
 #. translators: Leave as "lowercase" where a slot's label, such as Grip tape, starts with a small letter inside a sentence, as in English and French. Write anything else, such as "keep", where it keeps its capital, as in German.
-#: src/Words/NameWords.php:120
+#: src/Words/NameWords.php:130
 msgctxt "a slot label inside a sentence"
 msgid "lowercase"
 msgstr ""
@@ -6138,101 +6146,101 @@ msgstr ""
 msgid "Breadcrumbs"
 msgstr ""
 
-#: templates/admin/check.php:44
+#: templates/admin/check.php:45
 msgid "Finds what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, and background work that failed. It reads every part and changes nothing. It also lists, apart, the parts the picture draws that have no layer image."
 msgstr ""
 
-#: templates/admin/check.php:48
+#: templates/admin/check.php:49
 msgid "Run the check again"
 msgstr ""
 
-#: templates/admin/check.php:48
+#: templates/admin/check.php:49
 msgid "Run the check"
 msgstr ""
 
-#: templates/admin/check.php:57
+#: templates/admin/check.php:58
 msgid "The shop has no kit yet. Once it has one, the check also lists each kit's parts that lack a spec, presets that no longer fit and slots with nothing in stock."
 msgstr ""
 
 #. translators: %s: a host name, such as cdn.example.com.
-#: templates/admin/check.php:65
+#: templates/admin/check.php:66
 #, php-format
 msgid "The 3D view's images are on another host, %s. The view draws them, on the page and at real size, only where that host allows this shop to, and draws each part in its colour where it does not."
 msgstr ""
 
-#: templates/admin/check.php:80
+#: templates/admin/check.php:81
 msgid "Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is."
 msgstr ""
 
-#: templates/admin/check.php:91
+#: templates/admin/check.php:95
 msgid "Nothing the check found keeps a part out of the builder."
 msgstr ""
 
 #. translators: %s: a number of findings.
-#: templates/admin/check.php:101
+#: templates/admin/check.php:105
 #, php-format
 msgid "It also found %s note that keeps no part out, such as a part with no layer image."
 msgid_plural "It also found %s notes that keep no part out, such as parts with no layer image."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/check.php:109
+#: templates/admin/check.php:113
 msgid "The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now."
 msgstr ""
 
-#: templates/admin/check.php:124
+#: templates/admin/check.php:128
 msgid "Parts with no layer image"
 msgstr ""
 
-#: templates/admin/check.php:134
+#: templates/admin/check.php:138
 msgid "These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is."
 msgstr ""
 
-#: templates/admin/check.php:137
-#: templates/admin/check.php:145
-#: templates/admin/check.php:153
-#: templates/admin/check.php:161
+#: templates/admin/check.php:141
+#: templates/admin/check.php:149
+#: templates/admin/check.php:157
+#: templates/admin/check.php:165
 msgid "What it says"
 msgstr ""
 
-#: templates/admin/check.php:141
+#: templates/admin/check.php:145
 msgid "Variations that share a card"
 msgstr ""
 
-#: templates/admin/check.php:142
+#: templates/admin/check.php:146
 msgid "The builder shows a product's variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own."
 msgstr ""
 
-#: templates/admin/check.php:149
+#: templates/admin/check.php:153
 msgid "Parts kept out of the builder"
 msgstr ""
 
-#: templates/admin/check.php:150
+#: templates/admin/check.php:154
 msgid "Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part's Part specs to offer it again."
 msgstr ""
 
-#: templates/admin/check.php:157
+#: templates/admin/check.php:161
 msgid "Packs with plain faces"
 msgstr ""
 
-#: templates/admin/check.php:158
+#: templates/admin/check.php:162
 msgid "These wheel products are set as mixed packs, but nothing they hold gives the 3D view a face for each wheel, so it draws plain faces. Each is still offered."
 msgstr ""
 
-#: templates/admin/check.php:191
+#: templates/admin/check.php:195
 msgid "Pick"
 msgstr ""
 
-#: templates/admin/check.php:193
+#: templates/admin/check.php:197
 msgid "Where"
 msgstr ""
 
-#: templates/admin/check.php:240
-#: templates/admin/check.php:246
+#: templates/admin/check.php:244
+#: templates/admin/check.php:250
 msgid "Read every part again"
 msgstr ""
 
-#: templates/admin/check.php:241
+#: templates/admin/check.php:245
 msgid "The builder keeps an index of each part's specs and updates a part whenever it is saved. Use this when the index was not rebuilt, or stopped part way. It runs in the background, and parts keep what they held until they are reached."
 msgstr ""
 
@@ -6384,7 +6392,7 @@ msgstr ""
 msgid "The image's attachment ID in the Media Library."
 msgstr ""
 
-#: templates/admin/part-specs.php:214
+#: templates/admin/part-specs.php:226
 msgid "Rank"
 msgstr ""
 
