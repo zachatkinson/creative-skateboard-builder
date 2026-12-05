@@ -672,6 +672,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2016 · schema_5's drop is the recorded exception to "within a major release, migrations only add", and a rollback to 1.7.0 keeps the table without the two columns · 2026-12-04](#d-2016--schema_5s-drop-is-the-recorded-exception-to-within-a-major-release-migrations-only-add-and-a-rollback-to-170-keeps-the-table-without-the-two-columns--2026-12-04)
 - [D-2019 · Under a persistent object cache, the plugin's transients outlive uninstall until they expire, and the documents say so · 2026-12-04](#d-2019--under-a-persistent-object-cache-the-plugins-transients-outlive-uninstall-until-they-expire-and-the-documents-say-so--2026-12-04)
 - [D-2021 · Field::ROWS_LIMIT, StateAnswer::sizeName() and BuilderPage::requested() go in 1.8.0 · 2026-12-04](#d-2021--fieldrows_limit-stateanswersizename-and-builderpagerequested-go-in-180--2026-12-04)
+- [D-2034 · The previous release's kit schemas are held to that release's tag, and the rollback test sends every switch of this one · 2026-12-05](#d-2034--the-previous-releases-kit-schemas-are-held-to-that-releases-tag-and-the-rollback-test-sends-every-switch-of-this-one--2026-12-05)
 
 ### Tooling, CI and tests
 
@@ -17891,5 +17892,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** `of()` checks `Port\UuidPattern::PATTERN` before `find()`; anything else is no saved build and asks the database nothing.
 
 **Tests.** `SavedBuildsPageTest::test_a_saved_build_in_the_address_that_is_no_uuid_asks_the_database_nothing`, counting the queries on the builds table. Red: three SELECTs, one for each string sent.
+
+**Status:** Accepted.
+
+### D-2034 · The previous release's kit schemas are held to that release's tag, and the rollback test sends every switch of this one · 2026-12-05
+
+**Context.** The 1.8.0 release audit's UPD-1. `tests/Fixtures/previous-schemas/kit-settings.json` was still 1.5.0's two releases on, and `RollbackTest` said 1.5.0 and sent none of 1.8.0's eleven switches (the 3D view's five tricks, zoom, pan and four views, D-1951), so "rolling back one minor release leaves a working shop" was checked against a release no shop rolls back to.
+
+**Decision.** The seven fixtures are v1.7.0's. `tests/Unit/Tools/PreviousSchemasTest` holds each equal to `git show v<release>:schema/<file>`, the release read from `tests/Fixtures/previous-release/reaches.json`, which each release refreshes; a checkout without the tag skips it, and CI's checkout has every tag. `RollbackTest` sends the eleven switches off, checks they pass 1.7.0's schemas, are stored and read back off, and its comments say 1.7.0.
+
+**Tests.** Red: `PreviousSchemasTest`, "kit-settings.json is v1.7.0's ... Failed asserting that two strings are equal." Deliberate break: the 1.5.0 file put back fails it the same way.
 
 **Status:** Accepted.

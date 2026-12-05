@@ -30,9 +30,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 final class RollbackTest extends IntegrationTestCase {
 
 	/**
-	 * The kit documents of the release before, 1.5.0: each meta key and its schema's file in the fixtures, each taken
-	 * with `git show v1.5.0:schema/<file>` (only `kit-settings.json` changed since 1.2.0, refreshed for 1.6.0 in M16).
-	 * 1.5.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
+	 * The kit documents of the release before, 1.7.0: each meta key and its schema's file in the fixtures, each taken
+	 * with `git show v1.7.0:schema/<file>` and held to it by PreviousSchemasTest (UPD-1, D-2034). 1.7.0's
+	 * `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
 	 */
 	private const array PREVIOUS = array(
 		'_cbuild_slots'    => 'kit-slots.json',
@@ -117,7 +117,8 @@ final class RollbackTest extends IntegrationTestCase {
 	// auditor's 1.3.0 should-fix 6). From 1.4.0 the release before is 1.3.0, and 1.4.0's settings, the 3D view and its
 	// trick buttons, are sent too; from 1.5.0 the release before is 1.4.0, and Save build, the build's link, who
 	// chooses assembly and a slot's question are sent too; from 1.6.0 the release before is 1.5.0, and See it at real
-	// size is sent too (D-909).
+	// size is sent too (D-909); from 1.8.0 the release before is 1.7.0, and the 3D view's eleven switches, each trick
+	// and each view control, are sent too (UPD-1, D-2034).
 	public function test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit  = KitFactory::kit();
@@ -184,6 +185,18 @@ final class RollbackTest extends IntegrationTestCase {
 			self::named( $panel, 'Who chooses assembly' )     => 'always',
 			// 1.6.0's: See it at real size unticked, sending its 0 (D-909).
 			self::named( $panel, 'See it at real size' )      => '0',
+			// 1.8.0's: the 3D view's tricks and controls, each unticked, sending its 0 (D-1951).
+			self::named( $panel, 'Ollie' )                    => '0',
+			self::named( $panel, 'Kickflip' )                 => '0',
+			self::named( $panel, 'Heelflip' )                 => '0',
+			self::named( $panel, 'Pop shove-it' )             => '0',
+			self::named( $panel, '360 flip' )                 => '0',
+			self::named( $panel, 'Zoom' )                     => '0',
+			self::named( $panel, 'Pan' )                      => '0',
+			self::named( $panel, 'Top' )                      => '0',
+			self::named( $panel, 'Underside' )                => '0',
+			self::named( $panel, 'Side' )                     => '0',
+			self::named( $panel, 'Graphic close-up' )         => '0',
 			BuildTab::FIELD . '[' . BuildTab::END . ']'       => '1',
 		);
 		// 1.5.0's question for the deck's slot (C1, D-652), sent with every slot's row as the panel draws it.
@@ -231,5 +244,8 @@ final class RollbackTest extends IntegrationTestCase {
 		self::assertFalse( $read?->settings->ar, '1.6.0\'s See it at real size, off' );
 		self::assertFalse( $document['ar'] ?? null, 'stored in _cbuild_settings, a key 1.5.0 lets through' );
 		self::assertSame( array( 'deck' => 'Which deck do you ride?' ), $document['slot_questions'] ?? null, 'stored in _cbuild_settings, not the slots' );
+		$switches = array( 'trick_ollie', 'trick_kickflip', 'trick_heelflip', 'trick_shove_it', 'trick_360_flip', 'view_zoom', 'view_pan', 'view_top', 'view_under', 'view_side', 'view_graphic' );
+		self::assertSame( array_fill_keys( $switches, false ), array_intersect_key( $document, array_flip( $switches ) ), '1.8.0\'s eleven switches, stored off in _cbuild_settings, keys 1.7.0 lets through' );
+		self::assertSame( array( array(), false, false, array() ), array( $read?->settings->controls->tricks(), $read?->settings->controls->zoom, $read?->settings->controls->pan, $read?->settings->controls->views() ), 'and read off' );
 	}
 }
