@@ -127,14 +127,13 @@ final class WooWheelPacks implements WheelPacks {
 	 *
 	 * @param int       $pack   The product's ID.
 	 * @param list<int> $wheels The wheels, in order.
-	 * @param bool|null $ticked The tick, or null to keep it.
 	 */
-	public function write( int $pack, array $wheels, ?bool $ticked = null ): void {
+	public function write( int $pack, array $wheels ): void {
 		$product = wc_get_product( $pack );
 		if ( ! $product instanceof WC_Product ) {
 			return;
 		}
-		PackMeta::put( $product, $wheels, $ticked ?? PackMeta::read( $product->get_meta( PackMeta::KEY, true ) )['mixed'] );
+		PackMeta::put( $product, $wheels, PackMeta::read( $product->get_meta( PackMeta::KEY, true ) )['mixed'] );
 		$product->save();
 	}
 

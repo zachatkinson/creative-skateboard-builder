@@ -1181,7 +1181,7 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( array( 21, 22 ), $plan[0]['pack'] );
 		self::assertNull( $plan[1]['pack'], 'an empty cell leaves the pack' );
 		$this->confirmAndRun();
-		self::assertSame( array( array( 30, array( 21, 22 ), null ) ), $packs->written, 'the import keeps the tick' );
+		self::assertSame( array( array( 30, array( 21, 22 ) ) ), $packs->written, 'the import keeps the tick' );
 
 		$packs->written = array();
 		$packed->read( "id,deck_width\n7,8.25\n" );

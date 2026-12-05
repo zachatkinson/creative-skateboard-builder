@@ -40,7 +40,7 @@ final class InMemoryWheelPacks implements WheelPacks {
 	/**
 	 * Each write, as [pack, wheels, the tick or null].
 	 *
-	 * @var list<array{0: int, 1: list<int>, 2: bool|null}>
+	 * @var list<array{0: int, 1: list<int>}>
 	 */
 	public array $written = array();
 
@@ -67,9 +67,9 @@ final class InMemoryWheelPacks implements WheelPacks {
 		return $all;
 	}
 
-	public function write( int $pack, array $wheels, ?bool $ticked = null ): void {
-		$this->written[] = array( $pack, $wheels, $ticked );
-		$mixed           = $ticked ?? $this->packs[ $pack ]['mixed'] ?? false;
+	public function write( int $pack, array $wheels ): void {
+		$this->written[] = array( $pack, $wheels );
+		$mixed           = $this->packs[ $pack ]['mixed'] ?? false;
 		if ( array() === $wheels && ! $mixed ) {
 			unset( $this->packs[ $pack ] );
 			return;

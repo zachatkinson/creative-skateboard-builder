@@ -1,6 +1,6 @@
 <?php
 /**
- * The Mixed pack card's save, through the packs' port.
+ * The Mixed pack card's save, on the product WooCommerce is about to save.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -11,15 +11,16 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackSave;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryWheelPacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Product_Simple;
 
 /**
- * The release audit's COH-15 (D-2010): the card wrote `_cbuild_pack` on the product itself, through `PackMeta::put()`,
- * around the `WheelPacks` port it already held, beside the port's own writer. The port is the one writer: the card
- * hands it the wheels kept and the tick, and puts nothing on the product.
+ * The card puts `_cbuild_pack` on the product it is handed in `woocommerce_admin_process_product_object`, through
+ * `PackMeta::put()`, the one shape writer, and WooCommerce's own save writes it. The release audit's COH-15 sent it
+ * through `WheelPacks::write()`, which loads a fresh copy and saves it, so one admin save saved the product twice and
+ * `save_post` and `woocommerce_update_product` fired twice; COH-15 stays rejected (D-2010).
  */
 final class PackSaveTest extends IntegrationTestCase {
 
@@ -28,24 +29,26 @@ final class PackSaveTest extends IntegrationTestCase {
 		parent::tear_down();
 	}
 
-	public function test_the_card_writes_the_pack_through_the_port_alone(): void {
+	// WooCommerce 11.3.1 fires `woocommerce_update_product` once a save (class-wc-product-data-store-cpt.php:401).
+	public function test_one_admin_save_of_the_card_saves_the_product_once(): void {
 		$pack = new WC_Product_Simple();
 		$pack->set_name( 'Mixed pack' );
 		$pack->save();
-		$packs         = new InMemoryWheelPacks();
-		$packs->wheels = array( 31, 32 );
-		$_POST['cbuild_pack']        = '1';
-		$_POST['cbuild_pack_wheels'] = array( '32', '31', '99' );
-		$_POST['cbuild_pack_mixed']  = '1';
+		$_POST['cbuild_pack']       = '1';
+		$_POST['cbuild_pack_mixed'] = '1';
+		$saves                      = 0;
+		$count                      = static function ( int $id ) use ( $pack, &$saves ): void {
+			$saves += $id === $pack->get_id() ? 1 : 0;
+		};
+		add_action( 'woocommerce_update_product', $count );
 
-		( new PackSave( $packs ) )->store( $pack, Inputs::product() );
+		$loaded = wc_get_product( $pack->get_id() );
+		( new PackSave( $this->service( WheelPacks::class ) ) )->store( $loaded, Inputs::product() );
+		$loaded->save();
+		remove_action( 'woocommerce_update_product', $count );
 
-		self::assertSame( array( array( $pack->get_id(), array( 32, 31 ), true ) ), $packs->written, 'the wheels kept, in order, and the tick' );
-		self::assertSame( '', $pack->get_meta( PackMeta::KEY, true ), 'nothing put on the product by the card' );
-
-		unset( $_POST['cbuild_pack_mixed'] );
-		$_POST['cbuild_pack_wheels'] = array();
-		( new PackSave( $packs ) )->store( $pack, Inputs::product() );
-		self::assertSame( array( $pack->get_id(), array(), false ), $packs->written[1], 'none and no tick: the port takes the pack off' );
+		self::assertSame( 1, $saves, 'the product is saved once, by WooCommerce' );
+		clean_post_cache( $pack->get_id() );
+		self::assertSame( array( 'wheels' => array(), 'mixed' => true ), PackMeta::read( wc_get_product( $pack->get_id() )->get_meta( PackMeta::KEY, true ) ), 'the tick saved with it' );
 	}
 }

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\PackWords;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
+use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,12 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Writes "Wheels in this pack" and the "Mixed pack" tick, as they were sent, through the packs' port, the one writer
- * of a pack (D-2010), in `woocommerce_admin_process_product_object` (WooCommerce 11.3.1,
- * `includes/admin/meta-boxes/class-wc-meta-box-product-data.php:447`), before the product's own save, which leaves the
- * meta as the port wrote it (M18, L2-3, D-1901). Each wheel is held to `PackWheels`; one refused is said in WooCommerce's notices and the rest
- * are kept. Only the first few IDs posted are read, so a form posted with a thousand loads no more than a pack's few
- * (D-2010).
+ * Puts "Wheels in this pack" and the "Mixed pack" tick, as they were sent, on the product WooCommerce is about to
+ * write, through `PackMeta::put()`, the one shape writer, in `woocommerce_admin_process_product_object` (WooCommerce
+ * 11.3.1, `includes/admin/meta-boxes/class-wc-meta-box-product-data.php:447`), so the pack goes in with the product's
+ * own save and the product is saved once (M18, L2-3, D-1901, D-2010). Each wheel is held to `PackWheels`; one refused
+ * is said in WooCommerce's notices and the rest are kept. Only the first few IDs posted are read, so a form posted with
+ * a thousand loads no more than a pack's few (D-2010).
  *
  * @since 1.8.0
  */
@@ -67,7 +68,7 @@ final class PackSave {
 			RefusalNotice::tell( $product, PackForm::WHEELS, (string) PackWords::problem( $refused['code'], $name ) );
 		}
 		$mixed = $inputs->sent( PackForm::MIXED );
-		$this->packs->write( $product->get_id(), $kept['wheels'], is_string( $mixed ) && '1' === sanitize_text_field( $mixed ) );
+		PackMeta::put( $product, $kept['wheels'], is_string( $mixed ) && '1' === sanitize_text_field( $mixed ) );
 	}
 
 	/**

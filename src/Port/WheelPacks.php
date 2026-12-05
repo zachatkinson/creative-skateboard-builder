@@ -59,17 +59,15 @@ interface WheelPacks {
 	public function all(): array;
 
 	/**
-	 * List these wheels in a product's pack, in place of those it listed, with the tick given or, given none, the
-	 * one it had; no wheel and no tick takes the pack off. Saved through the product, as a change on its screen is.
-	 * The one writer of a pack, for the Part specs panel and the specs import (D-2010).
+	 * List these wheels in a product's pack, in place of those it listed, keeping its tick; none, and no tick, takes
+	 * the pack off. Saved through the product, as a change on its screen is.
 	 *
 	 * @since 1.8.0
 	 *
 	 * @param int       $pack   The product's ID.
 	 * @param list<int> $wheels The wheels, in order, already held to `Service\PackWheels`.
-	 * @param bool|null $ticked The "Mixed pack" tick, or null to keep the one it had.
 	 */
-	public function write( int $pack, array $wheels, ?bool $ticked = null ): void;
+	public function write( int $pack, array $wheels ): void;
 
 	/**
 	 * Each of these products' SKUs, '' where it has none. How a sheet names a product from it is
