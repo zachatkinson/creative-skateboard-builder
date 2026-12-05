@@ -167,6 +167,12 @@ final class OneOwnerTest extends TestCase {
 		self::assertSame( array(), self::writers( array( 'Abilities', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Support', 'Words' ), '/->get_meta\\( Options::ORDER_ROLE \\)/', 'ItemRole.php' ), 'COH-9: Order\\ItemRole::of(), kit() and part()' );
 	}
 
+	// The 1.8.0 release audit's COH-10 (with SEC-7's kits half): WooKits said what makes a kit public twice.
+	public function test_whether_a_kit_is_public_is_said_once_by_the_kits(): void {
+		$kits = (string) file_get_contents( __DIR__ . '/../../../src/Adapter/WooKits.php' );
+		self::assertSame( 1, substr_count( $kits, '->get_post_password()' ), 'COH-10: WooKits::isPublic() asks publicOf()' );
+	}
+
 	public function test_the_front_imports_nothing_of_the_admin(): void {
 		self::assertSame( array(), self::writers( array( 'Front', 'Words' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Words\\SpecWords, which Admin\\Labels asks' );
 	}

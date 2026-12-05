@@ -86,6 +86,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2020 · Every sent ID is read by PostId, and PackMeta keeps a copy held equal to it · 2026-12-04](#d-2020--every-sent-id-is-read-by-postid-and-packmeta-keeps-a-copy-held-equal-to-it--2026-12-04)
 - [D-2050 · A part is said with its slot by LineWords alone, and a build's parts are joined by NameWords::parts() · 2026-12-04](#d-2050--a-part-is-said-with-its-slot-by-linewords-alone-and-a-builds-parts-are-joined-by-namewordsparts--2026-12-04)
 - [D-2052 · An order item's role is asked of Order\ItemRole · 2026-12-04](#d-2052--an-order-items-role-is-asked-of-orderitemrole--2026-12-04)
+- [D-2053 · WooKits says what makes a kit public once · 2026-12-04](#d-2053--wookits-says-what-makes-a-kit-public-once--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -18046,5 +18047,17 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** One reading of the role, so a line that is not a product line, or a role stored as something else, is answered the same way by the order screen, the emails, the workshop and Order again.
 
 **Red run:** `OneOwnerTest::test_an_order_items_role_is_asked_of_item_role`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:167, listing `Cart/AgainHooks.php`, `Order/BuildWriter.php`, `KitLineBuild.php`, `KitThumbnail.php`, `OrderLineWords.php`, `OrderLines.php`, `PartKitItem.php` and `PartRowIndent.php`. Deliberate break, `BuildWriter` asking the role for itself again: `Order/BuildWriter.php` listed at OneOwnerTest.php:167.
+
+**Status:** Accepted.
+
+### D-2053 · WooKits says what makes a kit public once · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-10, with SEC-7's kits half: `Adapter\WooKits::isPublic()` and `publicOf()` each said what makes a kit one a visitor may see (a kit, published, no password), so a change to one could leave the other behind.
+
+**Decision.** `isPublic()` asks `publicOf()` for the one kit. `OneOwnerTest::test_whether_a_kit_is_public_is_said_once_by_the_kits` holds `->get_post_password()` to one use in `WooKits.php`, and `PublicKitsTest` holds the two answers alike for a published kit, a draft, a kit with a password, a simple product and an ID that is no product. SEC-7's page half is lane 1's.
+
+**Why.** One rule for a public kit, which the builder's page, the state route, the start button and the saved builds all ask.
+
+**Red run:** `OneOwnerTest::test_whether_a_kit_is_public_is_said_once_by_the_kits`: `Failed asserting that 2 is identical to 1.` at OneOwnerTest.php:173. Deliberate break, `publicOf()` without its password check: `PublicKitsTest` failed with the kit with a password among the public ones (`+ 1 => 15`) at PublicKitsTest.php:41, so `isPublic()` follows `publicOf()`.
 
 **Status:** Accepted.

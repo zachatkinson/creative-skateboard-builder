@@ -424,8 +424,8 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param int $kit A product's ID.
 	 */
 	public function isPublic( int $kit ): bool {
-		$product = $this->products->load( $kit )[ $kit ] ?? null;
-		return $product instanceof KitProduct && 'publish' === $product->get_status() && '' === $product->get_post_password();
+		// One rule for one kit and for many (the 1.8.0 release audit's COH-10, D-2053).
+		return array() !== $this->publicOf( $kit );
 	}
 
 	/**
