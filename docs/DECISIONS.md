@@ -85,6 +85,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2001 · The words move from Front\Words to a namespace and deptrac layer of their own, Words, with 1.7.0's names kept until 1.9.0](#d-2001--the-words-move-from-frontwords-to-a-namespace-and-deptrac-layer-of-their-own-words-with-170s-names-kept-until-190--2026-12-04)
 - [D-2020 · Every sent ID is read by PostId, and PackMeta keeps a copy held equal to it · 2026-12-04](#d-2020--every-sent-id-is-read-by-postid-and-packmeta-keeps-a-copy-held-equal-to-it--2026-12-04)
 - [D-2050 · A part is said with its slot by LineWords alone, and a build's parts are joined by NameWords::parts() · 2026-12-04](#d-2050--a-part-is-said-with-its-slot-by-linewords-alone-and-a-builds-parts-are-joined-by-namewordsparts--2026-12-04)
+- [D-2052 · An order item's role is asked of Order\ItemRole · 2026-12-04](#d-2052--an-order-items-role-is-asked-of-orderitemrole--2026-12-04)
 
 ### Fit rules and pricing in the domain
 
@@ -18029,5 +18030,21 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Why.** One way to say a part with its slot, so a translation or a change to it reaches the builder, the cart, the order and the workshop alike.
 
 **Red run:** `LineWordsTest::test_a_builds_parts_are_joined_by_their_slots_once_for_every_sentence_that_says_them`: `Error: Call to undefined method …\Words\NameWords::parts()` at LineWordsTest.php:48; `test_a_part_and_its_slot_are_worded_in_one_place`: `Failed asserting that two arrays are identical.` at LineWordsTest.php:73, with WorkshopWords.php once, NameWords.php twice and ChangesView.php once beside LineWords.php. Deliberate break, `parts()` saying each name without its slot: `'Philly's, Rascals; Stage 11, raw'` for `'Deck: Philly's, Rascals; Trucks: Stage 11, raw'` at LineWordsTest.php:49.
+
+**Status:** Accepted.
+
+### D-2052 · An order item's role is asked of Order\ItemRole · 2026-12-04
+
+**Context.** The 1.8.0 release audit's COH-9: ten readers of an order asked an item's `_cbuild_role` for themselves, each with its own `instanceof WC_Order_Item_Product` and its own comparison with `Options::ROLE_KIT` or `ROLE_PART`: `PartRowIndent`, `PartKitItem` (twice), `OrderLineWords` (three times), `KitLineBuild`, `KitThumbnail`, `BuildWriter`, `OrderLines` and `Cart\AgainHooks`.
+
+**Decision.**
+
+- `Order\ItemRole` says it: `of()` gives the role an item holds, '' for anything that is no product line; `kit()` and `part()` say whether it is a build's kit line or one of its parts, and tell PHPStan the item is a `WC_Order_Item_Product` when they answer true.
+- Each reader asks it. `OneOwnerTest::test_an_order_items_role_is_asked_of_item_role` holds `->get_meta( Options::ORDER_ROLE )` to `ItemRole.php` in every folder that reads an order.
+- `ItemRole` is a new class; no 1.7.0 class changes what it reaches.
+
+**Why.** One reading of the role, so a line that is not a product line, or a role stored as something else, is answered the same way by the order screen, the emails, the workshop and Order again.
+
+**Red run:** `OneOwnerTest::test_an_order_items_role_is_asked_of_item_role`: `Failed asserting that two arrays are identical.` at OneOwnerTest.php:167, listing `Cart/AgainHooks.php`, `Order/BuildWriter.php`, `KitLineBuild.php`, `KitThumbnail.php`, `OrderLineWords.php`, `OrderLines.php`, `PartKitItem.php` and `PartRowIndent.php`. Deliberate break, `BuildWriter` asking the role for itself again: `Order/BuildWriter.php` listed at OneOwnerTest.php:167.
 
 **Status:** Accepted.

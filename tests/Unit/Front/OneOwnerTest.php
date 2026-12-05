@@ -162,6 +162,11 @@ final class OneOwnerTest extends TestCase {
 		);
 	}
 
+	// The 1.8.0 release audit's COH-9: ten readers of an order asked an item's `_cbuild_role` for themselves.
+	public function test_an_order_items_role_is_asked_of_item_role(): void {
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Support', 'Words' ), '/->get_meta\\( Options::ORDER_ROLE \\)/', 'ItemRole.php' ), 'COH-9: Order\\ItemRole::of(), kit() and part()' );
+	}
+
 	public function test_the_front_imports_nothing_of_the_admin(): void {
 		self::assertSame( array(), self::writers( array( 'Front', 'Words' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Words\\SpecWords, which Admin\\Labels asks' );
 	}

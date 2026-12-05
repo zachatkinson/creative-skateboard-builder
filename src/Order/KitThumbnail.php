@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Order_Item_Product;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -36,7 +34,7 @@ final class KitThumbnail {
 	 * @return mixed
 	 */
 	public static function of( mixed $image, mixed $item ): mixed {
-		if ( ! $item instanceof WC_Order_Item_Product || Options::ROLE_KIT !== $item->get_meta( Options::ORDER_ROLE ) ) {
+		if ( ! ItemRole::kit( $item ) ) {
 			return $image;
 		}
 		$kit = $item->get_product();

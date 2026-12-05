@@ -93,7 +93,7 @@ final class OrderLineWords {
 	 * @param mixed $item     The order item.
 	 */
 	public static function subtotal( mixed $subtotal, mixed $item = null ): mixed {
-		if ( ! is_string( $subtotal ) || ! $item instanceof WC_Order_Item_Product || Options::ROLE_KIT !== $item->get_meta( Options::ORDER_ROLE ) ) {
+		if ( ! is_string( $subtotal ) || ! ItemRole::kit( $item ) ) {
 			return $subtotal;
 		}
 		return LineWords::assemblyLine( self::assembled( $item ), $subtotal );
@@ -113,7 +113,7 @@ final class OrderLineWords {
 	 * @param mixed $item   The order item.
 	 */
 	public static function meta( mixed $listed, mixed $item = null ): mixed {
-		if ( ! is_array( $listed ) || ! $item instanceof WC_Order_Item_Product || Options::ROLE_KIT !== $item->get_meta( Options::ORDER_ROLE ) ) {
+		if ( ! is_array( $listed ) || ! ItemRole::kit( $item ) ) {
 			return $listed;
 		}
 		$keys   = array_map( static fn( mixed $meta ): string => is_object( $meta ) && isset( $meta->key ) ? Cast::str( $meta->key ) : '', $listed );
@@ -161,7 +161,7 @@ final class OrderLineWords {
 	 * @param mixed $item The order item.
 	 */
 	public function name( mixed $name, mixed $item = null ): mixed {
-		if ( ! is_string( $name ) || ! $item instanceof WC_Order_Item_Product || Options::ROLE_PART !== $item->get_meta( Options::ORDER_ROLE ) ) {
+		if ( ! is_string( $name ) || ! ItemRole::part( $item ) ) {
 			return $name;
 		}
 		$kit   = PartKitItem::of( $item );

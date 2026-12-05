@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Order\ItemRole;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildAgain;
@@ -87,7 +88,7 @@ final class AgainHooks implements Hookable {
 			return $data;
 		}
 		$data[ self::AGAIN ] = $id;
-		if ( Options::ROLE_KIT !== $item->get_meta( Options::ORDER_ROLE ) ) {
+		if ( ! ItemRole::kit( $item ) ) {
 			$data[ Options::CART_SLOT ] = Cast::str( $item->get_meta( Options::ORDER_SLOT ) );
 			return $data;
 		}

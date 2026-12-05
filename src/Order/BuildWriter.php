@@ -104,7 +104,7 @@ final class BuildWriter {
 				$found[ $id ] = $item;
 				$items[ $id ] = array(
 					'build'    => $build,
-					'kit'      => Options::ROLE_KIT === $item->get_meta( Options::ORDER_ROLE ),
+					'kit'      => ItemRole::kit( $item ),
 					'parent'   => Cast::int( $item->get_meta( Options::ORDER_PARENT ) ),
 					'children' => $item->get_meta( Options::ORDER_CHILDREN ),
 				);
