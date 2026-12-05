@@ -95,7 +95,7 @@ const SCREENS: Array< {
 			await page.goto( '/wp-admin/admin.php?page=cbuild' );
 			await page
 				.locator( '.cbuild-header' )
-				.getByRole( 'button', { name: 'Add chart', exact: true } )
+				.getByRole( 'button', { name: 'Add a chart', exact: true } )
 				.click();
 		},
 	},

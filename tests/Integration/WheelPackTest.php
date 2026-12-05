@@ -293,7 +293,7 @@ final class WheelPackTest extends IntegrationTestCase {
 			'a row the panel would refuse is refused whole'
 		);
 		self::assertSame( array(), $plan[1]['changes'], 'an empty cell leaves the pack as it is' );
-		self::assertSame( 'DECK is not listed in the pack: it is not a published product that a kit\'s wheels slot takes.', Sentences::rowProblem( PackWheels::NOT_WHEEL, 'DECK' ) );
+		self::assertSame( 'DECK is not listed in the pack: it is not a published product that a kit\'s wheels slot takes. Choose a published wheel.', Sentences::rowProblem( PackWheels::NOT_WHEEL, 'DECK' ) );
 	}
 
 	public function test_the_catalogue_check_lists_a_pack_whose_faces_fall_back_apart_and_not_as_a_fix(): void {

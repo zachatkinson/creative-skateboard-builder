@@ -596,6 +596,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1791 · English strings write the straight apostrophe and "Media Library", and the i18n check refuses the others](#d-1791--english-strings-write-the-straight-apostrophe-and-media-library-and-the-i18n-check-refuses-the-others--2026-12-03)
 - [D-1794 · A list of translated sentences is joined pair by pair through the two-sentence pattern](#d-1794--a-list-of-translated-sentences-is-joined-pair-by-pair-through-the-two-sentence-pattern--2026-12-03)
 - [D-1798 · A fixed maximum counted in a sentence goes through _n()](#d-1798--a-fixed-maximum-counted-in-a-sentence-goes-through-_n--2026-12-03)
+- [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
 
 ### Performance
 
@@ -17647,5 +17648,29 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 - **TEST-3.** Each of the ten modules exports a forget, or already had one (`forgetUndo`, `stopPlaying`, `landCount`, `dropOutlines`), and `reset()` calls them all. `reset.test.ts` dirties each, calls `reset()`, and reads it back by what it does: the undo is not run, the width is not refolded, the next add is sent, no search timer is left, focus goes to the heading and not the swap's control, the animation is finished and the crossing gone, the count shows its last frame, the outline is off, the row is not laid and the release clicks nothing. Only tests import `reset()`, so the builder's script carries no new code.
 
 **Red runs:** `cart.test.ts` "carries any key the form names a pick by, for the server to judge" failed with `"Deck-2": 5` missing from the picks. `reset.test.ts` with the old `reset()` failed all ten, "forgets the undo a press held" first: `expected "vi.fn()" to not be called at all, but actually been called 1 times`.
+
+**Status:** Accepted.
+
+### D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04
+
+**Context.** The 1.8.0 release audit's UX-6, UX-7, UX-8, UX-11 and UX-13, all minor.
+
+- **UX-6.** Ten sentences wrote a limit as a number, "2 MB", "5,000 rows", "190 characters", "50 lines", "200 characters", "1,000 characters", "64 characters", "five failures" and "30 days" twice, a second copy of a constant nothing held equal. PackWords' "a pack lists %2$s wheels at most" was a count in `__()`.
+- **UX-7.** My builds' full notice said "the most kept", and Board view's help said "Save with the 3D view or both chosen to choose…".
+- **UX-8.** Eleven refusals a maker reads named the problem and no fix: SpecProblem's fraction by zero, below zero and too large; the import's empty file, a row with no key, a size the chart lacks and a chart gone; and the pack's three.
+- **UX-11.** The Build tab named "this kit's Builder block", where the inserter calls the block "Skateboard builder".
+- **UX-13.** Settings' refusals said "Enter…" where every other field's say "Type…", and Spec tables' header action was "Add chart" beside the list's "Add a chart".
+
+**Decision.**
+
+- **UX-6.** `CountsInWordsTest` holds each written limit equal to its constant, sixteen cases over the ten sentences. The proxy header's 64 is read from `BuildTerms::HEADER`'s pattern. `WpLayerRenditions::FAILED_DAYS`, private as a constant new on a class 1.7.0 shipped must be (D-1612) and read by reflection, names the 30 days Site Health tells of a failed copy, where `30 * DAY_IN_SECONDS` was. The words stay plain numbers, as WordPress's own limits are written, so a translation says them as the English does. The pack's count goes through `_n()`.
+- **UX-7.** "You have %s saved builds, the most you can keep. Delete one to save another." and "To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save.", naming the field and its choices as the screen labels them.
+- **UX-8.** Each ends with its action, in the same string: "Use a number, or a fraction such as 8 1/4.", "Use 0 or more.", "Use a smaller one.", "Add a row for each part, and choose the file again.", "Fill in its id or sku.", "Add it under Spec tables, or use a size the chart has.", "Choose another.", "Choose a published wheel.", "Choose the wheels it holds." and "Remove one to list another." `SentencesTest::test_each_refusal_ends_with_what_to_do` holds that each ends with a sentence that starts with its verb, as D-1793 holds the builder's.
+- **UX-11.** "this kit's Skateboard builder block", in the Build tab's note, its help and the page's refusal.
+- **UX-13.** "Type a percentage…", "Type a whole number…", "Type the header's name alone…" and "Type an amount…"; the header's action is "Add a chart". The modal's submit button keeps "Add chart", a button's verb and its object.
+
+**Red runs:** `CountsInWordsTest` failed with "Undefined constant …WpLayerRenditions::FAILED_DAYS". `SentencesTest::test_each_refusal_ends_with_what_to_do` failed on "measure_zero_denominator" first, and `test_the_most_wheels_a_pack_lists_is_a_count` on `__(`. `ProblemWordsTest::test_a_value_to_type_is_asked_for_as_typed` and `SwitchesTest::test_the_form_with_no_script_draws_each_switch_and_the_board_view` failed on the old words. Deliberate break: "Use 0 or more." taken off failed `test_each_refusal_ends_with_what_to_do` with "measure_negative".
+
+**For the landing to run:** `SettingsPageTest`, `SettingsFormTest`, `SavedBuildsPageTest`, `WheelPackTest` and `SpecTablesScreenTest`, and `admin-header.spec.ts`, `admin-layout.spec.ts` and `settings.spec.ts`, whose assertions follow the words. The visual baselines of Spec tables' header change with "Add a chart".
 
 **Status:** Accepted.

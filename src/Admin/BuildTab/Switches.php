@@ -175,7 +175,7 @@ final class Switches {
 			self::board( $settings )->value,
 			array(
 				'options' => self::boards(),
-				'note'    => ListWords::sentences( self::boardHelp(), __( 'Save with the 3D view or both chosen to choose its trick buttons and where it opens.', 'creative-skateboard-builder' ) ),
+				'note'    => ListWords::sentences( self::boardHelp(), __( 'To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save.', 'creative-skateboard-builder' ) ),
 			)
 		);
 	}

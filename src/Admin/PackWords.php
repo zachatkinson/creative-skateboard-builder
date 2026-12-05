@@ -34,11 +34,11 @@ final class PackWords {
 	public static function problem( string $code, string $part ): ?string {
 		return match ( $code ) {
 			/* translators: %s: a product's name or SKU. */
-			PackWheels::NOT_WHEEL => sprintf( __( '%s is not listed in the pack: it is not a published product that a kit\'s wheels slot takes.', 'creative-skateboard-builder' ), $part ),
+			PackWheels::NOT_WHEEL => sprintf( __( '%s is not listed in the pack: it is not a published product that a kit\'s wheels slot takes. Choose a published wheel.', 'creative-skateboard-builder' ), $part ),
 			/* translators: %s: a product's name or SKU. */
-			PackWheels::ITSELF => sprintf( __( '%s is not listed in the pack: a pack cannot list itself.', 'creative-skateboard-builder' ), $part ),
+			PackWheels::ITSELF => sprintf( __( '%s is not listed in the pack: a pack cannot list itself. Choose the wheels it holds.', 'creative-skateboard-builder' ), $part ),
 			/* translators: 1: a product's name or SKU. 2: the most wheels a pack lists, 4. */
-			PackWheels::TOO_MANY => sprintf( __( '%1$s is not listed in the pack: a pack lists %2$s wheels at most.', 'creative-skateboard-builder' ), $part, number_format_i18n( PackWheels::MOST ) ),
+			PackWheels::TOO_MANY => sprintf( _n( '%1$s is not listed in the pack: a pack lists %2$s wheel at most. Remove one to list another.', '%1$s is not listed in the pack: a pack lists %2$s wheels at most. Remove one to list another.', PackWheels::MOST, 'creative-skateboard-builder' ), $part, number_format_i18n( PackWheels::MOST ) ),
 			default => null,
 		};
 	}

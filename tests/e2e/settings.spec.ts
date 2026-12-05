@@ -182,7 +182,7 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await save( page );
 
 		const refusal =
-			"Enter the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.";
+			"Type the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.";
 		const summary = page.locator( '.cbuild-form__summary' );
 		await expect( summary ).toBeFocused();
 		await expect( summary ).toContainText(

@@ -55,7 +55,7 @@ final class Page {
 			is_int( $chosen ) || is_string( $chosen ) ? (string) $chosen : '',
 			array(
 				'options' => $this->options( $document, $kit ),
-				'note'    => __( 'The page shoppers build on. The kit\'s own page, "Build a complete with this deck" and the cart\'s Edit build send them there. The list holds the published pages that hold this kit\'s Builder block. A page that is taken down or loses the block is not used, and shoppers go to the kit\'s own page.', 'creative-skateboard-builder' ),
+				'note'    => __( 'The page shoppers build on. The kit\'s own page, "Build a complete with this deck" and the cart\'s Edit build send them there. The list holds the published pages that hold this kit\'s Skateboard builder block. A page that is taken down or loses the block is not used, and shoppers go to the kit\'s own page.', 'creative-skateboard-builder' ),
 			)
 		);
 	}
@@ -77,7 +77,7 @@ final class Page {
 		return Field::of( 'builder_page', Cards::name( 'settings.builder_page' ), ControlLabels::page(), 'text' )
 			->control( 'select' )
 			->choices( $choices )
-			->help( /* translators: A field's help, 140 characters at most. */ __( 'The page shoppers build on. It lists the published pages that hold this kit\'s Builder block.', 'creative-skateboard-builder' ) )
+			->help( /* translators: A field's help, 140 characters at most. */ __( 'The page shoppers build on. It lists the published pages that hold this kit\'s Skateboard builder block.', 'creative-skateboard-builder' ) )
 			->value( is_int( $chosen ) || is_string( $chosen ) ? (string) $chosen : '' )
 			->at( Cards::IDS . '-settings-builder_page' );
 	}

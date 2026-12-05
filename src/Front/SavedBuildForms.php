@@ -185,7 +185,7 @@ final class SavedBuildForms {
 	 */
 	private static function full(): void {
 		/* translators: %s: how many builds a customer may keep, such as 100. */
-		wc_add_notice( sprintf( _n( 'You have %s saved build, the most kept. Delete it to save another.', 'You have %s saved builds, the most kept. Delete one to save another.', SavedBuilds::MOST, 'creative-skateboard-builder' ), number_format_i18n( SavedBuilds::MOST ) ), 'error' );
+		wc_add_notice( sprintf( _n( 'You have %s saved build, the most you can keep. Delete it to save another.', 'You have %s saved builds, the most you can keep. Delete one to save another.', SavedBuilds::MOST, 'creative-skateboard-builder' ), number_format_i18n( SavedBuilds::MOST ) ), 'error' );
 	}
 
 	/**

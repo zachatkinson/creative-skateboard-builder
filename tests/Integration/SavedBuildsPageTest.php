@@ -481,7 +481,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 			$store->put( new \CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild( sprintf( '00000000-0000-4000-8000-%012d', $i ), $this->ana, $this->kit, $this->picks(), true, 'Full ' . $i, $now, $now ) );
 		}
 		$this->post( $fields );
-		self::assertSame( array( 'You have 100 saved builds, the most kept. Delete one to save another.' ), self::notices( 'error' ) );
+		self::assertSame( array( 'You have 100 saved builds, the most you can keep. Delete one to save another.' ), self::notices( 'error' ) );
 		self::assertCount( SavedBuilds::MOST, $this->service( SavedBuilds::class )->of( $this->ana ) );
 	}
 

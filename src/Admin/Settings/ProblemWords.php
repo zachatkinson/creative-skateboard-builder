@@ -41,13 +41,13 @@ final class ProblemWords {
 			SettingsEditor::DUPLICATE         => __( 'This attribute already feeds this spec on a line above. Clear one of the two.', 'creative-skateboard-builder' ),
 			SettingsEditor::TOO_MANY          => __( 'The mapping holds 50 lines at most. Clear some lines.', 'creative-skateboard-builder' ),
 			SettingsEditor::ORDER_INVALID     => __( 'Put each source in one place: first, second and third.', 'creative-skateboard-builder' ),
-			SettingsEditor::DISCOUNT_INVALID  => __( 'Enter a percentage below 100 with up to two decimals, or 0 for none.', 'creative-skateboard-builder' ),
+			SettingsEditor::DISCOUNT_INVALID  => __( 'Type a percentage below 100 with up to two decimals, or 0 for none.', 'creative-skateboard-builder' ),
 			SettingsEditor::COUPONS_INVALID   => __( 'Choose where the coupon applies from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::ORDER_UNKNOWN     => __( 'Choose the Recommended order from the list.', 'creative-skateboard-builder' ),
 			/* translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000. */
-			SettingsEditor::RATE_INVALID      => sprintf( __( 'Enter a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), RouteTerms::RATE_MIN, RouteTerms::RATE_MAX ),
-			SettingsEditor::HEADER_INVALID    => __( 'Enter the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', 'creative-skateboard-builder' ),
-			SettingsEditor::FEE_INVALID       => __( 'Enter an amount with up to four decimals, or 0 for none.', 'creative-skateboard-builder' ),
+			SettingsEditor::RATE_INVALID      => sprintf( __( 'Type a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), RouteTerms::RATE_MIN, RouteTerms::RATE_MAX ),
+			SettingsEditor::HEADER_INVALID    => __( 'Type the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', 'creative-skateboard-builder' ),
+			SettingsEditor::FEE_INVALID       => __( 'Type an amount with up to four decimals, or 0 for none.', 'creative-skateboard-builder' ),
 			SettingsEditor::LEAD_TIME_LONG    => __( 'The assembly time is too long. Use 200 characters or fewer.', 'creative-skateboard-builder' ),
 			SettingsEditor::RETURNS_LONG      => __( 'The returns notice is too long. Use 1,000 characters or fewer.', 'creative-skateboard-builder' ),
 		);
