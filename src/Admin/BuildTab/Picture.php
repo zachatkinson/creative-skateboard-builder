@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -1,0 +1,55 @@
+<?php
+/**
+ * The cart's factories.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Wiring;
+
+use CreativeBranding\SkateboardBuilder\Cart\AgainHooks;
+use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
+use CreativeBranding\SkateboardBuilder\Cart\LineHooks;
+use CreativeBranding\SkateboardBuilder\Cart\PriceHooks;
+use CreativeBranding\SkateboardBuilder\Cart\Refusals;
+use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
+use CreativeBranding\SkateboardBuilder\Cart\ThumbnailHooks;
+use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\PartNames;
+use CreativeBranding\SkateboardBuilder\Service\BuildCart;
+use CreativeBranding\SkateboardBuilder\Service\BuildLines;
+use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Builds the cart's hooks, the cart's services made when a kit is on its way to the cart or in it.
+ *
+ * @since 1.7.0
+ */
+final class CartWiring {
+
+	/**
+	 * The cart's services that need more than their constructor's types.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array<class-string, callable(Container): object>
+	 */
+	public static function of(): array {
+		return array(
+			CartHooks::class      => static fn( Container $c ): object => new CartHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
+			LineHooks::class      => static fn( Container $c ): object => new LineHooks( $c->lazy( BuildLines::class ), $c->get( Refusals::class ) ),
+			ThumbnailHooks::class => static fn( Container $c ): object => new ThumbnailHooks( $c->lazy( ComposedPictures::class ) ),
+			AgainHooks::class     => static fn( Container $c ): object => new AgainHooks( $c->lazy( BuildCart::class ), $c->get( Refusals::class ) ),
+			PriceHooks::class     => static fn( Container $c ): object => new PriceHooks( $c->lazy( BuildCart::class ) ),
+			ShowHooks::class      => static fn( Container $c ): object => new ShowHooks( $c->lazy( Kits::class ) ),
+			Refusals::class       => static fn( Container $c ): object => new Refusals( $c->lazy( Kits::class ), $c->lazy( PartNames::class ) ),
+		);
+	}
+}

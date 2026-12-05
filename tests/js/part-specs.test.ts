@@ -9,6 +9,7 @@ import {
 } from '../../assets/src/admin/part-link';
 import { kit, opens } from '../../assets/src/admin/part-kit';
 import { start } from '../../assets/src/admin/part-specs';
+import type { PackQuery } from '../../assets/src/admin/pack-order';
 import { settle } from '../../assets/src/admin/settle';
 import { enable, groups } from '../../assets/src/admin/spec-groups';
 
@@ -41,12 +42,14 @@ function jQuery() {
 		return {
 			one: ( event: string, run: () => void ) =>
 				heard.push( { element: target, event, run } ),
+			// The Mixed pack's order listens with it (pack-order.ts); part-link.ts never does.
+			on: () => undefined,
 			promise: () => ( {
 				done: ( finish: () => void ) =>
 					promised.push( { element: target, finish } ),
 			} ),
 		};
-	} ) as Query;
+	} ) as Query & PackQuery;
 	return { $, heard, promised, ready };
 }
 
@@ -540,13 +543,13 @@ describe( 'the script', () => {
 		screen();
 		const seen = clicks();
 		const { $, ready } = jQuery();
-		const spy = vi.fn( $ ) as unknown as Query;
+		const spy = vi.fn( $ ) as unknown as Query & PackQuery;
 		start( {
 			jQuery: spy,
 			document,
 			location: { hash: '#cbuild_part_specs' },
 			addEventListener: () => undefined,
-		} as unknown as Window & { jQuery?: Query } );
+		} as unknown as Window & { jQuery?: Query & PackQuery } );
 		expect( ready ).toHaveLength( 1 );
 		expect( seen ).toEqual( [] );
 		ready[ 0 ]?.();
@@ -566,7 +569,7 @@ describe( 'the script', () => {
 			addEventListener: ( event: string, run: () => void ) => {
 				heard[ event ] = run;
 			},
-		} as unknown as Window & { jQuery?: Query } );
+		} as unknown as Window & { jQuery?: Query & PackQuery } );
 		ready[ 0 ]?.();
 		expect( seen ).toEqual( [] );
 		location.hash = '#cbuild-spec-deck-width';
@@ -574,6 +577,67 @@ describe( 'the script', () => {
 		expect( seen ).toEqual( [ '#cbuild_part_specs' ] );
 		expect( focus()?.id ).toBe( 'cbuild-spec-deck-width' );
 		expect( Object.keys( heard ) ).toEqual( [ 'hashchange' ] );
+	} );
+
+	// The 1.8.0 release audit's UX-1 (D-2059): the Mixed pack's "Wheels in this pack" search, once WooCommerce has
+	// drawn it, is named by its label, as the Build tab's searches are.
+	it( "names the Mixed pack's search by its label once the page is ready", () => {
+		screen();
+		document
+			.getElementById( 'cbuild_part_specs' )!
+			.insertAdjacentHTML(
+				'beforeend',
+				'<label for="cbuild-pack" id="cbuild-pack-label">Wheels in this pack</label><select id="cbuild-pack" class="select2-hidden-accessible" multiple></select><span class="select2-container"><span class="select2-selection select2-selection--multiple"><ul class="select2-selection__rendered"><li class="select2-search"><input class="select2-search__field"></li></ul></span></span>'
+			);
+		const { $, ready } = jQuery();
+		start( {
+			jQuery: $,
+			document,
+			location: { hash: '' },
+			addEventListener: () => undefined,
+		} as unknown as Window & { jQuery?: Query & PackQuery } );
+		const box = document.querySelector(
+			'#cbuild-pack + .select2-container .select2-selection'
+		);
+		expect( box?.hasAttribute( 'aria-labelledby' ) ).toBe( false );
+		ready[ 0 ]?.();
+		expect( box?.getAttribute( 'role' ) ).toBe( 'group' );
+		expect( box?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'cbuild-pack-label'
+		);
+		expect(
+			box
+				?.querySelector( '.select2-search__field' )
+				?.getAttribute( 'aria-labelledby' )
+		).toBe( 'cbuild-pack-label' );
+	} );
+
+	// The 1.8.0 release audit's UX-2 (D-2059): the Mixed pack's wheels each have Move up and Move down, once the page
+	// is ready.
+	it( "gives the Mixed pack's wheels their moves once the page is ready", () => {
+		screen();
+		document
+			.getElementById( 'cbuild_part_specs' )!
+			.insertAdjacentHTML(
+				'beforeend',
+				'<select id="cbuild-pack" multiple><option value="1" selected>Retna 52</option><option value="2" selected>Retna 54</option></select><span data-cbuild-pack-order="cbuild-pack" data-cbuild-up="Move up" data-cbuild-down="Move down" hidden></span>'
+			);
+		const { $, ready } = jQuery();
+		start( {
+			jQuery: $,
+			document,
+			location: { hash: '' },
+			addEventListener: () => undefined,
+			// WordPress's scripts with no a11y among them: nothing is said.
+			wp: {},
+		} as unknown as Window & { jQuery?: Query & PackQuery } );
+		const list = document.querySelector< HTMLElement >(
+			'[data-cbuild-pack-order]'
+		)!;
+		expect( list.hidden ).toBe( true );
+		ready[ 0 ]?.();
+		expect( list.hidden ).toBe( false );
+		expect( list.querySelectorAll( 'button' ) ).toHaveLength( 4 );
 	} );
 
 	it( 'does nothing where jQuery is not loaded', () => {
@@ -596,7 +660,7 @@ describe( 'the script', () => {
 			document,
 			location: { hash: '#cbuild_variation_7' },
 			addEventListener: () => undefined,
-		} as unknown as Window & { jQuery?: Query } );
+		} as unknown as Window & { jQuery?: Query & PackQuery } );
 		ready[ 0 ]?.();
 		expect( heard ).toHaveLength( 1 );
 	} );
@@ -1408,7 +1472,7 @@ describe( 'the admin kit', () => {
 			jQuery: $,
 			location: { hash: '#cbuild-spec-deck-length' },
 			addEventListener: () => undefined,
-		} ) as unknown as Window & { jQuery?: Query };
+		} ) as unknown as Window & { jQuery?: Query & PackQuery };
 		start( win );
 		ready[ 0 ]?.();
 		expect( scripts( win.document ) ).toEqual( [
@@ -1428,7 +1492,7 @@ describe( 'the admin kit', () => {
 			jQuery: $,
 			location: { hash: '#cbuild_part_specs' },
 			addEventListener: ( type: string ) => heard.push( type ),
-		} as unknown as Window & { jQuery?: Query };
+		} as unknown as Window & { jQuery?: Query & PackQuery };
 		start( win );
 		ready[ 0 ]?.();
 		expect( heard ).toEqual( [ 'hashchange' ] );
@@ -1459,7 +1523,7 @@ describe( 'the admin kit', () => {
 	it( 'is loaded by a press once the script has started', () => {
 		drawn();
 		const win = host();
-		start( win as Window & { jQuery?: Query } );
+		start( win as Window & { jQuery?: Query & PackQuery } );
 		win.document
 			.querySelector< HTMLElement >( 'a[href="#cbuild_part_specs"]' )!
 			.click();

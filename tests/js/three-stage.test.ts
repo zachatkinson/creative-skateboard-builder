@@ -788,6 +788,138 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( drawn );
 	} );
 
+	// L1-7 (D-1951, D-1859): the kit's zoom and pan. A view that names neither zooms and doesn't pan, as 1.7.0's did.
+	describe( 'the kit’s zoom and pan', () => {
+		const keyed = ( moves?: Needs[ 'moves' ] ) => {
+			const opened = open( moves ? { moves } : {} );
+			opened.shown.show( scene(), false );
+			frame();
+			const canvas = opened.renderer.domElement;
+			// The controls measure a pan's pixels by the canvas's height, which a page lays out and a test gives.
+			Object.defineProperty( canvas, 'clientHeight', {
+				value: 600,
+				configurable: true,
+			} );
+			canvas.tabIndex = 0;
+			document.body.append( canvas );
+			canvas.focus();
+			const keys = ( key: string, more: KeyboardEventInit = {} ) => {
+				const event = new KeyboardEvent( 'keydown', {
+					key,
+					cancelable: true,
+					...more,
+				} );
+				canvas.dispatchEvent( event );
+				frame();
+				return event.defaultPrevented;
+			};
+			const roll = () => {
+				const event = new WheelEvent( 'wheel', {
+					deltaY: 100,
+					cancelable: true,
+				} );
+				canvas.dispatchEvent( event );
+				frame();
+				return event.defaultPrevented;
+			};
+			// The point the camera turns about, and how far the camera is from it.
+			const target = () => opened.shown.probe().camera.slice( 3 );
+			const away = () => {
+				const [ x, y, z, tx, ty, tz ] = opened.shown.probe().camera;
+				return Math.hypot( x! - tx!, y! - ty!, z! - tz! );
+			};
+			return { ...opened, keys, roll, target, away, canvas };
+		};
+		afterEach( () => {
+			document.body.replaceChildren();
+		} );
+
+		it( 'moves the board with Shift and the arrow keys where the kit offers pan', () => {
+			const { keys, target, shown, reduce } = keyed( {
+				zoom: true,
+				pan: true,
+			} );
+			const start = target();
+			expect( keys( 'ArrowLeft', { shiftKey: true } ) ).toBe( true );
+			const left = target();
+			expect( Math.abs( left[ 0 ]! - start[ 0 ]! ) ).toBeGreaterThan( 1 );
+			expect( left[ 1 ] ).toBeCloseTo( start[ 1 ]!, 3 );
+			expect( keys( 'ArrowRight', { shiftKey: true } ) ).toBe( true );
+			expect( target()[ 0 ] ).toBeCloseTo( start[ 0 ]!, 3 );
+			expect( keys( 'ArrowUp', { shiftKey: true } ) ).toBe( true );
+			const up = target();
+			expect( Math.abs( up[ 1 ]! - start[ 1 ]! ) ).toBeGreaterThan( 1 );
+			expect( keys( 'ArrowDown', { shiftKey: true } ) ).toBe( true );
+			expect( target()[ 1 ] ).toBeCloseTo( start[ 1 ]!, 3 );
+			// The board moves the way the arrow points, as a drag carries it: where the board's middle was is then left
+			// of the camera's middle, or above it.
+			const onScreen = () => {
+				const [ x, y, z, tx, ty, tz ] = shown.probe().camera;
+				const at = new Vector3( x, y, z );
+				const ahead = new Vector3( tx, ty, tz ).sub( at ).normalize();
+				const right = ahead.clone().cross( new Vector3( 0, 1, 0 ) );
+				const above = right.clone().cross( ahead );
+				const middle = new Vector3( ...start ).sub( at );
+				return [ middle.dot( right ), middle.dot( above ) ];
+			};
+			keys( 'ArrowLeft', { shiftKey: true } );
+			expect( onScreen()[ 0 ] ).toBeLessThan( -1 );
+			keys( 'ArrowRight', { shiftKey: true } );
+			keys( 'ArrowUp', { shiftKey: true } );
+			expect( onScreen()[ 1 ] ).toBeGreaterThan( 1 );
+			keys( 'ArrowDown', { shiftKey: true } );
+			expect( onScreen()[ 0 ] ).toBeCloseTo( 0, 3 );
+			expect( onScreen()[ 1 ] ).toBeCloseTo( 0, 3 );
+			// Reset view brings the board back to the middle.
+			keys( 'ArrowLeft', { shiftKey: true } );
+			expect( target() ).not.toEqual( start );
+			reduce( true );
+			shown.look( 'reset' );
+			frame();
+			expect( target() ).toEqual( start );
+		} );
+
+		// The controls measure a pixel by the canvas's height: one with none would send the camera to NaN.
+		it( 'moves nothing on a canvas with no height', () => {
+			const { keys, target, canvas } = keyed( { zoom: true, pan: true } );
+			Object.defineProperty( canvas, 'clientHeight', { value: 0 } );
+			const start = target();
+			expect( keys( 'ArrowLeft', { shiftKey: true } ) ).toBe( true );
+			expect( target() ).toEqual( start );
+			expect( target().every( Number.isFinite ) ).toBe( true );
+		} );
+
+		it( 'turns with Shift and the arrow keys where it doesn’t, and never moves the board', () => {
+			for ( const moves of [ undefined, { zoom: true, pan: false } ] ) {
+				const { keys, target, camera } = keyed( moves );
+				const start = target();
+				const from = camera();
+				expect( keys( 'ArrowLeft', { shiftKey: true } ) ).toBe( true );
+				expect( target() ).toEqual( start );
+				expect( camera().distanceTo( from ) ).toBeGreaterThan( 1 );
+				document.body.replaceChildren();
+			}
+		} );
+
+		it( 'zooms by neither the keys nor the wheel where the kit turns zoom off, and the page keeps the wheel', () => {
+			const on = keyed( { zoom: true, pan: false } );
+			const far = on.away();
+			expect( on.keys( '+' ) ).toBe( true );
+			expect( on.away() ).toBeCloseTo( far / KEYS.zoom, 3 );
+			expect( on.roll() ).toBe( true );
+			document.body.replaceChildren();
+			const off = keyed( { zoom: false, pan: true } );
+			const kept = off.away();
+			for ( const key of [ '+', '=', '-', '−' ] ) {
+				expect( off.keys( key ) ).toBe( false );
+			}
+			expect( off.roll(), 'the wheel is the page’s' ).toBe( false );
+			expect( off.away() ).toBeCloseTo( kept, 3 );
+			// The turn still is the view's.
+			expect( off.keys( 'ArrowLeft' ) ).toBe( true );
+		} );
+	} );
+
 	// F49 (D-589): the turn and zoom buttons make the keys' own steps, and none while a trick plays or once closed.
 	it( 'moves a step from the turn and zoom buttons, as the keys do', () => {
 		const { shown, camera, frames } = open();
@@ -1741,6 +1873,162 @@ describe( 'play', () => {
 		frame();
 		await expect( played ).resolves.toBe( true );
 	} );
+
+	// #238 (D-2009): the observer says the canvas left the screen only at the browser's next frame. A trick pressed
+	// before then started out of sight, landed unplayed once the observer said so, and left the canvas off the screen.
+	it.each( [
+		[ 'above the screen', { top: -300, bottom: 0, left: 0, right: 300 } ],
+		[ 'below the screen', { top: 768, bottom: 1068, left: 0, right: 300 } ],
+		[ 'left of the screen', { top: 0, bottom: 300, left: -300, right: 0 } ],
+		[
+			'right of the screen',
+			{ top: 0, bottom: 300, left: 1024, right: 1324 },
+		],
+	] )(
+		'brings the canvas into view for a trick asked just after it went %s, before the observer says so',
+		async ( _where, box ) => {
+			const { shown, renderer, board } = open();
+			const scrolled = vi.fn();
+			renderer.domElement.scrollIntoView = scrolled;
+			shown.show( scene(), false );
+			frame();
+			renderer.domElement.getBoundingClientRect = () =>
+				( { ...box, width: 300, height: 300 } ) as DOMRect;
+			const played = shown.play( trick().trick );
+			await Promise.resolve();
+			await Promise.resolve();
+			expect( scrolled ).toHaveBeenCalledWith( {
+				block: 'nearest',
+				behavior: 'smooth',
+			} );
+			seen!( [ { isIntersecting: false } ] );
+			expect(
+				shown.probe().playing,
+				'still waiting to be seen once the observer says it is off'
+			).toBe( true );
+			vi.advanceTimersByTime( 400 );
+			seen!( [ { isIntersecting: true } ] );
+			frame();
+			vi.advanceTimersByTime( 450 );
+			frame();
+			expect(
+				board().position.z,
+				'from its start, once seen'
+			).toBeGreaterThan( 0 );
+			vi.advanceTimersByTime( 900 );
+			frame();
+			await expect( played ).resolves.toBe( true );
+		}
+	);
+
+	// CI's WebKit on Linux (#238, D-2039): the smooth scroll brought the canvas back before the observer next looked, so
+	// it never said the canvas left or came back, and the trick waited to be seen until its timer landed it unplayed.
+	// The frames look at the canvas's box themselves while a trick waits.
+	it( 'plays a trick asked off the screen once its box is back, though the observer never says it left', async () => {
+		const { shown, renderer, board } = open();
+		renderer.domElement.scrollIntoView = vi.fn();
+		shown.show( scene(), false );
+		frame();
+		const box = { top: -300, bottom: 0, left: 0, right: 300 };
+		renderer.domElement.getBoundingClientRect = () =>
+			( { ...box, width: 300, height: 300 } ) as DOMRect;
+		const played = shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		frame();
+		vi.advanceTimersByTime( 450 );
+		frame();
+		expect( shown.probe().playing, 'waits while it is off' ).toBe( true );
+		expect( board().position.z, 'not started out of sight' ).toBe( 0 );
+		Object.assign( box, { top: 0, bottom: 300 } );
+		frame();
+		vi.advanceTimersByTime( 450 );
+		frame();
+		expect(
+			board().position.z,
+			'from its start, once its box shows'
+		).toBeGreaterThan( 0 );
+		vi.advanceTimersByTime( 900 );
+		frame();
+		await expect( played ).resolves.toBe( true );
+	} );
+
+	it( 'stops looking at the box once a trick asked off the screen has waited its time, or the view closes', async () => {
+		const away = () =>
+			( {
+				top: -300,
+				bottom: 0,
+				left: 0,
+				right: 300,
+				width: 300,
+				height: 300,
+			} ) as DOMRect;
+		const unseen = open();
+		unseen.renderer.domElement.scrollIntoView = vi.fn();
+		unseen.shown.show( scene(), false );
+		frame();
+		unseen.renderer.domElement.getBoundingClientRect = away;
+		unseen.shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		vi.advanceTimersByTime( 1600 );
+		expect( unseen.board().position.z, 'never seen, never played' ).toBe(
+			0
+		);
+		expect( vi.getTimerCount(), 'no look left' ).toBe( 0 );
+		unseen.shown.close();
+
+		const closing = open();
+		closing.renderer.domElement.scrollIntoView = vi.fn();
+		closing.shown.show( scene(), false );
+		frame();
+		closing.renderer.domElement.getBoundingClientRect = away;
+		closing.shown.play( trick().trick );
+		await Promise.resolve();
+		await Promise.resolve();
+		closing.shown.close();
+		expect( vi.getTimerCount(), 'the look taken back' ).toBe( 0 );
+	} );
+
+	it.each( [
+		[ 'on the screen', { top: 0, bottom: 1, left: 0, right: 1 }, 300, 300 ],
+		[
+			'on the screen at its far edges',
+			{ top: 767, bottom: 1067, left: 1023, right: 1323 },
+			300,
+			300,
+		],
+		[
+			'off it with no width to measure',
+			{ top: -300, bottom: 0, left: 0, right: 300 },
+			0,
+			300,
+		],
+		[
+			'off it with no height to measure',
+			{ top: -300, bottom: 0, left: 0, right: 300 },
+			300,
+			0,
+		],
+	] )(
+		'plays a trick at once where the canvas is %s, as the observer last said',
+		async ( _where, box, width, height ) => {
+			const { shown, renderer, board } = open();
+			const scrolled = vi.fn();
+			renderer.domElement.scrollIntoView = scrolled;
+			shown.show( scene(), false );
+			frame();
+			renderer.domElement.getBoundingClientRect = () =>
+				( { ...box, width, height } ) as DOMRect;
+			shown.play( trick().trick );
+			await Promise.resolve();
+			await Promise.resolve();
+			vi.advanceTimersByTime( 450 );
+			frame();
+			expect( scrolled ).not.toHaveBeenCalled();
+			expect( board().position.z ).toBeGreaterThan( 0 );
+		}
+	);
 
 	it( 'lands a trick asked off the screen that never comes into view', async () => {
 		const { shown, renderer, board } = open();

@@ -479,10 +479,10 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( '<script>', $drawn );
 		self::assertSame( 4, substr_count( $drawn, 'aria-invalid="true"' ) );
 		$wrong = array(
-			'discount' => array( '100', 'Enter a percentage below 100 with up to two decimals, or 0 for none.' ),
-			'rate'     => array( '5', 'Enter a whole number from 10 to 6000.' ),
-			'header'   => array( '&quot;&gt;', 'Enter the header&#039;s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.' ),
-			'fee'      => array( 'free', 'Enter an amount with up to four decimals, or 0 for none.' ),
+			'discount' => array( '100', 'Type a percentage below 100 with up to two decimals, or 0 for none.' ),
+			'rate'     => array( '5', 'Type a whole number from 10 to 6000.' ),
+			'header'   => array( '&quot;&gt;', 'Type the header&#039;s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.' ),
+			'fee'      => array( 'free', 'Type an amount with up to four decimals, or 0 for none.' ),
 		);
 		foreach ( $wrong as $field => $shown ) {
 			self::assertMatchesRegularExpression( '/<input[^>]*id="cbuild-terms-' . $field . '"[^>]*value="' . preg_quote( $shown[0], '/' ) . '"[^>]*aria-describedby="cbuild-terms-' . $field . '-note cbuild-terms-' . $field . '-problem"[^>]*aria-invalid="true"/', $drawn, $field );

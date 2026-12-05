@@ -25,6 +25,8 @@ use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
+use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -111,7 +113,7 @@ final class CatalogueCheck {
 	 * @param ReindexStore  $reindex   Where the reindex is.
 	 * @param ImportStore   $import    The import in hand.
 	 * @param Queue         $queue     The background queue.
-	 * @param ShopFit       $fit       The shop's one fit engine, from 1.7.0 (S2-22, D-1630); one of its own when built with 1.6.0's arguments.
+	 * @param ShopFit       $fit       The shop's one fit engine (S2-22, D-1630), required from 1.8.0 (D-1956).
 	 */
 	public function __construct(
 		private Kits $kits,
@@ -120,7 +122,7 @@ final class CatalogueCheck {
 		private ReindexStore $reindex,
 		private ImportStore $import,
 		private Queue $queue,
-		private ShopFit $fit = new ShopFit()
+		private ShopFit $fit
 	) {}
 
 	/**
@@ -199,13 +201,37 @@ final class CatalogueCheck {
 	}
 
 	/**
+	 * The shop's mixed wheel packs, since 1.8.0, with the 3D view's reading of each pack's faces, given together by
+	 * the container through `withPacks()`. A check an earlier release's container builds has neither, and lists no
+	 * pack (D-208, D-1903, D-2010).
+	 *
+	 * @var array{WheelPacks, WheelPackFaces}|null
+	 */
+	private ?array $packs = null;
+
+	/**
+	 * A copy that lists each mixed pack whose faces fall back, as the 3D view reads them (M18, L2-3, D-1903, D-2010).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelPacks     $packs The packs.
+	 * @param WheelPackFaces $faces The 3D view's reading of each pack's faces.
+	 */
+	public function withPacks( WheelPacks $packs, WheelPackFaces $faces ): self {
+		$check        = clone $this;
+		$check->packs = array( $packs, $faces );
+		return $check;
+	}
+
+	/**
 	 * Run the check.
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return list<CheckFinding> Background work first, then each kit, then each part by ID, then the parts the
 	 *                            picture lacks a layer image of, which a new shop has many of and which stop no sale
-	 *                            (D-193). None when all is well.
+	 *                            (D-193), then the mixed packs whose faces fall back (D-1903). None when all
+	 *                            is well.
 	 */
 	public function run(): array {
 		$found  = $this->work();
@@ -233,7 +259,8 @@ final class CatalogueCheck {
 			}
 			$full = count( $ids ) >= self::BATCH;
 		} while ( $full );
-		return array( ...$found, ...$layers, ...$shared );
+		$packs = null === $this->packs ? array() : PackFaces::findings( ...$this->packs );
+		return array( ...$found, ...$layers, ...$shared, ...$packs );
 	}
 
 	/**

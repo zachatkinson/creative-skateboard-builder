@@ -36,14 +36,14 @@ final class PartKitItem {
 	 * @param WC_Order_Item_Product $item The order item.
 	 */
 	public static function of( WC_Order_Item_Product $item ): ?WC_Order_Item_Product {
-		$order = Options::ROLE_PART === $item->get_meta( Options::ORDER_ROLE ) ? $item->get_order() : null;
+		$order = ItemRole::part( $item ) ? $item->get_order() : null;
 		if ( ! $order instanceof WC_Order ) {
 			return null;
 		}
 		$named = $order->get_item( Cast::int( $item->get_meta( Options::ORDER_PARENT ) ) );
 		$build = $item->get_meta( Options::ORDER_BUILD );
 		foreach ( array_merge( array( $named ), array_values( $order->get_items() ) ) as $other ) {
-			if ( $other instanceof WC_Order_Item_Product && Options::ROLE_KIT === $other->get_meta( Options::ORDER_ROLE ) && $build === $other->get_meta( Options::ORDER_BUILD ) ) {
+			if ( ItemRole::kit( $other ) && $build === $other->get_meta( Options::ORDER_BUILD ) ) {
 				return $other;
 			}
 		}

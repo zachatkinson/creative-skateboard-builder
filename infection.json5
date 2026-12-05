@@ -1,6 +1,8 @@
 {
 	// The plugin outside the domain, at 98 % (D-061, D-750; docs/AUDIT.md: Mutation testing). src/Domain has its own 100 % run in
-	// infection-domain.json5. Everything in src/ is mutated but the list below, which phpunit.xml.dist's <source> matches.
+	// infection-domain.json5. Every line of src/ that a unit test runs is mutated, but in the classes listed below, which
+	// phpunit.xml.dist's <source> matches. Infection runs without --with-uncovered, so a line no unit test runs makes no
+	// mutant and the 98 % is of the lines the unit suite reaches; milestone 19 sorts every class and turns it on (D-2018).
 	"$schema": "vendor/infection/infection/resources/schema.json",
 	"source": {
 		"directories": [
@@ -91,6 +93,8 @@
 			"Cart/PriceHooks.php",
 			"Cart/ShipHooks.php",
 			"Cart/ShowHooks.php",
+			// The Store API cart's answer for a changed build (D-2007): throws WooCommerce's RouteException.
+			"Cart/StoreHeldHooks.php",
 			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
 			// mutated it until PreviousContainerTest named it, and then Infection could not load it (D-1060).
 			"Cart/LinesIntegration.php",
@@ -162,13 +166,52 @@
 			"ignore": [
 				// Equivalent (D-750): the cast is of a string of at most 20 digits, added to 0 or 1. PHP adds a string of
 				// digits as the number it is, and one past PHP_INT_MAX as a float, which is over MOST_BUDGET either way.
-				"CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers::amount"
+				"CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers::amount",
+				// Equivalent (D-2003): imagecolorat() gives false only for a pixel outside the image, and the loop reads
+				// only those inside it. The cast is for static analysis alone.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd"
 			]
 		},
 		"CastString": {
 			"ignore": [
 				// Equivalent (D-1675): PHP casts an array key itself; the cast is for static analysis alone.
 				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map"
+			]
+		},
+		"ConcatOperandRemoval": {
+			"ignore": [
+				// Equivalent (D-2043): PhotoGrid reads a file with Imagick's JPEG coder only once its first bytes say it is a
+				// JPEG, and ImageMagick tells a file's type by the same bytes, so the coder named or not, it reads the same.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::jpeg"
+			]
+		},
+		"DecrementInteger": {
+			"ignore": [
+				// Equivalent (D-2043): BuildLines::tidy() refuses only a line of the cart it reads, whose build reads, so
+				// every refused key has its line and its kit, and no fallback for one without is reached.
+				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
+			],
+			"ignoreSourceCodeByRegex": [
+				// Equivalent (D-2043): Imagick built on ImageMagick 7, as CI's and wp-env's are, takes resizeImage()'s blur
+				// and does not use it.
+				"\\$image->resizeImage\\(.+"
+			]
+		},
+		"IncrementInteger": {
+			"ignore": [
+				// Equivalent (D-2043), as for DecrementInteger.
+				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
+			],
+			"ignoreSourceCodeByRegex": [
+				// Equivalent (D-2043), as for DecrementInteger.
+				"\\$image->resizeImage\\(.+"
+			]
+		},
+		"LogicalOr": {
+			"ignore": [
+				// Equivalent where Imagick is loaded with its JPEG coder, as in CI's mutation job (D-2043): both sides are
+				// false, joined either way. Where it is not loaded, PhotoGridTest kills it.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::jpeg"
 			]
 		},
 		"MatchArmRemoval": {
@@ -182,14 +225,33 @@
 				// Equivalent (D-1675): a list's headings and the columns it names are strings before RowsField reads them,
 				// as RowsTable::headed() trims each heading and Rows refuses a column that is not one of its ids.
 				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::table",
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::strings"
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::strings",
+				// Equivalent (D-2043): each four values Imagick gives a pixel are already a list of four; the map names them
+				// a sample's red, green, blue and opacity for static analysis alone.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::imagick"
+			]
+		},
+		"NullSafePropertyCall": {
+			"ignore": [
+				// Equivalent (D-2043): every refused key has its line, as for DecrementInteger.
+				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
 			]
 		},
 		"UnwrapArrayValues": {
 			"ignore": [
 				// Equivalent (D-1675): everything RowsField reads in order, rows and columns, Rows, RowEdits and
 				// RowsTable already hold as lists.
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::items"
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::items",
+				// Equivalent (D-2003): the list is read for its values alone, and ViewControls' tricks and views share no
+				// key, so spread with their keys they give the same values in the same order.
+				"CreativeBranding\\SkateboardBuilder\\Service\\KitEditor\\SettingsDocument::from"
+			]
+		},
+		"UnwrapFinally": {
+			"ignore": [
+				// Equivalent (D-2003): the handler held for the decode answers every error itself, so nothing the decode
+				// raises is thrown, and the handler is put back after it with or without the finally.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd"
 			]
 		}
 	},

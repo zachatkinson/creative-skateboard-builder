@@ -84,6 +84,20 @@ describe( 'the build as the Store API takes it', () => {
 		).toEqual( { id: 7, quantity: 1, cbuild: { picks: {} } } );
 	} );
 
+	// JS-2 (the 1.8.0 release audit, D-2023): a slot's key is the server's to judge (Domain\Kit\KeyPattern), so the
+	// script writes no copy of its rule and carries whatever key the form names.
+	it( 'carries any key the form names a pick by, for the server to judge', () => {
+		const long = 'a'.repeat( 40 );
+		expect(
+			body( [
+				[ 'add-to-cart', '7' ],
+				[ 'cbuild[picks][Deck-2]', '5' ],
+				[ `cbuild[picks][${ long }]`, '6' ],
+				[ 'cbuild[picks][]', '8' ],
+			] ).cbuild.picks
+		).toEqual( { 'Deck-2': 5, [ long ]: 6 } );
+	} );
+
 	it( 'carries the build it replaces, where Edit build sent one', () => {
 		expect(
 			body( [

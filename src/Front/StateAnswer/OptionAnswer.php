@@ -11,8 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
-use CreativeBranding\SkateboardBuilder\Front\Words\CardWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
+use CreativeBranding\SkateboardBuilder\Words\CardWords;
+use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 

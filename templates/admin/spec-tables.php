@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		'crumbs'   => array(),
 		'tabs'     => $tabs,
 		'action'   => array(
-			'label' => __( 'Add chart', 'creative-skateboard-builder' ),
+			'label' => __( 'Add a chart', 'creative-skateboard-builder' ),
 			'link'  => '#cbuild-add',
 		),
 	);

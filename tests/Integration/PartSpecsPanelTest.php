@@ -269,7 +269,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/name="cbuild_specs\[set_size\]"\s+value="8"/', $panel );
 		self::assertStringContainsString( '<option value="new_school"  selected=\'selected\'>New school</option>', $panel );
 		self::assertStringContainsString( '<option value="0"  selected=\'selected\'>No</option>', $panel );
-		self::assertSame( 5, substr_count( $panel, '<option value="">Not set</option>' ), 'three choices and two flags: spacers built in, and bearings included (D-246)' );
+		self::assertSame( 6, substr_count( $panel, '<option value="">Not set</option>' ), 'three choices, two flags (spacers built in, and bearings included, D-246) and the bushings\' colour (D-2011)' );
 
 		self::assertSame( 10, substr_count( $panel, '<details' ), 'a group per kind of part, the Picture (0.7.0) and the Rank (1.3.0)' );
 		self::assertSame( 3, substr_count( $panel, '<details open>' ), 'open where the part has a value: deck, bearings and sets' );
@@ -278,6 +278,27 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<option value=""  selected=\'selected\'>None</option>', $panel );
 		self::assertStringNotContainsString( 'Leave as it is', $panel );
 		self::assertStringNotContainsString( 'In use:', $panel, 'every value in use is the part\'s own' );
+	}
+
+	// D-2011: the trucks' group ends with the bushings' colour, a list of its ten colours, and its save stores the
+	// colour's value whatever its case and refuses one it is not, named, linked to its field, as any spec's.
+	public function test_the_trucks_bushing_colour_is_a_list_its_save_stores_and_refuses_what_it_is_not(): void {
+		$product = self::simple( array( 'bushing_colour' => 'red' ) );
+		$panel   = $this->panel( $product );
+		self::assertSame( 1, substr_count( $panel, '<label for="cbuild-spec-bushing-colour">Bushing colour</label>' ) );
+		self::assertSame( 1, substr_count( $panel, 'name="cbuild_specs[bushing_colour]"' ) );
+		self::assertStringContainsString( '<option value="red"  selected=\'selected\'>Red</option>', $panel );
+		self::assertSame( 10, preg_match_all( '/<option value="(black|white|grey|red|orange|yellow|green|blue|purple|pink)"/', $panel ) );
+		self::assertLessThan( strpos( $panel, 'cbuild-spec-bushing-colour' ), strpos( $panel, 'cbuild-spec-axle-diameter' ), 'the trucks\' last field' );
+
+		$this->as( 'shop_manager' );
+		$saved = $this->send( $product, array( 'bushing_colour' => ' Blue ' ) );
+		self::assertSame( array( 'bushing_colour' => 'blue' ), $saved->get_meta( Options::META_SPECS, true ) );
+		$saved = $this->send( $product, array( 'bushing_colour' => 'teal' ) );
+		self::assertSame( array( 'bushing_colour' => 'blue' ), $saved->get_meta( Options::META_SPECS, true ), 'kept as it was' );
+		self::assertSame( array( '<a href="#cbuild-spec-bushing-colour">Bushing colour was not saved: &quot;teal&quot; is not a value this field takes.</a>' ), \WC_Admin_Meta_Boxes::$meta_box_errors );
+		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
+		self::assertSame( '', $this->send( $product, array( 'bushing_colour' => '' ) )->get_meta( Options::META_SPECS, true ), 'blank removes it, and the meta it was alone in' );
 	}
 
 	public function test_a_value_from_somewhere_else_is_shown_beneath_its_field_with_where_it_comes_from(): void {
@@ -601,6 +622,30 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertSame( array( 'deck_width' => '8.2500' ), wc_get_product( $product->get_id() )->get_meta( Options::META_SPECS, true ) );
 	}
 
+	// The 1.8.0 release audit's SEC-5: the save asked `edit_products`, which a role that may edit only its own products
+	// holds, so it wrote a part's fields on another author's product. It asks `edit_post` on the product that owns the
+	// part, as the Catalogue check's Offer does, and WooCommerce's own save (class-wc-ajax.php) asks `edit_product`.
+	public function test_a_role_that_edits_only_its_own_products_saves_nothing_on_anothers(): void {
+		$product = self::simple( array( 'deck_width' => '8.2500' ) );
+		add_role( 'cbuild_own_products', 'Own products', array( 'read' => true, 'edit_products' => true, 'edit_published_products' => true ) );
+		try {
+			$author = self::factory()->user->create( array( 'role' => 'cbuild_own_products' ) );
+			wp_set_current_user( $author );
+			self::assertTrue( current_user_can( 'edit_products' ) );
+			self::assertFalse( current_user_can( 'edit_post', $product->get_id() ), 'the product is the admin\'s' );
+			$same = $this->send( $product, array( 'deck_width' => '9' ), '' );
+			self::assertSame( array( 'deck_width' => '8.2500' ), $same->get_meta( Options::META_SPECS, true ), 'another author\'s product keeps its fields' );
+
+			wp_update_post( array( 'ID' => $product->get_id(), 'post_author' => $author ) );
+			clean_post_cache( $product->get_id() );
+			self::assertTrue( current_user_can( 'edit_post', $product->get_id() ) );
+			$own = $this->send( $product, array( 'deck_width' => '9' ), '' );
+			self::assertSame( array( 'deck_width' => '9.0000' ), $own->get_meta( Options::META_SPECS, true ), 'its own product takes them' );
+		} finally {
+			remove_role( 'cbuild_own_products' );
+		}
+	}
+
 	/**
 	 * The 1.6.0 cohesion review's §1.2 (D-1180): the product's tab and a variation's row are saved by the one code, each
 	 * through its own names, so a save reads only its own: the tab none of the rows', a row none of the tab's or another
@@ -626,20 +671,20 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 
 		$tab = wc_get_product( $parent->get_id() );
 		self::assertSame( array( 'deck_width' => '8.2500' ), $tab->get_meta( Options::META_SPECS, true ) );
-		self::assertSame( 4, \CreativeBranding\SkateboardBuilder\Support\PartRank::own( $tab ) );
-		self::assertFalse( \CreativeBranding\SkateboardBuilder\Support\NotOffered::own( $tab ), 'the tab was sent unticked' );
+		self::assertSame( 4, \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $tab, null ) );
+		self::assertFalse( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $tab ), 'the tab was sent unticked' );
 		$row = wc_get_product( $variation->get_id() );
 		self::assertSame( '', $row->get_meta( Options::META_SPECS, true ), 'row 2 sent nothing; row 3 and the tab are not its' );
-		self::assertNull( \CreativeBranding\SkateboardBuilder\Support\PartRank::own( $row ) );
-		self::assertFalse( \CreativeBranding\SkateboardBuilder\Support\NotOffered::own( $row ) );
+		self::assertNull( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $row, null ) );
+		self::assertFalse( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $row ) );
 
 		$row = wc_get_product( $variation->get_id() );
 		$this->hooks()->saveVariation( $row, 3 );
 		$row->save();
 		$row = wc_get_product( $variation->get_id() );
 		self::assertSame( array( 'deck_width' => '9.0000' ), $row->get_meta( Options::META_SPECS, true ) );
-		self::assertSame( 7, \CreativeBranding\SkateboardBuilder\Support\PartRank::own( $row ) );
-		self::assertTrue( \CreativeBranding\SkateboardBuilder\Support\NotOffered::own( $row ) );
+		self::assertSame( 7, \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::rank( $row, null ) );
+		self::assertTrue( \CreativeBranding\SkateboardBuilder\Adapter\PartMeta::notOffered( $row ) );
 	}
 
 	public function test_a_variation_saves_its_own_row_of_fields_and_names_itself_in_a_notice(): void {
@@ -785,7 +830,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		list( $parent, $variation ) = self::variable();
 		self::assertSame( array(), self::sent( $this->fields( $variation ) ), 'a variation with no specs' );
 		self::assertSame( array(), self::sent( $this->panel( $parent ) ), 'and its parent' );
-		self::assertSame( 29, substr_count( $this->fields( $variation ), ' disabled' ), 'every field is still drawn: 27 specs from 1.4.0, the layer image and the rank' );
+		self::assertSame( 30, substr_count( $this->fields( $variation ), ' disabled' ), 'every field is still drawn: 27 specs from 1.4.0, the bushings\' colour from 1.8.0 (D-2011), the layer image and the rank' );
 
 		$variation->update_meta_data( Options::META_SPECS, array( 'wheel_diameter' => '54.0000' ) );
 		$variation->save();

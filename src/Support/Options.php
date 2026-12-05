@@ -344,7 +344,8 @@ final class Options {
 	}
 
 	/**
-	 * Every Action Scheduler action the plugin schedules.
+	 * Every Action Scheduler action the plugin schedules in its own group. The upkeep group's three, the import's
+	 * expiry and the parts table's refill and purge, are `Port\Upkeep::jobs()` (D-1767, D-1773).
 	 *
 	 * @since 0.1.0
 	 *
@@ -362,7 +363,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function metaKeys(): array {
-		return array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER, self::META_NOT_OFFERED, self::META_RANK, self::META_TABLE_ROWS, self::META_TABLE_SEED, ...self::kitDocuments() );
+		return array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER, self::META_NOT_OFFERED, self::META_RANK, self::META_TABLE_ROWS, self::META_TABLE_SEED, PackMeta::KEY, ...self::kitDocuments() );
 	}
 
 	/**

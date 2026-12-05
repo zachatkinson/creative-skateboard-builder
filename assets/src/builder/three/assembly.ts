@@ -88,7 +88,13 @@ export class Assembly {
 					this.stage.invalidate();
 					this.needs.changed?.();
 				},
-				under
+				under,
+				() => {
+					// A refused image changes nothing drawn, but AR's export stops waiting for it (F2, D-1852).
+					if ( ! this.stage.closed() ) {
+						this.needs.changed?.();
+					}
+				}
 			);
 			return texture;
 		},

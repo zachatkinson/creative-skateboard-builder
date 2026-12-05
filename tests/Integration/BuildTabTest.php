@@ -26,7 +26,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 
 /**
  * Spec, Admin, The kit's Build tab: a product data tab on kit products, saved through the product's own CRUD by who
@@ -1152,7 +1152,7 @@ final class BuildTabTest extends IntegrationTestCase {
 		) as $case => [ $document, $board ] ) {
 			$product = wc_get_product( $kit->get_id() );
 			self::assertInstanceOf( KitProduct::class, $product );
-			StoredKit::write( $product, Options::META_KIT_SETTINGS, $document );
+			StoredDocuments::write( $product, Options::META_KIT_SETTINGS, $document );
 			$product->save();
 			self::assertSame( $board, $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->board, $case );
 		}

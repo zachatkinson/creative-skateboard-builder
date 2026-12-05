@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;

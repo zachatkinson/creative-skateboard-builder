@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -63,6 +64,27 @@ final class SpecExport {
 	}
 
 	/**
+	 * The packs' wheels, for the `pack_wheels` column, since 1.8.0; without them it is written empty, as an earlier
+	 * release's container builds this class (D-208, D-1902).
+	 *
+	 * @var PackColumn|null
+	 */
+	private ?PackColumn $packs = null;
+
+	/**
+	 * A copy with each pack's wheels written by their SKUs (M18, L2-3, D-1902).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelPacks $packs The packs.
+	 */
+	public function withPacks( WheelPacks $packs ): self {
+		$copy        = clone $this;
+		$copy->packs = new PackColumn( $packs, $this->parts );
+		return $copy;
+	}
+
+	/**
 	 * The heading row.
 	 *
 	 * @since 0.3.0
@@ -87,6 +109,7 @@ final class SpecExport {
 		$charts = $this->tables->all();
 		$held   = $this->parts->read( ...$ids );
 		$owned  = $this->layers?->owned( ...$ids ) ?? array();
+		$packs  = $this->packs?->cells( ...$ids ) ?? array();
 		$text   = '';
 		foreach ( $ids as $id ) {
 			$part = $held[ $id ] ?? null;
@@ -98,7 +121,8 @@ final class SpecExport {
 			foreach ( SpecSheet::specs() as $key ) {
 				$cells[] = $part['fields'][ $key ] ?? '';
 			}
-			$text .= Csv::line( $cells );
+			$cells[] = $packs[ $id ] ?? '';
+			$text   .= Csv::line( $cells );
 		}
 		return $text;
 	}

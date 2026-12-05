@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\OrderBuilds;
@@ -104,7 +104,7 @@ final class BuildWriter {
 				$found[ $id ] = $item;
 				$items[ $id ] = array(
 					'build'    => $build,
-					'kit'      => Options::ROLE_KIT === $item->get_meta( Options::ORDER_ROLE ),
+					'kit'      => ItemRole::kit( $item ),
 					'parent'   => Cast::int( $item->get_meta( Options::ORDER_PARENT ) ),
 					'children' => $item->get_meta( Options::ORDER_CHILDREN ),
 				);

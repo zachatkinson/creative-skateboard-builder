@@ -14,7 +14,9 @@ use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 
 /**
- * D-1352: `SavedBuild::toArray()` is new in 1.7.0, and `with()` was 1.6.0's.
+ * D-1352: `SavedBuild::toArray()` is no method of the previous release's, `WooPartLooks::withPrices()` was new in
+ * 1.7.0, and `with()` and `looks()` were 1.6.0's. With 1.7.0 the previous release (D-1950) its members hold
+ * `withPrices()`, so the rule reads 1.7.0's members with the two methods the cases call as new taken out.
  *
  * @extends RuleTestCase<PreviousMethodsRule>
  */
@@ -27,8 +29,28 @@ final class PreviousMethodsRuleTest extends RuleTestCase {
 	 */
 	private string $never = '';
 
+	/**
+	 * The previous release's members without the two methods the cases call as new, in a file of its own.
+	 *
+	 * @return string The file's path.
+	 */
+	private static function members(): string {
+		$members = (array) json_decode( (string) file_get_contents( self::FIXTURES . 'members.json' ), true );
+		foreach ( array(
+			'CreativeBranding\\SkateboardBuilder\\Domain\\Saved\\SavedBuild' => 'toArray',
+			'CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks' => 'withPrices',
+		) as $class => $method ) {
+			$found             = (array) $members[ $class ];
+			$found['methods']  = array_values( array_diff( (array) $found['methods'], array( strtolower( $method ) ) ) );
+			$members[ $class ] = $found;
+		}
+		$file = sys_get_temp_dir() . '/cbuild-members-' . getmypid() . '.json';
+		file_put_contents( $file, (string) json_encode( $members ) );
+		return $file;
+	}
+
 	protected function getRule(): Rule {
-		return new PreviousMethodsRule( self::FIXTURES . 'members.json', self::FIXTURES . 'boot-only.json', $this->never );
+		return new PreviousMethodsRule( self::members(), self::FIXTURES . 'boot-only.json', $this->never );
 	}
 
 	public function test_a_method_the_previous_releases_class_lacks_is_reported_and_one_it_had_is_not(): void {

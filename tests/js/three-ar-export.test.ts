@@ -9,14 +9,15 @@ import {
 	CanvasTexture,
 	DataTexture,
 	Group,
+	BoxGeometry,
 	Mesh,
-	type MeshStandardMaterial,
+	MeshStandardMaterial,
 	Texture,
 	Vector3,
 	type Object3D,
 } from 'three';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
-import { exportRoot } from '../../assets/src/builder/three/ar/export';
+import { exportRoot, waiting } from '../../assets/src/builder/three/ar/export';
 import { EXPORT, usdz } from '../../assets/src/builder/three/ar/quicklook';
 import { part } from '../../assets/src/builder/three/parts';
 import {
@@ -371,6 +372,32 @@ describe( "AR's export root", () => {
 			exportRoot( stageBoard( arriving(), shown ).board ).missing
 		).toEqual( [] );
 		expect( exportRoot( stageBoard().board ).missing ).toEqual( [] );
+	} );
+
+	// F2 (D-1852): the export waits for a picture asked for and on its way, and for none drawn, refused or not asked.
+	it( 'waits only while a picture asked for is neither drawn nor refused', () => {
+		const one = ( texture: Texture | null, drawn = false ): Group => {
+			const material = new MeshStandardMaterial();
+			material.userData.texture = texture;
+			if ( drawn ) {
+				material.map = texture;
+			}
+			const root = new Group();
+			root.add(
+				new Group().add( new Mesh( new BoxGeometry(), material ) )
+			);
+			return root;
+		};
+		const refused = new Texture();
+		refused.userData.refused = true;
+		expect( waiting( one( new Texture() ) ) ).toBe( true );
+		expect( waiting( one( new Texture(), true ) ) ).toBe( false );
+		expect( waiting( one( refused ) ) ).toBe( false );
+		expect( waiting( one( null ) ) ).toBe( false );
+		expect( waiting( new Group().add( new Group() ) ) ).toBe( false );
+		const both = one( new Texture(), true );
+		both.add( one( new Texture() ) );
+		expect( waiting( both ) ).toBe( true );
 	} );
 
 	it( "hands the exporter Quick Look's options: 2048-pixel textures, a horizontal plane", async () => {

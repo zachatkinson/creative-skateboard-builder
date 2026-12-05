@@ -30,11 +30,49 @@ export const COLOURS = {
 	maple: '#dcbf8f',
 	grip: '#26272b',
 	truck: '#b8bcc2',
+	baseplate: '#c9ccd1',
+	bushing: '#e0b04a',
+	steel: '#8d9096',
 	wheel: '#f4f1ea',
 	bolt: '#2f3034',
 	riser: '#1f2023',
 	ply: [ '#e7cf9f', '#c9a26a' ],
 } as const;
+
+/** A metal's finish, as the scene names it from the part's photo (D-1953). */
+export type Finish = 'raw' | 'black' | 'gold' | 'colour';
+
+/**
+ * How each finish is drawn (L1-8, D-1860): raw and gold as bright metal, black as a duller one, and a colour as paint
+ * or anodising over metal, the least metal of the four.
+ */
+export const FINISHES = {
+	raw: { roughness: 0.35, metalness: 0.8 },
+	black: { roughness: 0.45, metalness: 0.6 },
+	gold: { roughness: 0.3, metalness: 0.85 },
+	colour: { roughness: 0.5, metalness: 0.3 },
+} as const satisfies Record< Finish, { roughness: number; metalness: number } >;
+
+/**
+ * A metal part's material in the colour and finish its photo gave, or its usual colour, and the usual finish, where
+ * the photo gave none or the scene is from before 1.8.0 (D-1953, D-1860).
+ *
+ * @param colour            The scene's colour, or none.
+ * @param finish            The scene's finish, or none.
+ * @param usual             The colour without one.
+ * @param plainly           How the part is drawn without a finish.
+ * @param plainly.roughness Its roughness.
+ * @param plainly.metalness Its metalness.
+ */
+export function finished(
+	colour: string | null | undefined,
+	finish: Finish | null | undefined,
+	usual: string,
+	plainly: { roughness: number; metalness: number } = FINISHES.raw
+): MeshStandardMaterial {
+	const { roughness, metalness } = finish ? FINISHES[ finish ] : plainly;
+	return material( null, colour ?? usual, roughness, metalness );
+}
 
 /**
  * The plies' stripes for the deck's edge: a band a ply, two maple tones in turn, one pixel wide and repeated along it.

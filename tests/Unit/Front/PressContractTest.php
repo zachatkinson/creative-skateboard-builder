@@ -130,10 +130,10 @@ final class PressContractTest extends TestCase {
 		};
 		$settings = new InMemoryShopSettings();
 		$cards    = new InMemoryPartCards();
-		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings );
+		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 		$answer   = ( new StateAnswer( $cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
 			->withShelf( $shelf );
-		$shown    = ( new Builder( new BuildState( $this->kits, $settings, new FakeLogger(), new FakeMoney() ), $answer, new BuilderView() ) )->withShelf( $shelf )->show( self::KIT, BuildLink::read( $query ), self::BASE );
+		$shown    = ( new Builder( new BuildState( $this->kits, $settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $answer, new BuilderView() ) )->withShelf( $shelf )->show( self::KIT, BuildLink::read( $query ), self::BASE );
 		self::assertNotNull( $shown );
 		$view = $shown['view'];
 		self::assertIsArray( $view );

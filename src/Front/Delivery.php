@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Line;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ShippingZones;

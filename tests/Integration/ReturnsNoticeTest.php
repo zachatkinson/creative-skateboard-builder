@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 
 /**
@@ -28,7 +28,7 @@ final class ReturnsNoticeTest extends CartTestCase {
 	public function test_the_review_says_the_returns_notice_only_for_a_build_the_shop_will_assemble(): void {
 		$product = wc_get_product( $this->kit );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\KitProduct::class, $product );
-		StoredKit::write(
+		KitDocuments::write(
 			$product,
 			Options::META_KIT_ASSEMBLY,
 			array(
@@ -40,7 +40,7 @@ final class ReturnsNoticeTest extends CartTestCase {
 			)
 		);
 		$review = function ( string $choice, ?bool $asked ) use ( $product ): array {
-			StoredKit::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => $choice ) );
+			KitDocuments::write( $product, Options::META_KIT_SETTINGS, array( 'schema_version' => 1, 'assembly' => $choice ) );
 			$product->save();
 			$link  = new BuildLink( $this->picks(), null, State::REVIEW );
 			$link  = null === $asked ? $link : $link->assembled( $asked );

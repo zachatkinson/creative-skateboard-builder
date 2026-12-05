@@ -90,7 +90,7 @@ final class BuilderViewTest extends TestCase {
 	 */
 	private function view( array $answer, string $step, ?BuildLink $link = null ): array {
 		$link ??= new BuildLink( array(), null, $step );
-		$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $step );
+		$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, $step );
 		self::assertNotNull( $state );
 		return ( new BuilderView() )->of( $state->at( $step ), $answer + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), null );
 	}
@@ -314,7 +314,7 @@ final class BuilderViewTest extends TestCase {
 	// photo (D-282). That picture is marked drawn, as the card's is, so a plugin that flags the layer image alone finds
 	// it; a photo is not, and a part's classes are merged either way (D-309).
 	public function test_a_guide_tile_showing_a_decks_layer_image_is_marked_drawn_and_a_photo_is_not(): void {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, SlotKey::DECK );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, SlotKey::DECK );
 		self::assertNotNull( $state );
 		$image = array(
 			'src'    => 'https://shop.test/deck.png',
@@ -733,7 +733,7 @@ final class BuilderViewTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function reopened( array $changes ): array {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, State::REVIEW );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
 		$view = array(
 			'isStep'    => true,
@@ -874,7 +874,7 @@ final class BuilderViewTest extends TestCase {
 			$kit              = Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() + array( 'stickers' => array() ) );
 		}
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $link->step );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, $link->step );
 		self::assertNotNull( $state );
 		return GuideView::guide( $state, array( 'currency' => array( 'symbol' => '$' ) ), $link, self::BASE, $recommended );
 	}
@@ -986,7 +986,7 @@ final class BuilderViewTest extends TestCase {
 	// #134: the builder is at its start on the kit's first step with nothing picked and no ready build.
 	public function test_the_builder_is_at_its_start_on_the_first_step_with_nothing_picked_and_no_ready_build(): void {
 		$at = function ( BuildLink $link ): bool {
-			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, $link->step );
+			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, $link->step );
 			self::assertNotNull( $state );
 			return BuildStart::is( $state, $link );
 		};
@@ -1289,7 +1289,7 @@ final class BuilderViewTest extends TestCase {
 			),
 			ChangedWords::of( $reopened )
 		);
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, array(), null, State::REVIEW );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
 		$view = ChangesView::reopened(
 			array(),
@@ -1311,7 +1311,7 @@ final class BuilderViewTest extends TestCase {
 			$kit = Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() );
 			$link ??= new BuildLink( array( SlotKey::DECK => 101 ), null, State::REVIEW );
-			$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, State::REVIEW );
+			$state  = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, State::REVIEW );
 			self::assertNotNull( $state );
 			$view = ( new BuilderView() )->of( $state->at( State::REVIEW ), $answer + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), null );
 			self::assertIsArray( $view['review'] );
@@ -1355,7 +1355,7 @@ final class BuilderViewTest extends TestCase {
 			$slots = KitDocuments::slots();
 			$kit   = Kit::fromDocuments( $slots, KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, null === $settings ? null : array( 'schema_version' => 1 ) + $settings );
 			$this->kits->add( self::KIT, $kit, Shop::parts() );
-			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $link->picks, null, (string) $link->step );
+			$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, null, (string) $link->step );
 			self::assertNotNull( $state );
 			// The answer's total counts the deck picked, as the route's does.
 			$lines = array();
@@ -1470,13 +1470,43 @@ final class BuilderViewTest extends TestCase {
 					'tricks' => $tricks,
 					'ar'     => $expected[5] ?? $shown,
 					'canvas' => 'cbuild-3d__canvas',
-					'opens'  => $expected[3] ?? 'reset',
-					'veiled' => false,
+					'opens'    => $expected[3] ?? 'reset',
+					'veiled'   => false,
+					'controls' => array(
+						'tricks' => false === ( $settings['tricks'] ?? true ) ? array() : array( 'ollie', 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' ),
+						'views'  => array( 'top', 'under', 'side', 'graphic' ),
+						'zoom'   => true,
+						'pan'    => true,
+					),
 				),
 				$three( $settings, $start ),
 				$case
 			);
 		}
+		// 1.8.0 (D-1951): the kit's controls, each its own switch; with every trick off the group is off too.
+		$none = $three( array( 'view_3d' => true ) + array_fill_keys( array( 'trick_ollie', 'trick_kickflip', 'trick_heelflip', 'trick_shove_it', 'trick_360_flip' ), false ), $start );
+		self::assertFalse( $none['tricks'], 'every trick off' );
+		self::assertSame( array(), $none['controls']['tricks'] );
+		$some = $three(
+			array(
+				'view_3d'      => true,
+				'trick_ollie'  => false,
+				'view_zoom'    => false,
+				'view_graphic' => false,
+			),
+			$start
+		);
+		self::assertTrue( $some['tricks'], 'some tricks on' );
+		self::assertSame(
+			array(
+				'tricks' => array( 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' ),
+				'views'  => array( 'top', 'under', 'side' ),
+				'zoom'   => false,
+				'pan'    => true,
+			),
+			$some['controls'],
+			'each switch off leaves its control out'
+		);
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part, string $slot ): array => 102 === $part && SlotKey::DECK === $slot ? array( 'is-flagged' ) : $classes;
 		self::assertSame( 'cbuild-3d__canvas is-flagged', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 102 ), null, SlotKey::TRUCKS ) )['canvas'] );
 		// The options audit's N2 (M16): a canvas a plugin veils is not shown sharp at real size, so the view says so.

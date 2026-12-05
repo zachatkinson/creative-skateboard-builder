@@ -22,7 +22,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\DeckBoards;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\NamedParts;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OptionAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OptionPage;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\PictureAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\PresetAnswers;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ProblemAnswer;
@@ -331,20 +331,6 @@ final class StateAnswer {
 	}
 
 	/**
-	 * What a slot's size is called: a deck's width, wheels' diameter.
-	 *
-	 * @since 1.0.0
-	 * @since 1.7.0 `StateAnswer\SizeWords` names it, and the front asks it there (C-72).
-	 * @api 1.6.0's classes call it (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.6.0
-	 *      still runs them (D-208, D-1445).
-	 *
-	 * @param string $slot The slot's key.
-	 */
-	public static function sizeName( string $slot ): string {
-		return SizeWords::sizeName( $slot );
-	}
-
-	/**
 	 * A part's size, as the answer carries it, and as a share card names it (D-200).
 	 *
 	 * @since 0.7.0
@@ -366,6 +352,7 @@ final class StateAnswer {
 	 * @since 0.5.0 Public, for the cart's sentences.
 	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for the order's callers and an
 	 *              earlier release's classes (D-208); the front and the cart ask it (C-72).
+	 * @since 1.8.0 `Words\OwnerWords` says it (COH-13, D-2055).
 	 *
 	 * @param string $label The owner's label.
 	 * @param string $slot  The slot's key.
@@ -381,6 +368,7 @@ final class StateAnswer {
 	 * @since 0.4.0
 	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for the order's callers and an
 	 *              earlier release's classes (D-208); the front and the cart ask it (C-72).
+	 * @since 1.8.0 `Words\OwnerWords` says it (COH-13, D-2055).
 	 *
 	 * @param string $text  The owner's words.
 	 * @param string $field Which text it is.

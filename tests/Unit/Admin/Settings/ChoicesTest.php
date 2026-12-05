@@ -28,7 +28,7 @@ final class ChoicesTest extends TestCase {
 		self::assertSame( array_map( static fn( Unit $unit ): string => $unit->value, Unit::cases() ), array_keys( Choices::units() ) );
 		self::assertSame( array_map( static fn( Origin $origin ): string => $origin->value, Origin::cases() ), array_keys( Choices::sources() ) );
 		self::assertSame( array( BuildTerms::ON_KIT, BuildTerms::ON_PARTS ), array_keys( Choices::coupons() ) );
-		self::assertSame( BuildTerms::ORDERS, array_keys( Choices::orders() ) );
+		self::assertSame( array_column( \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::cases(), 'value' ), array_keys( Choices::orders() ) );
 		foreach ( array( Choices::specs(), Choices::units(), Choices::sources(), Choices::coupons(), Choices::orders() ) as $list ) {
 			self::assertNotContains( '', $list, 'every choice has its words' );
 		}

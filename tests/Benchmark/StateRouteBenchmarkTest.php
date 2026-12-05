@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
@@ -58,6 +59,23 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	 * and 44 cold as a step's (D-434). Its swaps ask none of their own: each part carries its rank.
 	 */
 	private const REVIEW_QUERIES = 1;
+
+	/**
+	 * The cold cap of each of 1.8.0's 3D shapes, each its measured count (Zach's call, D-2045): the review's colours
+	 * read three kept readings together, one query, and their attachments; a pack of four listed wheels reads their
+	 * posts, meta and terms and their kept faces, a query each, and the wheels' photos; a split pack photo reads its
+	 * attachment and its kept split. Warm, each is held to the base kit's cap.
+	 */
+	private const SCENE_QUERIES = array(
+		'colours' => 47,
+		'packs'   => 48,
+		'split'   => 46,
+	);
+
+	/**
+	 * The shapes that ask with the page, so the answer carries the view and its scene, on the kit with the 3D view on.
+	 */
+	private const SCENES = array( 'face', 'colours', 'packs', 'split' );
 
 	/**
 	 * The time a request is held to here: the budget, scaled by the runner's speed on a shared runner (D-124, D-171).
@@ -245,12 +263,36 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'review' => array( $picked, 'review' ),
 			'truck'  => array( array( 'trucks' => $ids['trucks'][30] ), 'trucks' ),
 			'face'   => array( array( 'wheels' => $ids['wheels'][30] ), 'wheels' ),
+			// The 1.8.0 release audit's PERF-1: the review with the trucks', the bolts' and the bearings' colours read from
+			// their photos (D-1953), and the wheels step with a pack of listed wheels or a pack's photo split (D-1954).
+			'colours' => array( $picked, 'review' ),
+			'packs'   => array( array( 'wheels' => $ids['wheels'][31] ), 'wheels' ),
+			'split'   => array( array( 'wheels' => $ids['wheels'][36] ), 'wheels' ),
 		);
 		// The release audit's PERF-6 (D-1778): with the 3D view on and wheels picked, the scene reads the wheels' face
 		// from their photo, as a shop's wheels have one.
 		$wheel = wc_get_product( $ids['wheels'][30] );
 		$wheel->set_image_id( LayerFiles::wheel() );
 		$wheel->save();
+		foreach ( array( 'trucks', 'hardware', 'bearings' ) as $slot ) {
+			$product = wc_get_product( $ids[ $slot ][30] );
+			$product->set_image_id( LayerFiles::attachment( 400, 400, false ) );
+			$product->save();
+		}
+		$treads = array( array( 200, 30, 40 ), array( 30, 90, 200 ), array( 40, 160, 60 ), array( 230, 200, 30 ) );
+		$listed = array_slice( $ids['wheels'], 32, 4 );
+		foreach ( $listed as $at => $listing ) {
+			$product = wc_get_product( $listing );
+			$product->set_image_id( LayerFiles::wheels( array( $treads[ $at ] ) ) );
+			$product->save();
+		}
+		$pack = wc_get_product( $ids['wheels'][31] );
+		$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => $listed, 'mixed' => true ) );
+		$pack->save();
+		$split = wc_get_product( $ids['wheels'][36] );
+		$split->update_meta_data( PackMeta::KEY, array( 'wheels' => array(), 'mixed' => true ) );
+		$split->set_image_id( LayerFiles::wheels( $treads, 2, 2 ) );
+		$split->save();
 		$ask      = static function ( int $deck, bool $move = false, bool $narrow = false, string $swap = '', ?int $on = null ) use ( $kit, $narrowed, $swapping ): array {
 			$on    ??= $kit;
 			$request = new WP_REST_Request( 'GET', "/cbuild/v1/kits/{$on}/state" );
@@ -258,7 +300,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			if ( '' !== $swap ) {
 				// As a swap's link or the review's own reaches the route: the build's own fields, every pick and the step.
 				// The wheels with their photo ask as a move does, with the page, so the answer carries the view and its scene.
-				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) + ( 'face' === $swap ? array( 'page' => $on ) : array() ) );
+				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) + ( in_array( $swap, self::SCENES, true ) ? array( 'page' => $on ) : array() ) );
 			} else {
 				$request->set_query_params(
 					( $move ? array(
@@ -327,6 +369,10 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		self::assertNotSame( array(), $review['swaps'], 'the review offers swaps' );
 		self::assertNotSame( array(), $ask( $ids['deck'][0], false, false, 'truck' )[2]['swaps'], 'the picked truck offers its swaps' );
 		self::assertNotNull( $ask( $ids['deck'][0], false, false, 'face', $three )[2]['view']['scene']['wheels']['face'] ?? null, 'the wheels\' face is read from their photo' );
+		$coloured = $ask( $ids['deck'][0], false, false, 'colours', $three )[2]['view']['scene'] ?? array();
+		self::assertSame( array( true, true, true ), array( isset( $coloured['trucks']['color'] ), isset( $coloured['bolts']['color'] ), isset( $coloured['bearings']['color'] ) ), 'the colours are read from the photos' );
+		self::assertCount( 4, $ask( $ids['deck'][0], false, false, 'packs', $three )[2]['view']['scene']['wheels']['faces'] ?? array(), 'the pack\'s faces, from its listed wheels' );
+		self::assertCount( 4, $ask( $ids['deck'][0], false, false, 'split', $three )[2]['view']['scene']['wheels']['faces'] ?? array(), 'the pack\'s faces, split from its photo' );
 		$shapes = array(
 			'plain'    => array( false, false, '' ),
 			'move'     => array( true, false, '' ),
@@ -335,9 +381,12 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'truck'    => array( false, false, 'truck' ),
 			'three'    => array( true, false, '' ),
 			'face'     => array( false, false, 'face' ),
+			'colours'  => array( false, false, 'colours' ),
+			'packs'    => array( false, false, 'packs' ),
+			'split'    => array( false, false, 'split' ),
 		);
 		foreach ( $shapes as $shape => [ $move, $narrow, $swap ] ) {
-			$on = in_array( $shape, array( 'three', 'face' ), true ) ? $three : $kit;
+			$on = in_array( $shape, array( 'three', ...self::SCENES ), true ) ? $three : $kit;
 			// Each shape from an address of its own: the runs are as many requests as one address may make in a minute.
 			$_SERVER['REMOTE_ADDR'] = array(
 				'plain'    => '203.0.113.7',
@@ -347,6 +396,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				'truck'    => '203.0.113.15',
 				'three'    => '203.0.113.17',
 				'face'     => '203.0.113.19',
+				'colours'  => '203.0.113.23',
+				'packs'    => '203.0.113.25',
+				'split'    => '203.0.113.27',
 			)[ $shape ];
 			// The parts table as a shop's is between changes: each deck's answer asked once, so its looks and cards are
 			// kept beside their facts, as the facts were by the first answer (D-289). "Cold" empties the object cache
@@ -376,9 +428,12 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					'truck'    => 'the trucks step with a truck picked and its swaps, ',
 					'three'    => 'a move with the 3D view on, ',
 					'face'     => 'the wheels step with the 3D view on and wheels with a photo picked, ',
+					'colours'  => 'the review with the 3D view on and the trucks, bolts and bearings coloured from their photos, ',
+					'packs'    => 'the wheels step with the 3D view on and a pack of four listed wheels picked, ',
+					'split'    => 'the wheels step with the 3D view on and a pack whose photo is split picked, ',
 				)[ $shape ] . $run;
 				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $name, $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
-				self::assertLessThanOrEqual( self::QUERIES[ $run ] + ( 'review' === $shape ? self::REVIEW_QUERIES : 0 ), max( $queries ), "The state route's queries, {$name}." );
+				self::assertLessThanOrEqual( 'cold' === $run && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $run ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ), max( $queries ), "The state route's queries, {$name}." );
 				self::assertLessThan( self::limit(), $p95, "The state route, {$name}." );
 			}
 		}

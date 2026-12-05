@@ -16,7 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Preset;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\KitOffers;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,12 +35,13 @@ final class PresetCheck {
 	 * Constructor.
 	 *
 	 * @since 1.7.0
+	 * @since 1.8.0 Takes `Port\KitOffers`, which 1.7.0's `KitEditor` passes as `Port\Kits` (COH-16, D-2051).
 	 *
-	 * @param Kits             $kits     Finds the parts a slot's sources take.
+	 * @param KitOffers        $kits     Finds the parts a slot's sources take: the offers alone (COH-16, D-2051).
 	 * @param DocumentProblems $problems What is wrong with a document.
 	 * @param FitEngine        $engine   The shop's one fit engine (S2-22, D-1630).
 	 */
-	public function __construct( private Kits $kits, private DocumentProblems $problems, private FitEngine $engine ) {}
+	public function __construct( private KitOffers $kits, private DocumentProblems $problems, private FitEngine $engine ) {}
 
 	/**
 	 * The presets document to save, what is wrong with it, the parts its slots no longer offer, and each slot's parts

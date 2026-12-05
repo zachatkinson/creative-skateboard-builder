@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\BushingColour;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -42,25 +43,25 @@ final class SpecSheet {
 	public const LAYER = 'layer_image';
 
 	/**
-	 * Every column, in the order an export writes them.
+	 * Every column, in the order an export writes them: `pack_wheels` last, from 1.8.0 (D-1902).
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return list<string>
 	 */
 	public static function columns(): array {
-		return array( self::ID, self::SKU, self::NAME, self::TABLE, self::SIZE, self::LAYER, ...self::specs() );
+		return array( self::ID, self::SKU, self::NAME, self::TABLE, self::SIZE, self::LAYER, ...self::specs(), PackColumn::NAME );
 	}
 
 	/**
-	 * The spec keys.
+	 * The spec keys: the rules' and, from 1.8.0, `bushing_colour`, which the 3D view alone reads (D-2011).
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return list<string>
 	 */
 	public static function specs(): array {
-		return array_map( static fn( SpecKey $key ): string => $key->value, SpecKey::cases() );
+		return array( ...array_map( static fn( SpecKey $key ): string => $key->value, SpecKey::cases() ), BushingColour::KEY );
 	}
 
 	/**

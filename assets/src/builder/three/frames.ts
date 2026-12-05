@@ -10,6 +10,7 @@
  *   4 GB of memory or less); the same size again draws nothing.
  */
 import type { Drawing } from './needs';
+import { SHOWN } from './player';
 
 /** The highest pixel ratio drawn, and the highest on a device with little memory. */
 export const RATIO = { most: 2, low: 1.5, lowMemory: 4 } as const;
@@ -64,6 +65,8 @@ export class Frames {
 	// While AR's session has the renderer (D-906).
 	private lent = false;
 	private frame = 0;
+	// The frame that looks at the canvas's box while a trick waits to be seen (#238).
+	private looking = 0;
 	private seeing = true;
 	private waiting = false;
 	// Frames wait for the first compile, where there is one.
@@ -94,9 +97,29 @@ export class Frames {
 		view.document.addEventListener( 'visibilitychange', this.shows );
 	}
 
-	/** Whether the canvas is on the screen, as far as the browser says. */
+	/**
+	 * Whether the canvas is on the screen: as the browser last said, and not off it now by its box. The observer says
+	 * the canvas left only at the browser's next frame, so a trick pressed as a scroll takes it away would otherwise
+	 * start out of sight and land unplayed (#238, D-2009). A box with no size, which a page not laid out gives, says
+	 * nothing, and the observer's word stands.
+	 */
 	get visible(): boolean {
-		return this.seeing;
+		return this.seeing && ! this.away();
+	}
+
+	/** Whether the canvas's box lies wholly off the screen now. */
+	private away(): boolean {
+		const { canvas, view } = this;
+		const box = canvas.getBoundingClientRect();
+		if ( 0 === box.width || 0 === box.height ) {
+			return false;
+		}
+		return (
+			box.bottom <= 0 ||
+			box.right <= 0 ||
+			box.top >= view.innerHeight ||
+			box.left >= view.innerWidth
+		);
 	}
 
 	/**
@@ -212,6 +235,31 @@ export class Frames {
 			block: 'nearest',
 			behavior: 'smooth',
 		} );
+		if ( this.seeing ) {
+			this.look( this.view.performance.now() + SHOWN );
+		}
+	}
+
+	/**
+	 * While a trick waits to be seen, look at the canvas's box each frame, for as long as the trick waits, and start it
+	 * once the box shows, as the observer's word does. The observer alone may never say: where the scroll brings the
+	 * canvas back before the browser next looks, as WebKit's smooth scroll on Linux does, it saw the canvas neither
+	 * leave nor come back (#238, D-2039). Once it has said the canvas left, `shows()` waits for its word again.
+	 *
+	 * @param until When the trick stops waiting, and lands unplayed.
+	 */
+	private look( until: number ): void {
+		this.looking = this.view.requestAnimationFrame( ( now ) => {
+			this.looking = 0;
+			if ( this.away() ) {
+				// Stryker disable next-line EqualityOperator: a frame falls on the trick's last moment only by chance, and one look more or less there changes nothing seen.
+				if ( now < until ) {
+					this.look( until );
+				}
+				return;
+			}
+			this.shows();
+		} );
 	}
 
 	private readonly shows = (): void => {
@@ -253,6 +301,8 @@ export class Frames {
 		this.closed = true;
 		this.view.cancelAnimationFrame( this.frame );
 		this.frame = 0;
+		this.view.cancelAnimationFrame( this.looking );
+		this.looking = 0;
 		this.seen?.disconnect();
 		this.sized?.disconnect();
 		this.view.document.removeEventListener(

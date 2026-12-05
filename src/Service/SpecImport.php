@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -84,16 +85,15 @@ final class SpecImport {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param PartSpecs       $parts  What each product holds.
-	 * @param SpecTables      $tables The charts.
-	 * @param SpecWriter      $writer Checks each row.
-	 * @param ImportStore     $store  Where the import waits.
-	 * @param Queue           $queue  The background queue.
-	 * @param Clock           $clock  The time.
-	 * @param Logger          $logger Where failures go.
-	 * @param LayerNeeds|null $needs  @since 1.7.0. What the picture needs of a page's parts, read together. Null only
-	 *                                where it is built with 1.6.0's seven arguments, and `LayerCheck` is then asked
-	 *                                part by part, as 1.6.0 asked it (D-1352).
+	 * @param PartSpecs   $parts  What each product holds.
+	 * @param SpecTables  $tables The charts.
+	 * @param SpecWriter  $writer Checks each row.
+	 * @param ImportStore $store  Where the import waits.
+	 * @param Queue       $queue  The background queue.
+	 * @param Clock       $clock  The time.
+	 * @param Logger      $logger Where failures go.
+	 * @param LayerNeeds  $needs  @since 1.7.0. What the picture needs of a page's parts, read together. Required
+	 *                            from 1.8.0 (D-1956).
 	 */
 	public function __construct(
 		private PartSpecs $parts,
@@ -103,7 +103,7 @@ final class SpecImport {
 		private Queue $queue,
 		private Clock $clock,
 		private Logger $logger,
-		private ?LayerNeeds $needs = null
+		private LayerNeeds $needs
 	) {
 		$this->reader  = new SheetReader( $parts, $clock );
 		$this->planner = new ImportPlan( $parts, $tables, $writer );
@@ -146,6 +146,35 @@ final class SpecImport {
 		$copy          = clone $this;
 		$copy->layers  = $layers;
 		$copy->planner = $this->planner->withLayers( $check, $layers, $this->needs, $named );
+		return $copy;
+	}
+
+	/**
+	 * The packs a batch lists wheels in, since 1.8.0, given by the container through `withPacks()`. Without them the
+	 * `pack_wheels` column is passed over, as an earlier release's container builds this class (D-208, D-1902).
+	 *
+	 * @var WheelPacks|null
+	 */
+	private ?WheelPacks $packs = null;
+
+	/**
+	 * The `pack_wheels` column's reader, made with the packs and handed to the plan (D-1902).
+	 *
+	 * @var PackColumn|null
+	 */
+	private ?PackColumn $column = null;
+
+	/**
+	 * A copy with the `pack_wheels` column read and written (M18, L2-3, D-1902).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelPacks $packs The packs.
+	 */
+	public function withPacks( WheelPacks $packs ): self {
+		$copy         = clone $this;
+		$copy->packs  = $packs;
+		$copy->column = new PackColumn( $packs, $this->parts );
 		return $copy;
 	}
 
@@ -282,11 +311,11 @@ final class SpecImport {
 	 * @param ImportState $state The import.
 	 * @param int         $from  The first row, from 0.
 	 * @param int         $count How many rows.
-	 * @return list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>
+	 * @return list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>
 	 *         A row is counted from 2: the heading is row 1.
 	 */
 	public function plan( ImportState $state, int $from, int $count ): array {
-		return $this->planner->plan( $state, $from, $count );
+		return $this->planner->plan( $state, $from, $count, $this->column );
 	}
 
 	/**
@@ -309,6 +338,9 @@ final class SpecImport {
 				$this->parts->write( $row['part'], $row['fields'], $row['table'], $row['size'] );
 				if ( self::KEEP_LAYER !== $row['layer'] && null !== $this->layers ) {
 					$this->layers->assign( $row['part'], $row['layer'] );
+				}
+				if ( null !== ( $row['pack'] ?? null ) && null !== $this->packs ) {
+					$this->packs->write( $row['part'], $row['pack'] );
 				}
 			}
 			$changed = count( $summary['changed'] );
@@ -344,8 +376,8 @@ final class SpecImport {
 	 *
 	 * @since 0.4.0
 	 *
-	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
-	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
+	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
+	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
 	 */
 	public static function summary( array $plan ): array {
 		return ImportPlan::summary( $plan );

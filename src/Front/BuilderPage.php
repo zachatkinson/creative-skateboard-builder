@@ -68,9 +68,10 @@ final class BuilderPage {
 
 	/**
 	 * What the builder shows, by kit, address and base, worked out once a request: the page's title asks before the
-	 * builder renders.
+	 * builder renders. A failure is kept too, so the title, the share card and the render do not each work the builder
+	 * out again to fail again (PERF-5, D-2037).
 	 *
-	 * @var array<string, array{state: \CreativeBranding\SkateboardBuilder\Service\State, answer: array<string, mixed>, view: array<string, mixed>}|null>
+	 * @var array<string, array{state: \CreativeBranding\SkateboardBuilder\Service\State, answer: array<string, mixed>, view: array<string, mixed>}|Throwable|null>
 	 */
 	private array $shown = array();
 
@@ -152,14 +153,17 @@ final class BuilderPage {
 			while ( ob_get_level() > $level ) {
 				ob_end_clean();
 			}
-			// Once an hour a kit: a broken builder on a busy page would otherwise write a line on every view.
+			// Once an hour a kit: a broken builder on a busy page would otherwise write a line on every view. The line
+			// takes the failure's class and code; its message, which may quote what a plugin put in it, is the shop
+			// manager's notice alone (SEC-4, D-2030).
 			$this->logger->hourly(
 				'render_' . $kit,
 				Logger::ERROR,
 				'The builder could not be shown.',
 				array(
 					'kit'   => $kit,
-					'error' => $failure->getMessage(),
+					'class' => $failure::class,
+					'code'  => $failure->getCode(),
 				)
 			);
 			return self::failed( $titled ? get_the_title( $kit ) : '', $failure->getMessage() );
@@ -321,24 +325,22 @@ final class BuilderPage {
 	private function shown( int $kit, BuildLink $link, string $base ): ?array {
 		$key = $kit . "\n" . $base . "\n" . wp_json_encode( get_object_vars( $link ) );
 		if ( ! array_key_exists( $key, $this->shown ) ) {
-			$this->shown[ $key ] = $this->builder->show( $kit, $link, $base );
+			try {
+				$this->shown[ $key ] = $this->builder->show( $kit, $link, $base );
+			} catch ( Throwable $failure ) {
+				$this->shown[ $key ] = $failure;
+			}
 		}
-		return $this->shown[ $key ];
+		$shown = $this->shown[ $key ];
+		if ( $shown instanceof Throwable ) {
+			throw $shown;
+		}
+		return $shown;
 	}
 
 	/**
-	 * The build in the address of this request, as `RequestedBuild::link()` reads it. 1.6.0's hooks call it here, so it
-	 * stays until the update check's fixture is 1.7.0's (C-83, D-1285).
-	 *
-	 * @since 0.6.0
-	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).
-	 */
-	public static function requested(): BuildLink {
-		return RequestedBuild::link();
-	}
-
-	/**
-	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. Kept as `requested()` is.
+	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. 1.7.0's code reaches it, so it stays
+	 * until 1.9.0 (D-1838).
 	 *
 	 * @since 0.6.0
 	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).

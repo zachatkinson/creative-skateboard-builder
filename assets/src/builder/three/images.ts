@@ -34,7 +34,73 @@ export function source(
 }
 
 /**
- * What loads a texture for the stage, on a page.
+ * One address's load, shared by every texture that asks for it: the image once it has arrived, or those waiting for it.
+ */
+type Load = {
+	image: HTMLImageElement | null;
+	waiting: {
+		arrived: ( image: HTMLImageElement ) => void;
+		refused: () => void;
+	}[];
+};
+
+/**
+ * Loads each address once, however many ask for it: an image that arrives is handed to each at once, as it arrives,
+ * not a frame later; one that fails is told to each, and asked for again by the next (PERF-4, D-2012).
+ *
+ * @param loader The loader.
+ * @return What loads an address: its address, whether it is another origin's, and what to call when it arrives or fails.
+ */
+function shared(
+	loader: ImageLoader
+): (
+	url: string,
+	foreign: boolean,
+	arrived: ( image: HTMLImageElement ) => void,
+	refused: () => void
+) => void {
+	const loads = new Map< string, Load >();
+	return (
+		url: string,
+		foreign: boolean,
+		arrived: ( image: HTMLImageElement ) => void,
+		refused: () => void
+	): void => {
+		const known = loads.get( url );
+		if ( known?.image ) {
+			arrived( known.image );
+			return;
+		}
+		if ( known ) {
+			known.waiting.push( { arrived, refused } );
+			return;
+		}
+		const one: Load = { image: null, waiting: [ { arrived, refused } ] };
+		loads.set( url, one );
+		// An image of the shop's own origin is asked for as before; another host's anonymously (F54).
+		loader.setCrossOrigin( foreign ? 'anonymous' : '' );
+		loader.load(
+			url,
+			( image ) => {
+				one.image = image;
+				for ( const wait of one.waiting.splice( 0 ) ) {
+					wait.arrived( image );
+				}
+			},
+			undefined,
+			() => {
+				loads.delete( url );
+				for ( const wait of one.waiting.splice( 0 ) ) {
+					wait.refused();
+				}
+			}
+		);
+	};
+}
+
+/**
+ * What loads a texture for the stage, on a page. Each address is loaded once, however many textures ask for it: a
+ * split pack draws one photo on four wheels, each with its own tread (PERF-4, D-2012).
  *
  * @param view  The page's window.
  * @param sheet A new canvas to draw an image on, off the page, or none where the browser can't make one.
@@ -43,35 +109,42 @@ export function images(
 	view: Window,
 	sheet: () => OffscreenCanvas | null
 ): Needs[ 'texture' ] {
-	const loader = new ImageLoader();
 	const page = view.location.href;
-	return ( url, arrived, under ) => {
+	const load = shared( new ImageLoader() );
+	return ( url, arrived, under, refused ) => {
 		const from = source( url, page );
 		if ( ! from ) {
 			return null;
 		}
-		// An image of the shop's own origin is asked for as before; another host's anonymously (F54).
-		loader.setCrossOrigin( from.foreign ? 'anonymous' : '' );
 		// Only an image that loads is put on its part; one that fails leaves the part in its colour (F1). It is drawn
 		// over the part's colour, so its transparent ground shows the part, where a map would draw the colour those
 		// pixels store, near black, as slivers inside the deck's edge (F46, D-588).
 		const texture = new Texture();
 		texture.colorSpace = SRGBColorSpace;
 		texture.anisotropy = 4;
-		loader.load( from.url, ( image ) => {
-			const drawn = sheet();
-			const pen = drawn?.getContext( '2d' ) ?? null;
-			if ( drawn && pen ) {
-				drawn.width = image.naturalWidth || image.width;
-				drawn.height = image.naturalHeight || image.height;
-				pen.fillStyle = under;
-				pen.fillRect( 0, 0, drawn.width, drawn.height );
-				pen.drawImage( image, 0, 0, drawn.width, drawn.height );
+		load(
+			from.url,
+			from.foreign,
+			( image ) => {
+				const drawn = sheet();
+				const pen = drawn?.getContext( '2d' ) ?? null;
+				if ( drawn && pen ) {
+					drawn.width = image.naturalWidth || image.width;
+					drawn.height = image.naturalHeight || image.height;
+					pen.fillStyle = under;
+					pen.fillRect( 0, 0, drawn.width, drawn.height );
+					pen.drawImage( image, 0, 0, drawn.width, drawn.height );
+				}
+				texture.image = drawn && pen ? drawn : image;
+				texture.needsUpdate = true;
+				arrived();
+			},
+			() => {
+				// Never drawn: AR's export waits for it no longer, and is told so (F2, D-1852).
+				texture.userData.refused = true;
+				refused?.();
 			}
-			texture.image = drawn && pen ? drawn : image;
-			texture.needsUpdate = true;
-			arrived();
-		} );
+		);
 		return texture;
 	};
 }

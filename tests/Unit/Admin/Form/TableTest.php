@@ -442,12 +442,4 @@ final class TableTest extends TestCase {
 		}
 		self::fail( 'The table was not refused.' );
 	}
-
-	public function test_the_footnote_and_the_close_are_kept_for_the_previous_release(): void {
-		$table = Table::of( 'cbuild-x', 'X', array( 'a' => 'A' ) );
-		self::assertSame( 'And 3 more.', $table->footnote( 'And 3 more.' )->toArray()['footnote'], '1.6.0\'s ImportScreen sets its own words (D-1610)' );
-		self::assertArrayNotHasKey( 'footnote', $table->toArray(), 'a copy: the table it was asked of keeps none' );
-		self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(), Table::close(), '1.6.0\'s check and import templates end the mount with it' );
-		self::assertSame( '</div></div>', Table::close() );
-	}
 }

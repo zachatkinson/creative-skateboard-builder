@@ -1,7 +1,8 @@
 /**
  * Gates the shopper's input on the 3D view's canvas ahead of the controls (C-18):
  *
- * - **Keys** (F49, D-589): the arrow keys turn and tilt the camera, + and − zoom.
+ * - **Keys** (F49, D-589): the arrow keys turn and tilt the camera, + and − zoom where the kit offers zoom, and with
+ *   Shift held the arrow keys move the board where it offers pan (D-1951, D-1859).
  * - **The wheel** (F51) zooms only once the canvas has focus, or with Ctrl or ⌘ held, as an embedded map does.
  * - **Fingers** (F14): one finger turns the board about its upright alone.
  *
@@ -11,7 +12,8 @@
  * the page's to the end. Two fingers pinch as before.
  */
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Step } from './steps';
+import type { Moves } from './needs';
+import type { Pan, Step } from './steps';
 
 /** How far, in CSS pixels, one finger's drag goes before it is a turn of the board or the page's swipe (F14). */
 export const SWIPE = 8;
@@ -95,21 +97,48 @@ const KEYED: Record< string, Step > = {
 	'−': 'out',
 };
 
+/** The move each arrow key makes with Shift held, where the kit offers pan (D-1859). */
+const PANNED: Record< string, Pan > = {
+	ArrowLeft: 'pan-left',
+	ArrowRight: 'pan-right',
+	ArrowUp: 'pan-up',
+	ArrowDown: 'pan-down',
+};
+
+/** The zoom's steps, which no key makes where the kit turns zoom off. */
+const ZOOMS: readonly Step[] = [ 'in', 'out' ];
+
+/**
+ * The step a key makes: with Shift held an arrow moves the board where the kit offers pan, and + and − zoom only where
+ * it offers zoom (D-1951, D-1859).
+ *
+ * @param event The key's event.
+ * @param moves Whether the view zooms and pans.
+ */
+function stepOf( event: KeyboardEvent, moves: Moves ): Step | undefined {
+	const which =
+		( moves.pan && event.shiftKey && PANNED[ event.key ] ) ||
+		KEYED[ event.key ];
+	return ! moves.zoom && which && ZOOMS.includes( which ) ? undefined : which;
+}
+
 /**
  * Listen on the canvas for the keys, and for the wheel ahead of the controls.
  *
  * @param canvas The canvas.
  * @param view   The canvas's window.
  * @param nudged What takes a step.
+ * @param moves  Whether the view zooms and pans, the kit's switches (D-1951).
  * @return What takes the listeners off again.
  */
 export function keyed(
 	canvas: HTMLCanvasElement,
 	view: Window,
-	nudged: ( which: Step ) => void
+	nudged: ( which: Step ) => void,
+	moves: Moves
 ): () => void {
 	const keys = ( event: KeyboardEvent ): void => {
-		const which = KEYED[ event.key ];
+		const which = stepOf( event, moves );
 		if ( ! which || event.altKey || event.ctrlKey || event.metaKey ) {
 			return;
 		}

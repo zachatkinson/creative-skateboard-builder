@@ -5,8 +5,9 @@
  * for the line beside the button.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Texture } from 'three';
 import {
+	PATIENCE,
 	QUIET,
 	TAPPED,
 	TYPE,
@@ -288,10 +289,9 @@ describe( 'quickLook', () => {
 		view.changed();
 		time.pass();
 		expect( job.make ).toHaveBeenCalledTimes( 2 );
-		// The press still opens the one that is ready while the next is made.
-		expect( anchor.getAttribute( 'href' ) ).toContain(
-			'blob:https://shop.example/1#'
-		);
+		// The one made before the change is the board from before it: the anchor holds no model meanwhile (F2, D-1852).
+		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
+		expect( view.press() ).toBe( false );
 		expect( at.urls.revokeObjectURL ).not.toHaveBeenCalled();
 		await job.finish( [ 'deck' ] );
 		expect( at.urls.revokeObjectURL ).toHaveBeenCalledExactlyOnceWith(
@@ -340,13 +340,97 @@ describe( 'quickLook', () => {
 		await job.fail( why );
 		expect( needs.failed ).toHaveBeenCalledExactlyOnceWith( why );
 		expect( needs.ready ).toHaveBeenCalledOnce();
-		expect( anchor.getAttribute( 'href' ) ).toContain(
-			'blob:https://shop.example/1#'
-		);
+		// The one ready before the change is kept, but never offered for the board after it (F2, D-1852).
+		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
+		expect( view.press() ).toBe( false );
 		expect( at.urls.revokeObjectURL ).not.toHaveBeenCalled();
 		view.changed();
 		time.pass();
 		expect( job.make ).toHaveBeenCalledTimes( 3 );
+	} );
+
+	// F2 (#212, D-1852): a pick made with the view open sent its total to the anchor at once, while the model stayed
+	// the one from before the pick: a press in the gap opened the old board under the new build's Add to cart.
+	it( 'holds no model and opens nothing from a change until the board after it is made, and says so', async () => {
+		const stale = vi.fn();
+		const { anchor, time, job, needs, view } = open( { stale } );
+		time.pass();
+		await job.finish();
+		expect( view.press() ).toBe( true );
+		view.changed();
+		view.changed();
+		expect( stale ).toHaveBeenCalledOnce();
+		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
+		view.offer( {
+			link: LINK,
+			banner: { action: 'Add to cart', title: 'Kit', price: '$189.00' },
+		} );
+		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
+		expect( view.press() ).toBe( false );
+		time.pass();
+		await job.finish();
+		expect( needs.ready ).toHaveBeenCalledTimes( 2 );
+		expect( anchor.getAttribute( 'href' ) ).toContain(
+			'blob:https://shop.example/2#'
+		);
+		expect( anchor.getAttribute( 'href' ) ).toContain( 'price=%24189.00' );
+		expect( view.press() ).toBe( true );
+		view.changed();
+		expect( stale ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	it( 'says nothing is stale before the first model, as the button is not yet shown', () => {
+		const stale = vi.fn();
+		const { view } = open( { stale } );
+		view.changed();
+		expect( stale ).not.toHaveBeenCalled();
+	} );
+
+	it( 'offers no model a change overtook while it was made, and makes the next', async () => {
+		const { anchor, time, job, needs, view } = open();
+		time.pass();
+		await job.finish();
+		view.changed();
+		time.pass();
+		view.changed();
+		await job.finish();
+		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
+		expect( view.press() ).toBe( false );
+		expect( needs.ready ).toHaveBeenCalledOnce();
+		time.pass();
+		await job.finish();
+		expect( anchor.getAttribute( 'href' ) ).toContain(
+			'blob:https://shop.example/3#'
+		);
+		expect( needs.ready ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	// A pick that brings a picture made two exports, the first without it and thrown away (F2).
+	it( 'waits for the board’s pictures before it exports, so a pick costs one export', async () => {
+		let waiting = true;
+		const { time, job, view } = open( {
+			waiting: vi.fn( () => waiting ),
+		} );
+		time.pass();
+		expect( job.make ).not.toHaveBeenCalled();
+		expect( time.waits ).toHaveLength( 1 );
+		waiting = false;
+		view.changed();
+		time.pass();
+		expect( job.make ).toHaveBeenCalledOnce();
+		await job.finish();
+		expect( time.waits ).toHaveLength( 0 );
+	} );
+
+	it( 'exports what it has once a picture keeps it waiting past its patience', () => {
+		const { time, job } = open( { waiting: () => true } );
+		for ( let at = 0; at < PATIENCE; at++ ) {
+			time.pass();
+			expect( job.make ).not.toHaveBeenCalled();
+		}
+		time.pass();
+		expect( job.make ).toHaveBeenCalledOnce();
+		expect( PATIENCE * QUIET ).toBe( 10000 );
 	} );
 
 	it( 'opens what is ready on the press, and makes nothing then', async () => {
@@ -474,7 +558,10 @@ describe( 'quickLook', () => {
 			const deck = new Group();
 			deck.userData.slot = 'deck';
 			const unread = new MeshStandardMaterial();
-			unread.userData.texture = 'https://cdn.example/graphic.png';
+			// A graphic its host refused: never drawn, so nothing is waited for (F2).
+			const refused = new Texture();
+			refused.userData.refused = true;
+			unread.userData.texture = refused;
 			deck.add( new Mesh( new BoxGeometry( 200, 800, 11 ), unread ) );
 			const given = new Group();
 			given.add( deck );

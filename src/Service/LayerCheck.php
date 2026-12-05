@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -47,20 +48,20 @@ final class LayerCheck {
 	public function __construct( private LayerImages $images, private SpecIndexer $indexer, private Kits $kits ) {}
 
 	/**
-	 * The image a cell names: digits are an attachment's ID, anything else an image's file name, which must name one
-	 * image alone.
+	 * The image a cell names: digits are an attachment's ID, as `Domain\Kit\PostId` reads one (0 for "007", the 1.8.0
+	 * release audit's COH-5), anything else an image's file name, which must name one image alone.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param string         $cell   What the cell holds, trimmed.
 	 * @param PartLayers     $layers The Media Library's images by name.
 	 * @param list<int>|null $found  The images with that name, when a sheet's names were looked up together
-	 *                               (`PartLayers::allNamed()`, the 1.6.0 audit's S2-4); null to look it up here.
+	 *                               (`Port\NamedLayers::allNamed()`, the 1.6.0 audit's S2-4); null to look it up here.
 	 * @return array{0: int, 1: list<array{code: string, text: string}>} The attachment's ID, 0 when it names none, and why.
 	 */
 	public static function named( string $cell, PartLayers $layers, ?array $found = null ): array {
 		if ( ctype_digit( $cell ) ) {
-			return array( (int) $cell, array() );
+			return array( PostId::of( $cell ), array() );
 		}
 		$found ??= $layers->named( $cell );
 		if ( 1 === count( $found ) ) {

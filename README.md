@@ -6,6 +6,7 @@ A WooCommerce plugin that sells complete skateboards built from the parts a shop
 
 [![CI](https://github.com/zachatkinson/creative-skateboard-builder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zachatkinson/creative-skateboard-builder/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/zachatkinson/creative-skateboard-builder/badge)](https://scorecard.dev/viewer/?uri=github.com/zachatkinson/creative-skateboard-builder)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17522/badge)](https://www.bestpractices.dev/projects/17522)
 [![Version](https://img.shields.io/github/v/tag/zachatkinson/creative-skateboard-builder?sort=semver&label=version)](CHANGELOG.md)
 [![Licence: GPL-2.0-or-later](https://img.shields.io/badge/licence-GPL--2.0--or--later-blue)](LICENSE)
 ![PHP 8.5+](https://img.shields.io/badge/PHP-8.5%2B-777bb4)
@@ -140,7 +141,7 @@ Each release is held to twelve dimensions, written down in [docs/AUDIT.md](docs/
 | Browsers | Playwright with axe on Chromium, WebKit and Firefox, at phone, tablet and desktop widths, without JavaScript, in French and right to left |
 | Accessibility | WCAG 2.2 AA ([docs/A11Y.md](docs/A11Y.md)) |
 | Speed | The state route under 80 ms at the 95th percentile with 500 parts in a step; the script under 15 kB and the styles under 10 kB, compressed ([docs/BENCHMARK.md](docs/BENCHMARK.md)) |
-| Upgrades | The previous release updated to the new one in CI, with its own data; once a support floor is set, every release from it. Every release before a major and when a migration changes (`npm run upgrade:all -- --every`; D-549) |
+| Upgrades | The previous release updated to the new one in CI, with its own data; once a support floor is set, every release from it. Before every release tag, a set chosen by risk from 1.0.0, the oldest supported release: the two most recent, each whose schema changed, the last of each earlier major and 1.0.0 (`npm run upgrade:all -- --release`; D-549, D-2046) |
 
 ## Development
 

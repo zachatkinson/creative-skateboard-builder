@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PublicPost;
 use Throwable;
 use WP_Error;
 use WP_REST_Request;
@@ -233,8 +234,10 @@ final class StateRoute implements Hookable {
 	/**
 	 * The answer to a failure the route did not expect: logged once an hour for the failure's class, since a broken
 	 * route on a busy builder would otherwise write a line on every pick, and said in plain words, naming nothing of the
-	 * failure. The mark is not keyed by the kit: the ID is the request's, and may not have been checked yet, so each ID a
-	 * visitor named would write a row of its own (SEC-7, D-1766). The line still names the kit.
+	 * failure. The line takes the failure's class and code, never its message, which may quote what a plugin put in it,
+	 * a shopper's address among it (SEC-4, D-2030). The mark is not keyed by the kit: the ID is the request's, and may
+	 * not have been checked yet, so each ID a visitor named would write a row of its own (SEC-7, D-1766). The line still
+	 * names the kit.
 	 *
 	 * @param int       $kit     The kit asked about.
 	 * @param Throwable $failure What failed.
@@ -247,7 +250,7 @@ final class StateRoute implements Hookable {
 			array(
 				'kit'   => $kit,
 				'class' => $failure::class,
-				'error' => $failure->getMessage(),
+				'code'  => $failure->getCode(),
 			)
 		);
 		return BuildArguments::unavailable();
@@ -393,7 +396,9 @@ final class StateRoute implements Hookable {
 	 */
 	private function base( int $kit, int $page ): string {
 		$post = $page > 0 && $kit !== $page ? get_post( $page ) : null;
-		if ( null !== $post && is_post_publicly_viewable( $post ) && ! post_password_required( $post ) && $this->place->holds( $post->ID, $kit ) ) {
+		// Any visitor's page, by the rule the Build tab's page list keeps: a page this visitor has unlocked is still
+		// locked to whoever the build's link is sent to (SEC-7, D-2032).
+		if ( null !== $post && PublicPost::is( $post ) && $this->place->holds( $post->ID, $kit ) ) {
 			return (string) get_permalink( $post );
 		}
 		return KitAddress::of( $this->address, $kit );

@@ -9,15 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\SignInReturn;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
  * The 1.6.0 audit's S14-9 with O9 (D-1702, D-1825): "Sign in to save this build" goes to the shop's My account page
- * with the build as `redirect_to`, and to WordPress's login where the shop has none. WooCommerce reads no
- * `redirect_to` (WooCommerce 11.3.1, `includes/class-wc-form-handler.php:1258-1268`), so its form is given a hidden
- * `redirect` field holding it, only for a builder's address on the site.
+ * with the build as `redirect_to`, and to WordPress's login where the shop has none. WooCommerce's form carries
+ * `redirect_to` back as its `redirect` field (11.2.0 and later), so the plugin prints none of its own (#244, D-2007);
+ * its field, kept for 1.7.0's hook during an update, holds only a builder's address on the site.
  */
 final class SignInReturnTest extends IntegrationTestCase {
 
@@ -61,7 +60,7 @@ final class SignInReturnTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * What WooCommerce's sign-in form prints from its hook, the plugin's answer registered.
+	 * What the plugin's field prints, as 1.7.0's `SavedBuildHooks` still hooks it in a request begun before an update.
 	 *
 	 * @param string|null $back The request's `redirect_to`, if it has one.
 	 */
@@ -69,10 +68,8 @@ final class SignInReturnTest extends IntegrationTestCase {
 		if ( null !== $back ) {
 			$_GET['redirect_to'] = wp_slash( $back );
 		}
-		remove_all_actions( 'woocommerce_login_form' );
-		$this->service( SavedBuildHooks::class )->register();
 		ob_start();
-		do_action( 'woocommerce_login_form' );
+		SignInReturn::field();
 		return (string) ob_get_clean();
 	}
 
@@ -80,6 +77,21 @@ final class SignInReturnTest extends IntegrationTestCase {
 		$printed = $this->form( self::build() );
 		self::assertSame( 1, preg_match( '/<input type="hidden" name="redirect" value="([^"]*)" \/>/', $printed, $field ), $printed );
 		self::assertSame( self::build(), html_entity_decode( $field[1], ENT_QUOTES ) );
+	}
+
+	/**
+	 * Cowork's 1.7.0 review, F6 (#244): WooCommerce 11.2.0 and later print the request's `redirect_to` as `redirect` at
+	 * the end of the login form (`BlockTypesController::redirect_to_field()`, src/Blocks/BlockTypesController.php:88
+	 * and :464-470 in 11.3.1), so the plugin's own made two. The whole form, as My account draws it, holds one.
+	 */
+	public function test_woocommerces_whole_sign_in_form_holds_one_redirect_field_and_it_is_the_build(): void {
+		$_GET['redirect_to'] = wp_slash( self::build() );
+		update_option( 'woocommerce_enable_myaccount_registration', 'no' );
+		ob_start();
+		wc_get_template( 'myaccount/form-login.php' );
+		$printed = (string) ob_get_clean();
+		self::assertSame( 1, preg_match_all( '/<input type="hidden" name="redirect" value="([^"]*)"/', $printed, $fields ), $printed );
+		self::assertSame( self::build(), html_entity_decode( $fields[1][0], ENT_QUOTES ) );
 	}
 
 	public function test_the_form_carries_nothing_back_but_a_builders_address_on_the_site(): void {

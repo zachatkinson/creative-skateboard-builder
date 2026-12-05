@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
@@ -32,7 +33,7 @@ use WC_Product_Simple;
 use WP_Locale_Switcher;
 use WP_REST_Request;
 use WP_REST_Response;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
 
 /**
  * `GET cbuild/v1/kits/<id>/state` (spec: How it fits; Security; French and other languages). Milestone 4's plan, the
@@ -439,8 +440,30 @@ final class StateRouteTest extends IntegrationTestCase {
 		}
 		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged, 'logged once' );
-		self::assertStringContainsString( 'A plugin of the shop broke.', $logged[0] );
+		self::assertStringContainsString( 'RuntimeException', $logged[0] );
+		self::assertStringNotContainsString( 'A plugin of the shop broke.', $logged[0], 'the class and the code, not the message (SEC-4)' );
 		self::assertSame( 200, $this->ask()->get_status(), 'and answered again once the failure is gone' );
+	}
+
+	// The 1.8.0 release audit's SEC-4: a shopper's request logged the failure's message, which may quote what a plugin
+	// put in it, an address among it (D-1111, docs/PRIVACY.md). The log takes the class and the code, as MigrationTest's
+	// case of a message that quotes an address.
+	public function test_a_failure_whose_message_quotes_an_address_logs_its_class_and_code_and_not_the_message(): void {
+		$broken = static function (): never {
+			throw new \RuntimeException( 'no row for shopper+1@example.com from 203.0.113.7', 28 );
+		};
+		add_filter( 'cbuild_price_context', $broken );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries = array();
+		try {
+			$answer = $this->ask();
+		} finally {
+			remove_filter( 'cbuild_price_context', $broken );
+		}
+		self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
+		$entries = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries, static fn( array $entry ): bool => 'The state route could not answer.' === $entry['message'] ) );
+		self::assertCount( 1, $entries, 'the failure is logged' );
+		self::assertSame( array( \RuntimeException::class, 28 ), array( $entries[0]['context']['class'] ?? null, $entries[0]['context']['code'] ?? null ) );
+		self::assertStringNotContainsString( 'example.com', (string) wp_json_encode( $entries[0] ), 'the message stays out of the log' );
 	}
 
 	// The release audit's SEC-7: the once-an-hour mark was keyed by the kit ID the request named, before it is checked,
@@ -462,6 +485,44 @@ final class StateRouteTest extends IntegrationTestCase {
 		$logged = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'The state route could not answer.' ) ) );
 		self::assertCount( 1, $logged );
 		self::assertStringContainsString( '900000001', $logged[0], 'the kit asked about stays in the line' );
+	}
+
+	// The 1.8.0 release audit's SEC-7, the page half: the route took a page whose password this visitor had typed as
+	// where the builder is, while the Build tab's page list (`WpBuilderPosts::isPage()`) never takes a page with a
+	// password. One rule now says whether a builder's page is public: published, viewable, and with no password, whoever
+	// has typed it, since the answer's links are shared.
+	public function test_a_page_with_a_password_is_not_where_the_builder_is_even_once_this_visitor_has_typed_it(): void {
+		$this->set_permalink_structure( '' );
+		$build = array(
+			'deck' => (string) $this->parts['deck 8.5'],
+			'step' => 'trucks',
+		);
+		$page  = self::factory()->post->create(
+			array(
+				'post_type'     => 'page',
+				'post_status'   => 'publish',
+				'post_password' => 'secret',
+				'post_content'  => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $this->kit . '} /-->',
+			)
+		);
+		require_once ABSPATH . WPINC . '/class-phpass.php';
+		$_COOKIE[ 'wp-postpass_' . COOKIEHASH ] = ( new \PasswordHash( 8, true ) )->HashPassword( 'secret' );
+		try {
+			self::assertFalse( post_password_required( $page ), 'this visitor has typed the password' );
+			$answer = $this->answer(
+				array(
+					'cbuild' => $build,
+					'page'   => $page,
+				)
+			);
+		} finally {
+			unset( $_COOKIE[ 'wp-postpass_' . COOKIEHASH ] );
+		}
+		$shown = Plugin::container()->get( Builder::class )->show( $this->kit, BuildLink::read( $build ), BuilderUrl::of( $this->kit ) );
+		self::assertNotNull( $shown );
+		self::assertSame( json_decode( (string) wp_json_encode( $shown['view'] ), true ), $answer['view'], 'the kit\'s own builder, not the page with a password' );
+		self::assertNotContains( array( 'name' => 'page_id', 'value' => (string) $page ), $answer['view']['carry'] );
+		self::assertFalse( Plugin::container()->get( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class )->opens( $page, $this->kit ), 'nor is it offered on the Build tab' );
 	}
 
 	public function test_a_build_link_is_answered_with_the_view_the_page_would_show(): void {
@@ -1081,6 +1142,23 @@ final class StateRouteTest extends IntegrationTestCase {
 		);
 	}
 
+	/**
+	 * A cold review's queries with more read from photos: as many more as measured with no persistent object cache;
+	 * with one, "cold" empties the whole cache, so at most that many, the photos' posts and meta among them.
+	 *
+	 * @param int    $before The cold review's queries before.
+	 * @param int    $after  Its queries after.
+	 * @param int    $more   How many more, measured.
+	 * @param string $what   What was added.
+	 */
+	private static function photoCold( int $before, int $after, int $more, string $what ): void {
+		if ( wp_using_ext_object_cache() ) {
+			self::assertLessThanOrEqual( $before + $more, $after, $what );
+			return;
+		}
+		self::assertSame( $before + $more, $after, $what );
+	}
+
 	// The auditor's should-fix 8, milestone 4: the plan promised a query count on the route, and only the benchmark's
 	// time would have noticed a query for each option.
 	/**
@@ -1089,14 +1167,15 @@ final class StateRouteTest extends IntegrationTestCase {
 	 * @param bool $three Whether the kits' 3D view is on.
 	 */
 	public function test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has( bool $three ): void {
-		$this->terms( 100000 );
+		// The most requests a minute the shop may allow: past it, the setting falls back to the default, 120.
+		$this->terms( BuildTerms::RATE_MAX );
 		$settings = $three ? array(
 			'schema_version' => 1,
 			'view_3d'        => true,
 		) : null;
 		if ( $three ) {
 			$kit = wc_get_product( $this->kit );
-			StoredKit::write( $kit, Options::META_KIT_SETTINGS, $settings );
+			StoredDocuments::write( $kit, Options::META_KIT_SETTINGS, $settings );
 			$kit->save();
 		}
 		$decks = (int) wp_get_object_terms( $this->parts['deck 8.0'], 'product_cat', array( 'fields' => 'ids' ) )[0];
@@ -1276,6 +1355,59 @@ final class StateRouteTest extends IntegrationTestCase {
 		} else {
 			self::assertSame( $cold + 1, $without[1], 'and a cold one the face kept for its photo alone' );
 		}
+
+		// The 1.8.0 release audit's PERF-1: 1.8.0 reads more of the scene from photos, the colours of the trucks, the
+		// bolts and the bearings (D-1953), and a pack's four faces, from the wheels it lists or its own photo split two
+		// by two (D-1954). Warm, each costs the review nothing; cold, the readings kept for each photo.
+		// The readings are read together, so the cold review asks as many queries for one photo as for three (the
+		// coordinator's call on PERF-1: primed, not a cap moved).
+		$photographed = function ( array $slots ) use ( $whole, $settled, $reviewed ): int {
+			foreach ( $slots as $slot ) {
+				$product = wc_get_product( $whole['picks'][ $slot ] );
+				$product->set_image_id( LayerFiles::attachment( 400, 400, false ) );
+				$product->save();
+			}
+			$settled();
+			return $reviewed( true );
+		};
+		$one = $photographed( array( 'trucks' ) );
+		self::assertSame( $one, $photographed( array( 'hardware', 'bearings' ) ), 'three photos\' colours cost a cold review what one costs' );
+		$scene = $this->answer( $review )['view']['scene'];
+		self::assertSame( array( true, true, true ), array( isset( $scene['trucks']['color'] ), isset( $scene['bolts']['color'] ), isset( $scene['bearings']['color'] ) ), 'each coloured from its photo' );
+		$coloured = array( $reviewed( false ), $reviewed( true ) );
+		self::assertSame( $warm, $coloured[0], 'the colours cost a warm review no query' );
+		self::photoCold( $cold, $coloured[1], 1, 'the colours, the readings kept for the three photos, read together' );
+
+		$listed = array();
+		foreach ( array( array( 200, 30, 40 ), array( 30, 90, 200 ), array( 40, 160, 60 ), array( 230, 200, 30 ) ) as $at => $tread ) {
+			$listed[] = $this->wheels( 'Listed ' . $at, '10' );
+			$product  = wc_get_product( $listed[ $at ] );
+			$product->set_image_id( LayerFiles::wheels( array( $tread ) ) );
+			$product->save();
+		}
+		$listing = function ( array $wheels ) use ( $whole, $settled, $reviewed ): array {
+			$pack = wc_get_product( $whole['picks']['wheels'] );
+			$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => $wheels, 'mixed' => true ) );
+			$pack->save();
+			$settled();
+			return array( $reviewed( false ), $reviewed( true ) );
+		};
+		$single  = $listing( array_slice( $listed, 0, 1 ) );
+		$listing = $listing( $listed );
+		self::assertCount( 4, $this->answer( $review )['view']['scene']['wheels']['faces'], 'the pack\'s four faces, from its listed wheels' );
+		self::assertSame( $single, $listing, 'four listed wheels cost a review what one costs, warm and cold' );
+		self::assertSame( $warm, $listing[0], 'a listed pack costs a warm review no query' );
+		self::photoCold( $coloured[1], $listing[1], 4, 'the listed wheels\' faces: their posts, meta, terms and kept faces, read together' );
+
+		$pack = wc_get_product( $whole['picks']['wheels'] );
+		$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => array(), 'mixed' => true ) );
+		$pack->set_image_id( LayerFiles::wheels( array( array( 200, 30, 40 ), array( 30, 90, 200 ), array( 40, 160, 60 ), array( 230, 200, 30 ) ), 2, 2 ) );
+		$pack->save();
+		$settled();
+		self::assertCount( 4, $this->answer( $review )['view']['scene']['wheels']['faces'], 'the pack\'s four faces, split from its photo' );
+		$split = array( $reviewed( false ), $reviewed( true ) );
+		self::assertSame( $warm, $split[0], 'a split photo costs a warm review no query' );
+		self::photoCold( $coloured[1], $split[1], 2, 'the split photo: its attachment and its kept split' );
 	}
 
 	/**
@@ -1929,6 +2061,76 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( array( $view['scene']['deck'], $view['scene']['trucks'] ), array( $kept['deck'], $kept['trucks'] ), 'the domain\'s kept' );
 	}
 
+	// D-2011 (m18-notes, 3D realism 2): the trucks' bushings in the colour their `bushing_colour` spec names, read
+	// whatever its case, the schema's `trucks.bushings`; none where the trucks name none, so the view keeps its own.
+	public function test_the_scenes_bushings_are_the_colour_the_trucks_spec_names(): void {
+		$on        = array( 'schema_version' => 1, 'view_3d' => true );
+		$whole     = $this->whole( null, null, $on );
+		$this->kit = $whole['kit'];
+		$review    = array( 'cbuild' => array( 'step' => 'review' ) + array_map( 'strval', $whole['picks'] ) );
+		self::assertSame( array( 'color' => null ), $this->answer( $review )['view']['scene']['trucks']['bushings'], 'none named' );
+
+		$trucks = wc_get_product( $whole['picks']['trucks'] );
+		$trucks->update_meta_data( Options::META_SPECS, array( 'bushing_colour' => 'Blue' ) + (array) $trucks->get_meta( Options::META_SPECS, true ) );
+		$trucks->save();
+		self::assertSame( array( 'color' => '#2f6cc8' ), $this->answer( $review )['view']['scene']['trucks']['bushings'], 'blue urethane' );
+	}
+
+	/**
+	 * The M18 spec review's minor (D-2011): the plan asked that the 3D description name the truck's parts. It names the
+	 * build's parts by their products, deliberately: the canvas is labelled with the flat board's own sentence, the same
+	 * with the 3D view on or off, and the truck's baseplate, kingpin, bushings, washers and nuts are every truck's, drawn
+	 * from its sizes, so naming them would say nothing the shopper chose. The bushings' colour changes the picture alone.
+	 */
+	public function test_the_3d_description_names_the_trucks_product_not_its_pieces_and_is_the_flat_boards(): void {
+		$whole     = $this->whole( null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
+		$this->kit = $whole['kit'];
+		$review    = array( 'cbuild' => array( 'step' => 'review' ) + array_map( 'strval', $whole['picks'] ) );
+		$said      = $this->answer( $review )['view'];
+		self::assertIsArray( $said['scene'], 'a 3D scene to describe' );
+		$sentence = (string) $said['picture']['description'];
+		$trucks   = wc_get_product( $whole['picks']['trucks'] );
+		self::assertStringContainsString( 'Trucks: ' . $trucks->get_name(), $sentence, 'the trucks, by their product' );
+		foreach ( array( 'baseplate', 'kingpin', 'bushing', 'hanger', 'washer', 'pivot' ) as $piece ) {
+			self::assertStringNotContainsStringIgnoringCase( $piece, $sentence, $piece );
+		}
+
+		$trucks->update_meta_data( Options::META_SPECS, array( 'bushing_colour' => 'red' ) + (array) $trucks->get_meta( Options::META_SPECS, true ) );
+		$trucks->save();
+		self::assertSame( $sentence, $this->answer( $review )['view']['picture']['description'], 'the bushings\' colour, the picture\'s alone' );
+
+		self::assertStringStartsWith( 'The build so far: Deck: ', $sentence, 'the flat board\'s own sentence' );
+	}
+
+	// The M18 spec review (D-2010): a pack's listed wheels are checked as published wheel parts when the 3D view reads
+	// them, as when the pack was saved (M18.md:91). One drafted since gives no face, so its photo never reaches the
+	// answer: the list is passed over whole, as D-1954 passes over a source that gives some faces and not all.
+	public function test_a_packs_wheel_drafted_since_the_pack_was_saved_keeps_its_photo_out_of_the_answer(): void {
+		$whole     = $this->whole( null, null, array( 'schema_version' => 1, 'view_3d' => true ) );
+		$this->kit = $whole['kit'];
+		$listed    = array();
+		foreach ( array( 'Red', 'Blue', 'Green', 'Gold' ) as $name ) {
+			$wheel   = $this->wheels( $name . ' single', '3' );
+			$product = wc_get_product( $wheel );
+			$product->set_image_id( LayerFiles::wheel() );
+			$product->save();
+			$listed[] = $wheel;
+		}
+		$pack = wc_get_product( $whole['picks']['wheels'] );
+		PackMeta::put( $pack, $listed, false );
+		$pack->save();
+		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
+		$photo  = (string) wp_get_attachment_image_url( (int) get_post_thumbnail_id( $listed[3] ), 'medium_large' );
+		self::assertContains( $photo, array_column( $this->answer( $review )['view']['scene']['wheels']['faces'], 'url' ), 'published: its face is drawn' );
+
+		$drafted = wc_get_product( $listed[3] );
+		$drafted->set_status( 'draft' );
+		$drafted->save();
+		$answer = $this->answer( $review );
+		self::assertSame( array(), $answer['view']['scene']['wheels']['faces'], 'one wheel drafted: no faces from the list' );
+		self::assertStringNotContainsString( $photo, (string) wp_json_encode( $answer, JSON_UNESCAPED_SLASHES ), 'the drafted wheel\'s photo is nowhere in the answer' );
+	}
+
 	/**
 	 * A set of wheels in the whole kit's wheels category, indexed.
 	 *
@@ -2140,5 +2342,68 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( array( array( false, $this->kit ) ), $asked );
 		self::assertSame( array(), $offered( null ), 'and off' );
 		remove_all_filters( 'cbuild_swaps' );
+	}
+
+	/**
+	 * A truck's photo, drawn on white: its hanger, axle and baseplate in raw metal, red bushings and a dark kingpin, as
+	 * `PartColoursTest` draws one.
+	 *
+	 * @return int The photo's attachment ID.
+	 */
+	private static function trucksPhoto(): int {
+		$image = imagecreatetruecolor( 800, 800 );
+		self::assertNotFalse( $image );
+		$metal = (int) imagecolorallocate( $image, 176, 180, 186 );
+		imagefill( $image, 0, 0, (int) imagecolorallocate( $image, 255, 255, 255 ) );
+		imagefilledpolygon( $image, array( 80, 300, 720, 300, 400, 520 ), $metal );
+		imagefilledrectangle( $image, 40, 280, 760, 330, $metal );
+		imagefilledrectangle( $image, 250, 540, 550, 600, $metal );
+		imagefilledrectangle( $image, 360, 440, 440, 540, (int) imagecolorallocate( $image, 220, 40, 30 ) );
+		imagefilledrectangle( $image, 390, 400, 410, 600, (int) imagecolorallocate( $image, 30, 30, 30 ) );
+		$path = sys_get_temp_dir() . '/cbuild-trucks-' . wp_generate_password( 8, false ) . '.jpeg';
+		imagejpeg( $image, $path, 90 );
+		$photo = (int) self::factory()->attachment->create_upload_object( $path );
+		unlink( $path );
+		return $photo;
+	}
+
+	// The 1.8.0 audit (D-2012): a part's colour was read from its photo, by GD or Imagick, inside the state route the
+	// first time an answer asked for it, and kept for a day. The index job a save queues reads it now, and keeps it for
+	// 30 days, as a wheel's face is kept, so the route reads only what was kept.
+	public function test_a_saved_photo_is_read_by_the_index_job_and_the_route_decodes_nothing(): void {
+		// The most requests a minute the shop may allow: past it, the setting falls back to the default, 120.
+		$this->terms( BuildTerms::RATE_MAX );
+		$whole     = $this->whole(
+			null,
+			null,
+			array(
+				'schema_version' => 1,
+				'view_3d'        => true,
+			)
+		);
+		$this->kit = $whole['kit'];
+		$photo     = self::trucksPhoto();
+		$trucks    = wc_get_product( $whole['picks']['trucks'] );
+		$trucks->set_image_id( $photo );
+		$trucks->save();
+		self::workAll();
+
+		$kept = get_transient( 'cbuild_part_colour_' . $photo );
+		self::assertIsArray( $kept, 'the save\'s index job read the photo' );
+		self::assertSame( 'raw', $kept['answer']['finish'] ?? null );
+		if ( ! wp_using_ext_object_cache() ) {
+			self::assertGreaterThan( time() + 29 * DAY_IN_SECONDS, (int) get_option( '_transient_timeout_cbuild_part_colour_' . $photo ), 'kept as long as a wheel\'s face' );
+		}
+
+		// The photo's bytes made black, the file's time kept: a decode would now read the trucks black.
+		self::assertIsString( $kept['file'] );
+		$black = imagecreatetruecolor( 300, 300 );
+		self::assertNotFalse( $black );
+		imagefill( $black, 0, 0, (int) imagecolorallocate( $black, 34, 34, 38 ) );
+		imagejpeg( $black, $kept['file'], 90 );
+		touch( $kept['file'], (int) $kept['at'] );
+		clearstatcache();
+		$review = array( 'cbuild' => array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' ) );
+		self::assertSame( 'raw', $this->answer( $review )['view']['scene']['trucks']['finish'] ?? null, 'the kept colour: nothing decoded in the route' );
 	}
 }

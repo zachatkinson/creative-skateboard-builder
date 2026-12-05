@@ -12,8 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KeptOut;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RankText;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\DrawnLayer;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PartSettings;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -24,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * What the Part specs panel stores for the builder on the product or variation WooCommerce hands it, before
  * WooCommerce writes it: its own layer image, whether its own Offer in the builder box is unticked, and its own rank.
  * The domain decides what each stored value means (the 1.6.0 audit's S2-18, D-1631); the panel writes them on the
- * same product.
+ * same product. Each is read as stored by `Support\PartSettings`, as the adapters' `PartMeta` reads it (COH-11, D-2056).
  *
  * @since 1.7.0
  */
@@ -38,7 +37,7 @@ final class HeldSettings {
 	 * @param WC_Product $product The product or variation.
 	 */
 	public static function layer( WC_Product $product ): int {
-		return DrawnLayer::own( Cast::int( $product->get_meta( Options::META_LAYER, true ) ) );
+		return DrawnLayer::own( PartSettings::layer( $product ) );
 	}
 
 	/**
@@ -49,7 +48,7 @@ final class HeldSettings {
 	 * @param WC_Product $product The product or variation.
 	 */
 	public static function notOffered( WC_Product $product ): bool {
-		return KeptOut::marked( $product->get_meta( Options::META_NOT_OFFERED, true ) );
+		return KeptOut::marked( PartSettings::notOffered( $product ) );
 	}
 
 	/**
@@ -60,6 +59,6 @@ final class HeldSettings {
 	 * @param WC_Product $product The product or variation.
 	 */
 	public static function rank( WC_Product $product ): ?int {
-		return RankText::read( $product->get_meta( Options::META_RANK, true ) );
+		return RankText::read( PartSettings::rank( $product ) );
 	}
 }

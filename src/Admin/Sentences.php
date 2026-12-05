@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
+use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -66,7 +67,7 @@ final class Sentences {
 			UploadRefused::NOT_CSV   => __( 'That is not a .csv file. Save the sheet as CSV and choose it again.', 'creative-skateboard-builder' ),
 			SpecImport::FILE_BIG     => __( 'The file is over 2 MB. Split it into smaller files.', 'creative-skateboard-builder' ),
 			SpecImport::FILE_NOT_UTF => __( 'The file is not saved as UTF-8. Save it as CSV UTF-8 and choose it again.', 'creative-skateboard-builder' ),
-			SpecImport::FILE_EMPTY   => __( 'The file has no rows under its headings.', 'creative-skateboard-builder' ),
+			SpecImport::FILE_EMPTY   => __( 'The file has no rows under its headings. Add a row for each part, and choose the file again.', 'creative-skateboard-builder' ),
 			SpecImport::ROWS_MANY    => __( 'The file has more than 5,000 rows. Split it into smaller files.', 'creative-skateboard-builder' ),
 			SpecImport::KEY_COLUMN   => __( 'The file has no column for what parts are matched by. Add an id or a sku column, or change the choice below.', 'creative-skateboard-builder' ),
 			SpecImport::COLUMN_TWICE => __( 'A column is in the file twice. Keep one of each.', 'creative-skateboard-builder' ),
@@ -99,7 +100,7 @@ final class Sentences {
 	 */
 	public static function rowProblem( string $code, string $text ): string {
 		return match ( $code ) {
-			SpecImport::KEY_MISSING => __( 'The row does not say which part it is for.', 'creative-skateboard-builder' ),
+			SpecImport::KEY_MISSING => __( 'The row does not say which part it is for. Fill in its id or sku.', 'creative-skateboard-builder' ),
 			/* translators: %s: an ID or a SKU. */
 			SpecImport::KEY_TWICE => sprintf( __( '"%s" is in the file more than once. Keep one row for it.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: an ID or a SKU. */
@@ -111,12 +112,13 @@ final class Sentences {
 			/* translators: %s: a chart's name. */
 			SpecImport::TABLE_TWICE => sprintf( __( 'More than one chart is named "%s". Rename one under Spec tables.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: a size in a chart. */
-			SpecWriter::SIZE_MISSING => sprintf( __( 'The chart has no size "%s".', 'creative-skateboard-builder' ), $text ),
+			SpecWriter::SIZE_MISSING => sprintf( __( 'The chart has no size "%s". Add it under Spec tables, or use a size the chart has.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: the most characters a size holds, 40. */
 			SpecWriter::SIZE_LONG => sprintf( _n( 'The size is too long. Use %s character or fewer.', 'The size is too long. Use %s characters or fewer.', TableRow::MAX_SIZE, 'creative-skateboard-builder' ), number_format_i18n( TableRow::MAX_SIZE ) ),
 			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
 			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
-			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
+			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there. Choose another.', 'creative-skateboard-builder' ),
+			PackWheels::NOT_WHEEL, PackWheels::ITSELF, PackWheels::TOO_MANY => PackWords::problem( $code, $text ) ?? $code,
 			default => self::layer( $code, $text ) ?? SpecProblem::sentence( $code, $text ),
 		};
 	}
@@ -195,7 +197,7 @@ final class Sentences {
 			/* translators: %s: a field's name. */
 			Codes::WHEELBASE_RANGE => sprintf( __( '%s: type a wheelbase from 10 to 20 in, or leave it empty.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name, Builder page. */
-			Codes::BUILDER_PAGE => sprintf( __( '%s: choose one of the pages listed, or the kit\'s own page. A page is listed when it is published and holds this kit\'s Builder block.', 'creative-skateboard-builder' ), $field ),
+			Codes::BUILDER_PAGE => sprintf( __( '%s: choose one of the pages listed, or the kit\'s own page. A page is listed when it is published and holds this kit\'s Skateboard builder block.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: a field's name. */
 			Codes::GUIDE_WIDTH => sprintf( __( '%s: type a width from 5 to 12 in.', 'creative-skateboard-builder' ), $field ),
 			/* translators: %s: the field, such as "Wheel guide, Street, Smallest wheel". */

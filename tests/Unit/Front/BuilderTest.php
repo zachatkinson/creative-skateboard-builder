@@ -78,7 +78,7 @@ final class BuilderTest extends TestCase {
 
 	private function builder(): Builder {
 		return new Builder(
-			new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ),
+			new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ),
 			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) ),
 			new BuilderView()
 		);
@@ -817,6 +817,13 @@ final class BuilderTest extends TestCase {
 			$board   = ( new \ReflectionMethod( BoardPicture::class, 'board' ) )->invoke( null, $picture, self::KIT );
 			self::assertSame( array( 'shown' => false, 'style' => '', 'layers' => array() ), $board, $width . ' by ' . $length );
 		}
+	}
+
+	// Cowork's 1.7.0 review, F1 (#239): a part that no longer fits is named in the error summary, as a sold-out one is.
+	public function test_a_part_that_does_not_fit_is_named_in_the_review_s_error_summary(): void {
+		$view = $this->show( new BuildLink( array( SlotKey::DECK => 103 ) + self::STREET, null, BuildLink::REVIEW ) )['view'];
+		self::assertContains( 'Deck: Part 103 does not fit the rest of the build. Choose another part, or change the parts it does not fit.', array_column( $view['errors']['items'], 'text' ) );
+		self::assertContains( 'Trucks: Part 139 does not fit the rest of the build. Choose another part, or change the parts it does not fit.', array_column( $view['errors']['items'], 'text' ) );
 	}
 
 	// Spec, A step, Sold out: "A preset or link that holds one names it, and the build can't go to the cart until
@@ -1681,6 +1688,28 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'Save changes', $replaced );
 	}
 
+	// F1 (#211, D-1850): the link AR carries, in the QR code and as Quick Look's page, opens the build as it stands: the
+	// review once the build is ready, and the step the shopper is on until then, so a phone never opens on an error.
+	public function test_ars_link_opens_the_review_only_once_the_build_is_ready_and_the_step_shown_until_then(): void {
+		$step = static function ( string $url ): string {
+			parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
+			$build = $query['cbuild'] ?? array();
+			return is_array( $build ) && is_string( $build['step'] ?? null ) ? $build['step'] : '';
+		};
+		$deck  = array( SlotKey::DECK => self::STREET[ SlotKey::DECK ] );
+		$alone = $this->show( new BuildLink( $deck, null, SlotKey::TRUCKS ) )['view']['review'];
+		self::assertSame( State::REVIEW, $step( $alone['link'] ), 'Link to this build keeps its step (D-157).' );
+		self::assertSame( SlotKey::TRUCKS, $step( $alone['arLink'] ), 'a deck alone: the trucks it is on' );
+		self::assertSame( self::url( array( SlotKey::DECK => (string) self::STREET[ SlotKey::DECK ], 'step' => SlotKey::TRUCKS ) ), $alone['arLink'], 'the shared link, at the step: BuildLink::shared()' );
+		$picked = $this->show( new BuildLink( $deck, null, SlotKey::DECK ) )['view']['review'];
+		self::assertSame( SlotKey::DECK, $step( $picked['arLink'] ), 'back on the deck: the deck' );
+		$ready = $this->show( new BuildLink( self::STREET, null, SlotKey::DECK ) )['view']['review'];
+		self::assertTrue( $ready['ready'] );
+		self::assertSame( $ready['link'], $ready['arLink'], 'a ready build: its review, from any step' );
+		$review = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
+		self::assertSame( $review['link'], $review['arLink'] );
+	}
+
 	// The options audit's S1 and S2 (D-650): the review offers Save build and the build's link unless the kit turns
 	// each off; a kit saved before 1.5.0 offers both. The link itself is still the view's, so a shared one opens.
 	public function test_the_review_offers_save_build_and_the_link_unless_the_kit_turns_each_off(): void {
@@ -1927,7 +1956,7 @@ final class BuilderTest extends TestCase {
 		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', $view['review']['items'][1]['fit'] );
 		self::assertSame( 'cbuild[assembly]', end( $view['review']['fields'] )['name'] );
 		self::assertSame( '1', end( $view['review']['fields'] )['value'] );
-		self::assertSame( 'Trucks: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', $view['errors']['items'][1]['text'] );
+		self::assertSame( 'Trucks: Part 139 does not fit the rest of the build. Choose another part, or change the parts it does not fit.', $view['errors']['items'][1]['text'], 'named, as a sold-out part is (#239)' );
 		self::assertSame( self::url( array_map( 'strval', array( SlotKey::DECK => 103 ) + self::STREET ) + array( 'step' => 'trucks' ) ), $view['errors']['items'][1]['url'], 'Each problem links to its step.' );
 	}
 
@@ -2237,8 +2266,8 @@ final class BuilderTest extends TestCase {
 			}
 		};
 		return new Builder(
-			new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney() ),
-			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranks ) ),
+			new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ),
+			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranks, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) ),
 			new BuilderView()
 		);
 	}
@@ -2317,7 +2346,7 @@ final class BuilderTest extends TestCase {
 	 * The builder with the guided start (#134).
 	 */
 	private function guided(): Builder {
-		return $this->builder()->withGuide( new GuidedStart( new InMemoryPartCards(), new FakeMoney() ) );
+		return $this->builder()->withGuide( new GuidedStart( new InMemoryPartCards(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) );
 	}
 
 	/**

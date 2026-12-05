@@ -908,6 +908,7 @@ test.describe( 'The Build tab', () => {
 		await edit( page );
 		await tab( page );
 		await card( page, 'Layout' );
+		await card( page, '3D view' );
 		const board = kit( page ).getByRole( 'radiogroup', {
 			name: 'Board view',
 		} );
@@ -959,12 +960,14 @@ test.describe( 'The Build tab', () => {
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await tab( page );
 		await card( page, 'Layout' );
+		await card( page, '3D view' );
 		await expect( solid ).toBeChecked();
 		await expect( tricks ).toBeVisible();
 		await flat.check();
 		await update( page );
 		await tab( page );
 		await card( page, 'Layout' );
+		await card( page, '3D view' );
 		await expect( flat ).toBeChecked();
 	} );
 
@@ -977,6 +980,7 @@ test.describe( 'The Build tab', () => {
 		await edit( page );
 		await tab( page );
 		await card( page, 'Layout' );
+		await card( page, '3D view' );
 		const board = kit( page ).getByRole( 'radiogroup', {
 			name: 'Board view',
 		} );
@@ -1001,14 +1005,85 @@ test.describe( 'The Build tab', () => {
 		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
 		await tab( page );
 		await card( page, 'Layout' );
+		await card( page, '3D view' );
 		await expect( solid ).toBeChecked();
 		await expect( ar ).not.toBeChecked();
 		await ar.click();
 		await update( page );
 		await tab( page );
 		await card( page, 'Layout' );
+		await card( page, '3D view' );
 		await expect( ar ).toBeChecked();
 		// Back as the kit's other tests find it: the 2D picture.
+		await flat.check();
+		await update( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await card( page, '3D view' );
+		await expect( flat ).toBeChecked();
+	} );
+
+	// L2-5 of milestone 18 (D-1904): the 3D view card, each trick under the Trick buttons, then zoom, pan and each view
+	// button, and where the view opens listing only the views left on, as saved.
+	test( 'the 3D view card shows each trick with the Trick buttons, and where it opens lists only the views left on', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await card( page, '3D view' );
+		const board = kit( page ).getByRole( 'radiogroup', {
+			name: 'Board view',
+		} );
+		const flat = board.getByRole( 'radio', {
+			name: '2D picture',
+			exact: true,
+		} );
+		const solid = board.getByRole( 'radio', {
+			name: '3D view: the board opens in 3D',
+		} );
+		const tricks = kit( page ).getByLabel( 'Trick buttons' );
+		const ollie = kit( page ).getByLabel( 'Ollie', { exact: true } );
+		const top = kit( page ).getByLabel( 'Top', { exact: true } );
+		const opens = kit( page ).getByLabel( 'The 3D view opens on' );
+		await expect( ollie ).toHaveCount( 0 );
+		await solid.check();
+		for ( const name of [
+			'Ollie',
+			'Kickflip',
+			'Heelflip',
+			'Pop shove-it',
+			'360 flip',
+			'Zoom',
+			'Pan',
+			'Top',
+			'Underside',
+			'Side',
+			'Graphic close-up',
+		] ) {
+			await expect(
+				kit( page ).getByLabel( name, { exact: true } )
+			).toBeChecked();
+		}
+		await tricks.click();
+		await expect( ollie ).toHaveCount( 0 );
+		await tricks.click();
+		await expect( ollie ).toBeVisible();
+		await axe( page, 'the Build tab, the 3D view card', PANEL );
+		await top.click();
+		await update( page );
+		await expect( page.locator( '#woocommerce_errors' ) ).toHaveCount( 0 );
+		await tab( page );
+		await card( page, '3D view' );
+		await expect( top ).not.toBeChecked();
+		await expect( opens.locator( 'option' ) ).toHaveText( [
+			'The build, as Reset view shows it',
+			'The graphic, as Graphic close-up shows it',
+		] );
+		// Back as the kit's other tests find it: Top on, the 2D picture.
+		await top.click();
+		await card( page, 'Layout' );
 		await flat.check();
 		await update( page );
 		await tab( page );

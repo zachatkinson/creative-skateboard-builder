@@ -10,9 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Order;
-use WC_Order_Item_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,7 +34,7 @@ final class KitLineBuild {
 	 * @param mixed $order The order, or null for the line's own.
 	 */
 	public static function of( mixed $item, mixed $order ): ?OrderedBuild {
-		if ( ! $item instanceof WC_Order_Item_Product || Options::ROLE_KIT !== $item->get_meta( Options::ORDER_ROLE ) ) {
+		if ( ! ItemRole::kit( $item ) ) {
 			return null;
 		}
 		$order = $order instanceof WC_Order ? $order : $item->get_order();

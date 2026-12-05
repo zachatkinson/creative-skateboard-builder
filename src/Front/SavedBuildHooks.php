@@ -40,16 +40,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SavedBuildHooks implements Hookable {
 
 	/**
-	 * How long Undo can bring a deleted build back, in minutes from the Delete (D-275).
-	 *
-	 * @since 1.0.0
-	 * @since 1.7.0 `UndoStore::MINUTES`, which keeps the deleted build now.
-	 * @api 1.6.0's `templates/account/my-builds.php` reads it, and a request that began on 1.6.0 can be running that
-	 *      template when it loads this release's SavedBuildHooks (D-208, D-1610). It goes in 1.8.0.
-	 */
-	public const int UNDO_MINUTES = UndoStore::MINUTES;
-
-	/**
 	 * The endpoint, under My account.
 	 *
 	 * @since 0.8.0
@@ -130,17 +120,15 @@ final class SavedBuildHooks implements Hookable {
 	 *
 	 * @since 0.8.0
 	 *
-	 * @param Closure(): SavedBuilds         $saved The customer's builds, built when a form is sent.
-	 * @param Closure(): MyBuildsView        $view  My builds' rows, built when the page is shown.
-	 * @param Clock                          $clock The time, for how long Undo is offered (`UndoStore`).
-	 * @param (Closure(): ErasedBuilds)|null $erased @since 1.7.0. Whether a customer's builds were erased since a
-	 *                                              Delete, for Undo. Null only while a 1.6.0 container builds it,
-	 *                                              which offers no Undo, as 1.6.0 did not (D-1352).
-	 * @param (Closure(): StartAddress)|null $start  @since 1.7.0. Where My builds with nothing saved links. Null only
-	 *                                              while a 1.6.0 container builds it, which links nowhere, as 1.6.0
-	 *                                              (D-1352).
+	 * @param Closure(): SavedBuilds  $saved The customer's builds, built when a form is sent.
+	 * @param Closure(): MyBuildsView $view  My builds' rows, built when the page is shown.
+	 * @param Clock                   $clock The time, for how long Undo is offered (`UndoStore`).
+	 * @param Closure(): ErasedBuilds $erased @since 1.7.0. Whether a customer's builds were erased since a
+	 *                                       Delete, for Undo. Required from 1.8.0 (D-1956).
+	 * @param Closure(): StartAddress $start  @since 1.7.0. Where My builds with nothing saved links. Required
+	 *                                       from 1.8.0 (D-1956).
 	 */
-	public function __construct( private Closure $saved, private Closure $view, private Clock $clock, private ?Closure $erased = null, private ?Closure $start = null ) {}
+	public function __construct( private Closure $saved, private Closure $view, private Clock $clock, private Closure $erased, private Closure $start ) {}
 
 	/**
 	 * Builds My builds' compare when it is asked; none in a copy an earlier release's container built (D-208).
@@ -199,8 +187,8 @@ final class SavedBuildHooks implements Hookable {
 		// After WooCommerce has added its endpoints, on `init` (includes/class-wc-query.php:30).
 		add_action( 'init', array( $this, 'rewrite' ), 99 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'styles' ), 20 );
-		// Signing in to save a build comes back to it on WooCommerce's form (D-1702, D-1825).
-		add_action( 'woocommerce_login_form', array( SignInReturn::class, 'field' ), 10, 0 );
+		// Signing in to save a build comes back to it on WooCommerce's form, whose own `redirect` field carries the
+		// request's redirect_to (WooCommerce 11.2.0 and later; D-1702, D-1825, D-2007).
 	}
 
 	/**
@@ -336,8 +324,7 @@ final class SavedBuildHooks implements Hookable {
 	 * What keeps a build just deleted for Undo, or null where this copy has no session to keep it in.
 	 */
 	private function undo(): ?UndoStore {
-		$erased = $this->erased;
-		return null === $this->session || null === $erased ? null : new UndoStore( ( $this->session )(), $this->clock, $erased );
+		return null === $this->session ? null : new UndoStore( ( $this->session )(), $this->clock, $this->erased );
 	}
 
 	/**

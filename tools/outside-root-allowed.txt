@@ -1,0 +1,11 @@
+# The shopper's scripts and stylesheets that reach outside the builder's root (gate 41 in tools/gates.sh; docs/AUDIT.md,
+# the exceptions). One a line: the path, the decision that says why, and the reason in a few words. A new file that
+# names the page's root, the body or an ancestor, or styles :root, html or body, fails the gate until it keeps inside
+# the builder's root, or is decided, listed here and named in docs/AUDIT.md's exceptions.
+assets/src/builder/bar.ts D-163 gives an ancestor that clips by overflow: hidden the clip it meant, so the phone bar sticks, and sets the theme's own bar's height on the page's root
+assets/src/builder/clearance.ts D-272 sets the bar's and the stage's measured heights on the page's root, for its scroll padding
+assets/src/builder/motion.ts D-161 marks the page's root while the builder's own view transition runs, and its direction
+assets/src/builder/three/index.ts D-492 reads the test probe's attribute on the page's root, and writes nothing there
+assets/src/builder/style/_bar.scss D-272 the page's scroll padding, clear of the bar and the stage, only while the builder is on the page
+assets/src/builder/style/_focus.scss D-272 the page's scroll padding under a stage that scrolls with the page, without the script
+assets/src/builder/style/_motion.scss D-161 the view transition's rules and its direction, only while the root carries the builder's own mark

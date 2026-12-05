@@ -12,9 +12,13 @@ namespace CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerArt;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
+use CreativeBranding\SkateboardBuilder\Port\BushingColours;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
+use CreativeBranding\SkateboardBuilder\Port\PartColours;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
+use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -45,8 +49,11 @@ final readonly class SceneTextures {
 	 * @param WheelFaces|null      $faces   The wheels' faces, or none, and the wheels have none.
 	 * @param array<int, LayerArt> $art     The drawn parts' layer images, by part ID.
 	 * @param int                  $kit     The kit product's ID.
+	 * @param PartColours|null     $colours The parts' colours from their photos, or none (from 1.8.0, D-1953).
+	 * @param WheelPackFaces|null  $packs   A wheel pack's four faces, or none (from 1.8.0, D-1954).
+	 * @param BushingColours|null  $bushings The trucks' bushings' colour, or none (from 1.8.0, D-2011).
 	 */
-	public function __construct( private ComposedLayers $layers, private ?WheelFaces $faces, private array $art, private int $kit ) {}
+	public function __construct( private ComposedLayers $layers, private ?WheelFaces $faces, private array $art, private int $kit, private ?PartColours $colours = null, private ?WheelPackFaces $packs = null, private ?BushingColours $bushings = null ) {}
 
 	/**
 	 * The scene with its textures, and the wheels' face and tread colour where their photo gives them.
@@ -69,6 +76,40 @@ final readonly class SceneTextures {
 		if ( null !== $scene['grip'] ) {
 			$scene['grip']['texture'] = $grip;
 		}
+		return $this->coloured( $scene );
+	}
+
+	/**
+	 * The scene with the hanger, the bolts' heads and the bearings in the colours their photos show, and the
+	 * baseplate raw metal (L3-3, L3-4, D-1953), and the bushings in the colour the trucks' spec names (D-2011). A part
+	 * whose photo or spec gives none keeps none, and the view draws its usual colour; `cbuild_scene`, after this, may
+	 * give its own.
+	 *
+	 * @param array<string, mixed> $scene The scene, its textures on.
+	 * @return array<string, mixed>
+	 */
+	private function coloured( array $scene ): array {
+		$parts = array();
+		foreach ( array( 'trucks', 'bolts', 'bearings' ) as $key ) {
+			$part = $scene[ $key ] ?? null;
+			if ( is_array( $part ) && is_int( $part['part'] ?? null ) ) {
+				$parts[] = $part['part'];
+			}
+		}
+		// Their photos' kept readings in one query (PERF-1, D-2038).
+		$this->colours?->prime( $parts );
+		foreach ( array( 'trucks', 'bolts', 'bearings' ) as $key ) {
+			$part = $scene[ $key ] ?? null;
+			if ( is_array( $part ) && is_int( $part['part'] ?? null ) ) {
+				$scene[ $key ] = array_merge( $part, $this->colours?->of( $part['part'] ) ?? array() );
+			}
+		}
+		if ( is_array( $scene['trucks'] ?? null ) && is_array( $scene['trucks']['baseplate'] ?? null ) ) {
+			$scene['trucks']['baseplate']['color'] = PartColour::RAW;
+		}
+		if ( null !== $this->bushings && is_array( $scene['trucks'] ?? null ) && is_int( $scene['trucks']['part'] ?? null ) ) {
+			$scene['trucks']['bushings'] = $this->bushings->of( $scene['trucks']['part'] );
+		}
 		return $scene;
 	}
 
@@ -82,8 +123,10 @@ final readonly class SceneTextures {
 	 */
 	private function wheels( array $wheels, ?Part $part ): array {
 		$wheels['texture'] = $this->texture( $part, SlotKey::WHEELS );
-		$face              = $this->face( $part );
-		$wheels['face']    = null === $face ? null : array(
+		// The photo is the wheel's picture too: held back with its layer where `cbuild_composed_layer` says so.
+		$shown          = null !== $part && ( null !== $this->faces || null !== $this->packs ) && ComposedLayers::AS_IS === $this->layers->answer( $part->id, SlotKey::WHEELS, $this->kit, SceneView::USE );
+		$face           = $shown ? $this->face( $part ) : null;
+		$wheels['face'] = null === $face ? null : array(
 			'url'  => $face['url'],
 			'x'    => $face['x'],
 			'y'    => $face['y'],
@@ -92,6 +135,8 @@ final readonly class SceneTextures {
 		if ( null !== $face ) {
 			$wheels['color'] = $face['tread'];
 		}
+		// A pack's four faces, one a wheel, from 1.8.0 (L3-5, D-1954).
+		$wheels['faces'] = $shown && null !== $this->packs ? $this->packs->faces( $part->id ) : array();
 		return $wheels;
 	}
 
@@ -113,14 +158,13 @@ final readonly class SceneTextures {
 	}
 
 	/**
-	 * The wheels' outer face, from their photo. The photo is the wheel's picture too: held back with its layer where
-	 * `cbuild_composed_layer` says so.
+	 * The wheels' outer face, from their photo.
 	 *
-	 * @param Part|null $wheels The wheels counted, or none.
+	 * @param Part $wheels The wheels counted.
 	 * @return array{url: string, x: int, y: int, size: int, tread: string}|null
 	 */
-	private function face( ?Part $wheels ): ?array {
-		$face = null === $wheels || null === $this->faces || ComposedLayers::AS_IS !== $this->layers->answer( $wheels->id, SlotKey::WHEELS, $this->kit, SceneView::USE ) ? null : $this->faces->of( $wheels->id );
+	private function face( Part $wheels ): ?array {
+		$face = $this->faces?->of( $wheels->id );
 		// A refused photo gives the view no face: the wheel is drawn in its colour.
 		return isset( $face['url'], $face['x'], $face['y'], $face['size'], $face['tread'] ) ? $face : null;
 	}

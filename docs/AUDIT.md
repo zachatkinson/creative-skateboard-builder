@@ -60,7 +60,7 @@ The commands are in `CLAUDE.md`. The fast gates run on every commit through `ver
 | Grep gates: SQL outside repositories, banned functions, `date()`, `strict_types`, outbound requests, WordPress calls in the domain, the copy rules in translatable strings | `composer gates` | 1, 2, 3, 12 |
 | Unit tests and the domain's coverage floors (100 % lines and branches on `src/Domain`) | `composer test:coverage` | 9 |
 | The coverage floor on all of `src/` (95 % of lines, the unit and integration suites together) | `composer test:coverage:all` | 9 |
-| Mutation testing: Infection (100 % MSI on `src/Domain`, 98 % elsewhere), StrykerJS (98 % on the builder's and the admin's scripts) | `composer infection`, `npm run mutate:js` | 9 |
+| Mutation testing: Infection (100 % MSI on `src/Domain`, 98 % elsewhere, of the lines a unit test runs until milestone 19 turns on `--with-uncovered`, D-2018), StrykerJS (98 % on the builder's and the admin's scripts) | `composer infection`, `npm run mutate:js` | 9 |
 | Public API snapshot: hooks, REST schemas, block attributes, settings keys, against `docs/HOOKS.md` and the committed snapshot | `composer api:check` | 10 |
 | Integration: WordPress test suite in wp-env, oldest and newest, HPOS on, off and syncing, multisite, a persistent object cache | `composer test:integration` and its variants | 3, 4, 9, 10, 11 |
 | Benchmarks: the server budgets as tests | `composer test:benchmark` | 8 |
@@ -113,6 +113,7 @@ The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 
 - **SQL on WordPress's tables:** `ProductMetaRepository` reads `postmeta`, joined to `posts` for a variation's parent, to prime WooCommerce's own meta cache for several products at once (D-202). Gate 22 holds the list in `tools/core-tables-allowed.txt` (D-800).
 - **jQuery on the front end:** the Start button on a variable part's page follows WooCommerce's `found_variation` and `reset_data`, which jQuery alone sends (`StartButton`, its script `Inline::START_FOLLOW`, D-1202).
+- **Outside the builder's root:** what the phone bar, the scroll padding and the motion need of the page, which no rule inside the builder's root can do. `unclip()` in `assets/src/builder/bar.ts` gives each theme ancestor that is a scroll container only by `overflow: hidden` the `clip` it meant, and `flow-root` where it was `block`, so the bar sticks (D-163); the bar's and the stage's measured heights are custom properties on the page's root, which `:root` rules in `_bar.scss` and `_focus.scss` read for the page's scroll padding, only while a builder is on the page (D-160, D-272); and the view transition marks the root with `cbuild-crossing`, `cbuild-calm` and `cbuild-back` while it runs, with its rules in `_motion.scss` holding only under that mark (D-161). The 3D view reads its test probe's attribute there and writes nothing (D-492). Gate 41 holds the list in `tools/outside-root-allowed.txt` (D-2017).
 - **`!important`:** four rules, each against a rule nothing less outweighs. The Build tab's field padding and full width, against WooCommerce's own `!important` and Select2's inline width (`assets/src/inline/admin-build-tab.css`, D-136, D-387); a kit's page widening a block column, whose width is an inline style (`PageHooks`, D-174); My builds' narrow rows, against WooCommerce's `shop_table_responsive` cells (`SavedBuildHooks`, D-528). Each in a stylesheet under `assets/src` carries its reason in a comment on its line or the line before, and gate 34 refuses one that does not (D-1501). The two printed from PHP, `PageHooks` and `SavedBuildHooks`, are outside the gate.
 
 **Checked automatically:** PHPStan's banned calls, the grep gates, PHPCS (VIP rules), Plugin Check, and query counts in the integration tests (a page or route costs a fixed number of queries whatever the number of options).
@@ -269,7 +270,7 @@ The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 - Long migrations run in Action Scheduler batches with a saved cursor.
 - The shop keeps working while a migration runs.
 - A half-finished migration or reindex recovers cleanly. A test stops one after batch N, runs it again, and gets the same result as an uninterrupted run, with no duplicate rows.
-- Within a major release, migrations only add. Nothing is dropped or renamed until the next major, so rolling back one minor release leaves a working shop.
+- Within a major release, migrations only add. Nothing is dropped or renamed until the next major, so rolling back one minor release leaves a working shop. The one exception in 1.x: 1.8.0's `schema_5` drops the specs index's `source` and `source_ref`, which 1.7.0 neither reads nor writes, the contract half of an expand and contract Zach chose (D-1344, D-1955); a rollback to 1.7.0 still works, as its runner finds the schema ahead and changes nothing (D-2016). Any other drop needs its own entry here and Zach's word.
 - Uninstalling, then installing again, works.
 
 **The platform.**

@@ -508,6 +508,6 @@ final class PartSpecsFormTest extends IntegrationTestCase {
 				}
 			}
 		}
-		self::assertSame( 29, substr_count( $fields, ' disabled' ), 'every closed field still drawn disabled' );
+		self::assertSame( 30, substr_count( $fields, ' disabled' ), 'every closed field still drawn disabled, the bushings\' colour from 1.8.0 among them (D-2011)' );
 	}
 }

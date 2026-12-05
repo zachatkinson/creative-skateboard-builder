@@ -81,6 +81,10 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Service\ComposedPictures::class, 'layers', \CreativeBranding\SkateboardBuilder\Port\ComposedLayers::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'guided', \CreativeBranding\SkateboardBuilder\Front\GuidedStart::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\StateAnswer::class, 'swaps', \CreativeBranding\SkateboardBuilder\Service\BuildSwaps::class ),
+				// 1.8.0's: the mixed wheel packs (D-1901 to D-1903).
+				array( \CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel::class, 'packs', \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ),
+				array( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'packs', \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ),
+				array( \CreativeBranding\SkateboardBuilder\Service\SpecExport::class, 'packs', \CreativeBranding\SkateboardBuilder\Service\PackColumn::class ),
 				array( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::class, 'compare', \Closure::class ),
 				// 1.4.0's: the 3D view's scene.
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'scene', \CreativeBranding\SkateboardBuilder\Front\SceneView::class ),
@@ -95,6 +99,11 @@ final class ContainerTest extends TestCase {
 			$service = $container->get( $id );
 			self::assertInstanceOf( $type, ( new \ReflectionProperty( $service, $property ) )->getValue( $service ), $id );
 		}
+		// 1.8.0's: the check's packs, held with the 3D view's reading of their faces (D-2010).
+		$pair = ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'packs' ) )->getValue( $container->get( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class ) );
+		self::assertIsArray( $pair );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class, $pair[0] );
+		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Port\WheelPackFaces::class, $pair[1] );
 		// 1.0.0's layer check, on the plan the import holds since C-45 (D-1224).
 		$planner = ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class, 'planner' ) )->getValue( $container->get( \CreativeBranding\SkateboardBuilder\Service\SpecImport::class ) );
 		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Service\LayerColumn::class, ( new \ReflectionProperty( \CreativeBranding\SkateboardBuilder\Service\ImportPlan::class, 'column' ) )->getValue( $planner ) );
@@ -134,8 +143,15 @@ final class ContainerTest extends TestCase {
 				array( \CreativeBranding\SkateboardBuilder\Front\Builder::class, 'scene', static fn( object $earlier ): object => $earlier->withScene( $container->get( \CreativeBranding\SkateboardBuilder\Front\SceneView::class ) ) ),
 				// 1.5.0's: the wheels' faces.
 				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'faces', static fn( object $earlier ): object => $earlier->withFaces( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelFaces::class ) ) ),
+				// 1.8.0's: the parts' colours (D-1953).
+				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'colours', static fn( object $earlier ): object => $earlier->withColours( $container->get( \CreativeBranding\SkateboardBuilder\Port\PartColours::class ) ) ),
+				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'bushings', static fn( object $earlier ): object => $earlier->withBushings( $container->get( \CreativeBranding\SkateboardBuilder\Port\BushingColours::class ) ) ),
+				array( \CreativeBranding\SkateboardBuilder\Front\SceneView::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPackFaces::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen::class, 'names', static fn( object $earlier ): object => $earlier->withNames( $container->get( \CreativeBranding\SkateboardBuilder\Port\ChartNames::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Admin\CheckScreen::class, 'runs', static fn( object $earlier ): object => $earlier->withRuns( $container->get( \CreativeBranding\SkateboardBuilder\Port\CheckRuns::class ) ) ),
+				// 1.8.0's: the mixed wheel packs (D-1901 to D-1903).
+				array( \CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ) ) ),
+				array( \CreativeBranding\SkateboardBuilder\Service\CatalogueCheck::class, 'packs', static fn( object $earlier ): object => $earlier->withPacks( $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPacks::class ), $container->get( \CreativeBranding\SkateboardBuilder\Port\WheelPackFaces::class ) ) ),
 				array( \CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::class, 'compare', static fn( object $earlier ): object => $earlier->withCompare( static fn(): object => $container->get( \CreativeBranding\SkateboardBuilder\Front\CompareView::class ) ) ),
 			) as [ $class, $property, $with ]
 		) {
@@ -158,7 +174,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 49, 40, 34 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736) and the kits\' cache (D-1823) aside' );
+		self::assertSame( array( 53, 41, 35 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007) and the bushings\' colours (D-2011) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -177,7 +193,7 @@ final class ContainerTest extends TestCase {
 		$built = count( (array) ( new \ReflectionProperty( Container::class, 'instances' ) )->getValue( $container ) );
 		$container->get( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
 		self::assertSame( $kept, $lists->getValue( $container ), 'the same closures, kept' );
-		self::assertLessThanOrEqual( 43, $built, 'what every scope\'s hookables build at boot' );
+		self::assertLessThanOrEqual( 44, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007)' );
 	}
 
 	public function test_set_replaces_a_service_and_has_reports_it(): void {
@@ -203,7 +219,7 @@ final class ContainerTest extends TestCase {
 	public function test_the_registry_is_built_from_its_classes(): void {
 		$registry = ( new Container() )->get( MigrationRegistry::class );
 		$keys     = $registry->keys();
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1' ), $keys );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5' ), $keys );
 	}
 
 	public function test_an_unknown_service_throws(): void {
@@ -239,7 +255,7 @@ final class ContainerTest extends TestCase {
 		$container = new Container();
 		$container->set( MigrationStore::class, new InMemoryMigrationStore() );
 		$hookables = $container->hookablesFor( Scope::Everywhere );
-		self::assertCount( 23, $hookables, 'the install\'s, the index\'s, the cards\', the spec tables\', the import\'s, the picture\'s, the kit\'s, the cart\'s eight, the order\'s two, the privacy tools\', the builder\'s, the deck page\'s start button, the saved builds\' and the three abilities\'' );
+		self::assertCount( 24, $hookables, 'the install\'s, the index\'s, the cards\', the spec tables\', the import\'s, the picture\'s, the kit\'s, the cart\'s nine, the order\'s two, the privacy tools\', the builder\'s, the deck page\'s start button, the saved builds\' and the three abilities\'' );
 		self::assertContainsOnlyInstancesOf( Hookable::class, $hookables );
 	}
 
@@ -256,7 +272,7 @@ final class ContainerTest extends TestCase {
 	// Claude in Cowork's review of milestone 3, minor 9: mutation testing left the plugin's own scopes unpinned.
 	public function test_each_scope_builds_its_own_hookables_and_no_others(): void {
 		$scopes = array(
-			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\CustomerOrderHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility' ),
+			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\StoreHeldHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\CustomerOrderHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility' ),
 			'Admin'      => array( 'Order\\WorkshopHooks', 'Admin\\SettingsHooks', 'Admin\\PartSpecsHooks', 'Admin\\BuildTabHooks', 'Admin\\BuilderHooks', 'Health\\SiteHealth' ),
 			'Cli'        => array( 'Hooks\\CliCommands', 'Health\\SiteHealth' ),
 			'Cron'       => array( 'Health\\SiteHealth' ),

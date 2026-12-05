@@ -33,14 +33,16 @@ final class ThreeSwitches {
 	 * grip and the wheels; D-584). From 1.5.0 the place it opens on, as its buttons name it: the build's is `reset`
 	 * (the options audit's T2, D-660), and whether the board opens in 3D, the kit's Board view the 3D view (#156, D-690).
 	 * From 1.6.0 whether it offers See it at real size, the board in the room, which the device's own test then decides
-	 * (D-910).
+	 * (D-910). From 1.8.0 its controls, each a switch of the kit's (D-1951): the tricks and view buttons offered, and
+	 * whether it zooms and pans; `tricks` is false where every trick is off.
 	 *
 	 * @param State              $state   The build's state.
 	 * @param array<string, int> $counted The parts the total counts, by slot.
-	 * @return array{shown: bool, first: bool, tricks: bool, ar: bool, canvas: string, opens: string, veiled: bool}
+	 * @return array{shown: bool, first: bool, tricks: bool, ar: bool, canvas: string, opens: string, veiled: bool, controls: array{tricks: list<string>, views: list<string>, zoom: bool, pan: bool}}
 	 */
 	public static function three( State $state, array $counted ): array {
 		$settings = $state->kit->settings;
+		$controls = $settings->controls;
 		// The canvas draws the deck's graphic, the grip's sheet on its top and the wheels' images, so it takes each of
 		// those parts' classes, as their pictures on the flat board do (F45, D-584). The other parts are drawn in a
 		// colour, from no image a plugin could flag.
@@ -51,16 +53,23 @@ final class ThreeSwitches {
 			}
 		}
 		return array(
-			'shown'  => $settings->view3d,
-			'first'  => BoardView::Solid === $settings->board,
-			'tricks' => $settings->view3d && $settings->tricks,
+			'shown'    => $settings->view3d,
+			'first'    => BoardView::Solid === $settings->board,
+			'tricks'   => $settings->view3d && array() !== $controls->tricks(),
 			// The kit offers the board in the room; whether the device can, its own test decides (1.6.0, D-910).
-			'ar'     => $settings->view3d && $settings->ar,
-			'canvas' => PartClasses::joined( array( ThemeClasses::CLASS_THREE_CANVAS ), $added ),
-			'opens'  => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
+			'ar'       => $settings->view3d && $settings->ar,
+			'canvas'   => PartClasses::joined( array( ThemeClasses::CLASS_THREE_CANVAS ), $added ),
+			'opens'    => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
 			// A canvas a plugin veils with its classes would be shown sharp at real size, so See it at real size hides
 			// while it is (the options audit's N2, D-1045).
-			'veiled' => array() !== $added,
+			'veiled'   => array() !== $added,
+			// What the shopper may do with it, so the markup leaves out what is off (1.8.0, D-1951).
+			'controls' => array(
+				'tricks' => $controls->tricks(),
+				'views'  => $controls->views(),
+				'zoom'   => $controls->zoom,
+				'pan'    => $controls->pan,
+			),
 		);
 	}
 }

@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
-use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Words\FindingWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

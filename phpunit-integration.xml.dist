@@ -2,7 +2,8 @@
 <!-- PHPUnit 9.6 from tools/integration/: the newest version the WordPress core test suite supports (Creative Search's
      D-021; this plugin's D-020). Run through composer test:integration, inside the integration site (.wp-env.tests.json).
      A deprecation, notice or warning raised while a test runs fails it (docs/AUDIT.md: zero PHP deprecations): the
-     WordPress-bound classes run only in this suite. -->
+     WordPress-bound classes run only in this suite. Tests run in a new order each time, the seed printed at the top
+     ("Random Seed:"), and PHPUnit's random-order-seed option with that seed replays it (D-1960). -->
 <phpunit
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd"
@@ -16,6 +17,7 @@
 	failOnWarning="true"
 	failOnRisky="true"
 	cacheResultFile="tmp/.phpunit.integration.result.cache"
+	executionOrder="random"
 >
 	<testsuites>
 		<testsuite name="integration">

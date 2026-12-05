@@ -229,4 +229,16 @@ final class RecommenderTest extends TestCase {
 		$asks->findings = array( array( MessageCode::WheelNeedsRiser, '1/8' ), array( MessageCode::WheelNeedsRiser, '1/2' ) );
 		self::assertSame( 401, $recommend( $three ), 'and not one after it' );
 	}
+
+	// S1-16 (D-1957): wheels sold with their bearings fill the Bearings slot (D-246), and the recommendation adds none
+	// beside them: the engine blocks every bearing there (R5, `BearingsIncluded`), so the recommender, which takes only
+	// what fits, needs no `BearingSlot::filled()` of its own, as the validator and the ready builds ask it.
+	public function test_wheels_sold_with_their_bearings_get_no_bearings_recommended(): void {
+		$bearings = array( Builds::bearings( '8', 501 ), Builds::bearings( '8', 502 ) );
+		$own      = Parts::of( array( 'wheel_diameter' => '54', 'set_size' => 4, 'bearings_included' => true ), 300 );
+		$build    = Parts::picks( array( SlotKey::DECK => Builds::deck(), SlotKey::TRUCKS => Builds::truck( '149' ), SlotKey::WHEELS => $own ) );
+		self::assertNull( self::recommend( self::kit(), SlotKey::BEARINGS, $build, $bearings ), 'the wheels\' own' );
+		self::assertSame( 501, self::recommend( self::kit( array( SlotKey::BEARINGS => 501 ) ), SlotKey::BEARINGS, $build->with( SlotKey::WHEELS, Builds::wheel( '54' ) ), $bearings ), 'wheels without: the default' );
+		self::assertNull( self::recommend( self::kit( array( SlotKey::BEARINGS => 501 ) ), SlotKey::BEARINGS, $build, $bearings ), 'not even the kit\'s default' );
+	}
 }

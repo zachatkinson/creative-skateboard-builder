@@ -100,3 +100,31 @@
 .cbuild-part-specs .cbuild-form__app .components-checkbox-control {
 	padding-block: 4px;
 }
+
+/* The Mixed pack's wheels, a line each with Move up and Move down, under WooCommerce's search (UX-2, D-2059). */
+.cbuild-part-specs .cbuild-pack-order {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-block-start: 8px;
+}
+
+.cbuild-part-specs .cbuild-pack-order[hidden] {
+	display: none;
+}
+
+.cbuild-part-specs .cbuild-pack-order__wheel {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.cbuild-part-specs .cbuild-pack-order__name {
+	flex: 1 1 12em;
+}
+
+/* "Wheels in this pack": half the row, as WooCommerce's own product searches are, before selectWoo takes it over (D-2010). */
+.cbuild-part-specs .cbuild-pack__wheels {
+	width: 50%;
+}

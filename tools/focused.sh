@@ -5,6 +5,11 @@
 #   bash tools/focused.sh [--dry-run] [--browser-only] [<base-ref>]
 #   bash tools/lane.sh 2 bash tools/focused.sh            (a second checkout's sites, tools/lane.sh)
 #   composer focused -- --dry-run 757b8e4~1
+#   bash tools/lane.sh 1 bash tools/focused.sh --landing [<base-ref>]
+#
+# --landing is the landing tree's run before its push (W0-3, D-1836): the handback, tools/handback.sh, against
+# <base-ref> (origin/main by default: fetch it first), which runs these tests and what CI's static and mutation jobs
+# run on the change: the domain's branch coverage, composer infection:diff, StrykerJS's diff run and the i18n check.
 #
 # What changed is the difference between <base-ref> and the working tree, plus untracked files. <base-ref> is HEAD by
 # default: the staged and unstaged changes. Each changed file is mapped to tests from what the repository says, and
@@ -54,20 +59,33 @@ source tools/browser-map.sh
 
 dry=0
 browser_only=0
+landing=0
 base=HEAD
+given=0
+usage="Usage: bash tools/focused.sh [--dry-run] [--browser-only] [<base-ref>], or bash tools/focused.sh --landing [<base-ref>]"
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--dry-run) dry=1 ;;
 		--browser-only) browser_only=1 ;;
+		--landing) landing=1 ;;
 		-h | --help)
 			sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
 			exit 0
 			;;
-		-*) echo "Unknown option $1. Usage: bash tools/focused.sh [--dry-run] [--browser-only] [<base-ref>]" >&2; exit 2 ;;
-		*) base="$1" ;;
+		-*) echo "Unknown option $1. ${usage}" >&2; exit 2 ;;
+		*) base="$1" given=1 ;;
 	esac
 	shift
 done
+if [ "$landing" -eq 1 ]; then
+	if [ "$dry" -eq 1 ] || [ "$browser_only" -eq 1 ]; then
+		echo "focused: --landing runs the handback, and takes no other option. ${usage}" >&2
+		exit 2
+	fi
+	[ "$given" -eq 1 ] || base=origin/main
+	read -r -a handback <<< "${CBUILD_HANDBACK:-bash tools/handback.sh}"
+	exec "${handback[@]}" "$base"
+fi
 if ! git rev-parse --verify --quiet "${base}^{commit}" > /dev/null; then
 	echo "focused: ${base} is not a commit." >&2
 	exit 2

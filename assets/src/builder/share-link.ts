@@ -5,7 +5,9 @@ import type { State } from './shape';
 
 /**
  * The link AR's Share sends (D-902): the build's where the kit offers Link to this build, and the builder page's
- * otherwise.
+ * otherwise. From 1.8.0 the build's is the one the server wrote for AR, at the review once the build is ready and at
+ * the step shown until then, so a phone never opens it as an error (F1, D-1850); a page a cache kept from 1.7.0 has
+ * none, and sends the review's.
  *
  * @param state The store's state.
  */
@@ -15,7 +17,7 @@ export function shareable( state: State ): string {
 		return window.location.href;
 	}
 	if ( false !== review.shares ) {
-		return review.link;
+		return review.arLink ?? review.link;
 	}
 	// Without the build's link, the builder page's address as the server writes it: on plain permalinks its query is
 	// the page (`?page_id=N`), which the link's origin and path alone lose (S5-6, D-1136). A page a cache kept from

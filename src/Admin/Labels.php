@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
-use CreativeBranding\SkateboardBuilder\Front\Words\SpecWords;
+use CreativeBranding\SkateboardBuilder\Words\SpecWords;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\UnitSigns;
 
@@ -33,7 +33,7 @@ final class Labels {
 	 * A spec's name.
 	 *
 	 * @since 0.3.0
-	 * @since 1.7.0 `Front\Words\SpecWords::spec()`, which the builder's findings read too (SPEC-12).
+	 * @since 1.7.0 `Words\SpecWords::spec()` (`Front\Words\` until 1.8.0), which the builder's findings read too (SPEC-12).
 	 * @api
 	 *
 	 * @param SpecKey $key The spec.
@@ -138,7 +138,7 @@ final class Labels {
 	 * One of a spec's choices.
 	 *
 	 * @since 0.3.0
-	 * @since 1.7.0 `Front\Words\SpecWords::choice()`, which the builder's findings read too (SPEC-12).
+	 * @since 1.7.0 `Words\SpecWords::choice()` (`Front\Words\` until 1.8.0), which the builder's findings read too (SPEC-12).
 	 * @api
 	 *
 	 * @param string $choice The choice, as stored.

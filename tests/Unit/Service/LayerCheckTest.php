@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\LayerColumn;
 use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
+use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -207,6 +208,8 @@ final class LayerCheckTest extends TestCase {
 			14 => 'deck-kelly.webp',
 		);
 		self::assertSame( array( 40, array() ), LayerCheck::named( '40', $layers ), 'digits are an ID, checked after' );
+		self::assertSame( array( 0, array() ), LayerCheck::named( '040', $layers ), 'digits with a leading zero are no ID (COH-5): no image, checked after' );
+		self::assertSame( array( 0, array() ), LayerCheck::named( '99999999999999999999', $layers ), 'nor are twenty digits' );
 		self::assertSame( array( 11, array() ), LayerCheck::named( 'deck-katie.png', $layers ) );
 		self::assertSame(
 			array(
@@ -251,5 +254,24 @@ final class LayerCheckTest extends TestCase {
 		$layers->files = array( 11 => 'deck-katie.png' );
 		self::assertSame( array( 12, array() ), LayerCheck::named( 'deck-katie.png', $layers, array( 12 ) ), 'as the sheet found it' );
 		self::assertSame( LayerCheck::NOT_FOUND, LayerCheck::named( 'deck-katie.png', $layers, array() )[1][0]['code'] ?? null, 'the sheet found none of the name' );
+	}
+
+	// The 1.8.0 release audit's TEST-1: a column built without LayerNeeds, as 1.6.0's import built it (D-1352), asks
+	// the check part by part, and answers as one built with it.
+	public function test_a_column_without_the_pages_needs_asks_the_check_and_answers_alike(): void {
+		$layers      = new InMemoryPartLayers();
+		$layers->own = array(
+			7 => 70,
+			8 => 80,
+		);
+		$this->kits->slotsOf[8] = array( 'deck' );
+		$this->source->says[8]  = $this->source->says[7];
+		$with                   = ( new LayerColumn( $this->check, $layers, $this->needs ) )->page( array( 7, 8 ), array( '71', '81' ), array( 7, 8 ) );
+		$without                = ( new LayerColumn( $this->check, $layers ) )->page( array( 7, 8 ), array( '71', '81' ), array( 7, 8 ) );
+
+		foreach ( array( 7 => '71', 8 => '81' ) as $part => $cell ) {
+			self::assertNotSame( array( SpecImport::KEEP_LAYER, array() ), $with->asked( $cell, $part ), 'the image is checked' );
+			self::assertSame( $with->asked( $cell, $part ), $without->asked( $cell, $part ), 'part ' . $part );
+		}
 	}
 }

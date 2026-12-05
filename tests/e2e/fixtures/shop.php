@@ -72,7 +72,7 @@ foreach ( array(
 		'units'    => $cbuild_slot[2],
 	) + ( 'extras' === $cbuild_key ? array( 'sources' => array( 'products' => array( wc_get_product_id_by_sku( 'smoke-test-deck' ), wc_get_product_id_by_sku( 'panel-test-trucks' ) ) ) ) : array() );
 }
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_kit,
 	'_cbuild_slots',
 	array(
@@ -100,7 +100,7 @@ foreach ( array(
 	),
 ) as $cbuild_key => $cbuild_document ) {
 	if ( null === $cbuild_held[ $cbuild_key ] ) {
-		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_kit, $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_kit, $cbuild_key, $cbuild_document );
 	}
 }
 $cbuild_kit->save();
@@ -146,7 +146,7 @@ $cbuild_kit  = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuil
 $cbuild_kit->set_name( 'Cart test kit' );
 $cbuild_kit->set_slug( 'cart-test-kit' );
 $cbuild_kit->set_status( 'publish' );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_kit,
 	'_cbuild_slots',
 	array(
@@ -154,8 +154,8 @@ $cbuild_kit->set_status( 'publish' );
 		'slots'          => $cbuild_slots,
 	)
 );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_kit,
 	'_cbuild_presets',
 	array(
@@ -163,7 +163,7 @@ $cbuild_kit->set_status( 'publish' );
 		'presets'        => array(),
 	)
 );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_kit,
 	'_cbuild_assembly',
 	array(
@@ -309,7 +309,7 @@ $cbuild_kit  = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuil
 $cbuild_kit->set_name( 'Builder test kit' );
 $cbuild_kit->set_slug( 'builder-test-kit' );
 $cbuild_kit->set_status( 'publish' );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_kit,
 	'_cbuild_slots',
 	array(
@@ -317,9 +317,9 @@ $cbuild_kit->set_status( 'publish' );
 		'slots'          => $cbuild_slots,
 	)
 );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
 // Two presets: Street, all in stock, and Cruiser, whose wheels are the part sold out.
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_kit,
 	'_cbuild_presets',
 	array(
@@ -352,7 +352,7 @@ $cbuild_kit->set_status( 'publish' );
 		),
 	)
 );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_kit,
 	'_cbuild_assembly',
 	array(
@@ -537,9 +537,9 @@ $cbuild_shelf_kit                    = new CreativeBranding\SkateboardBuilder\Ad
 $cbuild_shelf_kit->set_name( 'Shelf test kit' );
 $cbuild_shelf_kit->set_slug( 'shelf-test-kit' );
 $cbuild_shelf_kit->set_status( 'publish' );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_shelf_kit, '_cbuild_slots', $cbuild_slots );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_shelf_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_shelf_kit, '_cbuild_slots', $cbuild_slots );
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_shelf_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_shelf_kit,
 	'_cbuild_presets',
 	array(
@@ -548,7 +548,7 @@ $cbuild_shelf_kit->set_status( 'publish' );
 	)
 );
 // A kit reads only with every document, its assembly too.
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_shelf_kit,
 	'_cbuild_assembly',
 	array(
@@ -636,9 +636,9 @@ $cbuild_widths_kit                   = new CreativeBranding\SkateboardBuilder\Ad
 $cbuild_widths_kit->set_name( 'Widths test kit' );
 $cbuild_widths_kit->set_slug( 'widths-test-kit' );
 $cbuild_widths_kit->set_status( 'publish' );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_widths_kit, '_cbuild_slots', $cbuild_slots );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_widths_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_widths_kit, '_cbuild_slots', $cbuild_slots );
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_widths_kit, '_cbuild_rules', CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings::DEFAULTS );
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_widths_kit,
 	'_cbuild_presets',
 	array(
@@ -646,7 +646,7 @@ $cbuild_widths_kit->set_status( 'publish' );
 		'presets'        => array(),
 	)
 );
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_widths_kit,
 	'_cbuild_assembly',
 	array(
@@ -682,10 +682,10 @@ $cbuild_three_kit->set_status( 'publish' );
 $cbuild_three_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
-		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_three_kit, $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_three_kit, $cbuild_key, $cbuild_document );
 	}
 }
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_three_kit,
 	'_cbuild_settings',
 	array(
@@ -719,10 +719,10 @@ $cbuild_quiet_kit->set_status( 'publish' );
 $cbuild_quiet_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
-		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_quiet_kit, $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_quiet_kit, $cbuild_key, $cbuild_document );
 	}
 }
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_quiet_kit,
 	'_cbuild_settings',
 	array(
@@ -758,10 +758,10 @@ $cbuild_graphic_kit->set_status( 'publish' );
 $cbuild_graphic_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
-		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_graphic_kit, $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_graphic_kit, $cbuild_key, $cbuild_document );
 	}
 }
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_graphic_kit,
 	'_cbuild_settings',
 	array(
@@ -794,10 +794,10 @@ $cbuild_first_kit->set_status( 'publish' );
 $cbuild_first_kit->set_menu_order( 1 );
 foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	if ( is_array( $cbuild_document ) ) {
-		\CreativeBranding\SkateboardBuilder\Support\StoredKit::write( $cbuild_first_kit, $cbuild_key, $cbuild_document );
+		\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write( $cbuild_first_kit, $cbuild_key, $cbuild_document );
 	}
 }
-\CreativeBranding\SkateboardBuilder\Support\StoredKit::write(
+\CreativeBranding\SkateboardBuilder\Adapter\KitDocuments::write(
 	$cbuild_first_kit,
 	'_cbuild_settings',
 	array(
@@ -815,7 +815,8 @@ $cbuild_first_page = (int) wp_insert_post(
 		'post_status'  => 'publish',
 		'post_name'    => 'three-first-page',
 		'post_title'   => 'Build a complete, seen in 3D',
-		'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $cbuild_first_kit->get_id() . '} /-->',
+		// An intro, as the builder's own page has, so Lighthouse's SEO run reads a description here too (PERF-2, D-2038).
+		'post_content' => '<!-- wp:paragraph --><p>Pick a deck, then turn the board in 3D as each part goes on.</p><!-- /wp:paragraph -->' . "\n" . '<!-- wp:creative-skateboard-builder/builder {"kit":' . $cbuild_first_kit->get_id() . '} /-->',
 	)
 );
 

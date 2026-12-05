@@ -10,12 +10,14 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { axe } from './support/axe';
+import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
 import type { Browser, BrowserContextOptions } from '@playwright/test';
-import { expect, test, Page, SITE } from './support/test';
+import { expect, test, Locator, Page, SITE } from './support/test';
 import { immersive, recorded, session } from './support/xr';
 
 interface Fixture {
+	page: string;
 	parts: Record< string, number >;
 	three: { kit: number; page: string; quiet: string };
 }
@@ -84,6 +86,65 @@ async function quickLooks( page: Page ) {
 		);
 	} );
 }
+
+/**
+ * Let the test hold the making of a model (#237, D-2009). Three's exporter writes each texture through a canvas's
+ * `toBlob()` and waits for it, and the deck always has one, so while held no USDZ can be finished: what a press does
+ * meanwhile is what a press while the model is made does, however late the press comes. Released, each held write
+ * runs, and every later one at once. `calls` counts the writes held.
+ *
+ * @param page The page.
+ */
+async function makings( page: Page ) {
+	await page.addInitScript( () => {
+		const write = HTMLCanvasElement.prototype.toBlob;
+		const waiting: ( () => void )[] = [];
+		const hold = {
+			on: false,
+			calls: 0,
+			release: () => {
+				hold.on = false;
+				waiting.splice( 0 ).forEach( ( run ) => run() );
+			},
+		};
+		( window as Window & { cbuildHold?: typeof hold } ).cbuildHold = hold;
+		HTMLCanvasElement.prototype.toBlob = function (
+			...args: Parameters< HTMLCanvasElement[ 'toBlob' ] >
+		) {
+			if ( ! hold.on ) {
+				write.apply( this, args );
+				return;
+			}
+			hold.calls++;
+			waiting.push( () => write.apply( this, args ) );
+		};
+	} );
+}
+
+/**
+ * Hold the making of models, release it, or neither; how many writes it has held.
+ *
+ * @param page The page.
+ * @param on   Whether to hold, or null to leave it as it is.
+ */
+const hold = ( page: Page, on: boolean | null ): Promise< number > =>
+	page.evaluate( ( held ) => {
+		const made = (
+			window as Window & {
+				cbuildHold?: {
+					on: boolean;
+					calls: number;
+					release: () => void;
+				};
+			}
+		 ).cbuildHold!;
+		if ( true === held ) {
+			made.on = true;
+		} else if ( false === held ) {
+			made.release();
+		}
+		return made.calls;
+	}, on );
 
 const seen = ( page: Page ) =>
 	page.evaluate(
@@ -226,6 +287,112 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await axe( page, 'See it at real size', '.cbuild-3d__ar' );
 	} );
 
+	// F2 (#212, D-1852): a pick with the view open made the old model the one a press opened, under the new build's
+	// banner. From the pick until the board shown is made, the button is busy and a press opens nothing; then one
+	// export, with the pick, is what it opens.
+	test( 'opens nothing old from a pick until the board after it is made, in one export', async ( {
+		page,
+	} ) => {
+		await quickLooks( page );
+		await makings( page );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toBeVisible();
+		await expect( button( page ) ).toHaveAttribute(
+			'aria-disabled',
+			'false'
+		);
+		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
+		const first = await anchor.getAttribute( 'href' );
+		expect( first ).toMatch( /^blob:/ );
+		// #237 (D-2009): the next model waits until the press has landed. Unheld, a press slowed by the machine's load
+		// came after the model was made, and opened it.
+		await hold( page, true );
+		await page
+			.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
+			.check();
+		await expect( button( page ) ).toHaveAttribute(
+			'aria-disabled',
+			'true'
+		);
+		await expect( anchor ).not.toHaveAttribute( 'href', /.+/ );
+		await expect
+			.poll( () => hold( page, null ), {
+				message: 'the next model under way, its making held',
+			} )
+			.toBeGreaterThan( 0 );
+		// Playwright waits for a button that says it is disabled; a shopper's press doesn't.
+		await button( page ).click( { force: true } );
+		expect( ( await seen( page ) ).clicked ).toBe( 0 );
+		expect( ( await seen( page ) ).made, 'no model made while held' ).toBe(
+			1
+		);
+		await hold( page, false );
+		await expect( button( page ) ).toHaveAttribute(
+			'aria-disabled',
+			'false'
+		);
+		await button( page ).click();
+		const after = await seen( page );
+		expect( after.clicked ).toBe( 1 );
+		expect( after.href ).toMatch( /^blob:/ );
+		expect( after.href.split( '#' )[ 0 ] ).not.toBe(
+			first!.split( '#' )[ 0 ]
+		);
+		expect( after.made ).toBe( 2 );
+	} );
+
+	// F4 (#214, D-1853): Apple closes Quick Look on the banner's tap and the page adds the build; the banner then went
+	// on offering Add to cart, and a second tap added a second. It goes until the build changes.
+	test( 'leaves Quick Look’s banner off once its tap has put the build in the cart', async ( {
+		page,
+	} ) => {
+		await quickLooks( page );
+		const at = new URL( fixture().three.page );
+		const { parts } = fixture();
+		for ( const [ slot, sku ] of [
+			[ 'deck', 'builder-test-deck-8-0' ],
+			[ 'trucks', 'builder-test-trucks-139' ],
+			[ 'wheels', 'builder-test-wheels-52' ],
+			[ 'bearings', 'builder-test-bearings' ],
+			[ 'hardware', 'builder-test-bolts-1' ],
+			[ 'grip', 'builder-test-grip' ],
+		] as const ) {
+			at.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
+		}
+		at.searchParams.set( 'cbuild[step]', 'review' );
+		await page.goto( at.toString() );
+		test.skip(
+			null ===
+				( await page.evaluate( () =>
+					document.createElement( 'canvas' ).getContext( 'webgl2' )
+						? 1
+						: null
+				) ),
+			'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
+		);
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await expect( button( page ) ).toBeVisible();
+		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
+		await expect( anchor ).toHaveAttribute(
+			'href',
+			/callToAction=Add%20to%20cart/
+		);
+		expect(
+			await addedToCart( page, () =>
+				anchor.evaluate( ( element ) =>
+					element.dispatchEvent(
+						new MessageEvent( 'message', {
+							data: '_apple_ar_quicklook_button_tapped',
+						} )
+					)
+				)
+			)
+		).toContain( 'Builder test grip' );
+		await expect( page.locator( '.cbuild-review__added' ) ).toBeVisible();
+		await expect( anchor ).toHaveAttribute( 'href', /^blob:/ );
+		await expect( anchor ).not.toHaveAttribute( 'href', /callToAction/ );
+	} );
+
 	// Where the device says no: a phone keeps the button's place unseen; a desktop, where a mouse points, offers the
 	// build's link as a QR code (D-1046). Neither loads AR's code.
 	test( 'loads no AR code where the device says no, and on a desktop offers the link as a QR code', async ( {
@@ -290,6 +457,86 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		expect( asked ).toEqual( [] );
 	} );
 
+	// F1 (#211, D-1850): before the build is ready the code carries the step shown, so the phone opens the build as it
+	// stands, never the review's error ("Fix these before going on").
+	test( 'with a deck alone, the QR code opens the build on its trucks, with no error', async ( {
+		page,
+	} ) => {
+		const at = new URL( fixture().three.page );
+		at.searchParams.set(
+			'cbuild[deck]',
+			String( fixture().parts[ 'builder-test-deck-8-0' ] )
+		);
+		at.searchParams.set( 'cbuild[step]', 'trucks' );
+		await page.goto( at.toString() );
+		test.skip(
+			null ===
+				( await page.evaluate( () =>
+					document.createElement( 'canvas' ).getContext( 'webgl2' )
+						? 1
+						: null
+				) ) ||
+				! ( await page.evaluate(
+					() => window.matchMedia( '(pointer: fine)' ).matches
+				) ),
+			'The QR code is a desktop’s, in the 3D view.'
+		);
+		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
+		await button( page ).click();
+		const link = await page
+			.getByRole( 'dialog', {
+				name: 'See it at real size on your phone',
+			} )
+			.getByRole( 'textbox', { name: 'Link to this build' } )
+			.inputValue();
+		expect( new URL( link ).searchParams.get( 'cbuild[step]' ) ).toBe(
+			'trucks'
+		);
+		await page.goto( link );
+		await expect(
+			page.getByRole( 'heading', { name: /^Step \d+ of \d+:/, level: 2 } )
+		).toHaveText( /Trucks|trucks/ );
+		await expect( page ).not.toHaveTitle( /^Error/ );
+		await expect( page.locator( '.cbuild-errors' ) ).toBeHidden();
+	} );
+
+	// F6 (#216, M18.md:94, D-2010): an address reads left to right, so in a right-to-left page the review's link and the
+	// QR dialog's are laid out left to right, and each shows its start.
+	test( 'in a right-to-left page the review’s link and the QR dialog’s read left to right', async ( {
+		page,
+	}, info ) => {
+		test.skip( 'rtl' !== info.project.name, 'The rtl project alone.' );
+		const direction = ( field: Locator ) =>
+			field.evaluate(
+				( element ) => getComputedStyle( element ).direction
+			);
+		await page.goto( fixture().page );
+		await page
+			.locator( '.cbuild-presets' )
+			.getByRole( 'button', { name: 'Start from Street' } )
+			.click();
+		const review = page
+			.locator( '.cbuild-review' )
+			.getByLabel( 'Link to this build' );
+		await expect( review ).toBeVisible();
+		expect(
+			await page.evaluate(
+				() => getComputedStyle( document.body ).direction
+			)
+		).toBe( 'rtl' );
+		expect( await direction( review ) ).toBe( 'ltr' );
+
+		await open( page, fixture().three.page );
+		await button( page ).click();
+		const qr = page
+			.getByRole( 'dialog', {
+				name: 'See it at real size on your phone',
+			} )
+			.getByRole( 'textbox', { name: 'Link to this build' } );
+		await expect( qr ).toBeVisible();
+		expect( await direction( qr ) ).toBe( 'ltr' );
+	} );
+
 	// S5-6: with Link to this build off, the code sends the builder page's own address. On plain permalinks that is its
 	// query, `?page_id=N`, which the browser's origin and path alone lost: the phone opened the shop's front page.
 	test( 'on plain permalinks, with no build link, the QR code opens the builder page itself', async ( {
@@ -308,7 +555,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			'string' === typeof stored ? JSON.parse( stored ) : stored;
 		const keep = ( document: Record< string, unknown > ) =>
 			wp(
-				`eval '$kit = new \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( ${ kit } ); \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $kit, "_cbuild_settings", json_decode( base64_decode( "${ Buffer.from(
+				`eval '$kit = new \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( ${ kit } ); \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $kit, "_cbuild_settings", json_decode( base64_decode( "${ Buffer.from(
 					JSON.stringify( document )
 				).toString( 'base64' ) }" ), true ) ); $kit->save();'`
 			);
@@ -327,9 +574,18 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			const dialog = page.getByRole( 'dialog', {
 				name: 'See it at real size on your phone',
 			} );
+			// The words say the phone opens the builder, not this build (F3, D-1851).
 			await expect(
-				dialog.getByRole( 'textbox', { name: 'Link to this build' } )
+				dialog.getByRole( 'textbox', { name: 'Link to the builder' } )
 			).toHaveValue( `${ origin }/?page_id=${ id }` );
+			await expect( dialog ).toContainText(
+				'Scan with your phone to open the builder there, then build your board to see it at real size.'
+			);
+			await expect(
+				dialog.getByRole( 'img', {
+					name: "A QR code for the builder's link",
+				} )
+			).toBeVisible();
 		} finally {
 			wp( `rewrite structure '${ structure }'` );
 			keep( settings );
@@ -479,6 +735,109 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		const box = await button( page ).boundingBox();
 		expect( box?.height ).toBeGreaterThanOrEqual( 44 );
 		expect( box?.width ).toBeGreaterThanOrEqual( 44 );
+	} );
+
+	// F5 (#215, D-1855): on a phone the button sat after the view's rows of buttons, some 200 px under the phone bar
+	// with the whole board in sight. It is just under the canvas, before the rows, so the board in sight above the bar
+	// brings the button with it. (The test page's long heading puts the canvas's end at the bar's top as it loads on a
+	// 664 px screen, so the board is first brought to the screen's top, as a shopper scrolls to it.)
+	test( 'is in sight above the phone bar with the board on a phone, just under the canvas, before the rows', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			! info.project.name.endsWith( '-phone' ),
+			'The phone projects hold the phone bar.'
+		);
+		await quickLooks( page );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toBeVisible();
+		const canvas = page.locator( '.cbuild-3d__canvas' );
+		await canvas.evaluate( ( element ) =>
+			window.scrollBy( 0, element.getBoundingClientRect().top )
+		);
+		const shown = await button( page ).boundingBox();
+		const board = await canvas.boundingBox();
+		const rows = await page
+			.getByRole( 'group', { name: 'Views of the board' } )
+			.boundingBox();
+		const bar = await page.locator( '.cbuild-bar' ).boundingBox();
+		expect( shown!.y ).toBeGreaterThanOrEqual( board!.y + board!.height );
+		expect( shown!.y + shown!.height ).toBeLessThanOrEqual( rows!.y );
+		expect( shown!.y + shown!.height ).toBeLessThanOrEqual(
+			bar ? bar.y : page.viewportSize()!.height
+		);
+		await expect( button( page ) ).toBeInViewport();
+	} );
+
+	// F5 (D-1855, D-2004): with the button under the canvas, a desktop's stage 720 px high ran the canvas's frame over
+	// it, and the press went to the canvas; in French, whose longer labels wrap into more rows, it did again under a
+	// lower floor. The frame is its row and no more, in any language and at any text size: it ends at or above the
+	// first of the camera's rows, and the point at the button's centre is the button's. Asked in the plugin's French
+	// (the rtl project keeps its own locale and direction), then again with a theme's text a quarter larger.
+	test( 'on a desktop 720 px high, in French or at a larger text size, the canvas runs over nothing under it, and the button takes its press', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			( page.viewportSize()?.width ?? 0 ) < 1024,
+			'The desktop widths hold the stage beside the panel.'
+		);
+		await page.setViewportSize( { width: 1280, height: 720 } );
+		await page.setExtraHTTPHeaders(
+			'rtl' === info.project.name
+				? { 'x-cbuild-e2e-translated': '1' }
+				: {
+						'x-cbuild-e2e-locale': 'fr_CA',
+						'x-cbuild-e2e-translated': '1',
+					}
+		);
+		await page.goto( build( fixture().three.page ) );
+		test.skip(
+			! ( await page.evaluate(
+				() =>
+					!! document.createElement( 'canvas' ).getContext( 'webgl2' )
+			) ),
+			'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
+		);
+		await page.locator( '.cbuild-3d__open' ).click();
+		const ar = page.locator( '.cbuild-3d__ar-button' );
+		await expect( ar ).toBeVisible();
+		for ( const size of [ '', '125%' ] ) {
+			await page.evaluate( ( fontSize ) => {
+				document.documentElement.style.fontSize = fontSize;
+			}, size );
+			await ar.scrollIntoViewIfNeeded();
+			const measured = await page.evaluate( () => {
+				const box = ( selector: string ) =>
+					document.querySelector( selector )!.getBoundingClientRect();
+				const pressed = box( '.cbuild-3d__ar-button' );
+				const hit = document.elementFromPoint(
+					pressed.left + pressed.width / 2,
+					pressed.top + pressed.height / 2
+				);
+				return {
+					frame: box( '.cbuild-3d__frame' ).bottom,
+					canvas: box( '.cbuild-3d__canvas' ).bottom,
+					row: box( '.cbuild-3d__ar' ).top,
+					hit: hit?.closest( '.cbuild-3d__ar-button' )
+						? 'the button'
+						: ( hit?.className ?? 'nothing' ),
+				};
+			} );
+			const at = size || 'the theme’s own size';
+			expect(
+				measured.frame,
+				`the frame over the camera’s first row, text at ${ at }`
+			).toBeLessThanOrEqual( measured.row + 0.5 );
+			expect(
+				measured.canvas,
+				`the canvas past its frame, text at ${ at }`
+			).toBeLessThanOrEqual( measured.frame + 0.5 );
+			expect(
+				measured.hit,
+				`what the button’s centre is, text at ${ at }`
+			).toBe( 'the button' );
+			await ar.click( { trial: true, timeout: 5000 } );
+		}
 	} );
 
 	// The privacy risk's check (M16.md, Privacy): opening AR sends nothing anywhere a page without it doesn't, but its

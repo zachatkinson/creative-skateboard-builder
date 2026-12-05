@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
@@ -19,16 +20,15 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
-use CreativeBranding\SkateboardBuilder\Front\RangeWords;
-use CreativeBranding\SkateboardBuilder\Front\Words;
-use CreativeBranding\SkateboardBuilder\Front\Words\CardWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\FindingWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\GuideWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\PriceWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\SwapWords;
+use CreativeBranding\SkateboardBuilder\Words\RangeWords;
+use CreativeBranding\SkateboardBuilder\Words\CardWords;
+use CreativeBranding\SkateboardBuilder\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Words\GuideWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\NameWords;
+use CreativeBranding\SkateboardBuilder\Words\PriceWords;
+use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
+use CreativeBranding\SkateboardBuilder\Words\SwapWords;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -75,11 +75,11 @@ final class WordsTest extends TestCase {
 
 	#[DataProvider( 'measures' )]
 	public function test_a_measure_is_written_the_way_skaters_say_it( Measure $measure, bool $fraction, string $text ): void {
-		self::assertSame( $text, Words::measure( $measure, $fraction ) );
+		self::assertSame( $text, MeasureWords::measure( $measure, $fraction ) );
 	}
 
 	public function test_a_measure_is_a_decimal_unless_its_kind_is_said_in_fractions(): void {
-		self::assertSame( '1.25″', Words::measure( self::in( '1.25' ) ) );
+		self::assertSame( '1.25″', MeasureWords::measure( self::in( '1.25' ) ) );
 	}
 
 	/**
@@ -416,7 +416,7 @@ final class WordsTest extends TestCase {
 
 	public function test_a_range_is_written_in_one_pattern_for_sizes_and_widths(): void {
 		self::assertSame( '7 to 8', RangeWords::of( '7', '8' ) );
-		self::assertSame( RangeWords::of( Words::measure( Measure::inches( 75000 ) ), Words::measure( Measure::inches( 80000 ) ) ), Words::span( new Span( Measure::inches( 75000 ), Measure::inches( 80000 ) ) ) );
+		self::assertSame( RangeWords::of( MeasureWords::measure( Measure::inches( 75000 ) ), MeasureWords::measure( Measure::inches( 80000 ) ) ), MeasureWords::span( new Span( Measure::inches( 75000 ), Measure::inches( 80000 ) ) ) );
 	}
 
 	public function test_a_part_in_the_box_is_labelled_with_its_slot_and_what_it_has_of_a_brand_and_a_size(): void {
@@ -469,8 +469,12 @@ final class WordsTest extends TestCase {
 		self::assertSame( 'Wheels: Retna is sold out. Choose another part.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', 'Retna' ) );
 		self::assertSame( 'Wheels: the shop has fewer of Retna than a build takes. Choose another part.', RefusalWords::named( Problem::PartShort, 'Wheels', 'Retna' ) );
 		self::assertSame( 'Wheels: Retna is no longer offered here. Choose another part.', RefusalWords::named( Problem::PartNotInSlot, 'Wheels', 'Retna' ) );
-		self::assertSame( 'Wheels: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', RefusalWords::named( Problem::PartBlocked, 'Wheels', 'Retna' ), 'one with no sentence of its own says the slot\'s' );
+		self::assertSame( 'Wheels: Retna does not fit the rest of the build. Choose another part, or change the parts it does not fit.', RefusalWords::named( Problem::PartBlocked, 'Wheels', 'Retna' ), 'a part that no longer fits (1.7.0 F1, #239)' );
+		self::assertSame( 'Wheels: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit.', RefusalWords::named( Problem::PartBlocked, 'Wheels', '' ), 'and one with no name says the slot\'s' );
 		self::assertSame( 'Wheels: the part chosen is sold out. Choose another part.', RefusalWords::named( Problem::PartSoldOut, 'Wheels', '' ), 'and one with no name' );
+		// TEST-2 (the 1.8.0 release audit): a problem about no part says the slot's, a part's name given or not.
+		self::assertSame( RefusalWords::problem( Problem::SlotEmpty, 'Wheels' ), RefusalWords::named( Problem::SlotEmpty, 'Wheels', 'Retna' ) );
+		self::assertSame( RefusalWords::problem( Problem::SlotUnknown, 'Wheels' ), RefusalWords::named( Problem::SlotUnknown, 'Wheels', 'Retna' ) );
 	}
 
 	public function test_a_part_on_the_share_card_is_named_by_its_brand_and_its_size_or_either_alone(): void {

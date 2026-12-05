@@ -1,0 +1,227 @@
+/**
+ * TEST-3 (the 1.8.0 release audit, D-2023): `reset()` gives each test its own page, so it forgets what every module
+ * holds of one. Ten modules kept state it left behind; each is dirtied here, then `reset()`, then read back as a page
+ * that never had it.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setConfig, setElement } from './support/interactivity';
+import { NAME } from '../../assets/src/builder/name';
+import '../../assets/src/builder/view';
+import { reset } from '../../assets/src/builder/reset';
+import { holdUndo, undoPress } from '../../assets/src/builder/press-undo';
+import { folding, refolds } from '../../assets/src/builder/press-fold';
+import { cartActions } from '../../assets/src/builder/cart-actions';
+import { formActions } from '../../assets/src/builder/form-actions';
+import { say } from '../../assets/src/builder/say';
+import {
+	crossingOver,
+	cross,
+	play,
+	stopPlaying,
+} from '../../assets/src/builder/motion';
+import { count, landCount } from '../../assets/src/builder/count';
+import { outline } from '../../assets/src/builder/board-moments';
+import { lay } from '../../assets/src/builder/chips';
+import { rooted } from '../../assets/src/builder/root';
+import { state } from '../../assets/src/builder/store-state';
+import '../../assets/src/builder/early-press';
+import type { Shown } from '../../assets/src/builder/shape';
+
+const CURRENCY = {
+	code: 'USD',
+	symbol: '$',
+	decimals: 2,
+	decimal_separator: '.',
+	thousand_separator: ',',
+	format: '%1$s%2$s',
+};
+
+beforeEach( () => {
+	vi.useFakeTimers();
+	reset();
+} );
+
+afterEach( () => {
+	vi.useRealTimers();
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+	document.body.innerHTML = '';
+	setElement( null );
+} );
+
+describe( 'reset()', () => {
+	it( 'forgets the undo a press held', () => {
+		const undo = vi.fn();
+		holdUndo( undo );
+		reset();
+		undoPress();
+		expect( undo ).not.toHaveBeenCalled();
+	} );
+
+	it( 'forgets a width folded at its press', () => {
+		const view = {
+			step: {
+				shelf: {
+					width: {
+						name: 'cbuild[width]',
+						asking: true,
+						chosen: '',
+						options: [
+							{ value: '8', text: '8″', pressed: 'false' },
+						],
+					},
+				},
+			},
+		} as unknown as Shown;
+		const button = document.createElement( 'button' );
+		button.name = 'cbuild[width]';
+		button.value = '8';
+		folding( view, button )!();
+		reset();
+		const builder = document.createElement( 'div' );
+		builder.innerHTML =
+			'<details class="cbuild-width__pick" open><summary>8″</summary></details>';
+		refolds( builder )();
+		expect( builder.querySelector( 'details' )!.open ).toBe( false );
+	} );
+
+	it( 'forgets an add on its way, so the next is sent', async () => {
+		const cart = window.location.origin + '/wp-json/wc/store/v1/cart';
+		setConfig( NAME, { cart } );
+		const asked: string[] = [];
+		vi.stubGlobal( 'fetch', ( input: string ) => {
+			asked.push( input );
+			return new Promise( () => {} );
+		} );
+		document.body.innerHTML =
+			'<form><input type="hidden" name="add-to-cart" value="7"></form>';
+		setElement( document.querySelector( 'form' ) );
+		void cartActions.add(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await Promise.resolve();
+		reset();
+		setElement( document.querySelector( 'form' ) );
+		void cartActions.add(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await Promise.resolve();
+		expect( asked ).toEqual( [ cart, cart ] );
+	} );
+
+	it( 'forgets the search waiting to be sent', () => {
+		document.body.innerHTML = '<form><input name="cbuild[search]"></form>';
+		const input = document.querySelector( 'input' )!;
+		const timers = vi.getTimerCount();
+		formActions.search( { target: input } as unknown as Event );
+		expect( vi.getTimerCount() ).toBe( timers + 1 );
+		reset();
+		expect( vi.getTimerCount() ).toBe( timers );
+	} );
+
+	it( 'forgets the control a smart swap was pressed on', () => {
+		const view = {
+			status: 'Swapped.',
+			title: '',
+			isChanges: false,
+			errors: { shown: false },
+			step: { slot: 'deck' },
+			swapped: { shown: false },
+		} as unknown as Shown;
+		const page = document.createElement( 'div' );
+		page.innerHTML =
+			'<button id="cbuild-swap-1">Swap</button><h2 class="cbuild__heading" tabindex="-1">Deck</h2>';
+		document.body.append( page );
+		say( state, view, 'replace', {}, view, {
+			swap: 'cbuild-swap-1',
+		} as never );
+		reset();
+		rooted( page );
+		say( state, view, 'push', {}, view, 'undo' );
+		vi.advanceTimersToNextFrame();
+		expect( page.ownerDocument.activeElement ).toBe(
+			page.querySelector( '.cbuild__heading' )
+		);
+	} );
+
+	it( 'finishes the moments running and forgets the crossing', () => {
+		const finish = vi.fn();
+		const element = document.createElement( 'div' );
+		element.animate = vi.fn( () => ( {
+			id: '',
+			finish,
+			finished: new Promise( () => {} ),
+		} ) ) as never;
+		play( element, 'outline', [], false );
+		const skipTransition = vi.fn();
+		document.startViewTransition = vi.fn( () => ( {
+			finished: new Promise( () => {} ),
+			skipTransition,
+		} ) ) as never;
+		cross( () => {}, true, false );
+		expect( crossingOver() ).toBe( true );
+		reset();
+		expect( finish ).toHaveBeenCalledOnce();
+		expect( crossingOver() ).toBe( false );
+		stopPlaying();
+		expect( finish ).toHaveBeenCalledOnce();
+		delete ( document as { startViewTransition?: unknown } )
+			.startViewTransition;
+	} );
+
+	it( 'lands a count running and forgets it', () => {
+		const shown: string[] = [];
+		count(
+			0,
+			1000,
+			'$10.00',
+			CURRENCY,
+			( text ) => shown.push( text ),
+			false
+		);
+		reset();
+		expect( shown.at( -1 ) ).toBe( '$10.00' );
+		const landed = shown.length;
+		landCount();
+		expect( shown ).toHaveLength( landed );
+	} );
+
+	it( 'takes the calm outlines away', () => {
+		const board = document.createElement( 'div' );
+		const layer = document.createElement( 'img' );
+		layer.animate = vi.fn() as never;
+		board.append( layer );
+		const timers = vi.getTimerCount();
+		outline( board, [], [ { key: 'deck' } ], true );
+		expect( layer.hasAttribute( 'data-outlined' ) ).toBe( true );
+		reset();
+		expect( layer.hasAttribute( 'data-outlined' ) ).toBe( false );
+		expect( vi.getTimerCount() ).toBe( timers );
+	} );
+
+	it( 'forgets a row of chips waiting for its frame', () => {
+		const laid = { shut: [ 'kept' ], laid: '' };
+		lay( laid as never, document.createElement( 'div' ) );
+		reset();
+		vi.advanceTimersToNextFrame();
+		expect( laid.shut ).toEqual( [ 'kept' ] );
+	} );
+
+	it( 'forgets the press noted early, so its release clicks nothing', () => {
+		document.body.innerHTML =
+			'<div class="cbuild"><button type="button">Next</button></div>';
+		const button = document.querySelector( 'button' )!;
+		const clicked = vi.fn();
+		button.addEventListener( 'click', clicked );
+		document.elementFromPoint = () => button;
+		button.dispatchEvent(
+			new MouseEvent( 'pointerdown', { bubbles: true, button: 0 } )
+		);
+		reset();
+		const up = new MouseEvent( 'pointerup', { bubbles: true } );
+		Object.defineProperty( up, 'pointerType', { value: 'mouse' } );
+		button.dispatchEvent( up );
+		vi.runAllTimers();
+		expect( clicked ).not.toHaveBeenCalled();
+	} );
+} );

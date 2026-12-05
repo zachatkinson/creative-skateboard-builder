@@ -120,11 +120,11 @@ final class StepShelfTest extends TestCase {
 				return strtolower( strtr( $text, array( 'é' => 'e', 'É' => 'e', 'í' => 'i' ) ) );
 			}
 		};
-		return new StepShelf( $this->looks, new InMemoryPartCards(), $this->ranking, $folding, $this->settings );
+		return new StepShelf( $this->looks, new InMemoryPartCards(), $this->ranking, $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 	}
 
 	private function state( string $step, array $picks = array() ): State {
-		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -297,7 +297,7 @@ final class StepShelfTest extends TestCase {
 				return $text;
 			}
 		};
-		return new StepShelf( $this->looks, new InMemoryPartCards(), $this->ranking, $folding, $this->settings );
+		return new StepShelf( $this->looks, new InMemoryPartCards(), $this->ranking, $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 	}
 
 	// D-263: a brand is searched by the shop's name for it, and the shop is asked each brand's name once.
@@ -307,7 +307,7 @@ final class StepShelfTest extends TestCase {
 			public function fold( string $text ): string {
 				return $text;
 			}
-		}, $this->settings );
+		}, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 		$view  = $shelf->of( $this->state( SlotKey::WHEELS, array( 'deck' => 102, 'trucks' => 144 ) ), new ShelfQuery( query: 'Spit' ) );
 		self::assertSame( array( array( 'spitfire', 'bones' ) ), $cards->brandsAsked, 'a list, each brand once' );
 		self::assertSame( array( '10:1:0', '10:2:0' ), self::keys( $view->listing->looks ?? array() ), 'Spitfire, not its slug' );

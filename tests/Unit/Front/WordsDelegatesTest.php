@@ -39,7 +39,7 @@ final class WordsDelegatesTest extends TestCase {
 	public function test_the_delegates_are_read_from_the_class(): void {
 		self::assertContains( 'joined', self::delegates() );
 		self::assertContains( 'problem', self::delegates() );
-		self::assertNotContains( 'measure', self::delegates(), 'a length is Words\' own' );
+		self::assertContains( 'measure', self::delegates(), 'a length is Words\\MeasureWords\'s (D-2001)' );
 	}
 
 	public function test_nothing_calls_the_kept_delegates(): void {

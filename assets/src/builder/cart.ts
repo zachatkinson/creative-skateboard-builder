@@ -31,7 +31,11 @@ export interface AddItem {
 	};
 }
 
-const PICK = /^cbuild\[picks\]\[([a-z][a-z0-9_]*)\]$/;
+/**
+ * A pick's field: `cbuild[picks][<key>]`. The key is carried as named; whether it is a slot's is the server's to judge
+ * (`Domain\Kit\KeyPattern`), so the script holds no copy of the rule (JS-2, D-2023).
+ */
+const PICK = /^cbuild\[picks\]\[([^\]]+)\]$/;
 
 /**
  * The review form's fields as the Store API takes them: the kit, and under `cbuild` the picks, assembly where the

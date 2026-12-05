@@ -1,0 +1,89 @@
+<?php
+/**
+ * The ports' adapters.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Wiring;
+
+use CreativeBranding\SkateboardBuilder\Adapter;
+use CreativeBranding\SkateboardBuilder\Port;
+use CreativeBranding\SkateboardBuilder\Repository;
+use CreativeBranding\SkateboardBuilder\Service;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Names the adapter each port is bound to. The container is the only place the adapters are named, so the presentation
+ * layers depend on ports alone (docs/STANDARDS.md: Layers; D-020).
+ *
+ * @since 1.7.0
+ */
+final class Bindings {
+
+	/**
+	 * Port to adapter.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array<class-string, class-string>
+	 */
+	public static function of(): array {
+		return array(
+			Port\Clock::class            => Adapter\SystemClock::class,
+			Port\Logger::class           => Adapter\WooCommerceLogger::class,
+			Port\Queue::class            => Adapter\ActionSchedulerQueue::class,
+			Port\MigrationStore::class   => Repository\MigrationRepository::class,
+			Port\SpecIndex::class        => Repository\SpecIndexRepository::class,
+			Port\ShopSettings::class     => Adapter\OptionShopSettings::class,
+			Port\PartCatalogue::class    => Adapter\WooPartCatalogue::class,
+			Port\ReindexStore::class     => Adapter\OptionReindexStore::class,
+			Port\CheckRuns::class        => Adapter\OptionCheckRuns::class,
+			Port\SpecTables::class       => Adapter\PostSpecTables::class,
+			Port\PartSpecs::class        => Adapter\WooPartSpecs::class,
+			Port\ImportStore::class      => Adapter\OptionImportStore::class,
+			Port\Uploads::class          => Adapter\RequestUploads::class,
+			Port\Kits::class             => Adapter\WooKits::class,
+			Port\PartCards::class        => Adapter\WooPartCards::class,
+			Port\PartNames::class        => Adapter\WooPartNames::class,
+			Port\PartLooks::class        => Adapter\WooPartLooks::class,
+			Port\ShopperSession::class   => Adapter\WooShopperSession::class,
+			Port\StoredSessions::class   => Adapter\WooStoredSessions::class,
+			Port\PriceContext::class     => Adapter\WooPriceContext::class,
+			Port\Ranking::class          => Adapter\CreativeSearchRanking::class,
+			Port\ComposedLayers::class   => Adapter\WpComposedLayers::class,
+			Port\WheelFaces::class       => Adapter\WpWheelFaces::class,
+			Port\TextFolding::class      => Adapter\WpTextFolding::class,
+			Port\PartFacts::class        => Repository\PartFactsRepository::class,
+			Port\PartRows::class         => Repository\PartFactsRepository::class,
+			Port\Tally::class            => Adapter\CacheTally::class,
+			Port\Money::class            => Adapter\ShopMoney::class,
+			Port\ShippingZones::class    => Adapter\WooShippingZones::class,
+			Port\DocumentSchemas::class  => Adapter\KitSchemas::class,
+			Port\Files::class            => Adapter\DiskFiles::class,
+			Port\Reindex::class          => Service\IndexJobs::class,
+			Port\Cart::class             => Adapter\WooCart::class,
+			Port\Uuids::class            => Adapter\WpUuids::class,
+			Port\BuilderPosts::class     => Adapter\WpBuilderPosts::class,
+			Port\KitMeta::class          => Adapter\WooKitMeta::class,
+			Port\LayerImages::class      => Adapter\WpLayerImages::class,
+			Port\PartsKeptOut::class     => Adapter\WooPartsKeptOut::class,
+			Port\PartLayers::class       => Adapter\WooPartLayers::class,
+			Port\NamedLayers::class      => Adapter\WooPartLayers::class,
+			Port\LayerRenditions::class  => Adapter\WpLayerRenditions::class,
+			Port\PictureFiles::class     => Adapter\WpPictureFiles::class,
+			Port\PictureFailure::class   => Adapter\WpPictureFiles::class,
+			Port\RenditionBatches::class => Service\RenditionBatch::class,
+			Port\ProductMeta::class      => Repository\ProductMetaRepository::class,
+			Port\ChartNames::class       => Repository\ChartNamesRepository::class,
+			Port\PartRanks::class        => Adapter\WooPartRanks::class,
+			Port\SavedBuildStore::class  => Repository\SavedBuildRepository::class,
+			Port\ErasureMarks::class     => Repository\SavedBuildRepository::class,
+		);
+	}
+}

@@ -14,8 +14,18 @@ require_once dirname( __DIR__ ) . '/vendor/autoload.php';
 // offset, and PHP compiles a file a little differently when a class it names is already loaded, so shards that load the
 // domain in different orders number the same branch differently, and their merge counts it twice. Loaded alike, every
 // shard compiles the domain alike.
+//
+// Xdebug decides whether it measures a function when the function's file is compiled, and PHPUnit sets its filter only
+// after it has loaded the tests, so until then every file compiled is measured: the tests and their helpers too. Path
+// coverage keeps a record of each measured call's branches for the whole process, in a table that never grows its 2,048
+// slots, and looks every branch taken up in it, so each call measured makes every later branch slower. A test helper
+// called once a sample, as `PartColourTest`'s photo is drawn, made a shard's time grow with the square of its calls
+// (D-2013). The filter is set here, before the tests are loaded, to the domain alone, the files PHPUnit's filter names.
 if ( '1' === getenv( 'CBUILD_COVERAGE_PRELOAD' ) ) {
-	$cbuild_root  = dirname( __DIR__ ) . '/src/Domain/';
+	$cbuild_root = dirname( __DIR__ ) . '/src/Domain/';
+	if ( function_exists( 'xdebug_set_filter' ) ) {
+		xdebug_set_filter( XDEBUG_FILTER_CODE_COVERAGE, XDEBUG_PATH_INCLUDE, array( $cbuild_root ) );
+	}
 	$cbuild_files = array();
 	foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $cbuild_root, FilesystemIterator::SKIP_DOTS ) ) as $cbuild_file ) {
 		if ( $cbuild_file instanceof SplFileInfo && 'php' === $cbuild_file->getExtension() ) {

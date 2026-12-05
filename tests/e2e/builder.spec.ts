@@ -1596,6 +1596,9 @@ test.describe( 'The builder with JavaScript', () => {
 		] );
 		await ride( page, '8.25″' );
 		await pickDeck( page, '8.25' );
+		// The pick's answer moves Next: a press that goes down before it and comes up after is lost (CI run 47463737631,
+		// Firefox on a tablet), as the four tests d038d58a made wait.
+		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toBeFocused();
 		expect(
@@ -4605,9 +4608,13 @@ test.describe( "The builder's styles", () => {
 	} );
 
 	// The measured CSS coverage's unused rules (D-1301): a width with no deck in stock is dimmed, and so is a sold-out
-	// size beside the picked wheels, each at the builder's --cbuild-dim.
+	// size beside the picked wheels. The sold-out size is a switched-off control, dimmed at the builder's --cbuild-dim.
+	// The width is a live button, so its words are the builder's muted colour, which keeps 4.5:1 on every theme: at
+	// --cbuild-dim it was 2.19:1 on Storefront (the 1.8.0 release audit's UX-3, D-2059).
 	test( 'dims a width with no deck in stock and a sold-out size of the wheels picked', async ( {
 		page,
+		context,
+		baseURL,
 	}, info ) => {
 		// The width as the language writes it: fr-ca's decimal comma, its words in English.
 		const width = ( name: string ) =>
@@ -4629,11 +4636,36 @@ test.describe( "The builder's styles", () => {
 			await expect( width( '8.25″, 0 in stock' ) ).toHaveClass(
 				/cbuild-chip--dimmed/
 			);
+			const colour = ( shown: Locator ) =>
+				shown.evaluate( ( chip ) => getComputedStyle( chip ).color );
 			expect(
 				await dim( width( '8.25″, 0 in stock' ) ),
-				'the width with none in stock'
-			).toBe( '0.55' );
+				'the width with none in stock is a live button, not faded'
+			).toBe( '1' );
+			expect(
+				await colour( width( '8.25″, 0 in stock' ) ),
+				'its words in the muted colour'
+			).not.toBe( await colour( width( '8″, 1 in stock' ) ) );
 			expect( await dim( width( '8″, 1 in stock' ) ) ).toBe( '1' );
+			// On Storefront, whose text is the lightest of the themes the builder is tried on (D-380). axe runs as a
+			// script in the page; with no script the colours are the stylesheet's, the same.
+			if ( info.project.name !== 'no-js' ) {
+				await context.addCookies( [
+					{
+						name: 'cbuild_e2e_theme',
+						value: 'storefront',
+						url: baseURL || SITE,
+					},
+				] );
+				await page.goto( linkTo( { step: 'deck' } ) );
+				await expect( width( '8.25″, 0 in stock' ) ).toBeVisible();
+				await axe(
+					page,
+					'the widths, one with no deck in stock, on Storefront',
+					'.cbuild-width__options'
+				);
+				await context.clearCookies( { name: 'cbuild_e2e_theme' } );
+			}
 			stock( 'instock' );
 			// One look of wheels in 52 and 54 mm, the 54 sold out.
 			runPhp(
@@ -10074,7 +10106,7 @@ function settingKept( option: string, key: string, value: string ): void {
 	runPhp(
 		`$k = wc_get_product( ${
 			fixture().kit
-		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value }; \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value }; \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10088,7 +10120,7 @@ function settingPutBack( option: string, key: string ): void {
 	runPhp(
 		`$k = wc_get_product( ${
 			fixture().kit
-		} ); $o = get_option( '${ option }' ); if ( is_array( $o ) ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save(); } delete_option( '${ option }' );`
+		} ); $o = get_option( '${ option }' ); if ( is_array( $o ) ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save(); } delete_option( '${ option }' );`
 	);
 }
 
@@ -10111,7 +10143,7 @@ function cardSwitches( picks: boolean | null, ratings: boolean | null ): void {
 		) } ${ set(
 			'ratings',
 			ratings
-		) } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		) } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10134,7 +10166,7 @@ function reviewSwitches( save: boolean | null, link: boolean | null ): void {
 		) } ${ set(
 			'build_link',
 			link
-		) } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		) } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10152,7 +10184,7 @@ function assemblyChoice( choice: string | null ): void {
 			null === choice
 				? "unset( $d['assembly'] );"
 				: `$d['assembly'] = '${ choice }';`
-		} \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		} \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10171,7 +10203,7 @@ function slotQuestions( questions: Record< string, string > | null ): void {
 				: `$d['slot_questions'] = json_decode( '${ JSON.stringify(
 						questions
 					) }', true );`
-		} \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		} \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -11069,7 +11101,7 @@ test.describe( "A kit's Show on its parts' pages", () => {
 				on
 			) } ) { unset( $d['start_button'] ); } else { $d['start_button'] = ${ JSON.stringify(
 				on
-			) }; } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save(); }`
+			) }; } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save(); }`
 		);
 
 	test.afterAll( () => startButton( null ) );
@@ -11111,7 +11143,7 @@ test.describe( "A kit's Builder page", () => {
 		runPhp(
 			`$k = wc_get_product( ${ fixture().kit } ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); $u = ${ JSON.stringify(
 				url
-			) }; if ( null === $u ) { unset( $d['builder_page'] ); } else { $d['builder_page'] = url_to_postid( $u ); } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+			) }; if ( null === $u ) { unset( $d['builder_page'] ); } else { $d['builder_page'] = url_to_postid( $u ); } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 		);
 
 	test.afterAll( () => builderPage( null ) );

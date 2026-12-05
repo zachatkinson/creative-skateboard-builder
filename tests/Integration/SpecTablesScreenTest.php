@@ -158,7 +158,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '#<h1 class="cbuild-header__title">Builder</h1>\s*</div>\s*<p class="cbuild-header__subtitle">A truck maker&\#039;s size chart: #', $list );
 		self::assertSame( 1, substr_count( $list, '<h1' ) );
 		self::assertStringNotContainsString( '<h2>Spec tables</h2>', $list );
-		self::assertStringContainsString( '<a class="button button-primary cbuild-header__action" href="#cbuild-add">Add chart</a>', $list );
+		self::assertStringContainsString( '<a class="button button-primary cbuild-header__action" href="#cbuild-add">Add a chart</a>', $list );
 		self::assertStringContainsString( '<div id="cbuild-add" class="cbuild-add" data-cbuild-cancel="Cancel">', $list );
 		self::assertStringContainsString( '<hr class="wp-header-end" />', $list );
 		self::assertStringContainsString( '<a href="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $id ) ) . '">Thunder &amp; &quot;Co&quot;</a>', $list );

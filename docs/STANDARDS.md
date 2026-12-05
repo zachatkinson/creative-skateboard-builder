@@ -74,7 +74,8 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 - `Service` depends on `Domain` and `Port`.
 - `Adapter` and `Repository` implement ports and may use WordPress.
 - The presentation layers depend on services and the domain, never on adapters or repositories directly. The container wires the adapters in.
-- `Front` and `Admin` are layers of their own. `Admin` and the other presentation layers may read `Front`'s words (`Front\Words`), and `Front` reads nothing of `Admin`'s (D-1743).
+- `Front` and `Admin` are layers of their own, and `Front` reads nothing of `Admin`'s (D-1743).
+- The words are a layer of their own, `Words` (`src/Words/`): `Front`, `Admin`, the other presentation layers and `Core` may read them, and they read only `Domain` and `Service`, nothing of `Admin`'s or `Front`'s (SPEC-12, D-2001).
 
 **No template overrides in 1.0.** A template a theme copies becomes an API we would have to version. Themes restyle the builder through its documented classes and custom properties; plugins change its content through filters.
 
@@ -131,7 +132,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   - An entry goes out of date by its key changing (a part's last change, the index's generation), never by a flush. `wp_cache_flush()` and `wp_cache_flush_runtime()` are banned (gate 2): they empty every other plugin's entries too.
   - `wp_cache_flush_group()` and the `*_multiple` functions only behind `wp_cache_supports()`, with a path that works where the cache has neither.
   - No global group: on a network, each site's entries are its own.
-- **Background work:** Action Scheduler, in the `creative-skateboard-builder` group. Actions are unique where duplicates would waste work, and idempotent always. No WP-Cron for anything that must run.
+- **Background work:** Action Scheduler, in the `creative-skateboard-builder` group; from 1.7.0 the upkeep jobs that a rollback's Site Health must not count as failed (the import's expiry and the parts table's refill and purge, `Port\Upkeep::jobs()`) in `creative-skateboard-builder-upkeep` (D-1767, D-1773). Actions are unique where duplicates would waste work, and idempotent always. No WP-Cron for anything that must run.
 - **Settings:** through WooCommerce's settings API (WooCommerce > Settings > Builder), with every option described in `docs/SETTINGS.md`.
 - **Internationalisation:** the spec's French section. The text domain loads on `init`. Translations ship as `.po`, `.mo` and `.l10n.php`.
 - **Privacy:** an exporter, an eraser and policy text through the core privacy API.

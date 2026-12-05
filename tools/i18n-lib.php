@@ -110,8 +110,10 @@ function cbuild_po_locale( string $file ): string {
  *
  * Canadian French, as the plugin's French strings write it: a no-break space (U+00A0) before a colon, a question
  * mark and a semicolon, and inside guillemets, so none of them starts or ends a line on its own (D-1203); and the
- * curly apostrophe (U+2019), never the straight one. An exclamation mark is the copy gate's to refuse. Other
- * locales: none checked.
+ * curly apostrophe (U+2019), never the straight one. An exclamation mark is the copy gate's to refuse. And D-233's
+ * glossary, where a word has a rival: « boutique », never « magasin » (D-1790); « planchodrome », never
+ * « skatepark »; « planche complète », never « skate complet »; « Faites glisser », never « Glissez » (D-2025).
+ * Other locales: none checked.
  *
  * @param string $locale The locale (`fr_CA`).
  * @param string $text   A translated string.
@@ -138,6 +140,17 @@ function cbuild_typography( string $locale, string $text ): array {
 	}
 	if ( str_contains( $text, "'" ) ) {
 		$problems[] = 'has a straight apostrophe (fr_CA wants ’, U+2019)';
+	}
+	$glossary = array(
+		'/\\bmagasins?\\b/iu'         => 'says « magasin » (the glossary says « boutique », D-1790)',
+		'/\\bskateparks?\\b/iu'       => 'says « skatepark » (the glossary says « planchodrome », D-2025)',
+		'/\\bskates? complets?\\b/iu' => 'says « skate complet » (the glossary says « planche complète », D-2025)',
+		'/\\bGlissez\\b/u'            => 'says « Glissez » (the glossary says « Faites glisser », D-2025)',
+	);
+	foreach ( $glossary as $refused => $problem ) {
+		if ( 1 === preg_match( $refused, $text ) ) {
+			$problems[] = $problem;
+		}
 	}
 	return $problems;
 }

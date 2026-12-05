@@ -39,13 +39,13 @@ final class SpecProblem {
 			/* translators: %s: what was sent for a spec. */
 			MeasureError::Malformed->value => sprintf( __( '"%s" is not a measurement. Use a number, or a fraction such as 8 1/4.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: what was sent for a spec. */
-			MeasureError::ZeroDenominator->value => sprintf( __( '"%s" has a fraction that divides by zero.', 'creative-skateboard-builder' ), $text ),
+			MeasureError::ZeroDenominator->value => sprintf( __( '"%s" has a fraction that divides by zero. Use a number, or a fraction such as 8 1/4.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: what was sent for a spec. */
-			MeasureError::Negative->value => sprintf( __( '"%s" is below zero.', 'creative-skateboard-builder' ), $text ),
+			MeasureError::Negative->value => sprintf( __( '"%s" is below zero. Use 0 or more.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: what was sent for a spec. */
 			SpecError::NotPositive->value => sprintf( __( '"%s" must be more than 0.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: what was sent for a spec. */
-			SpecError::TooMany->value => sprintf( __( '"%s" is too large a number.', 'creative-skateboard-builder' ), $text ),
+			SpecError::TooMany->value => sprintf( __( '"%s" is too large a number. Use a smaller one.', 'creative-skateboard-builder' ), $text ),
 			/* translators: %s: what was sent for a spec. */
 			default => sprintf( __( '"%s" is not a value this field takes.', 'creative-skateboard-builder' ), $text ),
 		};

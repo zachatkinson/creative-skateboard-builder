@@ -1,0 +1,18 @@
+# The glossary's words that fr_CA refuses, one entry each (D-2025). FrenchTypographyTest reads this file, and each
+# entry must be refused.
+msgid ""
+msgstr ""
+"Language: fr_CA\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Shown to the shop's managers alone: %s"
+msgstr "Affiché aux gestionnaires du magasin seulement : %s"
+
+msgid "Wheels of %s suit a skatepark."
+msgstr "Des roues de %s conviennent au skatepark."
+
+msgid "Build a complete with this deck"
+msgstr "Monter un skate complet avec cette planche"
+
+msgid "Tap the floor to place the board. Drag or use the Turn buttons to turn it."
+msgstr "Touchez le sol pour placer la planche. Glissez ou utilisez les boutons Tourner pour la tourner."

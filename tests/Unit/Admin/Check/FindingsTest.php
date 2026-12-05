@@ -10,8 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\Findings;
+use CreativeBranding\SkateboardBuilder\Admin\Check\PackList;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\PackFaces;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,7 +23,7 @@ final class FindingsTest extends TestCase {
 
 	public function test_each_list_is_named_and_shown_as_far_as_the_page_lists_it(): void {
 		$fix    = static fn( int $part ): CheckFinding => new CheckFinding( CatalogueCheck::DISAGREE, $part );
-		$found  = Findings::of( array( $fix( 1 ), $fix( 2 ), new CheckFinding( CatalogueCheck::LAYER_MISSING, 3 ), $fix( 4 ), new CheckFinding( CatalogueCheck::NOT_OFFERED, 5 ) ) );
+		$found  = Findings::of( array( $fix( 1 ), $fix( 2 ), new CheckFinding( CatalogueCheck::LAYER_MISSING, 3 ), $fix( 4 ), new CheckFinding( CatalogueCheck::NOT_OFFERED, 5 ), new CheckFinding( PackFaces::FALLS_BACK, 6 ) ) );
 		$asked  = array();
 		$listed = $found->listed(
 			static function ( array $findings ) use ( &$asked ): array {
@@ -30,7 +32,7 @@ final class FindingsTest extends TestCase {
 			},
 			2
 		);
-		self::assertSame( array( Findings::FIXES, Findings::LAYERS, Findings::SCENES, Findings::LOOKS, Findings::OUT ), array_keys( $listed ) );
+		self::assertSame( array( Findings::FIXES, Findings::LAYERS, Findings::SCENES, Findings::LOOKS, Findings::OUT, PackList::NAME ), array_keys( $listed ) );
 		self::assertSame(
 			array(
 				'rows' => array( array( 'part' => 1 ), array( 'part' => 2 ) ),
@@ -41,9 +43,9 @@ final class FindingsTest extends TestCase {
 		);
 		self::assertSame( 0, $listed[ Findings::LAYERS ]['more'] );
 		self::assertSame( array(), $listed[ Findings::SCENES ]['rows'] );
-		self::assertSame( array( array( 1, 2 ), array( 3 ), array(), array(), array( 5 ) ), $asked, 'only the rows listed are made' );
+		self::assertSame( array( array( 1, 2 ), array( 3 ), array(), array(), array( 5 ), array( 6 ) ), $asked, 'only the rows listed are made' );
 		self::assertSame( array( 1, 2, 4 ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found->lists()[ Findings::FIXES ] ) );
-		self::assertSame( array( 1, 2, 4, 3, 5 ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found->all() ), 'in the lists\' order' );
+		self::assertSame( array( 1, 2, 4, 3, 5, 6 ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found->all() ), 'in the lists\' order' );
 	}
 
 	/**

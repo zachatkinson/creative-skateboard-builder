@@ -12,8 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KeptOut;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RankText;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\DrawnLayer;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PartSettings;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,7 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * adapters that read parts: its layer image, its Offer in the builder box and its rank. Each reader finds a
  * variation's product its own way, one at a time or many at once, and passes it in; the domain decides what each
  * means (the 1.6.0 audit's S2-18, D-1631). It reads what `Support\LayerMeta`, `NotOffered` and `PartRank` read until
- * 1.7.0, which stay for 1.6.0's callers.
+ * 1.7.0, which stay for 1.6.0's callers. Each value is read as stored by `Support\PartSettings`, which the Part specs
+ * panel asks too (COH-11, D-2056).
  *
  * @since 1.7.0
  */
@@ -39,7 +39,7 @@ final class PartMeta {
 	 * @param WC_Product $product The part.
 	 */
 	public static function layer( WC_Product $product ): int {
-		return DrawnLayer::own( self::stored( $product ) );
+		return DrawnLayer::own( PartSettings::layer( $product ) );
 	}
 
 	/**
@@ -51,7 +51,7 @@ final class PartMeta {
 	 * @param WC_Product|null $owner   A variation's product, or null for a product or a product not read.
 	 */
 	public static function drawn( WC_Product $product, ?WC_Product $owner ): int {
-		return DrawnLayer::inUse( self::stored( $product ), null === $owner ? null : self::stored( $owner ) );
+		return DrawnLayer::inUse( PartSettings::layer( $product ), null === $owner ? null : PartSettings::layer( $owner ) );
 	}
 
 	/**
@@ -62,7 +62,7 @@ final class PartMeta {
 	 * @param WC_Product $product The product or variation.
 	 */
 	public static function notOffered( WC_Product $product ): bool {
-		return KeptOut::marked( $product->get_meta( Options::META_NOT_OFFERED, true ) );
+		return KeptOut::marked( PartSettings::notOffered( $product ) );
 	}
 
 	/**
@@ -86,15 +86,6 @@ final class PartMeta {
 	 * @param WC_Product|null $owner A variation's product, or null for a product or a product not read.
 	 */
 	public static function rank( WC_Product $part, ?WC_Product $owner ): ?int {
-		return RankText::inUse( RankText::read( $part->get_meta( Options::META_RANK, true ) ), null === $owner ? null : RankText::read( $owner->get_meta( Options::META_RANK, true ) ) );
-	}
-
-	/**
-	 * The layer image's ID as stored, as a number.
-	 *
-	 * @param WC_Product $product The product or variation.
-	 */
-	private static function stored( WC_Product $product ): int {
-		return Cast::int( $product->get_meta( Options::META_LAYER, true ) );
+		return RankText::inUse( RankText::read( PartSettings::rank( $part ) ), null === $owner ? null : RankText::read( PartSettings::rank( $owner ) ) );
 	}
 }

@@ -20,19 +20,15 @@ defined( 'ABSPATH' ) || exit;
 
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
-use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 
-// 1.6.0's page() sets no `$start` and passes the compare whatever the count, and a request that began on it can
-// include this template once the files are replaced (D-1611): no link then, and no compare beside a single build.
-$cbuild_start   = $start ?? null;
-$cbuild_compare = null !== $compare && count( $rows ) > 1 ? $compare : null;
 ?>
 <?php if ( null !== $said ) : ?>
 	<p class="cbuild-compare__said"><?php echo esc_html( $said ); ?></p>
 <?php endif; ?>
 <?php if ( null !== $undo ) : ?>
-	<?php /* A form that puts the build back, without JavaScript, for UNDO_MINUTES after the Delete. It names the build; the build itself is the session's copy (Cowork's 0.8.0 review, F3; D-231, D-275). */ ?>
+	<?php /* A form that puts the build back, without JavaScript, for `UndoStore::MINUTES` after the Delete. It names the build; the build itself is the session's copy (Cowork's 0.8.0 review, F3; D-231, D-275). */ ?>
 	<form class="cbuild-my-builds__undo" method="post" action="<?php echo esc_url( $action ); ?>">
 		<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::FIELD ); ?>" value="<?php echo esc_attr( SavedBuildHooks::RESTORE ); ?>">
 		<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::UUID ); ?>" value="<?php echo esc_attr( $undo['uuid'] ); ?>">
@@ -58,8 +54,8 @@ $cbuild_compare = null !== $compare && count( $rows ) > 1 ? $compare : null;
 <?php if ( array() === $rows ) : ?>
 	<p class="cbuild-my-builds__none">
 		<?php esc_html_e( 'You have no saved builds yet. Save one from the review step of the builder, and it waits for you here.', 'creative-skateboard-builder' ); ?>
-		<?php if ( null !== $cbuild_start ) : ?>
-			<a href="<?php echo esc_url( $cbuild_start ); ?>"><?php esc_html_e( 'Start a build', 'creative-skateboard-builder' ); ?></a>
+		<?php if ( null !== $start ) : ?>
+			<a href="<?php echo esc_url( $start ); ?>"><?php esc_html_e( 'Start a build', 'creative-skateboard-builder' ); ?></a>
 		<?php endif; ?>
 	</p>
 <?php else : ?>
@@ -97,7 +93,7 @@ $cbuild_compare = null !== $compare && count( $rows ) > 1 ? $compare : null;
 			<td data-title="<?php esc_attr_e( 'Saved', 'creative-skateboard-builder' ); ?>"><?php echo esc_html( $cbuild_row['saved'] ); ?></td>
 			<td data-title="<?php esc_attr_e( 'Actions', 'creative-skateboard-builder' ); ?>">
 				<?php /* With the actions, not the build's header cell, which WooCommerce's small-screen styles hide on a phone. */ ?>
-				<?php if ( null !== $cbuild_compare ) : ?>
+				<?php if ( null !== $compare ) : ?>
 					<span class="cbuild-my-builds__pick">
 						<input type="checkbox" id="<?php echo esc_attr( $cbuild_id . '-compare' ); ?>" name="<?php echo esc_attr( CompareView::PARAM ); ?>[]" value="<?php echo esc_attr( $cbuild_row['uuid'] ); ?>" form="cbuild-compare" aria-label="<?php /* translators: %s: the saved build's name. */ echo esc_attr( sprintf( __( 'Compare %s', 'creative-skateboard-builder' ), $cbuild_row['name'] ) ); ?>">
 						<label for="<?php echo esc_attr( $cbuild_id . '-compare' ); ?>"><?php esc_html_e( 'Compare', 'creative-skateboard-builder' ); ?></label>
@@ -130,9 +126,9 @@ $cbuild_compare = null !== $compare && count( $rows ) > 1 ? $compare : null;
 	</tbody>
 </table>
 </div>
-	<?php if ( null !== $cbuild_compare ) : ?>
-		<form id="cbuild-compare" class="cbuild-my-builds__compare" method="get" action="<?php echo esc_url( $cbuild_compare['action'] ); ?>">
-			<?php foreach ( $cbuild_compare['fields'] as $cbuild_key => $cbuild_value ) : ?>
+	<?php if ( null !== $compare ) : ?>
+		<form id="cbuild-compare" class="cbuild-my-builds__compare" method="get" action="<?php echo esc_url( $compare['action'] ); ?>">
+			<?php foreach ( $compare['fields'] as $cbuild_key => $cbuild_value ) : ?>
 				<input type="hidden" name="<?php echo esc_attr( $cbuild_key ); ?>" value="<?php echo esc_attr( $cbuild_value ); ?>">
 			<?php endforeach; ?>
 			<p id="cbuild-compare-hint">

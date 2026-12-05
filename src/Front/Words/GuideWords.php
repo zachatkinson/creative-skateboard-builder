@@ -1,6 +1,6 @@
 <?php
 /**
- * The guided start's words (S3-8, D-1145).
+ * `Words\GuideWords`, kept at its 1.7.0 name.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -12,89 +12,69 @@ namespace CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
-use CreativeBranding\SkateboardBuilder\Front\Words;
+use CreativeBranding\SkateboardBuilder\Words\GuideWords as Moved;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * The guided start's words.
- *
- * Where a shopper skates, the wheels that suit it, and the suggested builds' tiers (S11-4, D-1792).
+ * `Words\GuideWords` at the name 1.7.0 gave it.
  *
  * @since 1.7.0
+ *
+ * @deprecated 1.8.0 Use `Words\GuideWords` (SPEC-12, D-2001). It stays, each method asking the moved class,
+ *             for 1.7.0's callers (`tests/Fixtures/previous-release/reaches.json`): a request that began on
+ *             1.7.0 can still reach it while the files are replaced (D-208). 1.9.0 removes it.
  */
 final class GuideWords {
 
 	/**
-	 * A riding style as the guided start's question offers it, and as the kit's Wheel guide names its row (#134).
+	 * `Words\GuideWords::style()`.
 	 *
 	 * @since 1.3.0
+	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
 	 *
 	 * @param RidingStyle $style The style.
 	 */
 	public static function style( RidingStyle $style ): string {
-		return match ( $style ) {
-			RidingStyle::Street   => _x( 'Street', 'where a shopper skates', 'creative-skateboard-builder' ),
-			RidingStyle::Park     => _x( 'Skatepark', 'where a shopper skates', 'creative-skateboard-builder' ),
-			RidingStyle::Bowl     => _x( 'Bowl and transition', 'where a shopper skates', 'creative-skateboard-builder' ),
-			RidingStyle::Cruising => _x( 'Cruising', 'where a shopper skates', 'creative-skateboard-builder' ),
-		};
+		return Moved::style( $style );
 	}
 
 	/**
-	 * Why the guided start's wheels are the sizes they are: where the shopper skates, and the sizes (#134). One
-	 * sentence a style, so each language says it whole.
+	 * `Words\GuideWords::wheelsFor()`.
 	 *
 	 * @since 1.3.0
+	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
 	 *
 	 * @param RidingStyle $style The style.
 	 * @param Span        $span  The sizes.
 	 */
 	public static function wheelsFor( RidingStyle $style, Span $span ): string {
-		$sizes = Words::span( $span );
-		return match ( $style ) {
-			/* translators: %s: wheel sizes, such as 50 mm to 54 mm. */
-			RidingStyle::Street   => sprintf( __( 'Wheels of %s suit street skating.', 'creative-skateboard-builder' ), $sizes ),
-			/* translators: %s: wheel sizes, such as 53 mm to 56 mm. */
-			RidingStyle::Park     => sprintf( __( 'Wheels of %s suit a skatepark.', 'creative-skateboard-builder' ), $sizes ),
-			/* translators: %s: wheel sizes, such as 55 mm to 58 mm. */
-			RidingStyle::Bowl     => sprintf( __( 'Wheels of %s suit bowls and transition.', 'creative-skateboard-builder' ), $sizes ),
-			/* translators: %s: wheel sizes, such as 59 mm to 65 mm. */
-			RidingStyle::Cruising => sprintf( __( 'Wheels of %s suit cruising.', 'creative-skateboard-builder' ), $sizes ),
-		};
+		return Moved::wheelsFor( $style, $span );
 	}
 
 	/**
-	 * A suggested build's name, by its tier (#134; S11-4, D-1792: a preset is a ready build).
+	 * `Words\GuideWords::tier()`.
 	 *
 	 * @since 1.3.0
+	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
 	 *
 	 * @param Tier $tier The tier.
 	 */
 	public static function tier( Tier $tier ): string {
-		return match ( $tier ) {
-			Tier::Budget  => _x( 'Budget build', 'a suggested build from the guided start', 'creative-skateboard-builder' ),
-			Tier::Mid     => _x( 'Mid-range build', 'a suggested build from the guided start', 'creative-skateboard-builder' ),
-			Tier::Premium => _x( 'High-end build', 'a suggested build from the guided start', 'creative-skateboard-builder' ),
-			Tier::Only    => _x( 'Suggested build', 'a suggested build from the guided start', 'creative-skateboard-builder' ),
-		};
+		return Moved::tier( $tier );
 	}
 
 	/**
-	 * What a suggested build is, by its tier: the line under its name (#134).
+	 * `Words\GuideWords::tierLine()`.
 	 *
 	 * @since 1.3.0
+	 * @api 1.7.0's classes reach it (reaches.json, D-2001).
 	 *
 	 * @param Tier $tier The tier.
 	 */
 	public static function tierLine( Tier $tier ): string {
-		return match ( $tier ) {
-			Tier::Budget  => __( 'The lowest-priced part that fits in each slot.', 'creative-skateboard-builder' ),
-			Tier::Mid     => __( 'A part from the middle of the prices in each slot.', 'creative-skateboard-builder' ),
-			Tier::Premium => __( 'The highest-priced part that fits in each slot.', 'creative-skateboard-builder' ),
-			Tier::Only    => __( 'The one build the shop can make from these answers.', 'creative-skateboard-builder' ),
-		};
+		return Moved::tierLine( $tier );
 	}
 }
