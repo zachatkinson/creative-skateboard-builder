@@ -256,6 +256,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-487 · The state route's view stays private, but for its scene and its 3D switches](#d-487--the-state-routes-view-stays-private-but-for-its-scene-and-its-3d-switches--2026-11-26)
 - [D-1704 · Until an outside shop runs the plugin, a minor release may remove or change a public item, documented and by expand and contract](#d-1704--until-an-outside-shop-runs-the-plugin-a-minor-release-may-remove-or-change-a-public-item-documented-and-by-expand-and-contract--2026-12-03)
 - [D-1705 · The API snapshot reads 1.7.0's job and the order item's two lines from the classes that hold them](#d-1705--the-api-snapshot-reads-170s-job-and-the-order-items-two-lines-from-the-classes-that-hold-them--2026-12-03)
+- [D-2032 · A builder's page is public by one rule: published, viewable and with no password, whoever has typed it · 2026-12-04](#d-2032--a-builders-page-is-public-by-one-rule-published-viewable-and-with-no-password-whoever-has-typed-it--2026-12-04)
 
 ### The builder page
 
@@ -17869,5 +17870,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** `store()` asks `edit_post` on the product that owns the part (`Owners::of()`, a variation's parent), and its docblock says so with the WooCommerce source. The wheel pack's card is saved inside `store()`, so it takes the same check.
 
 **Tests.** `PartSpecsPanelTest::test_a_role_that_edits_only_its_own_products_saves_nothing_on_anothers`: a role with `edit_products` and `edit_published_products` but not `edit_others_products`. Red at PartSpecsPanelTest.php:637, the other author's deck width became 9. `WheelPackTest::test_a_subscriber_who_sends_the_card_saves_no_pack` passed before the change; a deliberate break that skips the check failed it with "no _cbuild_pack".
+
+**Status:** Accepted.
+
+### D-2032 · A builder's page is public by one rule: published, viewable and with no password, whoever has typed it · 2026-12-04
+
+**Context.** The 1.8.0 release audit's SEC-7, the page half. The Build tab's page list (`Adapter\WpBuilderPosts::isPage()`) never took a page with a password, but the state route (`Rest\StateRoute::base()`) took one once the visitor asking had typed its password, and wrote that page's address into links a shopper shares.
+
+**Decision.** `Support\PublicPost::is()` answers for both: `publish`, `is_post_publicly_viewable()`, and an empty `post_password`. A page this visitor has unlocked is still locked to the next, so it is never where a builder's links point; the route falls back to the kit's own builder.
+
+**Tests.** `StateRouteTest::test_a_page_with_a_password_is_not_where_the_builder_is_even_once_this_visitor_has_typed_it`, with the visitor's `wp-postpass_` cookie set. Red at StateRouteTest.php:522: the view's links carried the page's `page_id`.
 
 **Status:** Accepted.

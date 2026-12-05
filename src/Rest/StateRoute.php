@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PublicPost;
 use Throwable;
 use WP_Error;
 use WP_REST_Request;
@@ -395,7 +396,9 @@ final class StateRoute implements Hookable {
 	 */
 	private function base( int $kit, int $page ): string {
 		$post = $page > 0 && $kit !== $page ? get_post( $page ) : null;
-		if ( null !== $post && is_post_publicly_viewable( $post ) && ! post_password_required( $post ) && $this->place->holds( $post->ID, $kit ) ) {
+		// Any visitor's page, by the rule the Build tab's page list keeps: a page this visitor has unlocked is still
+		// locked to whoever the build's link is sent to (SEC-7, D-2032).
+		if ( null !== $post && PublicPost::is( $post ) && $this->place->holds( $post->ID, $kit ) ) {
 			return (string) get_permalink( $post );
 		}
 		return KitAddress::of( $this->address, $kit );

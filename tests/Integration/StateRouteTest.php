@@ -486,6 +486,44 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertStringContainsString( '900000001', $logged[0], 'the kit asked about stays in the line' );
 	}
 
+	// The 1.8.0 release audit's SEC-7, the page half: the route took a page whose password this visitor had typed as
+	// where the builder is, while the Build tab's page list (`WpBuilderPosts::isPage()`) never takes a page with a
+	// password. One rule now says whether a builder's page is public: published, viewable, and with no password, whoever
+	// has typed it, since the answer's links are shared.
+	public function test_a_page_with_a_password_is_not_where_the_builder_is_even_once_this_visitor_has_typed_it(): void {
+		$this->set_permalink_structure( '' );
+		$build = array(
+			'deck' => (string) $this->parts['deck 8.5'],
+			'step' => 'trucks',
+		);
+		$page  = self::factory()->post->create(
+			array(
+				'post_type'     => 'page',
+				'post_status'   => 'publish',
+				'post_password' => 'secret',
+				'post_content'  => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $this->kit . '} /-->',
+			)
+		);
+		require_once ABSPATH . WPINC . '/class-phpass.php';
+		$_COOKIE[ 'wp-postpass_' . COOKIEHASH ] = ( new \PasswordHash( 8, true ) )->HashPassword( 'secret' );
+		try {
+			self::assertFalse( post_password_required( $page ), 'this visitor has typed the password' );
+			$answer = $this->answer(
+				array(
+					'cbuild' => $build,
+					'page'   => $page,
+				)
+			);
+		} finally {
+			unset( $_COOKIE[ 'wp-postpass_' . COOKIEHASH ] );
+		}
+		$shown = Plugin::container()->get( Builder::class )->show( $this->kit, BuildLink::read( $build ), BuilderUrl::of( $this->kit ) );
+		self::assertNotNull( $shown );
+		self::assertSame( json_decode( (string) wp_json_encode( $shown['view'] ), true ), $answer['view'], 'the kit\'s own builder, not the page with a password' );
+		self::assertNotContains( array( 'name' => 'page_id', 'value' => (string) $page ), $answer['view']['carry'] );
+		self::assertFalse( Plugin::container()->get( \CreativeBranding\SkateboardBuilder\Front\BuilderPlace::class )->opens( $page, $this->kit ), 'nor is it offered on the Build tab' );
+	}
+
 	public function test_a_build_link_is_answered_with_the_view_the_page_would_show(): void {
 		// Plain permalinks, where a form must carry the page's own ID: a multisite's site may have others.
 		$this->set_permalink_structure( '' );
