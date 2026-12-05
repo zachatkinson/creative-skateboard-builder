@@ -866,6 +866,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2042 · The held refusals' look is kept by each line's key, and each slot is named by its kit's label · 2026-12-04](#d-2042--the-held-refusals-look-is-kept-by-each-lines-key-and-each-slot-is-named-by-its-kits-label--2026-12-04)
 - [D-2043 · Twelve of 1.8.0's escaped mutants are equivalent, for reasons of Imagick's and of the cart's · 2026-12-04](#d-2043--twelve-of-180s-escaped-mutants-are-equivalent-for-reasons-of-imagicks-and-of-the-carts--2026-12-04)
 - [D-2044 · A test holds the blur's equivalence to the Imagick it runs on · 2026-12-04](#d-2044--a-test-holds-the-blurs-equivalence-to-the-imagick-it-runs-on--2026-12-04)
+- [D-2045 · The state route's benchmark holds 1.8.0's three 3D shapes to their measured cold queries · 2026-12-05](#d-2045--the-state-routes-benchmark-holds-180s-three-3d-shapes-to-their-measured-cold-queries--2026-12-05)
 - [D-2047 · The project holds the OpenSSF Best Practices passing badge, and SECURITY.md promises a fix within 60 days · 2026-12-05](#d-2047--the-project-holds-the-openssf-best-practices-passing-badge-and-securitymd-promises-a-fix-within-60-days--2026-12-05)
 
 ### Releases and the repository
@@ -17997,6 +17998,24 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Why.** An equivalent mutant's reason is a claim about the code it runs on; a test keeps the claim true where it matters rather than on one machine once.
 
 **Red run:** deliberate break, the blur of 0 shrunk by the point filter instead: `a blur of 0 shrinks as 1 does, on ImageMagick 7.1.2-35 Q16-HDRI aarch64` / `Failed asserting that two strings are identical.` at PhotoGridTest.php:183. Restored: OK (2 tests, 26 assertions) with the sampling test, in the wp-env image with ImageMagick's coders.
+
+**Status:** Accepted.
+
+### D-2045 · The state route's benchmark holds 1.8.0's three 3D shapes to their measured cold queries · 2026-12-05
+
+**Context.** The 1.8.0 release audit's PERF-1 (D-2038) primed the 3D scene's photos: the kept readings of several photos in one query, and a pack's listed wheels' posts, meta and terms in one. The benchmark's patch adds the three shapes 1.8.0 reads from photos to the state route's benchmark, on the kit with the 3D view on: the review with the trucks', bolts' and bearings' colours (D-1953), the wheels step with a pack of four listed wheels, and with a pack whose own photo is split two by two (D-1954). Measured with `CBUILD_BENCHMARK_SHARED=1` on the merged code (m18-spec-packs-2 at 765e18f1), each asks more than the base kit's cold cap of 45 (46 for a review): 47, 48 and 46 cold, and 21, 20 and 20 warm, within the base caps.
+
+**Decision.** Zach's call on 5 Dec, "caps = measured": each of the three new shapes is held cold to its measured count, `StateRouteBenchmarkTest::SCENE_QUERIES`, 47 for the colours, 48 for the listed pack, 46 for the split photo. Warm they keep the base caps. The base kit's caps are unchanged.
+
+**Why.** Each query is the feature's own and none folds into one the route already asks:
+
+- The colours: one query for the three photos' kept readings, read together (D-2038), which no other shape asks for. The review's base is 46; 47 is that one more.
+- A pack of four listed wheels: the wheels' posts, their meta and their terms, read together by `_prime_post_caches()` in a query each, and their kept faces in one more: four more than the wheels step's 44, however many wheels are listed (StateRouteTest holds four as one, D-2038). The wheels are other products than any the step lists, so their posts can't ride the step's own read; the check on read is on those posts and costs none (D-2010).
+- A split pack photo: the photo's attachment and its kept split, two more.
+
+The kept readings live in the object cache as the faces and the colours do; with a persistent object cache they cost no query once read. Moving the base cap would let any shape grow; caps for these shapes alone hold each to what it needs.
+
+**Red run:** with the base caps alone, the colours fail first: `Failed asserting that 47 is equal to 46 or is less than 46.`, "The state route's queries, the review with the 3D view on and the trucks, bolts and bearings coloured from their photos, cold." Deliberate break: the listed pack's cap set to 47 fails `Failed asserting that 48 is equal to 47 or is less than 47.`
 
 **Status:** Accepted.
 
