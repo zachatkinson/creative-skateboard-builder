@@ -112,6 +112,8 @@ final class HeldRefusalsTest extends TestCase {
 		self::assertNotNull( $raised[ $keys[0] ] );
 		self::assertSame( CartRefusal::BuildRefused->value, $raised[ $keys[0] ][0] );
 		self::assertSame( 3, substr_count( $raised[ $keys[0] ][1], 'Complete cannot be bought as it is now.' ), 'each build, named by its kit line' );
+		// Each slot by its label in the build's own kit (D-2042): with no kit, it would be its key, "wheels".
+		self::assertSame( 3, substr_count( $raised[ $keys[0] ][1], 'Wheels: the part chosen is sold out. Choose another part.' ), 'each slot by its kit\'s label' );
 		$held = $this->said->refusal( $keys[0] );
 		self::assertNotNull( $held );
 		self::assertSame( array( 'part_sold_out', 'wheels', 302 ), array( $held->problems[0]['code'], $held->problems[0]['slot'], $held->problems[0]['part'] ) );
@@ -148,6 +150,18 @@ final class HeldRefusalsTest extends TestCase {
 		self::assertNull( $this->said->refusal( $keys[0] ), 'the kept look, while nothing in the cart changed' );
 		$this->said->forget();
 		self::assertSame( CartRefusal::BuildRefused, $this->said->refusal( $keys[0] )?->code, 'a new request looks again' );
+	}
+
+	// A line put back under another key is another line (D-2042): what was refused is kept by its line's key, so the
+	// cart is looked over again, though the line holds the same product, quantity and build.
+	public function test_a_line_put_back_under_another_key_looks_the_cart_over_again(): void {
+		$keys  = array( $this->build() );
+		$plain = $this->cart->put( 999 );
+		$this->checked( $keys );
+		$line = $this->cart->lines[ $plain ];
+		unset( $this->cart->lines[ $plain ] );
+		$this->cart->lines['other'] = new CartLine( 'other', $line->part, $line->quantity, $line->build, $line->children, $line->kit, $line->slot );
+		self::assertNotSame( 0, $this->checked( $keys )[0] );
 	}
 
 	/**

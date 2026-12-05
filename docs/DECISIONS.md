@@ -840,6 +840,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2023 · The builder's script carries any pick's key for the server to judge, and `reset()` forgets every module's own state · 2026-12-04](#d-2023--the-builders-script-carries-any-picks-key-for-the-server-to-judge-and-reset-forgets-every-modules-own-state--2026-12-04)
 - [D-2040 · Imagick's samples of a photo are pinned by a test, and the grid's unreachable defaults go · 2026-12-04](#d-2040--imagicks-samples-of-a-photo-are-pinned-by-a-test-and-the-grids-unreachable-defaults-go--2026-12-04)
 - [D-2041 · Each photo reader's answer, once its grid is read or not, is held by a test of its own · 2026-12-04](#d-2041--each-photo-readers-answer-once-its-grid-is-read-or-not-is-held-by-a-test-of-its-own--2026-12-04)
+- [D-2042 · The held refusals' look is kept by each line's key, and each slot is named by its kit's label · 2026-12-04](#d-2042--the-held-refusals-look-is-kept-by-each-lines-key-and-each-slot-is-named-by-its-kits-label--2026-12-04)
 
 ### Releases and the repository
 
@@ -17770,5 +17771,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** `PhotoReadersTest` runs each reader on a grid made in the test: a wheel's face where the grid is not read is refused as unreadable; a pack photo in a row of four asks for 256 by 64 samples and keeps `GridSplit::faces()`' four faces, and none where the grid is not read; a part's colour is kept as its finish and its colour, `#285ac8` for a blue band on white, and nothing where the grid is not read. `PhotoReadingTest`'s reader answers with two keys, kept whole.
 
 **Red runs:** deliberate breaks, each failing its test: `PhotoFaces::face()` answering `array()` for a grid not read, "Failed asserting that two arrays are identical"; `WpWheelPacks::read()` asking for `$size[1]` by `$size[1]`, "a row of four: four cells across, one down"; its `?? array()` turned round; `WpPartColours::read()`'s `'color' =>` made `'color' >`; and PhotoReading's answer cut to its first key, "a reader that never samples the file is not refused, and its answer is kept whole".
+
+**Status:** Accepted.
+
+### D-2042 · The held refusals' look is kept by each line's key, and each slot is named by its kit's label · 2026-12-04
+
+**Context.** Nine of run 47463734875's survivors (D-2040) were in `Cart\HeldSentences`, which keeps one look over the cart while its lines stay as they were (D-2012). `HeldRefusalsTest` changed each of a line's fields but its key, so a print without the key passed; and it counted each build's lead sentence but not the slot sentences, so a refused build read with kit 0, whose slots are named by their keys, passed too.
+
+**Decision.** `test_a_line_put_back_under_another_key_looks_the_cart_over_again` takes a plain line out and puts it back, the same product, quantity and build, under another key: the refusals are kept by key, so the cart is looked over again. `test_the_first_refused_build_says_every_refused_build_and_the_others_say_nothing` counts "Wheels: the part chosen is sold out. Choose another part." three times, the slot named by its kit's label. The other seven are `held()`'s fallbacks for a refused key with no line or no build, which `BuildLines::tidy()` never gives: D-2043.
+
+**Red runs:** deliberate breaks: the key taken out of `print()` failed the new test with "Failed asserting that 0 is not identical to 0."; the kit's `??` turned round, kit 0 for every build, failed the other with "each slot by its kit's label / Failed asserting that 0 is identical to 3."
 
 **Status:** Accepted.
