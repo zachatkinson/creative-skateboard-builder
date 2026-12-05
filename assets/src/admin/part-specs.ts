@@ -1,8 +1,9 @@
 /**
  * Starts the part's product screen: its links opened where the address names them (part-link.ts), its spec groups
- * enabled as they open (spec-groups.ts), the admin kit loaded once the panel opens (part-kit.ts), and a preset's
- * photo chosen from the media library (media.ts).
+ * enabled as they open (spec-groups.ts), the admin kit loaded once the panel opens (part-kit.ts), a preset's photo
+ * chosen from the media library (media.ts), and the Mixed pack's search named by its label (build-searches.ts, UX-1).
  */
+import { searches } from './build-searches';
 import { layers, type Media } from './media';
 import { open, type Query } from './part-link';
 import { PANEL, kit, opens } from './part-kit';
@@ -28,7 +29,11 @@ export function start(
 		? () => kit( win )
 		: undefined;
 	const now = () => open( win.document, win.location.hash, $, load );
-	$( now );
+	$( () => {
+		// Once WooCommerce has drawn its searches, at its own ready (the 1.8.0 release audit's UX-1, D-2059).
+		searches( win.document, PANEL );
+		now();
+	} );
 	win.addEventListener( 'hashchange', now );
 }
 

@@ -591,6 +591,27 @@ test.describe( 'The Part specs panel', () => {
 			'#cbuild_part_specs'
 		);
 	} );
+
+	// The 1.8.0 release audit's UX-1 (D-2059): the Mixed pack's search had no name, as only the Build tab's searches
+	// were named.
+	test( "the Mixed pack's search is named", async ( { page } ) => {
+		const PANEL = '#cbuild_part_specs';
+		await login( page );
+		await edit( page, 'cart-test-wheels', 'Cart test wheels' );
+		await tab( page, PANEL );
+		await open( page, PANEL, 'Mixed pack' );
+		const panel = page.locator( PANEL );
+		// WooCommerce's search for several: a group named by its label, its search box too.
+		await expect(
+			panel.getByRole( 'group', { name: 'Wheels in this pack' } )
+		).toBeVisible();
+		await expect(
+			panel
+				.locator( '.select2-search__field' )
+				.and( page.getByLabel( 'Wheels in this pack' ) )
+		).toHaveCount( 1 );
+		await axe( page, "the Mixed pack's search", PANEL );
+	} );
 } );
 
 test.describe( 'The Part specs panel with no script', () => {

@@ -576,6 +576,39 @@ describe( 'the script', () => {
 		expect( Object.keys( heard ) ).toEqual( [ 'hashchange' ] );
 	} );
 
+	// The 1.8.0 release audit's UX-1 (D-2059): the Mixed pack's "Wheels in this pack" search, once WooCommerce has
+	// drawn it, is named by its label, as the Build tab's searches are.
+	it( "names the Mixed pack's search by its label once the page is ready", () => {
+		screen();
+		document
+			.getElementById( 'cbuild_part_specs' )!
+			.insertAdjacentHTML(
+				'beforeend',
+				'<label for="cbuild-pack" id="cbuild-pack-label">Wheels in this pack</label><select id="cbuild-pack" class="select2-hidden-accessible" multiple></select><span class="select2-container"><span class="select2-selection select2-selection--multiple"><ul class="select2-selection__rendered"><li class="select2-search"><input class="select2-search__field"></li></ul></span></span>'
+			);
+		const { $, ready } = jQuery();
+		start( {
+			jQuery: $,
+			document,
+			location: { hash: '' },
+			addEventListener: () => undefined,
+		} as unknown as Window & { jQuery?: Query } );
+		const box = document.querySelector(
+			'#cbuild-pack + .select2-container .select2-selection'
+		);
+		expect( box?.hasAttribute( 'aria-labelledby' ) ).toBe( false );
+		ready[ 0 ]?.();
+		expect( box?.getAttribute( 'role' ) ).toBe( 'group' );
+		expect( box?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'cbuild-pack-label'
+		);
+		expect(
+			box
+				?.querySelector( '.select2-search__field' )
+				?.getAttribute( 'aria-labelledby' )
+		).toBe( 'cbuild-pack-label' );
+	} );
+
 	it( 'does nothing where jQuery is not loaded', () => {
 		screen();
 		const seen = clicks();

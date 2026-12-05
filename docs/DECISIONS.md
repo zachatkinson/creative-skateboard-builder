@@ -18168,16 +18168,19 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 
 **Context.** The 1.8.0 release audit's accessibility findings UX-3, and UX-1 and UX-2, which follow in their own commits.
 
+- UX-1: the Mixed pack's "Wheels in this pack" search had no accessible name: `build-searches.ts` named the searches of the Build tab's panel alone.
 - UX-3: a width with no deck in stock is a live button, dimmed by `opacity: 0.55`, which left its text at 2.19:1 on Storefront.
 
 **Decision.**
 
+- UX-1: `searches()` takes the panel it names, and `part-specs.ts` names the Part specs panel's once the page is ready, after WooCommerce has drawn its searches.
 - UX-3: the dimmed width's text takes `--cbuild-muted`, which the theme's colours clamp to 4.5:1 (D-380), in place of the opacity, and its count is muted with it, not twice; a pressed width keeps the colour on the accent.
 
-**Why.** WCAG 2.2: 1.4.3 (text contrast).
+**Why.** WCAG 2.2: 4.1.2 (a name for every control) and 1.4.3 (text contrast).
 
 **Red run:**
 
 - UX-3, `builder.spec.ts` "dims a width with no deck in stock…" on chromium-desktop and webkit-phone: `the width with none in stock is a live button, not faded`, `Expected: "1"`, `Received: "0.55"` at builder.spec.ts:4641; with that line left out, axe on Storefront: `color-contrast`, `insufficient color contrast of 2.16 (foreground color: #adadad, background color: #fbfbfb …)` at builder.spec.ts:4650. Deliberate break, the dimmed width's text at #c8c8c8: `insufficient color contrast of 1.61` at builder.spec.ts:4650.
+- UX-1, `build-tab.test.ts` "names the searches of the panel it is given…": `expected null to be 'group'` at build-tab.test.ts:784, and `part-specs.test.ts` "names the Mixed pack's search by its label once the page is ready" at part-specs.test.ts:601; in the browser, `part-specs.spec.ts` "the Mixed pack's search is named" on chromium-desktop with 1.8.0's scripts before the fix: `element(s) not found` for the group named "Wheels in this pack" at part-specs.spec.ts:607. Deliberate break, `part-specs.ts` calling `searches()` without the panel: `expected null to be 'group'` at part-specs.test.ts:601. Green on chromium-desktop and webkit-phone, axe on the panel.
 
 **Status:** Accepted.
