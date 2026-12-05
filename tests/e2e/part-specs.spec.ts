@@ -680,28 +680,31 @@ test.describe( 'The Part specs panel', () => {
 				Number( w58 ),
 			] );
 
-			// In the plugin's own French (D-234): the list, its buttons and what a move says.
-			await page.setExtraHTTPHeaders( {
-				'x-cbuild-e2e-locale': 'fr_CA',
-				'x-cbuild-e2e-translated': '1',
-			} );
-			await page.reload();
-			await tab( page, PANEL );
-			await open( page, PANEL, 'Lot mixte' );
-			const ordre = panel.getByRole( 'list', {
-				name: 'Ordre des roues de ce lot',
-			} );
-			await expect( ordre.getByRole( 'listitem' ) ).toHaveCount( 3 );
-			await ordre
-				.getByRole( 'button', {
-					name: /^Monter Builder test wheels 52/,
-				} )
-				.focus();
-			await page.keyboard.press( 'Enter' );
-			await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
-				/^Builder test wheels 52\b.* est maintenant la roue 1 sur 3\.$/
-			);
-			await axe( page, 'the Mixed pack in French', PANEL );
+			// In the plugin's own French (D-234), in the fr-ca project alone as french.spec.ts is: the compiled French is
+			// made when the lanes land (tools/land-i18n.sh), so the other projects would read the .mo before it.
+			if ( 'fr-ca' === test.info().project.name ) {
+				await page.setExtraHTTPHeaders( {
+					'x-cbuild-e2e-locale': 'fr_CA',
+					'x-cbuild-e2e-translated': '1',
+				} );
+				await page.reload();
+				await tab( page, PANEL );
+				await open( page, PANEL, 'Lot mixte' );
+				const ordre = panel.getByRole( 'list', {
+					name: 'Ordre des roues de ce lot',
+				} );
+				await expect( ordre.getByRole( 'listitem' ) ).toHaveCount( 3 );
+				await ordre
+					.getByRole( 'button', {
+						name: /^Monter Builder test wheels 52/,
+					} )
+					.focus();
+				await page.keyboard.press( 'Enter' );
+				await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
+					/^Builder test wheels 52\b.* est maintenant la roue 1 sur 3\.$/
+				);
+				await axe( page, 'the Mixed pack in French', PANEL );
+			}
 		} finally {
 			wp( `eval "delete_post_meta( ${ pack }, '_cbuild_pack' );"` );
 		}
