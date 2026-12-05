@@ -97,9 +97,7 @@ final class Uninstaller {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_timeout_' . Options::TRANSIENT_PREFIX ) . '%' ) );
 
-		foreach ( Options::metaKeys() as $key ) {
-			delete_post_meta_by_key( $key );
-		}
+		self::deleteMeta();
 
 		ErasedTimes::delete();
 		self::deletePreferences();
@@ -109,6 +107,23 @@ final class Uninstaller {
 		// Not every object cache can flush one group; where it cannot, the plugin's entries expire on their own.
 		if ( wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( Options::CACHE_GROUP );
+		}
+	}
+
+	/**
+	 * Take the plugin's post meta off every post: its own keys, and then any other key under its prefix, since a
+	 * release rolled back to, then uninstalled, names only its own keys, and a later release's would stay (UPD-7,
+	 * D-2036).
+	 */
+	private static function deleteMeta(): void {
+		global $wpdb;
+		foreach ( Options::metaKeys() as $key ) {
+			delete_post_meta_by_key( $key );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$keys = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT meta_key FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like( '_cbuild_' ) . '%' ) );
+		foreach ( $keys as $key ) {
+			delete_post_meta_by_key( (string) $key );
 		}
 	}
 

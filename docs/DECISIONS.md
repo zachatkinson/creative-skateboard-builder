@@ -674,6 +674,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2021 · Field::ROWS_LIMIT, StateAnswer::sizeName() and BuilderPage::requested() go in 1.8.0 · 2026-12-04](#d-2021--fieldrows_limit-stateanswersizename-and-builderpagerequested-go-in-180--2026-12-04)
 - [D-2034 · The previous release's kit schemas are held to that release's tag, and the rollback test sends every switch of this one · 2026-12-05](#d-2034--the-previous-releases-kit-schemas-are-held-to-that-releases-tag-and-the-rollback-test-sends-every-switch-of-this-one--2026-12-05)
 - [D-2035 · Site Health says when an update of the builder's data has failed twice · 2026-12-05](#d-2035--site-health-says-when-an-update-of-the-builders-data-has-failed-twice--2026-12-05)
+- [D-2036 · Uninstall removes every post meta key under the plugin's prefix, and its test seeds what 1.8.0 keeps · 2026-12-05](#d-2036--uninstall-removes-every-post-meta-key-under-the-plugins-prefix-and-its-test-seeds-what-180-keeps--2026-12-05)
 
 ### Tooling, CI and tests
 
@@ -17913,5 +17914,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** The background jobs test reads the migration states first after the import's own cases. A migration whose status is `failed` after two runs or more makes the test recommended, naming the update's key, how many times it has failed, and that WooCommerce > Status > Logs has the reasons under creative-skateboard-builder, with a link to the logs. One failure stays quiet, as a moment's trouble the next hour's run may clear; the error itself stays in the log.
 
 **Tests.** `SiteHealthTest::test_an_update_of_the_data_that_has_failed_twice_reaches_site_health`. Red at SiteHealthTest.php:176, "good" where "recommended" was expected. Deliberate break: saying so after one failure fails it at :172, "once may be a moment's trouble".
+
+**Status:** Accepted.
+
+### D-2036 · Uninstall removes every post meta key under the plugin's prefix, and its test seeds what 1.8.0 keeps · 2026-12-05
+
+**Context.** The 1.8.0 release audit's UPD-5 and UPD-7. `UninstallTest` seeded a specs row with the `source` column 1.8.0 drops, so the insert failed with nothing said and the table was dropped empty; and it seeded none of 1.8.0's own: the `_cbuild_pack` meta and the photo readings `cbuild_pack_split_<attachment>` and `cbuild_part_colour_<attachment>`, each with its `seen_` mark. `Uninstaller` deleted product meta by a fixed list, so a shop that rolled back to 1.7.0 and then uninstalled kept `_cbuild_pack`.
+
+**Decision.** After the fixed list, `Uninstaller::run()` reads the distinct post meta keys `LIKE '_cbuild_%'`, prepared, and deletes each with `delete_post_meta_by_key()`, in its own `deleteMeta()`; `tools/core-tables-allowed.txt` lists the file for gate 22. The test asserts its specs insert succeeds, seeds the pack, a `_cbuild_future` key and the four photo transients, and asserts each is gone. `docs/PRIVACY.md` says so.
+
+**Tests.** `UninstallTest::test_uninstall_leaves_nothing_and_keeps_the_shop_records`. Red at UninstallTest.php:153, "meta of the plugin's left behind", 1 row where 0 were expected (`_cbuild_future`). Deliberate break: the insert naming `source` again fails at :96, "the specs table takes the row", false where 1 was expected.
 
 **Status:** Accepted.
