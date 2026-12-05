@@ -854,6 +854,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2042 · The held refusals' look is kept by each line's key, and each slot is named by its kit's label · 2026-12-04](#d-2042--the-held-refusals-look-is-kept-by-each-lines-key-and-each-slot-is-named-by-its-kits-label--2026-12-04)
 - [D-2043 · Twelve of 1.8.0's escaped mutants are equivalent, for reasons of Imagick's and of the cart's · 2026-12-04](#d-2043--twelve-of-180s-escaped-mutants-are-equivalent-for-reasons-of-imagicks-and-of-the-carts--2026-12-04)
 - [D-2044 · A test holds the blur's equivalence to the Imagick it runs on · 2026-12-04](#d-2044--a-test-holds-the-blurs-equivalence-to-the-imagick-it-runs-on--2026-12-04)
+- [D-2047 · The project holds the OpenSSF Best Practices passing badge, and SECURITY.md promises a fix within 60 days · 2026-12-05](#d-2047--the-project-holds-the-openssf-best-practices-passing-badge-and-securitymd-promises-a-fix-within-60-days--2026-12-05)
 
 ### Releases and the repository
 
@@ -17856,6 +17857,16 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Why.** An equivalent mutant's reason is a claim about the code it runs on; a test keeps the claim true where it matters rather than on one machine once.
 
 **Red run:** deliberate break, the blur of 0 shrunk by the point filter instead: `a blur of 0 shrinks as 1 does, on ImageMagick 7.1.2-35 Q16-HDRI aarch64` / `Failed asserting that two strings are identical.` at PhotoGridTest.php:183. Restored: OK (2 tests, 26 assertions) with the sampling test, in the wp-env image with ImageMagick's coders.
+
+**Status:** Accepted.
+
+### D-2047 · The project holds the OpenSSF Best Practices passing badge, and SECURITY.md promises a fix within 60 days · 2026-12-05
+
+**Context.** Scorecard's CII-Best-Practices check was open: the project had no OpenSSF Best Practices badge (bestpractices.dev, formerly the CII badge). Zach asked for it on 5 Dec 2026, with the Fuzzing check (fast-check, milestone 19).
+
+**Decision.** The badge entry is project 17522, at the passing level: all 67 criteria answered, 61 Met and 6 N/A, each with its evidence in this repository (<https://www.bestpractices.dev/projects/17522>). The README shows its badge beside Scorecard's. SECURITY.md adds the fix-time promise the criterion `vulnerabilities_fixed_60_days` measures: medium severity or higher fixed and released within 60 days of the report, a critical one as fast as we can, named under Security in the release notes with its advisory or CVE.
+
+**Why.** The badge's criteria are the OpenSSF's published baseline for an open-source project's practices, and Scorecard reads the badge. A written fix time turns the badge's "none outstanding" answer into a promise a reporter can hold the project to.
 
 **Status:** Accepted.
 
