@@ -79,6 +79,13 @@ describe( "the Mixed pack's order", () => {
 			'cbuild-pack-order__wheel'
 		);
 		expect( button( 1, 'up' ).className ).toBe( 'button button-small' );
+		// The two together in a group, which wraps as one (D-2065).
+		const moves = list().children[ 1 ]!.lastElementChild!;
+		expect( moves.className ).toBe( 'cbuild-pack-order__moves' );
+		expect( Array.from( moves.children ) ).toEqual( [
+			button( 1, 'up' ),
+			button( 1, 'down' ),
+		] );
 		expect(
 			button( 1, 'up' ).querySelector( '.screen-reader-text' )!
 				.textContent

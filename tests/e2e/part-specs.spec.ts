@@ -613,6 +613,83 @@ test.describe( 'The Part specs panel', () => {
 		await axe( page, "the Mixed pack's search", PANEL );
 	} );
 
+	// M18's walkthrough (D-2065): the search kept WooCommerce's classic field in its card, a box of half the row with its
+	// label beside it and the chips cut off, where the card's other fields have their label above and span the card;
+	// and on a phone each wheel's Move down wrapped onto a line of its own, apart from its Move up.
+	test( "the Mixed pack's search spans its card under its label, and each wheel's buttons keep together", async ( {
+		page,
+	} ) => {
+		const PANEL = '#cbuild_part_specs';
+		const id = ( sku: string ) =>
+			wp( `wc product list --sku=${ sku } --field=id --user=1` ).trim();
+		const pack = id( 'cart-test-wheels' );
+		const listed = [ '52', '56', '58' ]
+			.map( ( size ) => id( `builder-test-wheels-${ size }` ) )
+			.join( ', ' );
+		wp(
+			`eval "update_post_meta( ${ pack }, '_cbuild_pack', array( 'wheels' => array( ${ listed } ), 'mixed' => false ) );"`
+		);
+		try {
+			await login( page );
+			await edit( page, 'cart-test-wheels', 'Cart test wheels' );
+			await tab( page, PANEL );
+			await open( page, PANEL, 'Mixed pack' );
+			const panel = page.locator( PANEL );
+			await expect(
+				panel.getByRole( 'group', { name: 'Wheels in this pack' } )
+			).toBeVisible();
+			const order = panel.getByRole( 'list', {
+				name: 'Order of the wheels in this pack',
+			} );
+			await expect( order.getByRole( 'listitem' ) ).toHaveCount( 3 );
+			const box = await panel
+				.locator( '.cbuild-pack__wheels' )
+				.evaluate( ( select ) => {
+					const rect = ( element: Element | null ) => {
+						const { top, bottom, width } = (
+							element as Element
+						 ).getBoundingClientRect();
+						return { top, bottom, width };
+					};
+					const row = select.parentElement as HTMLElement;
+					return {
+						label: rect( row.querySelector( 'label' ) ),
+						field: rect(
+							row.querySelector( '.select2-container' )
+						),
+						// The card's content: the box the kit draws the server's field in, inside the card's padding.
+						card: rect( row.closest( '.cbuild-form__drawn' ) ),
+					};
+				} );
+			expect(
+				box.label.bottom,
+				'the label above the field'
+			).toBeLessThanOrEqual( box.field.top );
+			expect(
+				box.field.width,
+				"the field across the card's content"
+			).toBeGreaterThanOrEqual( box.card.width - 1 );
+			// Each wheel's Move up and Move down on one row, however its name wraps.
+			const rows = await order
+				.getByRole( 'listitem' )
+				.evaluateAll( ( items ) =>
+					items.map( ( item ) =>
+						Array.from( item.querySelectorAll( 'button' ) ).map(
+							( button ) =>
+								Math.round( button.getBoundingClientRect().top )
+						)
+					)
+				);
+			expect( rows ).toHaveLength( 3 );
+			for ( const [ up, down ] of rows ) {
+				expect( down, 'Move down on the row of Move up' ).toBe( up );
+			}
+			await axe( page, "the Mixed pack's search across its card", PANEL );
+		} finally {
+			wp( `eval "delete_post_meta( ${ pack }, '_cbuild_pack' );"` );
+		}
+	} );
+
 	// The 1.8.0 release audit's UX-2 (D-2059): the Mixed pack's wheels were put in order by dragging their chips alone
 	// (WCAG 2.5.7). Each wheel now has Move up and Move down, and the order they make is the one saved.
 	test( "the Mixed pack's wheels are put in order by keyboard", async ( {

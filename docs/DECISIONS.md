@@ -419,6 +419,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-388 · Focus is kept clear of what the bar says over itself, in Firefox too](#d-388--focus-is-kept-clear-of-what-the-bar-says-over-itself-in-firefox-too--2026-11-24)
 - [D-2058 · A filter chip is named with what its number counts · 2026-12-04](#d-2058--a-filter-chip-is-named-with-what-its-number-counts--2026-12-04)
 - [D-2059 · A width with no deck in stock is dimmed by colour, and the Mixed pack's search is named and ordered by keyboard · 2026-12-04](#d-2059--a-width-with-no-deck-in-stock-is-dimmed-by-colour-and-the-mixed-packs-search-is-named-and-ordered-by-keyboard--2026-12-04)
+- [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
 
 ### Motion
 
@@ -18271,5 +18272,18 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Why.** The view should draw a colour the part has, and its body's, not a mixture. The commonest colour, with its neighbours, is what "the body outvotes its smaller pieces" meant; each channel's middle only meant it while the part had one colour.
 
 **Red run:** `PartColourTest::test_a_gold_hanger_on_a_grey_axle_is_gold_not_a_colour_no_sample_has`: `gold, not #c9a6a6`, expected `(Gold, '#c9a54e')`, actual `(Colour, '#c9a6a6')` at PartColourTest.php:158; with it, the black, shaded, two-apart, first-of-two and nearest-sample cases failed at PartColourTest.php:167, 195, 203, 207 and 217. Deliberate break, `nearest()` returning the channels' middle: `test_the_colour_is_the_bodys_sample_nearest_the_middle_of_its_channels` gave `#28a0c8` for `#2896c8` at PartColourTest.php:217, and the first-of-two case `#2a8ac8` for `#288cc8` at PartColourTest.php:225. Infection on the changed lines against e162f7bc: 61 mutants, 61 killed; the domain's lines and branches at 100 %.
+
+**Status:** Accepted.
+
+### D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05
+
+**Context.** M18's release walkthrough, defect 3 (`docs/reviews/M18/walkthrough/desktop-admin-mixed-pack-light-en.png`, `desktop-admin-mixed-pack-order-light-en.png`, `phone-admin-mixed-pack-order-light-en.png`). The admin kit shows the Mixed pack's "Wheels in this pack" as the server drew it (`Field::drawn()`, D-609), and a drawn part keeps its screen's styles, so the search kept WooCommerce's classic field inside the card: `.woocommerce_options_panel p.form-field`'s `padding: 5px 20px 5px 162px !important` for a label column the card doesn't have, and `.woocommerce_options_panel .select2-container { float: left }`, with D-2010's `data-width="50%"`. On a desktop the box was 195 pixels wide, cut the chips off and had its label to its right; on a phone it was 122 pixels wide. UX-2's list (D-2059) put each wheel's Move up and Move down in the row beside the name, so on a phone the name and Move up filled the line and Move down wrapped onto one of its own.
+
+**Decision.**
+
+- **A field the server drew in a Part specs card is laid out as the card's own fields:** in `admin-part-specs.css`, under `.cbuild-form__drawn > p.form-field`, the paragraph's padding goes (with `!important`, as WooCommerce's is, the exception D-136 made on the Build tab), its label is a block above the field, and the search is not floated. selectWoo's `data-width` is `100%`, so the search spans the card, even one closed when it is drawn. With no script the form is WooCommerce's, and the select keeps D-2010's half of the row by its class.
+- **A wheel's two buttons are a group, `cbuild-pack-order__moves`,** a flex row of its own inside the wheel's wrapping row (`pack-order.ts`). Beside the name where both fit, as on a desktop; under it, together, where they don't. What a screen reader hears of a row is unchanged.
+
+**Tests.** `part-specs.spec.ts` "the Mixed pack's search spans its card under its label, and each wheel's buttons keep together": the label's box above the field's, the field at least the card's content width (the drawn box inside the card's padding), each wheel's Move up and Move down at one height, axe on the panel. Red on chromium-desktop: `the label above the field`, `Expected: <= 1066.984375`, `Received: 1093.984375` at part-specs.spec.ts:667; on chromium-phone: `the field across the card's content`, `Expected: >= 282`, `Received: 121.5` at part-specs.spec.ts:671. Deliberate breaks: the drawn field's rules taken out, `the field across the card's content`, `Expected: >= 571.390625`, `Received: 390.390625` (chromium-desktop) and `>= 282`, `243` (chromium-phone) at :671; the buttons put back in the row, `Move down on the row of Move up`, `Expected: 1895`, `Received: 1947` at :685 on chromium-phone. `pack-order.test.ts` holds the group and its two buttons; `WheelPackTest` holds the `data-width`. No visual baseline covers the card.
 
 **Status:** Accepted.

@@ -48,7 +48,10 @@ function draw( list: HTMLElement, select: HTMLSelectElement ): void {
 			const name = doc.createElement( 'span' );
 			name.className = 'cbuild-pack-order__name';
 			name.textContent = option.text;
-			row.append( name );
+			// The two buttons in a group of their own, which wraps as one under the name on a phone (D-2065).
+			const moves = doc.createElement( 'span' );
+			moves.className = 'cbuild-pack-order__moves';
+			row.append( name, moves );
 			for ( const way of [ 'up', 'down' ] as const ) {
 				const button = doc.createElement( 'button' );
 				button.type = 'button';
@@ -62,7 +65,7 @@ function draw( list: HTMLElement, select: HTMLSelectElement ): void {
 				button.append( words[ way ] ?? '', hidden );
 				button.disabled =
 					way === 'up' ? at === 0 : at === wheels.length - 1;
-				row.append( ' ', button );
+				moves.append( ' ', button );
 			}
 			return row;
 		} )
