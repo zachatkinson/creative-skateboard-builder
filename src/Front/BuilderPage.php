@@ -68,9 +68,10 @@ final class BuilderPage {
 
 	/**
 	 * What the builder shows, by kit, address and base, worked out once a request: the page's title asks before the
-	 * builder renders.
+	 * builder renders. A failure is kept too, so the title, the share card and the render do not each work the builder
+	 * out again to fail again (PERF-5, D-2037).
 	 *
-	 * @var array<string, array{state: \CreativeBranding\SkateboardBuilder\Service\State, answer: array<string, mixed>, view: array<string, mixed>}|null>
+	 * @var array<string, array{state: \CreativeBranding\SkateboardBuilder\Service\State, answer: array<string, mixed>, view: array<string, mixed>}|Throwable|null>
 	 */
 	private array $shown = array();
 
@@ -324,9 +325,17 @@ final class BuilderPage {
 	private function shown( int $kit, BuildLink $link, string $base ): ?array {
 		$key = $kit . "\n" . $base . "\n" . wp_json_encode( get_object_vars( $link ) );
 		if ( ! array_key_exists( $key, $this->shown ) ) {
-			$this->shown[ $key ] = $this->builder->show( $kit, $link, $base );
+			try {
+				$this->shown[ $key ] = $this->builder->show( $kit, $link, $base );
+			} catch ( Throwable $failure ) {
+				$this->shown[ $key ] = $failure;
+			}
 		}
-		return $this->shown[ $key ];
+		$shown = $this->shown[ $key ];
+		if ( $shown instanceof Throwable ) {
+			throw $shown;
+		}
+		return $shown;
 	}
 
 	/**

@@ -633,6 +633,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-405 · A width's press takes the lead and the guided start away, and the brand row keeps its line until it is laid out again](#d-405--a-widths-press-takes-the-lead-and-the-guided-start-away-and-the-brand-row-keeps-its-line-until-it-is-laid-out-again--2026-11-25)
 - [D-434 · A part's rank is kept beside its facts and carried by the part, so smart swaps load no product](#d-434--a-parts-rank-is-kept-beside-its-facts-and-carried-by-the-part-so-smart-swaps-load-no-product--2026-11-26)
 - [D-1822 · The parts table's keep rules are the domain's, and the repository only stores](#d-1822--the-parts-tables-keep-rules-are-the-domains-and-the-repository-only-stores--2026-12-03)
+- [D-2037 · A builder page keeps a failure to show the builder for the rest of its request · 2026-12-05](#d-2037--a-builder-page-keeps-a-failure-to-show-the-builder-for-the-rest-of-its-request--2026-12-05)
 
 ### Compatibility, upgrades and uninstall
 
@@ -17924,5 +17925,15 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 **Decision.** After the fixed list, `Uninstaller::run()` reads the distinct post meta keys `LIKE '_cbuild_%'`, prepared, and deletes each with `delete_post_meta_by_key()`, in its own `deleteMeta()`; `tools/core-tables-allowed.txt` lists the file for gate 22. The test asserts its specs insert succeeds, seeds the pack, a `_cbuild_future` key and the four photo transients, and asserts each is gone. `docs/PRIVACY.md` says so.
 
 **Tests.** `UninstallTest::test_uninstall_leaves_nothing_and_keeps_the_shop_records`. Red at UninstallTest.php:153, "meta of the plugin's left behind", 1 row where 0 were expected (`_cbuild_future`). Deliberate break: the insert naming `source` again fails at :96, "the specs table takes the row", false where 1 was expected.
+
+**Status:** Accepted.
+
+### D-2037 · A builder page keeps a failure to show the builder for the rest of its request · 2026-12-05
+
+**Context.** The 1.8.0 release audit's PERF-5. `Front\BuilderPage::shown()` works out what the builder shows once a request for each kit, address and base, and the page's title (`PageHooks`), its share card (`ShareHooks`) and the render each ask it. It kept only a success, so a build that throws was worked out three times on one request, failing each time.
+
+**Decision.** `shown()` keeps the `Throwable` too and throws it again to the next caller. The title and the card still answer null, and the render still logs and says it once.
+
+**Tests.** `BuilderPageTest::test_a_failure_is_worked_out_once_a_request_for_the_title_the_card_and_the_render`, counting `cbuild_part_classes`' calls. Red at BuilderPageTest.php:1130, "Failed asserting that 3 is identical to 1". Deliberate break: keeping only a success again fails it the same way.
 
 **Status:** Accepted.

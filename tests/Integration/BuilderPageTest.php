@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
 use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
+use CreativeBranding\SkateboardBuilder\Front\ShareCard;
 use CreativeBranding\SkateboardBuilder\Front\PageTitle;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
@@ -1108,6 +1109,25 @@ final class BuilderPageTest extends IntegrationTestCase {
 	 */
 	private function deck(): BuildLink {
 		return new BuildLink( array( 'deck' => $this->parts['deck 8.0'] ) );
+	}
+
+	// The 1.8.0 release audit's PERF-5: what the builder shows is worked out once a request, but a failure was not kept,
+	// so the page's title, its share card and the render each worked the builder out again, to fail again.
+	public function test_a_failure_is_worked_out_once_a_request_for_the_title_the_card_and_the_render(): void {
+		$asked = 0;
+		add_filter(
+			'cbuild_part_classes',
+			static function () use ( &$asked ): array {
+				++$asked;
+				throw new RuntimeException( 'A plugin broke.' );
+			}
+		);
+		$page = $this->page( new FakeLogger() );
+		$base = (string) get_permalink( $this->kit );
+		self::assertNull( $page->title( $this->kit, $this->deck(), $base ) );
+		self::assertNull( $page->card( $this->kit, $this->deck(), $base, $this->service( ShareCard::class ) ) );
+		self::assertSame( '<p class="cbuild-failed">This builder isn&#039;t available right now.</p>', $page->render( $this->kit, $this->deck(), $base ) );
+		self::assertSame( 1, $asked, 'the builder worked out once, its failure kept' );
 	}
 
 	public function test_a_render_that_fails_says_the_builder_is_not_available_closes_its_buffer_and_is_logged_with_the_kit(): void {
