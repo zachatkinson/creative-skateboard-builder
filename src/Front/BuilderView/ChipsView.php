@@ -41,8 +41,9 @@ final class ChipsView {
 				$chip     = Cast::map( $chip );
 				$count    = Cast::int( $chip['count'] ?? null );
 				$inputs[] = array(
-					/* translators: 1: a chip, such as a brand. 2: how many it leaves: decks, wheels and so on (#84). */
-					'said'    => sprintf( _x( '%1$s, %2$s', 'a chip and how many it lists', 'creative-skateboard-builder' ), Cast::str( $chip['label'] ?? null ), number_format_i18n( $count ) ),
+					// Said with what the number counts, the parts it leaves: decks, wheels and so on (#84, UX-9, D-2058).
+					/* translators: 1: a chip, such as a brand. 2: how many parts it leaves, such as 12. */
+					'said'    => sprintf( _n( '%1$s, %2$s part', '%1$s, %2$s parts', $count, 'creative-skateboard-builder' ), Cast::str( $chip['label'] ?? null ), number_format_i18n( $count ) ),
 					'id'      => 'cbuild-chip-' . $slot . '-' . $name . '-' . $at,
 					'name'    => BuildLink::PARAM . '[_chips][' . $name . '][]',
 					'value'   => Cast::str( $chip['value'] ?? null ),

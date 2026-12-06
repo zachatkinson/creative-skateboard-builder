@@ -67,11 +67,55 @@ export interface CbuildKitSettings {
 	 */
 	tricks?: boolean;
 	/**
+	 * Whether the 3D view offers the Ollie trick button, from 1.8.0 (D-1951). It matters only where view_3d and tricks are on: tricks stays the switch for the group. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	trick_ollie?: boolean;
+	/**
+	 * Whether the 3D view offers the Kickflip trick button, from 1.8.0 (D-1951). It matters only where view_3d and tricks are on: tricks stays the switch for the group. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	trick_kickflip?: boolean;
+	/**
+	 * Whether the 3D view offers the Heelflip trick button, from 1.8.0 (D-1951). It matters only where view_3d and tricks are on: tricks stays the switch for the group. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	trick_heelflip?: boolean;
+	/**
+	 * Whether the 3D view offers the Pop shove-it trick button, from 1.8.0 (D-1951). It matters only where view_3d and tricks are on: tricks stays the switch for the group. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	trick_shove_it?: boolean;
+	/**
+	 * Whether the 3D view offers the 360 flip trick button, from 1.8.0 (D-1951). It matters only where view_3d and tricks are on: tricks stays the switch for the group. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	trick_360_flip?: boolean;
+	/**
+	 * Whether the 3D view zooms, by the wheel, a pinch and the Zoom in and Zoom out buttons, from 1.8.0 (D-1951). Turning is no switch: without it the view is a still picture. It matters only where view_3d is on. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	view_zoom?: boolean;
+	/**
+	 * Whether the 3D view pans, the board moved by dragging it, from 1.8.0 (D-1951). Turning is no switch: without it the view is a still picture. It matters only where view_3d is on. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	view_pan?: boolean;
+	/**
+	 * Whether the 3D view offers its Top button, from 1.8.0 (D-1951). Reset view is no switch: it is the way back. Where view_3d_opens names a view whose button is off, the view opens on the build. It matters only where view_3d is on. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	view_top?: boolean;
+	/**
+	 * Whether the 3D view offers its Underside button, from 1.8.0 (D-1951). Reset view is no switch: it is the way back. Where view_3d_opens names a view whose button is off, the view opens on the build. It matters only where view_3d is on. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	view_under?: boolean;
+	/**
+	 * Whether the 3D view offers its Side button, from 1.8.0 (D-1951). Reset view is no switch: it is the way back. Where view_3d_opens names a view whose button is off, the view opens on the build. It matters only where view_3d is on. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	view_side?: boolean;
+	/**
+	 * Whether the 3D view offers its Graphic close-up button, from 1.8.0 (D-1951). Reset view is no switch: it is the way back. Where view_3d_opens names a view whose button is off, the view opens on the build. It matters only where view_3d is on. The default is true, for a kit saved before 1.8.0 too.
+	 */
+	view_graphic?: boolean;
+	/**
 	 * Whether the 3D view offers See it at real size, from 1.6.0 (D-909): on phones that can, a button that shows the board in the room at its real size. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is true, for a kit saved before 1.6.0 too.
 	 */
 	ar?: boolean;
 	/**
-	 * Where the 3D view opens, from 1.5.0 (the options audit's T2, D-660): build, three-quarters from the step's side, as Reset view shows it; graphic, as Graphic close-up shows it; or top, as Top shows it. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is build. Any other string, such as a place a later release adds, is read as build, so a rollback still reads the kit; it has no enum for that reason (D-660).
+	 * Where the 3D view opens, from 1.5.0 (the options audit's T2, D-660): build, three-quarters from the step's side, as Reset view shows it; graphic, as Graphic close-up shows it; or top, as Top shows it. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is build, and from 1.8.0 so is a view whose button is off (D-1951). Any other string, such as a place a later release adds, is read as build, so a rollback still reads the kit; it has no enum for that reason (D-660).
 	 */
 	view_3d_opens?: string;
 	/**

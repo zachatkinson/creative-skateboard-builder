@@ -26,7 +26,7 @@ const TABS: Array< {
 		name: 'Spec tables',
 		url: PAGE,
 		sentence: /^A truck maker's size chart/,
-		action: 'Add chart',
+		action: 'Add a chart',
 	},
 	{
 		name: 'Import and export',
@@ -47,7 +47,7 @@ function action( page: Page, name: string, javaScriptEnabled: boolean ) {
 	return page
 		.locator( '.cbuild-header' )
 		.getByRole(
-			javaScriptEnabled || 'Add chart' !== name ? 'button' : 'link',
+			javaScriptEnabled || 'Add a chart' !== name ? 'button' : 'link',
 			{ name, exact: true }
 		);
 }
@@ -183,7 +183,7 @@ test.describe( "WooCommerce > Builder's header", () => {
 		test.skip( javaScriptEnabled, 'The page with no script.' );
 		await login( page );
 		await page.goto( PAGE );
-		await action( page, 'Add chart', false ).click();
+		await action( page, 'Add a chart', false ).click();
 		await expect( page ).toHaveURL( /#cbuild-add$/ );
 		await expect( page.getByLabel( "Maker's name" ) ).toBeInViewport();
 		await expect(
@@ -199,7 +199,7 @@ test.describe( "WooCommerce > Builder's header", () => {
 		reset();
 		await login( page );
 		await page.goto( PAGE );
-		const add = action( page, 'Add chart', true );
+		const add = action( page, 'Add a chart', true );
 		// The form under the table is the page with no script: with one, the modal is.
 		await expect(
 			page.getByRole( 'heading', { name: 'Add a chart', level: 2 } )

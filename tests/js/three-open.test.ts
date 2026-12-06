@@ -16,6 +16,7 @@ const made = vi.hoisted( () => ( {
 		dispose: ReturnType< typeof vi.fn >;
 	}[],
 	loads: [] as [ string, ( image?: HTMLImageElement ) => void ][],
+	refusals: [] as ( () => void )[],
 	crossOrigins: [] as string[],
 	parallel: false,
 	textures: [] as Texture[],
@@ -74,12 +75,18 @@ vi.mock( 'three', async ( original ) => {
 			this.crossOrigin = value;
 			return this;
 		}
-		load( url: string, done: ( image: HTMLImageElement ) => void ) {
+		load(
+			url: string,
+			done: ( image: HTMLImageElement ) => void,
+			_progress?: unknown,
+			refused?: ( why: unknown ) => void
+		) {
 			made.crossOrigins.push( this.crossOrigin );
 			made.loads.push( [
 				url,
 				( image = document.createElement( 'img' ) ) => done( image ),
 			] );
+			made.refusals.push( () => refused?.( new Event( 'error' ) ) );
 		}
 	}
 	class Kept extends three.Texture {
@@ -114,11 +121,13 @@ vi.mock( 'three/addons/environments/RoomEnvironment.js', async () => {
 
 const { open, tricks: TRICKS } =
 	await import( '../../assets/src/builder/three/index' );
+const { images } = await import( '../../assets/src/builder/three/images' );
 
 beforeEach( () => {
 	made.renderers.length = 0;
 	made.generators.length = 0;
 	made.loads.length = 0;
+	made.refusals.length = 0;
 	made.crossOrigins.length = 0;
 	made.parallel = false;
 	made.textures.length = 0;
@@ -217,6 +226,80 @@ describe( 'open', () => {
 		made.loads[ 0 ]![ 1 ]();
 		vi.advanceTimersToNextFrame();
 		expect( renderer!.info.render.frame ).toBe( 2 );
+	} );
+
+	// F2 (D-1852): an image that fails is marked refused, so AR's export waits for it no longer, and the view is told
+	// of a change, so Quick Look makes the model it waited to make.
+	it( 'marks an image that fails as refused and tells the view of a change, and draws nothing', () => {
+		const canvas = document.createElement( 'canvas' );
+		document.body.append( canvas );
+		const changed = vi.fn();
+		const view = open( {
+			canvas,
+			reduced: () => false,
+			failed: vi.fn(),
+			changed,
+		} );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		changed.mockClear();
+		const [ texture ] = made.textures;
+		expect( texture!.userData.refused ).toBeUndefined();
+		made.refusals[ 0 ]!();
+		expect( texture!.userData.refused ).toBe( true );
+		expect( changed ).toHaveBeenCalledOnce();
+		view.close();
+	} );
+
+	// CI's StrykerJS at 351b76ea left `assembly.ts:94`'s closed check alive: the test above refuses the image a second
+	// time after the close, and the loader has already let go of its waiting textures, so the view is never asked.
+	// Here the view closes before the image's first refusal.
+	it( 'tells a closed view of no change when an image it asked for fails', () => {
+		const canvas = document.createElement( 'canvas' );
+		document.body.append( canvas );
+		const changed = vi.fn();
+		const view = open( {
+			canvas,
+			reduced: () => false,
+			failed: vi.fn(),
+			changed,
+		} );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		view.close();
+		changed.mockClear();
+		made.refusals[ 0 ]!();
+		expect( made.textures[ 0 ]!.userData.refused ).toBe( true );
+		expect( changed ).not.toHaveBeenCalled();
+	} );
+
+	// TEST-2 (the 1.8.0 release audit): a view opened with no change to tell of, as the builder's own is before AR, is
+	// told of none when an image fails, and nothing throws.
+	it( 'marks an image that fails as refused where the view has no change to tell of', () => {
+		const canvas = document.createElement( 'canvas' );
+		document.body.append( canvas );
+		const view = open( { canvas, reduced: () => false, failed: vi.fn() } );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		expect( () => made.refusals[ 0 ]!() ).not.toThrow();
+		expect( made.textures[ 0 ]!.userData.refused ).toBe( true );
+		view.close();
+	} );
+
+	// TEST-2: an image asked for with nothing to tell of its refusal is still marked, and nothing throws.
+	it( 'marks a refused image where no one asked to be told', () => {
+		const arrived = vi.fn();
+		const texture = images( window, () => null )(
+			'/graphic.png',
+			arrived,
+			'#fff'
+		);
+		expect( () => made.refusals.at( -1 )!() ).not.toThrow();
+		expect( texture!.userData.refused ).toBe( true );
+		expect( arrived ).not.toHaveBeenCalled();
 	} );
 
 	it( 'gives a texture its colour space and a sharper angle', () => {

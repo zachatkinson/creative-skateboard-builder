@@ -10,7 +10,8 @@
  * @var array{id: string, name: string, checked: bool, label: string, note: string}|null $offer "Not offered in the builder" (from 1.2.0). None where the panel has no groups and it is not ticked.
  * @var array{id: string, name: string, value: string, open: bool, label: string, note: string}|null $rank The part's rank in its slot (from 1.3.0), a group open where the part has one. None where the panel has no groups and the part has no rank.
  * @var list<string> $scripts The addresses of the admin kit's scripts for the panel, in the order they run, which the screen's script loads once the panel is opened (from 1.5.0, D-621): the script every screen on the kit shares, then the panel's own (D-681). None for a variation, or a build without them.
- * @var array{specs: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, builder: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null} $kit The admin kit's two forms (from 1.5.0, D-621): the specs' groups, and "In the builder", which DataForm stands in front of. Each mount holds the server's own controls, which are the page with no script. None where the panel draws none of a form's fields.
+ * @var array{specs: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, pack?: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, builder: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null} $kit The admin kit's forms (from 1.5.0, D-621): the specs' groups, the Mixed pack card (from 1.8.0, D-1901), and "In the builder", which DataForm stands in front of. Each mount holds the server's own controls, which are the page with no script. None where the panel draws none of a form's fields.
+ * @var array{id: string, name: string, marker: string, label: string, note: string, placeholder: string, own: int, open: bool, wheels: list<array{id: int, label: string}>, order: array{label: string, up: string, down: string, moved: string}, mixed: array{id: string, name: string, checked: bool, label: string, note: string}}|null $pack The Mixed pack card (from 1.8.0, D-1901): "Wheels in this pack" and the tick, on a wheel product's tab. 1.7.0's panel sets none.
  */
 
 declare( strict_types=1 );
@@ -144,6 +145,62 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 		</details>
 	<?php endif; ?>
 	<?php $cbuild_close( $kit['specs'] ); ?>
+	<?php // The Mixed pack card (D-1901): WooCommerce's own product search, as its Linked Products tab draws it, sorted by dragging, and the tick. A request that began on 1.7.0 sets no $pack. ?>
+	<?php $cbuild_pack = $pack ?? null; ?>
+	<?php if ( null !== $cbuild_pack ) : ?>
+		<?php $cbuild_open( $kit['pack'] ?? null ); ?>
+		<details class="cbuild-pack"<?php echo $cbuild_pack['open'] ? ' open' : ''; ?>>
+			<summary><?php esc_html_e( 'Mixed pack', 'creative-skateboard-builder' ); ?></summary>
+			<input type="hidden" name="<?php echo esc_attr( $cbuild_pack['marker'] ); ?>" value="1" />
+			<p class="<?php echo esc_attr( $cbuild_row ); ?>" id="<?php echo esc_attr( $cbuild_pack['id'] . '-field' ); ?>">
+				<label for="<?php echo esc_attr( $cbuild_pack['id'] ); ?>" id="<?php echo esc_attr( $cbuild_pack['id'] . '-label' ); ?>"><?php echo esc_html( $cbuild_pack['label'] ); ?></label>
+				<?php // Half the row with no script, as WooCommerce's own product searches are, by the stylesheet's class; once the kit draws it in its card, selectWoo's data-width spans the card, even a closed one (D-2065). ?>
+				<select
+					class="wc-product-search cbuild-pack__wheels"
+					multiple="multiple"
+					data-width="100%"
+					id="<?php echo esc_attr( $cbuild_pack['id'] ); ?>"
+					name="<?php echo esc_attr( $cbuild_pack['name'] ); ?>"
+					data-sortable="true"
+					data-placeholder="<?php echo esc_attr( $cbuild_pack['placeholder'] ); ?>"
+					data-action="woocommerce_json_search_products_and_variations"
+					data-exclude="<?php echo esc_attr( (string) $cbuild_pack['own'] ); ?>"
+					aria-describedby="<?php echo esc_attr( $cbuild_pack['id'] . '-note' ); ?>"
+				>
+					<?php foreach ( $cbuild_pack['wheels'] as $cbuild_wheel ) : ?>
+						<option value="<?php echo esc_attr( (string) $cbuild_wheel['id'] ); ?>" selected="selected"><?php echo esc_html( $cbuild_wheel['label'] ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<span class="description" id="<?php echo esc_attr( $cbuild_pack['id'] . '-note' ); ?>"><?php echo esc_html( $cbuild_pack['note'] ); ?></span>
+				<?php // Each wheel with Move up and Move down, beside dragging its chip (WCAG 2.5.7; UX-2, D-2059): drawn by pack-order.ts, as the order is the select's, which the search changes. ?>
+				<span
+					class="cbuild-pack-order"
+					role="list"
+					aria-label="<?php echo esc_attr( $cbuild_pack['order']['label'] ); ?>"
+					data-cbuild-pack-order="<?php echo esc_attr( $cbuild_pack['id'] ); ?>"
+					data-cbuild-up="<?php echo esc_attr( $cbuild_pack['order']['up'] ); ?>"
+					data-cbuild-down="<?php echo esc_attr( $cbuild_pack['order']['down'] ); ?>"
+					data-cbuild-moved="<?php echo esc_attr( $cbuild_pack['order']['moved'] ); ?>"
+					hidden
+				></span>
+			</p>
+			<?php // The label first, as woocommerce_wp_checkbox() writes it (M12's walkthrough). ?>
+			<p class="<?php echo esc_attr( $cbuild_row ); ?> cbuild-pack-mixed">
+				<label for="<?php echo esc_attr( $cbuild_pack['mixed']['id'] ); ?>"><?php echo esc_html( $cbuild_pack['mixed']['label'] ); ?></label>
+				<input
+					type="checkbox"
+					class="checkbox"
+					id="<?php echo esc_attr( $cbuild_pack['mixed']['id'] ); ?>"
+					name="<?php echo esc_attr( $cbuild_pack['mixed']['name'] ); ?>"
+					value="1"
+					<?php checked( $cbuild_pack['mixed']['checked'] ); ?>
+					aria-describedby="<?php echo esc_attr( $cbuild_pack['mixed']['id'] . '-note' ); ?>"
+				/>
+				<span class="description" id="<?php echo esc_attr( $cbuild_pack['mixed']['id'] . '-note' ); ?>"><?php echo esc_html( $cbuild_pack['mixed']['note'] ); ?></span>
+			</p>
+		</details>
+		<?php $cbuild_close( $kit['pack'] ?? null ); ?>
+	<?php endif; ?>
 	<?php // In the builder, last (D-621): Not offered and the rank. ?>
 	<?php $cbuild_open( $kit['builder'] ); ?>
 	<?php if ( null !== $offer ) : ?>

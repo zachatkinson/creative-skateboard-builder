@@ -59,6 +59,17 @@ final class SettingsDocumentTest extends TestCase {
 		self::assertSame( array( 'schema_version', 'start_button' ), array_keys( SettingsDocument::from( array(), null, '.' ) ), 'none stored: left out' );
 	}
 
+	// L2-5 of milestone 18 (D-1904): each of the 3D view's controls is a box of its own, stored where sent and kept where not.
+	public function test_each_of_the_3d_views_controls_is_stored_where_sent_and_kept_where_not(): void {
+		$controls = array( 'trick_ollie', 'trick_kickflip', 'trick_heelflip', 'trick_shove_it', 'trick_360_flip', 'view_zoom', 'view_pan', 'view_top', 'view_under', 'view_side', 'view_graphic' );
+		$document = SettingsDocument::from( array_fill_keys( $controls, '0' ), null, '.' );
+		self::assertSame( array( 'schema_version', 'start_button', ...$controls ), array_keys( $document ), 'each, in the card\'s order' );
+		self::assertSame( array_fill_keys( $controls, false ), array_intersect_key( $document, array_flip( $controls ) ), 'each unticked, off' );
+		self::assertSame( array_fill_keys( $controls, true ), array_intersect_key( SettingsDocument::from( array_fill_keys( $controls, '1' ), null, '.' ), array_flip( $controls ) ) );
+		$kept = array_fill_keys( $controls, false );
+		self::assertSame( $kept, array_intersect_key( SettingsDocument::from( array(), $kept, '.' ), $kept ), 'each kept where not sent' );
+	}
+
 	/**
 	 * The 1.6.0 cohesion review's §2 (D-1182): the five fields that keep the kit's where a form does not send them are
 	 * kept by one rule. Each is the kit's where not sent; each sent that makes nothing is left out, but who decides

@@ -284,8 +284,12 @@ final class CartLinesTest extends CartTestCase {
 		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $errors[0] );
 		wc_clear_notices();
 
+		// The Store API's one error says it all, for the Cart block, which keys a notice by its code (#240, D-2007).
 		$errors = array_column( $this->cart( 'GET', '' )->get_data()['errors'], 'message' );
-		self::assertNotSame( array(), preg_grep( '/^Trucks: /', $errors ), 'and the Store API says the same' );
+		self::assertCount( 1, $errors, implode( ' | ', $errors ) );
+		self::assertStringStartsWith( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out. ', $errors[0] );
+		self::assertStringContainsString( ' Trucks: ', $errors[0], 'and the Store API says the same' );
+		self::assertStringContainsString( ' Grip: ', $errors[0] );
 
 		// The kit taken down.
 		$kit = wc_get_product( $this->kit );
@@ -314,7 +318,8 @@ final class CartLinesTest extends CartTestCase {
 		wc_clear_notices();
 
 		$errors = array_column( $this->cart( 'GET', '' )->get_data()['errors'], 'message' );
-		self::assertContains( 'Deck: Deck is no longer offered here. Choose another part.', $errors, 'and the Store API says the same' );
+		self::assertCount( 1, $errors, 'one error, for the Cart block (#240, D-2007)' );
+		self::assertStringStartsWith( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out. Deck: Deck is no longer offered here. Choose another part.', $errors[0], 'and the Store API says the same' );
 	}
 
 	/**
@@ -334,5 +339,133 @@ final class CartLinesTest extends CartTestCase {
 			),
 			self::errors()
 		);
+	}
+
+	/**
+	 * The Store API cart's errors, as the Cart block reads them: each one's code and message.
+	 *
+	 * @return list<array{string, string}>
+	 */
+	private function storeErrors(): array {
+		return array_map( static fn( array $error ): array => array( (string) $error['code'], (string) $error['message'] ), $this->cart( 'GET', '' )->get_data()['errors'] );
+	}
+
+	/**
+	 * The cart read again from the session, its products as the shop has them now, as the next request reads it.
+	 */
+	private static function fresh(): void {
+		WC()->cart->set_session();
+		WC()->cart->cart_contents = array();
+		WC()->cart->get_cart_from_session();
+		self::assertSame( array(), self::errors(), 'nothing taken out on the way' );
+	}
+
+	/**
+	 * What the classic cart says of the cart, its notices read together as one sentence after another.
+	 */
+	private static function classic(): string {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_check_cart_items' );
+		$said = implode( ' ', self::errors() );
+		wc_clear_notices();
+		return $said;
+	}
+
+	/**
+	 * Cowork's 1.7.0 review, F2 (#240), case 1: in the Cart block a build whose part sold out said only WooCommerce's
+	 * "Please remove it from your cart", of a part's line that has no remove button, since the Store API stops at the
+	 * part's stock before `woocommerce_check_cart_items` runs (D-2007). The cart's one error is the builder's: the
+	 * kit, Edit build or remove it, and the part.
+	 */
+	public function test_the_store_apis_cart_says_a_sold_out_parts_build_in_the_builders_words(): void {
+		$this->added();
+		$this->stock( 'wheels', 0 );
+		self::fresh();
+		self::assertSame(
+			array(
+				array( 'cbuild_build_refused', 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out. Wheels: Wheels is sold out. Choose another part.' ),
+			),
+			$this->storeErrors()
+		);
+		self::assertCount( 7, WC()->cart->get_cart(), 'the build stays, for the shopper to change' );
+	}
+
+	/**
+	 * F2's case 2: a build that no longer fits made three errors with one code, and the Cart block, which keys a
+	 * notice by its code, showed the last alone. One error, of the plugin's code, says it all; two builds in one.
+	 */
+	public function test_the_store_apis_cart_says_a_build_that_no_longer_fits_in_one_error(): void {
+		$this->added();
+		$this->added( 2 );
+		$deck = wc_get_product( $this->parts['deck'] );
+		$deck->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
+		$deck->save();
+		self::fresh();
+		$errors = $this->storeErrors();
+		self::assertSame( array( 'cbuild_build_refused' ), array_column( $errors, 0 ), 'one notice for the block' );
+		self::assertStringStartsWith( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out. Deck: Deck is no longer offered here.', $errors[0][1] ?? '' );
+		self::assertSame( self::classic(), $errors[0][1] ?? '', 'what the classic cart says, each build in the cart\'s order' );
+	}
+
+	/**
+	 * Cowork's 1.7.0 review, F1 (#239): a part that no longer fits after the build was carted was "the part chosen" in
+	 * both carts, where a sold-out one is named. Each part that no longer fits is named, by both carts.
+	 */
+	public function test_a_part_that_no_longer_fits_after_the_build_was_carted_is_named_by_both_carts(): void {
+		$this->added();
+		$deck = wc_get_product( $this->parts['deck'] );
+		$deck->update_meta_data(
+			Options::META_SPECS,
+			array(
+				'deck_width'   => '9.5000',
+				'deck_length'  => '32.0000',
+				'hole_pattern' => 'new_school',
+			)
+		);
+		$deck->save();
+		$this->service( SpecIndexer::class )->index( $deck->get_id() );
+		$named = array(
+			'Deck: Deck does not fit the rest of the build. Choose another part, or change the parts it does not fit.',
+			'Trucks: Trucks does not fit the rest of the build. Choose another part, or change the parts it does not fit.',
+		);
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_check_cart_items' );
+		$errors = self::errors();
+		foreach ( $named as $sentence ) {
+			self::assertContains( $sentence, $errors, implode( ' | ', $errors ) );
+		}
+		wc_clear_notices();
+
+		$said = implode( ' ', array_column( $this->storeErrors(), 1 ) );
+		foreach ( $named as $sentence ) {
+			self::assertStringContainsString( esc_html( $sentence ), $said, 'and the Store API names it too, in its one error (D-2007)' );
+		}
+	}
+
+	// The 1.8.0 audit (D-2012): WooCommerce checks each line of the Store API's cart on every cart answer, and each kit's
+	// line looked the whole cart over again, so N builds cost N² + N re-checks an answer. Each build is now re-checked
+	// once for the per-line checks and once for woocommerce_check_cart_items, however many the cart holds. A re-check
+	// asks whether the kit is public, which reads the kit's password through WooCommerce's getter and its filter.
+	public function test_the_store_api_cart_re_checks_each_build_as_often_however_many_the_cart_holds(): void {
+		$checked = 0;
+		$count   = static function ( mixed $password ) use ( &$checked ): mixed {
+			++$checked;
+			return $password;
+		};
+		$asked   = function () use ( &$checked, $count ): int {
+			$checked = 0;
+			add_filter( 'woocommerce_product_get_post_password', $count );
+			$status = $this->cart( 'GET', '' )->get_status();
+			remove_filter( 'woocommerce_product_get_post_password', $count );
+			self::assertSame( 200, $status );
+			return $checked;
+		};
+		$this->added();
+		$one = $asked();
+		$this->added();
+		$this->added();
+		self::assertGreaterThan( 0, $one, 'one build, re-checked' );
+		self::assertSame( 3 * $one, $asked(), 'three builds, each re-checked as often as one alone' );
 	}
 }

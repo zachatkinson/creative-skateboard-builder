@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\SpecTables;
 
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\SizesField;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Front\RangeWords;
+use CreativeBranding\SkateboardBuilder\Words\RangeWords;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +33,7 @@ final class SizesFieldTest extends TestCase {
 				}
 			}
 		}
-		self::assertSame( array( 'src/Front/RangeWords.php' ), $written, 'the range pattern is written once' );
+		self::assertSame( array( 'src/Words/RangeWords.php' ), $written, 'the range pattern is written once' );
 	}
 
 	public function test_a_figures_choices_and_a_label_with_its_unit_are_each_made_once(): void {

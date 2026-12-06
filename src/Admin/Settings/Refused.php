@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
-use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Service\SettingsDraft;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 

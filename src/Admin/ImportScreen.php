@@ -17,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportActions;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
-use CreativeBranding\SkateboardBuilder\Front\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;

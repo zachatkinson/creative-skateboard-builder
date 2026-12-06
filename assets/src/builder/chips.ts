@@ -16,6 +16,14 @@ const ROW_PASSES = 3;
 let frame = 0;
 
 /**
+ * Forget the row waiting for its frame: for a test, which gives each its own page (TEST-3, D-2023).
+ */
+export function forgetRow(): void {
+	window.cancelAnimationFrame( frame );
+	frame = 0;
+}
+
+/**
  * The chips each row was last laid out for, so a view that changes none of them leaves the row as it is.
  */
 const laid = new WeakMap< Element, string >();

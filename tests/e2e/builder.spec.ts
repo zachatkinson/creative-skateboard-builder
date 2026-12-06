@@ -161,6 +161,18 @@ const build = ( page: Page ): string[] =>
 	);
 
 /**
+ * Wait for a pick's answer to be drawn, which writes the slot into the page's address, before Next is pressed. A
+ * press that goes down before the answer and comes up after it is lost (#250, #251, D-2073): Firefox on a phone lost
+ * one in CI run 47707507023.
+ *
+ * @param page The page.
+ * @param slot The slot picked, as the address names it.
+ */
+async function pickDrawn( page: Page, slot: string ): Promise< void > {
+	await expect.poll( () => build( page ) ).toContain( `cbuild[${ slot }]` );
+}
+
+/**
  * Wait for the first deck's pick to be answered, as a shopper sees the page settle before pressing Next. The answer
  * brings the picture in and takes the presets away, so Next moves: on a slow runner a click pressed before it and let
  * go after was lost (CI run 43520699158, WebKit).
@@ -1564,6 +1576,9 @@ test.describe( 'The builder with JavaScript', () => {
 			'the page keeps its own title after a pick'
 		).toHaveTitle( /^Build a complete/ );
 
+		// The pick's answer moves Next: a press that goes down before it and comes up after is lost (#250, CI run
+		// 47686251976, Firefox on a phone), as the tests d038d58a made wait (D-2073).
+		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -1596,6 +1611,9 @@ test.describe( 'The builder with JavaScript', () => {
 		] );
 		await ride( page, '8.25″' );
 		await pickDeck( page, '8.25' );
+		// The pick's answer moves Next: a press that goes down before it and comes up after is lost (CI run 47463737631,
+		// Firefox on a tablet), as the four tests d038d58a made wait.
+		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toBeFocused();
 		expect(
@@ -4605,9 +4623,13 @@ test.describe( "The builder's styles", () => {
 	} );
 
 	// The measured CSS coverage's unused rules (D-1301): a width with no deck in stock is dimmed, and so is a sold-out
-	// size beside the picked wheels, each at the builder's --cbuild-dim.
+	// size beside the picked wheels. The sold-out size is a switched-off control, dimmed at the builder's --cbuild-dim.
+	// The width is a live button, so its words are the builder's muted colour, which keeps 4.5:1 on every theme: at
+	// --cbuild-dim it was 2.19:1 on Storefront (the 1.8.0 release audit's UX-3, D-2059).
 	test( 'dims a width with no deck in stock and a sold-out size of the wheels picked', async ( {
 		page,
+		context,
+		baseURL,
 	}, info ) => {
 		// The width as the language writes it: fr-ca's decimal comma, its words in English.
 		const width = ( name: string ) =>
@@ -4629,11 +4651,45 @@ test.describe( "The builder's styles", () => {
 			await expect( width( '8.25″, 0 in stock' ) ).toHaveClass(
 				/cbuild-chip--dimmed/
 			);
+			const colour = ( shown: Locator ) =>
+				shown.evaluate( ( chip ) => getComputedStyle( chip ).color );
 			expect(
 				await dim( width( '8.25″, 0 in stock' ) ),
-				'the width with none in stock'
-			).toBe( '0.55' );
+				'the width with none in stock is a live button, not faded'
+			).toBe( '1' );
+			expect(
+				await colour( width( '8.25″, 0 in stock' ) ),
+				'its words in the muted colour'
+			).not.toBe( await colour( width( '8″, 1 in stock' ) ) );
 			expect( await dim( width( '8″, 1 in stock' ) ) ).toBe( '1' );
+			// On Storefront, whose text is the lightest of the themes the builder is tried on (D-380). axe runs as a
+			// script in the page; with no script the colours are the stylesheet's, the same.
+			if ( info.project.name !== 'no-js' ) {
+				await context.addCookies( [
+					{
+						name: 'cbuild_e2e_theme',
+						value: 'storefront',
+						url: baseURL || SITE,
+					},
+				] );
+				await page.goto( linkTo( { step: 'deck' } ) );
+				await expect( width( '8.25″, 0 in stock' ) ).toBeVisible();
+				// Stacked, the bar sticks at the window's foot, and axe counts a target it covers in part as too small
+				// wherever the page happens to stand: on webkit-tablet, Storefront's first screen ends on the widths under
+				// the bar's top. They are brought into view as a shopper scrolls to them, clear of the bar by the page's
+				// scroll padding, as the builder's own axe pass does (D-288, D-388, D-2072).
+				await page
+					.locator( '.cbuild-width__options' )
+					.evaluate( ( options ) =>
+						options.scrollIntoView( { block: 'nearest' } )
+					);
+				await axe(
+					page,
+					'the widths, one with no deck in stock, on Storefront',
+					'.cbuild-width__options'
+				);
+				await context.clearCookies( { name: 'cbuild_e2e_theme' } );
+			}
 			stock( 'instock' );
 			// One look of wheels in 52 and 54 mm, the 54 sold out.
 			runPhp(
@@ -10074,7 +10130,7 @@ function settingKept( option: string, key: string, value: string ): void {
 	runPhp(
 		`$k = wc_get_product( ${
 			fixture().kit
-		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value }; \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		} ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( false === get_option( '${ option }' ) ) { update_option( '${ option }', array( 'had' => array_key_exists( '${ key }', $d ), 'value' => $d['${ key }'] ?? null ) ); } $d['${ key }'] = ${ value }; \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10088,7 +10144,7 @@ function settingPutBack( option: string, key: string ): void {
 	runPhp(
 		`$k = wc_get_product( ${
 			fixture().kit
-		} ); $o = get_option( '${ option }' ); if ( is_array( $o ) ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save(); } delete_option( '${ option }' );`
+		} ); $o = get_option( '${ option }' ); if ( is_array( $o ) ) { $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); if ( true === ( $o['had'] ?? false ) ) { $d['${ key }'] = $o['value']; } else { unset( $d['${ key }'] ); } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save(); } delete_option( '${ option }' );`
 	);
 }
 
@@ -10111,7 +10167,7 @@ function cardSwitches( picks: boolean | null, ratings: boolean | null ): void {
 		) } ${ set(
 			'ratings',
 			ratings
-		) } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		) } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10134,7 +10190,7 @@ function reviewSwitches( save: boolean | null, link: boolean | null ): void {
 		) } ${ set(
 			'build_link',
 			link
-		) } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		) } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10152,7 +10208,7 @@ function assemblyChoice( choice: string | null ): void {
 			null === choice
 				? "unset( $d['assembly'] );"
 				: `$d['assembly'] = '${ choice }';`
-		} \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		} \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10171,7 +10227,7 @@ function slotQuestions( questions: Record< string, string > | null ): void {
 				: `$d['slot_questions'] = json_decode( '${ JSON.stringify(
 						questions
 					) }', true );`
-		} \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+		} \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 	);
 }
 
@@ -10279,6 +10335,9 @@ test.describe( 'The steps that appear only when needed', () => {
 			} )
 		);
 		await choose( page, 'Builder test wheels 54' );
+		if ( javaScriptEnabled ) {
+			await pickDrawn( page, 'wheels' );
+		}
 		// Without JavaScript the button names the step after the wheels as the page had it, before the wheels were
 		// sent; the server then skips the bearings. With it, the store names the hardware once the wheels are picked.
 		await moveTo(
@@ -10292,8 +10351,14 @@ test.describe( 'The steps that appear only when needed', () => {
 			page.locator( '.cbuild-progress' ).getByText( 'Bearings' )
 		).toHaveCount( 0 );
 		await choose( page, 'Builder test bolts 1.25' );
+		if ( javaScriptEnabled ) {
+			await pickDrawn( page, 'hardware' );
+		}
 		await moveTo( page, 'Next: Grip tape', /: Choose your grip tape$/ );
 		await choose( page, 'Builder test grip' );
+		if ( javaScriptEnabled ) {
+			await pickDrawn( page, 'grip' );
+		}
 		await moveTo( page, 'Next: Review', /: Check your build$/ );
 		await expect(
 			page
@@ -11069,7 +11134,7 @@ test.describe( "A kit's Show on its parts' pages", () => {
 				on
 			) } ) { unset( $d['start_button'] ); } else { $d['start_button'] = ${ JSON.stringify(
 				on
-			) }; } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save(); }`
+			) }; } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save(); }`
 		);
 
 	test.afterAll( () => startButton( null ) );
@@ -11111,7 +11176,7 @@ test.describe( "A kit's Builder page", () => {
 		runPhp(
 			`$k = wc_get_product( ${ fixture().kit } ); $d = $k->documents()['_cbuild_settings'] ?? array( 'schema_version' => 1 ); $u = ${ JSON.stringify(
 				url
-			) }; if ( null === $u ) { unset( $d['builder_page'] ); } else { $d['builder_page'] = url_to_postid( $u ); } \\CreativeBranding\\SkateboardBuilder\\Support\\StoredKit::write( $k, '_cbuild_settings', $d ); $k->save();`
+			) }; if ( null === $u ) { unset( $d['builder_page'] ); } else { $d['builder_page'] = url_to_postid( $u ); } \\CreativeBranding\\SkateboardBuilder\\Adapter\\KitDocuments::write( $k, '_cbuild_settings', $d ); $k->save();`
 		);
 
 	test.afterAll( () => builderPage( null ) );

@@ -105,6 +105,18 @@ final class SpecWriterTest extends TestCase {
 		self::assertSame( array(), $draft->problems );
 	}
 
+	// The bushings' colour (D-2011) is read as each spec is: trimmed whether stored or typed, kept when not sent, removed
+	// when sent blank, and refused, with what was typed, when it is no colour of its.
+	public function test_the_bushings_colour_is_kept_removed_or_refused_as_a_specs_value_is(): void {
+		self::assertSame( array( 'bushing_colour' => 'red' ), $this->writer->draft( array(), array( 'bushing_colour' => ' red ' ) )->fields, 'not sent: kept, trimmed' );
+		$blank = $this->writer->draft( array( 'bushing_colour' => '  ' ), array( 'bushing_colour' => 'blue' ) );
+		self::assertSame( array(), $blank->fields, 'sent blank: removed' );
+		self::assertSame( array(), $blank->problems, 'and no problem' );
+		$wrong = $this->writer->draft( array( 'bushing_colour' => ' teal ' ), array( 'bushing_colour' => 'green' ) );
+		self::assertSame( array( 'bushing_colour' => 'green' ), $wrong->fields, 'refused: the stored colour kept' );
+		self::assertSame( array( array( 'key' => 'bushing_colour', 'code' => 'spec_unknown_choice', 'text' => 'teal' ) ), $wrong->problems );
+	}
+
 	public function test_a_value_that_is_wrong_is_named_and_what_was_stored_is_kept(): void {
 		$draft = $this->writer->draft(
 			array(

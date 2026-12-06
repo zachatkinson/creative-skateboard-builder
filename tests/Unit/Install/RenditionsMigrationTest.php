@@ -155,16 +155,6 @@ final class RenditionsMigrationTest extends TestCase {
 		self::assertSame( array( 2, 2, 2, 1 ), array_column( array_column( $logger->lines, 'context' ), 'parts' ), 'each run logs the batch it read, the one run again too' );
 		self::assertSame( 200, RenditionsRunSize::PARTS );
 
-		// D-1352: built as 1.6.0's container builds it, with no batches, one run asks for every job, as 1.6.0's step did.
-		$all    = new FakeQueue();
-		$before = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $all )->withRenditions( $parts ), new FakeLogger() );
-		self::assertTrue( $before->run( Cursor::start() )->done );
-		$every = array_map( static fn( array $job ): int => $job[1]['part'], $all->scheduledDistinct );
-		sort( $every );
-		self::assertSame( array( 101, 102, 103, 104, 105 ), $every );
-		$unsized = new FakeQueue();
-		self::assertTrue( ( new UnsizedRenditionsMigration( static fn(): IndexJobs => self::jobs( $kits, $index, $unsized )->withRenditions( $parts ), new FakeLogger() ) )->run( Cursor::start() )->done );
-		self::assertCount( 5, $unsized->scheduledDistinct, 'and 1.2.0\'s step the same' );
 	}
 
 	public function test_a_batch_reads_as_many_parts_as_it_is_asked_for_and_at_least_one(): void {

@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
+use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\SpecsMeta;
@@ -54,9 +54,9 @@ final class SpecsSave {
 			return;
 		}
 		$typed = array();
-		foreach ( SpecKey::cases() as $key ) {
-			if ( is_array( $sent ) && isset( $sent[ $key->value ] ) && is_string( $sent[ $key->value ] ) ) {
-				$typed[ $key->value ] = sanitize_text_field( $sent[ $key->value ] );
+		foreach ( SpecSheet::specs() as $key ) {
+			if ( is_array( $sent ) && isset( $sent[ $key ] ) && is_string( $sent[ $key ] ) ) {
+				$typed[ $key ] = sanitize_text_field( $sent[ $key ] );
 			}
 		}
 		$draft = $this->writer->draft(

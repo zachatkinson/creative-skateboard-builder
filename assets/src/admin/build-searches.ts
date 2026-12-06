@@ -1,18 +1,20 @@
 /**
- * Names each of WooCommerce's product searches on the Build tab by its field's label, for a screen reader (#200).
+ * Names each of WooCommerce's product searches on a product tab of ours by its field's label, for a screen reader: the
+ * Build tab's (#200), and the Part specs panel's Mixed pack (the 1.8.0 release audit's UX-1, D-2059).
  */
 import { PANEL } from './build-link';
 
 /**
- * Names each of WooCommerce's searches on the tab by its field's label (#200). selectWoo hides the select, whose label
+ * Names each of WooCommerce's searches on a tab by its field's label (#200). selectWoo hides the select, whose label
  * names it, and draws a box of its own, read by the value it holds or by nothing. A search for one part is named by
  * the label, then the part; a search for several is a group named by the label, and so is its search box.
  *
- * @param doc The product screen, once WooCommerce has drawn its searches.
+ * @param doc   The product screen, once WooCommerce has drawn its searches.
+ * @param panel The tab's panel: the Build tab's unless another is given.
  */
-export function searches( doc: Document ): void {
+export function searches( doc: Document, panel: string = PANEL ): void {
 	doc.querySelectorAll< HTMLSelectElement >(
-		`#${ PANEL } select.select2-hidden-accessible`
+		`#${ panel } select.select2-hidden-accessible`
 	).forEach( ( select ) => {
 		const label = doc.getElementById( `${ select.id }-label` );
 		const box =

@@ -30,3 +30,11 @@ CBUILD_LHCI_THEME=kadence npx lhci autorun --config=lighthouserc.cjs "$@"
 # A build at its review, its deck, trucks and wheels drawn as layers: the board's deck layer must not hold LCP back.
 build="$(node -p "const f=require('./tmp/e2e-builder.json'),p=f.parts;f.page+'?cbuild[deck]='+p['builder-test-deck-8-0']+'&cbuild[trucks]='+p['builder-test-trucks-139']+'&cbuild[wheels]='+p['builder-test-wheels-54']+'&cbuild[step]=review'")"
 CBUILD_LHCI_URL="$build" CBUILD_LHCI_THEME=kadence CBUILD_LHCI_NAME=kadence-build CBUILD_LHCI_SEO=off npx lhci autorun --config=lighthouserc.cjs "$@"
+# A kit that opens in 3D (D-1951): the 3D view's script loads with the page, so its blocking time is measured with the
+# same limits, warmed as the others are (the 1.8.0 release audit's PERF-2, D-2038).
+first="$(node -p "require('./tmp/e2e-builder.json').three.first")"
+for warm in 1 2; do
+	curl -sf -o /dev/null -H "Cookie: cbuild_e2e_theme=kadence" "$first" || true
+	wp action-scheduler run --group=creative-skateboard-builder >/dev/null || true
+done
+CBUILD_LHCI_URL="$first" CBUILD_LHCI_THEME=kadence CBUILD_LHCI_NAME=kadence-3d npx lhci autorun --config=lighthouserc.cjs "$@"

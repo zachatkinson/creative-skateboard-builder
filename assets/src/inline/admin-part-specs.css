@@ -100,3 +100,77 @@
 .cbuild-part-specs .cbuild-form__app .components-checkbox-control {
 	padding-block: 4px;
 }
+
+/* The Mixed pack's wheels, a line each with Move up and Move down, under WooCommerce's search (UX-2, D-2059). */
+.cbuild-part-specs .cbuild-pack-order {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-block-start: 8px;
+}
+
+.cbuild-part-specs .cbuild-pack-order[hidden] {
+	display: none;
+}
+
+.cbuild-part-specs .cbuild-pack-order__wheel {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.cbuild-part-specs .cbuild-pack-order__name {
+	flex: 1 1 12em;
+}
+
+/* A wheel's Move up and Move down wrap as one, onto the line under its name where the two don't fit beside it (D-2065). */
+.cbuild-part-specs .cbuild-pack-order__moves {
+	display: flex;
+	gap: 8px;
+}
+
+/* "Wheels in this pack" with no script: half the row, as WooCommerce's own product searches are (D-2010). */
+.cbuild-part-specs .cbuild-pack__wheels {
+	width: 50%;
+}
+
+/*
+ * A field the server drew in the kit's card (the Mixed pack's search, D-609) is laid out as the card's own fields:
+ * its label above, the field across the card (M18's walkthrough, D-2065). WooCommerce's column for the label goes.
+ */
+.cbuild-part-specs .cbuild-form__drawn > p.form-field {
+	margin: 0;
+
+	/*
+	 * `!important`: WooCommerce pads a panel's field as `padding:5px 20px 5px 162px!important`
+	 * (`.woocommerce_options_panel p.form-field`, assets/css/admin.css, 11.3.1); only another `!important` takes it
+	 * back, as on the Build tab (D-136).
+	 */
+	padding: 0 !important;
+}
+
+.cbuild-part-specs .cbuild-form__drawn > p.form-field > label {
+	display: block;
+	margin-block-end: 8px;
+}
+
+/* WooCommerce floats a panel's search (`.woocommerce_options_panel .select2-container`), which drew the label beside it. */
+.cbuild-part-specs .cbuild-form__drawn > p.form-field > .select2-container {
+	float: none;
+}
+
+/*
+ * A wheel's chip in the search wraps inside the box, where Select2 keeps it on one line: on a 412 px phone a long name
+ * and SKU ran past the box's right edge (M18's walkthrough, D-2067). Wrapped, not cut, so its whole name stays on screen
+ * as well as in the option a screen reader is given.
+ */
+.cbuild-part-specs
+	.cbuild-form__drawn
+	.select2-selection--multiple
+	.select2-selection__choice {
+	box-sizing: border-box;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}

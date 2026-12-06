@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\BushingColour;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecError;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
@@ -108,7 +110,36 @@ final class SpecWriter {
 				$fields[ $key->value ] = $text;
 			}
 		}
+		$kept = trim( $stored[ BushingColour::KEY ] ?? '' );
+		$text = isset( $sent[ BushingColour::KEY ] ) ? self::bushings( trim( $sent[ BushingColour::KEY ] ), $kept, $problems ) : $kept;
+		if ( '' !== $text ) {
+			$fields[ BushingColour::KEY ] = $text;
+		}
 		return array( $fields + self::newer( $stored ), $problems );
+	}
+
+	/**
+	 * The bushings' colour as typed (D-2011): blank, it is removed; one of its colours whatever its case, the colour's
+	 * value; anything else left as it was, with the problem a choice's value it is not has.
+	 *
+	 * @param string                                               $text     What was typed, trimmed.
+	 * @param string                                               $kept     The part's own value now.
+	 * @param list<array{key: string, code: string, text: string}> $problems What did not read, added to.
+	 */
+	private static function bushings( string $text, string $kept, array &$problems ): string {
+		$colour = BushingColour::read( $text );
+		if ( null !== $colour ) {
+			return $colour->value;
+		}
+		if ( '' === $text ) {
+			return '';
+		}
+		$problems[] = array(
+			'key'  => BushingColour::KEY,
+			'code' => SpecError::UnknownChoice->value,
+			'text' => $text,
+		);
+		return $kept;
 	}
 
 	/**
@@ -146,7 +177,7 @@ final class SpecWriter {
 	private static function newer( array $stored ): array {
 		$newer = array();
 		foreach ( $stored as $name => $text ) {
-			if ( null === SpecKey::tryFrom( $name ) && '' !== trim( $text ) ) {
+			if ( null === SpecKey::tryFrom( $name ) && BushingColour::KEY !== $name && '' !== trim( $text ) ) {
 				$newer[ $name ] = trim( $text );
 			}
 		}

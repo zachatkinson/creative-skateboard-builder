@@ -655,3 +655,50 @@ Redis 8.10 with Redis Object Cache 3.0.1, the same lane and commit. The time lim
 ### Lighthouse on the builder page
 
 CI's Lighthouse job runs on the release's pull request, with the budgets of v1.5.0: LCP 2.5 s, CLS 0.1, TBT 200 ms, SEO 0.9 or more.
+
+## v1.8.0
+
+Milestone 18 changed the server's work in three places the 1.8.0 audit named (D-2012):
+
+- the Store API's cart answer looks a cart's builds over once, where each kit line looked the whole cart over again: N builds cost N² + N re-checks, now 2N (`CartLinesTest` holds three builds to three times one);
+- a part's colour and a wheel's or pack's faces are read from the photos in the index job a save queues and kept 30 days, so a state route answer or a builder page reads what is kept and decodes no photo (`StateRouteTest`);
+- a split pack's photo is loaded once in the browser, not once for each of its four wheels.
+
+### The server's budgets
+
+`composer test:benchmark` on 6 December 2026 at 351b76ea's code (lane 2's checkout at 81023ed9, the same tree but for the docs): 1 test, 108 assertions, passing.
+
+`composer test:benchmark:integration` on lane 2 at the same commit, 6 December 2026, Xdebug off, the machine otherwise quiet (load 1.6 to 3.1; the runner's fixed work 6.44 ms against the reference 7.05 ms): 10 tests, 1,553 assertions, passing. With 500 candidates in a step and 2,000 parts in the kit, p95 against 80 ms:
+
+| Request | Cold | Warm |
+| --- | --- | --- |
+| The step | 68.2 ms (44 queries) | 56.6 ms (20) |
+| A move | 72.8 ms | 59.9 ms |
+| A search with a chip and a sort | 64.8 ms | 52.1 ms |
+| The review with six slots picked and their swaps | 65.5 ms | 50.4 ms (21) |
+| The trucks step with a truck picked and its swaps | 72.7 ms | 57.6 ms |
+| A move with the 3D view on | 67.2 ms | 56.3 ms |
+| The wheels step with the 3D view on and wheels with a photo picked | 69.7 ms (45) | 57.7 ms |
+| The review with the 3D view on, the trucks, bolts and bearings coloured from their photos (new, D-2045) | 62.5 ms (47) | 51.0 ms (21) |
+| The wheels step with the 3D view on and a pack of four listed wheels (new, D-2045) | 68.9 ms (48) | 58.3 ms (20) |
+| The wheels step with the 3D view on and a pack whose photo is split (new, D-2045) | 68.4 ms (46) | 57.6 ms (20) |
+| The first request after one part moves | 65.0 ms (44) | |
+
+Not held to the budget, and printed so that it is known:
+
+- The first request after two idle hours, with every row aged: 641 ms and 109 queries; with nothing kept, 652 ms and 113 queries.
+- The first request after a reindex of 2,000 parts: 60.6 ms, 42 queries.
+
+The rest:
+
+- The state route for a visitor whose session holds a 7-part build: p95 9.2 ms, 47 queries; 8.1 ms and 46 with the shopper known.
+- The Store API cart read with one 7-part build: p95 27.1 ms, 28 queries; 3.1 ms and 10 with the same seven products and no build.
+- The Store API add of a 7-part build: p95 35.2 ms, 57 queries.
+- My builds with 100 builds: p95 441 ms, 103 queries, against 600 ms.
+- The export: 2,000 rows, 150 kB, 0.64 s, 2,106 queries.
+- The import: 1,800 parts in 20 jobs of 100, 12.3 s, a job 690 ms at its slowest and 8,222 queries at its most; the saved import is 217 kB.
+- The dry run by SKU: 2,000 rows read in 0.29 s, planned in 0.30 s; 5,000 rows read in 0.01 s and planned in 0.33 s.
+- The reindex: 2,000 parts in 22 batches, 0.95 s; the renditions update: 2,000 parts in 10 runs, 1.39 s.
+- The check: 0.55 s, 134 queries.
+
+Runs made while other lanes ran /verify (load 5 to 15, on 4 and 5 December at e1775135 and 9730ef8e) put the step cold at 80 to 100 ms and My builds at 733 to 770 ms, with the same query counts; this quiet run is the release's figure, as in v1.6.0 and v1.7.0.

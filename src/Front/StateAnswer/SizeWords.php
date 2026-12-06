@@ -9,13 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -92,7 +92,7 @@ final class SizeWords {
 	public static function measured( string $slot, Measure $measure ): array {
 		return array(
 			'value' => SizeName::of( $measure ),
-			'text'  => Words::measure( $measure, in_array( SlotSize::spec( $slot ), array( SpecKey::RiserThickness, SpecKey::BoltLength ), true ) ),
+			'text'  => MeasureWords::measure( $measure, in_array( SlotSize::spec( $slot ), array( SpecKey::RiserThickness, SpecKey::BoltLength ), true ) ),
 		);
 	}
 

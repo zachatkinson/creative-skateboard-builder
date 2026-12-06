@@ -10,11 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\BushingColour;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Words\BushingWords;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -72,28 +74,19 @@ final class Groups {
 			$fields = array();
 			// The group a kit's slot needs of this part is open (issue #16), and so is one with a value. A slot that
 			// takes more than one unit needs the part's Number in a set (R7), so Sold in sets opens for it (issue #61).
-			$kind = in_array( self::SLOTS[ $keys[0]->value ] ?? '', $slots, true ) || ( $sets && SpecKey::SetSize === $keys[0] );
-			$open = $kind;
-			if ( in_array( SpecKey::AxleWidth, $keys, true ) ) {
+			$kind   = in_array( self::SLOTS[ $keys[0]->value ] ?? '', $slots, true ) || ( $sets && SpecKey::SetSize === $keys[0] );
+			$trucks = in_array( SpecKey::AxleWidth, $keys, true );
+			if ( $trucks ) {
 				$fields[] = $this->chart->chartField( $product, $inputs->id( SpecWriter::TABLE ), $inputs->name( 'spec_table' ) );
-				$open     = $open || '' !== $fields[0]['value'];
 			}
 			foreach ( $keys as $key ) {
-				$options  = self::options( $key );
-				$value    = $own[ $key->value ] ?? '';
-				$value    = null === $options && null !== $key->unit() ? Labels::typed( $value ) : $value;
-				$open     = $open || '' !== $value || isset( $notes[ $key->value ] );
-				$fields[] = array(
-					'key'     => $key->value,
-					'id'      => $inputs->id( $key->value ),
-					'name'    => $inputs->name( 'specs' ) . '[' . $key->value . ']',
-					'label'   => Labels::field( $key ),
-					'value'   => $value,
-					'note'    => $notes[ $key->value ] ?? '',
-					'options' => $options,
-					'charts'  => array(),
-				);
+				$fields[] = self::field( $key, $own, $notes, $inputs );
 			}
+			if ( $trucks ) {
+				// The 3D view's bushings (D-2011), a spec of its own class: the trucks' last field.
+				$fields[] = self::bushings( $own, $inputs );
+			}
+			$open     = $kind || array() !== array_filter( $fields, static fn( array $field ): bool => '' !== $field['value'] || isset( $notes[ $field['key'] ] ) );
 			$groups[] = array(
 				'label'  => $label,
 				'open'   => $open,
@@ -108,6 +101,50 @@ final class Groups {
 			return array();
 		}
 		return $groups;
+	}
+
+	/**
+	 * One spec's field, with its value and where the value in use comes from.
+	 *
+	 * @param SpecKey               $key    The spec.
+	 * @param array<string, string> $own    The part's own values.
+	 * @param array<string, string> $notes  Where each value in use comes from, by key.
+	 * @param Inputs                $inputs The fields' names and IDs.
+	 * @return array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array{}}
+	 */
+	private static function field( SpecKey $key, array $own, array $notes, Inputs $inputs ): array {
+		$options = self::options( $key );
+		$value   = $own[ $key->value ] ?? '';
+		return array(
+			'key'     => $key->value,
+			'id'      => $inputs->id( $key->value ),
+			'name'    => $inputs->name( 'specs' ) . '[' . $key->value . ']',
+			'label'   => Labels::field( $key ),
+			'value'   => null === $options && null !== $key->unit() ? Labels::typed( $value ) : $value,
+			'note'    => $notes[ $key->value ] ?? '',
+			'options' => $options,
+			'charts'  => array(),
+		);
+	}
+
+	/**
+	 * The trucks' bushing colour field, a list of its colours (D-2011).
+	 *
+	 * @param array<string, string> $own    The part's own values.
+	 * @param Inputs                $inputs The fields' names and IDs.
+	 * @return array{key: string, id: string, name: string, label: string, value: string, note: string, options: array<string, string>, charts: array{}}
+	 */
+	private static function bushings( array $own, Inputs $inputs ): array {
+		return array(
+			'key'     => BushingColour::KEY,
+			'id'      => $inputs->id( BushingColour::KEY ),
+			'name'    => $inputs->name( 'specs' ) . '[' . BushingColour::KEY . ']',
+			'label'   => BushingWords::name(),
+			'value'   => $own[ BushingColour::KEY ] ?? '',
+			'note'    => '',
+			'options' => BushingWords::colours(),
+			'charts'  => array(),
+		);
 	}
 
 	/**

@@ -34,6 +34,11 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryReindexStore;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource;
+use CreativeBranding\SkateboardBuilder\Service\PartPhotos;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakePartColours;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelPacks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -194,6 +199,23 @@ final class IndexJobsTest extends TestCase {
 		$this->jobs->indexPart( 7 );
 		self::assertSame( array( array( 7 ) ), $this->kits->forgotten, 'the jobs it was called on still tell the kits' );
 		self::assertSame( array( array( 7 ) ), $cache->forgotten );
+	}
+
+	// The 1.8.0 audit (D-2012): a part's job reads its photos for the 3D view, so a shopper's request decodes none; the
+	// jobs it was given to, as a copy an earlier container built, read none.
+	public function test_a_parts_job_reads_its_photos_with_what_it_was_given(): void {
+		$this->kits->slotsOf = array( 7 => array( SlotKey::WHEELS ) );
+		$colours             = new FakePartColours();
+		$faces               = new FakeWheelFaces();
+		$packs               = new FakeWheelPacks();
+		$with                = $this->jobs->withPhotos( new PartPhotos( $this->kits, $colours, $faces, $packs ) );
+		self::assertNotSame( $this->jobs, $with );
+		$this->parts( 7 );
+		$this->jobs->indexPart( 7 );
+		self::assertSame( array(), $faces->asked, 'none given, none read' );
+		$with->indexPart( 7 );
+		self::assertSame( array( 7 ), $faces->asked );
+		self::assertSame( array( 7 ), $packs->asked );
 	}
 
 	public function test_a_parts_job_makes_its_layer_image_at_the_sizes_its_drawn_slots_draw_it(): void {

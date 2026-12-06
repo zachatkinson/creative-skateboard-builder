@@ -28,6 +28,23 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	 */
 	public function set_up(): void {
 		global $wpdb;
+		// The object cache first: it is the last test's, which may hold what that test's rollback took back, so a read
+		// below would see a value the table no longer has (L3-14's shuffled run, D-1960).
+		wp_cache_flush();
+		self::restoreOptions();
+		// The styles and scripts queued or printed by the last test are not this one's, as a new request has none: what
+		// the process registered stays (L3-14's shuffled run, D-1960).
+		foreach ( array( wp_styles(), wp_scripts() ) as $queue ) {
+			$queue->queue = array();
+			$queue->done  = array();
+			$queue->to_do = array();
+		}
+		// WooCommerce's product screen notices are a static array a request starts empty: a pack refused by the last
+		// test would otherwise be read as this one's (CI's object-cache leg, seed 1796590993, at fd4484e3). Only once a
+		// test has loaded the class: loading it hooks WooCommerce's meta boxes into every test after.
+		if ( class_exists( \WC_Admin_Meta_Boxes::class, false ) ) {
+			\WC_Admin_Meta_Boxes::$meta_box_errors = array();
+		}
 		// Before the test transaction opens: TRUNCATE and CREATE commit implicitly. A previous test may have
 		// uninstalled, so the schema is put back first, as real tables (the WordPress suite rewrites CREATE TABLE to
 		// CREATE TEMPORARY TABLE, which dbDelta cannot see on the next run). The lock is a row written around the
@@ -68,6 +85,42 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	 * @var int
 	 */
 	private int $errorLevel = E_ALL;
+
+	/**
+	 * The plugin's options and transients as the suite installed them, each a row of the options table, read before
+	 * the first test.
+	 *
+	 * @var list<array<string, string>>|null
+	 */
+	private static ?array $installed = null;
+
+	/**
+	 * Puts the plugin's options and transients back as the suite installed them. A test that makes real tables commits
+	 * what it wrote before, and its rollback then takes back only what came after: UninstallTest leaves its waiting
+	 * import, its schema version and its migrations' states, which the next test met in another order (L3-14, D-1960).
+	 * Written as rows, outside the test's transaction, as the tables above are.
+	 */
+	private static function restoreOptions(): void {
+		global $wpdb;
+		$where = $wpdb->prepare(
+			'option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
+			$wpdb->esc_like( 'cbuild_' ) . '%',
+			$wpdb->esc_like( '_transient_cbuild_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_cbuild_' ) . '%',
+			'%' . $wpdb->esc_like( '_site_transient_' ) . '%' . $wpdb->esc_like( 'cbuild_' ) . '%'
+		);
+		if ( null === self::$installed ) {
+			/** @var list<array<string, string>> $rows */
+			$rows            = $wpdb->get_results( "SELECT option_name, option_value, autoload FROM {$wpdb->options} WHERE {$where}", ARRAY_A ); // phpcs:ignore
+			self::$installed = $rows;
+			return;
+		}
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE {$where}" ); // phpcs:ignore
+		foreach ( self::$installed as $row ) {
+			$wpdb->insert( $wpdb->options, $row ); // phpcs:ignore
+		}
+		wp_cache_flush();
+	}
 
 	/**
 	 * Tear down.

@@ -773,6 +773,24 @@ describe( 'searches', () => {
 		);
 	} );
 
+	// The 1.8.0 release audit's UX-1 (D-2059): the Part specs panel's Mixed pack search was named by nothing, as only
+	// the Build tab's were named.
+	it( "names the searches of the panel it is given, and leaves the Build tab's to its own call", () => {
+		document.body.innerHTML = `<div id="cbuild_part_specs">${ drawn(
+			'pack',
+			true
+		) }</div><div id="cbuild_build">${ drawn( 'slot', true ) }</div>`;
+		searches( document, 'cbuild_part_specs' );
+		expect( box( 'pack' )?.getAttribute( 'role' ) ).toBe( 'group' );
+		expect( box( 'pack' )?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'pack-label'
+		);
+		expect( search( 'pack' )?.getAttribute( 'aria-labelledby' ) ).toBe(
+			'pack-label'
+		);
+		expect( box( 'slot' )?.hasAttribute( 'role' ) ).toBe( false );
+	} );
+
 	it( 'is run once the page is ready, after WooCommerce has drawn its searches', () => {
 		document.body.innerHTML = `<div id="cbuild_build">${ drawn(
 			'ready',

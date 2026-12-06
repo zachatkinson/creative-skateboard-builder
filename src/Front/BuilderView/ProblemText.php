@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
-use CreativeBranding\SkateboardBuilder\Front\Words\RefusalWords;
+use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {

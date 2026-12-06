@@ -43,6 +43,8 @@ final class PostIdTest extends TestCase {
 		yield 'a leading space' => array( ' 12', 0 );
 		yield 'zero as digits' => array( '0', 0 );
 		yield 'a negative as digits' => array( '-3', 0 );
+		yield 'leading zeros' => array( '007', 0 );
+		yield 'twenty digits' => array( '99999999999999999999', 0 );
 	}
 
 	#[DataProvider( 'sent' )]

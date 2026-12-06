@@ -9,11 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
+use CreativeBranding\SkateboardBuilder\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
-use CreativeBranding\SkateboardBuilder\Front\Words;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -76,23 +77,6 @@ final class WorkshopWords {
 		}
 		// A code a later version reads and this one does not: said in general words, never as the code itself.
 		return __( 'A line of the order no longer matches the build. Check its lines before you print the assembly ticket.', 'creative-skateboard-builder' );
-	}
-
-	/**
-	 * The specs a ticket shows for a slot's part, as spec keys.
-	 *
-	 * @since 0.8.0
-	 * @deprecated 1.7.0 `TicketSpecs::of()` chooses them (C-97).
-	 *
-	 * @api 1.6.0's WorkshopView asks it (`src/Order/WorkshopView.php:124` at v1.6.0), and its code may run on this class
-	 *      in the update's request (D-208, D-1450); it goes once the previous release is 1.7.0.
-	 *
-	 * @param string $slot The slot's key.
-	 * @param int    $kit  The kit product's ID.
-	 * @return list<string>
-	 */
-	public static function ticketSpecs( string $slot, int $kit ): array {
-		return TicketSpecs::of( $slot, $kit );
 	}
 
 	/**
@@ -181,7 +165,7 @@ final class WorkshopWords {
 		}
 		if ( null !== $spec->unit() ) {
 			$measure = Specs::fromIndex( array( $key => $value ) )->measure( $spec );
-			$said    = null === $measure ? $value : Words::measure( $measure, SpecKey::RiserThickness === $spec || SpecKey::BoltLength === $spec );
+			$said    = null === $measure ? $value : MeasureWords::measure( $measure, SpecKey::RiserThickness === $spec || SpecKey::BoltLength === $spec );
 		} else {
 			$said = Labels::value( $spec, $value );
 		}
@@ -230,15 +214,8 @@ final class WorkshopWords {
 		if ( array() === $parts ) {
 			return '';
 		}
-		$said = array();
-		foreach ( $parts as [ $label, $name ] ) {
-			/* translators: 1: a slot's label, such as Deck. 2: the part's name. */
-			$said[] = sprintf( __( '%1$s: %2$s', 'creative-skateboard-builder' ), $label, $name );
-		}
-		/* translators: Between two parts of the build, as in "Deck: …; Trucks: …". */
-		$between = _x( '; ', 'between the parts of a build', 'creative-skateboard-builder' );
 		/* translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …". */
-		return sprintf( __( 'The build: %s.', 'creative-skateboard-builder' ), implode( $between, $said ) );
+		return sprintf( __( 'The build: %s.', 'creative-skateboard-builder' ), NameWords::parts( $parts ) );
 	}
 
 	/**

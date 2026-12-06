@@ -8,6 +8,8 @@ Say what you found, the version, and the steps that show it. A proof of concept 
 
 We answer within three working days, tell you what we will do, and credit you in the release notes unless you would rather not be named.
 
+A problem of medium severity or higher is fixed and released within 60 days of its report, and a critical one as fast as we can. The release notes name it under Security, with its advisory or CVE once one exists.
+
 ## Supported versions
 
 | Version | Fixes |

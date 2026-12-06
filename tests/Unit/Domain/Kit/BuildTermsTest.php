@@ -141,7 +141,7 @@ final class BuildTermsTest extends TestCase {
 
 	// The options audit's B1 (D-661): the Recommended order, best-selling first as before, or the shop's own order.
 	public function test_the_recommended_order_is_best_selling_first_or_the_shops_own(): void {
-		self::assertSame( array( 'best_selling', 'menu_order' ), BuildTerms::ORDERS, 'best-selling first, the default' );
+		self::assertSame( array( 'best_selling', 'menu_order' ), array_column( \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::cases(), 'value' ), 'best-selling first, the default' );
 		self::assertSame( 'best_selling', BuildTerms::orderFrom( 'best_selling' ) );
 		self::assertSame( 'menu_order', BuildTerms::orderFrom( 'menu_order' ) );
 		foreach ( array( 'Menu_order', 'menu', '', null, true, 1, array( 'menu_order' ) ) as $other ) {

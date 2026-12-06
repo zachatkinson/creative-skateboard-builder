@@ -23,6 +23,13 @@ let early: {
 } | null = null;
 
 /**
+ * Forget the press noted: for a test, which gives each its own page (TEST-3, D-2023).
+ */
+export function forgetEarly(): void {
+	early = null;
+}
+
+/**
  * The builder's controls a press can land on: the ones a press is noted on, and the inputs a click reaches itself.
  */
 const CONTROLS = `.cbuild :is(${ PRESSABLE }, input[type="radio"], input[type="checkbox"], input[type="submit"])`;

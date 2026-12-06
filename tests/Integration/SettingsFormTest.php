@@ -250,7 +250,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 		self::assertSame(
 			array(
 				'mapping' => "Line 2: This spec is not a length, so it has no unit. Set the unit to the spec's own.",
-				'rate'    => 'Enter a whole number from 10 to 6000.',
+				'rate'    => 'Type a whole number from 10 to 6000.',
 			),
 			$form['errors']
 		);

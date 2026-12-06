@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Install;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 
@@ -28,6 +29,11 @@ final class Uninstaller {
 	 * How many users' IDs one query reads when the saved views are taken out.
 	 */
 	private const USERS_PAGE = 200;
+
+	/**
+	 * How many attachments' IDs one query reads when the photo readings are taken out of a persistent object cache.
+	 */
+	private const PHOTOS_PAGE = 1000;
 
 	/**
 	 * Uninstall every site.
@@ -84,9 +90,10 @@ final class Uninstaller {
 		foreach ( Options::names() as $option ) {
 			delete_option( $option );
 		}
-		// Every transient the options table holds, by prefix, each through delete_transient() so the cached copy of
-		// its option goes with the row. With a persistent object cache transients are not rows at all, and the cache
-		// group's flush below is what clears the plugin's own entries.
+		// Every transient the options table holds, by prefix, through delete_transient(). A persistent object cache
+		// keeps them in its own transient group instead, which the flush below does not reach: the photo readings are
+		// taken out of it by their photos' IDs (`deletePhotoReadings()`, D-2071); each other stays until its own expiry,
+		// as docs/PRIVACY.md's table gives it, and holds nothing about a person (D-2019).
 		$prefix = '_transient_' . Options::TRANSIENT_PREFIX;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$names = $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( $prefix ) . '%' ) );
@@ -97,9 +104,8 @@ final class Uninstaller {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_timeout_' . Options::TRANSIENT_PREFIX ) . '%' ) );
 
-		foreach ( Options::metaKeys() as $key ) {
-			delete_post_meta_by_key( $key );
-		}
+		self::deletePhotoReadings();
+		self::deleteMeta();
 
 		ErasedTimes::delete();
 		self::deletePreferences();
@@ -109,6 +115,53 @@ final class Uninstaller {
 		// Not every object cache can flush one group; where it cannot, the plugin's entries expire on their own.
 		if ( wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( Options::CACHE_GROUP );
+		}
+	}
+
+	/**
+	 * Take the photo readings out of a persistent object cache, where the options table's delete above does not reach
+	 * them: each is named by its photo's attachment ID (`PhotoReadings::all()`), so each attachment's six names are
+	 * deleted, a page of IDs to a query and one call to the cache, however many photos the shop has (D-2071). A
+	 * photo already deleted from the Media Library is not listed: its readings end at their own time, 30 days at most.
+	 */
+	private static function deletePhotoReadings(): void {
+		global $wpdb;
+		if ( ! wp_using_ext_object_cache() ) {
+			return;
+		}
+		$after = 0;
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$photos = $wpdb->get_col( $wpdb->prepare( 'SELECT ID FROM %i WHERE post_type = %s AND ID > %d ORDER BY ID LIMIT %d', $wpdb->posts, 'attachment', $after, self::PHOTOS_PAGE ) );
+			$names  = array();
+			foreach ( $photos as $photo ) {
+				$after = (int) $photo;
+				foreach ( PhotoReadings::all() as $kind ) {
+					$names[] = Options::TRANSIENT_PREFIX . $kind . $after;
+					$names[] = Options::TRANSIENT_PREFIX . $kind . 'seen_' . $after;
+				}
+			}
+			if ( array() !== $names ) {
+				wp_cache_delete_multiple( $names, 'transient' );
+			}
+			$read = count( $photos );
+		} while ( self::PHOTOS_PAGE === $read );
+	}
+
+	/**
+	 * Take the plugin's post meta off every post: its own keys, and then any other key under its prefix, since a
+	 * release rolled back to, then uninstalled, names only its own keys, and a later release's would stay (UPD-7,
+	 * D-2036).
+	 */
+	private static function deleteMeta(): void {
+		global $wpdb;
+		foreach ( Options::metaKeys() as $key ) {
+			delete_post_meta_by_key( $key );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$keys = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT meta_key FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like( '_cbuild_' ) . '%' ) );
+		foreach ( $keys as $key ) {
+			delete_post_meta_by_key( (string) $key );
 		}
 	}
 

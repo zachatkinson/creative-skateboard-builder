@@ -56,7 +56,7 @@ final class BuildLinesTest extends TestCase {
 	protected function setUp(): void {
 		$this->kits   = new InMemoryKits();
 		$this->cart   = new InMemoryCart();
-		$this->builds = new BuildCart( $this->kits, $this->cart, new InMemoryShopSettings(), new CountingUuids(), new FakeMoney() );
+		$this->builds = new BuildCart( $this->kits, $this->cart, new InMemoryShopSettings(), new CountingUuids(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 		$this->lines  = new BuildLines( $this->cart, $this->kits, $this->builds );
 		$this->kits->add( self::KIT, Shop::kit(), Shop::parts() );
 		// The cart tells the service of each change, as WooCommerce's hooks do, the service's own among them.

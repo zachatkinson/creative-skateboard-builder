@@ -9,7 +9,8 @@
  * - **The pixel ratio** is the screen's, at most 2, or 1.5 on a device with 4 GB of memory or less.
  * - **A part change swaps that part's group,** and every other part stays as it was (`assembly`).
  * - **Lighting:** two plain lights for the first frame, then the room's environment once it has been drawn.
- * - **The camera** opens on the kit's place, then turns to each step's side; drag, the arrow keys, + and −, and the buttons move it.
+ * - **The camera** opens on the kit's place, then turns to each step's side; drag, the arrow keys, + and −, and the buttons move it,
+ *   as far as the kit's zoom and pan allow (D-1951).
  * - **Reduced motion:** the camera goes straight to where it is sent, and no trick plays.
  * - **During a trick** the camera holds still: a drag or a key turns nothing, and a camera button waits until the
  *   board lands. A trick lands at rest at once when the canvas leaves the screen, the tab hides or the view closes.
@@ -28,7 +29,7 @@ import { lighting } from './lighting';
 import { fingers, keyed } from './input';
 import { world as made } from './world';
 import { Director } from './director';
-import { windowOf, type Drawing, type Needs } from './needs';
+import { MOVES, windowOf, type Drawing, type Needs } from './needs';
 import { Player } from './player';
 
 /** What a test reads of a stage: the frames drawn, the renderer's memory and each slot's group. */
@@ -100,7 +101,7 @@ class Stage {
 			camera: this.camera,
 			board: this.board,
 			controls: this.controls,
-		} = made( canvas ) );
+		} = made( canvas, needs.moves ?? MOVES ) );
 		this.maple = needs.maple ?? COLOURS.maple;
 		this.frames = new Frames( this.view, {
 			renderer: this.renderer,
@@ -134,8 +135,11 @@ class Stage {
 			invalidate,
 			fail: ( why ) => this.fail( why ),
 		} );
-		this.unkey = keyed( canvas, this.view, ( which ) =>
-			this.nudge( which )
+		this.unkey = keyed(
+			canvas,
+			this.view,
+			( which ) => this.nudge( which ),
+			needs.moves ?? MOVES
 		);
 		canvas.addEventListener( 'webglcontextlost', this.lost );
 		this.controls.addEventListener( 'start', this.director.yields );

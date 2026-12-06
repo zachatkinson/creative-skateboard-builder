@@ -238,19 +238,22 @@ function rulesOf( field: FieldDescription ): Field< Data >[ 'isValid' ] {
 }
 
 /**
- * The function DataForm asks whether to show a field: while the field it depends on holds one of its values.
+ * The function DataForm asks whether to show a field: while each field it depends on holds one of its values, as a
+ * trick's switch shows with the 3D view and the Trick buttons both (D-1904).
  *
  * @param field The field.
  */
 function visibility(
 	field: FieldDescription
 ): ( ( item: Data ) => boolean ) | undefined {
-	const when = Object.entries( field.visibleWhen ?? {} )[ 0 ];
-	if ( undefined === when ) {
+	const when = Object.entries( field.visibleWhen ?? {} );
+	if ( 0 === when.length ) {
 		return undefined;
 	}
-	const [ other, values ] = when;
-	return ( item: Data ) => values.includes( String( item[ other ] ) );
+	return ( item: Data ) =>
+		when.every( ( [ other, values ] ) =>
+			values.includes( String( item[ other ] ) )
+		);
 }
 
 /**

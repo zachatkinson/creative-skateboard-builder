@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Look;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -118,7 +117,7 @@ final class ShelfTest extends TestCase {
 	 * @param int|null            $picked      The part picked, if any.
 	 * @param int|null            $recommended The part recommended, if any.
 	 */
-	private static function list( string $slot, array $parts, array $shelved, ShelfAsk $ask = new ShelfAsk(), ?Picks $build = null, ?int $picked = null, ?int $recommended = null, string $order = BuildTerms::ORDERS[0] ): Listing {
+	private static function list( string $slot, array $parts, array $shelved, ShelfAsk $ask = new ShelfAsk(), ?Picks $build = null, ?int $picked = null, ?int $recommended = null, string $order = \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ): Listing {
 		$engine  = FitEngine::standard();
 		$build ??= Parts::picks( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ) ) );
 		$offered = $engine->options( KitDocuments::kit(), $slot, $build, $parts )->offered;
@@ -446,7 +445,7 @@ final class ShelfTest extends TestCase {
 			'required' => false,
 			'units'    => 1,
 		);
-		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), BuildTerms::ORDERS[0] ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
+		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
 		self::assertSame( array( 'brand' ), array_map( static fn( ChipGroup $group ): string => $group->name, $listing->groups ) );
 		self::assertSame( array( array(), array() ), array_map( static fn( ShelfLook $look ): array => $look->sizes, $listing->looks ) );
 	}
@@ -473,7 +472,7 @@ final class ShelfTest extends TestCase {
 			'required' => false,
 			'units'    => 1,
 		);
-		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), BuildTerms::ORDERS[0] ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
+		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ) )->of( KitDocuments::kit( $slots ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
 		self::assertSame( array( 'shorty', 'mob' ), array_map( static fn( Chip $chip ): string => $chip->value, $listing->groups[0]->chips ) );
 	}
 
@@ -492,12 +491,5 @@ final class ShelfTest extends TestCase {
 		[ $parts, $shelved ] = self::wheels();
 		unset( $shelved[304] );
 		self::assertArrayNotHasKey( '20:3:0', self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks ) );
-	}
-
-	public function test_named_is_kept_for_the_previous_release_and_names_a_size_as_size_name_does(): void {
-		foreach ( array( Measure::inches( 82500 ), Measure::inches( 80000 ), Measure::millimetres( 540000 ) ) as $size ) {
-			self::assertSame( SizeName::of( $size ), Shelf::named( $size ), '1.6.0\'s callers (D-1610)' );
-		}
-		self::assertSame( '8.25in', Shelf::named( Measure::inches( 82500 ) ) );
 	}
 }

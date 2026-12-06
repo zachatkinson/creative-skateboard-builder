@@ -10,6 +10,13 @@ import type { Shown } from './shape';
 let pressFolded = false;
 
 /**
+ * Forget a width folded at its press: for a test, which gives each its own page (TEST-3, D-2023).
+ */
+export function forgetFold(): void {
+	pressFolded = false;
+}
+
+/**
  * Fold the width question to its chosen line at the press of a width, as its answer will: the widths behind the line
  * that says the one pressed, with Change, and the step's list, which the answer fills, under it (F20, #118; D-356).
  * The ready builds wait for the answer out of sight, in their place (`data-folded`), so the decks it brings take it

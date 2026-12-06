@@ -9,9 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Order_Item_Product;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -39,7 +36,7 @@ final class PartRowIndent {
 	 * @return mixed
 	 */
 	public static function marked( mixed $classes, mixed $item ): mixed {
-		if ( is_string( $classes ) && $item instanceof WC_Order_Item_Product && Options::ROLE_PART === $item->get_meta( Options::ORDER_ROLE ) ) {
+		if ( is_string( $classes ) && ItemRole::part( $item ) ) {
 			return trim( $classes . ' cbuild-order-part' );
 		}
 		return $classes;

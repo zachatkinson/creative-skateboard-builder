@@ -55,23 +55,4 @@ final class ShopFitTest extends TestCase {
 		}
 	}
 
-	// Each built by hand, as 1.6.0's code and the tests build them, with no engine given: each makes its own.
-	public function test_a_service_built_without_one_makes_its_own(): void {
-		$container = new Container();
-		$shared    = $container->get( ShopFit::class );
-		foreach ( self::HOLDERS as $class ) {
-			$reflection = new \ReflectionClass( $class );
-			$arguments  = array();
-			foreach ( (array) $reflection->getConstructor()?->getParameters() as $parameter ) {
-				if ( $parameter->isOptional() ) {
-					break;
-				}
-				$type        = $parameter->getType();
-				$arguments[] = $type instanceof \ReflectionNamedType && ! $type->isBuiltin() ? $container->get( $type->getName() ) : null;
-			}
-			$fit = ( new \ReflectionProperty( $class, 'fit' ) )->getValue( $reflection->newInstanceArgs( $arguments ) );
-			self::assertInstanceOf( ShopFit::class, $fit, $class );
-			self::assertNotSame( $shared, $fit, $class );
-		}
-	}
 }

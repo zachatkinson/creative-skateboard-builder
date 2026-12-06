@@ -67,13 +67,16 @@ final class ImportPlan {
 	 *
 	 * @since 1.7.0 From SpecImport (0.3.0)
 	 *
-	 * @param ImportState $state The import.
-	 * @param int         $from  The first row, from 0.
-	 * @param int         $count How many rows.
-	 * @return list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>
+	 * @param ImportState     $state The import.
+	 * @param int             $from  The first row, from 0.
+	 * @param int             $count How many rows.
+	 * @param PackColumn|null $column The `pack_wheels` column's reader, since 1.8.0; without it the column is passed over
+	 *                             (D-1902). An argument, not a copy's, as a request that began on 1.7.0 may hold its
+	 *                             ImportPlan (D-1352).
+	 * @return list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>
 	 *         A row is counted from 2: the heading is row 1.
 	 */
-	public function plan( ImportState $state, int $from, int $count ): array {
+	public function plan( ImportState $state, int $from, int $count, ?PackColumn $column = null ): array {
 		$keys = array();
 		foreach ( $state->rows as $row ) {
 			$keys[] = SpecRow::key( (string) SpecRow::cell( $state, $row, $state->key ), $state->key );
@@ -83,6 +86,7 @@ final class ImportPlan {
 		$page           = array_slice( $keys, $from, $count );
 		[ $ids, $held ] = $this->held( $state, $page );
 		$layers         = $this->layers( $state, $rows, $page, $ids );
+		$packs          = self::packs( $column, $state, $rows, $page, $ids );
 		$charts         = $this->tables->all();
 		$plan           = array();
 		foreach ( $rows as $at => $row ) {
@@ -92,7 +96,7 @@ final class ImportPlan {
 			$problems = SpecRow::matched( $state, $row, $key, $often[ $key ], $now );
 			$plan[]   = null === $now || array() !== $problems
 				? self::outcome( $from + $at, $part, $now, $problems )
-				: $this->written( $state, $row, $from + $at, $part, $now, $charts, $layers );
+				: $this->written( $state, $row, $from + $at, $part, $now, $charts, $layers, $packs );
 		}
 		return $plan;
 	}
@@ -125,9 +129,10 @@ final class ImportPlan {
 	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string} $now What the part holds.
 	 * @param array<int, array{name: string, table: mixed}>                                             $charts The charts, by ID.
 	 * @param LayerColumn|null                                                                          $layers The layer image column, or null.
-	 * @return array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}
+	 * @param PackColumn|null                                                                           $packs  The pack column, or null.
+	 * @return array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}
 	 */
-	private function written( ImportState $state, array $row, int $at, int $part, array $now, array $charts, ?LayerColumn $layers ): array {
+	private function written( ImportState $state, array $row, int $at, int $part, array $now, array $charts, ?LayerColumn $layers, ?PackColumn $packs ): array {
 		$sent = array();
 		foreach ( SpecSheet::specs() as $spec ) {
 			$typed = SpecRow::cell( $state, $row, $spec );
@@ -148,8 +153,13 @@ final class ImportPlan {
 		if ( SpecImport::KEEP_LAYER !== $layer && null !== $layers && null !== $own ) {
 			$changes[] = SpecRow::change( SpecSheet::LAYER, $layers->fileName( $own['own'] ), $layers->fileName( $layer ) );
 		}
-		$outcome            = self::outcome( $at, $part, $now, array( ...$problems, ...$draft->problems, ...$wrong ) );
+		[ $pack, $unlisted, $listed ] = null === $packs ? array( null, array(), null ) : $packs->asked( (string) SpecRow::cell( $state, $row, PackColumn::NAME ), $part );
+		if ( null !== $listed ) {
+			$changes[] = $listed;
+		}
+		$outcome            = self::outcome( $at, $part, $now, array( ...$problems, ...$draft->problems, ...$wrong, ...$unlisted ) );
 		$outcome['layer']   = $layer;
+		$outcome['pack']    = $pack;
 		$outcome['fields']  = $draft->fields;
 		$outcome['table']   = $draft->table;
 		$outcome['size']    = $draft->size;
@@ -175,8 +185,8 @@ final class ImportPlan {
 	 *
 	 * @since 1.7.0 From SpecImport (0.4.0)
 	 *
-	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
-	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
+	 * @param list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}> $plan Rows, as `plan()` gives them.
+	 * @return array{changed: list<array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}>, same: int, refused: list<array{row: int, part: string, key: string, code: string, text: string}>, rows: int}
 	 *         `rows` is how many rows the problems are about.
 	 */
 	public static function summary( array $plan ): array {
@@ -233,13 +243,39 @@ final class ImportPlan {
 	}
 
 	/**
+	 * The `pack_wheels` column of some rows, read for them together, or null where the file has no such column or the
+	 * import reads no packs (D-1902).
+	 *
+	 * @param PackColumn|null    $reader The column's reader, or none.
+	 * @param ImportState        $state  The import.
+	 * @param list<list<string>> $rows   The rows.
+	 * @param list<string>       $keys   Each row's key, as the rows are matched by it.
+	 * @param array<string, int> $ids    The part each key names.
+	 */
+	private static function packs( ?PackColumn $reader, ImportState $state, array $rows, array $keys, array $ids ): ?PackColumn {
+		$column = $state->columns[ PackColumn::NAME ] ?? null;
+		if ( null === $reader || null === $column ) {
+			return null;
+		}
+		$parts = array();
+		$cells = array();
+		foreach ( $keys as $at => $key ) {
+			if ( isset( $ids[ $key ] ) ) {
+				$parts[ $at ] = $ids[ $key ];
+				$cells[ $at ] = $rows[ $at ][ $column ] ?? '';
+			}
+		}
+		return $reader->page( $parts, $cells );
+	}
+
+	/**
 	 * A row's outcome before its cells are read.
 	 *
 	 * @param int                                                                                            $at       The row, from 0.
 	 * @param int                                                                                            $part     The part's ID, 0 for none.
 	 * @param array{sku: string, name: string, fields: array<string, string>, table: int, size: string}|null $now      What the part holds.
 	 * @param list<array{key: string, code: string, text: string}>                                           $problems What is wrong.
-	 * @return array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}
+	 * @return array{row: int, part: int, name: string, sku: string, fields: array<string, string>, table: int, size: string, layer: int, pack?: list<int>|null, changes: list<array{key: string, from: string, to: string}>, problems: list<array{key: string, code: string, text: string}>}
 	 */
 	private static function outcome( int $at, int $part, ?array $now, array $problems ): array {
 		return array(
@@ -251,6 +287,7 @@ final class ImportPlan {
 			'table'    => $now['table'] ?? 0,
 			'size'     => $now['size'] ?? '',
 			'layer'    => SpecImport::KEEP_LAYER,
+			'pack'     => null,
 			'changes'  => array(),
 			'problems' => $problems,
 		);

@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 
 /**
  * Where a kit's 3D view opens, by the names its buttons have (the options audit's T2, D-660), the build the default.
- * `KitSettings::OPENS` keeps their values for 1.6.0's callers (the 1.6.0 audit's S1-12, D-1632).
+ * `KitSettings::OPENS` kept their values for 1.6.0's callers until 1.8.0 (the 1.6.0 audit's S1-12, D-1632, D-1956).
  *
  * @since 1.7.0
  */

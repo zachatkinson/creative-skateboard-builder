@@ -58,6 +58,7 @@ final class Hookables {
 			// A build is added from a page, the Store API or admin-ajax, and the cart is read on all three.
 			Cart\CartHooks::class                  => array( Scope::Everywhere ),
 			Cart\LineHooks::class                  => array( Scope::Everywhere ),
+			Cart\StoreHeldHooks::class             => array( Scope::Everywhere ),
 			Cart\PriceHooks::class                 => array( Scope::Everywhere ),
 			Cart\ShowHooks::class                  => array( Scope::Everywhere ),
 			Cart\ShipHooks::class                  => array( Scope::Everywhere ),

@@ -12,11 +12,19 @@ import { getConfig, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { state } from './store-state';
 import { told } from './say';
 import { tell } from './tell';
+import { offerAgain } from './ar-view';
 
 /**
  * Whether an add is on its way: a second press while it is would put a second build in the cart.
  */
 let adding = false;
+
+/**
+ * Forget an add on its way: for a test, which gives each its own page (TEST-3, D-2023).
+ */
+export function forgetAdding(): void {
+	adding = false;
+}
 
 export const cartActions = {
 	add: withSyncEvent( async ( event: SubmitEvent ): Promise< void > => {
@@ -60,6 +68,8 @@ export const cartActions = {
 			assembly: item.cbuild.assembly ?? false,
 		} );
 		state.added = true;
+		// Quick Look's banner goes with the build in the cart (F4, D-1853).
+		offerAgain( state );
 		told( state, form.ownerDocument );
 		carted( board( true === state.view.picture?.turned ), calm( root ) );
 	} ),

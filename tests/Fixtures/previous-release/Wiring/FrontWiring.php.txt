@@ -1,0 +1,64 @@
+<?php
+/**
+ * The shopper's pages' factories.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Wiring;
+
+use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
+use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
+use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
+use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Front\Delivery;
+use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
+use CreativeBranding\SkateboardBuilder\Front\OwnTitle;
+use CreativeBranding\SkateboardBuilder\Front\PageHooks;
+use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Front\ShareCard;
+use CreativeBranding\SkateboardBuilder\Front\ShareHooks;
+use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
+use CreativeBranding\SkateboardBuilder\Front\StartAddress;
+use CreativeBranding\SkateboardBuilder\Front\StartButton;
+use CreativeBranding\SkateboardBuilder\Port\Cart;
+use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Money;
+use CreativeBranding\SkateboardBuilder\Port\ShippingZones;
+use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Builds the shopper's pages' hooks, the builder's services made when a page shows a builder, a build or My builds.
+ *
+ * @since 1.7.0
+ */
+final class FrontWiring {
+
+	/**
+	 * The shopper's pages' services that need more than their constructor's types.
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return array<class-string, callable(Container): object>
+	 */
+	public static function of(): array {
+		return array(
+			Delivery::class        => static fn( Container $c ): object => new Delivery( $c->get( Kits::class ), $c->get( ShippingZones::class ), new ShippingWords( $c->get( Money::class ) ), $c->lazy( Cart::class ) ),
+			PageHooks::class       => static fn( Container $c ): object => new PageHooks( $c->lazy( BuilderPage::class ), $c->get( BuilderPlace::class ), $c->lazy( OwnTitle::class ) ),
+			// Where a kit's builder is (1.2.0): the kits are read when an address is asked for.
+			BuilderAddress::class  => static fn( Container $c ): object => new BuilderAddress( $c->lazy( Kits::class ), $c->get( BuilderPlace::class ) ),
+			StartButton::class     => static fn( Container $c ): object => new StartButton( $c->lazy( Kits::class ) ),
+			SavedBuildHooks::class => static fn( Container $c ): object => new SavedBuildHooks( $c->lazy( SavedBuilds::class ), $c->lazy( MyBuildsView::class ), $c->get( Clock::class ), $c->lazy( ErasedBuilds::class ), $c->lazy( StartAddress::class ) ),
+			// The card's services are built on a page with a build in its address, when its head is printed.
+			ShareHooks::class      => static fn( Container $c ): object => new ShareHooks( $c->get( BuilderPlace::class ), $c->lazy( BuilderPage::class ), $c->lazy( ShareCard::class ) ),
+		);
+	}
+}

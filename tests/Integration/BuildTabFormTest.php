@@ -166,6 +166,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 				array( 'assembly_card', false, 'assembly_said' ),
 				array( 'picture_card', false, 'picture_said' ),
 				array( 'layout_card', false, 'layout_said' ),
+				array( 'three_card', false, 'three_said' ),
 				array( 'guide_card', false, 'guide_said' ),
 				array( 'wheels_card', false, 'wheels_said' ),
 			),
@@ -176,6 +177,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( 'cbuild-kit-presets', self::field( $described, 'presets' )['drawn'] );
 		self::assertSame( '6 of 6 rules checked', self::field( $described, 'rules_said' )['value'] );
 		self::assertSame( 'The 2D picture', self::field( $described, 'layout_said' )['value'] );
+		self::assertSame( 'No 3D view', self::field( $described, 'three_said' )['value'] );
 		self::assertSame( "The builder's sizes", self::field( $described, 'wheels_said' )['value'] );
 		self::assertStringStartsWith( 'Quantities are always checked.', self::card( $described, 'rules_card' )['description'], "the rules' card says what no switch checks" );
 
@@ -355,7 +357,51 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		}
 	}
 
-	// See it at real size (1.6.0, D-909): a switch in the Layout card right after where the 3D view opens, on for a kit
+	// L2-5 of milestone 18 (D-1904, D-1951): the 3D view card, after Layout, each of the view's controls a switch on for
+	// a kit that never set it, each kept as saved and kept where a form does not send it, and where the view opens
+	// offering only the views left on.
+	public function test_the_3d_view_card_saves_each_control_and_opens_only_on_a_view_left_on(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$kit       = KitFactory::kit();
+		$panel     = $this->panel( $kit );
+		$described = self::described( $panel );
+		$keys      = array( 'trick_ollie', 'trick_kickflip', 'trick_heelflip', 'trick_shove_it', 'trick_360_flip', 'view_zoom', 'view_pan', 'view_top', 'view_under', 'view_side', 'view_graphic' );
+
+		self::assertSame( array( 'tricks', ...array_slice( $keys, 0, 5 ), ...array_slice( $keys, 5 ), 'view_3d_opens', 'ar' ), self::card( $described, 'three_card' )['fields'] );
+		self::assertSame( '3D view', self::card( $described, 'three_card' )['label'] );
+		foreach ( $keys as $key ) {
+			self::assertSame( '1', self::field( $described, $key )['value'] ?? null, $key . ': on for a kit that never set it' );
+			self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-' . $key . '"[^>]*checked#s', $panel, $key . ': drawn hidden and ticked with no script on a 2D kit' );
+		}
+		self::assertSame( array( 'board_view' => array( '3d', 'both' ), 'tricks' => array( 'true' ) ), self::field( $described, 'trick_ollie' )['visibleWhen'] );
+
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'trick_kickflip' => '0', 'view_pan' => '0', 'view_top' => '0', 'view_3d_opens' => 'top' ) ) );
+		$stored = self::settingsOf( $kit );
+		self::assertSame( array( false, false, false ), array( $stored['trick_kickflip'] ?? null, $stored['view_pan'] ?? null, $stored['view_top'] ?? null ), 'each stored as a boolean' );
+		$read = KitSettings::fromDocument( $stored );
+		self::assertSame( array( 'ollie', 'heelflip', 'pop-shove-it', '360-flip' ), $read->controls->tricks() );
+		self::assertSame( array( true, false ), array( $read->controls->zoom, $read->controls->pan ) );
+		self::assertSame( 'build', $read->view3dOpens, 'Top off: the view opens on the build (D-1951)' );
+		self::assertSame( 'top', $stored['view_3d_opens'] ?? null, 'the stored choice kept, for Top turned on again' );
+
+		$panel     = $this->panel( $kit );
+		$described = self::described( $panel );
+		self::assertSame( array( 'build', 'graphic' ), array_column( self::field( $described, 'view_3d_opens' )['elements'], 'value' ), 'only the views left on' );
+		self::assertSame( 'build', self::field( $described, 'view_3d_opens' )['value'] );
+		self::assertSame( '3 controls off', self::field( $described, 'three_said' )['value'] );
+		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-view_pan"#s', $panel, 'shown with no script once 3D is saved' );
+		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-view_pan"[^>]*checked#', $panel, 'unticked as saved' );
+		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-view_3d_opens"(?:(?!</select>).)*value="top"#s', $panel, 'and no Top with no script' );
+
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d' ) ) );
+		self::assertFalse( self::settingsOf( $kit )['view_pan'] ?? null, 'a form without it keeps the kit\'s' );
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'tricks' => '0' ) ) );
+		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-trick_ollie"#s', $this->panel( $kit ), 'a trick waits, with no script, for the Trick buttons' );
+		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'view_pan' => '1', 'view_top' => '1' ) ) );
+		self::assertSame( 'top', self::field( self::described( $this->panel( $kit ) ), 'view_3d_opens' )['value'], 'Top on again: the view opens there as stored' );
+	}
+
+	// See it at real size (1.6.0, D-909): a switch in the 3D view card right after where the 3D view opens, on for a kit
 	// that says nothing, shown the moment the board's view includes 3D, drawn hidden with no script till it is saved so,
 	// and posting what the kit has. Only a boolean is stored, and a form without it keeps the kit's.
 	public function test_see_it_at_real_size_is_a_switch_after_where_the_3d_view_opens_shown_with_3d(): void {
@@ -366,11 +412,11 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		$field     = self::field( $described, 'ar' );
 
 		self::assertSame( 'See it at real size', $field['label'] );
-		self::assertSame( 'On phones that can, a button in the 3D view shows the board in the room at its real size.', $field['description'] ?? null );
+		self::assertSame( 'On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone.', $field['description'] ?? null );
 		self::assertSame( '1', $field['value'] ?? null, 'on, for a kit saved before 1.6.0' );
 		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), $field['visibleWhen'] );
-		$layout = self::card( $described, 'layout_card' )['fields'];
-		self::assertSame( array_search( 'view_3d_opens', $layout, true ) + 1, array_search( 'ar', $layout, true ), 'after where the 3D view opens' );
+		$three = self::card( $described, 'three_card' )['fields'];
+		self::assertSame( array_search( 'view_3d_opens', $three, true ) + 1, array_search( 'ar', $three, true ), 'after where the 3D view opens' );
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-ar"[^>]*checked#s', $panel, 'drawn hidden and ticked with no script, on a kit whose 3D view is off' );
 
 		$this->send( $kit, array( 'settings' => array( 'board_view' => '3d', 'ar' => '0' ) ) );
@@ -388,7 +434,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 	}
 
 	// Board view (1.5.0, #156, D-690): a radio group in the Layout card in place of the 3D view's switch, its three views
-	// in order, the value the kit reads, and the trick buttons and where the view opens right after it.
+	// in order, and the value the kit reads. The trick buttons and where the view opens are the 3D view card's (D-1904).
 	public function test_the_board_view_is_a_radio_group_of_three_in_place_of_the_3d_views_switch(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit       = KitFactory::kit();
@@ -407,8 +453,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		);
 		$layout = self::card( $described, 'layout_card' )['fields'];
 		self::assertNotContains( 'view_3d', $layout, 'the switch it replaces' );
-		$at = array_search( 'board_view', $layout, true );
-		self::assertSame( array( 'board_view', 'tricks', 'view_3d_opens' ), array_slice( $layout, (int) $at, 3 ) );
+		self::assertSame( array(), array_intersect( array( 'tricks', 'view_3d_opens', 'ar' ), $layout ), 'the 3D view card\'s from 1.8.0 (D-1904)' );
 
 		foreach ( array(
 			'1.4.0, the 3D view on' => array( array( 'view_3d' => '1' ), 'both' ),
@@ -420,7 +465,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		}
 	}
 
-	// The options audit's T2 (D-660): where the 3D view opens, a choice of three beside the trick buttons, shown as the
+	// The options audit's T2 (D-660): where the 3D view opens, a choice of three after the view buttons, shown as the
 	// 3D view is ticked, and written into the server's select.
 	public function test_where_the_3d_view_opens_is_a_choice_shown_as_the_3d_view_is_ticked(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
@@ -436,8 +481,8 @@ final class BuildTabFormTest extends IntegrationTestCase {
 			array_column( $field['elements'], 'value' )
 		);
 		self::assertSame( array( 'board_view' => array( '3d', 'both' ) ), $field['visibleWhen'] );
-		$layout = self::card( $described, 'layout_card' )['fields'];
-		self::assertSame( array_search( 'tricks', $layout, true ) + 1, array_search( 'view_3d_opens', $layout, true ), 'after the trick buttons' );
+		$three = self::card( $described, 'three_card' )['fields'];
+		self::assertSame( array_search( 'view_graphic', $three, true ) + 1, array_search( 'view_3d_opens', $three, true ), 'after the view buttons it lists (D-1904)' );
 
 		$this->send( $kit, array( 'settings' => array( 'view_3d' => '1', 'view_3d_opens' => 'top' ) ) );
 		self::assertSame( 'top', self::field( self::described( $this->panel( $kit ) ), 'view_3d_opens' )['value'] );

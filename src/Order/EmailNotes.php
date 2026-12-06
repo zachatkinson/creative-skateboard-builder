@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Front\Words\AssemblyWords;
+use CreativeBranding\SkateboardBuilder\Words\AssemblyWords;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -112,7 +112,10 @@
    scheme, or a theme's own for the view alone (D-500). */
 :where(.cbuild-3d__frame) {
 	position: relative;
-	min-block-size: 16rem;
+
+	/* The frame is its row, no more, so the canvas, which fills it, never lies over the rows under it and takes their
+	   presses (F5, D-1855). Its floor is the row's, on a desktop (D-2004). */
+	min-block-size: 0;
 	border-radius: calc(var(--cbuild-radius) / 2);
 	background: var(--cbuild-3d-ground, var(--cbuild-ground));
 }
@@ -307,8 +310,10 @@
 	}
 }
 
-/* While a trick plays the trick buttons say they are disabled, and still take focus, so it stays where it was. */
-.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"] {
+/* While a trick plays the trick buttons say they are disabled, and still take focus, so it stays where it was. See it
+   at real size says so too while the board after a pick is made for it (F2, D-1852). */
+.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"],
+.cbuild.cbuild .cbuild-3d__ar-button[aria-disabled="true"] {
 	color: var(--cbuild-muted);
 	cursor: not-allowed;
 }
@@ -321,7 +326,8 @@
 		border: 3px solid Highlight;
 	}
 
-	.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"] {
+	.cbuild.cbuild .cbuild-3d__tricks .cbuild-button[aria-disabled="true"],
+	.cbuild.cbuild .cbuild-3d__ar-button[aria-disabled="true"] {
 		border-color: GrayText;
 		color: GrayText;
 	}
@@ -381,8 +387,12 @@
 // The picture laid out for the 3D view from the first paint, in the stage (S5-10: written once).
 $first: ".cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)";
 
-// The camera's rows under the frame, in order.
-$camera-rows: note, keys, places, tricks, moves;
+// The board's row's floor on a desktop, a short screen's (D-2004).
+$three-floor: 10rem;
+
+// The camera's rows under the frame, in order: See it at real size first, so a phone shows it with the board (F5,
+// D-1855).
+$camera-rows: ar, note, keys, places, tricks, moves;
 
 // The camera's rows in order, the first in the given row of the picture.
 @mixin -camera-rows($from) {
@@ -390,6 +400,11 @@ $camera-rows: note, keys, places, tricks, moves;
 		:where(#{$first}) :where(.cbuild-3d__#{$row}) {
 			grid-row: list.index($camera-rows, $row) + $from;
 		}
+	}
+
+	// AR's failure line in the button's place, which the button leaves unseen once AR has failed.
+	:where(#{$first}) :where(.cbuild-3d__ar-failed) {
+		grid-row: list.index($camera-rows, ar) + $from;
 	}
 }
 
@@ -413,7 +428,8 @@ $camera-rows: note, keys, places, tricks, moves;
 			.cbuild-3d__places,
 			.cbuild-3d__tricks,
 			.cbuild-3d__moves,
-			.cbuild-3d__ar
+			.cbuild-3d__ar,
+			.cbuild-3d__ar-failed
 		) {
 		grid-column: 1 / -1;
 		min-inline-size: 0;
@@ -432,13 +448,9 @@ $camera-rows: note, keys, places, tricks, moves;
 
 	@include -camera-rows(3);
 
-	:where(#{$first}) :where(.cbuild-3d__ar) {
-		grid-row: 9;
-		margin-block-start: var(--cbuild-gap-small);
-	}
-
 	:where(#{$first})
 		:where(
+			.cbuild-3d__note,
 			.cbuild-3d__keys,
 			.cbuild-3d__places,
 			.cbuild-3d__tricks,
@@ -507,7 +519,7 @@ $camera-rows: note, keys, places, tricks, moves;
 			:where(#{$first}) {
 				grid-template-rows:
 					auto auto auto minmax(0, 1fr)
-					auto auto auto auto auto;
+					auto auto auto auto auto auto;
 			}
 
 			:where(#{$first}) :where(.cbuild-3d__frame) {
@@ -524,6 +536,29 @@ $camera-rows: note, keys, places, tricks, moves;
 			:where(#{$first}) :where(.cbuild-picture__controls) {
 				grid-area: 3 / 1;
 			}
+		}
+	}
+}
+
+/* On a desktop the stage's height is the screen's, and the camera's rows take what their words need: more rows in
+   French, or with a theme's larger text. The board's row takes the rest, and never less than a short screen's 10rem.
+   The floor is the row's, not the frame's: a frame taller than its row ran the canvas over the rows under it, which
+   lost their presses to it (F5, D-1855). Where the rows and the floor need more than the stage has, the picture's
+   row grows to hold them and the stage scrolls (D-2004). */
+@include cbuild-at(wide) {
+	:where(.cbuild-3d__stage:not([hidden])) {
+		grid-template-rows: minmax($three-floor, 1fr) auto auto auto auto;
+	}
+
+	:where(.cbuild__stage .cbuild-picture--3d) {
+		grid-template-rows: auto auto minmax(min-content, 1fr) auto auto;
+	}
+
+	@media (scripting: enabled) {
+		:where(#{$first}) {
+			grid-template-rows:
+				auto auto minmax($three-floor, 1fr)
+				auto auto auto auto auto auto auto;
 		}
 	}
 }

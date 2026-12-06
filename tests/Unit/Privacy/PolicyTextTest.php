@@ -22,7 +22,7 @@ final class PolicyTextTest extends TestCase {
 
 	public function test_the_policy_says_the_undo_copy_and_the_erasure_time_and_how_long_each_is_kept(): void {
 		unset( $GLOBALS['cbuild_test_policy'] );
-		( new PrivacyHooks( static fn(): never => throw new LogicException( 'the policy reads no builds' ) ) )->policy();
+		( new PrivacyHooks( static fn(): never => throw new LogicException( 'the policy reads no builds' ), static fn(): never => throw new LogicException( 'the policy erases nothing' ) ) )->policy();
 		$text = $GLOBALS['cbuild_test_policy']['Creative Skateboard Builder'] ?? '';
 		self::assertStringContainsString( 'Saved builds are kept until you delete them or your account is deleted.', $text );
 		self::assertStringContainsString( '<p>When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for 15 minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit.</p>', $text );
@@ -31,7 +31,7 @@ final class PolicyTextTest extends TestCase {
 
 	public function test_the_policy_is_six_paragraphs_each_with_its_own_words_and_nothing_between_them(): void {
 		unset( $GLOBALS['cbuild_test_policy'] );
-		( new PrivacyHooks( static fn(): never => throw new LogicException( 'the policy reads no builds' ) ) )->policy();
+		( new PrivacyHooks( static fn(): never => throw new LogicException( 'the policy reads no builds' ), static fn(): never => throw new LogicException( 'the policy erases nothing' ) ) )->policy();
 		$text = $GLOBALS['cbuild_test_policy']['Creative Skateboard Builder'] ?? '';
 		self::assertSame( 6, preg_match_all( '#<p>([^<]+)</p>#', $text, $paragraphs ) );
 		self::assertSame( $text, '<p>' . implode( '</p><p>', $paragraphs[1] ) . '</p>', 'no words outside a paragraph and no paragraph empty' );

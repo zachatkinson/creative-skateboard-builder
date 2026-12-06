@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\NameWords;
+use CreativeBranding\SkateboardBuilder\Words\NameWords;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\State;

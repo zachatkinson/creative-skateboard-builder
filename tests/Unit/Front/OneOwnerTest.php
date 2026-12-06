@@ -82,7 +82,7 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	public function test_the_assembly_line_is_worded_by_line_words(): void {
-		self::assertSame( array(), self::writers( array( 'Front', 'Cart' ), "/__\\( 'Assembly: (?:not added|free|%s)'/", 'LineWords.php' ), 'C-90: through Front\\Words\\LineWords' );
+		self::assertSame( array(), self::writers( array( 'Front', 'Cart', 'Words' ), "/__\\( 'Assembly: (?:not added|free|%s)'/", 'LineWords.php' ), 'C-90: through Words\\LineWords' );
 	}
 
 	public function test_the_owners_words_and_a_parts_size_are_asked_of_their_own_classes(): void {
@@ -132,10 +132,80 @@ final class OneOwnerTest extends TestCase {
 				$found[] = basename( $file );
 			}
 		}
-		self::assertSame( array( 'Requirements.php' ), $found, 'COH-7: Support is helpers with no domain knowledge (docs/STANDARDS.md); a line\'s words are Front\\Words\\LineWords. Requirements says the plugin cannot run, before anything else loads.' );
+		self::assertSame( array( 'Requirements.php' ), $found, 'COH-7: Support is helpers with no domain knowledge (docs/STANDARDS.md); a line\'s words are Words\\LineWords. Requirements says the plugin cannot run, before anything else loads.' );
+	}
+
+	// The 1.8.0 release audit's COH-5 (and JS-1): five classes read a sent ID with ctype_digit() and (int) again, where
+	// "007" was 7 and twenty digits were PHP_INT_MAX. What is left reads digits that are no post's ID, each counted.
+	public function test_a_sent_id_is_read_by_post_id(): void {
+		$found = array();
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$count = substr_count( (string) file_get_contents( (string) $file ), 'ctype_digit(' );
+			if ( $count > 0 && 'PostId.php' !== basename( (string) $file ) ) {
+				$found[ basename( (string) $file ) ] = $count;
+			}
+		}
+		ksort( $found );
+		self::assertSame(
+			array(
+				'LayerCheck.php'          => 1, // Digits are an image's ID, which PostId reads, and never its file name.
+				'LayerColumn.php'         => 1, // The same: digits are no file name to look up.
+				'MigrationRepository.php' => 1, // A lock's time.
+				'PictureDocument.php'     => 1, // A layer's place in the order.
+				'Reading.php'             => 1, // A count spec.
+				'SpecRow.php'             => 1, // A sheet's key column, matched with its zeros taken off.
+				'Specs.php'               => 1, // A count spec.
+				'TicketPage.php'          => 1, // How many more orders the bulk action left out.
+			),
+			$found,
+			'COH-5: Domain\\Kit\\PostId::of(); Support\\PackMeta, which cannot reach the domain, is held equal to it by PackMetaTest'
+		);
+	}
+
+	// The 1.8.0 release audit's COH-9: ten readers of an order asked an item's `_cbuild_role` for themselves.
+	public function test_an_order_items_role_is_asked_of_item_role(): void {
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Support', 'Words' ), '/->get_meta\\( Options::ORDER_ROLE \\)/', 'ItemRole.php' ), 'COH-9: Order\\ItemRole::of(), kit() and part()' );
+	}
+
+	// The 1.8.0 release audit's COH-10 (with SEC-7's kits half): WooKits said what makes a kit public twice.
+	public function test_whether_a_kit_is_public_is_said_once_by_the_kits(): void {
+		$kits = (string) file_get_contents( __DIR__ . '/../../../src/Adapter/WooKits.php' );
+		self::assertSame( 1, substr_count( $kits, '->get_post_password()' ), 'COH-10: WooKits::isPublic() asks publicOf()' );
+	}
+
+	// The 1.8.0 release audit's COH-13: the carts and the order read the owner's words from the shopper's state answer.
+	public function test_the_owners_words_are_read_from_words(): void {
+		$found = array();
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../../src', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$code = (string) file_get_contents( (string) $file );
+			if ( str_contains( $code, 'OwnerWords::' ) && ! str_contains( $code, "\nuse CreativeBranding\\SkateboardBuilder\\Words\\OwnerWords;\n" ) && ! str_ends_with( (string) $file, 'Front/StateAnswer/OwnerWords.php' ) ) {
+				$found[] = substr( (string) $file, strlen( __DIR__ . '/../../../src/' ) );
+			}
+		}
+		sort( $found );
+		self::assertSame( array(), $found, 'COH-13: Words\\OwnerWords; Front\\StateAnswer\\OwnerWords asks it for 1.7.0 until 1.9.0' );
+	}
+
+	// The 1.8.0 release audit's COH-4: the cart's thumbnail hooks decided which picture a kit's line shows, and wrote
+	// its <img> and the Store API's images, with the deck's photo read twice.
+	public function test_a_kit_lines_picture_is_put_together_by_line_picture(): void {
+		$hooks = (string) file_get_contents( __DIR__ . '/../../../src/Cart/ThumbnailHooks.php' );
+		$found = array();
+		foreach ( array( '<img', 'wc_get_product(', 'wp_get_attachment_image_src(', '->wanted(', '->shown(' ) as $call ) {
+			if ( str_contains( $hooks, $call ) ) {
+				$found[] = $call;
+			}
+		}
+		self::assertSame( array(), $found, 'COH-4: Cart\\LinePicture::html() and images()' );
+	}
+
+	// The 1.8.0 release audit's COH-11: the Part specs panel read a part's layer, Not offered and rank from its meta
+	// beside the adapters' reader. 1.7.0's Support readers, kept for 1.6.0 alone, go in 1.9.0 (D-1838).
+	public function test_a_parts_builder_settings_are_read_from_its_meta_once(): void {
+		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Words' ), '/get_meta\\( Options::META_(?:LAYER|NOT_OFFERED|RANK)\\b/' ), 'COH-11: Support\\PartSettings, which the panel and the adapters ask, and the domain reads its values' );
 	}
 
 	public function test_the_front_imports_nothing_of_the_admin(): void {
-		self::assertSame( array(), self::writers( array( 'Front' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Front\\Words\\SpecWords, which Admin\\Labels asks' );
+		self::assertSame( array(), self::writers( array( 'Front', 'Words' ), '/^use CreativeBranding\\\\SkateboardBuilder\\\\Admin\\\\/m' ), 'S3-14, SPEC-12: a spec\'s and a choice\'s names are Words\\SpecWords, which Admin\\Labels asks' );
 	}
 }

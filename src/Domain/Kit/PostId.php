@@ -15,8 +15,9 @@ use function max;
 use function preg_match;
 
 /**
- * The one rule an ID is read by wherever one is sent (the 1.6.0 audit's S2-14, D-1109): `Support\PositiveId`, the
- * services and the Catalogue check all ask it here, the one layer each may reach (the 1.7.0 release audit's COH-10).
+ * The one rule an ID is read by wherever one is sent (the 1.6.0 audit's S2-14, D-1109): the adapters, the admin, the
+ * front, the services and the Catalogue check all ask it here, the one layer each may reach (the 1.7.0 release audit's
+ * COH-10).
  *
  * @since 1.7.0
  */

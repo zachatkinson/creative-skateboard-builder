@@ -130,7 +130,7 @@ final class StateAnswerTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function answer( array $picks = array(), ?string $step = null, ?array $previous = null, ?bool $assembly = null, ?BuildLink $link = null, bool $artwork = true ): array {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, $picks, $previous, $step, $assembly );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, $previous, $step, $assembly );
 		self::assertNotNull( $state );
 		$answer = new StateAnswer( $this->cards, $this->money, new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
 		$drawn = $answer->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) );
@@ -146,7 +146,7 @@ final class StateAnswerTest extends TestCase {
 	 * @return array<string, mixed>|null
 	 */
 	private function shelf( array $picks = array(), ?string $step = null, ?BuildLink $link = null, array $looks = array(), ?ShelfQuery $query = null ): ?array {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		$facts = new InMemoryPartLooks();
 		foreach ( Shop::parts() as $parts ) {
@@ -162,7 +162,7 @@ final class StateAnswerTest extends TestCase {
 			}
 		};
 		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
-			->withShelf( new StepShelf( $facts, $this->cards, new FakeRanking(), $folding, $this->settings ) )
+			->withShelf( new StepShelf( $facts, $this->cards, new FakeRanking(), $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )
 			->of( $state, $link, $query );
 		self::assertArrayHasKey( 'shelf', $answer );
 		$shelf = $answer['shelf'];
@@ -205,7 +205,7 @@ final class StateAnswerTest extends TestCase {
 	 * times nothing, as an earlier release's container builds it (#125, D-365).
 	 */
 	public function test_with_phases_times_a_copy_and_leaves_the_answer_it_was_called_on_untimed(): void {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
 		self::assertNotNull( $state );
 		$phases = new Phases( new FakeClock() );
 		$plain  = new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() );
@@ -448,7 +448,7 @@ final class StateAnswerTest extends TestCase {
 		);
 		$this->cards->photos[81] = $photo;
 		$asked                   = array();
-		$state                   = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array(), null, null, null );
+		$state                   = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, null, null );
 		self::assertNotNull( $state );
 		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
 			->withPictures(
@@ -487,7 +487,7 @@ final class StateAnswerTest extends TestCase {
 		$this->cards->layered = array();
 
 		$asked = array();
-		$on    = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array( SlotKey::DECK => 101 ), null, null, null );
+		$on    = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array( SlotKey::DECK => 101 ), null, null, null );
 		self::assertNotNull( $on );
 		$answer->of( $on );
 		self::assertSame( array(), $asked, 'a build begun shows no presets, and asks for none' );
@@ -1321,7 +1321,7 @@ final class StateAnswerTest extends TestCase {
 			13 => new ImageFacts( 'image/png', 432, 1626, true ),
 			14 => new ImageFacts( 'image/png', 432, 1626, true ),
 		);
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array(), null, SlotKey::DECK );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, SlotKey::DECK );
 		self::assertNotNull( $state );
 		$facts = new InMemoryPartLooks();
 		foreach ( $parts[ SlotKey::DECK ] as $part ) {
@@ -1334,7 +1334,7 @@ final class StateAnswerTest extends TestCase {
 		};
 		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
 			->withArtwork( new LayerArtwork( $this->layers, $this->renditions ) )
-			->withShelf( new StepShelf( $facts, $this->cards, new FakeRanking(), $folding, $this->settings ) );
+			->withShelf( new StepShelf( $facts, $this->cards, new FakeRanking(), $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) );
 		$link   = BuildLink::read(
 			array(
 				'step'   => 'deck',
@@ -1667,7 +1667,7 @@ final class StateAnswerTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function swapping( array $picks, string $step, array $ranks = array() ): array {
-		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, $picks, null, $step, null );
+		$state = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step, null );
 		self::assertNotNull( $state );
 		$ranked = new class( $ranks ) implements PartRanks {
 			/**
@@ -1688,7 +1688,7 @@ final class StateAnswerTest extends TestCase {
 				return array_intersect_key( $this->ranks, array_flip( $ids ) );
 			}
 		};
-		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranked ) );
+		$answer = ( new StateAnswer( $this->cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withSwaps( new BuildSwaps( $ranked, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) );
 		$of     = $answer->of( $state, null );
 		$of['asked'] = $ranked->asked;
 		return $of;
@@ -1773,8 +1773,8 @@ final class StateAnswerTest extends TestCase {
 
 	// C-70 (D-1134): whether swaps are offered is SwapsOffer's, and a plugin's answer counts only where it is true.
 	public function test_swaps_are_offered_where_a_slot_can_swap_and_the_plugin_answers_true(): void {
-		$review = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, self::COMPLETE, null, State::REVIEW, null );
-		$start  = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
+		$review = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, self::COMPLETE, null, State::REVIEW, null );
+		$start  = ( new BuildState( $this->kits, $this->settings, $this->logger, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, SlotKey::DECK, null );
 		self::assertNotNull( $review );
 		self::assertNotNull( $start );
 		self::assertTrue( SwapsOffer::wanted( $review ) );

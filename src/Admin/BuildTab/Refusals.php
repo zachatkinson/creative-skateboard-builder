@@ -14,7 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
-use CreativeBranding\SkateboardBuilder\Front\Words\GuideWords;
+use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
 
@@ -271,11 +271,13 @@ final class Refusals {
 		$assembly = array( 'fee', 'lead_time', 'lead_days', 'returns_notice', 'assembly' );
 		$layout   = array( 'start_button', 'swaps', 'stage_side', 'board_size', 'search', 'motion' );
 		$switches = array( ...Switches::ids(), 'view_3d' );
+		$three    = ThreeCard::ids();
 		return array_combine( $slots, array_map( array( ControlLabels::class, 'slot' ), $slots ) )
 			+ array_combine( $rules, array_map( array( ControlLabels::class, 'rule' ), $rules ) )
 			+ array_combine( $assembly, array_map( array( AssemblyFields::class, 'label' ), $assembly ) )
 			+ array_combine( $layout, array_map( array( Layout::class, 'label' ), $layout ) )
 			+ array_combine( $switches, array_map( array( Switches::class, 'label' ), $switches ) )
+			+ array_combine( $three, array_map( array( ThreeCard::class, 'label' ), $three ) )
 			+ array(
 				'name'              => ControlLabels::preset( 'name' ),
 				'description'       => ControlLabels::preset( 'description' ),

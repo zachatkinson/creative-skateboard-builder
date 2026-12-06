@@ -1,0 +1,66 @@
+<?php
+/**
+ * The Catalogue check's mixed packs whose faces fall back.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Service;
+
+use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * A wheel product set as a mixed pack, by its tick or its list, whose wheels the 3D view would draw with no face of
+ * their own (M18, L2-3, D-1903). The check asks the 3D view's own reading (`Port\WheelPackFaces`, whose adapter runs
+ * `Domain\Scene\PackFaces::of()`), so the two can't disagree (D-2010): a listed wheel that is no published wheel part
+ * now or whose photo gives no face, fewer than four gallery photos for a ticked pack, and a featured photo that no
+ * split reads all count, as the view counts them. Said, not a fix: the pack is offered and drawn.
+ *
+ * @since 1.8.0
+ */
+final class PackFaces {
+
+	/**
+	 * The finding's code. It is about the pack's product.
+	 *
+	 * @since 1.8.0
+	 */
+	public const string FALLS_BACK = 'pack_faces_fall_back';
+
+	/**
+	 * Each pack whose faces fall back, in product ID order: once for each kit's slot that offers it, in the kits'
+	 * order, as a part's findings name their kit and slot, and once with neither where no kit offers it (M18's
+	 * walkthrough, D-2066).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelPacks                                      $packs   The packs.
+	 * @param WheelPackFaces                                  $faces   The 3D view's reading of each pack's faces.
+	 * @param array<int, list<array{kit: int, slot: string}>> $offered Each part's kits and slots, by the part's ID.
+	 * @return list<CheckFinding>
+	 */
+	public static function findings( WheelPacks $packs, WheelPackFaces $faces, array $offered = array() ): array {
+		$found = array();
+		foreach ( array_keys( $packs->all() ) as $pack ) {
+			if ( array() !== $faces->faces( $pack ) ) {
+				continue;
+			}
+			foreach ( $offered[ $pack ] ?? array(
+				array(
+					'kit'  => 0,
+					'slot' => '',
+				),
+			) as $place ) {
+				$found[] = new CheckFinding( self::FALLS_BACK, $pack, $place['kit'], $place['slot'] );
+			}
+		}
+		return $found;
+	}
+}

@@ -218,6 +218,10 @@ final class FindingSentenceTest extends TestCase {
 				new CheckFinding( CatalogueCheck::LOOK_SHARED, 11, 7, 'decks', values: array( 'parts' => '11,12' ) ),
 				'Its variations ' . IdList::of( '11,12' ) . ' share a photo, so the builder shows them as one card in the slot "decks" and asks for the rest after the pick. To show each as a card of its own, give each its own photo.',
 			),
+			'a pack with plain faces'                => array(
+				$finding( 'pack_faces_fall_back' ),
+				'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack\'s wheels with plain faces. List published wheels with face-on photos on its Part specs, or tick Mixed pack and add four photos to its gallery, one of each wheel.',
+			),
 			'a code with no sentence'                => array( $finding( 'something_new', 'decks', 'deck_width' ), 'something_new' ),
 		);
 	}

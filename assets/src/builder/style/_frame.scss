@@ -121,6 +121,11 @@ $-panel-min: 23.75rem;
 		grid-area: 1 / 1 / span 2;
 		block-size: auto;
 		padding: var(--cbuild-gap);
+
+		/* The 3D view's rows and its board's floor may need more than the screen's height, in French or with a
+		   theme's larger text: the stage scrolls at its own edge, and nothing is cut off or laid over another. Its
+		   scroll hands on to the page's at its end, so the wheel over the view still scrolls the page (F51, D-2004). */
+		overflow-y: auto;
 	}
 
 	/* The panel, and the footer pinned under it: a row of the frame's own, after the panel in the markup so that,

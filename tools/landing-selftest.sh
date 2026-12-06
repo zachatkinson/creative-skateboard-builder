@@ -5,7 +5,9 @@
 # - two branches that each add translations merge with no conflict, and one entry changed differently on both fails;
 # - two lane commits that each changed the .po cherry-pick with no conflict, and tools/land-i18n.sh commits the POT,
 #   .mo, .l10n.php and JSON made again from them, alone, in its i18n: commit, which gate 30 accepts (D-922);
-# - the changelog's fragments are checked, and assembled into [Unreleased] or a release with its compare link.
+# - the changelog's fragments are checked, and assembled into [Unreleased] or a release with its compare link;
+# - tools/handback.sh runs every step on a lane's diff, red when one is, and runs or names each command CI's static, js
+#   and mutation jobs run (W0-2, D-1832), and focused.sh's landing mode runs it against origin/main (W0-3, D-1836).
 set -euo pipefail
 # A hook's git variables would point this at the checkout that runs it, not at its throwaway repository (D-1048).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -233,6 +235,173 @@ check "Added comes before Fixed, with both lanes' bullets" "awk '/^## \[1.4.0\]/
 check "the release's compare link is added" "grep -q '^\[1.4.0\]: https://github.com/example/repo/compare/v1.3.0...v1.4.0$' '$frag/CHANGELOG.md'"
 check "the fragments are removed" "[ -z \"\$(ls '$frag/changelog.d')\" ]"
 check "the old entry is kept" "grep -q '^- Old.$' '$frag/CHANGELOG.md'"
+
+# The handback (W0-2, D-1832): what every lane agent runs on its own diff before it reports, in a throwaway repository,
+# with stand-ins for Composer, npm, focused.sh and verify.sh that log what they were asked and fail the step named.
+cd "$root"
+hb="$work/handback"
+hb_log="$work/handback.log"
+hb_stub() { # <name> <what it logs and does>
+	printf '#!/usr/bin/env bash\nset -euo pipefail\n%s\n' "$2" > "$work/$1-stub.sh"
+}
+# Each logs its command, with the diff base the run hands Infection; a step is named "composer <script>",
+# "npm run <script>", "focused" or "verify". The named one fails.
+hb_stub composer 'echo "composer $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE}" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
+if [ "$1" = check ] && [ -n "${CBUILD_STUB_LEAVE:-}" ]; then mkdir -p tests/Support/left && echo x > tests/Support/left/inline.php; fi
+if [ "$1" = i18n:pot ]; then echo made >> languages/plugin.pot; fi
+if [ "$1" = i18n:compile ]; then echo made > languages/plugin.l10n.php; fi
+[ "composer $1" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails composer $1"; exit 1; }'
+hb_stub npm 'echo "npm $*" >> "$CBUILD_STUB_LOG"
+[ "npm $1 ${2:-}" != "${CBUILD_STUB_FAIL:-}" ] || { echo "the stand-in fails npm $1 ${2:-}"; exit 1; }'
+hb_stub focused 'echo "focused $*" >> "$CBUILD_STUB_LOG"
+[ -z "${CBUILD_STUB_UNMAPPED:-}" ] || echo "Not run: a change above can'"'"'t be mapped to some of the tests. Run the full /verify."
+[ focused != "${CBUILD_STUB_FAIL:-}" ]'
+hb_stub verify 'echo "verify $*" | sed "s/ *$//" >> "$CBUILD_STUB_LOG"
+[ verify != "${CBUILD_STUB_FAIL:-}" ]'
+export CBUILD_STUB_LOG="$hb_log"
+handback() {
+	( cd "$hb" && CBUILD_PORT=9990 CBUILD_TESTS_PORT=9991 CBUILD_COMPOSER="bash $work/composer-stub.sh" \
+		CBUILD_NPM="bash $work/npm-stub.sh" CBUILD_FOCUSED="bash $work/focused-stub.sh" \
+		CBUILD_VERIFY="bash $work/verify-stub.sh" bash tools/handback.sh "$@" )
+}
+git init -q -b main "$hb"
+(
+	cd "$hb"
+	git config user.email selftest@example.com
+	git config user.name selftest
+	git config commit.gpgsign false
+	mkdir -p tools src/Domain assets/src docs tests/Unit languages
+	printf 'msgid ""\n' > languages/plugin.pot
+	cp "$root/tools/handback.sh" "$root/tools/ports.sh" tools/
+	printf '/tmp/\n' > .gitignore
+	printf '<?php\n' > src/Domain/Fit.php
+	printf '<?php\n' > src/Cart.php
+	printf 'export const a = 1;\n' > assets/src/view.ts
+	printf 'Words.\n' > docs/x.md
+	git add -A && git commit -qm base
+	git switch -qc lane
+	printf 'More words.\n' >> docs/x.md
+	git commit -qam "Docs alone"
+)
+hb_base="$(git -C "$hb" rev-parse main)"
+: > "$hb_log"
+handback main > "$work/hb-docs.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a lane whose every step passes hands back green" "[ '$hb_code' = 0 ] && [ \"\$(tail -n 1 '$work/hb-docs.out')\" = 'Handback: green.' ]"
+check "it runs composer check, npm run check, the types, the build, the i18n check and focused.sh against the base" "grep -qx 'composer check' '$hb_log' && grep -qx 'npm run check' '$hb_log' && grep -qx 'npm run types' '$hb_log' && grep -qx 'npm run build' '$hb_log' && grep -qx 'composer i18n:check' '$hb_log' && grep -qx 'focused $hb_base' '$hb_log'"
+# A lane commits only its .po; the landing makes the POT and the compiled files (D-922). So the i18n check reads them
+# made in the tree, as tools/land-i18n.sh makes them, and the tree is put back after (D-1837).
+check "the i18n check runs on the POT and compiled files made as the landing makes them, after i18n:pot, i18n:po and i18n:compile" "[ \"\$(grep -E '^composer i18n:' '$hb_log' | tr '\n' ' ')\" = 'composer i18n:pot composer i18n:po composer i18n:compile composer i18n:check ' ]"
+check "and leaves languages/ as the commit holds it" "[ -z \"\$(git -C '$hb' status --porcelain)\" ]"
+check "a docs change skips the domain's coverage, Infection, StrykerJS, the budget, the benchmarks and the audits, each with its reason" "! grep -qE 'test:coverage|infection|mutate:js|budget|test:benchmark|audit:deps' '$hb_log' && [ \"\$(grep -c '^  skipped ' '$work/hb-docs.out')\" = 6 ]"
+(
+	cd "$hb"
+	printf '<?php // changed\n' > src/Domain/Fit.php
+	printf 'export const a = 2;\n' > assets/src/view.ts
+	git commit -qam "The domain and a script"
+	git switch -q main
+	printf 'On main since.\n' >> docs/x.md
+	git commit -qam "Main moves on"
+	git switch -q lane
+)
+: > "$hb_log"
+handback main > "$work/hb-code.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a change to src/Domain runs the domain's coverage" "[ '$hb_code' = 0 ] && grep -qx 'composer test:coverage' '$hb_log'"
+check "Infection runs CI's diff run (composer infection:diff) on the lines changed since the lane's merge base, not the base's tip" "grep -qx 'composer infection:diff base=$hb_base' '$hb_log'"
+check "StrykerJS runs CI's diff run on the same lines" "grep -qx 'npm run mutate:js -- --diff $hb_base' '$hb_log'"
+check "a change under assets/ runs the budget, after the build" "[ \"\$(grep -xE 'npm run (build|budget)' '$hb_log' | tr '\n' ' ')\" = 'npm run build npm run budget ' ]"
+: > "$hb_log"
+CBUILD_STUB_FAIL='composer infection:diff' handback main > "$work/hb-red.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a red step fails the handback, named in its block" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +composer infection:diff ' '$work/hb-red.out' && [ \"\$(tail -n 1 '$work/hb-red.out')\" != 'Handback: green.' ]"
+check "the red step's output is shown, and every other step still runs" "grep -q 'the stand-in fails composer infection:diff' '$work/hb-red.out' && grep -q '^focused ' '$hb_log' && grep -qx 'npm run budget' '$hb_log'"
+: > "$hb_log"
+CBUILD_STUB_UNMAPPED=1 handback main > "$work/hb-unmapped.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a change focused.sh can't map runs the full /verify, as focused.sh asks" "[ '$hb_code' = 0 ] && grep -qx 'verify' '$hb_log'"
+: > "$hb_log"
+CBUILD_STUB_UNMAPPED=1 CBUILD_STUB_FAIL=verify handback main > /dev/null 2>&1 && hb_code=0 || hb_code=$?
+check "and a red /verify fails the handback" "[ '$hb_code' = 1 ]"
+printf 'x\n' >> "$hb/docs/x.md"
+: > "$hb_log"
+handback main > /dev/null 2>&1 && hb_code=0 || hb_code=$?
+check "a tree with changes is refused, with nothing run: the handback reports a commit" "[ '$hb_code' = 1 ] && [ ! -s '$hb_log' ]"
+git -C "$hb" checkout -q -- docs/x.md
+# W0-4 (D-1835): a test that leaves a file behind under tests/ fails the handback, which names it.
+: > "$hb_log"
+CBUILD_STUB_LEAVE=1 handback main > "$work/hb-left.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a step that leaves an untracked file under tests/ fails the handback, which names the file" "[ '$hb_code' = 1 ] && grep -qE '^  FAILED +nothing left in tests/ +tests/Support/left/inline.php' '$work/hb-left.out'"
+rm -rf "$hb/tests/Support/left"
+check "with nothing left behind, the block says so" "grep -qE '^  ok +nothing left in tests/' '$work/hb-docs.out'"
+: > "$hb_log"
+check "with no base, it stops with its usage" "! handback > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
+
+# The handback runs what CI's static, js and mutation jobs run, so the two can't drift: each command those jobs run
+# (a Composer or npm script, a tools/ script, php -l) is one the handback runs, or reaches through composer.json's or
+# package.json's scripts, or one it names as not run, with its reason.
+ci_commands() { # <ci.yml>: the commands the static, js and mutation jobs run
+	awk '
+		/^  [a-z][a-z-]*:$/ { job = $1; sub(/:$/, "", job); inrun = 0; next }
+		job != "static" && job != "js" && job != "mutation" { next }
+		inrun && match($0, /^ */) && RLENGTH > runindent { print; next }
+		{ inrun = 0 }
+		/^ *(- )?run: *\|/ { inrun = 1; match($0, /^ */); runindent = RLENGTH; next }
+		/^ *(- )?run: / { sub(/^ *(- )?run: */, ""); print }
+	' "$1" | sed 's/#.*//' | grep -oE 'composer [a-z][a-z0-9:-]*|npm (ci|run [a-z][a-z0-9:-]*)|bash tools/[A-Za-z0-9_-]+\.sh|php -l' | sort -u
+}
+expand_command() { # <command>: it, and what composer.json's or package.json's scripts run under it
+	local line name
+	echo "$1"
+	case "$1" in
+		"composer "*)
+			name="${1#composer }"
+			while IFS= read -r line; do
+				case "$line" in
+					"@php "*) ;;
+					@*) expand_command "composer ${line#@}" ;;
+				esac
+				grep -oE 'bash tools/[A-Za-z0-9_-]+\.sh' <<< "$line" || true
+			done <<< "$(jq -r --arg n "$name" '.scripts[$n] // empty | if type == "array" then .[] else . end' composer.json)"
+			;;
+		"npm run "*)
+			name="${1#npm run }"
+			while IFS= read -r line; do
+				line="$(sed -E 's/^ +//; s/ +$//' <<< "$line")"
+				case "$line" in
+					"npm run "*) expand_command "$(cut -d' ' -f1-3 <<< "$line")" ;;
+				esac
+				grep -oE 'bash tools/[A-Za-z0-9_-]+\.sh' <<< "$line" || true
+			done <<< "$(jq -r --arg n "$name" '.scripts[$n] // empty' package.json | sed 's/&&/\
+/g')"
+			;;
+	esac
+}
+drift() { # <ci.yml>: the commands CI's jobs run that the handback neither runs nor names
+	local covered command
+	covered="$work/covered"
+	: > "$covered"
+	while IFS="$(printf '\t')" read -r kind command _; do
+		if [ "$kind" = run ]; then expand_command "$command" >> "$covered"; else echo "$command" >> "$covered"; fi
+	done <<< "$(bash tools/handback.sh --steps)"
+	ci_commands "$1" | while IFS= read -r command; do
+		grep -qxF "$command" "$covered" || echo "$command"
+	done
+}
+check "CI's jobs run commands the selftest can read (composer check's parts, npm run check, Infection, StrykerJS)" "[ \"\$(ci_commands .github/workflows/ci.yml | grep -cE '^(composer (lint|gates|test:coverage)|npm run (check|budget|mutate:js)|bash tools/infection.sh)$')\" = 7 ]"
+# shellcheck disable=SC2034 # read by check's eval.
+drifted="$(drift .github/workflows/ci.yml)"
+check "every command CI's static, js and mutation jobs run, the handback runs or names as not run with its reason" "[ -z \"\$drifted\" ] || { echo \"\$drifted\"; false; }"
+awk '{ print } /^      - run: composer api:check$/ { print "      - run: composer api:new" }' .github/workflows/ci.yml > "$work/ci-drifted.yml"
+check "a step added to CI's static job that the handback doesn't run is found" "[ \"\$(drift '$work/ci-drifted.yml')\" = 'composer api:new' ]"
+check "every command the handback names as not run has its reason" "bash tools/handback.sh --steps | awk -F '\t' '\$1 == \"not\" && \$3 == \"\" { bad = 1 } END { exit bad }'"
+
+# The landing runs the handback (W0-3, D-1836): focused.sh's landing mode hands the landing tree to it, against
+# origin/main unless given a base, so the domain's coverage and composer infection:diff run before the push.
+cd "$root"
+printf '#!/usr/bin/env bash\necho "handback $*" >> "$CBUILD_STUB_LOG"\n' > "$work/handback-stub.sh"
+: > "$hb_log"
+check "focused.sh --landing runs the handback against origin/main" "CBUILD_HANDBACK='bash $work/handback-stub.sh' bash tools/focused.sh --landing > /dev/null 2>&1 && [ \"\$(cat '$hb_log')\" = 'handback origin/main' ]"
+: > "$hb_log"
+check "and against the base it is given" "CBUILD_HANDBACK='bash $work/handback-stub.sh' bash tools/focused.sh --landing m18 > /dev/null 2>&1 && [ \"\$(cat '$hb_log')\" = 'handback m18' ]"
+: > "$hb_log"
+check "--landing with --dry-run or --browser-only is refused, with nothing run" "! CBUILD_HANDBACK='bash $work/handback-stub.sh' bash tools/focused.sh --landing --dry-run > /dev/null 2>&1 && ! CBUILD_HANDBACK='bash $work/handback-stub.sh' bash tools/focused.sh --browser-only --landing > /dev/null 2>&1 && [ ! -s '$hb_log' ]"
 
 if [ "$fail" -ne 0 ]; then
 	echo "Landing selftest: FAILED"

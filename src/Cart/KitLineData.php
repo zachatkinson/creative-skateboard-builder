@@ -14,7 +14,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Front\Words\LineWords;
+use CreativeBranding\SkateboardBuilder\Words\LineWords;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use WC_Product;

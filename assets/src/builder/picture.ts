@@ -26,10 +26,28 @@ export const PLACES: readonly Place[] = [
 /**
  * A step of the camera from the turn and zoom buttons, as the canvas's arrow keys and + and − make it (F49, D-589).
  */
-export type Nudge = 'left' | 'right' | 'in' | 'out';
+export type Nudge =
+	| 'left'
+	| 'right'
+	| 'in'
+	| 'out'
+	// The pan buttons' moves, where the kit offers pan (D-2011).
+	| 'pan-left'
+	| 'pan-right'
+	| 'pan-up'
+	| 'pan-down';
 
 /** The steps, as the server's buttons name them. */
-export const NUDGES: readonly Nudge[] = [ 'left', 'right', 'in', 'out' ];
+export const NUDGES: readonly Nudge[] = [
+	'left',
+	'right',
+	'in',
+	'out',
+	'pan-left',
+	'pan-right',
+	'pan-up',
+	'pan-down',
+];
 
 /** The tricks, as the server's buttons name them, in their order (1.4.0, #139). */
 export const TRICKS = [

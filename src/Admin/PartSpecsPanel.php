@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\Check\Owners;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
@@ -20,6 +21,8 @@ use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\InUseNotes;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Layer;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\LayerSave;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackSave;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Refusals;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\SpecsForm;
@@ -27,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\SpecsSave;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
@@ -109,6 +113,15 @@ final class PartSpecsPanel {
 	private ?LayerImages $images = null;
 
 	/**
+	 * The shop's mixed wheel packs, since 1.8.0, given by the container through `withPacks()`. A panel an earlier
+	 * release's container builds has none, and draws no Mixed pack card, so nothing it can't save is shown (D-208,
+	 * D-1901).
+	 *
+	 * @var WheelPacks|null
+	 */
+	private ?WheelPacks $packs = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -137,6 +150,19 @@ final class PartSpecsPanel {
 	public function withImages( LayerImages $images ): self {
 		$panel         = clone $this;
 		$panel->images = $images;
+		return $panel;
+	}
+
+	/**
+	 * The same panel, with a wheel product's Mixed pack card (M18, L2-3, D-1901).
+	 *
+	 * @since 1.8.0
+	 *
+	 * @param WheelPacks $packs The shop's mixed wheel packs.
+	 */
+	public function withPacks( WheelPacks $packs ): self {
+		$panel        = clone $this;
+		$panel->packs = $packs;
 		return $panel;
 	}
 
@@ -236,8 +262,10 @@ final class PartSpecsPanel {
 		$layer   = array() === $groups ? null : $this->layer->field( $product, $inputs->id( 'layer' ), $inputs->name( 'layer' ) );
 		$rank    = InBuilderForm::rank( $product, $groups, $inputs );
 		$whole   = ! $inputs->variable();
+		$pack    = null === $this->packs ? null : PackForm::fields( $product, $this->part->slots( $product->get_id() ), $inputs );
 		$kit     = array(
 			'specs'   => $this->form->of( $product, 'cbuild-part-specs' . $inputs->suffix, $groups, Refusals::taken( $product ), $layer ),
+			'pack'    => PackForm::form( $pack, 'cbuild-part-pack' . $inputs->suffix ),
 			'builder' => InBuilderForm::builderForm( $product, 'cbuild-part-builder' . $inputs->suffix, $offer, $rank ),
 		);
 		$scripts = $whole ? KitAssets::addresses( Assets::KIT, CBUILD_PATH, CBUILD_URL ) : array();
@@ -245,14 +273,17 @@ final class PartSpecsPanel {
 	}
 
 	/**
-	 * Save a part's fields into the product or variation WooCommerce is about to write. Any code can fire the hooks, and
-	 * WooCommerce's save_variations() checks no capability of its own, so it is checked here.
+	 * Save a part's fields into the product or variation WooCommerce is about to write. Any code can fire the hooks, so
+	 * who may edit this product is checked here: `edit_post` on the product that owns the part, a variation's parent,
+	 * as the Catalogue check's Offer asks. WooCommerce's own variation save asks `edit_product`
+	 * (includes/class-wc-ajax.php, save_variations()), and a role with `edit_products` alone may edit only its own
+	 * (SEC-5, D-2031).
 	 *
 	 * @param WC_Product $product The product or variation.
 	 * @param Inputs     $inputs  Where its fields were posted.
 	 */
 	private function store( WC_Product $product, Inputs $inputs ): void {
-		if ( ! current_user_can( 'edit_products' ) ) {
+		if ( ! current_user_can( 'edit_post', Owners::of( $product ) ) ) {
 			return;
 		}
 		$this->part->forget();
@@ -261,5 +292,8 @@ final class PartSpecsPanel {
 		( new LayerSave( $this->needs, $check ) )->store( $product, $inputs->sent( 'layer' ) );
 		InBuilderSave::offer( $product, $inputs->formSent(), $inputs->sent( 'not_offered' ) );
 		InBuilderSave::rank( $product, $inputs->sent( 'rank' ) );
+		if ( null !== $this->packs ) {
+			( new PackSave( $this->packs ) )->store( $product, $inputs );
+		}
 	}
 }

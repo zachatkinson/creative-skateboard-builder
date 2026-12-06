@@ -208,9 +208,10 @@ test.describe( 'WooCommerce > Builder, Spec tables', () => {
 		await expect(
 			page.locator( '[data-cbuild-form="cbuild-chart-add"]' )
 		).toBeHidden();
+		// The header's action is "Add a chart"; the modal's submit stays "Add chart" (D-2024).
 		await page
 			.locator( '.cbuild-header' )
-			.getByRole( 'button', { name: 'Add chart', exact: true } )
+			.getByRole( 'button', { name: 'Add a chart', exact: true } )
 			.click();
 		const adding = page.getByRole( 'dialog', { name: 'Add a chart' } );
 		await adding.getByLabel( "Maker's name", { exact: true } ).fill( NAME );

@@ -1,6 +1,6 @@
 {
 	"$schema": "http://json-schema.org/draft-04/schema#",
-	"title": "cbuild_settings",
+	"title": "cbuild_kit_settings",
 	"description": "A kit's settings from 1.2.0 on, stored in the _cbuild_settings product meta (D-354). A kit with none, or a setting left out, has the default. A setting this release does not know is let through, so a later release can add one here and a rollback to this one still reads the kit. A new kit setting goes here, never as a new key in an older document.",
 	"type": "object",
 	"additionalProperties": true,
@@ -80,6 +80,10 @@
 		},
 		"tricks": {
 			"description": "Whether the 3D view offers its trick buttons, from 1.4.0 (#139, D-474): ollie, kickflip, heelflip, pop shove-it and 360 flip. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is true.",
+			"type": "boolean"
+		},
+		"ar": {
+			"description": "Whether the 3D view offers See it at real size, from 1.6.0 (D-909): on phones that can, a button that shows the board in the room at its real size. It matters only where view_3d is on, and the Build tab shows it only where Board view is the 3D view or both. The default is true, for a kit saved before 1.6.0 too.",
 			"type": "boolean"
 		},
 		"view_3d_opens": {

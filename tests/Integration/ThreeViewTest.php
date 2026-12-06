@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
@@ -18,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use WC_Product_Simple;
+use WP_Locale_Switcher;
 
 /**
  * The 3D view's switch, its view and its template.
@@ -176,6 +178,75 @@ final class ThreeViewTest extends IntegrationTestCase {
 		}
 	}
 
+	// F3 (#213, D-1851): with Link to this build off, the code holds the builder page with no build, so the note, the
+	// dialog, the field and the code's name say the phone opens the builder, never "this build" or "this board".
+	public function test_the_qr_dialog_says_the_phone_opens_the_builder_where_the_kit_offers_no_build_link(): void {
+		$settings = array( 'view_3d' => true, 'board_view' => '3d' );
+		$sent     = array( 'deck' => (string) $this->deck );
+		$shared   = self::rendered( $this->view( $settings, $sent ) );
+		foreach ( array( 'Shows a code to open this build on your phone.', 'Scan with your phone to see this board at real size.', '>Link to this build</label>', 'alt="A QR code for this build&#039;s link"' ) as $said ) {
+			self::assertStringContainsString( $said, $shared, 'with the link: ' . $said );
+		}
+		$alone = self::rendered( $this->view( $settings + array( 'build_link' => false ), $sent ) );
+		foreach ( array( 'Shows a code to open the builder on your phone.', 'Scan with your phone to open the builder there, then build your board to see it at real size.', '>Link to the builder</label>', 'alt="A QR code for the builder&#039;s link"' ) as $said ) {
+			self::assertStringContainsString( $said, $alone, 'without the link: ' . $said );
+		}
+		self::assertDoesNotMatchRegularExpression( '~this build|this board~', $alone, 'nothing promises the build' );
+	}
+
+	// F3 in the plugin's French (M18.md:134, D-2010): the same words in both switch states, each translated, so neither
+	// promises "ce montage" where the code holds the builder alone.
+	public function test_the_qr_dialog_says_the_same_in_french_in_both_switch_states(): void {
+		$settings = array( 'view_3d' => true, 'board_view' => '3d' );
+		$sent     = array( 'deck' => (string) $this->deck );
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+		self::assertTrue( switch_to_locale( 'fr_CA' ) );
+		self::assertTrue( load_textdomain( 'creative-skateboard-builder', CBUILD_PATH . 'languages/creative-skateboard-builder-fr_CA.mo', 'fr_CA' ) );
+		try {
+			$shared = self::rendered( $this->view( $settings, $sent ) );
+			$alone  = self::rendered( $this->view( $settings + array( 'build_link' => false ), $sent ) );
+		} finally {
+			unload_textdomain( 'creative-skateboard-builder' );
+			restore_previous_locale();
+		}
+		foreach ( array( 'Affiche un code pour ouvrir ce montage sur votre téléphone.', 'Balayez le code avec votre téléphone pour voir cette planche en vraie grandeur.', '>Lien vers ce montage</label>', 'alt="Un code QR pour le lien de ce montage"' ) as $said ) {
+			self::assertStringContainsString( $said, $shared, 'with the link: ' . $said );
+		}
+		foreach ( array( 'Affiche un code pour ouvrir le configurateur sur votre téléphone.', 'Balayez le code avec votre téléphone pour y ouvrir le configurateur, puis montez votre planche pour la voir en vraie grandeur.', '>Lien vers le configurateur</label>', 'alt="Un code QR pour le lien du configurateur"' ) as $said ) {
+			self::assertStringContainsString( $said, $alone, 'without the link: ' . $said );
+		}
+		self::assertDoesNotMatchRegularExpression( '~ce montage|cette planche|this build|this board~', $alone, 'nothing promises the build, in either language' );
+	}
+
+	// F5 (#215, D-1855): on a phone See it at real size sat after the view's three rows of buttons, below the fold. It
+	// comes just under the canvas, before the note and the rows.
+	public function test_see_it_at_real_size_comes_just_under_the_canvas_before_the_rows(): void {
+		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );
+		$at   = static fn( string $needle ): int => (int) strpos( $html, $needle );
+		self::assertGreaterThan( 0, $at( 'cbuild-3d__ar-button' ) );
+		self::assertGreaterThan( $at( 'class="cbuild-3d__canvas"' ), $at( 'cbuild-3d__ar-button' ) );
+		foreach ( array( 'id="cbuild-3d-scale"', 'id="cbuild-3d-keys"', 'class="cbuild-3d__places"', 'class="cbuild-3d__tricks"', 'class="cbuild-3d__moves"' ) as $after ) {
+			self::assertLessThan( $at( $after ), $at( 'cbuild-3d__ar-button' ), $after );
+		}
+	}
+
+	// F6 (#216): an address reads left to right, so the QR dialog's link field shows its start in a right-to-left page.
+	public function test_the_qr_dialogs_link_reads_left_to_right_in_any_language(): void {
+		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );
+		self::assertMatchesRegularExpression( '~<input class="cbuild-3d__qr-link" id="cbuild-3d-qr-link" type="url" dir="ltr" readonly~', $html );
+	}
+
+	// PERF-2 (D-2038): Lighthouse counts an anchor with no address as one a search engine cannot follow, unless it has an
+	// ID or a role. Quick Look's anchor has none until its model is made, so it carries an ID: a role could change how
+	// Safari finds `rel="ar"` with an image as its first child, and a page holds one builder (D-144).
+	public function test_the_quick_look_anchor_has_an_id_and_keeps_rel_ar_with_its_image_first(): void {
+		$html = self::rendered( $this->view( array( 'view_3d' => true, 'board_view' => '3d' ), array( 'deck' => (string) $this->deck ) ) );
+		self::assertMatchesRegularExpression( '~<a class="cbuild-3d__ar-anchor" id="cbuild-3d-ar-anchor" rel="ar" hidden><img alt="" width="1" height="1" src="data:image/gif;base64,[^"]+"></a>~', $html );
+		self::assertSame( 1, substr_count( $html, 'id="cbuild-3d-ar-anchor"' ), 'one anchor, one ID' );
+	}
+
 	// Board view (1.5.0, #156, D-690): each view in the server's view and its templates. The 3D view is offered for the
 	// 3D view and both; only the 3D view opens first, with no View in 3D, its stage laid out from the first paint and
 	// gone only where the view has fallen back, and its picture marked so the stylesheet lays it out for the view.
@@ -243,6 +314,130 @@ final class ThreeViewTest extends IntegrationTestCase {
 		self::assertStringContainsString( '>View in 3D</button>', $off );
 		self::assertStringNotContainsString( 'cbuild-3d__tricks', $off );
 		self::assertStringNotContainsString( 'actions.trick', $off );
+	}
+
+	/**
+	 * The hint's wordings, the keys' and a phone's, by whether the view zooms and pans (L1-7, D-1859).
+	 */
+	private const array HINTS = array(
+		'zoom pan' => array(
+			'Drag or use the arrow keys to turn the board, + and − to zoom, and hold Shift while you do either to move it.',
+			'Swipe sideways to turn the board, pinch to zoom, and drag with two fingers to move it.',
+		),
+		'zoom'     => array(
+			'Drag or use the arrow keys to turn the board, and + and − to zoom.',
+			'Swipe sideways to turn the board, and pinch to zoom.',
+		),
+		'pan'      => array(
+			'Drag or use the arrow keys to turn the board, and hold Shift while you do either to move it.',
+			'Swipe sideways to turn the board, and drag with two fingers to move it.',
+		),
+		''         => array(
+			'Drag or use the arrow keys to turn the board.',
+			'Swipe sideways to turn the board.',
+		),
+	);
+
+	/**
+	 * What the rendered view offers: each group's button values, the moves' group's name and the hint's two wordings.
+	 *
+	 * @param string $html The template's output.
+	 * @return array{places: list<string>, tricks: list<string>, moves: list<string>, named: string, hint: list<string>}
+	 */
+	private static function offered( string $html ): array {
+		$values = static function ( string $group ) use ( $html ): array {
+			if ( 1 !== preg_match( '~<div class="cbuild-3d__' . $group . '"[^>]*>(.*?)</div>~s', $html, $found ) ) {
+				return array();
+			}
+			preg_match_all( '~<button [^>]*value="([^"]+)"~', $found[1], $buttons );
+			return $buttons[1];
+		};
+		self::assertSame( 1, preg_match( '~<div class="cbuild-3d__moves" role="group" aria-label="([^"]+)">~', $html, $named ) );
+		self::assertSame( 1, preg_match( '~<p class="cbuild-3d__keys" id="cbuild-3d-keys"><span class="cbuild-3d__keys-fine">([^<]+)</span><span class="cbuild-3d__keys-touch">([^<]+)</span></p>~', $html, $hint ) );
+		return array(
+			'places' => $values( 'places' ),
+			'tricks' => $values( 'tricks' ),
+			'moves'  => $values( 'moves' ),
+			'named'  => $named[1],
+			'hint'   => array( $hint[1], $hint[2] ),
+		);
+	}
+
+	/**
+	 * L1-7 (D-1951, D-1859): each of the 3D view's controls a kit turns off is left out of the markup, one at a time,
+	 * and the hint names only the moves left on. Turning and Reset view are always there.
+	 */
+	public function test_each_control_the_kit_turns_off_is_left_out_and_the_hint_names_only_those_left_on(): void {
+		$tricks = array( 'ollie', 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' );
+		$views  = array( 'top', 'under', 'side', 'graphic' );
+		$all    = array(
+			'places' => array_merge( array( 'reset' ), $views ),
+			'tricks' => $tricks,
+			'moves'  => array( 'left', 'right', 'in', 'out', 'pan-left', 'pan-right', 'pan-up', 'pan-down' ),
+			'named'  => 'Turn, zoom and move',
+			'hint'   => self::HINTS['zoom pan'],
+		);
+		$cases  = array( 'every control on' => array( array(), $all ) );
+		foreach ( ViewControls::TRICKS as $value => $key ) {
+			$cases[ $key . ' off' ] = array( array( $key => false ), array_replace( $all, array( 'tricks' => array_values( array_diff( $tricks, array( $value ) ) ) ) ) );
+		}
+		foreach ( ViewControls::VIEWS as $value => $key ) {
+			$cases[ $key . ' off' ] = array( array( $key => false ), array_replace( $all, array( 'places' => array_values( array_diff( $all['places'], array( $value ) ) ) ) ) );
+		}
+		$cases['view_zoom off'] = array(
+			array( ViewControls::ZOOM => false ),
+			array_replace(
+				$all,
+				array(
+					'moves' => array( 'left', 'right', 'pan-left', 'pan-right', 'pan-up', 'pan-down' ),
+					'named' => 'Turn and move',
+					'hint'  => self::HINTS['pan'],
+				)
+			),
+		);
+		$cases['view_pan off']  = array(
+			array( ViewControls::PAN => false ),
+			array_replace(
+				$all,
+				array(
+					'moves' => array( 'left', 'right', 'in', 'out' ),
+					'named' => 'Turn and zoom',
+					'hint'  => self::HINTS['zoom'],
+				)
+			),
+		);
+		$cases['both off']      = array(
+			array(
+				ViewControls::ZOOM => false,
+				ViewControls::PAN  => false,
+			),
+			array_replace(
+				$all,
+				array(
+					'moves' => array( 'left', 'right' ),
+					'named' => 'Turn the board',
+					'hint'  => self::HINTS[''],
+				)
+			),
+		);
+		foreach ( $cases as $case => [ $off, $expected ] ) {
+			$html = self::rendered( $this->view( array( 'view_3d' => true ) + $off ) );
+			self::assertSame( $expected, self::offered( $html ), $case );
+			// Turning and Reset view are no switches.
+			self::assertStringContainsString( '>Reset view</button>', $html, $case );
+			self::assertStringContainsString( '>Turn left</button>', $html, $case );
+			self::assertStringContainsString( '>Turn right</button>', $html, $case );
+		}
+		// The auditor's should-fix (D-2011): pan, on by default, has a button for each way, so it needs no drag and no
+		// keyboard (WCAG 2.2's 2.5.7, AUDIT 5); each through the turns' and zooms' own action.
+		$html = self::rendered( $this->view( array( 'view_3d' => true ) ) );
+		foreach ( array( 'pan-left' => 'Move left', 'pan-right' => 'Move right', 'pan-up' => 'Move up', 'pan-down' => 'Move down' ) as $value => $name ) {
+			self::assertStringContainsString( '<button class="cbuild-button" type="button" value="' . $value . '" data-wp-on--click="actions.nudge">' . $name . '</button>', $html, $name );
+		}
+		self::assertStringNotContainsString( 'Move left', self::rendered( $this->view( array( 'view_3d' => true, ViewControls::PAN => false ) ) ), 'none where the kit turns pan off' );
+		$cached = $this->view( array( 'view_3d' => true ) );
+		unset( $cached['three']['controls'] );
+		self::assertStringNotContainsString( 'Move left', self::rendered( $cached ), 'nor in a view a cache kept from 1.7.0, which had no pan' );
 	}
 
 	/**

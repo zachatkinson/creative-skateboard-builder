@@ -1,0 +1,3 @@
+:root {
+	--cbuild-probe: 1px;
+}

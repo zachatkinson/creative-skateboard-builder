@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\TextFolding;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -119,7 +120,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 * @param array<string, int> $picks The picks.
 	 */
 	private function state( array $picks = array(), ?string $step = null ): State {
-		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney() ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -140,7 +141,7 @@ final class StateAnswerDetailTest extends TestCase {
 				return strtolower( $text );
 			}
 		};
-		return new StepShelf( $this->looks, $this->cards, new FakeRanking(), $folding, $this->settings );
+		return new StepShelf( $this->looks, $this->cards, new FakeRanking(), $folding, $this->settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 	}
 
 	/**
@@ -306,7 +307,7 @@ final class StateAnswerDetailTest extends TestCase {
 	public function test_each_slot_names_its_size_and_one_of_the_owners_own_says_size(): void {
 		self::assertSame(
 			array( 'Width', 'Axle width', 'Diameter', 'Thickness', 'Length', 'Bore', 'Width', 'Size' ),
-			array_map( StateAnswer::sizeName( ... ), array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::HARDWARE, SlotKey::BEARINGS, SlotKey::GRIP, 'sail' ) )
+			array_map( SizeWords::sizeName( ... ), array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::HARDWARE, SlotKey::BEARINGS, SlotKey::GRIP, 'sail' ) )
 		);
 	}
 
@@ -433,7 +434,7 @@ final class StateAnswerDetailTest extends TestCase {
 	 */
 	private function reopened( bool $soldOut ): Reopened {
 		$store = new InMemorySavedBuilds();
-		$saved = new SavedBuilds( $store, new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney() );
+		$saved = new SavedBuilds( $store, new BuildState( $this->kits, $this->settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $this->kits );
 		$at    = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
 		$store->put( new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, self::PARK, false, '', $at, $at, new SavedPrices( 'CAD', array( SlotKey::DECK => 6000, SlotKey::TRUCKS => 5000 ), 30000 ) ) );
 		if ( $soldOut ) {

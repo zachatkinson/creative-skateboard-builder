@@ -44,10 +44,10 @@ final class KitSettingsThreeTest extends TestCase {
 	public function test_the_3d_view_opens_on_the_build_unless_the_kit_names_a_place_it_knows(): void {
 		self::assertSame( 'build', KitSettings::fromDocument( null )->view3dOpens, 'a kit with no settings' );
 		self::assertSame( 'build', KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d' => true ) )->view3dOpens, 'settings saved before 1.5.0' );
-		foreach ( KitSettings::OPENS as $place ) {
+		foreach ( \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens::values() as $place ) {
 			self::assertSame( $place, KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d_opens' => $place ) )->view3dOpens );
 		}
-		self::assertSame( array( 'build', 'graphic', 'top' ), KitSettings::OPENS, 'the build first, the default' );
+		self::assertSame( array( 'build', 'graphic', 'top' ), \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens::values(), 'the build first, the default' );
 		foreach ( array( 'side', 'Top', '', 3, true, null, array( 'top' ) ) as $other ) {
 			$read = KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d_opens' => $other, 'tricks' => false ) );
 			self::assertSame( 'build', $read->view3dOpens, var_export( $other, true ) );

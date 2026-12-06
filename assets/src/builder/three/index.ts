@@ -16,7 +16,7 @@ import type { Place } from '../picture';
 import { environment } from './environment';
 import { images } from './images';
 import { maple } from './maple';
-import { windowOf, type Needs } from './needs';
+import { windowOf, type Moves, type Needs } from './needs';
 import { stage, type Staged } from './stage';
 import { TRICKS } from './tricks';
 
@@ -39,6 +39,8 @@ export interface Opening {
 	reduced: () => boolean;
 	/** The place the view opens on, the kit's choice (D-660). */
 	opens?: Place;
+	/** Whether the view zooms and pans, the kit's switches (D-1951); 1.7.0's where none. */
+	moves?: Moves | undefined;
 	/** Told once, when the view fails and has closed itself. */
 	failed: ( why: unknown ) => void;
 	/** Told when the board changes, for AR's export (M16, D-1038). */
@@ -109,6 +111,7 @@ export function open( opening: Opening ): Opened {
 		renderer,
 		reduced: opening.reduced,
 		opens: opening.opens,
+		moves: opening.moves,
 		maple: shade,
 		failed: opening.failed,
 		changed: opening.changed,

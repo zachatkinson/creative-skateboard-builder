@@ -44,13 +44,6 @@ final class Field {
 	public const HELP_LIMIT = 140;
 
 	/**
-	 * The most rows a list holds.
-	 *
-	 * @api Kept for a request that began on 1.6.0 (D-208, D-1614); `Rows::LIMIT` is its home. It goes in 1.8.0.
-	 */
-	public const ROWS_LIMIT = Rows::LIMIT;
-
-	/**
 	 * What the field says of itself beyond its id, name, label and type, keyed as the script reads it.
 	 *
 	 * @var array<string, mixed>
@@ -158,15 +151,15 @@ final class Field {
 	/**
 	 * A list of rows as a field of its form (docs/ADMIN-KIT.md): this release's screens make one with `RowsField::of()`.
 	 *
-	 * @api Kept with 1.6.0's parameters for a request that began on 1.6.0, whose screens call it (D-208, D-1614). It goes
-	 *      in 1.8.0.
+	 * @api Kept with 1.6.0's parameters for a request that began on 1.6.0, whose screens call it (D-208, D-1614). It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 * @since 1.5.0
 	 *
 	 * @param string      $id      Its id, as of() takes it.
 	 * @param string      $name    The input name its rows are posted under.
 	 * @param string      $label   Its label, translated.
 	 * @param list<Field> $columns Its columns, each posted inside its row: a name that starts with "[".
-	 * @param int         $max     The most rows it holds, ROWS_LIMIT at most.
+	 * @param int         $max     The most rows it holds, Rows::LIMIT at most.
 	 *
 	 * @throws InvalidArgumentException A list that cannot be drawn.
 	 */
@@ -302,7 +295,8 @@ final class Field {
 
 	/**
 	 * The field shown only while another field of the form holds one of some values (DataForm's `isVisible`, which
-	 * takes a function the server cannot send).
+	 * takes a function the server cannot send). From 1.8.0 a second call adds a condition, and the field shows while
+	 * every one holds, as a trick's switch does under the 3D view and the Trick buttons (D-1904).
 	 *
 	 * @since 1.5.0
 	 *
@@ -310,7 +304,10 @@ final class Field {
 	 * @param list<string> $values The values it shows for.
 	 */
 	public function visibleWhen( string $field, array $values ): self {
-		return $this->with( 'visibleWhen', array( $field => $values ) );
+		$when           = $this->extra['visibleWhen'] ?? null;
+		$when           = is_array( $when ) ? $when : array();
+		$when[ $field ] = $values;
+		return $this->with( 'visibleWhen', $when );
 	}
 
 	/**
@@ -349,7 +346,8 @@ final class Field {
 	/**
 	 * The list with its rows, each keyed by its columns' ids.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param list<array<string, string>> $rows The rows.
 	 */
@@ -361,7 +359,8 @@ final class Field {
 	/**
 	 * The list with the words its buttons and its empty table say.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param string $add  Add's words.
 	 * @param string $edit Edit's words.
@@ -376,7 +375,8 @@ final class Field {
 	/**
 	 * The list in an order the shop owner sets, with what is said when a row moves.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param string $moved What is said when a row moves.
 	 */
@@ -388,7 +388,8 @@ final class Field {
 	/**
 	 * The list with no two rows alike in its columns, and what is said of one that is.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param list<string> $columns The columns.
 	 * @param string       $message What is said of a row like another.
@@ -401,7 +402,8 @@ final class Field {
 	/**
 	 * The list's rows fixed, in an order the shop owner sets.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param string $moved What is said when a row moves.
 	 */
@@ -413,7 +415,8 @@ final class Field {
 	/**
 	 * The list with columns each row carries that its table does not show.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param list<string> $columns The columns.
 	 */
@@ -425,7 +428,8 @@ final class Field {
 	/**
 	 * The list's table with a range: two columns shown as one.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param string                $id        The range's id.
 	 * @param string                $label     Its label, translated.
@@ -444,7 +448,8 @@ final class Field {
 	/**
 	 * The list's table on a phone: its title column, and the columns under it.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param string       $title   The title column.
 	 * @param list<string> $columns The columns under it.
@@ -457,7 +462,8 @@ final class Field {
 	/**
 	 * The list's table with the column each row is named by.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param string $title The column.
 	 */
@@ -469,7 +475,8 @@ final class Field {
 	/**
 	 * The list's table with its columns' headings.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param array<string, string> $headings Each column's heading.
 	 */
@@ -481,7 +488,8 @@ final class Field {
 	/**
 	 * The list's table with columns of figures.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param list<string> $columns The columns.
 	 */
@@ -493,7 +501,8 @@ final class Field {
 	/**
 	 * The list's table with columns that link.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 *
 	 * @param list<string> $columns The columns.
 	 */
@@ -505,7 +514,8 @@ final class Field {
 	/**
 	 * The list's table drawn compact.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. Goes in 1.8.0.
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
+	 *      while a release a shop updates from draws its lists through it (D-1900).
 	 */
 	public function compact(): self {
 		$list = $this->listOnly( 'density' );

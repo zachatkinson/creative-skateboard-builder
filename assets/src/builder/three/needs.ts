@@ -37,18 +37,36 @@ export function windowOf(
 	return canvas.ownerDocument.defaultView ?? window;
 }
 
+/**
+ * Whether the view zooms and pans, the kit's switches (1.8.0, D-1951). A view that names neither zooms and doesn't pan,
+ * as 1.7.0's did, the view a cache kept from it.
+ */
+export interface Moves {
+	zoom: boolean;
+	pan: boolean;
+}
+
+/** 1.7.0's moves: zoom, and no pan. */
+export const MOVES: Moves = { zoom: true, pan: false };
+
 export interface Needs {
 	renderer: Drawing;
-	/** A texture at an address, or null where none is loaded; `arrived` is called once it has. */
+	/**
+	 * A texture at an address, or null where none is loaded; `arrived` is called once it has, and `refused` where it
+	 * fails, its texture then marked `refused` (F2, D-1852).
+	 */
 	texture: (
 		url: string,
 		arrived: () => void,
-		under: string
+		under: string,
+		refused?: () => void
 	) => Texture | null;
 	/** Whether the shopper's device asks for reduced motion, read at each move. */
 	reduced: () => boolean;
 	/** The place the view opens on, the kit's choice (D-660); the reset's, the build's, where none. */
 	opens?: Place | undefined;
+	/** Whether the view zooms and pans, the kit's switches (D-1951); 1.7.0's, `MOVES`, where none. */
+	moves?: Moves | undefined;
 	/** The deck's maple, `#rrggbb`, read from the page's `--cbuild-maple` as the view opens; the usual where none. */
 	maple?: string | undefined;
 	/** Told once, when the stage fails and has closed itself. */

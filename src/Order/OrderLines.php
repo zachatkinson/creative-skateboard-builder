@@ -64,7 +64,7 @@ final class OrderLines {
 				(int) $item->get_quantity(),
 				$item->get_name(),
 				$build,
-				Cast::str( $item->get_meta( Options::ORDER_ROLE ) ),
+				ItemRole::of( $item ),
 				Cast::str( $item->get_meta( Options::ORDER_SLOT ) ),
 				'' === $build && KitType::is( $item->get_product_id() ),
 				'' === $snapshot ? null : $snapshot

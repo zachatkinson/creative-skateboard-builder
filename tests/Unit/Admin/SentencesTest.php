@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\ProblemWords;
+use CreativeBranding\SkateboardBuilder\Admin\PackWords;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
@@ -33,7 +34,7 @@ final class SentencesTest extends TestCase {
 			'upload_not_csv'     => 'That is not a .csv file. Save the sheet as CSV and choose it again.',
 			'file_too_big'       => 'The file is over 2 MB. Split it into smaller files.',
 			'file_not_utf8'      => 'The file is not saved as UTF-8. Save it as CSV UTF-8 and choose it again.',
-			'file_empty'         => 'The file has no rows under its headings.',
+			'file_empty'         => 'The file has no rows under its headings. Add a row for each part, and choose the file again.',
 			'rows_too_many'      => 'The file has more than 5,000 rows. Split it into smaller files.',
 			'key_column_missing' => 'The file has no column for what parts are matched by. Add an id or a sku column, or change the choice below.',
 			'column_twice'       => 'A column is in the file twice. Keep one of each.',
@@ -56,21 +57,21 @@ final class SentencesTest extends TestCase {
 
 	public function test_each_problem_with_a_row_has_its_sentence_and_names_what_the_row_held(): void {
 		$sentences = array(
-			'key_missing'              => 'The row does not say which part it is for.',
+			'key_missing'              => 'The row does not say which part it is for. Fill in its id or sku.',
 			'key_twice'                => '"YEA-DK" is in the file more than once. Keep one row for it.',
 			'part_missing'             => 'No product is "YEA-DK".',
 			'sku_mismatch'             => 'The product with this ID does not have the SKU "YEA-DK". Check the row is for this shop, or match parts by SKU.',
 			'table_unknown'            => 'There is no chart named "YEA-DK". Add it under Spec tables first.',
 			'table_ambiguous'          => 'More than one chart is named "YEA-DK". Rename one under Spec tables.',
-			'size_missing'             => 'The chart has no size "YEA-DK".',
+			'size_missing'             => 'The chart has no size "YEA-DK". Add it under Spec tables, or use a size the chart has.',
 			'size_long'                => 'The size is too long. Use 40 characters or fewer.',
-			'table_missing'            => 'That chart is no longer there.',
+			'table_missing'            => 'That chart is no longer there. Choose another.',
 			'deck_range_reversed'      => 'The narrowest deck, 8.6 in, is wider than the widest deck, 8.375 in.',
 			'measure_malformed'        => '"YEA-DK" is not a measurement. Use a number, or a fraction such as 8 1/4.',
-			'measure_zero_denominator' => '"YEA-DK" has a fraction that divides by zero.',
-			'measure_negative'         => '"YEA-DK" is below zero.',
+			'measure_zero_denominator' => '"YEA-DK" has a fraction that divides by zero. Use a number, or a fraction such as 8 1/4.',
+			'measure_negative'         => '"YEA-DK" is below zero. Use 0 or more.',
 			'spec_not_positive'        => '"YEA-DK" must be more than 0.',
-			'spec_too_many'            => '"YEA-DK" is too large a number.',
+			'spec_too_many'            => '"YEA-DK" is too large a number. Use a smaller one.',
 			'something_new'            => '"YEA-DK" is not a value this field takes.',
 		);
 		foreach ( $sentences as $code => $sentence ) {
@@ -91,6 +92,10 @@ final class SentencesTest extends TestCase {
 			self::assertSame( 'Deck width: ' . $said, ChartWords::figure( 'Deck width', '0', $code ), 'Spec tables: ' . $code );
 		}
 		self::assertSame( '"0" must be more than 0.', Sentences::rowProblem( 'spec_not_positive', '0' ), 'a set size of 0 in a CSV' );
+		// The bushings' colour, no SpecKey case, by its own name; a key this version has no name for, by the key (D-2011).
+		$unknown = SpecProblem::sentence( 'spec_unknown_choice', 'teal' );
+		self::assertSame( 'Bushing colour was not saved: ' . $unknown, ProblemWords::of( 'bushing_colour', 'spec_unknown_choice', 'teal' ) );
+		self::assertSame( 'grip_grit was not saved: ' . $unknown, ProblemWords::of( 'grip_grit', 'spec_unknown_choice', 'teal' ) );
 	}
 
 	// D-287: the Layer image field and the import say why an image was refused in the same sentence; any other code
@@ -132,7 +137,7 @@ final class SentencesTest extends TestCase {
 			'slots_leave_presets'         => 'The slots were not saved. A preset the kit already has names a slot these leave out, or leaves empty one a build must now have. Put that preset right, or remove it, in the same save.',
 			'presets_without_slots'       => 'Presets need the kit\'s slots. Put the slots right and save, then add the presets.',
 			'picture_wheelbase_range'     => 'The Trucks slot, Units per build: type a wheelbase from 10 to 20 in, or leave it empty.',
-			'layout_builder_page_not_offered' => 'The Trucks slot, Units per build: choose one of the pages listed, or the kit\'s own page. A page is listed when it is published and holds this kit\'s Builder block.',
+			'layout_builder_page_not_offered' => 'The Trucks slot, Units per build: choose one of the pages listed, or the kit\'s own page. A page is listed when it is published and holds this kit\'s Skateboard builder block.',
 			'width_guide_width_range'     => 'The Trucks slot, Units per build: type a width from 5 to 12 in.',
 			'width_guide_shoe_twice'      => 'The Trucks slot, Units per build: the guide already has a row for this shoe size. Give each row its own.',
 			'wheel_guide_size_range'      => 'The Trucks slot, Units per build: type a size from 40 to 90 mm.',
@@ -174,5 +179,48 @@ final class SentencesTest extends TestCase {
 		self::assertSame( 'Preset 1:  is not a part the  slot takes, or it cannot be bought now.', Sentences::kit( 'preset_part_not_in_slot', 'Preset 1' ) );
 		self::assertSame( 'Preset 1:  does not fit the other parts of "". The rule "" does not let them go together.', Sentences::kit( 'preset_part_blocked', 'Preset 1' ) );
 		self::assertSame( 'Preset 1:  lacks a spec that the rule "" reads, so the builder does not offer it. Fill it in on its Part specs.', Sentences::kit( 'preset_part_blocked', 'Preset 1', array( 'message' => 'spec_missing' ) ) );
+	}
+
+	// L2-3, D-1901: a pack's refusals, said the same on the product screen and in the import's results.
+	public function test_each_wheel_a_pack_cannot_list_has_its_sentence(): void {
+		$sentences = array(
+			'pack_not_wheel' => 'WH-A is not listed in the pack: it is not a published product that a kit\'s wheels slot takes. Choose a published wheel.',
+			'pack_itself'    => 'WH-A is not listed in the pack: a pack cannot list itself. Choose the wheels it holds.',
+			'pack_too_many'  => 'WH-A is not listed in the pack: a pack lists 4 wheels at most. Remove one to list another.',
+		);
+		foreach ( $sentences as $code => $sentence ) {
+			self::assertSame( $sentence, PackWords::problem( $code, 'WH-A' ), $code );
+			self::assertSame( $sentence, Sentences::rowProblem( $code, 'WH-A' ), 'the import says the same: ' . $code );
+		}
+		self::assertNull( PackWords::problem( 'part_missing', 'WH-A' ), 'not a pack\'s code' );
+		self::assertSame( 'No product is "WH-A".', Sentences::rowProblem( 'part_missing', 'WH-A' ) );
+	}
+
+	/**
+	 * The 1.8.0 release audit's UX-8 (D-2024), as D-1793 holds the builder's: each refusal a maker reads on the import,
+	 * Part specs or Spec tables ends with what to do, a sentence of its own that starts with the verb.
+	 */
+	public function test_each_refusal_ends_with_what_to_do(): void {
+		$said = array(
+			'measure_malformed'        => SpecProblem::sentence( 'measure_malformed', 'x' ),
+			'measure_zero_denominator' => SpecProblem::sentence( 'measure_zero_denominator', '1/0' ),
+			'measure_negative'         => SpecProblem::sentence( 'measure_negative', '-1' ),
+			'spec_too_many'            => SpecProblem::sentence( 'spec_too_many', '9999999' ),
+			'file_empty'               => Sentences::fileRefused( 'file_empty' ),
+			'key_missing'              => Sentences::rowProblem( 'key_missing', '' ),
+			'size_missing'             => Sentences::rowProblem( 'size_missing', '9' ),
+			'table_missing'            => Sentences::rowProblem( 'table_missing', '' ),
+			'pack_not_wheel'           => (string) PackWords::problem( 'pack_not_wheel', 'DECK' ),
+			'pack_itself'              => (string) PackWords::problem( 'pack_itself', 'PACK' ),
+			'pack_too_many'            => (string) PackWords::problem( 'pack_too_many', 'WH-E' ),
+		);
+		foreach ( $said as $code => $sentence ) {
+			self::assertMatchesRegularExpression( '/\. (?:Use|Add|Fill|Choose|Remove) [^.]+(?:\.[^ .][^.]*)*\.\z/', $sentence, $code );
+		}
+	}
+
+	// UX-6 (D-2024): how many wheels a pack lists is a count, so a language with other plural forms can say it.
+	public function test_the_most_wheels_a_pack_lists_is_a_count(): void {
+		self::assertMatchesRegularExpression( '/PackWheels::TOO_MANY => sprintf\( _n\(/', (string) file_get_contents( __DIR__ . '/../../../src/Admin/PackWords.php' ) );
 	}
 }

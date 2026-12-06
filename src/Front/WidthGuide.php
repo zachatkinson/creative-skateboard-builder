@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Words\RangeWords;
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -163,8 +165,8 @@ final class WidthGuide {
 	private static function widths( Measure $from, ?Measure $to ): string {
 		if ( null === $to ) {
 			/* translators: %s: a deck width, such as 8.25″. */
-			return sprintf( __( '%s and wider', 'creative-skateboard-builder' ), Words::measure( $from ) );
+			return sprintf( __( '%s and wider', 'creative-skateboard-builder' ), MeasureWords::measure( $from ) );
 		}
-		return $from->equals( $to ) ? Words::measure( $from ) : RangeWords::of( Words::measure( $from ), Words::measure( $to ) );
+		return $from->equals( $to ) ? MeasureWords::measure( $from ) : RangeWords::of( MeasureWords::measure( $from ), MeasureWords::measure( $to ) );
 	}
 }

@@ -161,14 +161,17 @@ wp plugin uninstall "$slug" --skip-delete >/dev/null
 wp plugin install "$here/tmp/upgrade/old.zip" --force --activate >/dev/null
 [ "$(wp plugin get "$copy" --field=version | tail -n 1)" = "$from" ] || fail "$from did not install"
 
-# From 0.6.0 the update is made clean in one request with both releases' code (D-208). Before it, the releases were the
-# agency's own builds, which no shop runs, and their readme said to deactivate the plugin first: they are updated so,
-# and the check of their container in the update's request is not made.
+# The update is made live, in one request with both releases' code (D-208), from the previous release alone. From an
+# older one it is made deactivated, as the readme's upgrade notice says, and the check of its container in the update's
+# request is not made: an older release's code may call what later releases removed (D-2046, Zach 5 Dec). Before 0.6.0,
+# the releases were the agency's own builds, updated deactivated as their readme said (D-208).
+published="${published:-$(gh release list -R "$releases" --limit 100 --json tagName --jq '.[].tagName' | sed -n "s/^$slug-//p")}"
+live="$(printf '%s\n' "$published" | bash tools/upgrade-releases.sh --live "$version")" || fail "the release updated live to $version was not found"
 clean=1
-[ "$(printf '%s\n%s\n' "$from" 0.6.0 | sort -V | sed -n 1p)" = 0.6.0 ] || clean=0
+[ "$(printf '%s\n%s\n' "$from" "$live" | sort -V | sed -n 1p)" = "$live" ] || clean=0
 
 if [ "$clean" = 0 ]; then
-	echo "2. Not made for $from, from before 0.6.0: updated deactivated, as its readme said (D-208)."
+	echo "2. From $from, before $live: updated deactivated, as the readme's upgrade notice says (D-2046)."
 else
 echo "2. $from's container, asked for each of its services from $version's files."
 wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
@@ -179,8 +182,17 @@ case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
 # D-880): its copy of that container and of this list must be this release's, so it is checked when no zip is given.
 # The list names the WooCommerce methods the old release calls, so it is the newest pair's: on the oldest
 # (.wp-env.override.json, npm run env:oldest) WooCommerce 11.2 lacks 11.3's customs methods, and it is not checked (D-1023).
-if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
-	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt and tmp/upgrade/services.json to its services.json, rebuild its constructions.json and members.json with php tools/upgrade/calls.php (D-1450, D-1351), and run the unit suite (D-880)"
+# From 1.7.0 the container reads its lists in src/Wiring/, kept beside it as Wiring/<class>.php.txt (D-1113, D-1950).
+same_wiring() {
+	local old="tmp/upgrade/old/$copy/src/Wiring" kept=tests/Fixtures/previous-release/Wiring file
+	[ -d "$old" ] || { [ ! -d "$kept" ] && return 0; return 1; }
+	[ "$(find "$old" -name '*.php' | wc -l)" -eq "$(find "$kept" -name '*.php.txt' 2>/dev/null | wc -l)" ] || return 1
+	for file in "$old"/*.php; do
+		cmp -s "$file" "$kept/$(basename "$file").txt" || return 1
+	done
+}
+if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && same_wiring && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
+	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt, each file of its src/Wiring/ to Wiring/<name>.php.txt and tmp/upgrade/services.json to its services.json, rebuild its constructions.json and members.json with php tools/upgrade/calls.php (D-1450, D-1351) and its reaches.json with php tests/Support/write-previous-reaches.php, and run the unit suite (D-880)"
 fi
 for kind in admin cron cli; do
 	wp plugin install "$here/tmp/upgrade/old.zip" --force >/dev/null
@@ -328,9 +340,9 @@ fi
 # they are due, and only once the old release's runner has let go of its batch (D-427).
 jobs all
 read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user" "$layer" "$placed" | tail -n 1)"
-# The specs index keeps its source columns, for 1.8.0 to drop, and its rows (D-1344).
+# The specs index has lost its source columns (D-1344, D-1955) and kept its rows.
 index="$(wp eval 'global $wpdb; $t = $wpdb->prefix . "cbuild_specs"; echo implode( ",", $wpdb->get_col( "SHOW COLUMNS FROM $t" ) ), "|", (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );' | tail -n 1)"
-case "$index" in "part_id,spec,number,text,source,source_ref,indexed_at|0" | "part_id,spec,number,text,source,source_ref,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,source,source_ref,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
+case "$index" in "part_id,spec,number,text,indexed_at|0" | "part_id,spec,number,text,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
 case "$read" in read:*) ;; *) fail "after the update, the shop's data did not read: $read" ;; esac
 # Every preset is priced, and the old release's saved build is listed.
 # Every kit the old release read, this one reads too.
@@ -371,5 +383,5 @@ echo "   after: $read; no failed job."
 if [ "$clean" = 1 ]; then
 	echo "Upgrade: $from updates to $version through the upload screen, and its container fits $version's files."
 else
-	echo "Upgrade: $from updates to $version through the upload screen, deactivated first (D-208)."
+	echo "Upgrade: $from updates to $version through the upload screen, deactivated first (D-208, D-2046)."
 fi

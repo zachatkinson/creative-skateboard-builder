@@ -226,6 +226,15 @@ if ( ! function_exists( 'wp_getimagesize' ) ) {
 		return $GLOBALS['cbuild_test_image_sizes'][ $filename ] ?? false;
 	}
 }
+// A file's type from its own bytes, as WordPress reads it, for Adapter\PhotoGrid's libraries: each file asked about is
+// kept, so a test sees which libraries tried it.
+if ( ! function_exists( 'wp_get_image_mime' ) ) {
+	function wp_get_image_mime( string $file ) {
+		$GLOBALS['cbuild_test_mimes_read'][] = $file;
+		$info = is_readable( $file ) ? getimagesize( $file ) : false;
+		return is_array( $info ) ? $info['mime'] : false;
+	}
+}
 if ( ! function_exists( 'get_woocommerce_currency_symbol' ) ) {
 	function get_woocommerce_currency_symbol( string $currency = '' ): string {
 		return '$';

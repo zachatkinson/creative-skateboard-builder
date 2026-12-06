@@ -15,6 +15,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use Imagick;
 use WC_Product_Simple;
+use WC_Product_Variable;
+use WC_Product_Variation;
 
 /**
  * M15, the wheel faces: a wheel part's featured photo, single and face-on on white or nothing, gives its face, in
@@ -75,6 +77,19 @@ final class WheelFacesTest extends IntegrationTestCase {
 
 		self::assertRedWheel( $face );
 		self::assertSame( wp_get_attachment_image_url( (int) get_post_thumbnail_id( $part ), 'medium_large' ), $face['url'] ?? null );
+	}
+
+	public function test_a_wheel_sold_in_sizes_with_no_photo_of_its_own_gives_its_products_face(): void {
+		$product = new WC_Product_Variable();
+		$product->set_name( 'Wheels in sizes' );
+		$product->set_image_id( (int) get_post_thumbnail_id( self::wheel() ) );
+		$size = new WC_Product_Variation();
+		$size->set_parent_id( $product->save() );
+		$size = $size->save();
+
+		$face = ( new WpWheelFaces() )->of( $size );
+		self::assertRedWheel( $face );
+		self::assertSame( wp_get_attachment_image_url( $product->get_image_id(), 'medium_large' ), $face['url'] ?? null, 'as WC_Product_Variation::get_image_id(): its product\'s photo' );
 	}
 
 	public function test_a_png_on_nothing_gives_its_face(): void {
@@ -184,6 +199,34 @@ final class WheelFacesTest extends IntegrationTestCase {
 		self::assertSame( Logger::WARNING, $log->lines[1]['level'] );
 		self::assertSame( 'unsized', $log->lines[1]['context']['refused'] ?? null );
 		self::assertSame( 0, $log->lines[1]['context']['pixels'] ?? null );
+	}
+
+	// The release audit's PERF-3 (D-2012): a photo whose file is gone or offloaded was looked for on every answer, and
+	// said nothing. It is refused as missing, kept for the hour, and logged once.
+	public function test_a_photo_with_no_file_is_refused_as_missing_kept_for_the_hour_and_logged_once(): void {
+		$part  = self::wheel();
+		$photo = (int) get_post_thumbnail_id( $part );
+		$file  = (string) get_attached_file( $photo );
+		$meta  = wp_get_attachment_metadata( $photo );
+		self::assertIsArray( $meta );
+		foreach ( (array) ( $meta['sizes'] ?? array() ) as $size ) {
+			if ( is_array( $size ) && is_string( $size['file'] ?? null ) && is_file( dirname( $file ) . '/' . $size['file'] ) ) {
+				unlink( dirname( $file ) . '/' . $size['file'] );
+			}
+		}
+		unlink( $file );
+		$log = new FakeLogger();
+
+		self::assertSame( array( 'refused' => 'missing' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ) );
+		self::assertSame( array( 'refused' => 'missing' ), ( new WpWheelFaces( array( 'gd' ), $log ) )->of( $part ), 'the answer kept' );
+		self::assertCount( 1, $log->lines, 'logged once' );
+		self::assertSame( 'missing', $log->lines[0]['context']['refused'] ?? null );
+		self::assertSame( $photo, $log->lines[0]['context']['attachment'] ?? null );
+		if ( ! wp_using_ext_object_cache() ) {
+			$until = (int) get_option( '_transient_timeout_cbuild_wheel_face_seen_' . $photo );
+			self::assertGreaterThan( time(), $until );
+			self::assertLessThanOrEqual( time() + HOUR_IN_SECONDS, $until, 'for the hour' );
+		}
 	}
 
 	/**

@@ -470,7 +470,17 @@ describe( 'the picture’s renderers', () => {
 	} );
 
 	it( 'reads a camera’s step from a button’s value', () => {
-		expect( NUDGES ).toEqual( [ 'left', 'right', 'in', 'out' ] );
+		// The pan buttons' moves, from 1.8.0 (the auditor's should-fix, D-2011).
+		expect( NUDGES ).toEqual( [
+			'left',
+			'right',
+			'in',
+			'out',
+			'pan-left',
+			'pan-right',
+			'pan-up',
+			'pan-down',
+		] );
 		for ( const one of NUDGES ) {
 			expect( nudgeOf( one ) ).toBe( one );
 		}

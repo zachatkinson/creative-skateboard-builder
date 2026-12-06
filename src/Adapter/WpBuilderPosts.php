@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\BuilderPosts;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
+use CreativeBranding\SkateboardBuilder\Support\PublicPost;
 use WP_Post;
 use WP_Query;
 
@@ -57,8 +58,9 @@ final class WpBuilderPosts implements BuilderPosts {
 	}
 
 	/**
-	 * Whether a post is a page a visitor may see: published where anyone can read it, and with no password. A page
-	 * a visitor has unlocked is still locked to the next.
+	 * Whether a post is a page a visitor may see: published where anyone can read it, and with no password, by
+	 * `PublicPost`'s rule, which the state route asks too (SEC-7, D-2032). A page a visitor has unlocked is still
+	 * locked to the next.
 	 *
 	 * @since 1.2.0
 	 *
@@ -66,7 +68,7 @@ final class WpBuilderPosts implements BuilderPosts {
 	 */
 	public function isPage( int $post ): bool {
 		$found = $post > 0 ? get_post( $post ) : null;
-		return $found instanceof WP_Post && 'page' === $found->post_type && 'publish' === $found->post_status && is_post_publicly_viewable( $found ) && '' === $found->post_password;
+		return $found instanceof WP_Post && 'page' === $found->post_type && PublicPost::is( $found );
 	}
 
 	/**

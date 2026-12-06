@@ -46,6 +46,13 @@ final class WpLayerRenditions implements LayerRenditions {
 	public const QUALITY = 82;
 
 	/**
+	 * How many days Site Health names the logs after a copy fails: the logs keep 30 (D-214). Site Health's sentence
+	 * says the number, and `CountsInWordsTest` holds the two equal (UX-6, D-2024). Private: a constant new on a
+	 * class 1.7.0 shipped is reached by no other class (D-1612).
+	 */
+	private const int FAILED_DAYS = 30;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.7.0
@@ -72,6 +79,12 @@ final class WpLayerRenditions implements LayerRenditions {
 		}
 		[ 'path' => $file, 'type' => $type ] = $layer;
 		$this->clear( $where['dir'], $attachment, $stem );
+		// The editor decodes the whole file, and a file over the cap, or whose header gives no size, is decoded by no
+		// reader of a layer image (D-1761): none is made, and it is logged once (SEC-2, D-2012).
+		if ( ! PixelCap::holds( $file ) ) {
+			$this->failed( $where['dir'] . '/' . self::name( $attachment, $stem, $sizes[0], array_values( Renditions::TYPES )[0] ), 'size' );
+			return;
+		}
 		$original = wp_getimagesize( $file );
 		foreach ( Renditions::TYPES as $mime => $extension ) {
 			foreach ( $sizes as $size ) {
@@ -238,13 +251,13 @@ final class WpLayerRenditions implements LayerRenditions {
 	 * its full-size image until it is, and Site Health counts the parts with none.
 	 *
 	 * @param string $path  Where it was to go.
-	 * @param string $step  quality, resize, save or type.
+	 * @param string $step  size, quality, resize, save or type.
 	 * @param string $error What the editor threw, if it threw.
 	 */
 	private function failed( string $path, string $step, string $error = '' ): void {
 		// Site Health names the logs only while a failure is this recent: the logs keep 30 days (Cowork's 0.7.0
 		// recheck, N1; D-214). A transient, so uninstall's sweep of the prefix takes it.
-		set_transient( Options::RENDITIONS_FAILED, 1, 30 * DAY_IN_SECONDS );
+		set_transient( Options::RENDITIONS_FAILED, 1, self::FAILED_DAYS * DAY_IN_SECONDS );
 		$this->logger->hourly(
 			'rendition_' . $step . '_' . pathinfo( $path, PATHINFO_EXTENSION ),
 			Logger::WARNING,

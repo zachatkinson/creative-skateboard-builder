@@ -799,6 +799,7 @@
 					"required": ["link", "page", "copied", "added", "banner"],
 					"properties": {
 						"link": { "description": "The build's shared link.", "type": "string" },
+						"arLink": { "description": "From 1.8.0, the build's link as AR's QR code and Quick Look's page send it: at the review once the build is ready, and at the step shown until then, so a phone never opens it as an error (F1, D-1850). Missing on a page a cache kept from 1.7.0, which sends the review's link.", "type": "string" },
 						"shares": { "description": "Whether the kit offers the build's link (1.5.0). Without it, AR's Share sends the builder page's address (1.6.0, D-902).", "type": "boolean" },
 						"page": { "description": "The builder page's own address, with no build in it, as the server writes it: what AR's Share, Quick Look's page and the QR code send where the kit offers no link (1.7.0, D-1136).", "type": "string" },
 						"copied": { "description": "What the status says once the link is copied.", "type": "string" },
@@ -954,7 +955,11 @@
 												"baseplate": {
 													"type": "object",
 													"required": ["length", "width"],
-													"properties": { "length": { "type": "integer", "minimum": 0 }, "width": { "type": "integer", "minimum": 0 } }
+													"properties": {
+														"length": { "type": "integer", "minimum": 0 },
+														"width": { "type": "integer", "minimum": 0 },
+														"color": { "description": "From 1.8.0 (D-1953): raw metal, `PartColour::RAW`, whatever the hanger's finish.", "$ref": "#/definitions/partColour" }
+													}
 												},
 												"holes": { "description": "The deck's eight holes, the same points.", "type": "array", "items": { "$ref": "#/definitions/scenePoint" } },
 												"centres": {
@@ -962,7 +967,16 @@
 													"type": "array",
 													"items": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 }
 												},
-												"color": { "type": ["string", "null"] }
+												"color": { "description": "The hanger's colour: from 1.8.0 (D-1953), the trucks' photo's.", "$ref": "#/definitions/partColour" },
+												"finish": { "$ref": "#/definitions/partFinish" },
+												"bushings": {
+													"description": "From 1.8.0 (D-2011): the bushings' colour, `#rrggbb`, the shade `Domain\\Scene\\Bushings` gives the trucks' `bushing_colour` spec, or null where they name none and the view draws its usual urethane. `cbuild_scene` may give its own.",
+													"type": "object",
+													"required": ["color"],
+													"properties": {
+														"color": { "type": ["string", "null"] }
+													}
+												}
 											}
 										}
 									]
@@ -1000,6 +1014,23 @@
 													"description": "The four wheels' centres, x, y and z: the nose's pair first, each pair's left first. Each outer face is at its axle's end, and z is the axle's.",
 													"type": "array",
 													"items": { "type": "array", "items": { "type": "integer" }, "minItems": 3, "maxItems": 3 }
+												},
+												"faces": {
+													"description": "From 1.8.0 (L3-5, D-1954): a pack of four wheels' faces, one a wheel in `places`' order, from the wheels listed in the pack, its gallery where it is ticked as mixed, or its photo split two by two or in a row; empty for wheels that are no pack, and held back with the wheels' layer as `face` is. Each is a photo's address at `medium_large`, the face's box in ten-thousandths of the photo's width (`x`, `w`) and height (`y`, `h`), and the tread's colour. Optional, so an answer of `cbuild_scene` made before 1.8.0 stays valid.",
+													"type": "array",
+													"maxItems": 4,
+													"items": {
+														"type": "object",
+														"required": ["url", "x", "y", "w", "h", "tread"],
+														"properties": {
+															"url": { "type": "string" },
+															"x": { "type": "integer", "minimum": 0, "maximum": 10000 },
+															"y": { "type": "integer", "minimum": 0, "maximum": 10000 },
+															"w": { "type": "integer", "minimum": 1, "maximum": 10000 },
+															"h": { "type": "integer", "minimum": 1, "maximum": 10000 },
+															"tread": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }
+														}
+													}
 												}
 											}
 										}
@@ -1024,7 +1055,9 @@
 											"properties": {
 												"part": { "type": "integer" },
 												"length": { "type": "integer", "minimum": 0 },
-												"points": { "description": "A bolt in each of the deck's holes.", "type": "array", "items": { "$ref": "#/definitions/scenePoint" } }
+												"points": { "description": "A bolt in each of the deck's holes.", "type": "array", "items": { "$ref": "#/definitions/scenePoint" } },
+												"color": { "description": "The bolts' heads' colour, from the hardware's photo.", "$ref": "#/definitions/partColour" },
+												"finish": { "$ref": "#/definitions/partFinish" }
 											}
 										}
 									]
@@ -1038,6 +1071,21 @@
 											"properties": { "part": { "type": "integer" }, "texture": { "description": "As the deck's.", "type": ["string", "null"] } }
 										}
 									]
+								},
+								"bearings": {
+									"description": "From 1.8.0 (L3-3, D-1953): the bearings the build counts, drawn in the wheels' hubs in their photo's colour; null where none are picked, as where the wheels come with theirs. The plugin always sends it and 1.8.0's other colour keys; each is optional so an answer of `cbuild_scene` made before 1.8.0 stays valid, and a reader takes one left out as null.",
+									"oneOf": [
+										{ "type": "null" },
+										{
+											"type": "object",
+											"required": ["part", "color", "finish"],
+											"properties": {
+												"part": { "type": "integer" },
+												"color": { "$ref": "#/definitions/partColour" },
+												"finish": { "$ref": "#/definitions/partFinish" }
+											}
+										}
+									]
 								}
 							}
 						}
@@ -1046,15 +1094,26 @@
 				"three": {
 					"description": "From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own; from 1.5.0 the place it opens on (`view_3d_opens`, D-660) and whether the board opens in 3D (`board_view`, #156, D-690).",
 					"type": "object",
-					"required": ["shown", "first", "tricks", "ar", "canvas", "opens", "veiled"],
+					"required": ["shown", "first", "tricks", "ar", "canvas", "opens", "veiled", "controls"],
 					"properties": {
 						"shown": { "description": "Whether the kit offers the 3D view: its Board view is the 3D view or both.", "type": "boolean" },
 						"first": { "description": "From 1.5.0 (D-690): whether the board opens in 3D, the kit's Board view the 3D view. The store opens it in the 2D picture's place once the page is idle, and offers no View in 3D; where it can't be shown the 2D picture stays. False for both, where View in 3D opens it, and wherever the view is not shown.", "type": "boolean" },
-						"tricks": { "description": "Whether the 3D view offers its trick buttons: only with the view.", "type": "boolean" },
+						"tricks": { "description": "Whether the 3D view offers its trick buttons: only with the view. From 1.8.0 false where the kit turns every trick off (D-1951).", "type": "boolean" },
 						"ar": { "description": "From 1.6.0 (D-910): whether the kit offers See it at real size, the board in the room: its `ar` on and its Board view the 3D view or both. It says what the kit offers, not what the device can do, which the browser's own test decides.", "type": "boolean" },
 						"canvas": { "description": "The canvas's classes.", "type": "string" },
 						"veiled": { "description": "From 1.6.0 (the options audit's N2, D-1045): whether a plugin gives the canvas classes of its own, as one that blurs a part does. See it at real size hides while it is, since the model would show the part sharp.", "type": "boolean" },
-						"opens": { "description": "From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know.", "type": "string", "enum": ["reset", "graphic", "top"] }
+						"opens": { "description": "From 1.5.0 (D-660): the place the 3D view opens on, named as its buttons name it: reset, the build three-quarters from its step's side, as before; graphic, the close-up; or top. The kit's `view_3d_opens`; reset for a place this release does not know, and from 1.8.0 for a view whose button the kit turns off (D-1951).", "type": "string", "enum": ["reset", "graphic", "top"] },
+						"controls": {
+							"description": "From 1.8.0 (D-1951): the 3D view's controls the kit offers, each its own switch and on unless the kit turns it off. Turning and Reset view are always offered.",
+							"type": "object",
+							"required": ["tricks", "views", "zoom", "pan"],
+							"properties": {
+								"tricks": { "description": "The trick buttons offered, by value, in the order they show; none where the kit's Trick buttons are off.", "type": "array", "items": { "type": "string", "enum": ["ollie", "kickflip", "heelflip", "pop-shove-it", "360-flip"] } },
+								"views": { "description": "The view buttons offered but Reset view, by value, in the order they show.", "type": "array", "items": { "type": "string", "enum": ["top", "under", "side", "graphic"] } },
+								"zoom": { "description": "Whether the view zooms: the wheel, a pinch and the zoom buttons.", "type": "boolean" },
+								"pan": { "description": "Whether the view pans: the board moved by dragging it.", "type": "boolean" }
+							}
+						}
 					}
 				}
 			},
@@ -1062,6 +1121,14 @@
 		}
 	},
 	"definitions": {
+		"partColour": {
+			"description": "From 1.8.0 (L3-3, D-1953): the colour a part is drawn in, as `#rrggbb`, from its featured photo as `Domain\\Scene\\PartColour` names it, or null where the photo gives none and the view draws its usual colour. `cbuild_scene` may give its own.",
+			"type": ["string", "null"]
+		},
+		"partFinish": {
+			"description": "From 1.8.0 (L3-3, D-1953): what the part's photo shows its metal to be: raw, black or gold, each drawn as metal in its own colour, or a colour, drawn in the photo's; null where the photo gives none.",
+			"oneOf": [{ "type": "null" }, { "type": "string", "enum": ["raw", "black", "gold", "colour"] }]
+		},
 		"scenePoint": {
 			"description": "A place on the deck's top face, in micrometres: along the deck toward the nose, and across it.",
 			"type": "array",

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
@@ -55,7 +56,7 @@ final class LayerSave {
 			$product->delete_meta_data( Options::META_LAYER );
 			return;
 		}
-		$id = ctype_digit( $text ) ? (int) $text : 0;
+		$id = PostId::of( $text );
 		// The image the part already has is no change, so it is not checked again: one set under 1.0.x's sizes, as a
 		// grip's swatch, keeps the product saving as it did (the auditor's 1.1.0 should-fix 1, D-307). The CSV does the
 		// same (LayerColumn::asked()).

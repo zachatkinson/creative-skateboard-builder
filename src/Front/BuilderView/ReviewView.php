@@ -13,8 +13,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Front\SignInReturn;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer\OwnerWords;
-use CreativeBranding\SkateboardBuilder\Front\Words\AssemblyWords;
+use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Words\AssemblyWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -58,7 +58,7 @@ final class ReviewView {
 				'text'  => __( 'Add risers', 'creative-skateboard-builder' ),
 				'url'   => $url( $link->at( SlotKey::RISERS ) ),
 			),
-		) + self::before( $answer, $summary ) + self::cart( $state, $answer, $link, $url, $counted, $summary ) + self::keep( $state, $link, $url );
+		) + self::before( $answer, $summary ) + self::cart( $state, $answer, $link, $url, $counted, $summary ) + self::keep( $state, $link, $url, Cast::bool( $answer['ready'] ?? null ) );
 	}
 
 	/**
@@ -138,13 +138,19 @@ final class ReviewView {
 	 * @param State                       $state The build's state.
 	 * @param BuildLink                   $link  The address of what is shown.
 	 * @param callable(BuildLink): string $url   Makes an address.
+	 * @param bool                        $ready Whether the build can go to the cart.
 	 * @return array<string, mixed>
 	 */
-	private static function keep( State $state, BuildLink $link, callable $url ): array {
+	private static function keep( State $state, BuildLink $link, callable $url, bool $ready ): array {
+		$shared = $link->shared();
 		return array(
 			// The build's link needs no account to open (P12, D-156). It is BuildLink::shared(): the parts, the step
 			// and assembly, and nothing of the shopper's cart or the builder's own keys (spec: Share links; D-157).
-			'link'       => $url( $link->shared()->at( State::REVIEW ) ),
+			'link'       => $url( $shared->at( State::REVIEW ) ),
+			// From 1.8.0 what AR's QR code and Quick Look's page carry: the same build, at its review once it is ready
+			// and at the step shown until then, which the page has already landed on, so a phone opens the build as it
+			// stands and never on an error (F1, D-1850).
+			'arLink'     => $url( $shared->at( $ready ? State::REVIEW : $state->step ) ),
 			// From 1.5.0 a kit may offer neither (D-650); AR then sends the page's own address, `?page_id=N` too (D-1136).
 			'shares'     => $state->kit->settings->shares,
 			'page'       => $url( new BuildLink() ),

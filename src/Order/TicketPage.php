@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WC_Order;
 
@@ -104,9 +105,9 @@ final class TicketPage {
 	public static function ids( mixed $asked, mixed $more = '' ): array {
 		$ids = array();
 		foreach ( explode( ',', is_string( $asked ) ? $asked : '' ) as $id ) {
-			$id = trim( $id );
-			if ( ctype_digit( $id ) && (int) $id > 0 ) {
-				$ids[ (int) $id ] = (int) $id;
+			$id = PostId::of( trim( $id ) );
+			if ( $id > 0 ) {
+				$ids[ $id ] = $id;
 			}
 		}
 		$ids  = array_values( $ids );

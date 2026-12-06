@@ -42,6 +42,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecTables;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryWheelPacks;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -74,7 +75,7 @@ final class SpecImportTest extends TestCase {
 		$this->queue  = new FakeQueue();
 		$this->clock  = new FakeClock();
 		$this->logger = new FakeLogger();
-		$this->import = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger );
+		$this->import = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
 		$this->chart  = $this->tables->create(
 			'Independent',
 			SpecTable::read(
@@ -869,7 +870,7 @@ final class SpecImportTest extends TestCase {
 	/**
 	 * The import with the `layer_image` column read: part 7 a product with image 11 its own, 9 a variation with 12.
 	 *
-	 * @param bool $together Whether it is built as 1.7.0's container builds it, with `LayerNeeds`, or as 1.6.0's does.
+	 * @param bool $together Whether `withLayers()` is given `NamedLayers`, as this release's container gives it.
 	 * @return array{0: SpecImport, 1: InMemoryPartLayers, 2: InMemoryLayerImages, 3: InMemoryKits}
 	 */
 	private function layered( bool $together = true ): array {
@@ -910,7 +911,7 @@ final class SpecImportTest extends TestCase {
 		);
 		$indexer       = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source );
 		$check         = new LayerCheck( $images, $indexer, $kits );
-		$needs         = $together ? new LayerNeeds( $indexer, $kits ) : null;
+		$needs         = new LayerNeeds( $indexer, $kits );
 		$this->import  = ( new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, $needs ) )->withLayers( $check, $layers, $together ? $layers : null );
 		return array( $this->import, $layers, $images, $kits );
 	}
@@ -930,9 +931,9 @@ final class SpecImportTest extends TestCase {
 		self::assertSame( 1, $kits->read, 'the kits once for the page' );
 	}
 
-	// D-1352: an import built with 1.6.0's arguments, without LayerNeeds and NamedLayers, asks LayerCheck a part at a
-	// time and the layers a name at a time, as 1.6.0's did, and plans the same page.
-	public function test_an_import_built_as_the_previous_release_builds_it_asks_each_part_and_plans_the_same(): void {
+	// D-1352: given no NamedLayers, as `withLayers()` still allows to 1.9.0 (D-1956), the import asks the layers a name
+	// at a time and plans the same page. `LayerNeeds` is required from 1.8.0, so the kits are read once either way.
+	public function test_an_import_given_no_named_layers_asks_each_name_alone_and_plans_the_same(): void {
 		[ $import, $layers, , $kits ] = $this->layered();
 		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
 		$layers->own[8]  = 0;
@@ -949,7 +950,7 @@ final class SpecImportTest extends TestCase {
 		$kits->read = 0;
 		self::assertSame( $together, $this->plan(), 'the same plan' );
 		self::assertSame( array(), $layers->lookedUp, 'without NamedLayers, each name is asked alone' );
-		self::assertSame( 4, $kits->read, 'without it: the kits for each new image\'s part, once for its size and again for its cut-out' );
+		self::assertSame( 1, $kits->read, 'the kits once for the page, with LayerNeeds' );
 	}
 
 	// Cowork's 1.0.0 request (D-287): the column takes an attachment's ID or an image's file name, and the change
@@ -1135,8 +1136,73 @@ final class SpecImportTest extends TestCase {
 		$read  = ( new \ReflectionProperty( ImportPlan::class, 'column' ) )->getValue( $plan );
 		$check = ( new \ReflectionProperty( LayerColumn::class, 'check' ) )->getValue( $read );
 		self::assertInstanceOf( LayerCheck::class, $check );
-		$plain = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger );
+		$plain = new SpecImport( $this->parts, $this->tables, new SpecWriter( $this->tables ), $this->store, $this->queue, $this->clock, $this->logger, new \CreativeBranding\SkateboardBuilder\Service\LayerNeeds( new \CreativeBranding\SkateboardBuilder\Service\SpecIndexer( new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock(), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource( array() ) ), new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits() ) );
 		self::assertNotSame( $plain, $plain->withLayers( $check, $layers ) );
 		self::assertNull( ( new \ReflectionProperty( SpecImport::class, 'layers' ) )->getValue( $plain ), 'the import it was called on reads no layer images' );
+	}
+
+	/**
+	 * Two wheel parts and a pack, 30, the import built as this release's container builds it.
+	 *
+	 * @return array{0: SpecImport, 1: InMemoryWheelPacks}
+	 */
+	private function packed(): array {
+		$packs         = new InMemoryWheelPacks();
+		$packs->wheels = array( 21, 22, 30 );
+		$packs->skus   = array(
+			21 => 'WH-A',
+			22 => '',
+			30 => 'PK-1',
+		);
+		$this->parts->add( 21, 'WH-A', array(), 0, '', 'Wheel A' );
+		$this->parts->add( 22, '', array(), 0, '', 'Wheel B' );
+		$this->parts->add( 30, 'PK-1', array(), 0, '', 'Pack' );
+		return array( $this->import->withPacks( $packs ), $packs );
+	}
+
+	// L2-3, D-1902: the sheet's pack_wheels column, read by SKU or id:, planned as a change and written in the job; a row
+	// without it, or an import built without the packs, leaves every pack as it is.
+	public function test_the_pack_wheels_column_is_planned_and_written_and_left_where_it_is_not_read(): void {
+		[ $packed, $packs ] = $this->packed();
+		$plain              = $this->import;
+		$this->import       = $packed;
+		$packed->read( "id,pack_wheels\n30,\"WH-A, id:22\"\n7,\n" );
+		$plan = $this->plan();
+		self::assertSame(
+			array(
+				array(
+					'key'  => 'pack_wheels',
+					'from' => '',
+					'to'   => 'WH-A, id:22',
+				),
+			),
+			$plan[0]['changes']
+		);
+		self::assertSame( array( 21, 22 ), $plan[0]['pack'] );
+		self::assertNull( $plan[1]['pack'], 'an empty cell leaves the pack' );
+		$this->confirmAndRun();
+		self::assertSame( array( array( 30, array( 21, 22 ) ) ), $packs->written, 'the import keeps the tick' );
+
+		$packs->written = array();
+		$packed->read( "id,deck_width\n7,8.25\n" );
+		$this->confirmAndRun();
+		self::assertSame( array(), $packs->written, 'a sheet without the column writes no pack' );
+
+		$this->import = $plain;
+		$plain->read( "id,pack_wheels\n30,WH-A\n" );
+		self::assertSame( array(), $this->plan()[0]['changes'], 'built without the packs, as 1.7.0\'s container builds it, the column is passed over' );
+		$this->confirmAndRun();
+		self::assertSame( array(), $packs->written );
+	}
+
+	// L2-3, D-1901: a wheel that isn't one, the pack itself and a name no product has refuse the row whole.
+	public function test_a_pack_that_lists_what_it_cannot_refuses_the_row(): void {
+		[ $packed ] = $this->packed();
+		$this->import = $packed;
+		$packed->read( "id,pack_wheels\n30,\"WH-A, DK-7750\"\n21,WH-A\n22,NO-SUCH\n" );
+		$plan = $this->plan();
+		self::assertSame( array( 'pack_wheels:pack_not_wheel' ), self::codes( $plan[0] ) );
+		self::assertSame( array( 'pack_wheels:pack_itself' ), self::codes( $plan[1] ) );
+		self::assertSame( array( 'pack_wheels:part_missing' ), self::codes( $plan[2] ) );
 	}
 }

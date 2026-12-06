@@ -258,8 +258,9 @@ test.describe( 'A long step', () => {
 		) {
 			await more.click();
 		}
+		// Named with what its number counts (the 1.8.0 release audit's UX-9, D-2058). In French in french.spec.ts.
 		await expect( alder.locator( 'input' ) ).toHaveAccessibleName(
-			'Alder, 12'
+			'Alder, 12 parts'
 		);
 		// By the keyboard: Safari gives a checkbox no focus when it is clicked or tapped, so only a key shows that focus
 		// stays on the control used.
@@ -827,7 +828,7 @@ test.describe( 'A width pressed, its answer a second late (F30)', () => {
 							id: 'cbuild-chip-deck-new-brand',
 							value: 'shelf-new-brand',
 							text: 'Elm',
-							said: 'Elm, 1',
+							said: 'Elm, 1 part',
 							count: '1',
 							checked: false,
 						} );

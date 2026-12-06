@@ -191,12 +191,6 @@ final class InMemoryKits implements Kits, KitCache {
 	 */
 	public int $readings = 0;
 
-	public int $decimals = 2;
-
-	public function decimals(): int {
-		return $this->decimals;
-	}
-
 	/**
 	 * How many times work was done together.
 	 */

@@ -88,6 +88,44 @@ test.describe( 'The builder in French', () => {
 		await expect( said ).not.toContainText( ' et .' );
 	} );
 
+	// The 1.8.0 release audit's UX-9 (D-2058): a chip is named by its brand and the parts it leaves, with French's
+	// plural, where it said a bare number.
+	test( 'names a brand chip with the parts it leaves, in French', async ( {
+		page,
+	} ) => {
+		const parts = fixture().parts;
+		const url = new URL( fixture().page );
+		url.searchParams.set(
+			'cbuild[deck]',
+			String( parts[ 'builder-test-deck-8-0' ] )
+		);
+		url.searchParams.set(
+			'cbuild[trucks]',
+			String( parts[ 'builder-test-trucks-139' ] )
+		);
+		url.searchParams.set( 'cbuild[step]', 'wheels' );
+		await page.goto( url.toString() );
+		const chips = page.locator( '.cbuild-chips__chip input' );
+		await expect( chips.first() ).toBeAttached();
+		const names = await chips.evaluateAll( ( inputs ) =>
+			inputs.map( ( input ) => input.getAttribute( 'aria-label' ) ?? '' )
+		);
+		expect( names.length ).toBeGreaterThan( 1 );
+		for ( const name of names ) {
+			expect( name ).toMatch(
+				/^\S.*, [01] pièce$|^\S.*, [0-9]+ pièces$/
+			);
+		}
+		// The name a screen reader is given, the chips behind the filters' button among them.
+		await expect(
+			page.getByRole( 'checkbox', {
+				name: names[ 0 ]!,
+				exact: true,
+				includeHidden: true,
+			} )
+		).toHaveCount( 1 );
+	} );
+
 	// F31 (#148, D-399): a deck's six other widths, counted in French, with its plural.
 	test( "counts a deck's other widths in French", async ( { page } ) => {
 		await page.goto(

@@ -29,6 +29,28 @@ final class FrenchTypographyTest extends TestCase {
 		self::assertSame( array(), cbuild_typography( 'fr_CA', "Lien\u{00A0}: https://example.com/?a=1;b=2" ), 'an address keeps its own ? and ;' );
 	}
 
+	// The 1.8.0 release audit's UX-4 and UX-5 (D-2025): D-233's glossary, held. Each entry of the fixture uses a word
+	// the glossary refuses, and each is refused by its rule.
+	public function test_a_word_the_glossary_refuses_is_refused(): void {
+		$said = array();
+		foreach ( cbuild_po_entries( dirname( __DIR__, 2 ) . '/Fixtures/i18n/glossary-fr_CA.po' ) as $entry ) {
+			foreach ( $entry['strs'] as $str ) {
+				$said[ $entry['id'] ] = cbuild_typography( 'fr_CA', $str );
+			}
+		}
+		self::assertSame(
+			array(
+				'Shown to the shop\'s managers alone: %s'  => array( 'says « magasin » (the glossary says « boutique », D-1790)' ),
+				'Wheels of %s suit a skatepark.'          => array( 'says « skatepark » (the glossary says « planchodrome », D-2025)' ),
+				'Build a complete with this deck'         => array( 'says « skate complet » (the glossary says « planche complète », D-2025)' ),
+				'Tap the floor to place the board. Drag or use the Turn buttons to turn it.' => array( 'says « Glissez » (the glossary says « Faites glisser », D-2025)' ),
+			),
+			$said
+		);
+		self::assertSame( array(), cbuild_typography( 'fr_CA', 'La boutique, au planchodrome, une planche complète. Faites glisser.' ) );
+		self::assertSame( array(), cbuild_typography( 'en_US', 'The shop at the skatepark.' ), 'only fr_CA is checked' );
+	}
+
 	public function test_the_shipped_french_has_no_typography_problem(): void {
 		$file = dirname( __DIR__, 3 ) . '/languages/creative-skateboard-builder-fr_CA.po';
 		$bad  = array();

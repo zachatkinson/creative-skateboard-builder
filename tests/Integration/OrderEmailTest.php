@@ -16,7 +16,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use WC_Email;
 use WC_Order;
 use WP_Locale_Switcher;
-use CreativeBranding\SkateboardBuilder\Support\StoredKit;
+use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 
 /**
  * Roadmap, milestone 8: "the composed picture in the HTML emails, with the build's description as its alt text, and
@@ -28,7 +28,7 @@ final class OrderEmailTest extends CartTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$kit = wc_get_product( $this->kit );
-		StoredKit::write(
+		KitDocuments::write(
 			$kit,
 			Options::META_KIT_ASSEMBLY,
 			array(
@@ -293,7 +293,7 @@ final class OrderEmailTest extends CartTestCase {
 	 */
 	private function leadTime( string $lead ): void {
 		$kit = wc_get_product( $this->kit );
-		StoredKit::write(
+		KitDocuments::write(
 			$kit,
 			Options::META_KIT_ASSEMBLY,
 			array(

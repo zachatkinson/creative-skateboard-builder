@@ -56,7 +56,7 @@ final class GuidedBuildsTest extends TestCase {
 	 * @param array<string, int> $picks The picks.
 	 */
 	private function state( array $picks = array(), string $step = SlotKey::DECK ): State {
-		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money ) )->of( self::KIT, $picks, null, $step );
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $picks, null, $step );
 		self::assertNotNull( $state );
 		return $state;
 	}
@@ -68,7 +68,7 @@ final class GuidedBuildsTest extends TestCase {
 	 * @return array{budget: int|null, over: bool, builds: list<array<string, mixed>>}
 	 */
 	private function builds( ?Measure $width = null, ?int $budget = null, ?PartCards $cards = null ): array {
-		return ( new GuidedBuilds( null, $cards ?? $this->cards, $this->money ) )->of( $this->state(), $width, null, $budget );
+		return ( new GuidedBuilds( null, $cards ?? $this->cards, $this->money, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( $this->state(), $width, null, $budget );
 	}
 
 	/**
