@@ -81,8 +81,9 @@ final class WheelPackTest extends IntegrationTestCase {
 	 *
 	 * @param list<int> $wheels The wheels slot's products.
 	 * @param list<int> $decks  The deck slot's products.
+	 * @return int The kit product's ID.
 	 */
-	private static function kit( array $wheels, array $decks = array() ): void {
+	private static function kit( array $wheels, array $decks = array() ): int {
 		$documents = KitDocuments::slots();
 		foreach ( $documents['slots'] as $index => $row ) {
 			if ( 'wheels' === $row['key'] ) {
@@ -92,7 +93,7 @@ final class WheelPackTest extends IntegrationTestCase {
 				$documents['slots'][ $index ]['sources'] = array( 'products' => $decks );
 			}
 		}
-		KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $documents ) );
+		return KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $documents ) )->get_id();
 	}
 
 	private function hooks(): PartSpecsHooks {
@@ -329,7 +330,8 @@ final class WheelPackTest extends IntegrationTestCase {
 			$packs[ $name ] = self::product( $name . ' pack' );
 		}
 		$wheels = array_map( static fn( \WC_Product $wheel ): int => $wheel->get_id(), $faced );
-		self::kit( array( ...array_values( $wheels ), $plain->get_id(), $gone->get_id(), $deleted->get_id() ) );
+		// The ticked pack is a part of the kit's wheels slot too, so its finding names the kit and the slot (D-2066).
+		$kit   = self::kit( array( ...array_values( $wheels ), $plain->get_id(), $gone->get_id(), $deleted->get_id(), $packs['Ticked']->get_id() ) );
 		$store = static function ( \WC_Product $pack, array $wheels, bool $mixed, array $gallery = array(), int $photo = 0 ): void {
 			$pack->update_meta_data(
 				PackMeta::KEY,
@@ -360,6 +362,9 @@ final class WheelPackTest extends IntegrationTestCase {
 		$falls = array( 'One photo', 'Ticked', 'Plain', 'One drafted', 'One deleted', 'Two photos', 'Faceless' );
 		self::assertSame( array_map( static fn( string $name ): int => $packs[ $name ]->get_id(), $falls ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found ), 'each that the 3D view draws plain, and none it draws with faces' );
 		self::assertNotContains( $listed->get_id(), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found ) );
+		$where = array_map( static fn( CheckFinding $finding ): array => array( $finding->kit, $finding->slot ), $found );
+		self::assertSame( array( $kit, 'wheels' ), $where[ array_search( 'Ticked', $falls, true ) ], 'the kit and the slot that offer the pack, as its other findings name them' );
+		self::assertSame( array( 0, '' ), $where[ array_search( 'Plain', $falls, true ) ], 'none where no kit offers it' );
 		self::assertSame( array(), ThingsToFix::among( $found ), 'not a thing to fix' );
 		self::assertStringStartsWith( 'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo', FindingSentence::of( $found[0] ) );
 

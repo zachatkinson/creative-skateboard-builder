@@ -234,10 +234,11 @@ final class CatalogueCheck {
 	 *                            is well.
 	 */
 	public function run(): array {
-		$found  = $this->work();
-		$layers = array();
-		$shared = array();
-		$kits   = $this->kits->all();
+		$found   = $this->work();
+		$layers  = array();
+		$shared  = array();
+		$offered = array();
+		$kits    = $this->kits->all();
 		// A kit product that is not among those that read: no shopper can open it, and it has no slot to check.
 		foreach ( $this->kits->ids() as $id ) {
 			if ( ! isset( $kits[ $id ] ) ) {
@@ -246,10 +247,11 @@ final class CatalogueCheck {
 		}
 		foreach ( $kits as $id => $kit ) {
 			// Each slot's parts are read once a run (the 1.6.0 audit's S2-20).
-			$slots  = $this->slots( $id, $kit['kit'] );
-			$found  = array( ...$found, ...$this->kit( $id, $kit['kit'], $slots ) );
-			$layers = array( ...$layers, ...$this->layers( $id, $slots ) );
-			$shared = array( ...$shared, ...$this->shared( $id, $slots ) );
+			$slots   = $this->slots( $id, $kit['kit'] );
+			$found   = array( ...$found, ...$this->kit( $id, $kit['kit'], $slots ) );
+			$layers  = array( ...$layers, ...$this->layers( $id, $slots ) );
+			$shared  = array( ...$shared, ...$this->shared( $id, $slots ) );
+			$offered = self::offered( $offered, $id, $slots );
 		}
 		$page = 0;
 		do {
@@ -259,7 +261,8 @@ final class CatalogueCheck {
 			}
 			$full = count( $ids ) >= self::BATCH;
 		} while ( $full );
-		$packs = null === $this->packs ? array() : PackFaces::findings( ...$this->packs );
+		// Each pack is named with the kits and slots that offer it, as its other findings are (D-2066).
+		$packs = null === $this->packs ? array() : PackFaces::findings( ...$this->packs, offered: $offered );
 		return array( ...$found, ...$layers, ...$shared, ...$packs );
 	}
 
@@ -292,6 +295,26 @@ final class CatalogueCheck {
 			}
 		}
 		return $found;
+	}
+
+	/**
+	 * Each part's kits and slots, with a kit's added: where a pack's finding is said (D-2066).
+	 *
+	 * @param array<int, list<array{kit: int, slot: string}>> $offered The kits' and slots' read so far, by part ID.
+	 * @param int                                             $id      The kit product's ID.
+	 * @param array<string, list<Part>>                       $slots   Each slot's parts, by slot, in the slots' order.
+	 * @return array<int, list<array{kit: int, slot: string}>>
+	 */
+	private static function offered( array $offered, int $id, array $slots ): array {
+		foreach ( $slots as $slot => $candidates ) {
+			foreach ( $candidates as $part ) {
+				$offered[ $part->id ][] = array(
+					'kit'  => $id,
+					'slot' => $slot,
+				);
+			}
+		}
+		return $offered;
 	}
 
 	/**

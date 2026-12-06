@@ -426,6 +426,42 @@ final class CatalogueCheckTest extends TestCase {
 		self::assertSame( $before, self::lines( $this->check->run() ), 'the check withPacks() was called on' );
 	}
 
+	// M18's walkthrough (D-2066): a pack's finding had no kit and no slot where the same pack's other findings named
+	// them. It is said for each kit's slot that offers the pack, as a part's findings are, and once with none where no
+	// kit offers it.
+	public function test_a_packs_finding_names_each_kit_and_slot_that_offers_the_pack(): void {
+		$slots           = self::stocked();
+		$slots['wheels'] = array( Builds::wheel( '54' ), Builds::wheel( '54', 41 ) );
+		$this->kits->add( 5, KitDocuments::kit(), $slots );
+		$this->kits->add( 6, KitDocuments::kit(), self::stocked() );
+		$this->kits->add( 7, KitDocuments::kit(), $slots );
+		$packs        = new InMemoryWheelPacks();
+		$packs->packs = array(
+			41 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+			42 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+		);
+		$found = array_values(
+			array_filter(
+				self::lines( $this->check->withPacks( $packs, new FakeWheelPacks() )->run() ),
+				static fn( string $line ): bool => str_starts_with( $line, 'pack_faces_fall_back' )
+			)
+		);
+		self::assertSame(
+			array(
+				'pack_faces_fall_back part=41 kit=5 wheels',
+				'pack_faces_fall_back part=41 kit=7 wheels',
+				'pack_faces_fall_back part=42 kit=0',
+			),
+			$found
+		);
+	}
+
 	// D-208: withLooks() gives a copy, so the check it was called on still says nothing of shared cards.
 	public function test_with_looks_gives_a_copy_and_leaves_the_check_it_was_called_on_as_it_was(): void {
 		$this->kits->add( 5, KitDocuments::kit(), self::stocked() );

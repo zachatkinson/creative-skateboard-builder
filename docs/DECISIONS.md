@@ -420,6 +420,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2058 · A filter chip is named with what its number counts · 2026-12-04](#d-2058--a-filter-chip-is-named-with-what-its-number-counts--2026-12-04)
 - [D-2059 · A width with no deck in stock is dimmed by colour, and the Mixed pack's search is named and ordered by keyboard · 2026-12-04](#d-2059--a-width-with-no-deck-in-stock-is-dimmed-by-colour-and-the-mixed-packs-search-is-named-and-ordered-by-keyboard--2026-12-04)
 - [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
+- [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
 
 ### Motion
 
@@ -18285,5 +18286,15 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 - **A wheel's two buttons are a group, `cbuild-pack-order__moves`,** a flex row of its own inside the wheel's wrapping row (`pack-order.ts`). Beside the name where both fit, as on a desktop; under it, together, where they don't. What a screen reader hears of a row is unchanged.
 
 **Tests.** `part-specs.spec.ts` "the Mixed pack's search spans its card under its label, and each wheel's buttons keep together": the label's box above the field's, the field at least the card's content width (the drawn box inside the card's padding), each wheel's Move up and Move down at one height, axe on the panel. Red on chromium-desktop: `the label above the field`, `Expected: <= 1066.984375`, `Received: 1093.984375` at part-specs.spec.ts:667; on chromium-phone: `the field across the card's content`, `Expected: >= 282`, `Received: 121.5` at part-specs.spec.ts:671. Deliberate breaks: the drawn field's rules taken out, `the field across the card's content`, `Expected: >= 571.390625`, `Received: 390.390625` (chromium-desktop) and `>= 282`, `243` (chromium-phone) at :671; the buttons put back in the row, `Move down on the row of Move up`, `Expected: 1895`, `Received: 1947` at :685 on chromium-phone. `pack-order.test.ts` holds the group and its two buttons; `WheelPackTest` holds the `data-width`. No visual baseline covers the card.
+
+**Status:** Accepted.
+
+### D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05
+
+**Context.** M18's release walkthrough, defect 4 (`docs/reviews/M18/walkthrough/desktop-admin-catalogue-check-pack-light-en.png`). On lane 3's Catalogue check, Odd Pair 54's "Pack with plain faces" row left Kit and Slot empty, where the same pack's "No layer image" and "Sizes the 3D view assumes" rows read "Sample complete" and "Wheels". `Service\PackFaces::findings()` (D-1903, D-2010) made each finding with the pack's ID alone, while the check's other findings of a part are made in the loop over each kit's slots.
+
+**Decision.** `CatalogueCheck::run()` keeps, as it reads each kit's slots once a run, the kits and slots each part is offered in (`offered()`), and hands them to `PackFaces::findings()`, which says a pack's finding once for each kit's slot that offers it, in the kits' order, as `layer_missing` and the rest are, and once with no kit or slot where no kit offers the pack. It reads nothing more: the slots are the ones the run already read. `findings()`' third argument is optional, so a caller with no kits still gets the 1.8.0 finding. A variable pack's slot holds its variations, not the product the pack is stored on, so such a pack's finding still has no kit: a known limit, as the walkthrough's packs, and the fixtures', are simple products. `docs/HOOKS.md` says so in the code's row.
+
+**Tests.** `CatalogueCheckTest::test_a_packs_finding_names_each_kit_and_slot_that_offers_the_pack`: a pack in two of three kits' wheels slots, and one in none. Red: `Failed asserting that two arrays are identical`, `'pack_faces_fall_back part=41 kit=0'` where `'pack_faces_fall_back part=41 kit=5 wheels'` was expected, at CatalogueCheckTest.php:455. `WheelPackTest::test_the_catalogue_check_lists_a_pack_whose_faces_fall_back_apart_and_not_as_a_fix`, with the ticked pack in the kit's wheels slot: "the kit and the slot that offer the pack, as its other findings name them", `0, ''` where `32, 'wheels'` was expected, at WheelPackTest.php:366. Deliberate break, the finding made without its place: the unit test fails with `part=41 kit=0` twice at :455.
 
 **Status:** Accepted.

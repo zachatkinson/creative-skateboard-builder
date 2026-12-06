@@ -35,19 +35,30 @@ final class PackFaces {
 	public const string FALLS_BACK = 'pack_faces_fall_back';
 
 	/**
-	 * Each pack whose faces fall back, in product ID order.
+	 * Each pack whose faces fall back, in product ID order: once for each kit's slot that offers it, in the kits'
+	 * order, as a part's findings name their kit and slot, and once with neither where no kit offers it (M18's
+	 * walkthrough, D-2066).
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param WheelPacks     $packs The packs.
-	 * @param WheelPackFaces $faces The 3D view's reading of each pack's faces.
+	 * @param WheelPacks                                      $packs   The packs.
+	 * @param WheelPackFaces                                  $faces   The 3D view's reading of each pack's faces.
+	 * @param array<int, list<array{kit: int, slot: string}>> $offered Each part's kits and slots, by the part's ID.
 	 * @return list<CheckFinding>
 	 */
-	public static function findings( WheelPacks $packs, WheelPackFaces $faces ): array {
+	public static function findings( WheelPacks $packs, WheelPackFaces $faces, array $offered = array() ): array {
 		$found = array();
 		foreach ( array_keys( $packs->all() ) as $pack ) {
-			if ( array() === $faces->faces( $pack ) ) {
-				$found[] = new CheckFinding( self::FALLS_BACK, $pack );
+			if ( array() !== $faces->faces( $pack ) ) {
+				continue;
+			}
+			foreach ( $offered[ $pack ] ?? array(
+				array(
+					'kit'  => 0,
+					'slot' => '',
+				),
+			) as $place ) {
+				$found[] = new CheckFinding( self::FALLS_BACK, $pack, $place['kit'], $place['slot'] );
 			}
 		}
 		return $found;
