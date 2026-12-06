@@ -2,6 +2,130 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One entry per milestone; `v1.0.0` closes milestone 10 (D-236).
 
+## [1.8.0] - 2026-12-06
+
+### Added
+
+- The Build tab has a 3D view card: the Trick buttons with each trick under them, Zoom, Pan and each view button, each a switch on by default, then where the 3D view opens, which lists only the views left on, and See it at real size (L2-5, D-1904). A kit saved before 1.8.0 keeps every control, and a view that opens on a button turned off opens on the build (D-1951).
+- A wheel product's Part specs has a Mixed pack card: "Wheels in this pack", up to four wheel products by WooCommerce's own product search, in order, and a "Mixed pack" tick, kept as `_cbuild_pack` (L2-3, D-1901).
+- The specs sheet's `pack_wheels` column lists a pack's wheels by SKU, or `id:` and an ID, in the export and the import (D-1902).
+- The Catalogue check lists, apart and not as a fix, a mixed pack that gives the 3D view no face for its wheels, as `pack_faces_fall_back` (D-1903).
+- Site Health's background jobs test says when an update of the builder's data has failed twice or more, naming it and where its reasons are logged; it was tried each hour with nothing said (D-2035).
+- The 3D view draws the hanger, the baseplate, the bolts and the bearings in the colours their photos show, each finish as raw, black or gold metal or as paint, and the bearings in each wheel's seats (L1-8, D-1860).
+- The 3D view shows only the controls the kit leaves on: each trick, each view button, and Zoom in and Zoom out, with the hint naming only the moves left on. Turning and Reset view are always there (L1-7, D-1859).
+- The 3D view pans where the kit's Pan switch is on: a right or a Shift drag, two fingers on a phone, or Shift and the arrow keys move the board, and Reset view brings it back (D-1859).
+- A grip sheet sized in one attribute, such as `9 × 33 in`, `9x33"` or `9 by 33 in`, now gives both its width and its length where the attribute is mapped to the sheet's width or length: the smaller size is the width. A single size still feeds the one spec (O19, D-1952).
+- In the 3D view, each wheel of a pack of four takes its own face: from the wheels listed in the pack, from four gallery photos where the pack is ticked as mixed, or from the pack's photo where it shows the four wheels in a square or a row (L3-5, D-1954).
+- The 3D view's hanger, bolts' heads and bearings take the colour their parts' photos show: the server reads each featured photo and names its metal raw, black or gold, or keeps its colour. The baseplate is drawn as raw metal. The state route's scene carries each colour and its finish, and the bearings the build counts (L3-3, L3-4, D-1953).
+- For developers: the state route's `view.three.controls`: the tricks and view buttons offered, and whether the view zooms and pans (D-1951).
+- Trucks take a bushing colour, a spec of ten colours on Part specs and in the specs sheet's `bushing_colour` column, and the 3D view draws the bushings in it. Trucks with none keep the usual urethane colour (D-2011).
+- Where a kit offers pan, the 3D view has Move left, Move right, Move up and Move down buttons, so the board moves without a drag or a key (D-2011).
+- A press of See it at real size while the board is still being made says "Getting the board ready." (D-2011).
+- For developers: `tools/handback.sh` runs, on a lane's own change, the checks CI's static, js and mutation jobs run: `composer check`, `npm run check`, the domain's coverage, Infection and StrykerJS on the changed lines, the i18n check with its translators gate, the budget and the focused tests. The gates hold its steps to CI's, so the two can't drift (W0-2, D-1832).
+
+### Changed
+
+- Each refusal on the import, Part specs and Spec tables now says what to do next: a fraction that divides by zero, a number below zero or too large, a file with no rows, a row with no id or SKU, a size or chart that is gone, and a wheel a pack can't list (UX-8, D-2024).
+- "You have 100 saved builds, the most you can keep." and Board view's help, "To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save." (UX-7, D-2024).
+- The Build tab names the block as the inserter does, the Skateboard builder block (UX-11, D-2024).
+- Settings' refusals ask you to type a value, as every other field's do, and Spec tables' header action is Add a chart (UX-13, D-2024).
+- How many wheels a pack lists is said as a count, so a language with other plural forms can say it (UX-6, D-2024).
+- The French says one word for each thing: « boutique » for the shop, « ensemble » for a kit, « planchodrome » for a skatepark, « planche complète » for a complete, and « Faites glisser » for a drag. The i18n check refuses the others (UX-4, UX-5, D-2025).
+- Lighthouse also runs on a page that opens on the 3D view, and the hidden Quick Look link carries an ID (D-2038).
+- For developers: a part is said with its slot by `Words\LineWords::named()` alone, and a build's parts are joined by `Words\NameWords::parts()`, which the builder's description and the workshop's both say (COH-3, D-2050).
+- For developers: an order item's role is asked of `Order\ItemRole`, which ten readers of an order each asked for themselves (COH-9, D-2052).
+- For developers: `Adapter\WooKits::isPublic()` asks `publicOf()`, so what makes a kit public is said once (COH-10, D-2053).
+- For developers: the owner's slot labels, preset names and texts are `Words\OwnerWords`, which the carts and the order read; `Front\StateAnswer\OwnerWords` is deprecated, asks it, and goes in 1.9.0 (COH-13, D-2055).
+- For developers: a kit line's cart picture is put together by `Cart\LinePicture`, which reads the deck's photo once; `Cart\ThumbnailHooks` passes its filters on (COH-4, D-2054).
+- For developers: a part's layer, "Not offered in the builder" box and rank are read from its meta by `Support\PartSettings`, which the Part specs panel and the builder's adapter both ask (COH-11, D-2056).
+- For developers: what the kits' slots offer is `Port\KitOffers`, answered by `Adapter\WooKitOffers`; `Port\Kits` extends it and keeps every method 1.7.0 calls until 1.9.0, and the kit editor's preset and notes checks take the narrower port (COH-16, D-2051).
+- For developers: what a check run found is said by `Admin\Check\RunResult`, which the Check tab's template asked of the lists itself; the dead 1.6.0 fallback for `$offered` is gone (COH-12, D-2057).
+- The classes moved to `Words\` in 1.8.0 say `@since 1.8.0` and the 1.7.0 name each replaces (UPD-9, D-2022).
+- `PhotoGrid` asks GD and Imagick each by its own name, and no library for a name it doesn't know (TEST-2, D-2022).
+- The Store API's cart answer checks each build in the cart once, where it checked the whole cart again for each build's line (D-2012).
+- The 3D view's part colours and wheel faces are read from the parts' photos when a product is saved, so a shopper's request reads what was kept. Every answer is kept 30 days (D-2012).
+- A part photo whose file is missing or offloaded is noted once in the log and not looked for again within the hour (D-2012).
+- A wheel pack's photo, drawn on its four wheels, is loaded once in the 3D view (D-2012).
+- For developers: `Cart\HeldSentences::refusal()` decides what the Store API's check of a kit's line raises, as a `Cart\HeldRefusal`. `Service\PartPhotos` reads the parts' photos in the index job, and `Adapter\PhotoReading` is the one way a part's photo is read, kept and logged.
+- The 3D view's trucks are drawn in detail from each truck's sizes: the baseplate, the kingpin with its bushings, washers and nut, the hanger's triangle with its pivot, and the axle with a washer and a nut at each end, in the truck's colour with a silver baseplate.
+- For developers: `view.scene`'s wheels gain `faces`, the four faces of a wheel pack, each with its photo's address, its box in ten-thousandths of the photo's width and height and its tread's colour, and empty for wheels that are no pack. The new ports `Port\WheelPacks`, which wheels a pack lists, and `Port\WheelPackFaces`, the faces its photos give, have the adapters `Adapter\WooWheelPacks` and `Adapter\WpWheelPacks`.
+- For developers: `view.scene` gains `trucks.finish`, `trucks.baseplate.color`, `bolts.color`, `bolts.finish` and `bearings`, and `trucks.color` is the hanger's colour from its photo. The new port `Port\PartColours` has the adapter `Adapter\WpPartColours`, and `Adapter\PhotoGrid` reads a photo into samples for it and for the wheels' faces.
+- For developers: the update checks start from 1.7.0. `tests/Fixtures/previous-release/` is 1.7.0's, with its `src/Wiring/` beside its container, which `PreviousContainerTest` loads in a namespace of its own and `npm run upgrade` compares with the release it downloads (W0-1, D-1950).
+- For developers: the integration suite runs in a new order each time, its seed printed to replay a run, and the tests that leaned on another's leftovers start from a clean site (L3-14, D-1960).
+- For developers: tests now pin two rules the 1.6.0 audit proposed to share. Wheels sold with their bearings get no bearings recommended, not even the kit's default. A riser with no thickness is never offered, so the recommended riser and the card's size agree (D-1957).
+- The Build tab's "The 3D view opens on" shows the place the builder opens on by the same rule as the builder, and the Trick buttons have one help with or without script (D-2011).
+- For developers: the spec key `bushing_colour` (a choice, `Domain\Spec\BushingColour`), the specs sheet's `bushing_colour` column before `pack_wheels`, and `view.scene.trucks.bushings.color`. The new port `Port\BushingColours` has the adapter `Adapter\WooBushingColours`.
+- Updates are supported from 1.0.0 and later releases. From the previous release an update needs no step; from an older one, deactivate the plugin before updating, then activate it again. Before each release, the update is tested from a set of releases chosen by risk: the two most recent, each whose schema changed, the last of each earlier major and 1.0.0 (D-2046).
+- For developers: the builder's words have a namespace and a layer of their own. The classes of `Front\Words\`, with `Front\RangeWords` and `Front\Words::measure()` and `::span()` (now `Words\MeasureWords`), are under `Words\`, which deptrac lets every presentation layer read and lets read only the domain and the services (X-1, SPEC-12, D-2001).
+
+### Deprecated
+
+- For developers: 1.7.0's entry said 1.8.0 removes `Support\LayerMeta`, `Support\PartRank`, `Support\NotOffered` and `Support\StoredKit`. They stay, unchanged, until 1.9.0: 1.7.0's container can still build them while an update replaces the files, and the update checks ask it for every class it can (D-1631, D-1838).
+- For developers: these stay until 1.9.0 too, each for 1.7.0's code, which a request begun before the update may still run (D-1838, D-1956, D-2015): `Admin\PartSpecsLayout` and `Admin\Form\Assets`; `Front\PageTitle::base()` and `::asking()`; `Front\StateAnswer::size()`, `::label()` and `::text()`; `Front\BuilderPage::sent()`; `Domain\Kit\BuildTerms`' `RATE`, `PROXY`, `RATE_DEFAULT`, `RATE_MIN`, `RATE_MAX`, `rateFrom()` and `headerFrom()`, which `Service\RouteTerms` now holds; `Service\Mismatch`'s `$item` and `Service\OrderedPick`'s `$slot` and `$item`, taken and not kept; the optional layer needs of `SpecImport::withLayers()`, `ImportPlan::withLayers()`, `LayerColumn` and `ComposedPictures::withLayers()`; and `Front\SignInReturn::field()`, no longer hooked.
+- For developers: `Admin\Form\Field`'s list API, `rows()` with 1.6.0's parameters and its list methods, stays while a release a shop updates from draws its lists through it (D-1900).
+- For developers: 1.7.0's names for the words' classes, `Front\Words\`, `Front\RangeWords` and `Front\Words::measure()` and `::span()`, each asking its moved class under `Words\`, until 1.9.0 (D-2001).
+
+### Removed
+
+- For developers: three members 1.7.0 kept only for 1.6.0's code, which 1.7.0's own code reaches none of (JS-4, D-2021): `Admin\Form\Field::ROWS_LIMIT` (read `Rows::LIMIT`), `Front\StateAnswer::sizeName()` (`StateAnswer\SizeWords::sizeName()`) and `Front\BuilderPage::requested()` (`RequestedBuild::link()`).
+- For developers: what 1.7.0 kept only for 1.6.0's code, now that the previous release is 1.7.0 (L3-8, D-1956): `Port\Kits::decimals()` (D-1581); each service that checks fit now requires the shop's one engine, `Service\ShopFit` (D-1630); the string arrays kept beside the domain's enums: `ShelfAsk::SORTS`, `KitSettings::OPENS`, `KitLayout::SIDES`, `SIZES`, `SEARCHES` and `MOTIONS`, and `BuildTerms::ORDERS` (D-1632); `Shelf::named()`, `ReadyBuilds::affordable()`, `Admin\Form\Table::footnote()` and `close()`, `ThemeClasses::CLASS_BAR_PHOTO`, `Cart\ShowHooks::HANDLE`, `BuilderView::STEP_FORM` and `REVIEW_FORM`, `SavedBuildHooks::UNDO_MINUTES` and `KitEditor`'s document and problem constants, each now read from its own class (D-1610); `Order\EmailHooks`, 1.6.0's name for `Order\CustomerOrderHooks`, and `WorkshopWords::ticketSpecs()` (D-1613); the builder's, My builds' and the Build box's templates' defaults for 1.6.0's callers (D-1611). The constructor parameters 1.7.0 left optional for 1.6.0's constructions are required: `PrivacyHooks`' and `SavedBuildHooks`' erased builds, `SavedBuildHooks`' start address, `SavedBuilds`' kits, the renditions migrations' batches and `SpecImport`'s layer needs (D-1352).
+- The specs index's `source` and `source_ref` columns, unused since 1.7.0: the update drops them and keeps every row (L3-6, D-1344, D-1955).
+
+### Fixed
+
+- The Build tab's help for Link to this build says that, with it off, the QR code opens the builder (F3, #213, D-1851).
+- The Build tab's help for See it at real size names the code a computer shows, not only phones (#217, F7).
+- On a desktop, the 3D view's canvas stays inside its own row in French and at a theme's larger text size, so See it at real size and the lines under the canvas take their presses. Where the view's rows need more than the screen's height, the picture scrolls.
+- An ID sent with a leading zero, such as "007", or with more than 18 digits is no longer read as a product, an order or an image: the Mixed pack's wheels, the specs sheet's `pack_wheels` and `layer_image` cells, the Layer image field, a ready build's rider photo and the assembly ticket's orders each read it as every other ID is read (COH-5, D-2020).
+- A pick whose slot key has a capital, a hyphen or more than 32 characters is sent with the build when it's added with the script, for the server to judge as it judges one sent without it (JS-2, D-2023).
+- The 3D view reads the kept colours of its parts' photos, and a mixed pack's listed wheels, together, not a query for each (D-2038).
+- A builder page whose build fails is worked out once a request, not again for its title, its share card and the builder each (D-2037).
+- A trick pressed as the 3D view scrolls off the screen plays once the view is back on WebKit too, where Safari's smooth scroll could bring it back before the browser said it had left, and the trick landed unplayed (#238, D-2039).
+- Uninstall removes every product meta key under the plugin's prefix, so a shop that rolls back a release and then uninstalls keeps none of the later release's meta, such as a wheel pack (D-2036).
+- A filter chip is named with what its number counts, such as "Independent, 12 parts", where a screen reader heard "Independent, 12" (UX-9, D-2058).
+- A width with no deck in stock is dimmed by the builder's muted colour, which keeps 4.5:1, where its fading left the text at 2.19:1 on Storefront (UX-3, D-2059).
+- The Mixed pack's "Wheels in this pack" search, on a wheel product's Part specs tab, is named by its label for a screen reader, as the Build tab's searches are (UX-1, D-2059).
+- The Mixed pack's wheels are put in order by keyboard: each has Move up and Move down, and a screen reader hears its new place, where only dragging their chips did it (UX-2, D-2059).
+- The Catalogue check no longer says a part it has assumed a spec for is kept out: its kind is "Offered with a usual value assumed" (#242).
+- The Catalogue check shows a part's name as the builder's cards do, with its curly apostrophe rather than `&#8217;` (#243).
+- On a site with a persistent object cache, the 3D view's photos whose readings the cache no longer holds have their posts and meta read together, in two queries, not two a photo (D-2070).
+- On a site with a persistent object cache, uninstall deletes the photo readings of the 3D view, each part's colour, each pack's split and each wheel's face, from the cache as well (D-2071).
+- The domain's path-coverage run measures the domain alone from its start, and the photo readers find a photo's ground in one call a grid, so `composer test:coverage` takes about a minute and a half where it took nearly eight, and CI's static job ends inside its limit (D-2013).
+- A trick pressed as a scroll takes the 3D view's board off the screen brings the board back into view and plays there, where it landed at once, unseen (#238, D-2009).
+- A layer image over the pixel cap is no longer handed to the image editor for its renditions: none is made, and it is logged once (D-2012).
+- A part photo whose file gives no size and that no library reads is logged as of no known size, not as unreadable (D-2012).
+- See it at real size's QR code, and the page Quick Look's Share sends, open the build at the step the shopper is on until it is ready, and at its review once it is, so a phone no longer opens an unfinished build as an error (F1, #211).
+- See it at real size never opens the board from before a pick: from a change in the 3D view until the board shown is made, the button says it is busy and a press opens nothing, and the model is made once the new part's pictures are in, so a pick costs one export (F2, #212).
+- With a kit's Link to this build off, See it at real size's note, the QR dialog, its field and its code say the phone opens the builder, not this board, since the code then holds the builder page alone (F3, #213).
+- Once a build is in the cart, Quick Look's banner no longer offers Add to cart for it again, so a second tap can't add a second build; it comes back when the build changes (F4, #214).
+- See it at real size sits just under the 3D view's canvas, before its rows of buttons, so a phone shows it as the view opens instead of below the screen and the phone bar (F5, #215).
+- On a desktop screen 720 px high, the 3D view's canvas no longer covers the lines and the button under it.
+- In a right-to-left language the review's Link to this build field and the QR dialog's link field read left to right, so each shows the address from its start (F6, #216).
+- The Cart block says a build the shop changed after it was carted as the classic cart does: the kit, Edit build or remove it, and each part that changed, in one notice, in place of WooCommerce's "Please remove it" for a part's line or the last of the builder's lines alone (F2, #240, D-2007).
+- The My account sign-in form that Sign in to save this build opens holds one `redirect` field, WooCommerce's, in place of two (F6, #244, D-2007).
+- The zip lifecycle test counts the scheduled actions of each of the plugin's queue groups, so an uninstall that leaves an upkeep job behind fails it (#234, D-1958).
+- The verify self-test chooses free ports for its stand-in sites each run, so a self-test in another tree no longer answers where this run expects no site (#235, D-1959).
+- The Catalogue check's "Packs with plain faces" asks the 3D view's own reading of each pack, so a pack with one listed wheel drafted, deleted or without a face, or ticked with fewer than four gallery photos, is listed, and one whose photo the 3D view splits is not (D-2010).
+- The 3D view checks a pack's listed wheels when it reads them: a wheel drafted, made private or deleted since the pack was saved gives no face, and its photo is no longer sent in the state answer (D-2010).
+- A pack's listed wheels are read in the stored shape, each once and four at most (D-2010).
+- The specs import reads a page's packs and wheels together, and the Mixed pack card reads no more than eight of the wheels posted, so neither loads products one at a time (D-2010).
+- "Wheels in this pack" takes its width from the admin stylesheet, not an inline style (D-2010).
+- The Mixed pack's "Wheels in this pack" search, on a wheel product's Part specs tab, spans its card with its label above it, as the card's other fields do, where it was a narrow box that cut its wheels' names off with its label beside it (D-2065).
+- On a phone, each wheel's Move up and Move down in the Mixed pack stay together on one line (D-2065).
+- On a phone, a wheel with a long name in the Mixed pack's "Wheels in this pack" search wraps inside the box, where it ran past its right edge (D-2067).
+- The Catalogue check's "Pack with plain faces" row names the kit and the slot that offer the pack, as the same pack's other rows do, where it left both empty (D-2066).
+- A truck, bearing or bolt is drawn in the 3D view in a colour its photo has, its body's, not a mixture of its pieces: a gold hanger on a grey axle was drawn pink (D-2061).
+- A truck or wheel sold in sizes, with its photo on the product and none on the size, is drawn in the 3D view in its photo's colour and with its face, as the product page shows it (D-2060).
+- A part that no longer fits the rest of the build is named in the builder's error summary and in both carts, as a sold-out part is: "Trucks: Indy 139 does not fit the rest of the build." (#239, D-2006).
+- In French, sold out is said one way, "en rupture de stock", and "Choose another part" one way, "Choisissez une autre pièce", across the builder, the carts and the admin (#241, D-2006).
+
+### Security
+
+- A failure on a shopper's request, in the state route or the builder's page, is logged by its class and code, never its message, which may quote an address. A shop manager still reads the message on the page (SEC-4, D-2030).
+- A part's fields, layer, offer, rank and wheel pack are saved only by someone who may edit that product, not by any role that may edit products, so a role limited to its own products cannot change another author's part (D-2031).
+- A page with a password is never where a builder's links point, even for a visitor who has typed it: the Build tab's page list and the state route share one rule, published, viewable by anyone and with no password (D-2032).
+- A saved build named in the builder page's address is read as a UUID before it is looked up, so any other string asks the database nothing (D-2033).
+
 ## [1.7.0] - 2026-12-04
 
 ### Added
@@ -1485,6 +1609,7 @@ Milestone 1, the foundation. Nothing a shopper or shop owner sees yet: the skele
   - A weekly canary on WordPress trunk and WooCommerce's pre-release, the release workflow with CycloneDX SBOMs, and Dependabot.
 - Docs: `HOOKS.md`, `SETTINGS.md`, `SECURITY.md`, `PRIVACY.md`, `A11Y.md`, `BENCHMARK.md`, `DECISIONS.md` (D-020 to D-048), `reviews/M1.md`, `README.md` and `readme.txt`; the POT file.
 
+[1.8.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.4.0...v1.5.0
