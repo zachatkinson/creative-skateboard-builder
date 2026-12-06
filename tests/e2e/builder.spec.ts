@@ -4659,6 +4659,15 @@ test.describe( "The builder's styles", () => {
 				] );
 				await page.goto( linkTo( { step: 'deck' } ) );
 				await expect( width( '8.25″, 0 in stock' ) ).toBeVisible();
+				// Stacked, the bar sticks at the window's foot, and axe counts a target it covers in part as too small
+				// wherever the page happens to stand: on webkit-tablet, Storefront's first screen ends on the widths under
+				// the bar's top. They are brought into view as a shopper scrolls to them, clear of the bar by the page's
+				// scroll padding, as the builder's own axe pass does (D-288, D-388, D-2072).
+				await page
+					.locator( '.cbuild-width__options' )
+					.evaluate( ( options ) =>
+						options.scrollIntoView( { block: 'nearest' } )
+					);
 				await axe(
 					page,
 					'the widths, one with no deck in stock, on Storefront',

@@ -421,6 +421,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2059 · A width with no deck in stock is dimmed by colour, and the Mixed pack's search is named and ordered by keyboard · 2026-12-04](#d-2059--a-width-with-no-deck-in-stock-is-dimmed-by-colour-and-the-mixed-packs-search-is-named-and-ordered-by-keyboard--2026-12-04)
 - [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
 - [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
+- [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
 
 ### Motion
 
@@ -18336,5 +18337,15 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Decision.** The third. Under a persistent object cache, `Uninstaller::deletePhotoReadings()` reads the site's attachment IDs a thousand to a query, by ID after the last read (prepared, in `src/Install/`), and deletes each attachment's six names, three kinds (`Support\PhotoReadings::all()`, a class of its own, whose constants the readers now use, since a release adds no member to a class the previous one shipped, D-1351) and their `seen_` marks, with one `wp_cache_delete_multiple( $names, 'transient' )` a page: the group `delete_transient()` deletes from (`wp-includes/option.php:1394`; `wp_cache_delete_multiple()` at `wp-includes/cache.php:209`, with core's loop in `cache-compat.php:116` for a cache without its own). A shop with 50,000 media items runs 50 queries and 50 cache calls, once. Without a persistent cache it does nothing, as the `LIKE` delete already reached them. A photo deleted from the Media Library before uninstall is not listed: its readings end at their own time, 30 days at most. The other transients still outlive uninstall under a cache as D-2019 says; none holds anything about a person. The test seeds the readings on a real attachment, as the plugin names them, with the wheel face's two added. `docs/PRIVACY.md` says so.
 
 **Tests.** Red at UninstallTest.php:162 on the object-cache leg, "pack_split_ left behind", `Failed asserting that Array &0 ( 'file' => null ) is false.` Deliberate break, the call to `deletePhotoReadings()` taken out: "pack_split_ left behind" at UninstallTest.php:166. Green on the object-cache and plain legs.
+
+**Status:** Accepted.
+
+### D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05
+
+**Context.** CI's webkit-tablet on e162f7bc: `builder.spec.ts` "dims a width with no deck in stock and a sold-out size of the wheels picked" (D-2059) failed axe's `target-size`, serious, on the three width buttons. The buttons are not small: axe said each "is partially obscured (smallest space is 76.5px by 8.4px)", its neighbour `.cbuild-bar__total`. On Storefront at 768 px in WebKit, the first screen of the deck step ends with the widths under the top of the bar, which sticks at the window's foot when the layout is stacked (D-382), so axe counts the 8 px above it.
+
+**Decision.** The test brings `.cbuild-width__options` into view with `scrollIntoView( { block: 'nearest' } )` before axe, as a shopper scrolls to them, clear of the bar by the page's scroll padding: what the builder's own axe pass does for the same cut (D-288, D-388). No style changes, since the widths meet 24 px whole; a style that moved them would only move where some page's first screen ends. A width cut wherever the page stands would still fail.
+
+**Tests.** Red on webkit-tablet at builder.spec.ts:4662: `target-size`, "Target has insufficient size because it is partially obscured (smallest space is 76.5px by 8.4px, should be at least 24px by 24px)" on `8″, 1 in stock`, `8.25″, 0 in stock` and `8.5″, 1 in stock`. Deliberate break, the widths drawn at 6 px text with no padding or gap after the scroll: `target-size`, "Target has insufficient size (11.2px by 6px, should be at least 24px by 24px)" at builder.spec.ts:4671. Green on webkit-tablet, chromium-tablet, firefox-tablet, chromium-desktop, chromium-phone, webkit-phone and firefox-desktop.
 
 **Status:** Accepted.
