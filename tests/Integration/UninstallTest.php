@@ -103,9 +103,13 @@ final class UninstallTest extends IntegrationTestCase {
 		// of keys does not name (UPD-5, UPD-7, D-2036).
 		update_post_meta( $records['product'], PackMeta::KEY, '{"wheels":[1,2]}' );
 		update_post_meta( $records['product'], '_cbuild_future', 'x' );
-		// 1.8.0's readings of a pack's photo and a part's photo, each with the mark that it was looked at (D-1925).
-		foreach ( array( 'pack_split_', 'pack_split_seen_', 'part_colour_', 'part_colour_seen_' ) as $kind ) {
-			set_transient( Options::TRANSIENT_PREFIX . $kind . '5', array( 'file' => null ), 30 * DAY_IN_SECONDS );
+		// 1.8.0's readings of a pack's photo and a part's photo, and a wheel's face, each with the mark that it was looked
+		// at (D-1925), named by the photo they were read from: under a persistent object cache they are not in the
+		// options table, and uninstall finds them by the photo (D-2071).
+		$photo    = self::factory()->attachment->create( array( 'post_mime_type' => 'image/jpeg' ) );
+		$readings = array( 'pack_split_', 'pack_split_seen_', 'part_colour_', 'part_colour_seen_', 'wheel_face_', 'wheel_face_seen_' );
+		foreach ( $readings as $kind ) {
+			set_transient( Options::TRANSIENT_PREFIX . $kind . $photo, array( 'file' => null ), 30 * DAY_IN_SECONDS );
 		}
 		$pending  = as_schedule_single_action( 1_900_000_000, Options::JOB_MIGRATE, array(), Options::QUEUE_GROUP );
 		$complete = as_enqueue_async_action( Options::JOB_MIGRATE, array( 'a' => 1 ), Options::QUEUE_GROUP );
@@ -158,8 +162,8 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertFalse( metadata_exists( 'post', $records['product'], Options::META_RANK ), 'a part\'s rank left behind' );
 		self::assertFalse( metadata_exists( 'post', $records['product'], PackMeta::KEY ), 'a wheel pack left behind' );
 		self::assertFalse( metadata_exists( 'post', $records['product'], '_cbuild_future' ), 'a key of a later release\'s left behind' );
-		foreach ( array( 'pack_split_', 'pack_split_seen_', 'part_colour_', 'part_colour_seen_' ) as $kind ) {
-			self::assertFalse( get_transient( Options::TRANSIENT_PREFIX . $kind . '5' ), $kind . ' left behind' );
+		foreach ( $readings as $kind ) {
+			self::assertFalse( get_transient( Options::TRANSIENT_PREFIX . $kind . $photo ), $kind . ' left behind' );
 		}
 		self::assertNotEmpty( get_post( $records['product'] ), 'products are never touched' );
 		$order = wc_get_order( $records['order'] );

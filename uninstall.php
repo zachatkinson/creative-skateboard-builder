@@ -28,6 +28,7 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/src/Support/Options.php';
 	require_once __DIR__ . '/src/Support/StoredNames.php';
 	require_once __DIR__ . '/src/Support/PackMeta.php';
+	require_once __DIR__ . '/src/Support/PhotoReadings.php';
 	require_once __DIR__ . '/src/Support/ThemeClasses.php';
 	require_once __DIR__ . '/src/Support/Tables.php';
 	require_once __DIR__ . '/src/Support/LocalDisk.php';

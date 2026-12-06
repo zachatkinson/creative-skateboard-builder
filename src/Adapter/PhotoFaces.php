@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -55,7 +56,7 @@ final class PhotoFaces {
 	 * @return array{url: string, x: int, y: int, size: int, tread: string}|array{refused: string}|null
 	 */
 	public function of( int $attachment ): ?array {
-		$read = $this->reading->read( 'wheel_face_', $attachment, self::face( ... ) );
+		$read = $this->reading->read( PhotoReadings::WHEEL_FACE, $attachment, self::face( ... ) );
 		if ( null === $read ) {
 			return null;
 		}

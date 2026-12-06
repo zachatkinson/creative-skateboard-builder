@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WC_Product;
@@ -99,7 +100,7 @@ final class WpWheelPacks implements WheelPackFaces {
 		_prime_post_caches( $listed, true, true );
 		$wheels = PublishedParts::of( ...$listed );
 		if ( array() !== $wheels ) {
-			PhotoReading::prime( 'wheel_face_', PartPhoto::ofEach( $wheels ) );
+			PhotoReading::prime( PhotoReadings::WHEEL_FACE, PartPhoto::ofEach( $wheels ) );
 		}
 		return $wheels;
 	}
@@ -132,7 +133,7 @@ final class WpWheelPacks implements WheelPackFaces {
 	 * @return list<Face>|null
 	 */
 	private function split( int $attachment ): ?array {
-		$read = $this->reading->read( 'pack_split_', $attachment, self::read( ... ) );
+		$read = $this->reading->read( PhotoReadings::PACK_SPLIT, $attachment, self::read( ... ) );
 		$url  = $read['url'] ?? null;
 		if ( null === $read || null === $url ) {
 			return null;

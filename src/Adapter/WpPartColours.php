@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\PartColours;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,7 +37,7 @@ final class WpPartColours implements PartColours {
 	/**
 	 * What is read, the start of the kept answer's name.
 	 */
-	private const string KIND = 'part_colour_';
+	private const string KIND = PhotoReadings::PART_COLOUR;
 
 	/**
 	 * Reads the photo and keeps its colour (COH-1, D-2012).

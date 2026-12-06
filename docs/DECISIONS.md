@@ -690,6 +690,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2034 · The previous release's kit schemas are held to that release's tag, and the rollback test sends every switch of this one · 2026-12-05](#d-2034--the-previous-releases-kit-schemas-are-held-to-that-releases-tag-and-the-rollback-test-sends-every-switch-of-this-one--2026-12-05)
 - [D-2035 · Site Health says when an update of the builder's data has failed twice · 2026-12-05](#d-2035--site-health-says-when-an-update-of-the-builders-data-has-failed-twice--2026-12-05)
 - [D-2036 · Uninstall removes every post meta key under the plugin's prefix, and its test seeds what 1.8.0 keeps · 2026-12-05](#d-2036--uninstall-removes-every-post-meta-key-under-the-plugins-prefix-and-its-test-seeds-what-180-keeps--2026-12-05)
+- [D-2071 · Uninstall deletes the photo readings from a persistent object cache by the site's attachments · 2026-12-05](#d-2071--uninstall-deletes-the-photo-readings-from-a-persistent-object-cache-by-the-sites-attachments--2026-12-05)
 - [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
 
 ### Tooling, CI and tests
@@ -17741,7 +17742,7 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 
 **Decision.** The comment and the documents are corrected; the code is not changed. Each transient has an end of its own, from an hour to 30 days (`docs/PRIVACY.md`'s table), holds nothing about a person, and is read by no code once the plugin is gone. Keeping them in the `cbuild` group under a persistent cache would change where 1.7.0's code, still running during an update, finds them, for no gain to a shop that has uninstalled. A shop that wants them gone at once clears its object cache.
 
-**Status:** Accepted.
+**Status:** Accepted; for the photo readings, superseded by D-2071.
 
 ### D-2020 · Every sent ID is read by PostId, and PackMeta keeps a copy held equal to it · 2026-12-04
 
@@ -18319,5 +18320,21 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Not done, for the coordinator.** With the fix the leg passes StateRouteTest.php:1374 and fails two lines on: the object-cache branches of `photoCold()` at :1379 (the colours, ≤ cold + 1) and :1400 (a pack's listed wheels, ≤ + 4) count the plain site's one query for the kept readings, where an emptied cache must read the photos' posts and meta, two. Measured: 39 against 38 at :1379, 44 against 43 at :1400; with each bound one higher, the test passes whole. No smaller read exists: the URL needs the post, and the file the meta, which no query reads together. Moving those bounds is a query cap, so it is left for an owner's call.
 
 **Tests.** Red at StateRouteTest.php:1374 on the object-cache leg, "three photos' colours cost a cold review what one costs", `Failed asserting that 43 is identical to 39.` Deliberate break, the `_prime_post_caches()` call taken out: the same, at :1374. The plain leg's StateRouteTest, PartColoursTest, WheelPacksTest, WheelFacesTest and PhotoReadingTest pass.
+
+**Status:** Accepted.
+
+### D-2071 · Uninstall deletes the photo readings from a persistent object cache by the site's attachments · 2026-12-05
+
+**Context.** CI's object-cache leg on e162f7bc: `UninstallTest::test_uninstall_leaves_nothing_and_keeps_the_shop_records` failed at :162, "pack_split_ left behind". D-2036's test seeds 1.8.0's photo readings and asserts each is gone, which the options table's `LIKE` delete does only where transients live in the options table; D-2019 had accepted that under a persistent cache they outlive uninstall.
+
+**Options weighed.**
+
+- A cache group the plugin can flush (`cbuild`): uninstall's one call, but the readings would leave the transient API on cached sites alone, every reader and primer would take two paths, and `wp_cache_flush_group()` is not on every cache (D-2019 turned it down for the code still running during an update).
+- A version in each key, bumped on uninstall: the old entries stay in the cache until they expire, so nothing is deleted, and a version kept in an option is gone with the option, so a reinstall could start again at a version already used.
+- Each known key deleted by the IDs it is named by: the readings are named `cbuild_<kind><attachment ID>` and `cbuild_<kind>seen_<attachment ID>`, so uninstall can name every one.
+
+**Decision.** The third. Under a persistent object cache, `Uninstaller::deletePhotoReadings()` reads the site's attachment IDs a thousand to a query, by ID after the last read (prepared, in `src/Install/`), and deletes each attachment's six names, three kinds (`Support\PhotoReadings::all()`, a class of its own, whose constants the readers now use, since a release adds no member to a class the previous one shipped, D-1351) and their `seen_` marks, with one `wp_cache_delete_multiple( $names, 'transient' )` a page: the group `delete_transient()` deletes from (`wp-includes/option.php:1394`; `wp_cache_delete_multiple()` at `wp-includes/cache.php:209`, with core's loop in `cache-compat.php:116` for a cache without its own). A shop with 50,000 media items runs 50 queries and 50 cache calls, once. Without a persistent cache it does nothing, as the `LIKE` delete already reached them. A photo deleted from the Media Library before uninstall is not listed: its readings end at their own time, 30 days at most. The other transients still outlive uninstall under a cache as D-2019 says; none holds anything about a person. The test seeds the readings on a real attachment, as the plugin names them, with the wheel face's two added. `docs/PRIVACY.md` says so.
+
+**Tests.** Red at UninstallTest.php:162 on the object-cache leg, "pack_split_ left behind", `Failed asserting that Array &0 ( 'file' => null ) is false.` Deliberate break, the call to `deletePhotoReadings()` taken out: "pack_split_ left behind" at UninstallTest.php:166. Green on the object-cache and plain legs.
 
 **Status:** Accepted.
