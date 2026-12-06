@@ -1564,6 +1564,9 @@ test.describe( 'The builder with JavaScript', () => {
 			'the page keeps its own title after a pick'
 		).toHaveTitle( /^Build a complete/ );
 
+		// The pick's answer moves Next: a press that goes down before it and comes up after is lost (#250, CI run
+		// 47686251976, Firefox on a phone), as the tests d038d58a made wait (D-2073).
+		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'

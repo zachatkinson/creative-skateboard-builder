@@ -18351,3 +18351,13 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Tests.** Red on webkit-tablet at builder.spec.ts:4662: `target-size`, "Target has insufficient size because it is partially obscured (smallest space is 76.5px by 8.4px, should be at least 24px by 24px)" on `8″, 1 in stock`, `8.25″, 0 in stock` and `8.5″, 1 in stock`. Deliberate break, the widths drawn at 6 px text with no padding or gap after the scroll: `target-size`, "Target has insufficient size (11.2px by 6px, should be at least 24px by 24px)" at builder.spec.ts:4671. Green on webkit-tablet, chromium-tablet, firefox-tablet, chromium-desktop, chromium-phone, webkit-phone and firefox-desktop.
 
 **Status:** Accepted.
+
+### D-2073 · The step-heading test waits for the pick's answer before Next, and a press lost across the answer is milestone 19's · 2026-12-06
+
+**Context.** CI's firefox-phone on 959a7047 failed twice at `builder.spec.ts:1568`, "puts focus on each new step's heading, says the step in the title, and says each pick once": the heading stayed at step 1 after Next: Trucks was clicked (#250). The trace showed the click went down while the deck pick's answer was pending. The one trucks request it holds carries `_was`, so it is the look-ahead (D-355), sent once the pick's view was drawn, not Next's. Its DOM snapshots show the width line still shown and Next unmoved, so `formActions.submit` never ran: the click never reached the store. Lane 2 could not reproduce it in more than 80 runs across Firefox, Chromium and WebKit, with the pick's answer held, the press timed around the render, and Playwright's Linux image. It is the browser losing a press that goes down before an answer moves its target and comes up after, which d038d58a recorded for WebKit in milestone 6. It is not new in 1.8.0.
+
+**Decision.** The test waits for the pick's answer (`settled()`) before it presses Next, as the four tests d038d58a made wait and the test after it already does. What it holds, focus, the title and what is said once, is unchanged. Recovering a shopper's press lost this way in the app, as `early-press.ts` does for hydration and a step's crossing (#80, #178), is milestone 19's (#251), by Zach's call on 6 December.
+
+**Tests.** No red run in the app: the loss could not be reproduced off CI's runner. CI's two failures at 959a7047 are the evidence; the trace is attached to #250.
+
+**Status:** Accepted.
