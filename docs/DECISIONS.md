@@ -647,6 +647,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1822 · The parts table's keep rules are the domain's, and the repository only stores](#d-1822--the-parts-tables-keep-rules-are-the-domains-and-the-repository-only-stores--2026-12-03)
 - [D-2037 · A builder page keeps a failure to show the builder for the rest of its request · 2026-12-05](#d-2037--a-builder-page-keeps-a-failure-to-show-the-builder-for-the-rest-of-its-request--2026-12-05)
 - [D-2038 · The 3D scene reads its photos' kept readings together, and Lighthouse looks at the 3D page · 2026-12-05](#d-2038--the-3d-scene-reads-its-photos-kept-readings-together-and-lighthouse-looks-at-the-3d-page--2026-12-05)
+- [D-2070 · Under a persistent object cache, the photos whose readings it no longer holds have their posts and meta read together · 2026-12-05](#d-2070--under-a-persistent-object-cache-the-photos-whose-readings-it-no-longer-holds-have-their-posts-and-meta-read-together--2026-12-05)
 
 ### Compatibility, upgrades and uninstall
 
@@ -18306,5 +18307,17 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Decision.** In `admin-part-specs.css`, a chip in a drawn field's search (`.cbuild-form__drawn .select2-selection--multiple .select2-selection__choice`) is at most the box's width, and its words wrap (`white-space: normal`), breaking anywhere a long SKU leaves no space to break at (`overflow-wrap: anywhere`). Wrapped rather than cut with an ellipsis, so the whole name stays on screen; a screen reader reads the select's options, which never changed. With no script the form is WooCommerce's and has no chips.
 
 **Tests.** `part-specs.spec.ts` "the Mixed pack's search spans its card under its label, and each wheel's buttons keep together" seeds a fourth wheel, "Pack test wheels in party yellow 54" (`pack-test-wheels-party-yellow-54`), and holds each chip's right edge, its box or its words' whichever reaches further, inside the search's box. Red on chromium-phone: `the chip "×Builder test wheels 52 (builder-test-wheels-52)" inside the search's box`, `Expected: <= 366`, `Received: 459.34375` at part-specs.spec.ts:704. Deliberate break, the chip held to the box but its words kept on one line (`white-space: nowrap`): the same assertion, `Received: 452.34375` at :704. That break first passed while the test measured the chip's box alone, so the test measures its words too. Green on chromium-phone, chromium-desktop, webkit-phone and firefox-phone. No visual baseline covers the card.
+
+**Status:** Accepted.
+
+### D-2070 · Under a persistent object cache, the photos whose readings it no longer holds have their posts and meta read together · 2026-12-05
+
+**Context.** CI's object-cache leg on e162f7bc: `StateRouteTest::test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has` ("3D view on") found three photos' colours costing a cold review 43 queries where one cost 39. `PhotoReading::prime()` (D-2038) primes the readings' transients in the options table, and returned at once under a persistent object cache, where they are not there. A "cold" review empties the whole cache, so each photo's `read()` then asked for the photo's meta (`get_attached_file()`, `wp_get_attachment_metadata()`) and its post (`wp_get_attachment_url()` through `wp_get_attachment_image_url()`), two queries a photo.
+
+**Decision.** Under a persistent object cache, `prime()` asks the cache for each photo's hour-long reading (`seen()`, cache gets, no query) and reads the posts and meta of those it no longer holds with one `_prime_post_caches( $ids, false, true )`: two queries however many photos. Without one, it primes the transients as before and nothing more, so a photo never read still primes nothing of its own (`PartColoursTest`). Checked in the source wp-env installed (WordPress 7.1.5): `delete_transient()` and `get_transient()` use the cache's `transient` group when `wp_using_ext_object_cache()` (`wp-includes/option.php:1394`).
+
+**Not done, for the coordinator.** With the fix the leg passes StateRouteTest.php:1374 and fails two lines on: the object-cache branches of `photoCold()` at :1379 (the colours, ≤ cold + 1) and :1400 (a pack's listed wheels, ≤ + 4) count the plain site's one query for the kept readings, where an emptied cache must read the photos' posts and meta, two. Measured: 39 against 38 at :1379, 44 against 43 at :1400; with each bound one higher, the test passes whole. No smaller read exists: the URL needs the post, and the file the meta, which no query reads together. Moving those bounds is a query cap, so it is left for an owner's call.
+
+**Tests.** Red at StateRouteTest.php:1374 on the object-cache leg, "three photos' colours cost a cold review what one costs", `Failed asserting that 43 is identical to 39.` Deliberate break, the `_prime_post_caches()` call taken out: the same, at :1374. The plain leg's StateRouteTest, PartColoursTest, WheelPacksTest, WheelFacesTest and PhotoReadingTest pass.
 
 **Status:** Accepted.
