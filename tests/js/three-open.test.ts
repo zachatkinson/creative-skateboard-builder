@@ -250,8 +250,29 @@ describe( 'open', () => {
 		expect( texture!.userData.refused ).toBe( true );
 		expect( changed ).toHaveBeenCalledOnce();
 		view.close();
+	} );
+
+	// CI's StrykerJS at 351b76ea left `assembly.ts:94`'s closed check alive: the test above refuses the image a second
+	// time after the close, and the loader has already let go of its waiting textures, so the view is never asked.
+	// Here the view closes before the image's first refusal.
+	it( 'tells a closed view of no change when an image it asked for fails', () => {
+		const canvas = document.createElement( 'canvas' );
+		document.body.append( canvas );
+		const changed = vi.fn();
+		const view = open( {
+			canvas,
+			reduced: () => false,
+			failed: vi.fn(),
+			changed,
+		} );
+		const textured = scene();
+		textured.deck.texture = { top: null, bottom: '/graphic.png' };
+		view.show( textured, false );
+		view.close();
+		changed.mockClear();
 		made.refusals[ 0 ]!();
-		expect( changed ).toHaveBeenCalledOnce();
+		expect( made.textures[ 0 ]!.userData.refused ).toBe( true );
+		expect( changed ).not.toHaveBeenCalled();
 	} );
 
 	// TEST-2 (the 1.8.0 release audit): a view opened with no change to tell of, as the builder's own is before AR, is
