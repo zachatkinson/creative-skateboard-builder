@@ -39,6 +39,12 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 			$queue->done  = array();
 			$queue->to_do = array();
 		}
+		// WooCommerce's product screen notices are a static array a request starts empty: a pack refused by the last
+		// test would otherwise be read as this one's (CI's object-cache leg, seed 1796590993, at fd4484e3). Only once a
+		// test has loaded the class: loading it hooks WooCommerce's meta boxes into every test after.
+		if ( class_exists( \WC_Admin_Meta_Boxes::class, false ) ) {
+			\WC_Admin_Meta_Boxes::$meta_box_errors = array();
+		}
 		// Before the test transaction opens: TRUNCATE and CREATE commit implicitly. A previous test may have
 		// uninstalled, so the schema is put back first, as real tables (the WordPress suite rewrites CREATE TABLE to
 		// CREATE TEMPORARY TABLE, which dbDelta cannot see on the next run). The lock is a row written around the
