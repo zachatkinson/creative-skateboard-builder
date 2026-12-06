@@ -161,6 +161,18 @@ const build = ( page: Page ): string[] =>
 	);
 
 /**
+ * Wait for a pick's answer to be drawn, which writes the slot into the page's address, before Next is pressed. A
+ * press that goes down before the answer and comes up after it is lost (#250, #251, D-2073): Firefox on a phone lost
+ * one in CI run 47707507023.
+ *
+ * @param page The page.
+ * @param slot The slot picked, as the address names it.
+ */
+async function pickDrawn( page: Page, slot: string ): Promise< void > {
+	await expect.poll( () => build( page ) ).toContain( `cbuild[${ slot }]` );
+}
+
+/**
  * Wait for the first deck's pick to be answered, as a shopper sees the page settle before pressing Next. The answer
  * brings the picture in and takes the presets away, so Next moves: on a slow runner a click pressed before it and let
  * go after was lost (CI run 43520699158, WebKit).
@@ -10323,6 +10335,9 @@ test.describe( 'The steps that appear only when needed', () => {
 			} )
 		);
 		await choose( page, 'Builder test wheels 54' );
+		if ( javaScriptEnabled ) {
+			await pickDrawn( page, 'wheels' );
+		}
 		// Without JavaScript the button names the step after the wheels as the page had it, before the wheels were
 		// sent; the server then skips the bearings. With it, the store names the hardware once the wheels are picked.
 		await moveTo(
@@ -10336,8 +10351,14 @@ test.describe( 'The steps that appear only when needed', () => {
 			page.locator( '.cbuild-progress' ).getByText( 'Bearings' )
 		).toHaveCount( 0 );
 		await choose( page, 'Builder test bolts 1.25' );
+		if ( javaScriptEnabled ) {
+			await pickDrawn( page, 'hardware' );
+		}
 		await moveTo( page, 'Next: Grip tape', /: Choose your grip tape$/ );
 		await choose( page, 'Builder test grip' );
+		if ( javaScriptEnabled ) {
+			await pickDrawn( page, 'grip' );
+		}
 		await moveTo( page, 'Next: Review', /: Check your build$/ );
 		await expect(
 			page
