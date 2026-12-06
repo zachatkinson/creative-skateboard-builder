@@ -2,7 +2,7 @@
 
 The whole codebase at the landed M18 stack, 4 December 2026. As D-1091 sets, the audit read the whole tree, not the milestone's diff. Seven fresh agents read it by area, with the code and the rules and no milestone review, and two fresh verifiers were told to disprove each finding from the code at 8fe28d4b. Where a verifier corrected a finding, the corrected form stands. Of 74 findings raised, 7 were duplicates folded into the finding they repeat and 3 were rejected on the code, which leaves 64 verified: 0 blockers, 18 should-fix and 46 minor.
 
-Every verified finding was fixed in milestone 18, before the tag, as Zach's standing rule asks of minors too (D-1703). Two are fixed in part, each stated where it falls and again under [Open after the tag](#open-after-the-tag): TEST-1, whose second half is milestone 19's by Zach's call (D-2018), and COH-6, whose class stays until 1.9.0 by the audit's own removals rule while one of its notes was left unchanged.
+Every verified finding was fixed in milestone 18, before the tag, as Zach's standing rule asks of minors too (D-1703). One is fixed in part, stated where it falls and again under [Open after the tag](#open-after-the-tag): TEST-1, whose second half is milestone 19's by Zach's call (D-2018). COH-6 was first fixed in part and finished before the tag (c3b98346).
 
 Each dimension's verdict is the code's as it stands on the landed stack at 9730ef8e, by AUDIT.md's rules: **Pass** where every finding in it is fixed, **Pass with notes** where a finding is left in part, and **Fail** where a should-fix stands.
 
@@ -65,7 +65,7 @@ What holds: one reading of a photo for the wheels' faces, the parts' colours and
 - **COH-2**, should-fix, `src/Adapter/PhotoGrid.php:62`. A PNG whose header gives no size, held to the cap by its listed size, went on to readers that refuse it, and was logged `unreadable` rather than `unsized`. As the verifier corrected it, D-1090's listed-size fallback and D-1761's JPEG read stay. SEC-3, the uncapped JPEG decode, is folded in. Fixed: bb56a44f (D-2012).
 - **COH-3**, should-fix, `src/Order/WorkshopWords.php:212`. `described()` copied `NameWords::built()`, and the "slot: part" pattern was written in four places beside `LineWords::named()`. Fixed: 76d74672, `NameWords::parts()` and `LineWords` alone (D-2050).
 - **COH-5**, should-fix, `src/Admin/PartSpecs/PackSave.php:58`. The positive-ID rule was copied in five places, a regression of 1.7.0's COH-10. JS-1 is folded in, with its gate. `TicketPage.php:113` is a count, not an ID. Fixed: 2fef3ad9, every sent ID through `PostId`, `PackMeta`'s copy for the uninstall below the floor held equal to it (D-2020).
-- **COH-6**, minor, `src/Admin/PartSpecsLayout.php:30`. A deprecated class with no caller in 1.8.0 and a note saying it goes once the previous release is 1.7.0. Fixed in part: the audit's removals rule keeps it until 1.9.0, as 1.7.0's container lists it, and 19e5fd83 puts it on D-1838's list (D-2015). Its docblock (`:19`, `:33`, `:68`) still says "goes once the previous release is 1.7.0", as do `Admin\Form\Assets` (`:20`) and `Port\Kits::forget()` and `::warm()` (`:67`, `:82`); `RemovalNotesTest` reads "goes in X", not that wording. Milestone 19's.
+- **COH-6**, minor, `src/Admin/PartSpecsLayout.php:30`. A deprecated class with no caller in 1.8.0 and a note saying it goes once the previous release is 1.7.0. Fixed: the audit's removals rule keeps it until 1.9.0, as 1.7.0's container lists it, and 19e5fd83 puts it on D-1838's list (D-2015). Its docblock (`:19`, `:33`, `:68`) still says "goes once the previous release is 1.7.0", as do `Admin\Form\Assets` (`:20`) and `Port\Kits::forget()` and `::warm()` (`:67`, `:82`); `RemovalNotesTest` read "goes in X", not that wording. Finished before the tag: c3b98346 makes all six notes say "goes in 1.9.0", and the test now refuses "goes once the previous release is X" once X is out; red at `RemovalNotesTest.php:107`, the break at `:87`.
 - **COH-7**, minor, `src/Front/PageTitle.php:33`. `base()` and its static flag were dead. Fixed as ruled: `base()` and `asking()` stay until 1.9.0 with notes that say so, 19e5fd83 (D-2015).
 - **COH-8**, minor, `src/Front/StateAnswer.php:343`. Members only 1.6.0 reached, and docblocks saying "goes in 1.8.0". Fixed as ruled: `sizeName()` and `ROWS_LIMIT` removed in 0ecb8dcf (D-2021); `size()`, `label()` and `text()` stay until 1.9.0, and every note names 1.9.0, 19e5fd83 (D-2015).
 - **COH-10**, minor, `src/Adapter/WooKits.php:428`. "A public kit" was decided twice. SEC-7's kits half is folded in. Fixed: 7344a4f3 (D-2053).
@@ -78,7 +78,7 @@ What holds: one reading of a photo for the wheels' faces, the parts' colours and
 
 COH-15 is rejected on the code; see [Rejected and merged](#rejected-and-merged).
 
-**Verdict: Pass with notes.** COH-6, a minor, is left in part: three classes' notes name a release already out.
+**Verdict: Pass.** COH-6 is fixed in full (c3b98346).
 
 ## 2. Anti-patterns
 
@@ -226,8 +226,8 @@ Duplicates, each folded into the finding kept: SEC-1 into DOCS-1, UX-10 into DOC
 
 | Outcome | Should-fix | Minor | Total |
 | --- | --- | --- | --- |
-| Fixed | 17 | 45 | 62 |
-| Fixed in part (TEST-1, COH-6) | 1 | 1 | 2 |
+| Fixed | 17 | 46 | 63 |
+| Fixed in part (TEST-1) | 1 | 0 | 1 |
 | **Verified findings** | **18** | **46** | **64** |
 | Rejected (COH-15, DOCS-7, UX-12) | 1 | 2 | 3 |
 | Duplicates folded in | 2 | 5 | 7 |
@@ -237,7 +237,6 @@ Duplicates, each folded into the finding kept: SEC-1 into DOCS-1, UX-10 into DOC
 | Item | Status | Owner | When |
 | --- | --- | --- | --- |
 | TEST-1 | The floor's scope is recorded (D-2018); every class sorted and `--with-uncovered` on | Milestone 19 | 1.9.0 |
-| COH-6 | `PartSpecsLayout`, `Form\Assets` and `Kits::forget()` and `::warm()` still say they go once the previous release is 1.7.0; the classes and members go in 1.9.0 (D-1838, D-2015) | Milestone 19 | 1.9.0 |
 | The 1.9.0 removals | D-1838's list, `Words`' 1.7.0 aliases (D-2001), `StateAnswer\OwnerWords` (D-2055), `Kits`' offers (D-2051), `check.php`'s `@var` (D-2057) | Milestone 19 | 1.9.0 |
 | The signed manifest | Waits for Zach's signing key (D-1831) | Zach | Open |
 | The screen reader passes | 1.0.0's, 1.7.0's and 1.8.0's, owed (A11Y.md) | Zach | Open |
