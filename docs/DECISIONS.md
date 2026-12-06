@@ -18320,6 +18320,8 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 
 **Not done, for the coordinator.** With the fix the leg passes StateRouteTest.php:1374 and fails two lines on: the object-cache branches of `photoCold()` at :1379 (the colours, ≤ cold + 1) and :1400 (a pack's listed wheels, ≤ + 4) count the plain site's one query for the kept readings, where an emptied cache must read the photos' posts and meta, two. Measured: 39 against 38 at :1379, 44 against 43 at :1400; with each bound one higher, the test passes whole. No smaller read exists: the URL needs the post, and the file the meta, which no query reads together. Moving those bounds is a query cap, so it is left for an owner's call.
 
+**Zach's call, 6 Dec:** raise them. `photoCold()` takes the persistent cache's extra query as its own argument, one at the colours and one at the listed wheels, so each object-cache bound is one higher (cold + 2 and + 5). The plain site's exact counts are unchanged.
+
 **Tests.** Red at StateRouteTest.php:1374 on the object-cache leg, "three photos' colours cost a cold review what one costs", `Failed asserting that 43 is identical to 39.` Deliberate break, the `_prime_post_caches()` call taken out: the same, at :1374. The plain leg's StateRouteTest, PartColoursTest, WheelPacksTest, WheelFacesTest and PhotoReadingTest pass.
 
 **Status:** Accepted.

@@ -1151,9 +1151,11 @@ final class StateRouteTest extends IntegrationTestCase {
 	 * @param int    $more   How many more, measured.
 	 * @param string $what   What was added.
 	 */
-	private static function photoCold( int $before, int $after, int $more, string $what ): void {
+	private static function photoCold( int $before, int $after, int $more, string $what, int $cached = 0 ): void {
+		// An emptied persistent cache reads the photos' posts and meta, two queries where the plain site's kept
+		// readings take one: `$cached` is that extra (D-2070, Zach's call on 6 Dec).
 		if ( wp_using_ext_object_cache() ) {
-			self::assertLessThanOrEqual( $before + $more, $after, $what );
+			self::assertLessThanOrEqual( $before + $more + $cached, $after, $what );
 			return;
 		}
 		self::assertSame( $before + $more, $after, $what );
@@ -1376,7 +1378,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertSame( array( true, true, true ), array( isset( $scene['trucks']['color'] ), isset( $scene['bolts']['color'] ), isset( $scene['bearings']['color'] ) ), 'each coloured from its photo' );
 		$coloured = array( $reviewed( false ), $reviewed( true ) );
 		self::assertSame( $warm, $coloured[0], 'the colours cost a warm review no query' );
-		self::photoCold( $cold, $coloured[1], 1, 'the colours, the readings kept for the three photos, read together' );
+		self::photoCold( $cold, $coloured[1], 1, 'the colours, the readings kept for the three photos, read together', 1 );
 
 		$listed = array();
 		foreach ( array( array( 200, 30, 40 ), array( 30, 90, 200 ), array( 40, 160, 60 ), array( 230, 200, 30 ) ) as $at => $tread ) {
@@ -1397,7 +1399,7 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertCount( 4, $this->answer( $review )['view']['scene']['wheels']['faces'], 'the pack\'s four faces, from its listed wheels' );
 		self::assertSame( $single, $listing, 'four listed wheels cost a review what one costs, warm and cold' );
 		self::assertSame( $warm, $listing[0], 'a listed pack costs a warm review no query' );
-		self::photoCold( $coloured[1], $listing[1], 4, 'the listed wheels\' faces: their posts, meta, terms and kept faces, read together' );
+		self::photoCold( $coloured[1], $listing[1], 4, 'the listed wheels\' faces: their posts, meta, terms and kept faces, read together', 1 );
 
 		$pack = wc_get_product( $whole['picks']['wheels'] );
 		$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => array(), 'mixed' => true ) );
