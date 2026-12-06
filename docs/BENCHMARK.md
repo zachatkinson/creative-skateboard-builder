@@ -666,24 +666,39 @@ Milestone 18 changed the server's work in three places the 1.8.0 audit named (D-
 
 ### The server's budgets
 
-`composer test:benchmark` on 4 December 2026 at e1775135: 1 test, 108 assertions, passing.
+`composer test:benchmark` on 6 December 2026 at 351b76ea's code (lane 2's checkout at 81023ed9, the same tree but for the docs): 1 test, 108 assertions, passing.
 
-`composer test:benchmark:integration` on lane 1 at e1775135, 4 December 2026, Xdebug off. **The machine was not quiet:** lanes 2 and 3 each ran a /verify throughout (load 5 to 11), and the runner's fixed work took 9.02 ms against the reference 7.05 ms, a scale of 1.28. The budgets are not scaled off CI, so the run failed one row, the state route cold, at 83.3 ms against 80 ms. That test stops at its first failure, so its warm rows and the rows after the cold step were not printed; the figure divided by the scale, about 65 ms, is in line with v1.7.0's 71.4 ms. A quiet rerun before the tag gives the release's figures, as in v1.6.0 and v1.7.0.
+`composer test:benchmark:integration` on lane 2 at the same commit, 6 December 2026, Xdebug off, the machine otherwise quiet (load 1.6 to 3.1; the runner's fixed work 6.44 ms against the reference 7.05 ms): 10 tests, 1,553 assertions, passing. With 500 candidates in a step and 2,000 parts in the kit, p95 against 80 ms:
 
-| Request | p95 | Queries |
+| Request | Cold | Warm |
 | --- | --- | --- |
-| The state route, the step cold, 500 candidates and 2,000 parts | 83.3 ms (median 76.9 ms) | 44 |
-| The state route for a visitor whose session holds a 7-part build | 13.7 ms; 11.2 ms with the shopper known | 47; 46 |
-| The Store API cart read with one 7-part build | 33.8 ms; 4.0 ms with the same seven products and no build | 28; 10 |
-| The Store API add of a 7-part build | 40.5 ms (median 38.0 ms) | 51 |
+| The step | 68.2 ms (44 queries) | 56.6 ms (20) |
+| A move | 72.8 ms | 59.9 ms |
+| A search with a chip and a sort | 64.8 ms | 52.1 ms |
+| The review with six slots picked and their swaps | 65.5 ms | 50.4 ms (21) |
+| The trucks step with a truck picked and its swaps | 72.7 ms | 57.6 ms |
+| A move with the 3D view on | 67.2 ms | 56.3 ms |
+| The wheels step with the 3D view on and wheels with a photo picked | 69.7 ms (45) | 57.7 ms |
+| The review with the 3D view on, the trucks, bolts and bearings coloured from their photos (new, D-2045) | 62.5 ms (47) | 51.0 ms (21) |
+| The wheels step with the 3D view on and a pack of four listed wheels (new, D-2045) | 68.9 ms (48) | 58.3 ms (20) |
+| The wheels step with the 3D view on and a pack whose photo is split (new, D-2045) | 68.4 ms (46) | 57.6 ms (20) |
+| The first request after one part moves | 65.0 ms (44) | |
 
-The import and the export, with 2,000 parts:
+Not held to the budget, and printed so that it is known:
 
-- The export: 2,000 rows, 148 kB, 0.61 s, 2,107 queries.
-- The import: 1,800 parts in 20 jobs of 100, 14.1 s, a job 869 ms at its slowest and 8,216 queries at its most; the saved import is 217 kB.
-- The dry run by SKU: 2,000 rows read in 0.28 s, planned in 0.28 s; 5,000 rows read in 0.01 s and planned in 0.30 s.
-- The reindex: 2,000 parts in 22 batches, 1.02 s; the renditions update: 2,000 parts in 10 runs, 1.66 s.
-- The check: 0.66 s, 136 queries.
-- My builds with 100 builds: p95 538 ms, 103 queries.
+- The first request after two idle hours, with every row aged: 641 ms and 109 queries; with nothing kept, 652 ms and 113 queries.
+- The first request after a reindex of 2,000 parts: 60.6 ms, 42 queries.
 
-An earlier run the same hour, at load 11 and the same scale, put the state route cold at 100.2 ms and My builds at 733 ms, over their budgets; the query counts were the same.
+The rest:
+
+- The state route for a visitor whose session holds a 7-part build: p95 9.2 ms, 47 queries; 8.1 ms and 46 with the shopper known.
+- The Store API cart read with one 7-part build: p95 27.1 ms, 28 queries; 3.1 ms and 10 with the same seven products and no build.
+- The Store API add of a 7-part build: p95 35.2 ms, 57 queries.
+- My builds with 100 builds: p95 441 ms, 103 queries, against 600 ms.
+- The export: 2,000 rows, 150 kB, 0.64 s, 2,106 queries.
+- The import: 1,800 parts in 20 jobs of 100, 12.3 s, a job 690 ms at its slowest and 8,222 queries at its most; the saved import is 217 kB.
+- The dry run by SKU: 2,000 rows read in 0.29 s, planned in 0.30 s; 5,000 rows read in 0.01 s and planned in 0.33 s.
+- The reindex: 2,000 parts in 22 batches, 0.95 s; the renditions update: 2,000 parts in 10 runs, 1.39 s.
+- The check: 0.55 s, 134 queries.
+
+Runs made while other lanes ran /verify (load 5 to 15, on 4 and 5 December at e1775135 and 9730ef8e) put the step cold at 80 to 100 ms and My builds at 733 to 770 ms, with the same query counts; this quiet run is the release's figure, as in v1.6.0 and v1.7.0.
