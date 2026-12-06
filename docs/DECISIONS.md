@@ -18253,3 +18253,23 @@ The data still migrates and is still tested from every release in the run, 1.0.0
 **Red run:** `PartColoursTest::test_a_size_with_no_photo_of_its_own_is_read_from_its_products_photo_and_one_with_its_own_from_that`: `as WC_Product_Variation::get_image_id(): its product's photo`, `Failed asserting that null is identical to Array ( 'finish' => 'gold' … )` at PartColoursTest.php:129; `test_the_kept_readings_of_several_parts_are_read_in_one_query`: `Failed asserting that null is not null` at PartColoursTest.php:169; `WheelFacesTest::test_a_wheel_sold_in_sizes_with_no_photo_of_its_own_gives_its_products_face`: `Failed asserting that null is not null` at WheelFacesTest.php:62. Deliberate break, `PartPhoto::of()` returning the part's own photo always: the same three fail at the same lines. `PartPhotoTest`'s query count, with the products' priming left out: `Failed asserting that 6 is identical to 4` at PartPhotoTest.php:64.
 
 **Status:** Accepted.
+
+### D-2061 · A part's colour is a sample of its body, the commonest box of colours with those beside it · 2026-12-05
+
+**Context.** M18's walkthrough: the sample shop's gold truck (#c9a227 hanger on a #9aa0a6 axle) was drawn pink, #c9a295. `PartColour::read()` took each channel's middle sample on its own, so it could give a colour no sample has: the hanger's red and green with the axle's blue. Read again on lane 1 from the sample shop's drawing at 600 and at 300 pixels, it gave #caa295 and #c7a1a3.
+
+**Decision.** `PartColour` keeps the ground, the share, the grid's size and the names, and finds the body's colour so (`body()`, `nearest()`):
+
+- each sample goes in a box of colours, a channel's 256 values in eight of 32;
+- the body is the box whose samples, with those of the boxes a step away in any channel, are the most, so a body shaded across two or three boxes is not outvoted by a piece of one flat colour; where two boxes are as many, the first in the photo's order;
+- the colour is the body's sample nearest the middle of each of its channels (the sum of the three channels' differences), the first where two are as near. It is a colour the part has.
+
+The body is read in a few loops, not a call a sample (D-2013). The fixed sample shop photo now reads #caa228 and #c7a126: a colour, the photo's own, since #c9a227's spread, 162, is past gold's 160 (D-1953), which this keeps.
+
+**The black truck.** The sample shop's #3a3a3a truck still reads raw, and by the rules it should. On the 64 by 64 grid the black block is 108 samples, with the boxes beside it about 110; the grey axle, a bar the photo's width, is 93, and with the greys of its soft edges about 145. The part's most is grey, so it is raw, as a truck whose photo showed more axle than hanger would be. The old reading was raw for the same reason, and would have been black only past half the part. A shop's photo of a black truck shows its hanger the most, as `PartColourTest`'s black case has it; the sample shop's drawing, a hanger block no larger than its axle bar, is the fixture's, not the reader's.
+
+**Why.** The view should draw a colour the part has, and its body's, not a mixture. The commonest colour, with its neighbours, is what "the body outvotes its smaller pieces" meant; each channel's middle only meant it while the part had one colour.
+
+**Red run:** `PartColourTest::test_a_gold_hanger_on_a_grey_axle_is_gold_not_a_colour_no_sample_has`: `gold, not #c9a6a6`, expected `(Gold, '#c9a54e')`, actual `(Colour, '#c9a6a6')` at PartColourTest.php:158; with it, the black, shaded, two-apart, first-of-two and nearest-sample cases failed at PartColourTest.php:167, 195, 203, 207 and 217. Deliberate break, `nearest()` returning the channels' middle: `test_the_colour_is_the_bodys_sample_nearest_the_middle_of_its_channels` gave `#28a0c8` for `#2896c8` at PartColourTest.php:217, and the first-of-two case `#2a8ac8` for `#288cc8` at PartColourTest.php:225. Infection on the changed lines against e162f7bc: 61 mutants, 61 killed; the domain's lines and branches at 100 %.
+
+**Status:** Accepted.
