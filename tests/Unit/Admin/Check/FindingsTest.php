@@ -133,6 +133,25 @@ final class FindingsTest extends TestCase {
 		return array_map( static fn( CheckFinding $finding ): int => $finding->part, $findings );
 	}
 
+	/**
+	 * CI's Infection at 351b76ea left four mutants alive at `Findings.php:175`, each `+` in `others()` made a `-`: no
+	 * test had a finding in every list that is not a fix.
+	 */
+	public function test_others_counts_every_list_but_the_fixes(): void {
+		$found = Findings::of(
+			array(
+				new CheckFinding( CatalogueCheck::DISAGREE, 1 ),
+				new CheckFinding( CatalogueCheck::LAYER_MISSING, 2 ),
+				new CheckFinding( CatalogueCheck::ASSUMED, 3, 1, 'wheels', 'wheel_diameter', array( 'note' => CatalogueCheck::SCENE_ASSUMED, 'value' => '52' ) ),
+				new CheckFinding( CatalogueCheck::LOOK_SHARED, 4 ),
+				new CheckFinding( CatalogueCheck::NOT_OFFERED, 5 ),
+				new CheckFinding( PackFaces::FALLS_BACK, 6 ),
+			)
+		);
+		self::assertSame( array( 1, 1, 1, 1, 1 ), array( count( $found->layers ), count( $found->scenes ), count( $found->looks ), count( $found->out ), count( $found->packs ) ), 'one finding in each list' );
+		self::assertSame( 5, $found->others() );
+	}
+
 	public function test_the_table_and_the_screen_derive_no_list_again(): void {
 		$table = (string) file_get_contents( __DIR__ . '/../../../../src/Admin/Check/FindingsTable.php' );
 		foreach ( array( 'isSceneOnly', 'LAYER_MISSING', 'LOOK_SHARED', 'NOT_OFFERED' ) as $partition ) {
