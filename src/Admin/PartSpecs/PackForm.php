@@ -100,7 +100,8 @@ final class PackForm {
 				'name'    => $inputs->name( self::MIXED ),
 				'checked' => $pack['mixed'],
 				'label'   => __( 'Mixed pack', 'creative-skateboard-builder' ),
-				'note'    => __( 'Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above.', 'creative-skateboard-builder' ),
+				// The photo the 3D view splits is tried only for a product that holds a pack, so the tick names it (#261, D-2174).
+				'note'    => /* translators: A field's help, 140 characters at most. */ __( 'Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row.', 'creative-skateboard-builder' ),
 			),
 		);
 	}

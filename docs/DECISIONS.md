@@ -224,6 +224,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1952 · A grip sheet sized in one attribute gives its width and length, the smaller the width · 2026-12-04](#d-1952--a-grip-sheet-sized-in-one-attribute-gives-its-width-and-length-the-smaller-the-width--2026-12-04)
 - [D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07](#d-2171--256-a-size-takes-its-products-pack-the-check-asks-the-sizes-and-the-import-refuses-a-pack-on-a-sizes-row--2026-12-07)
 - [D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07](#d-2172--258-a-kept-view-shows-each-value-it-didnt-know-about-where-the-table-opens-showing-it--2026-12-07)
+- [D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07](#d-2174--261-the-mixed-pack-tick-and-the-checks-sentence-name-the-product-photo-the-3d-view-splits--2026-12-07)
 
 ### Kits and their settings
 
@@ -18746,5 +18747,19 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - **DataForm's own select is not used for it.** DataForm's `elements` are fixed for a field; a field's own `Edit` sees the form's data as it changes.
 
 **Test.** `build-tab.spec.ts`, "where the 3D view opens follows the view buttons before the kit is saved (#260)". Red before the fix, on chromium-desktop: "Top, turned off, leaves the list", expect(locator).toHaveText(expected) failed, at `build-tab.spec.ts:1119`. Deliberate break: the mount not moving the field gave `expect(locator).toHaveValue(expected)` at `build-tab.spec.ts:1126`, the server's control left on the top. `admin-form-offered.test.ts` holds the control, the move and the server's select; `ThreeCardTest` the conditions, and `FormTest` a condition on a choice the field has not refused.
+
+**Status:** Accepted.
+
+### D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07
+
+**Context.** #261, the 1.8.0 review's F7. The 3D view takes a pack's faces from its listed wheels, then, ticked, its first four gallery photos, then its product photo split two by two or in a row of four (D-1954, `Domain\Scene\PackFaces`). The split is tried only for a product that holds a pack, listed or ticked (`WpWheelPacks::faces()`). The tick's help and the Catalogue check's sentence named the wheels and the gallery, not the photo, so a shop whose pack photo shows its four wheels had no word that ticking Mixed pack lets the photo be used.
+
+**Decision.**
+
+- **The tick says all of it, in 140 characters.** "Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row." The help is a field's help, held to 140 characters (M15's principle 4), with the translators' comment that says so. The review's own example ran to 200, so "the 3D view takes each wheel's face" became "faces come", the card's own help having said the 3D view gives each wheel a face, and "used where no wheel is listed above" became "with no wheel listed". "In order" goes: the card says the order once, for the listed wheels, and a gallery's order is the shop's.
+- **The check's fix names both ways under the tick.** "List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row." "Face-on" is said of the photo, as the split refuses one that is not (D-1954).
+- `docs/SETTINGS.md` says the third source and that it needs the pack.
+
+**Test.** `part-specs.spec.ts`, "the Mixed pack's search is named": the tick's accessible description. Red before the fix, on chromium-desktop: `toHaveAccessibleDescription` failed, received "Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above." at `part-specs.spec.ts:616`. `FindingSentenceTest`'s "a pack with plain faces" failed at `FindingSentenceTest.php:232`. Deliberate break: the help without "of all four in a square or a row" failed at `part-specs.spec.ts:616` again.
 
 **Status:** Accepted.
