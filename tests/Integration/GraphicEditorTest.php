@@ -221,9 +221,12 @@ final class GraphicEditorTest extends CartTestCase {
 			$this->send( $back, array( 'cbuild_graphic_ask' => 'remove' ) );
 			self::assertSame( $back, $this->sent(), 'form ' . $sent );
 		}
+		// The removes before it leave the visit's placements empty, which the refused upload must leave as they are.
+		$placed = WC()->session->get( GraphicKeys::PLACED );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
 		self::assertSame( add_query_arg( GraphicView::SAID, GraphicForm::LIMITED, $back ), $this->sent() );
-		self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed' );
+		self::assertSame( array(), $placed );
+		self::assertSame( $placed, WC()->session->get( GraphicKeys::PLACED ), 'nothing placed' );
 		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
 		$_GET[ GraphicView::SAID ] = GraphicForm::LIMITED;
 		self::assertSame( BuildArguments::tooMany( MINUTE_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'] );

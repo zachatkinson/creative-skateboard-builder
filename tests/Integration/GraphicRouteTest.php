@@ -157,8 +157,9 @@ final class GraphicRouteTest extends IntegrationTestCase {
 			self::assertStringNotContainsString( 'iCCP', (string) file_get_contents( $saved ), $editor . ' kept a profile' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
 			$image = imagecreatefrompng( $saved );
 			self::assertNotFalse( $image );
-			$pixel = (int) imagecolorat( $image, 20, 15 );
-			$read  = array( ( $pixel >> 16 ) & 0xFF, ( $pixel >> 8 ) & 0xFF, $pixel & 0xFF );
+			// An editor may save a one-colour image with a palette, whose pixel is an index: read its colour.
+			$pixel = imagecolorsforindex( $image, (int) imagecolorat( $image, 20, 15 ) );
+			$read  = array( $pixel['red'], $pixel['green'], $pixel['blue'] );
 			foreach ( $colour as $channel => $value ) {
 				self::assertEqualsWithDelta( $value, $read[ $channel ], 1, $editor . ': ' . implode( ', ', $read ) );
 			}

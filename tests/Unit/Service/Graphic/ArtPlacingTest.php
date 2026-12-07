@@ -81,6 +81,9 @@ final class ArtPlacingTest extends TestCase {
 
 	public function test_a_build_whose_deck_shows_the_graphic_is_held(): void {
 		self::assertTrue( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
+		// WooCommerce's add-to-cart form posts its IDs as text, read as the cart reads them (D-2221).
+		self::assertTrue( $this->placing->holds( self::KIT, array( 'deck' => (string) self::DECK ) ), 'the form\'s picks' );
+		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK . 'x' ) ), 'what is no ID picks no deck' );
 	}
 
 	public function test_nothing_placed_holds_nothing_and_reads_no_kit(): void {

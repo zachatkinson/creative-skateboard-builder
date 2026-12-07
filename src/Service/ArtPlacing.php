@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
@@ -130,7 +131,8 @@ final class ArtPlacing {
 			return false;
 		}
 		try {
-			$state = $this->states->of( $kit, $picks );
+			// A form's IDs are text, each read as the cart reads it (`PostId`); what is no ID is no pick.
+			$state = $this->states->of( $kit, array_map( PostId::of( ... ), $picks ) );
 		} catch ( InvalidMoney ) {
 			// The build's own check refuses a build that can't be priced, in its own words.
 			return false;
