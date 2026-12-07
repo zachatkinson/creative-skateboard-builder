@@ -686,6 +686,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2070 · Under a persistent object cache, the photos whose readings it no longer holds have their posts and meta read together · 2026-12-05](#d-2070--under-a-persistent-object-cache-the-photos-whose-readings-it-no-longer-holds-have-their-posts-and-meta-read-together--2026-12-05)
 - [D-2077 · The listed pack's cold query cap moves from 48 to 49 for the wheel-part check on read · 2026-12-06](#d-2077--the-listed-packs-cold-query-cap-moves-from-48-to-49-for-the-wheel-part-check-on-read--2026-12-06)
 - [D-2193 · The 3D view names its kit, and a pack's listed wheel that kit no longer takes gives no face · 2026-12-07](#d-2193--the-3d-view-names-its-kit-and-a-packs-listed-wheel-that-kit-no-longer-takes-gives-no-face--2026-12-07)
+- [D-2194 · A3 is built on defaults, each owner-dependent value a setting, without waiting for the owner's answers; single films are confirmed · 2026-12-07](#d-2194--a3-is-built-on-defaults-each-owner-dependent-value-a-setting-without-waiting-for-the-owners-answers-single-films-are-confirmed--2026-12-07)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19007,6 +19008,14 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Tests.** A run sent SIGSEGV six seconds in returned 139 and named the three PreviousReachesTest cases it was in. ShellCheck is clean.
 
 **Status:** Accepted. The cause is left open until CI names it.
+
+### D-2194 · A3 is built on defaults, each owner-dependent value a setting, without waiting for the owner's answers; single films are confirmed · 2026-12-07
+
+**Context.** D-2074 held A3 (the proof, the rights statement, the owner's approval or refusal with a refund, and the print file) until the owner answered UX-RESEARCH.md's seven questions. Six of them only set values a shop can change: the refusal reasons, which decks take a graphic, the price, whether white prints white, how long files are kept, and most of the print file's spec.
+
+**Decision.** Zach, 7 December: "if you are saying they will be settings the user can change anyhow i dont see why we would wait". A3 is built now, test-first, on its own branch, each owner-dependent value a setting with a safe default, and lands in milestone 20, not 1.9.0. Question 1 is answered: "i kno2 for a fact one offs are something they can accomodate", so the supplier prints single films. Their cost, lead time and file spec stay settings. The print file's colour profile may need rework once the supplier's spec comes. The graphic switch stays off by default (D-2076) until A3 ships, then follows the per-kit rule.
+
+**Status:** Accepted. Supersedes D-2074's wait.
 
 ### D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07
 
