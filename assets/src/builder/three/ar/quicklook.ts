@@ -4,7 +4,8 @@
  *
  * - **When:** once the open view settles, `QUIET` after it opens or after its last change, and never on a frame or on
  *   the press, and once the board's pictures are in, so a pick that brings one costs one export; a picture that keeps
- *   it waiting past `PATIENCE` waits no longer. A change during an export makes the next one once it ends.
+ *   it waiting past `PATIENCE` waits no longer. An answer waits the same way until the 3D view has drawn it, which it
+ *   does a frame after the store has it (#267). A change during an export makes the next one once it ends.
  * - **Only the board shown:** from a change until the model after it is made, the anchor holds no model and the press
  *   opens nothing, and the store is told, so it never opens the board from before a pick under the new build's Add to
  *   cart (F2, D-1852, reopening D-1038). A pick holds it from the moment it is sent: until its answer is in, the board
@@ -73,6 +74,11 @@ export interface Needs {
 	stale?: () => void;
 	/** Whether the board still waits on a picture, `waiting()` by default. */
 	waiting?: ( board: Object3D ) => boolean;
+	/**
+	 * Whether the board is behind the store's view: an answer is in, and the 3D view has not drawn its scene yet, which
+	 * it does after the next frame (#267). None where the board is always the view's.
+	 */
+	behind?: () => boolean;
 	/** The export, `usdzOf()` by default. */
 	make?: ( board: Object3D ) => Promise< Usdz >;
 	/** The addresses, the page's `URL` by default. */
@@ -223,8 +229,12 @@ class Ahead implements QuickLook {
 		if ( ! board ) {
 			return;
 		}
-		// A picture on its way arrives as a change, which waits again; one that never comes waits no longer than this.
-		if ( ( needs.waiting ?? waiting )( board ) && this.held < PATIENCE ) {
+		// A picture on its way arrives as a change, which waits again; one that never comes waits no longer than this. An
+		// answer the 3D view has yet to draw waits the same way: until then the board is the one before it (#267).
+		if (
+			( ( needs.waiting ?? waiting )( board ) || needs.behind?.() ) &&
+			this.held < PATIENCE
+		) {
 			this.held++;
 			this.cancel = this.later( () => void this.run(), QUIET );
 			return;

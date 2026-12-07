@@ -12,7 +12,7 @@ import {
 } from './picture';
 import { root } from './root';
 import type { State } from './shape';
-import { arChanged, real, unreal } from './ar-view';
+import { arChanged, arDrawn, real, unreal } from './ar-view';
 import { state as stored } from './store-state';
 import { fail } from './failure';
 import { tell } from './tell';
@@ -199,6 +199,7 @@ function drawn(
 			scened( state.view ),
 			true === state.view.picture?.turned
 		);
+		arDrawn( state.view );
 	} catch ( error ) {
 		fell( state, 'error', error );
 		return false;

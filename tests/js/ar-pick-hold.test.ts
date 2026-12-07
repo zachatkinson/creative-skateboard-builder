@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	arAnswered,
 	arAtRest,
+	arDrawn,
 	arPicked,
 	real,
 	unreal,
@@ -37,13 +38,22 @@ async function opened() {
 		view: { three: { ar: true } },
 		ar: arAtRest(),
 	} as unknown as State;
+	const given: { needs?: { behind?: () => boolean } } = {};
+	arDrawn( state.view );
 	await real(
 		state,
-		{ ar: async () => ( { quickLook: () => quick } ) } as never,
+		{
+			ar: async () => ( {
+				quickLook: ( needs: { behind?: () => boolean } ) => {
+					given.needs = needs;
+					return quick;
+				},
+			} ),
+		} as never,
 		() => true,
 		{} as never
 	);
-	return { quick, state };
+	return { quick, state, given };
 }
 
 afterEach( () => {
@@ -63,6 +73,17 @@ describe( 'See it at real size and a pick (#257)', () => {
 		arAnswered();
 		expect( quick.hold ).toHaveBeenCalledOnce();
 		expect( quick.answered ).toHaveBeenCalledOnce();
+	} );
+
+	// #267: the store has the answer's view at once, and the 3D view draws it a frame later.
+	it( 'tells Quick Look the board is behind from a new view until the 3D view has drawn it', async () => {
+		const { state, given } = await opened();
+		expect( given.needs?.behind?.() ).toBe( false );
+		state.view = { three: { ar: true } } as unknown as State[ 'view' ];
+		expect( given.needs?.behind?.() ).toBe( true );
+		arDrawn( state.view );
+		expect( given.needs?.behind?.() ).toBe( false );
+		unreal( state );
 	} );
 
 	it( 'does nothing where no Quick Look is open', () => {

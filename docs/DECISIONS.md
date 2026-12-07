@@ -694,6 +694,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2077 · The listed pack's cold query cap moves from 48 to 49 for the wheel-part check on read · 2026-12-06](#d-2077--the-listed-packs-cold-query-cap-moves-from-48-to-49-for-the-wheel-part-check-on-read--2026-12-06)
 - [D-2193 · The 3D view names its kit, and a pack's listed wheel that kit no longer takes gives no face · 2026-12-07](#d-2193--the-3d-view-names-its-kit-and-a-packs-listed-wheel-that-kit-no-longer-takes-gives-no-face--2026-12-07)
 - [D-2194 · A3 is built on defaults, each owner-dependent value a setting, without waiting for the owner's answers; single films are confirmed · 2026-12-07](#d-2194--a3-is-built-on-defaults-each-owner-dependent-value-a-setting-without-waiting-for-the-owners-answers-single-films-are-confirmed--2026-12-07)
+- [D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07](#d-2210--267-quick-look-makes-nothing-from-an-answer-until-the-3d-view-has-drawn-it--2026-12-07)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19234,5 +19235,19 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 - The cap: `StateRouteBenchmarkTest::SCENE_QUERIES['packs']` 48 to 49, citing D-2077. No other cap or floor moves.
 
 **Test.** `StateRouteTest::test_a_packs_wheel_the_kits_wheels_slot_no_longer_takes_keeps_its_photo_out_of_the_answer`, red before the fix: "one wheel the kit no longer takes: no faces from the list", four faces where none were expected. `WheelPacksTest::test_a_named_kit_must_take_each_listed_wheel`, `WheelPartsTest::test_the_kits_named_alone_are_asked_d_2193`, and `SceneViewTest`'s pack test now asserts the kit is named. Deliberate break: the kit check left out of `published()` fails both integration tests.
+
+**Status:** Accepted.
+
+### D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07
+
+**Context.** #267: `ar.spec.ts:347`, "opens nothing old between a pick and its answer, and opens the board after it once made", counted three USDZ made where two were expected, once, on webkit-phone in CI run 47854989698, and locally only after `build-tab.spec.ts` in the same run. Every other step of the test held, and the press opened the new board.
+
+**Cause.** The navigator hands the answer over in one task: `pending( false )` first, which tells Quick Look the answer is in (`arAnswered()`, D-2170), and then `show()`, which sets `state.view`. Quick Look starts its `QUIET` wait (500 ms) at once. The 3D view draws the new scene in the store's `data-wp-watch`, and the Interactivity API runs a watch only after the next frame: `useSignalEffect` awaits `afterNextFrame()`, a `requestAnimationFrame` or a 100 ms timer, then a further `setTimeout( 0 )` (WordPress 7.1.5, `wp-includes/js/dist/script-modules/interactivity/index.js:1269` to `:1281` and `:1306` to `:1320`). Where the answer's render held the main thread past 500 ms, the quiet wait came due before that last timer was queued, so Quick Look exported the board from before the answer (the second model), the answer's scene was drawn during the export, and the change made the third. Each model is a full USDZ export, so on a slow phone the shopper's button stayed busy for two exports, not one.
+
+**Decision.** Quick Look takes a need, `behind()`: the store's view is not yet the one the 3D view last drew. While it says so, the export waits again, as it waits for a picture on its way, within the same `PATIENCE`. The store records the view each time the 3D view draws one (`arDrawn()`, from `threeCallbacks.scene()` and the view's opening), and Quick Look's `behind` compares it with `state.view`. An answer that failed, or that changes nothing the board draws, brings no change: the next quiet wait finds the view drawn and makes it.
+
+- **Not chosen.** Calling `arAnswered()` from the scene's watch alone: an answer that failed sets no view, and the button would stay busy. A longer `QUIET`: it moves the race, and the test's own wait is not the cause.
+
+**Test.** `three-ar-quicklook.test.ts`, "makes nothing of the board before an answer until the 3D view has drawn the answer, however late (#267)", red before the fix at `:435` ("expected vi.fn() to be called once, but got 2 times"), and "makes the answer's board once drawn, with no change to wake it". `ar-pick-hold.test.ts`, "tells Quick Look the board is behind from a new view until the 3D view has drawn it". The browser test's red and green run is owed on a lane: `build-tab.spec.ts` then `ar.spec.ts:347` on webkit-phone, `--workers=1`, counting the makes.
 
 **Status:** Accepted.
