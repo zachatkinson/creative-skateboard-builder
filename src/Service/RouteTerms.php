@@ -19,8 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * How often one address may ask the state route, and the header a trusted proxy names the visitor's address in. They
  * are the route's, not the shop's commerce, so they sit outside the domain (the 1.6.0 audit's S1-17, D-1633). The
  * settings hold them beside the build terms, and a setting that is missing or malformed reads as its default.
- * Until 1.9.0 the rules stay written once, in `Domain\Kit\BuildTerms`, which 1.7.0's copy of this class still reads, and
- * this class asks them; 1.9.0 moves them here (D-1956).
+ * Until 1.10.0 the rules stay written once, in `Domain\Kit\BuildTerms`, which 1.7.0's copy of this class still reads, and
+ * this class asks them; 1.10.0 moves them here (D-1956).
  *
  * @since 1.7.0
  */

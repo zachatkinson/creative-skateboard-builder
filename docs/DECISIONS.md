@@ -698,6 +698,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2036 · Uninstall removes every post meta key under the plugin's prefix, and its test seeds what 1.8.0 keeps · 2026-12-05](#d-2036--uninstall-removes-every-post-meta-key-under-the-plugins-prefix-and-its-test-seeds-what-180-keeps--2026-12-05)
 - [D-2071 · Uninstall deletes the photo readings from a persistent object cache by the site's attachments · 2026-12-05](#d-2071--uninstall-deletes-the-photo-readings-from-a-persistent-object-cache-by-the-sites-attachments--2026-12-05)
 - [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
+- [D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06](#d-2110--180-is-the-previous-release-and-every-190-removal-waits-for-1100--2026-12-06)
 
 ### Tooling, CI and tests
 
@@ -17702,6 +17703,8 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 
 **Why:** a note that names a release already out says either that something was removed that wasn't, or nothing. Holding the note to the version makes the next release's author retarget it or remove the member.
 
+**Amended by D-2110:** nothing of this list goes in 1.9.0; each note now names 1.10.0.
+
 **Amended at the 1.8.0 tag (COH-6).** Six notes still said a member "goes once the previous release is 1.7.0", a wording the test did not read: `Admin\PartSpecsLayout` (three), `Admin\Form\Assets`, and `Port\Kits::forget()` and `::warm()`. Each now says it goes in 1.9.0, and `Port\Kits::forget()` and `::warm()` join this list: 1.7.0's `reaches.json` reaches `warm()`, and `forget()` goes with it rather than alone in a release candidate. `RemovalNotesTest` reads the wording too, due in any release after the one it names. Red run: `test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes` listed the six at RemovalNotesTest.php:107. Deliberate break: due at the named release itself, the case "goes after this release" failed at RemovalNotesTest.php:87.
 
 **Status:** Accepted. Amends D-1838.
@@ -18441,3 +18444,20 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Sources.** [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html); [CustomSkateboards.com's printing requirements](https://www.customskateboards.com/printing-requirements); [Boardpusher's design help](https://www.boardpusher.com/BP/help/design-help.aspx); CCS's custom deck editor, walked on 4 December (memory: M19 is Module A).
 
 **Status:** Accepted. Each default is reconsidered when the owner's answers come.
+
+### D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06
+
+**Context.** M19 moves the plugin to 1.9.0, and `RemovalNotesTest` then refuses the 34 notes that say something goes in 1.9.0 (D-1838's list as D-2015 amends it, D-1956, D-2001, D-2051, D-2055). D-1838's rule: a member stays while the previous release's container can build it or its code reaches it. From this release the previous release is 1.8.0, so its fixture was remade first (`tests/Fixtures/previous-release/`, `previous-schemas/`).
+
+**Decision.** Each item was sorted against 1.8.0's fixture with the plugin at 1.8.0. None is safe to remove, so each note names 1.10.0:
+
+- **Classes 1.8.0's container builds** (`services.json`; `PreviousContainerTest::test_the_previous_releases_container_builds_each_of_its_services_from_these_classes`, PreviousContainerTest.php:204, which failed "Admin\Form\Assets is not built: Unknown service …" and the same for `Admin\PartSpecsLayout` and `Support\LayerMeta` when the three were deleted): `Admin\Form\Assets`, `Admin\PartSpecsLayout`, `Support\LayerMeta`, `Support\PartRank`, `Support\StoredKit`, `Support\NotOffered`, `Front\StateAnswer\OwnerWords`, `Front\Words`, `Front\RangeWords` and the eleven `Front\Words\*` classes. `reaches.json` also has 1.8.0's `KitAssets` reach `Form\Assets`.
+- **Methods 1.8.0's container lists** (`services.json`, the same test's "::m() is gone"): `Front\PageTitle::base()` and `::asking()`, and `Port\Kits::forget()` and `::warm()` (`Adapter\WooKits` lists both). The narrowing of `Port\Kits` to `KitOffers` for its other callers waits with them.
+- **Arguments 1.8.0's code passes** (`constructions.json`; `PreviousCallsTest`): 1.8.0 builds `Service\Mismatch` with 2, 3 and 7 arguments and `Service\OrderedPick` with 8, so `$item` and `$slot` stay.
+- **Members 1.8.0's code reaches** (`reaches.json`): 1.8.0's `Service\RouteTerms` reaches `Domain\Kit\BuildTerms::PROXY`, `::RATE`, `::RATE_DEFAULT`, `::RATE_MIN`, `::RATE_MAX`, `::rateFrom()` and `::headerFrom()`, so the route's rules stay in `BuildTerms` and `RouteTerms` keeps asking them.
+
+`npm run upgrade` on lane 1, from 1.8.0 to this tree at 1.9.0, passed: "1.8.0 updates to 1.9.0 through the upload screen, and its container fits 1.9.0's files".
+
+**For 1.10.0.** `graph.php`'s `services` pass lists every class of the previous release's `src/` its container can build, so a class 1.9.0 still declares is in 1.9.0's list too, and 1.10.0 meets the same test. A whole class can go only after a release in which its file declares no class: 1.8.0 removed `Order\EmailHooks` that way, a `class_alias()` in 1.7.0 (D-1613). 1.9.0's removal work should turn each class above into an alias of its moved class where the signatures match, or the notes move again.
+
+**Status:** Accepted (the coordinator's call, 6 December: sort by the fixture, re-date what it holds).
