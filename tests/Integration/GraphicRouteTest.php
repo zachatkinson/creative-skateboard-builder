@@ -108,7 +108,16 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	public function test_each_hostile_file_is_refused_or_saved_again_without_what_it_hid( string $editor ): void {
 		add_filter( 'wp_image_editors', static fn(): array => array( $editor ) );
 
-		foreach ( array( 'svg.png' => 'cbuild_graphic_type', 'image.gif' => 'cbuild_graphic_type', 'bomb.png' => 'cbuild_graphic_pixels' ) as $file => $code ) {
+		// Each sent as graphic.png, so its type is read from its content (SPEC: Uploads (A1), Types). The PDF and the
+		// animated WebP are spec review M3's.
+		$hostile = array(
+			'svg.png'       => 'cbuild_graphic_type',
+			'image.gif'     => 'cbuild_graphic_type',
+			'document.pdf'  => 'cbuild_graphic_type',
+			'animated.webp' => 'cbuild_graphic_type',
+			'bomb.png'      => 'cbuild_graphic_pixels',
+		);
+		foreach ( $hostile as $file => $code ) {
 			$refused = $this->upload( $this->copy( $file ) );
 			self::assertSame( $code, $refused->get_data()['code'] ?? null, $file );
 		}
