@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartSlots;
@@ -36,10 +37,20 @@ final class WheelParts {
 	 * @return list<int>
 	 */
 	public static function of( array $parts, Kits $kits ): array {
-		if ( array() === $parts ) {
-			return array();
-		}
-		$each  = array_column( $kits->all(), 'kit' );
+		return array() === $parts ? array() : self::taken( $parts, $kits, ...array_column( $kits->all(), 'kit' ) );
+	}
+
+	/**
+	 * The parts some kits take as wheels, in their order: the 3D view asks of its own kit alone (D-2077, D-2193).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param list<int> $parts The parts, each published.
+	 * @param Kits      $kits  The shop's kits, which answer.
+	 * @param Kit       ...$each The kits asked about.
+	 * @return list<int>
+	 */
+	public static function taken( array $parts, Kits $kits, Kit ...$each ): array {
 		$many  = self::many( $kits );
 		$slots = null !== $many ? $many->slotsOfEach( $parts, ...$each ) : array_map( static fn( int $part ): array => $kits->slotsOf( $part, ...$each ), array_combine( $parts, $parts ) );
 		return array_values( array_filter( $parts, static fn( int $part ): bool => in_array( SlotKey::WHEELS, $slots[ $part ] ?? array(), true ) ) );

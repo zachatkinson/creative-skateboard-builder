@@ -675,6 +675,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2038 · The 3D scene reads its photos' kept readings together, and Lighthouse looks at the 3D page · 2026-12-05](#d-2038--the-3d-scene-reads-its-photos-kept-readings-together-and-lighthouse-looks-at-the-3d-page--2026-12-05)
 - [D-2070 · Under a persistent object cache, the photos whose readings it no longer holds have their posts and meta read together · 2026-12-05](#d-2070--under-a-persistent-object-cache-the-photos-whose-readings-it-no-longer-holds-have-their-posts-and-meta-read-together--2026-12-05)
 - [D-2077 · The listed pack's cold query cap moves from 48 to 49 for the wheel-part check on read · 2026-12-06](#d-2077--the-listed-packs-cold-query-cap-moves-from-48-to-49-for-the-wheel-part-check-on-read--2026-12-06)
+- [D-2193 · The 3D view names its kit, and a pack's listed wheel that kit no longer takes gives no face · 2026-12-07](#d-2193--the-3d-view-names-its-kit-and-a-packs-listed-wheel-that-kit-no-longer-takes-gives-no-face--2026-12-07)
 
 ### Compatibility, upgrades and uninstall
 
@@ -18852,11 +18853,26 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 
 **Decision.**
 
-- `Admin\MyBuildsField` adds a text field, My builds, last in the section, before its end, on `woocommerce_settings_pages`, saved in the option `cbuild_my_builds_endpoint`, and makes what is saved a slug on its own sanitize filter, as WooCommerce's are. Left blank, or with nothing a slug is made of, it is saved as `my-builds`: WooCommerce leaves a blank endpoint of its own off the menu, but My builds has its own switch per kit (`save_build`), and a page with no address would leave its saved builds out of reach.
+- `Front\MyBuildsField` adds a text field, My builds, last in the section, before its end, on `woocommerce_settings_pages`, saved in the option `cbuild_my_builds_endpoint`, and makes what is saved a slug on its own sanitize filter, as WooCommerce's are. `SavedBuildHooks`, which serves the address, adds both filters with its own: no hookable more is built at boot (`ContainerTest`'s count stays at 47), and the Front layer, not Admin, holds it, as Front reads nothing of the admin's (deptrac). Left blank, or with nothing a slug is made of, it is saved as `my-builds`: WooCommerce leaves a blank endpoint of its own off the menu, but My builds has its own switch per kit (`save_build`), and a page with no address would leave its saved builds out of reach.
 - `Support\MyBuildsAddress::slug()` reads it, `my-builds` where it was never saved: an update keeps the address a shop has, and nothing is migrated. A class of its own, untyped, as `Options` shipped in 1.8.0 takes no new member (D-1351) and uninstall.php loads it below the floor (gate 39). `Options::names()` lists the option, so uninstall removes it.
 - `SavedBuildHooks::vars()` gives the query variable `my-builds` the shop's address. The key stays, so `woocommerce_account_my-builds_endpoint`, `woocommerce_endpoint_my-builds_title`, the menu's key and `is_wc_endpoint_url( 'my-builds' )` keep working, and `SavedBuildHooks::ENDPOINT` keeps its value. `rewrite()` compares `cbuild_endpoints` with the slug, so a change makes the rules again once on the next `init`, as with an update (D-217).
 - **Not chosen.** A field on the plugin's own Builder tab: the shop looks for an account address beside the others. A new public filter for the address: the option can be set with `update_option()`, and a filter would let two plugins disagree with the field.
 
 **Test.** `MyBuildsAddressTest`, `MyBuildsFieldTest`, `SavedBuildHooksTest::test_my_builds_query_variable_is_the_address_the_shop_set`, `OptionsTest`. `SavedBuildsPageTest`: the field is in WooCommerce's own Advanced settings between Logout and the section's end, saved through `WC_Admin_Settings::save_fields()` as `mes-montages` from "Mes Montages", read as the query variable and the address, the rules made again for it, and blank saved as `my-builds`; and a shop that never saved it keeps `my-builds` with its rules not made again. The update test checks My builds is at `/my-builds/` with its rule after the update from 1.8.0.
+
+**Status:** Accepted.
+
+### D-2193 · The 3D view names its kit, and a pack's listed wheel that kit no longer takes gives no face · 2026-12-07
+
+**Context.** D-2010 checked a mixed pack's listed wheels on read as published products only, and left whether each is still a wheel part to save and import, as asking it on read read every kit. D-2077 (Zach, 6 December) approved the check on read for the kit alone, at about one query more on a cold answer, the listed pack's cold cap moving from 48 to 49.
+
+**Decision.**
+
+- `Port\WheelPackFaces::faces()` takes the kit as a second argument, `0` for none, and the 3D view (`SceneTextures`) names its own. `WpWheelPacks` then keeps only the published listed wheels that kit's wheels slot takes (`WheelParts::taken()`, the rule save and import use through `WheelParts::of()`, asked of that one kit, which the answer has read already), and a wheel it no longer takes gives no face, so the domain passes the list over whole (D-1954). A kit named that is no kit now takes none.
+- The Catalogue check names no kit, and keeps D-2010's check: a pack's faces there are any kit's, and the check lists each kit's own findings elsewhere. The index's priming (`PartPhotos`) names none either.
+- `WpWheelPacks` takes the kits as a last, optional constructor argument, which the container fills; a 1.8.0 class built with it ignores it, and this one built without it keeps D-2010's check. The port's new argument is optional, so an implementation with the old signature is not loaded beside the new port in one request: a port is always loaded before its adapter.
+- The cap: `StateRouteBenchmarkTest::SCENE_QUERIES['packs']` 48 to 49, citing D-2077. No other cap or floor moves.
+
+**Test.** `StateRouteTest::test_a_packs_wheel_the_kits_wheels_slot_no_longer_takes_keeps_its_photo_out_of_the_answer`, red before the fix: "one wheel the kit no longer takes: no faces from the list", four faces where none were expected. `WheelPacksTest::test_a_named_kit_must_take_each_listed_wheel`, `WheelPartsTest::test_the_kits_named_alone_are_asked_d_2193`, and `SceneViewTest`'s pack test now asserts the kit is named. Deliberate break: the kit check left out of `published()` fails both integration tests.
 
 **Status:** Accepted.

@@ -51,6 +51,26 @@ final class WheelPartsTest extends TestCase {
 		self::assertSame( array(), $kits->slotsAsked );
 	}
 
+	public function test_the_kits_named_alone_are_asked_d_2193(): void {
+		$kits = new InMemoryKits();
+		$kits->add( 3, KitDocuments::kit(), array() );
+		$kits->add( 4, KitDocuments::kit(), array() );
+		$kits->slotsOf = array(
+			11 => array( 'wheels' ),
+			12 => array( 'deck' ),
+		);
+		$one           = KitDocuments::kit();
+
+		self::assertSame( array( 11 ), WheelParts::taken( array( 11, 12 ), $kits, $one ) );
+		self::assertSame( array( array( $one ), array( $one ) ), $kits->slotsAsked, 'the one kit, a part at a time' );
+		self::assertSame( 0, $kits->read, 'the shop\'s kits not read' );
+
+		$each        = new InMemoryPartSlotKits( $kits );
+		$each->slots = array( 12 => array( 'wheels' ) );
+		self::assertSame( array( 12 ), WheelParts::taken( array( 11, 12 ), $each, $one ) );
+		self::assertSame( array( array( 'slotsOfEach', array( array( 11, 12 ), 1 ) ) ), $each->calls );
+	}
+
 	public function test_no_part_reads_no_kit(): void {
 		$kits = new InMemoryKits();
 
