@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicBody;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -156,7 +157,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 
 		$read = $this->ask( 'GET', $token );
 		self::assertSame( 200, $read->get_status() );
-		self::assertStringStartsWith( "\x89PNG", (string) $read->get_data() );
+		self::assertStringStartsWith( "\x89PNG", $this->streamed( $read, $token ) );
 		$headers = $read->get_headers();
 		self::assertSame( 'image/png', $headers['Content-Type'] ?? null );
 		self::assertSame( 'nosniff', $headers['X-Content-Type-Options'] ?? null );
@@ -364,6 +365,24 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$request = new WP_REST_Request( $method, '/cbuild/v1/graphics/' . $token );
 		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
 		return self::dispatch( $request );
+	}
+
+	/**
+	 * What the REST server writes for a read's answer, through the route's own `serve()` (audit #18, D-2235): the
+	 * file's bytes, streamed, and its length as the answer said it.
+	 *
+	 * @param WP_REST_Response $read  The read's answer.
+	 * @param string           $token The graphic's token.
+	 */
+	private function streamed( WP_REST_Response $read, string $token ): string {
+		self::assertInstanceOf( GraphicBody::class, $read->get_data(), 'the answer holds the graphic, not its bytes' );
+		self::assertSame( 'null', wp_json_encode( $read->get_data() ), 'and as JSON it is nothing' );
+		ob_start();
+		$served = $this->service( GraphicRoute::class )->serve( false, $read, new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . $token ), rest_get_server() );
+		$bytes  = (string) ob_get_clean();
+		self::assertTrue( $served );
+		self::assertSame( (string) strlen( $bytes ), $read->get_headers()['Content-Length'] ?? null );
+		return $bytes;
 	}
 
 	/**

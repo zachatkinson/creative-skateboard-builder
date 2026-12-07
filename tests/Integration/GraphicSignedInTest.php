@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicBody;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
@@ -93,7 +94,7 @@ final class GraphicSignedInTest extends CartTestCase {
 		self::assertSame( $this->shopper, get_current_user_id() );
 		$read = self::dispatched( new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . self::TOKEN ) );
 		self::assertSame( 200, $read->get_status() );
-		self::assertStringStartsWith( "\x89PNG", (string) $read->get_data() );
+		self::assertStringStartsWith( "\x89PNG", $this->streamed( $read, self::TOKEN ) );
 	}
 
 	public function test_without_the_rest_nonce_a_signed_in_shopper_is_no_one_and_a_guests_image_nonce_is_refused(): void {
@@ -164,6 +165,24 @@ final class GraphicSignedInTest extends CartTestCase {
 		$request->set_param( 'frame', 'fit' );
 		$request->set_header( 'X-CBuild-Nonce', wp_create_nonce( GraphicAnswers::NONCE ) );
 		return self::dispatched( $request );
+	}
+
+	/**
+	 * What the REST server writes for a read's answer, through the route's own `serve()` (audit #18, D-2235): the
+	 * file's bytes, streamed, and its length as the answer said it.
+	 *
+	 * @param WP_REST_Response $read  The read's answer.
+	 * @param string           $token The graphic's token.
+	 */
+	private function streamed( WP_REST_Response $read, string $token ): string {
+		self::assertInstanceOf( GraphicBody::class, $read->get_data(), 'the answer holds the graphic, not its bytes' );
+		self::assertSame( 'null', wp_json_encode( $read->get_data() ), 'and as JSON it is nothing' );
+		ob_start();
+		$served = $this->service( GraphicRoute::class )->serve( false, $read, new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . $token ), rest_get_server() );
+		$bytes  = (string) ob_get_clean();
+		self::assertTrue( $served );
+		self::assertSame( (string) strlen( $bytes ), $read->get_headers()['Content-Length'] ?? null );
+		return $bytes;
 	}
 
 	/**

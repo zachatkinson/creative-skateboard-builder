@@ -169,8 +169,12 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return strlen( $this->files[ $file ] ?? '' );
 	}
 
-	public function read( string $file ): ?string {
-		return $this->files[ $file ] ?? null;
+	public function send( string $file ): bool {
+		if ( ! isset( $this->files[ $file ] ) ) {
+			return false;
+		}
+		echo $this->files[ $file ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fake file's bytes, as readfile() writes them.
+		return true;
 	}
 
 	public function delete( string $file ): void {

@@ -37,7 +37,18 @@ final class LimitAnswer {
 	 */
 	public static function past( RateLimit $limit, WP_REST_Request $request ): ?WP_REST_Response {
 		$header = $limit->header();
-		$wait   = $limit->wait( ...Sender::of( $header, Cast::str( $request->get_header( $header ) ) ) );
+		return self::after( $limit->wait( ...Sender::of( $header, Cast::str( $request->get_header( $header ) ) ) ) );
+	}
+
+	/**
+	 * The refusal of a request that must wait some seconds, or null where it need not (`Service\PlacementRate`,
+	 * D-2235).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $wait The seconds to wait.
+	 */
+	public static function after( int $wait ): ?WP_REST_Response {
 		if ( $wait <= 0 ) {
 			return null;
 		}

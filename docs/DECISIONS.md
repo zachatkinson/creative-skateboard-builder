@@ -19412,3 +19412,14 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** The text says what holds on every server: the image is not in the Media Library, the shop shows it only to the shopper and its staff, and its file is named by a long random code that is never published. PRIVACY.md and D-2102 already say the same of nginx.
 
 **Status:** Accepted.
+
+### D-2235 · A graphic is streamed from its file, and placements have a rate limit of their own · 2026-12-07
+
+**Context.** M19's audit (#18): `GET cbuild/v1/graphics/<token>` read the whole file into memory (`GraphicFiles::read()`) and echoed it, up to 10 MB a request; and `PUT …/placement` counted against no limit (D-2151), so one address could make the server place and write the session as fast as it could send.
+
+**Decision.**
+
+- The port's `read()` gives way to `send()`, which writes the file to the answer with `readfile()`, PHP's chunked copy; WP_Filesystem has no way to stream. The adapter reads only a file of its own folder by a name it checked (`GraphicFolder::at()`), never an address, and gate 5 and PHPStan's banned calls exempt that one call by name, as the gate's comment provides for. `OwnGraphics::served()` reads the size, not the bytes; the answer's body is `Rest\GraphicBody`, which names the graphic and is `null` as JSON, so neither the owner's key nor the file is written out where something renders the answer as JSON.
+- Placements are counted by address a minute in the rate limit's tally, apart from the builder's count, which a drag (one every 150 ms, 400 a minute) would spend: five times the shop's rate limit, never fewer than 600 (`Service\PlacementRate`). Past it the route answers 429 `cbuild_rate_limited` with `Retry-After`, as the state route does (`LimitAnswer::after()`). No setting is added: the shop's rate limit already sets it. `DELETE` stays uncounted: it writes one session key and a shopper sends it once.
+
+**Status:** Accepted.

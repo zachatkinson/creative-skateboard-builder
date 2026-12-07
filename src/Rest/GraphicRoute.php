@@ -158,11 +158,12 @@ final class GraphicRoute implements Hookable {
 		if ( null === $found ) {
 			return GraphicAnswers::missing();
 		}
-		$response = new WP_REST_Response( $found['bytes'], 200 );
+		// The graphic, not its bytes: `serve()` writes its file out as the answer goes (audit #18, D-2235).
+		$response = new WP_REST_Response( new GraphicBody( $found['graphic'] ), 200 );
 		$response->set_headers(
 			array(
 				'Content-Type'            => $found['graphic']->type->value,
-				'Content-Length'          => (string) strlen( $found['bytes'] ),
+				'Content-Length'          => (string) $found['size'],
 				'Content-Disposition'     => 'inline; filename="' . $found['graphic']->fileName() . '"',
 				'X-Content-Type-Options'  => 'nosniff',
 				'Content-Security-Policy' => "default-src 'none'; sandbox",
@@ -203,8 +204,8 @@ final class GraphicRoute implements Hookable {
 	}
 
 	/**
-	 * Send a graphic's bytes as they are, where the REST server would write its answer as JSON. Its headers are sent by
-	 * then (wp-includes/rest-api/class-wp-rest-server.php, `serve_request()`).
+	 * Send a graphic's bytes as they are, read from its file as they go, where the REST server would write its answer as
+	 * JSON. Its headers are sent by then (wp-includes/rest-api/class-wp-rest-server.php, `serve_request()`).
 	 *
 	 * @since 1.9.0
 	 *
@@ -218,12 +219,13 @@ final class GraphicRoute implements Hookable {
 		if ( true === $served || ! $result instanceof WP_HTTP_Response || ! $request instanceof WP_REST_Request || 'GET' !== $request->get_method() || 200 !== $result->get_status() || ! GraphicAnswers::ours( $request ) ) {
 			return $served;
 		}
-		$bytes = $result->get_data();
-		if ( ! is_string( $bytes ) ) {
+		$body = $result->get_data();
+		// An image's bytes, re-encoded by the image editor and sent with its own type, nosniff and a policy that runs
+		// nothing. A file deleted since `read()` found it sends nothing, and its length says so to the browser.
+		if ( ! $body instanceof GraphicBody ) {
 			return $served;
 		}
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- An image's bytes, re-encoded by the image editor and sent with its own type, nosniff and a policy that runs nothing.
-		echo $bytes;
+		( $this->own )()->send( $body->graphic );
 		return true;
 	}
 

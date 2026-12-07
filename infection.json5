@@ -100,6 +100,9 @@
 			// The graphics' routes' WordPress answers (WP_REST_Request, WP_Error): GraphicRouteTest and
 			// PlacementRouteTest, each nonce and code (D-2229).
 			"Rest/GraphicAnswers.php",
+			// The placement route: WordPress's REST request and response. PlacementRouteTest proves each answer, the 429
+			// past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
+			"Rest/PlacementRoute.php",
 			"Privacy/GraphicPrivacyHooks.php",
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",

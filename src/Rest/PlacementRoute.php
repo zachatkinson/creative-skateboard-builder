@@ -15,6 +15,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\PlacementRate;
+use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_Error;
 use WP_REST_Request;
@@ -36,7 +38,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   is off all answer 404.
  * - **`DELETE /graphics/placement?kit=<id>`** takes the graphic off the kit's deck; the graphic stays uploaded.
  *
- * Neither counts against the rate limit: no image is read or written, and a drag sends a placement every 150 ms.
+ * Neither counts against the builder's rate limit: no image is read or written, and a drag sends a placement every
+ * 150 ms. A placement counts against its own, `Service\PlacementRate`, and past it is answered 429 `cbuild_rate_limited`
+ * with `Retry-After`, as the state route's (audit #18, D-2235).
  *
  * @since 1.9.0
  */
@@ -47,9 +51,11 @@ final class PlacementRoute implements Hookable {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param Closure(): ArtPlacing $placing Places a graphic.
+	 * @param Closure(): ArtPlacing    $placing Places a graphic.
+	 * @param Closure(): RateLimit     $limit   The builder's rate limit, for the trusted proxy header's name.
+	 * @param Closure(): PlacementRate $rate    The placements' own count.
 	 */
-	public function __construct( private Closure $placing ) {}
+	public function __construct( private Closure $placing, private Closure $limit, private Closure $rate ) {}
 
 	/**
 	 * Add the hooks.
@@ -130,7 +136,8 @@ final class PlacementRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function place( WP_REST_Request $request ) {
-		$refused = GraphicAnswers::nonce( $request );
+		$header  = ( $this->limit )()->header();
+		$refused = GraphicAnswers::nonce( $request ) ?? LimitAnswer::after( ( $this->rate )()->wait( Sender::who( $header, Cast::str( $request->get_header( $header ) ) ) ) );
 		if ( null !== $refused ) {
 			return $refused;
 		}
