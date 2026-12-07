@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,7 +46,7 @@ final class GraphicHooks implements Hookable {
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'registerType' ), 10, 0 );
-		add_action( GraphicJobs::PURGE, array( $this, 'purge' ), 10, 0 );
+		add_action( GraphicJobs::PURGE, array( $this, 'purge' ), 10, 1 );
 	}
 
 	/**
@@ -85,11 +86,13 @@ final class GraphicHooks implements Hookable {
 	}
 
 	/**
-	 * Delete the graphics that are due.
+	 * Delete the graphics that are due: the day's run with nothing, a run an earlier one queued with where it stopped.
 	 *
 	 * @since 1.9.0
+	 *
+	 * @param mixed $from Where an earlier run stopped, as the queue gives it back.
 	 */
-	public function purge(): void {
-		( $this->purge )()->run();
+	public function purge( mixed $from = 0 ): void {
+		( $this->purge )()->run( Cast::int( $from ) );
 	}
 }

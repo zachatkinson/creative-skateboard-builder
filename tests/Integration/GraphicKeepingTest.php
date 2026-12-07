@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
@@ -161,8 +162,9 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			$this->service( GraphicOrders::class ),
 			$this->service( GraphicTerms::class ),
 			$this->service( GraphicRemoval::class ),
-			new FakeClock( $at )
-		) )->run();
+			new FakeClock( $at ),
+			$this->service( Queue::class )
+		) )->run( 0 );
 	}
 
 	/**

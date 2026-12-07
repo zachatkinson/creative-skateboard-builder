@@ -14,3 +14,4 @@
 - A shopper's file over the host's upload limits is said to be too large, in the size the host takes, not "Choose a JPEG or PNG": over `upload_max_filesize`, over `post_max_size` without the script (the plain form's address now carries `cbuild_graphic_sent`), and where the script gets no answer it can read, which it now says in the view's new `view.graphic.failed`. The shop's largest file is held to `wp_max_upload_size()` (D-2222).
 
 - A build is held out of the cart only while its editor shows a placed graphic: a switch to a deck that takes none, a graphic the retention deleted or another replaced, or a sign-in mid-build no longer holds it with no Remove graphic to press (D-2221).
+- The graphics' retention deletes as it reads, ten batches of 200 a run, and queues the next run from where it stopped, so a site with many graphics is worked through in steps (D-2223).

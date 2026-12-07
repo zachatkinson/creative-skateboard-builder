@@ -19314,3 +19314,13 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Consequences.** Each way a file can be too large is said in words with the size the shop can take. The integration test `GraphicEditorTest::test_a_file_over_the_hosts_limits_is_said_to_be_too_large_in_the_hosts_size` sets the host's limit through `upload_size_limit`.
 
 **Status:** Accepted.
+
+### D-2223 · The retention deletes as it reads, ten batches a run, and queues the next run from where it stopped · 2026-12-07
+
+**Context.** M19's audit (#5): `GraphicPurge::run()` read every graphic before deleting any (D-2107), holding every due record in memory, and one run had to get through the whole site inside one Action Scheduler action. A site past the site's cap, or with a year of ordered graphics, could outlast the action's time and start again from the top the next day, never finishing.
+
+**Decision.** A run reads 200 graphics at a time, the oldest first, and deletes the due ones in that batch before the next read. The next read passes over the graphics the run kept, not the ones it deleted, so a deletion moves nothing under it. A run reads at most `GraphicJobs::PAGES` (10) batches. Where more remain, it queues `cbuild_purge_graphics` again, distinct, with where it stopped (the count of graphics it kept), and that run goes on from there. The daily run passes nothing and starts from the oldest. The graphics are read by their upload date, which never changes, so a graphic uploaded between runs lands after the point a run stopped. Reading only those past a date (the audit's `date_query`) would leave out the ordered ones, whose days run from their order's completion, so every graphic is still read, a bounded step at a time. This amends D-2107's "reads every graphic before deleting any".
+
+**Consequences.** One action reads at most 2,000 graphics. A graphic an order holds stays among those passed over until its order is completed and its days end.
+
+**Status:** Accepted.

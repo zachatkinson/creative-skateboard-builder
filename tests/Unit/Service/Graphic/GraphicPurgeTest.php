@@ -12,9 +12,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -33,33 +35,36 @@ final class GraphicPurgeTest extends TestCase {
 
 	private GraphicPurge $purge;
 
+	private FakeQueue $queue;
+
 	protected function setUp(): void {
 		$this->graphics = new InMemoryGraphics();
 		$this->clock    = new FakeClock();
-		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->clock );
+		$this->queue    = new FakeQueue();
+		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->clock, $this->queue );
 	}
 
 	public function test_an_unordered_graphic_goes_seven_days_after_it_came(): void {
 		$this->keep( 'a', -7 * self::DAY );
 		$this->keep( 'b', -7 * self::DAY + 1 );
-		self::assertSame( 1, $this->purge->run() );
+		self::assertSame( 1, $this->purge->run( 0 ) );
 		self::assertSame( array( 'b' ), array_keys( $this->graphics->records ) );
 		self::assertSame( array( 'b.png' ), array_keys( $this->graphics->files ) );
 		$this->clock->advance( 1 );
-		self::assertSame( 1, $this->purge->run() );
+		self::assertSame( 1, $this->purge->run( 0 ) );
 		self::assertSame( array(), $this->graphics->records );
 	}
 
 	public function test_the_days_are_the_shops(): void {
 		$this->graphics->settings = array( 'graphic_unordered_days' => 1 );
 		$this->keep( 'a', -self::DAY );
-		self::assertSame( 1, $this->purge->run() );
+		self::assertSame( 1, $this->purge->run( 0 ) );
 	}
 
 	public function test_an_order_not_completed_keeps_its_graphic(): void {
 		$this->graphics->orders[9] = null;
 		$this->keep( 'a', -400 * self::DAY, 9 );
-		self::assertSame( 0, $this->purge->run() );
+		self::assertSame( 0, $this->purge->run( 0 ) );
 	}
 
 	public function test_a_completed_orders_graphic_goes_ninety_days_after(): void {
@@ -67,29 +72,72 @@ final class GraphicPurgeTest extends TestCase {
 		$this->graphics->orders[8] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 90 * self::DAY + 1 );
 		$this->keep( 'a', -400 * self::DAY, 9 );
 		$this->keep( 'b', -400 * self::DAY, 8 );
-		self::assertSame( 1, $this->purge->run() );
+		self::assertSame( 1, $this->purge->run( 0 ) );
 		self::assertSame( array( 'b' ), array_keys( $this->graphics->records ) );
 	}
 
 	public function test_a_graphic_whose_order_is_gone_ends_as_one_no_order_holds(): void {
 		$this->keep( 'a', -7 * self::DAY, 9 );
-		self::assertSame( 1, $this->purge->run() );
+		self::assertSame( 1, $this->purge->run( 0 ) );
 	}
 
-	public function test_every_page_is_read_before_any_is_deleted(): void {
+	public function test_deleting_as_it_reads_passes_over_none(): void {
 		for ( $i = 0; $i < 450; ++$i ) {
 			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY + $i );
 		}
 		$this->keep( 'young', 0 );
-		self::assertSame( 450, $this->purge->run() );
+		self::assertSame( 450, $this->purge->run( 0 ) );
 		self::assertSame( array( 'young' ), array_keys( $this->graphics->records ) );
+		self::assertSame( array(), $this->queue->distinct, 'read to the end, nothing queued' );
+	}
+
+	// Audit #5 (D-2223): kept and due graphics mixed, the read goes past each kept one alone, so a deletion moves
+	// nothing under it and every due one goes.
+	public function test_kept_graphics_among_due_ones_are_passed_over_and_the_rest_deleted(): void {
+		for ( $i = 0; $i < 500; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY + $i, 0 === $i % 3 ? 9 : 0 );
+		}
+		$this->graphics->orders[9] = null;
+		self::assertSame( 333, $this->purge->run( 0 ) );
+		self::assertCount( 167, $this->graphics->records, 'the graphics an open order holds' );
+	}
+
+	// Audit #5 (D-2223): a run reads ten batches at most, then queues the next from where it stopped, past what it kept.
+	public function test_a_run_stops_after_its_batches_and_queues_the_next_from_there(): void {
+		for ( $i = 0; $i < 2000; ++$i ) {
+			$this->keep( sprintf( 'k%04d', $i ), -10 * self::DAY + $i, 9 );
+		}
+		$this->graphics->orders[9] = null;
+		$this->keep( 'z-old', -9 * self::DAY );
+		$this->keep( 'z-older', -9 * self::DAY );
+		self::assertSame( 10, GraphicJobs::PAGES );
+		self::assertSame( 0, $this->purge->run( 0 ), 'ten batches of kept graphics, the due ones not reached' );
+		self::assertSame( array( array( GraphicJobs::PURGE, array( 'from' => 2000 ) ) ), $this->queue->distinct );
+		self::assertSame( 2, $this->purge->run( 2000 ), 'the next run goes on from there' );
+		self::assertSame( array( array( GraphicJobs::PURGE, array( 'from' => 2000 ) ) ), $this->queue->distinct, 'and, read to the end, queues none' );
+	}
+
+	public function test_a_place_to_start_below_none_starts_from_the_oldest(): void {
+		$this->keep( 'a', -7 * self::DAY );
+		$this->keep( 'b', -7 * self::DAY );
+		self::assertSame( 2, $this->purge->run( -3 ) );
+	}
+
+	public function test_a_run_with_less_than_its_batches_to_read_queues_none(): void {
+		for ( $i = 0; $i < 1999; ++$i ) {
+			$this->keep( sprintf( 'k%04d', $i ), -10 * self::DAY + $i, 9 );
+		}
+		$this->graphics->orders[9] = null;
+		self::assertSame( 0, $this->purge->run( 0 ) );
+		self::assertSame( array(), $this->queue->distinct );
 	}
 
 	public function test_a_full_last_page_is_followed_by_an_empty_one(): void {
 		for ( $i = 0; $i < 200; ++$i ) {
 			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY );
 		}
-		self::assertSame( 200, $this->purge->run() );
+		self::assertSame( 200, $this->purge->run( 0 ) );
+		self::assertSame( array(), $this->queue->distinct );
 	}
 
 	public function test_a_users_graphics_are_listed_and_those_no_order_holds_erased(): void {
