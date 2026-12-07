@@ -397,6 +397,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test](#d-1806--a-phones-44-pixel-targets-for-the-links-on-lines-of-their-own-each-state-opened-in-the-test--2026-12-03)
 - [D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code](#d-1807--the-storefront-light-phone-reviews-baseline-is-remade-the-environment-moved-one-line-by-a-pixel-not-the-code--2026-12-03)
 - [D-2080 · #93: the builder's script module is printed first, so its store is there before any region is hydrated · 2026-12-06](#d-2080--93-the-builders-script-module-is-printed-first-so-its-store-is-there-before-any-region-is-hydrated--2026-12-06)
+- [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
 
 ### Accessibility
 
@@ -526,6 +527,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2011 · The spec review's and the auditor's 3D findings: the bushings' colour spec, pan buttons, one view list, the controls-off check · 2026-12-04](#d-2011--the-spec-reviews-and-the-auditors-3d-findings-the-bushings-colour-spec-pan-buttons-one-view-list-the-controls-off-check--2026-12-04)
 - [D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04](#d-2039--a-trick-waiting-to-be-seen-looks-at-the-canvass-box-each-frame-where-the-observer-may-never-say-the-canvas-left--2026-12-04)
 - [D-2121 · The 3D truck, wheels and close-up are rebuilt to look real, in code, in milestone 19 · 2026-12-06](#d-2121--the-3d-truck-wheels-and-close-up-are-rebuilt-to-look-real-in-code-in-milestone-19--2026-12-06)
+- [D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07](#d-2181--gd-scales-a-blurred-layer-up-by-catmull-rom-where-it-refuses-bicubic-265--2026-12-07)
 - [D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07](#d-2190--255-the-part-colour-reader-boxes-a-sample-by-its-hue-before-its-shade-and-reads-a-tinted-body-where-it-is-lit--2026-12-07)
 
 ### Cart, checkout and orders
@@ -721,6 +723,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2071 · Uninstall deletes the photo readings from a persistent object cache by the site's attachments · 2026-12-05](#d-2071--uninstall-deletes-the-photo-readings-from-a-persistent-object-cache-by-the-sites-attachments--2026-12-05)
 - [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
 - [D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06](#d-2110--180-is-the-previous-release-and-every-190-removal-waits-for-1100--2026-12-06)
+- [D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07](#d-2186--the-update-harness-quiets-the-queue-through-the-upload-so-no-runner-of-the-old-release-loads-a-class-mid-copy-252--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 
 ### Tooling, CI and tests
@@ -909,6 +912,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07](#d-2141--a-class-that-holds-rules-of-its-own-beside-wordpresss-calls-has-the-rules-in-a-class-that-takes-plain-values--2026-12-07)
 - [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
 - [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
+- [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
+- [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
+- [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
+- [D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07](#d-2185--the-3d-views-first-paint-test-names-what-moved-and-its-0027-is-left-open-with-what-was-ruled-out-253--2026-12-07)
 
 ### Releases and the repository
 
@@ -18805,6 +18812,90 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Test.** `tools/wp-env-retry-selftest.sh`, five cases: the triage's one line (`printf '0\nDeprecated: …\n' | quiet | tail -n 1`), PHP's own shape with the blank line before, the deprecation before the answer, one cut from the middle of a line, and an answer's own blank line. The first three were red before the fix. Checked with mawk in Ubuntu 24.04 as well as macOS's awk.
 
 **Status:** Accepted.
+
+### D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07
+
+**Context.** CI lost a Next press in five attempts from 3 to 6 December, Firefox on a phone or tablet each time (#250, #251). The pointer went down on Next before the pick's answer and came up after it. The answer changes the step's height, and the phone bar's Next, sticky at the step's end, moves with it. `steady()` scrolls the page to put Next back under the pointer, but only in the next animation frame (D-185, D-267), so a release handled between the answer and that frame comes up off Next. The browser sends that click to the ancestor the press and its release share, and the store never sees it. `early-press.ts` gives a lost click back for hydration and a crossing (#80, #178), but only where the press comes up over its control. D-2073 made the step-heading and bearings tests wait for the pick's answer before Next, which hid the loss without fixing it.
+
+**Decision.** `early-press.ts` notes where a press went down and its control's box then. A press whose click never reached its control is clicked when the pointer came up within 4 pixels each way of where it went down and the control's box moved by a pixel or more. A press dragged off a control that stayed put is still left alone. Next is bound in place by the Interactivity API, never replaced, so the control is the one pressed, and one gone from the page is still refused. The waits that only guarded this press are dropped: D-2073's two (`fd4484e3`, `391355af`), the block theme's focus-ring test's (`72be7d7c`), the Next-dimming test's, and two of d038d58a's four, the card-description and privacy tests. `settled()` stays where a test reads the page the answer drew.
+
+**Tests.** A Vitest case per rule in `tests/js/press.test.ts`, and a browser test in `builder.spec.ts` at a phone's width: it holds the deck pick's answer, puts the pointer down on Next at the page's end with the page's animation frames held, releases the answer, checks Next has moved from under the pointer, then lets the pointer up. Red on all six engine and width projects without the fix ("Step 1 of 7: Choose your deck"), green with it.
+
+**Why:** the shopper's press was lost by the app, and a test that waits for the answer only hides that.
+
+**Status:** Accepted.
+
+### D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07
+
+**Context.** D-2140 found that a PHP built against the system's libgd 2.3.3 (Homebrew's here, and likely the distributions' packages) returns false from `imagescale()` for `IMG_BICUBIC`. `PictureRaster::gdBlurred()` then returned null, so where GD draws, a build with a blurred layer (D-309) got no picture. wp-env's image bundles PHP's own GD, which scales bicubic, so no suite saw it. On that libgd `IMG_CATMULLROM` and `IMG_BILINEAR_FIXED` work.
+
+**Decision.** `gdBlurred()` takes the scaler, GD's `imagescale()` in use, and tries `SMOOTH` in order: bicubic, then Catmull-Rom, the closest of the modes that libgd gives, and like bicubic a cubic curve that keeps the transparency. Null only where neither works. The four blur passes are their own method, `softened()`.
+
+**Tests.** `PictureRasterTest` gives `gdBlurred()` a scaler that refuses bicubic, as that libgd does, so every GD the suite runs on takes the fallback: a blur is made at its drawn size with its transparency, Catmull-Rom is asked for after bicubic, and its colours after four passes are 232 and 22, the same on the bundled GD and on libgd 2.3.3. Where GD gives bicubic, it alone is asked for and its colours are 222 and 29, as before. A scaler that refuses both gives no blur. Red run on this Mac's Homebrew PHP 8.5.12 with libgd 2.3.3: "Failed asserting that null is an instance of class GdImage." (PictureRasterTest.php:196) and "Failed asserting that false is true." (:292), the picture with a blurred layer. Deliberate break: `SMOOTH` back to bicubic alone failed four: the same two, the colours and the order test.
+
+**Why:** a shop's PHP decides which GD it has, and a blurred layer must draw on any of them.
+
+**Status:** Accepted.
+
+### D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07
+
+**Context.** CI run 47112172331 failed the zip lifecycle's step 5, "Install it again, and uninstall it on PHP 7.4", with "Process completed with exit code 125". Docker gives 125 for its own failure, before the container's command runs, as when the pull of `wordpress:cli-php7.4` fails. D-565's retry covers wp-env's start, not this `docker run`.
+
+**Decision.** `tools/docker-retry.sh` holds `docker_retried`: a docker command that exits with 125 is tried again, up to three tries in all, five seconds apart. Any other code is WP-CLI's or the plugin's, and fails at once. `zip-lifecycle.sh` runs both of its PHP 7.4 calls through it. The retry runs locally as on CI, since a pull can fail anywhere.
+
+**Tests.** `tools/wp-env-retry-selftest.sh`, with a stand-in docker: a 125 then a success succeeds on the second try and says it tries again; three 125s fail with 125 and no fourth try; a 1 is not tried again; and the lifecycle's runs go through `docker_retried`. Red run: all four "FAILED", the first "a docker run Docker fails with 125, as a failed pull, is tried again, and then succeeds (#263)". Deliberate break: the code tried again set to 126, and the first two failed.
+
+**Why:** a pull that fails says nothing of the plugin, and one retry costs seconds where a failed job costs a rerun.
+
+**Status:** Accepted.
+
+### D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07
+
+**Context.** Lane 3's /verify on 5 December failed a test's first WP-CLI call with "failed with exit code null". `execSync` gives a null status when a signal ended the child, and `retried()` (`tests/e2e/support/cli.ts`) left `signal` out of its message, so the failure could not say what ended it. Nothing in `tools/` signals outside its own process tree (`verify.sh`'s `pkill -P`, `lane.sh`'s `kill -TERM`), so the signal came from outside the suite, likely `docker exec` or `npx` ended under three lanes' load. It has not been seen in CI.
+
+**Decision.** The message names the signal: "… was ended by the signal SIGTERM." in place of "failed with exit code null". Such a call is not tried again: a signal can end a command half done, and a write tried again could be made twice. The cause stays unconfirmed until the next sighting names its signal.
+
+**Tests.** `tests/js/e2e-cli.test.ts`: a command that sends itself SIGTERM throws naming it, and one that exits 3 still says its exit code. Red run: "Expected: /sh -c 'kill -TERM \$\$' was ended by the signal SIGTERM\./", received "sh -c 'kill -TERM $$' failed with exit code null.". Deliberate break: the signal's branch taken out, and the case failed the same way.
+
+**Why:** a failure that can't say what ended it can't be traced.
+
+**Status:** Accepted.
+
+### D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07
+
+**Context.** Lane 3's focused run on 4 December failed shelf F30, "moves nothing when the answer comes", with 0.103, of which 0.102 was one entry 9 ms after the test's clock on `cbuild 8→156`. `themeHeader()` (`tests/e2e/support/held.ts`) puts a 129 px header before the builder and scrolls to it, and with Twenty Twenty-Five's 19.2 px block gap the builder moves 148 px: 8 to 156. The test then starts `watchShifts()` and reads the page's clock at once. Nothing waited for a frame between, so on a loaded runner the header's frame was drawn after the clock was read and its shift was counted as the answer's. `builder.spec.ts`'s F20 tests and the Next test that hold the answer a second do the same.
+
+**Decision.** `themeHeader()` resolves once two frames are drawn after the header, and `watchShifts()` waits two frames before it starts reading, so a change a test just made is drawn and its shift over before anything is counted. The tests are unchanged.
+
+**Tests.** Red run: F30 with the header put in and the clock read in one call, as a loaded runner orders them: "the width's layout shift: 0.103 +9 ms 0.102 [cbuild 8→156]" on Twenty Twenty-Five, Lane 3's numbers to the millisecond, and 0.089 on Kadence. With the fix, `themeHeader()` then the clock in the very next call counts 0.001, the chips' own. The tests that use either helper pass on chromium-desktop and chromium-phone. Deliberate break: the red run is the helper without its frames.
+
+**Why:** a test counts only the shifts the app makes after the moment it measures from.
+
+**Status:** Accepted.
+
+### D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07
+
+**Context.** CI run 47711320750 failed `3d.spec.ts`'s "in French at 320 px wide, View in 3D covers nothing, the board keeps its size and the strip holds it all" once: 0.0266 of the builder's own layout shift from first paint to ready on the 3D page, against 0 on the page with no 3D view. Its trace shows the phone bar's Back and Next laid out differently in the 3D page's first two frames, which came before the board's wheel layers and the store's script had loaded. The test kept no sources.
+
+**Decision.** The test now keeps each shift's sources, the element and its box before and after, and its failure message names them for both pages. No app change is made: the shift could not be made to happen here. On lane 3, Chromium at 320 px in French (chromium-desktop and rtl), with the store's script, the layer images or the theme's font each held 800 ms so the page paints before them, both pages measured the same: 0.0002, the bar's Next moving 3 px as the store starts, and 0.0008 with the font held, the heading's text and View in 3D moving 3 to 4 px as it arrives. Neither shows the bar's rearrangement CI's trace shows. The next sighting's message names its sources.
+
+**Tests.** The test passes on chromium-desktop, fr-ca and rtl with the sources kept.
+
+**Why:** a fix needs a red run that names what moved, and none could be made.
+
+**Status:** Accepted. #253 stays open.
+
+### D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07
+
+**Context.** CI run 47700213597 failed `npm run upgrade` once (oldest leg): the update logged two warning pairs, `include(…/cbuild-zip/vendor/composer/../../src/Service/ComposedPictures.php): Failed to open stream` and the same for `Support/PluginException.php`, though the page said the plugin was updated and no job failed. WordPress replaces an uploaded plugin in place: it deletes the folder and copies the new one, and turns maintenance mode on only in cron (WordPress 7.1.5, `wp-admin/includes/class-plugin-upgrader.php`, `active_before()`). The harness let a runner the old release started keep working across the upload (D-378's note), and one that loaded a class it had not loaded yet while `src/` was gone met a missing file. No plugin can hold against its own files being deleted under it.
+
+**Decision.** Before the upload `tools/upgrade.sh` puts the quiet queue (`tools/upgrade/quiet-queue.php`, D-1532) back in place, so no page request or WP-Cron starts a runner, and `settle()` waits for one already working. The quiet queue is taken away after the upload's request. The old release's jobs wait, and `jobs all` runs them after the update as before, so the check that they run and none fails stays. D-378's own race, an earlier release's runner claiming the new release's due jobs, is still held by its unit and integration tests (`RenditionsMigrationTest`, `GripRenditionsTest`, `RenditionsUpgradeTest`); the harness no longer meets it by chance.
+
+**Tests.** Red run, a must-use plugin not committed: a job of the old release's, run by `wp action-scheduler run` in the background before the upload, waits until `cbuild-zip/src/Service/ComposedPictures.php` is gone and then loads that class and `PluginException`. `npm run upgrade` on lane 3: "upgrade: the update logged a PHP error naming the plugin or a database error on its tables (0 before, 4 after)", the debug log holding CI's four lines. With the fix and the same job, `settle()` waited for the runner, which loaded its classes from whole files, and the run passed. Deliberate break: the red run is the harness without the fix.
+
+**Why:** the check is of the update, and a runner that loads files WordPress is deleting tests WordPress's copy, not the plugin.
+
+**Status:** Accepted. D-378's note in the harness is updated.
 
 ### D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07
 

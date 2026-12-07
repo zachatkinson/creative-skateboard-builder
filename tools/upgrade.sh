@@ -268,8 +268,8 @@ bolts="${bolts#bolts:}"
 # beside it (CI's run 47152979296).
 printf '%s' "$from" > tmp/upgrade/loaded-from.txt
 [ "$clean" = 0 ] || npx wp-env run cli -- bash -c "mkdir -p wp-content/mu-plugins && cp $here/tools/upgrade/loaded.php wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || fail "the recorder of loaded classes was not put in place"
-# The old release's jobs, not waited for: a runner a page request started may still be working through them when the
-# update comes, as on a shop, and the update must hold against it (D-378). WP-CLI's runner does nothing while it does.
+# The old release's jobs, not run here: they wait through the update, which no runner works across (#252, D-2186), and
+# run after it on this release's code. WP-CLI's runner does nothing while a page request's holds a batch.
 if [ "$clean" = 1 ]; then
 	# The measure's queue run is made to happen (#232, D-1532): while it runs, no runner but WP-CLI's takes a job, and a
 	# probe job of the harness's own, with a handler that does nothing, runs beside the old release's. Then a queue kind
@@ -306,9 +306,17 @@ if [ "$clean" = 1 ]; then
 	node tools/upgrade/screens.mjs "${screens[@]}" > tmp/upgrade/screens.txt || fail "$from's admin screens did not open as its admin's (tmp/upgrade/screens.txt)"
 	[ -s tmp/upgrade/loaded-screens.json ] || fail "the admin screens opened on $from recorded no class: the recorder (tools/upgrade/loaded.php) did not hear them (B11)"
 fi
+# No queue runner works through the upload (#252, D-2186). WordPress replaces an uploaded plugin's files in place, its
+# folder deleted and the new one copied, with no maintenance mode outside cron (WordPress 7.1.5,
+# wp-admin/includes/class-plugin-upgrader.php, active_before()), so a runner the old release started that loads one of
+# its classes mid-copy meets a file that is gone, as CI's run 47700213597 logged. The quiet queue stops page requests
+# and WP-Cron starting one, and a runner already working is waited for; the jobs wait, and run after the update.
+npx wp-env run cli -- bash -c "mkdir -p wp-content/mu-plugins && cp $here/tools/upgrade/quiet-queue.php wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || fail "the quiet queue was not put in place for the upload"
+settle
 before="$(counted_errors)"
 [ "$clean" = 1 ] || wp plugin deactivate "$copy" >/dev/null
 page="$(node tools/upgrade/upload.mjs "tmp/upgrade/$upload")"
+npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || true
 # The recorder goes before this release's jobs run, so it holds the old release's classes alone.
 npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || true
 echo "$page" | grep -E 'updated successfully|critical error' | sed 's/^/   /' || true
