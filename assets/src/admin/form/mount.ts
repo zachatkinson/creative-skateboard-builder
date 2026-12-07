@@ -180,6 +180,46 @@ function held(
 }
 
 /**
+ * Readies the server's controls for the kit's writes: each list's rows posted as the kit holds them, and each select
+ * whose choices follow the form given every choice it may be written with (#260, D-2173).
+ *
+ * @param server      The server's controls.
+ * @param description The form's description.
+ * @param lists       The form's lists, by ID.
+ * @param data        The kit's data.
+ */
+function prepare(
+	server: HTMLElement,
+	description: Description,
+	lists: ReadonlyMap< string, ListDescription >,
+	data: Data
+): void {
+	for ( const list of lists.values() ) {
+		post( server, list, data[ list.id ] as Row[], false );
+	}
+	offerAll( server, description );
+}
+
+/**
+ * The kit's data after an edit, written into the server's controls: a field left on a choice no longer offered then
+ * moves to the first one offered, written too (#260, D-2173).
+ *
+ * @param data        The kit's data before.
+ * @param edits       DataForm's edits.
+ * @param take        What writes edits into the server's controls.
+ * @param description The form's description.
+ */
+function afterEdit(
+	data: Data,
+	edits: Partial< Data >,
+	take: ( edits: Partial< Data > ) => Partial< Data >,
+	description: Description
+): Data {
+	const next = { ...data, ...take( edits ) } as Data;
+	return { ...next, ...take( followed( description, next ) ) } as Data;
+}
+
+/**
  * Mounts DataForm over a described form.
  *
  * @param kit      The mount: `.cbuild-form`.
@@ -220,10 +260,7 @@ export function mount(
 		server,
 		'cbuild-form__app cbuild-views'
 	);
-	for ( const list of lists.values() ) {
-		post( server, list, data[ list.id ] as Row[], false );
-	}
-	offerAll( server, description );
+	prepare( server, description, lists, data );
 
 	const props = (): Drawn => ( {
 		data,
@@ -231,12 +268,7 @@ export function mount(
 		form,
 		validity: validityOf( description, edited ),
 		onChange: ( edits ) => {
-			data = { ...data, ...take( edits ) } as Data;
-			// A field left on a choice no longer offered moves to the first one offered (#260, D-2173).
-			data = {
-				...data,
-				...take( followed( description, data ) ),
-			} as Data;
+			data = afterEdit( data, edits, take, description );
 			drawing.update( props() );
 		},
 	} );
