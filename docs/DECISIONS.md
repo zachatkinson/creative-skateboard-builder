@@ -19356,3 +19356,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** "Upload only an image you own or have permission to print. The shop can refuse any graphic." is a paragraph of its own row at the top of the upload's form, above the file field and the Upload button, so it is seen before the picker opens and on a phone's narrow screen. The file field names it in `aria-describedby`, so a screen reader reads it with the field (WCAG 2.2 1.3.1 and 3.3.2). It is the template's, through the text domain, in fr_CA too, and the same with or without the script.
 
 **Status:** Accepted.
+
+### D-2228 · A shopper's graphic is on the deck's underside, in the 2D picture and the 3D view · 2026-12-07
+
+**Context.** M19's spec review (M2): the spec said the shopper's art replaces the deck's picture "on the 3D deck's top" and in "the 3D deck's top texture". A deck's graphic is printed on its underside, the face the grip tape does not cover; the editor's lead already says "Print your own image on the underside of this deck", the 2D picture's deck layer is the underside (D-369), and the 3D view's graphic close-up looks at the underside (D-2121).
+
+**Decision.** The graphic face is the underside, everywhere. The spec's two places now say the 3D deck's underside. The top stays the grip's, as D-369 set it.
+
+**Status:** Accepted.

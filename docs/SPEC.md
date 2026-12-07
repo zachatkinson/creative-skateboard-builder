@@ -594,7 +594,7 @@ A build is a parent line (the kit) with a child line per part, the model Woo's o
 
 From 1.9.0, a shopper can put their own artwork on a deck. The rules follow two custom deck printers' published specs and the research in `docs/UX-RESEARCH.md` (Module A); the owner's file spec replaces them when it comes. Milestone 19 builds A1 and A2 on settings with defaults; A3 waits for the owner's seven answers (D-2074). The kit's switch, **Your own graphic**, is off by default until A3 ships (D-2076).
 
-**Which decks.** A deck part takes a graphic only when its Part specs say so (**Takes your own graphic**, off by default). It is a blank: the shopper's art replaces the deck's own picture in the 2D picture and on the 3D deck's top. A kit with the switch on and no such deck shows nothing new.
+**Which decks.** A deck part takes a graphic only when its Part specs say so (**Takes your own graphic**, off by default). It is a blank: the shopper's art replaces the deck's own picture in the 2D picture and on the 3D deck's underside, the face a deck's graphic is printed on (D-2228). A kit with the switch on and no such deck shows nothing new.
 
 **Until A3.** The shopper can upload, place and see their graphic, and save it with the build. Add to cart is refused while a graphic is placed, with the reason in words ("This shop can't take orders for your own graphic yet"), so a deck is never sold without the art the shopper chose.
 
@@ -623,7 +623,7 @@ The OWASP File Upload Cheat Sheet's controls, on WordPress's own functions:
 - **A warning in words** when anything of the art's bounding box lies outside the safe area, naming the edge. CCS let text cross the cut line with no warning.
 - **A new width** redraws the guides and checks the resolution again, keeping the art's centre and scale.
 - **The server decides.** The browser draws the editor, but the placement it sends (offset, scale and turn, as numbers) is checked again by the server, which works out the resolution and the safe area itself. The browser never decides whether a graphic can be ordered.
-- **Where it shows:** the 2D picture's deck layer and the 3D deck's top texture take the placed graphic, cropped to the cut line.
+- **Where it shows:** the 2D picture's deck layer and the 3D deck's underside texture take the placed graphic, cropped to the cut line.
 - **Script:** the editor is its own chunk, loaded when the shopper opens it, with its own budget line; the builder's script stays under 15 kB.
 - **Without JavaScript:** the upload is a plain form; the graphic is placed with Fit to deck, and the editor's controls need the script.
 
