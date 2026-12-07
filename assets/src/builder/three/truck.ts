@@ -1,48 +1,38 @@
 /**
- * The detailed truck (M18, L1-5): each truck built in code from the scene's sizes, our own procedural model with no
- * asset loaded (D-1854). From the deck down: the baseplate, the kingpin through two bushings with a washer each and
- * its nut, the hanger's triangle with its pivot and the seat the bushings hold, and the axle out to its width, a
- * washer and a nut at each end. Every piece stays inside the sizes the scene gives: across the axle's width, between
- * the deck's underside and the axle's underside, and along the baseplate's length.
+ * The detailed truck (M18, L1-5; D-2121, D-2136): each truck built in code from the scene's sizes, our own procedural
+ * model with no asset loaded (D-1854). From the deck down: the baseplate cast with rounded edges and its bolt holes,
+ * the kingpin's boss and the pivot's cup under it and a rib between; the threaded kingpin through a barrel bushing and
+ * a cone bushing held in cup washers, with its nylock nut (hardware.ts); the hanger's casting, lofted from round axle
+ * housings up to the seat the bushings hold, the web under the seat and the pivot's pin up into its cup; and the axle
+ * across, a speed washer each side of each wheel and a nylock nut past each end of the axle's width, outside the
+ * wheels. Every other piece stays inside the sizes the scene gives: across the axle's width, between the deck's
+ * underside and the hanger's underside, and along the baseplate's length.
  */
 import {
-	BoxGeometry,
+	type BufferGeometry,
+	CapsuleGeometry,
 	CylinderGeometry,
 	ExtrudeGeometry,
 	type Material,
 	Matrix4,
 	Mesh,
+	Path,
 	Shape,
 	Vector3,
 } from 'three';
+import { hangerGeometry } from './hanger';
 import { mm, spot } from './shapes';
+import {
+	HARDWARE,
+	kingpinTurns,
+	STACK,
+	TRUCK,
+	type TruckLooks,
+} from './hardware';
+import { barrel, boss, nut, pin, turned } from './turned';
 import type { Scene, Trucks } from './scene';
 
-/** A baseplate's thickness, and the hanger's and the axle's radii, in millimetres: the shapes' own, not measured. */
-export const TRUCK = { plate: 6, hanger: 9, axle: 4 } as const;
-
-/**
- * Where each piece of the kingpin's stack sits, as fractions of the drop from the baseplate's underside to the
- * axle's centre, top and bottom: so a short truck and a tall one keep the same order, all above the axle.
- */
-export const STACK = {
-	washerTop: [ 0, 0.05 ],
-	bushingTop: [ 0.05, 0.3 ],
-	seat: [ 0.3, 0.48 ],
-	bushingBottom: [ 0.48, 0.7 ],
-	washerBottom: [ 0.7, 0.75 ],
-	nut: [ 0.75, 0.86 ],
-	kingpin: [ 0, 0.9 ],
-	pivot: [ 0.04, 0.4 ],
-} as const;
-
-/** The materials a truck is drawn in: its metal, the baseplate's, the bushings' urethane and the steel of its nuts. */
-export interface TruckLooks {
-	hanger: Material;
-	baseplate: Material;
-	bushings: Material;
-	steel: Material;
-}
+export { HARDWARE, STACK, TRUCK, type TruckLooks } from './hardware';
 
 /** A truck's sizes, in millimetres, as one truck reads them from the scene. */
 export interface TruckSizes {
@@ -60,6 +50,40 @@ export interface TruckSizes {
 	across: number;
 	/** Which way the board's middle lies along x from this truck: -1 for the nose's, 1 for the tail's. */
 	inward: -1 | 1;
+	/** The bolt holes through this truck's baseplate, from its centre, along and across. */
+	holes: [ number, number ][];
+}
+
+/**
+ * The holes of the scene's trucks that go through one baseplate, from its centre: those that lie wholly inside it,
+ * short of its rounded edge.
+ *
+ * @param truck  The trucks.
+ * @param x      The baseplate's centre along the board.
+ * @param y      Across.
+ * @param length Its length.
+ * @param across Its width.
+ */
+function through(
+	truck: Trucks,
+	x: number,
+	y: number,
+	length: number,
+	across: number
+): [ number, number ][] {
+	const room = TRUCK.hole + 2;
+	return truck.holes
+		.map( ( point ): [ number, number ] => [
+			mm( point[ 0 ] ) - x,
+			mm( point[ 1 ] ) - y,
+		] )
+		.filter(
+			// Stryker disable EqualityOperator: a hole exactly at the edge's room, to the micrometre, is chance.
+			( [ along, side ] ) =>
+				Math.abs( along ) <= length / 2 - room &&
+				Math.abs( side ) <= across / 2 - room
+			// Stryker restore EqualityOperator
+		);
 }
 
 /**
@@ -75,6 +99,8 @@ export function sized(
 	centre: Trucks[ 'centres' ][ number ]
 ): TruckSizes {
 	const [ x, y, axle ] = spot( centre );
+	const length = mm( truck.baseplate.length );
+	const across = mm( truck.baseplate.width );
 	return {
 		x,
 		y,
@@ -82,196 +108,273 @@ export function sized(
 		under: -( mm( scene.deck.thickness ) + mm( scene.risers?.thickness ) ),
 		width: mm( truck.axle ),
 		hanger: Math.min( mm( truck.hanger ), mm( truck.axle ) ),
-		length: mm( truck.baseplate.length ),
-		across: mm( truck.baseplate.width ),
+		length,
+		across,
 		inward: x > 0 ? -1 : 1,
+		holes: through( truck, x, y, length, across ),
 	};
-}
-
-/**
- * A cylinder standing on the scene's z, from one height down to another.
- *
- * @param radius The radius.
- * @param top    Its top.
- * @param bottom Its bottom.
- * @param sides  How many sides: six for a nut.
- */
-function upright(
-	radius: number,
-	top: number,
-	bottom: number,
-	sides = 20
-): { geometry: CylinderGeometry; z: number } {
-	return {
-		geometry: new CylinderGeometry(
-			radius,
-			radius,
-			Math.max( top - bottom, 0.01 ),
-			sides
-		),
-		z: ( top + bottom ) / 2,
-	};
-}
-
-/**
- * The hanger's triangle as seen from the front, its base along the axle and its apex at the pivot, thick along the
- * board: a shape in y and z, extruded along x.
- *
- * @param half  Half the hanger's width.
- * @param low   The base's height, the axle's centre.
- * @param high  The apex's height.
- * @param thick Its thickness along the board.
- */
-function triangle(
-	half: number,
-	low: number,
-	high: number,
-	thick: number
-): ExtrudeGeometry {
-	const shape = new Shape();
-	// Counter-clockwise in y and z, so the extrusion's faces point out.
-	shape.moveTo( -half, low - TRUCK.hanger );
-	shape.lineTo( half, low - TRUCK.hanger );
-	shape.lineTo( half, low + TRUCK.hanger );
-	shape.lineTo( TRUCK.hanger * 1.2, high );
-	shape.lineTo( -TRUCK.hanger * 1.2, high );
-	// The last point joins the first: an extruded shape's outline is closed by its own.
-	shape.lineTo( -half, low + TRUCK.hanger );
-	const made = new ExtrudeGeometry( shape, {
-		depth: thick,
-		bevelEnabled: false,
-	} );
-	// Extruded along its z: the shape's x becomes the scene's y, its y the scene's z and its depth x, centred on the
-	// axle. A cyclic swap of the axes keeps each face's winding, so the faces still point out.
-	made.applyMatrix4(
-		new Matrix4()
-			.makeBasis(
-				new Vector3( 0, 1, 0 ),
-				new Vector3( 0, 0, 1 ),
-				new Vector3( 1, 0, 0 )
-			)
-			.setPosition( -thick / 2, 0, 0 )
-	);
-	return made;
 }
 
 /** A truck's places worked out once from its sizes, for its pieces to share. */
-interface Frame {
+export interface Frame {
 	/** A span of the drop from the baseplate's underside to the axle's centre, as heights: top, bottom. */
 	at: ( span: readonly [ number, number ] ) => readonly [ number, number ];
 	/** Where the kingpin and the pivot stand along the board. */
 	kingpin: number;
 	pivot: number;
-	/** The top bushing's radius. */
+	/** The bushings' radius. */
 	bushing: number;
-	/** The hanger's width, short of the axle's nuts and washers, and the nuts' thickness. */
+	/** The hanger's width, short of its speed washers, the axle nuts' thickness, and their collars'. */
 	reach: number;
 	nut: number;
+	collar: number;
 }
 
 /**
  * A truck's frame: the drop shared out, the kingpin toward the board's middle and the pivot toward its end, both on
- * the baseplate, and the hanger short of the axle's nuts and washers however wide the scene says it is.
+ * the baseplate, the bushings about 30 mm across as a street truck's where the baseplate has room, and the hanger
+ * short of its speed washers however wide the scene says it is. The axle's nuts stand past its ends, outside the
+ * wheels, as on a real truck (D-2136).
  *
  * @param size The truck's sizes.
  */
-function framed( size: TruckSizes ): Frame {
+export function framed( size: TruckSizes ): Frame {
 	const { x, axle, under, width, hanger, length, across, inward } = size;
 	const base = under - TRUCK.plate;
 	const drop = Math.max( base - axle, 0 );
-	const nut = Math.min( 5, width * 0.03 );
+	const thick = Math.min( 5.5, width * 0.03 );
 	return {
 		at: ( [ top, bottom ] ) => [ base - top * drop, base - bottom * drop ],
 		kingpin: x + inward * length * 0.22,
 		pivot: x - inward * length * 0.22,
-		bushing: Math.min( across * 0.2, length * 0.18 ),
-		reach: Math.max( Math.min( hanger, width - 4 * nut - 2 ), 0 ),
-		nut,
+		bushing: Math.min( across * 0.27, length * 0.21 ),
+		reach: Math.max(
+			Math.min( hanger, width - 2 * HARDWARE.washerThick ),
+			0
+		),
+		nut: thick,
+		collar: thick * 0.45,
 	};
 }
 
 /**
- * A piece standing on the scene's z, at a place along the board.
+ * A piece named for what it is.
  *
- * @param name           The piece's name.
- * @param shape          Its upright cylinder.
- * @param shape.geometry Its geometry.
- * @param shape.z        Its middle's height.
- * @param material       Its material.
- * @param along          Where it stands along the board.
- * @param y              Where across.
+ * @param name     Its name.
+ * @param shape    Its geometry.
+ * @param material Its material.
+ * @param at       Where it stands.
  */
-function standing(
+function piece(
 	name: string,
-	shape: { geometry: CylinderGeometry; z: number },
+	shape: BufferGeometry,
 	material: Material,
-	along: number,
-	y: number
+	at: [ number, number, number ]
 ): Mesh {
-	const mesh = new Mesh( shape.geometry, material );
-	// A cylinder stands on its y; the truck's stack stands on the scene's z.
-	mesh.rotation.x = Math.PI / 2;
-	mesh.position.set( along, y, shape.z );
+	const mesh = new Mesh( shape, material );
+	mesh.position.set( ...at );
 	mesh.name = name;
 	return mesh;
 }
 
 /**
- * The baseplate, and the kingpin's stack under it: the kingpin, a washer, the top bushing, the hanger's seat, the
- * bottom bushing, a washer and the nut, with the pivot toward the board's end.
+ * The height between a span's top and bottom, never none.
+ *
+ * @param span Its top and bottom.
+ */
+function tall( span: readonly [ number, number ] ): number {
+	return Math.max( span[ 0 ] - span[ 1 ], 0.01 );
+}
+
+/**
+ * A turned piece of the kingpin's stack: its lathe from a profile as tall as its span, standing on the scene's z at
+ * a place along the board, its middle at its span's.
+ *
+ * @param name     Its name.
+ * @param material Its material.
+ * @param along    Where it stands along the board.
+ * @param y        Where across.
+ * @param span     Its top and bottom.
+ * @param shaped   Its lathe, from its height.
+ */
+function standing(
+	name: string,
+	material: Material,
+	along: number,
+	y: number,
+	span: readonly [ number, number ],
+	shaped: ( height: number ) => BufferGeometry
+): Mesh {
+	const mesh = piece( name, shaped( tall( span ) ), material, [
+		along,
+		y,
+		( span[ 0 ] + span[ 1 ] ) / 2,
+	] );
+	// A lathe stands on its y; the truck's stack stands on the scene's z.
+	mesh.rotation.x = Math.PI / 2;
+	return mesh;
+}
+
+/**
+ * The baseplate: a plate with rounded corners, its edges rounded all round and the truck's bolt holes through it,
+ * centred on its own thickness, as a cast plate is.
+ *
+ * @param size The truck's sizes.
+ */
+export function plate( size: TruckSizes ): ExtrudeGeometry {
+	const bevel = 1.5;
+	const a = size.length / 2 - bevel;
+	const b = size.across / 2 - bevel;
+	const round = Math.min( 6, a / 2, b / 2 );
+	const outline = new Shape();
+	outline.moveTo( -a + round, -b );
+	outline.lineTo( a - round, -b );
+	outline.quadraticCurveTo( a, -b, a, -b + round );
+	outline.lineTo( a, b - round );
+	outline.quadraticCurveTo( a, b, a - round, b );
+	outline.lineTo( -a + round, b );
+	outline.quadraticCurveTo( -a, b, -a, b - round );
+	outline.lineTo( -a, -b + round );
+	outline.quadraticCurveTo( -a, -b, -a + round, -b );
+	for ( const [ along, side ] of size.holes ) {
+		outline.holes.push(
+			new Path().absarc( along, side, TRUCK.hole + bevel, 0, 2 * Math.PI )
+		);
+	}
+	const depth = TRUCK.plate - bevel - bevel;
+	const made = new ExtrudeGeometry( outline, {
+		depth,
+		bevelEnabled: true,
+		bevelThickness: bevel,
+		bevelSize: bevel,
+		bevelSegments: 3,
+		curveSegments: 4,
+	} );
+	made.translate( 0, 0, -depth / 2 );
+	return made;
+}
+
+/**
+ * The baseplate as a casting: the plate, the kingpin's boss and the pivot's cup under it, and the rib between them;
+ * then the kingpin's stack.
  *
  * @param size  The truck's sizes.
  * @param looks Its materials.
  * @param frame Its frame.
  */
 function stack( size: TruckSizes, looks: TruckLooks, frame: Frame ): Mesh[] {
-	const { at, kingpin, bushing } = frame;
-	const plate = new Mesh(
-		new BoxGeometry( size.length, size.across, TRUCK.plate ),
-		looks.baseplate
+	const { at, kingpin, pivot, bushing } = frame;
+	const { y } = size;
+	const [ base ] = at( STACK.boss );
+	const rib = piece(
+		'rib',
+		new CapsuleGeometry( 3, Math.abs( pivot - kingpin ), 3, 12 ),
+		looks.baseplate,
+		[ ( pivot + kingpin ) / 2, y, base - 1 ]
 	);
-	plate.position.set( size.x, size.y, size.under - TRUCK.plate / 2 );
-	plate.name = 'baseplate';
-	const pieces: [ string, number, readonly [ number, number ], Material ][] =
-		[
-			[ 'kingpin', TRUCK.axle * 0.9, STACK.kingpin, looks.steel ],
-			[ 'washer', bushing * 1.15, STACK.washerTop, looks.steel ],
-			[ 'bushing', bushing, STACK.bushingTop, looks.bushings ],
-			[ 'seat', bushing * 1.1, STACK.seat, looks.hanger ],
-			[ 'bushing', bushing * 0.9, STACK.bushingBottom, looks.bushings ],
-			[ 'washer', bushing * 1.05, STACK.washerBottom, looks.steel ],
-		];
+	// A capsule stands on its y: laid along the board.
+	rib.rotation.z = Math.PI / 2;
 	return [
-		plate,
-		...pieces.map( ( [ name, radius, span, material ] ) =>
-			standing(
-				name,
-				upright( radius, ...at( span ) ),
-				material,
-				kingpin,
-				size.y
-			)
-		),
+		piece( 'baseplate', plate( size ), looks.baseplate, [
+			size.x,
+			y,
+			size.under - TRUCK.plate / 2,
+		] ),
 		standing(
-			'nut',
-			upright( TRUCK.axle * 1.8, ...at( STACK.nut ), 6 ),
-			looks.steel,
+			'boss',
+			looks.baseplate,
 			kingpin,
-			size.y
+			y,
+			at( STACK.boss ),
+			( h ) => turned( boss( bushing * 0.85, bushing * 0.7, h, 2 ), 32 )
 		),
-		standing(
-			'pivot',
-			upright( TRUCK.hanger * 0.7, ...at( STACK.pivot ) ),
-			looks.hanger,
-			frame.pivot,
-			size.y
+		standing( 'cup', looks.baseplate, pivot, y, at( STACK.cup ), ( h ) =>
+			turned( boss( 9, 6.5, h, 2.5 ), 24 )
+		),
+		rib,
+		...kingpinTurns( looks, bushing ).map(
+			( [ name, material, span, shaped ] ) =>
+				standing( name, material, kingpin, y, at( span ), shaped )
 		),
 	];
 }
 
 /**
- * The hanger: its triangle from the axle up to the seat, as thick as the axle's casting, and the arm along the board
- * from the seat to the pivot.
+ * The web under the seat: a bevelled plate from the casting's middle out under the seat, so the seat is cast with
+ * the body rather than standing on it. Its outline is in the scene's x, from the axle's line, and z; it is thick
+ * across, about the axle's line.
+ *
+ * @param size  The truck's sizes.
+ * @param frame Its frame.
+ */
+export function web( size: TruckSizes, frame: Frame ): ExtrudeGeometry {
+	const bevel = 1.5;
+	const [ , high ] = frame.at( STACK.seat );
+	const reach = frame.kingpin - size.x + size.inward * frame.bushing * 0.55;
+	const outline = new Shape();
+	outline.moveTo( 0, size.axle );
+	outline.lineTo( reach, high - bevel );
+	outline.lineTo( reach, high + bevel );
+	outline.lineTo( 0, high + bevel );
+	const depth = Math.max( frame.bushing * 1.1 - 2 * bevel, 0.01 );
+	const made = new ExtrudeGeometry( outline, {
+		depth,
+		bevelEnabled: true,
+		bevelThickness: bevel,
+		bevelSize: bevel,
+		bevelSegments: 2,
+	} );
+	// The outline's x along the board, its y up and its depth across, toward -y: a turn, not a mirror, so the faces
+	// still look out. Centred across on the axle's line.
+	made.applyMatrix4(
+		new Matrix4()
+			.makeBasis(
+				new Vector3( 1, 0, 0 ),
+				new Vector3( 0, 0, 1 ),
+				new Vector3( 0, -1, 0 )
+			)
+			.setPosition( 0, depth / 2, 0 )
+	);
+	return made;
+}
+
+/**
+ * The pivot's pin, from just inside the top of the casting's middle up and out into the baseplate's cup.
+ *
+ * @param size  The truck's sizes.
+ * @param looks Its materials.
+ * @param frame Its frame.
+ */
+function pivotPin( size: TruckSizes, looks: TruckLooks, frame: Frame ): Mesh {
+	const { x, y } = size;
+	const [ tip, foot ] = frame.at( STACK.pivot );
+	const from = new Vector3( x + ( frame.pivot - x ) * 0.25, y, foot );
+	const to = new Vector3( frame.pivot, y, tip );
+	// As thick as a street truck's where the drop has room, and thinner on a short truck, so the tip stays in its cup.
+	const drop = tip - foot;
+	const made = piece(
+		'pivot',
+		turned(
+			pin(
+				Math.min( 7, drop * 0.4 ),
+				Math.min( 4.5, drop * 0.22 ),
+				from.distanceTo( to )
+			),
+			20
+		),
+		looks.hanger,
+		[ from.x, from.y, from.z ]
+	);
+	// A lathe's axis is its y: turned to run from the foot to the tip.
+	made.quaternion.setFromUnitVectors(
+		new Vector3( 0, 1, 0 ),
+		to.sub( from ).normalize()
+	);
+	return made;
+}
+
+/**
+ * The hanger: its casting lofted from housing to housing, the web under the seat, and the pivot's pin.
  *
  * @param size  The truck's sizes.
  * @param looks Its materials.
@@ -284,28 +387,31 @@ function hangerMeshes(
 ): Mesh[] {
 	const { x, y, axle } = size;
 	const [ , high ] = frame.at( STACK.seat );
-	const body = new Mesh(
-		triangle( frame.reach / 2, axle, high, TRUCK.hanger * 2 ),
-		looks.hanger
+	const body = piece(
+		'hanger',
+		hangerGeometry( {
+			x: 0,
+			y: 0,
+			axle,
+			half: frame.reach / 2,
+			high,
+			radius: TRUCK.hanger,
+			thick: TRUCK.hanger * 1.3,
+		} ),
+		looks.hanger,
+		[ x, y, 0 ]
 	);
-	body.position.set( x, y, 0 );
-	body.name = 'hanger';
-	const arm = new Mesh(
-		new BoxGeometry(
-			Math.abs( frame.kingpin - frame.pivot ),
-			TRUCK.hanger * 2,
-			( high - axle ) * 0.5
-		),
-		looks.hanger
-	);
-	arm.position.set( x, y, high - ( high - axle ) * 0.25 );
-	arm.name = 'arm';
-	return [ body, arm ];
+	return [
+		body,
+		piece( 'arm', web( size, frame ), looks.hanger, [ x, y, 0 ] ),
+		pivotPin( size, looks, frame ),
+	];
 }
 
 /**
- * The axle across, to its full width, with a nut at each end and a washer against the hanger: a cylinder's axis is
- * its y, as the axle's is the scene's.
+ * The axle across, past its width at each end by a speed washer and a nylock nut, outside the wheels, as on a real
+ * truck (D-2136): a speed washer against the hanger and one outside the wheel, then the nut's hex and its collar, the
+ * axle's end just showing past it. A lathe's and a cylinder's axis is its y, as the axle's is the scene's.
  *
  * @param size  The truck's sizes.
  * @param looks Its materials.
@@ -317,28 +423,38 @@ function axleMeshes(
 	frame: Frame
 ): Mesh[] {
 	const { x, y, axle, width } = size;
-	const { nut, reach } = frame;
-	const rod = new Mesh(
-		new CylinderGeometry( TRUCK.axle, TRUCK.axle, width, 12 ),
-		looks.steel
-	);
-	rod.position.set( x, y, axle );
-	rod.name = 'axle';
-	const made = [ rod ];
+	const { nut: thick, collar } = frame;
+	const step = HARDWARE.washerThick;
+	const half = width / 2;
+	const reach = half + step + thick + collar + 1;
+	const made = [
+		piece(
+			'axle',
+			new CylinderGeometry( TRUCK.axle, TRUCK.axle, 2 * reach, 12 ),
+			looks.steel,
+			[ x, y, axle ]
+		),
+	];
+	const hex = turned( nut( HARDWARE.axleNut, thick ), 6, true );
+	const ring = turned( barrel( HARDWARE.axleCollar, collar, 0.8 ), 24 );
+	const washer = turned( barrel( HARDWARE.washer, step, 0.4 ), 24 );
+	const along = ( name: string, shape: BufferGeometry, at: number ): Mesh =>
+		piece( name, shape, looks.steel, [ x, y + at, axle ] );
 	for ( const side of [ -1, 1 ] ) {
-		const end = new Mesh(
-			new CylinderGeometry( TRUCK.axle * 1.8, TRUCK.axle * 1.8, nut, 6 ),
-			looks.steel
+		made.push(
+			along(
+				'axle-washer',
+				washer,
+				side * ( frame.reach / 2 + step / 2 )
+			),
+			along( 'axle-washer', washer, side * ( half + step / 2 ) ),
+			along( 'axle-nut', hex, side * ( half + step + thick / 2 ) ),
+			along(
+				'axle-collar',
+				ring,
+				side * ( half + step + thick + collar / 2 )
+			)
 		);
-		end.position.set( x, y + side * ( width / 2 - nut / 2 ), axle );
-		end.name = 'axle-nut';
-		const washer = new Mesh(
-			new CylinderGeometry( TRUCK.axle * 2, TRUCK.axle * 2, 1, 20 ),
-			looks.steel
-		);
-		washer.position.set( x, y + side * ( reach / 2 + 0.5 ), axle );
-		washer.name = 'axle-washer';
-		made.push( end, washer );
 	}
 	return made;
 }
