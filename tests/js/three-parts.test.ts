@@ -30,6 +30,7 @@ import {
 	wheels,
 } from '../../assets/src/builder/three/parts';
 import {
+	asked,
 	COLOURS,
 	FINISHES,
 	rgb,
@@ -486,7 +487,9 @@ describe( 'wheels', () => {
 		expect( size.y ).toBeCloseTo( 32, 3 );
 		expect( size.x ).toBeCloseTo( 54, 0 );
 		expect( look( four[ 0 ] ).color.getHexString() ).toBe( 'f4f1ea' );
-		expect( look( four[ 0 ] ).roughness ).toBe( 0.55 );
+		// Urethane: a little glossy, and lit by the room at 70 %, so a near-white wheel shows its shading (D-2136).
+		expect( look( four[ 0 ] ).roughness ).toBe( 0.42 );
+		expect( look( four[ 0 ] ).envMapIntensity ).toBe( 0.7 );
 	} );
 
 	it( 'is the plain urethane’s colour without one, and its texture with one', () => {
@@ -549,6 +552,14 @@ describe( 'wheels with a face', () => {
 		expect( look( outer ).map ).toBeInstanceOf( Texture );
 		expect( look( rest ).map ).toBeNull();
 		expect( look( rest ).color.getHexString() ).toBe( 'c81e28' );
+		// Both halves urethane, as the plain wheel is (D-2136); the rest asks for no photo.
+		for ( const half of [ outer, rest ] ) {
+			expect( look( half ) ).toMatchObject( {
+				roughness: 0.42,
+				envMapIntensity: 0.7,
+			} );
+		}
+		expect( asked( look( rest ) ) ).toBeUndefined();
 		expect( load ).toHaveBeenCalledWith(
 			'/wheel-768x768.jpg',
 			expect.any( Function ),

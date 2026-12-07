@@ -105,6 +105,34 @@ export function rgb( hex: string ): [ number, number, number ] {
 }
 
 /**
+ * A wheel's urethane (D-2136): a little glossier than the deck, and lit by the room at less than its full strength, so a
+ * near-white wheel stays under white where the room lights it most and shows its shading round the shoulder, where at
+ * full strength it clipped to one flat white. The wheel's colour is still the server's.
+ */
+export const URETHANE = { roughness: 0.42, light: 0.7 } as const;
+
+/**
+ * A wheel's urethane material in its colour, roughness and share of the room's light as URETHANE has them: one that
+ * takes the wheel's photo once it arrives where textures are given, or a plain one in the colour where they are not.
+ *
+ * @param textures Where the photo comes from, or none for a plain colour.
+ * @param url      The photo's address, or none.
+ * @param colour   The wheel's colour, from the server.
+ */
+export function urethane(
+	textures: Textures | null,
+	url: string | null | undefined,
+	colour: string
+): MeshStandardMaterial {
+	const made =
+		null === textures
+			? material( null, colour, URETHANE.roughness )
+			: textured( textures, url, colour, URETHANE.roughness );
+	made.envMapIntensity = URETHANE.light;
+	return made;
+}
+
+/**
  * A material in a texture that is ready, or in the colour where there is none.
  *
  * @param texture   The part's texture, or null.

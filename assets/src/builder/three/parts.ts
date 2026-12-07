@@ -38,6 +38,7 @@ import {
 	stripes,
 	textured,
 	type Textures,
+	urethane,
 } from './materials';
 
 export { TRUCK } from './truck';
@@ -269,11 +270,10 @@ function wheelMaker(
 			// A lathe turns about its y, as the axle runs along the scene's.
 			plain ??= new Mesh(
 				lathe( whole ),
-				textured(
+				urethane(
 					textures,
 					wheel.texture,
-					wheel.color ?? COLOURS.wheel,
-					0.55
+					wheel.color ?? COLOURS.wheel
 				)
 			);
 			const one = new Mesh( plain.geometry, plain.material );
@@ -291,13 +291,13 @@ function wheelMaker(
 			new Mesh(
 				outside,
 				kept( photos, `${ shown.url } ${ shown.tread }`, () =>
-					textured( textures, shown.url, shown.tread, 0.55 )
+					urethane( textures, shown.url, shown.tread )
 				)
 			),
 			new Mesh(
 				inside,
 				kept( treads, shown.tread, () =>
-					material( null, shown.tread, 0.55 )
+					urethane( null, null, shown.tread )
 				)
 			)
 		);
