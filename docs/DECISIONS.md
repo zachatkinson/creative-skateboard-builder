@@ -716,6 +716,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2071 · Uninstall deletes the photo readings from a persistent object cache by the site's attachments · 2026-12-05](#d-2071--uninstall-deletes-the-photo-readings-from-a-persistent-object-cache-by-the-sites-attachments--2026-12-05)
 - [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
 - [D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06](#d-2110--180-is-the-previous-release-and-every-190-removal-waits-for-1100--2026-12-06)
+- [D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07](#d-2186--the-update-harness-quiets-the-queue-through-the-upload-so-no-runner-of-the-old-release-loads-a-class-mid-copy-252--2026-12-07)
 
 ### Tooling, CI and tests
 
@@ -18789,3 +18790,15 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Why:** a fix needs a red run that names what moved, and none could be made.
 
 **Status:** Accepted. #253 stays open.
+
+### D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07
+
+**Context.** CI run 47700213597 failed `npm run upgrade` once (oldest leg): the update logged two warning pairs, `include(…/cbuild-zip/vendor/composer/../../src/Service/ComposedPictures.php): Failed to open stream` and the same for `Support/PluginException.php`, though the page said the plugin was updated and no job failed. WordPress replaces an uploaded plugin in place: it deletes the folder and copies the new one, and turns maintenance mode on only in cron (WordPress 7.1.5, `wp-admin/includes/class-plugin-upgrader.php`, `active_before()`). The harness let a runner the old release started keep working across the upload (D-378's note), and one that loaded a class it had not loaded yet while `src/` was gone met a missing file. No plugin can hold against its own files being deleted under it.
+
+**Decision.** Before the upload `tools/upgrade.sh` puts the quiet queue (`tools/upgrade/quiet-queue.php`, D-1532) back in place, so no page request or WP-Cron starts a runner, and `settle()` waits for one already working. The quiet queue is taken away after the upload's request. The old release's jobs wait, and `jobs all` runs them after the update as before, so the check that they run and none fails stays. D-378's own race, an earlier release's runner claiming the new release's due jobs, is still held by its unit and integration tests (`RenditionsMigrationTest`, `GripRenditionsTest`, `RenditionsUpgradeTest`); the harness no longer meets it by chance.
+
+**Tests.** Red run, a must-use plugin not committed: a job of the old release's, run by `wp action-scheduler run` in the background before the upload, waits until `cbuild-zip/src/Service/ComposedPictures.php` is gone and then loads that class and `PluginException`. `npm run upgrade` on lane 3: "upgrade: the update logged a PHP error naming the plugin or a database error on its tables (0 before, 4 after)", the debug log holding CI's four lines. With the fix and the same job, `settle()` waited for the runner, which loaded its classes from whole files, and the run passed. Deliberate break: the red run is the harness without the fix.
+
+**Why:** the check is of the update, and a runner that loads files WordPress is deleting tests WordPress's copy, not the plugin.
+
+**Status:** Accepted. D-378's note in the harness is updated.
