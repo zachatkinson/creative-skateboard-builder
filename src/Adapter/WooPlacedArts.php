@@ -79,6 +79,10 @@ final class WooPlacedArts implements PlacedArts {
 			return;
 		}
 		$all = self::all( $session );
+		// Nothing placed, nothing written: opening a saved build without a graphic sets no cookie while the page draws.
+		if ( ! array_key_exists( $kit, $all ) ) {
+			return;
+		}
 		unset( $all[ $kit ] );
 		self::save( $session, $all );
 	}
