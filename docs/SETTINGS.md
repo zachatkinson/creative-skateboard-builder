@@ -20,6 +20,9 @@ Everything a shop owner can set, with its default and its range. A setting is ad
 - [The Recommended order (1.5.0)](#the-recommended-order-150)
 - [Milestone 18 (1.8.0)](#milestone-18-180)
   - [Mixed pack (L2-3)](#mixed-pack-l2-3)
+- [Milestone 19 (1.9.0)](#milestone-19-190)
+  - [Takes your own graphic (A1)](#takes-your-own-graphic-a1)
+  - [Shoppers' own graphics (A1)](#shoppers-own-graphics-a1)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -189,6 +192,7 @@ From 1.3.0 the Build tab's **Layout** section gains a group, **Shown in the buil
 | See it at real size | `ar` | `true`, `false` (a checkbox) | `true` (the key left out), for a new kit and for a kit saved before 1.6.0 | **From 1.6.0** (D-909). Whether the 3D view offers a button that shows the board in the room at its real size, on phones that can: Quick Look on an iPhone or iPad, WebXR on Android. It matters only where **Board view** is the 3D view or both, and the Build tab shows it only then; without a script it is drawn hidden until the kit is saved with 3D, and posts what the kit has. On by default even for a kit saved before, unlike the 3D view itself (D-476): a kit must already have chosen 3D, and the button shows only on a device whose browser says it can. Only a boolean is stored; anything else sent is unticked, and a form without it keeps the kit's. The state route says it as `view.three.ar` (D-910). |
 | Save build | `save_build` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.5.0** (the options audit's S1, D-650). Whether the review offers Save build: to a signed-in customer the form that saves the build to My builds, and to anyone else "Sign in to save this build". Off, the review shows neither, with JavaScript or without, and a save sent for the kit all the same is refused with "Builds of this kit are not saved." The builds already in My builds are kept, and open as before. |
 | Link to this build | `build_link` | `true`, `false` (a checkbox) | `true` (the key left out) | **From 1.5.0** (S2, D-650). Whether the review offers "Link to this build", the build's link to copy, with its Copy link button. Off, the review shows neither. A build link shared before still opens the build, for anyone, since the builder itself works through its links without JavaScript. |
+| Your own graphic | `own_graphic` | `true`, `false` (a checkbox) | `false` (the key left out), unlike every other switch | **From 1.9.0** (Module A, D-2076). Whether the builder offers a shopper's own graphic on a deck whose Part specs take one. Off until the shop can approve and print one (A3). `GraphicSwitch::on()` reads it: only `true` is on. |
 
 **Where See it at real size shows** (D-903, D-1046). The button asks the browser, never reads its name. WebXR's `immersive-ar` is asked first, then Quick Look's `rel="ar"`. Where both say no, a desktop with a mouse shows a QR code for the build's link instead, and a phone shows nothing. Some browsers answer wrongly, and the shop sees the result:
 
@@ -288,6 +292,28 @@ On a wheel product's Part specs tab, in a card of its own, **Mixed pack**, after
 | Mixed pack | `mixed` in `_cbuild_pack` | ticked, not ticked | not ticked | Ticked, each of the first four gallery photos shows one wheel, in order, for a pack whose wheels are not sold alone. Used where the listed wheels give no face for every wheel, and only where the gallery holds four photos or more. |
 
 The 3D view takes a pack's faces from the first of these that gives a face for every wheel: the listed wheels that are still published, the ticked gallery's first four photos, then the pack's own photo split two by two or in a row of four (D-1954). A pack where none does is drawn with plain faces, and the Catalogue check, asking the view's own rule, lists it under **Packs with plain faces**, not as a fix (D-1903, D-2010). Both are saved by whoever may edit that product (D-2031), through WooCommerce's product save and its nonce, in `woocommerce_admin_process_product_object`. A save without the card, as another plugin's, leaves the pack as it is; the card sent with nothing listed and the tick off takes it off.
+
+## Milestone 19 (1.9.0)
+
+### Takes your own graphic (A1)
+
+On a deck product's Part specs tab, in the "In the builder" card, between Not offered and the rank, kept as `_cbuild_takes_graphic` product meta (D-2111). The box shows where a kit's deck slot takes the product, or where it is ticked, so it can be unticked on a part no kit takes now. A variation has no box and takes its product's.
+
+| Setting | Key | Choices | Default | What it does |
+| --- | --- | --- | --- | --- |
+| Takes your own graphic | `_cbuild_takes_graphic` (product meta) | ticked (`yes`), not ticked (no meta) | not ticked | Ticked, the builder lets a shopper upload a graphic of their own for this deck, where the kit's **Your own graphic** switch is on too (D-2076, D-2079). `Support\TakesGraphic::of()` reads it, a variation through its product. Saved by who may edit the product, through WooCommerce's product save and its nonce. Uninstall removes it. |
+
+### Shoppers' own graphics (A1)
+
+Five more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a card of their own, **Shoppers' own graphics**, shut with a summary such as "10 MB a file, kept 7 days", between New kits and Advanced: visitor requests (D-2112). They are saved with the rest: one wrong field and nothing is stored. Each is a whole number in its range, and reads as its default when it is missing or out of range. A form drawn without them, as 1.8.0's, keeps them as they are. `Domain\Graphic\GraphicSettings` checks them; `UploadLimits` and `GraphicRetention` read them.
+
+| Key | Default | Who can change it | What it does |
+| --- | --- | --- | --- |
+| `graphic_megabytes` | `10` | `manage_woocommerce` | Largest file: a shopper's JPEG or PNG larger than this many MiB is refused before it is read. From 1 to 50. `cbuild_graphic_limits` may narrow it. |
+| `graphic_megapixels` | `30` | `manage_woocommerce` | Most pixels: an image whose header claims more than this many million pixels is refused before it is decoded. From 1 to 100. `cbuild_graphic_limits` may narrow it. |
+| `graphic_count` | `5` | `manage_woocommerce` | Graphics a shopper keeps: one more upload replaces the oldest that no order holds. From 1 to 20. |
+| `graphic_unordered_days` | `7` | `manage_woocommerce` | Days a graphic is kept: one no order holds is deleted this many days after its upload, by the daily `cbuild_purge_graphics`. From 1 to 365. |
+| `graphic_ordered_days` | `90` | `manage_woocommerce` | Days an ordered graphic is kept: one an order holds is deleted this many days after the order is completed; it is kept while the order is not. From 1 to 3650. |
 
 ## Options beside the settings
 

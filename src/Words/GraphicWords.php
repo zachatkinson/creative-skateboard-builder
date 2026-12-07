@@ -1,0 +1,75 @@
+<?php
+/**
+ * What a shopper is told of their graphic.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Words;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Each refusal of an upload in plain words, saying why and what to do (spec: Your own graphic, Failure). The limits
+ * named are the shop's own.
+ *
+ * @since 1.9.0
+ */
+final class GraphicWords {
+
+	/**
+	 * Why an upload was refused.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param UploadRefusal $reason Why.
+	 * @param UploadLimits  $limits The shop's limits.
+	 */
+	public static function refused( UploadRefusal $reason, UploadLimits $limits ): string {
+		return match ( $reason ) {
+			UploadRefusal::Missing    => __( 'Choose a JPEG or PNG image to upload.', 'creative-skateboard-builder' ),
+			UploadRefusal::Bytes      => sprintf(
+				/* translators: %s: the most megabytes a file may have, such as 10. */
+				__( 'This file is over %s MB. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
+				number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
+			),
+			UploadRefusal::Type       => __( 'This file isn\'t a JPEG or PNG image. Save it as one and upload it again.', 'creative-skateboard-builder' ),
+			UploadRefusal::Pixels     => sprintf(
+				/* translators: %s: the most megapixels an image may have, such as 30. */
+				__( 'This image is over %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
+				number_format_i18n( $limits->pixels / UploadLimits::MEGAPIXEL )
+			),
+			UploadRefusal::Unreadable => __( 'This image couldn\'t be read or saved. Save it again as a JPEG or PNG and upload it, or try another.', 'creative-skateboard-builder' ),
+			UploadRefusal::Full       => sprintf(
+				/* translators: %s: how many graphics a shopper can keep, such as 5. */
+				_n( 'You can keep %s graphic at a time, and it is part of an order, so no other can be added.', 'You can keep %s graphics at a time, and each of yours is part of an order, so no other can be added.', $limits->count, 'creative-skateboard-builder' ),
+				number_format_i18n( $limits->count )
+			),
+			UploadRefusal::NoSession  => __( 'Your visit to the shop couldn\'t be kept. Allow cookies for this site and try again.', 'creative-skateboard-builder' ),
+		};
+	}
+
+	/**
+	 * The answer's status for a refusal.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param UploadRefusal $reason Why.
+	 */
+	public static function status( UploadRefusal $reason ): int {
+		return match ( $reason ) {
+			UploadRefusal::Bytes, UploadRefusal::Pixels => 413,
+			UploadRefusal::Type                         => 415,
+			UploadRefusal::Unreadable                   => 422,
+			UploadRefusal::Full                         => 409,
+			default                                     => 400,
+		};
+	}
+}

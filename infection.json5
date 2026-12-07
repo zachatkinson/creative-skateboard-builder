@@ -56,6 +56,15 @@
 			"Health/SiteInfo.php",
 			// The state route: WordPress's REST request and response, and its locale switcher.
 			"Rest/StateRoute.php",
+			// Shoppers' graphics (1.9.0, Module A): the graphics' route and the rate limit's answer are WordPress's REST
+			// request and response, the privacy hooks WordPress's users and its privacy tools, and the deck's box and its
+			// reader the product's CRUD. GraphicRouteTest, GraphicKeepingTest and TakesGraphicTest prove them, each with a
+			// deliberate break (D-2105, D-2111). What they ask, the services and the domain, is mutated.
+			"Rest/GraphicRoute.php",
+			"Rest/LimitAnswer.php",
+			"Privacy/GraphicPrivacyHooks.php",
+			"Admin/PartSpecs/GraphicBox.php",
+			"Support/TakesGraphic.php",
 			// Adapters: WooCommerce's products, WordPress's options, posts, uploads, filesystem and the queue.
 			"Adapter/ActionSchedulerQueue.php",
 			"Adapter/AttributeSpecSource.php",
@@ -78,6 +87,17 @@
 			// A part's own layer image through the product's CRUD, and WP_Query for an image by name (D-287). Proven by
 			// LayerColumnTest; what the column does with them is Service\SpecImport's and LayerCheck's, which are mutated.
 			"Adapter/WooPartLayers.php",
+			// Shoppers' graphics' adapters (1.9.0): WordPress's posts, uploads, filesystem, image editors and options, and
+			// WooCommerce's orders and session. GraphicRouteTest and GraphicKeepingTest prove them, with the hostile
+			// fixtures in tests/Fixtures/graphics/.
+			"Adapter/GraphicFolder.php",
+			"Adapter/GraphicImagickEditor.php",
+			"Adapter/OptionGraphicTerms.php",
+			"Adapter/PostGraphics.php",
+			"Adapter/WooGraphicOrders.php",
+			"Adapter/WooGraphicOwners.php",
+			"Adapter/WpGraphicImages.php",
+			"Adapter/SettingsOption.php",
 			"Support/LayerMeta.php",
 			// The object cache and transients, and wc_price().
 			"Adapter/CacheTally.php",

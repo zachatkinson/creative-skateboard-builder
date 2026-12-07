@@ -20,8 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The "In the builder" card, "Not offered in the builder" (1.2.0, #116, D-351) and the part's rank in its slot (1.3.0,
- * #135, D-395), as the page with no script draws it and as the admin kit describes it (D-1176, D-1180).
+ * The "In the builder" card, "Not offered in the builder" (1.2.0, #116, D-351), the part's rank in its slot (1.3.0,
+ * #135, D-395) and a deck's "Takes your own graphic" (1.9.0, D-2111), as the page with no script draws it and as the admin kit describes it (D-1176, D-1180).
  *
  * @since 1.7.0
  */
@@ -36,23 +36,23 @@ final class InBuilderForm {
 	 * @param string                                                                                                     $id      The form's id.
 	 * @param array{id: string, name: string, checked: bool, label: string, note: string}|null                           $offer   Not offered in the builder.
 	 * @param array{id: string, name: string, value: string, open: bool, label: string, note: string, help: string}|null $rank    The rank.
+	 * @param array{id: string, name: string, checked: bool, label: string, note: string}|null                           $graphic Takes your own graphic, on a deck (from 1.9.0, D-2111).
 	 */
-	public static function builderForm( WC_Product $product, string $id, ?array $offer, ?array $rank ): ?Form {
+	public static function builderForm( WC_Product $product, string $id, ?array $offer, ?array $rank, ?array $graphic = null ): ?Form {
+		$boxes  = array_filter(
+			array(
+				'not_offered'     => $offer,
+				GraphicBox::FIELD => $graphic,
+			)
+		);
 		$fields = array();
 		$set    = false;
-		if ( null !== $offer ) {
-			$fields[] = FittedHelp::on( Field::of( 'not_offered', $offer['name'], $offer['label'], 'boolean' )->value( $offer['checked'] ? '1' : '' )->at( $offer['id'] ), $offer['note'] );
-			$set      = $offer['checked'];
+		foreach ( $boxes as $key => $box ) {
+			$fields[] = FittedHelp::on( Field::of( $key, $box['name'], $box['label'], 'boolean' )->value( $box['checked'] ? '1' : '' )->at( $box['id'] ), $box['note'] );
+			$set      = $set || $box['checked'];
 		}
 		if ( null !== $rank ) {
-			$made     = Field::of( 'rank', $rank['name'], $rank['label'], 'integer' )
-				->value( $rank['value'] )
-				->rules( min: 0, max: 999999999 )
-				->help( $rank['help'] )
-				->at( $rank['id'] );
-			$whole    = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
-			$parent   = $whole instanceof WC_Product ? HeldSettings::rank( $whole ) : null;
-			$fields[] = null === $parent ? $made : $made->placeholder( (string) $parent );
+			$fields[] = self::rankField( $product, $rank );
 			$set      = $set || '' !== $rank['value'];
 		}
 		if ( array() === $fields ) {
@@ -60,6 +60,23 @@ final class InBuilderForm {
 		}
 		$card = Card::of( 'builder', __( 'In the builder', 'creative-skateboard-builder' ), array_map( static fn( Field $field ): string => $field->id, $fields ) );
 		return Form::of( $id, $fields, array( $set ? $card : $card->closed( '' ) ) );
+	}
+
+	/**
+	 * The rank's field, with its product's rank shown in a variation's empty field.
+	 *
+	 * @param WC_Product                                                                                            $product The product or variation.
+	 * @param array{id: string, name: string, value: string, open: bool, label: string, note: string, help: string} $rank    The rank.
+	 */
+	private static function rankField( WC_Product $product, array $rank ): Field {
+		$made   = Field::of( 'rank', $rank['name'], $rank['label'], 'integer' )
+			->value( $rank['value'] )
+			->rules( min: 0, max: 999999999 )
+			->help( $rank['help'] )
+			->at( $rank['id'] );
+		$whole  = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
+		$parent = $whole instanceof WC_Product ? HeldSettings::rank( $whole ) : null;
+		return null === $parent ? $made : $made->placeholder( (string) $parent );
 	}
 
 	/**

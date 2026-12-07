@@ -104,7 +104,7 @@ final class ContractedTest extends TestCase {
 
 	// The 1.8.0 release audit's JS-4 (with DOCS-5, COH-7 and COH-8's ROWS_LIMIT, D-2021): three members 1.7.0 kept for
 	// 1.6.0's code alone, which 1.7.0's own code reaches none of (reaches.json, services.json). What 1.7.0's code does
-	// reach stays until 1.9.0 (D-1838).
+	// reach stays until 1.10.0 (D-1838).
 	public function test_the_members_1_7_0s_code_reaches_none_of_are_gone(): void {
 		$root = 'CreativeBranding\\SkateboardBuilder\\';
 		self::assertFalse( defined( $root . 'Admin\\Form\\Field::ROWS_LIMIT' ), 'Field::ROWS_LIMIT: Rows::LIMIT' );

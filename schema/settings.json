@@ -102,6 +102,36 @@
 			"minimum": 10,
 			"maximum": 6000
 		},
+		"graphic_megabytes": {
+			"description": "The largest file a shopper may upload as their own graphic, in MiB, from 1.9.0 (D-2079, D-2112). Left out, 10.",
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 50
+		},
+		"graphic_megapixels": {
+			"description": "The most pixels a shopper's graphic may claim in its header, in millions, from 1.9.0. Left out, 30.",
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 100
+		},
+		"graphic_count": {
+			"description": "How many graphics one shopper keeps at once, from 1.9.0; one more upload replaces the oldest no order holds. Left out, 5.",
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 20
+		},
+		"graphic_unordered_days": {
+			"description": "How many days a graphic no order holds is kept after its upload, from 1.9.0. Left out, 7.",
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 365
+		},
+		"graphic_ordered_days": {
+			"description": "How many days a graphic an order holds is kept after the order is completed, from 1.9.0. Left out, 90.",
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 3650
+		},
 		"trusted_proxy_header": {
 			"description": "The request header a proxy the shop trusts names the visitor's address in, such as X-Forwarded-For. Empty reads REMOTE_ADDR.",
 			"type": "string",

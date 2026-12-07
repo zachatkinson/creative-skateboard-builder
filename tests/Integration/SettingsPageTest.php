@@ -101,7 +101,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertSame( array( 'theirs' => 'x', 'cbuild' => 'Builder' ), $pages[1]->add_settings_page( array( 'theirs' => 'x' ) ) );
 		self::assertSame( 'not a list', $this->service( SettingsHooks::class )->add( 'not a list' ) );
 		self::assertSame(
-			array( 'title', 'cbuild_mapping', 'cbuild_order', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend' ),
+			array( 'title', 'cbuild_mapping', 'cbuild_order', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend', 'title', 'cbuild_terms', 'sectionend' ),
 			array_column( $pages[1]->get_settings_for_section( '' ), 'type' )
 		);
 	}
@@ -399,12 +399,45 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertSame( array(), self::waiting( Options::JOB_REINDEX ) );
 	}
 
+	// Module A (D-2112): the graphics' five settings, in their card, saved with the terms; one out of its range is shown
+	// again beside its field and nothing is saved; a form drawn before them, without them, keeps them.
+	public function test_the_graphics_settings_are_drawn_saved_and_refused_on_their_fields(): void {
+		$graphics = array(
+			'graphic_megabytes'      => '20',
+			'graphic_megapixels'     => '40',
+			'graphic_count'          => '8',
+			'graphic_unordered_days' => '14',
+			'graphic_ordered_days'   => '120',
+		);
+		$this->terms( 'shop_manager', $graphics );
+		$stored = get_option( Options::SETTINGS );
+		self::assertSame( array( 20, 40, 8, 14, 120 ), array_values( array_intersect_key( $stored, $graphics ) ) );
+		self::assertSame( 20 * 1048576, $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicTerms::class )->limits()->bytes );
+		self::assertSame( 120, $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicTerms::class )->retention()->orderedDays );
+
+		$page = $this->terms( 'shop_manager', array( 'graphic_count' => '21' ) + $graphics );
+		self::assertSame( $stored, get_option( Options::SETTINGS ), 'nothing saved' );
+		ob_start();
+		$page->termsField( array( 'group' => 'graphics' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertSame( 1, substr_count( $drawn, 'aria-invalid="true"' ) );
+		self::assertMatchesRegularExpression( '/<input[^>]*id="cbuild-terms-graphic_count"[^>]*value="21"[^>]*aria-invalid="true"/', $drawn );
+		self::assertStringContainsString( '<div class="notice notice-error inline" id="cbuild-terms-graphic_count-problem"><p>Type a whole number from 1 to 20.</p></div>', $drawn );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_ordered_days"[^>]*value="120"/', $drawn, 'what was right is shown as sent' );
+
+		$this->terms( 'shop_manager', array( 'discount' => '5' ) );
+		self::assertSame( array( 20, 40, 8, 14, 120 ), array_values( array_intersect_key( get_option( Options::SETTINGS ), $graphics ) ), 'a form without them keeps them' );
+		ob_start();
+		$this->page()->termsField( array( 'group' => 'graphics' ) );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="20"/', (string) ob_get_clean(), 'drawn as stored' );
+	}
+
 	public function test_the_terms_keys_are_the_domains(): void {
 		self::assertSame(
 			array( BuildTerms::DISCOUNT, BuildTerms::COUPONS, BuildTerms::RATE, BuildTerms::PROXY, BuildTerms::KIT_DEFAULTS, BuildTerms::ORDER ),
 			array( Options::SETTING_BUILD_DISCOUNT, Options::SETTING_FIXED_COUPONS, Options::SETTING_RATE_LIMIT, Options::SETTING_PROXY_HEADER, Options::SETTING_KIT_DEFAULTS, Options::SETTING_RECOMMENDED_ORDER )
 		);
-		self::assertSame( array_keys( BuildTerms::read( null )->toArray() ), array_slice( Options::settingsKeys(), 2 ) );
+		self::assertSame( array_keys( BuildTerms::read( null )->toArray() ), array_slice( Options::settingsKeys(), 2, 6 ) );
 	}
 
 	// The options audit's B1 (D-661): the Recommended order, best-selling first for a shop that saved before 1.5.0, kept

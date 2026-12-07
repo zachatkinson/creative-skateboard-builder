@@ -8,11 +8,20 @@
     "CreativeBranding\\SkateboardBuilder\\Adapter\\KeptPartFacts": [
         3
     ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoFaces": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoReading": [
+        3
+    ],
     "CreativeBranding\\SkateboardBuilder\\Adapter\\PictureRaster": [
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Adapter\\Products": [
         0
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers": [
+        7
     ],
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooPriceContext": [
         0
@@ -52,6 +61,9 @@
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Switches": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\ThreeCard": [
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\WheelGuideCard": [
@@ -112,6 +124,9 @@
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\LayerSave": [
         2
     ],
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackSave": [
+        1
+    ],
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PanelLookups": [
         3
     ],
@@ -159,6 +174,12 @@
     "CreativeBranding\\SkateboardBuilder\\Cart\\ClassicLines": [
         1
     ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\HeldRefusal": [
+        3
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences": [
+        4
+    ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\ItemData": [
         2
     ],
@@ -167,6 +188,9 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\LineHooks": [
         2
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\LinePicture": [
+        1
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\LinesIntegration": [
         0
@@ -178,6 +202,9 @@
         2
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\ShowHooks": [
+        1
+    ],
+    "CreativeBranding\\SkateboardBuilder\\Cart\\StoreHeldHooks": [
         1
     ],
     "CreativeBranding\\SkateboardBuilder\\Cart\\ThumbnailHooks": [
@@ -349,7 +376,7 @@
         4
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Scene\\SceneShape": [
-        7
+        8
     ],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Spec\\Disagreement": [
         2
@@ -398,7 +425,7 @@
         5
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\SceneView\\SceneTextures": [
-        4
+        7
     ],
     "CreativeBranding\\SkateboardBuilder\\Front\\ShareHooks": [
         3
@@ -593,6 +620,9 @@
     "CreativeBranding\\SkateboardBuilder\\Service\\OrderedPick": [
         8
     ],
+    "CreativeBranding\\SkateboardBuilder\\Service\\PackColumn": [
+        2
+    ],
     "CreativeBranding\\SkateboardBuilder\\Service\\PresetState": [
         3
     ],
@@ -621,9 +651,6 @@
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\ShelfView": [
         9
-    ],
-    "CreativeBranding\\SkateboardBuilder\\Service\\ShopFit": [
-        0
     ],
     "CreativeBranding\\SkateboardBuilder\\Service\\SoldBuild": [
         2

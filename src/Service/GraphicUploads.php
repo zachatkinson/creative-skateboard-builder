@@ -1,0 +1,122 @@
+<?php
+/**
+ * Taking a shopper's graphic.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Service;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRoom;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
+use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Queue;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * An upload, from the file PHP received to a kept graphic (spec: Your own graphic, Uploads (A1)), in the order the
+ * OWASP File Upload Cheat Sheet's controls ask:
+ *
+ * - **Held to the limits before it is decoded:** its size, the type its content is and the pixels its header claims.
+ * - **Room in the session:** a session past the shop's count replaces its oldest graphic no order holds, once the new
+ *   one is kept; where an order holds each, the upload is refused.
+ * - **Re-encoded** by the image editor at full size into the private folder, under a random token. The uploaded bytes
+ *   are never kept, and nothing the request sent, its file's name least of all, reaches a path.
+ * - **Recorded,** and where the record fails, the saved file is deleted: a failure leaves nothing behind.
+ * - **The retention's job** is queued once, daily, from the first upload.
+ *
+ * @since 1.9.0
+ */
+final class GraphicUploads {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicStore   $store   The records.
+	 * @param GraphicFiles   $files   The private folder.
+	 * @param GraphicImages  $images  Reads and re-encodes the image.
+	 * @param GraphicOwners  $owners  Who is asking.
+	 * @param GraphicTerms   $terms   The shop's limits.
+	 * @param GraphicRemoval $removal Deletes a replaced graphic.
+	 * @param Clock          $clock   When it came.
+	 * @param Queue          $queue   Queues the retention's job.
+	 */
+	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, private GraphicOwners $owners, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue ) {}
+
+	/**
+	 * Take an uploaded file.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $path  The file PHP received.
+	 * @param int    $bytes Its size.
+	 * @throws GraphicRefused Where it is refused, with the reason's code.
+	 */
+	public function upload( string $path, int $bytes ): Graphic {
+		$owner = $this->owners->current( true );
+		if ( null === $owner ) {
+			$refused = GraphicRefused::because( UploadRefusal::NoSession );
+			throw $refused;
+		}
+		$limits   = $this->terms->limits();
+		$type     = $limits->accepted( $bytes, $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
+		$replaced = GraphicRoom::replaced( $this->store->ofOwner( $owner->key ), $limits->count );
+		$graphic  = $this->kept( $path, $owner->key, $type );
+		if ( null !== $replaced ) {
+			$old = $this->store->find( $replaced );
+			if ( null !== $old ) {
+				$this->removal->remove( $old );
+			}
+		}
+		$this->queue->recurringUnique( $this->clock->now()->getTimestamp() + GraphicJobs::EVERY, GraphicJobs::EVERY, GraphicJobs::PURGE );
+		return $graphic;
+	}
+
+	/**
+	 * The file re-encoded into the private folder and recorded.
+	 *
+	 * @param string      $path  The file PHP received.
+	 * @param string      $owner The owner's key.
+	 * @param GraphicType $type  The type its content is.
+	 * @throws GraphicRefused Where the image editor can't save it or the record can't be kept, with nothing left behind.
+	 */
+	private function kept( string $path, string $owner, GraphicType $type ): Graphic {
+		$token = GraphicToken::of( random_bytes( 16 ) );
+		$file  = $token . '.' . $type->extension();
+		$to    = $this->files->path( $file );
+		$saved = null === $to ? null : $this->images->encode( $path, $to, $type );
+		if ( null === $saved ) {
+			$this->files->delete( $file );
+			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
+			throw $refused;
+		}
+		$graphic = new Graphic( $token, $owner, $type, $saved->width, $saved->height, $this->files->size( $file ), $this->clock->now(), 0 );
+		try {
+			$this->store->add( $graphic );
+		} catch ( GraphicNotKept ) {
+			$this->files->delete( $file );
+			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
+			throw $refused;
+		}
+		return $graphic;
+	}
+}

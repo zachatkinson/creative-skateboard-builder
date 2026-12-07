@@ -61,7 +61,7 @@ final class LineWordsTest extends TestCase {
 		);
 		$found = array();
 		foreach ( $files as $file ) {
-			// The 1.7.0 names kept until 1.9.0 ask the moved classes; they word nothing of their own.
+			// The 1.7.0 names kept until 1.10.0 ask the moved classes; they word nothing of their own.
 			if ( str_contains( $file, '/src/Front/Words/' ) ) {
 				continue;
 			}
