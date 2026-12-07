@@ -52,7 +52,7 @@ final class GraphicFolder implements GraphicFiles {
 		}
 		$disk = LocalDisk::open();
 		foreach ( self::RULES as $name => $rules ) {
-			if ( ! is_file( $folder . '/' . $name ) && ! $disk->put_contents( $folder . '/' . $name, $rules, FS_CHMOD_FILE ) ) {
+			if ( ! is_file( $folder . '/' . $name ) && ! $disk->put_contents( $folder . '/' . $name, $rules, 0644 ) ) {
 				return null;
 			}
 		}

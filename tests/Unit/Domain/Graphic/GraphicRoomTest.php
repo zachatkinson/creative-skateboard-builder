@@ -47,10 +47,13 @@ final class GraphicRoomTest extends TestCase {
 		self::assertSame( $kept[0]->token, GraphicRoom::replaced( $kept, 5 ) );
 	}
 
-	public function test_two_of_the_same_moment_go_by_token(): void {
-		$kept = array( self::graphic( 'b', '2026-12-01 00:00:00' ), self::graphic( 'a', '2026-12-01 00:00:00' ) );
-		self::assertSame( 'a', GraphicRoom::replaced( $kept, 2 ) );
-		self::assertSame( 'a', GraphicRoom::replaced( array_reverse( $kept ), 2 ) );
+	// Uploads are kept to the second, so a visitor who uploads twice in one loses the one the store kept first.
+	public function test_two_of_the_same_second_go_by_the_order_they_were_kept(): void {
+		$kept = array( self::graphic( 'b', '2026-12-01 00:00:00' ), self::graphic( 'a', '2026-12-01 00:00:00' ), self::graphic( 'c', '2026-12-01 00:00:00' ) );
+		self::assertSame( 'b', GraphicRoom::replaced( $kept, 3 ) );
+		self::assertSame( 'c', GraphicRoom::replaced( array_reverse( $kept ), 3 ) );
+		$later = array( self::graphic( 'z', '2026-12-02 00:00:00' ), self::graphic( 'y', '2026-12-01 00:00:00' ) );
+		self::assertSame( 'y', GraphicRoom::replaced( $later, 2 ), 'an older one first wherever it is kept' );
 	}
 
 	public function test_a_session_whose_every_graphic_an_order_holds_is_full(): void {

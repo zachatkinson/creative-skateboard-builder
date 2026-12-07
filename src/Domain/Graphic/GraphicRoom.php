@@ -26,7 +26,7 @@ final class GraphicRoom {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param list<Graphic> $kept The session's graphics.
+	 * @param list<Graphic> $kept The session's graphics, in the order they were kept: two of the same second go by it.
 	 * @param int           $most How many a session may keep.
 	 * @throws GraphicRefused Where there is no room and an order holds each.
 	 */
@@ -43,7 +43,8 @@ final class GraphicRoom {
 		if ( array() === $free ) {
 			throw GraphicRefused::because( UploadRefusal::Full );
 		}
-		usort( $free, static fn( Graphic $a, Graphic $b ): int => array( $a->uploaded, $a->token ) <=> array( $b->uploaded, $b->token ) );
+		// A stable sort: two uploaded in the same second keep the order the store kept them in.
+		usort( $free, static fn( Graphic $a, Graphic $b ): int => $a->uploaded <=> $b->uploaded );
 		return $free[0]->token;
 	}
 }
