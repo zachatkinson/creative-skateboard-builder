@@ -381,6 +381,28 @@ describe( 'stage', () => {
 		expect( ( renderer.last!.world as World ).background ).toBeNull();
 	} );
 
+	// D-2121: the floor's shadow, the world's and not the board's, laid under each view's scene and given back.
+	it( 'lays the floor’s shadow under the scene in the world, off the board, and gives it back on closing', () => {
+		const { shown, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		const world = renderer.last!.world;
+		const shadow = world.getObjectByName( 'floor' ) as Mesh;
+		expect( shadow.visible ).toBe( true );
+		expect( shadow.position.z ).toBeCloseTo( -90.5, 9 );
+		expect(
+			world.getObjectByName( 'board' )!.getObjectByName( 'floor' )
+		).toBeUndefined();
+		const taller = scene();
+		taller.wheels!.diameter = 60000;
+		shown.show( taller, false );
+		expect( shadow.position.z ).toBeCloseTo( -93.5, 9 );
+		const given = vi.spyOn( shadow.geometry, 'dispose' );
+		shown.close();
+		expect( given ).toHaveBeenCalledOnce();
+		expect( world.getObjectByName( 'floor' ) ).toBeUndefined();
+	} );
+
 	it( 'draws one frame for a scene, and none at rest', () => {
 		const { shown, frames } = open();
 		expect( frames() ).toBe( 0 );
