@@ -903,6 +903,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07](#d-2141--a-class-that-holds-rules-of-its-own-beside-wordpresss-calls-has-the-rules-in-a-class-that-takes-plain-values--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
+- [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
 
 ### Releases and the repository
 
@@ -18761,5 +18762,17 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Tests.** `tests/js/e2e-cli.test.ts`: a command that sends itself SIGTERM throws naming it, and one that exits 3 still says its exit code. Red run: "Expected: /sh -c 'kill -TERM \$\$' was ended by the signal SIGTERM\./", received "sh -c 'kill -TERM $$' failed with exit code null.". Deliberate break: the signal's branch taken out, and the case failed the same way.
 
 **Why:** a failure that can't say what ended it can't be traced.
+
+**Status:** Accepted.
+
+### D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07
+
+**Context.** Lane 3's focused run on 4 December failed shelf F30, "moves nothing when the answer comes", with 0.103, of which 0.102 was one entry 9 ms after the test's clock on `cbuild 8→156`. `themeHeader()` (`tests/e2e/support/held.ts`) puts a 129 px header before the builder and scrolls to it, and with Twenty Twenty-Five's 19.2 px block gap the builder moves 148 px: 8 to 156. The test then starts `watchShifts()` and reads the page's clock at once. Nothing waited for a frame between, so on a loaded runner the header's frame was drawn after the clock was read and its shift was counted as the answer's. `builder.spec.ts`'s F20 tests and the Next test that hold the answer a second do the same.
+
+**Decision.** `themeHeader()` resolves once two frames are drawn after the header, and `watchShifts()` waits two frames before it starts reading, so a change a test just made is drawn and its shift over before anything is counted. The tests are unchanged.
+
+**Tests.** Red run: F30 with the header put in and the clock read in one call, as a loaded runner orders them: "the width's layout shift: 0.103 +9 ms 0.102 [cbuild 8→156]" on Twenty Twenty-Five, Lane 3's numbers to the millisecond, and 0.089 on Kadence. With the fix, `themeHeader()` then the clock in the very next call counts 0.001, the chips' own. The tests that use either helper pass on chromium-desktop and chromium-phone. Deliberate break: the red run is the helper without its frames.
+
+**Why:** a test counts only the shifts the app makes after the moment it measures from.
 
 **Status:** Accepted.
