@@ -68,6 +68,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2079 · Module A's brief: the decks that take a graphic, the limits, the retention and no cart until A3 · 2026-12-06](#d-2079--module-as-brief-the-decks-that-take-a-graphic-the-limits-the-retention-and-no-cart-until-a3--2026-12-06)
 - [D-2111 · A deck's "Takes your own graphic" is a box in the "In the builder" card, on the product alone · 2026-12-06](#d-2111--a-decks-takes-your-own-graphic-is-a-box-in-the-in-the-builder-card-on-the-product-alone--2026-12-06)
 - [D-2112 · The graphics' five settings are a card of the settings screen, checked by the domain and given to the editor as an addition · 2026-12-06](#d-2112--the-graphics-five-settings-are-a-card-of-the-settings-screen-checked-by-the-domain-and-given-to-the-editor-as-an-addition--2026-12-06)
+- [D-2113 · The settings option is written in one place, after the schema checks it · 2026-12-06](#d-2113--the-settings-option-is-written-in-one-place-after-the-schema-checks-it--2026-12-06)
 
 ### Architecture
 
@@ -18571,5 +18572,13 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 - **The card.** "Shoppers' own graphics", shut, with a summary of the largest file and the days kept, between New kits and Advanced: visitor requests. Each setting is typed as a whole number with its range in its note and its unit after it in the admin kit, as the rate limit is. The fields' words are `Settings\GraphicTermFields`, whose `CARD` names the card, since `Cards` may gain no constant.
 - **The check.** `Domain\Graphic\GraphicSettings` holds the five ranges and checks what was typed: digits alone, five at most, in range; one out of range is named on its field (`<key>_invalid`) with its own range in words, and nothing is saved. One not sent keeps the stored one, and a form that sends none, as 1.8.0's in the middle of an update, stores none of them.
 - **The wiring.** `SettingsEditor::withGraphics()` gives the editor `Port\GraphicTerms` through the container's additions, and the port gains `settings()` and `save()`, which checks the whole option against the schema as `OptionShopSettings` does. `Options::settingsKeys()` names the five, from `Support\GraphicKeys::SETTINGS`, a list uninstall can load.
+
+**Status:** Accepted.
+
+### D-2113 · The settings option is written in one place, after the schema checks it · 2026-12-06
+
+**Context.** D-2112's `OptionGraphicTerms::save()` checked the whole of `cbuild_settings` against schema/settings.json and stored it with the same seven lines as `OptionShopSettings::save()`, and the duplication gate (D-895) named the clone.
+
+**Decision.** `Adapter\SettingsOption::write()` checks the option against the schema and stores it, and both adapters call it. It is a new class, so 1.8.0's `OptionShopSettings` keeps its constructor and gains no member (D-208, D-1351). Like the other option adapters it is left out of Infection, since what it does is WordPress's; SettingsPageTest and SettingsFormTest store through it.
 
 **Status:** Accepted.

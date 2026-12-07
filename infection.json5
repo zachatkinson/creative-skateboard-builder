@@ -97,6 +97,7 @@
 			"Adapter/WooGraphicOrders.php",
 			"Adapter/WooGraphicOwners.php",
 			"Adapter/WpGraphicImages.php",
+			"Adapter/SettingsOption.php",
 			"Support/LayerMeta.php",
 			// The object cache and transients, and wc_price().
 			"Adapter/CacheTally.php",

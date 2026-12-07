@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
-use CreativeBranding\SkateboardBuilder\Support\SchemaFile;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -78,11 +77,6 @@ final class OptionGraphicTerms implements GraphicTerms {
 	public function save( GraphicSettings $settings ): void {
 		$stored = get_option( Options::SETTINGS, array() );
 		$stored = $settings->values + ( is_array( $stored ) ? $stored : array() );
-		$schema = SchemaFile::read( 'settings.json' );
-		$valid  = null === $schema ? false : rest_validate_value_from_schema( $stored, $schema, Options::SETTINGS );
-		if ( true !== $valid ) {
-			throw new PluginException( esc_html( 'The settings do not match schema/settings.json' . ( is_wp_error( $valid ) ? ': ' . $valid->get_error_message() : '.' ) ) );
-		}
-		update_option( Options::SETTINGS, $stored );
+		SettingsOption::write( $stored );
 	}
 }
