@@ -114,20 +114,7 @@ final class PrivacyHooks implements Hookable {
 	 */
 	public function export( string $email, int $page = 1 ): array {
 		$user = get_user_by( 'email', $email );
-		if ( ! $user instanceof WP_User || $page > 1 ) {
-			return array(
-				'data' => array(),
-				'done' => true,
-			);
-		}
-		$items = array();
-		foreach ( ( $this->saved )()->of( $user->ID ) as $build ) {
-			$items[] = SavedBuildExport::item( $build );
-		}
-		return array(
-			'data' => $items,
-			'done' => true,
-		);
+		return PrivacyAnswers::exported( $this->saved, $user instanceof WP_User ? $user->ID : null, $page, SavedBuildExport::item( ... ) );
 	}
 
 	/**
@@ -141,17 +128,8 @@ final class PrivacyHooks implements Hookable {
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
 	 */
 	public function erase( string $email, int $page = 1 ): array {
-		$user    = get_user_by( 'email', $email );
-		$removed = $user instanceof WP_User && $page < 2 && ( $this->erased )()->erase( $user->ID ) > 0;
-		// A build the customer deleted stays whole in their session until it is next read or the session ends. It can't
-		// be brought back past the erasure, but WordPress asks what is kept, so it is reported (SEC-11, D-1769).
-		$kept = $user instanceof WP_User && $page < 2 && ( $this->erased )()->copyKept( $user->ID );
-		return array(
-			'items_removed'  => $removed,
-			'items_retained' => $kept,
-			'messages'       => $kept ? array( __( 'A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored.', 'creative-skateboard-builder' ) ) : array(),
-			'done'           => true,
-		);
+		$user = get_user_by( 'email', $email );
+		return PrivacyAnswers::erased( $this->erased, $user instanceof WP_User ? $user->ID : null, $page );
 	}
 
 	/**

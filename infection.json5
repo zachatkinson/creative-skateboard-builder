@@ -191,7 +191,8 @@
 			"Cart/LinesIntegration.php",
 			// The classic cart's and the Store API's lines (TEST-1, D-2140): a part's line told from its kit's line in WC()->cart
 			// and the kit's WC_Product, the thumbnails and the build link from the product and its images, and the assets
-			// enqueued. CartShowTest and CartPictureTest prove them; what a line is, LineRoles, is mutated.
+			// enqueued. CartShowTest and CartPictureTest prove them; what a line is and shows, LineRoles, LineTold,
+			// LineShown, KitLineEntries and CartPicture, is mutated (D-2141).
 			"Cart/BuildLine.php",
 			"Cart/CartAssets.php",
 			"Cart/ClassicLines.php",
@@ -215,8 +216,8 @@
 			"Order/OrdersList.php",
 			"Order/WorkshopHooks.php",
 			// The customer's order and its emails (TEST-1, D-2140): WC_Order, its items' meta, WC_Email and the account pages'
-			// conditionals. OrderTest, OrderEmailTest and ItemRoleTest prove them; EmailNotes' sentences and OrderSlotLabel
-			// are mutated.
+			// conditionals. OrderTest, OrderEmailTest and ItemRoleTest prove them; EmailNotesText, OrderBuilds and
+			// OrderSlotLabel are mutated (D-2141).
 			"Order/CustomerOrderHooks.php",
 			"Order/EmailPicture.php",
 			"Order/ItemRole.php",
@@ -246,14 +247,14 @@
 			"Front/BlockWrapper.php",
 			// My builds' save: the nonce, the signed-in customer and DONOTCACHEPAGE. SavedBuildsPageTest (TEST-1, D-2140).
 			"Front/SaveBuildState.php",
-			// My builds' rename, delete and undo forms: the request, each build's nonce and wc_add_notice(). SavedBuildsPageTest
-			// (TEST-1, D-2140).
+			// My builds' rename, delete and undo forms: the request, each build's nonce and wc_add_notice(); what they do is
+			// SavedBuildActs', which is mutated. SavedBuildsPageTest (TEST-1, D-2140, D-2141).
 			"Front/SavedBuildForms.php",
 			// The share card's tags on the page and in Yoast: is_singular(), the queried WP_Post and wp_head. ShareCardTest and
-			// ShareCardYoastTest; the card itself is ShareCard's, mutated (TEST-1, D-2140).
+			// ShareCardYoastTest; the card and its tags are ShareCard's and ShareTags', mutated (TEST-1, D-2140, D-2141).
 			"Front/ShareHooks.php",
-			// Start building on a deck's page: is_singular(), wc_get_product() and WC_Product_Variable. StartButtonTest
-			// (TEST-1, D-2140).
+			// Start building on a deck's page: is_singular(), wc_get_product() and WC_Product_Variable; the choice is
+			// StartChoice's, mutated. StartButtonTest (TEST-1, D-2140, D-2141).
 			"Front/StartButton.php",
 			// SQL through $wpdb, and the classes that only add hooks.
 			"Repository",
@@ -271,7 +272,8 @@
 			"Install/ErasedTimes.php",
 			"Install/RetiredColumns.php",
 			"Install/Migrations/SpecColumnsMigration.php",
-			// A saved build's export: the product and wc_price(). PrivacyTest (TEST-1, D-2140).
+			// A saved build's export: the product and wc_price(); its item is BuildExport's, mutated. PrivacyTest (TEST-1,
+			// D-2140, D-2141).
 			"Privacy/SavedBuildExport.php",
 			// The product's meta through WooCommerce's CRUD, the object cache, WP_Filesystem, wp_json_file_decode(),
 			// is_post_publicly_viewable() and WC()->cart (TEST-1, D-2140). KitTypeTest, SpecsMetaTest, SchemaAndDiskTest,
@@ -343,11 +345,12 @@
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::answer",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::undo",
 			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::url",
-			// My builds' rows: WC_DateTime, wc_get_product() and the deck's product image. SavedBuildsPageTest; open(), name()
-			// and named() are mutated.
+			// My builds' rows: WC_DateTime, wc_get_product() and the deck's product image. SavedBuildsPageTest; open(), name(),
+			// named() and entry() are mutated.
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::rows",
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::row",
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::when",
+			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::photo",
 			// A product's pack written through WooCommerce's CRUD: PackSaveTest.
 			"CreativeBranding\\SkateboardBuilder\\Support\\PackMeta::put",
 			// WC_Order's emails: OrderEmailTest.
@@ -362,7 +365,7 @@
 			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noKit",
 			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noPrice",
 			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::unavailable",
-			// The hooks, WP_User and the network's sites: PrivacyTest.
+			// The hooks, WP_User and the network's sites; the answers are PrivacyAnswers', mutated: PrivacyTest.
 			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::register",
 			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::export",
 			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::erase",
