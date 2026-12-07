@@ -261,6 +261,11 @@ placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
 bolts="$(wp eval-file "$here/tools/upgrade/seed.php" bolts | tail -n 1)"
 case "$bolts" in bolts:none | "bolts:"[0-9]*" "[0-9]*" "*) ;; *) fail "the build with brass bolts was not read on $from: $bolts" ;; esac
 bolts="${bolts#bolts:}"
+# From 1.5.0, a build whose pale wheel's photo the old release refused and kept (#266, D-2198): this release reads it,
+# its wheel face reader the second, so the refusal is read again with the update, not kept for 30 days.
+wheel="$(wp eval-file "$here/tools/upgrade/seed.php" wheel | tail -n 1)"
+case "$wheel" in wheel:none | "wheel:"[0-9]*" "[0-9]*" "*) ;; *) fail "the build with a pale wheel was not read on $from: $wheel" ;; esac
+wheel="${wheel#wheel:}"
 # From here to the update, the classes of the old release's that its requests load are recorded (D-1352): its queue
 # run, a request to its state route for each published kit, its admin screens (B11, D-1540), and the update's own
 # request (tools/upgrade/loaded.php).
@@ -289,7 +294,7 @@ if [ "$clean" = 1 ]; then
 	[ -s tmp/upgrade/loaded-queue.json ] || fail "the queue run on $from recorded no class, though WP-CLI ran its jobs and the probe: the recorder (tools/upgrade/loaded.php) is broken (#232)"
 fi
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
-echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed; brass bolts (kit, hardware, colour) $bolts"
+echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed; brass bolts (kit, hardware, colour) $bolts; pale wheel (kit, wheels, face) $wheel"
 if [ "$clean" = 1 ]; then
 	kit_ids="$(wp eval 'echo implode( " ", wc_get_products( array( "type" => "cbuild_kit", "limit" => 50, "return" => "ids", "status" => "publish" ) ) );' | tail -n 1)"
 	for kit in $kit_ids; do
@@ -363,6 +368,13 @@ if [ "$bolts" != none ]; then
 	again="$(wp eval-file "$here/tools/upgrade/seed.php" bolts-read "$bolts_kit" "$bolts_part" | tail -n 1)"
 	[ "$again" = "bolts-read:#c9a54e gold" ] || fail "after the update, the brass bolts $from read as ${bolts#* * } are $again, not gold: a reading an older reader kept was used (#259)"
 	echo "   brass bolts: ${bolts#* * } on $from, ${again#bolts-read:} after the update."
+fi
+# The pale wheel the old release refused has its face, read again by this release's reader (#266).
+if [ "$wheel" != none ]; then
+	read -r wheel_kit wheel_part _ <<< "$wheel"
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" wheel-read "$wheel_kit" "$wheel_part" | tail -n 1)"
+	[ "$again" = "wheel-read:781,1250,8281,#e2dcd9" ] || fail "after the update, the pale wheel $from read as ${wheel#* * } is $again, not its face: a refusal an older reader kept was used (#266)"
+	echo "   pale wheel: ${wheel#* * } on $from, ${again#wheel-read:} after the update."
 fi
 # My builds keeps its address: a shop that never saved the 1.9.0 field is at /my-builds/, its rules in place (#208,
 # D-2192).

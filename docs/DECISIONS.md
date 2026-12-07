@@ -539,6 +539,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2195 · #266: the wheel face reader reads a pale wheel whole, over a soft shadow, and a cut-out by its clear samples · 2026-12-07](#d-2195--266-the-wheel-face-reader-reads-a-pale-wheel-whole-over-a-soft-shadow-and-a-cut-out-by-its-clear-samples--2026-12-07)
 - [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
+- [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -19159,5 +19160,17 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 **Not chosen.** Naming every wheel with no face, photo or not: the view's plain wheel is right for a part with no photo, and the layer list already names parts with nothing to draw. A thing to fix: a plain face loses no sale.
 
 **Test.** `CatalogueCheckTest` (the order, each kit and slot, the reasons, the pack and the truck left out, read ahead once, a copy; faces that read nothing ahead; a pack's size; packs that tell no holders), `FindingSentenceTest` (each code), `FindingPlaceTest`, `FindingsTest`, `FindingsTableTest`, `HealthTest` (no thing to fix), and the integration test `WheelFaceCheckTest` on a real photo.
+
+**Status:** Accepted.
+
+### D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07
+
+**Context.** #266 asks the 1.8.0 update test to show White 53's kept refusal read again. 1.8.0 refuses White 53's photo and keeps the refusal for 30 days; without the reader's version (D-2191) the update would keep drawing the wheel plain.
+
+**Decision.** `tools/upgrade/seed.php` gains `wheel`: on the old release, the White 53 fixture photo (`tests/Fixtures/photos/`, made a PNG) becomes the featured photo of a 3D kit's preset wheels, the old release reads it, and the step prints `wheel:<kit> <part> <x,y,size,tread or none>`. After the update `wheel-read` reads it through this release's `Port\WheelFaces`, and `tools/upgrade.sh` requires `781,1250,8281,#e2dcd9`. `clean` puts the part's own photo back and deletes the seed's attachments. A release before the wheel face reader (1.5.0) prints `wheel:none` and the check is skipped.
+
+**Not chosen.** Clearing the kept answer in the test: that is what the update itself must make unnecessary.
+
+**Test.** `npm run upgrade` from 1.8.0 on lane 3: 1.8.0 reads `none`, 1.9.0 reads the face.
 
 **Status:** Accepted.
