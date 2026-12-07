@@ -60,6 +60,21 @@
 			"Admin/PartSpecs/Groups.php",
 			"Admin/PartSpecs/InBuilder.php",
 			"Admin/PartSpecs/Layer.php",
+			// The part's specs panel's other pieces (TEST-1, D-2140): each takes the product and reads or writes it through
+			// WooCommerce's CRUD, a transient or the screen's scripts. PartSpecsPanelTest, PartSpecsFormTest,
+			// LayerImageFieldTest, PackSaveTest, PartRankTest and NotOfferedTest prove them. What they decide with no
+			// product, Inputs, ProblemWords and PackForm::form(), is mutated.
+			"Admin/PartSpecs/Assets.php",
+			"Admin/PartSpecs/HeldSettings.php",
+			"Admin/PartSpecs/InBuilderSave.php",
+			"Admin/PartSpecs/InUseNotes.php",
+			"Admin/PartSpecs/LayerNeeds.php",
+			"Admin/PartSpecs/LayerSave.php",
+			"Admin/PartSpecs/PackSave.php",
+			"Admin/PartSpecs/PanelLookups.php",
+			"Admin/PartSpecs/RefusalNotice.php",
+			"Admin/PartSpecs/Refusals.php",
+			"Admin/PartSpecs/SpecsSave.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",
@@ -207,7 +222,9 @@
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderRequest::answer",
 			// WordPress's redirect after a product's save, and WooCommerce's meta box notices: BuildTabTest.
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartlySaved::mark",
-			"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\RefusalPlaces::notice"
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\RefusalPlaces::notice",
+			// The product's pack and its wheels through WooCommerce's CRUD: PackSaveTest, WheelPackTest.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::fields"
 		],
 		"CastInt": {
 			"ignore": [
