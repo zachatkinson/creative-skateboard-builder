@@ -898,6 +898,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2078 · A shard's result for the browser summary replaces the earlier attempt's, and gate 42 holds it · 2026-12-06](#d-2078--a-shards-result-for-the-browser-summary-replaces-the-earlier-attempts-and-gate-42-holds-it--2026-12-06)
 - [D-2090 · The second site spends WooCommerce's wizard redirect once it is readied, so a WP-CLI plugin command on a fresh server runs · 2026-12-06](#d-2090--the-second-site-spends-woocommerces-wizard-redirect-once-it-is-readied-so-a-wp-cli-plugin-command-on-a-fresh-server-runs--2026-12-06)
 - [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
+- [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
 
 ### Releases and the repository
 
@@ -18684,5 +18685,18 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - **Not chosen.** A reader of the last line that isn't blank (`awk 'NF { l = $0 } END { print l }'`) in place of each of upgrade.sh's twenty `tail -n 1`: it fixes the readers one by one, and the next reader written with `tail -n 1` would have the bug again.
 
 **Test.** `tools/wp-env-retry-selftest.sh`, five cases: the triage's one line (`printf '0\nDeprecated: …\n' | quiet | tail -n 1`), PHP's own shape with the blank line before, the deprecation before the answer, one cut from the middle of a line, and an answer's own blank line. The first three were red before the fix. Checked with mawk in Ubuntu 24.04 as well as macOS's awk.
+
+**Status:** Accepted.
+
+### D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07
+
+**Context.** #257, the 1.8.0 review's F3 and the rest of #212. D-1852 made See it at real size busy from a change to the 3D view's board until the board after it is made. A pick changes that board only when its answer is drawn, and until then Quick Look's model stayed fresh: a press in that gap, half a second to a second and a half on the demo, opened the board from before the pick. A tap on its banner once the answer was in sent the review's form as it stood, with the new wheels under a board that had the old ones.
+
+**Decision.** A pick holds Quick Look from the moment it is sent (`picks()` in `nav.ts` calls `arPicked()`, and `QuickLook.hold()`): the anchor lets the model go, the button says it is busy, as D-1852's does, a wait for the next export is cancelled, and nothing is made or offered while the pick waits, even where the board before it changes, as a picture of its own arrives. The end of the wait, an answer drawn, a rate limit, a failure or a wait dropped for typing (the navigator's `pending( false )`), hands Quick Look the answer (`arAnswered()`, `QuickLook.answered()`): it makes the next model from the board shown, and the view's change, where the answer brings one, starts that wait again, so a pick still costs one export. An export a pick overtook is never offered, as one a change overtook isn't.
+
+- **Not chosen.** Holding on every move the navigator sends: Next and Back change no board, and the button would go busy and make a model again on each step. Making the model at once when the answer arrives without waiting for the view's change: the answer is handed over before the store draws it, and the old board would be made.
+- **WebXR** places the board shown, live, and has no model made ahead to hold.
+
+**Test.** `ar.spec.ts`, "opens nothing old between a pick and its answer, and opens the board after it once made": the state route's answer is held, and the press lands between the pick and its answer. Red before the fix, on chromium-phone: "a press before the pick’s answer opened the board from before it", Expected 0, Received 1, at `ar.spec.ts:381`. Vitest holds `hold()` and `answered()` (`three-ar-quicklook.test.ts`), and the store's wiring (`ar-pick-hold.test.ts`, `nav-ar.test.ts`).
 
 **Status:** Accepted.
