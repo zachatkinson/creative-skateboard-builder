@@ -897,6 +897,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2073 · The step-heading test waits for the pick's answer before Next, and a press lost across the answer is milestone 19's · 2026-12-06](#d-2073--the-step-heading-test-waits-for-the-picks-answer-before-next-and-a-press-lost-across-the-answer-is-milestone-19s--2026-12-06)
 - [D-2078 · A shard's result for the browser summary replaces the earlier attempt's, and gate 42 holds it · 2026-12-06](#d-2078--a-shards-result-for-the-browser-summary-replaces-the-earlier-attempts-and-gate-42-holds-it--2026-12-06)
 - [D-2090 · The second site spends WooCommerce's wizard redirect once it is readied, so a WP-CLI plugin command on a fresh server runs · 2026-12-06](#d-2090--the-second-site-spends-woocommerces-wizard-redirect-once-it-is-readied-so-a-wp-cli-plugin-command-on-a-fresh-server-runs--2026-12-06)
+- [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
 
 ### Releases and the repository
 
@@ -18671,5 +18672,17 @@ The work:
 - the trucks and wheels checked at real scale against the deck.
 
 The visual baselines are remade on purpose. Zach sees our close-up beside theirs before it lands.
+
+**Status:** Accepted.
+
+### D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07
+
+**Context.** #229: the update test's `settle()` failed once on the oldest leg with "the queue's batches could not be counted: ''". The flake triage found why. `wp-env run` runs WP-CLI in a TTY, so WP-CLI's own PHP 8.5 deprecation (`php-cli-tools/lib/cli/Colors.php:95`) comes in with the answer, as PHP prints it: a blank line, then `Deprecated: …`. `quiet()` cut the text and left both lines, so an answer the deprecation landed after became `0`, a blank line and another, and every reader's `tail -n 1` read ''.
+
+**Decision.** `quiet()` (`tools/upgrade/wp.sh`) drops a line its cut leaves blank, with the blank lines PHP printed just before it. A cut from the middle of a line leaves the rest of the line, and a blank line of the answer's own, with no deprecation after it, is kept. The readers stay as they are: each reads the last line, which is the answer again.
+
+- **Not chosen.** A reader of the last line that isn't blank (`awk 'NF { l = $0 } END { print l }'`) in place of each of upgrade.sh's twenty `tail -n 1`: it fixes the readers one by one, and the next reader written with `tail -n 1` would have the bug again.
+
+**Test.** `tools/wp-env-retry-selftest.sh`, five cases: the triage's one line (`printf '0\nDeprecated: …\n' | quiet | tail -n 1`), PHP's own shape with the blank line before, the deprecation before the answer, one cut from the middle of a line, and an answer's own blank line. The first three were red before the fix. Checked with mawk in Ubuntu 24.04 as well as macOS's awk.
 
 **Status:** Accepted.

@@ -149,4 +149,17 @@ code=$?
 set -e
 check "upgrade.sh's empty answer names the WP-CLI call, its exit code and its stderr (F2, #229)" '[ "$code" = 1 ] && grep -q "the last WP-CLI call: wp eval echo 1; (exit 1)" "$work/upgrade.log" && grep -q "Error establishing a database connection" "$work/upgrade.log" && grep -q "could not be counted" "$work/upgrade.log"'
 
+# #229: WP-CLI's own deprecation after the answer. PHP prints it as "\nDeprecated: …\n", so quiet() left "0\n\n\n"
+# and `tail -n 1` read ''. The line it empties, and the blank line PHP put before it, go with it; one cut out of the
+# middle of a line leaves the line.
+# shellcheck disable=SC2034 # read by check's eval.
+dep='Deprecated: Using null as an array offset is deprecated, use an empty string instead in phar:///usr/local/bin/wp/vendor/wp-cli/php-cli-tools/lib/cli/Colors.php on line 95'
+# shellcheck disable=SC1091 # the copy's helpers, sourced for quiet().
+source "$tree/tools/upgrade/wp.sh"
+check "a deprecation on the line after the answer leaves the answer last (#229)" '[ "$(printf "0\n%s\n" "$dep" | quiet | tail -n 1)" = 0 ]'
+check "PHP's blank line before the deprecation goes with it (#229)" '[ "$(printf "0\n\n%s\n" "$dep" | quiet | tail -n 1)" = 0 ]'
+check "PHP's own shape, PHP Deprecated, before the answer leaves the answer alone (#229)" '[ "$(printf "\nPHP %s\n7\n" "$dep" | quiet)" = 7 ]'
+check "a deprecation cut from the middle of a line leaves the line (#229)" '[ "$(printf "a%s b\n" "$dep" | quiet)" = "a b" ]'
+check "a blank line of the answer's own is kept (#229)" '[ "$(printf "a\n\nb\n" | quiet | wc -l | tr -d " ")" = 3 ]'
+
 exit "$fail"

@@ -9,9 +9,19 @@
 # WP-CLI prints a deprecation of its own on PHP 8.5 (vendor/wp-cli/php-cli-tools/lib/cli/Colors.php:95, "Using null as
 # an array offset"), which is not the plugin's. It can land in the middle of the next line, so it is cut out where it
 # is, not by dropping its line; its "Deprecated: " can even be split from the rest by a line of WP-CLI's, so the rest is
-# cut alone too. A PHP deprecation, warning or notice from the plugin's own files fails the run (noise() in upgrade.sh).
+# cut alone too. A line the cut leaves blank goes, with the blank lines PHP prints before it ("\nDeprecated: …\n"):
+# left, an answer followed by them read as '' through `tail -n 1` (#229). A blank line of the answer's own is kept. A PHP
+# deprecation, warning or notice from the plugin's own files fails the run (noise() in upgrade.sh).
 noise_file="${noise_file:-tmp/upgrade-noise.txt}"
-quiet() { sed -E 's#((PHP )?Deprecated: )?Using null as an array offset is deprecated, use an empty string instead in phar://[^ ]*php-cli-tools/lib/cli/Colors\.php on line [0-9]+##g'; }
+quiet() {
+	awk '{
+		if (gsub(/((PHP )?Deprecated: )?Using null as an array offset is deprecated, use an empty string instead in phar:\/\/[^ ]*php-cli-tools\/lib\/cli\/Colors\.php on line [0-9]+/, "") && $0 ~ /^[[:space:]]*$/) { blank = 0; next }
+		if ($0 == "") { blank++; next }
+		for (; blank > 0; blank--) print ""
+		print
+		fflush()
+	} END { for (; blank > 0; blank--) print "" }'
+}
 noted() { tee >(grep -E '(Deprecated|Warning|Notice|Fatal error):' >> "$noise_file" || true); }
 # fail <reason>: stops the run.
 fail() { echo "upgrade: $1" >&2; exit 1; }
