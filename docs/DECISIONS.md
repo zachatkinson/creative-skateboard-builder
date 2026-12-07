@@ -19396,3 +19396,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** `GraphicWords::types()` names the types the limits hold, as a choice through `ListWords::either()` ("JPEG or PNG", or "PNG"), the formats' own names in every language. The lead (`GraphicWords::lead()`) and the refusals Missing, Type and Unreadable say it through a `%s`. The state's `view.graphic` gains `lead` and `accept` (the MIME types joined by commas), which the template binds, so the field offers only what the shop takes. The legend's bleed and safe area are `DeckSize::BLEED` and `::SAFE` through `MeasureWords::measure()` in fractions: "⅛″" and "¼″", "⅛ po" in French, given as the view's `bleed` and `safe`, which the template binds.
 
 **Status:** Accepted.
+
+### D-2233 · A signed-in shopper's graphics are found by the post's author · 2026-12-07
+
+**Context.** M19's audit (#15): `PostGraphics::ofOwner()` found an owner's graphics by the post's title, which `wp_posts` does not index. The query's post type and status narrow it to the graphics through the `type_status_date` index, so it reads at most the site's graphics, but the exporter, the eraser and a deleted account read by account.
+
+**Decision.** Where the owner's key names a user (`GraphicOwner::userId()`), the query asks for that author too, and MySQL reads the `post_author` index; the title stays in the query, so a post whose author changed is not taken for the shopper's. A visitor's key is a hash with no column of its own: it is still read by the title among the graphics alone, which the site's cap on graphics no order holds (D-2220) keeps small. No column or table is added.
+
+**Status:** Accepted.

@@ -23,3 +23,4 @@
 - A shopper's graphic is read only from a file PHP received as the request's upload (`is_uploaded_file()`), as the spec CSV import already was (D-2230).
 - A personal data export gives an uploaded graphic's time, and a saved build's, as the site writes dates and times, in its own time zone, not in UTC (D-2231).
 - The editor's lead, its file field and its refusals name the image types the shop takes, which `cbuild_graphic_limits` may narrow, and its legend writes the bleed and the safe area as ⅛″ and ¼″ (D-2232).
+- An account's graphics are found by the post's author, an indexed column, for the exporter, the eraser and a deleted account (D-2233).

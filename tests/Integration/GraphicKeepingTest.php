@@ -144,6 +144,25 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		wp_delete_file( $copy );
 	}
 
+	// Audit #15 (D-2233): an account's graphics are found by the post's author, an indexed column, not the title alone.
+	public function test_an_accounts_graphics_are_read_by_the_author_column(): void {
+		$graphic = $this->upload( $this->ana );
+		$asked   = array();
+		$seen    = static function ( string $sql ) use ( &$asked ): string {
+			$asked[] = $sql;
+			return $sql;
+		};
+		add_filter( 'posts_request', $seen );
+		try {
+			$found = $this->service( GraphicStore::class )->ofOwner( GraphicOwner::signedIn( $this->ana )->key );
+		} finally {
+			remove_filter( 'posts_request', $seen );
+		}
+		self::assertSame( array( $graphic->token ), array_map( static fn( Graphic $kept ): string => $kept->token, $found ) );
+		self::assertCount( 1, $asked );
+		self::assertStringContainsString( 'post_author IN (' . $this->ana . ')', $asked[0] );
+	}
+
 	public function test_the_eraser_deletes_an_accounts_graphics_and_keeps_one_an_order_holds(): void {
 		$free  = $this->upload( $this->ana );
 		$order = wc_create_order();

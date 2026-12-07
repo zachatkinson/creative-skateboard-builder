@@ -105,9 +105,13 @@ final class PostGraphics implements GraphicStore {
 	 * @return list<Graphic>
 	 */
 	public function ofOwner( string $owner ): array {
+		$user = GraphicOwner::kept( $owner )->userId();
 		return $this->query(
 			array(
+				// The title is not indexed: a signed-in owner's are found by the author, which is (audit #15, D-2233); a
+				// visitor's by the title among the graphics alone, which the type and status's index narrows to.
 				'title'          => $owner,
+				'author'         => $user > 0 ? $user : '',
 				// More than a session keeps at its most (`UploadLimits::COUNT_MAX`), with room for those orders hold.
 				'posts_per_page' => self::MOST,
 			)
