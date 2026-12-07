@@ -1,8 +1,9 @@
 {
 	// The plugin outside the domain, at 98 % (D-061, D-750; docs/AUDIT.md: Mutation testing). src/Domain has its own 100 % run in
 	// infection-domain.json5. Every line of src/ that a unit test runs is mutated, but in the classes listed below, which
-	// phpunit.xml.dist's <source> matches. Infection runs without --with-uncovered, so a line no unit test runs makes no
-	// mutant and the 98 % is of the lines the unit suite reaches; milestone 19 sorts every class and turns it on (D-2018).
+	// phpunit.xml.dist's <source> matches. Infection runs with --with-uncovered (tools/infection.sh), so a line no unit
+	// test runs is a mutant no test kills and counts against the 98 % (D-2018, D-2140). A class that holds logic of its
+	// own and also WordPress's calls has the logic in a class that takes plain values, mutated here (D-2141).
 	"$schema": "vendor/infection/infection/resources/schema.json",
 	"source": {
 		"directories": [
