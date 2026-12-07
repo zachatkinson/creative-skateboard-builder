@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
+use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
@@ -82,6 +83,10 @@ final class GraphicView {
 			'kit'    => $state->id,
 			'deck'   => $deck ?? 0,
 			'back'   => $back,
+			// The plain form's address, marked so a file PHP threw away for its size is still said (D-2222).
+			'action' => $shown ? add_query_arg( OverflowedUpload::SENT, '1', $back ) : '',
+			// What the script says where an upload got no answer it could read (D-2222).
+			'failed' => $shown ? GraphicWords::failed( ( $this->terms )()->limits() ) : '',
 			'nonce'  => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
 			// Said once, as a saved build opens without its graphic (D-2150): `Builder` fills it.
 			'gone'   => '',

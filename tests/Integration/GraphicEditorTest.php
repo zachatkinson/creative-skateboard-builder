@@ -19,7 +19,9 @@ use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
+use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
@@ -218,6 +220,48 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertTrue( $hooks->validate( true, $this->kit ), 'a deck that takes none' );
 		$_POST = array();
 		self::assertTrue( $hooks->validate( true, $this->kit ), 'no picks, no deck to hold' );
+	}
+
+	// Audit #4, spec review S2 (D-2222): the host's limit is the shop's where it is lower, and a file over it is said to
+	// be too large, not missing: over upload_max_filesize PHP records UPLOAD_ERR_INI_SIZE, and over post_max_size it
+	// empties the request, which the form's marked address still names.
+	public function test_a_file_over_the_hosts_limits_is_said_to_be_too_large_in_the_hosts_size(): void {
+		$host = static fn(): int => 2097152;
+		add_filter( 'upload_size_limit', $host );
+		try {
+			self::assertSame( 2097152, $this->service( GraphicTerms::class )->limits()->bytes );
+			$back = (string) get_permalink( $this->kit );
+			$this->send( $back, array( GraphicForm::ASK => 'upload' ) );
+			$_FILES = array(
+				GraphicForm::FILE => array(
+					'name'     => 'deck.png',
+					'type'     => '',
+					'tmp_name' => '',
+					'error'    => UPLOAD_ERR_INI_SIZE,
+					'size'     => 0,
+				),
+			);
+			self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_bytes', $back ), $this->sent() );
+
+			$_POST                     = array();
+			$_FILES                    = array();
+			$_GET[ OverflowedUpload::SENT ] = '1';
+			$_SERVER['REQUEST_METHOD'] = 'POST';
+			$_SERVER['CONTENT_LENGTH'] = '52428800';
+			$_SERVER['REQUEST_URI']    = '/kit/?cbuild%5Bdeck%5D=' . $this->parts['deck'] . '&' . OverflowedUpload::SENT . '=1';
+			$to                        = $this->sent();
+			self::assertStringContainsString( GraphicView::SAID . '=cbuild_graphic_bytes', $to );
+			self::assertStringNotContainsString( OverflowedUpload::SENT, $to, 'the mark is not carried back' );
+			$_GET[ GraphicView::SAID ] = 'cbuild_graphic_bytes';
+			self::assertSame( 'This file is over 2 MB. Save a smaller copy and upload that.', $this->editor( $this->parts['deck'] )['said'], 'in the host\'s size' );
+
+			unset( $_GET[ OverflowedUpload::SENT ] );
+			self::assertNull( $this->redirected(), 'an emptied POST to any other address is not the form\'s' );
+		} finally {
+			remove_filter( 'upload_size_limit', $host );
+			unset( $_GET[ OverflowedUpload::SENT ], $_SERVER['CONTENT_LENGTH'] );
+			$_SERVER['REQUEST_METHOD'] = 'GET';
+		}
 	}
 
 	// Zach's answer to the spec review's S6 (7 Dec, D-2150): a saved build keeps the graphic placed on its deck. Opened

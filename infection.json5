@@ -254,6 +254,9 @@
 			// My builds' rename, delete and undo forms: the request, each build's nonce and wc_add_notice(); what they do is
 			// SavedBuildActs', which is mutated. SavedBuildsPageTest (TEST-1, D-2140, D-2141).
 			"Front/SavedBuildForms.php",
+			// The editor's plain form: the request, the graphics' nonce, $_FILES and wp_safe_redirect(). What it decides is
+			// GraphicUploads', ArtPlacing's and OverflowedUpload's, each mutated. GraphicEditorTest (D-2155, D-2222).
+			"Front/GraphicForm.php",
 			// The share card's tags on the page and in Yoast: is_singular(), the queried WP_Post and wp_head. ShareCardTest and
 			// ShareCardYoastTest; the card and its tags are ShareCard's and ShareTags', mutated (TEST-1, D-2140, D-2141).
 			"Front/ShareHooks.php",

@@ -594,3 +594,24 @@ if ( ! function_exists( 'get_objects_in_term' ) ) {
 		return $found;
 	}
 }
+if ( ! function_exists( 'wp_create_nonce' ) ) {
+	// A nonce that names its action, so a test sees which one was made (GraphicView, D-2222).
+	function wp_create_nonce( string|int $action = -1 ): string {
+		return 'nonce-' . $action;
+	}
+}
+if ( ! function_exists( 'remove_query_arg' ) ) {
+	// The form the plugin calls outside the integration suite: one key, from the request's own address.
+	function remove_query_arg( string $key, string|false $url = false ): string {
+		$address = false === $url ? (string) ( $_SERVER['REQUEST_URI'] ?? '' ) : $url;
+		$base    = (string) strtok( $address, '?' );
+		parse_str( (string) parse_url( $address, PHP_URL_QUERY ), $query );
+		unset( $query[ $key ] );
+		return array() === $query ? $base : $base . '?' . http_build_query( $query );
+	}
+}
+if ( ! function_exists( 'rest_url' ) ) {
+	function rest_url( string $path = '' ): string {
+		return home_url( '/wp-json/' . ltrim( $path, '/' ) );
+	}
+}

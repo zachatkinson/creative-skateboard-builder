@@ -64,6 +64,23 @@ final class GraphicWords {
 	}
 
 	/**
+	 * What the editor's script says where an upload got no answer it could read: the network failed, or the host
+	 * refused the file before the plugin saw it, as a web server does over its own size limit (audit #4, spec review
+	 * S2, D-2222).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param UploadLimits $limits The shop's limits.
+	 */
+	public static function failed( UploadLimits $limits ): string {
+		return sprintf(
+			/* translators: %s: the most megabytes a file may have, such as 10. */
+			__( 'Your image didn\'t reach the shop. Check your connection and that the file is %s MB or less, then try again.', 'creative-skateboard-builder' ),
+			number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
+		);
+	}
+
+	/**
 	 * What a saved build says as it opens without the graphic it was saved with, which the shop no longer keeps (Zach's
 	 * answer to the spec review's S6, D-2150).
 	 *

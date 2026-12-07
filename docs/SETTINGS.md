@@ -310,7 +310,7 @@ Seven more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a c
 
 | Key | Default | Who can change it | What it does |
 | --- | --- | --- | --- |
-| `graphic_megabytes` | `10` | `manage_woocommerce` | Largest file: a shopper's JPEG or PNG larger than this many MiB is refused before it is read. From 1 to 50. `cbuild_graphic_limits` may narrow it. |
+| `graphic_megabytes` | `10` | `manage_woocommerce` | Largest file: a shopper's JPEG or PNG larger than this many MiB is refused before it is read. From 1 to 50. `cbuild_graphic_limits` may narrow it, and the host's upload limit (`wp_max_upload_size()`) caps it where it is lower, so the words name the size the host takes (D-2222). |
 | `graphic_megapixels` | `30` | `manage_woocommerce` | Most pixels: an image whose header claims more than this many million pixels is refused before it is decoded. From 1 to 100. `cbuild_graphic_limits` may narrow it. |
 | `graphic_count` | `5` | `manage_woocommerce` | Graphics a shopper keeps: one more upload replaces the oldest that no order holds. From 1 to 20. |
 | `graphic_hourly` | `30` | `manage_woocommerce` | Uploads an hour from one address: more uploads than this from one address (an IPv6 one by its /64, read as the rate limit reads it) in a clock hour are refused, `cbuild_graphic_hourly` (429, with `Retry-After`), until the hour ends, whether or not the requests carry a cookie. Counted in the rate limit's tally, under a salted hash. From 1 to 500 (D-2220). `cbuild_graphic_limits` may set it. |

@@ -41,6 +41,13 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'You can keep 1 graphic at a time, and it is part of an order, so no other can be added.', GraphicWords::refused( UploadRefusal::Full, UploadLimits::read( array( 'graphic_count' => 1 ) ) ) );
 	}
 
+	// Audit #4, spec review S2 (D-2222): where the script can read no answer, the view's fixed sentence names the limit.
+	public function test_an_upload_with_no_answer_to_read_says_to_check_the_connection_and_the_size(): void {
+		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() ) ) );
+		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 1.5 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() )->within( 1572864 ) ) );
+		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 2 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() )->within( 2097152 ) ) );
+	}
+
 	public function test_a_limit_a_filter_narrowed_to_part_of_a_megabyte_is_said_with_one_decimal(): void {
 		$limits = UploadLimits::read( array() )->filtered( array( 'bytes' => 1572864, 'pixels' => 1500000 ) );
 		self::assertSame( 'This file is over 1.5 MB. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Bytes, $limits ) );

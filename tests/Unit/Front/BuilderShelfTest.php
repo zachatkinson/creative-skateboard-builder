@@ -308,6 +308,34 @@ final class BuilderShelfTest extends TestCase {
 		self::assertStringNotContainsString( '_width', $shown['view']['url'] ?? '', 'the one it came from does not' );
 	}
 
+	// Audit #4, spec review S2 (D-2222): on the deck step the editor's plain form posts to its address marked, so a file
+	// PHP threw away for its size is still said, and the script has a fixed sentence for an answer it can't read. Off
+	// the deck step neither is given, and the shop's limits are not read.
+	public function test_the_editor_gives_its_marked_address_and_its_fallback_words_on_the_deck_step_alone(): void {
+		$graphics           = new InMemoryGraphics();
+		$graphics->offering = array( self::KIT );
+		$state              = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics ) ), $graphics, new InMemoryPlacedArts() );
+		$read               = 0;
+		$view               = new GraphicView(
+			static fn(): ArtPlacing => $placing,
+			static function () use ( $graphics, &$read ): InMemoryGraphics {
+				++$read;
+				return $graphics;
+			}
+		);
+		$editor = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic'];
+		self::assertTrue( $editor['shown'] );
+		self::assertSame( $editor['back'] . '&cbuild_graphic_sent=1', $editor['action'] );
+		self::assertStringContainsString( '?', $editor['back'], 'the build\'s own address, with its picks' );
+		self::assertSame( GraphicWords::failed( $graphics->limits() ), $editor['failed'] );
+		self::assertSame( 'nonce-cbuild_graphic', $editor['nonce'] );
+		$read   = 0;
+		$editor = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'trucks' ) ), null, null, $view )['view']['graphic'];
+		self::assertSame( array( false, '', '' ), array( $editor['shown'], $editor['action'], $editor['failed'] ) );
+		self::assertSame( 0, $read, 'the limits not read off the deck step' );
+	}
+
 	// Zach's answer to the spec review's S6 (D-2150): a saved build opens with the graphic it was saved with back on the
 	// deck; once the shop no longer keeps it, the build opens without it and says so, whether or not anything else
 	// changed. Another customer's build touches no placement.

@@ -97,7 +97,8 @@ final class GraphicUploads {
 			$refused = GraphicRefused::because( UploadRefusal::NoSession );
 			throw $refused;
 		}
-		$type     = $limits->accepted( $bytes, $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
+		// No header to read where no file came, empty or refused by PHP for its size (D-2222).
+		$type     = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
 		$replaced = GraphicRoom::replaced( $this->store->ofOwner( $owner->key ), $limits->count );
 		if ( null === $replaced && $limits->siteFull( $this->store->unordered() ) ) {
 			$refused = GraphicRefused::because( UploadRefusal::SiteFull );

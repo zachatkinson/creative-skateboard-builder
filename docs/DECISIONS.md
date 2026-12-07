@@ -19299,3 +19299,18 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Consequences.** What holds the cart and what the editor shows are one reading, so the build held always has Remove graphic beside it. The placement stays kept, so switching back to the deck shows it again.
 
 **Status:** Accepted.
+
+### D-2222 · An upload over the host's limits is said to be too large, in the host's size · 2026-12-07
+
+**Context.** M19's audit (#4) and spec review (S2): PHP refuses a file over `upload_max_filesize` or the form's `MAX_FILE_SIZE` with `UPLOAD_ERR_INI_SIZE` or `UPLOAD_ERR_FORM_SIZE` and no file, which `SentFile` read as no file, so the shopper was told "Choose a JPEG or PNG image to upload." The shop's `graphic_megabytes` (10 by default) can be above the host's limit, often 2 or 8 MB, so the refusal named a size the host never takes. Over `post_max_size` PHP empties the whole request, `$_POST` and `$_FILES` both, and the plain form came back with nothing said. A web server over its own limit answers 413 with its own page, which the editor's script could not read, and it said nothing.
+
+**Decision.**
+
+- **Too large, not missing.** `SentFile` gives a file PHP refused for its size no path and `PHP_INT_MAX` bytes, so `UploadLimits::accepted()` refuses it `cbuild_graphic_bytes`; no header is read where no path came (`GraphicUploads`). `UPLOAD_ERR_PARTIAL` stays no file: the file was cut short, not too big.
+- **The host's size.** `UploadLimits::within()` holds the bytes to `wp_max_upload_size()` (the smaller of `upload_max_filesize` and `post_max_size`, through `upload_size_limit`) after the setting and `cbuild_graphic_limits`, so every word names the size the host takes. The setting keeps its value: a host that takes more later gives the shop its own again.
+- **An emptied request.** The plain form posts to its address marked `cbuild_graphic_sent` (`view.graphic.action`). A POST to an address with that mark, with a body and no fields or files, is one PHP emptied (`Front\OverflowedUpload`): the form sends the shopper back saying the file is too large. There is no nonce to check, since none came, and nothing is done but saying so.
+- **An answer the script can't read.** The view carries a fixed sentence, `view.graphic.failed`, naming the size: "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again." The script says it where the network failed or the answer was not the route's JSON.
+
+**Consequences.** Each way a file can be too large is said in words with the size the shop can take. The integration test `GraphicEditorTest::test_a_file_over_the_hosts_limits_is_said_to_be_too_large_in_the_hosts_size` sets the host's limit through `upload_size_limit`.
+
+**Status:** Accepted.

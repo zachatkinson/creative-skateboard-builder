@@ -136,6 +136,19 @@ final readonly class UploadLimits {
 	}
 
 	/**
+	 * The same, with no more bytes than the host takes in one upload: a shop's setting above the host's limit would be a
+	 * promise PHP breaks before the plugin sees the file, so the words name the host's (audit #4, spec review S2,
+	 * D-2222). A host that names no limit (0 or less) leaves the setting.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $host The most bytes the host takes in one upload: WordPress's `wp_max_upload_size()`.
+	 */
+	public function within( int $host ): self {
+		return $host > 0 && $host < $this->bytes ? new self( $this->types, $host, $this->pixels, $this->count, $this->hourly, $this->site ) : $this;
+	}
+
+	/**
 	 * As `cbuild_graphic_limits` is given them.
 	 *
 	 * @since 1.9.0

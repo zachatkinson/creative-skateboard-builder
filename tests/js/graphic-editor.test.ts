@@ -21,6 +21,10 @@ import { NAME } from '../../assets/src/builder/name';
 import type { Pointer } from '../../assets/src/builder/graphic/index';
 import type { State } from '../../assets/src/builder/shape';
 
+/** What the view says where an upload got no answer the script can read. */
+const FAILED =
+	"Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.";
+
 const ROUTES = {
 	upload: 'https://shop.example/wp-json/cbuild/v1/graphics',
 	place: 'https://shop.example/wp-json/cbuild/v1/graphics/TOKEN/placement',
@@ -93,6 +97,9 @@ function state( shown = true ): State {
 				kit: 7,
 				deck: 9,
 				back: '',
+				action: '',
+				failed: FAILED,
+				gone: '',
 				nonce: 'n0nce',
 				said: '',
 				art: { ...art(), shown },
@@ -395,13 +402,17 @@ describe( 'the upload', () => {
 		expect( editor( shop ).said ).toBe( 'odd' );
 		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
 		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
-		expect( editor( shop ).said ).toBe( '' );
+		expect( editor( shop ).said, 'the network failed' ).toBe( FAILED );
+		editor( shop ).said = '';
 		sent.mockResolvedValueOnce(
 			new Response( 'not json', { status: 201 } )
 		);
 		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
-		expect( editor( shop ).said ).toBe( '' );
-		expect( sent ).toHaveBeenCalledTimes( 3 );
+		expect( editor( shop ).said, 'no answer it can read' ).toBe( FAILED );
+		sent.mockResolvedValueOnce( answer( 201, {} ) );
+		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
+		expect( editor( shop ).said, 'an answer with no token' ).toBe( FAILED );
+		expect( sent ).toHaveBeenCalledTimes( 4 );
 	} );
 
 	it( "says why an upload is refused, in the server's words", async () => {
@@ -415,11 +426,14 @@ describe( 'the upload', () => {
 		await upload( shop, form( new File( [ 'x' ], 'big.png' ) ) );
 		expect( editor( shop ).said ).toBe( 'That file is too large.' );
 		expect( sent ).toHaveBeenCalledTimes( 1 );
+		// A web server over its own size limit answers 413 in its own page, which the script can't read (D-2222).
 		sent.mockResolvedValueOnce(
-			new Response( 'not json', { status: 500 } )
+			new Response( '<html>413 Request Entity Too Large</html>', {
+				status: 413,
+			} )
 		);
 		await upload( shop, form( new File( [ 'x' ], 'big.png' ) ) );
-		expect( editor( shop ).said ).toBe( '' );
+		expect( editor( shop ).said ).toBe( FAILED );
 	} );
 
 	it( 'asks for a file where none is chosen', async () => {

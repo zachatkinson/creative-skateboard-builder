@@ -94,7 +94,8 @@ final class GraphicForm implements Hookable {
 	 */
 	private function taken(): ?string {
 		if ( '' === self::posted( self::ASK ) ) {
-			return null;
+			// A file over the host's post_max_size empties the request: back to the form, saying it is too large (D-2222).
+			return OverflowedUpload::back();
 		}
 		$back = wp_validate_redirect( self::address(), home_url( '/' ) );
 		$ask  = sanitize_key( self::posted( self::ASK ) );

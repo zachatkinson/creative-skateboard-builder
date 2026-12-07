@@ -782,6 +782,14 @@ export interface CbuildState {
 			 */
 			back: string;
 			/**
+			 * From 1.9.0 (D-2222): the plain form's address, `back` marked with `cbuild_graphic_sent`, so a file over the host's `post_max_size` is still said to be too large; empty where the editor is not shown.
+			 */
+			action: string;
+			/**
+			 * From 1.9.0 (D-2222): what the script says where an upload got no answer it can read, the network failing or the host refusing the file before the plugin sees it; empty where the editor is not shown.
+			 */
+			failed: string;
+			/**
 			 * The graphics' nonce, `cbuild_graphic`, where the editor shows.
 			 */
 			nonce: string;

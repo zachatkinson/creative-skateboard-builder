@@ -58,6 +58,20 @@ final class UploadLimitsTest extends TestCase {
 		self::assertSame( array( 30, 200 ), array( $out->hourly, $out->site ) );
 	}
 
+	// Audit #4, spec review S2 (D-2222): no more bytes than the host takes in one upload, so the words name its limit.
+	public function test_the_bytes_are_held_to_the_hosts_upload_limit(): void {
+		$limits = UploadLimits::read( array( 'graphic_megabytes' => 10, 'graphic_hourly' => 7, 'graphic_site_count' => 70, 'graphic_count' => 3 ) );
+		$held   = $limits->within( 2097152 );
+		self::assertSame( 2097152, $held->bytes );
+		self::assertSame( array( $limits->types, $limits->pixels, 3, 7, 70 ), array( $held->types, $held->pixels, $held->count, $held->hourly, $held->site ), 'the rest as they were' );
+		self::assertSame( $limits, $limits->within( 10485760 ), 'a host that takes the setting leaves it' );
+		self::assertSame( $limits, $limits->within( 10485761 ), 'and one that takes more' );
+		self::assertSame( 10485759, $limits->within( 10485759 )->bytes, 'a byte under' );
+		self::assertSame( $limits, $limits->within( 0 ), 'a host that names no limit leaves it' );
+		self::assertSame( $limits, $limits->within( -1 ) );
+		self::assertSame( 1, $limits->within( 1 )->bytes );
+	}
+
 	public function test_the_site_is_full_at_its_limit(): void {
 		$limits = UploadLimits::read( array( 'graphic_site_count' => 10 ) );
 		self::assertFalse( $limits->siteFull( 9 ) );

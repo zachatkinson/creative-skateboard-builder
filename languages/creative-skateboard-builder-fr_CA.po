@@ -7213,3 +7213,9 @@ msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Rées
 #: src/Words/GraphicWords.php:73
 msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step."
 msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle. Vous pouvez la téléverser de nouveau à l’étape de la planche."
+
+#. translators: %s: the most megabytes a file may have, such as 10.
+#: src/Words/GraphicWords.php:78
+#, php-format
+msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."
+msgstr "Votre image n’est pas parvenue à la boutique. Vérifiez votre connexion et que le fichier fait %s Mo ou moins, puis réessayez."

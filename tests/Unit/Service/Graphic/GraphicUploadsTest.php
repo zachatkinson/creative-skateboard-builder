@@ -115,6 +115,27 @@ final class GraphicUploadsTest extends TestCase {
 		$this->refused( UploadRefusal::Bytes, 10485761 );
 	}
 
+	// Audit #4, spec review S2 (D-2222): a file PHP refused as over the host's or the form's size comes with no path and
+	// more bytes than any limit, and is refused for its size, not as missing, with nothing read.
+	public function test_a_file_php_refused_for_its_size_is_too_large_and_unread(): void {
+		$uploads = $this->uploads( $this->graphics );
+		try {
+			$uploads->upload( '', PHP_INT_MAX, self::KIT, self::WHO );
+			self::fail( 'taken' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Bytes, $refused->reason );
+		}
+		self::assertSame( 0, $this->graphics->headerReads, 'no header read for no file' );
+		$this->graphics->header = new GraphicHeader( null, 0, 0 );
+		try {
+			$uploads->upload( '', 10, self::KIT, self::WHO );
+			self::fail( 'taken' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Type, $refused->reason );
+		}
+		self::assertSame( 0, $this->graphics->headerReads, 'nor for bytes with no path' );
+	}
+
 	public function test_a_file_that_is_neither_type_is_refused(): void {
 		$this->graphics->header = new GraphicHeader( null, 0, 0 );
 		$this->refused( UploadRefusal::Type, 10 );

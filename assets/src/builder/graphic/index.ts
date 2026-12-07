@@ -192,7 +192,9 @@ export async function upload(
 		message?: string;
 	} | null;
 	if ( ! answer?.ok || 'string' !== typeof read?.token ) {
-		graphic.said = read?.message ?? '';
+		// The server's own words, or the view's where no answer could be read: the network failed, or the host refused
+		// the file before the plugin saw it (D-2222).
+		graphic.said = read?.message ?? graphic.failed;
 		return;
 	}
 	graphic.art.token = read.token;

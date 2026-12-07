@@ -25,6 +25,9 @@ final class SentFileTest extends TestCase {
 		self::assertSame( array( '', 0 ), SentFile::of( array( 'tmp_name' => $path ) ), 'no error recorded is no file' );
 		self::assertSame( array( '', 0 ), SentFile::of( array( 'tmp_name' => $path . '-gone', 'error' => UPLOAD_ERR_OK ) ), 'a path with nothing there' );
 		self::assertSame( array( '', 0 ), SentFile::of( null ), 'nothing sent' );
+		// Audit #4, spec review S2 (D-2222): over the host's or the form's size is too large, not missing.
+		self::assertSame( array( '', PHP_INT_MAX ), SentFile::of( array( 'tmp_name' => '', 'error' => UPLOAD_ERR_INI_SIZE ) ), 'over upload_max_filesize' );
+		self::assertSame( array( '', PHP_INT_MAX ), SentFile::of( array( 'tmp_name' => $path, 'error' => UPLOAD_ERR_FORM_SIZE ) ), 'over the form\'s MAX_FILE_SIZE, its path passed over' );
 		unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- the test's own file.
 	}
 }
