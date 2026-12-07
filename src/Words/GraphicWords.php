@@ -91,6 +91,16 @@ final class GraphicWords {
 	}
 
 	/**
+	 * What the script says, once, as Remove graphic takes the graphic off the deck and focus moves to the file field
+	 * (audit #8, D-2226).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function removed(): string {
+		return __( 'Graphic removed from the deck. You can upload another image.', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * The answer's status for a refusal.
 	 *
 	 * @since 1.9.0

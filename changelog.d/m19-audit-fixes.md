@@ -17,3 +17,4 @@
 - The graphics' retention deletes as it reads, ten batches of 200 a run, and queues the next run from where it stopped, so a site with many graphics is worked through in steps (D-2223).
 - A shopper's graphic the site could not keep (no uploads folder, the image editor failing, the record not kept) is said in WooCommerce's log once an hour, by its type and the editor's error code alone (D-2224).
 - A personal data export's archive holds the shopper's uploaded images themselves, in its `uploaded-graphics` folder, as the privacy policy text says, not only their details (D-2225).
+- Remove graphic moves focus to the file field and says once that the graphic is off the deck, where focus was lost and nothing was said (D-2226).

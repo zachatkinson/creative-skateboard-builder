@@ -19340,3 +19340,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** The image is added: it is what the shopper gave the shop, and a copy of their data without it is not one (GDPR article 15(3) and 20). On `wp_privacy_personal_data_export_file_created` (privacy-tools.php:569), which fires once WordPress has closed the archive, `GraphicPrivacyHooks::archive()` reads the request, and for an export request whose address is an account's, opens the archive again and adds each of that account's images still in the private folder at `uploaded-graphics/<file>`, from the file on disk (`ZipArchive::addFile()`, so none is read into memory). The report's row names that path ("File in this export"). Only an export request adds anything; an erasure request or an address with no account adds nothing. The images were stripped of their metadata when they were kept, so the archive carries nothing more than the shop holds. The policy text stays as it was, now true.
 
 **Status:** Accepted.
+
+### D-2226 · Remove graphic moves focus to the file field and says once what happened · 2026-12-07
+
+**Context.** M19's audit (#8): Remove graphic sits in the editor, which is hidden once the graphic is off the deck, so focus fell to the page's body and a screen reader heard nothing; the polite region the editor speaks through was hidden with it.
+
+**Decision.** Once the route answers, the script moves focus to the upload's file field, the next thing a shopper who removed a graphic does (WCAG 2.2 2.4.3, Focus Order; the APG's guidance that focus goes to a logical place when the focused element is removed), and says once, through the editor's polite region, "Graphic removed from the deck. You can upload another image.", the view's `removed`, in the shop's language. The region moves out of the editor, to the top of the section, so it is not hidden as it speaks. A refusal or a failed network leaves focus and the graphic where they were. Without the script the page reloads with the plain form, as before.
+
+**Status:** Accepted.

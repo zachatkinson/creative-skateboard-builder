@@ -79,25 +79,27 @@ final class GraphicView {
 		$said    = $shown ? self::said() : '';
 		$refused = UploadRefusal::tryFrom( $said );
 		return array(
-			'shown'  => $shown,
-			'kit'    => $state->id,
-			'deck'   => $deck ?? 0,
-			'back'   => $back,
+			'shown'   => $shown,
+			'kit'     => $state->id,
+			'deck'    => $deck ?? 0,
+			'back'    => $back,
 			// The plain form's address, marked so a file PHP threw away for its size is still said (D-2222).
-			'action' => $shown ? add_query_arg( OverflowedUpload::SENT, '1', $back ) : '',
+			'action'  => $shown ? add_query_arg( OverflowedUpload::SENT, '1', $back ) : '',
 			// What the script says where an upload got no answer it could read (D-2222).
-			'failed' => $shown ? GraphicWords::failed( ( $this->terms )()->limits() ) : '',
-			'nonce'  => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
+			'failed'  => $shown ? GraphicWords::failed( ( $this->terms )()->limits() ) : '',
+			'nonce'   => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
 			// Said once, as a saved build opens without its graphic (D-2150): `Builder` fills it.
-			'gone'   => '',
-			'said'   => match ( true ) {
+			'gone'    => '',
+			// Said once as Remove graphic takes it off the deck, the file field focused (D-2226).
+			'removed' => $shown ? GraphicWords::removed() : '',
+			'said'    => match ( true ) {
 				null !== $refused            => GraphicWords::refused( $refused, ( $this->terms )()->limits() ),
 				GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
 				default                      => '',
 			},
-			'art'    => null === $placed ? ArtView::none() : ArtView::of( $placed ),
+			'art'     => null === $placed ? ArtView::none() : ArtView::of( $placed ),
 			// The editor's addresses, only where it is shown.
-			'routes' => $shown ? self::routes() : array(
+			'routes'  => $shown ? self::routes() : array(
 				'upload' => '',
 				'place'  => '',
 				'remove' => '',

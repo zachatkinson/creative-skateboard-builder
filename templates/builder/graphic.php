@@ -19,6 +19,11 @@ defined( 'ABSPATH' ) || exit;
 	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<p class="cbuild-graphic__lead"><?php esc_html_e( 'Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it.', 'creative-skateboard-builder' ); ?></p>
 	<p class="cbuild-graphic__refused" role="alert" data-wp-bind--hidden="!state.view.graphic.said" data-wp-text="state.view.graphic.said"></p>
+	<?php
+	// Said politely, at most once a second, by the editor's script as the shopper moves the graphic, and once as Remove
+	// graphic takes it off the deck: outside the editor, which is hidden then (D-2226).
+	?>
+	<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
 	<?php // The plain form: a page with no script sends it, and the graphic comes back placed with Fit to deck. ?>
 	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--action="state.view.graphic.action" data-wp-on--submit="actions.graphicUpload">
 		<input type="hidden" name="cbuild_graphic_ask" value="upload">
@@ -56,8 +61,6 @@ defined( 'ABSPATH' ) || exit;
 		</ul>
 		<p class="cbuild-graphic__resolution" data-wp-bind--data-band="state.view.graphic.art.band" data-wp-text="state.view.graphic.art.resolution"></p>
 		<p class="cbuild-graphic__safe" data-wp-bind--hidden="!state.view.graphic.art.safe" data-wp-text="state.view.graphic.art.safe"></p>
-		<?php // Said politely, at most once a second, by the editor's script as the shopper moves the graphic. ?>
-		<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
 		<?php // The controls need the script, which places by numbers the server checks (spec: Without JavaScript). ?>
 		<div class="cbuild-graphic__controls" role="group" aria-labelledby="cbuild-graphic-controls" hidden data-wp-bind--hidden="!state.live" data-wp-on--keydown="actions.graphicKey">
 			<p class="cbuild-graphic__hint" id="cbuild-graphic-controls"><?php esc_html_e( 'Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°.', 'creative-skateboard-builder' ); ?></p>

@@ -257,6 +257,29 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
+	// Audit #8 (D-2226): the button goes with the editor, so focus moves to the file field, and it is said once.
+	test( 'Remove graphic moves focus to the file field and says so', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The no-js page reloads with the plain form.'
+		);
+		await upload( page );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor
+			.getByRole( 'button', {
+				name: /^(Remove graphic|Retirer le graphique)$/,
+			} )
+			.click();
+		await expect( editor.locator( 'input[type=file]' ) ).toBeFocused();
+		await expect( editor.locator( '[aria-live=polite]' ) ).toHaveText(
+			/^(Graphic removed from the deck\. You can upload another image\.|Graphique retiré de la planche\. Vous pouvez téléverser une autre image\.)$/
+		);
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeHidden();
+	} );
+
 	test( 'uploads through the plain form without the script, placed with Fit to deck', async ( {
 		page,
 		javaScriptEnabled,

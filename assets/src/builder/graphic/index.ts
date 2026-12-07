@@ -203,11 +203,16 @@ export async function upload(
 }
 
 /**
- * Take the graphic off the deck. It stays uploaded.
+ * Take the graphic off the deck. It stays uploaded. The Remove graphic button goes with the editor, so focus moves to
+ * the file field, and what happened is said once (D-2226).
  *
  * @param state The store's state.
+ * @param field The upload's file field, where focus goes.
  */
-export async function remove( state: State ): Promise< void > {
+export async function remove(
+	state: State,
+	field: HTMLElement | null = null
+): Promise< void > {
 	const graphic = editing( state );
 	if ( null === graphic ) {
 		return;
@@ -221,7 +226,8 @@ export async function remove( state: State ): Promise< void > {
 	);
 	if ( answer?.ok ) {
 		graphic.art.shown = false;
-		state.graphicSaid = '';
+		field?.focus();
+		say( state, graphic.removed );
 	}
 }
 

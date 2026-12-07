@@ -7223,3 +7223,7 @@ msgstr "Votre image n’est pas parvenue à la boutique. Vérifiez votre connexi
 #: src/Privacy/GraphicPrivacyHooks.php:224
 msgid "File in this export"
 msgstr "Fichier dans cette exportation"
+
+#: src/Words/GraphicWords.php:100
+msgid "Graphic removed from the deck. You can upload another image."
+msgstr "Graphique retiré de la planche. Vous pouvez téléverser une autre image."

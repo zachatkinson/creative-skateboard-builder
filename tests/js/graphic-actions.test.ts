@@ -138,13 +138,33 @@ describe( 'the forms', () => {
 		expect( editor.upload ).toHaveBeenCalledTimes( 1 );
 	} );
 
-	it( 'sends Remove graphic through the route', async () => {
+	it( "sends Remove graphic through the route, with the upload's file field to focus (D-2226)", async () => {
+		const editorBlock = element(
+			'<section class="cbuild-graphic"><input type="text"><form><input type="file"></form><div><form></form></div></section>'
+		);
+		const field = editorBlock.querySelector( 'input[type=file]' );
+		setElement( editorBlock.querySelector( 'div form' ) as HTMLElement );
 		const sent = new SubmitEvent( 'submit', { cancelable: true } );
 		graphicActions.graphicRemove( sent );
 		expect( sent.defaultPrevented ).toBe( true );
 		await vi.waitFor( () =>
-			expect( editor.remove ).toHaveBeenCalledWith( shop )
+			expect( editor.remove ).toHaveBeenCalledWith( shop, field )
 		);
+		element( '<form></form>' );
+		graphicActions.graphicRemove(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await vi.waitFor( () =>
+			expect( editor.remove ).toHaveBeenLastCalledWith( shop, null )
+		);
+		setElement( null );
+		graphicActions.graphicRemove(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await vi.waitFor( () =>
+			expect( editor.remove ).toHaveBeenCalledTimes( 3 )
+		);
+		expect( editor.remove ).toHaveBeenLastCalledWith( shop, null );
 	} );
 } );
 

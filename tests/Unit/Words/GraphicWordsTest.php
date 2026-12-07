@@ -41,6 +41,11 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'You can keep 1 graphic at a time, and it is part of an order, so no other can be added.', GraphicWords::refused( UploadRefusal::Full, UploadLimits::read( array( 'graphic_count' => 1 ) ) ) );
 	}
 
+	// Audit #8 (D-2226): Remove graphic says what happened and what can come next, once.
+	public function test_remove_graphic_says_it_is_off_the_deck(): void {
+		self::assertSame( 'Graphic removed from the deck. You can upload another image.', GraphicWords::removed() );
+	}
+
 	// Audit #4, spec review S2 (D-2222): where the script can read no answer, the view's fixed sentence names the limit.
 	public function test_an_upload_with_no_answer_to_read_says_to_check_the_connection_and_the_size(): void {
 		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() ) ) );

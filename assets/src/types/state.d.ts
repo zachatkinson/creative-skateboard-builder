@@ -798,6 +798,10 @@ export interface CbuildState {
 			 */
 			gone: string;
 			/**
+			 * From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.
+			 */
+			removed: string;
+			/**
 			 * Why the last upload without the script was refused, in words, or empty.
 			 */
 			said: string;

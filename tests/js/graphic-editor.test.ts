@@ -25,6 +25,9 @@ import type { State } from '../../assets/src/builder/shape';
 const FAILED =
 	"Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.";
 
+/** What Remove graphic says once (D-2226). */
+const REMOVED = 'Graphic removed from the deck. You can upload another image.';
+
 const ROUTES = {
 	upload: 'https://shop.example/wp-json/cbuild/v1/graphics',
 	place: 'https://shop.example/wp-json/cbuild/v1/graphics/TOKEN/placement',
@@ -100,6 +103,7 @@ function state( shown = true ): State {
 				action: '',
 				failed: FAILED,
 				gone: '',
+				removed: REMOVED,
 				nonce: 'n0nce',
 				said: '',
 				art: { ...art(), shown },
@@ -459,11 +463,14 @@ describe( 'the upload', () => {
 } );
 
 describe( 'Remove graphic', () => {
-	it( 'takes the graphic off the deck', async () => {
+	it( 'takes the graphic off the deck, focuses the file field and says so once', async () => {
 		const shop = state();
 		shop.graphicSaid = 'something';
+		const field = document.createElement( 'input' );
+		field.type = 'file';
+		document.body.append( field );
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
-		await remove( shop );
+		await remove( shop, field );
 		const [ url, init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
 		expect( url ).toBe( ROUTES.remove );
 		expect( init.method ).toBe( 'DELETE' );
@@ -473,17 +480,29 @@ describe( 'Remove graphic', () => {
 		} );
 		expect( JSON.parse( String( init.body ) ) ).toEqual( { kit: 7 } );
 		expect( editor( shop ).art.shown ).toBe( false );
-		expect( shop.graphicSaid ).toBe( '' );
+		expect(
+			field.ownerDocument.activeElement,
+			'focus to the file field (D-2226)'
+		).toBe( field );
+		await vi.advanceTimersByTimeAsync( SAYING );
+		expect( shop.graphicSaid ).toBe( REMOVED );
+		field.remove();
 	} );
 
 	it( 'leaves it where the server refuses, or the network fails', async () => {
 		const shop = state();
+		const field = document.createElement( 'input' );
+		document.body.append( field );
 		sent.mockResolvedValueOnce( answer( 403, {} ) );
-		await remove( shop );
+		await remove( shop, field );
 		expect( editor( shop ).art.shown ).toBe( true );
 		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
 		await remove( shop );
 		expect( editor( shop ).art.shown ).toBe( true );
+		expect( field.ownerDocument.activeElement ).not.toBe( field );
+		await vi.advanceTimersByTimeAsync( SAYING );
+		expect( shop.graphicSaid ).toBe( '' );
+		field.remove();
 	} );
 } );
 

@@ -12,30 +12,31 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
+use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\RememberedWidth;
 use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
-use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\TextFolding;
+use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -55,6 +56,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\VanishingKits;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -330,9 +333,39 @@ final class BuilderShelfTest extends TestCase {
 		self::assertStringContainsString( '?', $editor['back'], 'the build\'s own address, with its picks' );
 		self::assertSame( GraphicWords::failed( $graphics->limits() ), $editor['failed'] );
 		self::assertSame( 'nonce-cbuild_graphic', $editor['nonce'] );
+		self::assertSame( GraphicWords::removed(), $editor['removed'], 'said once as Remove graphic takes it off (D-2226)' );
+		self::assertSame( array( self::KIT, 103 ), array( $editor['kit'], $editor['deck'] ) );
+		self::assertSame(
+			array(
+				'upload' => 'https://shop.test/wp-json/cbuild/v1/graphics',
+				'place'  => 'https://shop.test/wp-json/cbuild/v1/graphics/TOKEN/placement',
+				'remove' => 'https://shop.test/wp-json/cbuild/v1/graphics/placement',
+			),
+			$editor['routes']
+		);
+		self::assertSame( '', $editor['said'] );
+		try {
+			$_GET[ GraphicView::SAID ] = UploadRefusal::Hourly->value;
+			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+			self::assertSame( GraphicWords::refused( UploadRefusal::Hourly, $graphics->limits() ), $said, 'what the plain form was refused for' );
+			$_GET[ GraphicView::SAID ] = GraphicForm::LIMITED;
+			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+			self::assertSame( BuildArguments::tooMany( MINUTE_IN_SECONDS ), $said, 'or that it came too often' );
+		} finally {
+			unset( $_GET[ GraphicView::SAID ] );
+		}
 		$read   = 0;
 		$editor = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'trucks' ) ), null, null, $view )['view']['graphic'];
-		self::assertSame( array( false, '', '' ), array( $editor['shown'], $editor['action'], $editor['failed'] ) );
+		self::assertSame( array( false, '', '', '' ), array( $editor['shown'], $editor['action'], $editor['failed'], $editor['removed'] ) );
+		self::assertSame( 0, $editor['deck'] );
+		self::assertSame(
+			array(
+				'upload' => '',
+				'place'  => '',
+				'remove' => '',
+			),
+			$editor['routes']
+		);
 		self::assertSame( 0, $read, 'the limits not read off the deck step' );
 	}
 
