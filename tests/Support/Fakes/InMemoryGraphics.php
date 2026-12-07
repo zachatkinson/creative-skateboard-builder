@@ -103,6 +103,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public array $offering = array( 7 );
 
 	/**
+	 * The decks that take a graphic, by ID, or null where every deck does.
+	 *
+	 * @var list<int>|null
+	 */
+	public ?array $takers = null;
+
+	/**
 	 * What was encoded: from, to and type.
 	 *
 	 * @var list<array{string, string, GraphicType}>
@@ -202,7 +209,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function takes( int $part ): bool {
-		return true;
+		return null === $this->takers || in_array( $part, $this->takers, true );
 	}
 
 	public function limits(): UploadLimits {

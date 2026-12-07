@@ -185,6 +185,9 @@
 			"Cart/PriceHooks.php",
 			"Cart/ShipHooks.php",
 			"Cart/ShowHooks.php",
+			// The hold on a build with a graphic placed (D-2221): reads WooCommerce's line or form and adds its notice.
+			// The deciding, ArtPlacing::holds(), is mutated (ArtPlacingTest); GraphicEditorTest proves the hook.
+			"Cart/GraphicCartHooks.php",
 			// The Store API cart's answer for a changed build (D-2007): throws WooCommerce's RouteException.
 			"Cart/StoreHeldHooks.php",
 			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
