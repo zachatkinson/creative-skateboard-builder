@@ -108,6 +108,13 @@ test.describe( 'the graphic editor', () => {
 			'the editor with a graphic placed',
 			'#cbuild-graphic'
 		);
+		// The control rows stand apart, as the editor's other pieces do.
+		const rows = page.locator( '.cbuild-graphic__row' );
+		const above = await rows.nth( 0 ).boundingBox();
+		const below = await rows.nth( 1 ).boundingBox();
+		expect(
+			( below?.y ?? 0 ) - ( ( above?.y ?? 0 ) + ( above?.height ?? 0 ) )
+		).toBeGreaterThanOrEqual( 4 );
 		const first = await placed( page );
 		const kept = page.waitForResponse(
 			( answer ) =>

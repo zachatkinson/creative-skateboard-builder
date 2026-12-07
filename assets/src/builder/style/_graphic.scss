@@ -30,6 +30,12 @@
 	margin: 0;
 }
 
+/* The controls' rows, apart as the editor's other pieces are; hidden until the script runs. */
+:where(.cbuild-graphic__controls:not([hidden])) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+}
+
 :where(.cbuild-graphic__upload, .cbuild-graphic__row) {
 	display: flex;
 	flex-wrap: wrap;

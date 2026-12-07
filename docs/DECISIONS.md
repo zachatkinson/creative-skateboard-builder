@@ -405,6 +405,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2158 · A signed-in shopper's REST requests carry their `wp_rest` nonce, from the page's config, through one helper · 2026-12-07](#d-2158--a-signed-in-shoppers-rest-requests-carry-their-wp_rest-nonce-from-the-pages-config-through-one-helper--2026-12-07)
 - [D-2159 · An answer asked before the shopper's last move is not drawn over it · 2026-12-07](#d-2159--an-answer-asked-before-the-shoppers-last-move-is-not-drawn-over-it--2026-12-07)
 - [D-2160 · The editor's view asks the shop nothing off the deck step · 2026-12-07](#d-2160--the-editors-view-asks-the-shop-nothing-off-the-deck-step--2026-12-07)
+- [D-2161 · A placed graphic is kept with the session, a kit each, until A3 carries it to the order line · 2026-12-07](#d-2161--a-placed-graphic-is-kept-with-the-session-a-kit-each-until-a3-carries-it-to-the-order-line--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
 
 ### Accessibility
@@ -19263,3 +19264,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** Off the deck step the editor builds nothing and asks nothing: `deck` is 0 and `routes` are empty strings, which the schema allows, as the editor is shown on the deck step alone. On the deck step it asks as before. Measured on lane 1 with `composer test:benchmark:integration` (queries, not timing, on a loaded machine): the wheels-with-a-photo step at 45 cold, back within its cap; the other steps at 44; and a new shape, the deck step of a kit that offers a graphic with its decks taking one, at 44 cold and 15 warm against the caps of 45 and 20. No cap moved.
 
 **Status:** Accepted.
+
+### D-2161 · A placed graphic is kept with the session, a kit each, until A3 carries it to the order line · 2026-12-07
+
+**Context.** Where a placed graphic is kept was left open in A2's first round: with the shopper's session, a kit each (`cbuild_placed_art`, D-2150), or also in the build's link and a saved build.
+
+**Decision.** For 1.9.0 it is kept with the session alone, a kit each, and not in the build's link, a saved build or the cart. The cart is held while a graphic is placed (D-2156), so no order can carry one yet; A3 carries the placement to the order line with the proof and the approval. A link is shared and a saved build outlives the session, while the graphic it would name is the shopper's own and private (its address answers its owner alone), so neither can carry it without A3's rules for who may see it.
+
+**Status:** Accepted for 1.9.0; A3 revisits it.
