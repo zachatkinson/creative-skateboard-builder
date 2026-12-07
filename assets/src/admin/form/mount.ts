@@ -28,6 +28,7 @@ import { post, release } from './list-post';
 import { takeOver, write } from './inputs';
 import { guard } from './leaving';
 import { grouped } from './radios';
+import { followed, offerAll } from './offered';
 import { summarise } from './summary';
 import { keepMenusNamed } from './row-names';
 
@@ -222,6 +223,7 @@ export function mount(
 	for ( const list of lists.values() ) {
 		post( server, list, data[ list.id ] as Row[], false );
 	}
+	offerAll( server, description );
 
 	const props = (): Drawn => ( {
 		data,
@@ -230,6 +232,11 @@ export function mount(
 		validity: validityOf( description, edited ),
 		onChange: ( edits ) => {
 			data = { ...data, ...take( edits ) } as Data;
+			// A field left on a choice no longer offered moves to the first one offered (#260, D-2173).
+			data = {
+				...data,
+				...take( followed( description, data ) ),
+			} as Data;
 			drawing.update( props() );
 		},
 	} );

@@ -252,6 +252,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1823 · What is kept of the kits' parts is a port of its own, `KitCache`](#d-1823--what-is-kept-of-the-kits-parts-is-a-port-of-its-own-kitcache--2026-12-03)
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
+- [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
 
 ### The state route and the public API
 
@@ -18730,5 +18731,20 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - **Not chosen:** forgetting kept views on update would throw away each user's columns and page size; versioning the scope (D-630's forget) has the same cost. Showing every kind would undo a filter the user chose.
 
 **Test.** `admin-form-table.test.ts`, "shows a kind a kept view didn’t know about, where the table opens showing it, and keeps one it dropped (#258)": 1.7.0's kept filter loads with assumed. Red before the fix: "1.7.0’s default, kept: expected [ { field: 'kind', …(2) } ] to deeply equal [ { field: 'kind', …(2) } ]" at `admin-form-table.test.ts:322`. Deliberate break: `knewOf()` reading `added` as known gave the same assertion, at `admin-form-table.test.ts:323` once Prettier had laid the test out. `admin-form-known.test.ts` holds the rest; `TableTest` and `CheckScreenTest` hold `added` described and refused where the column offers no such value.
+
+**Status:** Accepted.
+
+### D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07
+
+**Context.** #260, the 1.8.0 review's F6. "The 3D view opens on" listed the places whose buttons were on as the kit was saved (D-2011). Turning Top off left "The top" in the list until a save, so a shop could choose a place the builder would not open on, and turning Top on did not list it. The trick switches follow the Trick buttons live (D-1904); the select did not.
+
+**Decision.**
+
+- **A choice may be offered on a condition.** `Field::choices()` takes, from 1.9.0, by a choice's value, the other fields and the values each must hold for it to be offered, the shape `visibleWhen()` has for a field. The kit form's select lists every place, the graphic while Graphic close-up is on and the top while Top is (`BuildTab\PlaceButtons`); the build always, as Reset view always shows it.
+- **The kit follows the form.** A field with such a choice is drawn as WordPress's own `SelectControl` listing the choices offered as the form holds now (`offered.ts`). After each edit a field left on a choice no longer offered moves to the first one offered, the build, and is written into the server's control as any edit is ("reset" in the issue). A place turned on joins the list and stays unchosen.
+- **The server's select may be written any place.** It was drawn with the places as saved, and a place turned on since, written into a select without it, would post nothing. As the kit mounts, it gives the server's select each choice it lacks; it is hidden while the kit is mounted. The form with no script still lists the places as saved, and the server still opens a place whose button is off on the build (`ViewControls::opens()`).
+- **DataForm's own select is not used for it.** DataForm's `elements` are fixed for a field; a field's own `Edit` sees the form's data as it changes.
+
+**Test.** `build-tab.spec.ts`, "where the 3D view opens follows the view buttons before the kit is saved (#260)". Red before the fix, on chromium-desktop: "Top, turned off, leaves the list", expect(locator).toHaveText(expected) failed, at `build-tab.spec.ts:1119`. Deliberate break: the mount not moving the field gave `expect(locator).toHaveValue(expected)` at `build-tab.spec.ts:1126`, the server's control left on the top. `admin-form-offered.test.ts` holds the control, the move and the server's select; `ThreeCardTest` the conditions, and `FormTest` a condition on a choice the field has not refused.
 
 **Status:** Accepted.

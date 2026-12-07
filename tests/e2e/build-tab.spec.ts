@@ -1091,6 +1091,55 @@ test.describe( 'The Build tab', () => {
 		await expect( flat ).toBeChecked();
 	} );
 
+	// #260 (D-2173): where the view opens follows the view buttons as they change, not only as saved. A place whose
+	// button goes off leaves the list, and the select moves to the build; a place turned on joins it, and is posted.
+	test( 'where the 3D view opens follows the view buttons before the kit is saved (#260)', async ( {
+		page,
+	} ) => {
+		await login( page );
+		await edit( page );
+		await tab( page );
+		await card( page, 'Layout' );
+		await card( page, '3D view' );
+		await kit( page )
+			.getByRole( 'radiogroup', { name: 'Board view' } )
+			.getByRole( 'radio', { name: '3D view: the board opens in 3D' } )
+			.check();
+		const top = kit( page ).getByLabel( 'Top', { exact: true } );
+		const graphic = kit( page ).getByLabel( 'Graphic close-up', {
+			exact: true,
+		} );
+		const opens = kit( page ).getByLabel( 'The 3D view opens on' );
+		const posted = page.locator( '#cbuild-kit-settings-view_3d_opens' );
+		await opens.selectOption( 'top' );
+		await top.click();
+		await expect(
+			opens.locator( 'option' ),
+			'Top, turned off, leaves the list'
+		).toHaveText( [
+			'The build, as Reset view shows it',
+			'The graphic, as Graphic close-up shows it',
+		] );
+		await expect( opens, 'and the select moves to the build' ).toHaveValue(
+			'build'
+		);
+		await expect( posted ).toHaveValue( 'build' );
+		await graphic.click();
+		await expect( opens.locator( 'option' ) ).toHaveText( [
+			'The build, as Reset view shows it',
+		] );
+		await top.click();
+		await expect(
+			opens.locator( 'option' ),
+			'Top, turned on, joins it'
+		).toHaveText( [
+			'The build, as Reset view shows it',
+			'The top, as Top shows it',
+		] );
+		await opens.selectOption( 'top' );
+		await expect( posted, 'and is posted' ).toHaveValue( 'top' );
+	} );
+
 	// The options audit's S1 and S2 (D-650): Save build and Link to this build, in Layout with the builder's other
 	// switches, on for a kit that has neither, and each kept as saved.
 	test( 'Save build and Link to this build are switched on, and each is kept as saved', async ( {

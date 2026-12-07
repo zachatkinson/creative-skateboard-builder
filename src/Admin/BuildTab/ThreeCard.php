@@ -113,9 +113,11 @@ final class ThreeCard {
 		$off    = 0;
 		foreach ( self::ids() as $key ) {
 			if ( 'view_3d_opens' === $key ) {
+				// Every place, each offered while its button is on, so the list follows the switches as they change, and
+				// a place whose button goes off gives way to the build (#260, D-2173).
 				$field = Field::of( $key, Cards::name( 'settings.' . $key ), self::label( $key ), 'text' )
 					->control( 'select' )
-					->choices( self::places( $settings ) )
+					->choices( self::places( array() ), PlaceButtons::when() )
 					->value( self::opening( $settings ) )
 					->at( Cards::at( 'settings.' . $key ) );
 			} else {
