@@ -9,8 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Port\FacePrimer;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.5.0
  */
-final class WpWheelFaces implements WheelFaces {
+final class WpWheelFaces implements WheelFaces, FacePrimer {
 
 	/**
 	 * The grid's samples a side.
@@ -77,5 +79,16 @@ final class WpWheelFaces implements WheelFaces {
 	 */
 	public function of( int $part ): ?array {
 		return ( new PhotoFaces( $this->libraries, $this->logger, $this->most ) )->of( PartPhoto::of( $part ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param list<int> $parts The wheel parts' product IDs.
+	 */
+	public function prime( array $parts ): void {
+		PhotoReading::prime( PhotoReadings::WHEEL_FACE, PartPhoto::ofEach( $parts ) );
 	}
 }

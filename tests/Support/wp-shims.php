@@ -228,6 +228,17 @@ if ( ! function_exists( 'wp_get_post_parent_id' ) ) {
 		return $GLOBALS['cbuild_test_post_parents'][ $post ] ?? 0;
 	}
 }
+// Each post's type and featured image, which a test sets by ID: for Adapter\PartPhoto (#266).
+if ( ! function_exists( 'get_post_type' ) ) {
+	function get_post_type( $post = null ) {
+		return $GLOBALS['cbuild_test_post_types'][ $post ] ?? 'product';
+	}
+}
+if ( ! function_exists( 'get_post_thumbnail_id' ) ) {
+	function get_post_thumbnail_id( $post = null ) {
+		return $GLOBALS['cbuild_test_thumbnails'][ $post ] ?? 0;
+	}
+}
 if ( ! function_exists( 'wp_getimagesize' ) ) {
 	function wp_getimagesize( string $filename, ?array &$image_info = null ) {
 		return $GLOBALS['cbuild_test_image_sizes'][ $filename ] ?? false;

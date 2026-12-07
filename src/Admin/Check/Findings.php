@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\FindingParts;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use CreativeBranding\SkateboardBuilder\Service\SceneOnly;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
 
@@ -27,7 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * are listed apart, each cut at its own length, so on a large catalogue they don't fill the page after what keeps a
  * part out (Cowork's M7 review, F4; D-211): parts with no layer image, sizes only the 3D view assumes (each part's one
  * finding, naming every size it leaves out; F52, #191, D-633), variations that share a card (D-281), parts the shop
- * keeps out on purpose (#116), and mixed packs whose faces fall back (D-1903).
+ * keeps out on purpose (#116), and mixed packs whose faces fall back (D-1903), with, from 1.9.0, wheels whose photos
+ * give no face (D-2197).
  *
  * @since 1.7.0 From 1.5.0 to 1.6.0, part of `CheckScreen::render()`.
  */
@@ -76,7 +78,8 @@ final readonly class Findings {
 	 * @param list<CheckFinding> $scenes Sizes only the 3D view assumes, one finding a part in a kit's slot.
 	 * @param list<CheckFinding> $looks  Variations that share a card.
 	 * @param list<CheckFinding> $out    Parts the shop keeps out of the builder.
-	 * @param list<CheckFinding> $packs  Mixed packs whose faces fall back, from 1.8.0.
+	 * @param list<CheckFinding> $packs  Mixed packs whose faces fall back, from 1.8.0, and from 1.9.0 wheels whose
+	 *                                   photos give no face (D-2197).
 	 */
 	private function __construct(
 		public array $fixes,
@@ -101,7 +104,8 @@ final readonly class Findings {
 			self::grouped( array_filter( $found, static fn( CheckFinding $finding ): bool => SceneOnly::is( $finding ) ) ),
 			self::coded( $found, CatalogueCheck::LOOK_SHARED ),
 			self::coded( $found, CatalogueCheck::NOT_OFFERED ),
-			self::coded( $found, PackFaces::FALLS_BACK ),
+			// From 1.9.0, with the wheels whose photos give no face, after them: the 3D view's plain faces (D-2197).
+			array_values( array_filter( $found, static fn( CheckFinding $finding ): bool => in_array( $finding->code, array( PackFaces::FALLS_BACK, WheelFaceFindings::REFUSED ), true ) ) ),
 		);
 	}
 

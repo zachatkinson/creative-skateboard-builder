@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
+use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
 use CreativeBranding\SkateboardBuilder\Port\WheelPackFaces;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 
@@ -224,14 +225,35 @@ final class CatalogueCheck {
 	}
 
 	/**
+	 * The 3D view's reading of each wheel's photo, since 1.9.0, given by the container through `withWheelFaces()`. A
+	 * check an earlier release's container builds has none, and lists no wheel (D-208, D-2197).
+	 *
+	 * @var WheelFaces|null
+	 */
+	private ?WheelFaces $faces = null;
+
+	/**
+	 * A copy that lists each wheel part offered whose photo gives the 3D view no face, and why (#266, D-2197).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param WheelFaces $faces The 3D view's reading of each wheel's photo.
+	 */
+	public function withWheelFaces( WheelFaces $faces ): self {
+		$check        = clone $this;
+		$check->faces = $faces;
+		return $check;
+	}
+
+	/**
 	 * Run the check.
 	 *
 	 * @since 0.3.0
 	 *
 	 * @return list<CheckFinding> Background work first, then each kit, then each part by ID, then the parts the
 	 *                            picture lacks a layer image of, which a new shop has many of and which stop no sale
-	 *                            (D-193), then the mixed packs whose faces fall back (D-1903). None when all
-	 *                            is well.
+	 *                            (D-193), then the mixed packs whose faces fall back (D-1903), then the wheels
+	 *                            whose photos give the 3D view no face (D-2197). None when all is well.
 	 */
 	public function run(): array {
 		$found   = $this->work();
@@ -263,7 +285,9 @@ final class CatalogueCheck {
 		} while ( $full );
 		// Each pack is named with the kits and slots that offer it, as its other findings are (D-2066).
 		$packs = null === $this->packs ? array() : PackFaces::findings( ...$this->packs, offered: $offered );
-		return array( ...$found, ...$layers, ...$shared, ...$packs );
+		// Each wheel whose photo gives no face, with why, after the packs (#266, D-2197).
+		$wheels = null === $this->faces ? array() : WheelFaceFindings::findings( $this->faces, $offered, $this->packs[0] ?? null );
+		return array( ...$found, ...$layers, ...$shared, ...$packs, ...$wheels );
 	}
 
 	/**

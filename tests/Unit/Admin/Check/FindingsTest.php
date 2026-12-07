@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\PackList;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -145,11 +146,14 @@ final class FindingsTest extends TestCase {
 				new CheckFinding( CatalogueCheck::ASSUMED, 3, 1, 'wheels', 'wheel_diameter', array( 'note' => CatalogueCheck::SCENE_ASSUMED, 'value' => '52' ) ),
 				new CheckFinding( CatalogueCheck::LOOK_SHARED, 4 ),
 				new CheckFinding( CatalogueCheck::NOT_OFFERED, 5 ),
+				new CheckFinding( WheelFaceFindings::REFUSED, 7 ),
 				new CheckFinding( PackFaces::FALLS_BACK, 6 ),
 			)
 		);
-		self::assertSame( array( 1, 1, 1, 1, 1 ), array( count( $found->layers ), count( $found->scenes ), count( $found->looks ), count( $found->out ), count( $found->packs ) ), 'one finding in each list' );
-		self::assertSame( 5, $found->others() );
+		self::assertSame( array( 1, 1, 1, 1, 2 ), array( count( $found->layers ), count( $found->scenes ), count( $found->looks ), count( $found->out ), count( $found->packs ) ), 'one finding in each list, and the wheel with the packs' );
+		self::assertSame( array( 7, 6 ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found->packs ), 'in the order found (#266, D-2197)' );
+		self::assertSame( 6, $found->others() );
+		self::assertSame( array( 1 ), array_map( static fn( CheckFinding $finding ): int => $finding->part, $found->fixes ), 'a wheel with a plain face is no fix' );
 	}
 
 	public function test_the_table_and_the_screen_derive_no_list_again(): void {

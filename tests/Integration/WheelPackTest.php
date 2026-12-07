@@ -378,7 +378,7 @@ final class WheelPackTest extends IntegrationTestCase {
 		$screen->render();
 		$page = (string) ob_get_clean();
 		unset( $_POST['cbuild_action'], $_REQUEST['_wpnonce'] );
-		self::assertStringContainsString( '<h2 id="cbuild-packs">Packs with plain faces</h2>', $page );
+		self::assertStringContainsString( '<h2 id="cbuild-packs">Plain wheel faces in 3D</h2>', $page );
 		self::assertStringContainsString( 'post=' . $ticked->get_id() . '&#038;action=edit#cbuild-spec-pack-wheels">Ticked pack</a>', $page, 'a link to the pack\'s field' );
 	}
 
