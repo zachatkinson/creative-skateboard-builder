@@ -103,6 +103,7 @@ final class FormTest extends TestCase {
 		yield 'an empty label' => array( static fn() => Field::of( 'x', 'x', ' ', 'text' ), 'label' );
 		yield 'a drawn part with an id that is no slug' => array( static fn() => Field::drawn( 'Fit', 'X', 'fit-control' ), 'Fit' );
 		yield 'a drawn part with no label' => array( static fn() => Field::drawn( 'fit', ' ', 'fit-control' ), 'label' );
+		yield 'a drawn part with no control' => array( static fn() => Field::drawn( 'fit', 'Fit', '' ), 'needs the id of what the server drew.' );
 		yield 'words with an id that is no slug' => array( static fn() => Field::says( 'Says', 'X', 'Words.' ), 'Says' );
 		yield 'words with no label' => array( static fn() => Field::says( 'says', '', 'Words.' ), 'label' );
 		yield 'a list with no input name' => array( static fn() => RowsField::of( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), '', 'Guide' ), 'name' );

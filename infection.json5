@@ -37,6 +37,17 @@
 			"Admin/BuildTab/Page.php",
 			"Admin/BuildTab/Presets.php",
 			"Admin/BuildTab/Slots.php",
+			// The Build tab's documents as the kit product holds them, and the hooks that add the tab, the Part specs panel and
+			// the Settings tab to WooCommerce's screens: the product's CRUD, add_action(), add_filter() and get_current_screen().
+			// BuildTabTest, PartSpecsPanelTest and SettingsPageTest prove them (TEST-1, D-2140).
+			"Admin/BuildTab/HeldDocuments.php",
+			"Admin/BuildTabHooks.php",
+			"Admin/PartSpecsHooks.php",
+			"Admin/SettingsHooks.php",
+			// The admin's script and styles, registered and enqueued with their translations, and 1.6.0's name for them.
+			// AdminFormMountTest and PartSpecsPanelTest prove them (TEST-1, D-2140).
+			"Admin/Form/Assets.php",
+			"Admin/Form/KitAssets.php",
 			// The Settings tab's terms and its form (D-1175): the currency symbol and wc_price() in the words they describe.
 			// Its lists and its IDs, Choices and Ids, are mutated.
 			"Admin/Settings/Terms.php",
@@ -182,6 +193,22 @@
 	"testFrameworkOptions": "--testsuite=unit --exclude-group=benchmark",
 	"mutators": {
 		"@default": true,
+		// A method that takes or builds WordPress's or WooCommerce's objects, in a class whose other methods are mutated
+		// (TEST-1, D-2140): each is proven in wp-env by the integration test its line names.
+		"global-ignore": [
+			// The Builder screens' menu, their load and the file or redirect they answer with: SpecTablesScreenTest,
+			// ImportScreenTest and CheckScreenTest. tabs() and styles() are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::register",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::menu",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::load",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::send",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::render",
+			// Each screen's own handling of the request: BuilderRequestTest.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderRequest::answer",
+			// WordPress's redirect after a product's save, and WooCommerce's meta box notices: BuildTabTest.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartlySaved::mark",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\RefusalPlaces::notice"
+		],
 		"CastInt": {
 			"ignore": [
 				// Equivalent (D-750): the cast is of a string of at most 20 digits, added to 0 or 1. PHP adds a string of

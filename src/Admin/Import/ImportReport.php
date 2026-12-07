@@ -50,10 +50,9 @@ final readonly class ImportReport {
 	public static function of( ?ImportState $state, SpecImport $import ): self {
 		$counts  = array(
 			'rows'    => $state->total ?? 0,
-			'done'    => min( $state->cursor ?? 0, $state->total ?? 0 ),
+			'done'    => null === $state ? 0 : min( $state->cursor, $state->total ),
 			'changed' => $state->changed ?? 0,
 			'same'    => $state->same ?? 0,
-			'refused' => 0,
 		);
 		$changes = array();
 		$wrong   = $state->refused ?? array();
