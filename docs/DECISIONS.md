@@ -536,6 +536,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2153 · The safe area's warning reads the graphic's turned box against the rounded safe outline, edge by edge · 2026-12-07](#d-2153--the-safe-areas-warning-reads-the-graphics-turned-box-against-the-rounded-safe-outline-edge-by-edge--2026-12-07)
 - [D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07](#d-2181--gd-scales-a-blurred-layer-up-by-catmull-rom-where-it-refuses-bicubic-265--2026-12-07)
 - [D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07](#d-2190--255-the-part-colour-reader-boxes-a-sample-by-its-hue-before-its-shade-and-reads-a-tinted-body-where-it-is-lit--2026-12-07)
+- [D-2195 · #266: the wheel face reader reads a pale wheel whole, over a soft shadow, and a cut-out by its clear samples · 2026-12-07](#d-2195--266-the-wheel-face-reader-reads-a-pale-wheel-whole-over-a-soft-shadow-and-a-cut-out-by-its-clear-samples--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -19085,5 +19086,25 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - The cap: `StateRouteBenchmarkTest::SCENE_QUERIES['packs']` 48 to 49, citing D-2077. No other cap or floor moves.
 
 **Test.** `StateRouteTest::test_a_packs_wheel_the_kits_wheels_slot_no_longer_takes_keeps_its_photo_out_of_the_answer`, red before the fix: "one wheel the kit no longer takes: no faces from the list", four faces where none were expected. `WheelPacksTest::test_a_named_kit_must_take_each_listed_wheel`, `WheelPartsTest::test_the_kits_named_alone_are_asked_d_2193`, and `SceneViewTest`'s pack test now asserts the kit is named. Deliberate break: the kit check left out of `published()` fails both integration tests.
+
+**Status:** Accepted.
+
+### D-2195 · #266: the wheel face reader reads a pale wheel whole, over a soft shadow, and a cut-out by its clear samples · 2026-12-07
+
+**Context.** #266, Cowork's 1.8.0 review F8 (should-fix): Blotto Wheels, White 53, a cream wheel with a red print photographed on white with a soft grey shadow under it, has no 3D face. Read as the plugin reads it (64 by 64 samples of its 300 by 300 copy), `WheelFace` refused it `not_one_wheel`: `Ground::of()` takes a sample within 12 of grey and 232 or more as ground, so the shadow under the wheel was wheel, and its box's corners came to 27 % wheel, past the quarter `wheel()` allows. With the shadow painted out, the tread read `#b06051`, red-brown: the ring it samples, 86 % to 96 % of the radius, holds the red print, and the cream there is near enough white to be ground. Purple Gel's and Grey Gel's photos have the same shadow, but their corners came to 19 % and 21 %.
+
+**Decision.** Three changes to the reader, each where it reads, so nothing else does:
+
+- **A soft shadow under the wheel is not wheel in the corners.** Outside the disc, in the box's lowest third, a sample 160 or more in each channel and within 24 of grey counts as neither. A shadow lies under the wheel; the same grey over it, darker, or tinted still counts, so a set or a box is still refused. White 53's corners come to 10 %.
+- **A pale wheel's tread is its rim's.** Where more than two in five of the wheel's samples in bands 92 to 99, past the ring, are pale, 200 or more in each channel, the wheel is pale and its tread is the mean of those samples: White 53 reads `#e2ddda`, cream. A dark wheel's rim is pale only where white blends into it: the rim's pale samples are 54 % of it on White 53, 24 % on Purple Gel and 16 % on Grey Gel, which keep the ring's mean.
+- **On a cut-out, only clear samples are ground.** Where nine in ten of the corners' samples are clear (opacity under a tenth), the photo is a cut-out, and `Ground::of( $grid, true )` takes the clear samples alone as ground, so a cream or white wheel on nothing reads whole. On white, a near-white wheel is still read as its ground: no rule tells a white wheel from a white backdrop. `Ground::of()`'s new argument defaults to the old rule, so `PartColour` is as it was.
+
+Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `#6d354b` and `#72484a`, as the demo answers them. White 53 reads a face at 781, 1250, 8281.
+
+**The readers' versions.** The wheel face reader is the second (`Support\PhotoReaders`, #259's D-2191), so White 53's kept refusal, and any wheel 1.8.0 read, is read again on the first request or save after the update, not when its month runs out. The pack split reads each cell with it (`GridSplit`), so its reader is the second too.
+
+**Not chosen.** The ground taken from the corners' own colour, so a cream edge stands clear of a white backdrop: the shadow is no nearer that colour than the cream, and a photo's white is rarely even. The commonest colour of the ring, as `PartColour` reads a body: on White 53 the print is the commonest there.
+
+**Test.** `WheelFaceTest`: White 53, Purple Gel and Grey Gel from `tests/Fixtures/photos/` (sampled from the demo's public 300 by 300 copies by GD, as `PhotoGrid` does); the shadow's colour, its lowest third (row 28 of a 42 box in it, row 27 not), the cut-out's nine tenths (exactly, on a 40 grid) and opacity, the rim's two in five (32 of 80 is not pale, 53 of 132 is), its 200, its band 92 and its mean rounded down, and a wheel whose rim is all ground. `PhotoReadersTest`.
 
 **Status:** Accepted.

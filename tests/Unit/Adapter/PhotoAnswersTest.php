@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\WpWheelFaces;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelPacks;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReaders;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -36,7 +37,7 @@ final class PhotoAnswersTest extends TestCase {
 	}
 
 	/**
-	 * Keep a reading as seen, with no file, as PhotoReading keeps one.
+	 * Keep a reading as seen, with no file, as PhotoReading keeps one, by the kind's reader (#259, D-2191).
 	 *
 	 * @param string      $kind       What was read.
 	 * @param int         $attachment The photo.
@@ -46,6 +47,7 @@ final class PhotoAnswersTest extends TestCase {
 	private static function seen( string $kind, int $attachment, mixed $answer, ?string $url = 'https://shop.test/p.jpg' ): void {
 		$GLOBALS['cbuild_test_transients'][ 'cbuild_' . $kind . 'seen_' . $attachment ] = array(
 			'file'   => null,
+			'reader' => PhotoReaders::version( $kind ),
 			'url'    => $url,
 			'answer' => $answer,
 		);

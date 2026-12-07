@@ -24,10 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PhotoReaders {
 
 	/**
-	 * Each kind's reader's version, where it is past the first: the colour reader reads a part's body by its hue and
-	 * where it is lit from 1.9.0 (#255, D-2190).
+	 * Each kind's reader's version, where it is past the first: from 1.9.0 the colour reader reads a part's body by its
+	 * hue and where it is lit (#255, D-2190), and the wheel face reader, which the pack split reads each cell with,
+	 * reads a pale wheel, a cut-out and a wheel over its shadow (#266, D-2195).
 	 */
 	private const array VERSIONS = array(
+		PhotoReadings::WHEEL_FACE  => 2,
+		PhotoReadings::PACK_SPLIT  => 2,
 		PhotoReadings::PART_COLOUR => 2,
 	);
 
