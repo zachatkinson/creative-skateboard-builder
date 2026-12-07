@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T11:00:54+00:00\n"
+"POT-Creation-Date: 2026-12-07T12:00:50+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -1100,6 +1100,7 @@ msgid "Link to this build"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:133
+#: templates/builder/graphic.php:19
 msgid "Your own graphic"
 msgstr ""
 
@@ -3312,6 +3313,11 @@ msgstr ""
 msgid "For a part, what the cart says when its build is removed."
 msgstr ""
 
+#: src/Cart/GraphicCartHooks.php:62
+#: templates/builder/graphic.php:91
+msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
+msgstr ""
+
 #: src/Cart/KitLineEntries.php:54
 msgid "Edit build"
 msgstr ""
@@ -3495,7 +3501,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr ""
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:360
+#: src/Front/Builder.php:387
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr ""
@@ -5281,11 +5287,11 @@ msgstr ""
 msgid "The builder could not answer just now. Try again in a moment."
 msgstr ""
 
-#: src/Rest/GraphicRoute.php:268
+#: src/Rest/GraphicAnswers.php:50
 msgid "This page has been open too long. Reload it and try again."
 msgstr ""
 
-#: src/Rest/GraphicRoute.php:275
+#: src/Rest/GraphicAnswers.php:59
 msgid "This graphic isn't here."
 msgstr ""
 
@@ -5325,6 +5331,46 @@ msgstr ""
 
 #: src/Updates/Updater.php:234
 msgid "The Creative Skateboard Builder update did not match its published checksum, so it was not installed. Check for updates again, then update."
+msgstr ""
+
+#. translators: %s: dots an inch, such as 309.
+#: src/Words/ArtWords.php:40
+#, php-format
+msgid "%s DPI at print size. It will print sharp."
+msgstr ""
+
+#. translators: %s: dots an inch, such as 210.
+#: src/Words/ArtWords.php:42
+#, php-format
+msgid "%s DPI at print size. It may print soft: make it smaller, or upload a larger image."
+msgstr ""
+
+#. translators: %s: dots an inch, such as 120.
+#: src/Words/ArtWords.php:44
+#, php-format
+msgid "%s DPI at print size. That is too low to print: make it smaller, or upload a larger image."
+msgstr ""
+
+#. translators: %s: the edges of the deck, such as "the nose and the left rail".
+#: src/Words/ArtWords.php:61
+#, php-format
+msgid "Part of your graphic is outside the safe area at %s. It may be cut off there."
+msgstr ""
+
+#: src/Words/ArtWords.php:73
+msgid "the nose"
+msgstr ""
+
+#: src/Words/ArtWords.php:74
+msgid "the tail"
+msgstr ""
+
+#: src/Words/ArtWords.php:75
+msgid "the left rail"
+msgstr ""
+
+#: src/Words/ArtWords.php:76
+msgid "the right rail"
 msgstr ""
 
 #. translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days.
@@ -6781,6 +6827,106 @@ msgstr ""
 
 #: templates/builder/builder.php:39
 msgid "Back to the shop"
+msgstr ""
+
+#: templates/builder/graphic.php:20
+msgid "Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it."
+msgstr ""
+
+#: templates/builder/graphic.php:29
+msgid "Your image"
+msgstr ""
+
+#: templates/builder/graphic.php:30
+msgid "Use another image"
+msgstr ""
+
+#: templates/builder/graphic.php:32
+msgid "Upload"
+msgstr ""
+
+#: templates/builder/graphic.php:39
+msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr ""
+
+#: templates/builder/graphic.php:52
+msgid "Solid line: the cut line, where the deck is cut"
+msgstr ""
+
+#: templates/builder/graphic.php:53
+msgid "Dashed line: the bleed, 1/8 in past the cut line. Fill to it so no edge is left blank."
+msgstr ""
+
+#: templates/builder/graphic.php:54
+msgid "Dotted line: the safe area, 1/4 in inside the cut line. Keep words and faces inside it."
+msgstr ""
+
+#: templates/builder/graphic.php:55
+msgid "Rings: the truck holes"
+msgstr ""
+
+#: templates/builder/graphic.php:63
+msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
+msgstr ""
+
+#: templates/builder/graphic.php:65
+msgctxt "move the graphic on the deck"
+msgid "Move up"
+msgstr ""
+
+#: templates/builder/graphic.php:66
+msgctxt "move the graphic on the deck"
+msgid "Move down"
+msgstr ""
+
+#: templates/builder/graphic.php:67
+msgctxt "move the graphic on the deck"
+msgid "Move left"
+msgstr ""
+
+#: templates/builder/graphic.php:68
+msgctxt "move the graphic on the deck"
+msgid "Move right"
+msgstr ""
+
+#: templates/builder/graphic.php:71
+msgid "Larger"
+msgstr ""
+
+#: templates/builder/graphic.php:72
+msgid "Smaller"
+msgstr ""
+
+#: templates/builder/graphic.php:73
+msgid "Turn left 90°"
+msgstr ""
+
+#: templates/builder/graphic.php:74
+msgid "Turn right 90°"
+msgstr ""
+
+#: templates/builder/graphic.php:75
+msgid "Turn left 1°"
+msgstr ""
+
+#: templates/builder/graphic.php:76
+msgid "Turn right 1°"
+msgstr ""
+
+#: templates/builder/graphic.php:79
+msgid "Fit to deck"
+msgstr ""
+
+#: templates/builder/graphic.php:80
+msgid "Fill to edges"
+msgstr ""
+
+#: templates/builder/graphic.php:81
+msgid "Reset"
+msgstr ""
+
+#: templates/builder/graphic.php:89
+msgid "Remove graphic"
 msgstr ""
 
 #: templates/builder/review.php:91
