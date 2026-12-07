@@ -1,6 +1,6 @@
 <?php
 /**
- * The settings screen's five fields for shoppers' graphics.
+ * The settings screen's seven fields for shoppers' graphics.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -108,6 +108,20 @@ final class GraphicTermFields {
 				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
 				'note'  => __( 'One more upload replaces the oldest that no order holds. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'One more upload replaces the oldest that no order holds.', 'creative-skateboard-builder' ),
+				'unit'  => '',
+			),
+			UploadLimits::HOURLY_KEY        => array(
+				'label' => __( 'Uploads an hour from one address', 'creative-skateboard-builder' ),
+				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
+				'note'  => __( 'More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'More uploads than this from one address in an hour are refused until the hour ends.', 'creative-skateboard-builder' ),
+				'unit'  => '',
+			),
+			UploadLimits::SITE_KEY          => array(
+				'label' => __( 'Graphics the site keeps', 'creative-skateboard-builder' ),
+				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
+				'note'  => __( 'Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted.', 'creative-skateboard-builder' ),
 				'unit'  => '',
 			),
 			GraphicRetention::UNORDERED_KEY => array(

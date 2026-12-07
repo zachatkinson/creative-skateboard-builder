@@ -53,6 +53,13 @@ final class GraphicWords {
 				number_format_i18n( $limits->count )
 			),
 			UploadRefusal::NoSession  => __( 'Your visit to the shop couldn\'t be kept. Allow cookies for this site and try again.', 'creative-skateboard-builder' ),
+			UploadRefusal::Off        => __( 'This build doesn\'t take your own graphic.', 'creative-skateboard-builder' ),
+			UploadRefusal::Hourly     => sprintf(
+				/* translators: %s: how many graphics one visitor can upload in an hour, such as 30. */
+				_n( 'You can upload %s graphic an hour. Try again later.', 'You can upload %s graphics an hour. Try again later.', $limits->hourly, 'creative-skateboard-builder' ),
+				number_format_i18n( $limits->hourly )
+			),
+			UploadRefusal::SiteFull   => __( 'This shop can\'t take more graphics right now. Try again tomorrow.', 'creative-skateboard-builder' ),
 		};
 	}
 
@@ -69,6 +76,9 @@ final class GraphicWords {
 			UploadRefusal::Type                         => 415,
 			UploadRefusal::Unreadable                   => 422,
 			UploadRefusal::Full                         => 409,
+			UploadRefusal::Off                          => 404,
+			UploadRefusal::Hourly                       => 429,
+			UploadRefusal::SiteFull                     => 503,
 			default                                     => 400,
 		};
 	}

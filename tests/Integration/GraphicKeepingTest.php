@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
@@ -32,6 +33,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  * deletion delete those no order holds (D-2103). UninstallTest holds uninstall's part.
  */
 final class GraphicKeepingTest extends IntegrationTestCase {
+
+	use GraphicKit;
 
 	private const FIXTURE = __DIR__ . '/../Fixtures/graphics/plain.png';
 
@@ -125,7 +128,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		$copy = (string) wp_tempnam( 'plain.png' );
 		copy( self::FIXTURE, $copy );
 		try {
-			return $this->service( GraphicUploads::class )->upload( $copy, (int) filesize( $copy ) );
+			return $this->service( GraphicUploads::class )->upload( $copy, (int) filesize( $copy ), self::graphicKit(), 'cb007109' );
 		} finally {
 			wp_delete_file( $copy );
 			wp_set_current_user( 0 );

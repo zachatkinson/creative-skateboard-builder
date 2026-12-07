@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 final class GraphicWordsTest extends TestCase {
 
 	public function test_each_refusal_says_why_and_what_to_do_with_the_shops_limits(): void {
-		$limits = UploadLimits::read( array( 'graphic_megabytes' => 12, 'graphic_megapixels' => 25, 'graphic_count' => 3 ) );
+		$limits = UploadLimits::read( array( 'graphic_megabytes' => 12, 'graphic_megapixels' => 25, 'graphic_count' => 3, 'graphic_hourly' => 4 ) );
 		self::assertSame(
 			array(
 				'Choose a JPEG or PNG image to upload.',
@@ -31,9 +31,13 @@ final class GraphicWordsTest extends TestCase {
 				'This image couldn\'t be read or saved. Save it again as a JPEG or PNG and upload it, or try another.',
 				'You can keep 3 graphics at a time, and each of yours is part of an order, so no other can be added.',
 				'Your visit to the shop couldn\'t be kept. Allow cookies for this site and try again.',
+				'This build doesn\'t take your own graphic.',
+				'You can upload 4 graphics an hour. Try again later.',
+				'This shop can\'t take more graphics right now. Try again tomorrow.',
 			),
 			array_map( static fn( UploadRefusal $reason ): string => GraphicWords::refused( $reason, $limits ), UploadRefusal::cases() )
 		);
+		self::assertSame( 'You can upload 1 graphic an hour. Try again later.', GraphicWords::refused( UploadRefusal::Hourly, UploadLimits::read( array( 'graphic_hourly' => 1 ) ) ) );
 		self::assertSame( 'You can keep 1 graphic at a time, and it is part of an order, so no other can be added.', GraphicWords::refused( UploadRefusal::Full, UploadLimits::read( array( 'graphic_count' => 1 ) ) ) );
 	}
 
@@ -46,7 +50,7 @@ final class GraphicWordsTest extends TestCase {
 
 	public function test_each_refusal_has_its_status(): void {
 		self::assertSame(
-			array( 400, 413, 415, 413, 422, 409, 400 ),
+			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503 ),
 			array_map( static fn( UploadRefusal $reason ): int => GraphicWords::status( $reason ), UploadRefusal::cases() )
 		);
 	}

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Rest\Sender;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
@@ -103,7 +104,8 @@ final class GraphicForm implements Hookable {
 		if ( false === wp_verify_nonce( $sent, GraphicAnswers::NONCE ) ) {
 			return add_query_arg( GraphicView::SAID, UploadRefusal::NoSession->value, $back );
 		}
-		$wait = $this->wait();
+		$limit = ( $this->limit )();
+		$wait  = $limit->wait( ...Sender::of( $limit->header() ) );
 		if ( $wait > 0 ) {
 			return add_query_arg( GraphicView::SAID, self::LIMITED, $back );
 		}
@@ -111,21 +113,22 @@ final class GraphicForm implements Hookable {
 			( $this->placing )()->remove( $kit );
 			return $back;
 		}
-		$said = $this->upload( $kit, $deck );
+		$said = $this->upload( $kit, $deck, Sender::who( $limit->header() ) );
 		return '' === $said ? $back : add_query_arg( GraphicView::SAID, $said, $back );
 	}
 
 	/**
 	 * Take the file sent and place it on the deck with Fit to deck: '' where it is placed, a refusal's code otherwise.
 	 *
-	 * @param int $kit  The kit product's ID.
-	 * @param int $deck The deck's part ID.
+	 * @param int    $kit  The kit product's ID.
+	 * @param int    $deck The deck's part ID.
+	 * @param string $who  What the sender is counted as.
 	 */
-	private function upload( int $kit, int $deck ): string {
+	private function upload( int $kit, int $deck, string $who ): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in taken(); PHP's own record of the upload, read field by field.
 		[ $path, $bytes ] = SentFile::of( $_FILES[ self::FILE ] ?? null );
 		try {
-			$graphic = ( $this->uploads )()->upload( $path, $bytes );
+			$graphic = ( $this->uploads )()->upload( $path, $bytes, $kit, $who );
 		} catch ( GraphicRefused $refused ) {
 			return $refused->reason->value;
 		}
@@ -149,19 +152,5 @@ final class GraphicForm implements Hookable {
 	private static function address(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce is checked in taken(), before anything is done.
 		return isset( $_POST['cbuild_graphic_back'] ) && is_string( $_POST['cbuild_graphic_back'] ) ? esc_url_raw( wp_unslash( $_POST['cbuild_graphic_back'] ) ) : '';
-	}
-
-	/**
-	 * How long the sender must wait, by the builder's rate limit, as the routes count it.
-	 */
-	private function wait(): int {
-		$limit  = ( $this->limit )();
-		$header = $limit->header();
-		$key    = 'HTTP_' . strtoupper( str_replace( '-', '_', $header ) );
-		// phpcs:ignore WordPressVIPMinimum.Variables.ServerVariables.UserControlledHeaders, WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___SERVER__REMOTE_ADDR__ -- read as an address or not at all, and only to count.
-		$remote = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ), FILTER_VALIDATE_IP );
-		// phpcs:ignore WordPressVIPMinimum.Variables.ServerVariables.UserControlledHeaders -- the header the shop names for its proxy, read only to count.
-		$forwarded = '' !== $header && isset( $_SERVER[ $key ] ) && is_string( $_SERVER[ $key ] ) ? sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) : '';
-		return $limit->wait( false === $remote ? '' : $remote, $forwarded );
 	}
 }

@@ -125,6 +125,15 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertSame( '', $this->editor( $this->parts['deck'] )['said'] );
 	}
 
+	public function test_a_plain_upload_for_a_kit_whose_switch_is_off_is_refused_and_keeps_nothing(): void {
+		$this->offer( false );
+		$back = home_url( '/build/' );
+		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_off', $back ), $this->sent() );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
+		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
+	}
+
 	public function test_a_form_sent_elsewhere_is_left_alone(): void {
 		$this->send( 'https://elsewhere.example/', array( 'cbuild_graphic_ask' => 'remove' ) );
 		self::assertSame( home_url( '/' ), $this->sent(), 'never sent off the site' );

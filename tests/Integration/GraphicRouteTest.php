@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -25,6 +26,13 @@ use WP_REST_Response;
  * save leaves nothing (D-2100, D-2102, D-2104).
  */
 final class GraphicRouteTest extends IntegrationTestCase {
+
+	use GraphicKit;
+
+	/**
+	 * The kit the uploads are for, its switch on.
+	 */
+	private int $kit = 0;
 
 	private const FIXTURES = __DIR__ . '/../Fixtures/graphics/';
 
@@ -48,6 +56,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		WC()->initialize_session();
 		self::visitor( null );
 		self::empty();
+		$this->kit = self::graphicKit();
 	}
 
 	public function tear_down(): void {
@@ -193,6 +202,51 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
 	}
 
+	public function test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there(): void {
+		foreach ( array( 'switch off' => self::graphicKit( false ), 'no kit' => 0, 'no such product' => 999999 ) as $case => $kit ) {
+			$refused = $this->upload( $this->copy( 'plain.png' ), 'graphic.png', null, $kit );
+			self::assertSame( 404, $refused->get_status(), $case );
+			self::assertSame( 'cbuild_graphic_off', $refused->get_data()['code'] ?? null, $case );
+		}
+		self::assertNull( WC()->session->get( GraphicKeys::SESSION ), 'no session is given for it' );
+		self::assertSame( 0, self::records() );
+	}
+
+	public function test_cookieless_uploads_from_one_address_are_refused_past_the_hourly_count(): void {
+		update_option( Options::SETTINGS, array( 'graphic_hourly' => 3 ) );
+		for ( $upload = 1; $upload <= 3; ++$upload ) {
+			// No cookie: each request is a new visitor, so a session's count alone would never bind.
+			self::visitor( null );
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
+		}
+		self::visitor( null );
+		$refused = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( 'cbuild_graphic_hourly', $refused->get_data()['code'] ?? null );
+		self::assertSame( 'You can upload 3 graphics an hour. Try again later.', $refused->get_data()['message'] ?? null );
+		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
+		self::assertLessThanOrEqual( 3600, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
+		self::assertSame( 3, self::records() );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.10';
+		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'another address is counted apart' );
+	}
+
+	public function test_a_full_site_refuses_an_upload_that_replaces_none(): void {
+		update_option( Options::SETTINGS, array( 'graphic_site_count' => 10 ) );
+		for ( $upload = 1; $upload <= 10; ++$upload ) {
+			self::visitor( null );
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
+		}
+		self::visitor( null );
+		$refused = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 503, $refused->get_status() );
+		self::assertSame( 'cbuild_graphic_site_full', $refused->get_data()['code'] ?? null );
+		self::assertSame( 10, self::records() );
+		$held = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) );
+		wp_update_post( array( 'ID' => (int) $held[0], 'post_parent' => 42 ) );
+		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'one an order holds takes no room' );
+	}
+
 	/**
 	 * Be a visitor: the one whose graphics' token this is, or a new one.
 	 *
@@ -220,10 +274,12 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	 * @param string $path  The file.
 	 * @param string $name  The name sent with it.
 	 * @param string $nonce The nonce sent, a fresh one by default.
+	 * @param int    $kit   The kit named, the test's own by default.
 	 */
-	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null ): WP_REST_Response {
+	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null, ?int $kit = null ): WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', '/cbuild/v1/graphics' );
 		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
+		$request->set_body_params( array( 'kit' => (string) ( $kit ?? $this->kit ) ) );
 		$request->set_file_params(
 			array(
 				GraphicRoute::FIELD => array(

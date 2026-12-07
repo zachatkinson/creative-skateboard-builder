@@ -1,6 +1,6 @@
 <?php
 /**
- * The shop's five settings for shoppers' graphics.
+ * The shop's seven settings for shoppers' graphics.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -29,6 +29,8 @@ final readonly class GraphicSettings {
 		UploadLimits::BYTES_KEY         => array( UploadLimits::MEGABYTES_MIN, UploadLimits::MEGABYTES_MAX, UploadLimits::MEGABYTES_DEFAULT ),
 		UploadLimits::PIXELS_KEY        => array( UploadLimits::MEGAPIXELS_MIN, UploadLimits::MEGAPIXELS_MAX, UploadLimits::MEGAPIXELS_DEFAULT ),
 		UploadLimits::COUNT_KEY         => array( UploadLimits::COUNT_MIN, UploadLimits::COUNT_MAX, UploadLimits::COUNT_DEFAULT ),
+		UploadLimits::HOURLY_KEY        => array( UploadLimits::HOURLY_MIN, UploadLimits::HOURLY_MAX, UploadLimits::HOURLY_DEFAULT ),
+		UploadLimits::SITE_KEY          => array( UploadLimits::SITE_MIN, UploadLimits::SITE_MAX, UploadLimits::SITE_DEFAULT ),
 		GraphicRetention::UNORDERED_KEY => array( GraphicRetention::DAYS_MIN, GraphicRetention::UNORDERED_MAX, GraphicRetention::UNORDERED_DEFAULT ),
 		GraphicRetention::ORDERED_KEY   => array( GraphicRetention::DAYS_MIN, GraphicRetention::ORDERED_MAX, GraphicRetention::ORDERED_DEFAULT ),
 	);

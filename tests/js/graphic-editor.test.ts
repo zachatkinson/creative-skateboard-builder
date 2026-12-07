@@ -361,6 +361,7 @@ describe( 'the upload', () => {
 		expect( url ).toBe( ROUTES.upload );
 		expect( init.method ).toBe( 'POST' );
 		expect( ( init.body as FormData ).get( 'graphic' ) ).toBe( file );
+		expect( ( init.body as FormData ).get( 'kit' ) ).toBe( '7' );
 		expect( init.headers ).toEqual( { 'X-CBuild-Nonce': 'n0nce' } );
 		expect( sent.mock.calls[ 1 ]?.[ 0 ] ).toBe(
 			ROUTES.place.replace( 'TOKEN', 'b'.repeat( 32 ) )

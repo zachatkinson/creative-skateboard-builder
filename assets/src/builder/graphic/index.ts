@@ -183,6 +183,8 @@ export async function upload(
 	}
 	const body = new FormData();
 	body.append( 'graphic', file );
+	// The kit the shopper is building: the server takes an upload only for a kit whose switch is on (D-2220).
+	body.append( 'kit', String( graphic.kit ) );
 	graphic.said = '';
 	const answer = await asked( graphic, graphic.routes.upload, 'POST', body );
 	const read = ( await answer?.json().catch( () => null ) ) as {

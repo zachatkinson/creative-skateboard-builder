@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -36,15 +35,7 @@ final class LimitAnswer {
 	 * @param WP_REST_Request<array<string, mixed>> $request The request.
 	 */
 	public static function past( RateLimit $limit, WP_REST_Request $request ): ?WP_REST_Response {
-		$header = $limit->header();
-		// The connection's own address, which counts requests and is never kept (Service\RateLimit). The routes' answers
-		// say no-store, so no cache stands between the address and the count.
-		// phpcs:ignore WordPressVIPMinimum.Variables.ServerVariables.UserControlledHeaders, WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___SERVER__REMOTE_ADDR__ -- read as an address or not at all, and only to count.
-		$remote = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ), FILTER_VALIDATE_IP );
-		$wait   = $limit->wait(
-			false === $remote ? '' : $remote,
-			'' === $header ? '' : sanitize_text_field( Cast::str( $request->get_header( $header ) ) )
-		);
+		$wait = $limit->wait( ...Sender::of( $limit->header(), $request ) );
 		if ( $wait <= 0 ) {
 			return null;
 		}

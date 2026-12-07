@@ -24,6 +24,8 @@ final class GraphicSettingsTest extends TestCase {
 		'graphic_megabytes'      => 10,
 		'graphic_megapixels'     => 30,
 		'graphic_count'          => 5,
+		'graphic_hourly'         => 30,
+		'graphic_site_count'     => 200,
 		'graphic_unordered_days' => 7,
 		'graphic_ordered_days'   => 90,
 	);
@@ -34,6 +36,8 @@ final class GraphicSettingsTest extends TestCase {
 				'graphic_megabytes'      => array( 1, 50, 10 ),
 				'graphic_megapixels'     => array( 1, 100, 30 ),
 				'graphic_count'          => array( 1, 20, 5 ),
+				'graphic_hourly'         => array( 1, 500, 30 ),
+				'graphic_site_count'     => array( 10, 10000, 200 ),
 				'graphic_unordered_days' => array( 1, 365, 7 ),
 				'graphic_ordered_days'   => array( 1, 3650, 90 ),
 			),
@@ -48,6 +52,8 @@ final class GraphicSettingsTest extends TestCase {
 			'graphic_megabytes'      => 50,
 			'graphic_megapixels'     => 1,
 			'graphic_count'          => 21,
+			'graphic_hourly'         => 500,
+			'graphic_site_count'     => 9,
 			'graphic_unordered_days' => '8',
 			'graphic_ordered_days'   => 3650,
 			'rate_limit'             => 120,
@@ -57,6 +63,8 @@ final class GraphicSettingsTest extends TestCase {
 				'graphic_megabytes'      => 50,
 				'graphic_megapixels'     => 1,
 				'graphic_count'          => 5,
+				'graphic_hourly'         => 500,
+				'graphic_site_count'     => 200,
 				'graphic_unordered_days' => 7,
 				'graphic_ordered_days'   => 3650,
 			),
@@ -71,6 +79,8 @@ final class GraphicSettingsTest extends TestCase {
 			array(
 				'graphic_megabytes'      => '1',
 				'graphic_megapixels'     => '100',
+				'graphic_hourly'         => '1',
+				'graphic_site_count'     => '10000',
 				'graphic_unordered_days' => '365',
 				'graphic_ordered_days'   => '00012',
 			),
@@ -82,6 +92,8 @@ final class GraphicSettingsTest extends TestCase {
 				'graphic_megabytes'      => 1,
 				'graphic_megapixels'     => 100,
 				'graphic_count'          => 3,
+				'graphic_hourly'         => 1,
+				'graphic_site_count'     => 10000,
 				'graphic_unordered_days' => 365,
 				'graphic_ordered_days'   => 12,
 			),
@@ -106,6 +118,10 @@ final class GraphicSettingsTest extends TestCase {
 			'six digits'           => array( 'graphic_ordered_days', '000001' ),
 			'a line after it'      => array( 'graphic_count', "3\n" ),
 			'a space before it'    => array( 'graphic_count', ' 3' ),
+			'no hourly uploads'    => array( 'graphic_hourly', '0' ),
+			'past the hourly most' => array( 'graphic_hourly', '501' ),
+			'below the site least' => array( 'graphic_site_count', '9' ),
+			'past the site most'   => array( 'graphic_site_count', '10001' ),
 		);
 	}
 
@@ -125,6 +141,8 @@ final class GraphicSettingsTest extends TestCase {
 	public function test_each_code_gives_its_range_back(): void {
 		self::assertSame( array( 1, 50 ), GraphicSettings::rangeOf( 'graphic_megabytes_invalid' ) );
 		self::assertSame( array( 1, 3650 ), GraphicSettings::rangeOf( 'graphic_ordered_days_invalid' ) );
+		self::assertSame( array( 1, 500 ), GraphicSettings::rangeOf( 'graphic_hourly_invalid' ) );
+		self::assertSame( array( 10, 10000 ), GraphicSettings::rangeOf( 'graphic_site_count_invalid' ) );
 		self::assertNull( GraphicSettings::rangeOf( 'graphic_megabytes' ) );
 		self::assertNull( GraphicSettings::rangeOf( 'rate_invalid' ) );
 		self::assertSame( UploadLimits::COUNT_KEY . GraphicSettings::INVALID, 'graphic_count_invalid' );

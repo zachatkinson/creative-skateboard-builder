@@ -20,9 +20,11 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Service\UploadRate;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryTally;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,16 +40,33 @@ final class GraphicUploadsTest extends TestCase {
 
 	private GraphicUploads $uploads;
 
+	private InMemoryTally $tally;
+
+	/** The kit whose switch is on. */
+	private const KIT = 7;
+
+	/** The address the uploads come from, as the rate limit counts it. */
+	private const WHO = 'cb007109';
+
 	protected function setUp(): void {
 		$this->graphics = new InMemoryGraphics();
 		$this->clock    = new FakeClock();
 		$this->queue    = new FakeQueue();
-		$this->uploads  = new GraphicUploads( $this->graphics, $this->graphics, $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->clock, $this->queue );
+		$this->tally    = new InMemoryTally();
+		$this->uploads  = $this->uploads( $this->graphics );
+	}
+
+	private function uploads( GraphicStore $store ): GraphicUploads {
+		return new GraphicUploads( $store, $this->graphics, $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $store, $this->graphics ), $this->clock, $this->queue, $this->graphics, new UploadRate( $this->tally, $this->clock ) );
+	}
+
+	private function upload( string $path = '/tmp/a', int $bytes = 10, string $who = self::WHO ): Graphic {
+		return $this->uploads->upload( $path, $bytes, self::KIT, $who );
 	}
 
 	public function test_a_graphic_is_re_encoded_under_a_token_and_recorded(): void {
 		$this->graphics->saved = new GraphicHeader( GraphicType::Png, 300, 900 );
-		$graphic               = $this->uploads->upload( '/tmp/php123', 5000 );
+		$graphic               = $this->upload( '/tmp/php123', 5000 );
 		self::assertTrue( GraphicToken::is( $graphic->token ) );
 		self::assertSame( 'user:1', $graphic->owner );
 		self::assertSame( GraphicType::Png, $graphic->type );
@@ -61,23 +80,23 @@ final class GraphicUploadsTest extends TestCase {
 
 	public function test_a_jpeg_is_kept_as_a_jpeg(): void {
 		$this->graphics->header = new GraphicHeader( GraphicType::Jpeg, 10, 10 );
-		$graphic                = $this->uploads->upload( '/tmp/php1', 10 );
+		$graphic                = $this->upload( '/tmp/php1', 10 );
 		self::assertSame( GraphicType::Jpeg, $graphic->type );
 		self::assertSame( $graphic->token . '.jpg', basename( $this->graphics->encoded[0][1] ) );
 	}
 
 	public function test_each_upload_has_a_token_of_its_own(): void {
-		self::assertNotSame( $this->uploads->upload( '/tmp/a', 10 )->token, $this->uploads->upload( '/tmp/a', 10 )->token );
+		self::assertNotSame( $this->upload( '/tmp/a', 10 )->token, $this->upload( '/tmp/a', 10 )->token );
 	}
 
 	public function test_the_retentions_job_is_queued_daily_from_the_first(): void {
-		$this->uploads->upload( '/tmp/a', 10 );
+		$this->upload( '/tmp/a', 10 );
 		self::assertSame( array( GraphicJobs::PURGE => array( $this->clock->timestamp() + 86400, 86400 ) ), $this->queue->recurring );
 	}
 
 	public function test_a_guest_is_given_a_session_to_own_it(): void {
 		$this->graphics->asking = null;
-		self::assertSame( GraphicOwner::session( 'started' )->key, $this->uploads->upload( '/tmp/a', 10 )->owner );
+		self::assertSame( GraphicOwner::session( 'started' )->key, $this->upload( '/tmp/a', 10 )->owner );
 	}
 
 	public function test_a_request_with_no_session_to_start_is_refused(): void {
@@ -128,11 +147,11 @@ final class GraphicUploadsTest extends TestCase {
 	public function test_a_sixth_replaces_the_oldest_unordered_one(): void {
 		$kept = array();
 		for ( $i = 0; $i < 5; ++$i ) {
-			$kept[] = $this->uploads->upload( '/tmp/a', 10 );
+			$kept[] = $this->upload( '/tmp/a', 10 );
 			$this->clock->advance( 60 );
 		}
 		$this->graphics->records[ $kept[0]->token ] = self::ordered( $kept[0] );
-		$sixth                                      = $this->uploads->upload( '/tmp/a', 10 );
+		$sixth                                      = $this->upload( '/tmp/a', 10 );
 		self::assertCount( 5, $this->graphics->records );
 		self::assertNull( $this->graphics->find( $kept[1]->token ), 'the oldest no order holds is gone' );
 		self::assertArrayNotHasKey( $kept[1]->fileName(), $this->graphics->files, 'with its file' );
@@ -142,7 +161,7 @@ final class GraphicUploadsTest extends TestCase {
 
 	public function test_a_full_session_keeps_what_it_has_when_the_new_one_fails(): void {
 		$this->graphics->settings = array( 'graphic_count' => 1 );
-		$first                    = $this->uploads->upload( '/tmp/a', 10 );
+		$first                    = $this->upload( '/tmp/a', 10 );
 		$this->graphics->saved    = null;
 		$this->refused( UploadRefusal::Unreadable, 10 );
 		self::assertSame( array( $first->token ), array_keys( $this->graphics->records ) );
@@ -150,7 +169,7 @@ final class GraphicUploadsTest extends TestCase {
 
 	public function test_a_session_whose_every_graphic_an_order_holds_is_refused(): void {
 		$this->graphics->settings                   = array( 'graphic_count' => 1 );
-		$first                                      = $this->uploads->upload( '/tmp/a', 10 );
+		$first                                      = $this->upload( '/tmp/a', 10 );
 		$this->graphics->records[ $first->token ]   = self::ordered( $first );
 		$this->refused( UploadRefusal::Full, 10 );
 		self::assertCount( 1, $this->graphics->encoded, 'nothing more is decoded' );
@@ -158,15 +177,15 @@ final class GraphicUploadsTest extends TestCase {
 
 	public function test_another_owners_graphics_take_no_room(): void {
 		$this->graphics->settings = array( 'graphic_count' => 1 );
-		$first                    = $this->uploads->upload( '/tmp/a', 10 );
+		$first                    = $this->upload( '/tmp/a', 10 );
 		$this->graphics->asking   = GraphicOwner::signedIn( 2 );
-		$this->uploads->upload( '/tmp/a', 10 );
+		$this->upload( '/tmp/a', 10 );
 		self::assertNotNull( $this->graphics->find( $first->token ) );
 	}
 
 	public function test_a_replaced_graphic_another_request_deleted_is_passed_over(): void {
 		$this->graphics->settings = array( 'graphic_count' => 1 );
-		$first                    = $this->uploads->upload( '/tmp/a', 10 );
+		$first                    = $this->upload( '/tmp/a', 10 );
 		$racing                   = new class( $this->graphics, $first->token ) implements GraphicStore {
 
 			public function __construct( private InMemoryGraphics $graphics, private string $gone ) {}
@@ -183,6 +202,10 @@ final class GraphicUploadsTest extends TestCase {
 				return $this->graphics->ofOwner( $owner );
 			}
 
+			public function unordered(): int {
+				return $this->graphics->unordered();
+			}
+
 			public function page( int $from, int $size ): array {
 				return $this->graphics->page( $from, $size );
 			}
@@ -191,19 +214,78 @@ final class GraphicUploadsTest extends TestCase {
 				throw new \LogicException( 'Nothing gone is removed.' );
 			}
 		};
-		$uploads = new GraphicUploads( $racing, $this->graphics, $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $racing, $this->graphics ), $this->clock, $this->queue );
-		$second  = $uploads->upload( '/tmp/a', 10 );
+		$second = $this->uploads( $racing )->upload( '/tmp/a', 10, self::KIT, self::WHO );
 		self::assertNotNull( $this->graphics->find( $second->token ) );
 		self::assertArrayHasKey( $first->fileName(), $this->graphics->files, 'nothing is deleted for a graphic already gone' );
 	}
 
-	private function refused( UploadRefusal $reason, int $bytes ): void {
+	private function refused( UploadRefusal $reason, int $bytes, int $kit = self::KIT, string $who = self::WHO ): GraphicRefused {
 		try {
-			$this->uploads->upload( '/tmp/a', $bytes );
+			$this->uploads->upload( '/tmp/a', $bytes, $kit, $who );
 			self::fail( 'The upload was taken.' );
 		} catch ( GraphicRefused $refused ) {
 			self::assertSame( $reason, $refused->reason );
+			return $refused;
 		}
+	}
+
+	public function test_a_kit_whose_switch_is_off_takes_no_upload_and_starts_no_session(): void {
+		$this->graphics->asking = null;
+		$this->refused( UploadRefusal::Off, 10, 8 );
+		self::assertNull( $this->graphics->asking, 'no session is started for it' );
+		self::assertSame( array(), $this->tally->counts, 'nor is it counted' );
+		self::assertSame( array(), $this->graphics->encoded );
+	}
+
+	public function test_one_address_past_its_hourly_uploads_is_refused_whatever_its_sessions(): void {
+		$this->graphics->settings = array( 'graphic_hourly' => 3 );
+		for ( $i = 0; $i < 3; ++$i ) {
+			// A request with no cookie: a new session each time, so the session's count never binds.
+			$this->graphics->asking = null;
+			$this->upload();
+		}
+		$this->clock->advance( 600 );
+		$this->graphics->asking = null;
+		$refused                = $this->refused( UploadRefusal::Hourly, 10 );
+		self::assertSame( 3600 - ( $this->clock->timestamp() % 3600 ), $refused->wait, 'told to wait for the hour to end' );
+		self::assertGreaterThan( 0, $refused->wait );
+		self::assertNull( $this->graphics->asking, 'no session is started for a refused upload' );
+		self::assertCount( 3, $this->graphics->records );
+		self::assertSame( 0, $this->refused( UploadRefusal::Off, 10, 8 )->wait, 'a refusal waiting won\'t help says no wait' );
+		$this->upload( '/tmp/a', 10, 'another' );
+		self::assertCount( 4, $this->graphics->records, 'another address is counted apart' );
+		self::assertSame( array( 3600 ), array_values( array_unique( $this->tally->kept ) ), 'each count lasts the hour' );
+	}
+
+	public function test_the_next_hour_counts_again(): void {
+		$this->graphics->settings = array( 'graphic_hourly' => 1 );
+		$this->upload();
+		$this->refused( UploadRefusal::Hourly, 10 );
+		$this->clock->advance( 3599 );
+		self::assertSame( 1, $this->refused( UploadRefusal::Hourly, 10 )->wait, 'the last second of the hour' );
+		$this->clock->advance( 1 );
+		$this->upload();
+		self::assertCount( 2, $this->graphics->records );
+	}
+
+	public function test_a_full_site_refuses_an_upload_that_replaces_none(): void {
+		$this->graphics->settings = array( 'graphic_site_count' => 10, 'graphic_count' => 1 );
+		for ( $i = 0; $i < 9; ++$i ) {
+			$this->graphics->asking = GraphicOwner::signedIn( 100 + $i );
+			$this->upload( '/tmp/a', 10, 'who' . $i );
+		}
+		$this->graphics->records['ffffffffffffffffffffffffffffffff'] = self::ordered( new Graphic( 'ffffffffffffffffffffffffffffffff', 'user:99', GraphicType::Png, 1, 1, 1, $this->clock->now(), 0 ) );
+		$this->graphics->asking = GraphicOwner::signedIn( 1 );
+		$tenth                  = $this->upload( '/tmp/a', 10, 'who9' );
+		self::assertCount( 11, $this->graphics->records, 'one an order holds takes no room' );
+		$this->graphics->asking = GraphicOwner::signedIn( 2 );
+		$this->refused( UploadRefusal::SiteFull, 10, self::KIT, 'who10' );
+		self::assertCount( 11, $this->graphics->records );
+		self::assertCount( 10, $this->graphics->encoded, 'nothing more is decoded' );
+		$this->graphics->asking = GraphicOwner::signedIn( 1 );
+		$again                  = $this->upload( '/tmp/a', 10, 'who11' );
+		self::assertNull( $this->graphics->find( $tenth->token ), 'one that replaces the shopper\'s own still comes' );
+		self::assertNotNull( $this->graphics->find( $again->token ) );
 	}
 
 	private static function ordered( Graphic $graphic ): Graphic {

@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -34,9 +35,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * An upload, from the file PHP received to a kept graphic (spec: Your own graphic, Uploads (A1)), in the order the
  * OWASP File Upload Cheat Sheet's controls ask:
  *
+ * - **Offered:** the kit named must have its Your own graphic switch on, or the upload is refused as not there.
+ * - **Counted by the hour** against the address that sent it, before a session is started for it, so a request with
+ *   no cookie, which a session can't count, is held all the same (D-2220).
  * - **Held to the limits before it is decoded:** its size, the type its content is and the pixels its header claims.
  * - **Room in the session:** a session past the shop's count replaces its oldest graphic no order holds, once the new
  *   one is kept; where an order holds each, the upload is refused.
+ * - **Room on the site:** where the site keeps as many graphics no order holds as the shop allows, one that replaces
+ *   none is refused, so the uploads folder can't fill the disk (D-2220).
  * - **Re-encoded** by the image editor at full size into the private folder, under a random token. The uploaded bytes
  *   are never kept, and nothing the request sent, its file's name least of all, reaches a path.
  * - **Recorded,** and where the record fails, the saved file is deleted: a failure leaves nothing behind.
@@ -59,8 +65,10 @@ final class GraphicUploads {
 	 * @param GraphicRemoval $removal Deletes a replaced graphic.
 	 * @param Clock          $clock   When it came.
 	 * @param Queue          $queue   Queues the retention's job.
+	 * @param GraphicDecks   $decks   Whether the kit offers a graphic.
+	 * @param UploadRate     $rate    The hourly count.
 	 */
-	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, private GraphicOwners $owners, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue ) {}
+	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, private GraphicOwners $owners, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicDecks $decks, private UploadRate $rate ) {}
 
 	/**
 	 * Take an uploaded file.
@@ -69,18 +77,33 @@ final class GraphicUploads {
 	 *
 	 * @param string $path  The file PHP received.
 	 * @param int    $bytes Its size.
+	 * @param int    $kit   The kit product's ID the shopper is building.
+	 * @param string $who   What the sender is counted as (`RateLimit::who()`).
 	 * @throws GraphicRefused Where it is refused, with the reason's code.
 	 */
-	public function upload( string $path, int $bytes ): Graphic {
+	public function upload( string $path, int $bytes, int $kit, string $who ): Graphic {
+		if ( ! $this->decks->offered( $kit ) ) {
+			$refused = GraphicRefused::because( UploadRefusal::Off );
+			throw $refused;
+		}
+		$limits = $this->terms->limits();
+		$wait   = $this->rate->wait( $who, $limits->hourly );
+		if ( $wait > 0 ) {
+			$refused = GraphicRefused::because( UploadRefusal::Hourly, $wait );
+			throw $refused;
+		}
 		$owner = $this->owners->current( true );
 		if ( null === $owner ) {
 			$refused = GraphicRefused::because( UploadRefusal::NoSession );
 			throw $refused;
 		}
-		$limits   = $this->terms->limits();
 		$type     = $limits->accepted( $bytes, $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
 		$replaced = GraphicRoom::replaced( $this->store->ofOwner( $owner->key ), $limits->count );
-		$graphic  = $this->kept( $path, $owner->key, $type );
+		if ( null === $replaced && $limits->siteFull( $this->store->unordered() ) ) {
+			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
+			throw $refused;
+		}
+		$graphic = $this->kept( $path, $owner->key, $type );
 		if ( null !== $replaced ) {
 			$old = $this->store->find( $replaced );
 			if ( null !== $old ) {

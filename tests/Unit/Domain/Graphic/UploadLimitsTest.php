@@ -29,6 +29,40 @@ final class UploadLimitsTest extends TestCase {
 		self::assertSame( 10 * 1048576, $limits->bytes );
 		self::assertSame( 30000000, $limits->pixels );
 		self::assertSame( 5, $limits->count );
+		self::assertSame( 30, $limits->hourly );
+		self::assertSame( 200, $limits->site );
+	}
+
+	public function test_the_hourly_and_site_limits_are_settings_in_their_ranges(): void {
+		$set = UploadLimits::read( array( 'graphic_hourly' => 7, 'graphic_site_count' => 50 ) );
+		self::assertSame( array( 7, 50 ), array( $set->hourly, $set->site ) );
+		$least = UploadLimits::read( array( 'graphic_hourly' => 1, 'graphic_site_count' => 10 ) );
+		self::assertSame( array( 1, 10 ), array( $least->hourly, $least->site ) );
+		$most = UploadLimits::read( array( 'graphic_hourly' => 500, 'graphic_site_count' => 10000 ) );
+		self::assertSame( array( 500, 10000 ), array( $most->hourly, $most->site ) );
+		foreach ( array( array( 0, 9 ), array( 501, 10001 ), array( '7', '50' ) ) as [ $hourly, $site ] ) {
+			$out = UploadLimits::read( array( 'graphic_hourly' => $hourly, 'graphic_site_count' => $site ) );
+			self::assertSame( array( 30, 200 ), array( $out->hourly, $out->site ), 'out of range reads as the default' );
+		}
+	}
+
+	public function test_a_filter_sets_the_hourly_and_site_limits_within_their_ranges(): void {
+		$shop = UploadLimits::read( array() );
+		$set  = $shop->filtered( array( 'hourly' => 1, 'site' => 10 ) );
+		self::assertSame( array( 1, 10 ), array( $set->hourly, $set->site ) );
+		$most = $shop->filtered( array( 'hourly' => 500, 'site' => 10000 ) );
+		self::assertSame( array( 500, 10000 ), array( $most->hourly, $most->site ) );
+		$out = $shop->filtered( array( 'hourly' => 501, 'site' => 9 ) );
+		self::assertSame( array( 30, 200 ), array( $out->hourly, $out->site ) );
+		$out = $shop->filtered( array( 'hourly' => 0, 'site' => 10001 ) );
+		self::assertSame( array( 30, 200 ), array( $out->hourly, $out->site ) );
+	}
+
+	public function test_the_site_is_full_at_its_limit(): void {
+		$limits = UploadLimits::read( array( 'graphic_site_count' => 10 ) );
+		self::assertFalse( $limits->siteFull( 9 ) );
+		self::assertTrue( $limits->siteFull( 10 ) );
+		self::assertTrue( $limits->siteFull( 11 ) );
 	}
 
 	public function test_the_settings_set_each_limit(): void {
@@ -100,6 +134,8 @@ final class UploadLimitsTest extends TestCase {
 				'bytes'  => 10485760,
 				'pixels' => 30000000,
 				'count'  => 5,
+				'hourly' => 30,
+				'site'   => 200,
 			),
 			UploadLimits::read( array() )->toArray()
 		);

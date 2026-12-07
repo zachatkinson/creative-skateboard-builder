@@ -39,14 +39,14 @@ interface GraphicTerms {
 	public function retention(): GraphicRetention;
 
 	/**
-	 * The five settings as stored, unfiltered, for the settings screen.
+	 * The seven settings as stored, unfiltered, for the settings screen.
 	 *
 	 * @since 1.9.0
 	 */
 	public function settings(): GraphicSettings;
 
 	/**
-	 * Store the five settings beside the shop's others.
+	 * Store the seven settings beside the shop's others.
 	 *
 	 * @since 1.9.0
 	 *

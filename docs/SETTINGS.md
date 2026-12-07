@@ -75,7 +75,7 @@ Code that writes the option itself is held to the same shape: `schema/settings.j
 
 ## Milestone 4 (0.4.0)
 
-Five more keys of `cbuild_settings`, on the same screen and saved with the rest: one wrong field and nothing is stored. Each reads as its default when it is missing or malformed.
+Seven more keys of `cbuild_settings`, on the same screen and saved with the rest: one wrong field and nothing is stored. Each reads as its default when it is missing or malformed.
 
 | Key | Default | Who can change it | What it does |
 | --- | --- | --- | --- |
@@ -306,13 +306,15 @@ On a deck product's Part specs tab, in the "In the builder" card, between Not of
 
 ### Shoppers' own graphics (A1)
 
-Five more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a card of their own, **Shoppers' own graphics**, shut with a summary such as "10 MB a file, kept 7 days", between New kits and Advanced: visitor requests (D-2112). They are saved with the rest: one wrong field and nothing is stored. Each is a whole number in its range, and reads as its default when it is missing or out of range. A form drawn without them, as 1.8.0's, keeps them as they are. `Domain\Graphic\GraphicSettings` checks them; `UploadLimits` and `GraphicRetention` read them.
+Seven more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a card of their own, **Shoppers' own graphics**, shut with a summary such as "10 MB a file, kept 7 days", between New kits and Advanced: visitor requests (D-2112). They are saved with the rest: one wrong field and nothing is stored. Each is a whole number in its range, and reads as its default when it is missing or out of range. A form drawn without them, as 1.8.0's, keeps them as they are. `Domain\Graphic\GraphicSettings` checks them; `UploadLimits` and `GraphicRetention` read them.
 
 | Key | Default | Who can change it | What it does |
 | --- | --- | --- | --- |
 | `graphic_megabytes` | `10` | `manage_woocommerce` | Largest file: a shopper's JPEG or PNG larger than this many MiB is refused before it is read. From 1 to 50. `cbuild_graphic_limits` may narrow it. |
 | `graphic_megapixels` | `30` | `manage_woocommerce` | Most pixels: an image whose header claims more than this many million pixels is refused before it is decoded. From 1 to 100. `cbuild_graphic_limits` may narrow it. |
 | `graphic_count` | `5` | `manage_woocommerce` | Graphics a shopper keeps: one more upload replaces the oldest that no order holds. From 1 to 20. |
+| `graphic_hourly` | `30` | `manage_woocommerce` | Uploads an hour from one address: more uploads than this from one address (an IPv6 one by its /64, read as the rate limit reads it) in a clock hour are refused, `cbuild_graphic_hourly` (429, with `Retry-After`), until the hour ends, whether or not the requests carry a cookie. Counted in the rate limit's tally, under a salted hash. From 1 to 500 (D-2220). `cbuild_graphic_limits` may set it. |
+| `graphic_site_count` | `200` | `manage_woocommerce` | Graphics the site keeps: once this many graphics no order holds are kept, an upload that replaces none of the shopper's own is refused, `cbuild_graphic_site_full` (503), until the retention deletes the oldest. Times the largest file it bounds the folder: 2,000 MB at the defaults. From 10 to 10000 (D-2220). `cbuild_graphic_limits` may set it. |
 | `graphic_unordered_days` | `7` | `manage_woocommerce` | Days a graphic is kept: one no order holds is deleted this many days after its upload, by the daily `cbuild_purge_graphics`. From 1 to 365. |
 | `graphic_ordered_days` | `90` | `manage_woocommerce` | Days an ordered graphic is kept: one an order holds is deleted this many days after the order is completed; it is kept while the order is not. From 1 to 3650. |
 

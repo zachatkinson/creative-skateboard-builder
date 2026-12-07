@@ -7163,3 +7163,49 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Admin/Settings/GraphicTermFields.php:114
+msgid "Uploads an hour from one address"
+msgstr "Téléversements par heure d’une même adresse"
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:116
+#, php-format
+msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$d to %2$d."
+msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure, avec ou sans témoins. Un nombre entier de %1$d à %2$d."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:117
+msgid "More uploads than this from one address in an hour are refused until the hour ends."
+msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure."
+
+#: src/Admin/Settings/GraphicTermFields.php:121
+msgid "Graphics the site keeps"
+msgstr "Images conservées par le site"
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:123
+#, php-format
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$d to %2$d."
+msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à ce que les plus anciennes soient supprimées. Multiplié par le fichier le plus lourd, il borne l’espace disque qu’elles prennent. Un nombre entier de %1$d à %2$d."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:124
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted."
+msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à la suppression des plus anciennes."
+
+#: src/Words/GraphicWords.php:56
+msgid "This build doesn't take your own graphic."
+msgstr "Ce montage ne prend pas votre propre image."
+
+#. translators: %s: how many graphics one visitor can upload in an hour, such as 30.
+#: src/Words/GraphicWords.php:59
+#, php-format
+msgid "You can upload %s graphic an hour. Try again later."
+msgid_plural "You can upload %s graphics an hour. Try again later."
+msgstr[0] "Vous pouvez téléverser %s image par heure. Réessayez plus tard."
+msgstr[1] "Vous pouvez téléverser %s images par heure. Réessayez plus tard."
+
+#: src/Words/GraphicWords.php:62
+msgid "This shop can't take more graphics right now. Try again tomorrow."
+msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez demain."

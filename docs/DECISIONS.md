@@ -19272,3 +19272,18 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** For 1.9.0 it is kept with the session alone, a kit each, and not in the build's link, a saved build or the cart. The cart is held while a graphic is placed (D-2156), so no order can carry one yet; A3 carries the placement to the order line with the proof and the approval. A link is shared and a saved build outlives the session, while the graphic it would name is the shopper's own and private (its address answers its owner alone), so neither can carry it without A3's rules for who may see it.
 
 **Status:** Accepted for 1.9.0; A3 revisits it.
+
+### D-2220 · Uploads are capped by address an hour and by graphics on the site, both settings, and refused for a kit whose switch is off · 2026-12-07
+
+**Context.** M19's audit (#2, blocker): a request with no cookie is given a new session each time (`WooGraphicOwners::current()`), so the count a session keeps (`graphic_count`, `GraphicUploads`) never binds. At the state route's 120 requests a minute per address, 10 MB each, kept 7 days, one address could fill the disk. The spec review (S3) also found an upload taken for a kit whose Your own graphic switch is off, through the route and the plain form. Zach's direction (7 Dec): Module A's choices are settings with defaults. OWASP's File Upload Cheat Sheet asks for limits "in order to protect the file storage capacity" (Upload and Download Limits), and CWE-770 names allocation without limits or throttling.
+
+**Decision.**
+
+- **`graphic_hourly`** (default 30, 1 to 500): uploads one address may send in a clock hour, counted in the rate limit's tally under an HMAC of `graphic|`, the hour and the address (`Service\UploadRate`), whatever the cookies. Past it, `cbuild_graphic_hourly`, 429 with `Retry-After` to the hour's end. It is counted before a session is started, so a refused request leaves no session row either. The address is read as the rate limit reads it, now one class, `Service\CountedAddress`, from `RateLimit`'s private reading (a release adds no static member to a shipped class, D-1351), and one reader of the request, `Rest\Sender`, for the routes and the plain form (audit #16).
+- **`graphic_site_count`** (default 200, 10 to 10000): graphics no order holds the site keeps. Past it, an upload that replaces none of the shopper's own is refused, `cbuild_graphic_site_full`, 503; one that replaces the shopper's oldest is taken, as it adds nothing. Counted by the post's parent column, which now holds the order (0 where none does) beside the meta, so the count is one indexed query (`PostGraphics::unordered()`); A3 writes both when an order holds a graphic.
+- **Defaults.** 30 an hour lets a shopper try six sessions' worth of art in an hour and keeps a shared address (a school, a carrier's NAT) usable; 200 at the 10 MB default bounds the uploads at about 2 GB, inside a small host's quota, and a small shop's week of real uploads well below it. A count, not bytes: bytes would need every record's meta read on each upload, and the count times the largest file bounds them.
+- **Off.** An upload names its kit (`kit`, which the editor's script now sends, as the plain form did); a kit whose switch is off, or no kit, is answered 404 `cbuild_graphic_off` before anything else is read (spec review S3).
+
+**Consequences.** One address at 30 an hour fills a site's 200 in under seven hours and holds new uploads off until the retention frees room: a lost feature for a week, not a full disk. A shop that sees it can lower the days kept or raise the count. Both are in `cbuild_graphic_limits` as `hourly` and `site`.
+
+**Status:** Accepted (owner direction: settings with defaults; values the lane's, flagged).

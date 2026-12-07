@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
@@ -29,7 +30,7 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms {
+final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms, GraphicDecks {
 
 	/**
 	 * The records, by token.
@@ -95,6 +96,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public array $settings = array();
 
 	/**
+	 * The kits whose Your own graphic switch is on, by ID.
+	 *
+	 * @var list<int>
+	 */
+	public array $offering = array( 7 );
+
+	/**
 	 * What was encoded: from, to and type.
 	 *
 	 * @var list<array{string, string, GraphicType}>
@@ -128,6 +136,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 
 	public function ofOwner( string $owner ): array {
 		return array_values( array_filter( $this->sorted(), static fn( Graphic $graphic ): bool => $owner === $graphic->owner ) );
+	}
+
+	public function unordered(): int {
+		return count( array_filter( $this->records, static fn( Graphic $graphic ): bool => ! $graphic->ordered() ) );
 	}
 
 	public function page( int $from, int $size ): array {
@@ -183,6 +195,14 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 
 	public function completedAt( int $order ): ?DateTimeImmutable {
 		return $this->orders[ $order ] ?? null;
+	}
+
+	public function offered( int $kit ): bool {
+		return in_array( $kit, $this->offering, true );
+	}
+
+	public function takes( int $part ): bool {
+		return true;
 	}
 
 	public function limits(): UploadLimits {

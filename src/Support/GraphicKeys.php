@@ -49,7 +49,7 @@ final class GraphicKeys {
 	 *
 	 * @since 1.9.0
 	 */
-	public const SETTINGS = array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_unordered_days', 'graphic_ordered_days' );
+	public const SETTINGS = array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days' );
 
 	/**
 	 * The shop session's key for a guest's private token.
