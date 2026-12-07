@@ -439,6 +439,13 @@
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::names"
 			]
 		},
+		"Coalesce": {
+			"ignore": [
+				// Equivalent (D-2209): the graphics' settings' codes and the print's never share a key, so which of the two is
+				// asked first makes no difference to the words.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\ProblemWords::of"
+			]
+		},
 		"ConcatOperandRemoval": {
 			"ignore": [
 				// Equivalent (D-2043): PhotoGrid reads a file with Imagick's JPEG coder only once its first bytes say it is a

@@ -548,6 +548,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07](#d-2190--255-the-part-colour-reader-boxes-a-sample-by-its-hue-before-its-shade-and-reads-a-tinted-body-where-it-is-lit--2026-12-07)
 - [D-2207 · The print file is made in the background with GD from the original at full size, sRGB unless ImageMagick can make a CMYK JPEG · 2026-12-07](#d-2207--the-print-file-is-made-in-the-background-with-gd-from-the-original-at-full-size-srgb-unless-imagemagick-can-make-a-cmyk-jpeg--2026-12-07)
 - [D-2208 · The review box's controls submit forms printed after the order's own form · 2026-12-07](#d-2208--the-review-boxs-controls-submit-forms-printed-after-the-orders-own-form--2026-12-07)
+- [D-2209 · The order of the Settings page's two range lookups is an equivalent mutant · 2026-12-07](#d-2209--the-order-of-the-settings-pages-two-range-lookups-is-an-equivalent-mutant--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -19374,5 +19375,13 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** The box holds no form. Each of its buttons, and the refusal's reason, names its form with HTML's `form` attribute, and `GraphicReviewBox::forms()`, on `admin_footer` (wp-admin/admin-footer.php:78, after the order's form has closed), prints those forms for the box it drew, once: approve, refuse and make again, each with the action, the order, the line and the line's nonce. Approve and refuse stay two forms, so the reason's `required` never stops an approval. It works by keyboard and with no script, as before.
 
 **Test.** `GraphicReviewTest::test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone` (no `<form` in the box, each control's form printed in the footer once, with its nonce); `proof.spec.ts`'s approval, which clicks Approve on the order screen.
+
+**Status:** Accepted (the lane's call).
+
+### D-2209 · The order of the Settings page's two range lookups is an equivalent mutant · 2026-12-07
+
+**Context.** `ProblemWords::of()` puts a refused setting in words: its own list, then the graphics' ranges (1.9.0), then the print's (`PrintTermFields::problem()`, A3). Infection's Coalesce mutant asks the print's first, and no test can tell.
+
+**Decision.** Marked equivalent in `infection.json5` for `ProblemWords::of`: each code is a setting's key and `_invalid`, and the graphics' keys (`GraphicSettings`) and the print's (`PrintSettings`) never share one, so at most one lookup answers. `PrintTermFieldsTest` and the settings' integration tests cover each lookup's words.
 
 **Status:** Accepted (the lane's call).

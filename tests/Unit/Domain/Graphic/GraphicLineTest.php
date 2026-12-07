@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
+use ArrayObject;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
@@ -50,6 +51,7 @@ final class GraphicLineTest extends TestCase {
 	public static function wrongs(): array {
 		$wrongs = array(
 			'not an array' => array( 'x' ),
+			'array-like'   => array( new ArrayObject( self::STORED ) ),
 			'no token'     => array( array_diff_key( self::STORED, array( 'token' => 0 ) ) ),
 			'a bad token'  => array( array( 'token' => 'AAAA' ) + self::STORED ),
 			'a bad place'  => array( array( 'at' => '0,0,0,0' ) + self::STORED ),

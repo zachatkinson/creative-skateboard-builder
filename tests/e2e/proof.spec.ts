@@ -83,6 +83,8 @@ test.describe( 'the proof at the review', () => {
 
 	test( 'shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard', async ( {
 		page,
+		browserName,
+		javaScriptEnabled,
 	}, info ) => {
 		await page.goto( at( 'deck' ) );
 		const editor = page.locator( '#cbuild-graphic' );
@@ -118,13 +120,19 @@ test.describe( 'the proof at the review', () => {
 		);
 		await boxes.nth( 0 ).focus();
 		await page.keyboard.press( 'Space' );
-		await page.keyboard.press( 'Tab' );
+		// WebKit on macOS moves to a checkbox by Tab only with Option held, as Safari does.
+		await page.keyboard.press(
+			'webkit' === browserName ? 'Alt+Tab' : 'Tab'
+		);
 		await page.keyboard.press( 'Space' );
 		await expect( boxes.nth( 0 ) ).toBeChecked();
 		await expect( boxes.nth( 1 ) ).toBeChecked();
 		await confirm.scrollIntoViewIfNeeded();
 		await shot( page, 'confirmations', info.project.name );
-		await axe( page, 'the review with the proof', '.cbuild' );
+		// axe runs in the page, which the no-js project gives no script.
+		if ( javaScriptEnabled ) {
+			await axe( page, 'the review with the proof', '.cbuild' );
+		}
 	} );
 } );
 
