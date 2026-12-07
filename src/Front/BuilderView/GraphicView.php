@@ -68,10 +68,12 @@ final class GraphicView {
 	 * @return array<string, mixed>
 	 */
 	public function of( State $state, string $back ): array {
-		$placing = ( $this->placing )();
-		$deck    = $placing->deckOn( $state );
-		$shown   = null !== $deck && SlotKey::DECK === $state->step;
-		$placed  = $shown ? $placing->placedOn( $state ) : null;
+		// Off the deck step the editor is not shown, and nothing it needs is built or asked: every step's view carries
+		// it, and the state route is held to its queries (D-2160).
+		$placing = SlotKey::DECK === $state->step ? ( $this->placing )() : null;
+		$deck    = $placing?->deckOn( $state );
+		$shown   = null !== $deck;
+		$placed  = $shown ? $placing?->placedOn( $state ) : null;
 		$said    = $shown ? self::said() : '';
 		$refused = UploadRefusal::tryFrom( $said );
 		return array(
@@ -86,11 +88,11 @@ final class GraphicView {
 				default                      => '',
 			},
 			'art'    => null === $placed ? ArtView::none() : ArtView::of( $placed ),
-			// Where the editor's script sends what the shopper does: the placement's address names its graphic by `TOKEN`.
-			'routes' => array(
-				'upload' => rest_url( RestNamespace::NAME . '/graphics' ),
-				'place'  => rest_url( RestNamespace::NAME . '/graphics/' . self::TOKEN . '/placement' ),
-				'remove' => rest_url( RestNamespace::NAME . '/graphics/placement' ),
+			// The editor's addresses, only where it is shown.
+			'routes' => $shown ? self::routes() : array(
+				'upload' => '',
+				'place'  => '',
+				'remove' => '',
 			),
 		);
 	}
@@ -101,5 +103,18 @@ final class GraphicView {
 	private static function said(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a code to put in words, which changes nothing.
 		return isset( $_GET[ self::SAID ] ) && is_string( $_GET[ self::SAID ] ) ? sanitize_key( wp_unslash( $_GET[ self::SAID ] ) ) : '';
+	}
+
+	/**
+	 * Where the editor's script sends what the shopper does: the placement's address names its graphic by `TOKEN`.
+	 *
+	 * @return array{upload: string, place: string, remove: string}
+	 */
+	private static function routes(): array {
+		return array(
+			'upload' => rest_url( RestNamespace::NAME . '/graphics' ),
+			'place'  => rest_url( RestNamespace::NAME . '/graphics/' . self::TOKEN . '/placement' ),
+			'remove' => rest_url( RestNamespace::NAME . '/graphics/placement' ),
+		);
 	}
 }

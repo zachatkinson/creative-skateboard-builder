@@ -404,6 +404,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2157 · The editor's script is a chunk of its own, loaded on the first touch, with its own budget line, and the server's answer replaces what it draws · 2026-12-07](#d-2157--the-editors-script-is-a-chunk-of-its-own-loaded-on-the-first-touch-with-its-own-budget-line-and-the-servers-answer-replaces-what-it-draws--2026-12-07)
 - [D-2158 · A signed-in shopper's REST requests carry their `wp_rest` nonce, from the page's config, through one helper · 2026-12-07](#d-2158--a-signed-in-shoppers-rest-requests-carry-their-wp_rest-nonce-from-the-pages-config-through-one-helper--2026-12-07)
 - [D-2159 · An answer asked before the shopper's last move is not drawn over it · 2026-12-07](#d-2159--an-answer-asked-before-the-shoppers-last-move-is-not-drawn-over-it--2026-12-07)
+- [D-2160 · The editor's view asks the shop nothing off the deck step · 2026-12-07](#d-2160--the-editors-view-asks-the-shop-nothing-off-the-deck-step--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
 
 ### Accessibility
@@ -19072,5 +19073,13 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Context.** The signed-in browser test found it on a full run: a turn pressed while the upload's Fit to deck was still on its way was drawn, then overwritten by Fit's answer, and the turn sent after the pause was Fit's unturned placement.
 
 **Decision.** The editor counts the shopper's moves. An answer to a placement asked before the last move is not drawn: the move is drawn already, and its own placement, sent once the shopper pauses, brings the answer that is. A framing (Fit, Fill, Reset) is not a move, so its answer is drawn unless the shopper moved while it was on its way.
+
+**Status:** Accepted.
+
+### D-2160 · The editor's view asks the shop nothing off the deck step · 2026-12-07
+
+**Context.** CI's integration benchmark failed on 6da4ca99 (run 47825707884): the state route's cold queries on the wheels step with the 3D view on and wheels with a photo picked were 46 against a cap of 45. Every step's view carries `view.graphic`, and `GraphicView::of()` asked the kit's switch and the deck's mark on every step, and wrote the editor's three addresses with `rest_url()`, which cost a query of its own on a flushed cache.
+
+**Decision.** Off the deck step the editor builds nothing and asks nothing: `deck` is 0 and `routes` are empty strings, which the schema allows, as the editor is shown on the deck step alone. On the deck step it asks as before. Measured on lane 1 with `composer test:benchmark:integration` (queries, not timing, on a loaded machine): the wheels-with-a-photo step at 45 cold, back within its cap; the other steps at 44; and a new shape, the deck step of a kit that offers a graphic with its decks taking one, at 44 cold and 15 warm against the caps of 45 and 20. No cap moved.
 
 **Status:** Accepted.

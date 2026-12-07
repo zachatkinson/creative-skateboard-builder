@@ -71,6 +71,12 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertSame( '', $editor['said'] );
 		self::assertFalse( $this->editor( $this->parts['deck'], 'trucks' )['shown'], 'not on another step' );
 		self::assertSame( '', $this->editor( $this->parts['deck'], 'trucks' )['nonce'] );
+		// Off the deck step it asks the shop nothing, its addresses among them: the state route is held to its queries
+		// on every step (D-2160).
+		$off    = $this->editor( $this->parts['deck'], 'trucks' );
+		self::assertSame( 0, $off['deck'] );
+		self::assertSame( array( 'upload' => '', 'place' => '', 'remove' => '' ), $off['routes'] );
+		self::assertSame( $this->editor( $this->parts['deck'] )['routes']['upload'], rest_url( 'cbuild/v1/graphics' ), 'on the deck step, its addresses' );
 		$this->offer( false );
 		self::assertFalse( $this->editor( $this->parts['deck'] )['shown'], 'not where the kit\'s switch is off' );
 		$this->offer( true );

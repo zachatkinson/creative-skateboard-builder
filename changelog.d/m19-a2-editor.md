@@ -10,3 +10,4 @@
 
 - A signed-in shopper's graphic was uploaded and placed as a visitor's, and their page then showed none: the builder's requests now carry their REST nonce (D-2158).
 - A move made while the editor's last answer was on its way was undone by that answer: the move is kept and sent (D-2159).
+- The state route asked one query more on every step since the editor came, past the benchmark's cap: the editor's view now asks nothing off the deck step (D-2160).
