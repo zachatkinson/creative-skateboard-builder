@@ -18554,7 +18554,7 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 
 **Decision.** The coordinator's call, 6 December, flagged to Zach: the eraser and `delete_user` (and `wpmu_delete_user`, on each site) delete the graphics no order holds and keep those one does, saying how many were kept, as WooCommerce keeps the orders themselves. In 1.9.0 no order can hold a graphic, as add to cart is refused until A3, so every graphic goes. The spec's line now says "Deleting an account deletes those no order holds".
 
-**Status:** Accepted.
+**Status:** Accepted. Zach confirmed it on 7 December: graphics an order holds are kept on erasure and account deletion.
 
 ### D-2104 · The graphics' route: a nonce to upload and delete, none to read, and 404 to anyone but the owner and staff · 2026-12-06
 
