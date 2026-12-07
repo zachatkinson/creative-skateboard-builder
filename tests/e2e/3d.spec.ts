@@ -1303,7 +1303,8 @@ test.describe( '3D view (milestone 14)', () => {
 			const opened = ( await probe( browser ) )!.camera;
 			// From the -z side, the nose on the screen's left, at every place (F43, D-583).
 			expect( opened[ 2 ]! - opened[ 5 ]! ).toBeLessThan( 0 );
-			if ( 'Top' === button ) {
+			// The top and the close-up from above the board (D-2136), the build from under it.
+			if ( 'Reset view' !== button ) {
 				expect( opened[ 1 ]! - opened[ 4 ]! ).toBeGreaterThan( 0 );
 			} else {
 				expect( opened[ 1 ]! - opened[ 4 ]! ).toBeLessThan( 0 );
