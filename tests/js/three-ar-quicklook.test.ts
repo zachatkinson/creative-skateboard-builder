@@ -649,6 +649,15 @@ describe( 'quickLook', () => {
 		expect( at.urls.revokeObjectURL ).toHaveBeenCalledOnce();
 	} );
 
+	it( 'takes the ready model’s href off the anchor on close', async () => {
+		const { anchor, time, job, view } = open();
+		time.pass();
+		await job.finish();
+		expect( anchor.hasAttribute( 'href' ) ).toBe( true );
+		view.close();
+		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
+	} );
+
 	it( 'closes before the first is made with nothing to revoke', () => {
 		const { time, at, view } = open();
 		view.close();
