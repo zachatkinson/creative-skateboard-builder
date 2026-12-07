@@ -271,6 +271,11 @@ final class PhotoReadingKeptTest extends TestCase {
 			self::assertSame( array( 'sides' => '2x1' ), $reading->read( self::KIND, 7, self::reader( $asked ) )['answer'] ?? null, $what );
 		}
 		self::assertSame( count( $unseen ), $asked );
+
+		// A wheel's face 1.8.0 saw, naming no reader, stands: its reader is the first (#259, D-2191).
+		$GLOBALS['cbuild_test_transients'] = array( 'cbuild_wheel_face_seen_7' => array_diff_key( $seen, array( 'reader' => true ) ) );
+		self::assertSame( array( 'sides' => 'seen' ), $reading->read( 'wheel_face_', 7, self::reader( $asked ) )['answer'] ?? null, 'a first reader\'s, by 1.8.0' );
+		self::assertSame( count( $unseen ), $asked );
 	}
 
 	public function test_readings_are_primed_by_their_options_in_one_query(): void {

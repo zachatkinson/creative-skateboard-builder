@@ -179,14 +179,14 @@ final readonly class PartColour {
 				$body = array_merge( $body, $in[ $other ] );
 			}
 		}
-		return self::nearest( 1 === $boxes[ $most ][0] ? self::lit( $body ) : $body );
+		return self::nearest( $boxes[ $most ][0] ? self::lit( $body ) : $body );
 	}
 
 	/**
-	 * Each sample's box, by its key, with its kind first, 1 tinted and 0 grey, and the samples in each.
+	 * Each sample's box, by its key, with its kind first, true tinted and false grey, and the samples in each.
 	 *
 	 * @param non-empty-list<array{int, int, int, int}> $part The part's samples.
-	 * @return array{non-empty-array<string, array{int, int, int, int}>, non-empty-array<string, non-empty-list<array{int, int, int}>>}
+	 * @return array{non-empty-array<string, array{bool, int, int, int}>, non-empty-array<string, non-empty-list<array{int, int, int}>>}
 	 */
 	private static function boxes( array $part ): array {
 		$boxes = array();
@@ -195,8 +195,8 @@ final readonly class PartColour {
 			$most          = max( $red, $green, $blue );
 			$spread        = $most - min( $red, $green, $blue );
 			$box           = $spread >= self::TINT && $spread * self::TINTED >= $most
-				? array( 1, intdiv( $red * 255, $most ) >> self::COARSE, intdiv( $green * 255, $most ) >> self::COARSE, intdiv( $blue * 255, $most ) >> self::COARSE )
-				: array( 0, $red >> self::COARSE, $green >> self::COARSE, $blue >> self::COARSE );
+				? array( true, intdiv( $red * 255, $most ) >> self::COARSE, intdiv( $green * 255, $most ) >> self::COARSE, intdiv( $blue * 255, $most ) >> self::COARSE )
+				: array( false, $red >> self::COARSE, $green >> self::COARSE, $blue >> self::COARSE );
 			$key           = implode( ' ', $box );
 			$boxes[ $key ] = $box;
 			$in[ $key ][]  = array( $red, $green, $blue );
@@ -208,7 +208,7 @@ final readonly class PartColour {
 	 * The box whose samples, with those of the boxes beside it, are the most, the first where two are as many, and the
 	 * boxes beside it, itself among them.
 	 *
-	 * @param non-empty-array<string, array{int, int, int, int}>            $boxes Each box, by its key.
+	 * @param non-empty-array<string, array{bool, int, int, int}>           $boxes Each box, by its key.
 	 * @param non-empty-array<string, non-empty-list<array{int, int, int}>> $in    The samples in each.
 	 * @return array{string, list<string>}
 	 */
