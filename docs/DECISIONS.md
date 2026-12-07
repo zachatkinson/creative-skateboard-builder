@@ -695,7 +695,6 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2193 · The 3D view names its kit, and a pack's listed wheel that kit no longer takes gives no face · 2026-12-07](#d-2193--the-3d-view-names-its-kit-and-a-packs-listed-wheel-that-kit-no-longer-takes-gives-no-face--2026-12-07)
 - [D-2194 · A3 is built on defaults, each owner-dependent value a setting, without waiting for the owner's answers; single films are confirmed · 2026-12-07](#d-2194--a3-is-built-on-defaults-each-owner-dependent-value-a-setting-without-waiting-for-the-owners-answers-single-films-are-confirmed--2026-12-07)
 - [D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07](#d-2210--267-quick-look-makes-nothing-from-an-answer-until-the-3d-view-has-drawn-it--2026-12-07)
-- [D-2211 · An image the 3D view already has is handed to the next texture once that texture is returned · 2026-12-07](#d-2211--an-image-the-3d-view-already-has-is-handed-to-the-next-texture-once-that-texture-is-returned--2026-12-07)
 - [D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07](#d-2212--177-the-cards-picture-test-counts-from-the-pictures-release-once-the-fonts-are-in-and-its-tablet-quarantine-is-lifted--2026-12-07)
 
 ### Compatibility, upgrades and uninstall
@@ -19248,21 +19247,10 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 
 **Decision.** Quick Look takes a need, `behind()`: the store's view is not yet the one the 3D view last drew. While it says so, the export waits again, as it waits for a picture on its way, within the same `PATIENCE`. The store records the view each time the 3D view draws one (`arDrawn()`, from `threeCallbacks.scene()` and the view's opening), and Quick Look's `behind` compares it with `state.view`. An answer that failed, or that changes nothing the board draws, brings no change: the next quiet wait finds the view drawn and makes it.
 
+- **Found beside it.** Tracing this showed the 3D view closing as a grip is picked, an image already in handed over before its part could take it. That is #269, fixed on its own branch (D-2178).
 - **Not chosen.** Calling `arAnswered()` from the scene's watch alone: an answer that failed sets no view, and the button would stay busy. A longer `QUIET`: it moves the race, and the test's own wait is not the cause.
 
 **Test.** `three-ar-quicklook.test.ts`, "makes nothing of the board before an answer until the 3D view has drawn the answer, however late (#267)", red before the fix at `:435` ("expected vi.fn() to be called once, but got 2 times"), and "makes the answer's board once drawn, with no change to wake it". `ar-pick-hold.test.ts`, "tells Quick Look the board is behind from a new view until the 3D view has drawn it". The browser test's red and green run is owed on a lane: `build-tab.spec.ts` then `ar.spec.ts:347` on webkit-phone, `--workers=1`, counting the makes.
-
-**Status:** Accepted.
-
-### D-2211 · An image the 3D view already has is handed to the next texture once that texture is returned · 2026-12-07
-
-**Context.** Found while tracing #267. D-2012 (PERF-4) loads each address once and hands an image already in to the next texture that asks for it at once, inside the call that asks (`images.ts`, `shared()`). The assembly names the texture it was given in the callback: `const texture = this.needs.texture( url, () => { … ! texture … } )` (`assembly.ts`). Inside the call `texture` is not yet initialised, so the callback threw "ReferenceError: Cannot access 'texture' before initialization", `Stage.show()` caught it and closed the 3D view with an error. Any part made again from an image already in did it: the deck, made again as a grip is picked (`drawnFrom()` counts the grip), keeps its graphic's address, and a wheel picked again within one open view keeps its photo's. An image still on its way was handed over later, as before, so whether the view closed depended on how fast the image had come: a flake's shape in any browser test that picks a grip or picks back with the view open. The build keeps `const` (ES2022, `build/builder/three.js`), so the browsers throw as Vitest does.
-
-**Decision.** `shared()` hands an image already in over in a microtask (`queueMicrotask`), once the texture is returned, as a load hands one over after the call. It is still the same task, before the frame, so the part is drawn in its image on the frame it is placed, as D-2012 wants.
-
-- **Not chosen.** Changing the assembly's callback to take the texture as an argument: every asker would have to know a loader may answer inside the call. A loader that never answers inside the call is the contract three's own `ImageLoader` keeps.
-
-**Test.** `three-images.test.ts`, "puts an image already in on a part made again from it": the real loader under the assembly, the deck placed with a graphic, the image in, then the deck made again by a grip. Red before the fix at `:120`, "expected [Function] to not throw an error but 'ReferenceError: Cannot access 'texture' before initialization' was thrown". The first case now checks the late texture is handed its image after the call, in the same task. A browser check (grip picked with the 3D view open, the deck's graphic already drawn) is owed on a lane.
 
 **Status:** Accepted.
 

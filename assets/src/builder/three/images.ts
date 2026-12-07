@@ -46,8 +46,7 @@ type Load = {
 
 /**
  * Loads each address once, however many ask for it: an image that arrives is handed to each at once, as it arrives,
- * not a frame later, and one already in is handed to the next in the same task, once its texture is returned
- * (D-2211); one that fails is told to each, and asked for again by the next (PERF-4, D-2012).
+ * not a frame later; one that fails is told to each, and asked for again by the next (PERF-4, D-2012).
  *
  * @param loader The loader.
  * @return What loads an address: its address, whether it is another origin's, and what to call when it arrives or fails.
@@ -69,9 +68,7 @@ function shared(
 	): void => {
 		const known = loads.get( url );
 		if ( known?.image ) {
-			const { image } = known;
-			// Handed over once the asker has its texture, as a load is: it names the texture in what it is told (D-2211).
-			queueMicrotask( () => arrived( image ) );
+			arrived( known.image );
 			return;
 		}
 		if ( known ) {
