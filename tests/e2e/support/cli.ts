@@ -32,7 +32,7 @@ function pause( ms: number ): void {
  * Runs a shell command on the host and gives back what it printed, trimmed. A try that failed on a lost connection,
  * having printed nothing on stdout, so before the command ran, is tried again after each pause; any other failure
  * throws at once. A failure throws with what it said on stderr and stdout, which wp-env and WP-CLI print their reasons
- * to: the tests' helpers used to throw stderr away.
+ * to: the tests' helpers used to throw stderr away. A command a signal ended is said to be, by the signal's name.
  *
  * @param command The command.
  * @param pauses  The waits before each try after the first, in milliseconds: so its tries are one more.
@@ -50,6 +50,7 @@ export function retried(
 		} catch ( error ) {
 			const failed = error as {
 				status?: number | null;
+				signal?: string | null;
 				stderr?: string;
 				stdout?: string;
 			};
@@ -62,9 +63,13 @@ export function retried(
 				continue;
 			}
 			const tried = at > 0 ? ` after ${ at + 1 } tries` : '';
+			// A command a signal ended has no exit code: its signal says why (#248).
+			const ended = failed.signal
+				? `was ended by the signal ${ failed.signal }`
+				: `failed with exit code ${ failed.status }`;
 			throw new Error(
 				[
-					`${ command } failed with exit code ${ failed.status }${ tried }.`,
+					`${ command } ${ ended }${ tried }.`,
 					failed.stderr?.trim(),
 					failed.stdout?.trim(),
 				]

@@ -902,6 +902,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2140 · Infection runs with --with-uncovered, and every class outside the domain is unit tested or left out as WordPress's · 2026-12-07](#d-2140--infection-runs-with---with-uncovered-and-every-class-outside-the-domain-is-unit-tested-or-left-out-as-wordpresss--2026-12-07)
 - [D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07](#d-2141--a-class-that-holds-rules-of-its-own-beside-wordpresss-calls-has-the-rules-in-a-class-that-takes-plain-values--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
+- [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 
 ### Releases and the repository
 
@@ -18748,5 +18749,17 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Tests.** `tools/wp-env-retry-selftest.sh`, with a stand-in docker: a 125 then a success succeeds on the second try and says it tries again; three 125s fail with 125 and no fourth try; a 1 is not tried again; and the lifecycle's runs go through `docker_retried`. Red run: all four "FAILED", the first "a docker run Docker fails with 125, as a failed pull, is tried again, and then succeeds (#263)". Deliberate break: the code tried again set to 126, and the first two failed.
 
 **Why:** a pull that fails says nothing of the plugin, and one retry costs seconds where a failed job costs a rerun.
+
+**Status:** Accepted.
+
+### D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07
+
+**Context.** Lane 3's /verify on 5 December failed a test's first WP-CLI call with "failed with exit code null". `execSync` gives a null status when a signal ended the child, and `retried()` (`tests/e2e/support/cli.ts`) left `signal` out of its message, so the failure could not say what ended it. Nothing in `tools/` signals outside its own process tree (`verify.sh`'s `pkill -P`, `lane.sh`'s `kill -TERM`), so the signal came from outside the suite, likely `docker exec` or `npx` ended under three lanes' load. It has not been seen in CI.
+
+**Decision.** The message names the signal: "… was ended by the signal SIGTERM." in place of "failed with exit code null". Such a call is not tried again: a signal can end a command half done, and a write tried again could be made twice. The cause stays unconfirmed until the next sighting names its signal.
+
+**Tests.** `tests/js/e2e-cli.test.ts`: a command that sends itself SIGTERM throws naming it, and one that exits 3 still says its exit code. Red run: "Expected: /sh -c 'kill -TERM \$\$' was ended by the signal SIGTERM\./", received "sh -c 'kill -TERM $$' failed with exit code null.". Deliberate break: the signal's branch taken out, and the case failed the same way.
+
+**Why:** a failure that can't say what ended it can't be traced.
 
 **Status:** Accepted.
