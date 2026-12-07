@@ -12425,7 +12425,10 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 				}
 			} ).observe( { type: 'layout-shift', buffered: true } );
 		} );
-		await page.goto( at( 'wheels' ) );
+		// Not the load event: it waits on the pictures above the fold, which the gate holds until after this, so on a
+		// phone, where some cards are above the fold, it never came. The builder's ready mark instead, which the support's
+		// goto waits for (#177, D-2212).
+		await page.goto( at( 'wheels' ), { waitUntil: 'domcontentloaded' } );
 		const photos = page.locator(
 			'.cbuild-cards:not(.cbuild-cards--sold-out) .cbuild-card__photo:not([hidden])'
 		);
