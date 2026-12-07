@@ -43,3 +43,15 @@ unit_key() {
 		echo "${lines[*]}"
 	} | shasum | cut -d' ' -f1
 }
+
+# The unit suite under coverage, its events written as they happen, so a run PHP itself ends (CI's segmentation faults
+# from 73574983 on, which PHPUnit cannot report) still names the test it was in (D-2188).
+unit_run() {
+	local code=0
+	php "${lines[@]}" vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --exclude-group benchmark --log-events-text tmp/unit-events.txt "$@" || code=$?
+	if [ "$code" -ne 0 ]; then
+		echo "The unit suite ended with exit code $code. The last tests it started:" >&2
+		grep 'Test Prepared' tmp/unit-events.txt 2> /dev/null | tail -n 3 | sed 's/^.*Test Prepared (/  /; s/)$//' >&2 || true
+	fi
+	return "$code"
+}

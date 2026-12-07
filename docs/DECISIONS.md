@@ -733,6 +733,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06](#d-2110--180-is-the-previous-release-and-every-190-removal-waits-for-1100--2026-12-06)
 - [D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07](#d-2186--the-update-harness-quiets-the-queue-through-the-upload-so-no-runner-of-the-old-release-loads-a-class-mid-copy-252--2026-12-07)
 - [D-2187 · Gate 39 also refuses a mixed, never, null, false or true type in a file loaded below the floor, and the three it found go untyped · 2026-12-07](#d-2187--gate-39-also-refuses-a-mixed-never-null-false-or-true-type-in-a-file-loaded-below-the-floor-and-the-three-it-found-go-untyped--2026-12-07)
+- [D-2188 · The unit suite under coverage writes its events as they happen, and a run PHP ends names the tests it was in · 2026-12-07](#d-2188--the-unit-suite-under-coverage-writes-its-events-as-they-happen-and-a-run-php-ends-names-the-tests-it-was-in--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 
 ### Tooling, CI and tests
@@ -18996,6 +18997,16 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Tests.** A new gate fixture, `39-mixed-type-uninstall-loads`, failed the gates self-test ("gate 39 did not reject") before the gate's new pattern; with it, the self-test's 169 snippets each fail their gate and the tree passes. CI's zip lifecycle on PHP 7.4 is the end-to-end check.
 
 **Status:** Accepted.
+
+### D-2188 · The unit suite under coverage writes its events as they happen, and a run PHP ends names the tests it was in · 2026-12-07
+
+**Context.** From 73574983 on, CI's unit suite under Xdebug (PHP 8.5.13, Xdebug 3.5.3, the same build as the last green run) ended in a segmentation fault some 900 tests in, in both jobs that run it. PHPUnit cannot report a run PHP ends, and the seed's order (1796648602) passed whole in Ubuntu 26.04's PHP 8.5.4 with its Xdebug, as did a run in file order, so the crash could not be found here.
+
+**Decision.** `tools/coverage.sh` and `tools/coverage-all.sh` run the unit suite through `unit_run` (tools/coverage-driver.sh), which gives PHPUnit `--log-events-text tmp/unit-events.txt` and, when the run fails, prints the last three tests it started. The next crash names its test.
+
+**Tests.** A run sent SIGSEGV six seconds in returned 139 and named the three PreviousReachesTest cases it was in. ShellCheck is clean.
+
+**Status:** Accepted. The cause is left open until CI names it.
 
 ### D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07
 
