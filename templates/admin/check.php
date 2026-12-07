@@ -158,8 +158,8 @@ $cbuild_found['packs'] ??= array(
 		),
 		array(
 			'cbuild-packs',
-			__( 'Packs with plain faces', 'creative-skateboard-builder' ),
-			__( 'These wheel products are set as mixed packs, but nothing they hold gives the 3D view a face for each wheel, so it draws plain faces. Each is still offered.', 'creative-skateboard-builder' ),
+			__( 'Plain wheel faces in 3D', 'creative-skateboard-builder' ),
+			__( 'The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered.', 'creative-skateboard-builder' ),
 			$cbuild_found['packs']['rows'],
 			$cbuild_found['packs']['more'],
 			__( 'What it says', 'creative-skateboard-builder' ),

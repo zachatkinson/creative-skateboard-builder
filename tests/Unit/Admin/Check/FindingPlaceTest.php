@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ final class FindingPlaceTest extends TestCase {
 			'no layer image'                     => array( new CheckFinding( CatalogueCheck::LAYER_MISSING, 9, 0, '', 'width' ), '#cbuild-spec-layer' ),
 			'not offered'                        => array( new CheckFinding( CatalogueCheck::NOT_OFFERED, 9, 0, '', 'width' ), '#cbuild-spec-not-offered' ),
 			'a pack with plain faces'            => array( new CheckFinding( PackFaces::FALLS_BACK, 9, 0, '', 'width' ), '#cbuild-spec-pack-wheels' ),
+			'a wheel whose photo gives no face'  => array( new CheckFinding( WheelFaceFindings::REFUSED, 9, 0, '', 'width' ), '#postimagediv' ),
 			'a chart gone'                       => array( new CheckFinding( 'part_out', 9, 0, '', 'width', array( 'reason' => StoredSpecs::TABLE_MISSING ) ), '#cbuild-spec-chart' ),
 			'a size the chart lacks'             => array( new CheckFinding( 'part_out', 9, 0, '', 'width', array( 'reason' => StoredSpecs::SIZE_MISSING ) ), '#cbuild-spec-chart' ),
 			'a spec, by its field'               => array( new CheckFinding( 'part_out', 9, 0, '', 'wheel_size', array( 'reason' => 'other' ) ), '#cbuild-spec-wheel-size' ),

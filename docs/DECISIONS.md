@@ -538,6 +538,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07](#d-2190--255-the-part-colour-reader-boxes-a-sample-by-its-hue-before-its-shade-and-reads-a-tinted-body-where-it-is-lit--2026-12-07)
 - [D-2195 · #266: the wheel face reader reads a pale wheel whole, over a soft shadow, and a cut-out by its clear samples · 2026-12-07](#d-2195--266-the-wheel-face-reader-reads-a-pale-wheel-whole-over-a-soft-shadow-and-a-cut-out-by-its-clear-samples--2026-12-07)
 - [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
+- [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -19119,5 +19120,22 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 **Not chosen.** Dropping the key from the scene, or the view ignoring the texture: `cbuild_scene` has documented the wheels' texture since 1.4.0, and D-806 since 1.5.0. Removing it would be a public removal for no gain.
 
 **Test.** `SceneViewTest::test_the_scene_is_the_domains_with_each_drawn_parts_texture_but_the_wheels` (null, the key kept, the layer not asked); D-806's tests unchanged and passing.
+
+**Status:** Accepted.
+
+### D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07
+
+**Context.** #266 asks that the Catalogue check name a wheel whose photo gives the 3D view no face, and why, with what to do. `Port\WheelFaces::of()` has returned the reason since 1.7.0 so "the Catalogue check can say it" (D-1124), but no finding used it: a shop saw a plain wheel in 3D and nothing on the check.
+
+**Decision.** `Service\WheelFaceFindings` (1.9.0) gives `wheel_face_refused` for each wheel part a kit's wheels slot offers whose featured photo the view refuses, once for each kit and slot, in part ID order, with `values.why` the reason's code. `CatalogueCheck::withWheelFaces()` gives it the view's own reading (`Port\WheelFaces`, as D-2010 has the packs ask theirs), and the container wires it with the packs (`Wiring\Additions`).
+
+- **Not said:** a wheel with no photo (the view draws it plain, as any wheel with no face, and its picture already shows a missing photo); a part that takes a mixed pack, its own or its product's (`pack_faces_fall_back` says where the pack's faces fall back, and its own featured photo, of four wheels, is never read as one).
+- **Words:** `Admin\Check\FaceSentence` says each code with what photo gives a face: square, on white or clear, cropped close, taken straight on, centred, one wheel; the adapter's codes (no readable file, too many pixels, no size) as one, "upload it again, no larger than 4,096 by 4,096 pixels". A white wheel is told to use a clear background: on white, no rule tells a white wheel from its backdrop (D-2195). With French.
+- **Where:** after the packs, in their list, whose kind is now "Plain wheel faces in 3D" (was "Pack with plain faces"); not a thing to fix (`ThingsToFix`), as the packs' are not: the wheel is offered and drawn. The row's link opens the product at its featured image box (`#postimagediv`), a variation at its own row.
+- **Cost:** the photos are read ahead together through `Port\FacePrimer` (1.9.0, beside `WheelFaces` as `PackHolders` is beside `WheelPacks`, D-1352), so each wheel's kept answer is no query of its own (PERF-1, D-2038). A photo with no answer kept is read in the check's request, as the scene and the packs' check read it.
+
+**Not chosen.** Naming every wheel with no face, photo or not: the view's plain wheel is right for a part with no photo, and the layer list already names parts with nothing to draw. A thing to fix: a plain face loses no sale.
+
+**Test.** `CatalogueCheckTest` (the order, each kit and slot, the reasons, the pack and the truck left out, read ahead once, a copy; faces that read nothing ahead; a pack's size; packs that tell no holders), `FindingSentenceTest` (each code), `FindingPlaceTest`, `FindingsTest`, `FindingsTableTest`, `HealthTest` (no thing to fix), and the integration test `WheelFaceCheckTest` on a real photo.
 
 **Status:** Accepted.

@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryImportStore;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\ThingsToFix;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryReindexStore;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -274,5 +275,7 @@ final class HealthTest extends TestCase {
 		self::assertSame( $work, ThingsToFix::among( $work ) );
 		$kept = new CheckFinding( CatalogueCheck::NOT_OFFERED, 21 );
 		self::assertSame( array( $work[0] ), ThingsToFix::among( array( $kept, $work[0] ) ), 'a list, what is not to fix taken out before it' );
+		// #266 (D-2197): a wheel whose photo gives no face is drawn plain and offered, so it is no thing to fix.
+		self::assertSame( array( $work[0] ), ThingsToFix::among( array( new CheckFinding( WheelFaceFindings::REFUSED, 22, 5, 'wheels' ), $work[0] ) ) );
 	}
 }

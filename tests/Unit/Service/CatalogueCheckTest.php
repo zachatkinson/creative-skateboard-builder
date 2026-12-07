@@ -23,11 +23,15 @@ use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
+use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelFaces;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeWheelPacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryImportStore;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -541,6 +545,100 @@ final class CatalogueCheckTest extends TestCase {
 			'with packs that tell no holders, as 1.8.0\'s, each pack is asked itself, and 60 has no faces of its own'
 		);
 		self::assertSame( array( 50, 60, 70, 80 ), $faces->asked );
+	}
+
+	// #266 (D-2197): a check given the 3D view's reading of each wheel's photo lists, after the packs, each wheel part a
+	// kit's wheels slot offers whose photo gives no face, with why, once for each kit and slot, in part ID order. A
+	// wheel with a face or no photo, a part of another slot and a part that takes a mixed pack are not listed; the
+	// photos are read ahead together. withWheelFaces() gives a copy, so the check it was called on lists none.
+	public function test_a_wheel_whose_photo_gives_no_face_is_listed_after_the_packs_with_why(): void {
+		$slots           = self::stocked();
+		$slots['wheels'] = array( Builds::wheel( '54', 33 ), Builds::wheel( '54', 31 ), Builds::wheel( '54', 32 ), Builds::wheel( '54', 34 ), Builds::wheel( '54', 35 ) );
+		$this->kits->add( 5, KitDocuments::kit(), $slots );
+		$this->kits->add( 6, KitDocuments::kit(), self::stocked() );
+		$this->kits->add( 7, KitDocuments::kit(), array( ...self::stocked(), 'wheels' => array( Builds::wheel( '54', 31 ), Builds::wheel( '54', 35 ) ) ) );
+		$faces        = new FakeWheelFaces();
+		$faces->faces = array(
+			31  => array( 'refused' => WheelFace::NOT_ONE_WHEEL ),
+			32  => array(
+				'url'   => 'w.jpg',
+				'x'     => 0,
+				'y'     => 0,
+				'size'  => 10000,
+				'tread' => '#e2ddda',
+			),
+			34  => array( 'refused' => WheelFace::NOT_ONE_WHEEL ),
+			35  => array( 'refused' => 'missing' ),
+			Builds::truck( '149' )->id => array( 'refused' => WheelFace::NOT_SQUARE ),
+		);
+		$packs        = new InMemoryWheelPacks();
+		$packs->packs = array(
+			34 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+		);
+		$before = self::lines( $this->check->withPacks( $packs, new FakeWheelPacks() )->run() );
+		$found  = self::lines( $this->check->withPacks( $packs, new FakeWheelPacks() )->withWheelFaces( $faces )->run() );
+		self::assertSame(
+			array(
+				...$before,
+				'wheel_face_refused part=31 kit=5 wheels why=not_one_wheel',
+				'wheel_face_refused part=31 kit=7 wheels why=not_one_wheel',
+				'wheel_face_refused part=35 kit=5 wheels why=missing',
+				'wheel_face_refused part=35 kit=7 wheels why=missing',
+			),
+			$found
+		);
+		self::assertSame( 'pack_faces_fall_back part=34 kit=5 wheels', $before[ count( $before ) - 1 ], 'the pack is the packs\' finding' );
+		self::assertSame( array( array( 31, 32, 33, 35, 300 ) ), $faces->primed, 'read ahead together, by ID: the pack and the truck left out' );
+		self::assertSame( array( 31, 32, 33, 35, 300 ), $faces->asked, 'each once' );
+		$faces->asked = array();
+		$with         = $this->check->withPacks( $packs, new FakeWheelPacks() );
+		self::assertNotSame( $with, $with->withWheelFaces( $faces ) );
+		self::assertSame( $before, self::lines( $with->run() ), 'the check withWheelFaces() was called on' );
+		self::assertSame( array(), $faces->asked );
+	}
+
+	public function test_wheel_faces_that_read_nothing_ahead_and_packs_that_tell_no_holders_are_asked_as_they_are(): void {
+		$this->kits->add( 5, KitDocuments::kit(), array( ...self::stocked(), 'wheels' => array( Builds::wheel( '54', 51 ), Builds::wheel( '54', 52 ) ) ) );
+		$faces          = new class() implements WheelFaces {
+			/**
+			 * {@inheritDoc}
+			 *
+			 * @param int $part The wheel part's product ID.
+			 */
+			public function of( int $part ): ?array {
+				return array( 'refused' => WheelFace::NOT_CENTRED );
+			}
+		};
+		$packs          = new InMemoryWheelPacks();
+		$packs->parents = array( 52 => 50 );
+		$packs->packs   = array(
+			50 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+		);
+		$wheels         = static fn( array $lines ): array => array_values( array_filter( $lines, static fn( string $line ): bool => str_starts_with( $line, WheelFaceFindings::REFUSED ) ) );
+		self::assertSame( array( 'wheel_face_refused part=51 kit=5 wheels why=not_centred' ), $wheels( self::lines( $this->check->withPacks( $packs, new FakeWheelPacks() )->withWheelFaces( $faces )->run() ) ), 'a size of a pack is the pack\'s' );
+		self::assertSame(
+			array( 'wheel_face_refused part=51 kit=5 wheels why=not_centred', 'wheel_face_refused part=52 kit=5 wheels why=not_centred' ),
+			$wheels( self::lines( $this->check->withPacks( new PackHoldersless( $packs ), new FakeWheelPacks() )->withWheelFaces( $faces )->run() ) ),
+			'packs that tell no holders, as 1.8.0\'s: each part is its own, and 52 takes no pack'
+		);
+		self::assertSame( array( 'wheel_face_refused part=51 kit=5 wheels why=not_centred', 'wheel_face_refused part=52 kit=5 wheels why=not_centred' ), $wheels( self::lines( $this->check->withWheelFaces( $faces )->run() ) ), 'with no packs, every wheel is asked' );
+		$none = new InMemoryWheelPacks();
+		self::assertCount( 2, $wheels( self::lines( $this->check->withPacks( $none, new FakeWheelPacks() )->withWheelFaces( $faces )->run() ) ), 'with packs, none a pack' );
+	}
+
+	public function test_no_wheel_offered_asks_no_pack(): void {
+		$this->kits->add( 5, KitDocuments::kit(), array( ...self::stocked(), 'wheels' => array() ) );
+		$packs = new InMemoryWheelPacks();
+		$faces = new FakeWheelFaces();
+		$this->check->withPacks( $packs, new FakeWheelPacks() )->withWheelFaces( $faces )->run();
+		self::assertSame( array(), $packs->calls );
+		self::assertSame( array( array() ), $faces->primed );
 	}
 
 	public function test_no_pack_asks_for_no_holders(): void {

@@ -1480,6 +1480,34 @@ msgstr "Les emplacements de l’ensemble"
 msgid "The kit's Build tab"
 msgstr "L’onglet Montage de l’ensemble"
 
+#: src/Admin/Check/FaceSentence.php:37
+msgid "Its photo is not square, so the 3D view draws the wheel with a plain face. Give it a square photo of the wheel, face-on, on white or a clear background."
+msgstr "Sa photo n’est pas carrée, donc la vue 3D dessine la roue avec une face unie. Donnez-lui une photo carrée de la roue, de face, sur fond blanc ou transparent."
+
+#: src/Admin/Check/FaceSentence.php:38
+msgid "Its photo's corners are not white or clear, so the 3D view draws the wheel with a plain face. Give it a photo of the wheel on white or a clear background."
+msgstr "Les coins de sa photo ne sont ni blancs ni transparents, donc la vue 3D dessine la roue avec une face unie. Donnez-lui une photo de la roue sur fond blanc ou transparent."
+
+#: src/Admin/Check/FaceSentence.php:39
+msgid "The 3D view finds no wheel filling half of its photo, so it draws the wheel with a plain face. Crop the photo close round the wheel. For a white wheel, use a photo on a clear background."
+msgstr "La vue 3D ne trouve pas de roue occupant la moitié de sa photo, donc elle dessine la roue avec une face unie. Recadrez la photo au plus près de la roue. Pour une roue blanche, utilisez une photo sur fond transparent."
+
+#: src/Admin/Check/FaceSentence.php:40
+msgid "The wheel in its photo is seen at an angle, so the 3D view draws it with a plain face. Give it a photo taken straight at the wheel's face."
+msgstr "Sur sa photo, la roue est vue de biais, donc la vue 3D la dessine avec une face unie. Donnez-lui une photo prise bien en face de la roue."
+
+#: src/Admin/Check/FaceSentence.php:41
+msgid "The wheel is off centre in its photo, so the 3D view draws it with a plain face. Crop the photo with the wheel in its middle."
+msgstr "La roue n’est pas centrée sur sa photo, donc la vue 3D la dessine avec une face unie. Recadrez la photo avec la roue au milieu."
+
+#: src/Admin/Check/FaceSentence.php:42
+msgid "Its photo shows more than one wheel, or something that is not round, so the 3D view draws the wheel with a plain face. Give it a photo of one wheel, face-on."
+msgstr "Sa photo montre plus d’une roue, ou quelque chose qui n’est pas rond, donc la vue 3D dessine la roue avec une face unie. Donnez-lui une photo d’une seule roue, de face."
+
+#: src/Admin/Check/FaceSentence.php:43
+msgid "The 3D view could not read its photo's file, so it draws the wheel with a plain face. Upload the photo again, no larger than 4,096 by 4,096 pixels."
+msgstr "La vue 3D n’a pas pu lire le fichier de sa photo, donc elle dessine la roue avec une face unie. Téléversez la photo de nouveau, en 4 096 sur 4 096 pixels au plus."
+
 #: src/Admin/Check/FindingSentence.php:54
 msgid "The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack's wheels with plain faces. List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row."
 msgstr "La vue 3D ne trouve pas de face pour chaque roue dans les roues qu’il liste, sa galerie ou sa propre photo, donc elle dessine les roues du lot avec des faces unies. Listez des roues publiées avec des photos de face dans ses Caractéristiques de la pièce. Ou cochez Lot mixte, puis ajoutez à sa galerie quatre photos, une de chaque roue, ou donnez-lui une photo du produit montrant les quatre de face, en carré ou en rangée."
@@ -1631,8 +1659,9 @@ msgid "Kept out on purpose"
 msgstr "Écartée volontairement"
 
 #: src/Admin/Check/FindingsTable.php:90
-msgid "Pack with plain faces"
-msgstr "Lot aux faces unies"
+#: templates/admin/check.php:161
+msgid "Plain wheel faces in 3D"
+msgstr "Faces de roue unies en 3D"
 
 #: src/Admin/Check/FindingsTable.php:143
 #: templates/admin/check.php:125
@@ -6505,13 +6534,9 @@ msgstr "Pièces tenues hors du configurateur"
 msgid "Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part's Part specs to offer it again."
 msgstr "« Non proposé dans le configurateur » est coché sur ces pièces, ou sur leur produit, donc aucun ensemble ne les propose. Elles restent en boutique. Décochez-le dans les caractéristiques de la pièce pour la proposer de nouveau."
 
-#: templates/admin/check.php:161
-msgid "Packs with plain faces"
-msgstr "Lots aux faces unies"
-
 #: templates/admin/check.php:162
-msgid "These wheel products are set as mixed packs, but nothing they hold gives the 3D view a face for each wheel, so it draws plain faces. Each is still offered."
-msgstr "Ces produits de roues sont définis comme lots mixtes, mais rien de ce qu’ils contiennent ne donne à la vue 3D une face pour chaque roue, donc elle dessine des faces unies. Chacun est toujours proposé."
+msgid "The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered."
+msgstr "La vue 3D dessine ces roues avec des faces unies : les lots mixtes, parce que rien de ce qu’ils contiennent ne lui donne une face pour chaque roue, et les roues, parce que leurs photos n’en donnent aucune. Chacune est toujours proposée."
 
 #: templates/admin/check.php:195
 msgid "Pick"

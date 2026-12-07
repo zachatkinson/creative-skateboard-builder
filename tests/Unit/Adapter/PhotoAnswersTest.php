@@ -28,12 +28,13 @@ use ReflectionMethod;
 #[CoversClass( PhotoFaces::class )]
 #[CoversClass( WpWheelPacks::class )]
 #[CoversClass( WpPartColours::class )]
+#[CoversClass( WpWheelFaces::class )]
 final class PhotoAnswersTest extends TestCase {
 
 	private const WHITE = array( 255, 255, 255, 255 );
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_transients'], $GLOBALS['cbuild_test_transient_ttls'] );
+		unset( $GLOBALS['cbuild_test_transients'], $GLOBALS['cbuild_test_transient_ttls'], $GLOBALS['cbuild_test_thumbnails'], $GLOBALS['cbuild_test_primed'], $GLOBALS['cbuild_test_primed_options'] );
 	}
 
 	/**
@@ -69,6 +70,20 @@ final class PhotoAnswersTest extends TestCase {
 			$grid[] = $row;
 		}
 		return $grid;
+	}
+
+	// #266 (D-2197): the Catalogue check reads the wheels' kept faces ahead, in one query, by their photos.
+	public function test_the_wheels_faces_are_read_ahead_by_their_photos(): void {
+		$GLOBALS['cbuild_test_thumbnails'] = array(
+			21 => 71,
+			22 => 72,
+		);
+		( new WpWheelFaces() )->prime( array( 21, 22, 23 ) );
+		self::assertSame(
+			array( array( '_transient_cbuild_wheel_face_seen_71', '_transient_timeout_cbuild_wheel_face_seen_71', '_transient_cbuild_wheel_face_seen_72', '_transient_timeout_cbuild_wheel_face_seen_72' ) ),
+			$GLOBALS['cbuild_test_primed_options'] ?? null,
+			'23 has no photo'
+		);
 	}
 
 	public function test_a_wheels_face_is_read_back_with_its_address(): void {
