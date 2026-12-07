@@ -32,7 +32,7 @@ final class GraphicImagickEditor extends WP_Image_Editor_Imagick {
 
 	/**
 	 * Turn the image to sRGB and drop everything but its pixels. Whether it could. An image with an ICC profile is
-	 * converted from it to sRGB's (`SrgbProfile`) before the profile goes, since stripping it alone would read a wide
+	 * converted from it to the shipped sRGB profile (`SrgbProfile`) before the profile goes, since stripping it alone would read a wide
 	 * gamut's numbers as sRGB's and dull them (spec review S4, D-2237).
 	 *
 	 * @since 1.9.0
@@ -44,7 +44,12 @@ final class GraphicImagickEditor extends WP_Image_Editor_Imagick {
 		}
 		try {
 			if ( array() !== $image->getImageProfiles( 'icc', false ) ) {
-				$image->profileImage( 'icc', SrgbProfile::bytes() );
+				// Without the shipped profile the colours cannot be turned, so the graphic is not saved (logged, D-2224).
+				$srgb = SrgbProfile::bytes();
+				if ( null === $srgb ) {
+					return false;
+				}
+				$image->profileImage( 'icc', $srgb );
 			} elseif ( Imagick::COLORSPACE_CMYK === $image->getImageColorspace() ) {
 				$image->transformImageColorspace( Imagick::COLORSPACE_SRGB );
 			}

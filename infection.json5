@@ -136,6 +136,9 @@
 			// fixtures in tests/Fixtures/graphics/.
 			"Adapter/GraphicFolder.php",
 			"Adapter/GraphicImagickEditor.php",
+			// The shipped sRGB profile's file, through WordPress's filesystem: SrgbProfileTest (integration) holds its bytes
+			// to upstream's (D-2237).
+			"Support/SrgbProfile.php",
 			"Adapter/OptionGraphicTerms.php",
 			"Adapter/PostGraphics.php",
 			"Adapter/WooGraphicOrders.php",
@@ -530,13 +533,6 @@
 				// Equivalent (D-2140): Swapper offers a part for less only where its cost, discounted per line as Pricer rounds
 				// it, is below the pick's, so a swap for less never leaves the total as it was: `< 0` and `<= 0` pick the same.
 				"CreativeBranding\\SkateboardBuilder\\Service\\BuildSwaps::of"
-			]
-		},
-		"LessThanOrEqualTo": {
-			"ignore": [
-				// Equivalent (D-2237): sRGB's curve is continuous where its straight start meets its power, at 0.04045, and
-				// none of the 1,024 points is that value, so `<=` and `<` give the same table.
-				"CreativeBranding\\SkateboardBuilder\\Support\\SrgbProfile::curve"
 			]
 		},
 		"ReturnRemoval": {
