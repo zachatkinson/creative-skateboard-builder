@@ -101,6 +101,7 @@ interface Start {
 	resumed: number;
 	errors: string[];
 	marks: string[];
+	hydrated: string;
 }
 
 /**
@@ -117,6 +118,7 @@ function countStart() {
 		resumed: 0,
 		errors: [],
 		marks: [],
+		hydrated: '',
 	};
 	( window as unknown as { cbuildStart: Start } ).cbuildStart = start;
 	// An error or a promise no one handled, a module's that failed to load among them, said where the trace may not.
@@ -178,7 +180,18 @@ function countStart() {
 	const native = scheduler?.yield?.bind( scheduler );
 	if ( scheduler && native ) {
 		scheduler.yield = () => {
-			start.yields++;
+			// The first yield is the runtime's hydration starting: when, and what the page's timing said of
+			// DOMContentLoaded then. Firefox says 1 ms before the event in about a load in a thousand (#93, D-2080).
+			if ( 0 === start.yields++ ) {
+				const [ navigation ] = performance.getEntriesByType(
+					'navigation'
+				) as PerformanceNavigationTiming[];
+				start.hydrated = `${ Math.round( performance.now() ) } ms, ${
+					document.readyState
+				}, contentLoadedStart ${
+					navigation?.domContentLoadedEventStart ?? 'none'
+				}`;
+			}
 			return native().then( () => {
 				start.resumed++;
 			} );

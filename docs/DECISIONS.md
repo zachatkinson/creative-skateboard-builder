@@ -392,6 +392,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline](#d-1803--the-error-summary-and-the-catalogue-checks-lists-are-h2s-and-a-test-reads-each-pages-outline--2026-12-03)
 - [D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test](#d-1806--a-phones-44-pixel-targets-for-the-links-on-lines-of-their-own-each-state-opened-in-the-test--2026-12-03)
 - [D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code](#d-1807--the-storefront-light-phone-reviews-baseline-is-remade-the-environment-moved-one-line-by-a-pixel-not-the-code--2026-12-03)
+- [D-2080 · #93: the builder's script module is printed first, so its store is there before any region is hydrated · 2026-12-06](#d-2080--93-the-builders-script-module-is-printed-first-so-its-store-is-there-before-any-region-is-hydrated--2026-12-06)
 
 ### Accessibility
 
@@ -18459,6 +18460,27 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Sources.** [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html); [CustomSkateboards.com's printing requirements](https://www.customskateboards.com/printing-requirements); [Boardpusher's design help](https://www.boardpusher.com/BP/help/design-help.aspx); CCS's custom deck editor, walked on 4 December (memory: M19 is Module A).
 
 **Status:** Accepted. Each default is reconsidered when the owner's answers come.
+
+### D-2080 · #93: the builder's script module is printed first, so its store is there before any region is hydrated · 2026-12-06
+
+**Context.** #93, the ready mark that never came in Firefox, failed five times in CI on 6 December. D-1830's diagnostic said `"initSeen":"shown"` in all six CI logs that carry it: no effect of the builder's ran at all.
+
+**Cause.** The builder's regions were hydrated before the builder's store was registered, so every `data-wp-init` and `data-wp-watch` of the builder's found no callback and did nothing, without an error.
+
+- **The runtime's wait.** The Interactivity API hydrates on DOMContentLoaded, or at once where the page's navigation timing says the event has already been dispatched: `onDOMReady` reads `domContentLoadedEventStart > 0` (WordPress 7.1.5, wp-includes/js/dist/script-modules/interactivity/index.js:1288, called at :3355). Gutenberg's #71123, which added it, says a store registered after hydration loses its `data-wp-init`.
+- **What Firefox says.** In Firefox, `domContentLoadedEventStart` is sometimes 1, not 0, while the page is still loading. A probe read it on every task until DOMContentLoaded, each load in a new context: 1 of 200 loads on this Mac, and 2 of 3,000 in Playwright's Linux image (`readyState` "loading", 213 ms and 810 ms into the load). Each time `domInteractive` and `domContentLoadedEventEnd` read 1 too, while the older `performance.timing.domContentLoadedEventStart` read 0: Firefox gives 1 ms for a time it has not reached. Chromium: 0 of 100.
+- **The order.** WordPress prints the theme's and WooCommerce's modules in the head and a block's view module in the footer (wp-includes/blocks.php:212). Module scripts run in the order they are printed, so the runtime runs in the first one's graph, a WooCommerce module's. With the timing at 1 it hydrates at once, yielding between regions, and the builder's module ran only after the last region.
+- **Reproduced.** Playwright's Linux image, Firefox at two CPUs, the kit's page loaded in a loop at six pages: 5 of 6,000 loads without the mark (1 of 1,500 with the page reused, 1 of 1,500 with a new context each load, and 3 of 3,000 with the page reused). Each logged the first yield with `contentLoadedStart` 1 and `readyState` "interactive", all 34 yields, then the builder's module, then DOMContentLoaded, and the search's Go still shown: CI's snapshot exactly.
+
+**Decision.** The builder's module is printed before every other module on the page (`Front\PageHooks::storeFirst()`). Before WordPress prints the modules (`wp_head` and `wp_footer` at 9, class-wp-script-modules.php:433-447), the modules enqueued before the builder's are enqueued again after it, and the builder's goes in the head. WordPress prints the queue in enqueue order (:506 and :533). The runtime then runs in the builder's module graph, and the builder's store is registered in the same job the runtime ends in, before hydration's first `scheduler.yield()` returns, whatever the timing says and in any browser. Every module still loads and runs, in the same turn as before.
+
+- **Not chosen.** Recovering after a late start can't be done with the public API: the runtime has no way to hydrate a region again, and the builder's watches inside `data-wp-each` need their element's context. Patching `performance` before the runtime reads it would change every script on the shop's page. A longer wait changes nothing: the mark never comes.
+- **Upstream.** The runtime's check is WordPress's. Reporting it to Gutenberg (`onDOMReady` reads Firefox's 1 ms as "dispatched") is for Zach to decide.
+- **After.** The same loop with the fix: 0 of 6,000 loads without the mark (3,000 with a new context each load, 3,000 with the page reused).
+
+**Test.** `builder.spec.ts`, "The builder's store, before its regions are hydrated (#93)", on twentytwentyfive and storefront: the navigation entry says 1 ms until DOMContentLoaded, as Firefox's does, and the builder's script comes 300 ms late. Without the fix the ready mark never comes, in Firefox and Chromium. `StoreFirstTest` holds the order. The #93 diagnostic now also says when hydration began and what the timing said then (`hydrated`).
+
+**Status:** Accepted.
 
 ### D-2090 · The second site spends WooCommerce's wizard redirect once it is readied, so a WP-CLI plugin command on a fresh server runs · 2026-12-06
 

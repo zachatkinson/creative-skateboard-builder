@@ -2632,6 +2632,72 @@ test.describe( 'The builder with JavaScript', () => {
 	} );
 } );
 
+/**
+ * What Firefox reports in about one page load in a thousand (#93): a `domContentLoadedEventStart` of 1 ms, not 0,
+ * before DOMContentLoaded. The Interactivity runtime reads it to decide whether the event has been dispatched
+ * (`onDOMReady`), so it hydrates as soon as the first module that imports it runs. Here the navigation entry says so on
+ * every load, until the event comes.
+ */
+function earlyTiming() {
+	const read = performance.getEntriesByType.bind( performance );
+	let dispatched = false;
+	document.addEventListener( 'DOMContentLoaded', () => {
+		dispatched = true;
+	} );
+	performance.getEntriesByType = ( type: string ) => {
+		const entries = read( type );
+		return 'navigation' !== type || dispatched
+			? entries
+			: entries.map(
+					( entry ) =>
+						new Proxy( entry, {
+							get: ( target, key ) =>
+								'domContentLoadedEventStart' === key
+									? 1
+									: Reflect.get( target, key ),
+						} )
+				);
+	};
+}
+
+test.describe( "The builder's store, before its regions are hydrated (#93)", () => {
+	for ( const theme of [ 'twentytwentyfive', 'storefront' ] ) {
+		test( `is ready on ${ theme } when the runtime hydrates before DOMContentLoaded and the builder's script comes late`, async ( {
+			page,
+			context,
+			baseURL,
+		}, info ) => {
+			test.skip(
+				info.project.name === 'no-js',
+				"The ready mark is the builder's script's."
+			);
+			await context.addCookies( [
+				{
+					name: 'cbuild_e2e_theme',
+					value: theme,
+					url: baseURL || SITE,
+				},
+			] );
+			await page.addInitScript( earlyTiming );
+			// The builder's script a little after the theme's and WooCommerce's modules, as a slow request has it.
+			await page.route( /\/build\/builder\/view\.js/, async ( route ) => {
+				const response = await route.fetch( {
+					headers: {
+						...route.request().headers(),
+						'x-creative-test': '1',
+					},
+				} );
+				await new Promise( ( done ) => setTimeout( done, 300 ) );
+				await route.fulfill( { response } );
+			} );
+			// goto() waits for the ready mark, which the bar's `data-wp-init` sets (D-296).
+			await page.goto( fixture().page );
+			// The store's own start ran too: it sets state.live, which hides the shelf search's Go.
+			await expect( page.locator( '.cbuild-search__go' ) ).toBeHidden();
+		} );
+	}
+} );
+
 test.describe( 'The keyboard alone', () => {
 	test.beforeEach( async ( { context, baseURL } ) => {
 		// The shop's cart and checkout pages are the classic ones, a form a page the keyboard walks without a script.
