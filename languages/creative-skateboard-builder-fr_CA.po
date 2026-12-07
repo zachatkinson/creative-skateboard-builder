@@ -2772,8 +2772,7 @@ msgstr "Choisissez dans la liste où le code promo s’applique."
 msgid "Choose the Recommended order from the list."
 msgstr "Choisissez l’ordre recommandé dans la liste."
 
-#. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
 #: src/Admin/Settings/ProblemWords.php:49
 #: src/Admin/Settings/ProblemWords.php:66
 #, php-format
