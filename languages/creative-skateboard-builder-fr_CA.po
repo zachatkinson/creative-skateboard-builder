@@ -1251,11 +1251,6 @@ msgctxt "a view of the board in 3D"
 msgid "Side"
 msgstr "De côté"
 
-#: src/Admin/BuildTab/ThreeCard.php:162
-#: templates/builder/three.php:76
-msgid "Graphic close-up"
-msgstr "Gros plan sur le graphisme"
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/ThreeCard.php:191
 msgid "In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed."
@@ -1284,10 +1279,6 @@ msgstr "Sur un téléphone qui le permet, un bouton de la vue 3D montre la planc
 #: src/Admin/BuildTab/ThreeCard.php:208
 msgid "The build, as Reset view shows it"
 msgstr "Le montage, comme le montre Vue de départ"
-
-#: src/Admin/BuildTab/ThreeCard.php:210
-msgid "The graphic, as Graphic close-up shows it"
-msgstr "Le graphisme, comme le montre Gros plan sur le graphisme"
 
 #: src/Admin/BuildTab/ThreeCard.php:213
 msgid "The top, as Top shows it"
@@ -7188,3 +7179,12 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Admin/BuildTab/ThreeCard.php:162
+#: templates/builder/three.php:76
+msgid "Close up"
+msgstr "Gros plan"
+
+#: src/Admin/BuildTab/ThreeCard.php:210
+msgid "The close-up, as Close up shows it"
+msgstr "Le gros plan, comme le montre Gros plan"

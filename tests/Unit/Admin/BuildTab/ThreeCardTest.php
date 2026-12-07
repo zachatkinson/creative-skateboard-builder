@@ -71,7 +71,7 @@ final class ThreeCardTest extends TestCase {
 
 	public function test_each_control_is_named_as_its_button_is_and_said_once(): void {
 		self::assertSame(
-			array( 'Trick buttons', 'Ollie', 'Kickflip', 'Heelflip', 'Pop shove-it', '360 flip', 'Zoom', 'Pan', 'Top', 'Underside', 'Side', 'Graphic close-up', 'The 3D view opens on', 'See it at real size' ),
+			array( 'Trick buttons', 'Ollie', 'Kickflip', 'Heelflip', 'Pop shove-it', '360 flip', 'Zoom', 'Pan', 'Top', 'Underside', 'Side', 'Close up', 'The 3D view opens on', 'See it at real size' ),
 			array_map( array( ThreeCard::class, 'label' ), ThreeCard::ids() )
 		);
 		$fields = self::form( array() );
@@ -157,7 +157,7 @@ final class ThreeCardTest extends TestCase {
 		self::assertSame( array( 'build', 'graphic', 'top' ), $values( array( 'view_side' => false ) ), 'a view it never opens on changes nothing' );
 		self::assertSame( array( 'build', 'top' ), array_keys( self::drawn( array( 'view_graphic' => false ) )['view_3d_opens']['options'] ), 'and with no script' );
 		self::assertSame(
-			array( 'The build, as Reset view shows it', 'The graphic, as Graphic close-up shows it', 'The top, as Top shows it' ),
+			array( 'The build, as Reset view shows it', 'The close-up, as Close up shows it', 'The top, as Top shows it' ),
 			array_column( (array) ( self::form( array() )['view_3d_opens']['elements'] ?? array() ), 'label' )
 		);
 

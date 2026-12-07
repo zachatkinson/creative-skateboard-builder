@@ -196,7 +196,7 @@ final class RollbackTest extends IntegrationTestCase {
 			self::named( $panel, 'Top' )                      => '0',
 			self::named( $panel, 'Underside' )                => '0',
 			self::named( $panel, 'Side' )                     => '0',
-			self::named( $panel, 'Graphic close-up' )         => '0',
+			self::named( $panel, 'Close up' )         => '0',
 			BuildTab::FIELD . '[' . BuildTab::END . ']'       => '1',
 		);
 		// 1.5.0's question for the deck's slot (C1, D-652), sent with every slot's row as the panel draws it.

@@ -29,8 +29,12 @@ export function aim(
 		// and the riser between each and the deck, show (#171, D-518).
 		case 'side':
 			return { from: [ -0.3, 0, -1 ], at: 0, near: 1 };
+		// Beyond the tail, three-quarters to the side and a little above the deck, looking along the board as the
+		// reference builder's close-up does: the tail's truck and wheels close, the nose's truck behind them on the left,
+		// and the deck running away to the nose, its grip showing past the kick and its underside over the trucks
+		// (D-2136).
 		case 'graphic':
-			return { from: [ -0.25, -1, -0.35 ], at: 0.45, near: 0.5 };
+			return { from: [ -1, 0.1, -0.55 ], at: -0.5, near: 0.24 };
 		case 'reset':
 			return { from: [ -0.55, top ? 0.6 : -0.6, -0.75 ], at: 0, near: 1 };
 	}

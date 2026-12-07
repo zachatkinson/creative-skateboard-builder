@@ -296,7 +296,11 @@ fi
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
 echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed; brass bolts (kit, hardware, colour) $bolts; pale wheel (kit, wheels, face) $wheel"
 if [ "$clean" = 1 ]; then
-	kit_ids="$(wp eval 'echo implode( " ", wc_get_products( array( "type" => "cbuild_kit", "limit" => 50, "return" => "ids", "status" => "publish" ) ) );' | tail -n 1)"
+	# The kits the old release reads, not every kit product: one only a newer fixture made has no documents after step 1
+	# and is rightly no kit to the old release (D-2177).
+	kit_ids="$(wp eval-file "$here/tools/upgrade/seed.php" kit-ids | tail -n 1)"
+	case "$kit_ids" in kit-ids:*) kit_ids="${kit_ids#kit-ids:}" ;; *) fail "the kits $from reads could not be listed: '$kit_ids'" ;; esac
+	[ -n "$kit_ids" ] || fail "$from reads no published kit to ask its state route of"
 	for kit in $kit_ids; do
 		curl -sf -o /dev/null "http://localhost:${CBUILD_PORT:-8898}/?rest_route=/cbuild/v1/kits/$kit/state" || fail "$from's state route did not answer for the kit $kit"
 	done

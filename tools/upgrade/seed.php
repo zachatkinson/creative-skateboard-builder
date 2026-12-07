@@ -98,6 +98,24 @@ if ( 'read' === ( $cbuild_args[0] ?? '' ) ) {
 	return;
 }
 
+// The published kits the active release reads, by ID, for its state route to be asked of each. A kit only a newer
+// fixture made (1.9.0's graphic kit, on a lane whose browser site had it) has no documents after step 1's uninstall,
+// and the old release rightly says there is no such kit, so it is not asked (D-2177).
+if ( 'kit-ids' === ( $cbuild_args[0] ?? '' ) ) {
+	$port = 'CreativeBranding\\SkateboardBuilder\\Port\\Kits';
+	$kits = interface_exists( $port ) ? CreativeBranding\SkateboardBuilder\Plugin::container()->get( $port ) : null;
+	$read = array();
+	if ( null !== $kits && method_exists( $kits, 'kit' ) ) {
+		foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
+			if ( null !== $kits->kit( (int) $id ) ) {
+				$read[] = (int) $id;
+			}
+		}
+	}
+	echo 'kit-ids:' . implode( ' ', $read ) . "\n";
+	return;
+}
+
 // How many kits the active release reads, of those stored: run on the old release and again on this one.
 if ( 'kits' === ( $cbuild_args[0] ?? '' ) ) {
 	$port = 'CreativeBranding\\SkateboardBuilder\\Port\\Kits';

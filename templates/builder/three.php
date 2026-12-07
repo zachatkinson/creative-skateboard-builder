@@ -73,7 +73,7 @@ if ( true !== ( $shown['view']['three']['shown'] ?? false ) ) {
 			'top'     => _x( 'Top', 'a view of the board in 3D', 'creative-skateboard-builder' ),
 			'under'   => _x( 'Underside', 'a view of the board in 3D', 'creative-skateboard-builder' ),
 			'side'    => _x( 'Side', 'a view of the board in 3D', 'creative-skateboard-builder' ),
-			'graphic' => __( 'Graphic close-up', 'creative-skateboard-builder' ),
+			'graphic' => __( 'Close up', 'creative-skateboard-builder' ),
 		);
 		$cbuild_offered = $cbuild_controls['views'] ?? array_keys( $cbuild_views );
 		// One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine (F49, D-589).

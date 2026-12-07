@@ -231,7 +231,7 @@ describe( 'ease', () => {
 } );
 
 describe( 'aim', () => {
-	it( 'looks down on the top, up at the underside, and close at the graphic', () => {
+	it( 'looks down on the top, up at the underside, and close at the tail’s truck from beyond it, a little above the deck', () => {
 		expect( aim( 'top', false ) ).toEqual( {
 			from: [ 0, 1, -0.0001 ],
 			at: 0,
@@ -242,10 +242,11 @@ describe( 'aim', () => {
 			at: 0,
 			near: 1,
 		} );
+		// D-2136: beyond the tail, three-quarters to the side and a little above the deck, looking along the board.
 		expect( aim( 'graphic', true ) ).toEqual( {
-			from: [ -0.25, -1, -0.35 ],
-			at: 0.45,
-			near: 0.5,
+			from: [ -1, 0.1, -0.55 ],
+			at: -0.5,
+			near: 0.24,
 		} );
 	} );
 
@@ -379,6 +380,28 @@ describe( 'stage', () => {
 		shown.show( scene(), false );
 		frame();
 		expect( ( renderer.last!.world as World ).background ).toBeNull();
+	} );
+
+	// D-2121: the floor's shadow, the world's and not the board's, laid under each view's scene and given back.
+	it( 'lays the floor’s shadow under the scene in the world, off the board, and gives it back on closing', () => {
+		const { shown, renderer } = open();
+		shown.show( scene(), false );
+		frame();
+		const world = renderer.last!.world;
+		const shadow = world.getObjectByName( 'floor' ) as Mesh;
+		expect( shadow.visible ).toBe( true );
+		expect( shadow.position.z ).toBeCloseTo( -90.5, 9 );
+		expect(
+			world.getObjectByName( 'board' )!.getObjectByName( 'floor' )
+		).toBeUndefined();
+		const taller = scene();
+		taller.wheels!.diameter = 60000;
+		shown.show( taller, false );
+		expect( shadow.position.z ).toBeCloseTo( -93.5, 9 );
+		const given = vi.spyOn( shadow.geometry, 'dispose' );
+		shown.close();
+		expect( given ).toHaveBeenCalledOnce();
+		expect( world.getObjectByName( 'floor' ) ).toBeUndefined();
 	} );
 
 	it( 'draws one frame for a scene, and none at rest', () => {
@@ -690,7 +713,7 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( 2 );
 	} );
 
-	it( 'sends the camera to the top, the underside, the graphic and back', () => {
+	it( 'sends the camera to the top, the underside, the close-up and back', () => {
 		const { shown, camera, reduce } = open();
 		reduce( true );
 		shown.show( scene(), false );
@@ -706,7 +729,8 @@ describe( 'stage', () => {
 		shown.look( 'graphic' );
 		frame();
 		expect( camera().length() ).toBeLessThan( reset.length() );
-		expect( camera().y ).toBeLessThan( 0 );
+		// Close up stands a little above the deck's top (D-2136), and nearer than the reset.
+		expect( camera().y ).toBeGreaterThan( 0 );
 		shown.look( 'reset' );
 		frame();
 		expect( camera().distanceTo( reset ) ).toBeLessThan( 1e-6 );
@@ -2387,7 +2411,7 @@ describe( 'stage, to the letter', () => {
 		expect( midway[ 0 ] ).not.toBeCloseTo( after[ 0 ]!, 3 );
 	} );
 
-	it( 'turns about the deck’s middle for the graphic, nearer the nose by its share of half the length', () => {
+	it( 'turns about the deck’s middle for the close-up, nearer the tail by its share of half the length', () => {
 		const { shown } = open();
 		shown.show( scene(), false );
 		frame();
@@ -2400,9 +2424,9 @@ describe( 'stage, to the letter', () => {
 		vi.advanceTimersByTime( MOVE * 2 );
 		frame();
 		frame();
-		// The fixture's deck is 32″ long: the graphic's point is 0.45 of half of it along.
+		// The fixture's deck is 32″ long: the close-up's point is half of half of it toward the tail.
 		expect( shown.probe().camera[ 3 ]! - middle ).toBeCloseTo(
-			( 812.8 / 2 ) * 0.45,
+			( 812.8 / 2 ) * -0.5,
 			0
 		);
 	} );

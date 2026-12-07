@@ -532,6 +532,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2011 · The spec review's and the auditor's 3D findings: the bushings' colour spec, pan buttons, one view list, the controls-off check · 2026-12-04](#d-2011--the-spec-reviews-and-the-auditors-3d-findings-the-bushings-colour-spec-pan-buttons-one-view-list-the-controls-off-check--2026-12-04)
 - [D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04](#d-2039--a-trick-waiting-to-be-seen-looks-at-the-canvass-box-each-frame-where-the-observer-may-never-say-the-canvas-left--2026-12-04)
 - [D-2121 · The 3D truck, wheels and close-up are rebuilt to look real, in code, in milestone 19 · 2026-12-06](#d-2121--the-3d-truck-wheels-and-close-up-are-rebuilt-to-look-real-in-code-in-milestone-19--2026-12-06)
+- [D-2130 · The hanger is lofted through rounded sections, from round axle housings up to the seat · 2026-12-06](#d-2130--the-hanger-is-lofted-through-rounded-sections-from-round-axle-housings-up-to-the-seat--2026-12-06)
+- [D-2131 · The baseplate is cast with chamfered edges, its bolt holes and the pivot's cup, and the bolts carry nuts under it · 2026-12-06](#d-2131--the-baseplate-is-cast-with-chamfered-edges-its-bolt-holes-and-the-pivots-cup-and-the-bolts-carry-nuts-under-it--2026-12-06)
+- [D-2132 · The wheels are turned as a street wheel, with a dished face, and the bearings show their shields between steel races · 2026-12-06](#d-2132--the-wheels-are-turned-as-a-street-wheel-with-a-dished-face-and-the-bearings-show-their-shields-between-steel-races--2026-12-06)
+- [D-2133 · Graphic close-up looks from beside the tail at the wheels' height, along the board · 2026-12-06](#d-2133--graphic-close-up-looks-from-beside-the-tail-at-the-wheels-height-along-the-board--2026-12-06)
+- [D-2134 · A soft shadow on the floor under the board, baked in code, the world's and not the board's · 2026-12-06](#d-2134--a-soft-shadow-on-the-floor-under-the-board-baked-in-code-the-worlds-and-not-the-boards--2026-12-06)
+- [D-2135 · The truck and wheels checked at real size: the bushings, the housing and the kingpin were small · 2026-12-06](#d-2135--the-truck-and-wheels-checked-at-real-size-the-bushings-the-housing-and-the-kingpin-were-small--2026-12-06)
+- [D-2136 · The truck's second round: nylock nuts outside the wheels, a cast baseplate, barrel and cone bushings, and Close up in front of the truck · 2026-12-06](#d-2136--the-trucks-second-round-nylock-nuts-outside-the-wheels-a-cast-baseplate-barrel-and-cone-bushings-and-close-up-in-front-of-the-truck--2026-12-06)
 - [D-2152 · The editor measures in micrometres round the deck's middle, nose up, and its guides are the 3D view's outline · 2026-12-07](#d-2152--the-editor-measures-in-micrometres-round-the-decks-middle-nose-up-and-its-guides-are-the-3d-views-outline--2026-12-07)
 - [D-2153 · The safe area's warning reads the graphic's turned box against the rounded safe outline, edge by edge · 2026-12-07](#d-2153--the-safe-areas-warning-reads-the-graphics-turned-box-against-the-rounded-safe-outline-edge-by-edge--2026-12-07)
 - [D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07](#d-2181--gd-scales-a-blurred-layer-up-by-catmull-rom-where-it-refuses-bicubic-265--2026-12-07)
@@ -929,6 +936,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
 - [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
 - [D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07](#d-2176--gd-is-asked-for-bicubic-only-where-it-is-phps-bundled-gd-a-system-libgd-233s-bicubic-reads-past-its-buffers--2026-12-07)
+- [D-2177 · The update asks the old release's state route only of the kits that release reads, not of every kit product · 2026-12-07](#d-2177--the-update-asks-the-old-releases-state-route-only-of-the-kits-that-release-reads-not-of-every-kit-product--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
@@ -18710,6 +18718,115 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 
 **Status:** Accepted.
 
+### D-2130 · The hanger is lofted through rounded sections, from round axle housings up to the seat · 2026-12-06
+
+**Context.** D-2121: the hanger was a flat six-point shape extruded with no bevel (`truck.ts`), which read as a grey rod, and its metal had no edge to catch the room's reflections.
+
+**Decision.** The hanger's casting is lofted across the board through sections (`assets/src/builder/three/hanger.ts`):
+
+- Each section is a superellipse about the axle's line. From 55 % of the way out to each end it is the housing's circle, 20 mm across (`TRUCK.hanger`, 10 mm, was 9). Toward the middle it grows taller, thicker along the board (26 mm at the middle) and squarer, its power rising from 2 to 4.
+- Its top sweeps up from the housing's top to the seat's foot with a smoothstep, flat at the housing and with a flat run at the middle for the seat. Its bottom stays level with the housing's, so the casting stays inside the truck's room (D-1854).
+- 24 points round each of 25 stations, joined with shared points, so the normals are smooth round the casting; each end is chamfered to 85 % of the housing over its last 4 % and closed by a fan with its own points.
+- A bevelled web (`ExtrudeGeometry`) runs from the casting's middle out under the seat, and the pivot is a tapered pin with a round tip (`turned.ts`), from just inside the casting's top up into the baseplate's cup, thinner on a short truck so its tip stays in the cup.
+
+Everything is from `framed()`: the reach, the axle's centre, the seat's foot. No model file and no new dependency.
+
+**Status:** Accepted.
+
+### D-2131 · The baseplate is cast with chamfered edges, its bolt holes and the pivot's cup, and the bolts carry nuts under it · 2026-12-06
+
+**Context.** D-2121: the baseplate was a box, and the bolts' shanks stood out 8 mm under it with nothing on them.
+
+**Decision.**
+
+- The baseplate is a rounded plate extruded with a 1 mm bevel all round, and the truck's own holes through it: those of the scene's `trucks.holes` that lie wholly inside it, 2 mm short of its edge (`sized().holes`). The pivot's cup is a tapered boss under it, in the baseplate's metal.
+- The kingpin's stack is turned (`turned.ts`): cup washers that open toward their bushings, bulging bushings with rounded edges in the bushings' colour (D-1912, D-2011), a rounded seat in the hanger's metal, and a chamfered hex nut with flat faces. The kingpin is 3/8" (4.6 mm radius, was 3.6).
+- The axle's nuts are chamfered hex nuts, and the speed washers are rounded.
+- Each bolt has a hex nut under whatever it holds: the deck, a riser and the baseplate. A bolt too short to reach through and hold a nut has none. The bolts' group is now drawn from the riser's thickness and whether there are trucks, as well as the bolts and the deck's sizes (`drawnFrom`), so a riser's change swaps the bolts too.
+
+**Status:** Accepted.
+
+### D-2132 · The wheels are turned as a street wheel, with a dished face, and the bearings show their shields between steel races · 2026-12-06
+
+**Context.** D-2121: the wheels read as square-edged cylinders, and no bearing showed in the core.
+
+**Decision.**
+
+- The profile (`shapes.ts`) keeps the scene's diameter, width and contact band. Its face runs from the lip, half the way from the seat to the tread (was 55 %), and is dished in by up to 1 mm at the seat's edge (`WHEEL.dish`, a quarter of a shallow seat's depth at most). The shoulder rounds to the band in 12 steps (was 8).
+- A bearing in each seat is two lathes: its races in steel, cut away between them, and its shield set in 0.3 mm behind them, in the bearings' colour and finish (D-1953). The races share one shape and one steel material for the whole set. The face's photo is mapped as before (M15, D-1954).
+- They are drawn only where the build counts bearings, as before.
+
+**Status:** Accepted.
+
+### D-2133 · Graphic close-up looks from beside the tail at the wheels' height, along the board · 2026-12-06
+
+**Context.** D-2121: our close-up looked down at the underside; Skate Warehouse's Close up sits low near the tail, at wheel height, and looks along the board, so the trucks and wheels fill the near half and the graphic runs away to the nose.
+
+**Decision.** The `graphic` place (`aim.ts`) looks from `[-1, -0.05, -0.42]`, low beside the tail and a little to the side, at a point 0.38 of half the deck's length toward the tail, at 0.3 of the deck's fit. On the fixture the camera sits about level with the hangers. It keeps the nose on the screen's left, as every place does (F43, D-583). The button keeps its name, Graphic close-up, and the kit setting that opens on it (D-660) is unchanged: renaming a public label is Zach's call, and the underside's graphic still fills the far half of the picture.
+
+**Status:** Superseded by D-2136: Zach named the button Close up, and it looks from in front of the tail's truck.
+
+### D-2134 · A soft shadow on the floor under the board, baked in code, the world's and not the board's · 2026-12-06
+
+**Context.** D-2121: the board floated on the frame's ground with no floor shadow.
+
+**Decision.** `floor.ts` lays a plane just under the lowest wheel (or the hangers, or the deck), 1.1 times the deck's length and 1.8 times its width, centred between its tips. Its texture is baked once in code: 64 pixels a side, black, its alpha 0.5 at the middle, fading as a rounded box (power 2.6) from 15 % of the way out to nothing at the edge, smooth and mipmapped. It is cheaper than a shadow map and needs no light to cast it.
+
+- It is the world's, not the board's: a trick lifts the board off it, and AR's export copies the board alone (D-904).
+- It is unlit, transparent and writes no depth. It faces up, so from under the board (Underside, Reset view on a bottom step) it is not drawn.
+- On the dark scheme it is a deeper dark on the frame's ground, and it is given back when the view closes.
+
+The room's lighting (D-492) needed no change: raw and gold hangers read as bright metal, and a colour's finish as anodising, in the side-by-side.
+
+**Status:** Accepted.
+
+### D-2135 · The truck and wheels checked at real size: the bushings, the housing and the kingpin were small · 2026-12-06
+
+**Context.** D-2121 asked for the trucks and wheels checked at real size against the deck: a 5.25" hanger with 53 mm wheels on an 8.25" deck. The fixture is an 8.25" axle (209.55 mm), a 140 mm hanger, a 52 mm drop, a 70 by 55 mm baseplate, and 54 by 32 mm wheels with an 18 mm band, all the server's.
+
+**Decision.** The server's sizes are true, and are kept. Our own shapes' sizes were set against a street truck's:
+
+- the bushings were 22 mm across; they are now 27 % of the baseplate's width or 21 % of its length, whichever is less, about 30 mm on the fixture, as a street truck's;
+- the axle housing was 18 mm across; it is now 20 mm, and the casting 26 mm thick at the middle;
+- the kingpin was 7.2 mm across; it is now a 3/8" pin, 9.2 mm.
+
+The axle (8 mm), its nuts (about 1/2" across the flats), the bearings (a 608's 22 mm by 7 mm) and the wheels were already at size.
+
+One difference is the server's and is left for Zach: the wheels stand with their outer faces at the axle's ends (WheelSide, D-1121), where a real wheel sits inside its speed washer and nut, about 6 mm in. So the 3D axle's nut sits in the bearing's seat, over the inner race, rather than standing out of the wheel. Moving the wheels in would change the 2D picture's wheels too, and the scene's contract.
+
+**Status:** Accepted; the wheels' axle nuts superseded by D-2136, on Zach's answer: they stand outside the wheels.
+
+### D-2136 · The truck's second round: nylock nuts outside the wheels, a cast baseplate, barrel and cone bushings, and Close up in front of the truck · 2026-12-06
+
+**Context.** Zach's review of the first round (D-2130 to D-2135) against Skate Warehouse's close-up asked for four fixes and answered both flags:
+
+- the bushings read as three stacked rings;
+- the baseplate read as a slab with one chamfer, and the nuts as blocks;
+- the axle's nut sat in the bearing's seat and the wheels' edges looked square;
+- the close-up was near side on.
+
+He named the button Close up, put the axle nuts outside the wheels, and asked for bearings in the visual tests' build.
+
+**Decision.**
+
+- **Bushings** (`hardware.ts`): a barrel above the hanger's seat, rounded to 30 % of its height and bulging 8 %, and a cone below, narrowing from the bushings' radius to 80 % of it. Each sits in a cup washer that overlaps it. The seat is no wider than the top bushing and 10 % of the drop tall, so it reads as the hanger's, between the two.
+- **Kingpin and baseplate.** The kingpin is threaded, 16 to the inch, up 30 % of its length from its end, and shows below its nylock nut: a 9/16" hex and its round collar. The baseplate's edges are rounded at 1.5 mm in three steps. Under it stand the kingpin's boss, a turned neck narrower than the top washer, the pivot's cup, and a rib between them.
+- **Bolt nuts** (`parts.ts`): a 10-32's nylock nut, a 3/8" hex 3.2 mm thick and a 1.6 mm collar, in the bolts' look.
+- **Axle nuts** (`truck.ts`): the axle runs past its width at each end by a speed washer, an M8 nylock nut (a 13 mm hex and its collar) and a millimetre of thread. So the wheel sits between two speed washers, 13 mm across, and its nut stands outside it, as on a real truck. The wheels keep their place (WheelSide, D-1121): only the 3D axle is longer, so the 2D picture and the scene's contract are unchanged. The hanger now stops only a speed washer short of the axle's width.
+- **Wheels** (`shapes.ts`): the lip is a third of the way out from the seat, not half, so the shoulder's round to the contact band is broad. The bearing sits up to 1.5 mm into its seat, so the seat's wall shows round its shield.
+- **Close up** (`aim.ts`): from `[0.9, -0.12, -1]`, low and three-quarters in front of the tail's truck, at a point 0.52 of half the deck's length toward the tail, at 0.22 of the deck's fit. The hanger's shape, the kingpin's side and both wheels show, with the underside's graphic above them. The nose is still on the screen's left (F43, D-583): the camera looks back toward the tail. The button and its Build tab switch are Close up, and the opens-on choice is "The close-up, as Close up shows it". The setting's keys (`view_graphic`, `graphic`) are unchanged.
+- **Visual tests**: the pinned scene (`cbuild-e2e-scene.php`) has black-shielded bearings, so the baselines hold the shields.
+
+On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. The 3D chunk stays inside its budget.
+
+**After the baselines (7 December).** Zach landed the round and asked for three more, set here, which supersede the parts above they name:
+
+- **Close up** (`aim.ts`) looks along the board from beyond the tail, three-quarters to the side and a little above the deck, as the reference's close-up does: from `[-1, 0.1, -0.55]` at a point half of half the deck's length toward the tail, at 0.24 of the deck's fit. The tail's truck and wheels are close, the nose's truck shows behind them, and the deck runs away to the nose, its grip showing past the kick. Like every other place it looks from the -x side, so the nose is on the left.
+- **No ring between the bushings** (`hardware.ts`): the seat is no mesh of its own. The top bushing runs to 0.46 of the stack and the bottom one from there, so they meet, and the hanger's web rises to the seat's foot inside the bottom bushing. A truck is 23 meshes and 8,676 triangles.
+- **Urethane** (`materials.ts`): a wheel is roughness 0.42 and lit by the room at 70 % (`envMapIntensity`), on the plain wheel and both halves of a photo wheel. At the room's full strength a near-white wheel clipped to one flat white; at 70 % it keeps its shading round the shoulder. The colour is still the server's (D-2012).
+
+**Status:** Accepted.
+
 ### D-2140 · Infection runs with --with-uncovered, and every class outside the domain is unit tested or left out as WordPress's · 2026-12-07
 
 **Context.** TEST-1's second half, which D-2018 gave milestone 19. Measured with `--with-uncovered` before any change, the run outside the domain had 15,824 mutants: 10,516 killed, 22 timed out, 32 escaped and 5,252 on lines no unit test ran, in 187 classes; MSI 66.6 %, of covered code 99.7 %. The domain's run was 100 % (3,457 mutants, 11 caught by static analysis alone).
@@ -18918,6 +19035,16 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Decision.** `PictureRaster::smoothing()` asks PHP's bundled GD for bicubic, then Catmull-Rom, and a system libgd for Catmull-Rom alone. The blurred layers look as before where GD is bundled; on a system libgd they are as D-2181 already drew them where bicubic was refused. The tests' bicubic probe asks a bundled GD alone.
 
 **Tests.** A new unit test, bicubic asked of PHP's bundled GD alone, failed first ("smoothing() does not exist"). On x64 Ubuntu with Xdebug coverage, PictureRasterTest crashed with exit code 139 before the fix and passes after; with `smoothing()` broken to ask bicubic always, three of its tests fail.
+
+**Status:** Accepted.
+
+### D-2177 · The update asks the old release's state route only of the kits that release reads, not of every kit product · 2026-12-07
+
+**Context.** On a lane whose browser site had 1.9.0's fixture, `npm run upgrade` stopped before the update with "1.8.0's state route did not answer for the kit 180". Kit 180 is the fixture's "Test kit with your own graphic", which 1.8.0's fixture doesn't make. Step 1's uninstall took every kit's documents, 1.8.0's fixture made its own kits again, and 180 was left a published kit product with no documents, which 1.8.0 rightly answers with 404 `cbuild_kit_not_found`. CI's update job starts with no kits (D-1023), so it never met it. Found by the #266 lane.
+
+**Decision.** The loop asks the state route of the published kits the old release reads, listed by `tools/upgrade/seed.php kit-ids` through the release's own `Kits::kit()`, as its `kits` count already reads them. A kit the old release reads and cannot answer for still fails the run, and so does a list that can't be made or is empty.
+
+**Tests.** ShellCheck and `php -l`; the #266 lane's run on lane 3 with kit 180 in place, red before and green after.
 
 **Status:** Accepted.
 
