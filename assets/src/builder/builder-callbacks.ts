@@ -6,6 +6,7 @@ import { fit } from './bar';
 import { getElement } from '@wordpress/interactivity';
 import { measure, reveal } from './clearance';
 import { press, release } from './held-control';
+import { roomGone } from './held-room';
 import { steadyPress } from './steady';
 import { scrollReady } from './early-scroll';
 import { rendered } from './show';
@@ -49,6 +50,10 @@ export const builderCallbacks = {
 			measure( root );
 			root.addEventListener( 'focusin', reveal );
 			root.addEventListener( 'pointerdown', press );
+			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213).
+			const gone = (): void => roomGone( state.view );
+			root.addEventListener( 'pointerdown', gone );
+			root.addEventListener( 'keydown', gone );
 			root.addEventListener( 'mousedown', steadyPress );
 			root.ownerDocument.addEventListener( 'pointerup', release );
 			root.ownerDocument.addEventListener( 'pointercancel', release );

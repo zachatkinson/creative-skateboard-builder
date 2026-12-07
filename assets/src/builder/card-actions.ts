@@ -4,6 +4,7 @@
  */
 import { getElement } from '@wordpress/interactivity';
 import { chosen, foretell } from './pick-mark';
+import { reserve } from './held-room';
 import { swap } from './board-swap';
 import { cut } from './cut';
 import { fetchBoard, preloadOf } from './board-image';
@@ -69,6 +70,8 @@ export const cardActions = {
 		narrows( false );
 		chosen( state.view, input.value );
 		foretell( state.view, input.value );
+		// The picked card keeps a line for the swaps its answer may bring (#228, D-2213).
+		reserve( state.view, input.value );
 		// The stylesheet settles the card picked under this mark alone, never as a page or a step is drawn. The
 		// phone's stage does not stick at this mark: it starts to stick at the answer (D-303, D-356).
 		root?.setAttribute( 'data-picked', '' );

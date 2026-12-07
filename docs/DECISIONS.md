@@ -696,6 +696,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2194 · A3 is built on defaults, each owner-dependent value a setting, without waiting for the owner's answers; single films are confirmed · 2026-12-07](#d-2194--a3-is-built-on-defaults-each-owner-dependent-value-a-setting-without-waiting-for-the-owners-answers-single-films-are-confirmed--2026-12-07)
 - [D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07](#d-2210--267-quick-look-makes-nothing-from-an-answer-until-the-3d-view-has-drawn-it--2026-12-07)
 - [D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07](#d-2212--177-the-cards-picture-test-counts-from-the-pictures-release-once-the-fonts-are-in-and-its-tablet-quarantine-is-lifted--2026-12-07)
+- [D-2213 · #228: a pick's answer finds its room kept, the picked card's swaps line and the step's height, until the shopper's next press · 2026-12-07](#d-2213--228-a-picks-answer-finds-its-room-kept-the-picked-cards-swaps-line-and-the-steps-height-until-the-shoppers-next-press--2026-12-07)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19268,5 +19269,25 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 - **Not explained here.** The one chromium-desktop failure on 3 December (run 47043805092, a card's photo 75 pixels lower, D-1829) is another shift, after the release. It has not recurred in the 22 failed CI runs since 4 December, whose logs were read for it.
 
 **Test.** `builder.spec.ts`, "moves nothing as the pictures load". Owed on a lane: chromium-phone, red before (the `goto` timeout) and green after, `--repeat-each=5 --retries=0`, with chromium-desktop beside it. Owed on CI, where alone the tablet's shift showed: the chromium-tablet job passes with the quarantine lifted.
+
+**Status:** Accepted.
+
+### D-2213 · #228: a pick's answer finds its room kept, the picked card's swaps line and the step's height, until the shopper's next press · 2026-12-07
+
+**Context.** #228 and the Motion item of #196. D-1311 and D-1857 found, with the state route's answers held a second as the demo's take 0.9 to 1.3 s (D-406), that a pick's answer still moved the page after the 500 ms CLS leaves out after a press: wheels 0.017 and a swap 0.015 on a phone, where the picked card grew by its smart swaps' line (`.cbuild-card__swaps`, #135, D-397); No risers 0.133, where the answer moved the builder on to the next step and the step's height changed under what follows the builder. D-1857 left the choice between a reserved line, an overlay and the step's height kept. Zach's standing direction: a UX call is researched, decided and recorded with its sources.
+
+**Sources.** web.dev, "Optimize Cumulative Layout Shift" (web.dev/articles/optimize-cls): "When placing late-loading content in the content flow, layout shifts can be avoided by reserving the space for them in the initial layout", with "a min-height CSS rule"; for content with no fixed height, "choose the most likely size"; "Removing the space set aside for elements can cause just as much CLS as inserting content"; and "layout shifts that occur within 500 milliseconds of user input are not counted towards CLS". web.dev, "Cumulative Layout Shift (CLS)", already cited by D-356: "if a user interaction triggers a network request that may take a while to complete, it's best to create some space right away".
+
+**Decision.** Reserve at the press, give back at the next press (`assets/src/builder/held-room.ts`).
+
+- **The swaps' line.** At a pick's press the picked card keeps one line for its swaps, out of sight (`.cbuild-card__swaps--held[hidden]`: `visibility: hidden`, one swap's height, 1.5 rem, the phone's 44 px target on a phone), and every other card's swaps go then, as swaps are the picked card's alone; that shrink is inside the press's own 500 ms. An answer with swaps fills the line; one without keeps it empty. A row with a held line keeps each card its own height, as one with swaps does.
+- **The step's height.** Where a pick's answer moves the builder on to another step, as No risers does, the step's form keeps at least the height it had (`min-block-size`), so what follows the builder stays where it was. A Next, whose answer is asked ahead (D-355), keeps nothing.
+- **Given back** at the shopper's next `pointerdown` or `keydown` in the builder (`roomGone()`), before the `change` a pick makes: the line and the height go inside that press's 500 ms, where web.dev says removing reserved space would otherwise count as much as adding it.
+- **Not chosen.** A line kept on every picked card for good: an empty line under most picks, which have no swaps (D-1857's objection), where this one lasts until the next press. An overlay: the swaps would cover the card below, and its links would lie over another card's radio. A line kept from the press and taken away at the answer: the removal is the shift web.dev warns of.
+- **What it doesn't cover.** A step after a pick that is taller than the one before still grows below the fold or pushes the footer, and swaps that wrap to two lines grow by the second. The bar's actions on the grip step (0.001) are untouched.
+
+**Tests.** `held-room.test.ts` (seven cases, red before the module existed: "Failed to resolve import"). `store.test.ts`, "keeps the picked card's swaps line, and the step's height where a pick's answer moves on, until the next press", with a deliberate break of each piece: no `reserve()` ("at the press" at :4649), no `carry()` ("its answer, with no swaps" at :4655), no step height kept (expected '' to be '300px' at :4671), every answer taken as a pick's (expected '300px' to be '' at :4684), no `keydown` release (:4673), no `pointerdown` release ("the next press" at :4661). "makes at a pick what its answer will show" now expects the swaps' fields. StrykerJS on `held-room.ts`, `show.ts`, `nav.ts`, `card-actions.ts` and `builder-callbacks.ts`: 100 %, with one equivalent marked: `answeredPick`'s first value, as every answer's end of the wait (`pending( false )`) sets it before the answer is shown. `held-room.ts` is in the browser map's `new` list until a coverage run makes the map again.
+
+**Owed on a lane.** The visual baselines that show a card picked with no press after it (`bash tools/visual.sh --update-snapshots`, on purpose), and the browser runs: the Motion test (`builder.spec.ts`, "each moment answers within 200 ms on a CPU slowed four times") on chromium-phone with the state route's answers held a second, wheels, a swap and No risers at 0, and the D-355 press tests on chromium-desktop and chromium-phone.
 
 **Status:** Accepted.

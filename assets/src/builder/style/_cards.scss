@@ -205,9 +205,30 @@ $-deck-block: 7rem;
 	font-size: var(--cbuild-small);
 }
 
-/* A list whose picked card has swaps keeps each card its own height, so the line they take makes no plain card in its
-   row taller (#135, D-397). */
-:where(.cbuild-cards:has(.cbuild-card__swaps:not([hidden])) > li) {
+/* From a pick's press until the shopper's next press, the picked card keeps a line for the swaps its answer may bring,
+   out of sight where it brings none: on a host that answers past the 500 ms CLS leaves out, the line came in and moved
+   the cards under it (#228, D-2213). */
+.cbuild .cbuild-card__swaps--held[hidden] {
+	display: flex;
+	visibility: hidden;
+	min-block-size: 1.5rem;
+}
+
+@include cbuild-at(phone) {
+	.cbuild .cbuild-card__swaps--held[hidden] {
+		min-block-size: var(--cbuild-target);
+	}
+}
+
+/* A list whose picked card has swaps, or keeps their line, keeps each card its own height, so the line they take makes
+   no plain card in its row taller (#135, D-397). */
+:where(
+	.cbuild-cards:has(
+			.cbuild-card__swaps:not([hidden]),
+			.cbuild-card__swaps--held
+		)
+		> li
+) {
 	align-self: start;
 }
 
