@@ -430,7 +430,7 @@ final class WheelFaceTest extends TestCase {
 	 * @return iterable<string, array{string, array{int, int, int, string}}>
 	 */
 	public static function photos(): iterable {
-		yield 'White 53, read whole, its tread cream' => array( 'wheel-white-53', array( 781, 1250, 8281, '#e2ddda' ) );
+		yield 'White 53, read whole, its tread cream' => array( 'wheel-white-53', array( 781, 1250, 8281, '#e2dcd9' ) );
 		yield 'Purple Gel, as 1.8.0 read it' => array( 'wheel-purple-gel', array( 625, 781, 8593, '#6d354b' ) );
 		yield 'Grey Gel, as 1.8.0 read it' => array( 'wheel-grey-gel', array( 625, 781, 8593, '#72484a' ) );
 	}
@@ -529,85 +529,6 @@ final class WheelFaceTest extends TestCase {
 		self::assertSame( WheelFace::TOO_SMALL, WheelFace::read( 1200, 1200, self::photo( $corners( 26 ) ) )->refused, '230 clear: on white' );
 	}
 
-	/**
-	 * A wheel in a box centred in the grid, 40 by 40 unless asked: a dark core, a red print in bands 74 to 91 and its rim painted as asked.
-	 *
-	 * @param callable(int, int, int): array{int, int, int, int} $rim  A rim sample, by its band and place in the box.
-	 * @param int                                                $size The box's side.
-	 * @return callable(int, int): array{int, int, int, int}
-	 */
-	private static function rimmed( callable $rim, int $size = 40 ): callable {
-		$left = intdiv( 64 - $size, 2 );
-		return self::rings(
-			$size,
-			$left,
-			$left,
-			static fn( int $band, int $x, int $y ): array => match ( true ) {
-				$band >= 100 => self::WHITE,
-				$band >= 92 => $rim( $band, $x - $left, $y - $left ),
-				$band >= 74 => array( 200, 30, 40, 255 ),
-				default => array( 60, 60, 60, 255 ),
-			}
-		);
-	}
-
-	public function test_a_pale_wheels_tread_is_its_rims_pale_samples_not_its_print(): void {
-		$cream = static fn(): array => array( 230, 220, 200, 255 );
-		self::assertSame( '#e6dcc8', WheelFace::read( 1200, 1200, self::photo( self::rimmed( $cream ) ) )->tread, 'a cream rim' );
-		self::assertSame( '#c81e28', WheelFace::read( 1200, 1200, self::photo( self::rimmed( static fn(): array => array( 199, 220, 200, 255 ) ) ) )->tread, 'a rim under 200 is not pale: the ring' );
-		// A 46 box has samples in band 92: they are the rim's, so with them darker the mean is darker.
-		$banded = static fn( int $band ): array => 92 === $band ? array( 210, 210, 210, 255 ) : array( 230, 230, 230, 255 );
-		self::assertSame( '#e3e3e3', WheelFace::read( 1200, 1200, self::photo( self::rimmed( $banded, 46 ) ) )->tread, 'band 92 is the rim\'s' );
-		$ring91 = self::rings( 40, 12, 12, static fn( int $band ): array => match ( true ) { $band >= 100 => self::WHITE, 91 === $band => array( 100, 30, 40, 255 ), $band >= 92 => array( 230, 220, 200, 255 ), $band >= 74 => array( 200, 30, 40, 255 ), default => array( 60, 60, 60, 255 ) } );
-		self::assertSame( '#e6dcc8', WheelFace::read( 1200, 1200, self::photo( $ring91 ) )->tread, 'band 91 is the ring\'s, not the rim\'s' );
-	}
-
-	/**
-	 * A wheel's rim samples, bands 92 to 99, in a box of this side, in order.
-	 *
-	 * @return list<string>
-	 */
-	private static function rim( int $size ): array {
-		$rim = array();
-		for ( $y = 0; $y < $size; $y++ ) {
-			for ( $x = 0; $x < $size; $x++ ) {
-				$band = self::band( $x, $y, $size );
-				if ( $band >= 92 && $band < 100 ) {
-					$rim[] = "$x,$y";
-				}
-			}
-		}
-		return $rim;
-	}
-
-	/**
-	 * Whether a wheel with this many of its rim's samples pale is read as pale: its tread cream, not the ring's red.
-	 */
-	private static function pale_with( int $size, int $pale ): bool {
-		$rim   = self::rim( $size );
-		$paint = static fn( int $band, int $x, int $y ): array => array_search( "$x,$y", $rim, true ) < $pale ? array( 230, 220, 200, 255 ) : array( 120, 40, 50, 255 );
-		return '#e6dcc8' === WheelFace::read( 1200, 1200, self::photo( self::rimmed( $paint, $size ) ) )->tread;
-	}
-
-	public function test_a_wheel_is_pale_where_more_than_two_in_five_of_its_rim_samples_are(): void {
-		self::assertCount( 80, self::rim( 38 ) );
-		self::assertSame( array( false, true ), array( self::pale_with( 38, 32 ), self::pale_with( 38, 33 ) ), '32 of 80 is two in five, not more' );
-		self::assertCount( 132, self::rim( 44 ) );
-		self::assertSame( array( false, true ), array( self::pale_with( 44, 52 ), self::pale_with( 44, 53 ) ), '53 of 132 is more' );
-	}
-
-	public function test_a_pale_rims_mean_is_rounded_down(): void {
-		$first = null;
-		$paint = static function ( int $band, int $x, int $y ) use ( &$first ): array {
-			if ( null === $first ) {
-				$first = "$x,$y";
-				return array( 229, 219, 209, 255 );
-			}
-			return array( 230, 220, 210, 255 );
-		};
-		self::assertSame( '#e5dbd1', WheelFace::read( 1200, 1200, self::photo( self::rimmed( $paint ) ) )->tread, 'one sample a shade darker' );
-	}
-
 	public function test_a_cut_out_is_nine_tenths_clear_exactly_at_least(): void {
 		// A 40 grid's corner blocks are 5 by 5, 100 samples: 90 clear is a cut-out, 89 is not.
 		$corners = static fn( int $white ): callable => self::rings(
@@ -627,16 +548,95 @@ final class WheelFaceTest extends TestCase {
 		self::assertSame( WheelFace::TOO_SMALL, WheelFace::read( 1200, 1200, self::photo( $corners( 11 ), 40 ) )->refused, '89 clear: on white' );
 	}
 
-	public function test_a_wheel_whose_rim_is_all_ground_reads_its_ring(): void {
-		// The box is two dark dots' at its corners; the disc's rim, bands 92 to 99, is white: no rim sample, pale or not.
-		$dotted = self::rings( 40, 12, 12, static fn( int $band, int $x, int $y ): array => match ( true ) {
-			( 12 === $x && 12 === $y ) || ( 51 === $x && 51 === $y ) => array( 40, 40, 40, 255 ),
-			$band >= 92 => self::WHITE,
-			$band >= 74 => array( 200, 30, 40, 255 ),
-			default => array( 60, 60, 60, 255 ),
-		} );
-		$face   = WheelFace::read( 1200, 1200, self::photo( $dotted ) );
-		self::assertSame( array( 1875, 6250, '#c81e28' ), array( $face->x, $face->size, $face->tread ) );
+	/**
+	 * A wheel in a box centred in the grid, 40 by 40 unless asked: a dark core, its ring and rim painted as asked.
+	 *
+	 * @param callable(int, int, int): array{int, int, int, int} $ring A sample in bands 74 to 91, by its band and place.
+	 * @param callable(int, int, int): array{int, int, int, int} $rim  A sample in bands 92 to 99, by its band and place.
+	 * @param int                                                $size The box's side.
+	 * @return callable(int, int): array{int, int, int, int}
+	 */
+	private static function painted( callable $ring, callable $rim, int $size = 40 ): callable {
+		$left = intdiv( 64 - $size, 2 );
+		return self::rings(
+			$size,
+			$left,
+			$left,
+			static fn( int $band, int $x, int $y ): array => match ( true ) {
+				$band >= 100 => self::WHITE,
+				$band >= 92 => $rim( $band, $x - $left, $y - $left ),
+				$band >= 74 => $ring( $band, $x - $left, $y - $left ),
+				default => array( 245, 242, 236, 255 ),
+			}
+		);
+	}
+
+	/**
+	 * The tread a wheel so painted reads.
+	 *
+	 * @param callable(int, int, int): array{int, int, int, int} $ring Its ring.
+	 * @param callable(int, int, int): array{int, int, int, int} $rim  Its rim.
+	 * @param int                                                $size The box's side.
+	 */
+	private static function tread( callable $ring, callable $rim, int $size = 40 ): ?string {
+		return WheelFace::read( 1200, 1200, self::photo( self::painted( $ring, $rim, $size ) ) )->tread;
+	}
+
+	public function test_a_pale_wheels_tread_is_its_pale_samples_not_its_print(): void {
+		$red   = static fn(): array => array( 200, 30, 40, 255 );
+		$cream = static fn(): array => array( 230, 220, 200, 255 );
+		// Every second band of the ring cream, the rest a red print; the rim cream.
+		$print = static fn( int $band ): array => 0 === $band % 2 ? $cream() : $red();
+		self::assertSame( '#e6dcc8', self::tread( $print, $cream ), 'cream, not the print' );
+		self::assertSame( '#c81e28', self::tread( $red, $cream ), 'a dark wheel blended pale at its rim, and pale in its core, is not pale' );
+		self::assertSame( '#c81e28', self::tread( $red, $red ), 'a dark wheel' );
+		$under = static fn( int $band ): array => 0 === $band % 2 ? array( 199, 220, 200, 255 ) : $red();
+		self::assertSame( '#c79088', self::tread( $under, $cream ), 'under 200 is not pale: the ring\'s mean, half 199, 220, 200 and half red' );
+	}
+
+	public function test_a_wheel_is_pale_where_more_than_a_tenth_of_its_ring_is(): void {
+		// A 52 box's ring is 400 samples: 40 pale is a tenth, not more; 41 is.
+		$at   = array();
+		$ring = static function ( int $pale ) use ( &$at ): callable {
+			$at = array();
+			return static function ( int $band, int $x, int $y ) use ( $pale, &$at ): array {
+				$at[ "$x,$y" ] ??= count( $at );
+				return $at[ "$x,$y" ] < $pale ? array( 230, 220, 200, 255 ) : array( 200, 30, 40, 255 );
+			};
+		};
+		$dark = static fn(): array => array( 120, 40, 50, 255 );
+		self::assertSame( array( false, true ), array( '#e6dcc8' === self::tread( $ring( 40 ), $dark, 52 ), '#e6dcc8' === self::tread( $ring( 41 ), $dark, 52 ) ) );
+		self::assertCount( 400, $at );
+		self::assertNotSame( '#e6dcc8', self::tread( $ring( 40 ), static fn(): array => array( 230, 220, 200, 255 ), 52 ), 'the rim\'s pale samples do not count towards it' );
+	}
+
+	public function test_a_pale_wheels_tread_is_the_mean_of_its_ring_and_rims_pale_samples_rounded_down(): void {
+		$ring  = static fn( int $band ): array => 74 === $band || 91 === $band ? array( 215, 210, 205, 255 ) : array( 230, 220, 200, 255 );
+		$count = array(
+			'ring' => array( 0, 0 ),
+			'rim'  => 0,
+		);
+		for ( $y = 0; $y < 40; $y++ ) {
+			for ( $x = 0; $x < 40; $x++ ) {
+				$band = self::band( $x, $y, 40 );
+				if ( $band >= 74 && $band <= 91 ) {
+					++$count['ring'][ 74 === $band || 91 === $band ? 1 : 0 ];
+				} elseif ( $band >= 92 && $band <= 99 ) {
+					++$count['rim'];
+				}
+			}
+		}
+		$all  = $count['ring'][0] + $count['ring'][1] + $count['rim'];
+		$mean = static fn( int $plain, int $edge, int $rim ): int => intdiv( $plain * $count['ring'][0] + $edge * $count['ring'][1] + $rim * $count['rim'], $all );
+		$want = sprintf( '#%02x%02x%02x', $mean( 230, 215, 245 ), $mean( 220, 210, 235 ), $mean( 200, 205, 225 ) );
+		self::assertSame( $want, self::tread( $ring, static fn(): array => array( 245, 235, 225, 255 ) ), 'bands 74 and 91 the ring\'s, 92 to 99 the rim\'s, all counted' );
+		self::assertGreaterThan( 0, $count['ring'][1] );
+		$first = null;
+		$rim   = static function ( int $band, int $x, int $y ) use ( &$first ): array {
+			$first ??= "$x,$y";
+			return "$x,$y" === $first ? array( 229, 219, 209, 255 ) : array( 230, 220, 210, 255 );
+		};
+		self::assertSame( '#e5dbd1', self::tread( static fn(): array => array( 230, 220, 210, 255 ), $rim ), 'one sample a shade darker' );
 	}
 
 	/**

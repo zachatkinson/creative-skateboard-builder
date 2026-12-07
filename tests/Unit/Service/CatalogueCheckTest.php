@@ -565,7 +565,7 @@ final class CatalogueCheckTest extends TestCase {
 				'x'     => 0,
 				'y'     => 0,
 				'size'  => 10000,
-				'tread' => '#e2ddda',
+				'tread' => '#e2dcd9',
 			),
 			34  => array( 'refused' => WheelFace::NOT_ONE_WHEEL ),
 			35  => array( 'refused' => 'missing' ),
@@ -628,6 +628,14 @@ final class CatalogueCheckTest extends TestCase {
 			'packs that tell no holders, as 1.8.0\'s: each part is its own, and 52 takes no pack'
 		);
 		self::assertSame( array( 'wheel_face_refused part=51 kit=5 wheels why=not_centred', 'wheel_face_refused part=52 kit=5 wheels why=not_centred' ), $wheels( self::lines( $this->check->withWheelFaces( $faces )->run() ) ), 'with no packs, every wheel is asked' );
+		$own          = new InMemoryWheelPacks();
+		$own->packs   = array(
+			51 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+		);
+		self::assertSame( array( 'wheel_face_refused part=52 kit=5 wheels why=not_centred' ), $wheels( self::lines( $this->check->withPacks( new PackHoldersless( $own ), new FakeWheelPacks() )->withWheelFaces( $faces )->run() ) ), 'with packs that tell no holders, a pack of its own is the pack\'s' );
 		$none = new InMemoryWheelPacks();
 		self::assertCount( 2, $wheels( self::lines( $this->check->withPacks( $none, new FakeWheelPacks() )->withWheelFaces( $faces )->run() ) ), 'with packs, none a pack' );
 	}

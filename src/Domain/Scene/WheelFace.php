@@ -239,10 +239,10 @@ final class WheelFace {
 	 * the wheel, pale and near grey in the box's lowest third, is no wheel there (#266, D-2195). The wheel shows in bands 74 to
 	 * 91, 86 % to 96 % of the radius, which an outline does not. The tread's colour is the mean of the wheel's samples
 	 * there: inside the edge, where a photo's pixels blend with the ground, and outside the core and its print. But
-	 * where more than two in five of the rim's samples beyond it, bands 92 to 99, are pale, each channel 200 or more, the wheel
-	 * is pale, and its tread is the mean of those: in the ring its print would read over its urethane, and white
-	 * blends a pale rim little (#266, D-2195). A dark wheel's rim is pale only where it blends with white, a few of
-	 * its samples.
+	 * where more than a tenth of the ring's samples are pale, each channel 200 or more, the wheel is pale, and its tread
+	 * is the mean of its pale samples there and in the rim beyond, bands 92 to 99: in the ring a pale wheel's print would
+	 * read over its urethane (#266, D-2195). A dark wheel's ring is pale nowhere; its rim is, where it blends with
+	 * white, so the rim alone does not say a wheel is pale.
 	 *
 	 * @param list<list<array{int, int, int, int}>> $box  The box's samples, row by row from its top left.
 	 * @param int                                   $size The box's side.
@@ -252,35 +252,35 @@ final class WheelFace {
 	private static function wheel( array $box, int $size, bool $cut ): ?string {
 		$outside = 0;
 		$covered = 0;
-		$ring    = array( 0, 0, 0, 0 );
-		$rim     = array( 0, 0, 0, 0, 0 );
+		$ring    = array( 0, 0, 0, 0, 0 );
+		$pale    = array( 0, 0, 0, 0 );
 		$ground  = Ground::of( $box, $cut );
-		$sums    = array( $outside, $covered, $ring, $rim );
+		$sums    = array( $outside, $covered, $ring, $pale );
 		foreach ( $box as $y => $row ) {
 			$sums = self::tally( $sums, $row, $ground[ $y ], $y, $size );
 		}
-		[ $outside, $covered, $ring, $rim ] = $sums;
+		[ $outside, $covered, $ring, $pale ] = $sums;
 		if ( $covered * 4 > $outside || 0 === $ring[3] ) {
 			return null;
 		}
-		// A pale wheel: more than two in five of its rim's samples pale, each channel 200 or more. Its tread is theirs.
-		$tread = $rim[3] * 5 > 2 * $rim[4] ? $rim : $ring;
+		// A pale wheel: more than a tenth of its ring's samples pale. Its tread is its pale samples', ring and rim.
+		$tread = $ring[4] * 10 > $ring[3] ? $pale : $ring;
 		return sprintf( '#%02x%02x%02x', intdiv( $tread[0], $tread[3] ), intdiv( $tread[1], $tread[3] ), intdiv( $tread[2], $tread[3] ) );
 	}
 
 	/**
 	 * A row's samples added to the box's sums: the samples outside the disc, those of them that are wheel and no
-	 * shadow, the ring's sums and count, and the rim's pale samples' sums, their count and the rim's.
+	 * shadow, the ring's sums, count and pale count, and the sums and count of the pale samples in the ring and rim.
 	 *
-	 * @param array{int, int, array{int, int, int, int}, array{int, int, int, int, int}} $sums   The sums so far.
+	 * @param array{int, int, array{int, int, int, int, int}, array{int, int, int, int}} $sums   The sums so far.
 	 * @param list<array{int, int, int, int}>                                            $row    The row's samples.
 	 * @param list<bool>                                                                 $ground Which are the ground.
 	 * @param int                                                                        $y      The row.
 	 * @param int                                                                        $size   The box's side.
-	 * @return array{int, int, array{int, int, int, int}, array{int, int, int, int, int}}
+	 * @return array{int, int, array{int, int, int, int, int}, array{int, int, int, int}}
 	 */
 	private static function tally( array $sums, array $row, array $ground, int $y, int $size ): array {
-		[ $outside, $covered, $ring, $rim ] = $sums;
+		[ $outside, $covered, $ring, $pale ] = $sums;
 		// The lowest third of the box, where a shadow under the wheel falls.
 		$low = 3 * $y >= 2 * $size;
 		foreach ( $row as $x => [ $red, $green, $blue ] ) {
@@ -289,15 +289,17 @@ final class WheelFace {
 			if ( $band >= 100 ) {
 				++$outside;
 				$covered += ! $ground[ $x ] && ! ( $low && $least >= 160 && max( $red, $green, $blue ) - $least <= 24 ) ? 1 : 0;
-			} elseif ( $ground[ $x ] ) {
 				continue;
-			} elseif ( $band >= 92 ) {
-				$pale = $least >= 200 ? 1 : 0;
-				$rim  = array( $rim[0] + $red * $pale, $rim[1] + $green * $pale, $rim[2] + $blue * $pale, $rim[3] + $pale, $rim[4] + 1 );
-			} elseif ( $band >= 74 ) {
-				$ring = array( $ring[0] + $red, $ring[1] + $green, $ring[2] + $blue, $ring[3] + 1 );
+			}
+			if ( $ground[ $x ] || $band < 74 ) {
+				continue;
+			}
+			$light = $least >= 200 ? 1 : 0;
+			$pale  = array( $pale[0] + $red * $light, $pale[1] + $green * $light, $pale[2] + $blue * $light, $pale[3] + $light );
+			if ( $band <= 91 ) {
+				$ring = array( $ring[0] + $red, $ring[1] + $green, $ring[2] + $blue, $ring[3] + 1, $ring[4] + $light );
 			}
 		}
-		return array( $outside, $covered, $ring, $rim );
+		return array( $outside, $covered, $ring, $pale );
 	}
 }

@@ -96,13 +96,13 @@ final class WheelFaceCheckTest extends IntegrationTestCase {
 		$kit = self::kit( array_values( array_map( static fn( \WC_Product $wheel ): int => $wheel->get_id(), $wheels ) ) );
 
 		$white = $this->service( WheelFaces::class )->of( $wheels['white']->get_id() );
-		self::assertSame( array( 781, 1250, 8281, '#e2ddda' ), array( $white['x'] ?? null, $white['y'] ?? null, $white['size'] ?? null, $white['tread'] ?? null ), 'White 53 has its face, its tread cream' );
+		self::assertSame( array( 781, 1250, 8281, '#e2dcd9' ), array( $white['x'] ?? null, $white['y'] ?? null, $white['size'] ?? null, $white['tread'] ?? null ), 'White 53 has its face, its tread cream' );
 
 		$found = array_values( array_filter( $this->service( CatalogueCheck::class )->run(), static fn( CheckFinding $finding ): bool => WheelFaceFindings::REFUSED === $finding->code ) );
 		self::assertSame(
 			array(
 				array( $wheels['angled']->get_id(), $kit, 'wheels', WheelFace::NOT_FACE_ON ),
-				array( $wheels['set']->get_id(), $kit, 'wheels', WheelFace::NOT_ONE_WHEEL ),
+				array( $wheels['set']->get_id(), $kit, 'wheels', WheelFace::NO_PLAIN_BACKGROUND ),
 			),
 			array_map( static fn( CheckFinding $finding ): array => array( $finding->part, $finding->kit, $finding->slot, $finding->values['why'] ?? '' ), $found ),
 			'the wheels with faces, with no photo and the pack are not named'

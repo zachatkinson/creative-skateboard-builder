@@ -50,7 +50,7 @@ final class WheelFaceFindings {
 	public static function findings( WheelFaces $faces, array $offered, ?WheelPacks $packs = null ): array {
 		$wheels = array();
 		foreach ( $offered as $part => $places ) {
-			$slots = array_values( array_filter( $places, static fn( array $place ): bool => SlotKey::WHEELS === $place['slot'] ) );
+			$slots = array_filter( $places, static fn( array $place ): bool => SlotKey::WHEELS === $place['slot'] );
 			if ( array() !== $slots ) {
 				$wheels[ $part ] = $slots;
 			}
