@@ -33,6 +33,11 @@ use DateTimeImmutable;
 final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms, GraphicDecks {
 
 	/**
+	 * The pixels GD's memory has room for, or null for none held (D-2238).
+	 */
+	public ?int $room = null;
+
+	/**
 	 * The records, by token.
 	 *
 	 * @var array<string, Graphic>
@@ -221,7 +226,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function limits(): UploadLimits {
-		return UploadLimits::read( $this->settings );
+		return UploadLimits::read( $this->settings )->inMemory( $this->room );
 	}
 
 	public function retention(): GraphicRetention {

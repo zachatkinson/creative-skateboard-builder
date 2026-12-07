@@ -66,4 +66,11 @@ enum UploadRefusal: string {
 	 * The site keeps as many graphics no order holds as it may.
 	 */
 	case SiteFull = 'cbuild_graphic_site_full';
+
+	/**
+	 * More pixels than the request's memory leaves room for under GD, though within the setting (D-2238).
+	 *
+	 * @since 1.9.0
+	 */
+	case Memory = 'cbuild_graphic_memory';
 }

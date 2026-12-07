@@ -5882,6 +5882,24 @@ msgstr[1] "Vous pouvez téléverser %s images par heure. Réessayez plus tard."
 msgid "This shop can't take more graphics right now. Try again tomorrow."
 msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez demain."
 
+#. translators: %s: the most megapixels an image may have here, such as 19.5.
+msgid "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
+msgstr "Cette boutique prend des images d’au plus %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
+
+msgid "The skateboard builder's graphics and PHP's memory"
+msgstr "Les images du configurateur de planches à roulettes et la mémoire de PHP"
+
+#. translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5.
+msgid "Shoppers' graphics are held to %s megapixels by PHP's memory"
+msgstr "La mémoire de PHP limite les images des clients à %s mégapixels"
+
+#. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixels, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
+
+msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
+msgstr "Pour prendre toute la taille du réglage, demandez à votre hébergeur l’extension PHP Imagick, ou plus de mémoire pour le travail sur les images (WP_MAX_MEMORY_LIMIT)."
+
 #. translators: %s: the most megabytes a file may have, such as 10.
 #: src/Words/GraphicWords.php:93
 #, php-format

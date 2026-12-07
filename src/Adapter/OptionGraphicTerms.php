@@ -47,7 +47,7 @@ final class OptionGraphicTerms implements GraphicTerms {
 		 * @param array{types: list<string>, bytes: int, pixels: int, count: int, hourly: int, site: int} $limits The shop's limits.
 		 */
 		// No more than the host takes in one upload, whatever the setting or the filter says (D-2222).
-		return $limits->filtered( apply_filters( 'cbuild_graphic_limits', $limits->toArray() ) )->within( wp_max_upload_size() );
+		return $limits->filtered( apply_filters( 'cbuild_graphic_limits', $limits->toArray() ) )->within( wp_max_upload_size() )->inMemory( WpGdRoom::pixels() );
 	}
 
 	/**

@@ -74,8 +74,10 @@ final readonly class UploadLimits {
 	 * @param int               $count  How many graphics a session keeps.
 	 * @param int               $hourly How many graphics one address may upload in an hour.
 	 * @param int               $site   How many graphics no order holds the site keeps.
+	 * @param int|null          $memory The most pixels the request's memory leaves room for, where it is fewer than
+	 *                                  `$pixels` (`inMemory()`, D-2238); null where the memory does not hold the cap.
 	 */
-	private function __construct( public array $types, public int $bytes, public int $pixels, public int $count, public int $hourly, public int $site ) {}
+	private function __construct( public array $types, public int $bytes, public int $pixels, public int $count, public int $hourly, public int $site, public ?int $memory = null ) {}
 
 	/**
 	 * From the settings.
@@ -131,7 +133,8 @@ final readonly class UploadLimits {
 			self::whole( $answer['pixels'] ?? null, 1, self::MEGAPIXELS_MAX * self::MEGAPIXEL ) ?? $this->pixels,
 			self::whole( $answer['count'] ?? null, self::COUNT_MIN, self::COUNT_MAX ) ?? $this->count,
 			self::whole( $answer['hourly'] ?? null, self::HOURLY_MIN, self::HOURLY_MAX ) ?? $this->hourly,
-			self::whole( $answer['site'] ?? null, self::SITE_MIN, self::SITE_MAX ) ?? $this->site
+			self::whole( $answer['site'] ?? null, self::SITE_MIN, self::SITE_MAX ) ?? $this->site,
+			$this->memory
 		);
 	}
 
@@ -145,7 +148,28 @@ final readonly class UploadLimits {
 	 * @param int $host The most bytes the host takes in one upload: WordPress's `wp_max_upload_size()`.
 	 */
 	public function within( int $host ): self {
-		return $host > 0 && $host < $this->bytes ? new self( $this->types, $host, $this->pixels, $this->count, $this->hourly, $this->site ) : $this;
+		return $host > 0 && $host < $this->bytes ? new self( $this->types, $host, $this->pixels, $this->count, $this->hourly, $this->site, $this->memory ) : $this;
+	}
+
+	/**
+	 * The same, with no more pixels than the request's memory leaves room for, where that is fewer than the setting's:
+	 * GD's, from `GdMemory::pixels()` (D-2238). Null, as under Imagick or with no memory limit, leaves the setting.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int|null $room The most pixels the memory takes, or null.
+	 */
+	public function inMemory( ?int $room ): self {
+		return null !== $room && $room < $this->pixels ? new self( $this->types, $this->bytes, $this->pixels, $this->count, $this->hourly, $this->site, $room ) : $this;
+	}
+
+	/**
+	 * The most pixels an image may have here: the setting's, or fewer where the memory holds it (D-2238).
+	 *
+	 * @since 1.9.0
+	 */
+	public function most(): int {
+		return $this->memory ?? $this->pixels;
 	}
 
 	/**
@@ -223,6 +247,9 @@ final readonly class UploadLimits {
 		}
 		if ( $header->width * $header->height > $this->pixels ) {
 			return UploadRefusal::Pixels;
+		}
+		if ( $header->width * $header->height > $this->most() ) {
+			return UploadRefusal::Memory;
 		}
 		return $type;
 	}

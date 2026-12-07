@@ -327,6 +327,46 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'another address is counted apart' );
 	}
 
+	// D-2238: under GD the most pixels are held to what the request's memory leaves room for, the limit WordPress gives
+	// image work less what the request uses, and a larger image is refused before it is read with the size the shop
+	// takes. Imagick, and GD given the memory, take it within the setting.
+	public function test_under_gd_an_image_past_the_memorys_room_is_refused_before_it_is_read(): void {
+		$wide = (string) wp_tempnam( 'wide.png' );
+		$made = imagecreatetruecolor( 4000, 3000 );
+		imagepng( $made, $wide, 9 );
+		$this->made[] = $wide;
+		unset( $made );
+		$before = (string) ini_get( 'memory_limit' );
+		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
+		$given  = static fn(): string => '64M';
+		add_filter( 'image_memory_limit', $given );
+		ini_set( 'memory_limit', (string) ( memory_get_usage() + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
+		try {
+			add_filter( 'wp_image_editors', $gd );
+			$refused = $this->upload( $this->copy_of( $wide ) );
+			self::assertSame( 413, $refused->get_status() );
+			self::assertSame( 'cbuild_graphic_memory', $refused->get_data()['code'] ?? null );
+			self::assertMatchesRegularExpression( '/^This shop takes images of up to [0-3]\.\d megapixels\. Save a smaller copy and upload that\.$/', (string) ( $refused->get_data()['message'] ?? '' ) );
+			self::assertSame( 0, self::records() );
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'a small one is taken' );
+			remove_filter( 'wp_image_editors', $gd );
+			$imagick = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+			add_filter( 'wp_image_editors', $imagick );
+			self::assertSame( 201, $this->upload( $this->copy_of( $wide ) )->get_status(), 'Imagick\'s memory is not PHP\'s' );
+			remove_filter( 'wp_image_editors', $imagick );
+			remove_filter( 'image_memory_limit', $given );
+			$more = static fn(): string => '1G';
+			add_filter( 'image_memory_limit', $more );
+			add_filter( 'wp_image_editors', $gd );
+			self::assertSame( 201, $this->upload( $this->copy_of( $wide ) )->get_status(), 'GD given the memory' );
+			remove_filter( 'image_memory_limit', $more );
+		} finally {
+			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
+			remove_filter( 'wp_image_editors', $gd );
+			remove_filter( 'image_memory_limit', $given );
+		}
+	}
+
 	public function test_a_full_site_refuses_an_upload_that_replaces_none(): void {
 		update_option( Options::SETTINGS, array( 'graphic_site_count' => 10 ) );
 		for ( $upload = 1; $upload <= 10; ++$upload ) {
@@ -360,6 +400,18 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	private function copy( string $fixture ): string {
 		$copy = (string) wp_tempnam( $fixture );
 		copy( self::FIXTURES . $fixture, $copy );
+		$this->made[] = $copy;
+		return $copy;
+	}
+
+	/**
+	 * A copy of a file made in the test, as PHP would leave an upload.
+	 *
+	 * @param string $file The file.
+	 */
+	private function copy_of( string $file ): string {
+		$copy = (string) wp_tempnam( 'upload.png' );
+		copy( $file, $copy );
 		$this->made[] = $copy;
 		return $copy;
 	}

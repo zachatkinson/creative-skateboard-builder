@@ -72,6 +72,35 @@ final class UploadLimitsTest extends TestCase {
 		self::assertSame( 1, $limits->within( 1 )->bytes );
 	}
 
+	// D-2238: under GD the request's memory may hold the pixels below the setting, with its own refusal.
+	public function test_the_memory_holds_the_pixels_below_the_setting_with_its_own_refusal(): void {
+		$limits = UploadLimits::read( array( 'graphic_megapixels' => 30, 'graphic_hourly' => 7, 'graphic_site_count' => 70, 'graphic_count' => 3 ) );
+		self::assertNull( $limits->memory );
+		self::assertSame( 30000000, $limits->most() );
+		$held = $limits->inMemory( 2000 );
+		self::assertSame( array( 2000, 2000, 30000000 ), array( $held->memory, $held->most(), $held->pixels ), 'the setting is kept and said' );
+		self::assertSame( array( $limits->types, $limits->bytes, 3, 7, 70 ), array( $held->types, $held->bytes, $held->count, $held->hourly, $held->site ) );
+		self::assertSame( $limits, $limits->inMemory( null ), 'Imagick, or no memory limit' );
+		self::assertSame( $limits, $limits->inMemory( 30000000 ), 'room for the setting' );
+		self::assertSame( 29999999, $limits->inMemory( 29999999 )->memory, 'a pixel under' );
+		self::assertSame( 0, $limits->inMemory( 0 )->most() );
+		self::assertSame( 2000, $held->within( 1000 )->memory, 'kept as the bytes are held' );
+		self::assertSame( 2000, $held->filtered( array( 'hourly' => 9 ) )->memory, 'and as a filter answers' );
+		self::assertSame( GraphicType::Png, $held->accepted( 10, new GraphicHeader( GraphicType::Png, 50, 40 ) ), 'at the room' );
+		try {
+			$held->accepted( 10, new GraphicHeader( GraphicType::Png, 50, 41 ) );
+			self::fail( 'A pixel past the room was taken.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Memory, $refused->reason );
+		}
+		try {
+			$held->accepted( 10, new GraphicHeader( GraphicType::Png, 6000, 5001 ) );
+			self::fail( 'A file past the setting was taken.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Pixels, $refused->reason, 'past the setting is the setting\'s refusal' );
+		}
+	}
+
 	public function test_the_site_is_full_at_its_limit(): void {
 		$limits = UploadLimits::read( array( 'graphic_site_count' => 10 ) );
 		self::assertFalse( $limits->siteFull( 9 ) );

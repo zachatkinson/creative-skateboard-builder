@@ -341,6 +341,7 @@
     ],
     "site_health_tests": [
         "cbuild_catalogue",
+        "cbuild_graphic_memory",
         "cbuild_index",
         "cbuild_jobs",
         "cbuild_network",

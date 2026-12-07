@@ -81,6 +81,7 @@ final class Hookables {
 			// Site Health's page and Info tab are wp-admin's; its weekly check runs in cron, and WP-CLI can ask too. The
 			// page asks for the Catalogue check's test over REST.
 			Health\SiteHealth::class               => array( Scope::Admin, Scope::Cron, Scope::Cli, Scope::Rest ),
+			Health\GraphicMemoryHealth::class      => array( Scope::Admin, Scope::Cli, Scope::Rest ),
 			// The state route, which the builder's script asks.
 			Rest\StateRoute::class                 => array( Scope::Rest ),
 			// The block is registered on every request, the editor's and the REST renderer's among them.
