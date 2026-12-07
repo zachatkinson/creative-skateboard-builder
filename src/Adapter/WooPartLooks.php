@@ -94,24 +94,23 @@ final class WooPartLooks implements PartLooks {
 	 * @return array<int, LookFact>
 	 */
 	public function looks( array $ids ): array {
-		$posts   = PartPosts::of( $ids );
-		$facts   = $this->kept->of(
+		$posts = PartPosts::of( $ids );
+		$facts = $this->kept->of(
 			'look',
 			$this->prices->key(),
 			array_map( PartPosts::stamp( ... ), $posts ),
 			self::read( ... ),
 			fn( array $missed ): array => $this->fresh( $missed )
 		);
-		$ordered = array();
-		foreach ( $posts as $id => $post ) {
-			$fact = $facts[ $id ] ?? null;
-			if ( null !== $fact ) {
+		return LookParts::ordered(
+			array_keys( $posts ),
+			$facts,
+			static function ( int $id ) use ( $posts ): int {
 				// The product's own menu order: a variation's parent's, which Sorting sets (D-661).
-				$owner          = $post->post_parent > 0 ? get_post( $post->post_parent ) : $post;
-				$ordered[ $id ] = new LookFact( $fact->product, $fact->photo, $fact->layer, $fact->name, $fact->attributes, $fact->labels, $fact->featured, $fact->sales, $fact->created, $owner instanceof WP_Post ? $owner->menu_order : 0 );
+				$owner = $posts[ $id ]->post_parent > 0 ? get_post( $posts[ $id ]->post_parent ) : $posts[ $id ];
+				return $owner instanceof WP_Post ? $owner->menu_order : 0;
 			}
-		}
-		return $ordered;
+		);
 	}
 
 	/**
@@ -126,15 +125,7 @@ final class WooPartLooks implements PartLooks {
 		foreach ( OwnedParts::of( $this->products, $this->products->load( ...$ids ), $this->meta ) as $id => [ $product, $owner ] ) {
 			$read[ $id ] = self::readPart( $product, $owner );
 		}
-		$labels = self::labels( $read );
-		foreach ( $read as $id => $one ) {
-			foreach ( $one['attributes'] as $taxonomy => $slugs ) {
-				foreach ( $slugs as $slug ) {
-					$read[ $id ]['labels'][ $taxonomy ][ $slug ] = $labels[ $taxonomy ][ $slug ] ?? $slug;
-				}
-			}
-		}
-		return $read;
+		return LookParts::named( $read, self::labels( LookParts::asked( $read ) ) );
 	}
 
 	/**
@@ -145,20 +136,15 @@ final class WooPartLooks implements PartLooks {
 	 * @return array{product: int, photo: int, layer: int, name: string, attributes: array<string, list<string>>, labels: array<string, array<string, string>>, featured: bool, sales: int, created: int}
 	 */
 	private static function readPart( WC_Product $product, ?WC_Product $variable ): array {
-		$owner      = $variable ?? $product;
-		$attributes = null === $variable ? array() : self::chosen( $product );
-		foreach ( $owner->get_attributes() as $held ) {
-			if ( ! $held instanceof \WC_Product_Attribute || ! $held->is_taxonomy() || isset( $attributes[ $held->get_name() ] ) ) {
-				continue;
-			}
-			// A variation's own values are the ones it chose: an attribute its product varies by and it leaves at "Any"
-			// says nothing of it.
-			$slugs = null !== $variable && $held->get_variation() ? array() : self::slugs( $held );
-			if ( array() !== $slugs ) {
-				$attributes[ $held->get_name() ] = $slugs;
+		$owner = $variable ?? $product;
+		$held  = array();
+		foreach ( $owner->get_attributes() as $one ) {
+			if ( $one instanceof \WC_Product_Attribute ) {
+				$held[] = array( $one->get_name(), $one->is_taxonomy(), $one->get_variation(), static fn(): array => self::slugs( $one ) );
 			}
 		}
-		$created = $owner->get_date_created();
+		$attributes = LookParts::attributes( null !== $variable, $product->get_attributes(), $held );
+		$created    = $owner->get_date_created();
 		return array(
 			'product'    => $owner->get_id(),
 			'photo'      => Cast::int( $product->get_image_id() ),
@@ -171,23 +157,6 @@ final class WooPartLooks implements PartLooks {
 			'sales'      => Cast::int( $owner->get_total_sales() ),
 			'created'    => null === $created ? 0 : $created->getTimestamp(),
 		);
-	}
-
-	/**
-	 * The global attributes' values a variation chose.
-	 *
-	 * @param WC_Product $variation The variation.
-	 * @return array<string, list<string>>
-	 */
-	private static function chosen( WC_Product $variation ): array {
-		$chosen = array();
-		foreach ( $variation->get_attributes() as $taxonomy => $value ) {
-			// "Any" is an empty value: the variation says nothing of it.
-			if ( is_string( $taxonomy ) && str_starts_with( $taxonomy, 'pa_' ) && is_string( $value ) && '' !== $value ) {
-				$chosen[ $taxonomy ] = array( $value );
-			}
-		}
-		return $chosen;
 	}
 
 	/**
@@ -231,26 +200,18 @@ final class WooPartLooks implements PartLooks {
 	}
 
 	/**
-	 * The names of the values the looks hold, by taxonomy and slug: one query a taxonomy.
+	 * The names of these values, by taxonomy and slug: one query a taxonomy.
 	 *
-	 * @param array<int, array{attributes: array<string, list<string>>}> $looks The looks read.
+	 * @param array<string, list<string>> $asked The values, by taxonomy.
 	 * @return array<string, array<string, string>>
 	 */
-	private static function labels( array $looks ): array {
-		$asked = array();
-		foreach ( $looks as $look ) {
-			foreach ( $look['attributes'] as $taxonomy => $slugs ) {
-				foreach ( $slugs as $slug ) {
-					$asked[ $taxonomy ][ $slug ] = true;
-				}
-			}
-		}
+	private static function labels( array $asked ): array {
 		$labels = array();
 		foreach ( $asked as $taxonomy => $slugs ) {
 			$terms = get_terms(
 				array(
 					'taxonomy'               => $taxonomy,
-					'slug'                   => array_map( 'strval', array_keys( $slugs ) ),
+					'slug'                   => $slugs,
 					'hide_empty'             => false,
 					'update_term_meta_cache' => false,
 				)

@@ -42,11 +42,6 @@ final class WpPictureFiles implements PictureFiles, PictureFailure, PictureBytes
 	public const LIBRARIES = PictureRaster::LIBRARIES;
 
 	/**
-	 * How long a shown picture goes untouched: its file's time is a day's measure of when it was last used.
-	 */
-	private const TOUCHED = 86400;
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 0.7.0
@@ -115,8 +110,7 @@ final class WpPictureFiles implements PictureFiles, PictureFailure, PictureBytes
 	 * @since 1.7.0
 	 */
 	public function bytes(): ?int {
-		$bytes = get_option( StoredNames::PICTURE_BYTES, null );
-		return is_numeric( $bytes ) ? max( 0, (int) $bytes ) : null;
+		return PictureFolder::bytes( get_option( StoredNames::PICTURE_BYTES, null ) );
 	}
 
 	/**
@@ -143,7 +137,7 @@ final class WpPictureFiles implements PictureFiles, PictureFailure, PictureBytes
 		$folder = UploadsFolder::of( self::FOLDER );
 		$path   = null === $folder ? '' : $folder['dir'] . '/' . basename( $name );
 		$then   = '' !== $path && file_exists( $path ) ? filemtime( $path ) : false;
-		if ( false !== $then && $then < $now - self::TOUCHED ) {
+		if ( PictureFolder::stale( $then, $now ) ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_touch -- The path is in wp_get_upload_dir()'s folder, the plugin's own.
 			touch( $path, $now );
 		}
@@ -163,33 +157,20 @@ final class WpPictureFiles implements PictureFiles, PictureFailure, PictureBytes
 		if ( null === $folder || ! is_dir( $folder['dir'] ) ) {
 			return 0;
 		}
-		$kept = array();
-		$gone = 0;
+		$files = array();
 		foreach ( (array) glob( $folder['dir'] . '/*' ) as $path ) {
 			$path = (string) $path;
 			$then = is_file( $path ) ? filemtime( $path ) : false;
-			if ( false === $then ) {
-				continue;
+			if ( false !== $then ) {
+				$files[] = array( $then, $path, (int) filesize( $path ) );
 			}
-			if ( $then < $before ) {
-				wp_delete_file( $path );
-				++$gone;
-				continue;
-			}
-			$kept[] = array( $then, $path, (int) filesize( $path ) );
 		}
-		sort( $kept );
-		$total = array_sum( array_column( $kept, 2 ) );
-		foreach ( $kept as [ , $path, $bytes ] ) {
-			if ( $total <= $mostBytes ) {
-				break;
-			}
+		[ $gone, $total ] = PictureFolder::prune( $files, $before, $mostBytes );
+		foreach ( $gone as $path ) {
 			wp_delete_file( $path );
-			$total -= $bytes;
-			++$gone;
 		}
 		update_option( StoredNames::PICTURE_BYTES, $total, false );
-		return $gone;
+		return count( $gone );
 	}
 
 	/**
@@ -230,11 +211,7 @@ final class WpPictureFiles implements PictureFiles, PictureFailure, PictureBytes
 		if ( null === $folder ) {
 			return false;
 		}
-		$dir = $folder['dir'];
-		while ( ! is_dir( $dir ) && dirname( $dir ) !== $dir ) {
-			$dir = dirname( $dir );
-		}
-		return wp_is_writable( $dir );
+		return wp_is_writable( PictureFolder::existing( $folder['dir'], is_dir( ... ) ) );
 	}
 
 	/**

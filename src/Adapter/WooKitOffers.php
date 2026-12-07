@@ -180,17 +180,6 @@ final class WooKitOffers implements KitOffers {
 	 * @return array<int|string, Part> By the same keys; a key is left out when the ID is not one of its slot's parts.
 	 */
 	public function picked( array $asked ): array {
-		$ids   = array_values( array_unique( array_column( $asked, 1 ) ) );
-		$read  = array() === $ids ? array() : $this->says( $this->clock->now()->getTimestamp(), ...$ids );
-		$parts = array();
-		foreach ( $asked as $key => [ $slot, $id ] ) {
-			// The one product alone, with the slot's own rule for which of the shop's products are its parts.
-			foreach ( WooSlotParts::of( $slot->sources, WooSourceFinds::found( $slot->sources ), array( $id => $read[ $id ] ) ) as $part ) {
-				if ( $id === $part->id ) {
-					$parts[ $key ] = $part;
-				}
-			}
-		}
-		return $parts;
+		return AskedParts::of( $asked, fn( array $ids ): array => $this->says( $this->clock->now()->getTimestamp(), ...$ids ) );
 	}
 }

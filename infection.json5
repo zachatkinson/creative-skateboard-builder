@@ -138,7 +138,9 @@
 			// WooPartLooksTest, WheelPacksTest, ShopperTest, PictureFilesTest, LayerRenditionsTest, BushingColourTest,
 			// WooKitsTest, NotOfferedTest, CartPriceTest, CartShippingTest, DeliveryTest, OrderTest, PrivacyTest, PackSaveTest,
 			// LayerImageFieldTest, GripRenditionsTest, RenditionsUpgradeTest, PictureJobTest, CartPictureTest and
-			// SearchAdaptersTest prove them.
+			// SearchAdaptersTest prove them. WpLayerImages', WooPartsKeptOut's, WooWheelPacks', OptionCheckRuns' and
+			// WooKitReading's own rules are ClearCorners, OwnOrParent, KeptOutBoxes, WheelParts, CheckRunRead and
+			// KitFromDocuments, which are mutated (D-2141).
 			"Adapter/FreshOption.php",
 			"Adapter/KitDocuments.php",
 			"Adapter/OptionCheckRuns.php",
@@ -159,7 +161,9 @@
 			"Adapter/WooWheelPacks.php",
 			"Adapter/WpLayerImages.php",
 			"Adapter/WpTextFolding.php",
-			// Five that also hold logic of their own, left out until it is split from the WordPress calls (TEST-1, D-2140):
+			// Five whose own logic moved to classes that take plain values and are mutated (TEST-1, D-2141): KeptByStamp's to
+			// StampedKeep, WooShippingZones' to ZoneRates, WooShopFacts' to ShopFactRules, WpLayerRenditions' to
+			// RenditionNames, WpPictureFiles' to PictureFolder. What is left reads and writes through WordPress and WooCommerce.
 			"Adapter/KeptByStamp.php",
 			"Adapter/WooShippingZones.php",
 			"Adapter/WooShopFacts.php",
@@ -370,12 +374,12 @@
 			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::ensure",
 			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::ensureForNetworkAdmin",
 			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::remove",
-			// WooCommerce's products, posts and terms read through the CRUD: WooPartLooksTest, WooKitsTest, WheelPacksTest and
-			// PartColoursTest. The rest of each class is mutated.
+			// WooCommerce's products, posts and terms read through the CRUD, branching only on whether they answered; the rules
+			// are LookParts', AskedParts' and PackFaces', which are mutated (D-2141). WooPartLooksTest, WooKitsTest,
+			// WheelPacksTest and PartColoursTest prove them. The rest of each class is mutated.
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::looks",
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::fresh",
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::readPart",
-			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::chosen",
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::slugs",
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::labels",
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::says",
