@@ -108,26 +108,11 @@ final class WpWheelPacks implements WheelPackFaces {
 	 */
 	private function published( array $listed, int $kit ): array {
 		_prime_post_caches( $listed, true, true );
-		$wheels = $this->taken( PublishedParts::of( ...$listed ), $kit );
+		$wheels = WheelParts::ofKit( PublishedParts::of( ...$listed ), $kit, $this->kits );
 		if ( array() !== $wheels ) {
 			PhotoReading::prime( PhotoReadings::WHEEL_FACE, PartPhoto::ofEach( $wheels ) );
 		}
 		return $wheels;
-	}
-
-	/**
-	 * The wheels the kit's wheels slot takes, all where no kit is named, none where it names no kit now.
-	 *
-	 * @param list<int> $wheels The published wheels.
-	 * @param int       $kit    The kit, or 0 for none.
-	 * @return list<int>
-	 */
-	private function taken( array $wheels, int $kit ): array {
-		if ( 0 === $kit || null === $this->kits || array() === $wheels ) {
-			return $wheels;
-		}
-		$held = $this->kits->kit( $kit );
-		return null === $held ? array() : WheelParts::taken( $wheels, $this->kits, $held );
 	}
 
 	/**

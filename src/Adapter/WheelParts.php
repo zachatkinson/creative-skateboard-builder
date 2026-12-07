@@ -41,6 +41,25 @@ final class WheelParts {
 	}
 
 	/**
+	 * A pack's published listed wheels, kept where the kit named takes each as wheels: all where no kit is named or no
+	 * kits are given to ask, none where the kit named is no kit now (D-2077, D-2193).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param list<int> $wheels The published wheels.
+	 * @param int       $kit    The kit's product ID, or 0 for none.
+	 * @param Kits|null $kits   The shop's kits, or none.
+	 * @return list<int>
+	 */
+	public static function ofKit( array $wheels, int $kit, ?Kits $kits ): array {
+		if ( 0 === $kit || null === $kits || array() === $wheels ) {
+			return $wheels;
+		}
+		$held = $kits->kit( $kit );
+		return null === $held ? array() : self::taken( $wheels, $kits, $held );
+	}
+
+	/**
 	 * The parts some kits take as wheels, in their order: the 3D view asks of its own kit alone (D-2077, D-2193).
 	 *
 	 * @since 1.9.0

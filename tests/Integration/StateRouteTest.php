@@ -1399,7 +1399,8 @@ final class StateRouteTest extends IntegrationTestCase {
 		self::assertCount( 4, $this->answer( $review )['view']['scene']['wheels']['faces'], 'the pack\'s four faces, from its listed wheels' );
 		self::assertSame( $single, $listing, 'four listed wheels cost a review what one costs, warm and cold' );
 		self::assertSame( $warm, $listing[0], 'a listed pack costs a warm review no query' );
-		self::photoCold( $coloured[1], $listing[1], 4, 'the listed wheels\' faces: their posts, meta, terms and kept faces, read together', 1 );
+		// One more from 1.9.0: the kit asked whether its wheels slot takes each listed wheel (D-2077, D-2193).
+		self::photoCold( $coloured[1], $listing[1], 5, 'the listed wheels\' faces: their posts, meta, terms and kept faces, read together, and the kit\'s wheels', 1 );
 
 		$pack = wc_get_product( $whole['picks']['wheels'] );
 		$pack->update_meta_data( PackMeta::KEY, array( 'wheels' => array(), 'mixed' => true ) );

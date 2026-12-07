@@ -71,6 +71,25 @@ final class WheelPartsTest extends TestCase {
 		self::assertSame( array( array( 'slotsOfEach', array( array( 11, 12 ), 1 ) ) ), $each->calls );
 	}
 
+	public function test_a_packs_wheels_are_kept_where_the_kit_named_takes_them_d_2193(): void {
+		$kits = new InMemoryKits();
+		$kits->add( 3, KitDocuments::kit(), array() );
+		$kits->slotsOf = array(
+			11 => array( 'wheels' ),
+			12 => array( 'deck' ),
+		);
+
+		self::assertSame( array( 11 ), WheelParts::ofKit( array( 11, 12 ), 3, $kits ), 'the kit named' );
+		self::assertSame( 1, $kits->read, 'that kit alone read' );
+		self::assertCount( 2, $kits->slotsAsked );
+		self::assertSame( array(), WheelParts::ofKit( array( 11, 12 ), 4, $kits ), 'a kit named that is none takes none' );
+		$kits->read = 0;
+		self::assertSame( array( 11, 12 ), WheelParts::ofKit( array( 11, 12 ), 0, $kits ), 'no kit named' );
+		self::assertSame( array( 11, 12 ), WheelParts::ofKit( array( 11, 12 ), 3, null ), 'no kits to ask' );
+		self::assertSame( array(), WheelParts::ofKit( array(), 3, $kits ), 'no wheels' );
+		self::assertSame( 0, $kits->read, 'nothing read for any of them' );
+	}
+
 	public function test_no_part_reads_no_kit(): void {
 		$kits = new InMemoryKits();
 
