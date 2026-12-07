@@ -36,6 +36,7 @@
 #  40. SECURITY.md without a walk line of the plugin's version under each of A01 to A10 (the 1.8.0 audit's SEC-1, D-2014).
 #  41. The shopper's scripts or styles reaching outside the builder's root, but in a file tools/outside-root-allowed.txt
 #      lists with its decision (the 1.8.0 audit's JS-3, D-2017).
+#  42. A workflow's upload of an artifact named unit-* without overwrite: true (#254, D-2078).
 # Gate 1 also covers the database's clock in a statement (1c); SQL built from strings is PHPCS's (D-1561). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -749,6 +750,30 @@ if gate 41; then
 			echo "Gate 41: tools/outside-root-allowed.txt lists a file that is gone or no longer reaches outside the builder's root; take it off:"; printf '%s' "$stale"; status=1
 		fi
 	fi
+fi
+
+# 42. A shard's result for e2e-merge uploaded without overwrite: true (#254, D-2078). e2e-merge downloads every
+# unit-<slug>--* artifact of the run by pattern and reads one per name. A rerun of a shard uploads its result again
+# under the same name; without overwrite the earlier attempt's stays beside it, and GitHub's artifact IDs are not in
+# time order, so a summary could read a failure the rerun had passed (CI run 47711320750, 6 Dec).
+if gate 42; then
+	for workflow in .github/workflows/*.yml; do
+		[ -f "$workflow" ] || continue
+		hits="$(awk '
+			function close_step() {
+				if (in_upload && name ~ /^unit-/ && overwrite != "true") print FILENAME ":" line ": " name
+				in_upload = 0; name = ""; overwrite = ""
+			}
+			/^[[:space:]]*- / { close_step() }
+			/uses:[[:space:]]*actions\/upload-artifact@/ { in_upload = 1; line = FNR }
+			in_upload && /^[[:space:]]+name:[[:space:]]/ { name = $0; sub(/^[[:space:]]+name:[[:space:]]*/, "", name) }
+			in_upload && /^[[:space:]]+overwrite:[[:space:]]/ { overwrite = $2 }
+			END { close_step() }
+		' "$workflow")"
+		if [ -n "$hits" ]; then
+			echo "Gate 42: a unit-* artifact uploaded without overwrite: true, so a rerun's result sits beside the failed attempt's for e2e-merge to read:"; echo "$hits"; status=1
+		fi
+	done
 fi
 
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi

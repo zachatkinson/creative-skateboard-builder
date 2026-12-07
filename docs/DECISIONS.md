@@ -63,6 +63,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-222 · The audit of milestone 8: one reading of an order's builds, the emails' language, and what My builds and the network cost](#d-222--the-audit-of-milestone-8-one-reading-of-an-orders-builds-the-emails-language-and-what-my-builds-and-the-network-cost--2026-11-17)
 - [D-1701 · The milestone 17 plan's owner calls, as recorded: two shapes left, O19 to milestone 18, 1.7.0's screen reader row owed, and the release audit's bar](#d-1701--the-milestone-17-plans-owner-calls-as-recorded-two-shapes-left-o19-to-milestone-18-170s-screen-reader-row-owed-and-the-release-audits-bar--2026-12-03)
 - [D-1703 · Every finding is fixed, the minors with it, unless it needs an owner call](#d-1703--every-finding-is-fixed-the-minors-with-it-unless-it-needs-an-owner-call--2026-12-03)
+- [D-2074 · Module A builds A1 and A2 on settings with defaults; A3 waits for the owner's answers · 2026-12-06](#d-2074--module-a-builds-a1-and-a2-on-settings-with-defaults-a3-waits-for-the-owners-answers--2026-12-06)
+- [D-2076 · The "Your own graphic" switch is off by default until A3 ships · 2026-12-06](#d-2076--the-your-own-graphic-switch-is-off-by-default-until-a3-ships--2026-12-06)
 
 ### Architecture
 
@@ -570,6 +572,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2030 · A failure on a shopper's request is logged by its class and code, never its message · 2026-12-04](#d-2030--a-failure-on-a-shoppers-request-is-logged-by-its-class-and-code-never-its-message--2026-12-04)
 - [D-2031 · A part's fields are saved by whoever may edit that product, not whoever may edit products · 2026-12-04](#d-2031--a-parts-fields-are-saved-by-whoever-may-edit-that-product-not-whoever-may-edit-products--2026-12-04)
 - [D-2033 · A saved build in the page's address is read as a UUID before it is looked up · 2026-12-04](#d-2033--a-saved-build-in-the-pages-address-is-read-as-a-uuid-before-it-is-looked-up--2026-12-04)
+- [D-2075 · Shoppers' graphics are files in a private folder, with no new table · 2026-12-06](#d-2075--shoppers-graphics-are-files-in-a-private-folder-with-no-new-table--2026-12-06)
 
 ### SEO and sharing
 
@@ -649,6 +652,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2037 · A builder page keeps a failure to show the builder for the rest of its request · 2026-12-05](#d-2037--a-builder-page-keeps-a-failure-to-show-the-builder-for-the-rest-of-its-request--2026-12-05)
 - [D-2038 · The 3D scene reads its photos' kept readings together, and Lighthouse looks at the 3D page · 2026-12-05](#d-2038--the-3d-scene-reads-its-photos-kept-readings-together-and-lighthouse-looks-at-the-3d-page--2026-12-05)
 - [D-2070 · Under a persistent object cache, the photos whose readings it no longer holds have their posts and meta read together · 2026-12-05](#d-2070--under-a-persistent-object-cache-the-photos-whose-readings-it-no-longer-holds-have-their-posts-and-meta-read-together--2026-12-05)
+- [D-2077 · The listed pack's cold query cap moves from 48 to 49 for the wheel-part check on read · 2026-12-06](#d-2077--the-listed-packs-cold-query-cap-moves-from-48-to-49-for-the-wheel-part-check-on-read--2026-12-06)
 
 ### Compatibility, upgrades and uninstall
 
@@ -873,6 +877,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2044 · A test holds the blur's equivalence to the Imagick it runs on · 2026-12-04](#d-2044--a-test-holds-the-blurs-equivalence-to-the-imagick-it-runs-on--2026-12-04)
 - [D-2045 · The state route's benchmark holds 1.8.0's three 3D shapes to their measured cold queries · 2026-12-05](#d-2045--the-state-routes-benchmark-holds-180s-three-3d-shapes-to-their-measured-cold-queries--2026-12-05)
 - [D-2047 · The project holds the OpenSSF Best Practices passing badge, and SECURITY.md promises a fix within 60 days · 2026-12-05](#d-2047--the-project-holds-the-openssf-best-practices-passing-badge-and-securitymd-promises-a-fix-within-60-days--2026-12-05)
+- [D-2073 · The step-heading test waits for the pick's answer before Next, and a press lost across the answer is milestone 19's · 2026-12-06](#d-2073--the-step-heading-test-waits-for-the-picks-answer-before-next-and-a-press-lost-across-the-answer-is-milestone-19s--2026-12-06)
+- [D-2078 · A shard's result for the browser summary replaces the earlier attempt's, and gate 42 holds it · 2026-12-06](#d-2078--a-shards-result-for-the-browser-summary-replaces-the-earlier-attempts-and-gate-42-holds-it--2026-12-06)
 
 ### Releases and the repository
 
@@ -18395,5 +18401,16 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Context.** D-2010 left the 3D view's read check on a mixed pack's listed wheels at "published product". Passing the kit in to check each wheel's slot costs about one query on a cold answer.
 
 **Decision.** Zach, 6 December: the state route's cold cap for the 3D view with a pack of listed wheels moves from 48 to 49 (D-2045). The check on read then refuses a listed wheel that no kit's wheels slot takes, as save and import do.
+
+**Status:** Accepted.
+
+### D-2078 · A shard's result for the browser summary replaces the earlier attempt's, and gate 42 holds it · 2026-12-06
+
+**Context.** Each browser shard uploads its result as `unit-<slug>--<project>-<shard>`, and `e2e-merge` downloads every `unit-<slug>--*` artifact of the run by pattern and reads one per name. When a shard is rerun, the earlier attempt's artifact stays beside the new one. On CI run 47711320750 (6 December), firefox-phone shard 1 failed twice and passed on its second rerun, yet its summary read the failed attempt (ID 16015211935, 23:26) over the passing one (ID 16015109569, 23:46). GitHub's artifact IDs are not in time order (#254).
+
+**Decision.**
+
+- The two `unit-*` uploads in `ci.yml`, a group's checks and a shard's result, set `overwrite: true`, so a rerun replaces the earlier attempt's artifact.
+- Gate 42 refuses a workflow's `unit-*` upload without `overwrite: true`, with a fixture the gates' self-test must see rejected.
 
 **Status:** Accepted.

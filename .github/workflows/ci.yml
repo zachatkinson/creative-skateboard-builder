@@ -727,6 +727,8 @@ jobs:
           # Read by e2e-merge only.
           retention-days: 3
           name: unit-${{ matrix.slug }}--checks
+          # A rerun's result replaces the failed attempt's, which e2e-merge would otherwise read beside it (#254).
+          overwrite: true
           path: tmp/e2e-unit
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -808,6 +810,8 @@ jobs:
           # Read by e2e-merge only, which fails a shard whose report holds a failure as one that never uploaded.
           retention-days: 3
           name: unit-${{ matrix.slug }}--${{ matrix.project }}-${{ matrix.shard }}
+          # A rerun's result replaces the failed attempt's, which e2e-merge would otherwise read beside it (#254).
+          overwrite: true
           path: tmp/e2e-unit
           if-no-files-found: error
       # Milestone 11: a Chromium performance trace of each moment, from the browser test that holds them to INP, no
