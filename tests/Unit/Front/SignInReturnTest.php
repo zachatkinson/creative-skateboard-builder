@@ -21,7 +21,7 @@ final class SignInReturnTest extends TestCase {
 	private const string BUILD = 'https://shop.test/kit/?cbuild[step]=review';
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_page_ids'] );
+		unset( $GLOBALS['cbuild_test_page_ids'], $_GET['redirect_to'] );
 		parent::tearDown();
 	}
 
@@ -34,5 +34,27 @@ final class SignInReturnTest extends TestCase {
 		self::assertSame( 'https://shop.test/wp-login.php?redirect_to=' . rawurlencode( self::BUILD ), SignInReturn::address( self::BUILD ) );
 		$GLOBALS['cbuild_test_page_ids']['myaccount'] = 0;
 		self::assertSame( 'https://shop.test/wp-login.php?redirect_to=' . rawurlencode( self::BUILD ), SignInReturn::address( self::BUILD ), 'nor an unset one' );
+	}
+
+	// TEST-1 (D-2140): the form carries back only an address on the site that holds a build; the integration suite reads
+	// it in WooCommerce's own form, with WordPress's own check of the address.
+	public function test_only_an_address_on_the_site_with_a_build_in_it_is_carried_back(): void {
+		self::assertSame( self::BUILD, SignInReturn::back( self::BUILD ) );
+		self::assertSame( '/kit/?cbuild[deck]=101', SignInReturn::back( '/kit/?cbuild[deck]=101' ), 'a path on the site' );
+		self::assertNull( SignInReturn::back( 'https://shop.test/kit/?step=review' ), 'no build' );
+		self::assertNull( SignInReturn::back( 'https://elsewhere.test/kit/?cbuild[step]=review' ), 'another site' );
+		self::assertNull( SignInReturn::back( '' ) );
+		self::assertNull( SignInReturn::back( array( self::BUILD ) ), 'no text' );
+	}
+
+	public function test_the_form_field_is_printed_only_for_an_address_carried_back(): void {
+		$_GET['redirect_to'] = addslashes( self::BUILD . '&cbuild[_q]=Tom\'s' );
+		ob_start();
+		SignInReturn::field();
+		self::assertSame( '<input type="hidden" name="redirect" value="https://shop.test/kit/?cbuild[step]=review&#038;cbuild[_q]=Tom&#039;s" />', ob_get_clean() );
+		$_GET['redirect_to'] = 'https://shop.test/kit/';
+		ob_start();
+		SignInReturn::field();
+		self::assertSame( '', ob_get_clean() );
 	}
 }

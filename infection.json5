@@ -184,6 +184,20 @@
 			// Front\BuilderPlace's. Proven by
 			// BuilderSeoTest and BuilderYoastTest (Zach, 12 November 2026, D-147).
 			"Front/SeoHooks.php",
+			// The builder block's root: WP_HTML_Tag_Processor and get_block_wrapper_attributes(). BuilderPageTest (TEST-1,
+			// D-2140).
+			"Front/BlockWrapper.php",
+			// My builds' save: the nonce, the signed-in customer and DONOTCACHEPAGE. SavedBuildsPageTest (TEST-1, D-2140).
+			"Front/SaveBuildState.php",
+			// My builds' rename, delete and undo forms: the request, each build's nonce and wc_add_notice(). SavedBuildsPageTest
+			// (TEST-1, D-2140).
+			"Front/SavedBuildForms.php",
+			// The share card's tags on the page and in Yoast: is_singular(), the queried WP_Post and wp_head. ShareCardTest and
+			// ShareCardYoastTest; the card itself is ShareCard's, mutated (TEST-1, D-2140).
+			"Front/ShareHooks.php",
+			// Start building on a deck's page: is_singular(), wc_get_product() and WC_Product_Variable. StartButtonTest
+			// (TEST-1, D-2140).
+			"Front/StartButton.php",
 			// SQL through $wpdb, and the classes that only add hooks.
 			"Repository",
 			"Hooks/",
@@ -235,7 +249,22 @@
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::fields",
 			// A finding's part read through WooCommerce's CRUD, named and placed by FindingPlace, which is mutated; its one
 			// branch is whether WooCommerce answered with a product. CheckScreenTest (D-2141).
-			"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::about"
+			"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::about",
+			// My builds' hooks: the account endpoint's rewrite and page, its styles, and the request's forms and Undo.
+			// SavedBuildsPageTest; vars(), menu() and title() are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::register",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::page",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::styles",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::rewrite",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::handle",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::answer",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::undo",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::url",
+			// My builds' rows: WC_DateTime, wc_get_product() and the deck's product image. SavedBuildsPageTest; open(), name()
+			// and named() are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::rows",
+			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::row",
+			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::when"
 		],
 		"CastInt": {
 			"ignore": [

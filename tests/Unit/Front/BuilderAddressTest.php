@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
+use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBuilderPosts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
@@ -96,5 +97,16 @@ final class BuilderAddressTest extends TestCase {
 		) as $page => $why ) {
 			self::assertSame( 0, self::address( $kits )->page( self::KIT, self::kit( $page ) ), $why );
 		}
+	}
+
+	// TEST-1 (D-2140): the address is the chosen page's, or the kit's own where there is none, as a filter may move it.
+	public function test_the_address_is_the_chosen_pages_or_the_kits_own(): void {
+		$kits = new InMemoryKits();
+		$kits->add( self::KIT, self::kit( 20 ), array() );
+		self::assertSame( 'https://shop.test/?p=20', self::address( $kits )->of( self::KIT ) );
+		self::assertSame( 'https://shop.test/?p=7', self::address( $kits )->of( self::KIT, self::kit( 21 ) ), 'no page it may use: the kit\'s own' );
+		self::assertSame( 'https://shop.test/?p=7', self::address( $kits )->of( self::KIT, self::kit( null ) ), 'and none chosen' );
+		self::assertSame( 'https://shop.test/?p=23', KitAddress::of( self::address( $kits ), self::KIT, self::kit( 23 ) ), 'KitAddress asks the address it is given' );
+		self::assertSame( 'https://shop.test/?p=7', KitAddress::of( null, self::KIT ), 'and with none, the kit\'s own' );
 	}
 }

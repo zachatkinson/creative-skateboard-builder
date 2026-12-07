@@ -43,6 +43,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\VanishingKits;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -471,6 +472,9 @@ final class BuilderShelfTest extends TestCase {
 	// picking the card. … The picked card is followed by a radio group of its own, 'Size for Retna Cruiser, Mint', with
 	// the size … already chosen." Its radios are the step's own picks (D-279).
 	public function test_the_picked_card_is_followed_by_its_sizes_as_picks_of_the_step(): void {
+		$alone = $this->step( BuildLink::read( array( 'deck' => '101', 'trucks' => '139', 'step' => 'wheels', 'wheels' => '302' ) ) );
+		self::assertSame( array( false ), array_values( array_unique( array_column( $alone['options'], 'hasSizes' ) ) ), 'a look in one size has no group, picked or not (TEST-1, D-2140)' );
+
 		$this->looks->facts[301] = new LookFact( 10, 1, 0, 'Retna Cruiser', array(), array(), false, 0, 0 );
 		$this->looks->facts[302] = new LookFact( 10, 1, 0, 'Retna Cruiser', array(), array(), false, 0, 0 );
 		$at      = array( 'deck' => '101', 'trucks' => '139', 'step' => 'wheels' );
@@ -767,5 +771,65 @@ final class BuilderShelfTest extends TestCase {
 		self::assertSame( '8″', ListWords::either( array( '8″' ) ) );
 		self::assertSame( '8″ or 9″', ListWords::either( array( '8″', '9″' ) ) );
 		self::assertSame( '7.75″, 8.125″ or 9″', ListWords::either( array( '7.75″', '8.125″', '9″' ) ) );
+	}
+
+	/**
+	 * A builder over kits that read as these do until the kit is gone, with the step shelf.
+	 *
+	 * @param VanishingKits    $kits  The kits.
+	 * @param SavedBuilds|null $saved The customer's saved builds.
+	 */
+	private function vanishing( VanishingKits $kits, ?SavedBuilds $saved = null ): Builder {
+		$folding = new class() implements TextFolding {
+			public function fold( string $text ): string {
+				return strtolower( $text );
+			}
+		};
+		$settings = new InMemoryShopSettings();
+		$cards    = new InMemoryPartCards();
+		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$answer   = ( new StateAnswer( $cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withShelf( $shelf );
+		return ( new Builder( new BuildState( $kits, $settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $answer, new BuilderView() ) )->withSaved( null, $saved )->withShelf( $shelf );
+	}
+
+	// TEST-1 (D-2140): a kit gone between the build's first reading and its reading with the deck moved to the width
+	// asked (#81) shows nothing, as a kit the shop does not have.
+	public function test_a_kit_gone_while_the_deck_moves_to_the_width_asked_shows_nothing(): void {
+		foreach ( array( 101, 103 ) as $part ) {
+			$this->looks->facts[ $part ] = new LookFact( 900, 5, 0, 'Hard Hat', array(), array(), false, 0, 0 );
+		}
+		$link  = BuildLink::read(
+			array(
+				'deck'   => '101',
+				'step'   => 'deck',
+				'_width' => '8.5in',
+			)
+		);
+		$count = new VanishingKits( $this->kits );
+		( new BuildState( $count, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+		self::assertNotNull( $this->vanishing( new VanishingKits( $this->kits, PHP_INT_MAX ) )->show( self::KIT, $link, self::BASE ), 'with the kit there, it moves' );
+		self::assertNull( $this->vanishing( new VanishingKits( $this->kits, $count->read ) )->show( self::KIT, $link, self::BASE ) );
+	}
+
+	// TEST-1 (D-2140): a saved build whose kit is gone after the build was found changed shows nothing.
+	public function test_a_saved_build_whose_kit_goes_while_it_reopens_shows_nothing(): void {
+		$store = new InMemorySavedBuilds();
+		$uuid  = 'a0000000-0000-4000-8000-000000000001';
+		$picks = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302, SlotKey::BEARINGS => 501, SlotKey::HARDWARE => 601, SlotKey::GRIP => 701 );
+		$at    = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
+		$store->put( new SavedBuild( $uuid, 7, self::KIT, $picks, false, '', $at, $at, new SavedPrices( 'CAD', array( SlotKey::TRUCKS => 5000 ), 30000 ) ) );
+		$saved = static fn( VanishingKits $kits ): SavedBuilds => new SavedBuilds( $store, new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $kits );
+		$link  = BuildLink::read( array_map( 'strval', $picks ) + array( 'step' => 'review', '_saved' => $uuid ) );
+		try {
+			$GLOBALS['cbuild_test_user'] = 7;
+			$count                       = new VanishingKits( $this->kits );
+			self::assertNotNull( $saved( $count )->reopened( 7, $uuid ), 'the build has changed: its trucks cost another amount' );
+			$there = new VanishingKits( $this->kits );
+			self::assertTrue( $this->vanishing( $there, $saved( $there ) )->show( self::KIT, $link, self::BASE )['view']['isChanges'] ?? false, 'with the kit there, it says what changed' );
+			$gone = new VanishingKits( $this->kits, $count->read );
+			self::assertNull( $this->vanishing( $gone, $saved( $gone ) )->show( self::KIT, $link, self::BASE ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_user'] );
+		}
 	}
 }

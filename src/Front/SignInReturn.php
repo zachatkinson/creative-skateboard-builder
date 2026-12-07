@@ -83,10 +83,8 @@ final class SignInReturn {
 		if ( ! is_string( $sent ) || '' === $sent ) {
 			return null;
 		}
-		$to = wp_validate_redirect( $sent, '' );
-		if ( '' === $to ) {
-			return null;
-		}
+		// An address WordPress refuses is empty, and an empty address carries no build (D-2140).
+		$to    = wp_validate_redirect( $sent, '' );
 		$query = array();
 		wp_parse_str( (string) wp_parse_url( $to, PHP_URL_QUERY ), $query );
 		return isset( $query[ BuildLink::PARAM ] ) ? $to : null;
