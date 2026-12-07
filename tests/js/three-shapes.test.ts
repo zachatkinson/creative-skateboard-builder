@@ -284,14 +284,15 @@ describe( 'face', () => {
 			0
 		);
 		expect(
-			reads( 'bottom', 'graphic' ),
-			'the graphic close-up'
-		).toBeGreaterThan( 0 );
-		expect(
 			reads( 'bottom', 'reset' ),
 			'the reset, on a step showing the underside'
 		).toBeGreaterThan( 0 );
 		expect( reads( 'top', 'top' ), 'the top' ).toBeGreaterThan( 0 );
+		// Close up stands a little above the deck since D-2136, beyond the tail: the grip it sees past the kick reads
+		// the right way round too. Its underside shows only on the tail's kick, which this middle point does not reach.
+		expect( reads( 'top', 'graphic' ), 'the close-up' ).toBeGreaterThan(
+			0
+		);
 		expect(
 			reads( 'top', 'reset' ),
 			'the reset, on a step showing the top'

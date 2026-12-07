@@ -231,7 +231,7 @@ describe( 'ease', () => {
 } );
 
 describe( 'aim', () => {
-	it( 'looks down on the top, up at the underside, and close at the tail’s truck from in front of it at the wheels’ height', () => {
+	it( 'looks down on the top, up at the underside, and close at the tail’s truck from beyond it, a little above the deck', () => {
 		expect( aim( 'top', false ) ).toEqual( {
 			from: [ 0, 1, -0.0001 ],
 			at: 0,
@@ -242,11 +242,11 @@ describe( 'aim', () => {
 			at: 0,
 			near: 1,
 		} );
-		// D-2136: low, three-quarters from the nose's side of the tail's truck, looking back at it.
+		// D-2136: beyond the tail, three-quarters to the side and a little above the deck, looking along the board.
 		expect( aim( 'graphic', true ) ).toEqual( {
-			from: [ 0.9, -0.12, -1 ],
-			at: -0.52,
-			near: 0.22,
+			from: [ -1, 0.1, -0.55 ],
+			at: -0.5,
+			near: 0.24,
 		} );
 	} );
 
@@ -713,7 +713,7 @@ describe( 'stage', () => {
 		expect( frames() ).toBe( 2 );
 	} );
 
-	it( 'sends the camera to the top, the underside, the graphic and back', () => {
+	it( 'sends the camera to the top, the underside, the close-up and back', () => {
 		const { shown, camera, reduce } = open();
 		reduce( true );
 		shown.show( scene(), false );
@@ -729,7 +729,8 @@ describe( 'stage', () => {
 		shown.look( 'graphic' );
 		frame();
 		expect( camera().length() ).toBeLessThan( reset.length() );
-		expect( camera().y ).toBeLessThan( 0 );
+		// Close up stands a little above the deck's top (D-2136), and nearer than the reset.
+		expect( camera().y ).toBeGreaterThan( 0 );
 		shown.look( 'reset' );
 		frame();
 		expect( camera().distanceTo( reset ) ).toBeLessThan( 1e-6 );
@@ -2423,9 +2424,9 @@ describe( 'stage, to the letter', () => {
 		vi.advanceTimersByTime( MOVE * 2 );
 		frame();
 		frame();
-		// The fixture's deck is 32″ long: the close-up's point is 0.52 of half of it toward the tail.
+		// The fixture's deck is 32″ long: the close-up's point is half of half of it toward the tail.
 		expect( shown.probe().camera[ 3 ]! - middle ).toBeCloseTo(
-			( 812.8 / 2 ) * -0.52,
+			( 812.8 / 2 ) * -0.5,
 			0
 		);
 	} );
