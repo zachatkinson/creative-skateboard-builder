@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReaders;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,7 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - The answer is kept for 30 days by the photo's ID with the file and its time, so a photo written over in place, or
  *   edited in the Media Library, which keeps its file under a new name, is read again. It is also kept for the hour
  *   with the photo's address, read without asking for the photo's post or meta, so an answer reads it in one query
- *   (PERF-6, D-1778).
+ *   (PERF-6, D-1778). Each is kept with its reader's version (`PhotoReaders`), and one an older reader
+ *   kept is read again, so a reader's fix reaches a shop's photos with the update (#259, D-2191).
  * - The index job a save queues asks first (`PartPhotos`), so a shopper's request reads only what is kept. One whose
  *   answer has lapsed or been evicted is read once, in the request, and kept again: drawing it plain until the next
  *   save would leave a part plain for as long as the photo goes unsaved.
@@ -91,7 +93,8 @@ final class PhotoReading {
 		if ( $attachment <= 0 ) {
 			return null;
 		}
-		$seen = self::seen( Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment );
+		$version = PhotoReaders::version( $kind );
+		$seen    = self::seen( Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment, $version );
 		if ( null !== $seen ) {
 			return $seen;
 		}
@@ -101,13 +104,20 @@ final class PhotoReading {
 				'url'    => null,
 				'answer' => $this->refused( self::MISSING, $kind, $attachment, 0 ),
 			);
-			set_transient( Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment, array( 'file' => null ) + $read, self::SEEN );
+			set_transient(
+				Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment,
+				array(
+					'file'   => null,
+					'reader' => $version,
+				) + $read,
+				self::SEEN
+			);
 			return $read;
 		}
 		$at     = (int) filemtime( $file );
 		$key    = Options::TRANSIENT_PREFIX . $kind . $attachment;
 		$kept   = get_transient( $key );
-		$answer = is_array( $kept ) && ( $kept['file'] ?? null ) === $file && ( $kept['at'] ?? null ) === $at && is_array( $kept['answer'] ?? null ) ? $kept['answer'] : null;
+		$answer = is_array( $kept ) && ( $kept['file'] ?? null ) === $file && ( $kept['at'] ?? null ) === $at && ( $kept['reader'] ?? 1 ) === $version && is_array( $kept['answer'] ?? null ) ? $kept['answer'] : null;
 		if ( null === $answer ) {
 			$answer = $this->decoded( $kind, $attachment, $file, $reader );
 			set_transient(
@@ -115,6 +125,7 @@ final class PhotoReading {
 				array(
 					'file'   => $file,
 					'at'     => $at,
+					'reader' => $version,
 					'answer' => $answer,
 				),
 				self::KEEP
@@ -128,8 +139,9 @@ final class PhotoReading {
 		set_transient(
 			Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment,
 			array(
-				'file' => $file,
-				'at'   => $at,
+				'file'   => $file,
+				'at'     => $at,
+				'reader' => $version,
 			) + $read,
 			self::SEEN
 		);
@@ -155,7 +167,8 @@ final class PhotoReading {
 			return;
 		}
 		if ( wp_using_ext_object_cache() ) {
-			$unseen = array_values( array_filter( $attachments, static fn( int $attachment ): bool => null === self::seen( Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment ) ) );
+			$version = PhotoReaders::version( $kind );
+			$unseen  = array_values( array_filter( $attachments, static fn( int $attachment ): bool => null === self::seen( Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment, $version ) ) );
 			if ( array() !== $unseen ) {
 				_prime_post_caches( $unseen, false, true );
 			}
@@ -171,14 +184,16 @@ final class PhotoReading {
 	}
 
 	/**
-	 * The answer kept for the hour, while the file it was read from is as it was, or while the photo still has none.
+	 * The answer kept for the hour, while the file it was read from is as it was, or while the photo still has none, by
+	 * this version of its reader.
 	 *
-	 * @param string $key The transient's name.
+	 * @param string $key     The transient's name.
+	 * @param int    $version The reader's version.
 	 * @return array{url: string|null, answer: array<mixed>}|null
 	 */
-	private static function seen( string $key ): ?array {
+	private static function seen( string $key, int $version ): ?array {
 		$seen = get_transient( $key );
-		if ( ! is_array( $seen ) || ! is_array( $seen['answer'] ?? null ) || ! array_key_exists( 'file', $seen ) ) {
+		if ( ! is_array( $seen ) || ! is_array( $seen['answer'] ?? null ) || ! array_key_exists( 'file', $seen ) || ( $seen['reader'] ?? 1 ) !== $version ) {
 			return null;
 		}
 		$file = $seen['file'];

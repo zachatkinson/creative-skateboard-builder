@@ -719,6 +719,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2071 · Uninstall deletes the photo readings from a persistent object cache by the site's attachments · 2026-12-05](#d-2071--uninstall-deletes-the-photo-readings-from-a-persistent-object-cache-by-the-sites-attachments--2026-12-05)
 - [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
 - [D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06](#d-2110--180-is-the-previous-release-and-every-190-removal-waits-for-1100--2026-12-06)
+- [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 
 ### Tooling, CI and tests
 
@@ -18819,5 +18820,20 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - **What it changes.** A shaded flat colour, as the unit tests draw one (6 lighter and darker either side), is read at its lighter shade, so those cases' colours move by 6 a channel; the body shaded across three boxes is read at 204, not 176. Each named finish, and every integration and browser fixture's flat colour, reads as before.
 
 **Test.** `PartColourTest`: the demo's five photos as fixtures (`tests/Fixtures/photos/`, each the plugin's 64 by 64 grid as RGBA bytes in base64), brass gold and each colour within 24 a channel of its photo's middle tone; the tinted rule's two limits (16 and 15 apart, a quarter and under); a tinted and a grey box a step apart are not one body; four fifths, counted from 0; the samples within 8 and not 9; a grey body read whole; a shiny part read at its lit face, not its commonest shade or its highlights. Red before the fix, 18 failures, among them "brass, drawn black": Failed asserting that two arrays are identical, `Finish::Black, '#26272b'` for `Finish::Gold, '#c9a54e'`.
+
+**Status:** Accepted.
+
+### D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07
+
+**Context.** #259, the 1.8.0 review's F5 (minor). A photo's reading is kept 30 days against its file and the file's time, and an hour with its address. Nothing said which reader made it, and nothing but uninstall cleared it, so a release whose reader reads a photo differently left the old readings in use for up to a month: after #255's fix (D-2190), the demo's brass bolts would have stayed black.
+
+**Decision.** Each kind's reader has a version, kept with each reading, and a reading by another version counts as none.
+
+- `Support\PhotoReaders::version()` gives each kind's version: the colour reader is 2 from 1.9.0, the wheel face and the pack split stay 1. It is a class of its own, as a class 1.8.0 shipped takes no new static method (D-1351, `PreviousMembersTest`).
+- `PhotoReading::read()` writes `reader` into the 30-day reading and the hour's one, and takes either only where its `reader`, or 1 where it has none, is the reader's version, compared strictly. `prime()` treats an hour's reading by another version as unseen, so its post is primed under a persistent cache.
+- **No migration and no new name.** The names stay as uninstall finds them (D-2071), and 1.8.0's readings with no version are each reader's first: a wheel's face or a pack's split is not read again for nothing. A reading by an older reader is read on the next request that asks for it, or the next save's index job, and kept again.
+- **Not chosen.** The migration deleting the readings, as uninstall does: it reaches the transients in the options table, but under a persistent object cache it must find each by its photo, and the next reader's change would need another migration. The version in the name: a new name per version leaves the old ones until their month ends, and uninstall must know every name a release used.
+
+**Test.** `PhotoReadingKeptTest`: a kept reading by an older reader, a later one, 1.8.0's with none, or one named in text is read again and kept by this reader; a wheel face 1.8.0 kept stands; an hour's reading by an older reader or by 1.8.0 is read again; one by an older reader is primed as unseen. `PhotoReadersTest`. `PartColoursTest`, "brass bolts 1.8.0 read black are read again as gold", on a real upload with 1.8.0's two readings set as it kept them. The update test (`tools/upgrade.sh`, `tools/upgrade/seed.php bolts`): on 1.8.0, a 3D kit's hardware takes the brass photo and its state is asked for, so 1.8.0 keeps black; after the update the same build's `view.scene.bolts` must be `#c9a54e`, `gold`. Red before the fix: the integration test failed with `'finish' => 'black', 'color' => '#26272b'` for gold, and `PhotoReadingKeptTest::test_what_was_seen_stands_while_its_file_is_the_same` with "by an older reader (#259)": Failed asserting that two arrays are identical.
 
 **Status:** Accepted.

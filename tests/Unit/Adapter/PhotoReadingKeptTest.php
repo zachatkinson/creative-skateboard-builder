@@ -92,11 +92,13 @@ final class PhotoReadingKeptTest extends TestCase {
 				'cbuild_part_colour_7'      => array(
 					'file'   => $this->file,
 					'at'     => 1_700_000_000,
+					'reader' => 2,
 					'answer' => array( 'sides' => '2x1' ),
 				),
 				'cbuild_part_colour_seen_7' => array(
 					'file'   => $this->file,
 					'at'     => 1_700_000_000,
+					'reader' => 2,
 					'url'    => 'https://shop.test/part.jpg',
 					'answer' => array( 'sides' => '2x1' ),
 				),
@@ -132,22 +134,42 @@ final class PhotoReadingKeptTest extends TestCase {
 		$kept    = array(
 			'file'   => $this->file,
 			'at'     => 1_700_000_000,
+			'reader' => 2,
 			'answer' => array( 'sides' => 'kept' ),
 		);
 		$stale   = array(
-			'another file' => array( 'file' => $this->file . '.old' ) + $kept,
-			'another time' => array( 'at' => 1_600_000_000 ) + $kept,
-			'no answer'    => array( 'answer' => 'kept' ) + $kept,
-			'none'         => 'kept',
+			'another file'                => array( 'file' => $this->file . '.old' ) + $kept,
+			'another time'                => array( 'at' => 1_600_000_000 ) + $kept,
+			'no answer'                   => array( 'answer' => 'kept' ) + $kept,
+			'none'                        => 'kept',
+			'an older reader\'s (#259)'   => array( 'reader' => 1 ) + $kept,
+			'a later reader\'s'           => array( 'reader' => 3 ) + $kept,
+			'1.8.0\'s, naming no reader'  => array_diff_key( $kept, array( 'reader' => true ) ),
+			'a reader named in text'      => array( 'reader' => '2' ) + $kept,
 		);
 		foreach ( $stale as $what => $value ) {
 			$GLOBALS['cbuild_test_transients'] = array( 'cbuild_part_colour_7' => $value );
 			self::assertSame( array( 'sides' => '2x1' ), $reading->read( self::KIND, 7, self::reader( $asked ) )['answer'] ?? null, $what );
+			self::assertSame( 2, $GLOBALS['cbuild_test_transients']['cbuild_part_colour_7']['reader'] ?? null, $what . ': kept again by this reader' );
 		}
-		self::assertSame( 4, $asked );
+		self::assertSame( count( $stale ), $asked );
 		$GLOBALS['cbuild_test_transients'] = array( 'cbuild_part_colour_7' => $kept );
 		self::assertSame( array( 'sides' => 'kept' ), $reading->read( self::KIND, 7, self::reader( $asked ) )['answer'] ?? null );
-		self::assertSame( 4, $asked );
+		self::assertSame( count( $stale ), $asked );
+	}
+
+	public function test_a_reading_1_8_0_kept_naming_no_reader_stands_for_a_kind_whose_reader_is_the_first(): void {
+		// #259 (D-2191): only the colour reader changed, so a wheel's face 1.8.0 read is not read again.
+		$asked = 0;
+		$kept  = array(
+			'file'   => $this->file,
+			'at'     => 1_700_000_000,
+			'answer' => array( 'sides' => 'kept' ),
+		);
+		$GLOBALS['cbuild_test_transients'] = array( 'cbuild_wheel_face_7' => $kept );
+		self::assertSame( array( 'sides' => 'kept' ), ( new PhotoReading( array() ) )->read( 'wheel_face_', 7, self::reader( $asked ) )['answer'] ?? null );
+		self::assertSame( 0, $asked );
+		self::assertSame( 1, $GLOBALS['cbuild_test_transients']['cbuild_wheel_face_seen_7']['reader'] ?? null, 'seen by the first reader' );
 	}
 
 	public function test_a_photo_with_no_file_is_refused_and_seen_so_for_an_hour(): void {
@@ -180,6 +202,7 @@ final class PhotoReadingKeptTest extends TestCase {
 			array(
 				'cbuild_part_colour_seen_7' => array(
 					'file'   => null,
+					'reader' => 2,
 					'url'    => null,
 					'answer' => array( 'refused' => PhotoReading::MISSING ),
 				),
@@ -208,6 +231,7 @@ final class PhotoReadingKeptTest extends TestCase {
 		$seen    = array(
 			'file'   => $this->file,
 			'at'     => 1_700_000_000,
+			'reader' => 2,
 			'url'    => 'https://shop.test/seen.jpg',
 			'answer' => array( 'sides' => 'seen' ),
 		);
@@ -239,6 +263,8 @@ final class PhotoReadingKeptTest extends TestCase {
 			'no answer'        => array_diff_key( $seen, array( 'answer' => true ) ),
 			'an answer of none' => array( 'answer' => 'seen' ) + $seen,
 			'nothing'          => 'seen',
+			'by an older reader (#259)' => array( 'reader' => 1 ) + $seen,
+			'by 1.8.0, naming none'     => array_diff_key( $seen, array( 'reader' => true ) ),
 		);
 		foreach ( $unseen as $what => $value ) {
 			$GLOBALS['cbuild_test_transients'] = array( 'cbuild_part_colour_seen_7' => $value );
@@ -267,12 +293,17 @@ final class PhotoReadingKeptTest extends TestCase {
 
 	public function test_under_a_persistent_cache_only_the_unseen_attachments_posts_are_primed(): void {
 		$GLOBALS['cbuild_test_object_cache']                            = true;
-		$GLOBALS['cbuild_test_transients']['cbuild_part_colour_seen_7'] = array(
+		$GLOBALS['cbuild_test_transients']['cbuild_part_colour_seen_7']  = array(
+			'file'   => null,
+			'reader' => 2,
+			'answer' => array( 'refused' => PhotoReading::MISSING ),
+		);
+		$GLOBALS['cbuild_test_transients']['cbuild_part_colour_seen_13'] = array(
 			'file'   => null,
 			'answer' => array( 'refused' => PhotoReading::MISSING ),
 		);
-		PhotoReading::prime( self::KIND, array( 7, 9, 0, 11 ) );
-		self::assertSame( array( array( array( 9, 11 ), false, true ) ), $GLOBALS['cbuild_test_primed'] );
+		PhotoReading::prime( self::KIND, array( 7, 9, 0, 11, 13 ) );
+		self::assertSame( array( array( array( 9, 11, 13 ), false, true ) ), $GLOBALS['cbuild_test_primed'], 'seen by an older reader is unseen (#259)' );
 		PhotoReading::prime( self::KIND, array( 7 ) );
 		self::assertCount( 1, $GLOBALS['cbuild_test_primed'], 'every one seen' );
 		self::assertArrayNotHasKey( 'cbuild_test_primed_options', $GLOBALS );

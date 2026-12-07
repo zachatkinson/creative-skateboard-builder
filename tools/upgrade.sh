@@ -256,6 +256,11 @@ layer="${layer#layer:}"; [ "$layer" = none ] && layer=0
 placed="$(wp eval-file "$here/tools/upgrade/seed.php" placed | tail -n 1)"
 case "$placed" in placed:[0-9]*|placed:none) ;; *) fail "the build was not placed through $from's cart: $placed" ;; esac
 placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
+# From 1.8.0, a build whose bolts' photo the old release read and kept, its state asked for on the old release (#259,
+# D-2191): the brass photo 1.8.0 read black (#255). The update must read it again, not keep 1.8.0's reading for 30 days.
+bolts="$(wp eval-file "$here/tools/upgrade/seed.php" bolts | tail -n 1)"
+case "$bolts" in bolts:none | "bolts:"[0-9]*" "[0-9]*" "*) ;; *) fail "the build with brass bolts was not read on $from: $bolts" ;; esac
+bolts="${bolts#bolts:}"
 # From here to the update, the classes of the old release's that its requests load are recorded (D-1352): its queue
 # run, a request to its state route for each published kit, its admin screens (B11, D-1540), and the update's own
 # request (tools/upgrade/loaded.php).
@@ -284,7 +289,7 @@ if [ "$clean" = 1 ]; then
 	[ -s tmp/upgrade/loaded-queue.json ] || fail "the queue run on $from recorded no class, though WP-CLI ran its jobs and the probe: the recorder (tools/upgrade/loaded.php) is broken (#232)"
 fi
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
-echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed"
+echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed; brass bolts (kit, hardware, colour) $bolts"
 if [ "$clean" = 1 ]; then
 	kit_ids="$(wp eval 'echo implode( " ", wc_get_products( array( "type" => "cbuild_kit", "limit" => 50, "return" => "ids", "status" => "publish" ) ) );' | tail -n 1)"
 	for kit in $kit_ids; do
@@ -344,6 +349,13 @@ read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user
 index="$(wp eval 'global $wpdb; $t = $wpdb->prefix . "cbuild_specs"; echo implode( ",", $wpdb->get_col( "SHOW COLUMNS FROM $t" ) ), "|", (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );' | tail -n 1)"
 case "$index" in "part_id,spec,number,text,indexed_at|0" | "part_id,spec,number,text,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
 case "$read" in read:*) ;; *) fail "after the update, the shop's data did not read: $read" ;; esac
+# The brass bolts the old release read are gold, read again by this release's colour reader (#255, #259).
+if [ "$bolts" != none ]; then
+	read -r bolts_kit bolts_part _ <<< "$bolts"
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" bolts-read "$bolts_kit" "$bolts_part" | tail -n 1)"
+	[ "$again" = "bolts-read:#c9a54e gold" ] || fail "after the update, the brass bolts $from read as ${bolts#* * } are $again, not gold: a reading an older reader kept was used (#259)"
+	echo "   brass bolts: ${bolts#* * } on $from, ${again#bolts-read:} after the update."
+fi
 # Every preset is priced, and the old release's saved build is listed.
 # Every kit the old release read, this one reads too.
 kitsread="$(sed -n 's/.*; kits \([0-9]*\) of [0-9]*,.*/\1/p' <<<"$read")"
