@@ -110,6 +110,9 @@
 			// PHP's is_uploaded_file(), true only for a real upload: GraphicRouteTest and GraphicEditorTest, each refusing a
 			// file PHP did not receive (D-2230).
 			"Adapter/PhpSentFiles.php",
+			// WordPress's image editor choice and memory limit for image work: GraphicRouteTest under GD with the limit
+			// filtered, refused, and under Imagick and with more memory, taken; the arithmetic, GdMemory, is mutated (D-2238).
+			"Adapter/WpGdRoom.php",
 			"Adapter/ActionSchedulerQueue.php",
 			"Adapter/AttributeSpecSource.php",
 			"Adapter/DiskFiles.php",
@@ -411,7 +414,10 @@
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelPacks::faces",
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelPacks::published",
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::of",
-			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::prime"
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::prime",
+			// Site Health's filter for the graphics' memory note: SiteHealthTest, under GD and Imagick (D-2238). tests()
+			// and memory() are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth::register"
 		],
 		"CastInt": {
 			"ignore": [
