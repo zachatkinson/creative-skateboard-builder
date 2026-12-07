@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-07T12:00:55+00:00\n"
+"PO-Revision-Date: 2026-12-07T17:34:53+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -1251,6 +1251,11 @@ msgctxt "a view of the board in 3D"
 msgid "Side"
 msgstr "De côté"
 
+#: src/Admin/BuildTab/ThreeCard.php:162
+#: templates/builder/three.php:76
+msgid "Close up"
+msgstr "Gros plan"
+
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/ThreeCard.php:191
 msgid "In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed."
@@ -1279,6 +1284,10 @@ msgstr "Sur un téléphone qui le permet, un bouton de la vue 3D montre la planc
 #: src/Admin/BuildTab/ThreeCard.php:208
 msgid "The build, as Reset view shows it"
 msgstr "Le montage, comme le montre Vue de départ"
+
+#: src/Admin/BuildTab/ThreeCard.php:210
+msgid "The close-up, as Close up shows it"
+msgstr "Le gros plan, comme le montre Gros plan"
 
 #: src/Admin/BuildTab/ThreeCard.php:213
 msgid "The top, as Top shows it"
@@ -1452,25 +1461,6 @@ msgstr "Vos lignes"
 msgid "Off, the guide is left out of the page, and its rows are kept."
 msgstr "Décoché, le guide est retiré de la page, et ses lignes sont conservées."
 
-#. translators: %s: a product's ID.
-#: src/Admin/Check/FindingPlace.php:107
-#: src/Admin/PartSpecs/PackSave.php:68
-#, php-format
-msgid "Product %s"
-msgstr "Produit %s"
-
-#: src/Admin/Check/FindingPlace.php:109
-msgid "Background work"
-msgstr "Tâches en arrière-plan"
-
-#: src/Admin/Check/FindingPlace.php:117
-msgid "The kit's slots"
-msgstr "Les emplacements de l’ensemble"
-
-#: src/Admin/Check/FindingRows.php:85
-msgid "The kit's Build tab"
-msgstr "L’onglet Montage de l’ensemble"
-
 #: src/Admin/Check/FaceSentence.php:37
 msgid "Its photo is not square, so the 3D view draws the wheel with a plain face. Give it a square photo of the wheel, face-on, on white or a clear background."
 msgstr "Sa photo n’est pas carrée, donc la vue 3D dessine la roue avec une face unie. Donnez-lui une photo carrée de la roue, de face, sur fond blanc ou transparent."
@@ -1499,123 +1489,142 @@ msgstr "Sa photo montre plus d’une roue, ou quelque chose qui n’est pas rond
 msgid "The 3D view could not read its photo's file, so it draws the wheel with a plain face. Upload the photo again, no larger than 4,096 by 4,096 pixels."
 msgstr "La vue 3D n’a pas pu lire le fichier de sa photo, donc elle dessine la roue avec une face unie. Téléversez la photo de nouveau, en 4 096 sur 4 096 pixels au plus."
 
-#: src/Admin/Check/FindingSentence.php:54
+#. translators: %s: a product's ID.
+#: src/Admin/Check/FindingPlace.php:110
+#: src/Admin/PartSpecs/PackSave.php:68
+#, php-format
+msgid "Product %s"
+msgstr "Produit %s"
+
+#: src/Admin/Check/FindingPlace.php:112
+msgid "Background work"
+msgstr "Tâches en arrière-plan"
+
+#: src/Admin/Check/FindingPlace.php:120
+msgid "The kit's slots"
+msgstr "Les emplacements de l’ensemble"
+
+#: src/Admin/Check/FindingRows.php:85
+msgid "The kit's Build tab"
+msgstr "L’onglet Montage de l’ensemble"
+
+#: src/Admin/Check/FindingSentence.php:55
 msgid "The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack's wheels with plain faces. List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row."
 msgstr "La vue 3D ne trouve pas de face pour chaque roue dans les roues qu’il liste, sa galerie ou sa propre photo, donc elle dessine les roues du lot avec des faces unies. Listez des roues publiées avec des photos de face dans ses Caractéristiques de la pièce. Ou cochez Lot mixte, puis ajoutez à sa galerie quatre photos, une de chaque roue, ou donnez-lui une photo du produit montrant les quatre de face, en carré ou en rangée."
 
 #. translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value.
-#: src/Admin/Check/FindingSentence.php:71
+#: src/Admin/Check/FindingSentence.php:73
 #, php-format
 msgid "%1$s: two sources disagree. %2$s says %3$s, which is used. %4$s says %5$s. Correct the one that is wrong, or clear it."
 msgstr "%1$s : deux sources ne concordent pas. %2$s indique %3$s, la valeur utilisée. %4$s indique %5$s. Corrigez celle qui est fausse, ou videz-la."
 
-#: src/Admin/Check/FindingSentence.php:74
+#: src/Admin/Check/FindingSentence.php:76
 msgid "It names a maker's chart that is no longer there. Choose another on its Part specs."
 msgstr "Elle nomme un tableau du fabricant qui n’existe plus. Choisissez-en un autre sous Caractéristiques de la pièce."
 
 #. translators: %s: a size in a maker's chart.
-#: src/Admin/Check/FindingSentence.php:78
+#: src/Admin/Check/FindingSentence.php:80
 #, php-format
 msgid "It names the size \"%s\", which its maker's chart does not have. Choose another size on its Part specs, or add this one to the chart under Spec tables."
 msgstr "Elle nomme la taille « %s », absente du tableau de son fabricant. Choisissez une autre taille sous Caractéristiques de la pièce, ou ajoutez celle-ci au tableau sous Tableaux de caractéristiques."
 
 #. translators: 1: a spec's name. 2: a source. 3: what the source holds.
-#: src/Admin/Check/FindingSentence.php:81
+#: src/Admin/Check/FindingSentence.php:83
 #, php-format
 msgid "%1$s: %2$s holds \"%3$s\", which cannot be read as a value. Correct it there."
 msgstr "%1$s : %2$s contient « %3$s », qui ne peut pas être lu comme une valeur. Corrigez-la à cet endroit."
 
-#: src/Admin/Check/FindingSentence.php:92
+#: src/Admin/Check/FindingSentence.php:94
 msgid "Reading every part again stopped after five failures. Start it again with \"Read every part again\" on this page; WooCommerce > Status > Logs has the reason."
 msgstr "La relecture de toutes les pièces s’est arrêtée après cinq échecs. Relancez-la avec « Relire toutes les pièces » sur cette page ; la raison se trouve dans WooCommerce > État > Journaux."
 
-#: src/Admin/Check/FindingSentence.php:93
+#: src/Admin/Check/FindingSentence.php:95
 msgid "The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason."
 msgstr "La dernière importation de caractéristiques s’est arrêtée avant la fin. Importez le fichier de nouveau ; la raison se trouve dans WooCommerce > État > Journaux."
 
 #. translators: %s: a number of jobs.
-#: src/Admin/Check/FindingSentence.php:95
+#: src/Admin/Check/FindingSentence.php:97
 #, php-format
 msgid "%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
 msgid_plural "%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
 msgstr[0] "%s tâche en arrière-plan du configurateur a échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « Relire toutes les pièces » sur cette page."
 msgstr[1] "%s tâches en arrière-plan du configurateur ont échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « Relire toutes les pièces » sur cette page."
 
-#: src/Admin/Check/FindingSentence.php:96
+#: src/Admin/Check/FindingSentence.php:98
 #: src/Front/BuilderPage.php:136
 msgid "The builder cannot read this kit's settings, so no shopper can open it. Open its Build tab, put right what it names, and save."
 msgstr "Le configurateur ne peut pas lire les réglages de cet ensemble, donc aucun client ne peut l’ouvrir. Ouvrez son onglet Montage, corrigez ce qui y est signalé et enregistrez."
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/Check/FindingSentence.php:110
+#: src/Admin/Check/FindingSentence.php:112
 #, php-format
 msgid "The slot \"%s\" has no parts. Give it a category with parts in it, on the kit's Build tab under Slots."
 msgstr "L’emplacement « %s » n’a aucune pièce. Donnez-lui une catégorie qui contient des pièces, dans l’onglet Montage de l’ensemble, sous Emplacements."
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/Check/FindingSentence.php:112
+#: src/Admin/Check/FindingSentence.php:114
 #, php-format
 msgid "The slot \"%s\" has nothing in stock. Restock one of its parts, or give the slot more on the kit's Build tab under Slots."
 msgstr "L’emplacement « %s » n’a rien en stock. Réapprovisionnez une de ses pièces, ou donnez-lui-en d’autres dans l’onglet Montage de l’ensemble, sous Emplacements."
 
 #. translators: 1: a spec's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:114
+#: src/Admin/Check/FindingSentence.php:116
 #, php-format
 msgid "%1$s is missing, so the part is not offered in the slot \"%2$s\". Fill it in on its Part specs."
 msgstr "Il manque %1$s, donc la pièce n’est pas proposée dans l’emplacement « %2$s ». Remplissez-la sous Caractéristiques de la pièce."
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/Check/FindingSentence.php:116
+#: src/Admin/Check/FindingSentence.php:118
 #, php-format
 msgid "It has no layer image, so the picture shows its labelled photo in the slot \"%s\". Add one on its Part specs, under Picture."
 msgstr "Elle n’a pas d’image de calque, donc l’illustration affiche sa photo étiquetée dans l’emplacement « %s ». Ajoutez-en une sous Caractéristiques de la pièce, section Illustration."
 
 #. translators: 1: a list of variations' IDs, such as 11, 12. 2: a slot's label, such as Deck.
-#: src/Admin/Check/FindingSentence.php:118
+#: src/Admin/Check/FindingSentence.php:120
 #, php-format
 msgid "Its variations %1$s share a photo, so the builder shows them as one card in the slot \"%2$s\" and asks for the rest after the pick. To show each as a card of its own, give each its own photo."
 msgstr "Ses variations %1$s ont la même photo : le configurateur les montre en une seule carte dans l’emplacement « %2$s » et demande le reste après le choix. Pour montrer chacune sur sa propre carte, donnez-lui sa propre photo."
 
 #. translators: %s: two or more specs' names, such as Nose length, Tail length and Concave depth.
-#: src/Admin/Check/FindingSentence.php:139
+#: src/Admin/Check/FindingSentence.php:141
 #, php-format
 msgid "%s are not filled in, so the 3D view draws the usual ones. The part is still offered. Fill them in on its Part specs to draw it as it is."
 msgstr "Les champs %s sont vides, donc la vue 3D dessine les valeurs habituelles. La pièce est toujours offerte. Remplissez-les sous Caractéristiques de la pièce pour la dessiner telle qu’elle est."
 
 #. translators: %s: a spec's name, such as Nose length.
-#: src/Admin/Check/FindingSentence.php:143
+#: src/Admin/Check/FindingSentence.php:145
 #, php-format
 msgid "%s is not filled in, so the 3D view draws the usual one. The part is still offered. Fill it in on its Part specs to draw it as it is."
 msgstr "Le champ %s est vide, donc la vue 3D dessine la valeur habituelle. La pièce est toujours offerte. Remplissez-le sous Caractéristiques de la pièce pour la dessiner telle qu’elle est."
 
 #. translators: %s: a spec's name.
-#: src/Admin/Check/FindingSentence.php:146
+#: src/Admin/Check/FindingSentence.php:148
 #, php-format
 msgid "%s is not filled in, so the builder assumes the usual one. Fill it in on its Part specs where the usual one is wrong."
 msgstr "Le champ %s est vide, donc le configurateur prend la valeur habituelle. Remplissez-le sous Caractéristiques de la pièce si la valeur habituelle ne convient pas."
 
-#: src/Admin/Check/FindingSentence.php:156
+#: src/Admin/Check/FindingSentence.php:158
 msgid "Not offered in the builder is ticked on its product's Part specs, so no kit offers it or the product's other variations. Untick it there to offer them."
 msgstr "« Non proposé dans le configurateur » est coché dans les caractéristiques de son produit, donc aucun ensemble ne la propose, ni les autres variations du produit. Décochez-le à cet endroit pour les proposer."
 
-#: src/Admin/Check/FindingSentence.php:157
+#: src/Admin/Check/FindingSentence.php:159
 msgid "Not offered in the builder is ticked on its Part specs, so no kit offers it. Untick it there to offer it."
 msgstr "« Non proposé dans le configurateur » est coché dans ses caractéristiques, donc aucun ensemble ne la propose. Décochez-le à cet endroit pour la proposer."
 
 #. translators: 1: a preset's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:169
+#: src/Admin/Check/FindingSentence.php:171
 #, php-format
 msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is not one of that slot's parts now. Choose another on the kit's Build tab under Presets."
 msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle ne fait plus partie des pièces de cet emplacement. Choisissez-en une autre dans l’onglet Montage de l’ensemble, sous Modèles prêts."
 
 #. translators: 1: a preset's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:171
+#: src/Admin/Check/FindingSentence.php:173
 #, php-format
 msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is sold out. Restock it, or choose another on the kit's Build tab under Presets."
 msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle est en rupture de stock. Réapprovisionnez-la, ou choisissez-en une autre dans l’onglet Montage de l’ensemble, sous Modèles prêts."
 
 #. translators: 1: a preset's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:174
+#: src/Admin/Check/FindingSentence.php:176
 #, php-format
 msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it no longer fits the preset's other parts. Choose parts that fit on the kit's Build tab under Presets."
 msgstr "Le modèle prêt « %1$s » la nomme pour l’emplacement « %2$s », et elle n’est plus compatible avec les autres pièces du modèle prêt. Choisissez des pièces compatibles dans l’onglet Montage de l’ensemble, sous Modèles prêts."
@@ -7179,12 +7188,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#: src/Admin/BuildTab/ThreeCard.php:162
-#: templates/builder/three.php:76
-msgid "Close up"
-msgstr "Gros plan"
-
-#: src/Admin/BuildTab/ThreeCard.php:210
-msgid "The close-up, as Close up shows it"
-msgstr "Le gros plan, comme le montre Gros plan"
