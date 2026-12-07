@@ -75,6 +75,14 @@
 			"Admin/PartSpecs/RefusalNotice.php",
 			"Admin/PartSpecs/Refusals.php",
 			"Admin/PartSpecs/SpecsSave.php",
+			// The specs' form and the In the builder card read the product through WooCommerce's CRUD and hand its values to
+			// SpecsFields and InBuilderFields, which are mutated; the Catalogue check's Offer asks WordPress which parts the
+			// user may edit, and Owners primes the posts' cache, after PickedParts, mutated, has read the form. PartSpecsFormTest,
+			// PartRankTest, OfferTest and CheckScreenTest prove them (TEST-1, D-2141).
+			"Admin/PartSpecs/SpecsForm.php",
+			"Admin/PartSpecs/InBuilderForm.php",
+			"Admin/Check/Offer.php",
+			"Admin/Check/Owners.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",
@@ -224,7 +232,10 @@
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartlySaved::mark",
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\RefusalPlaces::notice",
 			// The product's pack and its wheels through WooCommerce's CRUD: PackSaveTest, WheelPackTest.
-			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::fields"
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::fields",
+			// A finding's part read through WooCommerce's CRUD, named and placed by FindingPlace, which is mutated; its one
+			// branch is whether WooCommerce answered with a product. CheckScreenTest (D-2141).
+			"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::about"
 		],
 		"CastInt": {
 			"ignore": [
@@ -239,7 +250,9 @@
 		"CastString": {
 			"ignore": [
 				// Equivalent (D-1675): PHP casts an array key itself; the cast is for static analysis alone.
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map"
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map",
+				// Equivalent (D-2141), as for RowsField::map: PHP casts a list's value used as a key itself.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\SpecsFields::choices"
 			]
 		},
 		"ConcatOperandRemoval": {
@@ -316,6 +329,13 @@
 				// Equivalent (D-2003): the handler held for the decode answers every error itself, so nothing the decode
 				// raises is thrown, and the handler is put back after it with or without the finally.
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd"
+			]
+		},
+		"MethodCallRemoval": {
+			"ignore": [
+				// Equivalent (D-2141): Owners::prime() only fills WordPress's post cache before the rows read their products,
+				// so no row says anything else without it.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::of"
 			]
 		}
 	},
