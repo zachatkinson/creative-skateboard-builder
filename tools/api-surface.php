@@ -259,10 +259,13 @@ $cbuild_php = cbuild_api_php_files( $cbuild_root );
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\StoredNames' );
 // Options::metaKeys() lists the mixed pack's key, which is on PackMeta from 1.8.0 (D-1901).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\PackMeta' );
+// Options::postTypes() and ::metaKeys() list the shoppers' graphics' post type and meta, on GraphicKeys from 1.9.0.
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicKeys' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
 // The upkeep jobs' group and names (D-1773): the ports it names are loaded first, as there is no autoloader here.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' );
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\PartsUpkeep' );
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\GraphicJobs' );
 $cbuild_upkeep = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\Upkeep' );
 // The classes a theme may style live in their own class from 1.6.0 (D-1094).
 $cbuild_theme  = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\ThemeClasses' );

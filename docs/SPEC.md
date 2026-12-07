@@ -611,7 +611,7 @@ The OWASP File Upload Cheat Sheet's controls, on WordPress's own functions:
 - **Rate:** uploads go through the builder's rate limit, and a session keeps at most five graphics (a setting); a sixth replaces the oldest unordered one.
 - **Rights, before the picker opens:** one line beside the upload button says the shopper must own the art or have permission to print it, and that the shop can refuse any graphic. CCS shows it only in an FAQ, and refusal after payment is its known complaint.
 - **Retention:** an upload no order holds is deleted after 7 days. One an order holds is kept until the order is completed, then for 90 days. Both are settings, the second until the owner's answer 7. WP-Cron and the queue delete them.
-- **Privacy tools:** WordPress's personal data exporter lists a signed-in shopper's graphics, and the eraser deletes those no order holds. Deleting an account deletes them. Uninstall deletes the folder and the posts. `docs/PRIVACY.md` and the suggested policy text say all of this.
+- **Privacy tools:** WordPress's personal data exporter lists a signed-in shopper's graphics, and the eraser deletes those no order holds. Deleting an account deletes those no order holds. Uninstall deletes the folder and the posts. `docs/PRIVACY.md` and the suggested policy text say all of this.
 - **Failure:** an upload that fails, or a host whose image editor can't load the file, leaves the build as it was and says why in words.
 
 ### The editor (A2)

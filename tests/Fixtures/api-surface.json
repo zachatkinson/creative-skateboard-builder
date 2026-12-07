@@ -8,6 +8,7 @@
         "cbuild_composed_layer",
         "cbuild_delivery_line",
         "cbuild_email_picture",
+        "cbuild_graphic_limits",
         "cbuild_guided_start",
         "cbuild_help_me_choose",
         "cbuild_kit_text",
@@ -69,6 +70,7 @@
         "cbuild_index_part",
         "cbuild_migrate",
         "cbuild_prune_pictures",
+        "cbuild_purge_graphics",
         "cbuild_purge_parts",
         "cbuild_refill_parts",
         "cbuild_reindex"
@@ -78,6 +80,7 @@
     "log_source": "creative-skateboard-builder",
     "meta_keys": [
         "_cbuild_assembly",
+        "_cbuild_graphic",
         "_cbuild_layer",
         "_cbuild_layout",
         "_cbuild_not_offered",
@@ -94,6 +97,7 @@
         "_cbuild_specs"
     ],
     "post_types": [
+        "cbuild_graphic",
         "cbuild_spec_table"
     ],
     "product_types": [
@@ -136,12 +140,16 @@
         "trusted_proxy_header"
     ],
     "rest_routes": [
+        "cbuild/v1/graphics",
+        "cbuild/v1/graphics/(?P<token>[0-9a-f]{32})",
         "cbuild/v1/kits/(?P<id>[1-9][0-9]{0,17})/state",
         "cbuild/v1/site-health/catalogue-check",
         "cbuild/v1/site-health/composed-pictures"
     ],
     "rest_error_codes": [
+        "cbuild_graphic_nonce",
         "cbuild_kit_not_found",
+        "cbuild_no_graphic",
         "cbuild_no_price",
         "cbuild_rate_limited",
         "cbuild_unavailable"

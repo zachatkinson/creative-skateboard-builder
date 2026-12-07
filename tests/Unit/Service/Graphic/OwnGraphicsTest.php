@@ -1,0 +1,105 @@
+<?php
+/**
+ * OwnGraphics.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use DateTimeImmutable;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A graphic is seen by the shopper who uploaded it and by staff, and by no one else; only its owner deletes it, and
+ * not while an order holds it (spec: Your own graphic, Who sees it).
+ */
+final class OwnGraphicsTest extends TestCase {
+
+	private const string TOKEN = '0123456789abcdef0123456789abcdef';
+
+	private InMemoryGraphics $graphics;
+
+	private OwnGraphics $own;
+
+	protected function setUp(): void {
+		$this->graphics = new InMemoryGraphics();
+		$this->own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$this->keep( self::graphic( 'user:1', 0 ) );
+	}
+
+	public function test_its_owner_finds_it(): void {
+		self::assertSame( self::TOKEN, $this->own->find( self::TOKEN )?->token );
+		self::assertSame( 'bytes', $this->own->served( self::TOKEN )['bytes'] ?? null );
+		self::assertSame( self::TOKEN, $this->own->served( self::TOKEN )['graphic']->token ?? null );
+	}
+
+	public function test_another_shopper_finds_nothing(): void {
+		$this->graphics->asking = GraphicOwner::signedIn( 2 );
+		self::assertNull( $this->own->find( self::TOKEN ) );
+		self::assertNull( $this->own->served( self::TOKEN ) );
+	}
+
+	public function test_a_visitor_with_no_session_finds_nothing(): void {
+		$this->graphics->asking = null;
+		self::assertNull( $this->own->find( self::TOKEN ) );
+		self::assertNull( $this->graphics->asking, 'no session is started to ask' );
+	}
+
+	public function test_staff_find_any(): void {
+		$this->graphics->asking = null;
+		$this->graphics->staff  = true;
+		self::assertSame( self::TOKEN, $this->own->find( self::TOKEN )?->token );
+	}
+
+	public function test_a_token_that_names_nothing_is_nothing(): void {
+		$this->graphics->staff = true;
+		self::assertNull( $this->own->find( str_repeat( 'f', 32 ) ) );
+		self::assertNull( $this->own->find( '../' . self::TOKEN ) );
+		$this->graphics->records['../x'] = self::graphic( 'user:1', 0, '../x' );
+		self::assertNull( $this->own->find( '../x' ), 'what is not a token is never looked for' );
+		self::assertFalse( $this->own->delete( '../x' ) );
+	}
+
+	public function test_a_file_that_is_gone_is_nothing(): void {
+		$this->graphics->files = array();
+		self::assertNull( $this->own->served( self::TOKEN ) );
+	}
+
+	public function test_its_owner_deletes_it_with_its_file(): void {
+		self::assertTrue( $this->own->delete( self::TOKEN ) );
+		self::assertSame( array(), $this->graphics->records );
+		self::assertSame( array(), $this->graphics->files );
+		self::assertFalse( $this->own->delete( self::TOKEN ), 'once' );
+	}
+
+	public function test_no_one_else_deletes_it_staff_included(): void {
+		$this->graphics->asking = GraphicOwner::signedIn( 2 );
+		$this->graphics->staff  = true;
+		self::assertFalse( $this->own->delete( self::TOKEN ) );
+		self::assertCount( 1, $this->graphics->records );
+	}
+
+	public function test_one_an_order_holds_is_not_deleted(): void {
+		$this->keep( self::graphic( 'user:1', 7 ) );
+		self::assertFalse( $this->own->delete( self::TOKEN ) );
+		self::assertCount( 1, $this->graphics->files );
+	}
+
+	private function keep( Graphic $graphic ): void {
+		$this->graphics->records[ $graphic->token ]  = $graphic;
+		$this->graphics->files[ $graphic->fileName() ] = 'bytes';
+	}
+
+	private static function graphic( string $owner, int $order, string $token = self::TOKEN ): Graphic {
+		return new Graphic( $token, $owner, GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@1800000000' ), $order );
+	}
+}

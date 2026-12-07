@@ -6,10 +6,10 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-06T17:14:40+00:00\n"
+"PO-Revision-Date: 2026-12-07T01:13:36+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Project-Id-Version: Creative Skateboard Builder 1.8.0\n"
+"Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
 
@@ -4797,6 +4797,14 @@ msgstr "Index des caractéristiques"
 msgid "Failed background jobs"
 msgstr "Tâches en arrière-plan qui ont échoué"
 
+#: src/Hooks/GraphicHooks.php:66
+msgid "Shoppers' graphics"
+msgstr "Images des clients"
+
+#: src/Hooks/GraphicHooks.php:67
+msgid "Shopper's graphic"
+msgstr "Image d’un client"
+
 #: src/Hooks/SpecTableHooks.php:70
 #: templates/admin/spec-table.php:33
 msgid "Spec table"
@@ -4958,6 +4966,44 @@ msgstr "Montage %1$s sur %2$s : %3$s"
 msgid "Board %1$s of %2$s"
 msgstr "Planche %1$s sur %2$s"
 
+#: src/Privacy/GraphicPrivacyHooks.php:139
+msgid "A graphic that is part of an order is kept with the order, and deleted on the shop's retention once the order is completed."
+msgstr "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée selon la durée de conservation de la boutique une fois la commande terminée."
+
+#: src/Privacy/GraphicPrivacyHooks.php:184
+msgid "Images you uploaded to put on a skateboard deck."
+msgstr "Les images que vous avez téléversées pour une planche."
+
+#: src/Privacy/GraphicPrivacyHooks.php:188
+msgid "File"
+msgstr "Fichier"
+
+#: src/Privacy/GraphicPrivacyHooks.php:192
+msgid "Type"
+msgstr "Type"
+
+#: src/Privacy/GraphicPrivacyHooks.php:196
+msgid "Size in pixels"
+msgstr "Taille en pixels"
+
+#. translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900.
+#: src/Privacy/GraphicPrivacyHooks.php:198
+#, php-format
+msgid "%1$s by %2$s"
+msgstr "%1$s sur %2$s"
+
+#: src/Privacy/GraphicPrivacyHooks.php:201
+msgid "File size"
+msgstr "Taille du fichier"
+
+#: src/Privacy/GraphicPrivacyHooks.php:205
+msgid "Uploaded"
+msgstr "Date de téléversement"
+
+#: src/Privacy/GraphicPrivacyHooks.php:216
+msgid "Uploaded graphics"
+msgstr "Images téléversées"
+
 #: src/Privacy/PrivacyHooks.php:80
 #: src/Privacy/PrivacyHooks.php:98
 #: src/Privacy/SavedBuildExport.php:43
@@ -5083,8 +5129,16 @@ msgstr "Ce montage ne peut pas être chiffré avec les réglages de devise de la
 msgid "The builder could not answer just now. Try again in a moment."
 msgstr "Le configurateur n’a pas pu répondre pour l’instant. Réessayez dans un moment."
 
+#: src/Rest/GraphicRoute.php:268
+msgid "This page has been open too long. Reload it and try again."
+msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
+
+#: src/Rest/GraphicRoute.php:275
+msgid "This graphic isn't here."
+msgstr "Cette image n’est pas ici."
+
 #. translators: %s: the argument's name, such as picks.
-#: src/Rest/StateRoute.php:344
+#: src/Rest/StateRoute.php:322
 #, php-format
 msgid "A build link takes the place of %s: send one or the other."
 msgstr "Un lien de montage remplace %s : envoyez l’un ou l’autre."
@@ -5511,6 +5565,42 @@ msgid "%s part hidden: it does not fit the rest of the build."
 msgid_plural "%s parts hidden: they do not fit the rest of the build."
 msgstr[0] "%s pièce masquée : elle n’est pas compatible avec le reste du montage."
 msgstr[1] "%s pièces masquées : elles ne sont pas compatibles avec le reste du montage."
+
+#: src/Words/GraphicWords.php:37
+msgid "Choose a JPEG or PNG image to upload."
+msgstr "Choisissez une image JPEG ou PNG à téléverser."
+
+#. translators: %s: the most megabytes a file may have, such as 10.
+#: src/Words/GraphicWords.php:40
+#, php-format
+msgid "This file is over %s MB. Save a smaller copy and upload that."
+msgstr "Ce fichier dépasse %s Mo. Enregistrez une copie plus petite et téléversez-la."
+
+#: src/Words/GraphicWords.php:43
+msgid "This file isn't a JPEG or PNG image. Save it as one and upload it again."
+msgstr "Ce fichier n’est pas une image JPEG ou PNG. Enregistrez-le dans l’un de ces formats et téléversez-le de nouveau."
+
+#. translators: %s: the most megapixels an image may have, such as 30.
+#: src/Words/GraphicWords.php:46
+#, php-format
+msgid "This image is over %s megapixels. Save a smaller copy and upload that."
+msgstr "Cette image dépasse %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
+
+#: src/Words/GraphicWords.php:49
+msgid "This image couldn't be read or saved. Save it again as a JPEG or PNG and upload it, or try another."
+msgstr "Cette image n’a pas pu être lue ou enregistrée. Enregistrez-la de nouveau en JPEG ou PNG et téléversez-la, ou essayez-en une autre."
+
+#. translators: %s: how many graphics a shopper can keep, such as 5.
+#: src/Words/GraphicWords.php:52
+#, php-format
+msgid "You can keep %s graphic at a time, and it is part of an order, so no other can be added."
+msgid_plural "You can keep %s graphics at a time, and each of yours is part of an order, so no other can be added."
+msgstr[0] "Vous pouvez garder %s image à la fois, et elle fait partie d’une commande, alors aucune autre ne peut être ajoutée."
+msgstr[1] "Vous pouvez garder %s images à la fois, et chacune des vôtres fait partie d’une commande, alors aucune autre ne peut être ajoutée."
+
+#: src/Words/GraphicWords.php:55
+msgid "Your visit to the shop couldn't be kept. Allow cookies for this site and try again."
+msgstr "Votre visite de la boutique n’a pas pu être conservée. Autorisez les témoins pour ce site et réessayez."
 
 #: src/Words/GuideWords.php:38
 msgctxt "where a shopper skates"

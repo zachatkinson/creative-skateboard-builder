@@ -37,6 +37,6 @@ final class Upkeep {
 	 * @return list<string>
 	 */
 	public static function jobs(): array {
-		return array( ImportExpiry::JOB, PartsUpkeep::REFILL, PartsUpkeep::PURGE );
+		return array( ImportExpiry::JOB, PartsUpkeep::REFILL, PartsUpkeep::PURGE, GraphicJobs::PURGE );
 	}
 }

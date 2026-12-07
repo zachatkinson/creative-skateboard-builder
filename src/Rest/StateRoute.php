@@ -266,29 +266,7 @@ final class StateRoute implements Hookable {
 		// The two options every answer reads that WordPress does not load with the rest: the plugin's settings, which
 		// the limit reads first, and the My account page's ID, which the review's Sign in links (D-1664). One query.
 		wp_prime_option_caches( array( Options::SETTINGS, 'woocommerce_myaccount_page_id' ) );
-		$limit  = ( $this->limit )();
-		$header = $limit->header();
-		// The connection's own address, which counts requests and is never kept (Service\RateLimit). The route's answers
-		// say no-store, so no cache stands between the address and the count.
-		// phpcs:ignore WordPressVIPMinimum.Variables.ServerVariables.UserControlledHeaders, WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___SERVER__REMOTE_ADDR__ -- read as an address or not at all, and only to count.
-		$remote = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ), FILTER_VALIDATE_IP );
-		$wait   = $limit->wait(
-			false === $remote ? '' : $remote,
-			'' === $header ? '' : sanitize_text_field( Cast::str( $request->get_header( $header ) ) )
-		);
-		if ( $wait > 0 ) {
-			$refusal = new WP_REST_Response(
-				array(
-					'code'    => 'cbuild_rate_limited',
-					'message' => BuildArguments::tooMany( $wait ),
-					'data'    => array( 'status' => 429 ),
-				),
-				429
-			);
-			$refusal->header( 'Retry-After', (string) $wait );
-			return $refusal;
-		}
-		return $this->answer( $request );
+		return LimitAnswer::past( ( $this->limit )(), $request ) ?? $this->answer( $request );
 	}
 
 	/**

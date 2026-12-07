@@ -71,6 +71,8 @@ Everything another plugin, a theme or a shop's own code may rely on, added as it
 - [Milestone 15: the admin (1.5.0)](#milestone-15-the-admin-150)
   - [The admin screens' scripts and styles](#the-admin-screens-scripts-and-styles)
   - [Offer in the builder again](#offer-in-the-builder-again)
+- [Milestone 19: your own graphic (1.9.0)](#milestone-19-your-own-graphic-190)
+  - [Uploads](#uploads)
 
 ## Stability from 1.0.0
 
@@ -1154,3 +1156,20 @@ The Catalogue check's bulk action on the parts "Kept out on purpose" (Zach, 26 N
 | `cbuild_check` | 1.5.0 | The form's nonce action (`wp_nonce_field()`'s `_wpnonce`), checked with `check_admin_referer()`. The post is refused without it. |
 
 **Who may.** The screen and the post need `manage_woocommerce`; a user without it is not answered. Each part is then offered only where the user has `edit_post` on it, a variation by its product, which maps to the product type's own capability; a part the user may not edit is passed over and not counted.
+
+## Milestone 19: your own graphic (1.9.0)
+
+### Uploads
+
+A shopper's own graphic for a deck that takes one (spec: Your own graphic, Uploads (A1)). The kit's "Your own graphic" switch is off by default (D-2076), and the route answers whatever the switch says, as the switch only shows the builder's upload; the add-to-cart check is A3's. A graphic is private: only the visitor or account that uploaded it, and staff with `manage_woocommerce`, may read it, and everyone else is answered 404, as though it were not there.
+
+| Item | Since | What it is |
+| --- | --- | --- |
+| `cbuild_graphic_limits` (filter) | 1.9.0 | **@since 1.9.0.** `array{types: list<string>, bytes: int, pixels: int, count: int}`: the MIME types taken (`image/jpeg`, `image/png`), the most bytes a file may have, the most pixels its header may claim and how many graphics one visitor keeps, after the shop's settings. An answer may narrow the types, never add one, and set each limit within its range (bytes up to 50 MB, pixels up to 100 million, count 1 to 20); a part of the answer that is not a limit keeps the shop's (`Domain\Graphic\UploadLimits::filtered()`). Asked on each upload. |
+| `cbuild/v1/graphics` (`POST`) | 1.9.0 | Uploads one graphic, the multipart field `graphic`, with the nonce of the action `cbuild_graphic` in the header `X-CBuild-Nonce`, through the state route's rate limit. The file's content is read before anything else (`wp_check_filetype_and_ext()`, then `wp_getimagesize()`), held to the limits from its size and header before it is decoded, and saved again at full size through `wp_get_image_editor()`, so nothing of the file as sent is kept: no metadata, no bytes after the image. Answers 201 with `{token, type, width, height, bytes, uploaded, url}`. A visitor past the count loses their oldest graphic no order holds. Refusals: `cbuild_graphic_missing` (400), `cbuild_graphic_bytes` and `cbuild_graphic_pixels` (413), `cbuild_graphic_type` (415), `cbuild_graphic_unreadable` (422), `cbuild_graphic_full` (409), `cbuild_graphic_no_session` (400), `cbuild_graphic_nonce` (403) and `cbuild_rate_limited` (429), each with a sentence for the shopper. |
+| `cbuild/v1/graphics/(?P<token>[0-9a-f]{32})` (`GET`, `DELETE`) | 1.9.0 | `GET` answers the image itself, with `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox` and `Cache-Control: private, no-store`, with no nonce, so an image element may load it (D-2104). `DELETE` takes the nonce and deletes it, its owner only and never one an order holds: 204, or 404 `cbuild_no_graphic`. |
+| `cbuild_graphic` (post type) | 1.9.0 | One graphic's record: private, with no screen, page, archive, search result, sitemap entry or REST route of WordPress's own, every capability `manage_woocommerce`. `post_name` is the token, `post_title` the owner's key (`user:<id>`, or `session:` and the SHA-256 of the visitor's session token, never the token itself), `post_author` the user, `post_date_gmt` the upload time from the Clock (D-2101). Uninstall deletes them. |
+| `_cbuild_graphic` (post meta) | 1.9.0 | On a `cbuild_graphic` post: `array{type: string, width: int, height: int, bytes: int, order: int}`, `order` the order that holds it, 0 where none does. |
+| `cbuild_purge_graphics` (scheduled action) | 1.9.0 | Daily, in the group `creative-skateboard-builder-upkeep`, from a day after the first upload: deletes each graphic past its retention, 7 days after its upload where no order holds it, 90 days after its order is completed where one does, both settings. A graphic whose order is gone counts as one no order holds. |
+| The privacy exporter and eraser `creative-skateboard-builder-graphics` | 1.9.0 | "Uploaded graphics" in Tools > Export Personal Data and Erase Personal Data, by the account's email address. The eraser deletes the graphics no order holds and says how many an order keeps; deleting an account does the same (D-2103). |
+| `wp-content/uploads/creative-skateboard-builder/graphics/` | 1.9.0 | The files, each named by its token, with an `index.php`, an `.htaccess` that denies every request (Apache 2.2 and 2.4) and a `web.config` that does the same on IIS. On nginx the folder is unlisted and the names are 128 random bits (D-2102). Uninstall deletes it. |

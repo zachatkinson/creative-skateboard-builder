@@ -41,14 +41,16 @@ final class OptionsTest extends TestCase {
 	}
 
 	public function test_the_meta_and_settings_keys_are_the_ones_uninstall_and_the_snapshot_read(): void {
-		self::assertSame( array( '_cbuild_specs', '_cbuild_spec_table', '_cbuild_layer', '_cbuild_not_offered', '_cbuild_rank', '_cbuild_rows', '_cbuild_seed', '_cbuild_pack', '_cbuild_slots', '_cbuild_rules', '_cbuild_presets', '_cbuild_assembly', '_cbuild_picture', '_cbuild_layout', '_cbuild_settings' ), Options::metaKeys() );
+		self::assertSame( array( '_cbuild_specs', '_cbuild_spec_table', '_cbuild_layer', '_cbuild_not_offered', '_cbuild_rank', '_cbuild_rows', '_cbuild_seed', '_cbuild_pack', '_cbuild_graphic', '_cbuild_slots', '_cbuild_rules', '_cbuild_presets', '_cbuild_assembly', '_cbuild_picture', '_cbuild_layout', '_cbuild_settings' ), Options::metaKeys() );
 		self::assertSame( array( '_cbuild_slots', '_cbuild_rules', '_cbuild_presets', '_cbuild_assembly', '_cbuild_picture', '_cbuild_layout', '_cbuild_settings' ), Options::kitDocuments() );
 		self::assertSame( array( 'cbuild_kit' ), Options::productTypes() );
 		self::assertSame( array( 'cbuild', 'cbuild_children', 'cbuild_parent', 'cbuild_slot' ), Options::cartKeys() );
 		self::assertSame( array( 'role', 'build', 'parent', 'slot', 'name', 'removed' ), CartLineExtension::fields() );
 		self::assertSame( array( '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot' ), Options::orderItemKeys() );
 		self::assertLessThanOrEqual( 32, strlen( Options::PRODUCT_TYPE_KIT ), 'a term\'s slug, well inside its 200 characters' );
-		self::assertSame( array( 'cbuild_spec_table' ), Options::postTypes() );
+		self::assertSame( array( 'cbuild_spec_table', 'cbuild_graphic' ), Options::postTypes() );
+		self::assertStringStartsWith( 'cbuild_', \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE );
+		self::assertLessThanOrEqual( 20, strlen( \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE ), 'a post type\'s name, at most 20 characters' );
 		self::assertStringStartsWith( 'cbuild_', Options::POST_TYPE_SPEC_TABLE );
 		self::assertLessThanOrEqual( 20, strlen( Options::POST_TYPE_SPEC_TABLE ), 'a post type\'s name is at most 20 characters' );
 		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order' ), Options::settingsKeys() );

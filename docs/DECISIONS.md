@@ -95,6 +95,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2056 · A part's layer, Not offered and rank are read from its meta by Support\PartSettings · 2026-12-04](#d-2056--a-parts-layer-not-offered-and-rank-are-read-from-its-meta-by-supportpartsettings--2026-12-04)
 - [D-2051 · What the kits' slots offer is Port\KitOffers, answered by Adapter\WooKitOffers · 2026-12-04](#d-2051--what-the-kits-slots-offer-is-portkitoffers-answered-by-adapterwookitoffers--2026-12-04)
 - [D-2057 · What a check run found is said by Admin\Check\RunResult · 2026-12-04](#d-2057--what-a-check-run-found-is-said-by-admincheckrunresult--2026-12-04)
+- [D-2100 · A graphic is saved again by WordPress's own two editors, with its metadata stripped · 2026-12-06](#d-2100--a-graphic-is-saved-again-by-wordpresss-own-two-editors-with-its-metadata-stripped--2026-12-06)
+- [D-2101 · A graphic's record is a private post of its own type: token, owner, user and time in the post's own fields · 2026-12-06](#d-2101--a-graphics-record-is-a-private-post-of-its-own-type-token-owner-user-and-time-in-the-posts-own-fields--2026-12-06)
+- [D-2105 · Module A's wiring is a class of its own, and the container's counts grow by it · 2026-12-06](#d-2105--module-as-wiring-is-a-class-of-its-own-and-the-containers-counts-grow-by-it--2026-12-06)
 
 ### Fit rules and pricing in the domain
 
@@ -242,6 +245,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1805 · A Build tab slot's name and count keep a real gap, the count wrapping under the name](#d-1805--a-build-tab-slots-name-and-count-keep-a-real-gap-the-count-wrapping-under-the-name--2026-12-03)
 - [D-1823 · What is kept of the kits' parts is a port of its own, `KitCache`](#d-1823--what-is-kept-of-the-kits-parts-is-a-port-of-its-own-kitcache--2026-12-03)
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
+- [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 
 ### The state route and the public API
 
@@ -268,6 +272,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1704 · Until an outside shop runs the plugin, a minor release may remove or change a public item, documented and by expand and contract](#d-1704--until-an-outside-shop-runs-the-plugin-a-minor-release-may-remove-or-change-a-public-item-documented-and-by-expand-and-contract--2026-12-03)
 - [D-1705 · The API snapshot reads 1.7.0's job and the order item's two lines from the classes that hold them](#d-1705--the-api-snapshot-reads-170s-job-and-the-order-items-two-lines-from-the-classes-that-hold-them--2026-12-03)
 - [D-2032 · A builder's page is public by one rule: published, viewable and with no password, whoever has typed it · 2026-12-04](#d-2032--a-builders-page-is-public-by-one-rule-published-viewable-and-with-no-password-whoever-has-typed-it--2026-12-04)
+- [D-2104 · The graphics' route: a nonce to upload and delete, none to read, and 404 to anyone but the owner and staff · 2026-12-06](#d-2104--the-graphics-route-a-nonce-to-upload-and-delete-none-to-read-and-404-to-anyone-but-the-owner-and-staff--2026-12-06)
 
 ### The builder page
 
@@ -574,6 +579,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2031 · A part's fields are saved by whoever may edit that product, not whoever may edit products · 2026-12-04](#d-2031--a-parts-fields-are-saved-by-whoever-may-edit-that-product-not-whoever-may-edit-products--2026-12-04)
 - [D-2033 · A saved build in the page's address is read as a UUID before it is looked up · 2026-12-04](#d-2033--a-saved-build-in-the-pages-address-is-read-as-a-uuid-before-it-is-looked-up--2026-12-04)
 - [D-2075 · Shoppers' graphics are files in a private folder, with no new table · 2026-12-06](#d-2075--shoppers-graphics-are-files-in-a-private-folder-with-no-new-table--2026-12-06)
+- [D-2102 · The graphics' folder denies the web on Apache and IIS, and leans on unguessable names on nginx · 2026-12-06](#d-2102--the-graphics-folder-denies-the-web-on-apache-and-iis-and-leans-on-unguessable-names-on-nginx--2026-12-06)
+- [D-2103 · Erasing a shopper's data or deleting their account keeps the graphics an order holds · 2026-12-06](#d-2103--erasing-a-shoppers-data-or-deleting-their-account-keeps-the-graphics-an-order-holds--2026-12-06)
+- [D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06](#d-2107--the-retention-job-is-queued-at-the-first-upload-and-a-graphic-whose-order-is-gone-counts-as-unordered--2026-12-06)
+- [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
 
 ### SEO and sharing
 
@@ -18444,6 +18453,83 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Sources.** [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html); [CustomSkateboards.com's printing requirements](https://www.customskateboards.com/printing-requirements); [Boardpusher's design help](https://www.boardpusher.com/BP/help/design-help.aspx); CCS's custom deck editor, walked on 4 December (memory: M19 is Module A).
 
 **Status:** Accepted. Each default is reconsidered when the owner's answers come.
+
+### D-2100 · A graphic is saved again by WordPress's own two editors, with its metadata stripped · 2026-12-06
+
+**Context.** The brief asks for a re-encode through `wp_get_image_editor()`, so nothing of the file as sent is kept. Checked in WordPress 7.1.5: `WP_Image_Editor_Imagick::save()` strips nothing, and `strip_meta()` (wp-includes/class-wp-image-editor-imagick.php:1267) keeps the EXIF, IPTC, XMP, ICC and ICM profiles; `thumbnail_image()` (:604) strips only for resizes. `_wp_image_editor_choose()` (wp-includes/media.php:4417) takes any editor a plugin adds through `wp_image_editors`.
+
+**Decision.**
+
+- While a graphic is saved, `wp_image_editors` offers only WordPress's two editors, with Imagick's as `GraphicImagickEditor`, which turns CMYK into sRGB and calls `stripImage()` (`WpGraphicImages::encode()`).
+- `image_editor_output_format` keeps the type, so a JPEG stays a JPEG and a PNG a PNG; JPEG quality is 92; `maybe_exif_rotate()` turns the image upright before its EXIF goes.
+- A save whose path or type is not the one asked is a failure: the file is deleted and the upload refused as unreadable, with no record.
+
+**Status:** Accepted.
+
+### D-2101 · A graphic's record is a private post of its own type: token, owner, user and time in the post's own fields · 2026-12-06
+
+**Context.** D-2075: the details are meta on a private post type, with no new table.
+
+**Decision.** `cbuild_graphic`, private, with no screen, REST route, export or capability but `manage_woocommerce`. `post_name` is the token, `post_title` the owner's key, `post_author` the user (0 for a visitor), `post_date_gmt` the upload time from the Clock (`Moment::write()`), and one meta array `_cbuild_graphic` holds the type, width, height, bytes and order. A visitor's graphics are found by the title, a query of at most 100, ordered by date then ID. PHPStan's `get_post_meta()` rule allows `PostGraphics` beside `PostSpecTables`, as D-072 allows spec tables.
+
+**Status:** Accepted.
+
+### D-2102 · The graphics' folder denies the web on Apache and IIS, and leans on unguessable names on nginx · 2026-12-06
+
+**Context.** The brief asks for `index.php` and deny rules. nginx reads neither `.htaccess` nor `web.config`.
+
+**Decision.** `uploads/creative-skateboard-builder/graphics/` gets `index.php`, an `.htaccess` with Apache 2.4's `Require all denied` and 2.2's `Deny from all`, and a `web.config` denying every request on IIS, written when the folder is first made (`GraphicFolder`). On nginx the folder is unlisted and each file is named by 128 random bits, so a file is found only by its token, which only its owner and staff are given. `docs/PRIVACY.md` says so.
+
+**Status:** Accepted.
+
+### D-2103 · Erasing a shopper's data or deleting their account keeps the graphics an order holds · 2026-12-06
+
+**Context.** The spec said "Deleting an account deletes them", and the eraser deletes "those no order holds". A graphic an order holds is what the workshop prints.
+
+**Decision.** The coordinator's call, 6 December, flagged to Zach: the eraser and `delete_user` (and `wpmu_delete_user`, on each site) delete the graphics no order holds and keep those one does, saying how many were kept, as WooCommerce keeps the orders themselves. In 1.9.0 no order can hold a graphic, as add to cart is refused until A3, so every graphic goes. The spec's line now says "Deleting an account deletes those no order holds".
+
+**Status:** Accepted.
+
+### D-2104 · The graphics' route: a nonce to upload and delete, none to read, and 404 to anyone but the owner and staff · 2026-12-06
+
+**Context.** The builder shows a graphic in an image element, which sends no header.
+
+**Decision.**
+
+- `POST /cbuild/v1/graphics` and `DELETE /cbuild/v1/graphics/<token>` need the nonce of `cbuild_graphic` in `X-CBuild-Nonce`; a bad one is 403 `cbuild_graphic_nonce`. Upload goes through the state route's rate limit, moved to `Rest\LimitAnswer` for both.
+- `GET` takes no nonce and answers the image itself, with `nosniff`, `Content-Disposition: inline`, a sandboxing CSP and `Cache-Control: private, no-store`, through `rest_pre_serve_request`.
+- A graphic that is not the requester's is 404 `cbuild_no_graphic`, as one that is not there. Staff with `manage_woocommerce` may read any, but not delete one: deleting is the shopper's.
+- The route does not call `is_uploaded_file()`: the path is PHP's own from `$_FILES`, through `WP_REST_Request::get_file_params()`.
+
+**Status:** Accepted.
+
+### D-2105 · Module A's wiring is a class of its own, and the container's counts grow by it · 2026-12-06
+
+**Context.** Adding six ports and three hookables put `Bindings::of()` and `Hookables::of()` past the 60 lines a method may have.
+
+**Decision.** `Wiring\GraphicWiring` holds the graphics' bindings and hookables, which `Bindings` and `Hookables` add to their own. `ContainerTest` counts 59 bindings, 44 factories and 38 hookables, 26 built for every request, at most 47 at boot: the graphics' post type and privacy tools are built in every request, as the spec tables' are; their services wait for their first ask. The refusal codes are `cbuild_graphic_*`, and the methods that name a file are `fileName()` and `served()`, as gate 5 reads `file(` as an outbound request.
+
+**Status:** Accepted.
+
+### D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06
+
+**Decision.** A megabyte is 1,048,576 bytes, as WordPress's own upload sizes count it, and a megapixel a million pixels. The settings are whole numbers: 1 to 50 MB, 1 to 100 megapixels, 1 to 20 graphics; anything else reads as the default. `cbuild_graphic_limits` answers after the settings and may set each limit within the same range and narrow the types, never add one: a type the plugin cannot check and re-encode is never taken (`UploadLimits::filtered()`).
+
+**Status:** Accepted.
+
+### D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06
+
+**Decision.** `cbuild_purge_graphics` runs daily in the upkeep group, queued unique by the first upload, so a shop that never turns graphics on has no job. It reads every graphic before deleting any, 200 a page. One an order holds is kept until the order is completed and then its ordered days; one whose order no longer exists is held to the unordered days from its upload, as nothing will print it.
+
+**Status:** Accepted.
+
+### D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06
+
+**Context.** WooCommerce starts no session for a REST request.
+
+**Decision.** A signed-in shopper owns a graphic by user ID. A visitor owns it by a token kept in WooCommerce's session under `cbuild_graphic_owner`, made at their first upload; the route starts the session and sets WooCommerce's cookie (`WC()->initialize_session()`, `set_customer_session_cookie( true )`). Only the token's SHA-256 is stored with the graphic. A visitor with no session cannot upload (`cbuild_graphic_no_session`). A visitor's graphics are not carried into an account on sign-in in A1.
+
+**Status:** Accepted.
 
 ### D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06
 

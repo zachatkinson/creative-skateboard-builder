@@ -363,7 +363,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function metaKeys(): array {
-		return array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER, self::META_NOT_OFFERED, self::META_RANK, self::META_TABLE_ROWS, self::META_TABLE_SEED, PackMeta::KEY, ...self::kitDocuments() );
+		return array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER, self::META_NOT_OFFERED, self::META_RANK, self::META_TABLE_ROWS, self::META_TABLE_SEED, PackMeta::KEY, GraphicKeys::META, ...self::kitDocuments() );
 	}
 
 	/**
@@ -439,7 +439,7 @@ final class Options {
 	 * @return list<string>
 	 */
 	public static function postTypes(): array {
-		return array( self::POST_TYPE_SPEC_TABLE );
+		return array( self::POST_TYPE_SPEC_TABLE, GraphicKeys::POST_TYPE );
 	}
 
 	/**

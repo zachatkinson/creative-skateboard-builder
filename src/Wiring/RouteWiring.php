@@ -20,10 +20,14 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,6 +52,8 @@ final class RouteWiring {
 		return array(
 			// Not whenever the REST API starts: the kits too wait for the route to be asked (S12-8).
 			StateRoute::class            => static fn( Container $c ): object => new StateRoute( $c->lazy( Kits::class ), $c->lazy( BuildState::class ), $c->lazy( StateAnswer::class ), $c->lazy( RateLimit::class ), $c->lazy( Cart::class ), $c->lazy( Builder::class ), $c->get( BuilderPlace::class ), $c->lazy( ComposedPictures::class ), $c->get( Clock::class ) ),
+			// Shoppers' graphics (1.9.0): each service built when a request asks for it.
+			GraphicRoute::class          => static fn( Container $c ): object => new GraphicRoute( $c->lazy( GraphicUploads::class ), $c->lazy( OwnGraphics::class ), $c->lazy( RateLimit::class ), $c->lazy( GraphicTerms::class ) ),
 			CatalogueCheckAbility::class => static fn( Container $c ): object => new CatalogueCheckAbility( $c->lazy( CatalogueCheck::class ) ),
 			CheckBuildAbility::class     => self::build( CheckBuildAbility::class ),
 			PriceBuildAbility::class     => self::build( PriceBuildAbility::class ),

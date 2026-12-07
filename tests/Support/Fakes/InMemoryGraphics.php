@@ -1,0 +1,199 @@
+<?php
+/**
+ * Shoppers' graphics kept in memory: their records, their files, who asks, the orders and the shop's terms.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
+use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
+use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
+use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use DateTimeImmutable;
+
+/**
+ * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
+ * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
+ */
+final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms {
+
+	/**
+	 * The records, by token.
+	 *
+	 * @var array<string, Graphic>
+	 */
+	public array $records = array();
+
+	/**
+	 * The files, by name.
+	 *
+	 * @var array<string, string>
+	 */
+	public array $files = array();
+
+	/**
+	 * What the header of any file says.
+	 */
+	public GraphicHeader $header;
+
+	/**
+	 * What a re-encode saves, or null where the editor can't.
+	 */
+	public ?GraphicHeader $saved;
+
+	/**
+	 * Whether a record fails to be kept.
+	 */
+	public bool $failAdd = false;
+
+	/**
+	 * Whether the site has no uploads folder.
+	 */
+	public bool $noFolder = false;
+
+	/**
+	 * The shopper asking, or null for one with no session.
+	 */
+	public ?GraphicOwner $asking;
+
+	/**
+	 * Whether a session may be started where there is none.
+	 */
+	public bool $startable = true;
+
+	/**
+	 * Whether the asker is staff.
+	 */
+	public bool $staff = false;
+
+	/**
+	 * The orders there, by ID, with when each was completed, or null.
+	 *
+	 * @var array<int, DateTimeImmutable|null>
+	 */
+	public array $orders = array();
+
+	/**
+	 * The settings.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $settings = array();
+
+	/**
+	 * What was encoded: from, to and type.
+	 *
+	 * @var list<array{string, string, GraphicType}>
+	 */
+	public array $encoded = array();
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->header = new GraphicHeader( GraphicType::Png, 100, 200 );
+		$this->saved  = new GraphicHeader( GraphicType::Png, 100, 200 );
+		$this->asking = GraphicOwner::signedIn( 1 );
+	}
+
+	public function add( Graphic $graphic ): void {
+		if ( $this->failAdd ) {
+			throw new GraphicNotKept( 'no' );
+		}
+		$this->records[ $graphic->token ] = $graphic;
+	}
+
+	public function find( string $token ): ?Graphic {
+		return $this->records[ $token ] ?? null;
+	}
+
+	public function ofOwner( string $owner ): array {
+		return array_values( array_filter( $this->sorted(), static fn( Graphic $graphic ): bool => $owner === $graphic->owner ) );
+	}
+
+	public function page( int $from, int $size ): array {
+		return array_slice( $this->sorted(), $from, $size );
+	}
+
+	public function remove( string $token ): void {
+		unset( $this->records[ $token ] );
+	}
+
+	public function path( string $file ): ?string {
+		return $this->noFolder ? null : '/private/' . $file;
+	}
+
+	public function size( string $file ): int {
+		return strlen( $this->files[ $file ] ?? '' );
+	}
+
+	public function read( string $file ): ?string {
+		return $this->files[ $file ] ?? null;
+	}
+
+	public function delete( string $file ): void {
+		unset( $this->files[ $file ] );
+	}
+
+	public function header( string $path ): GraphicHeader {
+		return $this->header;
+	}
+
+	public function encode( string $from, string $to, GraphicType $type ): ?GraphicHeader {
+		$this->encoded[] = array( $from, $to, $type );
+		// The editor writes the file, then may fail: what it leaves must be cleared by the upload.
+		$this->files[ basename( $to ) ] = 'encoded ' . $from;
+		return $this->saved;
+	}
+
+	public function current( bool $start ): ?GraphicOwner {
+		if ( null === $this->asking && $start && $this->startable ) {
+			$this->asking = GraphicOwner::session( 'started' );
+		}
+		return $this->asking;
+	}
+
+	public function isStaff(): bool {
+		return $this->staff;
+	}
+
+	public function exists( int $order ): bool {
+		return array_key_exists( $order, $this->orders );
+	}
+
+	public function completedAt( int $order ): ?DateTimeImmutable {
+		return $this->orders[ $order ] ?? null;
+	}
+
+	public function limits(): UploadLimits {
+		return UploadLimits::read( $this->settings );
+	}
+
+	public function retention(): GraphicRetention {
+		return GraphicRetention::read( $this->settings );
+	}
+
+	/**
+	 * The records, the oldest first.
+	 *
+	 * @return list<Graphic>
+	 */
+	private function sorted(): array {
+		$all = array_values( $this->records );
+		usort( $all, static fn( Graphic $a, Graphic $b ): int => array( $a->uploaded, $a->token ) <=> array( $b->uploaded, $b->token ) );
+		return $all;
+	}
+}
