@@ -19380,3 +19380,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** `SentFile::of()` takes a check, and the route and the plain form give it the port `SentFiles`, whose adapter `PhpSentFiles` answers `is_uploaded_file()`. A file PHP did not receive with the request is no file, refused as `cbuild_graphic_missing`. The integration tests that upload a fixture's copy replace the port with `ReceivedFiles` through the container's `set()`, which exists for tests, and put `PhpSentFiles` back after; one test in each of `GraphicRouteTest` and `GraphicEditorTest` keeps `PhpSentFiles` and is refused. The browser tests upload for real.
 
 **Status:** Accepted.
+
+### D-2231 · A personal data export gives its times as the site writes them, in the site's zone · 2026-12-07
+
+**Context.** M19's audit (#13): the graphics' exporter gave an upload's time as `2026-12-06 12:00:00 UTC`, the plugin's storage form, where WordPress's own export report and the shop's pages write a date and time in the site's formats (Settings > General) and time zone. The saved builds' exporter did the same since 1.0.0 (D-1130).
+
+**Decision.** `Privacy\ExportTime::of()` writes a moment as "%1$s at %2$s", the date and time from `Admin\SiteTime::said()`, the one place `wp_date()` is called on a moment the Clock gave (D-653). The graphics' "Uploaded" and the saved builds' "Saved first" and "Saved last" use it, so one export reads one way. The pattern is translatable ("%1$s à %2$s" in fr_CA).
+
+**Status:** Accepted.

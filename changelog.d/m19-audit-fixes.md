@@ -21,3 +21,4 @@
 - The upload's form says, before the picker opens, that the image must be the shopper's own or one they have permission to print, and that the shop can refuse any graphic (D-2227).
 - The editor's plain form sent from a page open too long says to reload the page, as the routes do, not to allow cookies (D-2229).
 - A shopper's graphic is read only from a file PHP received as the request's upload (`is_uploaded_file()`), as the spec CSV import already was (D-2230).
+- A personal data export gives an uploaded graphic's time, and a saved build's, as the site writes dates and times, in its own time zone, not in UTC (D-2231).

@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
-use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
@@ -239,7 +238,7 @@ final class GraphicPrivacyHooks implements Hookable {
 				),
 				array(
 					'name'  => __( 'Uploaded', 'creative-skateboard-builder' ),
-					'value' => Moment::write( $graphic->uploaded ) . ' UTC',
+					'value' => ExportTime::of( $graphic->uploaded ),
 				),
 			),
 		);

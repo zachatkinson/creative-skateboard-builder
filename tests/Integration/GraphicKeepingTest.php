@@ -97,6 +97,15 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			),
 			$export['data'][0]['data']
 		);
+		// Audit #13 (D-2231): when, as the site writes dates and times, in its zone.
+		$at = $graphic->uploaded->getTimestamp();
+		self::assertContains(
+			array(
+				'name'  => 'Uploaded',
+				'value' => wp_date( (string) get_option( 'date_format' ), $at ) . ' at ' . wp_date( (string) get_option( 'time_format' ), $at ),
+			),
+			$export['data'][0]['data']
+		);
 		self::assertSame( array(), call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+199@example.com', 1 )['data'], 'an address with no account' );
 	}
 

@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * TEST-1 (D-2141): the build's name, kit, parts, assembly, the prices it was saved at in their decimals, and both
- * times in UTC.
+ * times as the site writes them, in its zone (D-2231).
  */
 #[CoversClass( BuildExport::class )]
 final class BuildExportTest extends TestCase {
@@ -74,11 +74,11 @@ final class BuildExportTest extends TestCase {
 					),
 					array(
 						'name'  => 'Saved first',
-						'value' => '2026-11-01 12:00:05 UTC',
+						'value' => '2026-11-01 at 12:00',
 					),
 					array(
 						'name'  => 'Saved last',
-						'value' => '2026-11-02 08:30:00 UTC',
+						'value' => '2026-11-02 at 08:30',
 					),
 				),
 			),
@@ -93,6 +93,24 @@ final class BuildExportTest extends TestCase {
 					2
 				)
 			)
+		);
+	}
+
+	// Audit #13 (D-2231): the times in the site's own formats and zone, as WordPress's report gives its own.
+	public function test_the_times_are_said_in_the_sites_formats_and_zone(): void {
+		$GLOBALS['cbuild_test_options']  = array(
+			'date_format' => 'F j, Y',
+			'time_format' => 'g:i a',
+		);
+		$GLOBALS['cbuild_test_timezone'] = 'America/Toronto';
+		try {
+			$data = self::item( null )['data'];
+		} finally {
+			unset( $GLOBALS['cbuild_test_options'], $GLOBALS['cbuild_test_timezone'] );
+		}
+		self::assertSame(
+			array( 'November 1, 2026 at 7:00 am', 'November 2, 2026 at 3:30 am' ),
+			array_column( array_slice( $data, -2 ), 'value' )
 		);
 	}
 

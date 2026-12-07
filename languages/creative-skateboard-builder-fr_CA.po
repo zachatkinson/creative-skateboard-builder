@@ -7231,3 +7231,9 @@ msgstr "Graphique retiré de la planche. Vous pouvez téléverser une autre imag
 #: templates/builder/graphic.php:37
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
+
+#. translators: 1: a date, as the site writes dates, such as November 29, 2026. 2: a time, as the site writes times, such as 2:02 pm.
+#: src/Privacy/ExportTime.php:38
+#, php-format
+msgid "%1$s at %2$s"
+msgstr "%1$s à %2$s"
