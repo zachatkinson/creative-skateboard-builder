@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T12:00:50+00:00\n"
+"POT-Creation-Date: 2026-12-07T16:51:43+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -1254,7 +1254,7 @@ msgstr ""
 
 #: src/Admin/BuildTab/ThreeCard.php:162
 #: templates/builder/three.php:76
-msgid "Graphic close-up"
+msgid "Close up"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -1287,7 +1287,7 @@ msgid "The build, as Reset view shows it"
 msgstr ""
 
 #: src/Admin/BuildTab/ThreeCard.php:210
-msgid "The graphic, as Graphic close-up shows it"
+msgid "The close-up, as Close up shows it"
 msgstr ""
 
 #: src/Admin/BuildTab/ThreeCard.php:213
