@@ -50,6 +50,22 @@ export function flatten( state: State ): void {
 export type Fall = 'load' | 'webgl' | 'lost' | 'error';
 
 /**
+ * Why the view last fell back to the board, or null while it hasn't since it last opened.
+ */
+let fallen: Fall | null = null;
+
+/**
+ * Whether a view that fell back may open again where the board opens in 3D (#269, D-2178): one that stopped on an
+ * error or a lost context, which the next view may not meet. A browser with no WebGL 2 can't draw it, and one whose
+ * script didn't load keeps that failure, so the board stays.
+ *
+ * @param state The store's state.
+ */
+function again( state: State ): boolean {
+	return state.three.failed && ( 'error' === fallen || 'lost' === fallen );
+}
+
+/**
  * The 3D view could not be shown, or stopped: the board comes back, the message shows under it, and the status
  * region says it once, in the server's words. The reason goes to the console and in `cbuild:3d-failed`, for a shop's
  * analytics (F8, D-481). Focus that was in the view, which is now hidden, goes to View in 3D on the next frame, not to
@@ -60,6 +76,7 @@ export type Fall = 'load' | 'webgl' | 'lost' | 'error';
  * @param why    What failed, for the console.
  */
 function fell( state: State, reason: Fall, why: unknown ): void {
+	fallen = reason;
 	fail( state, {
 		inside: '.cbuild-3d__stage',
 		fall: () => {
@@ -92,8 +109,10 @@ export function solid( state: State ): boolean {
 
 /**
  * Open the 3D view once the page is idle, where the board opens in 3D (D-690): after the page's first paint and its
- * script's own work, and within two seconds. It opens only while the view has a scene and is neither open, on its way
- * nor fallen back to the board, which stays where the view can't be shown.
+ * script's own work, and within two seconds. It opens only while the view has a scene and is neither open nor on its
+ * way. A view that fell back opens again on the next view only where it stopped on an error or a lost context; where
+ * the browser can't draw it, the board stays (#269, D-2178). The next view, not the fall itself, asks: a view that
+ * fails each time it opens does so once a shopper's change, never in a loop.
  *
  * @param state The store's state.
  */
@@ -101,7 +120,8 @@ export function soon( state: State ): void {
 	const go = (): void => {
 		if (
 			null !== scened( state.view ) &&
-			! ( state.three.open || state.three.loading || state.three.failed )
+			! ( state.three.open || state.three.loading ) &&
+			( ! state.three.failed || again( state ) )
 		) {
 			void rise( state, false );
 		}
@@ -129,6 +149,7 @@ export async function rise( state: State, asked = true ): Promise< void > {
 	const ticket = ++opening;
 	state.three.loading = true;
 	state.three.failed = false;
+	fallen = null;
 	let chunk: typeof import( './three/index' );
 	try {
 		chunk = await import(
@@ -214,4 +235,5 @@ export function resetThree(): void {
 	flatten( stored );
 	tricks = {};
 	opening = 0;
+	fallen = null;
 }

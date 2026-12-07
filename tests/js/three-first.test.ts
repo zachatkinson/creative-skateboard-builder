@@ -270,6 +270,46 @@ describe( 'the board opening in 3D', () => {
 		expect( opened.open ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'opens again on the next view with a scene where it stopped on an error while drawing, there being no View in 3D (#269)', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		page();
+		drawn.show.mockImplementationOnce( () => {
+			throw new ReferenceError(
+				"Cannot access 'i' before initialization"
+			);
+		} );
+		callbacks.scene();
+		idle.mock.calls[ 0 ]![ 0 ]();
+		await settled();
+		expect( state.three.failed ).toBe( true );
+		state.view = { ...state.view, scene: scene() };
+		callbacks.scene();
+		idle.mock.calls.at( -1 )![ 0 ]();
+		await settled();
+		expect( opened.open ).toHaveBeenCalledTimes( 2 );
+		expect( state.three ).toMatchObject( { open: true, failed: false } );
+	} );
+
+	it( 'opens again on the next view with a scene where its context was lost, and only then, not by itself (#269)', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		page();
+		callbacks.scene();
+		idle.mock.calls[ 0 ]![ 0 ]();
+		await settled();
+		const { failed } = opened.open.mock.calls[ 0 ]![ 0 ] as {
+			failed: ( why: unknown ) => void;
+		};
+		failed( new Event( 'webglcontextlost' ) );
+		expect( state.three ).toMatchObject( { open: false, failed: true } );
+		await settled();
+		expect( opened.open ).toHaveBeenCalledTimes( 1 );
+		callbacks.scene();
+		idle.mock.calls.at( -1 )![ 0 ]();
+		await settled();
+		expect( opened.open ).toHaveBeenCalledTimes( 2 );
+		expect( state.three.failed ).toBe( false );
+	} );
+
 	it( 'gives focus in the view to the picture once it fails, there being no View in 3D', async () => {
 		vi.useFakeTimers( { toFake: [ 'requestAnimationFrame' ] } );
 		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
