@@ -28,7 +28,7 @@ final class QueuePages {
 	 *
 	 * @since 1.9.0
 	 */
-	public const int PAGE = 500;
+	public const PAGE = 500;
 
 	/**
 	 * Delete a page of actions at a time until a page comes back short.
