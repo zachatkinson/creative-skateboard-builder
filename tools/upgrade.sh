@@ -256,6 +256,11 @@ layer="${layer#layer:}"; [ "$layer" = none ] && layer=0
 placed="$(wp eval-file "$here/tools/upgrade/seed.php" placed | tail -n 1)"
 case "$placed" in placed:[0-9]*|placed:none) ;; *) fail "the build was not placed through $from's cart: $placed" ;; esac
 placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
+# From 1.8.0, a build whose bolts' photo the old release read and kept, its state asked for on the old release (#259,
+# D-2191): the brass photo 1.8.0 read black (#255). The update must read it again, not keep 1.8.0's reading for 30 days.
+bolts="$(wp eval-file "$here/tools/upgrade/seed.php" bolts | tail -n 1)"
+case "$bolts" in bolts:none | "bolts:"[0-9]*" "[0-9]*" "*) ;; *) fail "the build with brass bolts was not read on $from: $bolts" ;; esac
+bolts="${bolts#bolts:}"
 # From here to the update, the classes of the old release's that its requests load are recorded (D-1352): its queue
 # run, a request to its state route for each published kit, its admin screens (B11, D-1540), and the update's own
 # request (tools/upgrade/loaded.php).
@@ -263,8 +268,8 @@ placed="${placed#placed:}"; [ "$placed" = none ] && placed=0
 # beside it (CI's run 47152979296).
 printf '%s' "$from" > tmp/upgrade/loaded-from.txt
 [ "$clean" = 0 ] || npx wp-env run cli -- bash -c "mkdir -p wp-content/mu-plugins && cp $here/tools/upgrade/loaded.php wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || fail "the recorder of loaded classes was not put in place"
-# The old release's jobs, not waited for: a runner a page request started may still be working through them when the
-# update comes, as on a shop, and the update must hold against it (D-378). WP-CLI's runner does nothing while it does.
+# The old release's jobs, not run here: they wait through the update, which no runner works across (#252, D-2186), and
+# run after it on this release's code. WP-CLI's runner does nothing while a page request's holds a batch.
 if [ "$clean" = 1 ]; then
 	# The measure's queue run is made to happen (#232, D-1532): while it runs, no runner but WP-CLI's takes a job, and a
 	# probe job of the harness's own, with a handler that does nothing, runs beside the old release's. Then a queue kind
@@ -284,7 +289,7 @@ if [ "$clean" = 1 ]; then
 	[ -s tmp/upgrade/loaded-queue.json ] || fail "the queue run on $from recorded no class, though WP-CLI ran its jobs and the probe: the recorder (tools/upgrade/loaded.php) is broken (#232)"
 fi
 wp action-scheduler run --group=creative-skateboard-builder >/dev/null
-echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed"
+echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed; brass bolts (kit, hardware, colour) $bolts"
 if [ "$clean" = 1 ]; then
 	kit_ids="$(wp eval 'echo implode( " ", wc_get_products( array( "type" => "cbuild_kit", "limit" => 50, "return" => "ids", "status" => "publish" ) ) );' | tail -n 1)"
 	for kit in $kit_ids; do
@@ -301,9 +306,17 @@ if [ "$clean" = 1 ]; then
 	node tools/upgrade/screens.mjs "${screens[@]}" > tmp/upgrade/screens.txt || fail "$from's admin screens did not open as its admin's (tmp/upgrade/screens.txt)"
 	[ -s tmp/upgrade/loaded-screens.json ] || fail "the admin screens opened on $from recorded no class: the recorder (tools/upgrade/loaded.php) did not hear them (B11)"
 fi
+# No queue runner works through the upload (#252, D-2186). WordPress replaces an uploaded plugin's files in place, its
+# folder deleted and the new one copied, with no maintenance mode outside cron (WordPress 7.1.5,
+# wp-admin/includes/class-plugin-upgrader.php, active_before()), so a runner the old release started that loads one of
+# its classes mid-copy meets a file that is gone, as CI's run 47700213597 logged. The quiet queue stops page requests
+# and WP-Cron starting one, and a runner already working is waited for; the jobs wait, and run after the update.
+npx wp-env run cli -- bash -c "mkdir -p wp-content/mu-plugins && cp $here/tools/upgrade/quiet-queue.php wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || fail "the quiet queue was not put in place for the upload"
+settle
 before="$(counted_errors)"
 [ "$clean" = 1 ] || wp plugin deactivate "$copy" >/dev/null
 page="$(node tools/upgrade/upload.mjs "tmp/upgrade/$upload")"
+npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || true
 # The recorder goes before this release's jobs run, so it holds the old release's classes alone.
 npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-loaded.php" >/dev/null 2>&1 || true
 echo "$page" | grep -E 'updated successfully|critical error' | sed 's/^/   /' || true
@@ -344,6 +357,17 @@ read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user
 index="$(wp eval 'global $wpdb; $t = $wpdb->prefix . "cbuild_specs"; echo implode( ",", $wpdb->get_col( "SHOW COLUMNS FROM $t" ) ), "|", (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );' | tail -n 1)"
 case "$index" in "part_id,spec,number,text,indexed_at|0" | "part_id,spec,number,text,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
 case "$read" in read:*) ;; *) fail "after the update, the shop's data did not read: $read" ;; esac
+# The brass bolts the old release read are gold, read again by this release's colour reader (#255, #259).
+if [ "$bolts" != none ]; then
+	read -r bolts_kit bolts_part _ <<< "$bolts"
+	again="$(wp eval-file "$here/tools/upgrade/seed.php" bolts-read "$bolts_kit" "$bolts_part" | tail -n 1)"
+	[ "$again" = "bolts-read:#c9a54e gold" ] || fail "after the update, the brass bolts $from read as ${bolts#* * } are $again, not gold: a reading an older reader kept was used (#259)"
+	echo "   brass bolts: ${bolts#* * } on $from, ${again#bolts-read:} after the update."
+fi
+# My builds keeps its address: a shop that never saved the 1.9.0 field is at /my-builds/, its rules in place (#208,
+# D-2192).
+address="$(wp eval 'echo wc_get_account_endpoint_url( "my-builds" ), " ", isset( WC()->query->get_query_vars()["my-builds"] ) ? WC()->query->get_query_vars()["my-builds"] : "none", " ", (int) preg_grep( "#(^|/)my-builds\\(#", array_keys( (array) get_option( "rewrite_rules" ) ) );' | tail -n 1)"
+case "$address" in *"/my-builds/ my-builds "[1-9]*) echo "   My builds: $address" ;; *) fail "after the update, My builds is not at its address: $address" ;; esac
 # Every preset is priced, and the old release's saved build is listed.
 # Every kit the old release read, this one reads too.
 kitsread="$(sed -n 's/.*; kits \([0-9]*\) of [0-9]*,.*/\1/p' <<<"$read")"

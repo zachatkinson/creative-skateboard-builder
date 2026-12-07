@@ -101,8 +101,11 @@ done
 [ -n "$cli" ] || fail "wp-env's cli container was not found"
 network="$(docker inspect "$cli" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' | sed -n 1p)"
 docker inspect "$cli" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^WORDPRESS_' > tmp/old-php.env
+# A run Docker itself fails, as a failed pull of the image, is tried again; one WP-CLI fails is not (#263).
+# shellcheck source=tools/docker-retry.sh
+source tools/docker-retry.sh
 old_wp() {
-	docker run --rm --volumes-from "$cli" --network "$network" --env-file tmp/old-php.env \
+	docker_retried run --rm --volumes-from "$cli" --network "$network" --env-file tmp/old-php.env \
 		--user "$(docker inspect "$cli" --format '{{.Config.User}}')" -w /var/www/html "wordpress:cli-php$old_php" wp "$@"
 }
 ran_on="$(old_wp eval 'echo PHP_VERSION;' 2>/dev/null | tail -n 1)"

@@ -222,6 +222,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1903 · The Catalogue check lists a mixed pack whose faces fall back, apart and not as a fix · 2026-12-04](#d-1903--the-catalogue-check-lists-a-mixed-pack-whose-faces-fall-back-apart-and-not-as-a-fix--2026-12-04)
 - [D-1904 · The 3D view's switches are a card of their own, each trick under the Trick buttons, the help one short sentence only where a label can't say it · 2026-12-04](#d-1904--the-3d-views-switches-are-a-card-of-their-own-each-trick-under-the-trick-buttons-the-help-one-short-sentence-only-where-a-label-cant-say-it--2026-12-04)
 - [D-1952 · A grip sheet sized in one attribute gives its width and length, the smaller the width · 2026-12-04](#d-1952--a-grip-sheet-sized-in-one-attribute-gives-its-width-and-length-the-smaller-the-width--2026-12-04)
+- [D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07](#d-2171--256-a-size-takes-its-products-pack-the-check-asks-the-sizes-and-the-import-refuses-a-pack-on-a-sizes-row--2026-12-07)
+- [D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07](#d-2172--258-a-kept-view-shows-each-value-it-didnt-know-about-where-the-table-opens-showing-it--2026-12-07)
+- [D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07](#d-2174--261-the-mixed-pack-tick-and-the-checks-sentence-name-the-product-photo-the-3d-view-splits--2026-12-07)
 
 ### Kits and their settings
 
@@ -250,6 +253,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1823 · What is kept of the kits' parts is a port of its own, `KitCache`](#d-1823--what-is-kept-of-the-kits-parts-is-a-port-of-its-own-kitcache--2026-12-03)
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
+- [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
 
 ### The state route and the public API
 
@@ -394,9 +398,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline](#d-1803--the-error-summary-and-the-catalogue-checks-lists-are-h2s-and-a-test-reads-each-pages-outline--2026-12-03)
 - [D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test](#d-1806--a-phones-44-pixel-targets-for-the-links-on-lines-of-their-own-each-state-opened-in-the-test--2026-12-03)
 - [D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code](#d-1807--the-storefront-light-phone-reviews-baseline-is-remade-the-environment-moved-one-line-by-a-pixel-not-the-code--2026-12-03)
+- [D-2080 · #93: the builder's script module is printed first, so its store is there before any region is hydrated · 2026-12-06](#d-2080--93-the-builders-script-module-is-printed-first-so-its-store-is-there-before-any-region-is-hydrated--2026-12-06)
 - [D-2154 · The editor is a template of its own after the deck step's cards, outside its form, and the view carries it as `view.graphic` · 2026-12-07](#d-2154--the-editor-is-a-template-of-its-own-after-the-deck-steps-cards-outside-its-form-and-the-view-carries-it-as-viewgraphic--2026-12-07)
 - [D-2155 · Without the script, the upload and Remove graphic are a POST to the builder's page, answered before the page and sent back with a code · 2026-12-07](#d-2155--without-the-script-the-upload-and-remove-graphic-are-a-post-to-the-builders-page-answered-before-the-page-and-sent-back-with-a-code--2026-12-07)
 - [D-2157 · The editor's script is a chunk of its own, loaded on the first touch, with its own budget line, and the server's answer replaces what it draws · 2026-12-07](#d-2157--the-editors-script-is-a-chunk-of-its-own-loaded-on-the-first-touch-with-its-own-budget-line-and-the-servers-answer-replaces-what-it-draws--2026-12-07)
+- [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
 
 ### Accessibility
 
@@ -528,6 +534,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2121 · The 3D truck, wheels and close-up are rebuilt to look real, in code, in milestone 19 · 2026-12-06](#d-2121--the-3d-truck-wheels-and-close-up-are-rebuilt-to-look-real-in-code-in-milestone-19--2026-12-06)
 - [D-2152 · The editor measures in micrometres round the deck's middle, nose up, and its guides are the 3D view's outline · 2026-12-07](#d-2152--the-editor-measures-in-micrometres-round-the-decks-middle-nose-up-and-its-guides-are-the-3d-views-outline--2026-12-07)
 - [D-2153 · The safe area's warning reads the graphic's turned box against the rounded safe outline, edge by edge · 2026-12-07](#d-2153--the-safe-areas-warning-reads-the-graphics-turned-box-against-the-rounded-safe-outline-edge-by-edge--2026-12-07)
+- [D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07](#d-2181--gd-scales-a-blurred-layer-up-by-catmull-rom-where-it-refuses-bicubic-265--2026-12-07)
+- [D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07](#d-2190--255-the-part-colour-reader-boxes-a-sample-by-its-hue-before-its-shade-and-reads-a-tinted-body-where-it-is-lit--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -596,6 +604,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2103 · Erasing a shopper's data or deleting their account keeps the graphics an order holds · 2026-12-06](#d-2103--erasing-a-shoppers-data-or-deleting-their-account-keeps-the-graphics-an-order-holds--2026-12-06)
 - [D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06](#d-2107--the-retention-job-is-queued-at-the-first-upload-and-a-graphic-whose-order-is-gone-counts-as-unordered--2026-12-06)
 - [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
+- [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
 
 ### SEO and sharing
 
@@ -676,6 +685,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2038 · The 3D scene reads its photos' kept readings together, and Lighthouse looks at the 3D page · 2026-12-05](#d-2038--the-3d-scene-reads-its-photos-kept-readings-together-and-lighthouse-looks-at-the-3d-page--2026-12-05)
 - [D-2070 · Under a persistent object cache, the photos whose readings it no longer holds have their posts and meta read together · 2026-12-05](#d-2070--under-a-persistent-object-cache-the-photos-whose-readings-it-no-longer-holds-have-their-posts-and-meta-read-together--2026-12-05)
 - [D-2077 · The listed pack's cold query cap moves from 48 to 49 for the wheel-part check on read · 2026-12-06](#d-2077--the-listed-packs-cold-query-cap-moves-from-48-to-49-for-the-wheel-part-check-on-read--2026-12-06)
+- [D-2193 · The 3D view names its kit, and a pack's listed wheel that kit no longer takes gives no face · 2026-12-07](#d-2193--the-3d-view-names-its-kit-and-a-packs-listed-wheel-that-kit-no-longer-takes-gives-no-face--2026-12-07)
 
 ### Compatibility, upgrades and uninstall
 
@@ -721,6 +731,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2071 · Uninstall deletes the photo readings from a persistent object cache by the site's attachments · 2026-12-05](#d-2071--uninstall-deletes-the-photo-readings-from-a-persistent-object-cache-by-the-sites-attachments--2026-12-05)
 - [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
 - [D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06](#d-2110--180-is-the-previous-release-and-every-190-removal-waits-for-1100--2026-12-06)
+- [D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07](#d-2186--the-update-harness-quiets-the-queue-through-the-upload-so-no-runner-of-the-old-release-loads-a-class-mid-copy-252--2026-12-07)
+- [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 
 ### Tooling, CI and tests
 
@@ -904,6 +916,14 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2073 · The step-heading test waits for the pick's answer before Next, and a press lost across the answer is milestone 19's · 2026-12-06](#d-2073--the-step-heading-test-waits-for-the-picks-answer-before-next-and-a-press-lost-across-the-answer-is-milestone-19s--2026-12-06)
 - [D-2078 · A shard's result for the browser summary replaces the earlier attempt's, and gate 42 holds it · 2026-12-06](#d-2078--a-shards-result-for-the-browser-summary-replaces-the-earlier-attempts-and-gate-42-holds-it--2026-12-06)
 - [D-2090 · The second site spends WooCommerce's wizard redirect once it is readied, so a WP-CLI plugin command on a fresh server runs · 2026-12-06](#d-2090--the-second-site-spends-woocommerces-wizard-redirect-once-it-is-readied-so-a-wp-cli-plugin-command-on-a-fresh-server-runs--2026-12-06)
+- [D-2140 · Infection runs with --with-uncovered, and every class outside the domain is unit tested or left out as WordPress's · 2026-12-07](#d-2140--infection-runs-with---with-uncovered-and-every-class-outside-the-domain-is-unit-tested-or-left-out-as-wordpresss--2026-12-07)
+- [D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07](#d-2141--a-class-that-holds-rules-of-its-own-beside-wordpresss-calls-has-the-rules-in-a-class-that-takes-plain-values--2026-12-07)
+- [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
+- [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
+- [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
+- [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
+- [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
+- [D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07](#d-2185--the-3d-views-first-paint-test-names-what-moved-and-its-0027-is-left-open-with-what-was-ruled-out-253--2026-12-07)
 
 ### Releases and the repository
 
@@ -18468,6 +18488,27 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 
 **Status:** Accepted. Each default is reconsidered when the owner's answers come.
 
+### D-2080 · #93: the builder's script module is printed first, so its store is there before any region is hydrated · 2026-12-06
+
+**Context.** #93, the ready mark that never came in Firefox, failed five times in CI on 6 December. D-1830's diagnostic said `"initSeen":"shown"` in all six CI logs that carry it: no effect of the builder's ran at all.
+
+**Cause.** The builder's regions were hydrated before the builder's store was registered, so every `data-wp-init` and `data-wp-watch` of the builder's found no callback and did nothing, without an error.
+
+- **The runtime's wait.** The Interactivity API hydrates on DOMContentLoaded, or at once where the page's navigation timing says the event has already been dispatched: `onDOMReady` reads `domContentLoadedEventStart > 0` (WordPress 7.1.5, wp-includes/js/dist/script-modules/interactivity/index.js:1288, called at :3355). Gutenberg's #71123, which added it, says a store registered after hydration loses its `data-wp-init`.
+- **What Firefox says.** In Firefox, `domContentLoadedEventStart` is sometimes 1, not 0, while the page is still loading. A probe read it on every task until DOMContentLoaded, each load in a new context: 1 of 200 loads on this Mac, and 2 of 3,000 in Playwright's Linux image (`readyState` "loading", 213 ms and 810 ms into the load). Each time `domInteractive` and `domContentLoadedEventEnd` read 1 too, while the older `performance.timing.domContentLoadedEventStart` read 0: Firefox gives 1 ms for a time it has not reached. Chromium: 0 of 100.
+- **The order.** WordPress prints the theme's and WooCommerce's modules in the head and a block's view module in the footer (wp-includes/blocks.php:212). Module scripts run in the order they are printed, so the runtime runs in the first one's graph, a WooCommerce module's. With the timing at 1 it hydrates at once, yielding between regions, and the builder's module ran only after the last region.
+- **Reproduced.** Playwright's Linux image, Firefox at two CPUs, the kit's page loaded in a loop at six pages: 5 of 6,000 loads without the mark (1 of 1,500 with the page reused, 1 of 1,500 with a new context each load, and 3 of 3,000 with the page reused). Each logged the first yield with `contentLoadedStart` 1 and `readyState` "interactive", all 34 yields, then the builder's module, then DOMContentLoaded, and the search's Go still shown: CI's snapshot exactly.
+
+**Decision.** The builder's module is printed before every other module on the page (`Front\PageHooks::storeFirst()`). Before WordPress prints the modules (`wp_head` and `wp_footer` at 9, class-wp-script-modules.php:433-447), the modules enqueued before the builder's are enqueued again after it, and the builder's goes in the head. WordPress prints the queue in enqueue order (:506 and :533). The runtime then runs in the builder's module graph, and the builder's store is registered in the same job the runtime ends in, before hydration's first `scheduler.yield()` returns, whatever the timing says and in any browser. Every module still loads and runs, in the same turn as before.
+
+- **Not chosen.** Recovering after a late start can't be done with the public API: the runtime has no way to hydrate a region again, and the builder's watches inside `data-wp-each` need their element's context. Patching `performance` before the runtime reads it would change every script on the shop's page. A longer wait changes nothing: the mark never comes.
+- **Upstream.** The runtime's check is WordPress's. Reporting it to Gutenberg (`onDOMReady` reads Firefox's 1 ms as "dispatched") is for Zach to decide.
+- **After.** The same loop with the fix: 0 of 6,000 loads without the mark (3,000 with a new context each load, 3,000 with the page reused).
+
+**Test.** `builder.spec.ts`, "The builder's store, before its regions are hydrated (#93)", on twentytwentyfive and storefront: the navigation entry says 1 ms until DOMContentLoaded, as Firefox's does, and the builder's script comes 300 ms late. Without the fix the ready mark never comes, in Firefox and Chromium. `StoreFirstTest` holds the order. The #93 diagnostic now also says when hydration began and what the timing said then (`hydrated`).
+
+**Status:** Accepted.
+
 ### D-2090 · The second site spends WooCommerce's wizard redirect once it is readied, so a WP-CLI plugin command on a fresh server runs · 2026-12-06
 
 **Context.** #249: `UninstallTest::test_uninstall_with_woocommerce_deactivated_removes_the_actions_too` failed at `UninstallTest.php:218` in three CI runs on 6 December, each in a database variant: mysql84 with seeds 1796578341 (run 47679389590, attempt 1) and 1796596891 (run 47711320750, attempt 1), and mariadb1011 with seed 1796591067 (run 47700213597). `wp plugin deactivate` returned 0 and the uninstall then found the plugin active. Those two variants run on an empty database server, so the second site is installed there by `hasWpCli()` and WooCommerce is activated on it for the first time. WooCommerce 11.3.1's first install sets `_wc_activation_redirect` for 30 seconds (`includes/class-wc-install.php:954`). WP-CLI 3.0.1 runs `wp plugin` commands in its admin context ("Using context 'admin'" under `--debug`), which fires `admin_init`, and while the transient lives `OnboardingSetupWizard::do_admin_redirects()` (`src/Internal/Admin/Onboarding/OnboardingSetupWizard.php:158` to `:192`) deletes it, calls `wp_safe_redirect()` and exits. The process ends with 0 and no output before the command runs. `wp eval-file` runs in the CLI context and never fires it, so the test's earlier calls passed. The test failed only when it ran within 30 seconds of the suite's first `hasWpCli()`, which the random order decides. On lane 3 a fresh MySQL 8.4 server replayed it every time: `wp plugin deactivate creative-skateboard-builder` printed nothing, exited 0 and left `active_plugins` as it was, and the `--debug` run showed the redirect's backtrace. A second deactivate worked. No leads about locks, the alloptions cache or a loopback held: nothing wrote `active_plugins` back, because the deactivate never ran.
@@ -18660,6 +18701,42 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 
 **Status:** Accepted.
 
+### D-2140 · Infection runs with --with-uncovered, and every class outside the domain is unit tested or left out as WordPress's · 2026-12-07
+
+**Context.** TEST-1's second half, which D-2018 gave milestone 19. Measured with `--with-uncovered` before any change, the run outside the domain had 15,824 mutants: 10,516 killed, 22 timed out, 32 escaped and 5,252 on lines no unit test ran, in 187 classes; MSI 66.6 %, of covered code 99.7 %. The domain's run was 100 % (3,457 mutants, 11 caught by static analysis alone).
+
+**Decision.**
+
+- `tools/infection.sh` passes `--with-uncovered` to both runs, so CI's full run and its diff run (both call the script) count an untested line against the floor. `tools/gates-selftest.sh` fails if either run is started without it. The floors are as they were: 100 % in the domain, 98 % outside it (D-750).
+- Every class outside the domain with an uncovered mutant was sorted. Logic a unit test can reach without WordPress has unit tests that kill every mutant this Mac can reach, and a mutant no test could tell apart was removed by a rewrite that keeps the behaviour, as D-2022 did, or ignored with its reason where no rewrite would do. A class that takes or builds WordPress's or WooCommerce's objects, or works through their functions, is on `infection.json5`'s exclude list, in blocks that name the integration tests that prove it (79 classes, as 884ed8b0 did for the graphics' adapters).
+- A method that is WordPress's calls, in a class whose other methods are mutated, is on the new `global-ignore` list with the test that proves it (56 methods). Each one's branches ask only whether WordPress or WooCommerce answered; a rule of its own moved out (D-2141).
+- The unit suite's shims gain the WordPress functions the new tests need, each answering from a `$GLOBALS['cbuild_test_*']` value a test sets and its tear-down clears (D-087). `WooKitOffersTest` left the terms it asked for behind for `WooSourceFindsTest`, which failed in some orders (seed 1796619457); its tear-down clears them.
+- Imagick is not on this Mac, so its lines in `PhotoGrid`, `PictureRaster`, `WpLayerFile` and `ClearCorners` are measured by CI's mutation job, which loads it (`extensions: imagick`). Each test of an Imagick path is skipped where Imagick can't read the type, as `PhotoGridTest`'s are.
+
+**After.** The run outside the domain: 13,927 mutants, 13,757 killed, 26 timed out, 10 ignored; MSI 99.0 %. The 26 escaped and 108 uncovered are all Imagick's lines and GD's bicubic scaling in the four image classes above, which this Mac's PHP can't run. The domain, with Module A's classes: 3,623 mutants, 3,612 killed by its tests and 11 by static analysis, 100 %.
+
+**Found on the way.** On PHP built against the system's libgd 2.3.3 (Homebrew's here, and likely Debian's and Ubuntu's, as CI's setup-php is), `imagescale()` returns false for `IMG_BICUBIC` and `IMG_BICUBIC_FIXED`. `PictureRaster::gdBlurred()` then returns null, so a build with a blurred layer (D-309) draws no picture where GD is the library. The wp-env image's bundled GD scales bicubic, which is why no suite saw it. It is reported for its own fix, not made here, and on such a PHP `PictureRaster`'s bicubic lines show as uncovered and its blur test skips.
+
+**Why:** the 98 % now counts every line outside the domain that isn't WordPress's, as `infection.json5` says, and no floor moved.
+
+**Status:** Accepted (D-2018, Zach, 4 December).
+
+### D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07
+
+**Context.** Sorting the classes for `--with-uncovered` (D-2140) found classes that held real rules but could run only with a `WC_Product`, a `WP_Post`, WooCommerce's cart or Action Scheduler's store, among them `FindingRows::fixedAt()`, `SpecsForm`, `InBuilderForm`, `Offer::ids()`, `StartButton`, `ShareHooks`, `SavedBuildForms`, `ClassicLines`, `ItemData`, `KeptByStamp`, `WooShippingZones` and `WooShopFacts`. Leaving them out would take their rules out of the floor.
+
+**Decision.** The rules move into 35 small classes that take plain values (IDs, strings, arrays, closures, domain objects). Each is unit tested with every mutant killed, and the WordPress class keeps only the calls, left out or with its methods on `global-ignore`. A class 1.8.0 shipped keeps its public members and signatures, which `PreviousContainerTest` and `PreviousReachesTest` hold for the previous release's code (D-208), and forwards, so a new static went in a new class (`EmailNotesText`, `PackCard`, `QueuePages`). By folder:
+
+- Admin: `FindingPlace`, `PickedParts`, `SpecsFields`, `InBuilderFields`, `InUseWords`, `LayerPick`, `SpecsSent`, `DrawnNeeds`, `PartRefusals`, `PackCard`, and `PanelLookups`, now mutated.
+- Adapter: `StampedKeep`, `ZoneRates`, `ShopFactRules`, `RenditionNames`, `PictureFolder`, `ClearCorners`, `OwnOrParent`, `KeptOutBoxes`, `CheckRunRead`, `KitFromDocuments`, `WheelParts`, `LookParts`, `AskedParts`.
+- Front, Cart, Order, Privacy and Install: `StartChoice`, `ShareTags`, `SavedBuildActs`, `LineTold`, `LineShown`, `KitLineEntries`, `CartPicture`, `OrderBuilds`, `EmailNotesText`, `BuildExport`, `PrivacyAnswers`, `QueuePages`, and `MyBuildsView::entry()`.
+
+`PartColour`'s colour box is left as it is: Cowork's #255 changes it. `Support\StoredKit` keeps a two-line decode that repeats `StoredDocument::decode()`, which deptrac keeps Support from reaching.
+
+**Why:** a rule is held by a test that kills its mutants, whatever reaches it; what is left out is only WordPress's and WooCommerce's calls, which the integration suite proves.
+
+**Status:** Accepted.
+
 ### D-2150 · The editor's placement is kept with the shopper's session, a kit each, not in the build link · 2026-12-07
 
 **Context.** The spec has the shopper place their graphic and save it with the build, and the server store and re-validate the placement (The editor (A2), The server decides). A build travels in `cbuild[…]` (D-017): `BuildLink`, a 0.6.0 class, writes it into every link, step form, tile and review form, and drops what it does not know. A graphic is private: its route answers 404 to anyone but its owner and staff (D-2104), so a token in a shared link shows a stranger nothing.
@@ -18738,5 +18815,244 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Context.** The brief: the editor is its own chunk with its own budget line; place, scale and rotate by buttons and the keyboard first, then by drag and pinch; rotation in 90° turns and 1° steps; the resolution said politely at most once a second; the server decides.
 
 **Decision.** `assets/src/builder/graphic/` is built as `build/builder/graphic.js`, imported by the store's editor actions (`graphic-actions.ts`) on the first touch, and measured by `npm run budget` on a line of its own, 5 kB with Brotli (1,609 B now); the builder's own line is not moved. The keys are the arrows (a move of 1/8 in, 3,175 µm), `+` and `=` larger and `-` smaller (5 % a press), `[` and `]` a 1° turn; the buttons add 90° turns. A move is drawn at once from the same shares `ArtView` writes (`place.ts` mirrors it, `LayerPlace`'s four decimals) and sent as four numbers 150 ms after the shopper pauses; the server's answer, checked against the deck, replaces it. One pointer drags (the deck's drawn width gives µm a pixel), two pinch with their middle kept; a pointer is read as it happens, since the chunk may take it later. The resolution and the safe area are said in the server's words in a polite live region, the last of them, at most once a second. The routes reach the page in `view.graphic.routes`, the placement's address with `TOKEN` in place of the graphic's token. The key, upload and Remove handlers are marked with `withSyncEvent()`, as each calls `preventDefault()`.
+
+**Status:** Accepted.
+
+### D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07
+
+**Context.** #257, the 1.8.0 review's F3 and the rest of #212. D-1852 made See it at real size busy from a change to the 3D view's board until the board after it is made. A pick changes that board only when its answer is drawn, and until then Quick Look's model stayed fresh: a press in that gap, half a second to a second and a half on the demo, opened the board from before the pick. A tap on its banner once the answer was in sent the review's form as it stood, with the new wheels under a board that had the old ones.
+
+**Decision.** A pick holds Quick Look from the moment it is sent (`picks()` in `nav.ts` calls `arPicked()`, and `QuickLook.hold()`): the anchor lets the model go, the button says it is busy, as D-1852's does, a wait for the next export is cancelled, and nothing is made or offered while the pick waits, even where the board before it changes, as a picture of its own arrives. The end of the wait, an answer drawn, a rate limit, a failure or a wait dropped for typing (the navigator's `pending( false )`), hands Quick Look the answer (`arAnswered()`, `QuickLook.answered()`): it makes the next model from the board shown, and the view's change, where the answer brings one, starts that wait again, so a pick still costs one export. An export a pick overtook is never offered, as one a change overtook isn't.
+
+- **Not chosen.** Holding on every move the navigator sends: Next and Back change no board, and the button would go busy and make a model again on each step. Making the model at once when the answer arrives without waiting for the view's change: the answer is handed over before the store draws it, and the old board would be made.
+- **WebXR** places the board shown, live, and has no model made ahead to hold.
+
+**Test.** `ar.spec.ts`, "opens nothing old between a pick and its answer, and opens the board after it once made": the state route's answer is held, and the press lands between the pick and its answer. Red before the fix, on chromium-phone: "a press before the pick’s answer opened the board from before it", Expected 0, Received 1, at `ar.spec.ts:381`. Vitest holds `hold()` and `answered()` (`three-ar-quicklook.test.ts`), and the store's wiring (`ar-pick-hold.test.ts`, `nav-ar.test.ts`).
+
+**Status:** Accepted.
+
+### D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07
+
+**Context.** #256, the 1.8.0 review's F2. A mixed pack sold in sizes keeps its pack on the product: the Mixed pack card is on the product's Part specs, and its save skips a size (D-1901, `PackSave::store()`). But `WpWheelPacks::faces()` read `_cbuild_pack` from the part itself, so a size, the part a kit offers, read none and the 3D view drew its four wheels plain. The Catalogue check asked the product, which no kit offers, so it found faces and said nothing. The import wrote a `pack_wheels` cell onto any row, a size's too, and that size then had faces its sibling lacked.
+
+**Decision.**
+
+- **A size takes its product's pack.** `WpWheelPacks::faces()` reads a size's pack and gallery from its product, and the photo the split reads is the size's own or, where it has none, its product's (`WC_Product_Variation::get_image_id()`), as a size takes its product's photo (`PartPhoto::of()`, D-2060) and bushing colour (D-2011). A pack 1.8.0's import wrote on a size is no longer read.
+- **The check asks what the view draws.** `Service\PackFaces::findings()` asks each part the kits offer that takes a pack: a size, through its product, or the pack itself. It names the product, once for each kit and slot that offers a part of it the view draws plain. A pack no kit offers is asked itself and named with no kit, as before (D-2066).
+- **The import refuses a size's row.** A `pack_wheels` cell on a size's row refuses the row: "A pack is listed on its product's row, not on a size's. Put these wheels on the row of …", naming the product by its SKU, or `id:` and its ID (`Service\PackOnSize`). The export already wrote the pack on the product's row alone.
+- **No new wiring, no new method on a 1.8.0 class.** Which product a size belongs to is a port of its own, `Port\PackHolders`, which `WooWheelPacks` implements beside `WheelPacks`. The column and the check ask for it of the packs they are given (`PackOnSize::holders()`). Packs that tell none, as a request that began on 1.8.0 holds, are read as 1.8.0 read them (D-1351, D-1352). A constructor parameter or a new argument to `withPacks()` was tried first: 1.8.0's container can't build a class whose constructor takes a port it has no binding for (`PreviousContainerTest`), and PHPStan's `previousMethod` rule holds the rest.
+
+**Tests.** `WheelPackTest::test_a_pack_sold_in_sizes_is_the_products_and_each_size_takes_it`, on the integration site: two products sold in sizes, one listing four wheels with faces and one listing a wheel with no photo. Red before the fix: "the 54 mm size takes its product's pack. Failed asserting that actual size 0 matches expected size 4." at `WheelPackTest.php:422`. Deliberate breaks: the check asking no size gave "the product whose sizes the 3D view draws plain, named once with the kit and slot that offer them"; the import reading a size's row as its own gave "a size's row names the product's row, where the pack goes". Unit tests hold the check, the column and `PackOnSize`, each with packs that tell no holders too (`PackHoldersless`).
+
+**Status:** Accepted.
+
+### D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07
+
+**Context.** #258, the 1.8.0 review's F4. A table's saved view (D-580) keeps its filters whole. The Catalogue check's view kept from 1.7.0 held 1.7.0's filter, the kinds out and disagree, and 1.8.0 added a third the table opens showing, assumed (#242). A filter that shows some kinds hides every other, so the kept view hid the new kind, and the demo's check showed none of its 963 things to fix while the notice counted them. The view never chose to hide it: it chose before the kind existed.
+
+**Decision.**
+
+- **A view says what it knew.** The kit keeps a view with each filtered column's values as the table offered them (`known.ts`, `knowing()`).
+- **On load, a filter catches up.** A filter that shows some values (`isAny`) gains each value the table opens showing that the view did not know (`caughtUp()`). A value the view knew and dropped stays dropped, a filter that hides what it names (`isNone`) is left alone, and a value the table opens hiding is never added. The view's own choice, its columns, sort and page size, is kept.
+- **A view kept before 1.9.0 knew every value but the added.** `Table::filtered()` takes, from 1.9.0, the values added since 1.8.0 (`$added`), and the check names assumed. With no `known`, a kept view knew each value but those. A new value in a later release needs no `added`: a view kept from 1.9.0 says what it knew.
+- **Not chosen:** forgetting kept views on update would throw away each user's columns and page size; versioning the scope (D-630's forget) has the same cost. Showing every kind would undo a filter the user chose.
+
+**Test.** `admin-form-table.test.ts`, "shows a kind a kept view didn’t know about, where the table opens showing it, and keeps one it dropped (#258)": 1.7.0's kept filter loads with assumed. Red before the fix: "1.7.0’s default, kept: expected [ { field: 'kind', …(2) } ] to deeply equal [ { field: 'kind', …(2) } ]" at `admin-form-table.test.ts:322`. Deliberate break: `knewOf()` reading `added` as known gave the same assertion, at `admin-form-table.test.ts:323` once Prettier had laid the test out. `admin-form-known.test.ts` holds the rest; `TableTest` and `CheckScreenTest` hold `added` described and refused where the column offers no such value.
+
+**Status:** Accepted.
+
+### D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07
+
+**Context.** #260, the 1.8.0 review's F6. "The 3D view opens on" listed the places whose buttons were on as the kit was saved (D-2011). Turning Top off left "The top" in the list until a save, so a shop could choose a place the builder would not open on, and turning Top on did not list it. The trick switches follow the Trick buttons live (D-1904); the select did not.
+
+**Decision.**
+
+- **A choice may be offered on a condition.** `Field::choices()` takes, from 1.9.0, by a choice's value, the other fields and the values each must hold for it to be offered, the shape `visibleWhen()` has for a field. The kit form's select lists every place, the graphic while Graphic close-up is on and the top while Top is (`BuildTab\PlaceButtons`); the build always, as Reset view always shows it.
+- **The kit follows the form.** A field with such a choice is drawn as WordPress's own `SelectControl` listing the choices offered as the form holds now (`offered.ts`). After each edit a field left on a choice no longer offered moves to the first one offered, the build, and is written into the server's control as any edit is ("reset" in the issue). A place turned on joins the list and stays unchosen.
+- **The server's select may be written any place.** It was drawn with the places as saved, and a place turned on since, written into a select without it, would post nothing. As the kit mounts, it gives the server's select each choice it lacks; it is hidden while the kit is mounted. The form with no script still lists the places as saved, and the server still opens a place whose button is off on the build (`ViewControls::opens()`).
+- **DataForm's own select is not used for it.** DataForm's `elements` are fixed for a field; a field's own `Edit` sees the form's data as it changes.
+
+**Test.** `build-tab.spec.ts`, "where the 3D view opens follows the view buttons before the kit is saved (#260)". Red before the fix, on chromium-desktop: "Top, turned off, leaves the list", expect(locator).toHaveText(expected) failed, at `build-tab.spec.ts:1119`. Deliberate break: the mount not moving the field gave `expect(locator).toHaveValue(expected)` at `build-tab.spec.ts:1126`, the server's control left on the top. `admin-form-offered.test.ts` holds the control, the move and the server's select; `ThreeCardTest` the conditions, and `FormTest` a condition on a choice the field has not refused.
+
+**Status:** Accepted.
+
+### D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07
+
+**Context.** #261, the 1.8.0 review's F7. The 3D view takes a pack's faces from its listed wheels, then, ticked, its first four gallery photos, then its product photo split two by two or in a row of four (D-1954, `Domain\Scene\PackFaces`). The split is tried only for a product that holds a pack, listed or ticked (`WpWheelPacks::faces()`). The tick's help and the Catalogue check's sentence named the wheels and the gallery, not the photo, so a shop whose pack photo shows its four wheels had no word that ticking Mixed pack lets the photo be used.
+
+**Decision.**
+
+- **The tick says all of it, in 140 characters.** "Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row." The help is a field's help, held to 140 characters (M15's principle 4), with the translators' comment that says so. The review's own example ran to 200, so "the 3D view takes each wheel's face" became "faces come", the card's own help having said the 3D view gives each wheel a face, and "used where no wheel is listed above" became "with no wheel listed". "In order" goes: the card says the order once, for the listed wheels, and a gallery's order is the shop's.
+- **The check's fix names both ways under the tick.** "List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row." "Face-on" is said of the photo, as the split refuses one that is not (D-1954).
+- `docs/SETTINGS.md` says the third source and that it needs the pack.
+
+**Test.** `part-specs.spec.ts`, "the Mixed pack's search is named": the tick's accessible description. Red before the fix, on chromium-desktop: `toHaveAccessibleDescription` failed, received "Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above." at `part-specs.spec.ts:616`. `FindingSentenceTest`'s "a pack with plain faces" failed at `FindingSentenceTest.php:232`. Deliberate break: the help without "of all four in a square or a row" failed at `part-specs.spec.ts:616` again.
+
+**Status:** Accepted.
+
+### D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07
+
+**Context.** #229: the update test's `settle()` failed once on the oldest leg with "the queue's batches could not be counted: ''". The flake triage found why. `wp-env run` runs WP-CLI in a TTY, so WP-CLI's own PHP 8.5 deprecation (`php-cli-tools/lib/cli/Colors.php:95`) comes in with the answer, as PHP prints it: a blank line, then `Deprecated: …`. `quiet()` cut the text and left both lines, so an answer the deprecation landed after became `0`, a blank line and another, and every reader's `tail -n 1` read ''.
+
+**Decision.** `quiet()` (`tools/upgrade/wp.sh`) drops a line its cut leaves blank, with the blank lines PHP printed just before it. A cut from the middle of a line leaves the rest of the line, and a blank line of the answer's own, with no deprecation after it, is kept. The readers stay as they are: each reads the last line, which is the answer again.
+
+- **Not chosen.** A reader of the last line that isn't blank (`awk 'NF { l = $0 } END { print l }'`) in place of each of upgrade.sh's twenty `tail -n 1`: it fixes the readers one by one, and the next reader written with `tail -n 1` would have the bug again.
+
+**Test.** `tools/wp-env-retry-selftest.sh`, five cases: the triage's one line (`printf '0\nDeprecated: …\n' | quiet | tail -n 1`), PHP's own shape with the blank line before, the deprecation before the answer, one cut from the middle of a line, and an answer's own blank line. The first three were red before the fix. Checked with mawk in Ubuntu 24.04 as well as macOS's awk.
+
+**Status:** Accepted.
+
+### D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07
+
+**Context.** CI lost a Next press in five attempts from 3 to 6 December, Firefox on a phone or tablet each time (#250, #251). The pointer went down on Next before the pick's answer and came up after it. The answer changes the step's height, and the phone bar's Next, sticky at the step's end, moves with it. `steady()` scrolls the page to put Next back under the pointer, but only in the next animation frame (D-185, D-267), so a release handled between the answer and that frame comes up off Next. The browser sends that click to the ancestor the press and its release share, and the store never sees it. `early-press.ts` gives a lost click back for hydration and a crossing (#80, #178), but only where the press comes up over its control. D-2073 made the step-heading and bearings tests wait for the pick's answer before Next, which hid the loss without fixing it.
+
+**Decision.** `early-press.ts` notes where a press went down and its control's box then. A press whose click never reached its control is clicked when the pointer came up within 4 pixels each way of where it went down and the control's box moved by a pixel or more. A press dragged off a control that stayed put is still left alone. Next is bound in place by the Interactivity API, never replaced, so the control is the one pressed, and one gone from the page is still refused. The waits that only guarded this press are dropped: D-2073's two (`fd4484e3`, `391355af`), the block theme's focus-ring test's (`72be7d7c`), the Next-dimming test's, and two of d038d58a's four, the card-description and privacy tests. `settled()` stays where a test reads the page the answer drew.
+
+**Tests.** A Vitest case per rule in `tests/js/press.test.ts`, and a browser test in `builder.spec.ts` at a phone's width: it holds the deck pick's answer, puts the pointer down on Next at the page's end with the page's animation frames held, releases the answer, checks Next has moved from under the pointer, then lets the pointer up. Red on all six engine and width projects without the fix ("Step 1 of 7: Choose your deck"), green with it.
+
+**Why:** the shopper's press was lost by the app, and a test that waits for the answer only hides that.
+
+**Status:** Accepted.
+
+### D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07
+
+**Context.** D-2140 found that a PHP built against the system's libgd 2.3.3 (Homebrew's here, and likely the distributions' packages) returns false from `imagescale()` for `IMG_BICUBIC`. `PictureRaster::gdBlurred()` then returned null, so where GD draws, a build with a blurred layer (D-309) got no picture. wp-env's image bundles PHP's own GD, which scales bicubic, so no suite saw it. On that libgd `IMG_CATMULLROM` and `IMG_BILINEAR_FIXED` work.
+
+**Decision.** `gdBlurred()` takes the scaler, GD's `imagescale()` in use, and tries `SMOOTH` in order: bicubic, then Catmull-Rom, the closest of the modes that libgd gives, and like bicubic a cubic curve that keeps the transparency. Null only where neither works. The four blur passes are their own method, `softened()`.
+
+**Tests.** `PictureRasterTest` gives `gdBlurred()` a scaler that refuses bicubic, as that libgd does, so every GD the suite runs on takes the fallback: a blur is made at its drawn size with its transparency, Catmull-Rom is asked for after bicubic, and its colours after four passes are 232 and 22, the same on the bundled GD and on libgd 2.3.3. Where GD gives bicubic, it alone is asked for and its colours are 222 and 29, as before. A scaler that refuses both gives no blur. Red run on this Mac's Homebrew PHP 8.5.12 with libgd 2.3.3: "Failed asserting that null is an instance of class GdImage." (PictureRasterTest.php:196) and "Failed asserting that false is true." (:292), the picture with a blurred layer. Deliberate break: `SMOOTH` back to bicubic alone failed four: the same two, the colours and the order test.
+
+**Why:** a shop's PHP decides which GD it has, and a blurred layer must draw on any of them.
+
+**Status:** Accepted.
+
+### D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07
+
+**Context.** CI run 47112172331 failed the zip lifecycle's step 5, "Install it again, and uninstall it on PHP 7.4", with "Process completed with exit code 125". Docker gives 125 for its own failure, before the container's command runs, as when the pull of `wordpress:cli-php7.4` fails. D-565's retry covers wp-env's start, not this `docker run`.
+
+**Decision.** `tools/docker-retry.sh` holds `docker_retried`: a docker command that exits with 125 is tried again, up to three tries in all, five seconds apart. Any other code is WP-CLI's or the plugin's, and fails at once. `zip-lifecycle.sh` runs both of its PHP 7.4 calls through it. The retry runs locally as on CI, since a pull can fail anywhere.
+
+**Tests.** `tools/wp-env-retry-selftest.sh`, with a stand-in docker: a 125 then a success succeeds on the second try and says it tries again; three 125s fail with 125 and no fourth try; a 1 is not tried again; and the lifecycle's runs go through `docker_retried`. Red run: all four "FAILED", the first "a docker run Docker fails with 125, as a failed pull, is tried again, and then succeeds (#263)". Deliberate break: the code tried again set to 126, and the first two failed.
+
+**Why:** a pull that fails says nothing of the plugin, and one retry costs seconds where a failed job costs a rerun.
+
+**Status:** Accepted.
+
+### D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07
+
+**Context.** Lane 3's /verify on 5 December failed a test's first WP-CLI call with "failed with exit code null". `execSync` gives a null status when a signal ended the child, and `retried()` (`tests/e2e/support/cli.ts`) left `signal` out of its message, so the failure could not say what ended it. Nothing in `tools/` signals outside its own process tree (`verify.sh`'s `pkill -P`, `lane.sh`'s `kill -TERM`), so the signal came from outside the suite, likely `docker exec` or `npx` ended under three lanes' load. It has not been seen in CI.
+
+**Decision.** The message names the signal: "… was ended by the signal SIGTERM." in place of "failed with exit code null". Such a call is not tried again: a signal can end a command half done, and a write tried again could be made twice. The cause stays unconfirmed until the next sighting names its signal.
+
+**Tests.** `tests/js/e2e-cli.test.ts`: a command that sends itself SIGTERM throws naming it, and one that exits 3 still says its exit code. Red run: "Expected: /sh -c 'kill -TERM \$\$' was ended by the signal SIGTERM\./", received "sh -c 'kill -TERM $$' failed with exit code null.". Deliberate break: the signal's branch taken out, and the case failed the same way.
+
+**Why:** a failure that can't say what ended it can't be traced.
+
+**Status:** Accepted.
+
+### D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07
+
+**Context.** Lane 3's focused run on 4 December failed shelf F30, "moves nothing when the answer comes", with 0.103, of which 0.102 was one entry 9 ms after the test's clock on `cbuild 8→156`. `themeHeader()` (`tests/e2e/support/held.ts`) puts a 129 px header before the builder and scrolls to it, and with Twenty Twenty-Five's 19.2 px block gap the builder moves 148 px: 8 to 156. The test then starts `watchShifts()` and reads the page's clock at once. Nothing waited for a frame between, so on a loaded runner the header's frame was drawn after the clock was read and its shift was counted as the answer's. `builder.spec.ts`'s F20 tests and the Next test that hold the answer a second do the same.
+
+**Decision.** `themeHeader()` resolves once two frames are drawn after the header, and `watchShifts()` waits two frames before it starts reading, so a change a test just made is drawn and its shift over before anything is counted. The tests are unchanged.
+
+**Tests.** Red run: F30 with the header put in and the clock read in one call, as a loaded runner orders them: "the width's layout shift: 0.103 +9 ms 0.102 [cbuild 8→156]" on Twenty Twenty-Five, Lane 3's numbers to the millisecond, and 0.089 on Kadence. With the fix, `themeHeader()` then the clock in the very next call counts 0.001, the chips' own. The tests that use either helper pass on chromium-desktop and chromium-phone. Deliberate break: the red run is the helper without its frames.
+
+**Why:** a test counts only the shifts the app makes after the moment it measures from.
+
+**Status:** Accepted.
+
+### D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07
+
+**Context.** CI run 47711320750 failed `3d.spec.ts`'s "in French at 320 px wide, View in 3D covers nothing, the board keeps its size and the strip holds it all" once: 0.0266 of the builder's own layout shift from first paint to ready on the 3D page, against 0 on the page with no 3D view. Its trace shows the phone bar's Back and Next laid out differently in the 3D page's first two frames, which came before the board's wheel layers and the store's script had loaded. The test kept no sources.
+
+**Decision.** The test now keeps each shift's sources, the element and its box before and after, and its failure message names them for both pages. No app change is made: the shift could not be made to happen here. On lane 3, Chromium at 320 px in French (chromium-desktop and rtl), with the store's script, the layer images or the theme's font each held 800 ms so the page paints before them, both pages measured the same: 0.0002, the bar's Next moving 3 px as the store starts, and 0.0008 with the font held, the heading's text and View in 3D moving 3 to 4 px as it arrives. Neither shows the bar's rearrangement CI's trace shows. The next sighting's message names its sources.
+
+**Tests.** The test passes on chromium-desktop, fr-ca and rtl with the sources kept.
+
+**Why:** a fix needs a red run that names what moved, and none could be made.
+
+**Status:** Accepted. #253 stays open.
+
+### D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07
+
+**Context.** CI run 47700213597 failed `npm run upgrade` once (oldest leg): the update logged two warning pairs, `include(…/cbuild-zip/vendor/composer/../../src/Service/ComposedPictures.php): Failed to open stream` and the same for `Support/PluginException.php`, though the page said the plugin was updated and no job failed. WordPress replaces an uploaded plugin in place: it deletes the folder and copies the new one, and turns maintenance mode on only in cron (WordPress 7.1.5, `wp-admin/includes/class-plugin-upgrader.php`, `active_before()`). The harness let a runner the old release started keep working across the upload (D-378's note), and one that loaded a class it had not loaded yet while `src/` was gone met a missing file. No plugin can hold against its own files being deleted under it.
+
+**Decision.** Before the upload `tools/upgrade.sh` puts the quiet queue (`tools/upgrade/quiet-queue.php`, D-1532) back in place, so no page request or WP-Cron starts a runner, and `settle()` waits for one already working. The quiet queue is taken away after the upload's request. The old release's jobs wait, and `jobs all` runs them after the update as before, so the check that they run and none fails stays. D-378's own race, an earlier release's runner claiming the new release's due jobs, is still held by its unit and integration tests (`RenditionsMigrationTest`, `GripRenditionsTest`, `RenditionsUpgradeTest`); the harness no longer meets it by chance.
+
+**Tests.** Red run, a must-use plugin not committed: a job of the old release's, run by `wp action-scheduler run` in the background before the upload, waits until `cbuild-zip/src/Service/ComposedPictures.php` is gone and then loads that class and `PluginException`. `npm run upgrade` on lane 3: "upgrade: the update logged a PHP error naming the plugin or a database error on its tables (0 before, 4 after)", the debug log holding CI's four lines. With the fix and the same job, `settle()` waited for the runner, which loaded its classes from whole files, and the run passed. Deliberate break: the red run is the harness without the fix.
+
+**Why:** the check is of the update, and a runner that loads files WordPress is deleting tests WordPress's copy, not the plugin.
+
+**Status:** Accepted. D-378's note in the harness is updated.
+
+### D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07
+
+**Context.** #255, the 1.8.0 review's F1 (should-fix). The 3D view drew brass bolts black and coloured ones much darker than their photos. `PartColour` took the commonest box of colours with the boxes beside it, then its sample nearest the middle of each channel. On a photo of shiny bolts the commonest shades are the darker reflections: the brass photo's body was #615b41, its channels 32 apart, so it was named grey and then black, and Bubblegum, Cherry and Rose Gold were drawn at about two thirds of their photos' tones.
+
+**Decision.** The reader takes the body by its hue before its shade, and reads a tinted body where it is lit (`src/Domain/Scene/PartColour.php`):
+
+- **Tinted or grey.** A sample whose channels are 16 or more apart, with that spread a quarter or more of its brightest channel, is tinted, and is boxed by its channels over the brightest (eight boxes of 32 each), so a shiny part's dark reflections and lit faces share a box. Any other sample is grey and boxed as before, so a black hanger and a grey axle stay two bodies. Boxes are beside each other only within a kind. The quarter keeps the warm shadows of the demo's silver photo grey (their spread is a sixth of their brightest channel) and takes in the dark brass (a third).
+- **Where it is lit.** A tinted body is read at the lightness four fifths of the way up its samples (brightest plus dimmest channel), from the samples within 8 of it, then the one nearest the middle of each channel, as before. Four fifths is above any share of darker reflections, and below a fifth of lighter blends, so a flat colour reads as its own wherever it is more than a fifth of the body with no more than a fifth lighter. A grey body is read whole, as before: its lightness is what names it black or raw, and reading it where lit would turn a shiny black hanger raw.
+- **The demo's hardware photos,** sampled as the plugin samples them (64 by 64 from the 300 by 300 copy, by GD), before and after: brass black #26272b, gold; Bubblegum black, #985c7e (its middle tone #8e637e); Cherry #652a30, #97434a (#9a565f); Rose Gold #694542, #8f6861 (#987672); Sky #115768, #188296; Jade #135c4e, #2b8f6b; Violet #4b2b6a, #694082; Misty (silver) raw, raw; Candy (rainbow) raw, raw. The middle tone counts the nuts' white inserts and the floor's shadow, so it is a little lighter than the metal.
+- **Not chosen.**
+  - The middle of the body's lightness, halfway from its darkest sample to its lightest, as the issue suggested. It matched the middle tones best on the real photos, but the integration suite's gold truck, a JPEG, read #cb8440: the range is set by the blends at the body's edges, and one dark blend of the same hue moves its middle a long way.
+  - A trimmed range (the middle of the 5th and 95th percentiles, or the 10th and 90th). Robust only to blends under the trim, and the 10 % trim read the brass raw.
+  - The lit reading for grey bodies too. No grey photo was reported wrong, and it would name a dark grey part raw.
+- **What it changes.** A shaded flat colour, as the unit tests draw one (6 lighter and darker either side), is read at its lighter shade, so those cases' colours move by 6 a channel; the body shaded across three boxes is read at 204, not 176. Each named finish, and every integration and browser fixture's flat colour, reads as before.
+
+**Test.** `PartColourTest`: the demo's five photos as fixtures (`tests/Fixtures/photos/`, each the plugin's 64 by 64 grid as RGBA bytes in base64), brass gold and each colour within 24 a channel of its photo's middle tone; the tinted rule's two limits (16 and 15 apart, a quarter and under); a tinted and a grey box a step apart are not one body; four fifths, counted from 0; the samples within 8 and not 9; a grey body read whole; a shiny part read at its lit face, not its commonest shade or its highlights. Red before the fix, 18 failures, among them "brass, drawn black": Failed asserting that two arrays are identical, `Finish::Black, '#26272b'` for `Finish::Gold, '#c9a54e'`.
+
+**Status:** Accepted.
+
+### D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07
+
+**Context.** #259, the 1.8.0 review's F5 (minor). A photo's reading is kept 30 days against its file and the file's time, and an hour with its address. Nothing said which reader made it, and nothing but uninstall cleared it, so a release whose reader reads a photo differently left the old readings in use for up to a month: after #255's fix (D-2190), the demo's brass bolts would have stayed black.
+
+**Decision.** Each kind's reader has a version, kept with each reading, and a reading by another version counts as none.
+
+- `Support\PhotoReaders::version()` gives each kind's version: the colour reader is 2 from 1.9.0, the wheel face and the pack split stay 1. It is a class of its own, as a class 1.8.0 shipped takes no new static method (D-1351, `PreviousMembersTest`).
+- `PhotoReading::read()` writes `reader` into the 30-day reading and the hour's one, and takes either only where its `reader`, or 1 where it has none, is the reader's version, compared strictly. `prime()` treats an hour's reading by another version as unseen, so its post is primed under a persistent cache.
+- **No migration and no new name.** The names stay as uninstall finds them (D-2071), and 1.8.0's readings with no version are each reader's first: a wheel's face or a pack's split is not read again for nothing. A reading by an older reader is read on the next request that asks for it, or the next save's index job, and kept again.
+- **Not chosen.** The migration deleting the readings, as uninstall does: it reaches the transients in the options table, but under a persistent object cache it must find each by its photo, and the next reader's change would need another migration. The version in the name: a new name per version leaves the old ones until their month ends, and uninstall must know every name a release used.
+
+**Test.** `PhotoReadingKeptTest`: a kept reading by an older reader, a later one, 1.8.0's with none, or one named in text is read again and kept by this reader; a wheel face 1.8.0 kept stands; an hour's reading by an older reader or by 1.8.0 is read again; one by an older reader is primed as unseen. `PhotoReadersTest`. `PartColoursTest`, "brass bolts 1.8.0 read black are read again as gold", on a real upload with 1.8.0's two readings set as it kept them. The update test (`tools/upgrade.sh`, `tools/upgrade/seed.php bolts`): on 1.8.0, a 3D kit's hardware takes the brass photo and its state is asked for, so 1.8.0 keeps black; after the update the same build's `view.scene.bolts` must be `#c9a54e`, `gold`. Red before the fix: the integration test failed with `'finish' => 'black', 'color' => '#26272b'` for gold, and `PhotoReadingKeptTest::test_what_was_seen_stands_while_its_file_is_the_same` with "by an older reader (#259)": Failed asserting that two arrays are identical.
+
+**Status:** Accepted.
+
+### D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07
+
+**Context.** #208, the options audit's A4 (#170, approved 27 Nov: "A4 waits" until the account endpoints could carry it). My builds was fixed at `/my-account/my-builds/`. WooCommerce lets a shop set each of its own account endpoints in WooCommerce > Settings > Advanced > Account endpoints, and a shop that renames Orders or Downloads, or translates them, expects to rename My builds there too.
+
+**Checked in WooCommerce 11.3.1** (wp-env's copy):
+
+- `woocommerce_get_query_vars`: includes/class-wc-query.php:238, the query vars built in `init_query_vars()` (:90 to :108) and made endpoints by `add_endpoints()` (:209 to :217). The plugin's comment named :238 in 11.3.0; it is unchanged.
+- `woocommerce_account_menu_items`: includes/wc-account-functions.php:138.
+- The Account endpoints section: includes/admin/settings/class-wc-settings-advanced.php, its title `account_endpoint_options` at :285, Logout's field at :354, its `sectionend` at :361 to :362, and the page's fields through `woocommerce_settings_pages` at :366.
+- A saved field passes `woocommerce_admin_settings_sanitize_option_<id>` (includes/admin/class-wc-admin-settings.php:1038); WooCommerce's own endpoints are made slugs there by `wc_sanitize_endpoint_slug()` (includes/wc-formatting-functions.php:1651, added at :1718 to :1732), which is `sanitize_title()`. Saving the page sets `woocommerce_queue_flush_rewrite_rules` (class-wc-admin-settings.php:102).
+
+**Decision.**
+
+- `Front\MyBuildsField` adds a text field, My builds, last in the section, before its end, on `woocommerce_settings_pages`, saved in the option `cbuild_my_builds_endpoint`, and makes what is saved a slug on its own sanitize filter, as WooCommerce's are. `SavedBuildHooks`, which serves the address, adds both filters with its own: no hookable more is built at boot (`ContainerTest`'s count stays at 47), and the Front layer, not Admin, holds it, as Front reads nothing of the admin's (deptrac). Left blank, or with nothing a slug is made of, it is saved as `my-builds`: WooCommerce leaves a blank endpoint of its own off the menu, but My builds has its own switch per kit (`save_build`), and a page with no address would leave its saved builds out of reach.
+- `Support\MyBuildsAddress::slug()` reads it, `my-builds` where it was never saved: an update keeps the address a shop has, and nothing is migrated. A class of its own, untyped, as `Options` shipped in 1.8.0 takes no new member (D-1351) and uninstall.php loads it below the floor (gate 39). `Options::names()` lists the option, so uninstall removes it.
+- `SavedBuildHooks::vars()` gives the query variable `my-builds` the shop's address. The key stays, so `woocommerce_account_my-builds_endpoint`, `woocommerce_endpoint_my-builds_title`, the menu's key and `is_wc_endpoint_url( 'my-builds' )` keep working, and `SavedBuildHooks::ENDPOINT` keeps its value. `rewrite()` compares `cbuild_endpoints` with the slug, so a change makes the rules again once on the next `init`, as with an update (D-217).
+- **Not chosen.** A field on the plugin's own Builder tab: the shop looks for an account address beside the others. A new public filter for the address: the option can be set with `update_option()`, and a filter would let two plugins disagree with the field.
+
+**Test.** `MyBuildsAddressTest`, `MyBuildsFieldTest`, `SavedBuildHooksTest::test_my_builds_query_variable_is_the_address_the_shop_set`, `OptionsTest`. `SavedBuildsPageTest`: the field is in WooCommerce's own Advanced settings between Logout and the section's end, saved through `WC_Admin_Settings::save_fields()` as `mes-montages` from "Mes Montages", read as the query variable and the address, the rules made again for it, and blank saved as `my-builds`; and a shop that never saved it keeps `my-builds` with its rules not made again. The update test checks My builds is at `/my-builds/` with its rule after the update from 1.8.0.
+
+**Status:** Accepted.
+
+### D-2193 · The 3D view names its kit, and a pack's listed wheel that kit no longer takes gives no face · 2026-12-07
+
+**Context.** D-2010 checked a mixed pack's listed wheels on read as published products only, and left whether each is still a wheel part to save and import, as asking it on read read every kit. D-2077 (Zach, 6 December) approved the check on read for the kit alone, at about one query more on a cold answer, the listed pack's cold cap moving from 48 to 49.
+
+**Decision.**
+
+- `Port\WheelPackFaces::faces()` takes the kit as a second argument, `0` for none, and the 3D view (`SceneTextures`) names its own. `WpWheelPacks` then keeps only the published listed wheels that kit's wheels slot takes (`WheelParts::taken()`, the rule save and import use through `WheelParts::of()`, asked of that one kit, which the answer has read already), and a wheel it no longer takes gives no face, so the domain passes the list over whole (D-1954). A kit named that is no kit now takes none.
+- The Catalogue check names no kit, and keeps D-2010's check: a pack's faces there are any kit's, and the check lists each kit's own findings elsewhere. The index's priming (`PartPhotos`) names none either.
+- `WpWheelPacks` takes the kits as a last, optional constructor argument, which the container fills; a 1.8.0 class built with it ignores it, and this one built without it keeps D-2010's check. The port's new argument is optional, so an implementation with the old signature is not loaded beside the new port in one request: a port is always loaded before its adapter.
+- The cap: `StateRouteBenchmarkTest::SCENE_QUERIES['packs']` 48 to 49, citing D-2077. No other cap or floor moves.
+
+**Test.** `StateRouteTest::test_a_packs_wheel_the_kits_wheels_slot_no_longer_takes_keeps_its_photo_out_of_the_answer`, red before the fix: "one wheel the kit no longer takes: no faces from the list", four faces where none were expected. `WheelPacksTest::test_a_named_kit_must_take_each_listed_wheel`, `WheelPartsTest::test_the_kits_named_alone_are_asked_d_2193`, and `SceneViewTest`'s pack test now asserts the kit is named. Deliberate break: the kit check left out of `published()` fails both integration tests.
 
 **Status:** Accepted.

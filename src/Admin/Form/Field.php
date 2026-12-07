@@ -213,19 +213,34 @@ final class Field {
 	}
 
 	/**
-	 * The field's choices, in order.
+	 * The field's choices, in order. From 1.9.0 a choice may be offered only while other fields of the form hold one of
+	 * some values, as a field is shown by `visibleWhen()`; where the field holds a choice no longer offered, the kit
+	 * moves it to the first choice offered (#260, D-2173).
 	 *
 	 * @since 1.5.0
+	 * @since 1.9.0 The choices' conditions.
 	 *
-	 * @param array<string, string> $choices Each value and its label, translated.
+	 * @param array<string, string>                      $choices Each value and its label, translated.
+	 * @param array<string, array<string, list<string>>> $when    By a choice's value, the other fields' ids and the
+	 *                                                            values each must hold for it to be offered.
+	 *
+	 * @throws InvalidArgumentException A condition on a choice the field has not.
 	 */
-	public function choices( array $choices ): self {
+	public function choices( array $choices, array $when = array() ): self {
 		$elements = array();
 		foreach ( $choices as $value => $label ) {
-			$elements[] = array(
+			$element = array(
 				'value' => (string) $value,
 				'label' => $label,
 			);
+			if ( isset( $when[ $value ] ) ) {
+				$element['when'] = $when[ $value ];
+			}
+			$elements[] = $element;
+		}
+		$unknown = array_diff_key( $when, $choices );
+		if ( array() !== $unknown ) {
+			throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" offers "%s" on a condition, and has no such choice.', $this->id, (string) array_key_first( $unknown ) ) ) );
 		}
 		return $this->with( 'elements', $elements );
 	}

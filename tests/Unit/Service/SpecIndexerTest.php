@@ -173,4 +173,10 @@ final class SpecIndexerTest extends TestCase {
 		self::assertSame( array(), $sourced[7]->resolution->kept );
 		self::assertSame( array(), $this->index->rows );
 	}
+
+	// TEST-1 (D-2018): the order the indexer resolves in is the shop's, as the Settings tab saved it.
+	public function test_the_sources_are_ranked_in_the_shops_order(): void {
+		$this->settings->order = SourceOrder::standard();
+		self::assertSame( $this->settings->order, ( new SpecIndexer( $this->index, $this->settings, $this->clock ) )->order() );
+	}
 }

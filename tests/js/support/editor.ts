@@ -31,6 +31,7 @@ export const Button = 'Button';
 export const Modal = 'Modal';
 export const Snackbar = 'Snackbar';
 export const TextControl = 'TextControl';
+export const SelectControl = 'SelectControl';
 
 /** A root as `createRoot()` makes it: what it was drawn with, each time, and whether it was taken away. */
 export interface Root {

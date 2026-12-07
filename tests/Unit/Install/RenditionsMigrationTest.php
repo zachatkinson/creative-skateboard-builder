@@ -71,6 +71,7 @@ final class RenditionsMigrationTest extends TestCase {
 		$renditions = new InMemoryLayerRenditions();
 		$parts      = new PartRenditions( $kits, $index, $layers, $renditions );
 		$parts->make( 103 );
+		self::assertSame( 1, self::jobs( $kits, $index, new FakeQueue() )->withRenditions( $parts )->requestRenditions(), 'jobs with renditions ask for the 101 alone' );
 		$queue  = new FakeQueue();
 		$logger = new FakeLogger();
 

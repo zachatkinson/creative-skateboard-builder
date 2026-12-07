@@ -39,6 +39,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryWheelPacks;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\PackHoldersless;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -460,6 +461,93 @@ final class CatalogueCheckTest extends TestCase {
 			),
 			$found
 		);
+		self::assertSame(
+			$found,
+			array_values(
+				array_filter(
+					self::lines( $this->check->withPacks( new PackHoldersless( $packs ), new FakeWheelPacks() )->run() ),
+					static fn( string $line ): bool => str_starts_with( $line, 'pack_faces_fall_back' )
+				)
+			),
+			'packs that tell no holders, as 1.8.0\'s, ask each part itself (#256)'
+		);
+	}
+
+	// #256 (D-2171): a pack sold in sizes is the product's, and the kits offer its sizes. The check asks each size the
+	// view draws, as the view reads it, and names the product with the kits and slots of each size drawn plain, each
+	// once; a pack whose sizes have faces, or one no kit offers that has faces of its own, is not named.
+	public function test_a_pack_sold_in_sizes_is_asked_by_its_sizes_and_named_with_their_kits_once_each(): void {
+		$slots           = self::stocked();
+		$slots['wheels'] = array( Builds::wheel( '52', 51 ), Builds::wheel( '54', 52 ), Builds::wheel( '54', 61 ), Builds::wheel( '50', 83 ), Builds::wheel( '52', 81 ), Builds::wheel( '54', 82 ) );
+		$this->kits->add( 5, KitDocuments::kit(), $slots );
+		$this->kits->add( 7, KitDocuments::kit(), array( ...self::stocked(), 'wheels' => array( Builds::wheel( '52', 51 ) ) ) );
+		$packs          = new InMemoryWheelPacks();
+		$packs->parents = array(
+			51 => 50,
+			52 => 50,
+			61 => 60,
+			81 => 80,
+			82 => 80,
+			83 => 80,
+		);
+		$packs->packs   = array(
+			50 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+			80 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+			60 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+			70 => array(
+				'wheels' => array(),
+				'mixed'  => true,
+			),
+		);
+		$faces        = new FakeWheelPacks();
+		$faces->faces = array(
+			50 => array( array( 'url' => 'a.jpg' ) ),
+			52 => array( array( 'url' => 'a.jpg' ) ),
+			61 => array( array( 'url' => 'a.jpg' ) ),
+			70 => array( array( 'url' => 'a.jpg' ) ),
+			83 => array( array( 'url' => 'a.jpg' ) ),
+		);
+		$found        = array_values(
+			array_filter(
+				self::lines( $this->check->withPacks( $packs, $faces )->run() ),
+				static fn( string $line ): bool => str_starts_with( $line, 'pack_faces_fall_back' )
+			)
+		);
+		self::assertSame(
+			array(
+				'pack_faces_fall_back part=50 kit=5 wheels',
+				'pack_faces_fall_back part=50 kit=7 wheels',
+				'pack_faces_fall_back part=80 kit=5 wheels',
+			),
+			$found,
+			'the 52 mm size is drawn plain, though its product\'s own reading has faces; two sizes drawn plain in one slot say it once, after one with faces'
+		);
+		self::assertNotContains( 50, $faces->asked, 'a product whose sizes are offered is asked by its sizes' );
+		self::assertSame( 1, count( array_keys( $faces->asked, 51, true ) ), 'each size once, whatever kits offer it' );
+		self::assertContains( 70, $faces->asked, 'a pack no kit offers is asked itself' );
+		$faces->asked = array();
+		self::assertSame(
+			array( 'pack_faces_fall_back part=60 kit=0', 'pack_faces_fall_back part=80 kit=0' ),
+			array_values( array_filter( self::lines( $this->check->withPacks( new PackHoldersless( $packs ), $faces )->run() ), static fn( string $line ): bool => str_starts_with( $line, 'pack_faces_fall_back' ) ) ),
+			'with packs that tell no holders, as 1.8.0\'s, each pack is asked itself, and 60 has no faces of its own'
+		);
+		self::assertSame( array( 50, 60, 70, 80 ), $faces->asked );
+	}
+
+	public function test_no_pack_asks_for_no_holders(): void {
+		$this->kits->add( 5, KitDocuments::kit(), self::stocked() );
+		$packs = new InMemoryWheelPacks();
+		$this->check->withPacks( $packs, new FakeWheelPacks() )->run();
+		self::assertSame( array(), $packs->calls );
 	}
 
 	// D-208: withLooks() gives a copy, so the check it was called on still says nothing of shared cards.

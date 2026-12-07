@@ -64,11 +64,12 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	 * The cold cap of each of 1.8.0's 3D shapes, each its measured count (Zach's call, D-2045): the review's colours
 	 * read three kept readings together, one query, and their attachments; a pack of four listed wheels reads their
 	 * posts, meta and terms and their kept faces, a query each, and the wheels' photos; a split pack photo reads its
-	 * attachment and its kept split. Warm, each is held to the base kit's cap.
+	 * attachment and its kept split. Warm, each is held to the base kit's cap. From 1.9.0 the pack's listed wheels are
+	 * checked as wheels of the kit on read, about one query more cold: 49 (Zach, D-2077; D-2193).
 	 */
 	private const SCENE_QUERIES = array(
 		'colours' => 47,
-		'packs'   => 48,
+		'packs'   => 49,
 		'split'   => 46,
 	);
 

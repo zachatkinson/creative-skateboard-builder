@@ -45,5 +45,8 @@ final class ChoicesTest extends TestCase {
 		self::assertSame( 'cbuild-mapping-1', Controls::mapping( 1 ) );
 		self::assertSame( 'cbuild-order-0', Controls::order( 0 ) );
 		self::assertSame( 'cbuild-order-2', Controls::order( 2 ) );
+		// TEST-1 (D-2140): a term's ID and the name its field is sent by.
+		self::assertSame( 'cbuild-terms-fee', Controls::term( 'fee' ) );
+		self::assertSame( 'cbuild_terms[fee]', Controls::termName( 'fee' ) );
 	}
 }

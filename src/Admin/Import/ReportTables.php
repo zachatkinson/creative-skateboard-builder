@@ -44,7 +44,7 @@ final class ReportTables {
 	 * @param list<array{row: int, part: string, column: string, from: string, to: string}> $changes The changes.
 	 */
 	private static function changes( array $changes ): Table {
-		$specs = array_values( array_unique( array_column( $changes, 'column' ) ) );
+		$specs = array_column( $changes, 'column' );
 		sort( $specs );
 		$rows = array();
 		foreach ( $changes as $at => $change ) {

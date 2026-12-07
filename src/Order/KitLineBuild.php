@@ -38,14 +38,6 @@ final class KitLineBuild {
 			return null;
 		}
 		$order = $order instanceof WC_Order ? $order : $item->get_order();
-		if ( ! $order instanceof WC_Order ) {
-			return null;
-		}
-		foreach ( OrderLines::read( $order )->builds as $build ) {
-			if ( $build->item === $item->get_id() ) {
-				return $build->read && $build->kit > 0 ? $build : null;
-			}
-		}
-		return null;
+		return $order instanceof WC_Order ? OrderBuilds::held( OrderLines::read( $order )->builds, $item->get_id() ) : null;
 	}
 }

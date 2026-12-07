@@ -86,4 +86,14 @@ describe( 'retried', () => {
 			expect( count() ).toBe( 2 );
 		}
 	} );
+
+	// #248: a test's first WP-CLI call ended with "exit code null" on lane 3, which is a signal's end with its name left out.
+	it( 'names the signal that ended a command, which has no exit code', () => {
+		expect( () => retried( `sh -c 'kill -TERM $$'`, [ 0 ] ) ).toThrow(
+			/sh -c 'kill -TERM \$\$' was ended by the signal SIGTERM\./
+		);
+		expect( () => retried( 'exit 3', [ 0 ] ) ).toThrow(
+			/^exit 3 failed with exit code 3\.$/
+		);
+	} );
 } );

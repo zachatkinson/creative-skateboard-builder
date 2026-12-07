@@ -49,6 +49,7 @@
         "cbuild_import_state",
         "cbuild_migration_lock",
         "cbuild_migrations",
+        "cbuild_my_builds_endpoint",
         "cbuild_picture_bytes",
         "cbuild_picture_failed",
         "cbuild_reindex_owed",

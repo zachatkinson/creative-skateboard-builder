@@ -1531,4 +1531,42 @@ final class BuilderViewTest extends TestCase {
 			)['canvas']
 		);
 	}
+
+	// TEST-1 (D-2140): the members BuilderView keeps for the previous release's container (D-208) answer as the pieces
+	// they moved to.
+	public function test_the_members_kept_for_the_previous_release_answer_as_their_pieces(): void {
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ) )->of( self::KIT, array(), null, State::REVIEW );
+		self::assertNotNull( $state );
+		$link     = new BuildLink();
+		$answer   = array( 'currency' => array( 'symbol' => '$' ) );
+		$reopened = array(
+			'changes' => array(
+				array(
+					'slot'    => 'wheels',
+					'label'   => 'Wheels',
+					'was'     => 1,
+					'name'    => 'Red wheels',
+					'reason'  => 'gone',
+					'closest' => null,
+				),
+			),
+			'prices'  => array(),
+			'then'    => null,
+			'now'     => '$100.00',
+			'picks'   => array( SlotKey::DECK => 101 ),
+			'first'   => SlotKey::WHEELS,
+		);
+		$view     = array(
+			'isStep'    => true,
+			'isReview'  => true,
+			'isChanges' => false,
+		);
+		self::assertSame( GuideView::guide( $state, $answer, $link, self::BASE, null ), BuilderView::guide( $state, $answer, $link, self::BASE, null ) );
+		self::assertTrue( BuilderView::atStart( $state->at( SlotKey::DECK ), $link ) );
+		self::assertFalse( BuilderView::atStart( $state, new BuildLink( array(), null, State::REVIEW ) ) );
+		self::assertSame( ChangedWords::of( $reopened ), BuilderView::changedWords( $reopened ) );
+		self::assertNotSame( array(), BuilderView::changedWords( $reopened )['changes'] );
+		self::assertSame( ChangesView::reopened( $view, $reopened, $state, true ), ( new BuilderView() )->reopened( $view, $reopened, $state, true ) );
+		self::assertTrue( ( new BuilderView() )->reopened( $view, $reopened, $state, true )['isChanges'] );
+	}
 }

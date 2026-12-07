@@ -557,4 +557,26 @@ final class WordsTest extends TestCase {
 			$words
 		);
 	}
+
+	// TEST-1 (D-2018): a finding that is not about a riser the wheels need leads with nothing.
+	public function test_only_wheels_that_need_a_riser_lead_with_one(): void {
+		$wheels = array(
+			'wheel_diameter' => self::mm( '58' ),
+			'limit'          => self::mm( '56' ),
+			'over'           => self::mm( '2' ),
+		);
+		self::assertSame( '', FindingWords::riserLead( new Finding( RuleId::R3, Severity::Block, MessageCode::WheelNoRiser, Source::Maker, array( 'wheels' ), $wheels ) ) );
+		self::assertSame( "Your 58\u{00A0}mm wheels need ¼″ risers with these trucks.", FindingWords::riserLead( new Finding( RuleId::R3, Severity::Fits, MessageCode::WheelNeedsRiser, Source::Maker, array( 'wheels' ), $wheels + array( 'riser' => self::in( '0.25' ) ) ) ) );
+	}
+
+	// TEST-1 (D-2018): a language whose nouns keep their capital, as German's do, keeps a slot's label as the shop wrote it.
+	public function test_a_language_that_keeps_a_nouns_capital_keeps_the_label_as_written(): void {
+		$GLOBALS['cbuild_test_translated']['a slot label inside a sentence']['lowercase'] = 'keep';
+		try {
+			self::assertSame( 'Griptape', NameWords::inSentence( 'Griptape' ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translated'] );
+		}
+		self::assertSame( 'griptape', NameWords::inSentence( 'Griptape' ), 'and in English, in a small letter' );
+	}
 }

@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
+use CreativeBranding\SkateboardBuilder\Service\PackOnSize;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -119,6 +120,8 @@ final class Sentences {
 			SpecWriter::RANGE => sprintf( __( 'The narrowest deck, %1$s, is wider than the widest deck, %2$s.', 'creative-skateboard-builder' ), ...self::ends( $text ) ),
 			SpecWriter::TABLE_MISSING => __( 'That chart is no longer there. Choose another.', 'creative-skateboard-builder' ),
 			PackWheels::NOT_WHEEL, PackWheels::ITSELF, PackWheels::TOO_MANY => PackWords::problem( $code, $text ) ?? $code,
+			/* translators: %s: the SKU of the product a size belongs to, or id: and its ID. */
+			PackOnSize::CODE => sprintf( __( 'A pack is listed on its product\'s row, not on a size\'s. Put these wheels on the row of %s.', 'creative-skateboard-builder' ), $text ),
 			default => self::layer( $code, $text ) ?? SpecProblem::sentence( $code, $text ),
 		};
 	}

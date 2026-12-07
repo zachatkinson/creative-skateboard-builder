@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Scene;
 
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Finish;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\Ground;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -77,6 +78,9 @@ final class PartColourTest extends TestCase {
 	}
 
 	/**
+	 * A colour is its lit shade, 6 lighter than the metal's middle in each channel: a tinted body is read where it is
+	 * lit (#255, D-2190). A grey one is read whole.
+	 *
 	 * @return iterable<string, array{array{int, int, int, int}, Finish, string}>
 	 */
 	public static function finishes(): iterable {
@@ -86,11 +90,11 @@ final class PartColourTest extends TestCase {
 		yield 'dark grey' => array( array( 70, 72, 74, 255 ), Finish::Black, PartColour::BLACK );
 		yield 'gold' => array( array( 201, 166, 75, 255 ), Finish::Gold, PartColour::GOLD );
 		yield 'brass' => array( array( 180, 150, 80, 255 ), Finish::Gold, PartColour::GOLD );
-		yield 'blue' => array( array( 30, 80, 200, 255 ), Finish::Colour, '#1e50c8' );
-		yield 'yellow paint' => array( array( 242, 210, 27, 255 ), Finish::Colour, '#f2d21b' );
-		yield 'copper' => array( array( 184, 100, 60, 255 ), Finish::Colour, '#b8643c' );
-		yield 'red' => array( array( 200, 30, 40, 255 ), Finish::Colour, '#c81e28' );
-		yield 'purple' => array( array( 120, 40, 160, 255 ), Finish::Colour, '#7828a0' );
+		yield 'blue' => array( array( 30, 80, 200, 255 ), Finish::Colour, '#2456ce' );
+		yield 'yellow paint' => array( array( 242, 210, 27, 255 ), Finish::Colour, '#f8d821' );
+		yield 'copper' => array( array( 184, 100, 60, 255 ), Finish::Colour, '#be6a42' );
+		yield 'red' => array( array( 200, 30, 40, 255 ), Finish::Colour, '#ce242e' );
+		yield 'purple' => array( array( 120, 40, 160, 255 ), Finish::Colour, '#7e2ea6' );
 	}
 
 	/**
@@ -180,7 +184,7 @@ final class PartColourTest extends TestCase {
 	#[DataProvider( 'channels' )]
 	public function test_a_body_shaded_across_three_boxes_outvotes_a_flat_piece( int $channel ): void {
 		// The body is 60 %, one channel shaded from 128 to 223 across three boxes of 32, each value 12 times; the flat
-		// piece is 40 %, more than any one box of the body, or two.
+		// piece is 40 %, more than any one box of the body, or two. The body is read four fifths of the way up, at 204.
 		$pieces = array();
 		for ( $value = 128; $value < 224; $value++ ) {
 			$colour             = array( 40, 40, 40 );
@@ -191,7 +195,7 @@ final class PartColourTest extends TestCase {
 		$flat[ ( $channel + 1 ) % 3 ] = 200;
 		$pieces[]           = array( $flat, 768 );
 		$middle             = array( 40, 40, 40 );
-		$middle[ $channel ] = 176;
+		$middle[ $channel ] = 204;
 		self::assertSame( array( Finish::Colour, sprintf( '#%02x%02x%02x', ...$middle ) ), self::readPieces( $pieces ) );
 	}
 
@@ -218,12 +222,189 @@ final class PartColourTest extends TestCase {
 	}
 
 	public function test_where_two_samples_are_as_near_the_middle_the_first_is_taken(): void {
-		// One box: the middle is (42, 138, 200), and the two pieces are each 4 from it.
-		$one = array( array( 40, 140, 200 ), 60 );
-		$two = array( array( 44, 136, 200 ), 60 );
-		$mid = array( array( 42, 138, 210 ), 30 );
-		self::assertSame( array( Finish::Colour, '#288cc8' ), self::readPieces( array( $one, $two, $mid ) ) );
-		self::assertSame( array( Finish::Colour, '#2c88c8' ), self::readPieces( array( $two, $one, $mid ) ) );
+		// Four fifths of the way up the body is the first of the two pieces, lightness 240, and the second, 244, is
+		// within 8 of it; the darker piece, 220, is not. The middle of the two's channels is (44, 140, 200), and each is
+		// 4 from it.
+		$dark = array( array( 20, 140, 200 ), 400 );
+		$one  = array( array( 40, 140, 200 ), 60 );
+		$two  = array( array( 44, 136, 200 ), 60 );
+		self::assertSame( array( Finish::Colour, '#288cc8' ), self::readPieces( array( $dark, $one, $two ) ) );
+		self::assertSame( array( Finish::Colour, '#2c88c8' ), self::readPieces( array( $dark, $two, $one ) ) );
+	}
+
+	public function test_a_tinted_body_is_read_four_fifths_of_the_way_up_its_lightness(): void {
+		// 125 samples: the hundredth, counted from 0, is the first of the lighter piece's 25, and with one sample more of
+		// the darker it is the last of the darker. The two are 20 apart, so neither is read with the other.
+		self::assertSame( array( Finish::Colour, '#3c8cc8' ), self::readPieces( array( array( array( 40, 140, 200 ), 100 ), array( array( 60, 140, 200 ), 25 ) ) ) );
+		self::assertSame( array( Finish::Colour, '#288cc8' ), self::readPieces( array( array( array( 40, 140, 200 ), 101 ), array( array( 60, 140, 200 ), 24 ) ) ) );
+	}
+
+	public function test_the_samples_within_8_of_that_lightness_are_read(): void {
+		// Read at 240: the piece 8 darker is read with it and, the more of the two, is the middle; one 9 darker is not.
+		$far = array( array( 8, 140, 200 ), 100 );
+		$at  = array( array( 40, 140, 200 ), 40 );
+		self::assertSame( array( Finish::Colour, '#208cc8' ), self::readPieces( array( $far, array( array( 32, 140, 200 ), 60 ), $at ) ), '8 darker' );
+		self::assertSame( array( Finish::Colour, '#288cc8' ), self::readPieces( array( $far, array( array( 31, 140, 200 ), 60 ), $at ) ), '9 darker' );
+	}
+
+	public function test_a_grey_body_is_read_whole_not_where_it_is_lit(): void {
+		// Black at its middle; its lightest fifth is raw.
+		self::assertSame( array( Finish::Black, PartColour::BLACK ), self::readPieces( array( array( array( 80, 80, 80 ), 300 ), array( array( 100, 100, 100 ), 100 ) ) ) );
+	}
+
+	public function test_a_shiny_part_is_read_where_it_is_lit_not_at_its_commonest_shade(): void {
+		// #255: the commonest shades of a shiny part are its darker reflections. Two thirds of this pink part is dark;
+		// four fifths of the way up it is its lit face, under its brightest highlights.
+		$dark  = array( array( 80, 50, 75 ), 600 );
+		$half  = array( array( 140, 95, 128 ), 200 );
+		$shine = array( array( 200, 140, 180 ), 100 );
+		$floor = array( array( 200, 200, 200 ), 300 );
+		self::assertSame( array( Finish::Colour, '#8c5f80' ), self::readPieces( array( $dark, $half, $shine, $floor ) ) );
+	}
+
+	/**
+	 * @return iterable<string, array{array{int, int, int}, array{int, int, int}, array{int, int, int}, array{Finish, string}}>
+	 */
+	public static function tints(): iterable {
+		// A dark reflection, a lit face and a few between, each the same hue, beside a grey piece of 600 that outnumbers
+		// the lit face without the reflection. Tinted, the reflection joins it, and the body is read at its lit face.
+		yield 'channels 16 apart' => array( array( 40, 30, 24 ), array( 200, 150, 120 ), array( 120, 90, 72 ), array( Finish::Colour, '#c89678' ) );
+		yield '15 apart: grey' => array( array( 40, 30, 25 ), array( 200, 150, 120 ), array( 120, 90, 72 ), array( Finish::Raw, PartColour::RAW ) );
+		yield 'the spread a quarter of the brightest' => array( array( 64, 48, 48 ), array( 200, 150, 150 ), array( 132, 99, 99 ), array( Finish::Colour, '#c89696' ) );
+		yield 'under a quarter: grey' => array( array( 65, 49, 49 ), array( 200, 150, 150 ), array( 132, 99, 99 ), array( Finish::Raw, PartColour::RAW ) );
+	}
+
+	/**
+	 * @param array{int, int, int}         $dark   The dark reflection, 500 samples.
+	 * @param array{int, int, int}         $light  The lit face, 300.
+	 * @param array{int, int, int}         $middle Between the two, 10.
+	 * @param array{Finish, string}        $read   What the photo is read as.
+	 */
+	#[DataProvider( 'tints' )]
+	public function test_a_tinted_sample_is_boxed_by_its_hue_and_any_other_by_its_shade( array $dark, array $light, array $middle, array $read ): void {
+		self::assertSame( $read, self::readPieces( array( array( $dark, 500 ), array( $light, 300 ), array( $middle, 10 ), array( array( 150, 150, 150 ), 600 ) ) ) );
+	}
+
+	public function test_a_tinted_box_and_a_grey_box_are_never_beside_each_other(): void {
+		// The tinted piece's hue boxes are (7, 7, 5) and the grey piece's shade boxes (7, 7, 6), a step apart: two
+		// kinds, so neither joins the other, and the blue piece, more than either, is the body.
+		$tinted = array( array( 80, 76, 60 ), 400 );
+		$grey   = array( array( 224, 224, 210 ), 300 );
+		$blue   = array( array( 30, 80, 200 ), 500 );
+		self::assertSame( array( Finish::Colour, '#1e50c8' ), self::readPieces( array( $tinted, $grey, $blue ) ) );
+	}
+
+	/**
+	 * A tinted sample's channels are scaled to its brightest as 255 before they are boxed: a channel 32 of 255 is in
+	 * the second box, not the first.
+	 *
+	 * @return iterable<string, array{int, string}>
+	 */
+	public static function scaled(): iterable {
+		yield 'red' => array( 0, 'RED' );
+		yield 'green' => array( 1, 'GREEN' );
+		yield 'blue' => array( 2, 'BLUE' );
+	}
+
+	/**
+	 * @param int    $channel The channel that varies.
+	 * @param string $name    Its name.
+	 */
+	#[DataProvider( 'scaled' )]
+	public function test_a_tinted_sample_is_boxed_by_its_channels_scaled_to_255( int $channel, string $name ): void {
+		// At 32 the middle piece's box is a step from the 70s' and two from the 0s': it joins the 70s, which are the
+		// most with it. Boxed a step lower, it would join the 0s and make them the most.
+		$colour = static function ( int $value ) use ( $channel ): array {
+			$rgb             = array( 0, 0, 0 );
+			$rgb[ $channel ] = $value;
+			$rgb[ 0 === $channel ? 1 : 0 ] = 255;
+			return $rgb;
+		};
+		$read   = self::readPieces( array( array( $colour( 0 ), 50 ), array( $colour( 32 ), 40 ), array( $colour( 70 ), 60 ) ) );
+		self::assertSame( Finish::Colour, $read[0], $name );
+		self::assertNotSame( '00', substr( (string) $read[1], 1 + 2 * $channel, 2 ), $name . ': read from the 70s and the 32s, not the 0s' );
+	}
+
+	/**
+	 * The real photos of #255: a pack of shiny bolts and nuts in each finish, on white with a floor shadow, as the plugin
+	 * sampled each one's 300 by 300 copy into 64 by 64 (`PhotoGrid`, by GD), its red, green, blue and opacity a byte
+	 * each. The drawn colours before the fix: brass and pink black, red #652a30, rose gold #694542.
+	 *
+	 * @return iterable<string, array{string, Finish, string}>
+	 */
+	public static function photos(): iterable {
+		yield 'brass, drawn black' => array( 'hardware-brass', Finish::Gold, PartColour::GOLD );
+		yield 'pink, drawn black' => array( 'hardware-pink', Finish::Colour, '#985c7e' );
+		yield 'red, drawn much darker' => array( 'hardware-red', Finish::Colour, '#97434a' );
+		yield 'rose gold, drawn much darker' => array( 'hardware-rose-gold', Finish::Colour, '#8f6861' );
+		yield 'silver, raw as it was' => array( 'hardware-silver', Finish::Raw, PartColour::RAW );
+	}
+
+	/**
+	 * @param string $photo  The fixture's name.
+	 * @param Finish $finish What it is named.
+	 * @param string $color  The colour drawn.
+	 */
+	#[DataProvider( 'photos' )]
+	public function test_a_real_photo_of_shiny_hardware_reads_its_bodys_colour( string $photo, Finish $finish, string $color ): void {
+		$grid = self::fixture( $photo );
+		$read = PartColour::read( $grid );
+		self::assertNotNull( $read );
+		self::assertSame( array( $finish, $color ), array( $read->finish, $read->color ) );
+		if ( Finish::Colour !== $finish ) {
+			return;
+		}
+		// Close to the photo's middle tone, each channel's middle over the part's samples, as #255 measured it: within 24,
+		// where 1.8.0's were up to 53 off. The tone counts the nuts' white inserts and the floor's shadow, so it is a
+		// little lighter than the metal.
+		$tone  = self::tone( $grid );
+		$drawn = sscanf( $color, '#%02x%02x%02x' );
+		foreach ( array( 0, 1, 2 ) as $channel ) {
+			self::assertLessThanOrEqual( 24, abs( (int) $drawn[ $channel ] - $tone[ $channel ] ), sprintf( 'channel %d: %s against the middle tone %s', $channel, $color, sprintf( '#%02x%02x%02x', ...$tone ) ) );
+		}
+	}
+
+	/**
+	 * A fixture's grid.
+	 *
+	 * @param string $name The fixture's name.
+	 * @return list<list<array{int, int, int, int}>>
+	 */
+	private static function fixture( string $name ): array {
+		$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 3 ) . '/Fixtures/photos/' . $name . '.rgba.b64' ), true );
+		self::assertIsString( $bytes );
+		self::assertSame( self::G * self::G * 4, strlen( $bytes ) );
+		$grid = array();
+		foreach ( str_split( $bytes, self::G * 4 ) as $row ) {
+			$grid[] = array_map( static fn( string $pixel ): array => array( ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), ord( $pixel[3] ) ), str_split( $row, 4 ) );
+		}
+		return $grid;
+	}
+
+	/**
+	 * The photo's middle tone: each channel's middle over the samples that are not the ground.
+	 *
+	 * @param list<list<array{int, int, int, int}>> $grid The photo's samples.
+	 * @return array{int, int, int}
+	 */
+	private static function tone( array $grid ): array {
+		$channels = array( array(), array(), array() );
+		$ground   = Ground::of( $grid );
+		foreach ( $grid as $y => $row ) {
+			foreach ( $row as $x => $pixel ) {
+				if ( ! $ground[ $y ][ $x ] ) {
+					$channels[0][] = $pixel[0];
+					$channels[1][] = $pixel[1];
+					$channels[2][] = $pixel[2];
+				}
+			}
+		}
+		$tone = array();
+		foreach ( $channels as $values ) {
+			sort( $values );
+			$tone[] = $values[ intdiv( count( $values ), 2 ) ];
+		}
+		return array( $tone[0], $tone[1], $tone[2] );
 	}
 
 	public function test_the_middle_sample_is_taken_not_the_mean(): void {

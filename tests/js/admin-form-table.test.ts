@@ -265,6 +265,103 @@ describe( 'the mount of a table', () => {
 		expect( kit.querySelector( '.cbuild-table__app' ) ).toBeNull();
 	} );
 
+	// #258 (D-2172): a view kept from 1.7.0 held 1.7.0's filter, the kinds out and disagree, and 1.8.0's new kind,
+	// assumed, was hidden by it: the table showed none of the demo's 963 things to fix. A kept view no longer hides a
+	// kind it didn't know about, where the table opens showing it; one it knew and dropped stays dropped.
+	it( 'shows a kind a kept view didn’t know about, where the table opens showing it, and keeps one it dropped (#258)', () => {
+		const kinds = {
+			id: 'kind',
+			label: 'Kind',
+			search: false,
+			elements: [
+				{ value: 'out', label: 'Keeps a part out' },
+				{ value: 'disagree', label: 'Sources disagree' },
+				{
+					value: 'assumed',
+					label: 'Offered with a usual value assumed',
+				},
+				{ value: 'kept', label: 'Kept out on purpose' },
+			],
+			shown: [ 'out', 'disagree', 'assumed' ],
+			added: [ 'assumed' ],
+		};
+		const kit = document.querySelector< HTMLElement >( '.cbuild-table' )!;
+		kit.querySelector( 'script' )!.textContent = JSON.stringify( {
+			...table,
+			columns: [ table.columns[ 0 ], kinds, table.columns[ 2 ] ],
+		} );
+		const filter = ( value: string[] ) => ( {
+			field: 'kind',
+			operator: 'isAny',
+			value,
+		} );
+		let held: Record< string, unknown > | null = null;
+		const saved: unknown[] = [];
+		let kept: { load: () => View; save: ( view: View ) => void } | null =
+			null;
+		mountTable(
+			kit,
+			( _where, _table, view ) => {
+				kept = view;
+				return () => {};
+			},
+			( _screen: string, fallback: View ) => ( {
+				load: () =>
+					null === held ? fallback : ( held as unknown as View ),
+				save: ( view: View ) => void saved.push( view ),
+			} )
+		);
+		const load = () => kept!.load();
+		expect( load().filters ).toEqual( [
+			filter( [ 'out', 'disagree', 'assumed' ] ),
+		] );
+		held = {
+			type: 'table',
+			perPage: 50,
+			filters: [ filter( [ 'out', 'disagree' ] ) ],
+		};
+		expect( load().filters, '1.7.0’s default, kept' ).toEqual( [
+			filter( [ 'out', 'disagree', 'assumed' ] ),
+		] );
+		expect( load().perPage ).toBe( 50 );
+		held = { type: 'table', filters: [ filter( [ 'kept' ] ) ] };
+		expect( load().filters, 'a kind of its own choosing' ).toEqual( [
+			filter( [ 'kept', 'assumed' ] ),
+		] );
+		held = {
+			type: 'table',
+			filters: [ filter( [ 'out', 'disagree' ] ) ],
+			known: { kind: [ 'out', 'disagree', 'assumed', 'kept' ] },
+		};
+		expect( load().filters, 'one it knew and dropped' ).toEqual( [
+			filter( [ 'out', 'disagree' ] ),
+		] );
+		expect( load() ).not.toHaveProperty( 'known' );
+		held = {
+			type: 'table',
+			filters: [
+				{ field: 'kind', operator: 'isNone', value: [ 'kept' ] },
+			],
+		};
+		expect(
+			load().filters,
+			'a filter that hides only what it names'
+		).toEqual( [
+			{ field: 'kind', operator: 'isNone', value: [ 'kept' ] },
+		] );
+		kept!.save( {
+			type: 'table',
+			filters: [ filter( [ 'out' ] ) ],
+		} as View );
+		expect( saved, 'what the view knew is kept with it' ).toEqual( [
+			{
+				type: 'table',
+				filters: [ filter( [ 'out' ] ) ],
+				known: { kind: [ 'out', 'disagree', 'assumed', 'kept' ] },
+			},
+		] );
+	} );
+
 	it( 'keeps no view where the server asked for none, and leaves a table it can’t read as it is', () => {
 		const kit = document.querySelector< HTMLElement >( '.cbuild-table' )!;
 		const json = kit.querySelector( 'script' )!;

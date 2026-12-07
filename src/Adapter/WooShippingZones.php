@@ -16,7 +16,6 @@ use WC_Customer;
 use WC_Shipping_Flat_Rate;
 use WC_Shipping_Free_Shipping;
 use WC_Shipping_Zones;
-use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,11 +47,19 @@ final class WooShippingZones implements ShippingZones {
 			return null;
 		}
 		$country = $customer->get_shipping_country();
-		if ( ! self::held( $customer ) || '' === $country ) {
+		$held    = array(
+			'calculated' => $customer->has_calculated_shipping(),
+			'customer'   => $customer->get_id(),
+			'saved'      => $customer->get_shipping_country( 'edit' ),
+			'postcode'   => $customer->get_shipping_postcode( 'edit' ),
+			'city'       => $customer->get_shipping_city( 'edit' ),
+			'country'    => $country,
+		);
+		if ( ! ZoneRates::held( $held ) ) {
 			return null;
 		}
-		$state    = $customer->get_shipping_state();
-		$zone     = WC_Shipping_Zones::get_zone_matching_package(
+		$state   = $customer->get_shipping_state();
+		$zone    = WC_Shipping_Zones::get_zone_matching_package(
 			array(
 				'destination' => array(
 					'country'   => $country,
@@ -64,75 +71,20 @@ final class WooShippingZones implements ShippingZones {
 				),
 			)
 		);
-		$decimals = wc_get_price_decimals();
-		$free     = false;
-		$from     = array();
-		$flat     = array();
+		$methods = array();
 		foreach ( $zone->get_shipping_methods( true ) as $method ) {
 			if ( $method instanceof WC_Shipping_Free_Shipping ) {
-				$asks   = Cast::str( $method->get_option( 'requires' ) );
-				$free   = $free || '' === $asks;
-				$from[] = self::least( $method, $asks, $decimals );
+				$methods[] = array( 'free', $method->get_option( 'requires' ), $method->get_option( 'min_amount' ) );
 			} elseif ( $method instanceof WC_Shipping_Flat_Rate ) {
-				$flat[] = self::flat( $method, $decimals );
+				$methods[] = array( 'flat', $method->get_option( 'cost' ), $method->get_option( 'tax_status' ) );
 			}
 		}
-		return new ShippingRates( self::place( $country, $state ), $free, self::lowest( $from ), self::lowest( $flat ), $decimals );
-	}
-
-	/**
-	 * Whether the customer holds an address: worked out by a classic cart's calculator or checkout; saved to an
-	 * account; or typed through the Store API (the Cart block's calculator, the Checkout block, the Mini-Cart), which
-	 * marks nothing as worked out but gives a postcode or a city, where WooCommerce's default fills the country and
-	 * state alone (WooCommerce 11.3.0, includes/data-stores/class-wc-customer-data-store-session.php:164; Cowork's
-	 * review, should-fix 6).
-	 *
-	 * @param WC_Customer $customer The shopper's customer.
-	 */
-	private static function held( WC_Customer $customer ): bool {
-		return $customer->has_calculated_shipping()
-			|| ( $customer->get_id() > 0 && '' !== $customer->get_shipping_country( 'edit' ) )
-			|| '' !== $customer->get_shipping_postcode( 'edit' )
-			|| '' !== $customer->get_shipping_city( 'edit' );
-	}
-
-	/**
-	 * The least amount a free shipping method asks for, in minor units, or null where it asks for none.
-	 *
-	 * @param WC_Shipping_Free_Shipping $method   The method.
-	 * @param string                    $asks     What it requires.
-	 * @param int                       $decimals The shop's price decimals.
-	 */
-	private static function least( WC_Shipping_Free_Shipping $method, string $asks, int $decimals ): ?int {
-		$amount = $method->get_option( 'min_amount' );
-		if ( ! in_array( $asks, array( 'min_amount', 'either' ), true ) || ! is_numeric( $amount ) ) {
-			return null;
-		}
-		return MinorUnits::from( Cast::float( $amount ), $decimals );
-	}
-
-	/**
-	 * A flat rate's cost in minor units, as a shopper pays it, or null where it cannot be said: a formula, or an
-	 * amount tax is added to before it is shown.
-	 *
-	 * @param WC_Shipping_Flat_Rate $method   The method.
-	 * @param int                   $decimals The shop's price decimals.
-	 */
-	private static function flat( WC_Shipping_Flat_Rate $method, int $decimals ): ?int {
-		// WooCommerce keeps a cost with a decimal point; anything but a number is a formula.
-		$cost  = trim( Cast::str( $method->get_option( 'cost' ) ) );
-		$taxed = 'taxable' === $method->get_option( 'tax_status' ) && 'incl' === get_option( 'woocommerce_tax_display_cart' ) && wc_tax_enabled();
-		return is_numeric( $cost ) && ! $taxed ? MinorUnits::from( (float) $cost, $decimals ) : null;
-	}
-
-	/**
-	 * The lowest of the amounts said, or null where none was.
-	 *
-	 * @param list<int|null> $amounts The amounts, null where one could not be said.
-	 */
-	private static function lowest( array $amounts ): ?int {
-		$said = array_filter( $amounts, static fn ( ?int $amount ): bool => null !== $amount );
-		return array() === $said ? null : min( $said );
+		return ZoneRates::of(
+			ZoneRates::place( $country, $state, WC()->countries->get_states( $country ), WC()->countries->get_countries() ),
+			$methods,
+			wc_get_price_decimals(),
+			'incl' === get_option( 'woocommerce_tax_display_cart' ) && wc_tax_enabled()
+		);
 	}
 
 	/**
@@ -143,20 +95,5 @@ final class WooShippingZones implements ShippingZones {
 		$cookie = Cast::str( apply_filters( 'woocommerce_cookie', 'wp_woocommerce_session_' . COOKIEHASH ) );
 		// Only whether the shopper has a session: WooCommerce reads and checks the cookie itself.
 		return Shopper::ensure( is_user_logged_in() || isset( $_COOKIE[ $cookie ] ) ); // phpcs:ignore WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___COOKIE -- the state route is never cached (D-148).
-	}
-
-	/**
-	 * The province or state the shop names, else the country.
-	 *
-	 * @param string $country The country's code.
-	 * @param string $state   The state's code, if any.
-	 */
-	private static function place( string $country, string $state ): string {
-		$states = WC()->countries->get_states( $country );
-		$name   = is_array( $states ) && '' !== $state ? ( $states[ $state ] ?? '' ) : '';
-		if ( '' === $name ) {
-			$name = WC()->countries->get_countries()[ $country ] ?? '';
-		}
-		return html_entity_decode( (string) $name, ENT_QUOTES, 'UTF-8' );
 	}
 }

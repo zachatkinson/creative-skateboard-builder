@@ -39,24 +39,34 @@ final class PostedTab {
 	public static function read(): ?array {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce checks woocommerce_meta_nonce before it fires the hook that saves (includes/admin/class-wc-admin-meta-boxes.php:228).
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised in clean().
-		return isset( $_POST[ BuildTab::FIELD ] ) && is_array( $_POST[ BuildTab::FIELD ] ) ? self::clean( wp_unslash( $_POST[ BuildTab::FIELD ] ) ) : null;
+		return isset( $_POST[ BuildTab::FIELD ] ) && is_array( $_POST[ BuildTab::FIELD ] ) ? self::each( wp_unslash( $_POST[ BuildTab::FIELD ] ) ) : null;
 		// phpcs:enable
 	}
 
 	/**
 	 * What was sent, each value as plain text. A field that takes lines keeps them.
 	 *
+	 * @param array<mixed> $values What was sent, unslashed.
+	 * @return array<mixed>
+	 */
+	private static function each( array $values ): array {
+		$cleaned = array();
+		foreach ( $values as $key => $inner ) {
+			$cleaned[ $key ] = self::clean( $inner, in_array( $key, self::LINES, true ) );
+		}
+		return $cleaned;
+	}
+
+	/**
+	 * A value sent, as plain text, or a list of them.
+	 *
 	 * @param mixed $value What was sent, unslashed.
 	 * @param bool  $lines Whether the value may hold more than one line.
-	 * @return ($value is array ? array<mixed> : string)
+	 * @return array<mixed>|string
 	 */
-	private static function clean( mixed $value, bool $lines = false ): array|string {
+	private static function clean( mixed $value, bool $lines ): array|string {
 		if ( is_array( $value ) ) {
-			$cleaned = array();
-			foreach ( $value as $key => $inner ) {
-				$cleaned[ $key ] = self::clean( $inner, in_array( $key, self::LINES, true ) );
-			}
-			return $cleaned;
+			return self::each( $value );
 		}
 		if ( ! is_string( $value ) ) {
 			return '';

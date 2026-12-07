@@ -23,6 +23,7 @@ Everything a shop owner can set, with its default and its range. A setting is ad
 - [Milestone 19 (1.9.0)](#milestone-19-190)
   - [Takes your own graphic (A1)](#takes-your-own-graphic-a1)
   - [Shoppers' own graphics (A1)](#shoppers-own-graphics-a1)
+  - [My builds' address (#208)](#my-builds-address-208)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -288,8 +289,8 @@ On a wheel product's Part specs tab, in a card of its own, **Mixed pack**, after
 
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |
-| Wheels in this pack | `wheels` in `_cbuild_pack` | up to four products, by WooCommerce's own product search, in order, put in order by dragging or, from the keyboard, by each wheel's Move up and Move down (UX-2, D-2059) | none | Where the product is a pack of different wheels, the wheels sold alone that are in it. The 3D view gives each wheel the face of its photo, in order. A product that is not published, or that no kit's wheels slot takes, the pack itself, and a fifth wheel are refused, each named in WooCommerce's notice, and the rest are kept. The specs sheet's `pack_wheels` column reads and writes the list. |
-| Mixed pack | `mixed` in `_cbuild_pack` | ticked, not ticked | not ticked | Ticked, each of the first four gallery photos shows one wheel, in order, for a pack whose wheels are not sold alone. Used where the listed wheels give no face for every wheel, and only where the gallery holds four photos or more. |
+| Wheels in this pack | `wheels` in `_cbuild_pack` | up to four products, by WooCommerce's own product search, in order, put in order by dragging or, from the keyboard, by each wheel's Move up and Move down (UX-2, D-2059) | none | Where the product is a pack of different wheels, the wheels sold alone that are in it. The 3D view gives each wheel the face of its photo, in order. A product that is not published, or that no kit's wheels slot takes, the pack itself, and a fifth wheel are refused, each named in WooCommerce's notice, and the rest are kept. The specs sheet's `pack_wheels` column reads and writes the list. On a product sold in sizes the card is the product's, and each size takes the pack (D-2171). |
+| Mixed pack | `mixed` in `_cbuild_pack` | ticked, not ticked | not ticked | Ticked, each of the first four gallery photos shows one wheel, in order, for a pack whose wheels are not sold alone. Used where the listed wheels give no face for every wheel, and only where the gallery holds four photos or more. Failing those, the product's own photo is split where it shows the four wheels two by two or in a row of four; that is tried only for a product that holds a pack, listed or ticked, so a pack whose photo shows its four wheels is ticked for it (#261, D-2174). |
 
 The 3D view takes a pack's faces from the first of these that gives a face for every wheel: the listed wheels that are still published, the ticked gallery's first four photos, then the pack's own photo split two by two or in a row of four (D-1954). A pack where none does is drawn with plain faces, and the Catalogue check, asking the view's own rule, lists it under **Packs with plain faces**, not as a fix (D-1903, D-2010). Both are saved by whoever may edit that product (D-2031), through WooCommerce's product save and its nonce, in `woocommerce_admin_process_product_object`. A save without the card, as another plugin's, leaves the pack as it is; the card sent with nothing listed and the tick off takes it off.
 
@@ -315,6 +316,14 @@ Five more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a ca
 | `graphic_unordered_days` | `7` | `manage_woocommerce` | Days a graphic is kept: one no order holds is deleted this many days after its upload, by the daily `cbuild_purge_graphics`. From 1 to 365. |
 | `graphic_ordered_days` | `90` | `manage_woocommerce` | Days an ordered graphic is kept: one an order holds is deleted this many days after the order is completed; it is kept while the order is not. From 1 to 3650. |
 
+### My builds' address (#208)
+
+In WooCommerce > Settings > Advanced > Account endpoints, last, after Logout, as WooCommerce's own endpoints are set (options audit A4, D-2192). Kept as the option `cbuild_my_builds_endpoint`.
+
+| Setting | Key | Default | Who can change it | What it does |
+| --- | --- | --- | --- | --- |
+| My builds | `cbuild_my_builds_endpoint` (option) | `my-builds` | `manage_woocommerce` | The address of My builds under My account: `/my-account/my-builds/` by default. Saved as WooCommerce saves its endpoints, a slug (`sanitize_title()`); left blank, or with nothing a slug is made of, it is `my-builds`. A shop that never saves it keeps `my-builds`, the address before 1.9.0. The rewrite rules are made again once when it changes (`cbuild_endpoints`). The menu item, its title and the hooks named by the endpoint keep the key `my-builds`. Uninstall removes it. |
+
 ## Options beside the settings
 
-The plugin keeps twelve options of its own beside `cbuild_settings`, which no setting edits: `cbuild_db_version`, `cbuild_migrations`, `cbuild_migration_lock`; from 0.3.0, `cbuild_reindex_state`, `cbuild_reindex_owed`, `cbuild_import_state` and `cbuild_import_rows`; from 0.8.0, `cbuild_endpoints`; and from 1.5.0, `cbuild_check_run` and `cbuild_check_fresh`, the Catalogue check's last run and whether the catalogue changed since (D-790); and from 1.7.0, `cbuild_picture_failed`, why the last composed picture could not be drawn (D-1108), and `cbuild_picture_bytes`, how many bytes the composed pictures' folder holds (D-1777). Uninstall deletes each (`Options::names()`). [HOOKS.md](HOOKS.md) says what each holds, and [PRIVACY.md](PRIVACY.md) lists everything stored.
+The plugin keeps twelve options of its own beside `cbuild_settings` and `cbuild_my_builds_endpoint` (1.9.0, above), which no setting edits: `cbuild_db_version`, `cbuild_migrations`, `cbuild_migration_lock`; from 0.3.0, `cbuild_reindex_state`, `cbuild_reindex_owed`, `cbuild_import_state` and `cbuild_import_rows`; from 0.8.0, `cbuild_endpoints`; and from 1.5.0, `cbuild_check_run` and `cbuild_check_fresh`, the Catalogue check's last run and whether the catalogue changed since (D-790); and from 1.7.0, `cbuild_picture_failed`, why the last composed picture could not be drawn (D-1108), and `cbuild_picture_bytes`, how many bytes the composed pictures' folder holds (D-1777). Uninstall deletes each (`Options::names()`). [HOOKS.md](HOOKS.md) says what each holds, and [PRIVACY.md](PRIVACY.md) lists everything stored.

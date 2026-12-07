@@ -46,7 +46,8 @@ final class ChartList {
 	public function charts(): array {
 		$charts = array();
 		foreach ( $this->tables as $id => $chart ) {
-			$days = array_filter( array_map( static fn( TableRow $row ): string => $row->readOn, $chart['table']->rows ), static fn( string $day ): bool => '' !== $day );
+			// A row read on no day says "", which sorts after every day, so the first is the last day any row was read.
+			$days = array_map( static fn( TableRow $row ): string => $row->readOn, $chart['table']->rows );
 			rsort( $days );
 			$charts[] = array(
 				'id'       => $id,

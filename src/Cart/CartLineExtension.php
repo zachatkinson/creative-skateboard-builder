@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
-use CreativeBranding\SkateboardBuilder\Words\LineWords;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
@@ -87,30 +86,8 @@ final class CartLineExtension {
 	 * @return array{role: string, build: string, parent: string, slot: string, name: string, removed: string}
 	 */
 	public function extension( mixed $item = null ): array {
-		$told    = is_array( $item ) ? $this->line->told( $item ) : null;
 		$product = is_array( $item ) ? ( $item['data'] ?? null ) : null;
-		if ( null === $told ) {
-			return array(
-				'role'    => '',
-				'build'   => '',
-				'parent'  => '',
-				'slot'    => '',
-				'name'    => '',
-				'removed' => '',
-			);
-		}
-		$part = Options::ROLE_PART === $told['role'];
-		return array(
-			'role'    => $told['role'],
-			'build'   => $told['build'],
-			'parent'  => $told['parent'],
-			'slot'    => $told['slot'],
-			'name'    => $part && $product instanceof WC_Product ? wp_kses_post( LineWords::named( esc_html( $told['label'] ), $product->get_title() ) ) : '',
-			// What the Cart block says once for the build, in place of a notice for each part: the kit's line, which the
-			// shopper removed, gets none of WooCommerce's, and its parts each had one (Cowork's recheck, N5; D-182).
-			/* translators: %s: the kit's name, such as Street complete. */
-			'removed' => $part && '' !== $told['kit'] ? sprintf( __( '%s was removed from your cart.', 'creative-skateboard-builder' ), $told['kit'] ) : '',
-		);
+		return ( new LineShown( $this->line->told( ... ) ) )->extension( $item, $product instanceof WC_Product ? $product->get_title() : null );
 	}
 
 	/**

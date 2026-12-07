@@ -51,7 +51,7 @@ final class FindingSentence {
 			CatalogueCheck::ASSUMED => self::assumed( $finding ),
 			CatalogueCheck::NOT_OFFERED => self::keptOut( $finding ),
 			CatalogueCheck::PRESET => self::preset( $finding, $slot ),
-			PackFaces::FALLS_BACK => __( 'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack\'s wheels with plain faces. List published wheels with face-on photos on its Part specs, or tick Mixed pack and add four photos to its gallery, one of each wheel.', 'creative-skateboard-builder' ),
+			PackFaces::FALLS_BACK => __( 'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack\'s wheels with plain faces. List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row.', 'creative-skateboard-builder' ),
 			default => $finding->code,
 		};
 	}

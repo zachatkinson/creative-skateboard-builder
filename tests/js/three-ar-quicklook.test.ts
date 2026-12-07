@@ -106,6 +106,14 @@ function addresses() {
 	};
 }
 
+/**
+ * The waits not cancelled.
+ *
+ * @param time The scheduler.
+ */
+const uncancelled = ( time: ReturnType< typeof scheduler > ) =>
+	time.waits.filter( ( wait ) => ! wait.cancelled );
+
 async function flush(): Promise< void > {
 	for ( let i = 0; i < 5; i++ ) {
 		await Promise.resolve();
@@ -377,6 +385,95 @@ describe( 'quickLook', () => {
 		expect( view.press() ).toBe( true );
 		view.changed();
 		expect( stale ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	// #257 (D-2170): until a pick's answer is in, the board shown is the one before it, so nothing is made or opened.
+	it( 'holds from a pick until its answer, makes nothing meanwhile, and makes the board shown after it', async () => {
+		const stale = vi.fn();
+		const { anchor, time, job, needs, view } = open( { stale } );
+		time.pass();
+		await job.finish();
+		expect( view.press() ).toBe( true );
+		view.hold();
+		expect( stale ).toHaveBeenCalledOnce();
+		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
+		expect( view.press() ).toBe( false );
+		// The board before the pick changes meanwhile, a picture of its own arriving: still nothing is made.
+		view.changed();
+		expect( uncancelled( time ) ).toHaveLength( 0 );
+		view.hold();
+		expect( stale ).toHaveBeenCalledOnce();
+		expect( uncancelled( time ) ).toHaveLength( 0 );
+		view.answered();
+		expect( uncancelled( time ) ).toHaveLength( 1 );
+		// The answer's view changes the board: the wait starts again from it.
+		view.changed();
+		expect( uncancelled( time ) ).toHaveLength( 1 );
+		time.pass();
+		expect( job.make ).toHaveBeenCalledTimes( 2 );
+		await job.finish();
+		expect( needs.ready ).toHaveBeenCalledTimes( 2 );
+		expect( anchor.getAttribute( 'href' ) ).toContain(
+			'blob:https://shop.example/2#'
+		);
+		expect( view.press() ).toBe( true );
+	} );
+
+	it( 'cancels the wait for a model when a pick is sent', () => {
+		const { time, job, view } = open();
+		expect( uncancelled( time ) ).toHaveLength( 1 );
+		view.hold();
+		expect( uncancelled( time ) ).toHaveLength( 0 );
+		time.pass();
+		expect( job.make ).not.toHaveBeenCalled();
+	} );
+
+	it( 'offers no model a pick overtook while it was made, and makes the next once the answer is in', async () => {
+		const { anchor, time, job, needs, view } = open();
+		time.pass();
+		view.hold();
+		await job.finish();
+		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
+		expect( view.press() ).toBe( false );
+		expect( needs.ready ).not.toHaveBeenCalled();
+		expect( uncancelled( time ) ).toHaveLength( 0 );
+		view.answered();
+		time.pass();
+		await job.finish();
+		expect( needs.ready ).toHaveBeenCalledOnce();
+		expect( anchor.getAttribute( 'href' ) ).toContain(
+			'blob:https://shop.example/2#'
+		);
+	} );
+
+	it( 'makes the next once the one in hand is made, for an answer that came during an export', async () => {
+		const { time, job, needs, view } = open();
+		time.pass();
+		view.hold();
+		view.answered();
+		expect( uncancelled( time ) ).toHaveLength( 0 );
+		await job.finish();
+		expect( needs.ready ).not.toHaveBeenCalled();
+		expect( uncancelled( time ) ).toHaveLength( 1 );
+		time.pass();
+		await job.finish();
+		expect( needs.ready ).toHaveBeenCalledOnce();
+	} );
+
+	it( 'makes nothing for an answer no pick waited for, nor for a pick after the view closed', async () => {
+		const stale = vi.fn();
+		const { time, job, view } = open( { stale } );
+		time.pass();
+		await job.finish();
+		view.answered();
+		expect( uncancelled( time ) ).toHaveLength( 0 );
+		expect( view.press() ).toBe( true );
+		view.close();
+		view.hold();
+		view.answered();
+		expect( stale ).not.toHaveBeenCalled();
+		expect( uncancelled( time ) ).toHaveLength( 0 );
+		expect( job.make ).toHaveBeenCalledOnce();
 	} );
 
 	it( 'says nothing is stale before the first model, as the button is not yet shown', () => {

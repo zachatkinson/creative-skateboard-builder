@@ -35,22 +35,10 @@ final class EmailNotes {
 	 * @param mixed $plain Whether the email is plain text.
 	 */
 	public static function after( mixed $order, mixed $admin, mixed $plain ): void {
-		if ( ! $order instanceof WC_Order ) {
-			return;
+		if ( $order instanceof WC_Order ) {
+			$text = EmailNotesText::of( self::sentences( array_map( static fn( $build ): array => $build->notes, OrderLines::read( $order )->builds ), true === $admin ), true === $plain );
+			echo true === $plain ? wp_kses( $text, array() ) : $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML escaped by EmailNotesText; plain text through wp_kses() with no tag allowed.
 		}
-		$said = self::sentences( array_map( static fn( $build ): array => $build->notes, OrderLines::read( $order )->builds ), true === $admin );
-		if ( array() === $said ) {
-			return;
-		}
-		if ( true === $plain ) {
-			echo "\n" . wp_kses( implode( "\n\n", $said ), array() ) . "\n\n";
-			return;
-		}
-		echo '<div class="cbuild-email-notes" style="margin-bottom:40px">';
-		foreach ( $said as $text ) {
-			echo '<p>' . esc_html( $text ) . '</p>';
-		}
-		echo '</div>';
 	}
 
 	/**

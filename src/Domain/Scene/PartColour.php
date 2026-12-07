@@ -35,12 +35,20 @@ use const PHP_INT_MAX;
  * kingpin's nut, its axle, its shadows, are outvoted by its body, and it is a colour the part has (M18's walkthrough,
  * D-2061):
  *
- * - each sample is put in a box of colours, a channel's 256 values in eight of 32;
- * - the body is the box whose samples, with those of the boxes beside it, a step away in any channel, are the most, so
- *   a body shaded across two boxes is not outvoted by a piece of one flat colour; the first such box where two are
- *   as many;
- * - its colour is the body's sample nearest the middle of each channel of the body's samples. The middle of each
- *   channel alone can be a colour no sample has: a gold hanger's red and green with a grey axle's blue read pink.
+ * - each sample is put in a box of colours by its hue before its shade (#255, D-2190). A tinted sample, its channels
+ *   16 or more apart and their spread a quarter of its brightest channel or more, is boxed by its channels over the
+ *   brightest, so a shiny part's dark reflections and its lit faces are one box. Any other sample is grey, boxed by its
+ *   channels, a channel's 256 values in eight boxes of 32, so a black hanger and a grey axle are two;
+ * - the body is the box whose samples, with those of the boxes beside it, of its kind and a step away in any channel,
+ *   are the most, so a body shaded across two boxes is not outvoted by a piece of one flat colour; the first such box
+ *   where two are as many;
+ * - a tinted body's colour is read where it is lit: at the lightness four fifths of the way up its samples, a sample's
+ *   brightest and dimmest channel added, from the samples within 8 of it. The commonest shades of a shiny part are its
+ *   darker reflections, and their middle drew brass black (#255); a flat colour is read as its own wherever it is
+ *   more than a fifth of the body and has no more than a fifth lighter than it. A grey body is read whole: its
+ *   lightness is what names it black or raw;
+ * - its colour is the sample, of those read, nearest the middle of each channel. The middle of each channel alone can
+ *   be a colour no sample has: a gold hanger's red and green with a grey axle's blue read pink.
  *
  * The body's colour is named:
  *
@@ -92,6 +100,28 @@ final readonly class PartColour {
 	private const int SHARE = 40;
 
 	/**
+	 * A tinted sample's channels are at least this far apart (#255, D-2190).
+	 */
+	private const int TINT = 16;
+
+	/**
+	 * And their spread is at least a quarter of its brightest channel, so a dark brass reflection is tinted and a warm
+	 * grey's shadow is not.
+	 */
+	private const int TINTED = 4;
+
+	/**
+	 * The body is read at the lightness this many fifths of the way up its samples (#255, D-2190): above its darker
+	 * reflections however many, and below its fifth of brightest blends.
+	 */
+	private const int LIT = 4;
+
+	/**
+	 * The samples read are those within this much of that lightness, of the 510 from black to white.
+	 */
+	private const int NEAR = 8;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Finish $finish What the part's metal is.
@@ -132,31 +162,67 @@ final readonly class PartColour {
 	}
 
 	/**
-	 * The body's colour: the commonest box of colours with the boxes beside it, and its sample nearest the middle of
-	 * each of its channels. The samples are read in a few loops, not a call a sample (D-2013).
+	 * The body's colour: the commonest box of colours with the boxes beside it, of its kind, and of its samples, where
+	 * it is lit if it is tinted, the one nearest the middle of each of their channels. The samples are read in a few
+	 * loops, not a call a sample (D-2013).
 	 *
 	 * @param non-empty-list<array{int, int, int, int}> $part The part's samples.
 	 * @return array{int, int, int}
 	 */
 	private static function body( array $part ): array {
+		[ $boxes, $in ]    = self::boxes( $part );
+		[ $most, $beside ] = self::commonest( $boxes, $in );
+		// The box is beside itself: its own samples first, then those of the boxes beside it.
+		$body = $in[ $most ];
+		foreach ( $beside as $other ) {
+			if ( $other !== $most ) {
+				$body = array_merge( $body, $in[ $other ] );
+			}
+		}
+		return self::nearest( $boxes[ $most ][0] ? self::lit( $body ) : $body );
+	}
+
+	/**
+	 * Each sample's box, by its key, with its kind first, true tinted and false grey, and the samples in each.
+	 *
+	 * @param non-empty-list<array{int, int, int, int}> $part The part's samples.
+	 * @return array{non-empty-array<string, array{bool, int, int, int}>, non-empty-array<string, non-empty-list<array{int, int, int}>>}
+	 */
+	private static function boxes( array $part ): array {
 		$boxes = array();
 		$in    = array();
 		foreach ( $part as [ $red, $green, $blue ] ) {
-			$box           = array( $red >> self::COARSE, $green >> self::COARSE, $blue >> self::COARSE );
+			$most          = max( $red, $green, $blue );
+			$spread        = $most - min( $red, $green, $blue );
+			$box           = $spread >= self::TINT && $spread * self::TINTED >= $most
+				? array( true, intdiv( $red * 255, $most ) >> self::COARSE, intdiv( $green * 255, $most ) >> self::COARSE, intdiv( $blue * 255, $most ) >> self::COARSE )
+				: array( false, $red >> self::COARSE, $green >> self::COARSE, $blue >> self::COARSE );
 			$key           = implode( ' ', $box );
 			$boxes[ $key ] = $box;
 			$in[ $key ][]  = array( $red, $green, $blue );
 		}
+		return array( $boxes, $in );
+	}
+
+	/**
+	 * The box whose samples, with those of the boxes beside it, are the most, the first where two are as many, and the
+	 * boxes beside it, itself among them.
+	 *
+	 * @param non-empty-array<string, array{bool, int, int, int}>           $boxes Each box, by its key.
+	 * @param non-empty-array<string, non-empty-list<array{int, int, int}>> $in    The samples in each.
+	 * @return array{string, list<string>}
+	 */
+	private static function commonest( array $boxes, array $in ): array {
 		$beside = array();
 		$counts = array();
 		foreach ( $boxes as $key => $box ) {
 			$beside[ $key ] = array();
 			foreach ( $boxes as $other => $next ) {
-				if ( max( abs( $box[0] - $next[0] ), abs( $box[1] - $next[1] ), abs( $box[2] - $next[2] ) ) <= 1 ) {
+				if ( $box[0] === $next[0] && max( abs( $box[1] - $next[1] ), abs( $box[2] - $next[2] ), abs( $box[3] - $next[3] ) ) <= 1 ) {
 					$beside[ $key ][] = $other;
 				}
 			}
-			$counts[ $key ] = array_sum( array_map( static fn( int|string $other ): int => count( $in[ $other ] ), $beside[ $key ] ) );
+			$counts[ $key ] = array_sum( array_map( static fn( string $other ): int => count( $in[ $other ] ), $beside[ $key ] ) );
 		}
 		$most = array_key_first( $counts );
 		foreach ( $counts as $key => $count ) {
@@ -164,14 +230,34 @@ final readonly class PartColour {
 				$most = $key;
 			}
 		}
-		// The box is beside itself: its own samples first, then those of the boxes beside it.
-		$body = $in[ $most ];
-		foreach ( $beside[ $most ] as $other ) {
-			if ( $other !== $most ) {
-				$body = array_merge( $body, $in[ $other ] );
+		return array( $most, $beside[ $most ] );
+	}
+
+	/**
+	 * The body's samples lit as its lit faces are: within a few steps of the lightness four fifths of the way up its
+	 * samples, from the darkest, in the photo's order. A sample's lightness is its brightest channel and its dimmest
+	 * added.
+	 *
+	 * @param non-empty-list<array{int, int, int}> $body The body's samples.
+	 * @return non-empty-list<array{int, int, int}>
+	 */
+	private static function lit( array $body ): array {
+		$light = array();
+		foreach ( $body as [ $red, $green, $blue ] ) {
+			$light[] = max( $red, $green, $blue ) + min( $red, $green, $blue );
+		}
+		$order = $light;
+		asort( $order );
+		$keys   = array_keys( $order );
+		$anchor = $keys[ intdiv( count( $keys ) * self::LIT, 5 ) ];
+		$keep   = array( $anchor );
+		foreach ( $light as $index => $value ) {
+			if ( $index !== $anchor && abs( $value - $light[ $anchor ] ) <= self::NEAR ) {
+				$keep[] = $index;
 			}
 		}
-		return self::nearest( $body );
+		sort( $keep );
+		return array_map( static fn( int $index ): array => $body[ $index ], $keep );
 	}
 
 	/**

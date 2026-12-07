@@ -356,6 +356,7 @@ final class SceneViewTest extends TestCase {
 		self::assertSame( $four, $scene['wheels']['faces'] );
 		self::assertNull( $scene['wheels']['face'], 'no single face without a reader' );
 		self::assertSame( array( 302 ), $packs->asked );
+		self::assertSame( array( self::KIT ), $packs->kits, 'the kit named, so a listed wheel it no longer takes gives none (D-2193)' );
 
 		$packs->faces = array();
 		self::assertSame( array(), $view->of( $state )['wheels']['faces'] ?? null, 'no pack: none' );

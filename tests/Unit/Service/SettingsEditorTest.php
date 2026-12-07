@@ -241,6 +241,14 @@ final class SettingsEditorTest extends TestCase {
 		self::assertSame( 20, $graphics->settings['graphic_megabytes'], 'no terms sent, the graphics\' settings stay' );
 	}
 
+	// TEST-1 (D-2140): a form drawn before 1.9.0 sends none of the graphics' settings, and what is stored for them is
+	// left as it is, not written again with its defaults.
+	public function test_terms_sent_with_none_of_the_graphics_settings_leave_them_as_stored(): void {
+		$graphics = new InMemoryGraphics();
+		self::assertTrue( $this->editor->withGraphics( $graphics )->submit( array(), self::ORDER, self::TERMS, ',' )->saved() );
+		self::assertSame( array(), $graphics->settings );
+	}
+
 	public function test_the_terms_are_saved_with_the_mapping_as_the_settings_write_them(): void {
 		$draft = $this->editor->submit( array( self::line( 'pa_width', 'deck_width' ) ), self::ORDER, self::TERMS, ',' );
 		self::assertTrue( $draft->saved() );

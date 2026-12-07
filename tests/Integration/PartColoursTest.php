@@ -117,9 +117,61 @@ final class PartColoursTest extends IntegrationTestCase {
 		// Kept for the hour too, with the photo's address (PhotoReading, D-2012): each kept answer, made no colour.
 		$seen = get_transient( 'cbuild_part_colour_seen_' . $attachment );
 		self::assertIsArray( $seen );
-		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $kept['file'], 'at' => filemtime( $kept['file'] ), 'answer' => array( 'finish' => 'not one' ) ) );
+		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $kept['file'], 'at' => filemtime( $kept['file'] ), 'reader' => 2, 'answer' => array( 'finish' => 'not one' ) ) );
 		set_transient( 'cbuild_part_colour_seen_' . $attachment, array( 'answer' => array( 'color' => 'not one' ) ) + $seen );
 		self::assertNull( $colours->of( $part ), 'what was kept that is no colour is none' );
+	}
+
+	/**
+	 * A part whose featured photo is one of #255's real photos, as the plugin sampled it (tests/Fixtures/photos/), drawn
+	 * back into a PNG of 64 by 64.
+	 *
+	 * @param string $name The fixture's name.
+	 * @return int The product's ID.
+	 */
+	private static function photographed( string $name ): int {
+		$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__ ) . '/Fixtures/photos/' . $name . '.rgba.b64' ), true );
+		self::assertIsString( $bytes );
+		$image = imagecreatetruecolor( 64, 64 );
+		self::assertNotFalse( $image );
+		imagealphablending( $image, false );
+		imagesavealpha( $image, true );
+		foreach ( str_split( $bytes, 4 ) as $at => $pixel ) {
+			$colour = (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) );
+			imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), $colour );
+		}
+		$path = sys_get_temp_dir() . '/cbuild-photo-' . wp_generate_password( 8, false ) . '.png';
+		imagepng( $image, $path );
+		$photo = (int) self::factory()->attachment->create_upload_object( $path );
+		unlink( $path );
+		$product = new WC_Product_Simple();
+		$product->set_name( 'Hardware ' . wp_generate_password( 4, false ) );
+		$product->set_image_id( $photo );
+		return $product->save();
+	}
+
+	public function test_brass_bolts_1_8_0_read_black_are_read_again_as_gold(): void {
+		// #255 and #259 (D-2190, D-2191): 1.8.0 read the brass photo black and kept that for 30 days, naming no reader,
+		// and for the hour with its address. This reader's version is newer, so both count as none.
+		$part       = self::photographed( 'hardware-brass' );
+		$attachment = (int) get_post_thumbnail_id( $part );
+		$file       = get_attached_file( $attachment );
+		self::assertIsString( $file );
+		$black = array(
+			'finish' => 'black',
+			'color'  => PartColour::BLACK,
+		);
+		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $file, 'at' => filemtime( $file ), 'answer' => $black ), 30 * DAY_IN_SECONDS );
+		set_transient( 'cbuild_part_colour_seen_' . $attachment, array( 'file' => $file, 'at' => filemtime( $file ), 'url' => null, 'answer' => $black ), HOUR_IN_SECONDS );
+		self::assertSame(
+			array(
+				'finish' => 'gold',
+				'color'  => PartColour::GOLD,
+			),
+			( new WpPartColours() )->of( $part )
+		);
+		self::assertSame( 2, get_transient( 'cbuild_part_colour_' . $attachment )['reader'] ?? null, 'kept again, by this reader' );
+		self::assertSame( 2, get_transient( 'cbuild_part_colour_seen_' . $attachment )['reader'] ?? null );
 	}
 
 	public function test_a_size_with_no_photo_of_its_own_is_read_from_its_products_photo_and_one_with_its_own_from_that(): void {
