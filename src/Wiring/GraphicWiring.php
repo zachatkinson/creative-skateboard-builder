@@ -44,6 +44,8 @@ final class GraphicWiring {
 			Port\GraphicOwners::class => Adapter\WooGraphicOwners::class,
 			Port\GraphicOrders::class => Adapter\WooGraphicOrders::class,
 			Port\GraphicTerms::class  => Adapter\OptionGraphicTerms::class,
+			Port\GraphicDecks::class  => Adapter\WooGraphicDecks::class,
+			Port\PlacedArts::class    => Adapter\WooPlacedArts::class,
 		);
 	}
 
@@ -62,6 +64,8 @@ final class GraphicWiring {
 			Privacy\GraphicPrivacyHooks::class => array( Scope::Everywhere ),
 			// Graphics are uploaded, read and deleted through the REST API.
 			Rest\GraphicRoute::class           => array( Scope::Rest ),
+			// The editor places a graphic through the REST API (A2).
+			Rest\PlacementRoute::class         => array( Scope::Rest ),
 		);
 	}
 }

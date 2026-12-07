@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-07T04:22:52+00:00\n"
+"PO-Revision-Date: 2026-12-07T05:41:49+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -5266,11 +5266,11 @@ msgstr "Ce montage ne peut pas être chiffré avec les réglages de devise de la
 msgid "The builder could not answer just now. Try again in a moment."
 msgstr "Le configurateur n’a pas pu répondre pour l’instant. Réessayez dans un moment."
 
-#: src/Rest/GraphicRoute.php:268
+#: src/Rest/GraphicAnswers.php:50
 msgid "This page has been open too long. Reload it and try again."
 msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
 
-#: src/Rest/GraphicRoute.php:275
+#: src/Rest/GraphicAnswers.php:59
 msgid "This graphic isn't here."
 msgstr "Cette image n’est pas ici."
 
@@ -5311,6 +5311,46 @@ msgstr "Cette mise à jour de Creative Skateboard Builder n’a pas pu être vé
 #: src/Updates/Updater.php:234
 msgid "The Creative Skateboard Builder update did not match its published checksum, so it was not installed. Check for updates again, then update."
 msgstr "La mise à jour de Creative Skateboard Builder ne correspondait pas à sa somme de contrôle publiée, alors elle n’a pas été installée. Vérifiez de nouveau les mises à jour, puis mettez à jour."
+
+#. translators: %s: dots an inch, such as 309.
+#: src/Words/ArtWords.php:40
+#, php-format
+msgid "%s DPI at print size. It will print sharp."
+msgstr "%s PPP à la taille d’impression. L’impression sera nette."
+
+#. translators: %s: dots an inch, such as 210.
+#: src/Words/ArtWords.php:42
+#, php-format
+msgid "%s DPI at print size. It may print soft: make it smaller, or upload a larger image."
+msgstr "%s PPP à la taille d’impression. L’impression pourrait être floue : réduisez-la, ou téléversez une image plus grande."
+
+#. translators: %s: dots an inch, such as 120.
+#: src/Words/ArtWords.php:44
+#, php-format
+msgid "%s DPI at print size. That is too low to print: make it smaller, or upload a larger image."
+msgstr "%s PPP à la taille d’impression. C’est trop peu pour l’imprimer : réduisez-la, ou téléversez une image plus grande."
+
+#. translators: %s: the edges of the deck, such as "the nose and the left rail".
+#: src/Words/ArtWords.php:61
+#, php-format
+msgid "Part of your graphic is outside the safe area at %s. It may be cut off there."
+msgstr "Une partie de votre graphique dépasse la zone sûre %s. Elle pourrait y être coupée."
+
+#: src/Words/ArtWords.php:73
+msgid "the nose"
+msgstr "au nez"
+
+#: src/Words/ArtWords.php:74
+msgid "the tail"
+msgstr "à la queue"
+
+#: src/Words/ArtWords.php:75
+msgid "the left rail"
+msgstr "au rail gauche"
+
+#: src/Words/ArtWords.php:76
+msgid "the right rail"
+msgstr "au rail droit"
 
 #. translators: %s: how long the shop takes to put a build together, in the owner's words, such as 2 business days.
 #: src/Words/AssemblyWords.php:33

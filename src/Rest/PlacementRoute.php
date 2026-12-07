@@ -1,0 +1,175 @@
+<?php
+/**
+ * The editor's route: where a shopper's graphic sits on the deck.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Rest;
+
+use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
+use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
+use WP_REST_Server;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * `cbuild/v1/graphics` for the editor (spec: The editor (A2), The server decides), each with the nonce of
+ * `cbuild_graphic` in `X-CBuild-Nonce` (D-2104):
+ *
+ * - **`PUT /graphics/<token>/placement`** takes the kit, the deck and either `at`, the placement as four whole numbers
+ *   (`Placement`), or `frame`, `fit`, `fill` or `reset`. The server keeps the placement on the deck, works out the
+ *   resolution at print size and the safe area itself, keeps it with the visit and answers the editor's view
+ *   (`ArtView`). A graphic that is not the asker's, a deck that is not the kit's or takes none, and a kit whose switch
+ *   is off all answer 404.
+ * - **`DELETE /graphics/placement?kit=<id>`** takes the graphic off the kit's deck; the graphic stays uploaded.
+ *
+ * Neither counts against the rate limit: no image is read or written, and a drag sends a placement every 150 ms.
+ *
+ * @since 1.9.0
+ */
+final class PlacementRoute implements Hookable {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Closure(): ArtPlacing $placing Places a graphic.
+	 */
+	public function __construct( private Closure $placing ) {}
+
+	/**
+	 * Add the hooks.
+	 *
+	 * @since 1.9.0
+	 */
+	public function register(): void {
+		add_action( 'rest_api_init', array( $this, 'routes' ) );
+		add_filter( 'rest_post_dispatch', array( $this, 'headers' ), 10, 3 );
+	}
+
+	/**
+	 * Keep every answer out of caches and out of search, as the graphics' own route does.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $response The response.
+	 * @param mixed $server   The server.
+	 * @param mixed $request  The request.
+	 * @return mixed
+	 */
+	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
+		unset( $server );
+		return GraphicAnswers::privately( $response, $request );
+	}
+
+	/**
+	 * Register the routes.
+	 *
+	 * @since 1.9.0
+	 */
+	public function routes(): void {
+		register_rest_route(
+			RestNamespace::NAME,
+			'/graphics/(?P<token>[0-9a-f]{32})/placement',
+			array(
+				'methods'             => WP_REST_Server::EDITABLE,
+				'callback'            => array( $this, 'place' ),
+				// Its owner and staff alone, checked by the service, so anyone else is told it is not there (404); the
+				// nonce is checked in the callback.
+				'permission_callback' => '__return_true',
+				'args'                => GraphicAnswers::token() + self::kit() + array(
+					'deck'  => array(
+						'type'     => 'integer',
+						'minimum'  => 1,
+						'required' => true,
+					),
+					'at'    => array(
+						'type'    => 'string',
+						'pattern' => Placement::PATTERN,
+					),
+					'frame' => array(
+						'type' => 'string',
+						'enum' => array_map( static fn( Frame $frame ): string => $frame->value, Frame::cases() ),
+					),
+				),
+			)
+		);
+		register_rest_route(
+			RestNamespace::NAME,
+			'/graphics/placement',
+			array(
+				'methods'             => WP_REST_Server::DELETABLE,
+				'callback'            => array( $this, 'remove' ),
+				// The shopper's own visit's placement alone is taken off; the nonce is checked in the callback.
+				'permission_callback' => '__return_true',
+				'args'                => self::kit(),
+			)
+		);
+	}
+
+	/**
+	 * Place a graphic and answer the editor's view.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function place( WP_REST_Request $request ) {
+		$refused = GraphicAnswers::nonce( $request );
+		if ( null !== $refused ) {
+			return $refused;
+		}
+		// An `at` the schema let through reads; with none, or a frame sent, the frame decides, Fit to deck by default.
+		$frame  = Frame::tryFrom( Cast::str( $request['frame'] ) );
+		$how    = null === $frame ? Placement::read( $request['at'] ) ?? Frame::Fit : $frame;
+		$placed = ( $this->placing )()->place( Cast::int( $request['kit'] ), Cast::int( $request['deck'] ), Cast::str( $request['token'] ), $how );
+		return null === $placed ? GraphicAnswers::missing() : new WP_REST_Response( ArtView::of( $placed ) );
+	}
+
+	/**
+	 * Take the graphic off a kit's deck.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function remove( WP_REST_Request $request ) {
+		$refused = GraphicAnswers::nonce( $request );
+		if ( null !== $refused ) {
+			return $refused;
+		}
+		( $this->placing )()->remove( Cast::int( $request['kit'] ) );
+		return new WP_REST_Response( null, 204 );
+	}
+
+	/**
+	 * The kit's argument.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function kit(): array {
+		return array(
+			'kit' => array(
+				'type'     => 'integer',
+				'minimum'  => 1,
+				'required' => true,
+			),
+		);
+	}
+}

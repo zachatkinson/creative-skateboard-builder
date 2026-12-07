@@ -59,6 +59,14 @@ final class GraphicKeys {
 	public const SESSION = 'cbuild_graphic_owner';
 
 	/**
+	 * The session's key for where the shopper placed a graphic on each kit's deck (spec: The editor (A2)): kit ID to
+	 * the graphic's token and its placement.
+	 *
+	 * @since 1.9.0
+	 */
+	public const PLACED = 'cbuild_placed_art';
+
+	/**
 	 * The folder in the plugin's own uploads folder (`Options::UPLOADS_FOLDER`).
 	 *
 	 * @since 1.9.0

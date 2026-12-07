@@ -277,6 +277,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1705 · The API snapshot reads 1.7.0's job and the order item's two lines from the classes that hold them](#d-1705--the-api-snapshot-reads-170s-job-and-the-order-items-two-lines-from-the-classes-that-hold-them--2026-12-03)
 - [D-2032 · A builder's page is public by one rule: published, viewable and with no password, whoever has typed it · 2026-12-04](#d-2032--a-builders-page-is-public-by-one-rule-published-viewable-and-with-no-password-whoever-has-typed-it--2026-12-04)
 - [D-2104 · The graphics' route: a nonce to upload and delete, none to read, and 404 to anyone but the owner and staff · 2026-12-06](#d-2104--the-graphics-route-a-nonce-to-upload-and-delete-none-to-read-and-404-to-anyone-but-the-owner-and-staff--2026-12-06)
+- [D-2150 · The editor's placement is kept with the shopper's session, a kit each, not in the build link · 2026-12-07](#d-2150--the-editors-placement-is-kept-with-the-shoppers-session-a-kit-each-not-in-the-build-link--2026-12-07)
+- [D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07](#d-2151--the-placement-route-takes-the-graphics-nonce-and-is-not-rate-limited--2026-12-07)
 
 ### The builder page
 
@@ -521,6 +523,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2011 · The spec review's and the auditor's 3D findings: the bushings' colour spec, pan buttons, one view list, the controls-off check · 2026-12-04](#d-2011--the-spec-reviews-and-the-auditors-3d-findings-the-bushings-colour-spec-pan-buttons-one-view-list-the-controls-off-check--2026-12-04)
 - [D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04](#d-2039--a-trick-waiting-to-be-seen-looks-at-the-canvass-box-each-frame-where-the-observer-may-never-say-the-canvas-left--2026-12-04)
 - [D-2121 · The 3D truck, wheels and close-up are rebuilt to look real, in code, in milestone 19 · 2026-12-06](#d-2121--the-3d-truck-wheels-and-close-up-are-rebuilt-to-look-real-in-code-in-milestone-19--2026-12-06)
+- [D-2152 · The editor measures in micrometres round the deck's middle, nose up, and its guides are the 3D view's outline · 2026-12-07](#d-2152--the-editor-measures-in-micrometres-round-the-decks-middle-nose-up-and-its-guides-are-the-3d-views-outline--2026-12-07)
+- [D-2153 · The safe area's warning reads the graphic's turned box against the rounded safe outline, edge by edge · 2026-12-07](#d-2153--the-safe-areas-warning-reads-the-graphics-turned-box-against-the-rounded-safe-outline-edge-by-edge--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -18649,5 +18653,49 @@ The work:
 - the trucks and wheels checked at real scale against the deck.
 
 The visual baselines are remade on purpose. Zach sees our close-up beside theirs before it lands.
+
+**Status:** Accepted.
+
+### D-2150 · The editor's placement is kept with the shopper's session, a kit each, not in the build link · 2026-12-07
+
+**Context.** The spec has the shopper place their graphic and save it with the build, and the server store and re-validate the placement (The editor (A2), The server decides). A build travels in `cbuild[…]` (D-017): `BuildLink`, a 0.6.0 class, writes it into every link, step form, tile and review form, and drops what it does not know. A graphic is private: its route answers 404 to anyone but its owner and staff (D-2104), so a token in a shared link shows a stranger nothing.
+
+**Decision.**
+
+- Each kit's placed graphic is kept in the shopper's WooCommerce session under `cbuild_placed_art`, kit ID to `{token, at}`, through `Port\PlacedArts` (`Adapter\WooPlacedArts`). The session is the visit's, as the graphic's owner token is (D-2108), and `Adapter\ShopSession` starts it for a REST request for both.
+- `Service\ArtPlacing` takes a placement only for a graphic `OwnGraphics::find()` gives the asker, on a deck its kit's deck step counts (`BuildState`), which takes a graphic, in a kit whose switch is on. It keeps the placement on the deck before keeping it, and checks it all again on every read.
+- The build link carries nothing of the graphic, so no link, form or 1.8.0 class changes, and Back and Forward leave the graphic where it is.
+
+**Consequences.** A placement lasts as long as the session. Saving the build to My builds does not carry the graphic in A2; that, with the proof, is A3's, flagged to Zach.
+
+**Status:** Accepted (the lane's call, flagged).
+
+### D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07
+
+**Context.** The editor sends a placement while the shopper drags, every 150 ms at most (STANDARDS, The Interactivity API). The rate limit is the state route's, 120 a minute an address by default.
+
+**Decision.** `PUT /graphics/<token>/placement` and `DELETE /graphics/placement` need the nonce of `cbuild_graphic` in `X-CBuild-Nonce`, as upload and delete do (D-2104), and do not count against the rate limit: no image is read or written, only four numbers and a session key, and a drag would spend a minute's allowance in eighteen seconds. A refused or forged request changes nothing but the shopper's own session. The routes share their nonce, 404 and headers through `Rest\GraphicAnswers`, which `GraphicRoute` now uses too (its 1.9.0 constant `NONCE` moved there before release).
+
+**Status:** Accepted.
+
+### D-2152 · The editor measures in micrometres round the deck's middle, nose up, and its guides are the 3D view's outline · 2026-12-07
+
+**Context.** The spec draws the guides from the chosen deck's width, length, nose, tail and wheelbase, the 3D view's outline, until the supplier's templates come. The 3D view draws a deck as straight rails and ends rounded by half the width (`assets/src/builder/three/shapes.ts`, `halfWidth()`), its nose its own length past the outermost hole (`ends()`).
+
+**Decision.**
+
+- **The frame.** Whole micrometres, as `Scene` measures (S1-8), from the deck's middle: across to the right, along to the tail, the nose up as layer images are drawn. `Domain\Graphic\DeckSize::ofScene()` reads `Scene`'s deck and moves its holes, measured from the trucks' midpoint, to the deck's middle.
+- **The guides.** `Outline` is the 3D view's shape: the cut line the deck's own; the bleed 3,175 µm (1/8 in) past it; the safe area 6,350 µm (1/4 in) inside it; the truck holes as points. Each is an SVG rectangle whose `rx` is half its width, which is exactly that shape.
+- **The placement** is four whole numbers, `x,y,width,turn`: the graphic's middle, the width it prints at (its scale, which a new width keeps, so its resolution holds) and its clockwise turn in degrees. The server keeps the middle on the bleed, the width from 1/4 in to four lengths of the deck, and the turn within one circle (`Placement::within()`).
+- **Framings.** Fit to deck fits the turned graphic inside the cut line's box; Fill to edges covers the bleed's box, exactly for any turn; Reset is Fit unturned, as the first placing and the page with no script are.
+- **Resolution** is the pixels across over the printed width, rounded down, so 299.9 is in the soft band.
+
+**Status:** Accepted.
+
+### D-2153 · The safe area's warning reads the graphic's turned box against the rounded safe outline, edge by edge · 2026-12-07
+
+**Context.** The spec warns in words when anything of the art's bounding box lies outside the safe area, naming the edge.
+
+**Decision.** `PlacedArt` checks the four corners of the graphic's turned box against the safe area's outline. A corner outside it crosses the nose or the tail where it is in that end's curve, and a rail where it is past that rail; a corner can cross both. The edges are codes, `nose`, `tail`, `left` and `right`, the deck nose up, and `Words\ArtWords` names them in one sentence through `ListWords::joined()`. A graphic filled to the edges crosses all four: the words say so, and the shopper decides; nothing is refused for it.
 
 **Status:** Accepted.

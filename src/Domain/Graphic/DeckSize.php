@@ -1,0 +1,104 @@
+<?php
+/**
+ * The deck a graphic is placed on.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
+
+use CreativeBranding\SkateboardBuilder\Domain\Scene\SceneShape;
+
+use function array_column;
+use function array_map;
+use function intdiv;
+use function max;
+
+/**
+ * The chosen deck's own sizes, as the 3D view measures them (`Scene`), in whole micrometres: its width and length, and
+ * its truck holes from its middle, across to the right and along to the tail, the nose up as the editor shows it. The
+ * editor's guides are drawn from it until the supplier's templates come (spec: The editor (A2), Guides).
+ *
+ * @phpstan-import-type Deck from SceneShape
+ *
+ * @since 1.9.0
+ */
+final readonly class DeckSize {
+
+	/**
+	 * The bleed past the cut line: 1/8 in.
+	 *
+	 * @since 1.9.0
+	 */
+	public const int BLEED = 3175;
+
+	/**
+	 * The safe area inside it: 1/4 in.
+	 *
+	 * @since 1.9.0
+	 */
+	public const int SAFE = 6350;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int                   $width  Rail to rail.
+	 * @param int                   $length Nose to tail.
+	 * @param list<array{int, int}> $holes  Each truck hole, across and along from the middle.
+	 */
+	public function __construct( public int $width, public int $length, public array $holes ) {}
+
+	/**
+	 * The deck of a 3D scene. Its holes are measured from the trucks' midpoint, toward the nose; the nose's tip is its
+	 * own length past the outermost hole on its side, as the 3D view draws it (`ends()`), and the middle is half the
+	 * length behind it.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param array{width: int, length: int, nose: int, holes: array{points: list<array{int, int}>}} $deck The scene's
+	 *        deck, or the part of it read here.
+	 */
+	public static function ofScene( array $deck ): self {
+		$points = $deck['holes']['points'];
+		if ( array() === $points ) {
+			return new self( $deck['width'], $deck['length'], array() );
+		}
+		$middle = max( array_column( $points, 0 ) ) + $deck['nose'] - intdiv( $deck['length'], 2 );
+		return new self(
+			$deck['width'],
+			$deck['length'],
+			array_map( static fn( array $point ): array => array( $point[1], $middle - $point[0] ), $points )
+		);
+	}
+
+	/**
+	 * The cut line: the deck's own outline.
+	 *
+	 * @since 1.9.0
+	 */
+	public function cut(): Outline {
+		return new Outline( $this->width, $this->length );
+	}
+
+	/**
+	 * The bleed, past the cut line on every side.
+	 *
+	 * @since 1.9.0
+	 */
+	public function bleed(): Outline {
+		return new Outline( $this->width + 2 * self::BLEED, $this->length + 2 * self::BLEED );
+	}
+
+	/**
+	 * The safe area, inside the cut line on every side.
+	 *
+	 * @since 1.9.0
+	 */
+	public function safe(): Outline {
+		return new Outline( $this->width - 2 * self::SAFE, $this->length - 2 * self::SAFE );
+	}
+}

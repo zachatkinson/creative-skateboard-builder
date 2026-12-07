@@ -174,7 +174,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 59, 44, 38 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007), the bushings\' colours (D-2011) and the shoppers\' graphics\' six ports, route, post type and privacy tools (D-2105) aside' );
+		self::assertSame( array( 61, 45, 39 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007), the bushings\' colours (D-2011) and the shoppers\' graphics\' six ports, route, post type and privacy tools (D-2105), and the editor\'s two ports and placement route (D-2150) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -193,7 +193,7 @@ final class ContainerTest extends TestCase {
 		$built = count( (array) ( new \ReflectionProperty( Container::class, 'instances' ) )->getValue( $container ) );
 		$container->get( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
 		self::assertSame( $kept, $lists->getValue( $container ), 'the same closures, kept' );
-		self::assertLessThanOrEqual( 47, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007), and three in 1.9.0, the shoppers\' graphics\' hookables, whose services wait for their first ask (D-2105)' );
+		self::assertLessThanOrEqual( 48, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007), and four in 1.9.0, the shoppers\' graphics\' hookables and the editor\'s placement route, whose services wait for their first ask (D-2105, D-2150)' );
 	}
 
 	public function test_set_replaces_a_service_and_has_reports_it(): void {
@@ -276,7 +276,7 @@ final class ContainerTest extends TestCase {
 			'Admin'      => array( 'Order\\WorkshopHooks', 'Admin\\SettingsHooks', 'Admin\\PartSpecsHooks', 'Admin\\BuildTabHooks', 'Admin\\BuilderHooks', 'Health\\SiteHealth' ),
 			'Cli'        => array( 'Hooks\\CliCommands', 'Health\\SiteHealth' ),
 			'Cron'       => array( 'Health\\SiteHealth' ),
-			'Rest'       => array( 'Health\\SiteHealth', 'Rest\\StateRoute', 'Rest\\GraphicRoute' ),
+			'Rest'       => array( 'Health\\SiteHealth', 'Rest\\StateRoute', 'Rest\\GraphicRoute', 'Rest\\PlacementRoute' ),
 			'Storefront' => array( 'Front\\StartButton', 'Front\\SeoHooks', 'Front\\ShareHooks' ),
 		);
 		self::assertSame( array_column( Scope::cases(), 'name' ), array_keys( $scopes ), 'every scope' );

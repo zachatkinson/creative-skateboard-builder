@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Rest;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
@@ -49,13 +48,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.9.0
  */
 final class GraphicRoute implements Hookable {
-
-	/**
-	 * The nonce's action.
-	 *
-	 * @since 1.9.0
-	 */
-	public const string NONCE = 'cbuild_graphic';
 
 	/**
 	 * The form field the file is sent in.
@@ -113,14 +105,14 @@ final class GraphicRoute implements Hookable {
 					'callback'            => array( $this, 'read' ),
 					// Its owner and staff alone, checked in the callback, so anyone else is told it is not there (404).
 					'permission_callback' => '__return_true',
-					'args'                => self::token(),
+					'args'                => GraphicAnswers::token(),
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
 					'callback'            => array( $this, 'delete' ),
 					// As above; the nonce too.
 					'permission_callback' => '__return_true',
-					'args'                => self::token(),
+					'args'                => GraphicAnswers::token(),
 				),
 			)
 		);
@@ -135,7 +127,7 @@ final class GraphicRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function upload( WP_REST_Request $request ) {
-		$refused = self::nonce( $request ) ?? LimitAnswer::past( ( $this->limit )(), $request );
+		$refused = GraphicAnswers::nonce( $request ) ?? LimitAnswer::past( ( $this->limit )(), $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
@@ -162,7 +154,7 @@ final class GraphicRoute implements Hookable {
 	public function read( WP_REST_Request $request ) {
 		$found = ( $this->own )()->served( Cast::str( $request['token'] ) );
 		if ( null === $found ) {
-			return self::missing();
+			return GraphicAnswers::missing();
 		}
 		$response = new WP_REST_Response( $found['bytes'], 200 );
 		$response->set_headers(
@@ -186,11 +178,11 @@ final class GraphicRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function delete( WP_REST_Request $request ) {
-		$refused = self::nonce( $request );
+		$refused = GraphicAnswers::nonce( $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
-		return ( $this->own )()->delete( Cast::str( $request['token'] ) ) ? new WP_REST_Response( null, 204 ) : self::missing();
+		return ( $this->own )()->delete( Cast::str( $request['token'] ) ) ? new WP_REST_Response( null, 204 ) : GraphicAnswers::missing();
 	}
 
 	/**
@@ -205,11 +197,7 @@ final class GraphicRoute implements Hookable {
 	 */
 	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
 		unset( $server );
-		if ( $response instanceof WP_HTTP_Response && $request instanceof WP_REST_Request && self::ours( $request ) ) {
-			$response->header( 'Cache-Control', 'private, no-store' );
-			$response->header( 'X-Robots-Tag', 'noindex' );
-		}
-		return $response;
+		return GraphicAnswers::privately( $response, $request );
 	}
 
 	/**
@@ -225,7 +213,7 @@ final class GraphicRoute implements Hookable {
 	 */
 	public function serve( mixed $served, mixed $result, mixed $request, mixed $server ): mixed {
 		unset( $server );
-		if ( true === $served || ! $result instanceof WP_HTTP_Response || ! $request instanceof WP_REST_Request || 'GET' !== $request->get_method() || 200 !== $result->get_status() || ! self::ours( $request ) ) {
+		if ( true === $served || ! $result instanceof WP_HTTP_Response || ! $request instanceof WP_REST_Request || 'GET' !== $request->get_method() || 200 !== $result->get_status() || ! GraphicAnswers::ours( $request ) ) {
 			return $served;
 		}
 		$bytes = $result->get_data();
@@ -252,50 +240,6 @@ final class GraphicRoute implements Hookable {
 			'bytes'    => $graphic->bytes,
 			'uploaded' => str_replace( ' ', 'T', Moment::write( $graphic->uploaded ) ) . 'Z',
 			'url'      => rest_url( RestNamespace::NAME . '/graphics/' . $graphic->token ),
-		);
-	}
-
-	/**
-	 * The refusal of a request without the route's nonce, or null.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request The request.
-	 */
-	private static function nonce( WP_REST_Request $request ): ?WP_Error {
-		$nonce = sanitize_text_field( Cast::str( $request->get_header( 'X-CBuild-Nonce' ) ) );
-		if ( false !== wp_verify_nonce( $nonce, self::NONCE ) ) {
-			return null;
-		}
-		return new WP_Error( 'cbuild_graphic_nonce', __( 'This page has been open too long. Reload it and try again.', 'creative-skateboard-builder' ), array( 'status' => 403 ) );
-	}
-
-	/**
-	 * The answer for a graphic that is not there, or not the asker's.
-	 */
-	private static function missing(): WP_Error {
-		return new WP_Error( 'cbuild_no_graphic', __( 'This graphic isn\'t here.', 'creative-skateboard-builder' ), array( 'status' => 404 ) );
-	}
-
-	/**
-	 * Whether a request is for one of these routes.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request The request.
-	 */
-	private static function ours( WP_REST_Request $request ): bool {
-		return 1 === preg_match( '#^/' . RestNamespace::NAME . '/graphics(?:/' . GraphicToken::ROUTE . ')?$#D', $request->get_route() );
-	}
-
-	/**
-	 * The token's argument.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function token(): array {
-		return array(
-			'token' => array(
-				'type'     => 'string',
-				'pattern'  => '^' . GraphicToken::ROUTE . '$',
-				'required' => true,
-			),
 		);
 	}
 }

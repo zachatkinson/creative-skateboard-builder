@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -222,7 +223,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	 */
 	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null ): WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', '/cbuild/v1/graphics' );
-		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicRoute::NONCE ) );
+		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
 		$request->set_file_params(
 			array(
 				GraphicRoute::FIELD => array(
@@ -246,7 +247,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	 */
 	private function ask( string $method, string $token, ?string $nonce = null ): WP_REST_Response {
 		$request = new WP_REST_Request( $method, '/cbuild/v1/graphics/' . $token );
-		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicRoute::NONCE ) );
+		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
 		return self::dispatch( $request );
 	}
 

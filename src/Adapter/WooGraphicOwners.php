@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use WC_Session;
 use WC_Session_Handler;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -42,7 +41,7 @@ final class WooGraphicOwners implements GraphicOwners {
 		if ( $user > 0 ) {
 			return GraphicOwner::signedIn( $user );
 		}
-		$session = self::session();
+		$session = ShopSession::started();
 		if ( null === $session ) {
 			return null;
 		}
@@ -69,20 +68,5 @@ final class WooGraphicOwners implements GraphicOwners {
 	 */
 	public function isStaff(): bool {
 		return current_user_can( 'manage_woocommerce' );
-	}
-
-	/**
-	 * The shopper's session, started where the request has none, or null where WooCommerce is not there.
-	 */
-	private static function session(): ?WC_Session {
-		if ( ! function_exists( 'WC' ) ) {
-			return null;
-		}
-		$session = get_object_vars( WC() )['session'] ?? null;
-		if ( ! $session instanceof WC_Session ) {
-			WC()->initialize_session();
-			$session = get_object_vars( WC() )['session'] ?? null;
-		}
-		return $session instanceof WC_Session ? $session : null;
 	}
 }
