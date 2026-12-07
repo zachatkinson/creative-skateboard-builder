@@ -18809,6 +18809,12 @@ He named the button Close up, put the axle nuts outside the wheels, and asked fo
 
 On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. The 3D chunk stays inside its budget.
 
+**After the baselines (7 December).** Zach landed the round and asked for three more, set here, which supersede the parts above they name:
+
+- **Close up** (`aim.ts`) looks along the board from beyond the tail, three-quarters to the side and a little above the deck, as the reference's close-up does: from `[-1, 0.1, -0.55]` at a point half of half the deck's length toward the tail, at 0.24 of the deck's fit. The tail's truck and wheels are close, the nose's truck shows behind them, and the deck runs away to the nose, its grip showing past the kick. Like every other place it looks from the -x side, so the nose is on the left.
+- **No ring between the bushings** (`hardware.ts`): the seat is no mesh of its own. The top bushing runs to 0.46 of the stack and the bottom one from there, so they meet, and the hanger's web rises to the seat's foot inside the bottom bushing. A truck is 23 meshes and 8,676 triangles.
+- **Urethane** (`materials.ts`): a wheel is roughness 0.42 and lit by the room at 70 % (`envMapIntensity`), on the plain wheel and both halves of a photo wheel. At the room's full strength a near-white wheel clipped to one flat white; at 70 % it keeps its shading round the shoulder. The colour is still the server's (D-2012).
+
 **Status:** Accepted.
 
 ### D-2140 · Infection runs with --with-uncovered, and every class outside the domain is unit tested or left out as WordPress's · 2026-12-07
