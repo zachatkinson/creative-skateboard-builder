@@ -161,21 +161,8 @@ const build = ( page: Page ): string[] =>
 	);
 
 /**
- * Wait for a pick's answer to be drawn, which writes the slot into the page's address, before Next is pressed. A
- * press that goes down before the answer and comes up after it is lost (#250, #251, D-2073): Firefox on a phone lost
- * one in CI run 47707507023.
- *
- * @param page The page.
- * @param slot The slot picked, as the address names it.
- */
-async function pickDrawn( page: Page, slot: string ): Promise< void > {
-	await expect.poll( () => build( page ) ).toContain( `cbuild[${ slot }]` );
-}
-
-/**
- * Wait for the first deck's pick to be answered, as a shopper sees the page settle before pressing Next. The answer
- * brings the picture in and takes the presets away, so Next moves: on a slow runner a click pressed before it and let
- * go after was lost (CI run 43520699158, WebKit).
+ * Wait for the first deck's pick to be answered, for a test that reads the page the answer drew. A Next pressed
+ * before the answer moved it and let go after is the store's to recover (#251), so no test waits for this before Next.
  *
  * @param page The page.
  */
@@ -1194,7 +1181,6 @@ test.describe( 'The builder with JavaScript', () => {
 			'its brand, then its full price, with no change before a pick (D-249, D-273)'
 		).toHaveAccessibleDescription( /^Northside \$60\.00/ );
 		await pickDeck( page, '8.0' );
-		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -1576,9 +1562,6 @@ test.describe( 'The builder with JavaScript', () => {
 			'the page keeps its own title after a pick'
 		).toHaveTitle( /^Build a complete/ );
 
-		// The pick's answer moves Next: a press that goes down before it and comes up after is lost (#250, CI run
-		// 47686251976, Firefox on a phone), as the tests d038d58a made wait (D-2073).
-		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -1593,6 +1576,66 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.goBack();
 		await expect( heading( page ) ).toBeFocused();
 		await expect( page ).toHaveTitle( /^Step 1 of 7: Deck - / );
+	} );
+
+	// #251: a press on Next that goes down before the pick's answer and comes up after it, before the frame in which
+	// the store scrolls Next back under the pointer (CI runs 47686251976 and 47707507023, Firefox on a phone). The
+	// answer folds the widths and brings the picture in at a phone's width, so the step's end, and the bar's Next with
+	// it, move; the browser sends the click to the ancestor the press and its release share, and the store gives Next
+	// its press. The page's frames are held from the press to its release, so the release lands in that window every
+	// run, and the browser's scroll anchoring, which WebKit's older versions lack, is off.
+	test( "moves on with a Next pressed before the pick's answer moved it and let go after", async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await ride( page, '8.25″' );
+		let release: () => void = () => undefined;
+		const held = new Promise< void >( ( done ) => {
+			release = done;
+		} );
+		await page.route( isRoute, async ( route ) => {
+			await held;
+			await route.continue().catch( () => undefined );
+		} );
+		await page
+			.getByRole( 'radio', { name: 'Choose Builder test deck 8.25' } )
+			.check();
+		await page.evaluate( () => {
+			document.documentElement.style.overflowAnchor = 'none';
+			window.scrollTo( 0, document.documentElement.scrollHeight );
+		} );
+		const onward = page.getByRole( 'button', { name: 'Next: Trucks' } );
+		const box = ( await onward.boundingBox() )!;
+		const x = box.x + box.width / 2;
+		const y = box.y + box.height / 2;
+		await page.mouse.move( x, y );
+		await page.evaluate( () => {
+			const frames: FrameRequestCallback[] = [];
+			const own = window.requestAnimationFrame.bind( window );
+			window.requestAnimationFrame = ( frame ) => frames.push( frame );
+			( window as { framesBack?: () => void } ).framesBack = () => {
+				window.requestAnimationFrame = own;
+				frames.forEach( ( frame ) => own( frame ) );
+			};
+		} );
+		await page.mouse.down();
+		release();
+		await settled( page );
+		expect(
+			await onward.evaluate(
+				( button, [ left, top ] ) =>
+					button.contains( document.elementFromPoint( left!, top! ) ),
+				[ x, y ]
+			),
+			'the answer moved Next from under the pointer'
+		).toBe( false );
+		await page.mouse.up();
+		await page.evaluate( () =>
+			( window as { framesBack?: () => void } ).framesBack?.()
+		);
+		await expect( heading( page ) ).toHaveText(
+			'Step 2 of 7: Choose your trucks'
+		);
 	} );
 
 	// Found comparing the builder with the prototype: a block theme draws an outline on anything in focus, and the
@@ -1611,9 +1654,6 @@ test.describe( 'The builder with JavaScript', () => {
 		] );
 		await ride( page, '8.25″' );
 		await pickDeck( page, '8.25' );
-		// The pick's answer moves Next: a press that goes down before it and comes up after is lost (CI run 47463737631,
-		// Firefox on a tablet), as the four tests d038d58a made wait.
-		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toBeFocused();
 		expect(
@@ -1741,7 +1781,6 @@ test.describe( 'The builder with JavaScript', () => {
 		await pickDeck( page, '8.0' );
 		await expect( button ).toHaveAttribute( 'aria-disabled', 'false' );
 		await expect( said ).toHaveText( '' );
-		await settled( page );
 		await button.click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -2376,7 +2415,6 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.goto( fixture().page );
 		await page.waitForLoadState( 'load' );
 		await pickDeck( page, '8.0' );
-		await settled( page );
 		await page.getByRole( 'button', { name: 'Next: Trucks' } ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 2 of 7: Choose your trucks'
@@ -10401,9 +10439,6 @@ test.describe( 'The steps that appear only when needed', () => {
 			} )
 		);
 		await choose( page, 'Builder test wheels 54' );
-		if ( javaScriptEnabled ) {
-			await pickDrawn( page, 'wheels' );
-		}
 		// Without JavaScript the button names the step after the wheels as the page had it, before the wheels were
 		// sent; the server then skips the bearings. With it, the store names the hardware once the wheels are picked.
 		await moveTo(
@@ -10417,14 +10452,8 @@ test.describe( 'The steps that appear only when needed', () => {
 			page.locator( '.cbuild-progress' ).getByText( 'Bearings' )
 		).toHaveCount( 0 );
 		await choose( page, 'Builder test bolts 1.25' );
-		if ( javaScriptEnabled ) {
-			await pickDrawn( page, 'hardware' );
-		}
 		await moveTo( page, 'Next: Grip tape', /: Choose your grip tape$/ );
 		await choose( page, 'Builder test grip' );
-		if ( javaScriptEnabled ) {
-			await pickDrawn( page, 'grip' );
-		}
 		await moveTo( page, 'Next: Review', /: Check your build$/ );
 		await expect(
 			page

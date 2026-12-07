@@ -146,6 +146,104 @@ describe( 'a press held while the builder hydrates', () => {
 		expect( clicks ).toBe( 2 );
 	} );
 
+	/**
+	 * #251: a press that stays put while a pick's answer moves the control from under it. The pointer goes down on the
+	 * control at (100, 200) and comes up over `over`, `drift` pixels across and `fall` down from there, with the
+	 * control's box moved between the two; the browser sends the click to an ancestor, so not to the control.
+	 *
+	 * @param options       How it is pressed.
+	 * @param options.drift How far right of where it went down the pointer comes up.
+	 * @param options.fall  How far below where it went down the pointer comes up.
+	 * @param options.shift How far down the page moves the control while the button is down.
+	 * @param options.side  How far right the page moves the control while the button is down.
+	 */
+	function moved( {
+		drift = 0,
+		fall = 0,
+		shift = 60,
+		side = 0,
+	}: {
+		drift?: number;
+		fall?: number;
+		shift?: number;
+		side?: number;
+	} = {} ): void {
+		let top = 180;
+		let left = 80;
+		button.getBoundingClientRect = () => new DOMRect( left, top, 120, 40 );
+		button.dispatchEvent(
+			new PointerEvent( 'pointerdown', {
+				bubbles: true,
+				pointerType: 'mouse',
+				button: 0,
+				clientX: 100,
+				clientY: 200,
+			} )
+		);
+		top += shift;
+		left += side;
+		button.dispatchEvent(
+			new PointerEvent( 'pointerup', {
+				bubbles: true,
+				pointerType: 'mouse',
+				clientX: 100 + drift,
+				clientY: 200 + fall,
+			} )
+		);
+		vi.runAllTimers();
+	}
+
+	it( 'clicks a control the page moved from under a press that stayed where it went down (#251)', () => {
+		// The step grew shorter under the press: the pointer comes up over the builder's box, not over Next.
+		over = builder;
+		moved();
+		expect( clicks ).toBe( 1 );
+		moved( { shift: -1 } );
+		expect( clicks, 'a move of one pixel up counts' ).toBe( 2 );
+		moved( { shift: 0, side: 1 } );
+		expect( clicks, 'a move of one pixel across counts' ).toBe( 3 );
+		moved( { shift: 0, side: -1 } );
+		expect( clicks, 'either way' ).toBe( 4 );
+		moved( { drift: 4 } );
+		expect( clicks, 'a hand moves a few pixels as it presses' ).toBe( 5 );
+		moved( { drift: -4, fall: 4 } );
+		expect( clicks, 'either way' ).toBe( 6 );
+		moved( { fall: -4 } );
+		expect( clicks, 'up or down' ).toBe( 7 );
+	} );
+
+	it( 'clicks nothing for a press dragged off its control, nor for a control that stayed put (#251)', () => {
+		over = builder;
+		moved( { drift: 5 } );
+		expect( clicks, 'dragged off as the control moved' ).toBe( 0 );
+		moved( { drift: -5 } );
+		expect( clicks, 'either way' ).toBe( 0 );
+		moved( { fall: 5 } );
+		moved( { fall: -5 } );
+		expect( clicks, 'up or down' ).toBe( 0 );
+		moved( { shift: 0 } );
+		expect( clicks, 'the control stayed put' ).toBe( 0 );
+		moved( { shift: 0.5, side: 0.5 } );
+		expect( clicks, 'less than a pixel is no move' ).toBe( 0 );
+	} );
+
+	it( 'gives a moved control no second click when its own click reached it (#251)', () => {
+		over = builder;
+		let top = 180;
+		button.getBoundingClientRect = () => new DOMRect( 80, top, 120, 40 );
+		const at = { bubbles: true, pointerType: 'mouse', clientX: 100 };
+		button.dispatchEvent(
+			new PointerEvent( 'pointerdown', { ...at, clientY: 200 } )
+		);
+		top = 240;
+		button.dispatchEvent(
+			new PointerEvent( 'pointerup', { ...at, clientY: 200 } )
+		);
+		button.dispatchEvent( new MouseEvent( 'click', { bubbles: true } ) );
+		vi.runAllTimers();
+		expect( clicks ).toBe( 1 );
+	} );
+
 	it( 'forgets a press once it has come up', () => {
 		press( button, { clicked: true } );
 		// A click with no press before it, as a keyboard's.

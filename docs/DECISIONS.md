@@ -393,6 +393,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test](#d-1806--a-phones-44-pixel-targets-for-the-links-on-lines-of-their-own-each-state-opened-in-the-test--2026-12-03)
 - [D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code](#d-1807--the-storefront-light-phone-reviews-baseline-is-remade-the-environment-moved-one-line-by-a-pixel-not-the-code--2026-12-03)
 - [D-2080 · #93: the builder's script module is printed first, so its store is there before any region is hydrated · 2026-12-06](#d-2080--93-the-builders-script-module-is-printed-first-so-its-store-is-there-before-any-region-is-hydrated--2026-12-06)
+- [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
 
 ### Accessibility
 
@@ -18709,5 +18710,17 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 `PartColour`'s colour box is left as it is: Cowork's #255 changes it. `Support\StoredKit` keeps a two-line decode that repeats `StoredDocument::decode()`, which deptrac keeps Support from reaching.
 
 **Why:** a rule is held by a test that kills its mutants, whatever reaches it; what is left out is only WordPress's and WooCommerce's calls, which the integration suite proves.
+
+**Status:** Accepted.
+
+### D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07
+
+**Context.** CI lost a Next press in five attempts from 3 to 6 December, Firefox on a phone or tablet each time (#250, #251). The pointer went down on Next before the pick's answer and came up after it. The answer changes the step's height, and the phone bar's Next, sticky at the step's end, moves with it. `steady()` scrolls the page to put Next back under the pointer, but only in the next animation frame (D-185, D-267), so a release handled between the answer and that frame comes up off Next. The browser sends that click to the ancestor the press and its release share, and the store never sees it. `early-press.ts` gives a lost click back for hydration and a crossing (#80, #178), but only where the press comes up over its control. D-2073 made the step-heading and bearings tests wait for the pick's answer before Next, which hid the loss without fixing it.
+
+**Decision.** `early-press.ts` notes where a press went down and its control's box then. A press whose click never reached its control is clicked when the pointer came up within 4 pixels each way of where it went down and the control's box moved by a pixel or more. A press dragged off a control that stayed put is still left alone. Next is bound in place by the Interactivity API, never replaced, so the control is the one pressed, and one gone from the page is still refused. The waits that only guarded this press are dropped: D-2073's two (`fd4484e3`, `391355af`), the block theme's focus-ring test's (`72be7d7c`), the Next-dimming test's, and two of d038d58a's four, the card-description and privacy tests. `settled()` stays where a test reads the page the answer drew.
+
+**Tests.** A Vitest case per rule in `tests/js/press.test.ts`, and a browser test in `builder.spec.ts` at a phone's width: it holds the deck pick's answer, puts the pointer down on Next at the page's end with the page's animation frames held, releases the answer, checks Next has moved from under the pointer, then lets the pointer up. Red on all six engine and width projects without the fix ("Step 1 of 7: Choose your deck"), green with it.
+
+**Why:** the shopper's press was lost by the app, and a test that waits for the answer only hides that.
 
 **Status:** Accepted.
