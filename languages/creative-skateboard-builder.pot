@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T16:51:43+00:00\n"
+"POT-Creation-Date: 2026-12-07T19:52:11+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -1462,18 +1462,46 @@ msgstr ""
 msgid "Off, the guide is left out of the page, and its rows are kept."
 msgstr ""
 
+#: src/Admin/Check/FaceSentence.php:37
+msgid "Its photo is not square, so the 3D view draws the wheel with a plain face. Give it a square photo of the wheel, face-on, on white or a clear background."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:38
+msgid "Its photo's corners are not white or clear, so the 3D view draws the wheel with a plain face. Give it a photo of the wheel on white or a clear background."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:39
+msgid "The 3D view finds no wheel filling half of its photo, so it draws the wheel with a plain face. Crop the photo close round the wheel. For a white wheel, use a photo on a clear background."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:40
+msgid "The wheel in its photo is seen at an angle, so the 3D view draws it with a plain face. Give it a photo taken straight at the wheel's face."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:41
+msgid "The wheel is off centre in its photo, so the 3D view draws it with a plain face. Crop the photo with the wheel in its middle."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:42
+msgid "Its photo shows more than one wheel, or something that is not round, so the 3D view draws the wheel with a plain face. Give it a photo of one wheel, face-on."
+msgstr ""
+
+#: src/Admin/Check/FaceSentence.php:43
+msgid "The 3D view could not read its photo's file, so it draws the wheel with a plain face. Upload the photo again, no larger than 4,096 by 4,096 pixels."
+msgstr ""
+
 #. translators: %s: a product's ID.
-#: src/Admin/Check/FindingPlace.php:107
+#: src/Admin/Check/FindingPlace.php:110
 #: src/Admin/PartSpecs/PackSave.php:68
 #, php-format
 msgid "Product %s"
 msgstr ""
 
-#: src/Admin/Check/FindingPlace.php:109
+#: src/Admin/Check/FindingPlace.php:112
 msgid "Background work"
 msgstr ""
 
-#: src/Admin/Check/FindingPlace.php:117
+#: src/Admin/Check/FindingPlace.php:120
 msgid "The kit's slots"
 msgstr ""
 
@@ -1481,123 +1509,123 @@ msgstr ""
 msgid "The kit's Build tab"
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:54
+#: src/Admin/Check/FindingSentence.php:55
 msgid "The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack's wheels with plain faces. List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: a source, such as "The maker's chart". 3: a value. 4: another source. 5: its value.
-#: src/Admin/Check/FindingSentence.php:71
+#: src/Admin/Check/FindingSentence.php:73
 #, php-format
 msgid "%1$s: two sources disagree. %2$s says %3$s, which is used. %4$s says %5$s. Correct the one that is wrong, or clear it."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:74
+#: src/Admin/Check/FindingSentence.php:76
 msgid "It names a maker's chart that is no longer there. Choose another on its Part specs."
 msgstr ""
 
 #. translators: %s: a size in a maker's chart.
-#: src/Admin/Check/FindingSentence.php:78
+#: src/Admin/Check/FindingSentence.php:80
 #, php-format
 msgid "It names the size \"%s\", which its maker's chart does not have. Choose another size on its Part specs, or add this one to the chart under Spec tables."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: a source. 3: what the source holds.
-#: src/Admin/Check/FindingSentence.php:81
+#: src/Admin/Check/FindingSentence.php:83
 #, php-format
 msgid "%1$s: %2$s holds \"%3$s\", which cannot be read as a value. Correct it there."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:92
+#: src/Admin/Check/FindingSentence.php:94
 msgid "Reading every part again stopped after five failures. Start it again with \"Read every part again\" on this page; WooCommerce > Status > Logs has the reason."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:93
+#: src/Admin/Check/FindingSentence.php:95
 msgid "The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason."
 msgstr ""
 
 #. translators: %s: a number of jobs.
-#: src/Admin/Check/FindingSentence.php:95
+#: src/Admin/Check/FindingSentence.php:97
 #, php-format
 msgid "%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
 msgid_plural "%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Check/FindingSentence.php:96
+#: src/Admin/Check/FindingSentence.php:98
 #: src/Front/BuilderPage.php:136
 msgid "The builder cannot read this kit's settings, so no shopper can open it. Open its Build tab, put right what it names, and save."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/Check/FindingSentence.php:110
+#: src/Admin/Check/FindingSentence.php:112
 #, php-format
 msgid "The slot \"%s\" has no parts. Give it a category with parts in it, on the kit's Build tab under Slots."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/Check/FindingSentence.php:112
+#: src/Admin/Check/FindingSentence.php:114
 #, php-format
 msgid "The slot \"%s\" has nothing in stock. Restock one of its parts, or give the slot more on the kit's Build tab under Slots."
 msgstr ""
 
 #. translators: 1: a spec's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:114
+#: src/Admin/Check/FindingSentence.php:116
 #, php-format
 msgid "%1$s is missing, so the part is not offered in the slot \"%2$s\". Fill it in on its Part specs."
 msgstr ""
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Admin/Check/FindingSentence.php:116
+#: src/Admin/Check/FindingSentence.php:118
 #, php-format
 msgid "It has no layer image, so the picture shows its labelled photo in the slot \"%s\". Add one on its Part specs, under Picture."
 msgstr ""
 
 #. translators: 1: a list of variations' IDs, such as 11, 12. 2: a slot's label, such as Deck.
-#: src/Admin/Check/FindingSentence.php:118
+#: src/Admin/Check/FindingSentence.php:120
 #, php-format
 msgid "Its variations %1$s share a photo, so the builder shows them as one card in the slot \"%2$s\" and asks for the rest after the pick. To show each as a card of its own, give each its own photo."
 msgstr ""
 
 #. translators: %s: two or more specs' names, such as Nose length, Tail length and Concave depth.
-#: src/Admin/Check/FindingSentence.php:139
+#: src/Admin/Check/FindingSentence.php:141
 #, php-format
 msgid "%s are not filled in, so the 3D view draws the usual ones. The part is still offered. Fill them in on its Part specs to draw it as it is."
 msgstr ""
 
 #. translators: %s: a spec's name, such as Nose length.
-#: src/Admin/Check/FindingSentence.php:143
+#: src/Admin/Check/FindingSentence.php:145
 #, php-format
 msgid "%s is not filled in, so the 3D view draws the usual one. The part is still offered. Fill it in on its Part specs to draw it as it is."
 msgstr ""
 
 #. translators: %s: a spec's name.
-#: src/Admin/Check/FindingSentence.php:146
+#: src/Admin/Check/FindingSentence.php:148
 #, php-format
 msgid "%s is not filled in, so the builder assumes the usual one. Fill it in on its Part specs where the usual one is wrong."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:156
+#: src/Admin/Check/FindingSentence.php:158
 msgid "Not offered in the builder is ticked on its product's Part specs, so no kit offers it or the product's other variations. Untick it there to offer them."
 msgstr ""
 
-#: src/Admin/Check/FindingSentence.php:157
+#: src/Admin/Check/FindingSentence.php:159
 msgid "Not offered in the builder is ticked on its Part specs, so no kit offers it. Untick it there to offer it."
-msgstr ""
-
-#. translators: 1: a preset's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:169
-#, php-format
-msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is not one of that slot's parts now. Choose another on the kit's Build tab under Presets."
 msgstr ""
 
 #. translators: 1: a preset's name. 2: a slot's label.
 #: src/Admin/Check/FindingSentence.php:171
 #, php-format
+msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is not one of that slot's parts now. Choose another on the kit's Build tab under Presets."
+msgstr ""
+
+#. translators: 1: a preset's name. 2: a slot's label.
+#: src/Admin/Check/FindingSentence.php:173
+#, php-format
 msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it is sold out. Restock it, or choose another on the kit's Build tab under Presets."
 msgstr ""
 
 #. translators: 1: a preset's name. 2: a slot's label.
-#: src/Admin/Check/FindingSentence.php:174
+#: src/Admin/Check/FindingSentence.php:176
 #, php-format
 msgid "The preset \"%1$s\" names it for the slot \"%2$s\", and it no longer fits the preset's other parts. Choose parts that fit on the kit's Build tab under Presets."
 msgstr ""
@@ -1632,7 +1660,8 @@ msgid "Kept out on purpose"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:90
-msgid "Pack with plain faces"
+#: templates/admin/check.php:161
+msgid "Plain wheel faces in 3D"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:143
@@ -6506,12 +6535,8 @@ msgstr ""
 msgid "Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part's Part specs to offer it again."
 msgstr ""
 
-#: templates/admin/check.php:161
-msgid "Packs with plain faces"
-msgstr ""
-
 #: templates/admin/check.php:162
-msgid "These wheel products are set as mixed packs, but nothing they hold gives the 3D view a face for each wheel, so it draws plain faces. Each is still offered."
+msgid "The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered."
 msgstr ""
 
 #: templates/admin/check.php:195

@@ -543,6 +543,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2153 · The safe area's warning reads the graphic's turned box against the rounded safe outline, edge by edge · 2026-12-07](#d-2153--the-safe-areas-warning-reads-the-graphics-turned-box-against-the-rounded-safe-outline-edge-by-edge--2026-12-07)
 - [D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07](#d-2181--gd-scales-a-blurred-layer-up-by-catmull-rom-where-it-refuses-bicubic-265--2026-12-07)
 - [D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07](#d-2190--255-the-part-colour-reader-boxes-a-sample-by-its-hue-before-its-shade-and-reads-a-tinted-body-where-it-is-lit--2026-12-07)
+- [D-2195 · #266: the wheel face reader reads a pale wheel whole, over a soft shadow, and a cut-out by its clear samples · 2026-12-07](#d-2195--266-the-wheel-face-reader-reads-a-pale-wheel-whole-over-a-soft-shadow-and-a-cut-out-by-its-clear-samples--2026-12-07)
+- [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
+- [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
+- [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -936,6 +940,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
 - [D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07](#d-2176--gd-is-asked-for-bicubic-only-where-it-is-phps-bundled-gd-a-system-libgd-233s-bicubic-reads-past-its-buffers--2026-12-07)
 - [D-2177 · The update asks the old release's state route only of the kits that release reads, not of every kit product · 2026-12-07](#d-2177--the-update-asks-the-old-releases-state-route-only-of-the-kits-that-release-reads-not-of-every-kit-product--2026-12-07)
+- [D-2178 · Where the board opens in 3D, a view that stopped on an error or a lost context opens again on the next view; a loaded image is handed over after the call · 2026-12-07](#d-2178--where-the-board-opens-in-3d-a-view-that-stopped-on-an-error-or-a-lost-context-opens-again-on-the-next-view-a-loaded-image-is-handed-over-after-the-call--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
@@ -19047,6 +19052,22 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 
 **Status:** Accepted.
 
+### D-2178 · Where the board opens in 3D, a view that stopped on an error or a lost context opens again on the next view; a loaded image is handed over after the call · 2026-12-07
+
+**Context.** Zach, on the demo (1.8.0), with Board view on the 3D view: swapping wheels back and forth, and once at the grip step, left the 2D picture with no way back (#269). Reproduced: back to a wheel already shown, the view stopped with "ReferenceError: Cannot access 'i' before initialization". PERF-4's shared loader (D-2012) called `arrived` inside `needs.texture()` when the address was already loaded, and the assembly's callback reads the `texture` that call returns, still uninitialised. `fell()` then set `failed`, which `soon()` never opens again, and a kit that opens in 3D has no View in 3D. Zach: "this behavior is probably smart for 2d and 3d mode, but if an admin wants 3d only it shouldnt fall back".
+
+**Decision.**
+
+- **The loader** hands an image already loaded over in a microtask, once the call has returned, as a fresh load is.
+- **Where the board opens in 3D,** a view that fell back on an error opens again on the next view with a scene, through `soon()`. The next view asks, not the fall, so a view that fails each time does so once a shopper's change, never in a loop.
+- **A lost context** opens again once the browser gives it back (`webglcontextrestored`, which the stage asks for), by itself, with no pick to wait for. Until then the canvas draws nothing, and an open on it fails as no WebGL: the browser run showed it, where the first version, opening on the next view, left the board flat.
+- **The board stays** where the browser has no WebGL 2, or its script didn't load: browsers keep a failed module load, so asking again fails again.
+- **A kit with both views** is unchanged: View in 3D is its way back.
+
+**Tests.** Vitest: three-images.test.ts (red: "Cannot access 'late' before initialization"), and four cases in three-first.test.ts (an error reopens on the next view; a lost context waits for its restore, then reopens; a second restore and a no-WebGL fall ask nothing). Browser: board-view.spec.ts loses the context on purpose, restores it, then picks wheels and goes back, on Chromium, WebKit and Firefox at desktop and Chromium at phone width; red with the restore handling out ("open again once the context is back": hidden). StrykerJS: 100 % on three-view.ts (158 mutants, two optional chains marked equivalent with their reason) and images.ts. The test shop's pinned scene asks for no image twice, so the loader's crash is held by its Vitest case, which throws the demo's own error.
+
+**Status:** Accepted.
+
 ### D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07
 
 **Context.** CI lost a Next press in five attempts from 3 to 6 December, Firefox on a phone or tablet each time (#250, #251). The pointer went down on Next before the pick's answer and came up after it. The answer changes the step's height, and the phone bar's Next, sticky at the step's end, moves with it. `steady()` scrolls the page to put Next back under the pointer, but only in the next animation frame (D-185, D-267), so a release handled between the answer and that frame comes up off Next. The browser sends that click to the ancestor the press and its release share, and the store never sees it. `early-press.ts` gives a lost click back for hydration and a crossing (#80, #178), but only where the press comes up over its control. D-2073 made the step-heading and bearings tests wait for the pick's answer before Next, which hid the loss without fixing it.
@@ -19237,6 +19258,67 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 - The cap: `StateRouteBenchmarkTest::SCENE_QUERIES['packs']` 48 to 49, citing D-2077. No other cap or floor moves.
 
 **Test.** `StateRouteTest::test_a_packs_wheel_the_kits_wheels_slot_no_longer_takes_keeps_its_photo_out_of_the_answer`, red before the fix: "one wheel the kit no longer takes: no faces from the list", four faces where none were expected. `WheelPacksTest::test_a_named_kit_must_take_each_listed_wheel`, `WheelPartsTest::test_the_kits_named_alone_are_asked_d_2193`, and `SceneViewTest`'s pack test now asserts the kit is named. Deliberate break: the kit check left out of `published()` fails both integration tests.
+
+**Status:** Accepted.
+
+### D-2195 · #266: the wheel face reader reads a pale wheel whole, over a soft shadow, and a cut-out by its clear samples · 2026-12-07
+
+**Context.** #266, Cowork's 1.8.0 review F8 (should-fix): Blotto Wheels, White 53, a cream wheel with a red print photographed on white with a soft grey shadow under it, has no 3D face. Read as the plugin reads it (64 by 64 samples of its 300 by 300 copy), `WheelFace` refused it `not_one_wheel`: `Ground::of()` takes a sample within 12 of grey and 232 or more as ground, so the shadow under the wheel was wheel, and its box's corners came to 27 % wheel, past the quarter `wheel()` allows. With the shadow painted out, the tread read `#b06051`, red-brown: the ring it samples, 86 % to 96 % of the radius, holds the red print, and the cream there is near enough white to be ground. Purple Gel's and Grey Gel's photos have the same shadow, but their corners came to 19 % and 21 %.
+
+**Decision.** Three changes to the reader, each where it reads, so nothing else does:
+
+- **A soft shadow under the wheel is not wheel in the corners.** Outside the disc, in the box's lowest third, a sample 160 or more in each channel and within 24 of grey counts as neither. A shadow lies under the wheel; the same grey over it, darker, or tinted still counts, so a set or a box is still refused. White 53's corners come to 10 %.
+- **A pale wheel's tread is its pale samples'.** Where more than a tenth of the ring's samples, bands 74 to 91, are pale, 200 or more in each channel, the wheel is pale, and its tread is the mean of its pale samples in the ring and the rim beyond it, bands 92 to 99: White 53 reads `#e2dcd9`, cream, where the ring's mean is the print's red-brown. A dark wheel's ring is pale nowhere: 2 % on Purple Gel and Grey Gel (their pale rim samples are white blending in), 22 % on White 53. A first rule, more than two in five of the rim pale, passed the three photos but read the integration suite's red JPEG wheel as pale, its rim blended with white, so the ring decides.
+- **On a cut-out, only clear samples are ground.** Where nine in ten of the corners' samples are clear (opacity under a tenth), the photo is a cut-out, and `Ground::of( $grid, true )` takes the clear samples alone as ground, so a cream or white wheel on nothing reads whole. On white, a near-white wheel is still read as its ground: no rule tells a white wheel from a white backdrop. `Ground::of()`'s new argument defaults to the old rule, so `PartColour` is as it was.
+
+Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `#6d354b` and `#72484a`, as the demo answers them. White 53 reads a face at 781, 1250, 8281, tread `#e2dcd9`.
+
+**The readers' versions.** The wheel face reader is the second (`Support\PhotoReaders`, #259's D-2191), so White 53's kept refusal, and any wheel 1.8.0 read, is read again on the first request or save after the update, not when its month runs out. The pack split reads each cell with it (`GridSplit`), so its reader is the second too.
+
+**Not chosen.** The ground taken from the corners' own colour, so a cream edge stands clear of a white backdrop: the shadow is no nearer that colour than the cream, and a photo's white is rarely even. The commonest colour of the ring, as `PartColour` reads a body: on White 53 the print is the commonest there.
+
+**Test.** `WheelFaceTest`: White 53, Purple Gel and Grey Gel from `tests/Fixtures/photos/` (sampled from the demo's public 300 by 300 copies by GD, as `PhotoGrid` does); the shadow's colour, its lowest third (row 28 of a 42 box in it, row 27 not), the cut-out's nine tenths (exactly, on a 40 grid) and opacity, the ring's tenth (40 of a 52 box's 400 is not pale, 41 is; the rim's pale samples do not count towards it), the 200, bands 74, 91 and 92 to 99 in the mean, and the mean rounded down. `WheelFacesTest` (integration): the red JPEG wheel keeps its red tread. `PhotoReadersTest`.
+
+**Status:** Accepted.
+
+### D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07
+
+**Context.** #266 (Cowork's 1.8.0 review, F8): where a wheel's photo gave no face, the 3D view drew the wheel as a lathe with the wheels' layer image wrapped round it, as D-572 kept ("Without a face, the wheels are drawn as before, the layer image included"). A wheel's layer image is the flat picture's side view of a wheel, so wrapped round a lathe it shows a stretched picture of a wheel's side on the tread and both faces: on the demo, White 53 showed its photo smeared round it.
+
+**Decision.** `Front\SceneView\SceneTextures` gives the wheels' `texture` as null, so a wheel with no face is drawn plain: the tread's colour where its photo gives a face (a pack's wheel whose own cell gives none), and `COLOURS.wheel` where not, as `wheelMaker()` in `assets/src/builder/three/parts.ts` already falls back. This undoes D-572's last point for the domain's own scene. The key stays in `view.scene.wheels` and in the schema, and `cbuild_scene` may still set it: a plugin that gives the wheels a texture of its own has it drawn, its face set to null, as D-806 says. So the TypeScript does not change: it draws the texture where there is one, and only a plugin now gives one. The wheels' `3d` layer answer is asked only where their photo is read, as it is held back with it.
+
+**Not chosen.** Dropping the key from the scene, or the view ignoring the texture: `cbuild_scene` has documented the wheels' texture since 1.4.0, and D-806 since 1.5.0. Removing it would be a public removal for no gain.
+
+**Test.** `SceneViewTest::test_the_scene_is_the_domains_with_each_drawn_parts_texture_but_the_wheels` (null, the key kept, the layer not asked); D-806's tests unchanged and passing.
+
+**Status:** Accepted.
+
+### D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07
+
+**Context.** #266 asks that the Catalogue check name a wheel whose photo gives the 3D view no face, and why, with what to do. `Port\WheelFaces::of()` has returned the reason since 1.7.0 so "the Catalogue check can say it" (D-1124), but no finding used it: a shop saw a plain wheel in 3D and nothing on the check.
+
+**Decision.** `Service\WheelFaceFindings` (1.9.0) gives `wheel_face_refused` for each wheel part a kit's wheels slot offers whose featured photo the view refuses, once for each kit and slot, in part ID order, with `values.why` the reason's code. `CatalogueCheck::withWheelFaces()` gives it the view's own reading (`Port\WheelFaces`, as D-2010 has the packs ask theirs), and the container wires it with the packs (`Wiring\Additions`).
+
+- **Not said:** a wheel with no photo (the view draws it plain, as any wheel with no face, and its picture already shows a missing photo); a part that takes a mixed pack, its own or its product's (`pack_faces_fall_back` says where the pack's faces fall back, and its own featured photo, of four wheels, is never read as one).
+- **Words:** `Admin\Check\FaceSentence` says each code with what photo gives a face: square, on white or clear, cropped close, taken straight on, centred, one wheel; the adapter's codes (no readable file, too many pixels, no size) as one, "upload it again, no larger than 4,096 by 4,096 pixels". A white wheel is told to use a clear background: on white, no rule tells a white wheel from its backdrop (D-2195). With French.
+- **Where:** after the packs, in their list, whose kind is now "Plain wheel faces in 3D" (was "Pack with plain faces"); not a thing to fix (`ThingsToFix`), as the packs' are not: the wheel is offered and drawn. The row's link opens the product at its featured image box (`#postimagediv`), a variation at its own row.
+- **Cost:** the photos are read ahead together through `Port\FacePrimer` (1.9.0, beside `WheelFaces` as `PackHolders` is beside `WheelPacks`, D-1352), so each wheel's kept answer is no query of its own (PERF-1, D-2038). A photo with no answer kept is read in the check's request, as the scene and the packs' check read it.
+
+**Not chosen.** Naming every wheel with no face, photo or not: the view's plain wheel is right for a part with no photo, and the layer list already names parts with nothing to draw. A thing to fix: a plain face loses no sale.
+
+**Test.** `CatalogueCheckTest` (the order, each kit and slot, the reasons, the pack and the truck left out, read ahead once, a copy; faces that read nothing ahead; a pack's size; packs that tell no holders), `FindingSentenceTest` (each code), `FindingPlaceTest`, `FindingsTest`, `FindingsTableTest`, `HealthTest` (no thing to fix), and the integration test `WheelFaceCheckTest` on a real photo.
+
+**Status:** Accepted.
+
+### D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07
+
+**Context.** #266 asks the 1.8.0 update test to show White 53's kept refusal read again. 1.8.0 refuses White 53's photo and keeps the refusal for 30 days; without the reader's version (D-2191) the update would keep drawing the wheel plain.
+
+**Decision.** `tools/upgrade/seed.php` gains `wheel`: on the old release, the White 53 fixture photo (`tests/Fixtures/photos/`, made a PNG) becomes the featured photo of a 3D kit's preset wheels, the old release reads it, and the step prints `wheel:<kit> <part> <x,y,size,tread or none>`. After the update `wheel-read` reads it through this release's `Port\WheelFaces`, and `tools/upgrade.sh` requires `781,1250,8281,#e2dcd9`. `clean` puts the part's own photo back and deletes the seed's attachments. A release before the wheel face reader (1.5.0) prints `wheel:none` and the check is skipped.
+
+**Not chosen.** Clearing the kept answer in the test: that is what the update itself must make unnecessary.
+
+**Test.** `npm run upgrade` from 1.8.0 on lane 3: 1.8.0 reads `none`, 1.9.0 reads the face.
 
 **Status:** Accepted.
 

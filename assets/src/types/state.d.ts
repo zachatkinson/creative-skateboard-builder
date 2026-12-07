@@ -1056,7 +1056,7 @@ export interface CbuildState {
 				 */
 				contact: number;
 				/**
-				 * As the deck's. Drawn only where the wheels have no `face`.
+				 * As the deck's, but from 1.9.0 null unless `cbuild_scene` gives one: the wheels' picture is a side view, so a wheel with no `face` is drawn plain (#266). Drawn only where the wheels have no `face`.
 				 */
 				texture: string | null;
 				/**

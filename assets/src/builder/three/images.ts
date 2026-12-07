@@ -67,8 +67,11 @@ function shared(
 		refused: () => void
 	): void => {
 		const known = loads.get( url );
-		if ( known?.image ) {
-			arrived( known.image );
+		const kept = known?.image;
+		if ( kept ) {
+			// Handed over once the call has returned, as a fresh load is: the caller names its texture inside its own
+			// arrival, and an arrival inside the call would read it before it is made (#269, D-2178).
+			queueMicrotask( () => arrived( kept ) );
 			return;
 		}
 		if ( known ) {
