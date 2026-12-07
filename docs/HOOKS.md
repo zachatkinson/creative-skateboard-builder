@@ -1170,7 +1170,7 @@ The Catalogue check's bulk action on the parts "Kept out on purpose" (Zach, 26 N
 
 ### Uploads
 
-A shopper's own graphic for a deck that takes one (spec: Your own graphic, Uploads (A1)). The kit's "Your own graphic" switch is off by default (D-2076), and an upload is taken only for a kit whose switch is on: the upload names its kit, and any other is answered 404 (D-2220). A graphic is private: only the visitor or account that uploaded it, and staff with `manage_woocommerce`, may read it, and everyone else is answered 404, as though it were not there.
+A shopper's own graphic for a deck that takes one (spec: Your own graphic, Uploads (A1)). The kit's "Your own graphic" switch is off by default (D-2076), and an upload is taken only for a kit whose switch is on: the upload names its kit, and any other is answered 404 (D-2220). Until A3, `woocommerce_add_to_cart_validation` (`Cart\GraphicCartHooks`, priority 4) refuses a build whose deck shows a placed graphic, in words, and lets one through whose editor shows none (D-2156, D-2221). A graphic is private: only the visitor or account that uploaded it, and staff with `manage_woocommerce`, may read it, and everyone else is answered 404, as though it were not there.
 
 | Item | Since | What it is |
 | --- | --- | --- |

@@ -19287,3 +19287,13 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Consequences.** One address at 30 an hour fills a site's 200 in under seven hours and holds new uploads off until the retention frees room: a lost feature for a week, not a full disk. A shop that sees it can lower the days kept or raise the count. Both are in `cbuild_graphic_limits` as `hourly` and `site`.
 
 **Status:** Accepted (owner direction: settings with defaults; values the lane's, flagged).
+
+### D-2221 · The cart holds a build only while its editor would show the placed graphic · 2026-12-07
+
+**Context.** M19's spec review (S1) and audit (#3): `ArtPlacing::holds()` refused Add to cart wherever a placement was kept for the kit and the kit offered a graphic. A switch to a deck that takes none, a graphic the retention deleted or another upload replaced, or a sign-in mid-build (which makes the shopper another owner) left the placement kept, while the editor showed no graphic and so no Remove graphic: the build could not reach the cart.
+
+**Decision.** `holds( $kit, $picks )` works out the build being added (`BuildState`) and asks `placedOn()`, the editor's own reading: a graphic still there and the asker's, on the deck the build counts, which takes one, in a kit that offers one. `GraphicCartHooks` reads the picks as the build's own check does: the build the Store API put on the line, or the picks the shop's form posted. A build that can't be priced is left to the build's own check and its words.
+
+**Consequences.** What holds the cart and what the editor shows are one reading, so the build held always has Remove graphic beside it. The placement stays kept, so switching back to the deck shows it again.
+
+**Status:** Accepted.

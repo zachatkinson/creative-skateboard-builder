@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
@@ -162,7 +163,56 @@ final class GraphicEditorTest extends CartTestCase {
 		);
 		self::assertSame( 201, $added->get_status(), 'with the graphic removed it is added' );
 		$this->offer( false );
-		self::assertFalse( $this->service( ArtPlacing::class )->holds( $this->kit ), 'a kit that offers none holds nothing' );
+		self::assertFalse( $this->service( ArtPlacing::class )->holds( $this->kit, $this->picks() ), 'a kit that offers none holds nothing' );
+	}
+
+	/**
+	 * Each way a placed graphic stops being shown: the cart holds the build only while the editor would show it, with
+	 * Remove graphic beside it (audit #3, spec review S1, D-2221).
+	 *
+	 * @return iterable<string, array{string}>
+	 */
+	public static function unheld(): iterable {
+		yield 'a deck that takes none' => array( 'plain deck' );
+		yield 'the graphic deleted by the retention' => array( 'deleted' );
+		yield 'a sign-in mid-build' => array( 'signed in' );
+	}
+
+	/**
+	 * @dataProvider unheld
+	 *
+	 * @param string $how How the graphic stops being shown.
+	 */
+	public function test_a_build_whose_editor_shows_no_graphic_is_added( string $how ): void {
+		$this->service( GraphicCartHooks::class )->register();
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$picks = $this->picks();
+		if ( 'plain deck' === $how ) {
+			$picks['deck'] = $this->deck( '8.5000' );
+		} elseif ( 'deleted' === $how ) {
+			$this->service( GraphicStore::class )->remove( self::TOKEN );
+		} else {
+			wp_set_current_user( self::factory()->user->create( array( 'user_email' => 'shopper+219@example.com' ) ) );
+		}
+		self::assertFalse( $this->editor( $picks['deck'] )['art']['shown'], 'the editor shows no graphic' );
+		$added = $this->store(
+			array(
+				'id'     => $this->kit,
+				'cbuild' => array( 'picks' => $picks ),
+			)
+		);
+		self::assertSame( 201, $added->get_status(), $how );
+	}
+
+	public function test_the_shops_form_is_held_by_the_deck_it_posts(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$hooks = $this->service( GraphicCartHooks::class );
+		$_POST = array( 'cbuild' => array( 'picks' => array_map( 'strval', $this->picks() ) ) );
+		self::assertFalse( $hooks->validate( true, $this->kit ), 'the deck it posts shows the graphic' );
+		$_POST['cbuild']['picks']['deck'] = (string) $this->deck( '8.5000' );
+		self::assertTrue( $hooks->validate( true, $this->kit ), 'a deck that takes none' );
+		$_POST = array();
+		self::assertTrue( $hooks->validate( true, $this->kit ), 'no picks, no deck to hold' );
 	}
 
 	/**
