@@ -5,7 +5,9 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { axe } from './support/axe';
+import { wp } from './support/cli';
 import { expect, test, Page } from './support/test';
 
 interface Fixture {
@@ -46,14 +48,26 @@ const deckStep = (): string => {
 /**
  * Upload the fixture's image through the editor's form.
  *
- * @param page The page.
+ * @param page     The page.
+ * @param scripted Whether the page runs the script, which places the upload by Fit to deck through the route.
  */
-async function upload( page: Page ) {
+async function upload( page: Page, scripted = true ) {
 	const editor = page.locator( '#cbuild-graphic' );
 	await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
+	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.
+	const fitted = scripted
+		? page.waitForResponse(
+				( answer ) =>
+					answer.url().includes( '/placement' ) &&
+					( answer.request().postData() ?? '' ).includes(
+						'"frame":"fit"'
+					)
+			)
+		: null;
 	await editor
 		.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
 		.click();
+	await fitted;
 	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
 }
 
@@ -173,6 +187,55 @@ test.describe( 'the graphic editor', () => {
 		await expect.poll( () => placed( page ) ).not.toBe( first );
 	} );
 
+	test( "places a signed-in shopper's graphic as theirs, kept across pages (D-2158)", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			"The routes are the script's; the form is the no-js test's."
+		);
+		// A customer of this test's own, so no other test's session or graphic is theirs.
+		const user = 'e2e-graphic';
+		const pass = randomUUID();
+		wp(
+			`eval '$u = get_user_by( "login", "${ user }" ); if ( ! $u ) { wp_insert_user( array( "user_login" => "${ user }", "user_email" => "shopper+42@example.com", "user_pass" => "${ pass }", "role" => "customer" ) ); } else { wp_set_password( "${ pass }", $u->ID ); }'`
+		);
+		await page.goto( '/wp-login.php' );
+		await page.locator( '#user_login' ).fill( user );
+		await page.locator( '#user_pass' ).fill( pass );
+		await page.locator( '#wp-submit' ).click();
+		await page.waitForURL(
+			( url ) => ! url.pathname.endsWith( 'wp-login.php' )
+		);
+		await page.goto( deckStep() );
+		await upload( page );
+		// The turn's own request: the upload's Fit to deck may still be on its way.
+		const kept = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				'PUT' === answer.request().method() &&
+				/,90"/.test( answer.request().postData() ?? '' )
+		);
+		await page
+			.getByRole( 'button', {
+				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+			} )
+			.click();
+		const answer = await kept;
+		expect( answer.status() ).toBe( 200 );
+		expect( answer.request().headers()[ 'x-wp-nonce' ] ).toMatch(
+			/^[0-9a-f]{10}$/
+		);
+		// The page is drawn for the shopper as they are signed in: the graphic the routes kept is theirs.
+		await page.reload();
+		await expect( page.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
+			'style',
+			/rotate: ?90deg/
+		);
+	} );
+
 	test( 'refuses Add to cart in words while a graphic is placed', async ( {
 		page,
 		javaScriptEnabled,
@@ -192,7 +255,7 @@ test.describe( 'the graphic editor', () => {
 		javaScriptEnabled,
 	} ) => {
 		test.skip( false !== javaScriptEnabled, 'The no-js project alone.' );
-		await upload( page );
+		await upload( page, false );
 		await expect(
 			page.locator( '.cbuild-graphic__controls' )
 		).toBeHidden();

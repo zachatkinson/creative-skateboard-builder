@@ -14,6 +14,8 @@ export interface Config {
 	title: { before: string; after: string };
 	/** What the step says when the route has not answered in time (D-364). */
 	late: string;
+	/** A signed-in shopper's REST nonce, empty for a visitor (D-2158). */
+	rest: string;
 }
 
 /**

@@ -172,6 +172,20 @@ final class PlacementRouteTest extends CartTestCase {
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 	}
 
+	public function test_a_signed_in_shoppers_placement_is_checked_against_their_own_graphic_and_refused_on_anothers(): void {
+		$shopper = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+1@example.com' ) );
+		$other   = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+2@example.com' ) );
+		$this->graphic( 'dddddddddddddddddddddddddddddddd', GraphicOwner::signedIn( $shopper )->key, 2550, 9600 );
+		$this->graphic( 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', GraphicOwner::signedIn( $other )->key, 2550, 9600 );
+		wp_set_current_user( $shopper );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), 'dddddddddddddddddddddddddddddddd' )->get_status(), 'their own' );
+		$answer = $this->place( array( 'frame' => 'fit' ), 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' );
+		self::assertSame( 404, $answer->get_status(), 'another shopper\'s is not there' );
+		self::assertSame( 'cbuild_no_graphic', $answer->as_error()->get_error_code() );
+		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'nor the session\'s, once they are signed in' );
+		wp_set_current_user( 0 );
+	}
+
 	public function test_the_editor_is_offered_only_on_a_deck_that_takes_a_graphic_in_a_kit_whose_switch_is_on(): void {
 		$this->offer( false );
 		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'the switch off' );

@@ -151,6 +151,30 @@ describe( 'Navigator', () => {
 		expect( h.inits[ 0 ]?.signal ).toBeInstanceOf( AbortSignal );
 	} );
 
+	it( 'sends the REST nonce it is given, and none where it has none', () => {
+		const h = harness();
+		h.deps.rest = 'n0nce';
+		new Navigator( h.deps ).go( {
+			fields: STEP,
+			history: 'push',
+			fallback: () => h.fallbacks.push( 'form' ),
+		} );
+		expect( h.inits[ 0 ]?.headers ).toEqual( {
+			Accept: 'application/json',
+			'X-WP-Nonce': 'n0nce',
+		} );
+		const bare = harness();
+		bare.deps.rest = '';
+		new Navigator( bare.deps ).go( {
+			fields: STEP,
+			history: 'push',
+			fallback: () => bare.fallbacks.push( 'form' ),
+		} );
+		expect( bare.inits[ 0 ]?.headers ).toEqual( {
+			Accept: 'application/json',
+		} );
+	} );
+
 	it( 'keeps an endpoint that is itself a query, as plain permalinks have it', () => {
 		const h = harness(
 			'https://shop.example/?rest_route=/cbuild/v1/kits/7/state'

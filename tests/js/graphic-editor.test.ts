@@ -16,6 +16,8 @@ import {
 	say,
 	upload,
 } from '../../assets/src/builder/graphic/index';
+import { setConfig } from './support/interactivity';
+import { NAME } from '../../assets/src/builder/name';
 import type { Pointer } from '../../assets/src/builder/graphic/index';
 import type { State } from '../../assets/src/builder/shape';
 
@@ -198,6 +200,27 @@ describe( 'a move', () => {
 		expect( sent ).not.toHaveBeenCalled();
 	} );
 
+	it( 'keeps a move made while an earlier answer was on its way, and sends it (D-2159)', async () => {
+		const shop = state();
+		let arrive: ( answered: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( resolve ) => {
+				arrive = resolve;
+			} )
+		);
+		const fitting = frame( shop, 'fit' );
+		move( shop, 'right90' );
+		arrive( answer( 200, art() ) );
+		await fitting;
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,90' );
+		sent.mockResolvedValueOnce( answer( 200, art( '0,0,215900,90' ) ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect(
+			JSON.parse( String( sent.mock.calls[ 1 ]?.[ 1 ]?.body ) )
+		).toEqual( { kit: 7, deck: 9, at: '0,0,215900,90' } );
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,90' );
+	} );
+
 	it( 'does nothing with no graphic placed, or no editor', async () => {
 		const shop = state( false );
 		move( shop, 'up' );
@@ -230,6 +253,27 @@ describe( 'a move', () => {
 		await frame( shop, 'fill' );
 		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
 		expect( shop.graphicSaid ).toBe( '' );
+	} );
+} );
+
+describe( 'a signed-in shopper', () => {
+	it( "is sent as themselves, with the page's REST nonce on every route (D-2158)", async () => {
+		setConfig( NAME, { rest: 'r3st' } );
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
+		await remove( shop );
+		for ( const [ , init ] of sent.mock.calls as [
+			string,
+			RequestInit,
+		][] ) {
+			expect( init.headers ).toMatchObject( {
+				'X-CBuild-Nonce': 'n0nce',
+				'X-WP-Nonce': 'r3st',
+			} );
+		}
+		setConfig( NAME, {} );
 	} );
 } );
 

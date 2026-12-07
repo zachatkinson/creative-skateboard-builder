@@ -5,3 +5,8 @@
 - The editor on the deck step, where the kit offers a graphic and the deck takes one: the upload, the graphic on the deck with its guides and a legend that names each by its line, its resolution and the safe area in words, and Remove graphic. Without JavaScript the upload is a plain form and the graphic is placed with Fit to deck. The state route's view carries it as `view.graphic` (D-2154, D-2155).
 - While a graphic is placed, Add to cart is refused with the reason in words, until the shop can approve and print one (D-2156).
 - The editor's buttons and keys: the arrows move the graphic 1/8 in, `+` and `-` scale it, `[` and `]` turn it 1°, and the buttons turn it 90° and Fit, Fill or Reset it; then drag with one finger or pointer and pinch with two. Each change is drawn at once and kept by the server, which says the resolution and the safe area politely, at most once a second. The editor's script loads on the first touch, apart from the builder's (D-2157).
+
+### Fixed
+
+- A signed-in shopper's graphic was uploaded and placed as a visitor's, and their page then showed none: the builder's requests now carry their REST nonce (D-2158).
+- A move made while the editor's last answer was on its way was undone by that answer: the move is kept and sent (D-2159).

@@ -402,6 +402,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2154 · The editor is a template of its own after the deck step's cards, outside its form, and the view carries it as `view.graphic` · 2026-12-07](#d-2154--the-editor-is-a-template-of-its-own-after-the-deck-steps-cards-outside-its-form-and-the-view-carries-it-as-viewgraphic--2026-12-07)
 - [D-2155 · Without the script, the upload and Remove graphic are a POST to the builder's page, answered before the page and sent back with a code · 2026-12-07](#d-2155--without-the-script-the-upload-and-remove-graphic-are-a-post-to-the-builders-page-answered-before-the-page-and-sent-back-with-a-code--2026-12-07)
 - [D-2157 · The editor's script is a chunk of its own, loaded on the first touch, with its own budget line, and the server's answer replaces what it draws · 2026-12-07](#d-2157--the-editors-script-is-a-chunk-of-its-own-loaded-on-the-first-touch-with-its-own-budget-line-and-the-servers-answer-replaces-what-it-draws--2026-12-07)
+- [D-2158 · A signed-in shopper's REST requests carry their `wp_rest` nonce, from the page's config, through one helper · 2026-12-07](#d-2158--a-signed-in-shoppers-rest-requests-carry-their-wp_rest-nonce-from-the-pages-config-through-one-helper--2026-12-07)
+- [D-2159 · An answer asked before the shopper's last move is not drawn over it · 2026-12-07](#d-2159--an-answer-asked-before-the-shoppers-last-move-is-not-drawn-over-it--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
 
 ### Accessibility
@@ -19054,5 +19056,21 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - The cap: `StateRouteBenchmarkTest::SCENE_QUERIES['packs']` 48 to 49, citing D-2077. No other cap or floor moves.
 
 **Test.** `StateRouteTest::test_a_packs_wheel_the_kits_wheels_slot_no_longer_takes_keeps_its_photo_out_of_the_answer`, red before the fix: "one wheel the kit no longer takes: no faces from the list", four faces where none were expected. `WheelPacksTest::test_a_named_kit_must_take_each_listed_wheel`, `WheelPartsTest::test_the_kits_named_alone_are_asked_d_2193`, and `SceneViewTest`'s pack test now asserts the kit is named. Deliberate break: the kit check left out of `published()` fails both integration tests.
+
+**Status:** Accepted.
+
+### D-2158 · A signed-in shopper's REST requests carry their `wp_rest` nonce, from the page's config, through one helper · 2026-12-07
+
+**Context.** The editor's routes and the state route were asked with the cookie alone. WordPress reads a REST request's cookie only with a `wp_rest` nonce (`rest_cookie_check_errors()`, wp-includes/rest-api.php:1134, which reads `HTTP_X_WP_NONCE` at line 1155, WordPress 7.1.5), so a signed-in shopper reached every route as a visitor: their upload was the session's, and the page, drawn for them as signed in, found no graphic of theirs.
+
+**Decision.** The builder's page config carries `rest`, a `wp_rest` nonce for a signed-in shopper and empty for a visitor, whose page may be cached and whom the routes read by the session. The store's one request helper, `signed()` in route-client.ts, adds it as `X-WP-Nonce` where there is one; the state route and the editor's routes both send through it, beside the editor's own `X-CBuild-Nonce`. The routes already checked a signed-in shopper's placement against their own graphic (`GraphicOwner::signedIn`), and refuse another's as not there; an integration test and a signed-in browser test now hold both.
+
+**Status:** Accepted.
+
+### D-2159 · An answer asked before the shopper's last move is not drawn over it · 2026-12-07
+
+**Context.** The signed-in browser test found it on a full run: a turn pressed while the upload's Fit to deck was still on its way was drawn, then overwritten by Fit's answer, and the turn sent after the pause was Fit's unturned placement.
+
+**Decision.** The editor counts the shopper's moves. An answer to a placement asked before the last move is not drawn: the move is drawn already, and its own placement, sent once the shopper pauses, brings the answer that is. A framing (Fit, Fill, Reset) is not a move, so its answer is drawn unless the shopper moved while it was on its way.
 
 **Status:** Accepted.

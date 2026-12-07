@@ -5,7 +5,10 @@
  * says is the server's words, said politely at most once a second. It builds no markup: the template's elements are
  * bound to the view, which this changes.
  */
-import type { State } from '../shape';
+import { getConfig } from '@wordpress/interactivity';
+import { NAME } from '../name';
+import { signed } from '../route-client';
+import type { Config, State } from '../shape';
 import type { Move } from './keys';
 import { framed, moved, sized, styles, written, type Place } from './place';
 
@@ -19,6 +22,9 @@ export const PAUSE = 150;
 export const SAYING = 1000;
 
 let sending: ReturnType< typeof setTimeout > | undefined;
+
+/** How many moves the shopper has made: an answer to an ask made before the last of them is not drawn (D-2159). */
+let moves = 0;
 let saying: ReturnType< typeof setTimeout > | undefined;
 let said = Number.NEGATIVE_INFINITY;
 
@@ -82,6 +88,8 @@ export function move( state: State, wanted: Move ): void {
  * @param state The store's state.
  */
 export function later( state: State ): void {
+	// Stryker disable next-line UpdateOperator: equivalent, as only a change in the count is read.
+	moves++;
 	clearTimeout( sending );
 	sending = setTimeout( () => {
 		void placed( state );
@@ -114,6 +122,7 @@ export async function placed(
 	if ( null === graphic ) {
 		return;
 	}
+	const made = moves;
 	const answer = await asked(
 		graphic,
 		graphic.routes.place.replace( 'TOKEN', graphic.art.token ),
@@ -125,7 +134,8 @@ export async function placed(
 		} ),
 		{ 'Content-Type': 'application/json' }
 	);
-	if ( null === answer || ! answer.ok ) {
+	// A move made since is drawn already and sent once the shopper pauses: its own answer is the one drawn.
+	if ( null === answer || ! answer.ok || made !== moves ) {
 		return;
 	}
 	const art = ( await answer.json() ) as Art;
@@ -232,7 +242,10 @@ async function asked(
 			method,
 			body,
 			credentials: 'same-origin',
-			headers: { ...headers, 'X-CBuild-Nonce': graphic.nonce },
+			headers: signed( ( getConfig( NAME ) as Partial< Config > ).rest, {
+				...headers,
+				'X-CBuild-Nonce': graphic.nonce,
+			} ),
 		} );
 	} catch {
 		return null;
