@@ -60,7 +60,8 @@ function cbuild_upgrade_methods( string $class ): array {
 		}
 		$methods[ $method->getName() ] = array(
 			'needs' => $method->getNumberOfRequiredParameters(),
-			'takes' => array_map( static fn( ReflectionParameter $p ): string => (string) $p->getType(), $method->getParameters() ),
+			// An untyped parameter is mixed, as PHP reads it: 1.9.0 untyped PackMeta::read()'s mixed for PHP 7.4 (D-2187).
+			'takes' => array_map( static fn( ReflectionParameter $p ): string => $p->hasType() ? (string) $p->getType() : 'mixed', $method->getParameters() ),
 		);
 	}
 	return $methods;

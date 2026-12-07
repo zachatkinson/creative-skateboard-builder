@@ -39,6 +39,16 @@ done
 for file in assets/src/builder/three/stage.ts assets/src/builder/three/ar/webxr.ts assets/src/builder/ar-view.ts assets/src/builder/three-view.ts assets/src/builder/qr-dialog.ts assets/src/builder/nav.ts; do
 	check "a change to $file alone runs the focused tests" '[ "$(bash tools/verify.sh --browser "$file")" = focused ]'
 done
+# D-2189: /verify holds a lane's translations to the code's strings, with no committed POT or compiled file read, where
+# the strict check would fail on a lane's .po-only commit; CI and land-i18n keep the strict one.
+check "verify runs the i18n check of the sources, not the strict one" 'grep -qx "step composer i18n:check-sources" tools/verify.sh && ! grep -qx "step composer i18n:check" tools/verify.sh'
+i18n_pot="$work/i18n.pot"; i18n_po="$work/creative-skateboard-builder-fr_CA.po"
+printf 'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Pick a deck"\nmsgstr ""\n' > "$i18n_pot"
+printf 'msgid ""\nmsgstr ""\n"Language: fr_CA\\n"\n"Plural-Forms: nplurals=2; plural=(n > 1);\\n"\n"Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Pick a deck"\nmsgstr "Choisissez une planche"\n' > "$i18n_po"
+check "the sources check passes a whole translation with no compiled file beside it" 'CBUILD_I18N_SOURCES=1 php tools/i18n-check.php "$i18n_pot" "$i18n_pot" "$i18n_po" > /dev/null'
+check "and the strict check refuses the same tree, for its missing compiled file" '! php tools/i18n-check.php "$i18n_pot" "$i18n_pot" "$i18n_po" > /dev/null 2>&1'
+printf '\nmsgid "Pick your trucks"\nmsgstr ""\n' >> "$i18n_pot"
+check "the sources check fails a string the code has and the translation lacks" '! CBUILD_I18N_SOURCES=1 php tools/i18n-check.php "$i18n_pot" "$i18n_pot" "$i18n_po" > /dev/null 2>&1'
 check "two mapped modules run the focused tests" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/nav.ts)" = focused ]'
 check "a mapped module with one the map doesn't map runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/bar.ts)" = full ]'
 check "with no map, every builder module runs the browser step whole" '[ "$(CBUILD_BROWSER_MAP="$work/none.json" bash tools/verify.sh --browser assets/src/builder/nav.ts)" = full ]'

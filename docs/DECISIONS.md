@@ -738,6 +738,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07](#d-2186--the-update-harness-quiets-the-queue-through-the-upload-so-no-runner-of-the-old-release-loads-a-class-mid-copy-252--2026-12-07)
 - [D-2187 · Gate 39 also refuses a mixed, never, null, false or true type in a file loaded below the floor, and the three it found go untyped · 2026-12-07](#d-2187--gate-39-also-refuses-a-mixed-never-null-false-or-true-type-in-a-file-loaded-below-the-floor-and-the-three-it-found-go-untyped--2026-12-07)
 - [D-2188 · The unit suite under coverage writes its events as they happen, and a run PHP ends names the tests it was in · 2026-12-07](#d-2188--the-unit-suite-under-coverage-writes-its-events-as-they-happen-and-a-run-php-ends-names-the-tests-it-was-in--2026-12-07)
+- [D-2189 · /verify holds a lane's translations to the code's own strings, and leaves the committed POT and compiled files to the landing and CI · 2026-12-07](#d-2189--verify-holds-a-lanes-translations-to-the-codes-own-strings-and-leaves-the-committed-pot-and-compiled-files-to-the-landing-and-ci--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 
 ### Tooling, CI and tests
@@ -926,6 +927,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07](#d-2141--a-class-that-holds-rules-of-its-own-beside-wordpresss-calls-has-the-rules-in-a-class-that-takes-plain-values--2026-12-07)
 - [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
 - [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
+- [D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07](#d-2176--gd-is-asked-for-bicubic-only-where-it-is-phps-bundled-gd-a-system-libgd-233s-bicubic-reads-past-its-buffers--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
@@ -18908,6 +18910,16 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 
 **Status:** Accepted.
 
+### D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07
+
+**Context.** From 7021e7d7 on, CI's unit suite under Xdebug ended in a segmentation fault. D-2188's event log named the test: PictureRasterTest's GD blur. On x64 Ubuntu 26.04 with its PHP 8.5 and system libgd 2.3.3, `imagescale( $image, 4, 4, IMG_BICUBIC )` on a 2 by 2 image crashes PHP whenever Xdebug is loaded, in any mode, off included; without Xdebug it returns an image, and on ARM it returns false (#265, D-2181). Catmull-Rom works on all three. PHP's bundled GD (GD_BUNDLED 1, as wp-env's) has no such fault. The fault is libgd's: it reads out of bounds, so on a host without Xdebug the result is luck, not a guarantee.
+
+**Decision.** `PictureRaster::smoothing()` asks PHP's bundled GD for bicubic, then Catmull-Rom, and a system libgd for Catmull-Rom alone. The blurred layers look as before where GD is bundled; on a system libgd they are as D-2181 already drew them where bicubic was refused. The tests' bicubic probe asks a bundled GD alone.
+
+**Tests.** A new unit test, bicubic asked of PHP's bundled GD alone, failed first ("smoothing() does not exist"). On x64 Ubuntu with Xdebug coverage, PictureRasterTest crashed with exit code 139 before the fix and passes after; with `smoothing()` broken to ask bicubic always, three of its tests fail.
+
+**Status:** Accepted.
+
 ### D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07
 
 **Context.** CI lost a Next press in five attempts from 3 to 6 December, Firefox on a phone or tablet each time (#250, #251). The pointer went down on Next before the pick's answer and came up after it. The answer changes the step's height, and the phone bar's Next, sticky at the step's end, moves with it. `steady()` scrolls the page to put Next back under the pointer, but only in the next animation frame (D-185, D-267), so a release handled between the answer and that frame comes up off Next. The browser sends that click to the ancestor the press and its release share, and the store never sees it. `early-press.ts` gives a lost click back for hydration and a crossing (#80, #178), but only where the press comes up over its control. D-2073 made the step-heading and bearings tests wait for the pick's answer before Next, which hid the loss without fixing it.
@@ -19019,6 +19031,16 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Decision.** Zach, 7 December: "if you are saying they will be settings the user can change anyhow i dont see why we would wait". A3 is built now, test-first, on its own branch, each owner-dependent value a setting with a safe default, and lands in milestone 20, not 1.9.0. Question 1 is answered: "i kno2 for a fact one offs are something they can accomodate", so the supplier prints single films. Their cost, lead time and file spec stay settings. The print file's colour profile may need rework once the supplier's spec comes. The graphic switch stays off by default (D-2076) until A3 ships, then follows the per-kit rule.
 
 **Status:** Accepted. Supersedes D-2074's wait.
+
+### D-2189 · /verify holds a lane's translations to the code's own strings, and leaves the committed POT and compiled files to the landing and CI · 2026-12-07
+
+**Context.** A lane commits only its `.po` (D-922); the POT, `.mo`, `.l10n.php` and JSON are made once, at landing, by `tools/land-i18n.sh`. But /verify ran the strict `composer i18n:check`, which fails when the committed POT lacks a string the code has or a compiled file lags its `.po`. So on every lane branch with a new string, /verify failed until the agent made the generated files in the tree and put them back after, and `focused.sh`'s fallback to the full /verify failed the same way (A1's and lane 2's hand-backs in milestone 19).
+
+**Decision.** /verify runs `composer i18n:check-sources`: make-pot from the code into `tmp/`, the translators-comment check, then `tools/i18n-check.php` with that POT on both sides and `CBUILD_I18N_SOURCES=1`, which leaves the compiled files unread. Every translation is still held to every string the code has, complete, unfuzzy, with its placeholders and French spacing. The strict `composer i18n:check` stays as it was, in CI (ci.yml, "The i18n check") and in `land-i18n.sh`'s `i18n:check-po`, so the committed POT and compiled files are still checked before anything merges.
+
+**Tests.** `tools/verify-selftest.sh`: /verify runs the sources check, not the strict one; the sources check passes a whole translation with no compiled file beside it, which the strict check refuses; and it fails a string the code has and the translation lacks. On the real files, with the committed POT missing "Choose the kit this block sells.", the strict check still reports it missing.
+
+**Status:** Accepted.
 
 ### D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07
 
