@@ -8,3 +8,4 @@
 - The privacy exporter and eraser "Uploaded graphics", `creative-skateboard-builder-graphics`; deleting an account deletes its graphics no order holds (D-2103).
 - The kit switch "Your own graphic", `own_graphic` in `_cbuild_settings`, on the Build tab. Unlike every other switch it is off by default, the key left out too, until the shop can approve and print a graphic (D-2076).
 - A deck's Part spec "Takes your own graphic", `_cbuild_takes_graphic`, in the Part specs panel's "In the builder" card. Off unless ticked; a variation takes its product's (D-2111).
+- The settings for shoppers' graphics, a card of their own at WooCommerce > Settings > Builder: the largest file (`graphic_megabytes`, 10), the most pixels (`graphic_megapixels`, 30), how many a shopper keeps (`graphic_count`, 5), and the days a graphic is kept with no order (`graphic_unordered_days`, 7) and after its order is completed (`graphic_ordered_days`, 90) (D-2112).

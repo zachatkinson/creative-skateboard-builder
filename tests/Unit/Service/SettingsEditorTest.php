@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -195,6 +196,49 @@ final class SettingsEditorTest extends TestCase {
 	 */
 	private function wrong( array $terms ): array {
 		return array_map( static fn( array $problem ): string => $problem['code'] . '@' . $problem['line'] . ' ' . ( $problem['field'] ?? '' ), $this->editor->submit( array(), self::ORDER, $terms + self::TERMS, ',' )->problems );
+	}
+
+	// Module A (D-2112): the graphics' five settings are sent with the terms, saved with them, and each one out of its
+	// range is refused on its field, and nothing is saved.
+	public function test_the_graphics_settings_are_saved_with_the_terms_and_each_one_out_of_range_is_refused(): void {
+		$graphics = new InMemoryGraphics();
+		$editor   = $this->editor->withGraphics( $graphics );
+		$sent     = self::TERMS + array(
+			'graphic_megabytes'      => '20',
+			'graphic_megapixels'     => '40',
+			'graphic_count'          => '8',
+			'graphic_unordered_days' => '14',
+		);
+		self::assertTrue( $editor->submit( array(), self::ORDER, $sent, ',' )->saved() );
+		self::assertSame(
+			array(
+				'graphic_megabytes'      => 20,
+				'graphic_megapixels'     => 40,
+				'graphic_count'          => 8,
+				'graphic_unordered_days' => 14,
+				'graphic_ordered_days'   => 90,
+			),
+			$graphics->settings,
+			'one not sent keeps the stored'
+		);
+
+		$draft = $editor->submit( array(), self::ORDER, array( 'graphic_megabytes' => '51', 'graphic_ordered_days' => '0' ) + $sent, ',' );
+		self::assertFalse( $draft->saved() );
+		self::assertSame(
+			array(
+				array( 'code' => 'graphic_megabytes_invalid', 'field' => 'graphic_megabytes', 'line' => 0 ),
+				array( 'code' => 'graphic_ordered_days_invalid', 'field' => 'graphic_ordered_days', 'line' => 0 ),
+			),
+			$draft->problems
+		);
+		self::assertSame( 20, $graphics->settings['graphic_megabytes'], 'nothing saved' );
+		self::assertSame( 1, $this->settings->saves, 'nor the terms' );
+
+		$this->editor->submit( array(), self::ORDER, array( 'graphic_megabytes' => '51' ) + $sent, ',' );
+		self::assertSame( 2, $this->settings->saves, 'an editor the previous release built takes no graphics\' settings' );
+
+		$editor->submit( array(), self::ORDER, null, ',' );
+		self::assertSame( 20, $graphics->settings['graphic_megabytes'], 'no terms sent, the graphics\' settings stay' );
 	}
 
 	public function test_the_terms_are_saved_with_the_mapping_as_the_settings_write_them(): void {

@@ -29,13 +29,15 @@ final class CardsTest extends TestCase {
 				Cards::SPECS    => 'Where specs come from',
 				Cards::PRICING  => 'Builds',
 				Cards::KITS     => 'New kits',
+				'graphics'      => 'Shoppers\' own graphics',
 				Cards::REQUESTS => 'Advanced: visitor requests',
 			),
 			array_column( $cards, 'label', 'id' )
 		);
 		self::assertSame( array_column( $cards, 'label', 'id' ), array_map( static fn( array $card ): string => $card['title'], Cards::all() ), 'the form with no script heads each card the same' );
 		self::assertSame( array( 'mapping', 'order' ), $cards[0]['fields'] );
-		self::assertSame( array( 'kits_said', 'requests_said' ), array( $cards[2]['summary'], $cards[3]['summary'] ) );
+		self::assertSame( array( 'kits_said', 'graphics_said', 'requests_said' ), array( $cards[2]['summary'], $cards[3]['summary'], $cards[4]['summary'] ) );
+		self::assertSame( array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_unordered_days', 'graphic_ordered_days' ), $cards[3]['fields'], 'the graphics\' card, shut, from 1.9.0 (D-2112)' );
 	}
 
 	public function test_a_card_holds_its_terms_and_one_that_is_not_a_card_holds_none(): void {

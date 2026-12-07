@@ -1,0 +1,129 @@
+<?php
+/**
+ * The settings screen's five fields for shoppers' graphics.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Each of the graphics' settings (1.9.0, D-2112) as `Terms` describes a term: a whole number typed in a text field,
+ * with its range in its note and its unit after it in the admin kit.
+ *
+ * @since 1.9.0
+ */
+final class GraphicTermFields {
+
+	/**
+	 * The settings screen's card that holds them, in `Cards::all()`.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string CARD = 'graphics';
+
+	/**
+	 * Each setting's description, by its key.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @return array<string, array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}>
+	 */
+	public static function described(): array {
+		$words     = self::words();
+		$described = array();
+		foreach ( GraphicSettings::RANGES as $key => [ $least, $most ] ) {
+			$described[ $key ] = array(
+				'label' => $words[ $key ]['label'],
+				'type'  => 'text',
+				'note'  => sprintf( $words[ $key ]['note'], $least, $most ),
+				'help'  => $words[ $key ]['help'],
+				'max'   => strlen( (string) $most ),
+				'min'   => $least,
+				'most'  => $most,
+				'mode'  => 'numeric',
+				'unit'  => $words[ $key ]['unit'],
+			);
+		}
+		return $described;
+	}
+
+	/**
+	 * What the shut card says it holds: the largest file and how long a graphic no order holds is kept, in words with
+	 * their units, or nothing where either is not a whole number, as a refused one may be.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param array<string, string> $terms The terms as shown.
+	 */
+	public static function summary( array $terms ): string {
+		$megabytes = $terms[ UploadLimits::BYTES_KEY ] ?? '';
+		$days      = $terms[ GraphicRetention::UNORDERED_KEY ] ?? '';
+		if ( 1 !== preg_match( '/\A\d{1,5}\z/', $megabytes ) || 1 !== preg_match( '/\A\d{1,5}\z/', $days ) ) {
+			return '';
+		}
+		return sprintf(
+			/* translators: 1: the largest file a shopper may upload, in megabytes, such as 10. 2: how many days a graphic no order holds is kept, such as 7. */
+			_n( '%1$s MB a file, kept %2$s day', '%1$s MB a file, kept %2$s days', (int) $days, 'creative-skateboard-builder' ),
+			number_format_i18n( (int) $megabytes ),
+			number_format_i18n( (int) $days )
+		);
+	}
+
+	/**
+	 * Each setting's label, help and unit.
+	 *
+	 * @return array<string, array{label: string, note: string, help: string, unit: string}>
+	 */
+	private static function words(): array {
+		return array(
+			UploadLimits::BYTES_KEY         => array(
+				'label' => __( 'Largest file', 'creative-skateboard-builder' ),
+				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
+				'note'  => __( 'A JPEG or PNG larger than this is refused before it is read. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A JPEG or PNG larger than this is refused before it is read.', 'creative-skateboard-builder' ),
+				/* translators: Megabytes, shown after a number: 10 MB. */
+				'unit'  => __( 'MB', 'creative-skateboard-builder' ),
+			),
+			UploadLimits::PIXELS_KEY        => array(
+				'label' => __( 'Most pixels', 'creative-skateboard-builder' ),
+				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
+				'note'  => __( 'An image whose width times height is more than this is refused before it is decoded. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'An image whose width times height is more than this is refused before it is decoded.', 'creative-skateboard-builder' ),
+				/* translators: Megapixels, millions of pixels, shown after a number: 30 MP. */
+				'unit'  => __( 'MP', 'creative-skateboard-builder' ),
+			),
+			UploadLimits::COUNT_KEY         => array(
+				'label' => __( 'Graphics a shopper keeps', 'creative-skateboard-builder' ),
+				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
+				'note'  => __( 'One more upload replaces the oldest that no order holds. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'One more upload replaces the oldest that no order holds.', 'creative-skateboard-builder' ),
+				'unit'  => '',
+			),
+			GraphicRetention::UNORDERED_KEY => array(
+				'label' => __( 'Days a graphic is kept', 'creative-skateboard-builder' ),
+				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
+				'note'  => __( 'A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A graphic no order holds is deleted this many days after it is uploaded.', 'creative-skateboard-builder' ),
+				'unit'  => __( 'days', 'creative-skateboard-builder' ),
+			),
+			GraphicRetention::ORDERED_KEY   => array(
+				'label' => __( 'Days an ordered graphic is kept', 'creative-skateboard-builder' ),
+				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
+				'note'  => __( 'A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A graphic an order holds is deleted this many days after the order is completed.', 'creative-skateboard-builder' ),
+				'unit'  => __( 'days', 'creative-skateboard-builder' ),
+			),
+		);
+	}
+}

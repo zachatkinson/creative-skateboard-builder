@@ -22,6 +22,7 @@ Everything a shop owner can set, with its default and its range. A setting is ad
   - [Mixed pack (L2-3)](#mixed-pack-l2-3)
 - [Milestone 19 (1.9.0)](#milestone-19-190)
   - [Takes your own graphic (A1)](#takes-your-own-graphic-a1)
+  - [Shoppers' own graphics (A1)](#shoppers-own-graphics-a1)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -301,6 +302,18 @@ On a deck product's Part specs tab, in the "In the builder" card, between Not of
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |
 | Takes your own graphic | `_cbuild_takes_graphic` (product meta) | ticked (`yes`), not ticked (no meta) | not ticked | Ticked, the builder lets a shopper upload a graphic of their own for this deck, where the kit's **Your own graphic** switch is on too (D-2076, D-2079). `Support\TakesGraphic::of()` reads it, a variation through its product. Saved by who may edit the product, through WooCommerce's product save and its nonce. Uninstall removes it. |
+
+### Shoppers' own graphics (A1)
+
+Five more keys of `cbuild_settings`, at WooCommerce > Settings > Builder in a card of their own, **Shoppers' own graphics**, shut with a summary such as "10 MB a file, kept 7 days", between New kits and Advanced: visitor requests (D-2112). They are saved with the rest: one wrong field and nothing is stored. Each is a whole number in its range, and reads as its default when it is missing or out of range. A form drawn without them, as 1.8.0's, keeps them as they are. `Domain\Graphic\GraphicSettings` checks them; `UploadLimits` and `GraphicRetention` read them.
+
+| Key | Default | Who can change it | What it does |
+| --- | --- | --- | --- |
+| `graphic_megabytes` | `10` | `manage_woocommerce` | Largest file: a shopper's JPEG or PNG larger than this many MiB is refused before it is read. From 1 to 50. `cbuild_graphic_limits` may narrow it. |
+| `graphic_megapixels` | `30` | `manage_woocommerce` | Most pixels: an image whose header claims more than this many million pixels is refused before it is decoded. From 1 to 100. `cbuild_graphic_limits` may narrow it. |
+| `graphic_count` | `5` | `manage_woocommerce` | Graphics a shopper keeps: one more upload replaces the oldest that no order holds. From 1 to 20. |
+| `graphic_unordered_days` | `7` | `manage_woocommerce` | Days a graphic is kept: one no order holds is deleted this many days after its upload, by the daily `cbuild_purge_graphics`. From 1 to 365. |
+| `graphic_ordered_days` | `90` | `manage_woocommerce` | Days an ordered graphic is kept: one an order holds is deleted this many days after the order is completed; it is kept while the order is not. From 1 to 3650. |
 
 ## Options beside the settings
 

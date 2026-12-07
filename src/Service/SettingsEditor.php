@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
@@ -16,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -55,6 +57,13 @@ final class SettingsEditor {
 	public const ORDER_UNKNOWN     = 'recommended_order_unknown';
 
 	/**
+	 * The settings for shoppers' graphics, from 1.9.0; none in a copy the previous release's container built.
+	 *
+	 * @var GraphicTerms|null
+	 */
+	private ?GraphicTerms $graphics = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -62,6 +71,20 @@ final class SettingsEditor {
 	 * @param ShopSettings $settings The shop's settings.
 	 */
 	public function __construct( private ShopSettings $settings ) {}
+
+	/**
+	 * A copy that checks and saves the settings for shoppers' graphics too, which the screen sends with the terms
+	 * (1.9.0, D-2112). Called only from the container's additions (D-208).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicTerms $graphics The settings for shoppers' graphics.
+	 */
+	public function withGraphics( GraphicTerms $graphics ): self {
+		$copy           = clone $this;
+		$copy->graphics = $graphics;
+		return $copy;
+	}
 
 	/**
 	 * Check what was sent, and save it when nothing is wrong. A line left wholly blank is no line.
@@ -75,7 +98,9 @@ final class SettingsEditor {
 	 * @param array<mixed>|null $terms     The terms as typed: `discount`, `coupons`, `rate`, `header`, and a new kit's
 	 *                                     `default_on`, `fee`, `lead_time` and `returns_notice`, and from 1.5.0
 	 *                                     `recommended`, the Recommended order (D-661), kept as the shop has it
-	 *                                     where it is empty. Null leaves the terms as they are.
+	 *                                     where it is empty, and from 1.9.0 the five settings for shoppers' graphics
+	 *                                     by their keys, each kept where not sent (D-2112). Null leaves the terms as
+	 *                                     they are.
 	 * @param string            $separator The shop's decimal separator, which the discount and the fee may be typed
 	 *                                     with.
 	 */
@@ -95,10 +120,14 @@ final class SettingsEditor {
 				'line' => 0,
 			);
 		}
-		$built = null === $terms ? null : $this->built( $terms, $separator, $problems );
-		$draft = new SettingsDraft( $mapping, $sources, $problems, $built );
+		$built    = null === $terms ? null : $this->built( $terms, $separator, $problems );
+		$graphics = null === $terms ? null : $this->graphics( $terms, $problems );
+		$draft    = new SettingsDraft( $mapping, $sources, $problems, $built );
 		if ( null !== $sources && $draft->saved() ) {
 			$this->settings->save( $mapping, $sources, $built );
+			if ( null !== $graphics ) {
+				$this->graphics?->save( $graphics );
+			}
 		}
 		return $draft;
 	}
@@ -156,6 +185,33 @@ final class SettingsEditor {
 			$problems[] = compact( 'code', 'field' ) + array( 'line' => 0 );
 		}
 		return array() === $wrong ? BuildTerms::read( $stored ) : null;
+	}
+
+	/**
+	 * The graphics' five settings as sent, or null where one is out of its range, each such one a problem on its field.
+	 * None where nothing stores them or none was sent, as from a form drawn before 1.9.0.
+	 *
+	 * @param array<mixed>                                         $terms    The terms as typed.
+	 * @param list<array{code: string, line: int, field?: string}> $problems Each problem found, to add to.
+	 */
+	private function graphics( array $terms, array &$problems ): ?GraphicSettings {
+		if ( null === $this->graphics ) {
+			return null;
+		}
+		$typed = array();
+		foreach ( array_keys( GraphicSettings::RANGES ) as $key ) {
+			if ( array_key_exists( $key, $terms ) ) {
+				$typed[ $key ] = SentFields::text( $terms, $key );
+			}
+		}
+		if ( array() === $typed ) {
+			return null;
+		}
+		$sent = GraphicSettings::sent( $typed, $this->graphics->settings() );
+		foreach ( $sent['wrong'] as $field => $code ) {
+			$problems[] = compact( 'code', 'field' ) + array( 'line' => 0 );
+		}
+		return $sent['settings'];
 	}
 
 	/**

@@ -67,6 +67,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2076 · The "Your own graphic" switch is off by default until A3 ships · 2026-12-06](#d-2076--the-your-own-graphic-switch-is-off-by-default-until-a3-ships--2026-12-06)
 - [D-2079 · Module A's brief: the decks that take a graphic, the limits, the retention and no cart until A3 · 2026-12-06](#d-2079--module-as-brief-the-decks-that-take-a-graphic-the-limits-the-retention-and-no-cart-until-a3--2026-12-06)
 - [D-2111 · A deck's "Takes your own graphic" is a box in the "In the builder" card, on the product alone · 2026-12-06](#d-2111--a-decks-takes-your-own-graphic-is-a-box-in-the-in-the-builder-card-on-the-product-alone--2026-12-06)
+- [D-2112 · The graphics' five settings are a card of the settings screen, checked by the domain and given to the editor as an addition · 2026-12-06](#d-2112--the-graphics-five-settings-are-a-card-of-the-settings-screen-checked-by-the-domain-and-given-to-the-editor-as-an-addition--2026-12-06)
 
 ### Architecture
 
@@ -18532,18 +18533,6 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 
 **Status:** Accepted.
 
-### D-2111 · A deck's "Takes your own graphic" is a box in the "In the builder" card, on the product alone · 2026-12-06
-
-**Context.** D-2079 has a deck take a graphic only where its Part specs say so, off by default. The Part specs panel already holds two boxes of the shop's own choosing, Not offered and the Mixed pack's tick.
-
-**Decision.**
-
-- **Where.** A box, "Takes your own graphic", in the "In the builder" card, after Not offered: it is about the builder, not the part's fit, so it is not a spec, and a card of its own would hold one box. It is drawn where a kit's deck slot takes the product, as the Mixed pack card is for wheels (D-1901), or where it is ticked, so it can be unticked.
-- **The product alone.** A variation has no box and takes its product's: the graphic is printed on the deck, whatever its colour. `Support\TakesGraphic::of()` is the one reader.
-- **Stored** as `_cbuild_takes_graphic`, `yes` or left out, as Not offered is; uninstall removes it with the plugin's other product meta (`Options::metaKeys()`). It is saved as the other boxes are: only `1` ticks it, the product data box sent without it unticks it, another plugin's save leaves it, and only who may edit the product saves it (D-2031).
-
-**Status:** Accepted.
-
 ### D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06
 
 **Context.** M19 moves the plugin to 1.9.0, and `RemovalNotesTest` then refuses the 34 notes that say something goes in 1.9.0 (D-1838's list as D-2015 amends it, D-1956, D-2001, D-2051, D-2055). D-1838's rule: a member stays while the previous release's container can build it or its code reaches it. From this release the previous release is 1.8.0, so its fixture was remade first (`tests/Fixtures/previous-release/`, `previous-schemas/`).
@@ -18560,3 +18549,27 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **For 1.10.0.** `graph.php`'s `services` pass lists every class of the previous release's `src/` its container can build, so a class 1.9.0 still declares is in 1.9.0's list too, and 1.10.0 meets the same test. A whole class can go only after a release in which its file declares no class: 1.8.0 removed `Order\EmailHooks` that way, a `class_alias()` in 1.7.0 (D-1613). 1.9.0's removal work should turn each class above into an alias of its moved class where the signatures match, or the notes move again.
 
 **Status:** Accepted (the coordinator's call, 6 December: sort by the fixture, re-date what it holds).
+
+### D-2111 · A deck's "Takes your own graphic" is a box in the "In the builder" card, on the product alone · 2026-12-06
+
+**Context.** D-2079 has a deck take a graphic only where its Part specs say so, off by default. The Part specs panel already holds two boxes of the shop's own choosing, Not offered and the Mixed pack's tick.
+
+**Decision.**
+
+- **Where.** A box, "Takes your own graphic", in the "In the builder" card, after Not offered: it is about the builder, not the part's fit, so it is not a spec, and a card of its own would hold one box. It is drawn where a kit's deck slot takes the product, as the Mixed pack card is for wheels (D-1901), or where it is ticked, so it can be unticked.
+- **The product alone.** A variation has no box and takes its product's: the graphic is printed on the deck, whatever its colour. `Support\TakesGraphic::of()` is the one reader.
+- **Stored** as `_cbuild_takes_graphic`, `yes` or left out, as Not offered is; uninstall removes it with the plugin's other product meta (`Options::metaKeys()`). It is saved as the other boxes are: only `1` ticks it, the product data box sent without it unticks it, another plugin's save leaves it, and only who may edit the product saves it (D-2031).
+
+**Status:** Accepted.
+
+### D-2112 · The graphics' five settings are a card of the settings screen, checked by the domain and given to the editor as an addition · 2026-12-06
+
+**Context.** D-2079 makes each limit and both retention periods a setting. The settings screen's terms are described once (`Settings\Terms`, D-1175) and saved all or none by `SettingsEditor`; `UploadLimits` and `GraphicRetention` already read the five keys. 1.8.0's container builds `SettingsEditor` with its one argument, and its classes may gain no constant or static method (D-208, D-1351).
+
+**Decision.**
+
+- **The card.** "Shoppers' own graphics", shut, with a summary of the largest file and the days kept, between New kits and Advanced: visitor requests. Each setting is typed as a whole number with its range in its note and its unit after it in the admin kit, as the rate limit is. The fields' words are `Settings\GraphicTermFields`, whose `CARD` names the card, since `Cards` may gain no constant.
+- **The check.** `Domain\Graphic\GraphicSettings` holds the five ranges and checks what was typed: digits alone, five at most, in range; one out of range is named on its field (`<key>_invalid`) with its own range in words, and nothing is saved. One not sent keeps the stored one, and a form that sends none, as 1.8.0's in the middle of an update, stores none of them.
+- **The wiring.** `SettingsEditor::withGraphics()` gives the editor `Port\GraphicTerms` through the container's additions, and the port gains `settings()` and `save()`, which checks the whole option against the schema as `OptionShopSettings` does. `Options::settingsKeys()` names the five, from `Support\GraphicKeys::SETTINGS`, a list uninstall can load.
+
+**Status:** Accepted.

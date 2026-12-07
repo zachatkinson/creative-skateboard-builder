@@ -346,6 +346,11 @@ In the option `cbuild_settings`. [SETTINGS.md](SETTINGS.md) has each key's defau
 | `trusted_proxy_header` | 0.4.0 | The request header a trusted proxy names the visitor's address in: a header's name of up to 64 letters, digits and hyphens, starting with a letter. Empty reads `REMOTE_ADDR`. |
 | `kit_defaults` | 0.4.0 | What a new kit starts from: `assembly`, an assembly document. |
 | `recommended_order` | 1.5.0 | How each step lists its parts until a shopper sorts them (the options audit's B1, D-661): `best_selling`, as before, or `menu_order`, the menu order the Products screen's Sorting sets. Anything else reads as `best_selling`. |
+| `graphic_megabytes` | 1.9.0 | The largest file a shopper may upload as their own graphic, in MiB, a whole number from 1 to 50; left out or out of range, 10 (D-2112). `cbuild_graphic_limits` may narrow it. |
+| `graphic_megapixels` | 1.9.0 | The most pixels a graphic's header may claim, in millions, from 1 to 100; otherwise 30. `cbuild_graphic_limits` may narrow it. |
+| `graphic_count` | 1.9.0 | How many graphics one shopper keeps, from 1 to 20; otherwise 5. |
+| `graphic_unordered_days` | 1.9.0 | Days a graphic no order holds is kept after its upload, from 1 to 365; otherwise 7. |
+| `graphic_ordered_days` | 1.9.0 | Days a graphic an order holds is kept after the order is completed, from 1 to 3650; otherwise 90. |
 
 ### Options
 

@@ -10,9 +10,12 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PluginException;
+use CreativeBranding\SkateboardBuilder\Support\SchemaFile;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -52,5 +55,34 @@ final class OptionGraphicTerms implements GraphicTerms {
 	 */
 	public function retention(): GraphicRetention {
 		return GraphicRetention::read( get_option( Options::SETTINGS, array() ) );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 */
+	public function settings(): GraphicSettings {
+		return GraphicSettings::read( get_option( Options::SETTINGS, array() ) );
+	}
+
+	/**
+	 * {@inheritDoc} Checked against schema/settings.json first, as `OptionShopSettings::save()` checks the rest.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicSettings $settings The settings.
+	 *
+	 * @throws PluginException Where the settings would no longer match the schema.
+	 */
+	public function save( GraphicSettings $settings ): void {
+		$stored = get_option( Options::SETTINGS, array() );
+		$stored = $settings->values + ( is_array( $stored ) ? $stored : array() );
+		$schema = SchemaFile::read( 'settings.json' );
+		$valid  = null === $schema ? false : rest_validate_value_from_schema( $stored, $schema, Options::SETTINGS );
+		if ( true !== $valid ) {
+			throw new PluginException( esc_html( 'The settings do not match schema/settings.json' . ( is_wp_error( $valid ) ? ': ' . $valid->get_error_message() : '.' ) ) );
+		}
+		update_option( Options::SETTINGS, $stored );
 	}
 }

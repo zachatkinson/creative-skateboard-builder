@@ -44,6 +44,14 @@ final class GraphicKeys {
 	public const DECK = '_cbuild_takes_graphic';
 
 	/**
+	 * The shop's settings for shoppers' graphics in `cbuild_settings`, as `Domain\Graphic\GraphicSettings` reads them
+	 * (D-2112).
+	 *
+	 * @since 1.9.0
+	 */
+	public const SETTINGS = array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_unordered_days', 'graphic_ordered_days' );
+
+	/**
 	 * The shop session's key for a guest's private token.
 	 *
 	 * @since 1.9.0

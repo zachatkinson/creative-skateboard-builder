@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
@@ -184,6 +185,14 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 
 	public function retention(): GraphicRetention {
 		return GraphicRetention::read( $this->settings );
+	}
+
+	public function settings(): GraphicSettings {
+		return GraphicSettings::read( $this->settings );
+	}
+
+	public function save( GraphicSettings $settings ): void {
+		$this->settings = $settings->values + $this->settings;
 	}
 
 	/**

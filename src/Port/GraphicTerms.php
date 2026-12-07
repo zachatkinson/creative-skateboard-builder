@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Port;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -36,4 +37,20 @@ interface GraphicTerms {
 	 * @since 1.9.0
 	 */
 	public function retention(): GraphicRetention;
+
+	/**
+	 * The five settings as stored, unfiltered, for the settings screen.
+	 *
+	 * @since 1.9.0
+	 */
+	public function settings(): GraphicSettings;
+
+	/**
+	 * Store the five settings beside the shop's others.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicSettings $settings The settings.
+	 */
+	public function save( GraphicSettings $settings ): void;
 }

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 
@@ -51,6 +52,17 @@ final class ProblemWords {
 			SettingsEditor::LEAD_TIME_LONG    => __( 'The assembly time is too long. Use 200 characters or fewer.', 'creative-skateboard-builder' ),
 			SettingsEditor::RETURNS_LONG      => __( 'The returns notice is too long. Use 1,000 characters or fewer.', 'creative-skateboard-builder' ),
 		);
-		return $words[ $code ] ?? $code;
+		return $words[ $code ] ?? self::graphic( $code ) ?? $code;
+	}
+
+	/**
+	 * The words for a graphics' setting out of its range (1.9.0, D-2112), or null for another code.
+	 *
+	 * @param string $code The code.
+	 */
+	private static function graphic( string $code ): ?string {
+		$range = GraphicSettings::rangeOf( $code );
+		/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
+		return null === $range ? null : sprintf( __( 'Type a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $range[0], $range[1] );
 	}
 }
