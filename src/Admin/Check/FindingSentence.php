@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -52,6 +53,7 @@ final class FindingSentence {
 			CatalogueCheck::NOT_OFFERED => self::keptOut( $finding ),
 			CatalogueCheck::PRESET => self::preset( $finding, $slot ),
 			PackFaces::FALLS_BACK => __( 'The 3D view finds no face for each wheel in the wheels it lists, its gallery or its own photo, so it draws the pack\'s wheels with plain faces. List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row.', 'creative-skateboard-builder' ),
+			WheelFaceFindings::REFUSED => FaceSentence::of( $finding ),
 			default => $finding->code,
 		};
 	}

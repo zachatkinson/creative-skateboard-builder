@@ -53,6 +53,31 @@
 }
 
 /*
+ * The shopper's own graphic over the deck (1.9.0, A2, D-2162): the deck's box, cut by the deck layer image's outline,
+ * the maple where the graphic does not reach, and the graphic placed in it as the server placed it, by its own style.
+ * On the deck step the layer waits with no image until one is placed, hidden.
+ */
+:where(.cbuild-board__layer--graphic) {
+	overflow: hidden;
+	background: var(--cbuild-maple, #dcbf8f);
+	mask: var(--cbuild-mask) center / contain no-repeat;
+}
+
+:where(.cbuild-board__layer--graphic:has(> .cbuild-board__image[src=""])) {
+	display: none;
+}
+
+:where(.cbuild-board__layer--graphic > .cbuild-board__image) {
+	position: absolute;
+	inset-block-start: var(--cbuild-layer-y);
+	inset-inline-start: var(--cbuild-layer-x);
+	inline-size: var(--cbuild-layer-width);
+	max-inline-size: none;
+	block-size: var(--cbuild-layer-height);
+	object-fit: fill;
+}
+
+/*
  * The board's top (#46), the same board turned over about its length. Each layer is painted from its style, fitted
  * and centred in its box as the underside's images are: the deck maple inside its own layer image's outline, a mask;
  * the grip's sheet over that outline, cut by it; and each wheel and bolt head its own image.

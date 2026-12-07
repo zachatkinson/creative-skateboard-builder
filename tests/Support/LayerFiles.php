@@ -104,4 +104,26 @@ final class LayerFiles {
 		unlink( $path );
 		return (int) $id;
 	}
+
+	/**
+	 * A photo the plugin samples, as a PNG of its 64 by 64 samples in the Media Library: one of tests/Fixtures/photos/,
+	 * such as `wheel-white-53`, read back as the same grid (#266).
+	 *
+	 * @param string $name The fixture's name.
+	 * @return int The attachment's ID.
+	 */
+	public static function sampled( string $name ): int {
+		$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__ ) . '/Fixtures/photos/' . $name . '.rgba.b64' ), true );
+		$image = imagecreatetruecolor( 64, 64 );
+		imagealphablending( $image, false );
+		imagesavealpha( $image, true );
+		foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
+			imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
+		}
+		$path = sys_get_temp_dir() . '/cbuild-' . $name . '-' . wp_generate_password( 8, false ) . '.png';
+		imagepng( $image, $path );
+		$id = ( new \WP_UnitTest_Factory_For_Attachment() )->create_upload_object( $path );
+		unlink( $path );
+		return (int) $id;
+	}
 }

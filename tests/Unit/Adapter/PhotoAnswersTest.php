@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\WpWheelFaces;
 use CreativeBranding\SkateboardBuilder\Adapter\WpWheelPacks;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
 use CreativeBranding\SkateboardBuilder\Port\WheelFaces;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReaders;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -27,16 +28,17 @@ use ReflectionMethod;
 #[CoversClass( PhotoFaces::class )]
 #[CoversClass( WpWheelPacks::class )]
 #[CoversClass( WpPartColours::class )]
+#[CoversClass( WpWheelFaces::class )]
 final class PhotoAnswersTest extends TestCase {
 
 	private const WHITE = array( 255, 255, 255, 255 );
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_transients'], $GLOBALS['cbuild_test_transient_ttls'] );
+		unset( $GLOBALS['cbuild_test_transients'], $GLOBALS['cbuild_test_transient_ttls'], $GLOBALS['cbuild_test_thumbnails'], $GLOBALS['cbuild_test_primed'], $GLOBALS['cbuild_test_primed_options'] );
 	}
 
 	/**
-	 * Keep a reading as seen, with no file, as PhotoReading keeps one.
+	 * Keep a reading as seen, with no file, as PhotoReading keeps one, by the kind's reader (#259, D-2191).
 	 *
 	 * @param string      $kind       What was read.
 	 * @param int         $attachment The photo.
@@ -46,6 +48,7 @@ final class PhotoAnswersTest extends TestCase {
 	private static function seen( string $kind, int $attachment, mixed $answer, ?string $url = 'https://shop.test/p.jpg' ): void {
 		$GLOBALS['cbuild_test_transients'][ 'cbuild_' . $kind . 'seen_' . $attachment ] = array(
 			'file'   => null,
+			'reader' => PhotoReaders::version( $kind ),
 			'url'    => $url,
 			'answer' => $answer,
 		);
@@ -67,6 +70,20 @@ final class PhotoAnswersTest extends TestCase {
 			$grid[] = $row;
 		}
 		return $grid;
+	}
+
+	// #266 (D-2197): the Catalogue check reads the wheels' kept faces ahead, in one query, by their photos.
+	public function test_the_wheels_faces_are_read_ahead_by_their_photos(): void {
+		$GLOBALS['cbuild_test_thumbnails'] = array(
+			21 => 71,
+			22 => 72,
+		);
+		( new WpWheelFaces() )->prime( array( 21, 22, 23 ) );
+		self::assertSame(
+			array( array( '_transient_cbuild_wheel_face_seen_71', '_transient_timeout_cbuild_wheel_face_seen_71', '_transient_cbuild_wheel_face_seen_72', '_transient_timeout_cbuild_wheel_face_seen_72' ) ),
+			$GLOBALS['cbuild_test_primed_options'] ?? null,
+			'23 has no photo'
+		);
 	}
 
 	public function test_a_wheels_face_is_read_back_with_its_address(): void {

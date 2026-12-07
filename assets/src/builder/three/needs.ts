@@ -49,17 +49,34 @@ export interface Moves {
 /** 1.7.0's moves: zoom, and no pan. */
 export const MOVES: Moves = { zoom: true, pan: false };
 
+/**
+ * Where an image lies on its texture (A2, D-2162): the shopper's graphic on the deck's underside, its middle from the
+ * deck's, nose up, its printed size and its turn in degrees, and the deck's width and length, all in the scene's
+ * micrometres.
+ */
+export interface Laid {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+	turn: number;
+	across: number;
+	along: number;
+}
+
 export interface Needs {
 	renderer: Drawing;
 	/**
 	 * A texture at an address, or null where none is loaded; `arrived` is called once it has, and `refused` where it
-	 * fails, its texture then marked `refused` (F2, D-1852).
+	 * fails, its texture then marked `refused` (F2, D-1852). An image `laid` is drawn where it lies on its deck,
+	 * cropped to it (D-2162).
 	 */
 	texture: (
 		url: string,
 		arrived: () => void,
 		under: string,
-		refused?: () => void
+		refused?: () => void,
+		laid?: Laid
 	) => Texture | null;
 	/** Whether the shopper's device asks for reduced motion, read at each move. */
 	reduced: () => boolean;

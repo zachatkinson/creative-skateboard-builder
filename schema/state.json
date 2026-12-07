@@ -968,9 +968,9 @@
 									}
 								},
 								"styles": {
-								"description": "The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place.",
+								"description": "The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162).",
 								"type": "object",
-								"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "holes" ],
+								"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "deck", "holes" ],
 								"properties": {
 									"frame": { "type": "string" },
 									"outside": { "type": "string" },
@@ -978,6 +978,7 @@
 									"art": { "type": "string" },
 									"cut": { "type": "string" },
 									"safe": { "type": "string" },
+									"deck": { "type": "string" },
 									"holes": { "type": "array", "items": { "type": "object", "required": [ "key", "style" ], "properties": { "key": { "type": "integer" }, "style": { "type": "string" } } } }
 								}
 							},
@@ -1059,7 +1060,7 @@
 								"assumed": { "description": "The spec keys a usual value stood in for, in the order they were assumed.", "type": "array", "items": { "type": "string" } },
 								"deck": {
 									"type": "object",
-									"required": ["part", "width", "length", "wheelbase", "nose", "tail", "concave", "kick", "thickness", "plies", "holes", "texture"],
+									"required": ["part", "width", "length", "wheelbase", "nose", "tail", "concave", "kick", "thickness", "plies", "holes", "texture", "art"],
 									"properties": {
 										"part": { "description": "The deck's part ID.", "type": "integer" },
 										"width": { "type": "integer", "minimum": 0 },
@@ -1082,13 +1083,24 @@
 											}
 										},
 										"texture": {
-											"description": "Same-origin rendition URLs of the plugin's own layer images, each after `cbuild_composed_layer` with the use `3d`: null where the part has none, or the answer is other than `as_is`. The top is the grip's.",
+											"description": "Same-origin rendition URLs of the plugin's own layer images, each after `cbuild_composed_layer` with the use `3d`: null where the part has none, or the answer is other than `as_is`. The top is the grip's. From 1.9.0 the bottom is the shopper's own graphic where one is placed, put on after `cbuild_scene` (D-2162).",
 											"type": "object",
 											"required": ["top", "bottom"],
 											"properties": {
 												"top": { "type": ["string", "null"] },
 												"bottom": { "type": ["string", "null"] }
 											}
+										},
+										"art": {
+											"description": "From 1.9.0: the shopper's own graphic on the underside, put on after `cbuild_scene`: its middle from the deck's with the nose up, its printed width and height, and its turn in degrees (D-2162). Null where none is placed.",
+											"oneOf": [
+												{ "type": "null" },
+												{
+													"type": "object",
+													"required": ["x", "y", "width", "height", "turn"],
+													"properties": { "x": { "type": "integer" }, "y": { "type": "integer" }, "width": { "type": "integer" }, "height": { "type": "integer" }, "turn": { "type": "integer" } }
+												}
+											]
 										}
 									}
 								},
@@ -1143,7 +1155,7 @@
 												"diameter": { "type": "integer", "minimum": 0 },
 												"width": { "type": "integer", "minimum": 0 },
 												"contact": { "description": "The contact band's width.", "type": "integer", "minimum": 0 },
-												"texture": { "description": "As the deck's. Drawn only where the wheels have no `face`.", "type": ["string", "null"] },
+												"texture": { "description": "As the deck's, but from 1.9.0 null unless `cbuild_scene` gives one: the wheels' picture is a side view, so a wheel with no `face` is drawn plain (#266). Drawn only where the wheels have no `face`.", "type": ["string", "null"] },
 												"color": { "description": "From 1.5.0, where the wheels have a `face`, the tread's colour from their photo, for their sides and inner faces, unless `cbuild_scene` gave another.", "type": ["string", "null"] },
 												"face": {
 													"description": "From 1.5.0: each wheel's outer face, from the wheel part's featured photo where the domain reads it as one wheel seen face-on (`WheelFace`), or null. The photo's address at `medium_large`, and the face's box in it, in ten-thousandths of the photo's sides from its top left. Held back with the wheels' layer where `cbuild_composed_layer` answers other than `as_is` for `3d`.",
@@ -1313,6 +1325,10 @@
 									},
 									"additionalProperties": true
 								}
+							},
+							"inner": {
+								"description": "Its image's own place in it, as custom properties: only the shopper's graphic over the deck has one, `graphic-1` (1.9.0, D-2162).",
+								"type": "string"
 							}
 						},
 						"additionalProperties": true

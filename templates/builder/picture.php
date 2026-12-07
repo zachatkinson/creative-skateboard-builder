@@ -34,7 +34,7 @@ $cbuild_first = true === ( $shown['view']['three']['first'] ?? false );
 				<template data-wp-each--source="context.layer.sources" data-wp-each-key="context.source.type">
 					<source data-wp-bind--type="context.source.type" data-wp-bind--srcset="context.source.srcset" data-wp-bind--sizes="context.source.sizes">
 				</template>
-				<img class="cbuild-board__image" alt="" decoding="async" loading="eager" data-wp-bind--fetchpriority="context.layer.priority" data-wp-bind--src="context.layer.src" data-wp-bind--width="context.layer.width" data-wp-bind--height="context.layer.height">
+				<img class="cbuild-board__image" alt="" decoding="async" loading="eager" data-wp-bind--fetchpriority="context.layer.priority" data-wp-bind--src="context.layer.src" data-wp-bind--width="context.layer.width" data-wp-bind--height="context.layer.height" data-wp-bind--style="context.layer.inner">
 			</picture>
 		</template>
 	</div>

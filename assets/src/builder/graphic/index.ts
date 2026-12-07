@@ -7,6 +7,7 @@
  */
 import { getConfig } from '@wordpress/interactivity';
 import { NAME } from '../name';
+import { nav } from '../nav';
 import { signed } from '../route-client';
 import type { Config, State } from '../shape';
 import type { Move } from './keys';
@@ -140,7 +141,51 @@ export async function placed(
 	}
 	const art = ( await answer.json() ) as Art;
 	graphic.art = art;
+	pictured( state, art );
 	say( state, [ art.resolution, art.safe ].filter( Boolean ).join( ' ' ) );
+}
+
+/**
+ * Show the server's placement in the picture and the 3D view at once (D-2162): the graphic's layer over the deck, there
+ * with no image until one is placed, takes the graphic and its new place, and the 3D deck's underside takes the graphic
+ * where it lies. The view is not asked again, so a move made meanwhile is not undone. An answer asked ahead was asked
+ * before the move, and is forgotten.
+ *
+ * @param state The store's state.
+ * @param art   The placed graphic, as the server answered.
+ */
+export function pictured( state: State, art: Art ): void {
+	nav( state ).forget();
+	const layer = state.view.picture?.board?.layers.find(
+		( one ) => 'graphic-1' === one.key
+	);
+	if ( layer ) {
+		layer.src = art.src;
+		layer.width = art.pixels.width;
+		layer.height = art.pixels.height;
+		layer.inner = art.styles.deck;
+	}
+	const deck = state.view.scene?.deck;
+	if ( deck ) {
+		deck.texture.bottom = art.src;
+		deck.art = { ...art.place };
+	}
+}
+
+/**
+ * Ask the server for the view again, at the address it has: once the graphic is taken off, the picture and the 3D
+ * view draw the deck as it is.
+ *
+ * @param state The store's state.
+ */
+export function again( state: State ): void {
+	const go = nav( state );
+	go.forget();
+	go.go( {
+		fields: new URL( state.view.url ).searchParams,
+		history: 'replace',
+		fallback: () => undefined,
+	} );
 }
 
 /**
@@ -226,6 +271,7 @@ export async function remove(
 	);
 	if ( answer?.ok ) {
 		graphic.art.shown = false;
+		again( state );
 		field?.focus();
 		say( state, graphic.removed );
 	}

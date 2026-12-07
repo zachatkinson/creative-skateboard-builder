@@ -1,0 +1,229 @@
+<?php
+/**
+ * The builder's view of the shopper's own graphic: the editor on the deck step, and the placed graphic over the
+ * picture's deck and on the 3D deck's underside on every step.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\Builder;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Front\Delivery;
+use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
+use CreativeBranding\SkateboardBuilder\Front\SceneView;
+use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
+use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
+use DateTimeImmutable;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Spec: Your own graphic, The editor (A2) and Where it shows (D-2154, D-2160, D-2162).
+ */
+final class BuilderGraphicTest extends TestCase {
+
+	private const KIT = 7;
+
+	private const BASE = 'https://shop.test/build/';
+
+	private const TOKEN = 'abcdefabcdefabcdefabcdefabcdef12';
+
+	private InMemoryKits $kits;
+
+	private InMemoryLayerImages $layers;
+
+	private InMemoryLayerRenditions $renditions;
+
+	private InMemoryGraphics $graphics;
+
+	/**
+	 * Whether the kit offers a graphic.
+	 */
+	private bool $offered = true;
+
+	/**
+	 * What the session keeps placed, by kit.
+	 *
+	 * @var array<int, array{token: string, at: string}>
+	 */
+	private array $kept = array();
+
+	protected function setUp(): void {
+		$this->kits       = new InMemoryKits();
+		$this->layers     = new InMemoryLayerImages();
+		$this->renditions = new InMemoryLayerRenditions();
+		$this->graphics   = new InMemoryGraphics();
+		$this->kits->add( self::KIT, Kit::fromDocuments( KitDocuments::slots(), KitDocuments::rules(), KitDocuments::presets(), KitDocuments::assembly(), null, null, array( 'schema_version' => 1, 'view_3d' => true ) ), Shop::parts() );
+		// The 8.0 in deck, drawn by its layer image.
+		$this->layers->attachments = array( 101 => 11 );
+		$this->layers->images      = array( 11 => new ImageFacts( 'image/png', 420, 1626, true ) );
+		$this->renditions->make( 11, Renditions::drawn( SlotKey::DECK, Shop::parts()[ SlotKey::DECK ][0]->specs, 420, 1626 ) );
+		$this->graphics->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 ) );
+	}
+
+	public function test_off_the_deck_step_with_nothing_placed_there_is_no_editor_and_no_graphic(): void {
+		$view = $this->view( SlotKey::TRUCKS );
+		self::assertFalse( $view['graphic']['shown'] );
+		self::assertSame( array( 0, '' ), array( $view['graphic']['deck'], $view['graphic']['nonce'] ) );
+		self::assertSame(
+			array(
+				'upload' => '',
+				'place'  => '',
+				'remove' => '',
+			),
+			$view['graphic']['routes']
+		);
+		self::assertSame( array( 'deck-1' ), array_column( $view['picture']['board']['layers'], 'key' ) );
+		self::assertSame( array( '' ), array_column( $view['picture']['board']['layers'], 'inner' ), 'no layer\'s image has a place of its own' );
+		self::assertNull( $view['scene']['deck']['art'] );
+	}
+
+	public function test_on_the_deck_step_the_editor_has_its_routes_and_the_layer_waits_with_no_image(): void {
+		$view = $this->view( SlotKey::DECK );
+		self::assertTrue( $view['graphic']['shown'] );
+		self::assertSame( 101, $view['graphic']['deck'] );
+		self::assertSame(
+			array(
+				'upload' => 'https://shop.test/wp-json/cbuild/v1/graphics',
+				'place'  => 'https://shop.test/wp-json/cbuild/v1/graphics/TOKEN/placement',
+				'remove' => 'https://shop.test/wp-json/cbuild/v1/graphics/placement',
+			),
+			$view['graphic']['routes']
+		);
+		self::assertSame( ArtView::none(), $view['graphic']['art'] );
+		self::assertSame( '', ArtView::none()['styles']['deck'] );
+		self::assertSame( array( 'frame', 'outside', 'bleed', 'art', 'cut', 'safe', 'deck', 'holes' ), array_keys( ArtView::none()['styles'] ), 'the same paths as a placed graphic\'s, for the template' );
+		$layers = $view['picture']['board']['layers'];
+		self::assertSame( array( 'deck-1', 'graphic-1' ), array_column( $layers, 'key' ) );
+		self::assertSame( array( '', 0, 0, '' ), array( $layers[1]['src'], $layers[1]['width'], $layers[1]['height'], $layers[1]['inner'] ) );
+		self::assertNull( $view['scene']['deck']['art'], 'the 3D deck keeps its own underside' );
+		self::assertNotNull( $view['scene']['deck']['texture']['bottom'] );
+		self::assertSame( $this->view( SlotKey::DECK, false )['scene']['deck']['texture'], $view['scene']['deck']['texture'], 'the deck\'s own underside, with nothing placed' );
+		self::assertSame( $this->view( SlotKey::DECK, false )['picture']['board']['layers'], array( $layers[0] ), 'no layer where the kit offers none' );
+	}
+
+	public function test_a_placed_graphic_is_drawn_over_the_deck_and_on_the_3d_underside_on_every_step(): void {
+		$this->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '1000,-2000,203200,90',
+		);
+		$art                     = $this->view( SlotKey::DECK )['graphic']['art'];
+		self::assertTrue( $art['shown'] );
+		self::assertSame( '1000,-2000,203200,90', $art['at'] );
+		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?_wpnonce=nonce-wp_rest', $art['src'] );
+		$cut    = $art['guides']['cut'];
+		$height = $art['place']['height'];
+		self::assertSame( 812800, $height, 'a 1 by 4 image at 8 in' );
+		$inner = LayerPlace::of( 1000 - 101600 + intdiv( $cut['width'], 2 ), -2000 - intdiv( $height, 2 ) + intdiv( $cut['height'], 2 ), 203200, $height, $cut['width'], $cut['height'] ) . ';rotate:90deg';
+		self::assertSame( $inner, $art['styles']['deck'] );
+		self::assertSame( array_keys( ArtView::none()['styles'] ), array_keys( $art['styles'] ) );
+		foreach ( array( SlotKey::DECK, SlotKey::TRUCKS ) as $step ) {
+			$view   = $this->view( $step );
+			$layers = $view['picture']['board']['layers'];
+			self::assertSame( array( 'deck-1', 'graphic-1' ), array_column( $layers, 'key' ), "over the deck on the {$step} step" );
+			self::assertSame( 'cbuild-board__layer cbuild-board__layer--graphic', $layers[1]['classes'] );
+			self::assertMatchesRegularExpression( '#^' . preg_quote( $layers[0]['style'], '#' ) . ';--cbuild-mask:url\("[^"]+\.webp"\)$#', $layers[1]['style'], 'the deck\'s box, cut by its outline' );
+			self::assertSame( array( $art['src'], 2400, 9600, '', array(), 'auto', $inner ), array( $layers[1]['src'], $layers[1]['width'], $layers[1]['height'], $layers[1]['sizes'], $layers[1]['sources'], $layers[1]['priority'], $layers[1]['inner'] ) );
+			self::assertSame( $art['src'], $view['scene']['deck']['texture']['bottom'] );
+			self::assertSame( $art['place'], $view['scene']['deck']['art'] );
+			self::assertArrayHasKey( 'top', $view['scene']['deck']['texture'], 'the top kept' );
+		}
+		self::assertFalse( $this->view( SlotKey::TRUCKS )['graphic']['art']['shown'], 'the editor is the deck step\'s alone' );
+	}
+
+	/**
+	 * The builder's view at a step, the 8.0 in deck picked.
+	 *
+	 * @param string $step    The step.
+	 * @param bool   $offered Whether the kit offers a graphic.
+	 * @return array<string, mixed>
+	 */
+	private function view( string $step, bool $offered = true ): array {
+		$this->offered = $offered;
+		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => 101 ), null, $step ), self::BASE );
+		self::assertNotNull( $shown );
+		return $shown['view'];
+	}
+
+	private function builder(): Builder {
+		$states  = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() );
+		$decks   = new class( $this ) implements GraphicDecks {
+			public function __construct( private BuilderGraphicTest $test ) {}
+			public function offered( int $kit ): bool {
+				return $this->test->offers( $kit );
+			}
+			public function takes( int $part ): bool {
+				return 101 === $part;
+			}
+		};
+		$placed  = new class( $this ) implements PlacedArts {
+			public function __construct( private BuilderGraphicTest $test ) {}
+			public function of( int $kit ): ?array {
+				return $this->test->keeps( $kit );
+			}
+			public function keep( int $kit, string $token, string $at ): void {}
+			public function forget( int $kit ): void {}
+		};
+		$own     = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$placing = new ArtPlacing( $states, $own, $decks, $placed );
+		$artwork = new LayerArtwork( $this->layers, $this->renditions );
+		return ( new Builder(
+			$states,
+			( new StateAnswer( new InMemoryPartCards(), new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )->withArtwork( $artwork ),
+			new BuilderView()
+		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) )->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics ) );
+	}
+
+	/**
+	 * Whether the kit offers a graphic, for the fake.
+	 *
+	 * @param int $kit The kit.
+	 */
+	public function offers( int $kit ): bool {
+		return self::KIT === $kit && $this->offered;
+	}
+
+	/**
+	 * What the session keeps placed on a kit, for the fake.
+	 *
+	 * @param int $kit The kit.
+	 * @return array{token: string, at: string}|null
+	 */
+	public function keeps( int $kit ): ?array {
+		return $this->kept[ $kit ] ?? null;
+	}
+}

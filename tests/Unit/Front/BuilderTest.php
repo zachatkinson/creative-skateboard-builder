@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BoardPicture;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\LayerFile;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\DeckThumbnail;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\GuidedStart;
@@ -794,7 +795,7 @@ final class BuilderTest extends TestCase {
 	}
 
 	public function test_an_address_is_written_into_a_style_as_a_quoted_url_that_nothing_in_it_can_close(): void {
-		$url = new \ReflectionMethod( BoardPicture::class, 'url' );
+		$url = new \ReflectionMethod( LayerFile::class, 'url' );
 		self::assertSame( 'url("https://shop.test/a%20b%22c%5C)%0A.png?x=1&y=(2)")', $url->invoke( null, "https://shop.test/a b\"c\\)\n.png?x=1&y=(2)" ) );
 	}
 

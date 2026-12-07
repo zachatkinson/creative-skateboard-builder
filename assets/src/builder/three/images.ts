@@ -3,7 +3,7 @@
  * D-588, D-592).
  */
 import { ImageLoader, SRGBColorSpace, Texture } from 'three';
-import type { Needs } from './needs';
+import type { Laid, Needs } from './needs';
 
 /**
  * How a texture's address is loaded: the scene's are the plugin's renditions, on the shop's origin, or on an image
@@ -98,6 +98,57 @@ function shared(
 	};
 }
 
+/** How many pixels across a deck's underside with the shopper's graphic is drawn. */
+export const LAID = 640;
+
+/**
+ * A sheet's size for the deck an image is laid on, `LAID` pixels across and as long as the deck is for its width, so
+ * its pixels are square on the deck's face.
+ *
+ * @param laid Where the image lies.
+ */
+function sheetFor( laid: Laid ): [ number, number ] {
+	return [
+		LAID,
+		Math.max(
+			1,
+			Math.round( ( LAID * laid.along ) / Math.max( 1, laid.across ) )
+		),
+	];
+}
+
+/**
+ * Draw an image where it lies on its deck (A2, D-2162): its middle from the deck's, turned about it, at its size. The
+ * sheet is the deck, so what lies past its edges is cut off, and the face's outline cuts the rest.
+ *
+ * @param pen   The sheet's pen.
+ * @param image The image.
+ * @param scale The sheet's pixels per micrometre.
+ * @param laid  Where it lies.
+ */
+export function lay(
+	pen: Pick<
+		OffscreenCanvasRenderingContext2D,
+		'translate' | 'rotate' | 'drawImage' | 'canvas'
+	>,
+	image: CanvasImageSource,
+	scale: number,
+	laid: Laid
+): void {
+	pen.translate(
+		pen.canvas.width / 2 + laid.x * scale,
+		pen.canvas.height / 2 + laid.y * scale
+	);
+	pen.rotate( ( laid.turn * Math.PI ) / 180 );
+	pen.drawImage(
+		image,
+		( -laid.width * scale ) / 2,
+		( -laid.height * scale ) / 2,
+		laid.width * scale,
+		laid.height * scale
+	);
+}
+
 /**
  * What loads a texture for the stage, on a page. Each address is loaded once, however many textures ask for it: a
  * split pack draws one photo on four wheels, each with its own tread (PERF-4, D-2012).
@@ -111,7 +162,7 @@ export function images(
 ): Needs[ 'texture' ] {
 	const page = view.location.href;
 	const load = shared( new ImageLoader() );
-	return ( url, arrived, under, refused ) => {
+	return ( url, arrived, under, refused, laid ) => {
 		const from = source( url, page );
 		if ( ! from ) {
 			return null;
@@ -129,11 +180,19 @@ export function images(
 				const drawn = sheet();
 				const pen = drawn?.getContext( '2d' ) ?? null;
 				if ( drawn && pen ) {
-					drawn.width = image.naturalWidth || image.width;
-					drawn.height = image.naturalHeight || image.height;
+					[ drawn.width, drawn.height ] = laid
+						? sheetFor( laid )
+						: [
+								image.naturalWidth || image.width,
+								image.naturalHeight || image.height,
+							];
 					pen.fillStyle = under;
 					pen.fillRect( 0, 0, drawn.width, drawn.height );
-					pen.drawImage( image, 0, 0, drawn.width, drawn.height );
+					if ( laid ) {
+						lay( pen, image, drawn.width / laid.across, laid );
+					} else {
+						pen.drawImage( image, 0, 0, drawn.width, drawn.height );
+					}
 				}
 				texture.image = drawn && pen ? drawn : image;
 				texture.needsUpdate = true;

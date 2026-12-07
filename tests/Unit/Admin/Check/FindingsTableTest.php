@@ -157,7 +157,7 @@ final class FindingsTableTest extends TestCase {
 				'scene'    => 'Sizes the 3D view assumes',
 				'shared'   => 'Shares a card',
 				'kept'     => 'Kept out on purpose',
-				'pack'     => 'Pack with plain faces',
+				'pack'     => 'Plain wheel faces in 3D',
 			),
 			FindingsTable::kinds()
 		);

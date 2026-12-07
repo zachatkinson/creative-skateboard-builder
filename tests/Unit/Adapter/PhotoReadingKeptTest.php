@@ -159,17 +159,18 @@ final class PhotoReadingKeptTest extends TestCase {
 	}
 
 	public function test_a_reading_1_8_0_kept_naming_no_reader_stands_for_a_kind_whose_reader_is_the_first(): void {
-		// #259 (D-2191): only the colour reader changed, so a wheel's face 1.8.0 read is not read again.
+		// #259 (D-2191): a kind whose reader is still the first keeps what 1.8.0 read. From 1.9.0 every kind's reader is
+		// the second (#255, #266), so a kind of no reader's stands for one.
 		$asked = 0;
 		$kept  = array(
 			'file'   => $this->file,
 			'at'     => 1_700_000_000,
 			'answer' => array( 'sides' => 'kept' ),
 		);
-		$GLOBALS['cbuild_test_transients'] = array( 'cbuild_wheel_face_7' => $kept );
-		self::assertSame( array( 'sides' => 'kept' ), ( new PhotoReading( array() ) )->read( 'wheel_face_', 7, self::reader( $asked ) )['answer'] ?? null );
+		$GLOBALS['cbuild_test_transients'] = array( 'cbuild_another_7' => $kept );
+		self::assertSame( array( 'sides' => 'kept' ), ( new PhotoReading( array() ) )->read( 'another_', 7, self::reader( $asked ) )['answer'] ?? null );
 		self::assertSame( 0, $asked );
-		self::assertSame( 1, $GLOBALS['cbuild_test_transients']['cbuild_wheel_face_seen_7']['reader'] ?? null, 'seen by the first reader' );
+		self::assertSame( 1, $GLOBALS['cbuild_test_transients']['cbuild_another_seen_7']['reader'] ?? null, 'seen by the first reader' );
 	}
 
 	public function test_a_photo_with_no_file_is_refused_and_seen_so_for_an_hour(): void {
@@ -272,9 +273,9 @@ final class PhotoReadingKeptTest extends TestCase {
 		}
 		self::assertSame( count( $unseen ), $asked );
 
-		// A wheel's face 1.8.0 saw, naming no reader, stands: its reader is the first (#259, D-2191).
-		$GLOBALS['cbuild_test_transients'] = array( 'cbuild_wheel_face_seen_7' => array_diff_key( $seen, array( 'reader' => true ) ) );
-		self::assertSame( array( 'sides' => 'seen' ), $reading->read( 'wheel_face_', 7, self::reader( $asked ) )['answer'] ?? null, 'a first reader\'s, by 1.8.0' );
+		// What 1.8.0 saw, naming no reader, stands for a kind whose reader is the first (#259, D-2191).
+		$GLOBALS['cbuild_test_transients'] = array( 'cbuild_another_seen_7' => array_diff_key( $seen, array( 'reader' => true ) ) );
+		self::assertSame( array( 'sides' => 'seen' ), $reading->read( 'another_', 7, self::reader( $asked ) )['answer'] ?? null, 'a first reader\'s, by 1.8.0' );
 		self::assertSame( count( $unseen ), $asked );
 	}
 
