@@ -18361,3 +18361,39 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Tests.** No red run in the app: the loss could not be reproduced off CI's runner. CI's two failures at 959a7047 are the evidence; the trace is attached to #250.
 
 **Status:** Accepted.
+
+### D-2074 · Module A builds A1 and A2 on settings with defaults; A3 waits for the owner's answers · 2026-12-06
+
+**Context.** Module A (the shopper's own graphic) waits on the owner's seven answers in `docs/UX-RESEARCH.md`. They are not in yet.
+
+**Decision.** Zach, 6 December: milestone 19 builds A1 (uploads) and A2 (the editor) now. The retention, the limits and the template are settings with safe defaults. A3 (the proof, the owner's approval or refusal, and the print file) waits for the answers.
+
+**Status:** Accepted.
+
+### D-2075 · Shoppers' graphics are files in a private folder, with no new table · 2026-12-06
+
+**Context.** Uploaded art must stay private and out of the Media Library (SPEC, Privacy), seen only by its uploader and staff, and be deleted on the shop's retention.
+
+**Decision.** Zach, 6 December:
+
+- The files are kept in a private folder under uploads, refused to the web, and served only through the plugin's REST route to the uploader and to staff.
+- Their details are meta on a private post type until an order holds them, then on the order line.
+- No table is added. If one proves needed, Zach is asked first.
+
+**Status:** Accepted.
+
+### D-2076 · The "Your own graphic" switch is off by default until A3 ships · 2026-12-06
+
+**Context.** Zach's rule is that every optional shopper feature gets a Build-tab switch, on by default. Until A3, the shop cannot approve, refuse or print a shopper's art.
+
+**Decision.** Zach, 6 December: an exception, the switch is off by default until A3 ships. Its default is reconsidered then.
+
+**Status:** Accepted.
+
+### D-2077 · The listed pack's cold query cap moves from 48 to 49 for the wheel-part check on read · 2026-12-06
+
+**Context.** D-2010 left the 3D view's read check on a mixed pack's listed wheels at "published product". Passing the kit in to check each wheel's slot costs about one query on a cold answer.
+
+**Decision.** Zach, 6 December: the state route's cold cap for the 3D view with a pack of listed wheels moves from 48 to 49 (D-2045). The check on read then refuses a listed wheel that no kit's wheels slot takes, as save and import do.
+
+**Status:** Accepted.
