@@ -162,7 +162,9 @@ final class PrivacyHooks implements Hookable {
 	 * @param mixed $user The user's ID.
 	 */
 	public function deleted( mixed $user ): void {
-		( $this->saved )()->forget( is_numeric( $user ) ? (int) $user : 0 );
+		if ( is_numeric( $user ) ) {
+			( $this->saved )()->forget( (int) $user );
+		}
 	}
 
 	/**

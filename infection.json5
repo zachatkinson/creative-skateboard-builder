@@ -152,6 +152,16 @@
 			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
 			// mutated it until PreviousContainerTest named it, and then Infection could not load it (D-1060).
 			"Cart/LinesIntegration.php",
+			// The classic cart's and the Store API's lines (TEST-1, D-2140): a part's line told from its kit's line in WC()->cart
+			// and the kit's WC_Product, the thumbnails and the build link from the product and its images, and the assets
+			// enqueued. CartShowTest and CartPictureTest prove them; what a line is, LineRoles, is mutated.
+			"Cart/BuildLine.php",
+			"Cart/CartAssets.php",
+			"Cart/ClassicLines.php",
+			"Cart/ItemData.php",
+			"Cart/KitLineData.php",
+			"Cart/LinePicture.php",
+			"Cart/ThumbnailHooks.php",
 			"Order/OrderHooks.php",
 			// OrderHooks' callbacks, apart since C-89 (D-1225): the order's items and their meta through WooCommerce's CRUD.
 			"Order/BuildWriter.php",
@@ -167,6 +177,16 @@
 			"Order/TicketPage.php",
 			"Order/OrdersList.php",
 			"Order/WorkshopHooks.php",
+			// The customer's order and its emails (TEST-1, D-2140): WC_Order, its items' meta, WC_Email and the account pages'
+			// conditionals. OrderTest, OrderEmailTest and ItemRoleTest prove them; EmailNotes' sentences and OrderSlotLabel
+			// are mutated.
+			"Order/CustomerOrderHooks.php",
+			"Order/EmailPicture.php",
+			"Order/ItemRole.php",
+			"Order/KitLineBuild.php",
+			"Order/KitThumbnail.php",
+			"Order/PartKitItem.php",
+			"Order/PartRowIndent.php",
 			"Adapter/WooCart.php",
 			// wp_generate_uuid4(), and the delivery line's two filters with wp_strip_all_tags().
 			"Adapter/WpUuids.php",
@@ -210,6 +230,26 @@
 			"Install/Schema.php",
 			"Install/Uninstaller.php",
 			"Install/Migrations/SchemaMigration.php",
+			// $wpdb and the users' meta (TEST-1, D-2140): MigrationTest and UninstallTest prove them.
+			"Install/ErasedTimes.php",
+			"Install/RetiredColumns.php",
+			"Install/Migrations/SpecColumnsMigration.php",
+			// A saved build's export: the product and wc_price(). PrivacyTest (TEST-1, D-2140).
+			"Privacy/SavedBuildExport.php",
+			// The product's meta through WooCommerce's CRUD, the object cache, WP_Filesystem, wp_json_file_decode(),
+			// is_post_publicly_viewable() and WC()->cart (TEST-1, D-2140). KitTypeTest, SpecsMetaTest, SchemaAndDiskTest,
+			// LineRolesTest, SpecTablesTest and DeprecatedCopiesTest prove them.
+			"Support/KitType.php",
+			"Support/LocalDisk.php",
+			"Support/NotOffered.php",
+			"Support/OptionCache.php",
+			"Support/PartRank.php",
+			"Support/PartSettings.php",
+			"Support/PublicPost.php",
+			"Support/SchemaFile.php",
+			"Support/ShopCart.php",
+			"Support/SpecsMeta.php",
+			"Support/StoredKit.php",
 			// The update manifest's request and WordPress's update transients.
 			"Updates/HttpManifestSource.php",
 			"Updates/Updater.php"
@@ -264,7 +304,33 @@
 			// and named() are mutated.
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::rows",
 			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::row",
-			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::when"
+			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::when",
+			// A product's pack written through WooCommerce's CRUD: PackSaveTest.
+			"CreativeBranding\\SkateboardBuilder\\Support\\PackMeta::put",
+			// WC_Order's emails: OrderEmailTest.
+			"CreativeBranding\\SkateboardBuilder\\Order\\EmailNotes::after",
+			// Action Scheduler's store: UninstallTest.
+			"CreativeBranding\\SkateboardBuilder\\Install\\QueueGroups::clear",
+			// The Store API's registration and a part line read from WC()->cart: CartShowTest.
+			"CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension::extend",
+			"CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension::extension",
+			// WP_Error: StateRouteTest.
+			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::unknownSlot",
+			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noKit",
+			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noPrice",
+			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::unavailable",
+			// The hooks, WP_User and the network's sites: PrivacyTest.
+			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::register",
+			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::export",
+			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::erase",
+			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::deletedFromNetwork",
+			// The must-use file's path, written and read through WordPress's filesystem on a network: InstallHooksTest,
+			// UninstallTest. content() is mutated, byte for byte.
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::path",
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::inPlace",
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::ensure",
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::ensureForNetworkAdmin",
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::remove"
 		],
 		"CastInt": {
 			"ignore": [
@@ -365,6 +431,20 @@
 				// Equivalent (D-2141): Owners::prime() only fills WordPress's post cache before the rows read their products,
 				// so no row says anything else without it.
 				"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::of"
+			]
+		},
+		"LessThan": {
+			"ignore": [
+				// Equivalent (D-2140): Swapper offers a part for less only where its cost, discounted per line as Pricer rounds
+				// it, is below the pick's, so a swap for less never leaves the total as it was: `< 0` and `<= 0` pick the same.
+				"CreativeBranding\\SkateboardBuilder\\Service\\BuildSwaps::of"
+			]
+		},
+		"ReturnRemoval": {
+			"ignore": [
+				// Equivalent in the unit suite (D-2140): policy() returns early only before wp-admin's misc.php is loaded, and
+				// the unit suite's shim always defines wp_add_privacy_policy_content(). PolicyTextTest holds the text.
+				"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::policy"
 			]
 		}
 	},
