@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-07T07:15:44+00:00\n"
+"PO-Revision-Date: 2026-12-07T09:11:55+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -3312,7 +3312,7 @@ msgid "For a part, what the cart says when its build is removed."
 msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré."
 
 #: src/Cart/GraphicCartHooks.php:62
-#: templates/builder/graphic.php:74
+#: templates/builder/graphic.php:91
 msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
 msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre graphique. Retirez le graphique de la planche pour ajouter ce montage à votre panier."
 
@@ -6830,27 +6830,87 @@ msgstr "Utiliser une autre image"
 msgid "Upload"
 msgstr "Téléverser"
 
-#: templates/builder/graphic.php:36
+#: templates/builder/graphic.php:39
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr "Votre graphique sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
-#: templates/builder/graphic.php:60
+#: templates/builder/graphic.php:52
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
 
-#: templates/builder/graphic.php:61
+#: templates/builder/graphic.php:53
 msgid "Dashed line: the bleed, 1/8 in past the cut line. Fill to it so no edge is left blank."
 msgstr "Ligne tiretée : le fond perdu, 1/8 po au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
 
-#: templates/builder/graphic.php:62
+#: templates/builder/graphic.php:54
 msgid "Dotted line: the safe area, 1/4 in inside the cut line. Keep words and faces inside it."
 msgstr "Ligne pointillée : la zone sûre, 1/4 po en deçà de la ligne de coupe. Gardez-y les mots et les visages."
 
-#: templates/builder/graphic.php:63
+#: templates/builder/graphic.php:55
 msgid "Rings: the truck holes"
 msgstr "Anneaux : les trous des trucks"
 
+#: templates/builder/graphic.php:63
+msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
+msgstr "Placez votre graphique. Les flèches le déplacent, plus et moins changent sa taille, et [ et ] le tournent de 1°."
+
+#: templates/builder/graphic.php:65
+msgctxt "move the graphic on the deck"
+msgid "Move up"
+msgstr "Déplacer vers le haut"
+
+#: templates/builder/graphic.php:66
+msgctxt "move the graphic on the deck"
+msgid "Move down"
+msgstr "Déplacer vers le bas"
+
+#: templates/builder/graphic.php:67
+msgctxt "move the graphic on the deck"
+msgid "Move left"
+msgstr "Déplacer à gauche"
+
+#: templates/builder/graphic.php:68
+msgctxt "move the graphic on the deck"
+msgid "Move right"
+msgstr "Déplacer à droite"
+
+#: templates/builder/graphic.php:71
+msgid "Larger"
+msgstr "Plus grand"
+
 #: templates/builder/graphic.php:72
+msgid "Smaller"
+msgstr "Plus petit"
+
+#: templates/builder/graphic.php:73
+msgid "Turn left 90°"
+msgstr "Tourner à gauche de 90°"
+
+#: templates/builder/graphic.php:74
+msgid "Turn right 90°"
+msgstr "Tourner à droite de 90°"
+
+#: templates/builder/graphic.php:75
+msgid "Turn left 1°"
+msgstr "Tourner à gauche de 1°"
+
+#: templates/builder/graphic.php:76
+msgid "Turn right 1°"
+msgstr "Tourner à droite de 1°"
+
+#: templates/builder/graphic.php:79
+msgid "Fit to deck"
+msgstr "Ajuster à la planche"
+
+#: templates/builder/graphic.php:80
+msgid "Fill to edges"
+msgstr "Remplir jusqu’aux bords"
+
+#: templates/builder/graphic.php:81
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: templates/builder/graphic.php:89
 msgid "Remove graphic"
 msgstr "Retirer le graphique"
 

@@ -900,7 +900,7 @@
 				"graphic": {
 					"description": "From 1.9.0 (Module A, A2, D-2154): the editor of the shopper's own graphic. Shown on the deck step where the kit's `own_graphic` is on and the deck it counts takes a graphic.",
 					"type": "object",
-					"required": [ "shown", "kit", "deck", "back", "nonce", "said", "art" ],
+					"required": [ "shown", "kit", "deck", "back", "nonce", "said", "art", "routes" ],
 					"properties": {
 						"shown": { "description": "Whether the editor shows.", "type": "boolean" },
 						"kit": { "description": "The kit product's ID.", "type": "integer" },
@@ -1031,6 +1031,12 @@
 									}
 								}
 							}
+						},
+						"routes": {
+							"description": "Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.",
+							"type": "object",
+							"required": [ "upload", "place", "remove" ],
+							"properties": { "upload": { "type": "string" }, "place": { "type": "string" }, "remove": { "type": "string" } }
 						}
 					}
 				},

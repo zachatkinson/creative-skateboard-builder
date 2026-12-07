@@ -99,6 +99,8 @@ export interface State {
 	readonly idle: boolean;
 	/** The chips the brand row was last laid out for, once its measuring settled (F30, D-405). */
 	laid: string;
+	/** What the editor of the shopper's own graphic last said politely: the resolution and the safe area, at most once a second (A2). */
+	graphicSaid: string;
 	/** Whether the brand row shows chips it has not yet been laid out for: it then shows its first line alone. */
 	readonly laying: boolean;
 	/** Whether the rest are open. */

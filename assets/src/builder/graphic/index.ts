@@ -1,0 +1,341 @@
+/**
+ * The editor of the shopper's own graphic (spec: The editor (A2)): its own chunk, loaded when the shopper first uses
+ * the editor, with its own budget line. It draws a move at once, sends the placement as numbers once the shopper
+ * pauses, and shows what the server answers, which decides the placement, the resolution and the safe area. What it
+ * says is the server's words, said politely at most once a second. It builds no markup: the template's elements are
+ * bound to the view, which this changes.
+ */
+import type { State } from '../shape';
+import type { Move } from './keys';
+import { framed, moved, sized, styles, written, type Place } from './place';
+
+type Graphic = NonNullable< State[ 'view' ][ 'graphic' ] >;
+type Art = Graphic[ 'art' ];
+
+/** How long the editor waits after a move before it sends the placement. */
+export const PAUSE = 150;
+
+/** The least time between two things the editor says. */
+export const SAYING = 1000;
+
+let sending: ReturnType< typeof setTimeout > | undefined;
+let saying: ReturnType< typeof setTimeout > | undefined;
+let said = Number.NEGATIVE_INFINITY;
+
+/**
+ * The editor's view, where the view has one.
+ *
+ * @param state The store's state.
+ */
+function editing( state: State ): Graphic | null {
+	return state.view.graphic ?? null;
+}
+
+/**
+ * Where the graphic is now, as the view has it.
+ *
+ * @param art The placed graphic.
+ */
+function current( art: Art ): Place {
+	return { ...art.place };
+}
+
+/**
+ * Draw a placement at once, before the server answers.
+ *
+ * @param art   The placed graphic.
+ * @param place Where it is now.
+ */
+export function drawn( art: Art, place: Place ): void {
+	const shown = styles(
+		framed( art.box ),
+		{
+			width: art.guides.bleed.width,
+			height: art.guides.bleed.height,
+		},
+		place
+	);
+	art.place = place;
+	art.at = written( place );
+	art.styles.outside = shown.outside;
+	art.styles.art = shown.art;
+}
+
+/**
+ * Move the graphic as a control or a key asks.
+ *
+ * @param state  The store's state.
+ * @param wanted What the shopper asked.
+ */
+export function move( state: State, wanted: Move ): void {
+	const art = editing( state )?.art;
+	if ( ! art?.shown ) {
+		return;
+	}
+	drawn( art, moved( current( art ), wanted, art.pixels ) );
+	later( state );
+}
+
+/**
+ * Send the placement once the shopper pauses.
+ *
+ * @param state The store's state.
+ */
+export function later( state: State ): void {
+	clearTimeout( sending );
+	sending = setTimeout( () => {
+		void placed( state );
+	}, PAUSE );
+}
+
+/**
+ * Fit to deck, Fill to edges or Reset: the server's.
+ *
+ * @param state The store's state.
+ * @param which Which.
+ */
+export async function frame( state: State, which: string ): Promise< void > {
+	clearTimeout( sending );
+	await placed( state, { frame: which } );
+}
+
+/**
+ * Send a placement or a framing, and show the server's answer.
+ *
+ * @param state      The store's state.
+ * @param sent       The framing, as `frame`; with none, the placement the view has now.
+ * @param sent.frame
+ */
+export async function placed(
+	state: State,
+	sent?: { frame: string }
+): Promise< void > {
+	const graphic = editing( state );
+	if ( null === graphic ) {
+		return;
+	}
+	const answer = await asked(
+		graphic,
+		graphic.routes.place.replace( 'TOKEN', graphic.art.token ),
+		'PUT',
+		JSON.stringify( {
+			kit: graphic.kit,
+			deck: graphic.deck,
+			...( sent ?? { at: graphic.art.at } ),
+		} ),
+		{ 'Content-Type': 'application/json' }
+	);
+	if ( null === answer || ! answer.ok ) {
+		return;
+	}
+	const art = ( await answer.json() ) as Art;
+	graphic.art = art;
+	say( state, [ art.resolution, art.safe ].filter( Boolean ).join( ' ' ) );
+}
+
+/**
+ * Say something politely, at most once a second: the last of what came in the meantime.
+ *
+ * @param state The store's state.
+ * @param words What to say.
+ */
+export function say( state: State, words: string ): void {
+	clearTimeout( saying );
+	saying = setTimeout(
+		() => {
+			state.graphicSaid = words;
+			said = Date.now();
+		},
+		Math.max( 0, said + SAYING - Date.now() )
+	);
+}
+
+/**
+ * Upload the graphic the form holds, and place it with Fit to deck.
+ *
+ * @param state The store's state.
+ * @param form  The upload's form.
+ */
+export async function upload(
+	state: State,
+	form: HTMLFormElement
+): Promise< void > {
+	const graphic = editing( state );
+	if ( null === graphic ) {
+		return;
+	}
+	const file =
+		form.querySelector< HTMLInputElement >( 'input[type=file]' )
+			?.files?.[ 0 ];
+	if ( undefined === file ) {
+		form.reportValidity();
+		return;
+	}
+	const body = new FormData();
+	body.append( 'graphic', file );
+	graphic.said = '';
+	const answer = await asked( graphic, graphic.routes.upload, 'POST', body );
+	const read = ( await answer?.json().catch( () => null ) ) as {
+		token?: string;
+		message?: string;
+	} | null;
+	if ( ! answer?.ok || 'string' !== typeof read?.token ) {
+		graphic.said = read?.message ?? '';
+		return;
+	}
+	graphic.art.token = read.token;
+	await placed( state, { frame: 'fit' } );
+	form.reset();
+}
+
+/**
+ * Take the graphic off the deck. It stays uploaded.
+ *
+ * @param state The store's state.
+ */
+export async function remove( state: State ): Promise< void > {
+	const graphic = editing( state );
+	if ( null === graphic ) {
+		return;
+	}
+	const answer = await asked(
+		graphic,
+		graphic.routes.remove,
+		'DELETE',
+		JSON.stringify( { kit: graphic.kit } ),
+		{ 'Content-Type': 'application/json' }
+	);
+	if ( answer?.ok ) {
+		graphic.art.shown = false;
+		state.graphicSaid = '';
+	}
+}
+
+/**
+ * Ask a graphics route, with the editor's nonce; null where the network failed.
+ *
+ * @param graphic The editor's view.
+ * @param url     The route.
+ * @param method  The method.
+ * @param body    What is sent.
+ * @param headers Its headers.
+ */
+async function asked(
+	graphic: Graphic,
+	url: string,
+	method: string,
+	body: BodyInit,
+	headers: Record< string, string > = {}
+): Promise< Response | null > {
+	try {
+		return await fetch( url, {
+			method,
+			body,
+			credentials: 'same-origin',
+			headers: { ...headers, 'X-CBuild-Nonce': graphic.nonce },
+		} );
+	} catch {
+		return null;
+	}
+}
+
+/** A pointer on the deck: its ID, where it is, and how wide the deck is drawn, in pixels. */
+export interface Pointer {
+	id: number;
+	x: number;
+	y: number;
+	across: number;
+}
+
+/** A pointer down on the deck: where the gesture began for it, and where it is now. */
+interface Held {
+	from: { x: number; y: number };
+	at: { x: number; y: number };
+}
+
+/** The pointers on the deck, by ID. */
+const held = new Map< number, Held >();
+
+/** Where the graphic was when the gesture began, or last changed its pointers. */
+// Stryker disable next-line ObjectLiteral: equivalent, as grab() sets it before drag() or drop() reads it.
+let start: Place = { x: 0, y: 0, width: 1, height: 1, turn: 0 };
+
+/**
+ * Begin the gesture again from where every pointer is now, as one goes down or lifts.
+ *
+ * @param art The placed graphic.
+ */
+function rebased( art: Art ): void {
+	for ( const pointer of held.values() ) {
+		pointer.from = { ...pointer.at };
+	}
+	start = current( art );
+}
+
+/**
+ * A pointer goes down on the deck: one drags the graphic, two pinch it.
+ *
+ * @param state The store's state.
+ * @param event The pointer.
+ */
+export function grab( state: State, event: Pointer ): void {
+	const art = editing( state )?.art;
+	if ( art?.shown ) {
+		const at = { x: event.x, y: event.y };
+		held.set( event.id, { from: at, at } );
+		rebased( art );
+	}
+}
+
+/**
+ * A pointer moves: the graphic follows one, and scales with the spread of two, its middle kept.
+ *
+ * @param state The store's state.
+ * @param event The pointer.
+ */
+export function drag( state: State, event: Pointer ): void {
+	const art = editing( state )?.art;
+	const pointer = held.get( event.id );
+	if ( undefined === art || undefined === pointer ) {
+		return;
+	}
+	pointer.at = { x: event.x, y: event.y };
+	const pair = [ ...held.values() ];
+	if ( pair.length > 1 ) {
+		const [ one, two ] = pair as [ Held, Held ];
+		const was = Math.hypot(
+			one.from.x - two.from.x,
+			one.from.y - two.from.y
+		);
+		const now = Math.hypot( one.at.x - two.at.x, one.at.y - two.at.y );
+		drawn(
+			art,
+			sized(
+				start,
+				( start.width * now ) / Math.max( 1, was ),
+				art.pixels
+			)
+		);
+		return;
+	}
+	const scale = event.across > 0 ? framed( art.box ).width / event.across : 0;
+	drawn( art, {
+		...start,
+		x: Math.round( start.x + ( pointer.at.x - pointer.from.x ) * scale ),
+		y: Math.round( start.y + ( pointer.at.y - pointer.from.y ) * scale ),
+	} );
+}
+
+/**
+ * A pointer lifts: the placement is sent once the shopper pauses.
+ *
+ * @param state The store's state.
+ * @param event The pointer.
+ */
+export function drop( state: State, event: Pointer ): void {
+	const art = editing( state )?.art;
+	if ( undefined !== art && held.delete( event.id ) ) {
+		rebased( art );
+		later( state );
+	}
+}

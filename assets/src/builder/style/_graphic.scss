@@ -30,7 +30,7 @@
 	margin: 0;
 }
 
-:where(.cbuild-graphic__upload) {
+:where(.cbuild-graphic__upload, .cbuild-graphic__row) {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;

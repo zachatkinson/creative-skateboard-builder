@@ -396,6 +396,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code](#d-1807--the-storefront-light-phone-reviews-baseline-is-remade-the-environment-moved-one-line-by-a-pixel-not-the-code--2026-12-03)
 - [D-2154 · The editor is a template of its own after the deck step's cards, outside its form, and the view carries it as `view.graphic` · 2026-12-07](#d-2154--the-editor-is-a-template-of-its-own-after-the-deck-steps-cards-outside-its-form-and-the-view-carries-it-as-viewgraphic--2026-12-07)
 - [D-2155 · Without the script, the upload and Remove graphic are a POST to the builder's page, answered before the page and sent back with a code · 2026-12-07](#d-2155--without-the-script-the-upload-and-remove-graphic-are-a-post-to-the-builders-page-answered-before-the-page-and-sent-back-with-a-code--2026-12-07)
+- [D-2157 · The editor's script is a chunk of its own, loaded on the first touch, with its own budget line, and the server's answer replaces what it draws · 2026-12-07](#d-2157--the-editors-script-is-a-chunk-of-its-own-loaded-on-the-first-touch-with-its-own-budget-line-and-the-servers-answer-replaces-what-it-draws--2026-12-07)
 
 ### Accessibility
 
@@ -18731,3 +18732,11 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Decision.** `Cart\GraphicCartHooks` answers `woocommerce_add_to_cart_validation` at priority 4, before `CartHooks` (10), for a kit whose deck holds a graphic in the session (`ArtPlacing::holds()`), with a notice: "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart." The shop's form and wc-ajax ask it (includes/class-wc-form-handler.php:1094), and the Store API's add-item does too (src/StoreApi/Utilities/CartController.php:338, WooCommerce 11.3.1), which answers the notice as a 400. The editor says the same sentence under the graphic. A kit whose switch is turned off holds nothing, whatever the session keeps.
 
 **Status:** Accepted until A3, which replaces it with the proof and the approval.
+
+### D-2157 · The editor's script is a chunk of its own, loaded on the first touch, with its own budget line, and the server's answer replaces what it draws · 2026-12-07
+
+**Context.** The brief: the editor is its own chunk with its own budget line; place, scale and rotate by buttons and the keyboard first, then by drag and pinch; rotation in 90° turns and 1° steps; the resolution said politely at most once a second; the server decides.
+
+**Decision.** `assets/src/builder/graphic/` is built as `build/builder/graphic.js`, imported by the store's editor actions (`graphic-actions.ts`) on the first touch, and measured by `npm run budget` on a line of its own, 5 kB with Brotli (1,609 B now); the builder's own line is not moved. The keys are the arrows (a move of 1/8 in, 3,175 µm), `+` and `=` larger and `-` smaller (5 % a press), `[` and `]` a 1° turn; the buttons add 90° turns. A move is drawn at once from the same shares `ArtView` writes (`place.ts` mirrors it, `LayerPlace`'s four decimals) and sent as four numbers 150 ms after the shopper pauses; the server's answer, checked against the deck, replaces it. One pointer drags (the deck's drawn width gives µm a pixel), two pinch with their middle kept; a pointer is read as it happens, since the chunk may take it later. The resolution and the safe area are said in the server's words in a polite live region, the last of them, at most once a second. The routes reach the page in `view.graphic.routes`, the placement's address with `TOKEN` in place of the graphic's token. The key, upload and Remove handlers are marked with `withSyncEvent()`, as each calls `preventDefault()`.
+
+**Status:** Accepted.

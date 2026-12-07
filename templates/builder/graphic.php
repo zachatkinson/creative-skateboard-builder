@@ -2,7 +2,7 @@
 /**
  * The editor of the shopper's own graphic (spec: Your own graphic (Module A), The editor (A2)), on the deck step where
  * the kit offers one and the deck takes one. The upload is a plain form, which places the graphic with Fit to deck;
- * with the script, the editor's chunk (from its own commit) sends it to the graphics' route and its controls place, scale and turn
+ * with the script, the editor's chunk sends it to the graphics' route instead and the controls place, scale and turn
  * it. The server draws everything here, and works out the resolution and the safe area itself.
  *
  * The deck is drawn nose up, round its middle. The guides are told apart by line style and named in the legend: the
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 	<p class="cbuild-graphic__lead"><?php esc_html_e( 'Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it.', 'creative-skateboard-builder' ); ?></p>
 	<p class="cbuild-graphic__refused" role="alert" data-wp-bind--hidden="!state.view.graphic.said" data-wp-text="state.view.graphic.said"></p>
 	<?php // The plain form: a page with no script sends it, and the graphic comes back placed with Fit to deck. ?>
-	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--action="state.view.graphic.back">
+	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--action="state.view.graphic.back" data-wp-on--submit="actions.graphicUpload">
 		<input type="hidden" name="cbuild_graphic_ask" value="upload">
 		<input type="hidden" name="cbuild_graphic_back" data-wp-bind--value="state.view.graphic.back">
 		<input type="hidden" name="cbuild_graphic_kit" data-wp-bind--value="state.view.graphic.kit">
@@ -36,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
 		// The deck, nose up, as boxes in percentages of its frame (D-2154): what lies past the bleed faint, the rest
 		// clipped by the bleed, then the guides. A picture to a screen reader, named by its label; its pieces say nothing.
 		?>
-		<div class="cbuild-graphic__deck" role="img" aria-label="<?php esc_attr_e( 'Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes', 'creative-skateboard-builder' ); ?>" data-wp-bind--style="state.view.graphic.art.styles.frame">
+		<div class="cbuild-graphic__deck" role="img" aria-label="<?php esc_attr_e( 'Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes', 'creative-skateboard-builder' ); ?>" data-wp-bind--style="state.view.graphic.art.styles.frame" data-wp-on--pointerdown="actions.graphicGrab" data-wp-on--pointermove="actions.graphicDrag" data-wp-on--pointerup="actions.graphicDrop" data-wp-on--pointercancel="actions.graphicDrop">
 			<img class="cbuild-graphic__outside" alt="" draggable="false" data-wp-bind--src="state.view.graphic.art.src" data-wp-bind--style="state.view.graphic.art.styles.outside">
 			<div class="cbuild-graphic__bleed" data-wp-bind--style="state.view.graphic.art.styles.bleed">
 				<img class="cbuild-graphic__art" alt="" draggable="false" data-wp-bind--src="state.view.graphic.art.src" data-wp-bind--style="state.view.graphic.art.styles.art">
@@ -56,7 +56,32 @@ defined( 'ABSPATH' ) || exit;
 		</ul>
 		<p class="cbuild-graphic__resolution" data-wp-bind--data-band="state.view.graphic.art.band" data-wp-text="state.view.graphic.art.resolution"></p>
 		<p class="cbuild-graphic__safe" data-wp-bind--hidden="!state.view.graphic.art.safe" data-wp-text="state.view.graphic.art.safe"></p>
-		<form class="cbuild-graphic__remove" method="post" data-wp-bind--action="state.view.graphic.back">
+		<?php // Said politely, at most once a second, by the editor's script as the shopper moves the graphic. ?>
+		<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
+		<?php // The controls need the script, which places by numbers the server checks (spec: Without JavaScript). ?>
+		<div class="cbuild-graphic__controls" role="group" aria-labelledby="cbuild-graphic-controls" hidden data-wp-bind--hidden="!state.live" data-wp-on--keydown="actions.graphicKey">
+			<p class="cbuild-graphic__hint" id="cbuild-graphic-controls"><?php esc_html_e( 'Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°.', 'creative-skateboard-builder' ); ?></p>
+			<div class="cbuild-graphic__row">
+				<button class="cbuild-chip" type="button" data-move="up" data-wp-on--click="actions.graphicMove"><?php echo esc_html_x( 'Move up', 'move the graphic on the deck', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-move="down" data-wp-on--click="actions.graphicMove"><?php echo esc_html_x( 'Move down', 'move the graphic on the deck', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-move="left" data-wp-on--click="actions.graphicMove"><?php echo esc_html_x( 'Move left', 'move the graphic on the deck', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-move="right" data-wp-on--click="actions.graphicMove"><?php echo esc_html_x( 'Move right', 'move the graphic on the deck', 'creative-skateboard-builder' ); ?></button>
+			</div>
+			<div class="cbuild-graphic__row">
+				<button class="cbuild-chip" type="button" data-move="larger" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Larger', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-move="smaller" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Smaller', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-move="left90" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Turn left 90°', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-move="right90" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Turn right 90°', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-move="left1" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Turn left 1°', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-move="right1" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Turn right 1°', 'creative-skateboard-builder' ); ?></button>
+			</div>
+			<div class="cbuild-graphic__row">
+				<button class="cbuild-chip" type="button" data-frame="fit" data-wp-on--click="actions.graphicFrame"><?php esc_html_e( 'Fit to deck', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-frame="fill" data-wp-on--click="actions.graphicFrame"><?php esc_html_e( 'Fill to edges', 'creative-skateboard-builder' ); ?></button>
+				<button class="cbuild-chip" type="button" data-frame="reset" data-wp-on--click="actions.graphicFrame"><?php esc_html_e( 'Reset', 'creative-skateboard-builder' ); ?></button>
+			</div>
+		</div>
+		<form class="cbuild-graphic__remove" method="post" data-wp-bind--action="state.view.graphic.back" data-wp-on--submit="actions.graphicRemove">
 			<input type="hidden" name="cbuild_graphic_ask" value="remove">
 			<input type="hidden" name="cbuild_graphic_back" data-wp-bind--value="state.view.graphic.back">
 			<input type="hidden" name="cbuild_graphic_kit" data-wp-bind--value="state.view.graphic.kit">

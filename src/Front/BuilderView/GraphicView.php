@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
@@ -39,6 +40,13 @@ final class GraphicView {
 	 * @since 1.9.0
 	 */
 	public const string SAID = 'cbuild_graphic_said';
+
+	/**
+	 * What the placement's address names its graphic by, which the editor's script puts the graphic's token in place of.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string TOKEN = 'TOKEN';
 
 	/**
 	 * Constructor.
@@ -67,17 +75,23 @@ final class GraphicView {
 		$said    = $shown ? self::said() : '';
 		$refused = UploadRefusal::tryFrom( $said );
 		return array(
-			'shown' => $shown,
-			'kit'   => $state->id,
-			'deck'  => $deck ?? 0,
-			'back'  => $back,
-			'nonce' => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
-			'said'  => match ( true ) {
+			'shown'  => $shown,
+			'kit'    => $state->id,
+			'deck'   => $deck ?? 0,
+			'back'   => $back,
+			'nonce'  => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
+			'said'   => match ( true ) {
 				null !== $refused            => GraphicWords::refused( $refused, ( $this->terms )()->limits() ),
 				GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
 				default                      => '',
 			},
-			'art'   => null === $placed ? ArtView::none() : ArtView::of( $placed ),
+			'art'    => null === $placed ? ArtView::none() : ArtView::of( $placed ),
+			// Where the editor's script sends what the shopper does: the placement's address names its graphic by `TOKEN`.
+			'routes' => array(
+				'upload' => rest_url( RestNamespace::NAME . '/graphics' ),
+				'place'  => rest_url( RestNamespace::NAME . '/graphics/' . self::TOKEN . '/placement' ),
+				'remove' => rest_url( RestNamespace::NAME . '/graphics/placement' ),
+			),
 		);
 	}
 

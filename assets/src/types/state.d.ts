@@ -933,6 +933,14 @@ export interface CbuildState {
 					}[];
 				};
 			};
+			/**
+			 * Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.
+			 */
+			routes: {
+				upload: string;
+				place: string;
+				remove: string;
+			};
 		};
 		/**
 		 * From 1.4.0 (#139, D-470): the board in three dimensions, for the 3D view to draw, as `Domain\Scene\Scene` measures it from the picks' specs and `cbuild_scene` answers. Present only where the kit's 3D view is on (`view_3d` in `_cbuild_settings`), and null before a deck with a width is picked. Every length is a whole micrometre and every angle a tenth of a degree. The origin is on the deck's top face midway between the trucks; x runs toward the nose, y across and z up. An empty slot's part is null.
