@@ -296,7 +296,7 @@
         "get_catalog_visibility": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "save": {
@@ -310,7 +310,7 @@
         "get_price": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "document": {
@@ -326,97 +326,97 @@
         "get_name": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_date_created": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_status": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_sku": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_total_sales": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_stock_quantity": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_parent_id": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_attributes": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_post_password": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_gallery_image_ids": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_image_id": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_average_rating": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_review_count": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "set_price": {
             "needs": 1,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "delete": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "is_type": {
             "needs": 1,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "is_featured": {
@@ -454,15 +454,15 @@
         "get_image": {
             "needs": 0,
             "takes": [
-                "",
-                "",
-                ""
+                "mixed",
+                "mixed",
+                "mixed"
             ]
         },
         "get_attribute": {
             "needs": 1,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_availability": {
@@ -472,13 +472,13 @@
         "__isset": {
             "needs": 1,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "__get": {
             "needs": 1,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_variation_id": {
@@ -508,23 +508,23 @@
         "get_meta": {
             "needs": 0,
             "takes": [
-                "",
-                "",
-                ""
+                "mixed",
+                "mixed",
+                "mixed"
             ]
         },
         "update_meta_data": {
             "needs": 2,
             "takes": [
-                "",
-                "",
-                ""
+                "mixed",
+                "mixed",
+                "mixed"
             ]
         },
         "delete_meta_data": {
             "needs": 1,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "get_changes": {
@@ -7002,7 +7002,7 @@
         "activate": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "site": {
@@ -7027,7 +7027,7 @@
         "deactivate": {
             "needs": 0,
             "takes": [
-                ""
+                "mixed"
             ]
         },
         "site": {
@@ -7329,7 +7329,7 @@
         "siteTables": {
             "needs": 1,
             "takes": [
-                ""
+                "mixed"
             ]
         }
     },
