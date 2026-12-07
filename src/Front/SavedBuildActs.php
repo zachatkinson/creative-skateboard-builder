@@ -145,13 +145,13 @@ final class SavedBuildActs {
 	 * @param string $code SavedBuilds' FULL, or another.
 	 */
 	private function refused( string $code ): void {
-		$this->said(
-			SavedBuilds::FULL === $code
-				/* translators: %s: how many builds a customer may keep, such as 100. */
-				? sprintf( _n( 'You have %s saved build, the most you can keep. Delete it to save another.', 'You have %s saved builds, the most you can keep. Delete one to save another.', SavedBuilds::MOST, 'creative-skateboard-builder' ), number_format_i18n( SavedBuilds::MOST ) )
-				: __( 'The shop could not save this build. Try again in a moment.', 'creative-skateboard-builder' ),
-			'error'
-		);
+		if ( SavedBuilds::FULL !== $code ) {
+			$this->said( __( 'The shop could not save this build. Try again in a moment.', 'creative-skateboard-builder' ), 'error' );
+			return;
+		}
+		/* translators: %s: how many builds a customer may keep, such as 100. */
+		$full = _n( 'You have %s saved build, the most you can keep. Delete it to save another.', 'You have %s saved builds, the most you can keep. Delete one to save another.', SavedBuilds::MOST, 'creative-skateboard-builder' );
+		$this->said( sprintf( $full, number_format_i18n( SavedBuilds::MOST ) ), 'error' );
 	}
 
 	/**
