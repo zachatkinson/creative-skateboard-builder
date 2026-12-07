@@ -406,6 +406,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2159 · An answer asked before the shopper's last move is not drawn over it · 2026-12-07](#d-2159--an-answer-asked-before-the-shoppers-last-move-is-not-drawn-over-it--2026-12-07)
 - [D-2160 · The editor's view asks the shop nothing off the deck step · 2026-12-07](#d-2160--the-editors-view-asks-the-shop-nothing-off-the-deck-step--2026-12-07)
 - [D-2161 · A placed graphic is kept with the session, a kit each, until A3 carries it to the order line · 2026-12-07](#d-2161--a-placed-graphic-is-kept-with-the-session-a-kit-each-until-a3-carries-it-to-the-order-line--2026-12-07)
+- [D-2162 · The placed graphic over the picture's deck and on the 3D deck's underside · 2026-12-07](#d-2162--the-placed-graphic-over-the-pictures-deck-and-on-the-3d-decks-underside--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
 
 ### Accessibility
@@ -19272,3 +19273,18 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** For 1.9.0 it is kept with the session alone, a kit each, and not in the build's link, a saved build or the cart. The cart is held while a graphic is placed (D-2156), so no order can carry one yet; A3 carries the placement to the order line with the proof and the approval. A link is shared and a saved build outlives the session, while the graphic it would name is the shopper's own and private (its address answers its owner alone), so neither can carry it without A3's rules for who may see it.
 
 **Status:** Accepted for 1.9.0; A3 revisits it.
+
+### D-2162 · The placed graphic over the picture's deck and on the 3D deck's underside · 2026-12-07
+
+**Context.** The spec's "Where it shows" puts the placed graphic on the 2D picture's deck layer and on the 3D deck, cropped to the cut line. A graphic is printed on a deck's underside, so the 3D texture it takes is `deck.texture.bottom`; the spec and the M19 plan said "top", and now say "underside". The rules hold: no markup built in JavaScript, the server places, the browser draws, and the builder's script and styles stay inside 15 kB and 10 kB.
+
+**Decision.**
+
+- **2D.** The server adds a layer, `graphic-1`, over the deck's on the underside, wherever a graphic is placed, on every step. It has the deck's box. Its mask is the deck layer image's largest file, so the deck's own outline crops it, and the maple shows where the art does not reach. The graphic's image sits in that box at the placement the server checked, as shares of the cut line with its turn: `inner`, a new style on each layer's image, empty on every other layer.
+- **3D.** The scene's deck gains `art`, null or the placement in micrometres (`x`, `y`, `width`, `height`, `turn`). Where a graphic is placed, `texture.bottom` is the graphic's address. The 3D chunk draws the image on a sheet the deck's shape, 640 px across, where it lies, over the maple. The face's outline crops the rest. Both are put on after `cbuild_scene`: the shopper's graphic is the deck's underside whatever a plugin answered.
+- **In the browser.** On the deck step, where the editor is, the layer is there with no image, hidden, until a graphic is placed. Each placement the server answers then sets the layer's image, its size and its `inner`, and the scene's `texture.bottom` and `art`, at once, with no new request, so a move made meanwhile is never undone by a view asked again. Remove graphic asks for the view again, which brings back the deck's own underside. Each answer also forgets the one asked ahead for the next step (`Navigator.forget()`), which would otherwise show the board as it was for up to a minute.
+- **Where.** `ArtDrawn` puts the layer and the scene's fields on the view, and `LayerFile` names a layer image's file, taken out of `BoardPicture`, so no class 1.8.0 shipped gains a static member (D-1351). `BuilderGraphicTest` holds the view without WordPress, so the lines are mutated.
+
+**Why.** A composite made on the server would decode the full-size original, up to 30 megapixels, at each move, or keep a second copy of the shopper's file, which A1 rules out. The browser has the image already, as the editor's. The layer and the sheet only draw what the server decided, as the editor does.
+
+**Cost.** Off the deck step a build with nothing placed asks the shop nothing more: the session's placement is read first. One with a graphic placed asks for the graphic's record, as the deck step does.

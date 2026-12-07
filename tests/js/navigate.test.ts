@@ -776,6 +776,21 @@ describe( 'Navigator', () => {
 			expect( h.pending ).toEqual( [ false ] );
 		} );
 
+		it( 'forgets the answer asked ahead, and the move asks again (D-2162)', async () => {
+			const h = harness();
+			const navigator = new Navigator( h.deps );
+			navigator.prefetch( NEXT_STEP );
+			h.reply(
+				answer( { view: view( 'https://shop.example/?trucks' ) } )
+			);
+			await settle();
+			navigator.forget();
+			navigator.go( move( h ) );
+			expect( h.asked, 'asked again' ).toHaveLength( 2 );
+			navigator.prefetch( NEXT_STEP );
+			expect( h.asked, 'and ahead again' ).toHaveLength( 3 );
+		} );
+
 		it( 'waits for an answer asked ahead and still on its way, rather than asking again', async () => {
 			const h = harness();
 			const navigator = new Navigator( h.deps );

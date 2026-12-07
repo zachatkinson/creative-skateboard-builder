@@ -194,6 +194,87 @@ test.describe( 'the graphic editor', () => {
 		await expect.poll( () => placed( page ) ).not.toBe( first );
 	} );
 
+	test( "draws the graphic over the picture's deck and on the 3D deck's underside, as each placement is kept (D-2162)", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The controls need the script; the no-js test covers the form.'
+		);
+		const layer = page.locator(
+			'.cbuild-board:not(.cbuild-board--top) .cbuild-board__layer--graphic'
+		);
+		// The layer waits over the deck's, hidden, with no image until one is placed.
+		await expect( layer ).toHaveCount( 1 );
+		await expect( layer ).toBeHidden();
+		await upload( page );
+		// Placed, it shows at once: over the deck's layer, cut by the deck's outline.
+		await expect( layer ).toBeVisible();
+		await expect(
+			page.locator(
+				'.cbuild-board__layer--deck + .cbuild-board__layer--graphic'
+			)
+		).toHaveCount( 1 );
+		await expect( layer ).toHaveAttribute(
+			'style',
+			/--cbuild-mask: ?url\(/
+		);
+		const image = layer.locator( 'img' );
+		await expect( image ).toHaveAttribute(
+			'src',
+			/\/graphics\/[0-9a-f]{32}/
+		);
+		await expect( image ).toHaveAttribute( 'style', /rotate: ?0deg/ );
+		await expect
+			.poll( () =>
+				image.evaluate(
+					( drawn ) => ( drawn as HTMLImageElement ).naturalWidth
+				)
+			)
+			.toBeGreaterThan( 0 );
+		// Each placement the server keeps moves it at once, with no new page.
+		const kept = page.waitForResponse(
+			( answer ) =>
+				answer.url().includes( '/placement' ) &&
+				( answer.request().postData() ?? '' ).includes( ',90"' )
+		);
+		await page
+			.getByRole( 'button', {
+				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
+			} )
+			.click();
+		expect( ( await kept ).status() ).toBe( 200 );
+		await expect( image ).toHaveAttribute( 'style', /rotate: ?90deg/ );
+		// And on the next step, where the 3D deck's underside takes it too.
+		const trucks = new URL( page.url() );
+		trucks.searchParams.set( 'cbuild[step]', 'trucks' );
+		await page.goto( trucks.toString() );
+		await expect( layer.locator( 'img' ) ).toHaveAttribute(
+			'style',
+			/rotate: ?90deg/
+		);
+		const deck = await page.evaluate( () => {
+			const data = document.getElementById(
+				'wp-script-module-data-@wordpress/interactivity'
+			)?.textContent;
+			const state = JSON.parse( data ?? '{}' ).state?.[
+				'creative-skateboard-builder'
+			];
+			return state?.view?.scene?.deck;
+		} );
+		expect( deck.art ).toMatchObject( { turn: 90 } );
+		expect( deck.texture.bottom ).toMatch( /\/graphics\/[0-9a-f]{32}/ );
+		// Taken off, it goes.
+		await page.goto( deckStep() );
+		await page
+			.getByRole( 'button', {
+				name: /^(Remove graphic|Retirer le graphique)$/,
+			} )
+			.click();
+		await expect( layer ).toBeHidden();
+	} );
+
 	test( "places a signed-in shopper's graphic as theirs, kept across pages (D-2158)", async ( {
 		page,
 		javaScriptEnabled,

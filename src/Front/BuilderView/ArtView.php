@@ -157,6 +157,7 @@ final class ArtView {
 				'art'     => '',
 				'cut'     => '',
 				'safe'    => '',
+				'deck'    => '',
 				'holes'   => array(),
 			),
 			'guides'     => array(
@@ -187,7 +188,7 @@ final class ArtView {
 	/**
 	 * The editor's pieces as styles, which the template binds to its elements: the Interactivity API draws no SVG on
 	 * the server, so the deck is boxes placed in percentages of its frame, the bleed clipping the graphic, each
-	 * outline's ends rounded by half its width (D-2154).
+	 * outline's ends rounded by half its width (D-2154); and the graphic on the deck's box, for the picture (D-2162).
 	 *
 	 * @param array{int, int} $frame  The frame's width and length.
 	 * @param DeckSize        $size   The deck.
@@ -196,7 +197,7 @@ final class ArtView {
 	 * @param int             $width  Its printed width.
 	 * @param int             $height Its printed height.
 	 * @param int             $turn   Its turn, in degrees.
-	 * @return array{frame: string, outside: string, bleed: string, art: string, cut: string, safe: string, holes: list<array{key: int, style: string}>}
+	 * @return array{frame: string, outside: string, bleed: string, art: string, cut: string, safe: string, deck: string, holes: list<array{key: int, style: string}>}
 	 */
 	private static function styles( array $frame, DeckSize $size, int $x, int $y, int $width, int $height, int $turn ): array {
 		$bleed  = $size->bleed();
@@ -209,6 +210,8 @@ final class ArtView {
 			'art'     => self::box( array( $bleed->width, $bleed->length ), $art ) . ';' . $turned,
 			'cut'     => self::outline( $frame, $size->cut() ),
 			'safe'    => self::outline( $frame, $size->safe() ),
+			// The graphic on the deck's own box, which the picture's deck layer fills: the cut line, cropped to it.
+			'deck'    => self::box( array( $size->cut()->width, $size->cut()->length ), $art ) . ';' . $turned,
 			'holes'   => array_map(
 				static fn( array $hole, int $key ): array => array(
 					'key'   => $key,

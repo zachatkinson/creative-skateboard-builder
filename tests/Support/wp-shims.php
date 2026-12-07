@@ -286,6 +286,18 @@ if ( ! function_exists( 'home_url' ) ) {
 		return ( $GLOBALS['cbuild_test_home_url'] ?? 'https://shop.test' ) . $path;
 	}
 }
+if ( ! function_exists( 'rest_url' ) ) {
+	function rest_url( string $path = '' ): string {
+		// The REST API's root under the unit suite's shop (the editor's routes, A2).
+		return home_url( '/wp-json/' . ltrim( $path, '/' ) );
+	}
+}
+if ( ! function_exists( 'wp_create_nonce' ) ) {
+	function wp_create_nonce( string|int $action = -1 ): string {
+		// A nonce that names its action, so a test can tell which one a view carries.
+		return 'nonce-' . $action;
+	}
+}
 if ( ! function_exists( 'add_query_arg' ) ) {
 	// The one form the plugin calls outside the integration suite: the arguments, then the address. As WordPress's, the
 	// values are not encoded here, and a list's keys are written in brackets as `%5B` and `%5D` (_http_build_query()).

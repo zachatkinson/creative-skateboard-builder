@@ -73,7 +73,7 @@ export class Assembly {
 
 	// A texture is drawn once it has arrived; until then, and where it fails, the part's colour shows.
 	private readonly textures: Textures = {
-		load: ( url, use, under ) => {
+		load: ( url, use, under, laid ) => {
 			if ( ! url || this.stage.closed() ) {
 				return null;
 			}
@@ -94,7 +94,8 @@ export class Assembly {
 					if ( ! this.stage.closed() ) {
 						this.needs.changed?.();
 					}
-				}
+				},
+				...( laid ? [ laid ] : [] )
 			);
 			return texture;
 		},

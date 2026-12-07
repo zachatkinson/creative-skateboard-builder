@@ -873,7 +873,7 @@ export interface CbuildState {
 					transform: string;
 				};
 				/**
-				 * The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place.
+				 * The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162).
 				 */
 				styles: {
 					frame: string;
@@ -882,6 +882,7 @@ export interface CbuildState {
 					art: string;
 					cut: string;
 					safe: string;
+					deck: string;
 					holes: {
 						key: number;
 						style: string;
@@ -1001,11 +1002,21 @@ export interface CbuildState {
 					points: ScenePoint[];
 				};
 				/**
-				 * Same-origin rendition URLs of the plugin's own layer images, each after `cbuild_composed_layer` with the use `3d`: null where the part has none, or the answer is other than `as_is`. The top is the grip's.
+				 * Same-origin rendition URLs of the plugin's own layer images, each after `cbuild_composed_layer` with the use `3d`: null where the part has none, or the answer is other than `as_is`. The top is the grip's. From 1.9.0 the bottom is the shopper's own graphic where one is placed, put on after `cbuild_scene` (D-2162).
 				 */
 				texture: {
 					top: string | null;
 					bottom: string | null;
+				};
+				/**
+				 * From 1.9.0: the shopper's own graphic on the underside, put on after `cbuild_scene`: its middle from the deck's with the nose up, its printed width and height, and its turn in degrees (D-2162). Null where none is placed.
+				 */
+				art: null | {
+					x: number;
+					y: number;
+					width: number;
+					height: number;
+					turn: number;
 				};
 			};
 			trucks: null | {
@@ -1946,6 +1957,10 @@ export interface Drawn {
 			srcset: string;
 			[k: string]: unknown;
 		}[];
+		/**
+		 * Its image's own place in it, as custom properties: only the shopper's graphic over the deck has one, `graphic-1` (1.9.0, D-2162).
+		 */
+		inner?: string;
 		[k: string]: unknown;
 	}[];
 	[k: string]: unknown;
@@ -1979,6 +1994,10 @@ export interface Drawn1 {
 			srcset: string;
 			[k: string]: unknown;
 		}[];
+		/**
+		 * Its image's own place in it, as custom properties: only the shopper's graphic over the deck has one, `graphic-1` (1.9.0, D-2162).
+		 */
+		inner?: string;
 		[k: string]: unknown;
 	}[];
 	[k: string]: unknown;

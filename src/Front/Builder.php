@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -222,9 +223,12 @@ final class Builder {
 		if ( null !== $this->scene && $state->kit->settings->view3d ) {
 			$view['scene'] = $this->scene->of( $state );
 		}
-		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154).
+		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154), and the
+		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
 		if ( null !== $this->graphic ) {
-			$view['graphic'] = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ) );
+			$art             = $this->graphic->placed( $state );
+			$view['graphic'] = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
+			$view            = ArtDrawn::onto( $view, $art, true === $view['graphic']['shown'] );
 		}
 		return array(
 			'state'  => $state,

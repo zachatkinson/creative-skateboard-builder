@@ -63,17 +63,18 @@ final class GraphicView {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param State  $state The build's state, at its step.
-	 * @param string $back  The address the plain form comes back to.
+	 * @param State                     $state The build's state, at its step.
+	 * @param string                    $back  The address the plain form comes back to.
+	 * @param array<string, mixed>|null $art   The graphic placed on the build's deck, as `ArtView::of()` gives it, or
+	 *                                         null for none: `placed()`'s, which the picture and the 3D view draw too.
 	 * @return array<string, mixed>
 	 */
-	public function of( State $state, string $back ): array {
+	public function of( State $state, string $back, ?array $art ): array {
 		// Off the deck step the editor is not shown, and nothing it needs is built or asked: every step's view carries
 		// it, and the state route is held to its queries (D-2160).
 		$placing = SlotKey::DECK === $state->step ? ( $this->placing )() : null;
 		$deck    = $placing?->deckOn( $state );
 		$shown   = null !== $deck;
-		$placed  = $shown ? $placing?->placedOn( $state ) : null;
 		$said    = $shown ? self::said() : '';
 		$refused = UploadRefusal::tryFrom( $said );
 		return array(
@@ -87,7 +88,7 @@ final class GraphicView {
 				GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
 				default                      => '',
 			},
-			'art'    => null === $placed ? ArtView::none() : ArtView::of( $placed ),
+			'art'    => $shown && null !== $art ? $art : ArtView::none(),
 			// The editor's addresses, only where it is shown.
 			'routes' => $shown ? self::routes() : array(
 				'upload' => '',
@@ -95,6 +96,20 @@ final class GraphicView {
 				'remove' => '',
 			),
 		);
+	}
+
+	/**
+	 * The graphic placed on the build's deck, checked again, on any step (spec: Where it shows, D-2162), or null. A
+	 * build the session holds no placement for asks the shop nothing: the session is read first (D-2160).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 * @return array<string, mixed>|null
+	 */
+	public function placed( State $state ): ?array {
+		$placed = ( $this->placing )()->placedOn( $state );
+		return null === $placed ? null : ArtView::of( $placed );
 	}
 
 	/**

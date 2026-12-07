@@ -12,14 +12,27 @@ import {
 	frame,
 	grab,
 	move,
+	pictured,
 	remove,
 	say,
 	upload,
 } from '../../assets/src/builder/graphic/index';
 import { setConfig } from './support/interactivity';
+import type { Move } from '../../assets/src/builder/navigate';
 import { NAME } from '../../assets/src/builder/name';
 import type { Pointer } from '../../assets/src/builder/graphic/index';
 import type { State } from '../../assets/src/builder/shape';
+
+const navigator = vi.hoisted( () => ( { forget: vi.fn(), go: vi.fn() } ) );
+
+vi.mock( '../../assets/src/builder/nav', () => ( { nav: () => navigator } ) );
+
+/** The parts of the view the editor's answers reach besides its own. */
+type Shown = {
+	picture: {
+		board: { layers: { key: string; src: string; inner: string }[] };
+	};
+};
 
 const ROUTES = {
 	upload: 'https://shop.example/wp-json/cbuild/v1/graphics',
@@ -68,6 +81,7 @@ function art(
 			art: '',
 			cut: '',
 			safe: '',
+			deck: '',
 			holes: [],
 		},
 		guides: {
@@ -88,6 +102,15 @@ function state( shown = true ): State {
 	return {
 		graphicSaid: '',
 		view: {
+			url: 'https://shop.example/build/?cbuild%5Bdeck%5D=9&cbuild%5Bstep%5D=deck',
+			picture: {
+				board: {
+					layers: [
+						{ key: 'deck-1', src: '/deck.webp', inner: '' },
+						{ key: 'graphic-1', src: '', inner: '' },
+					],
+				},
+			},
 			graphic: {
 				shown: true,
 				kit: 7,
@@ -112,6 +135,17 @@ function editor( of: State ) {
 }
 
 /**
+ * The graphic's layer in the picture of a state.
+ *
+ * @param of The state.
+ */
+function layer( of: State ) {
+	return ( of.view as unknown as Shown ).picture.board.layers.find(
+		( drawn ) => 'graphic-1' === drawn.key
+	);
+}
+
+/**
  * A route's answer.
  *
  * @param status Its status.
@@ -132,6 +166,8 @@ beforeEach( () => {
 	vi.setSystemTime( clock );
 	sent = vi.fn();
 	vi.stubGlobal( 'fetch', sent );
+	navigator.forget.mockClear();
+	navigator.go.mockClear();
 } );
 
 afterEach( () => {
@@ -537,5 +573,94 @@ describe( 'drag and pinch', () => {
 		grab( shop, pointer( 1, 0, 0 ) );
 		drag( shop, pointer( 1, 50, 50 ) );
 		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+	} );
+} );
+
+describe( 'the picture and the 3D view (D-2162)', () => {
+	it( 'take each placement the server answers at once, and forget the answer asked ahead', async () => {
+		const shop = state();
+		const deck = {
+			texture: { top: null, bottom: '' },
+			art: { x: 0, y: 0, width: 1, height: 1, turn: 0 },
+		};
+		( shop.view as { scene?: unknown } ).scene = { deck };
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art( '0,-3175,215900,90' ),
+				styles: { ...art().styles, deck: 'rotate:90deg' },
+			} )
+		);
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( layer( shop )?.inner ).toBe( 'rotate:90deg' );
+		expect( deck.art ).toEqual( {
+			x: 0,
+			y: -3175,
+			width: 215900,
+			height: 812800,
+			turn: 90,
+		} );
+		expect( navigator.forget ).toHaveBeenCalledTimes( 1 );
+		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( "take a new graphic into the layer waiting for one, and the 3D deck's underside, with no new view", async () => {
+		const shop = state();
+		const layers = ( shop.view as unknown as Shown ).picture.board.layers;
+		const deck = {
+			texture: { top: null, bottom: '/deck.webp' },
+			art: null,
+		};
+		( shop.view as { scene?: unknown } ).scene = { deck };
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art(),
+				src: '/graphics/new',
+				styles: { ...art().styles, deck: 'rotate:0deg' },
+			} )
+		);
+		await frame( shop, 'fit' );
+		expect( layers[ 1 ] ).toEqual( {
+			key: 'graphic-1',
+			src: '/graphics/new',
+			width: 2550,
+			height: 9600,
+			inner: 'rotate:0deg',
+		} );
+		expect( deck.texture.bottom ).toBe( '/graphics/new' );
+		expect( deck.art ).toEqual( art().place );
+		expect( navigator.go ).not.toHaveBeenCalled();
+		// A deck the picture draws no layer for, its photo in the board's place, has nothing to take it.
+		layers.splice( 1, 1 );
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		expect( layers ).toHaveLength( 1 );
+		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( 'leave a view with no picture, or no board, as it is', () => {
+		for ( const picture of [ undefined, {} ] ) {
+			const shop = state();
+			( shop.view as { picture?: unknown } ).picture = picture;
+			pictured( shop, art() as Parameters< typeof pictured >[ 1 ] );
+			expect( ( shop.view as { picture?: unknown } ).picture ).toEqual(
+				picture
+			);
+		}
+	} );
+
+	it( 'ask for the view again once the graphic is taken off', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, {} ) );
+		await remove( shop );
+		expect( navigator.forget ).toHaveBeenCalledTimes( 1 );
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+		const [ again ] = navigator.go.mock.calls[ 0 ] as [ Move ];
+		expect( [ ...again.fields ] ).toEqual( [
+			[ 'cbuild[deck]', '9' ],
+			[ 'cbuild[step]', 'deck' ],
+		] );
+		expect( again.history ).toBe( 'replace' );
+		expect( again.fallback() ).toBeUndefined();
 	} );
 } );
