@@ -7209,3 +7209,7 @@ msgstr[1] "Vous pouvez téléverser %s images par heure. Réessayez plus tard."
 #: src/Words/GraphicWords.php:62
 msgid "This shop can't take more graphics right now. Try again tomorrow."
 msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez demain."
+
+#: src/Words/GraphicWords.php:73
+msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step."
+msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle. Vous pouvez la téléverser de nouveau à l’étape de la planche."

@@ -97,6 +97,28 @@ final class SavedBuilds {
 	public function __construct( private SavedBuildStore $store, private BuildState $builds, private Uuids $uuids, private Clock $clock, private Logger $logger, private ?Money $money, private Kits $kits ) {}
 
 	/**
+	 * The shopper's own graphic placed on a build's deck, which a save keeps with it (from 1.9.0, D-2150). Null in a
+	 * container that predates it: a save then keeps the graphic a build has.
+	 *
+	 * @var ArtPlacing|null
+	 */
+	private ?ArtPlacing $art = null;
+
+	/**
+	 * The same builds, which keep the graphic placed on a build's deck as it is saved (Module A; Zach's answer to the
+	 * spec review's S6, D-2150).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param ArtPlacing $art The editor's placements.
+	 */
+	public function withArt( ArtPlacing $art ): self {
+		$saved      = clone $this;
+		$saved->art = $art;
+		return $saved;
+	}
+
+	/**
 	 * Keep a build for a customer. With the UUID of a build of theirs, that build is saved again, its name kept where
 	 * none is given; any other UUID is passed over, and the build is a new one. A kit whose review offers no Save build
 	 * takes none, not even again.
@@ -104,6 +126,7 @@ final class SavedBuilds {
 	 * @since 0.8.0
 	 * @since 1.5.0 NOT_OFFERED, for a kit whose Save build is off (D-650).
 	 * @since 1.7.0 NOT_READY for a kit that is not public: a draft, private or password-protected (S7-1, D-1104).
+	 * @since 1.9.0 Keeps the shopper's own graphic placed on the deck, where the editor is wired (D-2150).
 	 *
 	 * @param int          $user     The customer's user ID, 0 when no one is signed in.
 	 * @param int          $kit      The kit product's ID.
@@ -135,14 +158,16 @@ final class SavedBuilds {
 		$prices   = $this->prices( $state );
 		$name     = self::name( $name );
 		$now      = $this->clock->now();
-		$had      = '' === $uuid ? null : $this->store->find( $user, $uuid );
+		// The graphic the editor shows on the deck, or none; without the editor, the one the build has stays (D-2150).
+		$art = null === $this->art ? false : $this->art->saved( $state );
+		$had = '' === $uuid ? null : $this->store->find( $user, $uuid );
 		if ( null !== $had ) {
-			return $this->put( $had->with( $kit, $kept, $assembly, '' === $name ? $had->name : $name, $now, $prices ) ) ? self::said( self::UPDATED, $had->uuid ) : self::said( self::FAILED );
+			return $this->put( $had->with( $kit, $kept, $assembly, '' === $name ? $had->name : $name, $now, $prices, $art ) ) ? self::said( self::UPDATED, $had->uuid ) : self::said( self::FAILED );
 		}
 		if ( $this->store->count( $user ) >= self::MOST ) {
 			return self::said( self::FULL );
 		}
-		$build = new SavedBuild( $this->uuids->next(), $user, $kit, $kept, $assembly, $name, $now, $now, $prices );
+		$build = new SavedBuild( $this->uuids->next(), $user, $kit, $kept, $assembly, $name, $now, $now, $prices, false === $art ? null : $art );
 		return $this->put( $build ) ? self::said( self::SAVED, $build->uuid ) : self::said( self::FAILED );
 	}
 

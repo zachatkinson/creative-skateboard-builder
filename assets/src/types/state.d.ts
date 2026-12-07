@@ -786,6 +786,10 @@ export interface CbuildState {
 			 */
 			nonce: string;
 			/**
+			 * From 1.9.0 (D-2150): said once as a saved build opens without the graphic it was saved with, which the shop no longer keeps; empty otherwise.
+			 */
+			gone: string;
+			/**
 			 * Why the last upload without the script was refused, in words, or empty.
 			 */
 			said: string;

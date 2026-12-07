@@ -18875,7 +18875,9 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 
 **Consequences.** A placement lasts as long as the session. Saving the build to My builds does not carry the graphic in A2; that, with the proof, is A3's, flagged to Zach.
 
-**Status:** Accepted (the lane's call, flagged).
+**Amended 7 Dec (Zach's answer to the M19 spec review's S6, through AskUserQuestion).** A saved build keeps the placed graphic. Save build keeps the graphic the editor shows on the build's deck (`ArtPlacing::saved()`, so a deck that takes none, or a graphic gone or not the customer's, keeps none) as `Domain\Saved\SavedArt`, its token and placement, in the picks document under `_art`, beside `_prices` (D-254): no column, and a key that is no slot key, so 1.8.0 reads the picks alone. Saved again, it keeps what the deck shows then; a rename keeps it. Opened from My builds, the graphic goes back on the kit's deck in the session (`ArtPlacing::reopen()`), checked again on the deck as every read is; a build saved with none opens with none. Where the shop no longer keeps it (the retention deleted it, or another upload replaced it), the build opens without it and says so once, `view.graphic.gone`, on the review and the change panel: "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step." `SavedBuilds` takes the placements through `withArt()`, which only 1.9.0's container calls (D-1352); without it a save keeps the graphic the build has. The graphic itself is still kept by the retention's days alone: a saved build does not hold it, as an order does.
+
+**Status:** Accepted (the lane's call, flagged); saved builds amended as Zach's answer.
 
 ### D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07
 
@@ -19269,7 +19271,7 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 
 **Context.** Where a placed graphic is kept was left open in A2's first round: with the shopper's session, a kit each (`cbuild_placed_art`, D-2150), or also in the build's link and a saved build.
 
-**Decision.** For 1.9.0 it is kept with the session alone, a kit each, and not in the build's link, a saved build or the cart. The cart is held while a graphic is placed (D-2156), so no order can carry one yet; A3 carries the placement to the order line with the proof and the approval. A link is shared and a saved build outlives the session, while the graphic it would name is the shopper's own and private (its address answers its owner alone), so neither can carry it without A3's rules for who may see it.
+**Decision.** For 1.9.0 it is kept with the session alone, a kit each, and not in the build's link, a saved build or the cart. (Amended 7 Dec: a saved build keeps it, Zach's answer to the spec review's S6; see D-2150.) The cart is held while a graphic is placed (D-2156), so no order can carry one yet; A3 carries the placement to the order line with the proof and the approval. A link is shared and a saved build outlives the session, while the graphic it would name is the shopper's own and private (its address answers its owner alone), so neither can carry it without A3's rules for who may see it.
 
 **Status:** Accepted for 1.9.0; A3 revisits it.
 

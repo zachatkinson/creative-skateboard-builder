@@ -30,6 +30,7 @@ final readonly class SavedBuild {
 	 * @param DateTimeImmutable  $created  When it was first saved.
 	 * @param DateTimeImmutable  $updated  When it was last saved or renamed.
 	 * @param SavedPrices|null   $prices   From 1.0.0, what it cost when saved; null for a build saved before.
+	 * @param SavedArt|null      $art      From 1.9.0, the shopper's own graphic placed on its deck, or null (D-2150).
 	 */
 	public function __construct(
 		public string $uuid,
@@ -40,20 +41,22 @@ final readonly class SavedBuild {
 		public string $name,
 		public DateTimeImmutable $created,
 		public DateTimeImmutable $updated,
-		public ?SavedPrices $prices = null
+		public ?SavedPrices $prices = null,
+		public ?SavedArt $art = null
 	) {}
 
 	/**
 	 * The same build, with other picks, assembly and name, saved at that moment.
 	 *
-	 * @param int                $kit      The kit product's ID.
-	 * @param array<string, int> $picks    The picks.
-	 * @param bool               $assembly Whether the shop assembles it.
-	 * @param string             $name     The name.
-	 * @param DateTimeImmutable  $at       When.
-	 * @param SavedPrices|null   $prices   What it costs as saved now, or null to keep the prices it has.
+	 * @param int                 $kit      The kit product's ID.
+	 * @param array<string, int>  $picks    The picks.
+	 * @param bool                $assembly Whether the shop assembles it.
+	 * @param string              $name     The name.
+	 * @param DateTimeImmutable   $at       When.
+	 * @param SavedPrices|null    $prices   What it costs as saved now, or null to keep the prices it has.
+	 * @param SavedArt|false|null $art    @since 1.9.0. The graphic placed now, or null for none; false keeps the one it has.
 	 */
-	public function with( int $kit, array $picks, bool $assembly, string $name, DateTimeImmutable $at, ?SavedPrices $prices = null ): self {
-		return new self( $this->uuid, $this->user, $kit, $picks, $assembly, $name, $this->created, $at, $prices ?? $this->prices );
+	public function with( int $kit, array $picks, bool $assembly, string $name, DateTimeImmutable $at, ?SavedPrices $prices = null, SavedArt|false|null $art = false ): self {
+		return new self( $this->uuid, $this->user, $kit, $picks, $assembly, $name, $this->created, $at, $prices ?? $this->prices, false === $art ? $this->art : $art );
 	}
 }

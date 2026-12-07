@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
@@ -135,6 +136,39 @@ final class ArtPlacing {
 			return false;
 		}
 		return null !== $state && null !== $this->placedOn( $state );
+	}
+
+	/**
+	 * The graphic the editor shows on a build's deck, as a saved build keeps it, or null where it shows none (Zach's
+	 * answer to the spec review's S6, D-2150).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 */
+	public function saved( State $state ): ?SavedArt {
+		$placed = $this->placedOn( $state );
+		return null === $placed ? null : new SavedArt( $placed->graphic->token, $placed->placed->placement->written() );
+	}
+
+	/**
+	 * Put a saved build's graphic back on its kit's deck as the build opens, so the editor shows it as it was saved; a
+	 * build saved with none opens with none. True where the build was saved with a graphic the shopper no longer has:
+	 * the retention deleted it, or another upload replaced it, and the build opens without it and says so (D-2150).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int           $kit The kit product's ID.
+	 * @param SavedArt|null $art The graphic the build was saved with, or none.
+	 */
+	public function reopen( int $kit, ?SavedArt $art ): bool {
+		$gone = null !== $art && null === $this->own->find( $art->token );
+		if ( null === $art || $gone ) {
+			$this->placed->forget( $kit );
+			return $gone;
+		}
+		$this->placed->keep( $kit, $art->token, $art->at );
+		return false;
 	}
 
 	/**

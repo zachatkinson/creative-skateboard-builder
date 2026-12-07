@@ -9,24 +9,33 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Front\RememberedWidth;
 use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\TextFolding;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -38,9 +47,11 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\VanishingKits;
@@ -112,7 +123,7 @@ final class BuilderShelfTest extends TestCase {
 	 *
 	 * @return array{state: mixed, answer: array<string, mixed>, view: array<string, mixed>}
 	 */
-	private function shown( BuildLink $link, ?RememberedWidth $remembered = null, ?SavedBuilds $saved = null ): array {
+	private function shown( BuildLink $link, ?RememberedWidth $remembered = null, ?SavedBuilds $saved = null, ?GraphicView $graphic = null ): array {
 		$folding = new class() implements TextFolding {
 			public function fold( string $text ): string {
 				return strtolower( $text );
@@ -123,7 +134,8 @@ final class BuilderShelfTest extends TestCase {
 		$shelf    = new StepShelf( $this->looks, $cards, new FakeRanking(), $folding, $settings, new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
 		$answer   = ( new StateAnswer( $cards, new FakeMoney(), new Delivery( $this->kits, new FakeShippingZones(), new ShippingWords( new FakeMoney() ) ), new PageRenderer() ) )
 			->withShelf( $shelf );
-		$shown    = ( new Builder( new BuildState( $this->kits, $settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $answer, new BuilderView() ) )->withSaved( $remembered, $saved )->withShelf( $shelf )->show( self::KIT, $link, self::BASE );
+		$shown    = ( new Builder( new BuildState( $this->kits, $settings, new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() ), $answer, new BuilderView() ) )->withSaved( $remembered, $saved )->withShelf( $shelf );
+		$shown    = ( null === $graphic ? $shown : $shown->withGraphic( $graphic ) )->show( self::KIT, $link, self::BASE );
 		self::assertNotNull( $shown );
 		return $shown;
 	}
@@ -294,6 +306,53 @@ final class BuilderShelfTest extends TestCase {
 		}
 		self::assertStringContainsString( '_width', $remembered['view']['url'] ?? '', 'the builder given them brings the width' );
 		self::assertStringNotContainsString( '_width', $shown['view']['url'] ?? '', 'the one it came from does not' );
+	}
+
+	// Zach's answer to the spec review's S6 (D-2150): a saved build opens with the graphic it was saved with back on the
+	// deck; once the shop no longer keeps it, the build opens without it and says so, whether or not anything else
+	// changed. Another customer's build touches no placement.
+	public function test_a_saved_build_opens_with_its_graphic_or_says_it_is_gone(): void {
+		$token    = 'dddddddddddddddddddddddddddddddd';
+		$graphics = new InMemoryGraphics();
+		$graphics->offering = array( self::KIT );
+		$graphics->asking   = GraphicOwner::signedIn( 7 );
+		$graphics->records[ $token ] = new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
+		$placed   = new InMemoryPlacedArts();
+		$state    = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
+		$placing  = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics ) ), $graphics, $placed );
+		$view     = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics );
+		$store    = new InMemorySavedBuilds();
+		$saved    = new SavedBuilds( $store, $state, new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $this->kits );
+		$picks    = array( SlotKey::DECK => 103, SlotKey::TRUCKS => 149, SlotKey::WHEELS => 302, SlotKey::BEARINGS => 501, SlotKey::HARDWARE => 601, SlotKey::GRIP => 701 );
+		$at       = new DateTimeImmutable( '2026-11-01', new DateTimeZone( 'UTC' ) );
+		$art      = new SavedArt( $token, '0,0,150000,0' );
+		$same     = 'a0000000-0000-4000-8000-000000000001';
+		$changed  = 'a0000000-0000-4000-8000-000000000002';
+		$store->put( new SavedBuild( $same, 7, self::KIT, $picks, false, '', $at, $at, null, $art ) );
+		$store->put( new SavedBuild( $changed, 7, self::KIT, $picks, false, '', $at, $at, new SavedPrices( 'CAD', array( SlotKey::TRUCKS => 5000 ), 30000 ), $art ) );
+		$link = static fn( string $uuid ): BuildLink => BuildLink::read( array_map( 'strval', $picks ) + array( 'step' => 'review', '_saved' => $uuid ) );
+		try {
+			$GLOBALS['cbuild_test_user'] = 7;
+			self::assertSame( '', $this->shown( $link( $same ), null, $saved, $view )['view']['graphic']['gone'] ?? null );
+			self::assertSame( $art->toArray(), $placed->of( self::KIT ), 'the graphic back on the deck as saved' );
+
+			unset( $graphics->records[ $token ] );
+			$shown = $this->shown( $link( $same ), null, $saved, $view );
+			self::assertSame( GraphicWords::gone(), $shown['view']['graphic']['gone'] ?? null );
+			self::assertFalse( $shown['view']['graphic']['shown'] ?? null, 'the rest of the editor\'s view as it was: not on the review' );
+			self::assertArrayHasKey( 'art', $shown['view']['graphic'] );
+			self::assertNull( $placed->of( self::KIT ) );
+			$shown = $this->shown( $link( $changed ), null, $saved, $view );
+			self::assertTrue( $shown['view']['isChanges'] );
+			self::assertSame( GraphicWords::gone(), $shown['view']['graphic']['gone'] ?? null, 'said on the change panel too' );
+
+			$placed->keep( self::KIT, $token, '1,1,150000,0' );
+			$GLOBALS['cbuild_test_user'] = 8;
+			self::assertSame( '', $this->shown( $link( $same ), null, $saved, $view )['view']['graphic']['gone'] ?? null );
+			self::assertSame( array( 'token' => $token, 'at' => '1,1,150000,0' ), $placed->of( self::KIT ), 'another customer\'s build leaves the visit\'s placement alone' );
+		} finally {
+			unset( $GLOBALS['cbuild_test_user'] );
+		}
 	}
 
 	// Spec (configurator): A saved build that has changed (D-254), "The screen": "Your build has changed" before the

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
@@ -82,6 +83,8 @@ final class GraphicView {
 			'deck'   => $deck ?? 0,
 			'back'   => $back,
 			'nonce'  => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
+			// Said once, as a saved build opens without its graphic (D-2150): `Builder` fills it.
+			'gone'   => '',
 			'said'   => match ( true ) {
 				null !== $refused            => GraphicWords::refused( $refused, ( $this->terms )()->limits() ),
 				GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
@@ -95,6 +98,19 @@ final class GraphicView {
 				'remove' => '',
 			),
 		);
+	}
+
+	/**
+	 * Put a saved build's graphic back on its kit's deck as it opens, and what it says where the shop no longer keeps
+	 * it: empty where it says nothing (Zach's answer to the spec review's S6, D-2150).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int           $kit The kit product's ID.
+	 * @param SavedArt|null $art The graphic the build was saved with, or none.
+	 */
+	public function reopened( int $kit, ?SavedArt $art ): string {
+		return ( $this->placing )()->reopen( $kit, $art ) ? GraphicWords::gone() : '';
 	}
 
 	/**

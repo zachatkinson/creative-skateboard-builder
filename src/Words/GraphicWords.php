@@ -64,6 +64,16 @@ final class GraphicWords {
 	}
 
 	/**
+	 * What a saved build says as it opens without the graphic it was saved with, which the shop no longer keeps (Zach's
+	 * answer to the spec review's S6, D-2150).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function gone(): string {
+		return __( 'The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step.', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * The answer's status for a refusal.
 	 *
 	 * @since 1.9.0

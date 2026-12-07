@@ -43,7 +43,7 @@ final class KeptBuild {
 				$picks[ $slot ] = $part;
 			}
 		}
-		return new SavedBuild( $kept['uuid'], $kept['user'], $kept['kit'], $picks, $kept['assembly'], $kept['name'], $created, $updated, SavedPrices::fromArray( $kept['prices'] ?? null ) );
+		return new SavedBuild( $kept['uuid'], $kept['user'], $kept['kit'], $picks, $kept['assembly'], $kept['name'], $created, $updated, SavedPrices::fromArray( $kept['prices'] ?? null ), SavedArt::fromArray( $kept['art'] ?? null ) );
 	}
 
 	/**
@@ -52,10 +52,10 @@ final class KeptBuild {
 	 * @since 1.7.0
 	 *
 	 * @param SavedBuild $build The build.
-	 * @return array{uuid: string, user: int, kit: int, picks: array<string, int>, assembly: bool, name: string, created: string, updated: string, prices: array{currency: string, lines: array<string, int>, total: int}|null}
+	 * @return array{uuid: string, user: int, kit: int, picks: array<string, int>, assembly: bool, name: string, created: string, updated: string, prices: array{currency: string, lines: array<string, int>, total: int}|null, art?: array{token: string, at: string}}
 	 */
 	public static function write( SavedBuild $build ): array {
-		return array(
+		$kept = array(
 			'uuid'     => $build->uuid,
 			'user'     => $build->user,
 			'kit'      => $build->kit,
@@ -66,5 +66,10 @@ final class KeptBuild {
 			'updated'  => Moment::write( $build->updated ),
 			'prices'   => $build->prices?->toArray(),
 		);
+		// From 1.9.0, where one is placed (D-2150). 1.8.0's read() leaves it, and the build reads back without it.
+		if ( null !== $build->art ) {
+			$kept['art'] = $build->art->toArray();
+		}
+		return $kept;
 	}
 }

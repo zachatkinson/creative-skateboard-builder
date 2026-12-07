@@ -12,18 +12,20 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
+use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -44,12 +46,7 @@ final class ArtPlacingTest extends TestCase {
 
 	private InMemoryGraphics $graphics;
 
-	/**
-	 * The placements kept, by kit.
-	 *
-	 * @var array<int, array{token: string, at: string}>
-	 */
-	private array $kept = array();
+	private InMemoryPlacedArts $placed;
 
 	private ArtPlacing $placing;
 
@@ -75,36 +72,11 @@ final class ArtPlacingTest extends TestCase {
 				),
 			)
 		);
-		$placed        = new class( $this->kept ) implements PlacedArts {
-
-			/**
-			 * @param array<int, array{token: string, at: string}> $kept The placements.
-			 */
-			public function __construct( private array &$kept ) {}
-
-			public function of( int $kit ): ?array {
-				return $this->kept[ $kit ] ?? null;
-			}
-
-			public function keep( int $kit, string $token, string $at ): void {
-				$this->kept[ $kit ] = array(
-					'token' => $token,
-					'at'    => $at,
-				);
-			}
-
-			public function forget( int $kit ): void {
-				unset( $this->kept[ $kit ] );
-			}
-		};
+		$this->placed  = new InMemoryPlacedArts();
+		$placed        = $this->placed;
 		$own           = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
 		$this->placing = new ArtPlacing( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new ShopFit() ), $own, $this->graphics, $placed );
-		$this->kept    = array(
-			self::KIT => array(
-				'token' => self::TOKEN,
-				'at'    => '0,0,215900,0',
-			),
-		);
+		$placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
 	}
 
 	public function test_a_build_whose_deck_shows_the_graphic_is_held(): void {
@@ -112,7 +84,7 @@ final class ArtPlacingTest extends TestCase {
 	}
 
 	public function test_nothing_placed_holds_nothing_and_reads_no_kit(): void {
-		$this->kept = array();
+		$this->placed->kept = array();
 		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
 		self::assertSame( 0, $this->kits->read, 'nothing is worked out for a build with nothing placed' );
 	}
@@ -140,7 +112,42 @@ final class ArtPlacingTest extends TestCase {
 		$this->graphics->offering = array();
 		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
 		$this->graphics->offering = array( 8 );
-		$this->kept[8]            = $this->kept[ self::KIT ];
+		$this->placed->kept[8]    = $this->placed->kept[ self::KIT ];
 		self::assertFalse( $this->placing->holds( 8, array( 'deck' => self::DECK ) ), 'a kit the shop no longer has' );
+	}
+
+	public function test_the_graphic_shown_on_the_deck_is_what_a_saved_build_keeps(): void {
+		$state = $this->state( self::DECK );
+		self::assertEquals( new SavedArt( self::TOKEN, '0,0,215900,0' ), $this->placing->saved( $state ) );
+		self::assertNull( $this->placing->saved( $this->state( self::PLAIN ) ), 'a deck that takes none keeps none' );
+	}
+
+	public function test_a_saved_build_opens_with_its_graphic_back_on_the_deck(): void {
+		$this->placed->kept = array();
+		self::assertFalse( $this->placing->reopen( self::KIT, new SavedArt( self::TOKEN, '10,20,100000,90' ) ) );
+		self::assertSame(
+			array(
+				'token' => self::TOKEN,
+				'at'    => '10,20,100000,90',
+			),
+			$this->placed->of( self::KIT )
+		);
+	}
+
+	public function test_a_saved_build_whose_graphic_is_gone_opens_without_it_and_says_so(): void {
+		unset( $this->graphics->records[ self::TOKEN ] );
+		self::assertTrue( $this->placing->reopen( self::KIT, new SavedArt( self::TOKEN, '10,20,100000,90' ) ) );
+		self::assertNull( $this->placed->of( self::KIT ), 'the visit\'s placement goes, as the build opens as saved' );
+	}
+
+	public function test_a_build_saved_with_no_graphic_opens_with_none_and_says_nothing(): void {
+		self::assertFalse( $this->placing->reopen( self::KIT, null ) );
+		self::assertNull( $this->placed->of( self::KIT ) );
+	}
+
+	private function state( int $deck ): State {
+		$state = ( new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new ShopFit() ) )->of( self::KIT, array( 'deck' => $deck ) );
+		self::assertNotNull( $state );
+		return $state;
 	}
 }
