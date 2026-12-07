@@ -132,6 +132,39 @@
 			"Adapter/WooGraphicOwners.php",
 			"Adapter/WpGraphicImages.php",
 			"Adapter/SettingsOption.php",
+			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
+			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
+			// WooPartCardsTest, KitSchemasTest, CheckScreenTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,
+			// WooPartLooksTest, WheelPacksTest, ShopperTest, PictureFilesTest, LayerRenditionsTest, BushingColourTest,
+			// WooKitsTest, NotOfferedTest, CartPriceTest, CartShippingTest, DeliveryTest, OrderTest, PrivacyTest, PackSaveTest,
+			// LayerImageFieldTest, GripRenditionsTest, RenditionsUpgradeTest, PictureJobTest, CartPictureTest and
+			// SearchAdaptersTest prove them.
+			"Adapter/FreshOption.php",
+			"Adapter/KitDocuments.php",
+			"Adapter/OptionCheckRuns.php",
+			"Adapter/OwnedParts.php",
+			"Adapter/PartMeta.php",
+			"Adapter/PartPhoto.php",
+			"Adapter/PartPosts.php",
+			"Adapter/PublishedParts.php",
+			"Adapter/Shopper.php",
+			"Adapter/UploadsFolder.php",
+			"Adapter/WooBushingColours.php",
+			"Adapter/WooKitMeta.php",
+			"Adapter/WooKitReading.php",
+			"Adapter/WooPartsKeptOut.php",
+			"Adapter/WooPriceContext.php",
+			"Adapter/WooShopperSession.php",
+			"Adapter/WooStoredSessions.php",
+			"Adapter/WooWheelPacks.php",
+			"Adapter/WpLayerImages.php",
+			"Adapter/WpTextFolding.php",
+			// Five that also hold logic of their own, left out until it is split from the WordPress calls (TEST-1, D-2140):
+			"Adapter/KeptByStamp.php",
+			"Adapter/WooShippingZones.php",
+			"Adapter/WooShopFacts.php",
+			"Adapter/WpLayerRenditions.php",
+			"Adapter/WpPictureFiles.php",
 			"Support/LayerMeta.php",
 			// The object cache and transients, and wc_price().
 			"Adapter/CacheTally.php",
@@ -330,7 +363,23 @@
 			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::inPlace",
 			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::ensure",
 			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::ensureForNetworkAdmin",
-			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::remove"
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::remove",
+			// WooCommerce's products, posts and terms read through the CRUD: WooPartLooksTest, WooKitsTest, WheelPacksTest and
+			// PartColoursTest. The rest of each class is mutated.
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::looks",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::fresh",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::readPart",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::chosen",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::slugs",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::labels",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::says",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::candidates",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::parts",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::picked",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelPacks::faces",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelPacks::published",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::of",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::prime"
 		],
 		"CastInt": {
 			"ignore": [
@@ -339,7 +388,10 @@
 				"CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers::amount",
 				// Equivalent (D-2003): imagecolorat() gives false only for a pixel outside the image, and the loop reads
 				// only those inside it. The cast is for static analysis alone.
-				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd"
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd",
+				// Equivalent (D-2140): filemtime() of a file PhotoGrid::path() found readable is an int; the cast is for static
+				// analysis.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoReading::read"
 			]
 		},
 		"CastString": {
@@ -347,7 +399,9 @@
 				// Equivalent (D-1675): PHP casts an array key itself; the cast is for static analysis alone.
 				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map",
 				// Equivalent (D-2141), as for RowsField::map: PHP casts a list's value used as a key itself.
-				"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\SpecsFields::choices"
+				"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\SpecsFields::choices",
+				// Equivalent (D-2140), as for RowsField::map: PHP casts an array key itself.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::names"
 			]
 		},
 		"ConcatOperandRemoval": {
@@ -361,12 +415,19 @@
 			"ignore": [
 				// Equivalent (D-2043): BuildLines::tidy() refuses only a line of the cart it reads, whose build reads, so
 				// every refused key has its line and its kit, and no fallback for one without is reached.
-				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
+				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held",
+				// Equivalent where GD reads AVIF, as on CI's, wp-env's and this Mac's PHP (D-2140): each guard is true.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads"
 			],
 			"ignoreSourceCodeByRegex": [
 				// Equivalent (D-2043): Imagick built on ImageMagick 7, as CI's and wp-env's are, takes resizeImage()'s blur
 				// and does not use it.
-				"\\$image->resizeImage\\(.+"
+				"\\$image->resizeImage\\(.+",
+				// Equivalent (D-2140): a canvas, a drawn layer and its cells are a pixel at least (Canvas refuses less); max()
+				// is for static analysis.
+				"\\$canvas = imagecreatetruecolor\\(.+",
+				"\\$blurred = imagescale\\(.+",
+				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
 			]
 		},
 		"IncrementInteger": {
@@ -376,7 +437,9 @@
 			],
 			"ignoreSourceCodeByRegex": [
 				// Equivalent (D-2043), as for DecrementInteger.
-				"\\$image->resizeImage\\(.+"
+				"\\$image->resizeImage\\(.+",
+				// Equivalent (D-2140): each side is CELLS (6) cells at least.
+				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
 			]
 		},
 		"LogicalOr": {
@@ -444,7 +507,28 @@
 			"ignore": [
 				// Equivalent in the unit suite (D-2140): policy() returns early only before wp-admin's misc.php is loaded, and
 				// the unit suite's shim always defines wp_add_privacy_policy_content(). PolicyTextTest holds the text.
-				"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::policy"
+				"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::policy",
+				// Equivalent (D-2140): WordPress finds no object in a taxonomy it does not have (get_objects_in_term() gives a
+				// WP_Error, read as none), so the early return only spares the query.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WooSourceFinds::found"
+			]
+		},
+		"Ternary": {
+			"ignore": [
+				// Equivalent where GD has both its JPEG and WebP writers, as everywhere the suite runs (D-2140).
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PictureRaster::gdCan"
+			]
+		},
+		"LogicalAnd": {
+			"ignore": [
+				// Equivalent where GD reads AVIF, as on CI's, wp-env's and this Mac's PHP (D-2140): each guard is true.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads"
+			]
+		},
+		"BitwiseAnd": {
+			"ignore": [
+				// Equivalent where GD reads AVIF, as on CI's, wp-env's and this Mac's PHP (D-2140): each guard is true.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads"
 			]
 		}
 	},

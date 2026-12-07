@@ -152,7 +152,7 @@ final class KeptPartFacts {
 	 *
 	 * @param string                                     $context The price context.
 	 * @param int                                        $now     The time, a UTC timestamp.
-	 * @param list<int>                                  $ids     Products' IDs.
+	 * @param array<int>                                 $ids     Products' IDs.
 	 * @param (Closure(list<int>): array<int, PartFact>) $read What the shop says now of products.
 	 * @return array<int, PartFact> By ID, with their variations'.
 	 */

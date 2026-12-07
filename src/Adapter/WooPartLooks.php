@@ -282,9 +282,7 @@ final class WooPartLooks implements PartLooks {
 	 * @param mixed $kept What the entry holds.
 	 */
 	private static function read( mixed $kept ): ?LookFact {
-		if ( ! is_array( $kept ) ) {
-			return null;
-		}
+		$kept       = is_array( $kept ) ? $kept : array();
 		$product    = $kept['product'] ?? null;
 		$photo      = $kept['photo'] ?? null;
 		$layer      = $kept['layer'] ?? null;
