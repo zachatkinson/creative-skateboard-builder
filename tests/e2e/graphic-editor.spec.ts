@@ -121,11 +121,12 @@ test.describe( 'the graphic editor', () => {
 				answer.url().includes( '/placement' ) &&
 				'PUT' === answer.request().method()
 		);
-		await page
-			.getByRole( 'button', {
-				name: /^(Move up|Déplacer vers le haut)$/,
-			} )
-			.click();
+		const up = page.getByRole( 'button', {
+			name: /^(Move up|Déplacer vers le haut)$/,
+		} );
+		await up.click();
+		// WebKit leaves a clicked button unfocused, as Safari does; a keyboard user is on one by Tab.
+		await up.focus();
 		await page.keyboard.press( 'ArrowLeft' );
 		await page.keyboard.press( ']' );
 		expect( ( await kept ).status() ).toBe( 200 );

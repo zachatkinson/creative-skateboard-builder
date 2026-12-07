@@ -131,6 +131,8 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( array( 'deck-1', 'graphic-1' ), array_column( $layers, 'key' ) );
 		self::assertSame( array( '', 0, 0, '' ), array( $layers[1]['src'], $layers[1]['width'], $layers[1]['height'], $layers[1]['inner'] ) );
 		self::assertNull( $view['scene']['deck']['art'], 'the 3D deck keeps its own underside' );
+		self::assertNotNull( $view['scene']['deck']['texture']['bottom'] );
+		self::assertSame( $this->view( SlotKey::DECK, false )['scene']['deck']['texture'], $view['scene']['deck']['texture'], 'the deck\'s own underside, with nothing placed' );
 		self::assertSame( $this->view( SlotKey::DECK, false )['picture']['board']['layers'], array( $layers[0] ), 'no layer where the kit offers none' );
 	}
 
