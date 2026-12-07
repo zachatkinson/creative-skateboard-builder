@@ -158,7 +158,6 @@
         "cbuild/v1/site-health/composed-pictures"
     ],
     "rest_error_codes": [
-        "cbuild_graphic_nonce",
         "cbuild_kit_not_found",
         "cbuild_no_graphic",
         "cbuild_no_price",

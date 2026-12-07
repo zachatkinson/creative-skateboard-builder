@@ -150,7 +150,7 @@ final class GraphicEditorTest extends CartTestCase {
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ) );
 		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_missing', $back ), $this->sent() );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), null, 'stale' );
-		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_no_session', $back ), $this->sent(), 'a form whose nonce is stale does nothing' );
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_nonce', $back ), $this->sent(), 'a form whose nonce is stale does nothing, and says to reload (D-2229)' );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 		$_GET[ GraphicView::SAID ] = 'cbuild_graphic_missing';
 		self::assertNotSame( '', $this->editor( $this->parts['deck'] )['said'] );

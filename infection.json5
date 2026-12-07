@@ -97,6 +97,9 @@
 			// deliberate break (D-2105, D-2111). What they ask, the services and the domain, is mutated.
 			"Rest/GraphicRoute.php",
 			"Rest/LimitAnswer.php",
+			// The graphics' routes' WordPress answers (WP_REST_Request, WP_Error): GraphicRouteTest and
+			// PlacementRouteTest, each nonce and code (D-2229).
+			"Rest/GraphicAnswers.php",
 			"Privacy/GraphicPrivacyHooks.php",
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",

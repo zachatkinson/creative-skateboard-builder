@@ -95,6 +95,7 @@ final class GraphicView {
 			'said'    => match ( true ) {
 				null !== $refused            => GraphicWords::refused( $refused, ( $this->terms )()->limits() ),
 				GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
+				GraphicAnswers::STALE === $said => GraphicWords::stale(),
 				default                      => '',
 			},
 			'art'     => null === $placed ? ArtView::none() : ArtView::of( $placed ),

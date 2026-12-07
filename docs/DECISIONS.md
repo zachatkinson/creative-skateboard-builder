@@ -19364,3 +19364,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** The graphic face is the underside, everywhere. The spec's two places now say the 3D deck's underside. The top stays the grip's, as D-369 set it.
 
 **Status:** Accepted.
+
+### D-2229 · A plain form whose nonce is stale says to reload the page, as the routes do · 2026-12-07
+
+**Context.** M19's audit (#11): the editor's plain form, sent with a stale nonce (the page open past a day, or the shopper signed in or out in another tab), came back with `cbuild_graphic_no_session`, whose sentence tells the shopper to allow cookies, which is not what went wrong. The routes already answered `cbuild_graphic_nonce`, "This page has been open too long. Reload it and try again."
+
+**Decision.** The form comes back with `cbuild_graphic_nonce` too (`GraphicAnswers::STALE`), and the editor says the same sentence, `GraphicWords::stale()`, which the routes now take from there as well. `cbuild_graphic_no_session` is left to a session that really could not be kept.
+
+**Status:** Accepted.

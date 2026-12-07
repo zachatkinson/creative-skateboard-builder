@@ -91,6 +91,16 @@ final class GraphicWords {
 	}
 
 	/**
+	 * What a graphics' request says whose nonce is stale: the page was open too long, or the shopper signed in or out
+	 * in another tab. The plain form and the routes say the same (audit #11, D-2229).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function stale(): string {
+		return __( 'This page has been open too long. Reload it and try again.', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * What the script says, once, as Remove graphic takes the graphic off the deck and focus moves to the file field
 	 * (audit #8, D-2226).
 	 *

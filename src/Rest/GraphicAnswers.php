@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use WP_Error;
 use WP_HTTP_Response;
 use WP_REST_Request;
@@ -36,6 +37,13 @@ final class GraphicAnswers {
 	public const string NONCE = 'cbuild_graphic';
 
 	/**
+	 * The code a request whose nonce is stale is refused with, by the routes and the plain form (D-2229).
+	 *
+	 * @since 1.9.0
+	 */
+	public const string STALE = 'cbuild_graphic_nonce';
+
+	/**
 	 * The refusal of a request without the routes' nonce in `X-CBuild-Nonce`, or null.
 	 *
 	 * @since 1.9.0
@@ -47,7 +55,7 @@ final class GraphicAnswers {
 		if ( false !== wp_verify_nonce( $nonce, self::NONCE ) ) {
 			return null;
 		}
-		return new WP_Error( 'cbuild_graphic_nonce', __( 'This page has been open too long. Reload it and try again.', 'creative-skateboard-builder' ), array( 'status' => 403 ) );
+		return new WP_Error( self::STALE, GraphicWords::stale(), array( 'status' => 403 ) );
 	}
 
 	/**

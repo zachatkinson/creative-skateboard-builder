@@ -41,6 +41,11 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'You can keep 1 graphic at a time, and it is part of an order, so no other can be added.', GraphicWords::refused( UploadRefusal::Full, UploadLimits::read( array( 'graphic_count' => 1 ) ) ) );
 	}
 
+	// Audit #11 (D-2229): a stale form or request says to reload, not to allow cookies.
+	public function test_a_stale_request_says_to_reload_the_page(): void {
+		self::assertSame( 'This page has been open too long. Reload it and try again.', GraphicWords::stale() );
+	}
+
 	// Audit #8 (D-2226): Remove graphic says what happened and what can come next, once.
 	public function test_remove_graphic_says_it_is_off_the_deck(): void {
 		self::assertSame( 'Graphic removed from the deck. You can upload another image.', GraphicWords::removed() );

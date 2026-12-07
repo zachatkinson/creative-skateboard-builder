@@ -19,3 +19,4 @@
 - A personal data export's archive holds the shopper's uploaded images themselves, in its `uploaded-graphics` folder, as the privacy policy text says, not only their details (D-2225).
 - Remove graphic moves focus to the file field and says once that the graphic is off the deck, where focus was lost and nothing was said (D-2226).
 - The upload's form says, before the picker opens, that the image must be the shopper's own or one they have permission to print, and that the shop can refuse any graphic (D-2227).
+- The editor's plain form sent from a page open too long says to reload the page, as the routes do, not to allow cookies (D-2229).

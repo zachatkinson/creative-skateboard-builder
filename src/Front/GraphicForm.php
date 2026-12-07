@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
@@ -103,7 +102,8 @@ final class GraphicForm implements Hookable {
 		$deck = absint( self::posted( 'cbuild_graphic_deck' ) );
 		$sent = self::posted( '_wpnonce' );
 		if ( false === wp_verify_nonce( $sent, GraphicAnswers::NONCE ) ) {
-			return add_query_arg( GraphicView::SAID, UploadRefusal::NoSession->value, $back );
+			// Stale, not a lost session: the page was open too long, or the shopper signed in or out (audit #11, D-2229).
+			return add_query_arg( GraphicView::SAID, GraphicAnswers::STALE, $back );
 		}
 		$limit = ( $this->limit )();
 		$wait  = $limit->wait( ...Sender::of( $limit->header() ) );
