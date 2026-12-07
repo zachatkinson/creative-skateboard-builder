@@ -13,21 +13,24 @@ use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
@@ -131,6 +134,26 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertNotSame( '', $this->editor( $this->parts['deck'] )['said'] );
 		$_GET[ GraphicView::SAID ] = 'not_a_code';
 		self::assertSame( '', $this->editor( $this->parts['deck'] )['said'] );
+	}
+
+	// Spec review S5: the plain form goes through the builder's rate limit too; past it the shopper comes back with
+	// its code, nothing is done, and the editor says to wait.
+	public function test_a_plain_form_past_the_builders_rate_limit_comes_back_saying_so_and_does_nothing(): void {
+		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		$address                = $_SERVER['REMOTE_ADDR'] ?? null;
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.20';
+		$back                   = home_url( '/build/' );
+		for ( $sent = 1; $sent <= BuildTerms::RATE_MIN; ++$sent ) {
+			$this->send( $back, array( 'cbuild_graphic_ask' => 'remove' ) );
+			self::assertSame( $back, $this->sent(), 'form ' . $sent );
+		}
+		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+		self::assertSame( add_query_arg( GraphicView::SAID, GraphicForm::LIMITED, $back ), $this->sent() );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed' );
+		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
+		$_GET[ GraphicView::SAID ] = GraphicForm::LIMITED;
+		self::assertSame( BuildArguments::tooMany( MINUTE_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'] );
+		$_SERVER['REMOTE_ADDR'] = $address;
 	}
 
 	public function test_a_plain_upload_for_a_kit_whose_switch_is_off_is_refused_and_keeps_nothing(): void {

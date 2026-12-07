@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WpGraphicImages;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
@@ -236,6 +237,23 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		}
 		self::assertNull( WC()->session->get( GraphicKeys::SESSION ), 'no session is given for it' );
 		self::assertSame( 0, self::records() );
+	}
+
+	// Spec review S5: an upload counts against the builder's rate limit, as the state route's requests do; past it the
+	// route answers 429 with its code and when to try again, and keeps nothing.
+	public function test_uploads_past_the_builders_rate_limit_are_refused_with_its_code_and_nothing_kept(): void {
+		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		for ( $upload = 1; $upload <= BuildTerms::RATE_MIN; ++$upload ) {
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
+		}
+		$kept    = self::records();
+		$refused = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( 'cbuild_rate_limited', $refused->get_data()['code'] ?? null );
+		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
+		self::assertSame( $kept, self::records(), 'nothing kept past the limit' );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.11';
+		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'another address is counted apart' );
 	}
 
 	public function test_cookieless_uploads_from_one_address_are_refused_past_the_hourly_count(): void {
