@@ -26,3 +26,4 @@
 - An account's graphics are found by the post's author, an indexed column, for the exporter, the eraser and a deleted account (D-2233).
 - The suggested privacy policy text no longer says a shopper's graphic has no public address, which a server that reads no `.htaccess`, as nginx, would make untrue; it says the file is named by a long random code that is never published (D-2234).
 - A shopper's graphic is streamed from its file, never read whole into memory, and placements count against a rate limit of their own, five times the shop's a minute and never fewer than 600, past which they are answered 429 (D-2235).
+- A benchmark holds an upload at the pixel cap to 10 seconds under each image editor, and GD's memory to WordPress's 256 MB for image work (D-2236).

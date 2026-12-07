@@ -19423,3 +19423,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 - Placements are counted by address a minute in the rate limit's tally, apart from the builder's count, which a drag (one every 150 ms, 400 a minute) would spend: five times the shop's rate limit, never fewer than 600 (`Service\PlacementRate`). Past it the route answers 429 `cbuild_rate_limited` with `Retry-After`, as the state route does (`LimitAnswer::after()`). No setting is added: the shop's rate limit already sets it. `DELETE` stays uncounted: it writes one session key and a shopper sends it once.
 
 **Status:** Accepted.
+
+### D-2236 · An upload at the pixel cap is held to 10 seconds, and GD's memory to WordPress's for image work · 2026-12-07
+
+**Context.** M19's plan named, under Performance, "the benchmark of an upload at the pixel cap", which the spec review found missing (M4). The spec sets no budget for it: an upload is decoded and saved again inside the shopper's request (A1), at up to 30 megapixels by default.
+
+**Decision.** `GraphicUploadBenchmarkTest` uploads a 5,000 by 6,000 PNG three times through `GraphicUploads`, under GD alone and Imagick alone, and holds the median to 10 seconds, scaled on a shared runner as the other budgets are (D-124, D-171): the editor shows its progress, and a request past that is one a host's 30-second limit puts at risk on a slower machine. GD decodes into PHP's memory, so its peak is held to 256 MB, `WP_MAX_MEMORY_LIMIT`'s default, which WordPress raises a request to for image work; past it a shop's upload would fail. Imagick's memory is ImageMagick's, outside PHP's count, so only its time is held. The figures go into BENCHMARK.md from the first lane run; if they show either budget is wrong, the budget is the owner's call, not a change made to pass.
+
+**Status:** Accepted.

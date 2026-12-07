@@ -43,6 +43,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | Rebuilding the specs index for 2,000 parts | Recorded; in jobs of 100, each under 10 s and 400 queries | `composer test:benchmark:integration` (`SpecsBenchmarkTest`) | Milestone 3 |
 | The specs export, the Catalogue check, a 5,000-row import read and shown, and each job of 100 import writes, at 2,000 parts | Each under 10 s, a third of PHP's usual limit for a request, and one query a product | `composer test:benchmark:integration` | Milestone 3 |
 | My builds with a customer's 100 saved builds, p95 of 10 views with the caches emptied | Under 600 ms and 130 queries, the same queries as for one build (D-222) | `composer test:benchmark:integration` (`MyBuildsBenchmarkTest`) | Milestone 8 |
+| A shopper's graphic uploaded at the pixel cap (30 megapixels, 5,000 by 6,000), decoded and saved again in the request, under GD alone and Imagick alone, median of three | Under 10 s; GD's PHP peak inside `WP_MAX_MEMORY_LIMIT`'s 256 MB (D-2236) | `composer test:benchmark:integration` (`GraphicUploadBenchmarkTest`) | Milestone 19 |
 | The builder's script, compressed (Brotli, quality 11) | Under 15 kB | `npm run budget` | Milestone 6 |
 | The builder's styles, compressed (Brotli, quality 11) | Under 10 kB | `npm run budget` | Milestone 6 |
 | The 3D view's script, `build/builder/three.js`, three.js with it, compressed with gzip | Under 200 kB (D-490); loaded only on the press of View in 3D | `npm run budget` | Milestone 14 |
