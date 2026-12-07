@@ -150,7 +150,6 @@ describe( 'the detailed truck', () => {
 				'nut-collar',
 				'pivot',
 				'rib',
-				'seat',
 				'washer',
 			].sort()
 		);
@@ -213,8 +212,13 @@ describe( 'the detailed truck', () => {
 		// The top washer reaches down past the bushing's top, so the bushing sits in its cup.
 		expect( top( 'bushing' ) ).toBeLessThan( top( 'washer' ) );
 		expect( found.get( 'washer' )!.min.z ).toBeLessThan( top( 'bushing' ) );
-		expect( top( 'seat' ) ).toBeLessThan( top( 'bushing' ) );
-		expect( top( 'nut' ) ).toBeLessThan( top( 'seat' ) );
+		// The bottom bushing meets the top one, with no ring of the hanger's between them (D-2136).
+		const [ upper, lower ] = boxes( truckMeshes( size, looks ) )
+			.filter( ( [ name ] ) => 'bushing' === name )
+			.map( ( [ , box ] ) => box );
+		expect( lower!.max.z ).toBeCloseTo( upper!.min.z, 6 );
+		expect( found.has( 'seat' ) ).toBe( false );
+		expect( top( 'nut' ) ).toBeLessThan( lower!.min.z );
 		expect( top( 'nut-collar' ) ).toBeCloseTo(
 			found.get( 'nut' )!.min.z,
 			6
@@ -226,7 +230,7 @@ describe( 'the detailed truck', () => {
 		expect( STACK.kingpin[ 1 ] ).toBeLessThan( 1 );
 	} );
 
-	it( 'draws the hanger, the seat and the pivot in the hanger’s metal, the bushings in theirs, and the rest in steel or the baseplate’s', () => {
+	it( 'draws the hanger, its web and the pivot in the hanger’s metal, the bushings in theirs, and the rest in steel or the baseplate’s', () => {
 		const size = sized(
 			scene(),
 			scene().trucks!,
@@ -246,7 +250,6 @@ describe( 'the detailed truck', () => {
 			kingpin: 'steel',
 			washer: 'steel',
 			bushing: 'bushings',
-			seat: 'hanger',
 			nut: 'steel',
 			'nut-collar': 'steel',
 			pivot: 'hanger',
@@ -279,7 +282,7 @@ describe( 'the detailed truck', () => {
 	} );
 
 	// The fixture's truck, piece by piece (D-2121): each one's box in the scene's axes, to a hundredth of a millimetre,
-	// and its triangles, 9380 in all. The model is ours, so these are its design.
+	// and its triangles, 8676 in all. The model is ours, so these are its design.
 	it( 'draws the fixture’s truck piece by piece to its design', () => {
 		const given = scene();
 		const size = sized( given, given.trucks!, given.trucks!.centres[ 0 ]! );
@@ -314,15 +317,14 @@ describe( 'the detailed truck', () => {
 			],
 			[
 				'bushing',
-				[ 176.69, -15.88, -35.4 ],
+				[ 176.69, -15.88, -38.16 ],
 				[ 208.44, 15.88, -22.52 ],
 				1024,
 			],
-			[ 'seat', [ 177.86, -14.7, -40 ], [ 207.26, 14.7, -35.4 ], 704 ],
 			[
 				'bushing',
 				[ 177.86, -14.7, -50.12 ],
-				[ 207.26, 14.7, -40 ],
+				[ 207.26, 14.7, -38.16 ],
 				704,
 			],
 			[
@@ -621,7 +623,9 @@ describe( 'the detailed truck', () => {
 					return [ foot - points[ 1 ]!.x, tall ] as const;
 				} );
 		};
-		for ( const [ round, tall ] of rounds( -63000 ) ) {
+		// A 33 mm drop: both bushings under 13.4 mm tall, so 30 % of each.
+		for ( const [ round, tall ] of rounds( -50000 ) ) {
+			expect( tall ).toBeLessThan( 13.4 );
 			expect( round ).toBeCloseTo( tall * 0.3, 4 );
 		}
 		for ( const [ round ] of rounds( -110000 ) ) {

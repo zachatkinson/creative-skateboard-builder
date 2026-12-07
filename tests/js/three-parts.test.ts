@@ -277,13 +277,13 @@ describe( 'trucks', () => {
 		const group = trucks( scene() );
 		expect( group?.userData ).toEqual( { slot: 'trucks', part: 202 } );
 		const parts = meshes( group );
-		expect( parts ).toHaveLength( 48 );
+		expect( parts ).toHaveLength( 46 );
 		const { baseplate, axle, hanger } = named( group );
 		expect( baseplate!.position.x ).toBeCloseTo( 207.963, 6 );
 		expect( baseplate!.position.y ).toBeCloseTo( 0, 6 );
 		expect( baseplate!.position.z ).toBeCloseTo( -11 - TRUCK.plate / 2, 6 );
-		expect( parts[ 24 ]!.name ).toBe( 'baseplate' );
-		expect( parts[ 24 ]!.position.x ).toBeCloseTo( -207.963, 6 );
+		expect( parts[ 23 ]!.name ).toBe( 'baseplate' );
+		expect( parts[ 23 ]!.position.x ).toBeCloseTo( -207.963, 6 );
 		// The baseplate's size, its rounded edges and all (D-2121).
 		expect(
 			new Box3()
@@ -338,7 +338,7 @@ describe( 'trucks', () => {
 		const moved = scene();
 		moved.trucks!.centres = [ [ 100000, 5000, -63000 ] ];
 		const one = meshes( trucks( moved ) );
-		expect( one ).toHaveLength( 24 );
+		expect( one ).toHaveLength( 23 );
 		expect( one[ 0 ]!.position.x ).toBeCloseTo( 100, 6 );
 		expect( one[ 0 ]!.position.y ).toBeCloseTo( 5, 6 );
 	} );
@@ -366,7 +366,7 @@ describe( 'trucks', () => {
 		plain.trucks!.color = '#112233';
 		const coloured = named( trucks( plain ) );
 		expect( look( coloured.hanger ).color.getHexString() ).toBe( '112233' );
-		expect( look( coloured.seat ).color.getHexString() ).toBe( '112233' );
+		expect( look( coloured.arm ).color.getHexString() ).toBe( '112233' );
 		expect( look( coloured.baseplate ).color.getHexString() ).toBe(
 			COLOURS.baseplate.slice( 1 )
 		);
@@ -402,7 +402,7 @@ describe( 'trucks', () => {
 		given.trucks!.finish = 'black';
 		given.trucks!.baseplate.color = '#b8bcc2';
 		const black = named( trucks( given ) );
-		for ( const piece of [ 'hanger', 'seat', 'pivot' ] ) {
+		for ( const piece of [ 'hanger', 'arm', 'pivot' ] ) {
 			expect( look( black[ piece ] ).color.getHexString() ).toBe(
 				'26272b'
 			);

@@ -22,14 +22,16 @@ export const TRUCK = {
  * Where each piece of the kingpin's stack sits, as fractions of the drop from the baseplate's underside to the
  * axle's centre, top and bottom: so a short truck and a tall one keep the same order, all above the axle. The
  * kingpin's boss and the pivot's cup hang from the baseplate, and the pivot's pin runs from the casting's top up into
- * the cup. Each cup washer overlaps the bushing it holds, so the bushing sits in it.
+ * the cup. Each cup washer overlaps the bushing it holds, so the bushing sits in it. The two bushings meet round the
+ * hanger's seat, which is not drawn as a ring of its own (D-2136): the hanger's casting and its web rise to the seat's
+ * foot inside the bottom bushing, so no thin band of the hanger's colour shows between them.
  */
 export const STACK = {
 	boss: [ 0, 0.12 ],
 	washerTop: [ 0.1, 0.16 ],
-	bushingTop: [ 0.12, 0.4 ],
-	seat: [ 0.4, 0.5 ],
-	bushingBottom: [ 0.5, 0.72 ],
+	bushingTop: [ 0.12, 0.46 ],
+	seat: [ 0.42, 0.5 ],
+	bushingBottom: [ 0.46, 0.72 ],
 	washerBottom: [ 0.68, 0.74 ],
 	nut: [ 0.74, 0.84 ],
 	collar: [ 0.84, 0.9 ],
@@ -90,8 +92,8 @@ function rod( length: number ): BufferGeometry {
 
 /**
  * The kingpin's stack from the baseplate down: the kingpin, threaded where it shows below its nut; a cup washer
- * opening down round the top bushing, a barrel; the hanger's seat; the bottom bushing, a cone narrowing down into a
- * cup washer opening up; and the nylock nut, its hex and its collar.
+ * opening down round the top bushing, a barrel; the bottom bushing, meeting it, a cone narrowing down into a cup washer
+ * opening up; and the nylock nut, its hex and its collar.
  *
  * @param looks   The truck's materials.
  * @param bushing The bushings' radius.
@@ -111,12 +113,6 @@ export function kingpinTurns( looks: TruckLooks, bushing: number ): Turn[] {
 			looks.bushings,
 			STACK.bushingTop,
 			( h ) => turned( barrel( bushing, h, soft( h ), 0.08 ), 32 ),
-		],
-		[
-			'seat',
-			looks.hanger,
-			STACK.seat,
-			( h ) => turned( barrel( bushing, h, 2.5 ), 32 ),
 		],
 		[
 			'bushing',

@@ -3,9 +3,9 @@
  * model with no asset loaded (D-1854). From the deck down: the baseplate cast with rounded edges and its bolt holes,
  * the kingpin's boss and the pivot's cup under it and a rib between; the threaded kingpin through a barrel bushing and
  * a cone bushing held in cup washers, with its nylock nut (hardware.ts); the hanger's casting, lofted from round axle
- * housings up to the seat the bushings hold, the web under the seat and the pivot's pin up into its cup; and the axle
- * across, a speed washer each side of each wheel and a nylock nut past each end of the axle's width, outside the
- * wheels. Every other piece stays inside the sizes the scene gives: across the axle's width, between the deck's
+ * housings up to the seat the bushings meet round, the web under the seat and the pivot's pin up into its cup; and
+ * the axle across, a speed washer each side of each wheel and a nylock nut past each end of the axle's width, outside
+ * the wheels. Every other piece stays inside the sizes the scene gives: across the axle's width, between the deck's
  * underside and the hanger's underside, and along the baseplate's length.
  */
 import {
@@ -300,9 +300,9 @@ function stack( size: TruckSizes, looks: TruckLooks, frame: Frame ): Mesh[] {
 }
 
 /**
- * The web under the seat: a bevelled plate from the casting's middle out under the seat, so the seat is cast with
- * the body rather than standing on it. Its outline is in the scene's x, from the axle's line, and z; it is thick
- * across, about the axle's line.
+ * The web under the seat: a bevelled plate from the casting's middle out under the kingpin, up to the seat's foot
+ * inside the bottom bushing, so the bushings sit on the casting rather than on a ring of their own (D-2136). Its
+ * outline is in the scene's x, from the axle's line, and z; it is thick across, about the axle's line.
  *
  * @param size  The truck's sizes.
  * @param frame Its frame.
