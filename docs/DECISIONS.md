@@ -732,6 +732,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
 - [D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06](#d-2110--180-is-the-previous-release-and-every-190-removal-waits-for-1100--2026-12-06)
 - [D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07](#d-2186--the-update-harness-quiets-the-queue-through-the-upload-so-no-runner-of-the-old-release-loads-a-class-mid-copy-252--2026-12-07)
+- [D-2187 · Gate 39 also refuses a mixed, never, null, false or true type in a file loaded below the floor, and the three it found go untyped · 2026-12-07](#d-2187--gate-39-also-refuses-a-mixed-never-null-false-or-true-type-in-a-file-loaded-below-the-floor-and-the-three-it-found-go-untyped--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 
 ### Tooling, CI and tests
@@ -18985,6 +18986,16 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Why:** the check is of the update, and a runner that loads files WordPress is deleting tests WordPress's copy, not the plugin.
 
 **Status:** Accepted. D-378's note in the harness is updated.
+
+### D-2187 · Gate 39 also refuses a mixed, never, null, false or true type in a file loaded below the floor, and the three it found go untyped · 2026-12-07
+
+**Context.** CI failed the zip's lifecycle on every push from 73574983: uninstalling on PHP 7.4 died with "Return value of QueueGroups::{closure}() must be an instance of …\mixed, array returned" (QueueGroups.php:50). TEST-1's split gave `QueueGroups::clear()` a closure typed `: mixed`. PHP 7.4 parses `mixed` as a class name, so gate 39 (typed constants) and the PHP 7.4 parse step both passed it, and it failed only when the closure returned.
+
+**Decision.** Gate 39 also refuses `mixed`, `never`, `null`, `false` and `true` as a return or parameter type in the files the main file or `uninstall.php` loads, comments aside. It found the closure and two in 1.8.0's `Support\PackMeta` (`read()` and `id()`); all three go untyped, their `@param` and PHPStan's reading unchanged.
+
+**Tests.** A new gate fixture, `39-mixed-type-uninstall-loads`, failed the gates self-test ("gate 39 did not reject") before the gate's new pattern; with it, the self-test's 169 snippets each fail their gate and the tree passes. CI's zip lifecycle on PHP 7.4 is the end-to-end check.
+
+**Status:** Accepted.
 
 ### D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07
 
