@@ -40,6 +40,11 @@ final class GraphicSignedInTest extends CartTestCase {
 
 	private int $shopper;
 
+	/**
+	 * The request's method before the test, put back after it.
+	 */
+	private mixed $method = null;
+
 	public function set_up(): void {
 		parent::set_up();
 		$this->service( GraphicRoute::class )->register();
@@ -59,6 +64,9 @@ final class GraphicSignedInTest extends CartTestCase {
 		);
 		$this->graphic( self::TOKEN, GraphicOwner::signedIn( $this->shopper )->key, 2550, 9600 );
 		copy( __DIR__ . '/../Fixtures/graphics/plain.png', (string) $this->service( GraphicFiles::class )->path( self::TOKEN . '.png' ) );
+		// A request has a method, which WordPress reads to check the cookie; a test before may have taken it away.
+		$this->method               = $_SERVER['REQUEST_METHOD'] ?? null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Kept to put back.
+		$_SERVER['REQUEST_METHOD'] = 'GET';
 		// The browser's cookie, as WordPress set it when the shopper signed in.
 		$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( $this->shopper, $this->service( Clock::class )->now()->getTimestamp() + HOUR_IN_SECONDS, 'logged_in' );
 	}
@@ -70,6 +78,11 @@ final class GraphicSignedInTest extends CartTestCase {
 		$wp_rest_auth_cookie = null;
 		WC()->session->set( GraphicKeys::PLACED, null );
 		wp_set_current_user( 0 );
+		if ( null === $this->method ) {
+			unset( $_SERVER['REQUEST_METHOD'] );
+		} else {
+			$_SERVER['REQUEST_METHOD'] = $this->method;
+		}
 		parent::tear_down();
 	}
 
