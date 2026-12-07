@@ -73,6 +73,7 @@ final class SentencesTest extends TestCase {
 			'spec_not_positive'        => '"YEA-DK" must be more than 0.',
 			'spec_too_many'            => '"YEA-DK" is too large a number. Use a smaller one.',
 			'something_new'            => '"YEA-DK" is not a value this field takes.',
+			'pack_on_size'             => 'A pack is listed on its product\'s row, not on a size\'s. Put these wheels on the row of YEA-DK.',
 		);
 		foreach ( $sentences as $code => $sentence ) {
 			self::assertSame( $sentence, Sentences::rowProblem( $code, 'deck_range_reversed' === $code ? "8.6000\t8.3750" : 'YEA-DK' ), $code );

@@ -222,6 +222,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1903 · The Catalogue check lists a mixed pack whose faces fall back, apart and not as a fix · 2026-12-04](#d-1903--the-catalogue-check-lists-a-mixed-pack-whose-faces-fall-back-apart-and-not-as-a-fix--2026-12-04)
 - [D-1904 · The 3D view's switches are a card of their own, each trick under the Trick buttons, the help one short sentence only where a label can't say it · 2026-12-04](#d-1904--the-3d-views-switches-are-a-card-of-their-own-each-trick-under-the-trick-buttons-the-help-one-short-sentence-only-where-a-label-cant-say-it--2026-12-04)
 - [D-1952 · A grip sheet sized in one attribute gives its width and length, the smaller the width · 2026-12-04](#d-1952--a-grip-sheet-sized-in-one-attribute-gives-its-width-and-length-the-smaller-the-width--2026-12-04)
+- [D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07](#d-2171--256-a-size-takes-its-products-pack-the-check-asks-the-sizes-and-the-import-refuses-a-pack-on-a-sizes-row--2026-12-07)
 
 ### Kits and their settings
 
@@ -18698,5 +18699,20 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - **WebXR** places the board shown, live, and has no model made ahead to hold.
 
 **Test.** `ar.spec.ts`, "opens nothing old between a pick and its answer, and opens the board after it once made": the state route's answer is held, and the press lands between the pick and its answer. Red before the fix, on chromium-phone: "a press before the pick’s answer opened the board from before it", Expected 0, Received 1, at `ar.spec.ts:381`. Vitest holds `hold()` and `answered()` (`three-ar-quicklook.test.ts`), and the store's wiring (`ar-pick-hold.test.ts`, `nav-ar.test.ts`).
+
+**Status:** Accepted.
+
+### D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07
+
+**Context.** #256, the 1.8.0 review's F2. A mixed pack sold in sizes keeps its pack on the product: the Mixed pack card is on the product's Part specs, and its save skips a size (D-1901, `PackSave::store()`). But `WpWheelPacks::faces()` read `_cbuild_pack` from the part itself, so a size, the part a kit offers, read none and the 3D view drew its four wheels plain. The Catalogue check asked the product, which no kit offers, so it found faces and said nothing. The import wrote a `pack_wheels` cell onto any row, a size's too, and that size then had faces its sibling lacked.
+
+**Decision.**
+
+- **A size takes its product's pack.** `WpWheelPacks::faces()` reads a size's pack and gallery from its product, and the photo the split reads is the size's own or, where it has none, its product's (`WC_Product_Variation::get_image_id()`), as a size takes its product's photo (`PartPhoto::of()`, D-2060) and bushing colour (D-2011). A pack 1.8.0's import wrote on a size is no longer read.
+- **The check asks what the view draws.** `Service\PackFaces::findings()` asks each part the kits offer that takes a pack: a size, through its product, or the pack itself. It names the product, once for each kit and slot that offers a part of it the view draws plain. A pack no kit offers is asked itself and named with no kit, as before (D-2066).
+- **The import refuses a size's row.** A `pack_wheels` cell on a size's row refuses the row: "A pack is listed on its product's row, not on a size's. Put these wheels on the row of …", naming the product by its SKU, or `id:` and its ID (`Service\PackOnSize`). The export already wrote the pack on the product's row alone.
+- **No new wiring, no new method on a 1.8.0 class.** Which product a size belongs to is a port of its own, `Port\PackHolders`, which `WooWheelPacks` implements beside `WheelPacks`. The column and the check ask for it of the packs they are given (`PackOnSize::holders()`). Packs that tell none, as a request that began on 1.8.0 holds, are read as 1.8.0 read them (D-1351, D-1352). A constructor parameter or a new argument to `withPacks()` was tried first: 1.8.0's container can't build a class whose constructor takes a port it has no binding for (`PreviousContainerTest`), and PHPStan's `previousMethod` rule holds the rest.
+
+**Tests.** `WheelPackTest::test_a_pack_sold_in_sizes_is_the_products_and_each_size_takes_it`, on the integration site: two products sold in sizes, one listing four wheels with faces and one listing a wheel with no photo. Red before the fix: "the 54 mm size takes its product's pack. Failed asserting that actual size 0 matches expected size 4." at `WheelPackTest.php:422`. Deliberate breaks: the check asking no size gave "the product whose sizes the 3D view draws plain, named once with the kit and slot that offer them"; the import reading a size's row as its own gave "a size's row names the product's row, where the pack goes". Unit tests hold the check, the column and `PackOnSize`, each with packs that tell no holders too (`PackHoldersless`).
 
 **Status:** Accepted.

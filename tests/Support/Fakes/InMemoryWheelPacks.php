@@ -9,12 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
+use CreativeBranding\SkateboardBuilder\Port\PackHolders;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 
 /**
- * The published wheel parts, the packs held, their galleries and each product's SKU.
+ * The published wheel parts, the packs held, their galleries, each product's SKU and each size's product.
  */
-final class InMemoryWheelPacks implements WheelPacks {
+final class InMemoryWheelPacks implements WheelPacks, PackHolders {
 
 	/**
 	 * The published wheel parts.
@@ -38,6 +39,13 @@ final class InMemoryWheelPacks implements WheelPacks {
 	public array $skus = array();
 
 	/**
+	 * Each size's product, by the size: a part not here is its own holder.
+	 *
+	 * @var array<int, int>
+	 */
+	public array $parents = array();
+
+	/**
 	 * Each write, as [pack, wheels, the tick or null].
 	 *
 	 * @var list<array{0: int, 1: list<int>}>
@@ -59,6 +67,15 @@ final class InMemoryWheelPacks implements WheelPacks {
 	public function held( int ...$packs ): array {
 		$this->calls[] = array( 'held', $packs );
 		return array_intersect_key( $this->packs, array_flip( $packs ) );
+	}
+
+	public function holders( int ...$parts ): array {
+		$this->calls[] = array( 'holders', $parts );
+		$holders       = array();
+		foreach ( $parts as $part ) {
+			$holders[ $part ] = $this->parents[ $part ] ?? $part;
+		}
+		return $holders;
 	}
 
 	public function all(): array {
