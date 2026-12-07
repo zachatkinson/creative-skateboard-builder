@@ -136,7 +136,7 @@ final class GraphicRoute implements Hookable {
 		}
 		[ $path, $bytes ] = SentFile::of( $request->get_file_params()[ self::FIELD ] ?? null );
 		try {
-			$graphic = ( $this->uploads )()->upload( $path, $bytes, absint( Cast::int( $request->get_param( 'kit' ) ) ), Sender::who( $limit->header(), $request ) );
+			$graphic = ( $this->uploads )()->upload( $path, $bytes, absint( Cast::int( $request->get_param( 'kit' ) ) ), Sender::who( $limit->header(), Cast::str( $request->get_header( $limit->header() ) ) ) );
 		} catch ( GraphicRefused $refused ) {
 			return self::refusal( $refused, ( $this->terms )() );
 		}
