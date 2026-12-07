@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts;
+use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PartRows;
 use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
@@ -36,7 +37,7 @@ final class KeptPartFactsTest extends TestCase {
 	/**
 	 * The rows: each call that deletes them.
 	 *
-	 * @var PartFacts&object{calls: list<string>}
+	 * @var PartFacts&object{calls: list<string>, held: array<int, PartFact>, replaced: list<array{string, array<mixed>, array<mixed>}>}
 	 */
 	private PartFacts $facts;
 
@@ -63,11 +64,20 @@ final class KeptPartFactsTest extends TestCase {
 			/** @var list<string> */
 			public array $calls = array();
 
+			/** @var array<int, PartFact> */
+			public array $held = array();
+
+			/** @var list<array{string, array<mixed>, array<mixed>}> */
+			public array $replaced = array();
+
 			public function of( string $context, int ...$ids ): array {
-				return array();
+				$this->calls[] = 'of ' . $context . ' ' . implode( ',', $ids );
+				return array_filter( $this->held, static fn( PartFact $fact ): bool => in_array( $fact->id, $ids, true ) || in_array( $fact->of, $ids, true ) );
 			}
 
-			public function replace( string $context, array $ids, array $facts ): void {}
+			public function replace( string $context, array $ids, array $facts ): void {
+				$this->replaced[] = array( $context, $ids, $facts );
+			}
 
 			public function forget( int ...$ids ): void {
 				$this->calls[] = 'forget ' . implode( ',', $ids );
@@ -148,5 +158,100 @@ final class KeptPartFactsTest extends TestCase {
 		}
 		self::assertSame( array( 'forgetAll', 'forgetAll', 'forgetAll' ), $this->facts->calls, 'once each' );
 		self::assertSame( array(), $this->rows->aged );
+	}
+
+	/**
+	 * A part's row, read at a moment.
+	 *
+	 * @param int $id      The part.
+	 * @param int $read_at When it was read.
+	 * @param int $of      Its product, for a variation.
+	 */
+	private static function fact( int $id, int $read_at, int $of = 0 ): PartFact {
+		return new PartFact( $id, $of, true, '', 100, true, null, array(), array(), $read_at );
+	}
+
+	public function test_fresh_rows_are_given_as_kept_and_nothing_is_read(): void {
+		$now               = 1_800_000_000;
+		$this->facts->held = array(
+			1 => self::fact( 1, $now ),
+			2 => self::fact( 2, $now - 60 ),
+		);
+		$kept              = new KeptPartFacts( $this->facts, $this->clock, $this->rows );
+		$read              = static function (): array {
+			throw new \LogicException( 'nothing is missing, so nothing is read' );
+		};
+
+		self::assertSame( $this->facts->held, $kept->fresh( 'card', $now, array( 1, 2 ), $read ) );
+		self::assertSame( array(), $this->facts->replaced );
+	}
+
+	public function test_a_missing_or_stale_row_is_read_kept_and_given_in_place_of_what_was_kept_of_it_and_its_variations(): void {
+		$now               = 1_800_000_000;
+		$this->facts->held = array(
+			1 => self::fact( 1, $now ),
+			2 => self::fact( 2, $now - 2 * HOUR_IN_SECONDS ),
+			9 => self::fact( 9, $now, 2 ),
+		);
+		$kept              = new KeptPartFacts( $this->facts, $this->clock, $this->rows );
+		$kept->forget( 7 );
+		$asked = null;
+		$said  = array(
+			2  => self::fact( 2, $now ),
+			3  => self::fact( 3, $now ),
+			10 => self::fact( 10, $now, 3 ),
+		);
+		$read  = static function ( array $missing ) use ( &$asked, $said ): array {
+			$asked = $missing;
+			return $said;
+		};
+
+		$fresh = $kept->fresh( 'card', $now, array( 1, 2, 3 ), $read );
+
+		self::assertSame( array( 'forget 7', 'of card 1,2,3' ), $this->facts->calls, 'what moved is settled before the rows are read' );
+		self::assertSame( array( 2, 3 ), $asked, 'the stale row and the missing one, as a list' );
+		self::assertSame( array( array( 'card', array( 2, 3 ), array_values( $said ) ) ), $this->facts->replaced, 'kept as lists' );
+		self::assertSame(
+			array(
+				1  => $this->facts->held[1],
+				2  => $said[2],
+				3  => $said[3],
+				10 => $said[10],
+			),
+			$fresh,
+			'the stale row and its variation give way to what was read'
+		);
+	}
+
+	public function test_a_row_is_stale_an_hour_and_a_minute_for_each_of_its_ids_sixtieths_after_it_was_read(): void {
+		$now  = 1_800_000_000;
+		$kept = new KeptPartFacts( $this->facts, $this->clock, $this->rows );
+		$read = static fn( array $missing ): array => array_map( static fn( int $id ): PartFact => self::fact( $id, $now ), array_combine( $missing, $missing ) );
+
+		$this->facts->held = array(
+			61  => self::fact( 61, $now - HOUR_IN_SECONDS - 60 ),
+			62  => self::fact( 62, $now - HOUR_IN_SECONDS - 119 ),
+			120 => self::fact( 120, $now - HOUR_IN_SECONDS + 1 ),
+		);
+		$kept->fresh( 'card', $now, array( 61, 62, 120 ), $read );
+		self::assertSame( array( 61 ), $this->facts->replaced[0][1], 'at its hour and a minute, 61 is stale; a second short of its hour and two, 62 is not; 120 has an hour, and a second of it is left' );
+
+		$this->facts->replaced = array();
+		$this->facts->held     = array( 61 => self::fact( 61, $now - HOUR_IN_SECONDS - 59 ) );
+		$fresh                 = $kept->fresh( 'card', $now, array( 61 ), $read );
+		self::assertSame( array(), $this->facts->replaced, 'a second short of its hour and a minute' );
+		self::assertSame( $this->facts->held, $fresh );
+	}
+
+	public function test_rows_read_elsewhere_are_kept_after_what_moved_is_settled(): void {
+		$kept = new KeptPartFacts( $this->facts, $this->clock, $this->rows );
+		$kept->forget( 4 );
+		$read = array(
+			4 => self::fact( 4, 5 ),
+			6 => self::fact( 6, 5 ),
+		);
+		$kept->keep( 'card', array( 4, 6 ), $read );
+		self::assertSame( array( 'forget 4' ), $this->facts->calls );
+		self::assertSame( array( array( 'card', array( 4, 6 ), array_values( $read ) ) ), $this->facts->replaced );
 	}
 }

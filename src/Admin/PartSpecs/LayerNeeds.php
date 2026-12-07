@@ -9,9 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
-use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * What the builder's picture needs of a part's layer image: the size it draws the part at, and whether the image is a
  * cut-out (D-287; F18, #103). The field shows it and the save checks against it (the 1.6.0 cohesion review's §1.13,
- * D-1180).
+ * D-1180). What it says is DrawnNeeds', from the part's ID (TEST-1, D-2141).
  *
  * @since 1.7.0
  */
@@ -45,17 +42,7 @@ final class LayerNeeds {
 	 * @return array{int, int}|null Null when it fills no such slot, or lacks the spec the size comes from.
 	 */
 	public function size( WC_Product $product ): ?array {
-		$slots = array_values( array_intersect( Layout::DRAWN, $this->part->slots( $product->get_id() ) ) );
-		if ( array() === $slots || $product->get_id() <= 0 ) {
-			return null;
-		}
-		// The page's variations were resolved together (PanelLookups::elsewhere()); one saved alone is resolved here, once.
-		$sourced = $this->part->sourced( $product->get_id() );
-		$texts   = array();
-		foreach ( $sourced->resolution->rows() as $row ) {
-			$texts[ $row->key->value ] = $row->text;
-		}
-		return Layout::drawn( $slots[0], Specs::fromIndex( $texts ) );
+		return ( new DrawnNeeds( $this->part ) )->size( $product->get_id() );
 	}
 
 	/**
@@ -67,6 +54,6 @@ final class LayerNeeds {
 	 * @param WC_Product $product The product or variation.
 	 */
 	public function cutOut( WC_Product $product ): bool {
-		return LayerCheck::cutOutIn( $this->part->slots( $product->get_id() ) );
+		return ( new DrawnNeeds( $this->part ) )->cutOut( $product->get_id() );
 	}
 }

@@ -79,6 +79,12 @@ if ( ! function_exists( 'apply_filters' ) ) {
 if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
 	define( 'HOUR_IN_SECONDS', 3600 );
 }
+if ( ! defined( 'MINUTE_IN_SECONDS' ) ) {
+	define( 'MINUTE_IN_SECONDS', 60 );
+}
+if ( ! defined( 'DAY_IN_SECONDS' ) ) {
+	define( 'DAY_IN_SECONDS', 86400 );
+}
 
 // A network's sites, for Install\Sites: the unit test sets the ids and reads the walk back.
 if ( ! function_exists( 'get_sites' ) ) {
@@ -104,7 +110,8 @@ if ( ! function_exists( 'restore_current_blog' ) ) {
 // read a number as another locale writes it.
 if ( ! function_exists( '_x' ) ) {
 	function _x( string $text, string $context, string $domain = 'default' ): string {
-		return $text;
+		// A test translates a string in its context, as a language other than English does.
+		return $GLOBALS['cbuild_test_translated'][ $context ][ $text ] ?? $text;
 	}
 }
 if ( ! function_exists( '_n' ) ) {
@@ -275,17 +282,308 @@ if ( ! function_exists( 'wc_get_page_id' ) ) {
 }
 if ( ! function_exists( 'home_url' ) ) {
 	function home_url( string $path = '' ): string {
-		return 'https://shop.test' . $path;
+		// A test names the site's address; the unit suite's shop otherwise.
+		return ( $GLOBALS['cbuild_test_home_url'] ?? 'https://shop.test' ) . $path;
 	}
 }
 if ( ! function_exists( 'add_query_arg' ) ) {
 	// The one form the plugin calls outside the integration suite: the arguments, then the address. As WordPress's, the
-	// values are not encoded here.
-	function add_query_arg( array $args, string $url ): string {
-		$pairs = array();
-		foreach ( $args as $key => $value ) {
-			$pairs[] = $key . '=' . $value;
+	// values are not encoded here, and a list's keys are written in brackets as `%5B` and `%5D` (_http_build_query()).
+	// The other form, a key, its value and the address, sets that one key, in its place where the address has it
+	// (Admin\PartlySaved; TEST-1, D-2140).
+	function add_query_arg( array|string $args, mixed $url, mixed $address = null ): string {
+		if ( is_string( $args ) ) {
+			$address = (string) $address;
+			$base    = strtok( $address, '?' );
+			$query   = (string) parse_url( $address, PHP_URL_QUERY );
+			$set     = array();
+			foreach ( '' === $query ? array() : explode( '&', $query ) as $pair ) {
+				$parts            = explode( '=', $pair, 2 );
+				$set[ $parts[0] ] = $parts[1] ?? '';
+			}
+			$set[ $args ] = (string) $url;
+			$pairs        = array();
+			foreach ( $set as $key => $value ) {
+				$pairs[] = $key . '=' . $value;
+			}
+			return $base . '?' . implode( '&', $pairs );
 		}
+		$url   = (string) $url;
+		$pairs = array();
+		$add   = static function ( array $args, string $prefix ) use ( &$add, &$pairs ): void {
+			foreach ( $args as $key => $value ) {
+				$name = '' === $prefix ? (string) $key : $prefix . '%5B' . $key . '%5D';
+				if ( is_array( $value ) ) {
+					$add( $value, $name );
+					continue;
+				}
+				$pairs[] = $name . '=' . $value;
+			}
+		};
+		$add( $args, '' );
 		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . implode( '&', $pairs );
+	}
+}
+
+// The request's and the address's helpers, as WordPress's own (wp-includes/formatting.php, functions.php and http.php),
+// for the classes that read a sent value or build an address with no more WordPress than these (TEST-1, D-2140).
+if ( ! function_exists( 'map_deep' ) ) {
+	function map_deep( mixed $value, callable $callback ): mixed {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $index => $item ) {
+				$value[ $index ] = map_deep( $item, $callback );
+			}
+			return $value;
+		}
+		return is_object( $value ) ? $value : call_user_func( $callback, $value );
+	}
+}
+if ( ! function_exists( 'wp_unslash' ) ) {
+	function wp_unslash( mixed $value ): mixed {
+		return map_deep( $value, static fn( mixed $one ): mixed => is_string( $one ) ? stripslashes( $one ) : $one );
+	}
+}
+if ( ! function_exists( 'sanitize_key' ) ) {
+	function sanitize_key( mixed $key ): string {
+		return is_scalar( $key ) ? (string) preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ) : '';
+	}
+}
+if ( ! function_exists( 'sanitize_textarea_field' ) ) {
+	function sanitize_textarea_field( string $text ): string {
+		return implode( "\n", array_map( 'sanitize_text_field', explode( "\n", str_replace( "\r", '', $text ) ) ) );
+	}
+}
+if ( ! function_exists( 'absint' ) ) {
+	function absint( mixed $value ): int {
+		return abs( (int) $value );
+	}
+}
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	function wp_json_encode( mixed $value, int $flags = 0, int $depth = 512 ): string|false {
+		return json_encode( $value, $flags, $depth );
+	}
+}
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( string $url, int $component = -1 ): mixed {
+		return parse_url( $url, $component );
+	}
+}
+if ( ! function_exists( 'urlencode_deep' ) ) {
+	function urlencode_deep( mixed $value ): mixed {
+		return map_deep( $value, 'urlencode' );
+	}
+}
+if ( ! function_exists( 'esc_url' ) ) {
+	// Only what the unit suite needs of WordPress's: an address with its HTML characters written as entities.
+	function esc_url( string $url ): string {
+		return str_replace( array( '&', "'" ), array( '&#038;', '&#039;' ), $url );
+	}
+}
+if ( ! function_exists( 'wp_timezone' ) ) {
+	// The site's zone: UTC unless a test names one.
+	function wp_timezone(): \DateTimeZone {
+		return new \DateTimeZone( $GLOBALS['cbuild_test_timezone'] ?? 'UTC' );
+	}
+}
+if ( ! function_exists( 'wp_check_filetype' ) ) {
+	// The image types WordPress knows by their extension, which is all the unit suite asks it.
+	function wp_check_filetype( string $filename ): array {
+		$types = array(
+			'jpg'  => 'image/jpeg',
+			'jpeg' => 'image/jpeg',
+			'png'  => 'image/png',
+			'webp' => 'image/webp',
+			'gif'  => 'image/gif',
+			'avif' => 'image/avif',
+		);
+		$ext   = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+		return isset( $types[ $ext ] ) ? array(
+			'ext'  => $ext,
+			'type' => $types[ $ext ],
+		) : array(
+			'ext'  => false,
+			'type' => false,
+		);
+	}
+}
+
+// The adapters' WordPress lookups a unit test answers (TEST-1, D-2140): each reads what the test put under its global,
+// as wc_get_products above does, and the transients are a plain store with no expiry.
+if ( ! function_exists( 'determine_locale' ) ) {
+	function determine_locale(): string {
+		return $GLOBALS['cbuild_test_locale'] ?? 'en_US';
+	}
+}
+if ( ! function_exists( 'get_terms' ) ) {
+	function get_terms( array $args = array() ): mixed {
+		$GLOBALS['cbuild_test_term_queries'][] = $args;
+		$answer = $GLOBALS['cbuild_test_terms'] ?? array();
+		return is_callable( $answer ) ? $answer( $args ) : $answer;
+	}
+}
+if ( ! function_exists( 'wc_get_attribute_taxonomy_labels' ) ) {
+	function wc_get_attribute_taxonomy_labels(): array {
+		$GLOBALS['cbuild_test_attribute_label_reads'] = ( $GLOBALS['cbuild_test_attribute_label_reads'] ?? 0 ) + 1;
+		return $GLOBALS['cbuild_test_attribute_labels'] ?? array();
+	}
+}
+if ( ! function_exists( 'get_transient' ) ) {
+	function get_transient( string $transient ): mixed {
+		return $GLOBALS['cbuild_test_transients'][ $transient ] ?? false;
+	}
+}
+if ( ! function_exists( 'set_transient' ) ) {
+	function set_transient( string $transient, mixed $value, int $expiration = 0 ): bool {
+		$GLOBALS['cbuild_test_transients'][ $transient ] = $value;
+		$GLOBALS['cbuild_test_transient_ttls'][ $transient ] = $expiration;
+		return true;
+	}
+}
+if ( ! function_exists( 'get_attached_file' ) ) {
+	function get_attached_file( int $attachment_id, bool $unfiltered = false ): string|false {
+		return $GLOBALS['cbuild_test_attached_files'][ $attachment_id ] ?? false;
+	}
+}
+if ( ! function_exists( 'wp_get_original_image_path' ) ) {
+	function wp_get_original_image_path( int $attachment_id, bool $unfiltered = false ): string|false {
+		return $GLOBALS['cbuild_test_original_files'][ $attachment_id ] ?? false;
+	}
+}
+if ( ! function_exists( 'wp_get_attachment_image_url' ) ) {
+	function wp_get_attachment_image_url( int $attachment_id, string|array $size = 'thumbnail', bool $icon = false ): string|false {
+		$GLOBALS['cbuild_test_image_url_sizes'][] = $size;
+		return $GLOBALS['cbuild_test_image_urls'][ $attachment_id ] ?? false;
+	}
+}
+if ( ! function_exists( 'wp_using_ext_object_cache' ) ) {
+	function wp_using_ext_object_cache( ?bool $using = null ): bool {
+		return $GLOBALS['cbuild_test_object_cache'] ?? false;
+	}
+}
+if ( ! function_exists( 'wp_prime_option_caches' ) ) {
+	function wp_prime_option_caches( array $options ): void {
+		$GLOBALS['cbuild_test_primed_options'][] = $options;
+	}
+}
+
+// A post's address, a redirect's check and a query's reading, for the builder's addresses and sign-in's way back
+// (Front\BuilderAddress, KitAddress, KitRedirect and SignInReturn; TEST-1, D-2140).
+if ( ! function_exists( 'get_permalink' ) ) {
+	// A test names a post's address under its ID; any other is WordPress's plain one.
+	function get_permalink( mixed $post = 0 ): string|false {
+		$id = is_object( $post ) && isset( $post->ID ) ? (int) $post->ID : (int) $post;
+		return $GLOBALS['cbuild_test_permalinks'][ $id ] ?? 'https://shop.test/?p=' . $id;
+	}
+}
+if ( ! function_exists( 'wp_validate_redirect' ) ) {
+	// As WordPress's for the unit suite's one site: an address on shop.test, or a path, is kept; any other is the
+	// fallback.
+	function wp_validate_redirect( string $location, string $fallback = '' ): string {
+		$location = trim( $location );
+		$host     = parse_url( $location, PHP_URL_HOST );
+		if ( str_starts_with( $location, '//' ) || ( null !== $host && 'shop.test' !== $host ) || ( null === $host && str_contains( $location, ':' ) && ! str_starts_with( $location, '/' ) ) ) {
+			return $fallback;
+		}
+		return $location;
+	}
+}
+if ( ! function_exists( 'wp_parse_str' ) ) {
+	function wp_parse_str( string $input_string, mixed &$result ): void {
+		parse_str( $input_string, $result );
+	}
+}
+
+// WooCommerce's price as wc_price() writes it (woocommerce/includes/wc-formatting-functions.php), with the symbol on
+// the left and two decimals, the shop's own separator, for Admin\Settings\CardSummaries (TEST-1, D-2140).
+if ( ! function_exists( 'wc_price' ) ) {
+	function wc_price( float $price ): string {
+		return '<span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol">'
+			. esc_html( get_woocommerce_currency_symbol() ) . '</span>' . number_format( $price, 2, wc_get_price_decimal_separator(), ',' ) . '</bdi></span>';
+	}
+}
+
+// An option a test sets, else false as WordPress answers for one never saved; and a time in the site's zone, as
+// wp_date() writes it without a locale's month names. For Admin\SiteTime's readers (TEST-1, D-2140).
+if ( ! function_exists( 'get_option' ) ) {
+	function get_option( string $option, mixed $default_value = false ): mixed {
+		return $GLOBALS['cbuild_test_options'][ $option ] ?? $default_value;
+	}
+}
+if ( ! function_exists( 'wp_date' ) ) {
+	function wp_date( string $format, ?int $timestamp = null ): string|false {
+		return ( new \DateTimeImmutable( '@' . ( $timestamp ?? 0 ) ) )->setTimezone( wp_timezone() )->format( $format );
+	}
+}
+
+// wp-admin's addresses, the uploads folder's address, a transient's removal and an admin notice, as WordPress's own
+// (wp-includes/link-template.php, functions.php, option.php), for the Builder's screens' parts that need no more
+// (Admin\BuilderHooks, Check\ImageHost, FindingsTable, BuildTab\KeptRefusal and Form\Mount; TEST-1, D-2140).
+if ( ! function_exists( 'admin_url' ) ) {
+	function admin_url( string $path = '' ): string {
+		return 'https://shop.test/wp-admin/' . ltrim( $path, '/' );
+	}
+}
+if ( ! function_exists( 'get_edit_post_link' ) ) {
+	function get_edit_post_link( int $post = 0, string $context = 'display' ): ?string {
+		// None for a post a test names as gone, as WordPress answers for a post that is not there.
+		if ( in_array( $post, $GLOBALS['cbuild_test_gone_posts'] ?? array(), true ) ) {
+			return null;
+		}
+		return 'https://shop.test/wp-admin/post.php?post=' . $post . ( 'display' === $context ? '&amp;' : '&' ) . 'action=edit';
+	}
+}
+if ( ! function_exists( 'wp_get_upload_dir' ) ) {
+	// A test names the uploads' address; WordPress's usual one otherwise.
+	function wp_get_upload_dir(): array {
+		return array( 'baseurl' => $GLOBALS['cbuild_test_uploads_url'] ?? 'https://shop.test/wp-content/uploads' );
+	}
+}
+if ( ! function_exists( 'delete_transient' ) ) {
+	function delete_transient( string $transient ): bool {
+		$had = isset( $GLOBALS['cbuild_test_transients'][ $transient ] );
+		unset( $GLOBALS['cbuild_test_transients'][ $transient ] );
+		return $had;
+	}
+}
+if ( ! function_exists( 'wp_get_admin_notice' ) ) {
+	// The markup WordPress 6.4's builds, for the arguments the plugin passes: a type, classes, attributes (a name
+	// alone, or a name and its value) and the message, wrapped in a paragraph unless it says not to.
+	function wp_get_admin_notice( string $message, array $args = array() ): string {
+		$classes = 'notice' . ( isset( $args['type'] ) && '' !== $args['type'] ? ' notice-' . $args['type'] : '' );
+		if ( ! empty( $args['additional_classes'] ) ) {
+			$classes .= ' ' . implode( ' ', $args['additional_classes'] );
+		}
+		$attributes = '';
+		foreach ( $args['attributes'] ?? array() as $name => $value ) {
+			$attributes .= is_int( $name ) ? ' ' . $value : sprintf( ' %s="%s"', $name, esc_attr( (string) $value ) );
+		}
+		$wrap = $args['paragraph_wrap'] ?? true;
+		return sprintf( '<div class="%1$s"%2$s>%3$s</div>', $classes, $attributes, $wrap ? '<p>' . $message . '</p>' : $message );
+	}
+}
+// The taxonomies a test names, for Adapter\WooSourceFinds: none exists, and none is hierarchical, unless it is listed.
+if ( ! function_exists( 'taxonomy_exists' ) ) {
+	function taxonomy_exists( string $taxonomy ): bool {
+		return isset( $GLOBALS['cbuild_test_taxonomies'][ $taxonomy ] );
+	}
+}
+if ( ! function_exists( 'is_taxonomy_hierarchical' ) ) {
+	function is_taxonomy_hierarchical( string $taxonomy ): bool {
+		return true === ( $GLOBALS['cbuild_test_taxonomies'][ $taxonomy ] ?? false );
+	}
+}
+if ( ! function_exists( 'get_term_children' ) ) {
+	function get_term_children( int $term_id, string $taxonomy ): mixed {
+		return $GLOBALS['cbuild_test_term_children'][ $taxonomy ][ $term_id ] ?? array();
+	}
+}
+if ( ! function_exists( 'get_objects_in_term' ) ) {
+	function get_objects_in_term( int|array $term_ids, string|array $taxonomies, array|string $args = array() ): mixed {
+		$GLOBALS['cbuild_test_objects_asked'][] = array( $term_ids, $taxonomies );
+		$found = array();
+		foreach ( (array) $term_ids as $term ) {
+			$found = array( ...$found, ...( $GLOBALS['cbuild_test_term_objects'][ is_string( $taxonomies ) ? $taxonomies : '' ][ $term ] ?? array() ) );
+		}
+		return $found;
 	}
 }

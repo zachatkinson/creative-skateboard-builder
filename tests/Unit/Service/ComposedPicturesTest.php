@@ -209,6 +209,7 @@ final class ComposedPicturesTest extends TestCase {
 		$short = self::STREET;
 		unset( $short[ SlotKey::TRUCKS ] );
 		$cases['a required slot left unpicked'] = array( self::KIT, $short );
+		$cases['the picks sent out of step order'] = array( self::KIT, array_reverse( self::STREET, true ) );
 		foreach ( $cases as $case => [ $kit, $picks ] ) {
 			self::assertSame( 0, $this->pictures->compose( $kit, $picks ), $case );
 			self::assertNull( $this->pictures->url( $kit, $picks, ComposedPictures::CART ), $case );

@@ -38,7 +38,7 @@ final class PhotoGridTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_attachment_meta'], $GLOBALS['cbuild_test_image_sizes'], $GLOBALS['cbuild_test_mimes_read'] );
+		unset( $GLOBALS['cbuild_test_attachment_meta'], $GLOBALS['cbuild_test_image_sizes'], $GLOBALS['cbuild_test_mimes_read'], $GLOBALS['cbuild_test_attached_files'] );
 		foreach ( $this->files as $file ) {
 			if ( is_file( $file ) ) {
 				unlink( $file );
@@ -242,5 +242,39 @@ final class PhotoGridTest extends TestCase {
 		self::assertNull( error_get_last(), 'no warning' );
 		self::assertSame( '', $said );
 		self::assertSame( $mine, $now, 'the handler before the decode is the one after it' );
+	}
+
+	// TEST-1 (D-2140): the photo read is WordPress's medium size beside the file, where it can be read, else the file.
+	public function test_the_photo_read_is_the_medium_size_where_it_is_readable_and_else_the_whole_file(): void {
+		$whole = $this->jpeg();
+		$dir   = dirname( $whole );
+		$small = $this->jpeg();
+		self::assertNull( PhotoGrid::path( 7 ), 'no file' );
+		$GLOBALS['cbuild_test_attached_files'][7] = '';
+		self::assertNull( PhotoGrid::path( 7 ), 'a file of no name' );
+
+		$GLOBALS['cbuild_test_attached_files'][7]  = $whole;
+		self::assertSame( $whole, PhotoGrid::path( 7 ), 'no sizes listed' );
+		$GLOBALS['cbuild_test_attachment_meta'][7] = array( 'sizes' => array( 'medium' => array( 'file' => basename( $small ) ) ) );
+		self::assertSame( $dir . '/' . basename( $small ), PhotoGrid::path( 7 ), 'the medium size, beside the file' );
+		$GLOBALS['cbuild_test_attachment_meta'][7] = array( 'sizes' => array( 'medium' => array( 'file' => 'gone-' . basename( $small ) ) ) );
+		self::assertSame( $whole, PhotoGrid::path( 7 ), 'a medium size not there' );
+		$GLOBALS['cbuild_test_attachment_meta'][7] = array( 'sizes' => array( 'medium' => array( 'file' => 5 ) ) );
+		self::assertSame( $whole, PhotoGrid::path( 7 ), 'a medium size of no name' );
+		$GLOBALS['cbuild_test_attachment_meta'][7] = array( 'sizes' => array( 'large' => array( 'file' => basename( $small ) ) ) );
+		self::assertSame( $whole, PhotoGrid::path( 7 ), 'no medium size' );
+
+		$GLOBALS['cbuild_test_attached_files'][7] = $whole . '.gone';
+		self::assertNull( PhotoGrid::path( 7 ), 'neither there' );
+	}
+
+	public function test_a_grid_gd_cannot_make_is_none(): void {
+		set_error_handler( static fn(): bool => true );
+		try {
+			$grid = PhotoGrid::grid( $this->jpeg(), array( 'gd' ), 50000, 50000 );
+		} finally {
+			restore_error_handler();
+		}
+		self::assertNull( $grid, 'GD refuses an image past its memory\'s bounds' );
 	}
 }

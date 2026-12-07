@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\Form\FittedHelp;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use WC_Product;
 
@@ -64,11 +63,18 @@ final class PackForm {
 	 */
 	public static function fields( WC_Product $product, array $slots, Inputs $inputs ): ?array {
 		$pack = PackMeta::read( $product->get_meta( PackMeta::KEY, true ) );
-		if ( $inputs->variable() || ( ! in_array( SlotKey::WHEELS, $slots, true ) && ! PackMeta::holds( $pack ) ) ) {
-			return null;
-		}
+		return PackCard::of( $pack, $slots, $inputs, $product->get_id(), static fn(): array => self::named( $pack['wheels'] ) );
+	}
+
+	/**
+	 * The wheels a pack lists that WooCommerce still has, each with its name.
+	 *
+	 * @param list<int> $ids The wheels' IDs.
+	 * @return list<array{id: int, label: string}>
+	 */
+	private static function named( array $ids ): array {
 		$wheels = array();
-		foreach ( $pack['wheels'] as $id ) {
+		foreach ( $ids as $id ) {
 			$wheel = wc_get_product( $id );
 			if ( $wheel instanceof WC_Product ) {
 				$wheels[] = array(
@@ -77,33 +83,7 @@ final class PackForm {
 				);
 			}
 		}
-		return array(
-			'id'          => $inputs->id( self::WHEELS ),
-			'name'        => $inputs->name( self::WHEELS ) . '[]',
-			'marker'      => $inputs->name( self::MARKER ),
-			'label'       => __( 'Wheels in this pack', 'creative-skateboard-builder' ),
-			'note'        => __( 'Where this product is a pack of different wheels, the wheels sold alone that are in it, in order, four at most. The 3D view gives each wheel the face of its photo.', 'creative-skateboard-builder' ),
-			'placeholder' => __( 'Search for a wheel', 'creative-skateboard-builder' ),
-			'own'         => $product->get_id(),
-			'open'        => PackMeta::holds( $pack ),
-			'wheels'      => $wheels,
-			// The wheels' order by keyboard, which pack-order.ts draws under the search (UX-2, D-2059).
-			'order'       => array(
-				'label' => __( 'Order of the wheels in this pack', 'creative-skateboard-builder' ),
-				'up'    => __( 'Move up', 'creative-skateboard-builder' ),
-				'down'  => __( 'Move down', 'creative-skateboard-builder' ),
-				/* translators: 1: a wheel's name. 2: its place in the pack, such as 2. 3: how many wheels the pack lists. */
-				'moved' => __( '%1$s is now wheel %2$d of %3$d.', 'creative-skateboard-builder' ),
-			),
-			'mixed'       => array(
-				'id'      => $inputs->id( self::MIXED ),
-				'name'    => $inputs->name( self::MIXED ),
-				'checked' => $pack['mixed'],
-				'label'   => __( 'Mixed pack', 'creative-skateboard-builder' ),
-				// The photo the 3D view splits is tried only for a product that holds a pack, so the tick names it (#261, D-2174).
-				'note'    => /* translators: A field's help, 140 characters at most. */ __( 'Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row.', 'creative-skateboard-builder' ),
-			),
-		);
+		return $wheels;
 	}
 
 	/**

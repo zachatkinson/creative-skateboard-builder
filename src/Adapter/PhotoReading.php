@@ -150,7 +150,7 @@ final class PhotoReading {
 	 * @param list<int> $attachments The photos' attachment IDs; 0 for none.
 	 */
 	public static function prime( string $kind, array $attachments ): void {
-		$attachments = array_values( array_filter( $attachments, static fn( int $attachment ): bool => $attachment > 0 ) );
+		$attachments = array_filter( $attachments, static fn( int $attachment ): bool => $attachment > 0 );
 		if ( array() === $attachments ) {
 			return;
 		}

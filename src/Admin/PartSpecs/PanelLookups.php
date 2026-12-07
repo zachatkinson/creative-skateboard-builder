@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -137,12 +138,33 @@ final class PanelLookups {
 	 * @return array<string, Reading>
 	 */
 	public function elsewhere( WC_Product $product ): array {
-		$id = $product->get_id();
+		return $this->kept( $product->get_id(), static fn(): array => self::siblings( $product ) );
+	}
+
+	/**
+	 * For each spec whose value in use is not the part's own field: the reading kept. WooCommerce draws a page of
+	 * variations one after another, so the first one asks the sources for it and its siblings together, in batches of
+	 * TOGETHER, and each source loads the batch once and not once per variation.
+	 *
+	 * @since 1.9.0 Until 1.8.0, elsewhere() and together() decided it from the product (TEST-1, D-2141).
+	 *
+	 * @param int                  $id       The product's or variation's ID; 0 for one not saved yet, which has
+	 *                                       nothing in use.
+	 * @param Closure(): list<int> $siblings The variations of its product, a variation's siblings and itself, or none.
+	 * @return array<string, Reading>
+	 */
+	public function kept( int $id, Closure $siblings ): array {
 		if ( $id <= 0 ) {
 			return array();
 		}
 		if ( ! isset( $this->sourced[ $id ] ) ) {
-			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...self::together( $product, $id ) ) );
+			$together = array( $id );
+			foreach ( array_chunk( $siblings(), self::TOGETHER ) as $batch ) {
+				if ( in_array( $id, $batch, true ) ) {
+					$together = $batch;
+				}
+			}
+			$this->sourced = array_replace( $this->sourced, $this->indexer->resolve( ...$together ) );
 		}
 		$found = array();
 		foreach ( $this->sourced[ $id ]->resolution->kept as $reading ) {
@@ -154,23 +176,14 @@ final class PanelLookups {
 	}
 
 	/**
-	 * The products asked of the sources together. WooCommerce draws a page of variations one after another, so the
-	 * first one asks the sources for it and its siblings together, and each source loads the batch once and not once
-	 * per variation.
+	 * A variation's siblings and itself, through WooCommerce's CRUD; none for a product that is no variation.
 	 *
 	 * @param WC_Product $product The product or variation.
-	 * @param int        $id      Its ID.
 	 * @return list<int>
 	 */
-	private static function together( WC_Product $product, int $id ): array {
-		$parent   = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
-		$together = array( $id );
-		foreach ( array_chunk( $parent instanceof WC_Product ? Cast::ints( $parent->get_children() ) : array(), self::TOGETHER ) as $siblings ) {
-			if ( in_array( $id, $siblings, true ) ) {
-				$together = $siblings;
-			}
-		}
-		return $together;
+	private static function siblings( WC_Product $product ): array {
+		$parent = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : null;
+		return $parent instanceof WC_Product ? Cast::ints( $parent->get_children() ) : array();
 	}
 
 	/**
@@ -200,7 +213,7 @@ final class PanelLookups {
 	 * @return list<\CreativeBranding\SkateboardBuilder\Domain\Kit\Kit>
 	 */
 	private function kits(): array {
-		$this->read ??= array_values( array_column( $this->kits->all(), 'kit' ) );
+		$this->read ??= array_column( $this->kits->all(), 'kit' );
 		return $this->read;
 	}
 }

@@ -57,7 +57,8 @@ final class KeptByStamp {
 	public function __construct( private PartFacts $facts ) {}
 
 	/**
-	 * Each part's value in this context, by ID: kept where its stamp holds, else read afresh and kept.
+	 * Each part's value in this context, by ID: kept where its stamp holds, else read afresh and kept. StampedKeep
+	 * decides, over WordPress's object cache (TEST-1, D-2141).
 	 *
 	 * @since 1.7.0
 	 *
@@ -70,91 +71,13 @@ final class KeptByStamp {
 	 * @return array<int, T>
 	 */
 	public function of( string $kind, string $context, array $stamps, Closure $read, Closure $fresh ): array {
-		$found  = array();
-		$others = array();
-		foreach ( $stamps as $id => $stamp ) {
-			$entry = wp_cache_get( self::key( $kind, $id ), Options::CACHE_GROUP );
-			$held  = is_array( $entry ) && ( $entry['stamp'] ?? null ) === $stamp && is_array( $entry[ $kind . 's' ] ?? null ) ? $entry[ $kind . 's' ] : array();
-			$value = $read( $held[ $context ] ?? null );
-			if ( null === $value ) {
-				unset( $held[ $context ] );
-				$others[ $id ] = $held;
-				continue;
+		return ( new StampedKeep(
+			$this->facts,
+			static fn( string $key ): mixed => wp_cache_get( $key, Options::CACHE_GROUP ),
+			static function ( string $key, array $entry ): void {
+				wp_cache_set( $key, $entry, Options::CACHE_GROUP, HOUR_IN_SECONDS );
 			}
-			$found[ $id ] = $value;
-		}
-		$found  += $this->tabled( $kind, $context, $stamps, $read, $others );
-		$waiting = array_diff_key( $others, $found );
-		if ( array() === $waiting ) {
-			return $found;
-		}
-		$keep = array();
-		foreach ( $fresh( array_keys( $waiting ) ) as $id => $raw ) {
-			$value = isset( $stamps[ $id ], $waiting[ $id ] ) ? $read( $raw ) : null;
-			if ( null !== $value ) {
-				$found[ $id ] = $value;
-				$keep[ $id ]  = array(
-					'stamp' => $stamps[ $id ],
-					$kind   => $raw,
-				);
-				$this->hold( $kind, $context, $id, $stamps[ $id ], $raw, $waiting[ $id ] );
-			}
-		}
-		if ( array() !== $keep ) {
-			$this->facts->keep( $context, $kind, $keep );
-		}
-		return $found;
-	}
-
-	/**
-	 * The values the parts table keeps for the parts the object cache did not, each put back in the object cache.
-	 *
-	 * @template T
-	 * @param 'card'|'look'            $kind    What is kept.
-	 * @param string                   $context The price context.
-	 * @param array<int, string>       $stamps  The parts' stamps, by ID.
-	 * @param Closure(mixed): (T|null) $read    A kept value, or null when it is none.
-	 * @param array<int, array<mixed>> $others  The other contexts each waiting part's entry holds, by ID.
-	 * @return array<int, T>
-	 */
-	private function tabled( string $kind, string $context, array $stamps, Closure $read, array $others ): array {
-		if ( array() === $others ) {
-			return array();
-		}
-		$found = array();
-		foreach ( $this->facts->kept( $context, ...array_keys( $others ) ) as $id => $row ) {
-			$entry = $row[ $kind ];
-			$raw   = is_array( $entry ) && isset( $stamps[ $id ], $others[ $id ] ) && ( $entry['stamp'] ?? null ) === $stamps[ $id ] ? ( $entry[ $kind ] ?? null ) : null;
-			$value = $read( $raw );
-			if ( null === $value ) {
-				continue;
-			}
-			$found[ $id ] = $value;
-			$this->hold( $kind, $context, $id, $stamps[ $id ], $raw, $others[ $id ] );
-		}
-		return $found;
-	}
-
-	/**
-	 * Put a part's value in its object cache entry: this context's first, then as many of the others as one holds.
-	 *
-	 * @param string       $kind    What is kept.
-	 * @param string       $context The price context.
-	 * @param int          $id      The part's ID.
-	 * @param string       $stamp   Its stamp.
-	 * @param mixed        $raw     The value, as it is kept.
-	 * @param array<mixed> $others  The other contexts its entry holds.
-	 */
-	private function hold( string $kind, string $context, int $id, string $stamp, mixed $raw, array $others ): void {
-		wp_cache_set(
-			self::key( $kind, $id ),
-			array(
-				'stamp'     => $stamp,
-				$kind . 's' => array_slice( array( $context => $raw ) + $others, 0, self::CONTEXTS, true ),
-			),
-			Options::CACHE_GROUP,
-			HOUR_IN_SECONDS
-		);
+		) )->of( $kind, $context, $stamps, $read, $fresh );
 	}
 
 	/**

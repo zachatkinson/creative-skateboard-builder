@@ -89,7 +89,8 @@ final class PhotoFaces {
 			return array( 'refused' => WpWheelFaces::UNREADABLE );
 		}
 		$face = WheelFace::read( $width, $height, $samples );
-		if ( null !== $face->refused || null === $face->tread ) {
+		// A face is refused, with no tread, or read, with one (WheelFace).
+		if ( null === $face->tread ) {
 			return array( 'refused' => $face->refused ?? WheelFace::NOT_ONE_WHEEL );
 		}
 		return array(

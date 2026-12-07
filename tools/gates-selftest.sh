@@ -136,6 +136,13 @@ if CBUILD_INFECTION="bash $stub/writes.sh" CBUILD_STUB_REPORT="$stub/unlisted.js
 	echo "Gates self-test: tools/infection.sh passed a static-analysis kill that is not on the list."; status=1
 fi
 count=$((count + 3))
+# Both runs mutate the lines no unit test runs, so an untested line counts against the floor (D-2140).
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "$CBUILD_STUB_ARGS"\n' > "$stub/args.sh"
+CBUILD_INFECTION="bash $stub/args.sh" CBUILD_STUB_ARGS="$stub/args.txt" CBUILD_INFECTION_REPORT="$stub/none.json" bash "$tools/infection.sh" > /dev/null 2>&1 || true
+if [ "$(grep -c -- '--with-uncovered' "$stub/args.txt" 2> /dev/null)" != 2 ]; then
+	echo "Gates self-test: tools/infection.sh ran Infection without --with-uncovered."; status=1
+fi
+count=$((count + 1))
 rm -rf "$stub"
 # Gate 30 reads commits, not files (D-922), so its snippets are commits in a throwaway repository: a lane's commit
 # carrying a .mo is refused, by its subject; the i18n: commit carrying the same, a commit of the .po alone, a merge, and

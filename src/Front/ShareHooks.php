@@ -126,30 +126,7 @@ final class ShareHooks implements Hookable {
 		if ( null === $card ) {
 			return;
 		}
-		$tags = array(
-			array( 'property', 'og:type', 'website' ),
-			array( 'property', 'og:site_name', wp_strip_all_tags( get_bloginfo( 'name' ) ) ),
-			array( 'property', 'og:title', $card['title'] ),
-			array( 'property', 'og:description', $card['description'] ),
-			array( 'property', 'og:url', $card['url'] ),
-		);
-		if ( null !== $card['image'] ) {
-			$tags[] = array( 'property', 'og:image', $card['image']['src'] );
-			$tags[] = array( 'property', 'og:image:width', $card['image']['width'] > 0 ? (string) $card['image']['width'] : '' );
-			$tags[] = array( 'property', 'og:image:height', $card['image']['height'] > 0 ? (string) $card['image']['height'] : '' );
-			$tags[] = array( 'property', 'og:image:type', $card['image']['type'] );
-		}
-		$tags[] = array( 'name', 'twitter:card', null === $card['image'] ? 'summary' : 'summary_large_image' );
-		$tags[] = array( 'name', 'twitter:title', $card['title'] );
-		$tags[] = array( 'name', 'twitter:description', $card['description'] );
-		$tags[] = array( 'name', 'twitter:image', $card['image']['src'] ?? '' );
-		foreach ( $tags as [ $attribute, $name, $content ] ) {
-			if ( '' === $content ) {
-				continue;
-			}
-			$escaped = str_starts_with( $name, 'og:url' ) || str_ends_with( $name, ':image' ) ? esc_url( $content ) : esc_attr( $content );
-			printf( '<meta %1$s="%2$s" content="%3$s" />' . "\n", esc_attr( $attribute ), esc_attr( $name ), $escaped ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped just above, as a URL or an attribute.
-		}
+		echo ShareTags::of( $card, wp_strip_all_tags( get_bloginfo( 'name' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Each tag's content is escaped by ShareTags, as a URL or an attribute.
 	}
 
 	/**
@@ -161,7 +138,7 @@ final class ShareHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function title( mixed $title ): mixed {
-		return $this->card()['title'] ?? $title;
+		return ShareTags::title( $this->card(), $title );
 	}
 
 	/**
@@ -173,8 +150,7 @@ final class ShareHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function description( mixed $description ): mixed {
-		$card = $this->card();
-		return null === $card || '' === $card['description'] ? $description : $card['description'];
+		return ShareTags::description( $this->card(), $description );
 	}
 
 	/**
@@ -190,14 +166,7 @@ final class ShareHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function url( mixed $url ): mixed {
-		$link = $this->card()['url'] ?? null;
-		return null === $link ? $url : strtr(
-			$link,
-			array(
-				'%' => '%25',
-				'+' => '%2B',
-			)
-		);
+		return ShareTags::url( $this->card(), $url );
 	}
 
 	/**
@@ -209,20 +178,7 @@ final class ShareHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function presentation( mixed $presentation ): mixed {
-		$image = $this->card()['image'] ?? null;
-		// Yoast's presentation says it has the property through its magic __isset(), before it is worked out.
-		if ( null === $image || ! is_object( $presentation ) || ! isset( $presentation->open_graph_images ) ) {
-			return $presentation;
-		}
-		$presentation->open_graph_images = array(
-			$image['src'] => array(
-				'url'    => $image['src'],
-				'width'  => $image['width'],
-				'height' => $image['height'],
-				'type'   => $image['type'],
-			),
-		);
-		return $presentation;
+		return ShareTags::presentation( $this->card(), $presentation );
 	}
 
 	/**

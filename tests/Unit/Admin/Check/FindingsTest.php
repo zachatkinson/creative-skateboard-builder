@@ -161,4 +161,19 @@ final class FindingsTest extends TestCase {
 		self::assertSame( 1, substr_count( $screen, '$found->listed(' ), 'the screen asks once' );
 		self::assertStringNotContainsString( 'array_slice(', $screen );
 	}
+
+	/**
+	 * TEST-1 (D-2140): the parts with no layer image are counted once each, however many kits' slots they are missing in.
+	 */
+	public function test_the_parts_with_no_layer_image_are_counted_once_each(): void {
+		$found = Findings::of(
+			array(
+				new CheckFinding( CatalogueCheck::LAYER_MISSING, 2, 1, 'deck' ),
+				new CheckFinding( CatalogueCheck::LAYER_MISSING, 2, 4, 'deck' ),
+				new CheckFinding( CatalogueCheck::LAYER_MISSING, 3, 1, 'grip' ),
+				new CheckFinding( CatalogueCheck::DISAGREE, 5 ),
+			)
+		);
+		self::assertSame( 2, $found->unlaid() );
+	}
 }

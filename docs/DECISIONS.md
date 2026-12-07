@@ -901,8 +901,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2073 · The step-heading test waits for the pick's answer before Next, and a press lost across the answer is milestone 19's · 2026-12-06](#d-2073--the-step-heading-test-waits-for-the-picks-answer-before-next-and-a-press-lost-across-the-answer-is-milestone-19s--2026-12-06)
 - [D-2078 · A shard's result for the browser summary replaces the earlier attempt's, and gate 42 holds it · 2026-12-06](#d-2078--a-shards-result-for-the-browser-summary-replaces-the-earlier-attempts-and-gate-42-holds-it--2026-12-06)
 - [D-2090 · The second site spends WooCommerce's wizard redirect once it is readied, so a WP-CLI plugin command on a fresh server runs · 2026-12-06](#d-2090--the-second-site-spends-woocommerces-wizard-redirect-once-it-is-readied-so-a-wp-cli-plugin-command-on-a-fresh-server-runs--2026-12-06)
-- [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
+- [D-2140 · Infection runs with --with-uncovered, and every class outside the domain is unit tested or left out as WordPress's · 2026-12-07](#d-2140--infection-runs-with---with-uncovered-and-every-class-outside-the-domain-is-unit-tested-or-left-out-as-wordpresss--2026-12-07)
+- [D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07](#d-2141--a-class-that-holds-rules-of-its-own-beside-wordpresss-calls-has-the-rules-in-a-class-that-takes-plain-values--2026-12-07)
 - [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
+- [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
 
 ### Releases and the repository
 
@@ -18680,15 +18682,39 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 
 **Status:** Accepted.
 
-### D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07
+### D-2140 · Infection runs with --with-uncovered, and every class outside the domain is unit tested or left out as WordPress's · 2026-12-07
 
-**Context.** #229: the update test's `settle()` failed once on the oldest leg with "the queue's batches could not be counted: ''". The flake triage found why. `wp-env run` runs WP-CLI in a TTY, so WP-CLI's own PHP 8.5 deprecation (`php-cli-tools/lib/cli/Colors.php:95`) comes in with the answer, as PHP prints it: a blank line, then `Deprecated: …`. `quiet()` cut the text and left both lines, so an answer the deprecation landed after became `0`, a blank line and another, and every reader's `tail -n 1` read ''.
+**Context.** TEST-1's second half, which D-2018 gave milestone 19. Measured with `--with-uncovered` before any change, the run outside the domain had 15,824 mutants: 10,516 killed, 22 timed out, 32 escaped and 5,252 on lines no unit test ran, in 187 classes; MSI 66.6 %, of covered code 99.7 %. The domain's run was 100 % (3,457 mutants, 11 caught by static analysis alone).
 
-**Decision.** `quiet()` (`tools/upgrade/wp.sh`) drops a line its cut leaves blank, with the blank lines PHP printed just before it. A cut from the middle of a line leaves the rest of the line, and a blank line of the answer's own, with no deprecation after it, is kept. The readers stay as they are: each reads the last line, which is the answer again.
+**Decision.**
 
-- **Not chosen.** A reader of the last line that isn't blank (`awk 'NF { l = $0 } END { print l }'`) in place of each of upgrade.sh's twenty `tail -n 1`: it fixes the readers one by one, and the next reader written with `tail -n 1` would have the bug again.
+- `tools/infection.sh` passes `--with-uncovered` to both runs, so CI's full run and its diff run (both call the script) count an untested line against the floor. `tools/gates-selftest.sh` fails if either run is started without it. The floors are as they were: 100 % in the domain, 98 % outside it (D-750).
+- Every class outside the domain with an uncovered mutant was sorted. Logic a unit test can reach without WordPress has unit tests that kill every mutant this Mac can reach, and a mutant no test could tell apart was removed by a rewrite that keeps the behaviour, as D-2022 did, or ignored with its reason where no rewrite would do. A class that takes or builds WordPress's or WooCommerce's objects, or works through their functions, is on `infection.json5`'s exclude list, in blocks that name the integration tests that prove it (79 classes, as 884ed8b0 did for the graphics' adapters).
+- A method that is WordPress's calls, in a class whose other methods are mutated, is on the new `global-ignore` list with the test that proves it (56 methods). Each one's branches ask only whether WordPress or WooCommerce answered; a rule of its own moved out (D-2141).
+- The unit suite's shims gain the WordPress functions the new tests need, each answering from a `$GLOBALS['cbuild_test_*']` value a test sets and its tear-down clears (D-087). `WooKitOffersTest` left the terms it asked for behind for `WooSourceFindsTest`, which failed in some orders (seed 1796619457); its tear-down clears them.
+- Imagick is not on this Mac, so its lines in `PhotoGrid`, `PictureRaster`, `WpLayerFile` and `ClearCorners` are measured by CI's mutation job, which loads it (`extensions: imagick`). Each test of an Imagick path is skipped where Imagick can't read the type, as `PhotoGridTest`'s are.
 
-**Test.** `tools/wp-env-retry-selftest.sh`, five cases: the triage's one line (`printf '0\nDeprecated: …\n' | quiet | tail -n 1`), PHP's own shape with the blank line before, the deprecation before the answer, one cut from the middle of a line, and an answer's own blank line. The first three were red before the fix. Checked with mawk in Ubuntu 24.04 as well as macOS's awk.
+**After.** The run outside the domain: 13,927 mutants, 13,757 killed, 26 timed out, 10 ignored; MSI 99.0 %. The 26 escaped and 108 uncovered are all Imagick's lines and GD's bicubic scaling in the four image classes above, which this Mac's PHP can't run. The domain, with Module A's classes: 3,623 mutants, 3,612 killed by its tests and 11 by static analysis, 100 %.
+
+**Found on the way.** On PHP built against the system's libgd 2.3.3 (Homebrew's here, and likely Debian's and Ubuntu's, as CI's setup-php is), `imagescale()` returns false for `IMG_BICUBIC` and `IMG_BICUBIC_FIXED`. `PictureRaster::gdBlurred()` then returns null, so a build with a blurred layer (D-309) draws no picture where GD is the library. The wp-env image's bundled GD scales bicubic, which is why no suite saw it. It is reported for its own fix, not made here, and on such a PHP `PictureRaster`'s bicubic lines show as uncovered and its blur test skips.
+
+**Why:** the 98 % now counts every line outside the domain that isn't WordPress's, as `infection.json5` says, and no floor moved.
+
+**Status:** Accepted (D-2018, Zach, 4 December).
+
+### D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07
+
+**Context.** Sorting the classes for `--with-uncovered` (D-2140) found classes that held real rules but could run only with a `WC_Product`, a `WP_Post`, WooCommerce's cart or Action Scheduler's store, among them `FindingRows::fixedAt()`, `SpecsForm`, `InBuilderForm`, `Offer::ids()`, `StartButton`, `ShareHooks`, `SavedBuildForms`, `ClassicLines`, `ItemData`, `KeptByStamp`, `WooShippingZones` and `WooShopFacts`. Leaving them out would take their rules out of the floor.
+
+**Decision.** The rules move into 35 small classes that take plain values (IDs, strings, arrays, closures, domain objects). Each is unit tested with every mutant killed, and the WordPress class keeps only the calls, left out or with its methods on `global-ignore`. A class 1.8.0 shipped keeps its public members and signatures, which `PreviousContainerTest` and `PreviousReachesTest` hold for the previous release's code (D-208), and forwards, so a new static went in a new class (`EmailNotesText`, `PackCard`, `QueuePages`). By folder:
+
+- Admin: `FindingPlace`, `PickedParts`, `SpecsFields`, `InBuilderFields`, `InUseWords`, `LayerPick`, `SpecsSent`, `DrawnNeeds`, `PartRefusals`, `PackCard`, and `PanelLookups`, now mutated.
+- Adapter: `StampedKeep`, `ZoneRates`, `ShopFactRules`, `RenditionNames`, `PictureFolder`, `ClearCorners`, `OwnOrParent`, `KeptOutBoxes`, `CheckRunRead`, `KitFromDocuments`, `WheelParts`, `LookParts`, `AskedParts`.
+- Front, Cart, Order, Privacy and Install: `StartChoice`, `ShareTags`, `SavedBuildActs`, `LineTold`, `LineShown`, `KitLineEntries`, `CartPicture`, `OrderBuilds`, `EmailNotesText`, `BuildExport`, `PrivacyAnswers`, `QueuePages`, and `MyBuildsView::entry()`.
+
+`PartColour`'s colour box is left as it is: Cowork's #255 changes it. `Support\StoredKit` keeps a two-line decode that repeats `StoredDocument::decode()`, which deptrac keeps Support from reaching.
+
+**Why:** a rule is held by a test that kills its mutants, whatever reaches it; what is left out is only WordPress's and WooCommerce's calls, which the integration suite proves.
 
 **Status:** Accepted.
 
@@ -18761,5 +18787,17 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - `docs/SETTINGS.md` says the third source and that it needs the pack.
 
 **Test.** `part-specs.spec.ts`, "the Mixed pack's search is named": the tick's accessible description. Red before the fix, on chromium-desktop: `toHaveAccessibleDescription` failed, received "Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above." at `part-specs.spec.ts:616`. `FindingSentenceTest`'s "a pack with plain faces" failed at `FindingSentenceTest.php:232`. Deliberate break: the help without "of all four in a square or a row" failed at `part-specs.spec.ts:616` again.
+
+**Status:** Accepted.
+
+### D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07
+
+**Context.** #229: the update test's `settle()` failed once on the oldest leg with "the queue's batches could not be counted: ''". The flake triage found why. `wp-env run` runs WP-CLI in a TTY, so WP-CLI's own PHP 8.5 deprecation (`php-cli-tools/lib/cli/Colors.php:95`) comes in with the answer, as PHP prints it: a blank line, then `Deprecated: …`. `quiet()` cut the text and left both lines, so an answer the deprecation landed after became `0`, a blank line and another, and every reader's `tail -n 1` read ''.
+
+**Decision.** `quiet()` (`tools/upgrade/wp.sh`) drops a line its cut leaves blank, with the blank lines PHP printed just before it. A cut from the middle of a line leaves the rest of the line, and a blank line of the answer's own, with no deprecation after it, is kept. The readers stay as they are: each reads the last line, which is the answer again.
+
+- **Not chosen.** A reader of the last line that isn't blank (`awk 'NF { l = $0 } END { print l }'`) in place of each of upgrade.sh's twenty `tail -n 1`: it fixes the readers one by one, and the next reader written with `tail -n 1` would have the bug again.
+
+**Test.** `tools/wp-env-retry-selftest.sh`, five cases: the triage's one line (`printf '0\nDeprecated: …\n' | quiet | tail -n 1`), PHP's own shape with the blank line before, the deprecation before the answer, one cut from the middle of a line, and an answer's own blank line. The first three were red before the fix. Checked with mawk in Ubuntu 24.04 as well as macOS's awk.
 
 **Status:** Accepted.

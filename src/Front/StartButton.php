@@ -10,11 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Service\PartSlotsOf;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 
@@ -103,9 +100,12 @@ final class StartButton implements Hookable {
 		if ( ! is_singular( 'product' ) ) {
 			return;
 		}
-		$product = get_queried_object_id();
-		$start   = $this->start( $product );
-		$button  = null === $start ? false : $start + array(
+		$product  = get_queried_object_id();
+		$found    = wc_get_product( $product );
+		$children = $found instanceof \WC_Product ? array_map( Cast::int( ... ), $found->get_children() ) : null;
+		$kits     = ( $this->kits )();
+		$start    = null === $children ? null : StartChoice::first( $kits, $product, $children );
+		$button   = null === $start ? false : $start + array(
 			'text'     => __( 'Build a complete with this deck', 'creative-skateboard-builder' ),
 			'hook'     => self::HOOK,
 			'priority' => 10,
@@ -122,24 +122,14 @@ final class StartButton implements Hookable {
 		 * @param array{kit: int, part: int, slot: string, text: string, hook: string, priority: int}|false $button  The button, or false.
 		 * @param int                                                                                       $product The product's ID.
 		 */
-		$said = apply_filters( 'cbuild_start_button', $button, $product );
-		if ( ! is_array( $said ) ) {
+		$chosen = StartChoice::chosen( apply_filters( 'cbuild_start_button', $button, $product ), $kits );
+		if ( null === $chosen ) {
 			return;
 		}
-		$kit  = Cast::int( $said['kit'] ?? null );
-		$part = Cast::int( $said['part'] ?? null );
-		$text = trim( wp_strip_all_tags( Cast::str( $said['text'] ?? null ) ) );
-		$hook = Cast::str( $said['hook'] ?? null );
-		$kits = ( $this->kits )();
-		$read = $kit > 0 && $kits->isPublic( $kit ) ? $kits->kit( $kit ) : null;
-		$slot = null === $read ? null : ( $read->slots->get( Cast::str( $said['slot'] ?? null ) ) ?? $read->slots->all()[0] ?? null );
-		if ( null === $read || null === $slot || $part < 1 || '' === $text || '' === $hook ) {
-			return;
-		}
-		$base   = KitAddress::of( $this->address, $kit, $read );
-		$url    = ( new BuildLink() )->pick( $slot->key, $part )->address( $base, $read->slots );
-		$starts = $this->starts( $product, $kit, $slot, $read, $base );
-		self::print( $hook, Cast::int( $said['priority'] ?? 10 ), $url, $text, $starts );
+		$base   = KitAddress::of( $this->address, $chosen['kit'], $chosen['read'] );
+		$url    = ( new BuildLink() )->pick( $chosen['slot']->key, $chosen['part'] )->address( $base, $chosen['read']->slots );
+		$starts = $found instanceof \WC_Product_Variable ? StartChoice::variations( $kits, $children ?? array(), $chosen['kit'], $chosen['slot'], $chosen['read'], $base ) : array();
+		self::print( $chosen['hook'], $chosen['priority'], $url, $chosen['text'], $starts );
 	}
 
 	/**
@@ -190,91 +180,5 @@ final class StartButton implements Hookable {
 				20
 			);
 		}
-	}
-
-	/**
-	 * On a variable product's page, the builder's link for each of its variations the slot offers in stock, by ID.
-	 *
-	 * @param int    $product The product's ID.
-	 * @param int    $kit     The kit product's ID.
-	 * @param Slot   $slot    The slot the deck is picked in.
-	 * @param Kit    $read    The kit.
-	 * @param string $base    The builder's address for the kit.
-	 * @return array<int, string>
-	 */
-	private function starts( int $product, int $kit, Slot $slot, Kit $read, string $base ): array {
-		$found = wc_get_product( $product );
-		if ( ! $found instanceof \WC_Product_Variable ) {
-			return array();
-		}
-		$children = array_map( Cast::int( ... ), $found->get_children() );
-		$starts   = array();
-		foreach ( ( $this->kits )()->offered( $kit, $slot ) as $part ) {
-			if ( $part->inStock && in_array( $part->id, $children, true ) ) {
-				$starts[ $part->id ] = ( new BuildLink() )->pick( $slot->key, $part->id )->address( $base, $read->slots );
-			}
-		}
-		return $starts;
-	}
-
-	/**
-	 * The first slot of each kit that may start with the product, by the kit's ID: each kit is read once, as every kit
-	 * is (S12-7). A kit a visitor may not see, with no slot, or whose Show "Build a complete with this deck" on its
-	 * parts' pages is off, is passed over, and the next that offers the part places it (#115, D-349). Asked of the
-	 * product, its variations are in its categories, brands and attributes; a kit that takes it in its first slot then
-	 * finds its parts among what is kept of the slot's, with no product read (the auditor's M10 review, 4).
-	 *
-	 * @param Kits $every   The kits.
-	 * @param int  $product The product's ID.
-	 * @return array<int, Slot>
-	 */
-	private static function taking( Kits $every, int $product ): array {
-		$kits  = array();
-		$slots = PartSlotsOf::kits( $every );
-		if ( null !== $slots ) {
-			// Each kit's first slot alone, the kits asked whether they are public in one read and the product loaded once
-			// (PERF-8, D-1776): the kits were read again one by one, and every slot of each was tried.
-			return PartSlotsOf::starting( $slots, $every->all(), $product );
-		}
-		foreach ( $every->all() as $kit => $listed ) {
-			$read = $listed['kit'];
-			$slot = $read->slots->all()[0] ?? null;
-			if ( null !== $slot && $read->settings->startButton && $every->isPublic( $kit ) && in_array( $slot->key, $every->slotsOf( $product, $read ), true ) ) {
-				$kits[ $kit ] = $slot;
-			}
-		}
-		return $kits;
-	}
-
-	/**
-	 * The kit and the part the button opens, or null where no kit offers the product first.
-	 *
-	 * @param int $product The product's ID.
-	 * @return array{kit: int, part: int, slot: string}|null
-	 */
-	private function start( int $product ): ?array {
-		$found = wc_get_product( $product );
-		if ( ! $found instanceof \WC_Product ) {
-			return null;
-		}
-		$ids   = array( $product, ...array_map( Cast::int( ... ), $found->get_children() ) );
-		$every = ( $this->kits )();
-		$kits  = self::taking( $every, $product );
-		if ( array() === $kits ) {
-			return null;
-		}
-		foreach ( KitOrder::sort( array_keys( $kits ) ) as $kit ) {
-			$slot = $kits[ $kit ];
-			foreach ( $every->offered( $kit, $slot ) as $part ) {
-				if ( $part->inStock && in_array( $part->id, $ids, true ) ) {
-					return array(
-						'kit'  => $kit,
-						'part' => $part->id,
-						'slot' => $slot->key,
-					);
-				}
-			}
-		}
-		return null;
 	}
 }

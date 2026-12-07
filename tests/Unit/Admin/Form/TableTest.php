@@ -292,6 +292,7 @@ final class TableTest extends TestCase {
 			'searched' => static fn( Table $table ): Table => $table->searched( array( 'a' ), 'Search' ),
 			'filtered' => static fn( Table $table ): Table => $table->filtered( 'a', array( 'x' => 'X' ) ),
 			'linked'   => static fn( Table $table ): Table => $table->linked( 'a', 'href' ),
+			'numbered' => static fn( Table $table ): Table => $table->numbered( 'a' ),
 		);
 		foreach ( $steps as $step => $take ) {
 			self::assertNotSame( $was, $take( $bare )->toArray(), $step . ' changes the copy' );
@@ -357,6 +358,7 @@ final class TableTest extends TestCase {
 			'no column'                        => array( static fn() => Table::of( 'cbuild-x', 'X', array() ), 'column' ),
 			'a column named id'                => array( static fn() => Table::of( 'cbuild-x', 'X', array( 'id' => 'ID' ) ), '"id"' ),
 			'a column that is no slug'         => array( static fn() => Table::of( 'cbuild-x', 'X', array( 'A b' => 'A' ) ), '"A b"' ),
+			'a numbered column it has not'     => array( static fn() => $one()->numbered( 'b' ), '"b"' ),
 			'a row with no id'                 => array( static fn() => $one()->listed( array( array( 'a' => 'x' ) ) ), 'id of its own' ),
 			'two rows with one id'             => array(
 				static fn() => $one()->listed(

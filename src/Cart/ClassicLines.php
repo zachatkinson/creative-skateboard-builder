@@ -9,11 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
-use CreativeBranding\SkateboardBuilder\Words\LineWords;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
-use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -47,8 +43,7 @@ final class ClassicLines {
 	 * @param mixed $item The cart item.
 	 */
 	public function price( mixed $html, mixed $item = null ): mixed {
-		$told = is_array( $item ) ? $this->line->told( $item ) : null;
-		return null !== $told && Options::ROLE_KIT === $told['role'] ? '' : $html;
+		return $this->shown()->price( $html, $item );
 	}
 
 	/**
@@ -60,11 +55,7 @@ final class ClassicLines {
 	 * @param mixed $item The cart item.
 	 */
 	public function name( mixed $name, mixed $item = null ): mixed {
-		$told = is_string( $name ) && is_array( $item ) ? $this->line->told( $item ) : null;
-		if ( null === $told || Options::ROLE_PART !== $told['role'] || ! is_string( $name ) ) {
-			return $name;
-		}
-		return LineWords::named( esc_html( $told['label'] ), $name );
+		return $this->shown()->name( $name, $item );
 	}
 
 	/**
@@ -77,11 +68,7 @@ final class ClassicLines {
 	 * @param mixed $item    The cart item.
 	 */
 	public function row( mixed $classes, mixed $item = null ): mixed {
-		$told = is_string( $classes ) && is_array( $item ) ? $this->line->told( $item ) : null;
-		if ( null === $told || ! is_string( $classes ) ) {
-			return $classes;
-		}
-		return $classes . ' ' . ( Options::ROLE_KIT === $told['role'] ? ThemeClasses::CLASS_KIT : ThemeClasses::CLASS_PART );
+		return $this->shown()->row( $classes, $item );
 	}
 
 	/**
@@ -93,11 +80,7 @@ final class ClassicLines {
 	 * @param mixed $item  The cart item.
 	 */
 	public function quantity( mixed $field, mixed $item = null ): mixed {
-		$told = is_array( $item ) ? $this->line->told( $item ) : null;
-		if ( null === $told || Options::ROLE_PART !== $told['role'] || ! is_array( $item ) ) {
-			return $field;
-		}
-		return '<span class="' . ThemeClasses::CLASS_QUANTITY . '">' . esc_html( number_format_i18n( Cast::int( $item['quantity'] ?? 0 ) ) ) . '</span>';
+		return $this->shown()->quantity( $field, $item );
 	}
 
 	/**
@@ -109,8 +92,13 @@ final class ClassicLines {
 	 * @param mixed $key  The line's cart key.
 	 */
 	public function remove( mixed $link, mixed $key = '' ): mixed {
-		$item = is_string( $key ) ? ShopCart::item( $key ) : array();
-		$told = array() === $item ? null : $this->line->told( $item );
-		return null !== $told && Options::ROLE_PART === $told['role'] ? '' : $link;
+		return $this->shown()->remove( $link, is_string( $key ) ? ShopCart::item( $key ) : array() );
+	}
+
+	/**
+	 * What the carts show of a line, from what BuildLine says it is.
+	 */
+	private function shown(): LineShown {
+		return new LineShown( $this->line->told( ... ) );
 	}
 }

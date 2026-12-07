@@ -132,4 +132,22 @@ final class RefusalPlacesTest extends TestCase {
 		self::assertSame( RefusalPlaces::first( Codes::RULES, array() ), Refusals::first( Codes::RULES, array() ) );
 		self::assertSame( array(), Refusals::refusedFields( array() ) );
 	}
+
+	/**
+	 * TEST-1 (D-2140): the settings' notice leads to the one card all their refused fields are on, and to the layout's
+	 * where they are on more than one, or none is said; another section's problems are not counted.
+	 */
+	public function test_the_settings_section_is_the_one_card_its_refused_fields_share_or_else_the_layout(): void {
+		$problem = static fn( string $document, string $path ): array => array(
+			'document' => $document,
+			'code'     => 'x',
+			'path'     => $path,
+			'values'   => array(),
+		);
+		self::assertSame( Cards::IDS . '-' . Codes::RULES, RefusalPlaces::section( Codes::RULES, array( $problem( Codes::SETTINGS, 'lead_days' ) ) ) );
+		self::assertSame( 'cbuild-kit-assembly', RefusalPlaces::section( Codes::SETTINGS, array( $problem( Codes::RULES, 'over' ), $problem( Codes::SETTINGS, 'lead_days' ) ) ), 'the rules\' problem is not the settings\'' );
+		self::assertSame( 'cbuild-kit-assembly', RefusalPlaces::section( Codes::SETTINGS, array( $problem( Codes::SETTINGS, 'lead_days' ), $problem( Codes::SETTINGS, 'lead_days' ) ) ), 'one card, said twice' );
+		self::assertSame( 'cbuild-kit-layout', RefusalPlaces::section( Codes::SETTINGS, array( $problem( Codes::SETTINGS, 'lead_days' ), $problem( Codes::SETTINGS, 'width_guide.rows.1' ) ) ), 'two cards' );
+		self::assertSame( 'cbuild-kit-layout', RefusalPlaces::section( Codes::SETTINGS ), 'none said' );
+	}
 }

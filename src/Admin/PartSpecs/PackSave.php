@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\PackWords;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
+use CreativeBranding\SkateboardBuilder\Admin\Check\PickedParts;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
@@ -59,7 +59,8 @@ final class PackSave {
 		if ( $inputs->variable() || null === $inputs->sent( PackForm::MARKER ) ) {
 			return;
 		}
-		$asked = self::asked( $inputs->sent( PackForm::WHEELS ) );
+		// The wheels posted, each a positive ID once, in order, the first `READ` of them (PickedParts, TEST-1, D-2141).
+		$asked = PickedParts::of( $inputs->sent( PackForm::WHEELS ), self::READ )['ids'];
 		$kept  = PackWheels::kept( $asked, $product->get_id(), array() === $asked ? array() : $this->packs->wheelParts( ...$asked ) );
 		foreach ( $kept['refused'] as $refused ) {
 			$wheel = wc_get_product( $refused['part'] );
@@ -69,25 +70,5 @@ final class PackSave {
 		}
 		$mixed = $inputs->sent( PackForm::MIXED );
 		PackMeta::put( $product, $kept['wheels'], is_string( $mixed ) && '1' === sanitize_text_field( $mixed ) );
-	}
-
-	/**
-	 * The wheels posted, each a positive ID once, in order, the first `READ` of them.
-	 *
-	 * @param mixed $sent What the field posted.
-	 * @return list<int>
-	 */
-	private static function asked( mixed $sent ): array {
-		$asked = array();
-		foreach ( is_array( $sent ) ? $sent : array() as $wheel ) {
-			$id = PostId::of( $wheel );
-			if ( $id > 0 && ! in_array( $id, $asked, true ) ) {
-				$asked[] = $id;
-			}
-			if ( count( $asked ) >= self::READ ) {
-				break;
-			}
-		}
-		return $asked;
 	}
 }

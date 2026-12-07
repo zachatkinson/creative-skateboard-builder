@@ -1,0 +1,4 @@
+### Changed
+
+- For developers: Infection runs with `--with-uncovered` in `composer infection` and CI, so a line outside the domain that no unit test runs counts against the 98 % floor. Every class outside the domain is unit tested or, where it is WordPress's or WooCommerce's calls, left out with the integration test that proves it; a method of that kind in a class otherwise mutated is on `infection.json5`'s new `global-ignore` list (TEST-1, D-2140).
+- For developers: rules that only a WooCommerce product, cart or order reached are decided by new internal classes that take plain values and are unit tested, among them `Admin\Check\FindingPlace`, `Admin\PartSpecs\SpecsFields`, `Admin\PartSpecs\InBuilderFields`, `Adapter\ZoneRates`, `Adapter\ShopFactRules`, `Cart\LineShown`, `Front\SavedBuildActs` and `Privacy\PrivacyAnswers`. No public hook, route, setting or class 1.8.0 shipped changes (D-2141).

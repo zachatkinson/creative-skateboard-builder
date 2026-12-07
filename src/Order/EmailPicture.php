@@ -112,10 +112,6 @@ final class EmailPicture {
 	 * @param OrderedBuild $build The build.
 	 */
 	private function url( OrderedBuild $build ): ?string {
-		$parts = array();
-		foreach ( $build->picks as $slot => $pick ) {
-			$parts[ $slot ] = $pick->part;
-		}
-		return ( $this->pictures )()->wanted( $build->kit, $parts, ComposedPictures::EMAIL );
+		return ( $this->pictures )()->wanted( $build->kit, OrderBuilds::parts( $build ), ComposedPictures::EMAIL );
 	}
 }

@@ -36,7 +36,7 @@ final class WooKitOffers implements KitOffers {
 	/**
 	 * Each slot's offered parts while work is done together, by kit, slot and price context; null outside it.
 	 *
-	 * @var array<string, list<Part>>|null
+	 * @var array<int, array<string, array<string, list<Part>>>>|null
 	 */
 	private ?array $held = null;
 
@@ -121,11 +121,11 @@ final class WooKitOffers implements KitOffers {
 	 */
 	public function offered( int $kit, Slot $slot ): array {
 		if ( null !== $this->held ) {
-			$key = $kit . '|' . $slot->key . '|' . $this->prices->key();
-			if ( ! isset( $this->held[ $key ] ) ) {
-				$this->held[ $key ] = $this->offeredNow( $slot );
+			$price = $this->prices->key();
+			if ( ! isset( $this->held[ $kit ][ $slot->key ][ $price ] ) ) {
+				$this->held[ $kit ][ $slot->key ][ $price ] = $this->offeredNow( $slot );
 			}
-			return $this->held[ $key ];
+			return $this->held[ $kit ][ $slot->key ][ $price ];
 		}
 		return $this->offeredNow( $slot );
 	}
@@ -160,7 +160,7 @@ final class WooKitOffers implements KitOffers {
 	private function offeredNow( Slot $slot ): array {
 		$sources = $slot->sources;
 		$found   = WooSourceFinds::found( $sources );
-		$ids     = array_values( array_unique( array( ...$found, ...$sources->products ) ) );
+		$ids     = array_unique( array( ...$found, ...$sources->products ) );
 		if ( array() === $ids ) {
 			return array();
 		}
@@ -180,17 +180,6 @@ final class WooKitOffers implements KitOffers {
 	 * @return array<int|string, Part> By the same keys; a key is left out when the ID is not one of its slot's parts.
 	 */
 	public function picked( array $asked ): array {
-		$ids   = array_values( array_unique( array_column( $asked, 1 ) ) );
-		$read  = array() === $ids ? array() : $this->says( $this->clock->now()->getTimestamp(), ...$ids );
-		$parts = array();
-		foreach ( $asked as $key => [ $slot, $id ] ) {
-			// The one product alone, with the slot's own rule for which of the shop's products are its parts.
-			foreach ( WooSlotParts::of( $slot->sources, WooSourceFinds::found( $slot->sources ), array( $id => $read[ $id ] ) ) as $part ) {
-				if ( $id === $part->id ) {
-					$parts[ $key ] = $part;
-				}
-			}
-		}
-		return $parts;
+		return AskedParts::of( $asked, fn( array $ids ): array => $this->says( $this->clock->now()->getTimestamp(), ...$ids ) );
 	}
 }

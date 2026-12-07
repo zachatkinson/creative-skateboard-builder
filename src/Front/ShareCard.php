@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Words\NameWords;
@@ -106,18 +107,31 @@ final class ShareCard {
 			if ( null === $part ) {
 				continue;
 			}
-			$brand = $brands[ $part->brand ] ?? '';
-			if ( '' === $brand ) {
-				$named[] = wp_strip_all_tags( $cards[ $part->id ]['name'] ?? '' );
-				continue;
+			$said = self::said( $slot, $part, $brands[ $part->brand ] ?? '', $cards[ $part->id ]['name'] ?? '' );
+			// A part with no name is left out as it is met, so the names stay a list (D-2140).
+			if ( '' !== $said ) {
+				$named[] = $said;
 			}
-			$size    = SlotKey::DECK === $slot ? '' : ( SizeWords::size( $slot, $part )['text'] ?? '' );
-			$named[] = NameWords::branded( $brand, $size );
 		}
-		$named = array_values( array_filter( $named, static fn( string $said ): bool => '' !== $said ) );
 		$deck  = $counted[ SlotKey::DECK ] ?? null;
 		$width = null === $deck ? '' : ( SizeWords::size( SlotKey::DECK, $deck )['text'] ?? '' );
 		return NameWords::complete( $width, $named );
+	}
+
+	/**
+	 * A part as the title names it: its brand, with its size but for the deck's, or its card's name where its brand
+	 * has none.
+	 *
+	 * @param string $slot  The slot.
+	 * @param Part   $part  The part.
+	 * @param string $brand The brand's name, or none.
+	 * @param string $card  The card's name.
+	 */
+	private static function said( string $slot, Part $part, string $brand, string $card ): string {
+		if ( '' === $brand ) {
+			return wp_strip_all_tags( $card );
+		}
+		return NameWords::branded( $brand, SlotKey::DECK === $slot ? '' : ( SizeWords::size( $slot, $part )['text'] ?? '' ) );
 	}
 
 	/**

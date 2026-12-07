@@ -9,9 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
-use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -45,24 +42,6 @@ final class ItemData {
 	 * @param mixed $item The cart item.
 	 */
 	public function data( mixed $data, mixed $item = null ): mixed {
-		$told = is_array( $data ) && is_array( $item ) ? $this->line->told( $item ) : null;
-		if ( null === $told || ! is_array( $data ) || ! is_array( $item ) ) {
-			return $data;
-		}
-		if ( Options::ROLE_KIT === $told['role'] ) {
-			return $this->edit->entries( $data, $item );
-		}
-		/* translators: %s: a slot's label, such as Deck, in brackets after the kit's name. */
-		$slot = sprintf( _x( '(%s)', 'the slot a part fills, after its kit', 'creative-skateboard-builder' ), $told['label'] );
-		/* translators: 1: the kit's name, such as Street complete; 2: the slot a part fills, in brackets, such as (Deck). */
-		$pattern = _x( '%1$s %2$s', 'a part is part of: its kit, then its slot', 'creative-skateboard-builder' );
-		$data[]  = array(
-			'key'     => __( 'Part of', 'creative-skateboard-builder' ),
-			'value'   => sprintf( $pattern, $told['kit'], $slot ),
-			// The slot in a span of its own, which a row whose name starts with it hides.
-			'display' => '<span class="' . ThemeClasses::CLASS_PART . '">' . sprintf( $pattern, esc_html( $told['kit'] ), '<span class="' . ThemeClasses::CLASS_PART_SLOT . '">' . esc_html( $slot ) . '</span>' ) . '</span>',
-			'raw_key' => Options::CART_SLOT,
-		);
-		return $data;
+		return ( new LineShown( $this->line->told( ... ) ) )->data( $data, $item, $this->edit->entries( ... ) );
 	}
 }

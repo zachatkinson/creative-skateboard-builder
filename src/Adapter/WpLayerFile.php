@@ -167,7 +167,8 @@ final class WpLayerFile {
 	 * @return array{path: string, type: string}|null
 	 */
 	private static function found( mixed $path ): ?array {
-		if ( ! is_string( $path ) || '' === $path || ! is_readable( $path ) ) {
+		// No file is readable by an empty name.
+		if ( ! is_string( $path ) || ! is_readable( $path ) ) {
 			return null;
 		}
 		$type = wp_get_image_mime( $path );
