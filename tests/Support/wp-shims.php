@@ -289,3 +289,85 @@ if ( ! function_exists( 'add_query_arg' ) ) {
 		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . implode( '&', $pairs );
 	}
 }
+
+// The request's and the address's helpers, as WordPress's own (wp-includes/formatting.php, functions.php and http.php),
+// for the classes that read a sent value or build an address with no more WordPress than these (TEST-1, D-2140).
+if ( ! function_exists( 'map_deep' ) ) {
+	function map_deep( mixed $value, callable $callback ): mixed {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $index => $item ) {
+				$value[ $index ] = map_deep( $item, $callback );
+			}
+			return $value;
+		}
+		return is_object( $value ) ? $value : call_user_func( $callback, $value );
+	}
+}
+if ( ! function_exists( 'wp_unslash' ) ) {
+	function wp_unslash( mixed $value ): mixed {
+		return map_deep( $value, static fn( mixed $one ): mixed => is_string( $one ) ? stripslashes( $one ) : $one );
+	}
+}
+if ( ! function_exists( 'sanitize_key' ) ) {
+	function sanitize_key( mixed $key ): string {
+		return is_scalar( $key ) ? (string) preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ) : '';
+	}
+}
+if ( ! function_exists( 'sanitize_textarea_field' ) ) {
+	function sanitize_textarea_field( string $text ): string {
+		return implode( "\n", array_map( 'sanitize_text_field', explode( "\n", str_replace( "\r", '', $text ) ) ) );
+	}
+}
+if ( ! function_exists( 'absint' ) ) {
+	function absint( mixed $value ): int {
+		return abs( (int) $value );
+	}
+}
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	function wp_json_encode( mixed $value, int $flags = 0, int $depth = 512 ): string|false {
+		return json_encode( $value, $flags, $depth );
+	}
+}
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( string $url, int $component = -1 ): mixed {
+		return parse_url( $url, $component );
+	}
+}
+if ( ! function_exists( 'urlencode_deep' ) ) {
+	function urlencode_deep( mixed $value ): mixed {
+		return map_deep( $value, 'urlencode' );
+	}
+}
+if ( ! function_exists( 'esc_url' ) ) {
+	// Only what the unit suite needs of WordPress's: an address with its HTML characters written as entities.
+	function esc_url( string $url ): string {
+		return str_replace( array( '&', "'" ), array( '&#038;', '&#039;' ), $url );
+	}
+}
+if ( ! function_exists( 'wp_timezone' ) ) {
+	// The site's zone: UTC unless a test names one.
+	function wp_timezone(): \DateTimeZone {
+		return new \DateTimeZone( $GLOBALS['cbuild_test_timezone'] ?? 'UTC' );
+	}
+}
+if ( ! function_exists( 'wp_check_filetype' ) ) {
+	// The image types WordPress knows by their extension, which is all the unit suite asks it.
+	function wp_check_filetype( string $filename ): array {
+		$types = array(
+			'jpg'  => 'image/jpeg',
+			'jpeg' => 'image/jpeg',
+			'png'  => 'image/png',
+			'webp' => 'image/webp',
+			'gif'  => 'image/gif',
+			'avif' => 'image/avif',
+		);
+		$ext   = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+		return isset( $types[ $ext ] ) ? array(
+			'ext'  => $ext,
+			'type' => $types[ $ext ],
+		) : array(
+			'ext'  => false,
+			'type' => false,
+		);
+	}
+}
