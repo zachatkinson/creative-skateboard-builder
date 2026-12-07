@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Where WordPress would save a graphic with GD (`_wp_image_editor_choose()`, wp-includes/media.php:4417 in WordPress
  * 7.1.5), the most pixels the request's memory leaves room for: the limit `wp_raise_memory_limit( 'image' )` gives image
- * work (wp-includes/functions.php:7970, its `image_memory_limit` filter at :8023) less what the request uses now, through
+ * work (wp-includes/functions.php:7970, its `image_memory_limit` filter at :8023) less the memory the request has taken now, through
  * `GdMemory` (D-2238). Null under Imagick, whose memory is ImageMagick's, and where PHP's memory has no limit.
  *
  * @since 1.9.0
@@ -34,7 +34,8 @@ final class WpGdRoom {
 		if ( 'WP_Image_Editor_GD' !== _wp_image_editor_choose( array( 'mime_type' => 'image/png' ) ) ) {
 			return null;
 		}
-		return GdMemory::pixels( self::limit(), memory_get_usage() );
+		// The memory PHP has taken from the system, which its limit is held against, not the part of it in use.
+		return GdMemory::pixels( self::limit(), memory_get_usage( true ) );
 	}
 
 	/**

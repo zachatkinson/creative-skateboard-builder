@@ -42,7 +42,7 @@ final class GdMemory {
 	 * @since 1.9.0
 	 *
 	 * @param int $limit The request's memory limit for image work, in bytes; -1 for none.
-	 * @param int $used  The memory the request uses now, in bytes.
+	 * @param int $used  The memory the request has taken now, in bytes: PHP holds its limit against it.
 	 */
 	public static function pixels( int $limit, int $used ): ?int {
 		if ( $limit < 0 ) {

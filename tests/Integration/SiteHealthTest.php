@@ -112,7 +112,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
 		$magick = static fn(): array => array( 'WP_Image_Editor_Imagick' );
 		add_filter( 'image_memory_limit', $given );
-		ini_set( 'memory_limit', (string) ( memory_get_usage() + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
+		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
 		try {
 			$this->service( GraphicMemoryHealth::class )->register();
 			add_filter( 'wp_image_editors', $magick );
