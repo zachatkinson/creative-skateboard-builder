@@ -214,6 +214,7 @@ final class UninstallTest extends IntegrationTestCase {
 		try {
 			$off = self::wp( 'plugin', 'deactivate', 'creative-skateboard-builder' );
 			self::assertSame( 0, $off['code'], $off['err'] );
+			self::assertStringContainsString( 'Deactivated 1 of 1', $off['out'], 'the deactivate ran: a redirect exits 0 before it does (#249)' );
 			$gone = self::wp( 'plugin', 'uninstall', 'creative-skateboard-builder', '--skip-delete', '--skip-plugins=woocommerce', '--skip-themes' );
 			self::assertSame( 0, $gone['code'], $gone['err'] );
 			self::assertStringNotContainsString( 'Fatal', $gone['err'] . $gone['out'] );
@@ -225,6 +226,24 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertSame( '1|3|' . MigrationRegistry::VERSION, self::wpEval( $count )['out'], 'reactivated: the tables and the version are back, and the reindex waits' );
 		self::assertSame( Options::JOB_REINDEX, self::wpEval( 'global $wpdb; echo $wpdb->get_var( "SELECT a.hook FROM {$wpdb->prefix}actionscheduler_actions a INNER JOIN {$wpdb->prefix}actionscheduler_groups g ON g.group_id = a.group_id WHERE g.slug = \'' . Options::QUEUE_GROUP . '\'" );' )['out'] );
 		self::wpEval( '\\CreativeBranding\\SkateboardBuilder\\Install\\Uninstaller::deleteJobs(); delete_option( "' . Options::REINDEX . '" );' );
+	}
+
+	public function test_a_plugin_command_runs_on_a_second_site_woocommerce_was_just_installed_on(): void {
+		if ( ! self::hasWpCli() ) {
+			self::markTestSkipped( 'Needs wp on the path (wp-env).' );
+		}
+		// A matrix leg's empty database server (#249): the second site is installed there by hasWpCli(), and WooCommerce's
+		// first install arms its setup wizard's redirect for 30 seconds. While it is armed, the next WP-CLI command that
+		// loads wp-admin (every `wp plugin` command does) is sent to the wizard and exits 0 before it runs.
+		self::onFreshSite(
+			'cbuildfresh_',
+			static function (): void {
+				self::readySecondSite();
+				$list = self::wp( 'plugin', 'list', '--status=active', '--field=name' );
+				self::assertSame( 0, $list['code'], $list['err'] );
+				self::assertStringContainsString( 'creative-skateboard-builder', $list['out'], 'the command ran, not WooCommerce\'s redirect to its wizard' );
+			}
+		);
 	}
 
 	public function test_a_deleted_network_site_drops_the_plugin_tables(): void {
