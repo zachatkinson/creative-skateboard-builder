@@ -116,6 +116,11 @@ final readonly class GraphicSettings {
 	 * @param int    $most  The most it may be.
 	 */
 	private static function number( string $typed, int $least, int $most ): ?int {
-		return 1 === preg_match( '/\A\d{1,5}\z/', $typed ) ? UploadLimits::whole( (int) $typed, $least, $most ) : null;
+		// `\preg_match()` is named in full, as in `LeadDays`: PHP 8.4 and later look a frameless function's unqualified
+		// name up in the namespace first, a branch no input takes.
+		if ( 1 !== \preg_match( '/\A\d{1,5}\z/', $typed ) ) {
+			return null;
+		}
+		return UploadLimits::whole( (int) $typed, $least, $most );
 	}
 }
