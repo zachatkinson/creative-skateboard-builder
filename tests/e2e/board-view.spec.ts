@@ -191,6 +191,61 @@ test.describe( 'Board view (1.5.0)', () => {
 		await axe( page, 'the board opened in 3D', '.cbuild' );
 	} );
 
+	test( 'the 3D view: going back to a part already shown keeps the board in 3D (#269)', async ( {
+		page,
+	} ) => {
+		const stopped: string[] = [];
+		page.on( 'console', ( message ) => {
+			if ( message.text().startsWith( 'The 3D view stopped' ) ) {
+				stopped.push( message.text() );
+			}
+		} );
+		await page.goto( build( fixture().three.first ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback test covers it.'
+		);
+		const canvas = page.locator( '.cbuild-3d__canvas' );
+		await expect( canvas ).toBeVisible();
+		// As Zach did on the demo (#269): another part, and back to one the view has drawn, each image of which is
+		// then loaded already. 1.8.0 stopped the view there and left the 2D picture with no way back.
+		for ( const name of [
+			'Builder test wheels 54',
+			'Builder test wheels 52',
+			'Builder test wheels 54',
+		] ) {
+			await page
+				.getByRole( 'radio', { name: `Choose ${ name }` } )
+				.check();
+			await expect(
+				page.getByRole( 'radio', { name: `Choose ${ name }` } )
+			).toBeChecked();
+			await expect( canvas, `3D after ${ name }` ).toBeVisible();
+		}
+		await page
+			.getByRole( 'link', { name: /^Back: / } )
+			.first()
+			.click();
+		await page
+			.getByRole( 'link', { name: /^Back: / } )
+			.first()
+			.click();
+		await expect( page.locator( '#cbuild-heading' ) ).toHaveText( /deck/i );
+		for ( const name of [
+			'Builder test deck 8.5',
+			'Builder test deck 8.0',
+		] ) {
+			await page
+				.getByRole( 'radio', {
+					name: new RegExp( `^Choose ${ name }` ),
+				} )
+				.check();
+			await expect( canvas, `3D after ${ name }` ).toBeVisible();
+		}
+		await expect( page.locator( '.cbuild-3d__failed' ) ).toBeHidden();
+		expect( stopped ).toEqual( [] );
+	} );
+
 	test( 'the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on', async ( {
 		page,
 	} ) => {
