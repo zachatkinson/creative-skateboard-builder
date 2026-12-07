@@ -139,6 +139,32 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertStringNotContainsString( 'Exif', (string) file_get_contents( self::folder() . '/' . $exif['token'] . '.jpg' ), 'no Exif segment is left' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
 	}
 
+	// Spec review S4 (D-2237): a Display P3 photo of rgb(180, 120, 80) is turned to sRGB through its profile under
+	// Imagick, (190, 117, 72) as macOS's own sRGB profile gives it within a level, and its profile goes. GD cannot read a
+	// profile: it keeps the numbers, read as sRGB's, which D-2237 records.
+	public function test_a_wide_gamut_photo_keeps_its_colours_under_imagick_and_its_numbers_under_gd(): void {
+		$expected = array(
+			'WP_Image_Editor_Imagick' => array( 190, 117, 72 ),
+			'WP_Image_Editor_GD'      => array( 180, 120, 80 ),
+		);
+		foreach ( $expected as $editor => $colour ) {
+			$only = static fn(): array => array( $editor );
+			add_filter( 'wp_image_editors', $only );
+			$taken = $this->upload( $this->copy( 'p3.png' ) );
+			remove_filter( 'wp_image_editors', $only );
+			self::assertSame( 201, $taken->get_status(), $editor );
+			$saved = self::folder() . '/' . $taken->get_data()['token'] . '.png';
+			self::assertStringNotContainsString( 'iCCP', (string) file_get_contents( $saved ), $editor . ' kept a profile' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
+			$image = imagecreatefrompng( $saved );
+			self::assertNotFalse( $image );
+			$pixel = (int) imagecolorat( $image, 20, 15 );
+			$read  = array( ( $pixel >> 16 ) & 0xFF, ( $pixel >> 8 ) & 0xFF, $pixel & 0xFF );
+			foreach ( $colour as $channel => $value ) {
+				self::assertEqualsWithDelta( $value, $read[ $channel ], 1, $editor . ': ' . implode( ', ', $read ) );
+			}
+		}
+	}
+
 	public function test_a_name_sent_is_never_the_files_name(): void {
 		$taken = $this->upload( $this->copy( 'plain.png' ), '../../../../wp-config.php' );
 		self::assertSame( 201, $taken->get_status() );

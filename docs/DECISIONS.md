@@ -19431,3 +19431,15 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** `GraphicUploadBenchmarkTest` uploads a 5,000 by 6,000 PNG three times through `GraphicUploads`, under GD alone and Imagick alone, and holds the median to 10 seconds, scaled on a shared runner as the other budgets are (D-124, D-171): the editor shows its progress, and a request past that is one a host's 30-second limit puts at risk on a slower machine. GD decodes into PHP's memory, so its peak is held to 256 MB, `WP_MAX_MEMORY_LIMIT`'s default, which WordPress raises a request to for image work; past it a shop's upload would fail. Imagick's memory is ImageMagick's, outside PHP's count, so only its time is held. The figures go into BENCHMARK.md from the first lane run; if they show either budget is wrong, the budget is the owner's call, not a change made to pass.
 
 **Status:** Accepted.
+
+### D-2237 · A graphic with a colour profile is turned to sRGB through it before the profile is stripped; GD keeps the numbers · 2026-12-07
+
+**Context.** M19's spec review (S4) and audit (#10): the spec stores a graphic "as sRGB", but `GraphicImagickEditor::forget()` stripped an embedded ICC profile without converting, so a Display P3 photo, as a phone takes, or an Adobe RGB one, had its numbers read as sRGB's and printed duller. Converting needs an sRGB profile to convert to. A file from elsewhere would be a new asset to ship and license; the launching agent was asked, and building it in code needs no dependency.
+
+**Decision.**
+
+- `Support\SrgbProfile::bytes()` writes an ICC version 2 display profile: sRGB's primaries adapted to D50 (Bradford), D50 white, and sRGB's curve as a 1,024-point table (2,512 bytes). Checked through ImageMagick 7 on the Mac: a Display P3 rgb(180, 120, 80) turns to 74.6319 %, 45.7176 %, 28.1254 % with it and to 74.6304 %, 45.7191 %, 28.1315 % with `/System/Library/ColorSync/Profiles/sRGB Profile.icc`, within 0.01 % on each channel; the unit test holds its bytes by checksum and its structure tag by tag.
+- `forget()` converts with `Imagick::profileImage( 'icc', … )` where the image has an ICC profile, a CMYK one with a profile included; a CMYK image without one goes through `transformImageColorspace()` as before; then everything is stripped.
+- **GD's limit.** GD reads no colour profile: it decodes the numbers and writes them back without one, so under GD a wide-gamut photo keeps its numbers, now read as sRGB's, and looks a little duller than it should. WordPress prefers Imagick where it is installed; a shop on GD alone gets the numbers kept and nothing worse. Converting under GD would mean reading and applying the profile in PHP, which is not attempted. The integration test asserts both behaviours with `tests/Fixtures/graphics/p3.png`, a 40 by 30 rgb(180, 120, 80) tagged with a Display P3 profile written the same way (P3's primaries, checked against macOS's `Display P3.icc` to the level).
+
+**Status:** Accepted.

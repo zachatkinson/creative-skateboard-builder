@@ -532,6 +532,13 @@
 				"CreativeBranding\\SkateboardBuilder\\Service\\BuildSwaps::of"
 			]
 		},
+		"LessThanOrEqualTo": {
+			"ignore": [
+				// Equivalent (D-2237): sRGB's curve is continuous where its straight start meets its power, at 0.04045, and
+				// none of the 1,024 points is that value, so `<=` and `<` give the same table.
+				"CreativeBranding\\SkateboardBuilder\\Support\\SrgbProfile::curve"
+			]
+		},
 		"ReturnRemoval": {
 			"ignore": [
 				// Equivalent in the unit suite (D-2140): policy() returns early only before wp-admin's misc.php is loaded, and
