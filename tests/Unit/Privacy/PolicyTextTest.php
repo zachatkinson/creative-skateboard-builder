@@ -34,7 +34,9 @@ final class PolicyTextTest extends TestCase {
 		( new PrivacyHooks( static fn(): never => throw new LogicException( 'the policy reads no builds' ), static fn(): never => throw new LogicException( 'the policy erases nothing' ) ) )->policy();
 		$text = $GLOBALS['cbuild_test_policy']['Creative Skateboard Builder'] ?? '';
 		self::assertStringContainsString( 'saved again without its metadata', $text );
-		self::assertStringContainsString( 'Only you and the shop&#039;s staff can see it', $text );
+		// Audit #17 (D-2234): no claim of no public address, which nginx, reading no .htaccess, would make untrue.
+		self::assertStringContainsString( 'the shop shows it only to you and its staff. Its file is named by a long random code that is never published.', $text );
+		self::assertStringNotContainsString( 'public address', $text );
 		self::assertStringContainsString( 'An image no order holds is deleted 7 days after you upload it.', $text );
 		self::assertStringContainsString( 'those no order holds are deleted when you ask us to erase it or when your account is deleted.', $text );
 	}

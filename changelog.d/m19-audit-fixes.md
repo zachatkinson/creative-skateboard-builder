@@ -24,3 +24,4 @@
 - A personal data export gives an uploaded graphic's time, and a saved build's, as the site writes dates and times, in its own time zone, not in UTC (D-2231).
 - The editor's lead, its file field and its refusals name the image types the shop takes, which `cbuild_graphic_limits` may narrow, and its legend writes the bleed and the safe area as ⅛″ and ¼″ (D-2232).
 - An account's graphics are found by the post's author, an indexed column, for the exporter, the eraser and a deleted account (D-2233).
+- The suggested privacy policy text no longer says a shopper's graphic has no public address, which a server that reads no `.htaccess`, as nginx, would make untrue; it says the file is named by a long random code that is never published (D-2234).

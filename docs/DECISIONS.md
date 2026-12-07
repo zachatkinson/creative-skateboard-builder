@@ -19404,3 +19404,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** Where the owner's key names a user (`GraphicOwner::userId()`), the query asks for that author too, and MySQL reads the `post_author` index; the title stays in the query, so a post whose author changed is not taken for the shopper's. A visitor's key is a hash with no column of its own: it is still read by the title among the graphics alone, which the site's cap on graphics no order holds (D-2220) keeps small. No column or table is added.
 
 **Status:** Accepted.
+
+### D-2234 · The privacy policy text claims no public address for a graphic · 2026-12-07
+
+**Context.** M19's audit (#17): the suggested policy text said a shopper's graphic "has no public address". The folder's `.htaccess` and `web.config` refuse the web on Apache and IIS, but nginx reads neither, and there a file is reachable by anyone who has its name (D-2102), which is 128 random bits and never published.
+
+**Decision.** The text says what holds on every server: the image is not in the Media Library, the shop shows it only to the shopper and its staff, and its file is named by a long random code that is never published. PRIVACY.md and D-2102 already say the same of nginx.
+
+**Status:** Accepted.
