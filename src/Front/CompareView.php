@@ -284,7 +284,8 @@ final class CompareView {
 					0 === $assembly[1] => __( 'Free', 'creative-skateboard-builder' ),
 					default            => __( 'Assembled', 'creative-skateboard-builder' ),
 				},
-				'price' => null !== $assembly && $assembly[0] && $assembly[1] > 0 ? $amounts->text( $assembly[1] ) : '',
+				// A quote's fee is 0 where assembly is off (Quote::$fee), so a fee alone says it is on.
+				'price' => null !== $assembly && $assembly[1] > 0 ? $amounts->text( $assembly[1] ) : '',
 				'notes' => array(),
 			);
 		}
