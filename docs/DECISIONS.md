@@ -526,6 +526,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2011 · The spec review's and the auditor's 3D findings: the bushings' colour spec, pan buttons, one view list, the controls-off check · 2026-12-04](#d-2011--the-spec-reviews-and-the-auditors-3d-findings-the-bushings-colour-spec-pan-buttons-one-view-list-the-controls-off-check--2026-12-04)
 - [D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04](#d-2039--a-trick-waiting-to-be-seen-looks-at-the-canvass-box-each-frame-where-the-observer-may-never-say-the-canvas-left--2026-12-04)
 - [D-2121 · The 3D truck, wheels and close-up are rebuilt to look real, in code, in milestone 19 · 2026-12-06](#d-2121--the-3d-truck-wheels-and-close-up-are-rebuilt-to-look-real-in-code-in-milestone-19--2026-12-06)
+- [D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07](#d-2190--255-the-part-colour-reader-boxes-a-sample-by-its-hue-before-its-shade-and-reads-a-tinted-body-where-it-is-lit--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -18799,5 +18800,24 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - **Not chosen.** A reader of the last line that isn't blank (`awk 'NF { l = $0 } END { print l }'`) in place of each of upgrade.sh's twenty `tail -n 1`: it fixes the readers one by one, and the next reader written with `tail -n 1` would have the bug again.
 
 **Test.** `tools/wp-env-retry-selftest.sh`, five cases: the triage's one line (`printf '0\nDeprecated: …\n' | quiet | tail -n 1`), PHP's own shape with the blank line before, the deprecation before the answer, one cut from the middle of a line, and an answer's own blank line. The first three were red before the fix. Checked with mawk in Ubuntu 24.04 as well as macOS's awk.
+
+**Status:** Accepted.
+
+### D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07
+
+**Context.** #255, the 1.8.0 review's F1 (should-fix). The 3D view drew brass bolts black and coloured ones much darker than their photos. `PartColour` took the commonest box of colours with the boxes beside it, then its sample nearest the middle of each channel. On a photo of shiny bolts the commonest shades are the darker reflections: the brass photo's body was #615b41, its channels 32 apart, so it was named grey and then black, and Bubblegum, Cherry and Rose Gold were drawn at about two thirds of their photos' tones.
+
+**Decision.** The reader takes the body by its hue before its shade, and reads a tinted body where it is lit (`src/Domain/Scene/PartColour.php`):
+
+- **Tinted or grey.** A sample whose channels are 16 or more apart, with that spread a quarter or more of its brightest channel, is tinted, and is boxed by its channels over the brightest (eight boxes of 32 each), so a shiny part's dark reflections and lit faces share a box. Any other sample is grey and boxed as before, so a black hanger and a grey axle stay two bodies. Boxes are beside each other only within a kind. The quarter keeps the warm shadows of the demo's silver photo grey (their spread is a sixth of their brightest channel) and takes in the dark brass (a third).
+- **Where it is lit.** A tinted body is read at the lightness four fifths of the way up its samples (brightest plus dimmest channel), from the samples within 8 of it, then the one nearest the middle of each channel, as before. Four fifths is above any share of darker reflections, and below a fifth of lighter blends, so a flat colour reads as its own wherever it is more than a fifth of the body with no more than a fifth lighter. A grey body is read whole, as before: its lightness is what names it black or raw, and reading it where lit would turn a shiny black hanger raw.
+- **The demo's hardware photos,** sampled as the plugin samples them (64 by 64 from the 300 by 300 copy, by GD), before and after: brass black #26272b, gold; Bubblegum black, #985c7e (its middle tone #8e637e); Cherry #652a30, #97434a (#9a565f); Rose Gold #694542, #8f6861 (#987672); Sky #115768, #188296; Jade #135c4e, #2b8f6b; Violet #4b2b6a, #694082; Misty (silver) raw, raw; Candy (rainbow) raw, raw. The middle tone counts the nuts' white inserts and the floor's shadow, so it is a little lighter than the metal.
+- **Not chosen.**
+  - The middle of the body's lightness, halfway from its darkest sample to its lightest, as the issue suggested. It matched the middle tones best on the real photos, but the integration suite's gold truck, a JPEG, read #cb8440: the range is set by the blends at the body's edges, and one dark blend of the same hue moves its middle a long way.
+  - A trimmed range (the middle of the 5th and 95th percentiles, or the 10th and 90th). Robust only to blends under the trim, and the 10 % trim read the brass raw.
+  - The lit reading for grey bodies too. No grey photo was reported wrong, and it would name a dark grey part raw.
+- **What it changes.** A shaded flat colour, as the unit tests draw one (6 lighter and darker either side), is read at its lighter shade, so those cases' colours move by 6 a channel; the body shaded across three boxes is read at 204, not 176. Each named finish, and every integration and browser fixture's flat colour, reads as before.
+
+**Test.** `PartColourTest`: the demo's five photos as fixtures (`tests/Fixtures/photos/`, each the plugin's 64 by 64 grid as RGBA bytes in base64), brass gold and each colour within 24 a channel of its photo's middle tone; the tinted rule's two limits (16 and 15 apart, a quarter and under); a tinted and a grey box a step apart are not one body; four fifths, counted from 0; the samples within 8 and not 9; a grey body read whole; a shiny part read at its lit face, not its commonest shade or its highlights. Red before the fix, 18 failures, among them "brass, drawn black": Failed asserting that two arrays are identical, `Finish::Black, '#26272b'` for `Finish::Gold, '#c9a54e'`.
 
 **Status:** Accepted.
