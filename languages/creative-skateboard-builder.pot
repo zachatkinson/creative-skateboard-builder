@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T10:44:42+00:00\n"
+"POT-Creation-Date: 2026-12-07T11:00:54+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -4506,6 +4506,19 @@ msgstr ""
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr ""
 
+#: src/Front/MyBuildsField.php:60
+#: src/Front/SavedBuildHooks.php:230
+#: src/Front/SavedBuildHooks.php:234
+#: src/Front/SavedBuildHooks.php:247
+msgid "My builds"
+msgstr ""
+
+#. translators: %s: the address used when the field is left blank.
+#: src/Front/MyBuildsField.php:62
+#, php-format
+msgid "Endpoint for the \"My account &rarr; My builds\" page. Left blank, it is %s."
+msgstr ""
+
 #: src/Front/MyBuildsView.php:201
 msgid "A saved build"
 msgstr ""
@@ -4580,12 +4593,6 @@ msgstr[1] ""
 
 #: src/Front/SavedBuildForms.php:54
 msgid "That form has expired. Try again."
-msgstr ""
-
-#: src/Front/SavedBuildHooks.php:224
-#: src/Front/SavedBuildHooks.php:228
-#: src/Front/SavedBuildHooks.php:241
-msgid "My builds"
 msgstr ""
 
 #. translators: %s: the province, state or country the build ships to.
