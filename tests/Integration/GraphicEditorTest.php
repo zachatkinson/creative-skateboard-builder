@@ -95,6 +95,28 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertFalse( $this->editor( $plain )['shown'], 'not on a deck that takes none' );
 	}
 
+	// Spec review B1 (SPEC: Rights, before the picker opens; D-2227): one line beside the upload button, read with the
+	// file field, says the shopper must own the image or have permission to print it, and that the shop can refuse any.
+	public function test_the_rights_line_stands_beside_the_upload_button_and_is_read_with_the_file_field(): void {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
+		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
+		$dom  = new \DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+		libxml_clear_errors();
+		$path   = new \DOMXPath( $dom );
+		$rights = $path->query( '//form[contains(@class, "cbuild-graphic__upload")]/p[@id="cbuild-graphic-rights"]' );
+		self::assertNotFalse( $rights );
+		self::assertSame( 1, $rights->length );
+		self::assertSame( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', trim( (string) $rights->item( 0 )?->textContent ) );
+		$field = $path->query( '//input[@id="cbuild-graphic-file"][@aria-describedby="cbuild-graphic-rights"]' );
+		self::assertNotFalse( $field );
+		self::assertSame( 1, $field->length, 'read with the file field' );
+		$before = $path->query( '//p[@id="cbuild-graphic-rights"]/following-sibling::input[@id="cbuild-graphic-file"]' );
+		self::assertNotFalse( $before );
+		self::assertSame( 1, $before->length, 'before the picker' );
+	}
+
 	public function test_a_placed_graphic_shows_checked_again_and_a_new_width_keeps_its_centre_and_scale(): void {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Placement::read( '1000,-2000,215900,0' ) ?? self::fail( 'reads' ) );
 		$art = $this->editor( $this->parts['deck'] )['art'];

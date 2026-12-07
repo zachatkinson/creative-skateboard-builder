@@ -257,6 +257,21 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
+	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.
+	test( 'says, before the picker opens, that the image must be yours to print', async ( {
+		page,
+	} ) => {
+		const editor = page.locator( '#cbuild-graphic' );
+		const rights = editor.locator( '#cbuild-graphic-rights' );
+		await expect( rights ).toHaveText(
+			/^(Upload only an image you own or have permission to print\. The shop can refuse any graphic\.|Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer\. La boutique peut refuser n’importe quelle image\.)$/
+		);
+		await expect( rights ).toBeVisible();
+		await expect(
+			editor.locator( 'input[type=file]' )
+		).toHaveAccessibleDescription( await rights.innerText() );
+	} );
+
 	// Audit #8 (D-2226): the button goes with the editor, so focus moves to the file field, and it is said once.
 	test( 'Remove graphic moves focus to the file field and says so', async ( {
 		page,

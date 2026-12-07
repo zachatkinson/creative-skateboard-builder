@@ -33,7 +33,9 @@ defined( 'ABSPATH' ) || exit;
 		<input type="hidden" name="_wpnonce" data-wp-bind--value="state.view.graphic.nonce">
 		<label class="cbuild-graphic__label" for="cbuild-graphic-file" data-wp-bind--hidden="state.view.graphic.art.shown"><?php esc_html_e( 'Your image', 'creative-skateboard-builder' ); ?></label>
 		<label class="cbuild-graphic__label" for="cbuild-graphic-file" data-wp-bind--hidden="!state.view.graphic.art.shown"><?php esc_html_e( 'Use another image', 'creative-skateboard-builder' ); ?></label>
-		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="cbuild_graphic_file" accept="image/jpeg,image/png" required>
+		<?php // Before the picker opens, beside the button, and read with the field (spec: Rights, before the picker opens; D-2227). ?>
+		<p class="cbuild-graphic__rights" id="cbuild-graphic-rights"><?php esc_html_e( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', 'creative-skateboard-builder' ); ?></p>
+		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="cbuild_graphic_file" accept="image/jpeg,image/png" aria-describedby="cbuild-graphic-rights" required>
 		<button class="cbuild-button cbuild-graphic__send" type="submit"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
 	</form>
 	<div class="cbuild-graphic__editor" data-wp-bind--hidden="!state.view.graphic.art.shown">

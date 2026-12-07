@@ -19348,3 +19348,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** Once the route answers, the script moves focus to the upload's file field, the next thing a shopper who removed a graphic does (WCAG 2.2 2.4.3, Focus Order; the APG's guidance that focus goes to a logical place when the focused element is removed), and says once, through the editor's polite region, "Graphic removed from the deck. You can upload another image.", the view's `removed`, in the shop's language. The region moves out of the editor, to the top of the section, so it is not hidden as it speaks. A refusal or a failed network leaves focus and the graphic where they were. Without the script the page reloads with the plain form, as before.
 
 **Status:** Accepted.
+
+### D-2227 · The rights line sits in the upload's form, above the field, and is read with it · 2026-12-07
+
+**Context.** M19's spec review (B1): the spec puts one line beside the upload button, before the picker opens, saying the shopper must own the art or have permission to print it and that the shop can refuse any graphic. The template had none.
+
+**Decision.** "Upload only an image you own or have permission to print. The shop can refuse any graphic." is a paragraph of its own row at the top of the upload's form, above the file field and the Upload button, so it is seen before the picker opens and on a phone's narrow screen. The file field names it in `aria-describedby`, so a screen reader reads it with the field (WCAG 2.2 1.3.1 and 3.3.2). It is the template's, through the text domain, in fr_CA too, and the same with or without the script.
+
+**Status:** Accepted.

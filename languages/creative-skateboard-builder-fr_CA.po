@@ -7227,3 +7227,7 @@ msgstr "Fichier dans cette exportation"
 #: src/Words/GraphicWords.php:100
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr "Graphique retiré de la planche. Vous pouvez téléverser une autre image."
+
+#: templates/builder/graphic.php:37
+msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
+msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
