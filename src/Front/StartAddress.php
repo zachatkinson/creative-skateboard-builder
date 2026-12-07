@@ -42,8 +42,14 @@ final class StartAddress {
 	 */
 	public function of(): ?string {
 		$every = $this->kits->all();
-		$open  = array_values( array_filter( array_keys( $every ), $this->kits->isPublic( ... ) ) );
-		$kit   = KitOrder::sort( $open )[0] ?? null;
+		$open  = array();
+		// The kits a visitor may see, as a list: KitOrder reads its values alone (D-2140).
+		foreach ( array_keys( $every ) as $kit ) {
+			if ( $this->kits->isPublic( $kit ) ) {
+				$open[] = $kit;
+			}
+		}
+		$kit = KitOrder::sort( $open )[0] ?? null;
 		return null === $kit ? null : $this->address->of( $kit, $every[ $kit ]['kit'] );
 	}
 }

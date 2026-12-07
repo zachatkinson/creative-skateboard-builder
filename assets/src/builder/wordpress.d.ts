@@ -112,6 +112,8 @@ declare module '@wordpress/components' {
 	export const Snackbar: unknown;
 	/* The admin kit's date (assets/src/admin/form/date.ts, D-793). */
 	export const TextControl: unknown;
+	/* The admin kit's select whose choices follow the form (assets/src/admin/form/offered.ts, D-2173). */
+	export const SelectControl: unknown;
 }
 declare module '@wordpress/server-side-render' {
 	const ServerSideRender: unknown;

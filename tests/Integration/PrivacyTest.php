@@ -262,6 +262,10 @@ final class PrivacyTest extends CartTestCase {
 		self::assertStringContainsString( 'When you use See it at real size, your phone shows the board through its camera.', $text );
 		self::assertStringContainsString( 'this site doesn', $text );
 		self::assertStringContainsString( 't receive, keep or send it.', $text );
+		// A shopper's own graphic (1.9.0, A1): what is kept, who sees it and for how long.
+		self::assertStringContainsString( 'we keep each image you upload, saved again without its metadata', $text );
+		self::assertStringContainsString( 'deleted 7 days after you upload it', $text );
+		self::assertStringContainsString( 'deleted 90 days after the order is completed', $text );
 	}
 
 	/**

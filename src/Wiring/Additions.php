@@ -54,7 +54,7 @@ final class Additions {
 			self::adds( Front\BuilderPage::class, static fn( Front\BuilderPage $page, Container $c ): object => $page->withSaved( $c->get( Service\SavedBuilds::class ) ) ),
 			// 1.5.0: the wheels' faces, from their photos (M15).
 			self::adds( Front\SceneView::class, static fn( Front\SceneView $view, Container $c ): object => $view->withFaces( $c->get( Port\WheelFaces::class ) )->withColours( $c->get( Port\PartColours::class ) )->withPacks( $c->get( Port\WheelPackFaces::class ) )->withBushings( $c->get( Port\BushingColours::class ) ) ),
-			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) ) ),
+			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) ) ),
 			self::adds( Service\SpecImport::class, static fn( Service\SpecImport $import, Container $c ): object => $import->withLayers( $c->get( Service\LayerCheck::class ), $c->get( Port\PartLayers::class ), $c->get( Port\NamedLayers::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Service\SpecExport::class, static fn( Service\SpecExport $export, Container $c ): object => $export->withLayers( $c->get( Port\PartLayers::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
 			self::adds( Adapter\WooKits::class, static fn( Adapter\WooKits $kits, Container $c ): object => $kits->withMeta( $c->get( Port\ProductMeta::class ) )->withPrices( $c->get( Port\PriceContext::class ) )->withQueue( $c->get( Port\Queue::class ) ) ),
@@ -77,6 +77,8 @@ final class Additions {
 			self::adds( Admin\SpecTablesScreen::class, static fn( Admin\SpecTablesScreen $screen, Container $c ): object => $screen->withNames( $c->get( Port\ChartNames::class ) ) ),
 			// 1.5.0: the Catalogue check's last run, kept until the next (D-790, D-880).
 			self::adds( Admin\CheckScreen::class, static fn( Admin\CheckScreen $screen, Container $c ): object => $screen->withRuns( $c->get( Port\CheckRuns::class ) ) ),
+			// 1.9.0: the settings for shoppers' graphics (Module A, D-2112).
+			self::adds( Service\SettingsEditor::class, static fn( Service\SettingsEditor $editor, Container $c ): object => $editor->withGraphics( $c->get( Port\GraphicTerms::class ) ) ),
 			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);
 	}

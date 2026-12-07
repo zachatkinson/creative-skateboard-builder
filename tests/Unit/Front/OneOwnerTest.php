@@ -183,7 +183,7 @@ final class OneOwnerTest extends TestCase {
 			}
 		}
 		sort( $found );
-		self::assertSame( array(), $found, 'COH-13: Words\\OwnerWords; Front\\StateAnswer\\OwnerWords asks it for 1.7.0 until 1.9.0' );
+		self::assertSame( array(), $found, 'COH-13: Words\\OwnerWords; Front\\StateAnswer\\OwnerWords asks it for 1.7.0 until 1.10.0' );
 	}
 
 	// The 1.8.0 release audit's COH-4: the cart's thumbnail hooks decided which picture a kit's line shows, and wrote
@@ -200,7 +200,7 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	// The 1.8.0 release audit's COH-11: the Part specs panel read a part's layer, Not offered and rank from its meta
-	// beside the adapters' reader. 1.7.0's Support readers, kept for 1.6.0 alone, go in 1.9.0 (D-1838).
+	// beside the adapters' reader. 1.7.0's Support readers, kept for 1.6.0 alone, go in 1.10.0 (D-1838).
 	public function test_a_parts_builder_settings_are_read_from_its_meta_once(): void {
 		self::assertSame( array(), self::writers( array( 'Abilities', 'Adapter', 'Admin', 'Cart', 'Cli', 'Front', 'Health', 'Hooks', 'Order', 'Privacy', 'Rest', 'Service', 'Words' ), '/get_meta\\( Options::META_(?:LAYER|NOT_OFFERED|RANK)\\b/' ), 'COH-11: Support\\PartSettings, which the panel and the adapters ask, and the domain reads its values' );
 	}

@@ -9,6 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
+use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
@@ -59,6 +65,9 @@ final class FrontWiring {
 			SavedBuildHooks::class => static fn( Container $c ): object => new SavedBuildHooks( $c->lazy( SavedBuilds::class ), $c->lazy( MyBuildsView::class ), $c->get( Clock::class ), $c->lazy( ErasedBuilds::class ), $c->lazy( StartAddress::class ) ),
 			// The card's services are built on a page with a build in its address, when its head is printed.
 			ShareHooks::class      => static fn( Container $c ): object => new ShareHooks( $c->get( BuilderPlace::class ), $c->lazy( BuilderPage::class ), $c->lazy( ShareCard::class ) ),
+			// 1.9.0: the editor of a shopper's own graphic (Module A, A2), and its plain form.
+			GraphicView::class     => static fn( Container $c ): object => new GraphicView( $c->lazy( ArtPlacing::class ), $c->lazy( GraphicTerms::class ) ),
+			GraphicForm::class     => static fn( Container $c ): object => new GraphicForm( $c->lazy( GraphicUploads::class ), $c->lazy( ArtPlacing::class ), $c->lazy( RateLimit::class ) ),
 		);
 	}
 }

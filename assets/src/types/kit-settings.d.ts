@@ -51,6 +51,10 @@ export interface CbuildKitSettings {
 	 */
 	save_build?: boolean;
 	/**
+	 * Whether the builder offers a shopper's own graphic on a deck whose Part specs take one, from 1.9.0 (Module A, D-2076). Unlike the other switches the default is false, the key left out too, until the shop can approve and print one.
+	 */
+	own_graphic?: boolean;
+	/**
 	 * Whether the builder's review offers "Link to this build" and Copy link, from 1.5.0 (the options audit's S2). Off, the review shows neither; a build link already shared still opens, since the page itself works through it. The default is true.
 	 */
 	build_link?: boolean;

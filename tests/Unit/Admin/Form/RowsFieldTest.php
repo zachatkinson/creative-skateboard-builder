@@ -126,4 +126,14 @@ final class RowsFieldTest extends TestCase {
 		self::assertSame( array( 'both' => '2', 'from' => '1.5', 'to' => 'Up to %s' ), $field['range']['words'] ?? null );
 		self::assertSame( 7, $field['max'] );
 	}
+
+	/**
+	 * TEST-1 (D-2140): each of a list's steps changes a copy, so a field described once is drawn again as it was.
+	 */
+	public function test_a_lists_step_leaves_the_field_it_was_called_on_as_it_was(): void {
+		$bare = Field::rows( 'sizes', 'cbuild_rows', 'Sizes', self::columns(), 10 );
+		$was  = $bare->toArray();
+		self::assertNotSame( $was, $bare->words( 'Add', 'Edit', 'None yet.', 'Full.' )->toArray(), 'the copy says its words' );
+		self::assertSame( $was, $bare->toArray(), 'the field it was called on does not' );
+	}
 }

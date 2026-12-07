@@ -98,6 +98,10 @@ final class UninstallTest extends IntegrationTestCase {
 		$binned     = $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecTables::class )->create( 'Binned', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array() ) );
 		wp_trash_post( $binned );
 		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		// 1.9.0's shopper's graphic: its record and its file, in the graphics' folder with its rules (A1, D-2101).
+		$graphic = new \CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic( str_repeat( 'ab', 16 ), 'user:1', \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType::Png, 1, 1, 1, new \DateTimeImmutable( '2026-12-06 00:00:00', new \DateTimeZone( 'UTC' ) ), 0 );
+		file_put_contents( (string) $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicFiles::class )->path( $graphic->fileName() ), 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file the plugin would have made.
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class )->add( $graphic );
 		$records  = self::shopRecords();
 		// 1.8.0's wheel pack, and what a later release might write under the plugin's prefix, which a rollback's own list
 		// of keys does not name (UPD-5, UPD-7, D-2036).
@@ -154,6 +158,7 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertNull( get_post( $spec_table ), 'a spec table left behind' );
 		self::assertNull( get_post( $binned ), 'a spec table in the bin left behind' );
 		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_type = %s', $wpdb->posts, Options::POST_TYPE_SPEC_TABLE ) ) );
+		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE post_type = %s', $wpdb->posts, \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE ) ), 'the shoppers\' graphics\' records' );
 		self::assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like( '_cbuild_' ) . '%' ) ), 'meta of the plugin\'s left behind' );
 		self::assertNotNull( get_post( $page ), 'the shop\'s pages are never touched' );
 		self::assertFalse( metadata_exists( 'post', $records['product'], Options::META_SPECS ), 'a part\'s specs left behind' );

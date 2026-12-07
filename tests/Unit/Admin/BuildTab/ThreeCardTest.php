@@ -131,8 +131,17 @@ final class ThreeCardTest extends TestCase {
 	}
 
 	public function test_where_it_opens_lists_only_the_views_left_on(): void {
-		$values = static fn( array $settings ): array => array_column( (array) ( self::form( $settings )['view_3d_opens']['elements'] ?? array() ), 'value' );
+		$values = static fn( array $settings ): array => self::offered( $settings );
 		self::assertSame( array( 'build', 'graphic', 'top' ), $values( array() ) );
+		self::assertSame(
+			array(
+				'build'   => null,
+				'graphic' => array( 'view_graphic' => array( 'true' ) ),
+				'top'     => array( 'view_top' => array( 'true' ) ),
+			),
+			array_column( array_map( static fn( array $one ): array => $one + array( 'when' => null ), (array) ( self::form( array() )['view_3d_opens']['elements'] ?? array() ) ), 'when', 'value' ),
+			'the script lists each place while its button is on, as the switches change (#260, D-2173)'
+		);
 		self::assertSame( array( 'build', 'top' ), $values( array( 'view_graphic' => false ) ) );
 		self::assertSame( array( 'build', 'graphic' ), $values( array( 'view_top' => false ) ) );
 		self::assertSame(
@@ -241,10 +250,33 @@ final class ThreeCardTest extends TestCase {
 				$case     = $mask . ' ' . ( $opens ?? 'none' );
 				self::assertSame( $builder, self::form( $document )['view_3d_opens']['value'], $case );
 				self::assertSame( $builder, self::drawn( $document )['view_3d_opens']['value'], $case . ', with no script' );
-				self::assertContains( $builder, array_column( (array) self::form( $document )['view_3d_opens']['elements'], 'value' ), $case . ': among the places offered' );
+				self::assertContains( $builder, self::offered( $document ), $case . ': among the places offered' );
 				++$checked;
 			}
 		}
 		self::assertSame( 64, $checked );
+	}
+
+	/**
+	 * The places the admin kit lists for a document, as it reads the form: each whose buttons are on.
+	 *
+	 * @param array<mixed> $settings The settings document.
+	 * @return list<string>
+	 */
+	private static function offered( array $settings ): array {
+		$form     = self::form( $settings );
+		$offered  = array();
+		$elements = $form['view_3d_opens']['elements'] ?? array();
+		foreach ( is_array( $elements ) ? $elements : array() as $element ) {
+			$when = is_array( $element ) && is_array( $element['when'] ?? null ) ? $element['when'] : array();
+			$on   = true;
+			foreach ( array_keys( $when ) as $button ) {
+				$on = $on && '1' === ( $form[ $button ]['value'] ?? null );
+			}
+			if ( $on && is_array( $element ) ) {
+				$offered[] = (string) $element['value'];
+			}
+		}
+		return $offered;
 	}
 }

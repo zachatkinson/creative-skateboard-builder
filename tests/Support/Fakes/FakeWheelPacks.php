@@ -31,13 +31,22 @@ final class FakeWheelPacks implements WheelPackFaces {
 	public array $asked = array();
 
 	/**
+	 * The kits named, in order (D-2193).
+	 *
+	 * @var list<int>
+	 */
+	public array $kits = array();
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @param int $part The wheel part's product ID.
+	 * @param int $kit  The kit named, or 0.
 	 * @return list<array{url: string, x: int, y: int, w: int, h: int, tread: string}>
 	 */
-	public function faces( int $part ): array {
+	public function faces( int $part, int $kit = 0 ): array {
 		$this->asked[] = $part;
+		$this->kits[]  = $kit;
 		return $this->faces[ $part ] ?? array();
 	}
 }

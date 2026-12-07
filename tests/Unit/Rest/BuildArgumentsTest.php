@@ -100,4 +100,10 @@ final class BuildArgumentsTest extends TestCase {
 			'the first page starts at 0'
 		);
 	}
+
+	// TEST-1 (D-2018): the words a sender over the rate limit is told, counted.
+	public function test_a_sender_over_the_limit_is_told_how_many_seconds_to_wait(): void {
+		self::assertSame( 'Too many requests. Try again in 1 second.', BuildArguments::tooMany( 1 ) );
+		self::assertSame( 'Too many requests. Try again in 1,200 seconds.', BuildArguments::tooMany( 1200 ) );
+	}
 }

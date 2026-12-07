@@ -28,16 +28,20 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/src/Support/Options.php';
 	require_once __DIR__ . '/src/Support/StoredNames.php';
 	require_once __DIR__ . '/src/Support/PackMeta.php';
+	require_once __DIR__ . '/src/Support/GraphicKeys.php';
+	require_once __DIR__ . '/src/Support/MyBuildsAddress.php';
 	require_once __DIR__ . '/src/Support/PhotoReadings.php';
 	require_once __DIR__ . '/src/Support/ThemeClasses.php';
 	require_once __DIR__ . '/src/Support/Tables.php';
 	require_once __DIR__ . '/src/Support/LocalDisk.php';
 	require_once __DIR__ . '/src/Port/ImportExpiry.php';
 	require_once __DIR__ . '/src/Port/PartsUpkeep.php';
+	require_once __DIR__ . '/src/Port/GraphicJobs.php';
 	require_once __DIR__ . '/src/Port/Upkeep.php';
 	require_once __DIR__ . '/src/Install/Sites.php';
 	require_once __DIR__ . '/src/Install/NetworkFile.php';
 	require_once __DIR__ . '/src/Install/ErasedTimes.php';
+	require_once __DIR__ . '/src/Install/QueuePages.php';
 	require_once __DIR__ . '/src/Install/QueueGroups.php';
 	require_once __DIR__ . '/src/Install/Uninstaller.php';
 }

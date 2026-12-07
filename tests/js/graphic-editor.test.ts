@@ -1,0 +1,497 @@
+/**
+ * The editor's chunk (spec: The editor (A2)): a move is drawn at once and sent as numbers once the shopper pauses; the
+ * server's answer replaces it and is said politely at most once a second; the upload is placed with Fit to deck; and
+ * Remove graphic takes it off. The server decides, so a refusal changes nothing.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+	PAUSE,
+	SAYING,
+	drag,
+	drop,
+	frame,
+	grab,
+	move,
+	remove,
+	say,
+	upload,
+} from '../../assets/src/builder/graphic/index';
+import type { Pointer } from '../../assets/src/builder/graphic/index';
+import type { State } from '../../assets/src/builder/shape';
+
+const ROUTES = {
+	upload: 'https://shop.example/wp-json/cbuild/v1/graphics',
+	place: 'https://shop.example/wp-json/cbuild/v1/graphics/TOKEN/placement',
+	remove: 'https://shop.example/wp-json/cbuild/v1/graphics/placement',
+};
+
+/**
+ * A placed graphic as the server draws it.
+ *
+ * @param at    Its placement.
+ * @param words Its resolution in words.
+ */
+function art(
+	at = '0,0,215900,0',
+	words = '300 DPI at print size. It will print sharp.'
+) {
+	const [ x = 0, y = 0, width = 0, turn = 0 ] = at.split( ',' ).map( Number );
+	return {
+		shown: true,
+		kit: 7,
+		deck: 9,
+		token: 'a'.repeat( 32 ),
+		src: '',
+		at,
+		place: {
+			x,
+			y,
+			width,
+			height: Math.round( ( width * 9600 ) / 2550 ),
+			turn,
+		},
+		pixels: { width: 2550, height: 9600 },
+		dpi: 300,
+		band: 'sharp',
+		orderable: true,
+		resolution: words,
+		edges: [] as string[],
+		safe: '',
+		box: '-123825 -422275 247650 844550',
+		image: { x: 0, y: 0, width: 0, height: 0, transform: '' },
+		styles: {
+			frame: '',
+			outside: '',
+			bleed: '',
+			art: '',
+			cut: '',
+			safe: '',
+			holes: [],
+		},
+		guides: {
+			cut: { x: 0, y: 0, width: 215900, height: 812800, rx: 0 },
+			bleed: { x: 0, y: 0, width: 222250, height: 819150, rx: 0 },
+			safe: { x: 0, y: 0, width: 203200, height: 800100, rx: 0 },
+			holes: [],
+		},
+	};
+}
+
+/**
+ * The store's state with the editor's view.
+ *
+ * @param shown Whether a graphic is placed.
+ */
+function state( shown = true ): State {
+	return {
+		graphicSaid: '',
+		view: {
+			graphic: {
+				shown: true,
+				kit: 7,
+				deck: 9,
+				back: '',
+				nonce: 'n0nce',
+				said: '',
+				art: { ...art(), shown },
+				routes: ROUTES,
+			},
+		},
+	} as unknown as State;
+}
+
+/**
+ * The editor's view of a state.
+ *
+ * @param of The state.
+ */
+function editor( of: State ) {
+	return of.view.graphic as NonNullable< State[ 'view' ][ 'graphic' ] >;
+}
+
+/**
+ * A route's answer.
+ *
+ * @param status Its status.
+ * @param body   Its body.
+ */
+function answer( status: number, body: unknown ): Response {
+	return new Response( JSON.stringify( body ), { status } );
+}
+
+let sent: ReturnType< typeof vi.fn >;
+
+/** Each test's clock starts well past the last thing an earlier test said. */
+let clock = 1_000_000;
+
+beforeEach( () => {
+	vi.useFakeTimers();
+	clock += 10 * SAYING;
+	vi.setSystemTime( clock );
+	sent = vi.fn();
+	vi.stubGlobal( 'fetch', sent );
+} );
+
+afterEach( () => {
+	vi.useRealTimers();
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+} );
+
+describe( 'a move', () => {
+	it( 'is drawn at once and sent as numbers once the shopper pauses', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '0,-3175,215900,0' ) ) );
+		move( shop, 'up' );
+		expect( editor( shop ).art.at ).toBe( '0,-3175,215900,0' );
+		expect( editor( shop ).art.styles.art ).toBe(
+			'--cbuild-layer-x:1.4286%;--cbuild-layer-y:0%;--cbuild-layer-width:97.1429%;--cbuild-layer-height:99.2248%;rotate:0deg'
+		);
+		expect( editor( shop ).art.styles.outside ).toBe(
+			'--cbuild-layer-x:6.4103%;--cbuild-layer-y:1.5038%;--cbuild-layer-width:87.1795%;--cbuild-layer-height:96.2406%;rotate:0deg'
+		);
+		move( shop, 'right90' );
+		expect( editor( shop ).art.at ).toBe( '0,-3175,215900,90' );
+		expect( sent ).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+		const [ url, init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
+		expect( url ).toBe(
+			`https://shop.example/wp-json/cbuild/v1/graphics/${ 'a'.repeat( 32 ) }/placement`
+		);
+		expect( init.method ).toBe( 'PUT' );
+		expect( init.credentials ).toBe( 'same-origin' );
+		expect( init.headers ).toEqual( {
+			'Content-Type': 'application/json',
+			'X-CBuild-Nonce': 'n0nce',
+		} );
+		expect( JSON.parse( String( init.body ) ) ).toEqual( {
+			kit: 7,
+			deck: 9,
+			at: '0,-3175,215900,90',
+		} );
+		// The server's answer replaces what was drawn: it decides.
+		expect( editor( shop ).art.at ).toBe( '0,-3175,215900,0' );
+	} );
+
+	it( 'sends a framing alone, the move before it dropped', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art() ) );
+		move( shop, 'left' );
+		await frame( shop, 'reset' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+		expect(
+			JSON.parse( String( sent.mock.calls[ 0 ]?.[ 1 ]?.body ) )
+		).toEqual( {
+			kit: 7,
+			deck: 9,
+			frame: 'reset',
+		} );
+	} );
+
+	it( 'sends nothing where the editor is gone before the pause ends', async () => {
+		const shop = state();
+		move( shop, 'left' );
+		( shop.view as { graphic?: unknown } ).graphic = undefined;
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).not.toHaveBeenCalled();
+	} );
+
+	it( 'does nothing with no graphic placed, or no editor', async () => {
+		const shop = state( false );
+		move( shop, 'up' );
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+		const bare = { view: {} } as unknown as State;
+		move( bare, 'up' );
+		await frame( bare, 'fit' );
+		await remove( bare );
+		const filed = document.createElement( 'form' );
+		filed.innerHTML = '<input type="file">';
+		Object.defineProperty( filed.querySelector( 'input' ), 'files', {
+			value: [ new File( [ 'x' ], 'a.png' ) ],
+		} );
+		await upload( bare, filed );
+		grab( bare, { id: 9, x: 0, y: 0, across: 100 } );
+		drag( bare, { id: 9, x: 5, y: 5, across: 100 } );
+		drop( bare, { id: 9, x: 5, y: 5, across: 100 } );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).not.toHaveBeenCalled();
+	} );
+
+	it( 'leaves the view as it was when the server refuses, or the network fails', async () => {
+		const shop = state();
+		sent.mockResolvedValueOnce(
+			answer( 404, { code: 'cbuild_no_graphic' } )
+		);
+		await frame( shop, 'fill' );
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
+		await frame( shop, 'fill' );
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+		expect( shop.graphicSaid ).toBe( '' );
+	} );
+} );
+
+describe( 'what the editor says', () => {
+	it( 'says the resolution alone where the graphic is inside the safe area', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( shop.graphicSaid ).toBe(
+			'300 DPI at print size. It will print sharp.'
+		);
+	} );
+
+	it( 'says the resolution and the safe area, at most once a second, the last of them', async () => {
+		const shop = state();
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art(
+					'0,0,222250,0',
+					'296 DPI at print size. It may print soft.'
+				),
+				safe: 'Part of your graphic is outside the safe area at the nose.',
+			} )
+		);
+		await frame( shop, 'fill' );
+		expect(
+			JSON.parse( String( sent.mock.calls[ 0 ]?.[ 1 ]?.body ) )
+		).toEqual( {
+			kit: 7,
+			deck: 9,
+			frame: 'fill',
+		} );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( shop.graphicSaid ).toBe(
+			'296 DPI at print size. It may print soft. Part of your graphic is outside the safe area at the nose.'
+		);
+		let sets = 0;
+		let value = shop.graphicSaid;
+		Object.defineProperty( shop, 'graphicSaid', {
+			get: () => value,
+			set: ( words: string ) => {
+				sets++;
+				value = words;
+			},
+		} );
+		say( shop, 'one' );
+		say( shop, 'two' );
+		await vi.advanceTimersByTimeAsync( SAYING - 1 );
+		expect( shop.graphicSaid ).toContain( '296 DPI' );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( shop.graphicSaid ).toBe( 'two' );
+		expect( sets, 'said once, not once for each' ).toBe( 1 );
+	} );
+} );
+
+describe( 'the upload', () => {
+	/**
+	 * The upload's form, holding a file or none.
+	 *
+	 * @param file The file, or null.
+	 */
+	function form( file: File | null ): HTMLFormElement {
+		document.body.innerHTML =
+			'<form><input type="file" name="cbuild_graphic_file" required></form>';
+		const sentForm = document.querySelector( 'form' ) as HTMLFormElement;
+		const input = sentForm.querySelector( 'input' ) as HTMLInputElement;
+		Object.defineProperty( input, 'files', {
+			value: null === file ? [] : [ file ],
+		} );
+		return sentForm;
+	}
+
+	it( 'sends the file, then places it with Fit to deck', async () => {
+		const shop = state( false );
+		editor( shop ).said = 'An earlier refusal.';
+		sent.mockResolvedValueOnce(
+			answer( 201, { token: 'b'.repeat( 32 ) } )
+		).mockResolvedValueOnce(
+			answer( 200, { ...art(), token: 'b'.repeat( 32 ) } )
+		);
+		const file = new File( [ 'png' ], 'deck.png', { type: 'image/png' } );
+		await upload( shop, form( file ) );
+		const [ url, init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
+		expect( url ).toBe( ROUTES.upload );
+		expect( init.method ).toBe( 'POST' );
+		expect( ( init.body as FormData ).get( 'graphic' ) ).toBe( file );
+		expect( init.headers ).toEqual( { 'X-CBuild-Nonce': 'n0nce' } );
+		expect( sent.mock.calls[ 1 ]?.[ 0 ] ).toBe(
+			ROUTES.place.replace( 'TOKEN', 'b'.repeat( 32 ) )
+		);
+		expect(
+			JSON.parse( String( sent.mock.calls[ 1 ]?.[ 1 ]?.body ) )
+		).toEqual( {
+			kit: 7,
+			deck: 9,
+			frame: 'fit',
+		} );
+		expect( editor( shop ).art.shown ).toBe( true );
+		expect( editor( shop ).said ).toBe( '' );
+	} );
+
+	it( 'empties the form once placed', async () => {
+		const shop = state( false );
+		sent.mockResolvedValueOnce(
+			answer( 201, { token: 'b'.repeat( 32 ) } )
+		).mockResolvedValueOnce( answer( 200, art() ) );
+		const sentForm = form( new File( [ 'png' ], 'deck.png' ) );
+		const emptied = vi.spyOn( sentForm, 'reset' );
+		await upload( shop, sentForm );
+		expect( emptied ).toHaveBeenCalled();
+	} );
+
+	it( 'places nothing for an answer with no token, or none at all', async () => {
+		const shop = state( false );
+		sent.mockResolvedValueOnce( answer( 201, { message: 'odd' } ) );
+		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
+		expect( editor( shop ).said ).toBe( 'odd' );
+		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
+		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
+		expect( editor( shop ).said ).toBe( '' );
+		sent.mockResolvedValueOnce(
+			new Response( 'not json', { status: 201 } )
+		);
+		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
+		expect( editor( shop ).said ).toBe( '' );
+		expect( sent ).toHaveBeenCalledTimes( 3 );
+	} );
+
+	it( "says why an upload is refused, in the server's words", async () => {
+		const shop = state( false );
+		sent.mockResolvedValueOnce(
+			answer( 413, {
+				code: 'cbuild_graphic_bytes',
+				message: 'That file is too large.',
+			} )
+		);
+		await upload( shop, form( new File( [ 'x' ], 'big.png' ) ) );
+		expect( editor( shop ).said ).toBe( 'That file is too large.' );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+		sent.mockResolvedValueOnce(
+			new Response( 'not json', { status: 500 } )
+		);
+		await upload( shop, form( new File( [ 'x' ], 'big.png' ) ) );
+		expect( editor( shop ).said ).toBe( '' );
+	} );
+
+	it( 'asks for a file where none is chosen', async () => {
+		const shop = state( false );
+		const empty = form( null );
+		const asked = vi.spyOn( empty, 'reportValidity' );
+		await upload( shop, empty );
+		expect( asked ).toHaveBeenCalled();
+		const unpicked = document.createElement( 'form' );
+		unpicked.innerHTML = '<input type="file">';
+		Object.defineProperty( unpicked.querySelector( 'input' ), 'files', {
+			value: null,
+		} );
+		const askedAgain = vi.spyOn( unpicked, 'reportValidity' );
+		await upload( shop, unpicked );
+		expect( askedAgain ).toHaveBeenCalled();
+		const bare = document.createElement( 'form' );
+		const askedBare = vi.spyOn( bare, 'reportValidity' );
+		await upload( shop, bare );
+		expect( askedBare ).toHaveBeenCalled();
+		expect( sent ).not.toHaveBeenCalled();
+	} );
+} );
+
+describe( 'Remove graphic', () => {
+	it( 'takes the graphic off the deck', async () => {
+		const shop = state();
+		shop.graphicSaid = 'something';
+		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
+		await remove( shop );
+		const [ url, init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
+		expect( url ).toBe( ROUTES.remove );
+		expect( init.method ).toBe( 'DELETE' );
+		expect( init.headers ).toEqual( {
+			'Content-Type': 'application/json',
+			'X-CBuild-Nonce': 'n0nce',
+		} );
+		expect( JSON.parse( String( init.body ) ) ).toEqual( { kit: 7 } );
+		expect( editor( shop ).art.shown ).toBe( false );
+		expect( shop.graphicSaid ).toBe( '' );
+	} );
+
+	it( 'leaves it where the server refuses, or the network fails', async () => {
+		const shop = state();
+		sent.mockResolvedValueOnce( answer( 403, {} ) );
+		await remove( shop );
+		expect( editor( shop ).art.shown ).toBe( true );
+		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
+		await remove( shop );
+		expect( editor( shop ).art.shown ).toBe( true );
+	} );
+} );
+
+describe( 'drag and pinch', () => {
+	/**
+	 * A pointer on the deck, drawn 247.65 px across, so a pixel is 1,000 µm.
+	 *
+	 * @param id The pointer.
+	 * @param x  Across.
+	 * @param y  Down.
+	 */
+	function pointer( id: number, x: number, y: number ): Pointer {
+		return { id, x, y, across: 247.65 };
+	}
+
+	it( 'drags the graphic with one pointer and sends it once lifted', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '10000,-20000,215900,0' ) ) );
+		grab( shop, pointer( 1, 100, 100 ) );
+		drag( shop, pointer( 1, 110, 80 ) );
+		expect( editor( shop ).art.at ).toBe( '10000,-20000,215900,0' );
+		drag( shop, pointer( 2, 0, 0 ) );
+		expect( editor( shop ).art.at ).toBe( '10000,-20000,215900,0' );
+		drop( shop, pointer( 1, 110, 80 ) );
+		drop( shop, pointer( 1, 110, 80 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+		drag( shop, pointer( 1, 200, 200 ) );
+		expect( editor( shop ).art.at ).toBe( '10000,-20000,215900,0' );
+	} );
+
+	it( 'scales the graphic with the spread of two pointers, its middle kept', () => {
+		const shop = state();
+		grab( shop, pointer( 1, 100, 100 ) );
+		grab( shop, pointer( 2, 200, 100 ) );
+		drag( shop, pointer( 2, 300, 100 ) );
+		expect( editor( shop ).art.at ).toBe( '0,0,431800,0' );
+		drag( shop, pointer( 1, 0, 100 ) );
+		expect( editor( shop ).art.at ).toBe( '0,0,647700,0' );
+		drop( shop, pointer( 2, 300, 100 ) );
+		// The pointer left drags on from where it is now, not from where the pinch began.
+		drag( shop, pointer( 1, 1, 100 ) );
+		expect( editor( shop ).art.at ).toBe( '1000,0,647700,0' );
+		drop( shop, pointer( 1, 1, 100 ) );
+	} );
+
+	it( 'leaves a pointer alone where the editor is gone', () => {
+		const shop = state();
+		const bare = { view: {} } as unknown as State;
+		grab( shop, pointer( 7, 0, 0 ) );
+		expect( () => drag( bare, pointer( 7, 5, 5 ) ) ).not.toThrow();
+		expect( () => drop( bare, pointer( 7, 5, 5 ) ) ).not.toThrow();
+		drop( shop, pointer( 7, 5, 5 ) );
+	} );
+
+	it( 'does not scale where the deck is not drawn', () => {
+		const shop = state();
+		grab( shop, { id: 5, x: 0, y: 0, across: 0 } );
+		drag( shop, { id: 5, x: 40, y: 40, across: 0 } );
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+		drop( shop, { id: 5, x: 40, y: 40, across: 0 } );
+	} );
+
+	it( 'takes no pointer while nothing is placed', () => {
+		const shop = state( false );
+		grab( shop, pointer( 1, 0, 0 ) );
+		drag( shop, pointer( 1, 50, 50 ) );
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+	} );
+} );

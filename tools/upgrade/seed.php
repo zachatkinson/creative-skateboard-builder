@@ -5,7 +5,8 @@
  * release's own service, from 0.8.0 (D-232), and `layer` a grip with a layer image and no spec, from 0.7.0 (D-373).
  * The old release's own kits come from its own browser fixture, which
  * upgrade.sh runs. `placed` places a build through the old release's own cart, from 0.5.0 (S14-8).
- * `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
+ * `bolts` gives a 3D kit's hardware a photo of brass bolts and asks for its state, from 1.8.0, and `bolts-read` asks
+ * again after the update (#259). `read <order> [<user>] [<layer image>] [<placed order>]` reads all of it back with this release after the update. Run with wp eval-file; never shipped (milestone 9: upgrades from every 0.x release).
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -146,8 +147,16 @@ if ( 'clean' === ( $cbuild_args[0] ?? '' ) ) {
 	foreach ( wc_get_orders( array( 'billing_email' => 'shopper+1@example.com', 'limit' => -1 ) ) as $order ) {
 		$order->delete( true );
 	}
-	foreach ( get_posts( array( 'post_type' => 'attachment', 'title' => 'cbuild-upgrade-grip', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
-		wp_delete_attachment( (int) $id, true );
+	foreach ( array( 'cbuild-upgrade-grip', 'cbuild-upgrade-bolts' ) as $title ) {
+		foreach ( get_posts( array( 'post_type' => 'attachment', 'title' => $title, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
+			wp_delete_attachment( (int) $id, true );
+		}
+	}
+	// The bolts' hardware gets its own photo back (#259).
+	foreach ( wc_get_products( array( 'limit' => -1, 'type' => array( 'simple', 'variation' ), 'meta_key' => '_upgrade_bolts_had', 'return' => 'objects' ) ) as $hardware ) {
+		$hardware->set_image_id( (int) $hardware->get_meta( '_upgrade_bolts_had', true ) );
+		$hardware->delete_meta_data( '_upgrade_bolts_had' );
+		$hardware->save();
 	}
 	require_once ABSPATH . 'wp-admin/includes/user.php';
 	foreach ( get_users( array( 'search' => 'upgrade-shopper-*', 'search_columns' => array( 'user_login' ), 'fields' => 'ID' ) ) as $id ) {
@@ -193,6 +202,73 @@ if ( 'placed' === ( $cbuild_args[0] ?? '' ) ) {
 		}
 	}
 	echo "placed:none\n";
+	return;
+}
+
+// 1.8.0 on (#259, D-2191): a build whose bolts' photo the old release read and kept. The hardware of the first preset
+// with hardware of a kit with the 3D view on takes a photo of brass bolts, the demo's, as the plugin samples it
+// (tests/Fixtures/photos/), which 1.8.0 read black (#255). Its state is asked for, so the old release keeps its reading,
+// and `bolts-read` asks again after the update. It prints `bolts:<kit> <hardware> <color>`, or `bolts:none` before
+// 1.8.0, which read no part's colour. `clean` gives the hardware its photo back.
+if ( 'bolts' === ( $cbuild_args[0] ?? '' ) || 'bolts-read' === ( $cbuild_args[0] ?? '' ) ) {
+	$colour = static function ( int $kit, array $picks ): string {
+		$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/' . $kit . '/state' );
+		$request->set_query_params( array( 'cbuild' => array_map( 'strval', $picks ) ) );
+		$data = rest_do_request( $request )->get_data();
+		$bolts = is_array( $data ) ? ( $data['view']['scene']['bolts'] ?? null ) : null;
+		return is_array( $bolts ) && is_string( $bolts['color'] ?? null ) ? $bolts['color'] . ' ' . ( $bolts['finish'] ?? '' ) : 'none';
+	};
+	$kits = CreativeBranding\SkateboardBuilder\Plugin::container()->get( CreativeBranding\SkateboardBuilder\Port\Kits::class );
+	if ( 'bolts-read' === $cbuild_args[0] ) {
+		$kit = $kits->kit( (int) ( $cbuild_args[1] ?? 0 ) );
+		foreach ( null === $kit ? array() : $kit->presets as $preset ) {
+			if ( (int) ( $preset->picks['hardware'] ?? 0 ) === (int) ( $cbuild_args[2] ?? 0 ) ) {
+				echo 'bolts-read:' . $colour( (int) $cbuild_args[1], $preset->picks ) . "\n";
+				return;
+			}
+		}
+		echo "bolts-read:none\n";
+		return;
+	}
+	if ( ! interface_exists( 'CreativeBranding\\SkateboardBuilder\\Port\\PartColours' ) ) {
+		echo "bolts:none\n";
+		return;
+	}
+	foreach ( wc_get_products( array( 'type' => 'cbuild_kit', 'limit' => 50, 'return' => 'ids', 'status' => 'publish' ) ) as $id ) {
+		$kit = $kits->kit( (int) $id );
+		if ( null === $kit || ! $kit->settings->view3d ) {
+			continue;
+		}
+		foreach ( $kit->presets as $preset ) {
+			$hardware = wc_get_product( (int) ( $preset->picks['hardware'] ?? 0 ) );
+			if ( ! $hardware instanceof WC_Product ) {
+				continue;
+			}
+			$bytes = base64_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/tests/Fixtures/photos/hardware-brass.rgba.b64' ), true );
+			$image = imagecreatetruecolor( 64, 64 );
+			imagealphablending( $image, false );
+			imagesavealpha( $image, true );
+			foreach ( str_split( (string) $bytes, 4 ) as $at => $pixel ) {
+				imagesetpixel( $image, $at % 64, intdiv( $at, 64 ), (int) imagecolorallocatealpha( $image, ord( $pixel[0] ), ord( $pixel[1] ), ord( $pixel[2] ), 127 - intdiv( ord( $pixel[3] ) * 127, 255 ) ) );
+			}
+			ob_start();
+			imagepng( $image );
+			$upload = wp_upload_bits( 'cbuild-upgrade-bolts.png', null, (string) ob_get_clean() );
+			if ( ! empty( $upload['error'] ) ) {
+				echo "bolts:refused {$upload['error']}\n";
+				return;
+			}
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+			$attachment = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'cbuild-upgrade-bolts', 'post_status' => 'inherit' ), $upload['file'] );
+			wp_update_attachment_metadata( $attachment, wp_generate_attachment_metadata( $attachment, $upload['file'] ) );
+			$hardware->update_meta_data( '_upgrade_bolts_had', (string) $hardware->get_image_id() );
+			$hardware->set_image_id( $attachment );
+			$hardware->save();
+			echo 'bolts:' . $id . ' ' . $hardware->get_id() . ' ' . $colour( (int) $id, $preset->picks ) . "\n";
+			return;
+		}
+	}
+	echo "bolts:none\n";
 	return;
 }
 

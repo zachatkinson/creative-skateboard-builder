@@ -1,8 +1,9 @@
 {
 	// The plugin outside the domain, at 98 % (D-061, D-750; docs/AUDIT.md: Mutation testing). src/Domain has its own 100 % run in
 	// infection-domain.json5. Every line of src/ that a unit test runs is mutated, but in the classes listed below, which
-	// phpunit.xml.dist's <source> matches. Infection runs without --with-uncovered, so a line no unit test runs makes no
-	// mutant and the 98 % is of the lines the unit suite reaches; milestone 19 sorts every class and turns it on (D-2018).
+	// phpunit.xml.dist's <source> matches. Infection runs with --with-uncovered (tools/infection.sh), so a line no unit
+	// test runs is a mutant no test kills and counts against the 98 % (D-2018, D-2140). A class that holds logic of its
+	// own and also WordPress's calls has the logic in a class that takes plain values, mutated here (D-2141).
 	"$schema": "vendor/infection/infection/resources/schema.json",
 	"source": {
 		"directories": [
@@ -37,6 +38,17 @@
 			"Admin/BuildTab/Page.php",
 			"Admin/BuildTab/Presets.php",
 			"Admin/BuildTab/Slots.php",
+			// The Build tab's documents as the kit product holds them, and the hooks that add the tab, the Part specs panel and
+			// the Settings tab to WooCommerce's screens: the product's CRUD, add_action(), add_filter() and get_current_screen().
+			// BuildTabTest, PartSpecsPanelTest and SettingsPageTest prove them (TEST-1, D-2140).
+			"Admin/BuildTab/HeldDocuments.php",
+			"Admin/BuildTabHooks.php",
+			"Admin/PartSpecsHooks.php",
+			"Admin/SettingsHooks.php",
+			// The admin's script and styles, registered and enqueued with their translations, and 1.6.0's name for them.
+			// AdminFormMountTest and PartSpecsPanelTest prove them (TEST-1, D-2140).
+			"Admin/Form/Assets.php",
+			"Admin/Form/KitAssets.php",
 			// The Settings tab's terms and its form (D-1175): the currency symbol and wc_price() in the words they describe.
 			// Its lists and its IDs, Choices and Ids, are mutated.
 			"Admin/Settings/Terms.php",
@@ -49,6 +61,29 @@
 			"Admin/PartSpecs/Groups.php",
 			"Admin/PartSpecs/InBuilder.php",
 			"Admin/PartSpecs/Layer.php",
+			// The part's specs panel's other pieces (TEST-1, D-2140, D-2141): each takes the product and reads or writes it
+			// through WooCommerce's CRUD, a transient or the screen's scripts, and hands plain values to LayerPick, SpecsSent,
+			// PickedParts, DrawnNeeds, PartRefusals and InUseWords, which are mutated with Inputs, ProblemWords and PanelLookups;
+			// LayerNeeds and Refusals keep 1.8.0's signatures for the previous release's code (D-208). PartSpecsPanelTest,
+			// PartSpecsFormTest, LayerImageFieldTest, PackSaveTest, PartRankTest and NotOfferedTest prove them.
+			"Admin/PartSpecs/Assets.php",
+			"Admin/PartSpecs/HeldSettings.php",
+			"Admin/PartSpecs/InBuilderSave.php",
+			"Admin/PartSpecs/InUseNotes.php",
+			"Admin/PartSpecs/LayerNeeds.php",
+			"Admin/PartSpecs/LayerSave.php",
+			"Admin/PartSpecs/PackSave.php",
+			"Admin/PartSpecs/RefusalNotice.php",
+			"Admin/PartSpecs/Refusals.php",
+			"Admin/PartSpecs/SpecsSave.php",
+			// The specs' form and the In the builder card read the product through WooCommerce's CRUD and hand its values to
+			// SpecsFields and InBuilderFields, which are mutated; the Catalogue check's Offer asks WordPress which parts the
+			// user may edit, and Owners primes the posts' cache, after PickedParts, mutated, has read the form. PartSpecsFormTest,
+			// PartRankTest, OfferTest and CheckScreenTest prove them (TEST-1, D-2141).
+			"Admin/PartSpecs/SpecsForm.php",
+			"Admin/PartSpecs/InBuilderForm.php",
+			"Admin/Check/Offer.php",
+			"Admin/Check/Owners.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",
@@ -56,6 +91,15 @@
 			"Health/SiteInfo.php",
 			// The state route: WordPress's REST request and response, and its locale switcher.
 			"Rest/StateRoute.php",
+			// Shoppers' graphics (1.9.0, Module A): the graphics' route and the rate limit's answer are WordPress's REST
+			// request and response, the privacy hooks WordPress's users and its privacy tools, and the deck's box and its
+			// reader the product's CRUD. GraphicRouteTest, GraphicKeepingTest and TakesGraphicTest prove them, each with a
+			// deliberate break (D-2105, D-2111). What they ask, the services and the domain, is mutated.
+			"Rest/GraphicRoute.php",
+			"Rest/LimitAnswer.php",
+			"Privacy/GraphicPrivacyHooks.php",
+			"Admin/PartSpecs/GraphicBox.php",
+			"Support/TakesGraphic.php",
 			// Adapters: WooCommerce's products, WordPress's options, posts, uploads, filesystem and the queue.
 			"Adapter/ActionSchedulerQueue.php",
 			"Adapter/AttributeSpecSource.php",
@@ -78,6 +122,54 @@
 			// A part's own layer image through the product's CRUD, and WP_Query for an image by name (D-287). Proven by
 			// LayerColumnTest; what the column does with them is Service\SpecImport's and LayerCheck's, which are mutated.
 			"Adapter/WooPartLayers.php",
+			// Shoppers' graphics' adapters (1.9.0): WordPress's posts, uploads, filesystem, image editors and options, and
+			// WooCommerce's orders and session. GraphicRouteTest and GraphicKeepingTest prove them, with the hostile
+			// fixtures in tests/Fixtures/graphics/.
+			"Adapter/GraphicFolder.php",
+			"Adapter/GraphicImagickEditor.php",
+			"Adapter/OptionGraphicTerms.php",
+			"Adapter/PostGraphics.php",
+			"Adapter/WooGraphicOrders.php",
+			"Adapter/WooGraphicOwners.php",
+			"Adapter/WpGraphicImages.php",
+			"Adapter/SettingsOption.php",
+			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
+			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
+			// WooPartCardsTest, KitSchemasTest, CheckScreenTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,
+			// WooPartLooksTest, WheelPacksTest, ShopperTest, PictureFilesTest, LayerRenditionsTest, BushingColourTest,
+			// WooKitsTest, NotOfferedTest, CartPriceTest, CartShippingTest, DeliveryTest, OrderTest, PrivacyTest, PackSaveTest,
+			// LayerImageFieldTest, GripRenditionsTest, RenditionsUpgradeTest, PictureJobTest, CartPictureTest and
+			// SearchAdaptersTest prove them. WpLayerImages', WooPartsKeptOut's, WooWheelPacks', OptionCheckRuns' and
+			// WooKitReading's own rules are ClearCorners, OwnOrParent, KeptOutBoxes, WheelParts, CheckRunRead and
+			// KitFromDocuments, which are mutated (D-2141).
+			"Adapter/FreshOption.php",
+			"Adapter/KitDocuments.php",
+			"Adapter/OptionCheckRuns.php",
+			"Adapter/OwnedParts.php",
+			"Adapter/PartMeta.php",
+			"Adapter/PartPhoto.php",
+			"Adapter/PartPosts.php",
+			"Adapter/PublishedParts.php",
+			"Adapter/Shopper.php",
+			"Adapter/UploadsFolder.php",
+			"Adapter/WooBushingColours.php",
+			"Adapter/WooKitMeta.php",
+			"Adapter/WooKitReading.php",
+			"Adapter/WooPartsKeptOut.php",
+			"Adapter/WooPriceContext.php",
+			"Adapter/WooShopperSession.php",
+			"Adapter/WooStoredSessions.php",
+			"Adapter/WooWheelPacks.php",
+			"Adapter/WpLayerImages.php",
+			"Adapter/WpTextFolding.php",
+			// Five whose own logic moved to classes that take plain values and are mutated (TEST-1, D-2141): KeptByStamp's to
+			// StampedKeep, WooShippingZones' to ZoneRates, WooShopFacts' to ShopFactRules, WpLayerRenditions' to
+			// RenditionNames, WpPictureFiles' to PictureFolder. What is left reads and writes through WordPress and WooCommerce.
+			"Adapter/KeptByStamp.php",
+			"Adapter/WooShippingZones.php",
+			"Adapter/WooShopFacts.php",
+			"Adapter/WpLayerRenditions.php",
+			"Adapter/WpPictureFiles.php",
 			"Support/LayerMeta.php",
 			// The object cache and transients, and wc_price().
 			"Adapter/CacheTally.php",
@@ -98,6 +190,17 @@
 			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
 			// mutated it until PreviousContainerTest named it, and then Infection could not load it (D-1060).
 			"Cart/LinesIntegration.php",
+			// The classic cart's and the Store API's lines (TEST-1, D-2140): a part's line told from its kit's line in WC()->cart
+			// and the kit's WC_Product, the thumbnails and the build link from the product and its images, and the assets
+			// enqueued. CartShowTest and CartPictureTest prove them; what a line is and shows, LineRoles, LineTold,
+			// LineShown, KitLineEntries and CartPicture, is mutated (D-2141).
+			"Cart/BuildLine.php",
+			"Cart/CartAssets.php",
+			"Cart/ClassicLines.php",
+			"Cart/ItemData.php",
+			"Cart/KitLineData.php",
+			"Cart/LinePicture.php",
+			"Cart/ThumbnailHooks.php",
 			"Order/OrderHooks.php",
 			// OrderHooks' callbacks, apart since C-89 (D-1225): the order's items and their meta through WooCommerce's CRUD.
 			"Order/BuildWriter.php",
@@ -113,6 +216,16 @@
 			"Order/TicketPage.php",
 			"Order/OrdersList.php",
 			"Order/WorkshopHooks.php",
+			// The customer's order and its emails (TEST-1, D-2140): WC_Order, its items' meta, WC_Email and the account pages'
+			// conditionals. OrderTest, OrderEmailTest and ItemRoleTest prove them; EmailNotesText, OrderBuilds and
+			// OrderSlotLabel are mutated (D-2141).
+			"Order/CustomerOrderHooks.php",
+			"Order/EmailPicture.php",
+			"Order/ItemRole.php",
+			"Order/KitLineBuild.php",
+			"Order/KitThumbnail.php",
+			"Order/PartKitItem.php",
+			"Order/PartRowIndent.php",
 			"Adapter/WooCart.php",
 			// wp_generate_uuid4(), and the delivery line's two filters with wp_strip_all_tags().
 			"Adapter/WpUuids.php",
@@ -130,6 +243,20 @@
 			// Front\BuilderPlace's. Proven by
 			// BuilderSeoTest and BuilderYoastTest (Zach, 12 November 2026, D-147).
 			"Front/SeoHooks.php",
+			// The builder block's root: WP_HTML_Tag_Processor and get_block_wrapper_attributes(). BuilderPageTest (TEST-1,
+			// D-2140).
+			"Front/BlockWrapper.php",
+			// My builds' save: the nonce, the signed-in customer and DONOTCACHEPAGE. SavedBuildsPageTest (TEST-1, D-2140).
+			"Front/SaveBuildState.php",
+			// My builds' rename, delete and undo forms: the request, each build's nonce and wc_add_notice(); what they do is
+			// SavedBuildActs', which is mutated. SavedBuildsPageTest (TEST-1, D-2140, D-2141).
+			"Front/SavedBuildForms.php",
+			// The share card's tags on the page and in Yoast: is_singular(), the queried WP_Post and wp_head. ShareCardTest and
+			// ShareCardYoastTest; the card and its tags are ShareCard's and ShareTags', mutated (TEST-1, D-2140, D-2141).
+			"Front/ShareHooks.php",
+			// Start building on a deck's page: is_singular(), wc_get_product() and WC_Product_Variable; the choice is
+			// StartChoice's, mutated. StartButtonTest (TEST-1, D-2140, D-2141).
+			"Front/StartButton.php",
 			// SQL through $wpdb, and the classes that only add hooks.
 			"Repository",
 			"Hooks/",
@@ -142,6 +269,27 @@
 			"Install/Schema.php",
 			"Install/Uninstaller.php",
 			"Install/Migrations/SchemaMigration.php",
+			// $wpdb and the users' meta (TEST-1, D-2140): MigrationTest and UninstallTest prove them.
+			"Install/ErasedTimes.php",
+			"Install/RetiredColumns.php",
+			"Install/Migrations/SpecColumnsMigration.php",
+			// A saved build's export: the product and wc_price(); its item is BuildExport's, mutated. PrivacyTest (TEST-1,
+			// D-2140, D-2141).
+			"Privacy/SavedBuildExport.php",
+			// The product's meta through WooCommerce's CRUD, the object cache, WP_Filesystem, wp_json_file_decode(),
+			// is_post_publicly_viewable() and WC()->cart (TEST-1, D-2140). KitTypeTest, SpecsMetaTest, SchemaAndDiskTest,
+			// LineRolesTest, SpecTablesTest and DeprecatedCopiesTest prove them.
+			"Support/KitType.php",
+			"Support/LocalDisk.php",
+			"Support/NotOffered.php",
+			"Support/OptionCache.php",
+			"Support/PartRank.php",
+			"Support/PartSettings.php",
+			"Support/PublicPost.php",
+			"Support/SchemaFile.php",
+			"Support/ShopCart.php",
+			"Support/SpecsMeta.php",
+			"Support/StoredKit.php",
 			// The update manifest's request and WordPress's update transients.
 			"Updates/HttpManifestSource.php",
 			"Updates/Updater.php"
@@ -162,6 +310,91 @@
 	"testFrameworkOptions": "--testsuite=unit --exclude-group=benchmark",
 	"mutators": {
 		"@default": true,
+		// A method that takes or builds WordPress's or WooCommerce's objects, in a class whose other methods are mutated
+		// (TEST-1, D-2140): each is proven in wp-env by the integration test its line names.
+		"global-ignore": [
+			// The Builder screens' menu, their load and the file or redirect they answer with: SpecTablesScreenTest,
+			// ImportScreenTest and CheckScreenTest. tabs() and styles() are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::register",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::menu",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::load",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::send",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks::render",
+			// Each screen's own handling of the request: BuilderRequestTest.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuilderRequest::answer",
+			// WordPress's redirect after a product's save, and WooCommerce's meta box notices: BuildTabTest.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartlySaved::mark",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\RefusalPlaces::notice",
+			// The product's pack and its wheels through WooCommerce's CRUD: PackSaveTest, WheelPackTest.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::fields",
+			// The product's parent and its children, and the wheels named through wc_get_product(), each read through
+			// WooCommerce's CRUD, branching only on whether it answered with a product: PartSpecsPanelTest, PackSaveTest
+			// (D-2141). PanelLookups::kept() and PackCard, which decide with what they read, are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PanelLookups::elsewhere",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PanelLookups::siblings",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::named",
+			// A finding's part read through WooCommerce's CRUD, named and placed by FindingPlace, which is mutated; its one
+			// branch is whether WooCommerce answered with a product. CheckScreenTest (D-2141).
+			"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::about",
+			// My builds' hooks: the account endpoint's rewrite and page, its styles, and the request's forms and Undo.
+			// SavedBuildsPageTest; vars(), menu() and title() are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::register",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::page",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::styles",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::rewrite",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::handle",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::answer",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::undo",
+			"CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks::url",
+			// My builds' rows: WC_DateTime, wc_get_product() and the deck's product image. SavedBuildsPageTest; open(), name(),
+			// named() and entry() are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::rows",
+			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::row",
+			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::when",
+			"CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsView::photo",
+			// A product's pack written through WooCommerce's CRUD: PackSaveTest.
+			"CreativeBranding\\SkateboardBuilder\\Support\\PackMeta::put",
+			// WC_Order's emails: OrderEmailTest.
+			"CreativeBranding\\SkateboardBuilder\\Order\\EmailNotes::after",
+			// Action Scheduler's store, paged by QueuePages, which is mutated: UninstallTest.
+			"CreativeBranding\\SkateboardBuilder\\Install\\QueueGroups::clear",
+			// The Store API's registration and a part line read from WC()->cart: CartShowTest.
+			"CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension::extend",
+			"CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension::extension",
+			// WP_Error: StateRouteTest.
+			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::unknownSlot",
+			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noKit",
+			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::noPrice",
+			"CreativeBranding\\SkateboardBuilder\\Rest\\BuildArguments::unavailable",
+			// The hooks, WP_User and the network's sites; the answers are PrivacyAnswers', mutated: PrivacyTest.
+			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::register",
+			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::export",
+			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::erase",
+			"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::deletedFromNetwork",
+			// The must-use file's path, written and read through WordPress's filesystem on a network: InstallHooksTest,
+			// UninstallTest. content() is mutated, byte for byte.
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::path",
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::inPlace",
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::ensure",
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::ensureForNetworkAdmin",
+			"CreativeBranding\\SkateboardBuilder\\Install\\NetworkFile::remove",
+			// WooCommerce's products, posts and terms read through the CRUD, branching only on whether they answered; the rules
+			// are LookParts', AskedParts' and PackFaces', which are mutated (D-2141). WooPartLooksTest, WooKitsTest,
+			// WheelPacksTest and PartColoursTest prove them. The rest of each class is mutated.
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::looks",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::fresh",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::readPart",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::slugs",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::labels",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::says",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::candidates",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::parts",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WooKitOffers::picked",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelPacks::faces",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelPacks::published",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::of",
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::prime"
+		],
 		"CastInt": {
 			"ignore": [
 				// Equivalent (D-750): the cast is of a string of at most 20 digits, added to 0 or 1. PHP adds a string of
@@ -169,13 +402,20 @@
 				"CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers::amount",
 				// Equivalent (D-2003): imagecolorat() gives false only for a pixel outside the image, and the loop reads
 				// only those inside it. The cast is for static analysis alone.
-				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd"
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd",
+				// Equivalent (D-2140): filemtime() of a file PhotoGrid::path() found readable is an int; the cast is for static
+				// analysis.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoReading::read"
 			]
 		},
 		"CastString": {
 			"ignore": [
 				// Equivalent (D-1675): PHP casts an array key itself; the cast is for static analysis alone.
-				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map"
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Form\\RowsField::map",
+				// Equivalent (D-2141), as for RowsField::map: PHP casts a list's value used as a key itself.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\SpecsFields::choices",
+				// Equivalent (D-2140), as for RowsField::map: PHP casts an array key itself.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WooPartLooks::names"
 			]
 		},
 		"ConcatOperandRemoval": {
@@ -189,12 +429,19 @@
 			"ignore": [
 				// Equivalent (D-2043): BuildLines::tidy() refuses only a line of the cart it reads, whose build reads, so
 				// every refused key has its line and its kit, and no fallback for one without is reached.
-				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held"
+				"CreativeBranding\\SkateboardBuilder\\Cart\\HeldSentences::held",
+				// Equivalent where GD reads AVIF, as on CI's, wp-env's and this Mac's PHP (D-2140): each guard is true.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads"
 			],
 			"ignoreSourceCodeByRegex": [
 				// Equivalent (D-2043): Imagick built on ImageMagick 7, as CI's and wp-env's are, takes resizeImage()'s blur
 				// and does not use it.
-				"\\$image->resizeImage\\(.+"
+				"\\$image->resizeImage\\(.+",
+				// Equivalent (D-2140): a canvas, a drawn layer and its cells are a pixel at least (Canvas refuses less); max()
+				// is for static analysis.
+				"\\$canvas = imagecreatetruecolor\\(.+",
+				"\\$blurred = imagescale\\(.+",
+				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
 			]
 		},
 		"IncrementInteger": {
@@ -204,7 +451,9 @@
 			],
 			"ignoreSourceCodeByRegex": [
 				// Equivalent (D-2043), as for DecrementInteger.
-				"\\$image->resizeImage\\(.+"
+				"\\$image->resizeImage\\(.+",
+				// Equivalent (D-2140): each side is CELLS (6) cells at least.
+				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
 			]
 		},
 		"LogicalOr": {
@@ -252,6 +501,48 @@
 				// Equivalent (D-2003): the handler held for the decode answers every error itself, so nothing the decode
 				// raises is thrown, and the handler is put back after it with or without the finally.
 				"CreativeBranding\\SkateboardBuilder\\Adapter\\PhotoGrid::gd"
+			]
+		},
+		"MethodCallRemoval": {
+			"ignore": [
+				// Equivalent (D-2141): Owners::prime() only fills WordPress's post cache before the rows read their products,
+				// so no row says anything else without it.
+				"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::of"
+			]
+		},
+		"LessThan": {
+			"ignore": [
+				// Equivalent (D-2140): Swapper offers a part for less only where its cost, discounted per line as Pricer rounds
+				// it, is below the pick's, so a swap for less never leaves the total as it was: `< 0` and `<= 0` pick the same.
+				"CreativeBranding\\SkateboardBuilder\\Service\\BuildSwaps::of"
+			]
+		},
+		"ReturnRemoval": {
+			"ignore": [
+				// Equivalent in the unit suite (D-2140): policy() returns early only before wp-admin's misc.php is loaded, and
+				// the unit suite's shim always defines wp_add_privacy_policy_content(). PolicyTextTest holds the text.
+				"CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks::policy",
+				// Equivalent (D-2140): WordPress finds no object in a taxonomy it does not have (get_objects_in_term() gives a
+				// WP_Error, read as none), so the early return only spares the query.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WooSourceFinds::found"
+			]
+		},
+		"Ternary": {
+			"ignore": [
+				// Equivalent where GD has both its JPEG and WebP writers, as everywhere the suite runs (D-2140).
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\PictureRaster::gdCan"
+			]
+		},
+		"LogicalAnd": {
+			"ignore": [
+				// Equivalent where GD reads AVIF, as on CI's, wp-env's and this Mac's PHP (D-2140): each guard is true.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads"
+			]
+		},
+		"BitwiseAnd": {
+			"ignore": [
+				// Equivalent where GD reads AVIF, as on CI's, wp-env's and this Mac's PHP (D-2140): each guard is true.
+				"CreativeBranding\\SkateboardBuilder\\Adapter\\WpLayerFile::gdReads"
 			]
 		}
 	},

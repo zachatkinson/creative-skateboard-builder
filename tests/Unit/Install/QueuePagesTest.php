@@ -1,0 +1,60 @@
+<?php
+/**
+ * A queue group's actions, deleted a page at a time.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Install;
+
+use CreativeBranding\SkateboardBuilder\Install\QueuePages;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * TEST-1 (D-2141): pages of 500 are read until one comes back short, and each ID is deleted as text.
+ */
+#[CoversClass( QueuePages::class )]
+final class QueuePagesTest extends TestCase {
+
+	/**
+	 * Drain these pages; what was deleted and how many pages were read.
+	 *
+	 * @param list<mixed> $pages Each page as the store answers.
+	 * @return array{list<string>, int}
+	 */
+	private static function drained( array $pages ): array {
+		$deleted = array();
+		$read    = 0;
+		QueuePages::drain(
+			static function () use ( &$pages, &$read ): mixed {
+				++$read;
+				return array_shift( $pages );
+			},
+			static function ( string $id ) use ( &$deleted ): void {
+				$deleted[] = $id;
+			}
+		);
+		return array( $deleted, $read );
+	}
+
+	public function test_full_pages_are_read_until_a_short_one(): void {
+		[ $deleted, $read ] = self::drained( array( range( 1, 500 ), range( 501, 1000 ), array( 1001, 1002 ), array( 9 ) ) );
+		self::assertSame( 3, $read );
+		self::assertCount( 1002, $deleted );
+		self::assertSame( array( '1', '2' ), array_slice( $deleted, 0, 2 ) );
+		self::assertSame( '1002', $deleted[1001] );
+	}
+
+	public function test_a_page_of_499_is_the_last(): void {
+		self::assertSame( 1, self::drained( array( range( 1, 499 ), array( 9 ) ) )[1] );
+		self::assertSame( 1, self::drained( array( range( 1, 501 ), array() ) )[1], 'only a page of exactly 500 is full' );
+	}
+
+	public function test_an_answer_that_is_no_list_is_none_and_an_id_that_is_no_scalar_is_empty(): void {
+		self::assertSame( array( array(), 1 ), self::drained( array( null, array( 9 ) ) ) );
+		self::assertSame( array( array( '', 'a', '7' ), 1 ), self::drained( array( array( array( 1 ), 'a', 7 ) ) ) );
+	}
+}

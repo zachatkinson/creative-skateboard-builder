@@ -50,6 +50,8 @@ defined( 'ABSPATH' ) || exit;
 				<?php endif; ?>
 				<?php require __DIR__ . '/swapped.php'; ?>
 				<?php require __DIR__ . '/step.php'; ?>
+				<?php // The shopper's own graphic, after the deck step's cards and outside its form (Module A, A2). ?>
+				<?php require __DIR__ . '/graphic.php'; ?>
 				<?php // The ready builds after the step's question, as another way in (spec: Ways in). ?>
 				<?php require __DIR__ . '/presets.php'; ?>
 				<?php require __DIR__ . '/changes.php'; ?>

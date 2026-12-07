@@ -49,7 +49,7 @@ final class WooSourceFinds {
 			$in    = Cast::ints( get_objects_in_term( array_values( array_unique( $terms ) ), $one['taxonomy'] ) );
 			$found = null === $found ? $in : array_intersect( $found, $in );
 		}
-		$found = array_values( array_unique( $found ?? array() ) );
+		$found = array_unique( $found ?? array() );
 		sort( $found );
 		return array_slice( $found, 0, WooKits::MAX_PARTS );
 	}

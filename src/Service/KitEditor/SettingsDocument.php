@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
@@ -35,7 +36,7 @@ final class SettingsDocument {
 	 * D-409), the 3D view and its tricks (1.4.0, D-474), See it at real size (1.6.0, D-909), and Save build and the
 	 * build's link (1.5.0, D-650). From 1.8.0 each of the 3D view's controls, `ViewControls`' keys (D-1904).
 	 */
-	private const BOXES = array( 'swaps', 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link' );
+	private const BOXES = array( 'swaps', 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link', GraphicSwitch::KEY );
 
 	/**
 	 * The settings document from the tab's fields (D-354). Show "Build a complete with this deck" on its parts' pages

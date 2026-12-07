@@ -682,6 +682,7 @@ final class CheckScreenTest extends IntegrationTestCase {
 		self::assertSame( array( 'part', 'sku', 'kit', 'slot', 'kind', 'says' ), array_keys( $columns ) );
 		self::assertSame( array( 'out', 'disagree', 'assumed' ), $columns['kind']['shown'] ?? null, 'opens on the things to fix, as the notice counts them' );
 		self::assertSame( array_keys( FindingsTable::kinds() ), array_column( $columns['kind']['elements'] ?? array(), 'value' ) );
+		self::assertSame( array( 'assumed' ), $columns['kind']['added'] ?? null, '1.8.0\'s kind, which a view kept from 1.7.0 shows too (#258, D-2172)' );
 		self::assertSame( array( 'Complete & co' ), array_column( $columns['kit']['elements'] ?? array(), 'value' ) );
 		self::assertSame( array( 'Deck' ), array_column( $columns['slot']['elements'] ?? array(), 'value' ), 'the slot by its label' );
 		self::assertTrue( $columns['part']['search'] ?? null );

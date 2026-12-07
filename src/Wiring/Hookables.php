@@ -96,6 +96,6 @@ final class Hookables {
 			Abilities\CatalogueCheckAbility::class => array( Scope::Everywhere ),
 			Abilities\CheckBuildAbility::class     => array( Scope::Everywhere ),
 			Abilities\PriceBuildAbility::class     => array( Scope::Everywhere ),
-		);
+		) + GraphicWiring::hookables();
 	}
 }

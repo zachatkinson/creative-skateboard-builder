@@ -115,6 +115,9 @@ final class SpecWriterTest extends TestCase {
 		$wrong = $this->writer->draft( array( 'bushing_colour' => ' teal ' ), array( 'bushing_colour' => 'green' ) );
 		self::assertSame( array( 'bushing_colour' => 'green' ), $wrong->fields, 'refused: the stored colour kept' );
 		self::assertSame( array( array( 'key' => 'bushing_colour', 'code' => 'spec_unknown_choice', 'text' => 'teal' ) ), $wrong->problems );
+		$typed = $this->writer->draft( array( 'bushing_colour' => ' Red ' ), array( 'bushing_colour' => 'blue' ) );
+		self::assertSame( array( 'bushing_colour' => 'red' ), $typed->fields, 'one of its colours, in any case: its value' );
+		self::assertSame( array(), $typed->problems );
 	}
 
 	public function test_a_value_that_is_wrong_is_named_and_what_was_stored_is_kept(): void {

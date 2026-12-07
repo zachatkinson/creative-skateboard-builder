@@ -88,6 +88,6 @@ final class Bindings {
 			Port\SavedBuildStore::class  => Repository\SavedBuildRepository::class,
 			Port\ErasureMarks::class     => Repository\SavedBuildRepository::class,
 			Port\WheelPacks::class       => Adapter\WooWheelPacks::class,
-		);
+		) + GraphicWiring::bindings();
 	}
 }

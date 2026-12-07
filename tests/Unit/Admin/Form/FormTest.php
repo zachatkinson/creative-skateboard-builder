@@ -103,6 +103,7 @@ final class FormTest extends TestCase {
 		yield 'an empty label' => array( static fn() => Field::of( 'x', 'x', ' ', 'text' ), 'label' );
 		yield 'a drawn part with an id that is no slug' => array( static fn() => Field::drawn( 'Fit', 'X', 'fit-control' ), 'Fit' );
 		yield 'a drawn part with no label' => array( static fn() => Field::drawn( 'fit', ' ', 'fit-control' ), 'label' );
+		yield 'a drawn part with no control' => array( static fn() => Field::drawn( 'fit', 'Fit', '' ), 'needs the id of what the server drew.' );
 		yield 'words with an id that is no slug' => array( static fn() => Field::says( 'Says', 'X', 'Words.' ), 'Says' );
 		yield 'words with no label' => array( static fn() => Field::says( 'says', '', 'Words.' ), 'label' );
 		yield 'a list with no input name' => array( static fn() => RowsField::of( Rows::of( 'guide', array( Field::of( 'size', '[size]', 'Size', 'text' ) ), 5 ), '', 'Guide' ), 'name' );
@@ -369,6 +370,31 @@ final class FormTest extends TestCase {
 			"PHP keeps a key of digits as a number; DataForm compares a choice's value with the input's string"
 		);
 		self::assertSame( '7', $field->visibleWhen( '7', array( 'on' ) )->condition() );
+	}
+
+	public function test_a_choice_offered_on_a_condition_carries_it_and_one_the_field_has_not_is_refused(): void {
+		$field = Field::of( 'opens', 'opens', 'Opens', 'text' )->choices(
+			array(
+				'build' => 'Build',
+				'2'     => 'Two',
+			),
+			array( '2' => array( 'two_on' => array( 'true' ) ) )
+		);
+		self::assertSame(
+			array(
+				array( 'value' => 'build', 'label' => 'Build' ),
+				array(
+					'value' => '2',
+					'label' => 'Two',
+					'when'  => array( 'two_on' => array( 'true' ) ),
+				),
+			),
+			$field->toArray()['elements'],
+			'#260, D-2173'
+		);
+		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessageMatches( '/offers (&quot;|")top(&quot;|") on a condition, and has no such choice/' );
+		$field->choices( array( 'build' => 'Build' ), array( 'top' => array( 'top_on' => array( 'true' ) ) ) );
 	}
 
 	public function test_a_card_is_closed_helped_and_opened_on_a_copy(): void {

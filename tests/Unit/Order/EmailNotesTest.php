@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Order;
 
 use CreativeBranding\SkateboardBuilder\Order\EmailNotes;
+use CreativeBranding\SkateboardBuilder\Order\EmailNotesText;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,5 +43,12 @@ final class EmailNotesTest extends TestCase {
 			),
 			'the notice left out of the shop\'s email leaves the notes after it in'
 		);
+	}
+
+	public function test_the_notes_are_written_as_plain_text_or_a_paragraph_each_and_none_as_nothing(): void {
+		self::assertSame( "\nShips in 3 days.\n\nNo returns <b>once</b> built.\n\n", EmailNotesText::of( array( 'Ships in 3 days.', 'No returns <b>once</b> built.' ), true ) );
+		self::assertSame( '<div class="cbuild-email-notes" style="margin-bottom:40px"><p>Ships in 3 days.</p><p>No returns &lt;b&gt;once&lt;/b&gt; built.</p></div>', EmailNotesText::of( array( 'Ships in 3 days.', 'No returns <b>once</b> built.' ), false ) );
+		self::assertSame( '', EmailNotesText::of( array(), true ) );
+		self::assertSame( '', EmailNotesText::of( array(), false ) );
 	}
 }

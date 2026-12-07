@@ -1,0 +1,218 @@
+<?php
+/**
+ * Shoppers' graphics in WordPress's privacy tools.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Privacy;
+
+use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
+use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Install\Sites;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use WP_User;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The exporter lists a signed-in shopper's graphics, and the eraser deletes those no order holds; deleting an account
+ * deletes them too (spec: Your own graphic, Privacy tools). Registered apart from the saved builds' tools, under its
+ * own name, so each says what it found.
+ *
+ * @since 1.9.0
+ */
+final class GraphicPrivacyHooks implements Hookable {
+
+	/**
+	 * The tools' ID.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string ID = 'creative-skateboard-builder-graphics';
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Closure(): GraphicPrivacy $graphics A user's graphics, built when a tool or a deletion asks.
+	 */
+	public function __construct( private Closure $graphics ) {}
+
+	/**
+	 * Attach hooks.
+	 *
+	 * @since 1.9.0
+	 */
+	public function register(): void {
+		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'exporters' ) );
+		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'erasers' ) );
+		add_action( 'delete_user', array( $this, 'deleted' ) );
+		add_action( 'wpmu_delete_user', array( $this, 'deletedFromNetwork' ) );
+	}
+
+	/**
+	 * Add the exporter.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $exporters The exporters.
+	 * @return mixed
+	 */
+	public function exporters( mixed $exporters ): mixed {
+		if ( is_array( $exporters ) ) {
+			$exporters[ self::ID ] = array(
+				'exporter_friendly_name' => self::name(),
+				'callback'               => array( $this, 'export' ),
+			);
+		}
+		return $exporters;
+	}
+
+	/**
+	 * Add the eraser.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $erasers The erasers.
+	 * @return mixed
+	 */
+	public function erasers( mixed $erasers ): mixed {
+		if ( is_array( $erasers ) ) {
+			$erasers[ self::ID ] = array(
+				'eraser_friendly_name' => self::name(),
+				'callback'             => array( $this, 'erase' ),
+			);
+		}
+		return $erasers;
+	}
+
+	/**
+	 * A user's graphics, one item each: its file's name, type, pixels, size and when it came.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $email The user's email address.
+	 * @param int    $page  The page asked for: there is one.
+	 * @return array{data: list<array<string, mixed>>, done: bool}
+	 */
+	public function export( string $email, int $page = 1 ): array {
+		$user  = get_user_by( 'email', $email );
+		$items = array();
+		if ( $user instanceof WP_User && $page < 2 ) {
+			foreach ( ( $this->graphics )()->of( $user->ID ) as $graphic ) {
+				$items[] = self::item( $graphic );
+			}
+		}
+		return array(
+			'data' => $items,
+			'done' => true,
+		);
+	}
+
+	/**
+	 * Delete a user's graphics no order holds.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $email The user's email address.
+	 * @param int    $page  The page asked for: there is one.
+	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
+	 */
+	public function erase( string $email, int $page = 1 ): array {
+		$user  = get_user_by( 'email', $email );
+		$count = $user instanceof WP_User && $page < 2 ? ( $this->graphics )()->erase( $user->ID ) : array(
+			'removed' => 0,
+			'kept'    => 0,
+		);
+		return array(
+			'items_removed'  => $count['removed'] > 0,
+			'items_retained' => $count['kept'] > 0,
+			'messages'       => $count['kept'] > 0 ? array( __( 'A graphic that is part of an order is kept with the order, and deleted on the shop\'s retention once the order is completed.', 'creative-skateboard-builder' ) ) : array(),
+			'done'           => true,
+		);
+	}
+
+	/**
+	 * An account was deleted: its graphics no order holds go with it.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $user The user's ID.
+	 */
+	public function deleted( mixed $user ): void {
+		( $this->graphics )()->erase( is_numeric( $user ) ? (int) $user : 0 );
+	}
+
+	/**
+	 * An account was deleted from the network: on each site that runs the plugin.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $user The user's ID.
+	 */
+	public function deletedFromNetwork( mixed $user ): void {
+		$id       = is_numeric( $user ) ? (int) $user : 0;
+		$graphics = ( $this->graphics )();
+		Sites::each(
+			static function () use ( $id, $graphics ): void {
+				if ( false !== get_option( Options::DB_VERSION ) ) {
+					$graphics->erase( $id );
+				}
+			}
+		);
+	}
+
+	/**
+	 * One graphic, as the export lists it.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 * @return array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}
+	 */
+	private static function item( Graphic $graphic ): array {
+		return array(
+			'group_id'          => 'cbuild-graphics',
+			'group_label'       => self::name(),
+			'group_description' => __( 'Images you uploaded to put on a skateboard deck.', 'creative-skateboard-builder' ),
+			'item_id'           => 'cbuild-graphic-' . $graphic->token,
+			'data'              => array(
+				array(
+					'name'  => __( 'File', 'creative-skateboard-builder' ),
+					'value' => $graphic->fileName(),
+				),
+				array(
+					'name'  => __( 'Type', 'creative-skateboard-builder' ),
+					'value' => $graphic->type->value,
+				),
+				array(
+					'name'  => __( 'Size in pixels', 'creative-skateboard-builder' ),
+					/* translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900. */
+					'value' => sprintf( __( '%1$s by %2$s', 'creative-skateboard-builder' ), number_format_i18n( $graphic->width ), number_format_i18n( $graphic->height ) ),
+				),
+				array(
+					'name'  => __( 'File size', 'creative-skateboard-builder' ),
+					'value' => (string) size_format( $graphic->bytes ),
+				),
+				array(
+					'name'  => __( 'Uploaded', 'creative-skateboard-builder' ),
+					'value' => Moment::write( $graphic->uploaded ) . ' UTC',
+				),
+			),
+		);
+	}
+
+	/**
+	 * The tools' name.
+	 */
+	private static function name(): string {
+		return __( 'Uploaded graphics', 'creative-skateboard-builder' );
+	}
+}

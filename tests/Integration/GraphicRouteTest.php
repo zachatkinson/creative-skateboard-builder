@@ -1,0 +1,290 @@
+<?php
+/**
+ * The graphics' route, on WordPress and WooCommerce.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\Upkeep;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use WP_REST_Request;
+use WP_REST_Response;
+
+/**
+ * Spec: Your own graphic, Uploads (A1). The hostile files are each refused or neutralised, with GD alone and with
+ * Imagick alone; a graphic is read by its owner and staff and by no one else; a sixth replaces the oldest; a failed
+ * save leaves nothing (D-2100, D-2102, D-2104).
+ */
+final class GraphicRouteTest extends IntegrationTestCase {
+
+	private const FIXTURES = __DIR__ . '/../Fixtures/graphics/';
+
+	/**
+	 * The files this test made, deleted after it.
+	 *
+	 * @var list<string>
+	 */
+	private array $made = array();
+
+	public function set_up(): void {
+		parent::set_up();
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+		rest_get_server();
+		$this->service( GraphicRoute::class )->register();
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
+		do_action( 'rest_api_init', rest_get_server() );
+		// The test's output has begun, so WooCommerce's cookie cannot be sent; the session is kept all the same.
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		wp_set_current_user( 0 );
+		WC()->initialize_session();
+		self::visitor( null );
+		self::empty();
+	}
+
+	public function tear_down(): void {
+		foreach ( $this->made as $file ) {
+			wp_delete_file( $file );
+		}
+		wp_set_current_user( 0 );
+		self::empty();
+		parent::tear_down();
+	}
+
+	/**
+	 * Delete the graphics' folder, which the database's rollback does not reach.
+	 */
+	private static function empty(): void {
+		foreach ( glob( self::folder() . '/{,.}[!.]*', GLOB_BRACE ) ?: array() as $file ) {
+			wp_delete_file( $file );
+		}
+		if ( is_dir( self::folder() ) ) {
+			rmdir( self::folder() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- The test's own folder, emptied.
+		}
+	}
+
+	/**
+	 * @return iterable<string, array{string}>
+	 */
+	public static function editors(): iterable {
+		yield 'GD alone' => array( 'WP_Image_Editor_GD' );
+		yield 'Imagick alone' => array( 'WP_Image_Editor_Imagick' );
+	}
+
+	/**
+	 * @dataProvider editors
+	 *
+	 * @param string $editor The one editor offered.
+	 */
+	public function test_each_hostile_file_is_refused_or_saved_again_without_what_it_hid( string $editor ): void {
+		add_filter( 'wp_image_editors', static fn(): array => array( $editor ) );
+
+		foreach ( array( 'svg.png' => 'cbuild_graphic_type', 'image.gif' => 'cbuild_graphic_type', 'bomb.png' => 'cbuild_graphic_pixels' ) as $file => $code ) {
+			$refused = $this->upload( $this->copy( $file ) );
+			self::assertSame( $code, $refused->get_data()['code'] ?? null, $file );
+		}
+		$big = $this->copy( 'plain.png' );
+		file_put_contents( $big, str_repeat( "\0", 10 * 1048576 ), FILE_APPEND ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file over 10 MB, made for the test.
+		self::assertSame( 413, $this->upload( $big )->get_status() );
+		self::assertSame( 'cbuild_graphic_bytes', $this->upload( $big )->get_data()['code'] ?? null, 'over 10 MB' );
+		self::assertSame( 0, self::records(), 'nothing refused is kept' );
+
+		foreach ( array( 'payload.png' => 'cbuild-payload', 'polyglot.jpg' => 'cbuild-polyglot', 'exif.jpg' => 'cbuild-camera-secret' ) as $file => $hidden ) {
+			$taken = $this->upload( $this->copy( $file ) );
+			self::assertSame( 201, $taken->get_status(), $file );
+			$saved = (string) file_get_contents( self::folder() . '/' . $taken->get_data()['token'] . '.' . pathinfo( $file, PATHINFO_EXTENSION ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
+			self::assertStringNotContainsString( $hidden, $saved, $file . ' kept what it hid' );
+			self::assertStringNotContainsString( '<?php', $saved, $file );
+			self::assertSame( array( 40, 30 ), array( $taken->get_data()['width'], $taken->get_data()['height'] ), $file );
+		}
+		$exif = $this->upload( $this->copy( 'exif.jpg' ) )->get_data();
+		self::assertStringNotContainsString( 'Exif', (string) file_get_contents( self::folder() . '/' . $exif['token'] . '.jpg' ), 'no Exif segment is left' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
+	}
+
+	public function test_a_name_sent_is_never_the_files_name(): void {
+		$taken = $this->upload( $this->copy( 'plain.png' ), '../../../../wp-config.php' );
+		self::assertSame( 201, $taken->get_status() );
+		$token = (string) $taken->get_data()['token'];
+		self::assertMatchesRegularExpression( '/\A[0-9a-f]{32}\z/', $token );
+		self::assertFileExists( self::folder() . '/' . $token . '.png' );
+		self::assertSame( array( '.htaccess', $token . '.png', 'index.php', 'web.config' ), self::files() );
+	}
+
+	public function test_the_folder_refuses_the_web_on_apache_and_iis(): void {
+		$this->upload( $this->copy( 'plain.png' ) );
+		$folder = self::folder();
+		self::assertStringContainsString( 'Require all denied', (string) file_get_contents( $folder . '/.htaccess' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The folder's rules.
+		self::assertStringContainsString( 'Deny from all', (string) file_get_contents( $folder . '/.htaccess' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The folder's rules.
+		self::assertStringContainsString( '<deny users="*"', (string) file_get_contents( $folder . '/web.config' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The folder's rules.
+		self::assertFileExists( $folder . '/index.php' );
+		self::assertStringStartsWith( Options::UPLOADS_FOLDER, substr( $folder, strlen( wp_get_upload_dir()['basedir'] ) + 1 ) );
+	}
+
+	public function test_its_owner_and_staff_read_it_and_anyone_else_is_told_it_is_not_there(): void {
+		$taken = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 201, $taken->get_status() );
+		$token = (string) $taken->get_data()['token'];
+		$owner = (string) WC()->session->get( GraphicKeys::SESSION );
+
+		$read = $this->ask( 'GET', $token );
+		self::assertSame( 200, $read->get_status() );
+		self::assertStringStartsWith( "\x89PNG", (string) $read->get_data() );
+		$headers = $read->get_headers();
+		self::assertSame( 'image/png', $headers['Content-Type'] ?? null );
+		self::assertSame( 'nosniff', $headers['X-Content-Type-Options'] ?? null );
+		self::assertSame( 'inline; filename="' . $token . '.png"', $headers['Content-Disposition'] ?? null );
+		self::assertSame( 'private, no-store', $headers['Cache-Control'] ?? null );
+
+		self::visitor( null );
+		self::assertSame( 404, $this->ask( 'GET', $token )->get_status(), 'another visitor' );
+		WC()->session->set( GraphicKeys::SESSION, null );
+		self::assertSame( 404, $this->ask( 'GET', $token )->get_status(), 'a request with no session' );
+		wp_set_current_user( self::factory()->user->create( array( 'user_email' => 'shopper+3@example.com' ) ) );
+		self::assertSame( 404, $this->ask( 'GET', $token )->get_status(), 'another account' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		self::assertSame( 200, $this->ask( 'GET', $token )->get_status(), 'staff read it' );
+		self::assertSame( 404, $this->ask( 'DELETE', $token )->get_status(), 'staff do not delete it' );
+
+		wp_set_current_user( 0 );
+		self::visitor( $owner );
+		self::assertSame( 403, $this->ask( 'DELETE', $token, '' )->get_status(), 'no nonce' );
+		self::assertSame( 204, $this->ask( 'DELETE', $token )->get_status() );
+		self::assertSame( 404, $this->ask( 'GET', $token )->get_status() );
+		self::assertFileDoesNotExist( self::folder() . '/' . $token . '.png' );
+		self::assertSame( 0, self::records() );
+	}
+
+	public function test_an_upload_without_the_nonce_is_refused_and_one_with_it_queues_the_retention(): void {
+		self::assertSame( 'cbuild_graphic_nonce', $this->upload( $this->copy( 'plain.png' ), 'plain.png', '' )->get_data()['code'] ?? null );
+		self::assertSame( 0, self::records() );
+		self::assertFalse( as_has_scheduled_action( GraphicJobs::PURGE, null, Upkeep::GROUP ) );
+		self::assertSame( 201, $this->upload( $this->copy( 'plain.jpg' ) )->get_status() );
+		self::assertTrue( as_has_scheduled_action( GraphicJobs::PURGE, null, Upkeep::GROUP ), 'the daily retention, from the first upload' );
+	}
+
+	public function test_a_sixth_upload_replaces_the_oldest(): void {
+		$tokens = array();
+		for ( $upload = 1; $upload <= 6; ++$upload ) {
+			$tokens[] = (string) $this->upload( $this->copy( 'plain.png' ) )->get_data()['token'];
+		}
+		self::assertSame( 5, self::records() );
+		self::assertSame( 404, $this->ask( 'GET', $tokens[0] )->get_status(), 'the oldest' );
+		foreach ( array_slice( $tokens, 1 ) as $kept ) {
+			self::assertSame( 200, $this->ask( 'GET', $kept )->get_status() );
+		}
+		self::assertFileDoesNotExist( self::folder() . '/' . $tokens[0] . '.png' );
+	}
+
+	public function test_a_failed_save_leaves_no_file_and_no_record(): void {
+		add_filter( 'wp_image_editors', '__return_empty_array' );
+		$refused = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 422, $refused->get_status() );
+		self::assertSame( 'cbuild_graphic_unreadable', $refused->get_data()['code'] ?? null );
+		self::assertSame( 0, self::records() );
+		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
+	}
+
+	/**
+	 * Be a visitor: the one whose graphics' token this is, or a new one.
+	 *
+	 * @param string|null $token The visitor's token, or null for a new visitor.
+	 */
+	private static function visitor( ?string $token ): void {
+		WC()->session->set( GraphicKeys::SESSION, $token );
+	}
+
+	/**
+	 * A fixture's copy, as PHP would leave an upload.
+	 *
+	 * @param string $fixture The fixture's name.
+	 */
+	private function copy( string $fixture ): string {
+		$copy = (string) wp_tempnam( $fixture );
+		copy( self::FIXTURES . $fixture, $copy );
+		$this->made[] = $copy;
+		return $copy;
+	}
+
+	/**
+	 * Upload a file through the route.
+	 *
+	 * @param string $path  The file.
+	 * @param string $name  The name sent with it.
+	 * @param string $nonce The nonce sent, a fresh one by default.
+	 */
+	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null ): WP_REST_Response {
+		$request = new WP_REST_Request( 'POST', '/cbuild/v1/graphics' );
+		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
+		$request->set_file_params(
+			array(
+				GraphicRoute::FIELD => array(
+					'name'     => $name,
+					'type'     => 'image/png',
+					'tmp_name' => $path,
+					'error'    => UPLOAD_ERR_OK,
+					'size'     => (int) filesize( $path ),
+				),
+			)
+		);
+		return self::dispatch( $request );
+	}
+
+	/**
+	 * Read or delete a graphic.
+	 *
+	 * @param string      $method GET or DELETE.
+	 * @param string      $token  The graphic's token.
+	 * @param string|null $nonce  The nonce sent, a fresh one by default.
+	 */
+	private function ask( string $method, string $token, ?string $nonce = null ): WP_REST_Response {
+		$request = new WP_REST_Request( $method, '/cbuild/v1/graphics/' . $token );
+		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
+		return self::dispatch( $request );
+	}
+
+	/**
+	 * Dispatch a request as the server would, its headers added.
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 */
+	private static function dispatch( WP_REST_Request $request ): WP_REST_Response {
+		$server   = rest_get_server();
+		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
+		self::assertInstanceOf( WP_REST_Response::class, $response );
+		return $response;
+	}
+
+	/**
+	 * The graphics' folder.
+	 */
+	private static function folder(): string {
+		return wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER;
+	}
+
+	/**
+	 * The folder's files, by name.
+	 *
+	 * @return list<string>
+	 */
+	private static function files(): array {
+		$files = array_values( array_diff( (array) scandir( self::folder() ), array( '.', '..' ) ) );
+		sort( $files );
+		return array_map( 'strval', $files );
+	}
+
+	/**
+	 * How many graphics' records there are.
+	 */
+	private static function records(): int {
+		return count( get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) );
+	}
+}

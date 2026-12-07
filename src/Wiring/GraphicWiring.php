@@ -1,0 +1,77 @@
+<?php
+/**
+ * Shoppers' graphics' ports and hookables.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Wiring;
+
+use CreativeBranding\SkateboardBuilder\Adapter;
+use CreativeBranding\SkateboardBuilder\Cart;
+use CreativeBranding\SkateboardBuilder\Front;
+use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Hooks;
+use CreativeBranding\SkateboardBuilder\Port;
+use CreativeBranding\SkateboardBuilder\Privacy;
+use CreativeBranding\SkateboardBuilder\Rest;
+use CreativeBranding\SkateboardBuilder\Scope;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * What Module A adds to the container's lists (spec: Your own graphic): each port's adapter, which `Bindings` adds to
+ * its own, and the hookables with their scopes, which `Hookables` adds after its own.
+ *
+ * @since 1.9.0
+ */
+final class GraphicWiring {
+
+	/**
+	 * Port to adapter.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @return array<class-string, class-string>
+	 */
+	public static function bindings(): array {
+		return array(
+			Port\GraphicStore::class  => Adapter\PostGraphics::class,
+			Port\GraphicFiles::class  => Adapter\GraphicFolder::class,
+			Port\GraphicImages::class => Adapter\WpGraphicImages::class,
+			Port\GraphicOwners::class => Adapter\WooGraphicOwners::class,
+			Port\GraphicOrders::class => Adapter\WooGraphicOrders::class,
+			Port\GraphicTerms::class  => Adapter\OptionGraphicTerms::class,
+			Port\GraphicDecks::class  => Adapter\WooGraphicDecks::class,
+			Port\PlacedArts::class    => Adapter\WooPlacedArts::class,
+		);
+	}
+
+	/**
+	 * The hookables, with the scopes their hooks fire in.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @return array<class-string<Hookable>, list<Scope>>
+	 */
+	public static function hookables(): array {
+		return array(
+			// A post type is registered on every request, and the retention's job runs wherever the queue does.
+			Hooks\GraphicHooks::class          => array( Scope::Everywhere ),
+			// The privacy tools answer over admin-ajax; an account is deleted from wp-admin, WP-CLI or a REST call.
+			Privacy\GraphicPrivacyHooks::class => array( Scope::Everywhere ),
+			// Graphics are uploaded, read and deleted through the REST API.
+			Rest\GraphicRoute::class           => array( Scope::Rest ),
+			// The editor places a graphic through the REST API (A2).
+			Rest\PlacementRoute::class         => array( Scope::Rest ),
+			// A build is added to the cart by the shop's form, wc-ajax and the Store API (A2).
+			Cart\GraphicCartHooks::class       => array( Scope::Everywhere ),
+			// The editor's plain form is sent to the builder's page (A2).
+			Front\GraphicForm::class           => array( Scope::Storefront ),
+		);
+	}
+}

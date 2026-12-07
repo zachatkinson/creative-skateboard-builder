@@ -10,6 +10,8 @@
 # - the site's WordPress and WooCommerce are the config's pins, or the override's where `npm run env:oldest` wrote one,
 #   for the browser site and the integration site, and `npm run env:oldest -- --start` starts both;
 # - either version off its pin fails the start, naming both.
+# The zip lifecycle's runs on PHP 7.4 (#263): a docker run that Docker itself fails, with exit code 125 as a failed pull
+# gives, is tried again, up to three tries in all; one the command fails is not; the lifecycle runs WP-CLI through it.
 # An empty answer from WP-CLI comes with its reason (F2, F3, F6, D-1526): wp-env.sh's versions, e2e-site.sh's site
 # address and upgrade.sh's calls each print what WP-CLI said on stderr, never only "no version", a wrong lane or ''.
 set -euo pipefail
@@ -21,6 +23,7 @@ mkdir -p "$tree/tools"
 mkdir -p "$tree/tools/upgrade"
 cp tools/wp-env.sh tools/ports.sh tools/wp-env-oldest.sh tools/e2e-site.sh "$tree/tools/"
 cp tools/upgrade/wp.sh "$tree/tools/upgrade/"
+[ -f tools/docker-retry.sh ] && cp tools/docker-retry.sh "$tree/tools/"
 cp .wp-env.json .wp-env.tests.json "$tree/"
 core="$(sed -n 's#.*wordpress-\([0-9.]*\)\.zip.*#\1#p' .wp-env.json)"
 woo="$(sed -n 's#.*woocommerce\.\([0-9.]*\)\.zip.*#\1#p' .wp-env.json)"
@@ -148,5 +151,40 @@ set +e
 code=$?
 set -e
 check "upgrade.sh's empty answer names the WP-CLI call, its exit code and its stderr (F2, #229)" '[ "$code" = 1 ] && grep -q "the last WP-CLI call: wp eval echo 1; (exit 1)" "$work/upgrade.log" && grep -q "Error establishing a database connection" "$work/upgrade.log" && grep -q "could not be counted" "$work/upgrade.log"'
+
+# #263: a stand-in docker that exits with the next code of its script, counting its runs.
+printf '#!/usr/bin/env bash\nn=$(( $(cat "$FAKE_DIR/docker-runs" 2>/dev/null || echo 0) + 1 ))\necho "$n" > "$FAKE_DIR/docker-runs"\nexit "$(sed -n "${n}p" "$FAKE_DIR/docker-script")"\n' > "$work/docker"
+chmod +x "$work/docker"
+docker_run() {
+	rm -f "$work/docker-runs"
+	printf '%s\n' "$@" > "$work/docker-script"
+	set +e
+	( cd "$tree" && FAKE_DIR="$work" CBUILD_DOCKER="$work/docker" CBUILD_DOCKER_WAIT=0 bash -c 'source tools/docker-retry.sh && docker_retried run --rm wordpress:cli-php7.4 wp eval "echo 1;"' ) > "$work/docker.log" 2>&1
+	# shellcheck disable=SC2034 # read by check's eval.
+	code=$?
+	set -e
+	# shellcheck disable=SC2034 # read by check's eval.
+	runs="$(cat "$work/docker-runs" 2>/dev/null || echo 0)"
+}
+docker_run 125 0
+check "a docker run Docker fails with 125, as a failed pull, is tried again, and then succeeds (#263)" '[ "$code" = 0 ] && [ "$runs" = 2 ] && grep -q "trying again" "$work/docker.log"'
+docker_run 125 125 125 0
+check "three 125s fail with 125, with no fourth try" '[ "$code" = 125 ] && [ "$runs" = 3 ]'
+docker_run 1 0
+check "a failure of the command's own is not tried again" '[ "$code" = 1 ] && [ "$runs" = 1 ]'
+check "the zip lifecycle runs WP-CLI on PHP 7.4 through the retry" 'grep -q "^source tools/docker-retry.sh" tools/zip-lifecycle.sh && grep -q "docker_retried run --rm" tools/zip-lifecycle.sh'
+
+# #229: WP-CLI's own deprecation after the answer. PHP prints it as "\nDeprecated: …\n", so quiet() left "0\n\n\n"
+# and `tail -n 1` read ''. The line it empties, and the blank line PHP put before it, go with it; one cut out of the
+# middle of a line leaves the line.
+# shellcheck disable=SC2034 # read by check's eval.
+dep='Deprecated: Using null as an array offset is deprecated, use an empty string instead in phar:///usr/local/bin/wp/vendor/wp-cli/php-cli-tools/lib/cli/Colors.php on line 95'
+# shellcheck disable=SC1091 # the copy's helpers, sourced for quiet().
+source "$tree/tools/upgrade/wp.sh"
+check "a deprecation on the line after the answer leaves the answer last (#229)" '[ "$(printf "0\n%s\n" "$dep" | quiet | tail -n 1)" = 0 ]'
+check "PHP's blank line before the deprecation goes with it (#229)" '[ "$(printf "0\n\n%s\n" "$dep" | quiet | tail -n 1)" = 0 ]'
+check "PHP's own shape, PHP Deprecated, before the answer leaves the answer alone (#229)" '[ "$(printf "\nPHP %s\n7\n" "$dep" | quiet)" = 7 ]'
+check "a deprecation cut from the middle of a line leaves the line (#229)" '[ "$(printf "a%s b\n" "$dep" | quiet)" = "a b" ]'
+check "a blank line of the answer's own is kept (#229)" '[ "$(printf "a\n\nb\n" | quiet | wc -l | tr -d " ")" = 3 ]'
 
 exit "$fail"

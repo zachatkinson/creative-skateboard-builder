@@ -897,6 +897,149 @@
 						}
 					}
 				},
+				"graphic": {
+					"description": "From 1.9.0 (Module A, A2, D-2154): the editor of the shopper's own graphic. Shown on the deck step where the kit's `own_graphic` is on and the deck it counts takes a graphic.",
+					"type": "object",
+					"required": [ "shown", "kit", "deck", "back", "nonce", "said", "art", "routes" ],
+					"properties": {
+						"shown": { "description": "Whether the editor shows.", "type": "boolean" },
+						"kit": { "description": "The kit product's ID.", "type": "integer" },
+						"deck": { "description": "The deck's part ID, or 0 where none takes a graphic.", "type": "integer" },
+						"back": { "description": "The address the plain form comes back to.", "type": "string" },
+						"nonce": { "description": "The graphics' nonce, `cbuild_graphic`, where the editor shows.", "type": "string" },
+						"said": { "description": "Why the last upload without the script was refused, in words, or empty.", "type": "string" },
+						"art": {
+							"description": "The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.",
+							"type": "object",
+							"required": [ "shown", "kit", "deck", "token", "src", "at", "place", "pixels", "dpi", "band", "orderable", "resolution", "edges", "safe", "box", "image", "styles", "guides" ],
+							"properties": {
+								"shown": { "description": "Whether a graphic is placed on the deck.", "type": "boolean" },
+								"kit": { "description": "The kit product's ID.", "type": "integer" },
+								"deck": { "description": "The deck's part ID.", "type": "integer" },
+								"token": { "description": "The graphic's token.", "type": "string" },
+								"src": { "description": "Where the graphic's image is read, by its owner alone.", "type": "string" },
+								"at": { "description": "The placement as the route takes it: `x,y,width,turn`.", "type": "string" },
+								"place": {
+									"description": "The placement: the graphic's middle, its printed width and height, and its clockwise turn in degrees.",
+									"type": "object",
+									"required": [ "x", "y", "width", "height", "turn" ],
+									"properties": {
+										"x": { "type": "integer" },
+										"y": { "type": "integer" },
+										"width": { "type": "integer" },
+										"height": { "type": "integer" },
+										"turn": { "type": "integer" }
+									}
+								},
+								"pixels": {
+									"description": "The graphic's own size in pixels.",
+									"type": "object",
+									"required": [ "width", "height" ],
+									"properties": {
+										"width": { "type": "integer" },
+										"height": { "type": "integer" }
+									}
+								},
+								"dpi": { "description": "The resolution at print size, rounded down.", "type": "integer" },
+								"band": { "description": "`sharp` (300 DPI or more), `soft` (150 to 299) or `low` (under 150); empty where none is placed.", "type": "string", "enum": [ "sharp", "soft", "low", "" ] },
+								"orderable": { "description": "Whether the resolution can be ordered.", "type": "boolean" },
+								"resolution": { "description": "The resolution in the shopper's words.", "type": "string" },
+								"edges": { "description": "The safe area's edges the graphic crosses.", "type": "array", "items": { "type": "string", "enum": [ "nose", "tail", "left", "right" ] } },
+								"safe": { "description": "The safe area's warning in words, or empty.", "type": "string" },
+								"box": { "description": "The editor's viewBox: the bleed with a 1/2 in margin.", "type": "string" },
+								"image": {
+									"description": "The graphic's image: its box round its middle, and the transform that places and turns it.",
+									"type": "object",
+									"required": [ "x", "y", "width", "height", "transform" ],
+									"properties": {
+										"x": { "type": "integer" },
+										"y": { "type": "integer" },
+										"width": { "type": "integer" },
+										"height": { "type": "integer" },
+										"transform": { "type": "string" }
+									}
+								},
+								"styles": {
+								"description": "The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place.",
+								"type": "object",
+								"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "holes" ],
+								"properties": {
+									"frame": { "type": "string" },
+									"outside": { "type": "string" },
+									"bleed": { "type": "string" },
+									"art": { "type": "string" },
+									"cut": { "type": "string" },
+									"safe": { "type": "string" },
+									"holes": { "type": "array", "items": { "type": "object", "required": [ "key", "style" ], "properties": { "key": { "type": "integer" }, "style": { "type": "string" } } } }
+								}
+							},
+							"guides": {
+									"description": "The guides, drawn from the deck's own sizes.",
+									"type": "object",
+									"required": [ "cut", "bleed", "safe", "holes" ],
+									"properties": {
+										"cut": {
+											"description": "The cut line.",
+											"type": "object",
+											"required": [ "x", "y", "width", "height", "rx" ],
+											"properties": {
+												"x": { "type": "integer" },
+												"y": { "type": "integer" },
+												"width": { "type": "integer" },
+												"height": { "type": "integer" },
+												"rx": { "type": "integer" }
+											}
+										},
+										"bleed": {
+											"description": "The bleed, 1/8 in past it.",
+											"type": "object",
+											"required": [ "x", "y", "width", "height", "rx" ],
+											"properties": {
+												"x": { "type": "integer" },
+												"y": { "type": "integer" },
+												"width": { "type": "integer" },
+												"height": { "type": "integer" },
+												"rx": { "type": "integer" }
+											}
+										},
+										"safe": {
+											"description": "The safe area, 1/4 in inside it.",
+											"type": "object",
+											"required": [ "x", "y", "width", "height", "rx" ],
+											"properties": {
+												"x": { "type": "integer" },
+												"y": { "type": "integer" },
+												"width": { "type": "integer" },
+												"height": { "type": "integer" },
+												"rx": { "type": "integer" }
+											}
+										},
+										"holes": {
+											"description": "The truck holes.",
+											"type": "array",
+											"items": {
+												"description": "A hole.",
+												"type": "object",
+												"required": [ "key", "cx", "cy" ],
+												"properties": {
+													"key": { "type": "integer" },
+													"cx": { "type": "integer" },
+													"cy": { "type": "integer" }
+												}
+											}
+										}
+									}
+								}
+							}
+						},
+						"routes": {
+							"description": "Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.",
+							"type": "object",
+							"required": [ "upload", "place", "remove" ],
+							"properties": { "upload": { "type": "string" }, "place": { "type": "string" }, "remove": { "type": "string" } }
+						}
+					}
+				},
 				"scene": {
 					"description": "From 1.4.0 (#139, D-470): the board in three dimensions, for the 3D view to draw, as `Domain\\Scene\\Scene` measures it from the picks' specs and `cbuild_scene` answers. Present only where the kit's 3D view is on (`view_3d` in `_cbuild_settings`), and null before a deck with a width is picked. Every length is a whole micrometre and every angle a tenth of a degree. The origin is on the deck's top face midway between the trucks; x runs toward the nose, y across and z up. An empty slot's part is null.",
 					"oneOf": [

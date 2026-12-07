@@ -762,6 +762,187 @@ export interface CbuildState {
 			};
 		};
 		/**
+		 * From 1.9.0 (Module A, A2, D-2154): the editor of the shopper's own graphic. Shown on the deck step where the kit's `own_graphic` is on and the deck it counts takes a graphic.
+		 */
+		graphic?: {
+			/**
+			 * Whether the editor shows.
+			 */
+			shown: boolean;
+			/**
+			 * The kit product's ID.
+			 */
+			kit: number;
+			/**
+			 * The deck's part ID, or 0 where none takes a graphic.
+			 */
+			deck: number;
+			/**
+			 * The address the plain form comes back to.
+			 */
+			back: string;
+			/**
+			 * The graphics' nonce, `cbuild_graphic`, where the editor shows.
+			 */
+			nonce: string;
+			/**
+			 * Why the last upload without the script was refused, in words, or empty.
+			 */
+			said: string;
+			/**
+			 * The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.
+			 */
+			art: {
+				/**
+				 * Whether a graphic is placed on the deck.
+				 */
+				shown: boolean;
+				/**
+				 * The kit product's ID.
+				 */
+				kit: number;
+				/**
+				 * The deck's part ID.
+				 */
+				deck: number;
+				/**
+				 * The graphic's token.
+				 */
+				token: string;
+				/**
+				 * Where the graphic's image is read, by its owner alone.
+				 */
+				src: string;
+				/**
+				 * The placement as the route takes it: `x,y,width,turn`.
+				 */
+				at: string;
+				/**
+				 * The placement: the graphic's middle, its printed width and height, and its clockwise turn in degrees.
+				 */
+				place: {
+					x: number;
+					y: number;
+					width: number;
+					height: number;
+					turn: number;
+				};
+				/**
+				 * The graphic's own size in pixels.
+				 */
+				pixels: {
+					width: number;
+					height: number;
+				};
+				/**
+				 * The resolution at print size, rounded down.
+				 */
+				dpi: number;
+				/**
+				 * `sharp` (300 DPI or more), `soft` (150 to 299) or `low` (under 150); empty where none is placed.
+				 */
+				band: 'sharp' | 'soft' | 'low' | '';
+				/**
+				 * Whether the resolution can be ordered.
+				 */
+				orderable: boolean;
+				/**
+				 * The resolution in the shopper's words.
+				 */
+				resolution: string;
+				/**
+				 * The safe area's edges the graphic crosses.
+				 */
+				edges: ('nose' | 'tail' | 'left' | 'right')[];
+				/**
+				 * The safe area's warning in words, or empty.
+				 */
+				safe: string;
+				/**
+				 * The editor's viewBox: the bleed with a 1/2 in margin.
+				 */
+				box: string;
+				/**
+				 * The graphic's image: its box round its middle, and the transform that places and turns it.
+				 */
+				image: {
+					x: number;
+					y: number;
+					width: number;
+					height: number;
+					transform: string;
+				};
+				/**
+				 * The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place.
+				 */
+				styles: {
+					frame: string;
+					outside: string;
+					bleed: string;
+					art: string;
+					cut: string;
+					safe: string;
+					holes: {
+						key: number;
+						style: string;
+					}[];
+				};
+				/**
+				 * The guides, drawn from the deck's own sizes.
+				 */
+				guides: {
+					/**
+					 * The cut line.
+					 */
+					cut: {
+						x: number;
+						y: number;
+						width: number;
+						height: number;
+						rx: number;
+					};
+					/**
+					 * The bleed, 1/8 in past it.
+					 */
+					bleed: {
+						x: number;
+						y: number;
+						width: number;
+						height: number;
+						rx: number;
+					};
+					/**
+					 * The safe area, 1/4 in inside it.
+					 */
+					safe: {
+						x: number;
+						y: number;
+						width: number;
+						height: number;
+						rx: number;
+					};
+					/**
+					 * The truck holes.
+					 *
+					 * Items: A hole.
+					 */
+					holes: {
+						key: number;
+						cx: number;
+						cy: number;
+					}[];
+				};
+			};
+			/**
+			 * Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.
+			 */
+			routes: {
+				upload: string;
+				place: string;
+				remove: string;
+			};
+		};
+		/**
 		 * From 1.4.0 (#139, D-470): the board in three dimensions, for the 3D view to draw, as `Domain\Scene\Scene` measures it from the picks' specs and `cbuild_scene` answers. Present only where the kit's 3D view is on (`view_3d` in `_cbuild_settings`), and null before a deck with a width is picked. Every length is a whole micrometre and every angle a tenth of a degree. The origin is on the deck's top face midway between the trucks; x runs toward the nose, y across and z up. An empty slot's part is null.
 		 */
 		scene?: null | {

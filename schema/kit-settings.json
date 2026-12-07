@@ -66,6 +66,10 @@
 			"description": "Whether the builder's review offers Save build, from 1.5.0 (the options audit's S1): to a signed-in customer the form to My builds, and to anyone else \"Sign in to save this build\". Off, the review shows neither and the save is refused for the kit; the builds already in My builds are kept. The default is true.",
 			"type": "boolean"
 		},
+		"own_graphic": {
+			"description": "Whether the builder offers a shopper's own graphic on a deck whose Part specs take one, from 1.9.0 (Module A, D-2076). Unlike the other switches the default is false, the key left out too, until the shop can approve and print one.",
+			"type": "boolean"
+		},
 		"build_link": {
 			"description": "Whether the builder's review offers \"Link to this build\" and Copy link, from 1.5.0 (the options audit's S2). Off, the review shows neither; a build link already shared still opens, since the page itself works through it. The default is true.",
 			"type": "boolean"

@@ -19,11 +19,13 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Admin_Settings;
 use WC_Settings_Page;
 
@@ -40,7 +42,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the person typed is shown again with each problem beside its line.
  *
  * From 1.5.0 the tab's form is drawn inside the admin kit (docs/ADMIN-KIT.md, D-608), which DataForm stands in front
- * of in four cards: Where specs come from and Builds open, New kits and Advanced: visitor requests shut with a summary.
+ * of in its cards: Where specs come from and Builds open, New kits and Advanced: visitor requests shut with a summary,
+ * and from 1.9.0 Shoppers' own graphics shut (D-2112).
  * The form with no script is the page, as it was.
  *
  * The class answers WooCommerce's settings API for the tab and holds nothing else: the cards are `Settings\Cards`,
@@ -266,7 +269,16 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @return array<string, string>
 	 */
 	private function terms(): array {
-		return $this->refused->terms ?? $this->shown( $this->settings->terms() );
+		return ( $this->refused->terms ?? $this->shown( $this->settings->terms() ) ) + $this->graphicsShown();
+	}
+
+	/**
+	 * The graphics' settings as their fields show them (1.9.0, D-2112): as stored, or each one's default.
+	 *
+	 * @return array<string, string>
+	 */
+	private function graphicsShown(): array {
+		return array_map( 'strval', GraphicSettings::read( get_option( Options::SETTINGS, array() ) )->values );
 	}
 
 	/**

@@ -6,6 +6,7 @@ import type { View } from '@wordpress/dataviews';
 import { describeTable } from './printed';
 import { viewOf, type TableDescription } from './table';
 import { standIn } from './stand-in';
+import { remembering } from './known';
 import { savedView } from './views';
 
 /** What draws a table into a box, and takes it away. */
@@ -41,8 +42,11 @@ export function mountTable(
 		server,
 		'cbuild-table__app cbuild-views'
 	);
+	// A kept view shows each value it didn't know of a column it filters (#258, D-2172).
 	const kept =
-		undefined === table.kept ? null : keep( table.kept, viewOf( table ) );
+		undefined === table.kept
+			? null
+			: remembering( table, keep( table.kept, viewOf( table ) ) );
 	const undraw = draw( app, table, kept );
 	return () => {
 		undraw();

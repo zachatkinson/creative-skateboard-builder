@@ -1,0 +1,74 @@
+<?php
+/**
+ * Where shoppers' graphics are recorded.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Port;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Each upload's details, kept apart from its file (spec: Your own graphic, Storage). No table of the plugin's own:
+ * a private post of its own type (D-2075).
+ *
+ * @since 1.9.0
+ */
+interface GraphicStore {
+
+	/**
+	 * Record a graphic.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Graphic $graphic The graphic, its file already saved.
+	 * @throws GraphicNotKept Where it could not be recorded.
+	 */
+	public function add( Graphic $graphic ): void;
+
+	/**
+	 * A graphic by its token, or null.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $token Its token.
+	 */
+	public function find( string $token ): ?Graphic;
+
+	/**
+	 * An owner's graphics, the oldest first.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $owner The owner's key.
+	 * @return list<Graphic>
+	 */
+	public function ofOwner( string $owner ): array;
+
+	/**
+	 * A page of every graphic, the oldest first.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $from How many to pass over.
+	 * @param int $size How many at most.
+	 * @return list<Graphic>
+	 */
+	public function page( int $from, int $size ): array;
+
+	/**
+	 * Forget a graphic's record. Its file is the caller's.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $token Its token.
+	 */
+	public function remove( string $token ): void;
+}

@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
-use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\SpecsMeta;
@@ -23,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Puts the specs and the maker's chart sent on the part WooCommerce is about to write, where `SpecWriter` passes
  * them. A value that is wrong is not saved, what the part had is kept, a notice says which, and the refusal is kept
- * for its field (D-621).
+ * for its field (D-621). What is read of the fields and kept of the refusals is SpecsSent's (TEST-1, D-2141).
  *
  * @since 1.7.0 From 0.3.0 to 1.6.0, `PartSpecsPanel::store()`.
  */
@@ -53,27 +52,17 @@ final class SpecsSave {
 		if ( ! is_array( $sent ) && null === $chart ) {
 			return;
 		}
-		$typed = array();
-		foreach ( SpecSheet::specs() as $key ) {
-			if ( is_array( $sent ) && isset( $sent[ $key ] ) && is_string( $sent[ $key ] ) ) {
-				$typed[ $key ] = sanitize_text_field( $sent[ $key ] );
-			}
-		}
 		$draft = $this->writer->draft(
-			$typed,
+			SpecsSent::typed( $sent ),
 			StoredSpecs::fields( $product->get_meta( Options::META_SPECS, true ) ),
 			wc_get_price_decimal_separator(),
 			Chart::named( $chart ),
 			StoredSpecs::named( $product->get_meta( Options::META_SPEC_TABLE, true ) )
 		);
 		SpecsMeta::put( $product, StoredSpecs::kept( $draft->fields, $draft->table, $draft->size ) );
-		$refused = array();
 		foreach ( $draft->problems as $problem ) {
-			$words = ProblemWords::of( $problem['key'], $problem['code'], $problem['text'] );
-			// Kept for the field it is on, as the kit shows it there when the panel is next drawn (D-621).
-			$refused[ SpecWriter::TABLE === $problem['key'] ? Chart::KEY : $problem['key'] ] ??= $words;
-			RefusalNotice::tell( $product, $problem['key'], $words );
+			RefusalNotice::tell( $product, $problem['key'], ProblemWords::of( $problem['key'], $problem['code'], $problem['text'] ) );
 		}
-		Refusals::keep( $product, $refused );
+		Refusals::keep( $product, SpecsSent::refused( $draft->problems ) );
 	}
 }

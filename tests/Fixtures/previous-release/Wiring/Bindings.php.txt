@@ -58,6 +58,9 @@ final class Bindings {
 			Port\Ranking::class          => Adapter\CreativeSearchRanking::class,
 			Port\ComposedLayers::class   => Adapter\WpComposedLayers::class,
 			Port\WheelFaces::class       => Adapter\WpWheelFaces::class,
+			Port\PartColours::class      => Adapter\WpPartColours::class,
+			Port\BushingColours::class   => Adapter\WooBushingColours::class,
+			Port\WheelPackFaces::class   => Adapter\WpWheelPacks::class,
 			Port\TextFolding::class      => Adapter\WpTextFolding::class,
 			Port\PartFacts::class        => Repository\PartFactsRepository::class,
 			Port\PartRows::class         => Repository\PartFactsRepository::class,
@@ -84,6 +87,7 @@ final class Bindings {
 			Port\PartRanks::class        => Adapter\WooPartRanks::class,
 			Port\SavedBuildStore::class  => Repository\SavedBuildRepository::class,
 			Port\ErasureMarks::class     => Repository\SavedBuildRepository::class,
+			Port\WheelPacks::class       => Adapter\WooWheelPacks::class,
 		);
 	}
 }

@@ -610,6 +610,12 @@ test.describe( 'The Part specs panel', () => {
 				.locator( '.select2-search__field' )
 				.and( page.getByLabel( 'Wheels in this pack' ) )
 		).toHaveCount( 1 );
+		// #261 (D-2174): the tick's help names the product photo the 3D view splits, as well as the gallery.
+		await expect(
+			panel.getByRole( 'checkbox', { name: 'Mixed pack', exact: true } )
+		).toHaveAccessibleDescription(
+			'Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row.'
+		);
 		await axe( page, "the Mixed pack's search", PANEL );
 	} );
 

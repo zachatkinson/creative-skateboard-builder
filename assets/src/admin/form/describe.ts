@@ -14,6 +14,7 @@ import type {
 	FormValidity,
 } from '@wordpress/dataviews';
 import { PlainDate } from './date';
+import { follows, offeredSelect } from './offered';
 import type { Narrow, Titled } from './title-column';
 
 /** A value as DataForm's data holds it. */
@@ -31,7 +32,12 @@ export type FieldDescription = {
 	value: string;
 	description?: string;
 	control?: string;
-	elements?: Array< { value: string; label: string } >;
+	/** From 1.9.0 a choice may carry the values other fields must hold for it to be offered (#260, D-2173). */
+	elements?: Array< {
+		value: string;
+		label: string;
+		when?: Record< string, string[] >;
+	} >;
 	rules?: {
 		required?: boolean;
 		min?: number;
@@ -318,6 +324,10 @@ function editOf( field: FieldDescription ): unknown {
 	if ( undefined !== field.suffix ) {
 		// A control with its unit after it is DataForm's configured control (dataform-controls/index.mjs).
 		return { control: control ?? field.type, suffix: field.suffix };
+	}
+	// A select whose choices follow the form is the kit's own (#260, D-2173).
+	if ( follows( field ) ) {
+		return offeredSelect( field.elements! );
 	}
 	if ( undefined !== control ) {
 		return control;

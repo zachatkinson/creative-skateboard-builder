@@ -135,8 +135,8 @@ final readonly class SceneTextures {
 		if ( null !== $face ) {
 			$wheels['color'] = $face['tread'];
 		}
-		// A pack's four faces, one a wheel, from 1.8.0 (L3-5, D-1954).
-		$wheels['faces'] = $shown && null !== $this->packs ? $this->packs->faces( $part->id ) : array();
+		// A pack's four faces, one a wheel, from 1.8.0 (L3-5, D-1954): each listed wheel one this kit takes (D-2193).
+		$wheels['faces'] = $shown && null !== $this->packs ? $this->packs->faces( $part->id, $this->kit ) : array();
 		return $wheels;
 	}
 

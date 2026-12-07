@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
-use CreativeBranding\SkateboardBuilder\Support\SchemaFile;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -126,12 +125,7 @@ final class OptionShopSettings implements ShopSettings {
 			$stored = $terms->toArray() + $stored;
 		}
 
-		$schema = SchemaFile::read( 'settings.json' );
-		$valid  = null === $schema ? false : rest_validate_value_from_schema( $stored, $schema, Options::SETTINGS );
-		if ( true !== $valid ) {
-			throw new PluginException( esc_html( 'The settings do not match schema/settings.json' . ( is_wp_error( $valid ) ? ': ' . $valid->get_error_message() : '.' ) ) );
-		}
-		update_option( Options::SETTINGS, $stored );
+		SettingsOption::write( $stored );
 	}
 
 	/**

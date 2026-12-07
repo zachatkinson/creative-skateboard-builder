@@ -1,0 +1,127 @@
+/**
+ * The editor of the shopper's own graphic (1.9.0, Module A, A2).
+ *
+ * @see ../style.scss
+ */
+
+/*
+ * The guides are told apart by their line, never by colour alone (spec: Guides): the cut line solid, the bleed dashed,
+ * the safe area dotted, the holes rings. Each legend item draws its own line before its words. The strokes keep their
+ * width whatever the deck's scale. The deck is a picture, so it does not mirror on a right-to-left page.
+ */
+:where(.cbuild-graphic) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+	margin-block-start: var(--cbuild-gap);
+}
+
+:where(.cbuild-graphic__heading) {
+	margin: 0;
+	font-size: inherit;
+}
+
+:where(
+	.cbuild-graphic__lead,
+	.cbuild-graphic__resolution,
+	.cbuild-graphic__safe,
+	.cbuild-graphic__refused,
+	.cbuild-graphic__held
+) {
+	margin: 0;
+}
+
+:where(.cbuild-graphic__upload, .cbuild-graphic__row) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--cbuild-gap-small);
+}
+
+:where(.cbuild-graphic__editor:not([hidden])) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+}
+
+:where(.cbuild-graphic__deck) {
+	position: relative;
+	margin-inline: auto;
+	touch-action: none;
+	direction: ltr;
+}
+
+:where(.cbuild-graphic__deck > *, .cbuild-graphic__art) {
+	position: absolute;
+	inset-block-start: var(--cbuild-layer-y);
+	left: var(--cbuild-layer-x);
+	inline-size: var(--cbuild-layer-width, auto);
+	block-size: var(--cbuild-layer-height, auto);
+	box-sizing: border-box;
+	max-inline-size: none;
+}
+
+:where(.cbuild-graphic__bleed) {
+	overflow: hidden;
+	background: var(--cbuild-surface);
+}
+
+:where(.cbuild-graphic__outside) {
+	opacity: 0.3;
+}
+
+:where(.cbuild-graphic__guide) {
+	border: 2px solid var(--cbuild-text);
+	pointer-events: none;
+}
+
+:where(.cbuild-graphic__guide--bleed) {
+	border-style: dashed;
+}
+
+:where(.cbuild-graphic__guide--safe) {
+	border-style: dotted;
+}
+
+:where(.cbuild-graphic__guide--hole) {
+	inline-size: 0.6em;
+	block-size: 0.6em;
+	border-radius: 50%;
+	translate: -50% -50%;
+}
+
+:where(.cbuild-graphic__legend) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--cbuild-gap-small) var(--cbuild-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--cbuild-small);
+}
+
+:where(.cbuild-graphic__key)::before {
+	content: "";
+	display: inline-block;
+	inline-size: 2em;
+	margin-inline-end: 0.5em;
+	vertical-align: middle;
+	border-block-start: 2px solid;
+}
+
+:where(.cbuild-graphic__key--bleed)::before {
+	border-block-start-style: dashed;
+}
+
+:where(.cbuild-graphic__key--safe)::before {
+	border-block-start-style: dotted;
+}
+
+:where(.cbuild-graphic__key--hole)::before {
+	inline-size: 0.6em;
+	block-size: 0.6em;
+	border: 2px solid;
+	border-radius: 50%;
+}
+
+:where(.cbuild-graphic__resolution[data-band="low"], .cbuild-graphic__refused) {
+	color: var(--cbuild-wrong);
+}

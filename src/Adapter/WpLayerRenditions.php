@@ -9,11 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Port\LayerRenditions;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use Throwable;
 use WP_Image_Editor;
 
@@ -82,23 +80,14 @@ final class WpLayerRenditions implements LayerRenditions {
 		// The editor decodes the whole file, and a file over the cap, or whose header gives no size, is decoded by no
 		// reader of a layer image (D-1761): none is made, and it is logged once (SEC-2, D-2012).
 		if ( ! PixelCap::holds( $file ) ) {
-			$this->failed( $where['dir'] . '/' . self::name( $attachment, $stem, $sizes[0], array_values( Renditions::TYPES )[0] ), 'size' );
+			$this->failed( $where['dir'] . '/' . RenditionNames::each( $attachment, $stem, $sizes )[0][1], 'size' );
 			return;
 		}
 		$original = wp_getimagesize( $file );
-		foreach ( Renditions::TYPES as $mime => $extension ) {
-			foreach ( $sizes as $size ) {
-				$path = $where['dir'] . '/' . self::name( $attachment, $stem, $size, $extension );
-				if ( file_exists( $path ) ) {
-					continue;
-				}
-				$this->save(
-					$file,
-					$type,
-					$mime,
-					$path,
-					is_array( $original ) && array( $original[0], $original[1] ) === $size ? null : $size
-				);
+		foreach ( RenditionNames::each( $attachment, $stem, $sizes ) as [ $mime, $name, $size ] ) {
+			$path = $where['dir'] . '/' . $name;
+			if ( ! file_exists( $path ) ) {
+				$this->save( $file, $type, $mime, $path, RenditionNames::resize( $original, $size ) );
 			}
 		}
 	}
@@ -119,16 +108,13 @@ final class WpLayerRenditions implements LayerRenditions {
 			return array();
 		}
 		$sources = array();
-		foreach ( Renditions::TYPES as $mime => $extension ) {
-			foreach ( $sizes as $size ) {
-				$name = self::name( $attachment, $stem, $size, $extension );
-				if ( file_exists( $where['dir'] . '/' . $name ) ) {
-					$sources[ $mime ][] = array(
-						'url'    => $where['url'] . '/' . $name,
-						'width'  => $size[0],
-						'height' => $size[1],
-					);
-				}
+		foreach ( RenditionNames::each( $attachment, $stem, $sizes ) as [ $mime, $name, $size ] ) {
+			if ( file_exists( $where['dir'] . '/' . $name ) ) {
+				$sources[ $mime ][] = array(
+					'url'    => $where['url'] . '/' . $name,
+					'width'  => $size[0],
+					'height' => $size[1],
+				);
 			}
 		}
 		return $sources;
@@ -160,7 +146,7 @@ final class WpLayerRenditions implements LayerRenditions {
 	private function clear( string $dir, int $attachment, ?string $stem ): void {
 		foreach ( (array) glob( $dir . '/' . $attachment . '-*' ) as $path ) {
 			$path = (string) $path;
-			if ( null === $stem || ! str_starts_with( wp_basename( $path ), $attachment . '-' . $stem . '-' ) ) {
+			if ( RenditionNames::cleared( wp_basename( $path ), $attachment, $stem ) ) {
 				wp_delete_file( $path );
 			}
 		}
@@ -220,17 +206,13 @@ final class WpLayerRenditions implements LayerRenditions {
 			remove_filter( 'image_editor_output_format', $aside, PHP_INT_MAX );
 			remove_filter( 'wp_editor_set_quality', $quality, PHP_INT_MAX );
 		}
-		if ( ! is_array( $saved ) ) {
-			$this->failed( $path, 'save' );
+		$failed = RenditionNames::saved( $saved, $path, $mime );
+		if ( null === $failed ) {
 			return;
 		}
-		$written = Cast::str( $saved['path'] ?? null );
-		if ( $written === $path && Cast::str( $saved['mime-type'] ?? null ) === $mime ) {
-			return;
-		}
-		$this->failed( $path, 'type' );
-		if ( '' !== $written && $written !== $path && ! self::isRendition( $written ) ) {
-			wp_delete_file( $written );
+		$this->failed( $path, $failed[0] );
+		if ( '' !== $failed[1] && ! self::isRendition( $failed[1] ) ) {
+			wp_delete_file( $failed[1] );
 		}
 	}
 
@@ -243,7 +225,7 @@ final class WpLayerRenditions implements LayerRenditions {
 		$where = UploadsFolder::of( self::FOLDER );
 		return null !== $where
 			&& wp_normalize_path( dirname( $path ) ) === wp_normalize_path( $where['dir'] )
-			&& 1 === preg_match( '/^\d+-[0-9a-f]{20}-\d+x\d+\.(' . implode( '|', array_map( 'preg_quote', array_values( Renditions::TYPES ) ) ) . ')$/', wp_basename( $path ) );
+			&& RenditionNames::named( wp_basename( $path ) );
 	}
 
 	/**
@@ -283,20 +265,6 @@ final class WpLayerRenditions implements LayerRenditions {
 		if ( ! is_string( $file ) || ! wp_attachment_is_image( $attachment ) ) {
 			return null;
 		}
-		$bytes = is_readable( $file ) ? (int) filesize( $file ) : 0;
-		return substr( hash( 'sha256', $attachment . '|' . wp_basename( $file ) . '|' . $bytes ), 0, 20 );
-	}
-
-	/**
-	 * A rendition's file name.
-	 *
-	 * @param int             $attachment The image's attachment ID, which starts the name, so its renditions are found
-	 *                                    after its file is gone.
-	 * @param string          $stem       The image's hash.
-	 * @param array{int, int} $size       Its pixels.
-	 * @param string          $extension  Its type's extension.
-	 */
-	private static function name( int $attachment, string $stem, array $size, string $extension ): string {
-		return $attachment . '-' . $stem . '-' . $size[0] . 'x' . $size[1] . '.' . $extension;
+		return RenditionNames::stem( $attachment, wp_basename( $file ), is_readable( $file ) ? (int) filesize( $file ) : 0 );
 	}
 }

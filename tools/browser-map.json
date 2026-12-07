@@ -3684,6 +3684,10 @@
 		}
 	},
 	"new": [
+		"assets/src/builder/graphic-actions.ts",
+		"assets/src/builder/graphic/index.ts",
+		"assets/src/builder/graphic/keys.ts",
+		"assets/src/builder/graphic/place.ts",
 		"assets/src/builder/three/floor.ts",
 		"assets/src/builder/three/hanger.ts",
 		"assets/src/builder/three/hardware.ts",

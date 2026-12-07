@@ -49,6 +49,12 @@ final class PictureRaster {
 	private const CELLS = 6;
 
 	/**
+	 * How GD scales a blurred layer's cells back up, smoothest first: bicubic, then Catmull-Rom, as a PHP built against
+	 * the system's libgd 2.3.3 refuses bicubic (#265).
+	 */
+	private const SMOOTH = array( IMG_BICUBIC, IMG_CATMULLROM );
+
+	/**
 	 * The layer types a library must read to be counted able to compose at all, for Site Health: PNG and WebP. A
 	 * composition with an AVIF layer is drawn by a library that reads AVIF too (D-210).
 	 */
@@ -73,7 +79,7 @@ final class PictureRaster {
 	 * @param string ...$layers The layers' types.
 	 */
 	public function library( string $type, string ...$layers ): ?string {
-		$layers = array() === $layers ? self::LAYERS : array_values( $layers );
+		$layers = array() === $layers ? self::LAYERS : $layers;
 		foreach ( $this->libraries as $library ) {
 			if ( 'gd' === $library && self::gdCan( $type, $layers ) ) {
 				return 'gd';
@@ -102,8 +108,8 @@ final class PictureRaster {
 	/**
 	 * Whether GD reads these layer types and writes this one.
 	 *
-	 * @param string       $type   The picture's MIME type.
-	 * @param list<string> $layers The layers' types.
+	 * @param string        $type   The picture's MIME type.
+	 * @param array<string> $layers The layers' types.
 	 */
 	private static function gdCan( string $type, array $layers ): bool {
 		if ( ! function_exists( 'imagecreatetruecolor' ) || array() !== array_filter( $layers, static fn( string $layer ): bool => ! WpLayerFile::gdReads( $layer ) ) ) {
@@ -115,8 +121,8 @@ final class PictureRaster {
 	/**
 	 * Whether Imagick reads these layer types and writes this one.
 	 *
-	 * @param string       $type   The picture's MIME type.
-	 * @param list<string> $layers The layers' types.
+	 * @param string        $type   The picture's MIME type.
+	 * @param array<string> $layers The layers' types.
 	 */
 	private static function imagickCan( string $type, array $layers ): bool {
 		if ( ! class_exists( Imagick::class ) || array() !== array_filter( $layers, static fn( string $layer ): bool => ! WpLayerFile::imagickReads( $layer ) ) ) {
@@ -133,20 +139,17 @@ final class PictureRaster {
 	 * @param string                                 $path        Where to write.
 	 */
 	private static function gd( Composition $composition, array $files, string $path ): bool {
+		// A canvas has a pixel at least (Canvas): max() says so to static analysis. A new true-colour image blends what is
+		// drawn on it.
 		$canvas = imagecreatetruecolor( max( 1, $composition->canvas->width ), max( 1, $composition->canvas->height ) );
-		$white  = imagecolorallocate( $canvas, 255, 255, 255 );
-		if ( false === $white ) {
-			return false;
-		}
-		imagefill( $canvas, 0, 0, $white );
-		imagealphablending( $canvas, true );
+		imagefill( $canvas, 0, 0, (int) imagecolorallocate( $canvas, 255, 255, 255 ) );
 		foreach ( $files as [ $placement, $file, $type ] ) {
 			$layer = WpLayerFile::gd( $file, $type );
 			if ( null === $layer ) {
 				return false;
 			}
 			if ( $placement->blurred ) {
-				$layer = self::gdBlurred( $layer, $placement->width, $placement->height );
+				$layer = self::gdBlurred( $layer, $placement->width, $placement->height, imagescale( ... ) );
 				if ( null === $layer ) {
 					return false;
 				}
@@ -161,28 +164,38 @@ final class PictureRaster {
 	/**
 	 * A layer blurred at its drawn size, so its artwork can't be made out and its shape stays: averaged down to CELLS
 	 * across its shorter side, which is about the 22 px Mature Content blurs a part with on the page, then scaled back
-	 * up smoothly, its transparency with it (D-309). Null where GD cannot make the image.
+	 * up by the smoothest of SMOOTH that GD here gives, its transparency with it (D-309, #265). Null where GD cannot make
+	 * the image.
 	 *
-	 * @param \GdImage $layer  The layer image.
-	 * @param int      $width  Its drawn width.
-	 * @param int      $height Its drawn height.
+	 * @param \GdImage                                            $layer  The layer image.
+	 * @param int                                                 $width  Its drawn width.
+	 * @param int                                                 $height Its drawn height.
+	 * @param \Closure(\GdImage, int, int, int): (\GdImage|false) $scale  How the cells are scaled up: GD's imagescale().
 	 */
-	private static function gdBlurred( \GdImage $layer, int $width, int $height ): ?\GdImage {
+	private static function gdBlurred( \GdImage $layer, int $width, int $height, \Closure $scale ): ?\GdImage {
 		[ $across, $down ] = self::cells( $width, $height );
 		$small             = imagecreatetruecolor( $across, $down );
 		imagealphablending( $small, false );
-		imagesavealpha( $small, true );
 		imagecopyresampled( $small, $layer, 0, 0, 0, 0, $across, $down, imagesx( $layer ), imagesy( $layer ) );
-		$blurred = imagescale( $small, max( 1, $width ), max( 1, $height ), IMG_BICUBIC );
-		if ( false === $blurred ) {
-			return null;
+		foreach ( self::SMOOTH as $mode ) {
+			$blurred = $scale( $small, max( 1, $width ), max( 1, $height ), $mode );
+			if ( false !== $blurred ) {
+				return self::softened( $blurred );
+			}
 		}
+		return null;
+	}
+
+	/**
+	 * A layer's cells scaled up, blurred four times more, its transparency kept (D-309).
+	 *
+	 * @param \GdImage $blurred The cells scaled up.
+	 */
+	private static function softened( \GdImage $blurred ): \GdImage {
 		imagealphablending( $blurred, false );
-		imagesavealpha( $blurred, true );
 		for ( $pass = 0; $pass < 4; $pass++ ) {
 			imagefilter( $blurred, IMG_FILTER_GAUSSIAN_BLUR );
 		}
-		imagealphablending( $blurred, true );
 		return $blurred;
 	}
 
@@ -196,10 +209,10 @@ final class PictureRaster {
 	 */
 	private static function cells( int $width, int $height ): array {
 		$shorter = max( 1, min( $width, $height ) );
-		return array(
-			max( 1, (int) round( max( 1, $width ) * self::CELLS / $shorter ) ),
-			max( 1, (int) round( max( 1, $height ) * self::CELLS / $shorter ) ),
-		);
+		$across  = (int) round( max( 1, $width ) * self::CELLS / $shorter );
+		$down    = (int) round( max( 1, $height ) * self::CELLS / $shorter );
+		// Each is CELLS at least, as neither side is shorter than the shorter one; max() says so to static analysis.
+		return array( max( 1, $across ), max( 1, $down ) );
 	}
 
 	/**

@@ -22,7 +22,7 @@ use ReflectionClass;
  * The 1.8.0 release audit's COH-16 (D-2051): `Port\Kits` held three jobs, reading the kits, what their slots offer,
  * and what is kept of the parts, and `WooKits` answered all three in 583 lines. The cache is `Port\KitCache` (D-1823);
  * the offers are `Port\KitOffers`, answered by `Adapter\WooKitOffers`. `Kits` extends `KitOffers`, so it keeps every
- * method 1.7.0 calls through it until 1.9.0, and a caller that needs only the offers is given the narrower port.
+ * method 1.7.0 calls through it until 1.10.0, and a caller that needs only the offers is given the narrower port.
  */
 final class KitOffersTest extends TestCase {
 

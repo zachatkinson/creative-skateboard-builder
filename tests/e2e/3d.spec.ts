@@ -2379,6 +2379,7 @@ test.describe( '3D view (milestone 14)', () => {
 							turns: number[][];
 							inside: string[];
 							shifts: number;
+							moved: string[];
 						} >( ( done ) => {
 							const box = ( element: Element | null ) => {
 								const r = element?.getBoundingClientRect();
@@ -2432,13 +2433,19 @@ test.describe( '3D view (milestone 14)', () => {
 								.map( ( element ) =>
 									String( element.className )
 								);
-							// The builder's own layout shifts from the first paint to ready.
+							// The builder's own layout shifts from the first paint to ready, and what moved in each, from where to
+							// where, for the failure's message (#253).
 							let shifts = 0;
+							const moved: string[] = [];
 							new PerformanceObserver( ( list ) => {
 								for ( const entry of list.getEntries() as ( PerformanceEntry & {
 									value: number;
 									hadRecentInput: boolean;
-									sources?: { node?: Node | null }[];
+									sources?: {
+										node?: Node | null;
+										previousRect: DOMRectReadOnly;
+										currentRect: DOMRectReadOnly;
+									}[];
 								} )[] ) {
 									const ours = ( entry.sources ?? [] ).some(
 										( source ) => {
@@ -2454,10 +2461,36 @@ test.describe( '3D view (milestone 14)', () => {
 											);
 										}
 									);
-									shifts +=
-										entry.hadRecentInput || ! ours
-											? 0
-											: entry.value;
+									if ( entry.hadRecentInput || ! ours ) {
+										continue;
+									}
+									shifts += entry.value;
+									const rect = ( r: DOMRectReadOnly ) =>
+										[ r.x, r.y, r.width, r.height ]
+											.map( Math.round )
+											.join( ',' );
+									for ( const source of entry.sources ??
+										[] ) {
+										const node = source.node;
+										moved.push(
+											`${ entry.value.toFixed( 5 ) } at ${ Math.round(
+												entry.startTime
+											) } ms: ${
+												node instanceof Element
+													? `${ node.tagName.toLowerCase() }.${ String(
+															node.className
+														).replace(
+															/ /g,
+															'.'
+														) }`
+													: String( node?.nodeName )
+											} ${ rect(
+												source.previousRect
+											) } to ${ rect(
+												source.currentRect
+											) }`
+										);
+									}
 								}
 							} ).observe( {
 								type: 'layout-shift',
@@ -2485,6 +2518,7 @@ test.describe( '3D view (milestone 14)', () => {
 										].map( box ),
 										inside,
 										shifts,
+										moved,
 									} ),
 								500
 							);
@@ -2526,7 +2560,12 @@ test.describe( '3D view (milestone 14)', () => {
 			expect( on.boxes.open![ 3 ] ).toBeGreaterThanOrEqual( 44 );
 			expect( on.inside, 'outside the stage' ).toEqual( [] );
 			// No shift from the first paint to ready past the page's with no 3D view, as the CLS check below measures.
-			expect( on.shifts ).toBeLessThanOrEqual( off.shifts + 0.001 );
+			expect(
+				on.shifts,
+				`what moved with the 3D view: ${
+					on.moved.join( '; ' ) || 'nothing'
+				}; with none: ${ off.moved.join( '; ' ) || 'nothing' }`
+			).toBeLessThanOrEqual( off.shifts + 0.001 );
 		} );
 	}
 

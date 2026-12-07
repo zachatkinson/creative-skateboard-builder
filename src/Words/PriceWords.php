@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * What a part does to the total, as words.
  *
- * @since 1.8.0 Replaces `Front\Words\PriceWords`, its 1.7.0 name, kept deprecated until 1.9.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\Words\PriceWords`, its 1.7.0 name, kept deprecated until 1.10.0 (D-2001).
  */
 final class PriceWords {
 

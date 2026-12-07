@@ -12,7 +12,7 @@ import path from 'node:path';
 import { axe } from './support/axe';
 import { addedToCart } from './support/cart';
 import { wp } from './support/cli';
-import type { Browser, BrowserContextOptions } from '@playwright/test';
+import type { Browser, BrowserContextOptions, Route } from '@playwright/test';
 import { expect, test, Locator, Page, SITE } from './support/test';
 import { immersive, recorded, session } from './support/xr';
 
@@ -335,6 +335,67 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		const after = await seen( page );
 		expect( after.clicked ).toBe( 1 );
 		expect( after.href ).toMatch( /^blob:/ );
+		expect( after.href.split( '#' )[ 0 ] ).not.toBe(
+			first!.split( '#' )[ 0 ]
+		);
+		expect( after.made ).toBe( 2 );
+	} );
+
+	// #257 (D-2170), the rest of #212: from the pick until its answer was drawn, the model of the board before it stayed
+	// the one a press opened. The state route's answer is held here, so the press lands in that gap however fast the
+	// server is; then the answer comes, and the board after it is what a press opens.
+	test( 'opens nothing old between a pick and its answer, and opens the board after it once made', async ( {
+		page,
+	} ) => {
+		await quickLooks( page );
+		await open( page, fixture().three.page );
+		await expect( button( page ) ).toHaveAttribute(
+			'aria-disabled',
+			'false'
+		);
+		const anchor = page.locator( '.cbuild-3d__ar-anchor' );
+		const first = await anchor.getAttribute( 'href' );
+		expect( first ).toMatch( /^blob:/ );
+		let held: Route | undefined;
+		let holding = true;
+		await page.route( /cbuild\/v1\/kits\/\d+\/state/, async ( route ) => {
+			if ( holding ) {
+				held = route;
+				return;
+			}
+			await route.continue();
+		} );
+		await page
+			.getByRole( 'radio', { name: 'Choose Builder test wheels 54' } )
+			.check();
+		await expect
+			.poll( () => undefined !== held, {
+				message: 'the pick asked for its answer',
+			} )
+			.toBe( true );
+		// Playwright waits for a button that says it is disabled; a shopper's press doesn't.
+		await button( page ).click( { force: true } );
+		expect(
+			( await seen( page ) ).clicked,
+			'a press before the pick’s answer opened the board from before it'
+		).toBe( 0 );
+		await expect( button( page ) ).toHaveAttribute(
+			'aria-disabled',
+			'true'
+		);
+		await expect( anchor ).not.toHaveAttribute( 'href', /.+/ );
+		expect( ( await seen( page ) ).made, 'no model made while held' ).toBe(
+			1
+		);
+		holding = false;
+		await held!.continue();
+		await expect( button( page ) ).toHaveAttribute(
+			'aria-disabled',
+			'false'
+		);
+		await button( page ).click();
+		const after = await seen( page );
+		expect( after.clicked ).toBe( 1 );
 		expect( after.href.split( '#' )[ 0 ] ).not.toBe(
 			first!.split( '#' )[ 0 ]
 		);

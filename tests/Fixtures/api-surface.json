@@ -8,6 +8,7 @@
         "cbuild_composed_layer",
         "cbuild_delivery_line",
         "cbuild_email_picture",
+        "cbuild_graphic_limits",
         "cbuild_guided_start",
         "cbuild_help_me_choose",
         "cbuild_kit_text",
@@ -48,6 +49,7 @@
         "cbuild_import_state",
         "cbuild_migration_lock",
         "cbuild_migrations",
+        "cbuild_my_builds_endpoint",
         "cbuild_picture_bytes",
         "cbuild_picture_failed",
         "cbuild_reindex_owed",
@@ -69,6 +71,7 @@
         "cbuild_index_part",
         "cbuild_migrate",
         "cbuild_prune_pictures",
+        "cbuild_purge_graphics",
         "cbuild_purge_parts",
         "cbuild_refill_parts",
         "cbuild_reindex"
@@ -78,6 +81,7 @@
     "log_source": "creative-skateboard-builder",
     "meta_keys": [
         "_cbuild_assembly",
+        "_cbuild_graphic",
         "_cbuild_layer",
         "_cbuild_layout",
         "_cbuild_not_offered",
@@ -91,9 +95,11 @@
         "_cbuild_settings",
         "_cbuild_slots",
         "_cbuild_spec_table",
-        "_cbuild_specs"
+        "_cbuild_specs",
+        "_cbuild_takes_graphic"
     ],
     "post_types": [
+        "cbuild_graphic",
         "cbuild_spec_table"
     ],
     "product_types": [
@@ -129,6 +135,11 @@
         "attribute_mapping",
         "build_discount",
         "fixed_coupons",
+        "graphic_count",
+        "graphic_megabytes",
+        "graphic_megapixels",
+        "graphic_ordered_days",
+        "graphic_unordered_days",
         "kit_defaults",
         "rate_limit",
         "recommended_order",
@@ -136,12 +147,18 @@
         "trusted_proxy_header"
     ],
     "rest_routes": [
+        "cbuild/v1/graphics",
+        "cbuild/v1/graphics/(?P<token>[0-9a-f]{32})",
+        "cbuild/v1/graphics/(?P<token>[0-9a-f]{32})/placement",
+        "cbuild/v1/graphics/placement",
         "cbuild/v1/kits/(?P<id>[1-9][0-9]{0,17})/state",
         "cbuild/v1/site-health/catalogue-check",
         "cbuild/v1/site-health/composed-pictures"
     ],
     "rest_error_codes": [
+        "cbuild_graphic_nonce",
         "cbuild_kit_not_found",
+        "cbuild_no_graphic",
         "cbuild_no_price",
         "cbuild_rate_limited",
         "cbuild_unavailable"
@@ -396,11 +413,11 @@
         "schema/kit-picture.json": "f5a644b1f0082bd93867dbc8ac74342730c47a8008128c32380a80485f9ef939",
         "schema/kit-presets.json": "fa1447fe7d550c544db2236d898f02ca63e5966023a875f73bbbd90dba4f66c3",
         "schema/kit-rules.json": "79f9a5c998a63c1ceee8ec7877096515dabd9e75c6116257874e1d4418242c45",
-        "schema/kit-settings.json": "6204b4a72fc30e8dfb5e345019d523e3f5eaa41b7dc1334b341a4145e39e11ca",
+        "schema/kit-settings.json": "da5cf514b4e41c95c5899012c2f9a77336dad6c312cea39e6a73779fec5e750b",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
-        "schema/settings.json": "ea8b62c5ca4acf855101e3f62bfa94c277f32595ed7de2304a4d08d9abe4b4b6",
-        "schema/state.json": "bbf12535caa84d292f287273f11f8648e3c6a6b786f95c43657318bfc858cb7e"
+        "schema/settings.json": "5cc3f7b22c64a8805869c7cabce73530eb4dafd3d5e81eb2c6115fba57814040",
+        "schema/state.json": "f7fcaa9ea9263b91d48f881b6ba1d4be03658ce89ef952a21d5e0d522dbb2c18"
     },
     "spec_keys": [
         "deck_width",

@@ -182,11 +182,21 @@ describe( 'the store', () => {
 				String( all[ name ] )
 			)
 		);
-		expect( reads.sort() ).toEqual( [ 'add', 'follow', 'submit' ] );
+		expect( reads.sort() ).toEqual( [
+			'add',
+			'follow',
+			'graphicKey',
+			'graphicRemove',
+			'graphicUpload',
+			'submit',
+		] );
 		expect( reads.map( ( name ) => [ name, all[ name ]?.sync ] ) ).toEqual(
 			[
 				[ 'add', true ],
 				[ 'follow', true ],
+				[ 'graphicKey', true ],
+				[ 'graphicRemove', true ],
+				[ 'graphicUpload', true ],
 				[ 'submit', true ],
 			]
 		);

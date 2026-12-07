@@ -21,7 +21,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -83,6 +85,13 @@ final class Builder {
 	 * @var SceneView|null
 	 */
 	private ?SceneView $scene = null;
+
+	/**
+	 * The editor of a shopper's own graphic (from 1.9.0, Module A).
+	 *
+	 * @var GraphicView|null
+	 */
+	private ?GraphicView $graphic = null;
 
 	/**
 	 * Constructor.
@@ -155,6 +164,20 @@ final class Builder {
 	}
 
 	/**
+	 * The builder with the editor of a shopper's own graphic, which the view carries on the deck step where the kit
+	 * offers one (Module A). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicView $graphic The editor's view.
+	 */
+	public function withGraphic( GraphicView $graphic ): self {
+		$builder          = clone $this;
+		$builder->graphic = $graphic;
+		return $builder;
+	}
+
+	/**
 	 * What the builder shows at an address, or null when the shop has no such kit.
 	 *
 	 * @since 0.6.0
@@ -198,6 +221,10 @@ final class Builder {
 		// container built it, keeps none (D-208).
 		if ( null !== $this->scene && $state->kit->settings->view3d ) {
 			$view['scene'] = $this->scene->of( $state );
+		}
+		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154).
+		if ( null !== $this->graphic ) {
+			$view['graphic'] = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ) );
 		}
 		return array(
 			'state'  => $state,

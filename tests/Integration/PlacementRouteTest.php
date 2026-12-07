@@ -1,0 +1,252 @@
+<?php
+/**
+ * The editor's placement route, on WordPress and WooCommerce.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+use WC_Product_Simple;
+use WP_REST_Request;
+use WP_REST_Response;
+
+/**
+ * Spec: The editor (A2), The server decides. The placement the browser sends, its offset, scale and turn as numbers,
+ * is checked again by the server, which works out the resolution and the safe area itself; Fit to deck, Fill to edges
+ * and Reset are the server's; the placement is kept with the visit; and the editor is offered only for the shopper's
+ * own graphic, on a deck of the kit that takes one, where the kit's switch is on (D-2076, D-2150).
+ */
+final class PlacementRouteTest extends CartTestCase {
+
+	use PlacesGraphics;
+
+	/** The visitor's session token. */
+	private const VISITOR = '0123456789abcdef0123456789abcdef';
+
+	/** Their graphic: an 8.5 by 32 in deck's art at 300 DPI, 2,550 by 9,600 pixels. */
+	private const TOKEN = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+	public function set_up(): void {
+		parent::set_up();
+		$this->service( PlacementRoute::class )->register();
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
+		do_action( 'rest_api_init', rest_get_server() );
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		wp_set_current_user( 0 );
+		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
+		WC()->session->set( GraphicKeys::PLACED, null );
+		$this->offer( true );
+		$this->takes( $this->parts['deck'] );
+		$this->graphic( self::TOKEN, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+	}
+
+	public function tear_down(): void {
+		WC()->session->set( GraphicKeys::SESSION, null );
+		WC()->session->set( GraphicKeys::PLACED, null );
+		parent::tear_down();
+	}
+
+	public function test_the_server_works_out_the_resolution_of_the_placement_sent(): void {
+		// The deck is 8.5 in wide: 2,550 pixels across 8.5 in is 300 DPI.
+		$view = $this->placed( array( 'at' => '0,0,215900,0' ) );
+		self::assertSame( '0,0,215900,0', $view['at'] );
+		self::assertSame( 300, $view['dpi'] );
+		self::assertSame( 'sharp', $view['band'] );
+		self::assertTrue( $view['orderable'] );
+		self::assertSame( '300 DPI at print size. It will print sharp.', $view['resolution'] );
+		$soft = $this->placed( array( 'at' => '0,0,215901,0' ) );
+		self::assertSame( 299, $soft['dpi'] );
+		self::assertSame( 'soft', $soft['band'] );
+		self::assertSame( '299 DPI at print size. It may print soft: make it smaller, or upload a larger image.', $soft['resolution'] );
+		$low = $this->placed( array( 'at' => '0,0,500000,0' ) );
+		self::assertSame( 129, $low['dpi'] );
+		self::assertSame( 'low', $low['band'] );
+		self::assertFalse( $low['orderable'], 'under 150 can\'t be ordered' );
+		self::assertSame( '129 DPI at print size. That is too low to print: make it smaller, or upload a larger image.', $low['resolution'] );
+	}
+
+	public function test_a_forged_placement_is_kept_on_the_deck_and_a_sent_resolution_is_never_read(): void {
+		$view = $this->placed(
+			array(
+				'at'        => '9999999,-9999999,1,725',
+				'dpi'       => 600,
+				'band'      => 'sharp',
+				'orderable' => true,
+			)
+		);
+		// Its middle on the bleed, 1/8 in past an 8.5 by 32 in deck; 1/4 in wide at least; one turn at most.
+		self::assertSame( '111125,-409575,6350,5', $view['at'] );
+		self::assertSame( 10200, $view['dpi'], 'the server\'s own: 2,550 pixels over 1/4 in' );
+		$refused = $this->place( array( 'at' => '1,2,3' ) );
+		self::assertSame( 400, $refused->get_status(), 'what is no placement is refused by the schema' );
+		self::assertSame( 'rest_invalid_param', $refused->as_error()->get_error_code() );
+	}
+
+	public function test_fit_to_deck_fill_to_edges_and_reset_are_the_servers(): void {
+		$fit = $this->placed( array( 'frame' => 'fit' ) );
+		// 9,600 pixels high at 8.5 in wide is 32 in: the art fits the deck exactly.
+		self::assertSame( '0,0,215900,0', $fit['at'] );
+		$fill = $this->placed( array( 'frame' => 'fill' ) );
+		self::assertSame( '0,0,222250,0', $fill['at'], 'the bleed covered: 8.75 in across' );
+		$this->placed( array( 'at' => '1000,2000,50800,90' ) );
+		self::assertSame( '0,0,57348,90', $this->placed( array( 'frame' => 'fit' ) )['at'], 'Fit keeps the turn' );
+		self::assertSame( '0,0,215900,0', $this->placed( array( 'frame' => 'reset' ) )['at'], 'Reset unturns it' );
+		self::assertSame( '0,0,215900,0', $this->placed( array() )['at'], 'nothing sent is Fit to deck' );
+	}
+
+	public function test_art_past_the_safe_area_is_named_in_words_by_its_edges(): void {
+		$view = $this->placed( array( 'frame' => 'fit' ) );
+		self::assertSame( array( 'nose', 'tail', 'left', 'right' ), $view['edges'] );
+		self::assertSame( 'Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there.', $view['safe'] );
+		$small = $this->placed( array( 'at' => '0,-300000,25400,0' ) );
+		self::assertSame( array(), $small['edges'] );
+		self::assertSame( '', $small['safe'] );
+		self::assertSame( array( 'left' ), $this->placed( array( 'at' => '-100000,0,25400,0' ) )['edges'] );
+	}
+
+	public function test_the_view_draws_the_guides_from_the_decks_own_sizes(): void {
+		$view   = $this->placed( array( 'at' => '0,0,215900,0' ) );
+		$guides = $view['guides'];
+		self::assertSame(
+			array(
+				'x'      => -107950,
+				'y'      => -406400,
+				'width'  => 215900,
+				'height' => 812800,
+				'rx'     => 107950,
+			),
+			$guides['cut']
+		);
+		self::assertSame( 222250, $guides['bleed']['width'] );
+		self::assertSame( 203200, $guides['safe']['width'] );
+		self::assertCount( 8, $guides['holes'], 'two trucks of four holes' );
+		self::assertSame( '-123825 -422275 247650 844550', $view['box'] );
+		self::assertSame( 'translate(0 0) rotate(0)', $view['image']['transform'] );
+		// The same numbers the editor's script draws a move with (tests/js/graphic-place.test.ts), in shares of the frame.
+		self::assertSame( '--cbuild-layer-x:6.4103%;--cbuild-layer-y:1.8797%;--cbuild-layer-width:87.1795%;--cbuild-layer-height:96.2406%;rotate:0deg', $view['styles']['outside'] );
+		self::assertSame( '--cbuild-layer-x:1.4286%;--cbuild-layer-y:0.3876%;--cbuild-layer-width:97.1429%;--cbuild-layer-height:99.2248%;rotate:0deg', $view['styles']['art'] );
+		self::assertSame( 'aspect-ratio:247650/844550;inline-size:min(100%,calc(70vh*247650/844550))', $view['styles']['frame'] );
+		self::assertStringEndsWith( ';border-radius:50%/13.2812%', $view['styles']['cut'], 'the ends rounded by half the width' );
+		self::assertCount( 8, $view['styles']['holes'] );
+		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ), rawurldecode( (string) remove_query_arg( '_wpnonce', $view['src'] ) ) );
+		parse_str( (string) wp_parse_url( $view['src'], PHP_URL_QUERY ), $query );
+		self::assertNotFalse( wp_verify_nonce( (string) ( $query['_wpnonce'] ?? '' ), 'wp_rest' ), 'an image sends no header, so a signed-in shopper is known by the REST nonce in its address' );
+	}
+
+	public function test_the_placement_is_kept_with_the_visit_and_taken_off_by_delete(): void {
+		$this->placed( array( 'at' => '1,2,50800,3' ) );
+		self::assertSame(
+			array(
+				$this->kit => array(
+					'token' => self::TOKEN,
+					'at'    => '1,2,50800,3',
+				),
+			),
+			WC()->session->get( GraphicKeys::PLACED )
+		);
+		$request = new WP_REST_Request( 'DELETE', '/cbuild/v1/graphics/placement' );
+		$request->set_param( 'kit', $this->kit );
+		$request->set_header( 'X-CBuild-Nonce', wp_create_nonce( GraphicAnswers::NONCE ) );
+		self::assertSame( 204, self::dispatched( $request )->get_status() );
+		self::assertSame( array(), WC()->session->get( GraphicKeys::PLACED ) );
+		self::assertNotNull( $this->service( GraphicStore::class )->find( self::TOKEN ), 'the graphic stays uploaded' );
+	}
+
+	public function test_another_shoppers_graphic_is_not_there(): void {
+		$this->graphic( 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', GraphicOwner::session( 'ffffffffffffffffffffffffffffffff' )->key, 100, 100 );
+		$answer = $this->place( array( 'frame' => 'fit' ), 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' );
+		self::assertSame( 404, $answer->get_status() );
+		self::assertSame( 'cbuild_no_graphic', $answer->as_error()->get_error_code() );
+		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ), 'cccccccccccccccccccccccccccccccc' )->get_status(), 'nor one that never was' );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
+	}
+
+	public function test_the_editor_is_offered_only_on_a_deck_that_takes_a_graphic_in_a_kit_whose_switch_is_on(): void {
+		$this->offer( false );
+		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'the switch off' );
+		$this->offer( true );
+		$plain = $this->deck( '8.0000' );
+		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ), self::TOKEN, $plain )->get_status(), 'a deck that takes none' );
+		$this->takes( $plain );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), self::TOKEN, $plain )->get_status() );
+		$elsewhere = new WC_Product_Simple();
+		$elsewhere->set_name( 'Not this kit\'s' );
+		$elsewhere->set_status( 'publish' );
+		$elsewhere->set_regular_price( '50' );
+		$elsewhere->update_meta_data( Options::META_SPECS, array( 'deck_width' => '8.5000' ) );
+		$elsewhere->update_meta_data( GraphicKeys::DECK, 'yes' );
+		$elsewhere->save();
+		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ), self::TOKEN, $elsewhere->get_id() )->get_status(), 'a deck the kit\'s deck step does not take' );
+	}
+
+	public function test_a_placement_needs_the_nonce(): void {
+		$answer = $this->place( array( 'frame' => 'fit' ), self::TOKEN, null, 'stale' );
+		self::assertSame( 403, $answer->get_status() );
+		self::assertSame( 'cbuild_graphic_nonce', $answer->as_error()->get_error_code() );
+		$request = new WP_REST_Request( 'DELETE', '/cbuild/v1/graphics/placement' );
+		$request->set_param( 'kit', $this->kit );
+		self::assertSame( 403, self::dispatched( $request )->get_status() );
+	}
+
+	public function test_each_answer_is_kept_out_of_caches_and_search(): void {
+		$answer = $this->place( array( 'frame' => 'fit' ) );
+		self::assertSame( 'private, no-store', $answer->get_headers()['Cache-Control'] ?? null );
+		self::assertSame( 'noindex', $answer->get_headers()['X-Robots-Tag'] ?? null );
+	}
+
+	/**
+	 * The editor's view of a placement sent.
+	 *
+	 * @param array<string, mixed> $sent The parameters.
+	 * @return array<string, mixed>
+	 */
+	private function placed( array $sent ): array {
+		$answer = $this->place( $sent );
+		self::assertSame( 200, $answer->get_status(), (string) wp_json_encode( $answer->get_data() ) );
+		$view = $answer->get_data();
+		self::assertIsArray( $view );
+		return $view;
+	}
+
+	/**
+	 * Send a placement.
+	 *
+	 * @param array<string, mixed> $sent  The parameters.
+	 * @param string               $token The graphic's token.
+	 * @param int|null             $deck  The deck, the kit's by default.
+	 * @param string|null          $nonce The nonce, a fresh one by default.
+	 */
+	private function place( array $sent, string $token = self::TOKEN, ?int $deck = null, ?string $nonce = null ): WP_REST_Response {
+		$request = new WP_REST_Request( 'PUT', '/cbuild/v1/graphics/' . $token . '/placement' );
+		$request->set_param( 'kit', $this->kit );
+		$request->set_param( 'deck', $deck ?? $this->parts['deck'] );
+		foreach ( $sent as $name => $value ) {
+			$request->set_param( $name, $value );
+		}
+		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
+		return self::dispatched( $request );
+	}
+
+	/**
+	 * Dispatch a request as the server would, its headers added.
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request The request.
+	 */
+	private static function dispatched( WP_REST_Request $request ): WP_REST_Response {
+		$server   = rest_get_server();
+		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
+		self::assertInstanceOf( WP_REST_Response::class, $response );
+		return $response;
+	}
+}

@@ -33,15 +33,7 @@ final class OptionCheckRuns implements CheckRuns {
 	 * @return array{ran: int, findings: list<array<mixed>>, fresh: bool}|null
 	 */
 	public function last(): ?array {
-		$stored = get_option( Options::CHECK_RUN, null );
-		if ( ! is_array( $stored ) || ! is_int( $stored['ran'] ?? null ) || ! is_array( $stored['findings'] ?? null ) ) {
-			return null;
-		}
-		return array(
-			'ran'      => $stored['ran'],
-			'findings' => array_values( array_filter( $stored['findings'], 'is_array' ) ),
-			'fresh'    => '1' === get_option( Options::CHECK_FRESH ),
-		);
+		return CheckRunRead::of( get_option( Options::CHECK_RUN, null ), get_option( Options::CHECK_FRESH ) );
 	}
 
 	/**
