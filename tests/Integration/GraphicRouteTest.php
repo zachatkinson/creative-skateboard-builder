@@ -9,17 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\PhpSentFiles;
 use CreativeBranding\SkateboardBuilder\Adapter\WpGraphicImages;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_REST_Request;
@@ -50,6 +53,8 @@ final class GraphicRouteTest extends IntegrationTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		// A test's copy of a fixture is never in PHP's record of the request's uploads: it is counted as sent (D-2230).
+		$this->container()->set( SentFiles::class, new ReceivedFiles() );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
 		rest_get_server();
 		$this->service( GraphicRoute::class )->register();
@@ -65,6 +70,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	}
 
 	public function tear_down(): void {
+		$this->container()->set( SentFiles::class, new PhpSentFiles() );
 		foreach ( $this->made as $file ) {
 			wp_delete_file( $file );
 		}
@@ -196,6 +202,15 @@ final class GraphicRouteTest extends IntegrationTestCase {
 			self::assertSame( 200, $this->ask( 'GET', $kept )->get_status() );
 		}
 		self::assertFileDoesNotExist( self::folder() . '/' . $tokens[0] . '.png' );
+	}
+
+	// Audit #12 (D-2230): with PHP's own record, a file the request's record names that PHP did not receive is no file.
+	public function test_a_file_php_did_not_receive_with_the_request_is_refused_as_missing(): void {
+		$this->container()->set( SentFiles::class, new PhpSentFiles() );
+		$refused = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 400, $refused->get_status() );
+		self::assertSame( 'cbuild_graphic_missing', $refused->get_data()['code'] ?? null );
+		self::assertSame( 0, self::records() );
 	}
 
 	public function test_a_failed_save_leaves_no_file_and_no_record(): void {

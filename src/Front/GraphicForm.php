@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\Sender;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
@@ -64,8 +65,9 @@ final class GraphicForm implements Hookable {
 	 * @param Closure(): GraphicUploads $uploads Takes an upload.
 	 * @param Closure(): ArtPlacing     $placing Places it on the deck.
 	 * @param Closure(): RateLimit      $limit   The builder's rate limit.
+	 * @param Closure(): SentFiles      $sent    Whether PHP received the file sent (D-2230).
 	 */
-	public function __construct( private Closure $uploads, private Closure $placing, private Closure $limit ) {}
+	public function __construct( private Closure $uploads, private Closure $placing, private Closure $limit, private Closure $sent ) {}
 
 	/**
 	 * Attach hooks.
@@ -127,7 +129,7 @@ final class GraphicForm implements Hookable {
 	 */
 	private function upload( int $kit, int $deck, string $who ): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in taken(); PHP's own record of the upload, read field by field.
-		[ $path, $bytes ] = SentFile::of( $_FILES[ self::FILE ] ?? null );
+		[ $path, $bytes ] = SentFile::of( $_FILES[ self::FILE ] ?? null, fn( string $path ): bool => ( $this->sent )()->received( $path ) );
 		try {
 			$graphic = ( $this->uploads )()->upload( $path, $bytes, $kit, $who );
 		} catch ( GraphicRefused $refused ) {

@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
@@ -67,8 +68,9 @@ final class GraphicRoute implements Hookable {
 	 * @param Closure(): OwnGraphics    $own     Reads and deletes one, for whoever may.
 	 * @param Closure(): RateLimit      $limit   The builder's rate limit.
 	 * @param Closure(): GraphicTerms   $terms   The shop's limits, for the words.
+	 * @param Closure(): SentFiles      $sent    Whether PHP received the file sent (D-2230).
 	 */
-	public function __construct( private Closure $uploads, private Closure $own, private Closure $limit, private Closure $terms ) {}
+	public function __construct( private Closure $uploads, private Closure $own, private Closure $limit, private Closure $terms, private Closure $sent ) {}
 
 	/**
 	 * Add the hooks.
@@ -134,7 +136,7 @@ final class GraphicRoute implements Hookable {
 		if ( null !== $refused ) {
 			return $refused;
 		}
-		[ $path, $bytes ] = SentFile::of( $request->get_file_params()[ self::FIELD ] ?? null );
+		[ $path, $bytes ] = SentFile::of( $request->get_file_params()[ self::FIELD ] ?? null, fn( string $path ): bool => ( $this->sent )()->received( $path ) );
 		try {
 			$graphic = ( $this->uploads )()->upload( $path, $bytes, absint( Cast::int( $request->get_param( 'kit' ) ) ), Sender::who( $limit->header(), Cast::str( $request->get_header( $limit->header() ) ) ) );
 		} catch ( GraphicRefused $refused ) {

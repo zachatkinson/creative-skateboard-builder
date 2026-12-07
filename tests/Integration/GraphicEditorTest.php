@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\PhpSentFiles;
 use CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
@@ -25,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
@@ -32,6 +34,7 @@ use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use DomainException;
@@ -54,6 +57,8 @@ final class GraphicEditorTest extends CartTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		// A test's copy of a fixture is never in PHP's record of the request's uploads: it is counted as sent (D-2230).
+		$this->container()->set( SentFiles::class, new ReceivedFiles() );
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
 		wp_set_current_user( 0 );
 		WC()->session->set( GraphicKeys::SESSION, self::VISITOR );
@@ -64,6 +69,7 @@ final class GraphicEditorTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
+		$this->container()->set( SentFiles::class, new PhpSentFiles() );
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		unset( $_GET[ GraphicView::SAID ] );
@@ -185,6 +191,15 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_off', $back ), $this->sent() );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
+	}
+
+	// Audit #12 (D-2230): the plain form reads only a file PHP received with the request.
+	public function test_a_plain_upload_php_did_not_receive_is_refused_as_missing(): void {
+		$this->container()->set( SentFiles::class, new PhpSentFiles() );
+		$back = home_url( '/build/' );
+		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_missing', $back ), $this->sent() );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 	}
 
 	public function test_a_form_sent_elsewhere_is_left_alone(): void {

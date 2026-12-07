@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Support;
 
+use Closure;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -27,10 +29,12 @@ final class SentFile {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param mixed $file PHP's record of the file: `$_FILES`' entry, or the REST request's.
+	 * @param mixed                 $file     PHP's record of the file: `$_FILES`' entry, or the REST request's.
+	 * @param Closure(string): bool $received Whether PHP received the file at a path as the request's upload; a
+	 *                                        file it did not is no file (audit #12, D-2230).
 	 * @return array{string, int}
 	 */
-	public static function of( mixed $file ): array {
+	public static function of( mixed $file, Closure $received ): array {
 		$file  = Cast::map( $file );
 		$path  = Cast::str( $file['tmp_name'] ?? null );
 		$error = Cast::int( $file['error'] ?? null, UPLOAD_ERR_NO_FILE );
@@ -39,7 +43,7 @@ final class SentFile {
 		if ( UPLOAD_ERR_INI_SIZE === $error || UPLOAD_ERR_FORM_SIZE === $error ) {
 			return array( '', PHP_INT_MAX );
 		}
-		$whole = UPLOAD_ERR_OK === $error && is_file( $path );
+		$whole = UPLOAD_ERR_OK === $error && is_file( $path ) && $received( $path );
 		return $whole ? array( $path, Cast::int( filesize( $path ) ) ) : array( '', 0 );
 	}
 }

@@ -104,6 +104,9 @@
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",
 			// Adapters: WooCommerce's products, WordPress's options, posts, uploads, filesystem and the queue.
+			// PHP's is_uploaded_file(), true only for a real upload: GraphicRouteTest and GraphicEditorTest, each refusing a
+			// file PHP did not receive (D-2230).
+			"Adapter/PhpSentFiles.php",
 			"Adapter/ActionSchedulerQueue.php",
 			"Adapter/AttributeSpecSource.php",
 			"Adapter/DiskFiles.php",

@@ -19372,3 +19372,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** The form comes back with `cbuild_graphic_nonce` too (`GraphicAnswers::STALE`), and the editor says the same sentence, `GraphicWords::stale()`, which the routes now take from there as well. `cbuild_graphic_no_session` is left to a session that really could not be kept.
 
 **Status:** Accepted.
+
+### D-2230 · A graphic is read only from a file PHP received as the request's upload · 2026-12-07
+
+**Context.** M19's audit (#12): `SentFile::of()` took whatever path the request's record of files named, checking only that a file was there. PHP fills `$_FILES` itself, but a REST request built on the site (`rest_do_request()`, another plugin) can name any path in its file parameters, and the tests could only feed the routes copies of fixtures because nothing asked PHP. The CSV import already asks `is_uploaded_file()` (`RequestUploads`).
+
+**Decision.** `SentFile::of()` takes a check, and the route and the plain form give it the port `SentFiles`, whose adapter `PhpSentFiles` answers `is_uploaded_file()`. A file PHP did not receive with the request is no file, refused as `cbuild_graphic_missing`. The integration tests that upload a fixture's copy replace the port with `ReceivedFiles` through the container's `set()`, which exists for tests, and put `PhpSentFiles` back after; one test in each of `GraphicRouteTest` and `GraphicEditorTest` keeps `PhpSentFiles` and is refused. The browser tests upload for real.
+
+**Status:** Accepted.
