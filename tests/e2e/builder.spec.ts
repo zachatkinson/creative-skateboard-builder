@@ -6351,6 +6351,101 @@ test.describe( 'Motion', () => {
 		expect( all, `the cart's layout shift: ${ said }` ).toBe( 0 );
 	} );
 
+	// #228 (D-2213): with the state route's answers held a second, as a real host's take, a pick's answer moved the page
+	// past the 500 ms CLS leaves out after the press: the wheels and a swap by the picked card's smart swaps' line (0.017
+	// and 0.015 on a phone), and No risers, whose answer moves the builder on, by the step's height (0.133). Every shift
+	// on the page counts, the page's own too: what the builder pushes is the builder's. On a phone the wheels and a swap
+	// move nothing now. Left on #228, each its most here: on a desktop, whose cards keep their words in a column 109 px
+	// wide, a swaps line or a price change the answer brings in two lines where the press kept one (0.001); and No
+	// risers' next step, whose own lines and the bar's under it are the new step's (0.054 on a phone, 0.006 on a
+	// desktop), under the 0.1 web.dev counts good.
+	test( 'a pick’s answer a second late moves nothing on the page: the wheels, a swap and No risers', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			! info.project.name.startsWith( 'chromium' ),
+			'Only Chromium reports layout shift (the Layout Instability API).'
+		);
+		test.setTimeout( 120_000 );
+		const builder = page.locator( '.cbuild' );
+		const parts = {
+			deck: id( 'builder-test-deck-8-0' ),
+			trucks: id( 'builder-test-trucks-139' ),
+			wheels: id( 'builder-test-wheels-54' ),
+			bearings: id( 'builder-test-bearings' ),
+			hardware: id( 'builder-test-bolts-1' ),
+		};
+		const phone = info.project.name.endsWith( '-phone' );
+		const picks: [
+			string,
+			Record< string, string | number >,
+			string,
+			number,
+		][] = [
+			[
+				'the wheels',
+				{ deck: parts.deck, trucks: parts.trucks, step: 'wheels' },
+				'Choose Builder test wheels 54',
+				phone ? 0 : 0.005,
+			],
+			[
+				'a swap',
+				{ ...parts, step: 'wheels' },
+				'Choose Builder test wheels 52',
+				phone ? 0 : 0.005,
+			],
+			[
+				'No risers',
+				{
+					...parts,
+					risers: id( 'builder-test-risers-1-4' ),
+					step: 'risers',
+				},
+				'No risers',
+				0.1,
+			],
+		];
+		const measured: string[] = [];
+		for ( const [ name, link, radio, most ] of picks ) {
+			await page.goto( linkTo( link ) );
+			await expect( builder ).toHaveAttribute( 'data-ready', '' );
+			await emojiDone( page );
+			await holdAnswers( page );
+			// Picked with its card in the middle of the screen, as a phone's shopper picks.
+			const picked = builder.getByRole( 'radio', { name: radio } );
+			await picked.evaluate( ( input ) =>
+				( input.closest( 'li' ) ?? input ).scrollIntoView( {
+					block: 'center',
+				} )
+			);
+			await watchShifts( page );
+			const from = await pageNow( page );
+			await stateAnswered( page, () => picked.check() );
+			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
+			// The answer drawn and its pictures painted.
+			await page.waitForTimeout( 1000 );
+			const { counted, outside, said } = await shiftsSince( page, from );
+			const all =
+				counted +
+				outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
+			measured.push( `${ name }: ${ said }` );
+			if ( 0 === most ) {
+				expect
+					.soft( all, `${ name }'s layout shift: ${ said }` )
+					.toBe( 0 );
+			} else {
+				expect
+					.soft( all, `${ name }'s layout shift: ${ said }` )
+					.toBeLessThan( most );
+			}
+			await page.unrouteAll( { behavior: 'ignoreErrors' } );
+		}
+		info.annotations.push( {
+			type: 'layout shift, a pick’s answer a second late',
+			description: measured.join( '\n' ),
+		} );
+	} );
+
 	// D-406 found the step's moment shifting with the answers held: Next pressed and its answer a second late, whether
 	// the press asked for it or took the answer asked ahead (D-355) still on its way, as a shopper who knows what they
 	// want presses Next at once. The deck step's width line, which no later step has, stayed until the answer took it,
