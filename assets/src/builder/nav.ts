@@ -2,6 +2,7 @@
  * The builder's navigator, made once from the page's config: what it asks the state route, ahead of a press too (D-355).
  */
 import { getConfig } from '@wordpress/interactivity';
+import { arAnswered, arPicked } from './ar-view';
 import { ready } from './board-image';
 import { browser, fields } from './forms';
 import { NAME } from './name';
@@ -80,6 +81,7 @@ export function nav( state: State ): Navigator {
 				state.drawing = on && picking;
 				if ( ! on ) {
 					picking = false;
+					arAnswered();
 					// The answer is in, or failed: what the press foretold gives way to it.
 					root?.removeAttribute( 'data-folded' );
 					root?.removeAttribute( 'data-swapped' );
@@ -124,10 +126,12 @@ export function narrows( on: boolean ): void {
 }
 
 /**
- * A pick waits for its answer: only that wait says the picture is being drawn.
+ * A pick waits for its answer: only that wait says the picture is being drawn, and See it at real size opens nothing
+ * until the answer is in (#257, D-2170).
  */
 export function picks(): void {
 	picking = true;
+	arPicked();
 }
 
 /**

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\PackHolders;
 use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use WC_Product;
@@ -22,11 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Reads and writes `_cbuild_pack` through WooCommerce's CRUD, and asks the kits which parts their wheels slot takes.
  * Each read is batched: the products a call names are loaded in one go, every pack is read a page at a time, and the
  * slots of every part are asked at once, so an import page of 100 rows of four wheels costs what one row does
- * (D-1901, D-2010).
+ * (D-1901, D-2010). It tells the product whose pack a size takes too (`PackHolders`, D-2171).
  *
  * @since 1.8.0
  */
-final class WooWheelPacks implements WheelPacks {
+final class WooWheelPacks implements WheelPacks, PackHolders {
 
 	/**
 	 * The packs read a query at a time, as the Catalogue check pages the catalogue.
@@ -73,6 +74,28 @@ final class WooWheelPacks implements WheelPacks {
 			}
 		}
 		return $held;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The parts' posts are read in one query, none where they are read already, as the Catalogue check's are.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int ...$parts Products' and variations' IDs.
+	 * @return array<int, int>
+	 */
+	public function holders( int ...$parts ): array {
+		_prime_post_caches( $parts, false, false );
+		$holders = array();
+		foreach ( $parts as $part ) {
+			$post = get_post( $part );
+			if ( null !== $post ) {
+				$holders[ $part ] = 'product_variation' === $post->post_type && $post->post_parent > 0 ? $post->post_parent : $part;
+			}
+		}
+		return $holders;
 	}
 
 	/**

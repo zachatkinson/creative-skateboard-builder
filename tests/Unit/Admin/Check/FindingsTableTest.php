@@ -82,6 +82,7 @@ final class FindingsTableTest extends TestCase {
 		);
 		self::assertSame( array_keys( FindingsTable::kinds() ), array_column( $columns['kind']['elements'], 'value' ) );
 		self::assertSame( array( 'out', 'disagree', 'assumed' ), $columns['kind']['shown'], 'what to fix is shown first' );
+		self::assertSame( array( 'assumed' ), $columns['kind']['added'] ?? null, '1.8.0\'s kind, which a view kept from 1.7.0 shows too (#258, D-2172)' );
 		self::assertSame( 'link', $columns['part']['link'] );
 		self::assertTrue( $columns['part']['search'] );
 		self::assertTrue( $columns['sku']['search'] );

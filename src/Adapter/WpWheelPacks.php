@@ -28,7 +28,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Reads a wheel part's `_cbuild_pack` through `PackMeta::read()` and gives the domain each source of its faces, read
  * only when the domain asks (`PackFaces`, D-1954): a listed wheel's face and a gallery photo's as `WpWheelFaces` reads
  * a featured photo, kept as it keeps them, and the featured photo split by `GridSplit`, read once for each file it is
- * and the answer kept for 30 days, as a wheel's face is. A part with no pack meta is no pack, and nothing is read. The
+ * and the answer kept for 30 days, as a wheel's face is. A size, a variation, takes its product's pack and gallery, as
+ * it takes its product's photo where it has none (#256, D-2171): a pack is kept on the product (D-1901). A part with
+ * no pack meta is no pack, and nothing is read. The
  * listed wheels are checked on read (D-2010): one that is no published product now gives no face. Whether each is still
  * a wheel part is held on save and on import (`WheelPacks::wheelParts()`); asking it here would read every kit.
  *
@@ -70,8 +72,9 @@ final class WpWheelPacks implements WheelPackFaces {
 	 */
 	public function faces( int $part ): array {
 		$product = wc_get_product( $part );
-		$stored  = $product instanceof WC_Product ? $product->get_meta( PackMeta::KEY, true ) : null;
-		if ( ! $product instanceof WC_Product || ! is_array( $stored ) ) {
+		$holder  = $product instanceof WC_Product && $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : $product;
+		$stored  = $holder instanceof WC_Product ? $holder->get_meta( PackMeta::KEY, true ) : null;
+		if ( ! $product instanceof WC_Product || ! $holder instanceof WC_Product || ! is_array( $stored ) ) {
 			return array();
 		}
 		$pack = PackMeta::read( $stored );
@@ -81,9 +84,10 @@ final class WpWheelPacks implements WheelPackFaces {
 		return PackFaces::of(
 			$pack['wheels'],
 			$pack['mixed'],
-			array_values( array_map( 'intval', $product->get_gallery_image_ids() ) ),
+			array_values( array_map( 'intval', $holder->get_gallery_image_ids() ) ),
 			fn( int $wheel ): ?array => in_array( $wheel, $wheels, true ) ? self::boxed( $this->faces->of( $wheel ) ) : null,
 			fn( int $photo ): ?array => self::boxed( $this->photos->of( $photo ) ),
+			// A size's own photo, or its product's where it has none (WC_Product_Variation::get_image_id()).
 			fn(): ?array => $this->split( Cast::int( $product->get_image_id() ) ),
 		);
 	}

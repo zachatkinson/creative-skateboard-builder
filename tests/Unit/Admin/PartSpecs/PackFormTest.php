@@ -72,7 +72,7 @@ final class PackFormTest extends TestCase {
 					'name'    => Inputs::product()->name( PackForm::MIXED ),
 					'checked' => true,
 					'label'   => 'Mixed pack',
-					'note'    => 'Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above.',
+					'note'    => 'Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row.',
 				),
 			),
 			$card

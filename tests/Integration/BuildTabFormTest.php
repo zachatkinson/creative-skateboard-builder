@@ -386,7 +386,12 @@ final class BuildTabFormTest extends IntegrationTestCase {
 
 		$panel     = $this->panel( $kit );
 		$described = self::described( $panel );
-		self::assertSame( array( 'build', 'graphic' ), array_column( self::field( $described, 'view_3d_opens' )['elements'], 'value' ), 'only the views left on' );
+		// Every place, each offered while its button is on, so the kit lists the views left on and follows the
+		// switches as they change (#260, D-2173).
+		$places = self::field( $described, 'view_3d_opens' )['elements'];
+		self::assertSame( array( 'build', 'graphic', 'top' ), array_column( $places, 'value' ) );
+		self::assertSame( array( 'view_top' => array( 'true' ) ), $places[2]['when'] ?? null );
+		self::assertSame( '', self::field( $described, 'view_top' )['value'] ?? null, 'only the views left on: Top is off, so the kit lists it not' );
 		self::assertSame( 'build', self::field( $described, 'view_3d_opens' )['value'] );
 		self::assertSame( '3 controls off', self::field( $described, 'three_said' )['value'] );
 		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-view_pan"#s', $panel, 'shown with no script once 3D is saved' );

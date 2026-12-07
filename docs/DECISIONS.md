@@ -222,6 +222,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1903 · The Catalogue check lists a mixed pack whose faces fall back, apart and not as a fix · 2026-12-04](#d-1903--the-catalogue-check-lists-a-mixed-pack-whose-faces-fall-back-apart-and-not-as-a-fix--2026-12-04)
 - [D-1904 · The 3D view's switches are a card of their own, each trick under the Trick buttons, the help one short sentence only where a label can't say it · 2026-12-04](#d-1904--the-3d-views-switches-are-a-card-of-their-own-each-trick-under-the-trick-buttons-the-help-one-short-sentence-only-where-a-label-cant-say-it--2026-12-04)
 - [D-1952 · A grip sheet sized in one attribute gives its width and length, the smaller the width · 2026-12-04](#d-1952--a-grip-sheet-sized-in-one-attribute-gives-its-width-and-length-the-smaller-the-width--2026-12-04)
+- [D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07](#d-2171--256-a-size-takes-its-products-pack-the-check-asks-the-sizes-and-the-import-refuses-a-pack-on-a-sizes-row--2026-12-07)
+- [D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07](#d-2172--258-a-kept-view-shows-each-value-it-didnt-know-about-where-the-table-opens-showing-it--2026-12-07)
+- [D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07](#d-2174--261-the-mixed-pack-tick-and-the-checks-sentence-name-the-product-photo-the-3d-view-splits--2026-12-07)
 
 ### Kits and their settings
 
@@ -250,6 +253,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1823 · What is kept of the kits' parts is a port of its own, `KitCache`](#d-1823--what-is-kept-of-the-kits-parts-is-a-port-of-its-own-kitcache--2026-12-03)
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
+- [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
 
 ### The state route and the public API
 
@@ -902,6 +906,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2090 · The second site spends WooCommerce's wizard redirect once it is readied, so a WP-CLI plugin command on a fresh server runs · 2026-12-06](#d-2090--the-second-site-spends-woocommerces-wizard-redirect-once-it-is-readied-so-a-wp-cli-plugin-command-on-a-fresh-server-runs--2026-12-06)
 - [D-2140 · Infection runs with --with-uncovered, and every class outside the domain is unit tested or left out as WordPress's · 2026-12-07](#d-2140--infection-runs-with---with-uncovered-and-every-class-outside-the-domain-is-unit-tested-or-left-out-as-wordpresss--2026-12-07)
 - [D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07](#d-2141--a-class-that-holds-rules-of-its-own-beside-wordpresss-calls-has-the-rules-in-a-class-that-takes-plain-values--2026-12-07)
+- [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
+- [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
@@ -18716,6 +18722,90 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 `PartColour`'s colour box is left as it is: Cowork's #255 changes it. `Support\StoredKit` keeps a two-line decode that repeats `StoredDocument::decode()`, which deptrac keeps Support from reaching.
 
 **Why:** a rule is held by a test that kills its mutants, whatever reaches it; what is left out is only WordPress's and WooCommerce's calls, which the integration suite proves.
+
+**Status:** Accepted.
+
+### D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07
+
+**Context.** #257, the 1.8.0 review's F3 and the rest of #212. D-1852 made See it at real size busy from a change to the 3D view's board until the board after it is made. A pick changes that board only when its answer is drawn, and until then Quick Look's model stayed fresh: a press in that gap, half a second to a second and a half on the demo, opened the board from before the pick. A tap on its banner once the answer was in sent the review's form as it stood, with the new wheels under a board that had the old ones.
+
+**Decision.** A pick holds Quick Look from the moment it is sent (`picks()` in `nav.ts` calls `arPicked()`, and `QuickLook.hold()`): the anchor lets the model go, the button says it is busy, as D-1852's does, a wait for the next export is cancelled, and nothing is made or offered while the pick waits, even where the board before it changes, as a picture of its own arrives. The end of the wait, an answer drawn, a rate limit, a failure or a wait dropped for typing (the navigator's `pending( false )`), hands Quick Look the answer (`arAnswered()`, `QuickLook.answered()`): it makes the next model from the board shown, and the view's change, where the answer brings one, starts that wait again, so a pick still costs one export. An export a pick overtook is never offered, as one a change overtook isn't.
+
+- **Not chosen.** Holding on every move the navigator sends: Next and Back change no board, and the button would go busy and make a model again on each step. Making the model at once when the answer arrives without waiting for the view's change: the answer is handed over before the store draws it, and the old board would be made.
+- **WebXR** places the board shown, live, and has no model made ahead to hold.
+
+**Test.** `ar.spec.ts`, "opens nothing old between a pick and its answer, and opens the board after it once made": the state route's answer is held, and the press lands between the pick and its answer. Red before the fix, on chromium-phone: "a press before the pick’s answer opened the board from before it", Expected 0, Received 1, at `ar.spec.ts:381`. Vitest holds `hold()` and `answered()` (`three-ar-quicklook.test.ts`), and the store's wiring (`ar-pick-hold.test.ts`, `nav-ar.test.ts`).
+
+**Status:** Accepted.
+
+### D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07
+
+**Context.** #256, the 1.8.0 review's F2. A mixed pack sold in sizes keeps its pack on the product: the Mixed pack card is on the product's Part specs, and its save skips a size (D-1901, `PackSave::store()`). But `WpWheelPacks::faces()` read `_cbuild_pack` from the part itself, so a size, the part a kit offers, read none and the 3D view drew its four wheels plain. The Catalogue check asked the product, which no kit offers, so it found faces and said nothing. The import wrote a `pack_wheels` cell onto any row, a size's too, and that size then had faces its sibling lacked.
+
+**Decision.**
+
+- **A size takes its product's pack.** `WpWheelPacks::faces()` reads a size's pack and gallery from its product, and the photo the split reads is the size's own or, where it has none, its product's (`WC_Product_Variation::get_image_id()`), as a size takes its product's photo (`PartPhoto::of()`, D-2060) and bushing colour (D-2011). A pack 1.8.0's import wrote on a size is no longer read.
+- **The check asks what the view draws.** `Service\PackFaces::findings()` asks each part the kits offer that takes a pack: a size, through its product, or the pack itself. It names the product, once for each kit and slot that offers a part of it the view draws plain. A pack no kit offers is asked itself and named with no kit, as before (D-2066).
+- **The import refuses a size's row.** A `pack_wheels` cell on a size's row refuses the row: "A pack is listed on its product's row, not on a size's. Put these wheels on the row of …", naming the product by its SKU, or `id:` and its ID (`Service\PackOnSize`). The export already wrote the pack on the product's row alone.
+- **No new wiring, no new method on a 1.8.0 class.** Which product a size belongs to is a port of its own, `Port\PackHolders`, which `WooWheelPacks` implements beside `WheelPacks`. The column and the check ask for it of the packs they are given (`PackOnSize::holders()`). Packs that tell none, as a request that began on 1.8.0 holds, are read as 1.8.0 read them (D-1351, D-1352). A constructor parameter or a new argument to `withPacks()` was tried first: 1.8.0's container can't build a class whose constructor takes a port it has no binding for (`PreviousContainerTest`), and PHPStan's `previousMethod` rule holds the rest.
+
+**Tests.** `WheelPackTest::test_a_pack_sold_in_sizes_is_the_products_and_each_size_takes_it`, on the integration site: two products sold in sizes, one listing four wheels with faces and one listing a wheel with no photo. Red before the fix: "the 54 mm size takes its product's pack. Failed asserting that actual size 0 matches expected size 4." at `WheelPackTest.php:422`. Deliberate breaks: the check asking no size gave "the product whose sizes the 3D view draws plain, named once with the kit and slot that offer them"; the import reading a size's row as its own gave "a size's row names the product's row, where the pack goes". Unit tests hold the check, the column and `PackOnSize`, each with packs that tell no holders too (`PackHoldersless`).
+
+**Status:** Accepted.
+
+### D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07
+
+**Context.** #258, the 1.8.0 review's F4. A table's saved view (D-580) keeps its filters whole. The Catalogue check's view kept from 1.7.0 held 1.7.0's filter, the kinds out and disagree, and 1.8.0 added a third the table opens showing, assumed (#242). A filter that shows some kinds hides every other, so the kept view hid the new kind, and the demo's check showed none of its 963 things to fix while the notice counted them. The view never chose to hide it: it chose before the kind existed.
+
+**Decision.**
+
+- **A view says what it knew.** The kit keeps a view with each filtered column's values as the table offered them (`known.ts`, `knowing()`).
+- **On load, a filter catches up.** A filter that shows some values (`isAny`) gains each value the table opens showing that the view did not know (`caughtUp()`). A value the view knew and dropped stays dropped, a filter that hides what it names (`isNone`) is left alone, and a value the table opens hiding is never added. The view's own choice, its columns, sort and page size, is kept.
+- **A view kept before 1.9.0 knew every value but the added.** `Table::filtered()` takes, from 1.9.0, the values added since 1.8.0 (`$added`), and the check names assumed. With no `known`, a kept view knew each value but those. A new value in a later release needs no `added`: a view kept from 1.9.0 says what it knew.
+- **Not chosen:** forgetting kept views on update would throw away each user's columns and page size; versioning the scope (D-630's forget) has the same cost. Showing every kind would undo a filter the user chose.
+
+**Test.** `admin-form-table.test.ts`, "shows a kind a kept view didn’t know about, where the table opens showing it, and keeps one it dropped (#258)": 1.7.0's kept filter loads with assumed. Red before the fix: "1.7.0’s default, kept: expected [ { field: 'kind', …(2) } ] to deeply equal [ { field: 'kind', …(2) } ]" at `admin-form-table.test.ts:322`. Deliberate break: `knewOf()` reading `added` as known gave the same assertion, at `admin-form-table.test.ts:323` once Prettier had laid the test out. `admin-form-known.test.ts` holds the rest; `TableTest` and `CheckScreenTest` hold `added` described and refused where the column offers no such value.
+
+**Status:** Accepted.
+
+### D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07
+
+**Context.** #260, the 1.8.0 review's F6. "The 3D view opens on" listed the places whose buttons were on as the kit was saved (D-2011). Turning Top off left "The top" in the list until a save, so a shop could choose a place the builder would not open on, and turning Top on did not list it. The trick switches follow the Trick buttons live (D-1904); the select did not.
+
+**Decision.**
+
+- **A choice may be offered on a condition.** `Field::choices()` takes, from 1.9.0, by a choice's value, the other fields and the values each must hold for it to be offered, the shape `visibleWhen()` has for a field. The kit form's select lists every place, the graphic while Graphic close-up is on and the top while Top is (`BuildTab\PlaceButtons`); the build always, as Reset view always shows it.
+- **The kit follows the form.** A field with such a choice is drawn as WordPress's own `SelectControl` listing the choices offered as the form holds now (`offered.ts`). After each edit a field left on a choice no longer offered moves to the first one offered, the build, and is written into the server's control as any edit is ("reset" in the issue). A place turned on joins the list and stays unchosen.
+- **The server's select may be written any place.** It was drawn with the places as saved, and a place turned on since, written into a select without it, would post nothing. As the kit mounts, it gives the server's select each choice it lacks; it is hidden while the kit is mounted. The form with no script still lists the places as saved, and the server still opens a place whose button is off on the build (`ViewControls::opens()`).
+- **DataForm's own select is not used for it.** DataForm's `elements` are fixed for a field; a field's own `Edit` sees the form's data as it changes.
+
+**Test.** `build-tab.spec.ts`, "where the 3D view opens follows the view buttons before the kit is saved (#260)". Red before the fix, on chromium-desktop: "Top, turned off, leaves the list", expect(locator).toHaveText(expected) failed, at `build-tab.spec.ts:1119`. Deliberate break: the mount not moving the field gave `expect(locator).toHaveValue(expected)` at `build-tab.spec.ts:1126`, the server's control left on the top. `admin-form-offered.test.ts` holds the control, the move and the server's select; `ThreeCardTest` the conditions, and `FormTest` a condition on a choice the field has not refused.
+
+**Status:** Accepted.
+
+### D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07
+
+**Context.** #261, the 1.8.0 review's F7. The 3D view takes a pack's faces from its listed wheels, then, ticked, its first four gallery photos, then its product photo split two by two or in a row of four (D-1954, `Domain\Scene\PackFaces`). The split is tried only for a product that holds a pack, listed or ticked (`WpWheelPacks::faces()`). The tick's help and the Catalogue check's sentence named the wheels and the gallery, not the photo, so a shop whose pack photo shows its four wheels had no word that ticking Mixed pack lets the photo be used.
+
+**Decision.**
+
+- **The tick says all of it, in 140 characters.** "Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row." The help is a field's help, held to 140 characters (M15's principle 4), with the translators' comment that says so. The review's own example ran to 200, so "the 3D view takes each wheel's face" became "faces come", the card's own help having said the 3D view gives each wheel a face, and "used where no wheel is listed above" became "with no wheel listed". "In order" goes: the card says the order once, for the listed wheels, and a gallery's order is the shop's.
+- **The check's fix names both ways under the tick.** "List published wheels with face-on photos on its Part specs. Or tick Mixed pack, then add four photos to its gallery, one of each wheel, or give it a product photo of all four, face-on, in a square or a row." "Face-on" is said of the photo, as the split refuses one that is not (D-1954).
+- `docs/SETTINGS.md` says the third source and that it needs the pack.
+
+**Test.** `part-specs.spec.ts`, "the Mixed pack's search is named": the tick's accessible description. Red before the fix, on chromium-desktop: `toHaveAccessibleDescription` failed, received "Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above." at `part-specs.spec.ts:616`. `FindingSentenceTest`'s "a pack with plain faces" failed at `FindingSentenceTest.php:232`. Deliberate break: the help without "of all four in a square or a row" failed at `part-specs.spec.ts:616` again.
+
+**Status:** Accepted.
+
+### D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07
+
+**Context.** #229: the update test's `settle()` failed once on the oldest leg with "the queue's batches could not be counted: ''". The flake triage found why. `wp-env run` runs WP-CLI in a TTY, so WP-CLI's own PHP 8.5 deprecation (`php-cli-tools/lib/cli/Colors.php:95`) comes in with the answer, as PHP prints it: a blank line, then `Deprecated: …`. `quiet()` cut the text and left both lines, so an answer the deprecation landed after became `0`, a blank line and another, and every reader's `tail -n 1` read ''.
+
+**Decision.** `quiet()` (`tools/upgrade/wp.sh`) drops a line its cut leaves blank, with the blank lines PHP printed just before it. A cut from the middle of a line leaves the rest of the line, and a blank line of the answer's own, with no deprecation after it, is kept. The readers stay as they are: each reads the last line, which is the answer again.
+
+- **Not chosen.** A reader of the last line that isn't blank (`awk 'NF { l = $0 } END { print l }'`) in place of each of upgrade.sh's twenty `tail -n 1`: it fixes the readers one by one, and the next reader written with `tail -n 1` would have the bug again.
+
+**Test.** `tools/wp-env-retry-selftest.sh`, five cases: the triage's one line (`printf '0\nDeprecated: …\n' | quiet | tail -n 1`), PHP's own shape with the blank line before, the deprecation before the answer, one cut from the middle of a line, and an answer's own blank line. The first three were red before the fix. Checked with mawk in Ubuntu 24.04 as well as macOS's awk.
 
 **Status:** Accepted.
 

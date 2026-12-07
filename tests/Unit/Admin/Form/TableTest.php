@@ -314,7 +314,8 @@ final class TableTest extends TestCase {
 					'8'  => 'Eight',
 					'10' => 'Ten',
 				),
-				array( 3 => '10' )
+				array( 3 => '10' ),
+				array( 4 => '8' )
 			)
 			->picked( 'ids[]', 'go', 'size', array( 2 => '8' ), self::words( 'Picked: %s' ) );
 		$described = $table->toArray();
@@ -334,6 +335,7 @@ final class TableTest extends TestCase {
 					),
 				),
 				'shown'    => array( '10' ),
+				'added'    => array( '8' ),
 			),
 			$described['columns'][0] ?? null
 		);
@@ -381,6 +383,7 @@ final class TableTest extends TestCase {
 			'a search on a column it has not'  => array( static fn() => $one()->searched( array( 'b' ), 'Search' ), '"b"' ),
 			'a filter on a column it has not'  => array( static fn() => $one()->filtered( 'b', array( 'x' => 'X' ) ), '"b"' ),
 			'a filter opened to a value it has not' => array( static fn() => $one()->filtered( 'a', array( 'x' => 'X' ), array( 'y' ) ), '"y"' ),
+			'a filter that added a value it has not' => array( static fn() => $one()->filtered( 'a', array( 'x' => 'X' ), array(), array( 'z' ) ), 'added "z"' ),
 			'a link named as a column'         => array( static fn() => $one()->linked( 'a', 'a' ), '"a"' ),
 			'a link named id'                  => array( static fn() => $one()->linked( 'a', 'id' ), '"id"' ),
 			'a link that starts with no letter' => array( static fn() => $one()->linked( 'a', '1href' ), '"1href"' ),

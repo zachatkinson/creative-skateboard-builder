@@ -336,6 +336,22 @@ export function arChanged(): void {
 }
 
 /**
+ * A pick was sent: until its answer is in, the board shown is the one before it, so Quick Look opens nothing and makes
+ * nothing (#257, D-2170). WebXR places the board shown live, and has nothing made ahead to hold.
+ */
+export function arPicked(): void {
+	quick?.hold();
+}
+
+/**
+ * The answer to the moves sent is in, or failed: a model a pick held is made from the board shown, which its view's
+ * change, if it brings one, makes again.
+ */
+export function arAnswered(): void {
+	quick?.answered();
+}
+
+/**
  * A new view may bring a new total, a build now ready for the cart, or another link (D-1044): Quick Look is offered it.
  *
  * @param state The store's state.

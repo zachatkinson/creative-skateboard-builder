@@ -200,14 +200,17 @@ final class Table {
 	 * among them. The column shows each value's label.
 	 *
 	 * @since 1.5.0
+	 * @since 1.9.0 The values added: a view kept before 1.9.0 knew all the others, and shows each added one the table
+	 *              opens showing (#258, D-2172). A view kept from 1.9.0 says what it knew.
 	 *
 	 * @param string                $column  The column's id.
 	 * @param array<string, string> $choices Each value and its label, translated, in order.
 	 * @param list<string>          $shown   The values the table opens filtered to; none for every row.
+	 * @param list<string>          $added   The values offered since 1.8.0, which a view kept before 1.9.0 never knew.
 	 *
 	 * @throws InvalidArgumentException A column the table has not, or a value it does not offer.
 	 */
-	public function filtered( string $column, array $choices, array $shown = array() ): self {
+	public function filtered( string $column, array $choices, array $shown = array(), array $added = array() ): self {
 		$this->known( $column );
 		$elements = array();
 		foreach ( $choices as $value => $label ) {
@@ -221,10 +224,18 @@ final class Table {
 				throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" opens filtered to "%s", which its column "%s" does not offer.', $this->id, $value, $column ) ) );
 			}
 		}
+		foreach ( $added as $value ) {
+			if ( ! array_key_exists( $value, $choices ) ) {
+				throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" says its column "%s" added "%s", which it does not offer.', $this->id, $column, $value ) ) );
+			}
+		}
 		$described             = $this->columns[ $column ];
 		$described['elements'] = $elements;
 		if ( array() !== $shown ) {
 			$described['shown'] = array_values( $shown );
+		}
+		if ( array() !== $added ) {
+			$described['added'] = array_values( $added );
 		}
 		$copy                     = clone $this;
 		$copy->columns[ $column ] = $described;
