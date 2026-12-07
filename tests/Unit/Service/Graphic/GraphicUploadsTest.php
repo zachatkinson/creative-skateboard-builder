@@ -89,6 +89,7 @@ final class GraphicUploadsTest extends TestCase {
 	public function test_an_empty_file_is_refused_unread(): void {
 		$this->graphics->header = new GraphicHeader( null, 0, 0 );
 		$this->refused( UploadRefusal::Missing, 0 );
+		self::assertSame( 0, $this->graphics->headerReads, 'its header is not read' );
 	}
 
 	public function test_a_file_over_the_limit_is_refused(): void {

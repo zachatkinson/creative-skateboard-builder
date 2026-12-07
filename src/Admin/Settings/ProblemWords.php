@@ -52,7 +52,10 @@ final class ProblemWords {
 			SettingsEditor::LEAD_TIME_LONG    => __( 'The assembly time is too long. Use 200 characters or fewer.', 'creative-skateboard-builder' ),
 			SettingsEditor::RETURNS_LONG      => __( 'The returns notice is too long. Use 1,000 characters or fewer.', 'creative-skateboard-builder' ),
 		);
-		return $words[ $code ] ?? self::graphic( $code ) ?? $code;
+		if ( isset( $words[ $code ] ) ) {
+			return $words[ $code ];
+		}
+		return self::graphic( $code ) ?? $code;
 	}
 
 	/**

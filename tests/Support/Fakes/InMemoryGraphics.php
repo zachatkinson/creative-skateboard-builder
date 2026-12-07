@@ -102,6 +102,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public array $encoded = array();
 
 	/**
+	 * How many times a file's header was read.
+	 */
+	public int $headerReads = 0;
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -150,6 +155,7 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function header( string $path ): GraphicHeader {
+		++$this->headerReads;
 		return $this->header;
 	}
 

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
@@ -126,7 +127,7 @@ final class SettingsEditor {
 		if ( null !== $sources && $draft->saved() ) {
 			$this->settings->save( $mapping, $sources, $built );
 			if ( null !== $graphics ) {
-				$this->graphics?->save( $graphics );
+				$graphics();
 			}
 		}
 		return $draft;
@@ -188,14 +189,16 @@ final class SettingsEditor {
 	}
 
 	/**
-	 * The graphics' five settings as sent, or null where one is out of its range, each such one a problem on its field.
+	 * What saves the graphics' five settings as sent, or null where one is out of its range, each such one a problem on
+	 * its field.
 	 * None where nothing stores them or none was sent, as from a form drawn before 1.9.0.
 	 *
 	 * @param array<mixed>                                         $terms    The terms as typed.
 	 * @param list<array{code: string, line: int, field?: string}> $problems Each problem found, to add to.
 	 */
-	private function graphics( array $terms, array &$problems ): ?GraphicSettings {
-		if ( null === $this->graphics ) {
+	private function graphics( array $terms, array &$problems ): ?Closure {
+		$port = $this->graphics;
+		if ( null === $port ) {
 			return null;
 		}
 		$typed = array();
@@ -207,11 +210,14 @@ final class SettingsEditor {
 		if ( array() === $typed ) {
 			return null;
 		}
-		$sent = GraphicSettings::sent( $typed, $this->graphics->settings() );
+		$sent = GraphicSettings::sent( $typed, $port->settings() );
 		foreach ( $sent['wrong'] as $field => $code ) {
 			$problems[] = compact( 'code', 'field' ) + array( 'line' => 0 );
 		}
-		return $sent['settings'];
+		$settings = $sent['settings'];
+		return null === $settings ? null : static function () use ( $port, $settings ): void {
+			$port->save( $settings );
+		};
 	}
 
 	/**

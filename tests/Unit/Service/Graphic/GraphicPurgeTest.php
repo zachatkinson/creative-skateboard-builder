@@ -97,6 +97,7 @@ final class GraphicPurgeTest extends TestCase {
 		$this->keep( 'a', -2, 0, 'user:5' );
 		$this->keep( 'b', -1, 3, 'user:5' );
 		$this->keep( 'c', 0, 0, 'user:6' );
+		$this->keep( 'z', 0, 0, 'user:0' );
 		self::assertSame( array( 'a', 'b' ), array_map( static fn( Graphic $graphic ): string => $graphic->token, $privacy->of( 5 ) ) );
 		self::assertSame( array(), $privacy->of( 0 ), 'a guest has no account to find them by' );
 		self::assertSame(
@@ -106,8 +107,22 @@ final class GraphicPurgeTest extends TestCase {
 			),
 			$privacy->erase( 5 )
 		);
-		self::assertSame( array( 'b', 'c' ), array_keys( $this->graphics->records ) );
+		self::assertSame( array( 'b', 'c', 'z' ), array_keys( $this->graphics->records ) );
 		self::assertArrayNotHasKey( 'a.png', $this->graphics->files );
+	}
+
+	public function test_the_eraser_goes_on_past_a_graphic_an_order_holds(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$this->keep( 'a', -2, 3, 'user:5' );
+		$this->keep( 'b', -1, 0, 'user:5' );
+		self::assertSame(
+			array(
+				'removed' => 1,
+				'kept'    => 1,
+			),
+			$privacy->erase( 5 )
+		);
+		self::assertSame( array( 'a' ), array_keys( $this->graphics->records ) );
 	}
 
 	private function keep( string $token, int $age, int $order = 0, string $owner = 'user:1' ): void {
