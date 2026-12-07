@@ -9,14 +9,106 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackCard;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
 use PHPUnit\Framework\TestCase;
 
 /**
- * TEST-1 (D-2140): the form is drawn from what PackForm::fields() read of the product, which the integration suite's
- * PackSaveTest and WheelPackTest run; drawing it needs no product.
+ * TEST-1 (D-2140, D-2141): the card and the form are drawn from what PackForm::fields() read of the product, which the
+ * integration suite's PackSaveTest and WheelPackTest run; drawing them needs no product.
  */
 final class PackFormTest extends TestCase {
+
+	/**
+	 * Wheels never asked for.
+	 *
+	 * @return list<array{id: int, label: string}>
+	 */
+	private static function unasked(): array {
+		self::fail( 'the wheels were named for a card not drawn' );
+	}
+
+	public function test_the_card_is_drawn_with_the_packs_wheels_and_box_named_for_the_product(): void {
+		$card = PackCard::of(
+			array(
+				'wheels' => array( 40, 41 ),
+				'mixed'  => true,
+			),
+			array( 'deck' ),
+			Inputs::product(),
+			7,
+			static fn(): array => array(
+				array(
+					'id'    => 40,
+					'label' => 'Wheel',
+				),
+			)
+		);
+		self::assertSame(
+			array(
+				'id'          => Inputs::product()->id( PackForm::WHEELS ),
+				'name'        => Inputs::product()->name( PackForm::WHEELS ) . '[]',
+				'marker'      => Inputs::product()->name( PackForm::MARKER ),
+				'label'       => 'Wheels in this pack',
+				'note'        => 'Where this product is a pack of different wheels, the wheels sold alone that are in it, in order, four at most. The 3D view gives each wheel the face of its photo.',
+				'placeholder' => 'Search for a wheel',
+				'own'         => 7,
+				'open'        => true,
+				'wheels'      => array(
+					array(
+						'id'    => 40,
+						'label' => 'Wheel',
+					),
+				),
+				'order'       => array(
+					'label' => 'Order of the wheels in this pack',
+					'up'    => 'Move up',
+					'down'  => 'Move down',
+					'moved' => '%1$s is now wheel %2$d of %3$d.',
+				),
+				'mixed'       => array(
+					'id'      => Inputs::product()->id( PackForm::MIXED ),
+					'name'    => Inputs::product()->name( PackForm::MIXED ),
+					'checked' => true,
+					'label'   => 'Mixed pack',
+					'note'    => 'Ticked, each of the first four gallery photos shows one wheel, in order. Used where no wheel is listed above.',
+				),
+			),
+			$card
+		);
+	}
+
+	public function test_a_wheels_part_with_no_pack_draws_the_card_shut_and_unticked(): void {
+		$card = PackCard::of(
+			array(
+				'wheels' => array(),
+				'mixed'  => false,
+			),
+			array( 'bearings', 'wheels' ),
+			Inputs::product(),
+			7,
+			static fn(): array => array()
+		);
+		self::assertFalse( $card['open'] ?? null );
+		self::assertFalse( $card['mixed']['checked'] ?? null );
+		self::assertSame( array(), $card['wheels'] ?? null );
+	}
+
+	public function test_no_card_on_a_variation_or_on_a_part_no_wheels_slot_takes_that_holds_no_pack(): void {
+		$none = array(
+			'wheels' => array(),
+			'mixed'  => false,
+		);
+		$held = array(
+			'wheels' => array( 40 ),
+			'mixed'  => false,
+		);
+		self::assertNull( PackCard::of( $held, array( 'wheels' ), Inputs::variation( 2 ), 7, self::unasked( ... ) ) );
+		self::assertNull( PackCard::of( $none, array( 'deck' ), Inputs::product(), 7, self::unasked( ... ) ) );
+		self::assertNull( PackCard::of( $none, array(), Inputs::product(), 7, self::unasked( ... ) ) );
+		self::assertTrue( PackCard::of( $held, array( 'deck' ), Inputs::product(), 7, static fn(): array => array() )['open'] ?? null, 'a pack can be taken off a part no kit takes now' );
+	}
 
 	public function test_no_pack_fields_draw_no_form(): void {
 		self::assertNull( PackForm::form( null, 'cbuild-pack' ) );

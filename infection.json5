@@ -60,10 +60,11 @@
 			"Admin/PartSpecs/Groups.php",
 			"Admin/PartSpecs/InBuilder.php",
 			"Admin/PartSpecs/Layer.php",
-			// The part's specs panel's other pieces (TEST-1, D-2140): each takes the product and reads or writes it through
-			// WooCommerce's CRUD, a transient or the screen's scripts. PartSpecsPanelTest, PartSpecsFormTest,
-			// LayerImageFieldTest, PackSaveTest, PartRankTest and NotOfferedTest prove them. What they decide with no
-			// product, Inputs, ProblemWords and PackForm::form(), is mutated.
+			// The part's specs panel's other pieces (TEST-1, D-2140, D-2141): each takes the product and reads or writes it
+			// through WooCommerce's CRUD, a transient or the screen's scripts, and hands plain values to LayerPick, SpecsSent,
+			// PickedParts, DrawnNeeds, PartRefusals and InUseWords, which are mutated with Inputs, ProblemWords and PanelLookups;
+			// LayerNeeds and Refusals keep 1.8.0's signatures for the previous release's code (D-208). PartSpecsPanelTest,
+			// PartSpecsFormTest, LayerImageFieldTest, PackSaveTest, PartRankTest and NotOfferedTest prove them.
 			"Admin/PartSpecs/Assets.php",
 			"Admin/PartSpecs/HeldSettings.php",
 			"Admin/PartSpecs/InBuilderSave.php",
@@ -71,7 +72,6 @@
 			"Admin/PartSpecs/LayerNeeds.php",
 			"Admin/PartSpecs/LayerSave.php",
 			"Admin/PartSpecs/PackSave.php",
-			"Admin/PartSpecs/PanelLookups.php",
 			"Admin/PartSpecs/RefusalNotice.php",
 			"Admin/PartSpecs/Refusals.php",
 			"Admin/PartSpecs/SpecsSave.php",
@@ -320,6 +320,12 @@
 			"CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\RefusalPlaces::notice",
 			// The product's pack and its wheels through WooCommerce's CRUD: PackSaveTest, WheelPackTest.
 			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::fields",
+			// The product's parent and its children, and the wheels named through wc_get_product(), each read through
+			// WooCommerce's CRUD, branching only on whether it answered with a product: PartSpecsPanelTest, PackSaveTest
+			// (D-2141). PanelLookups::kept() and PackCard, which decide with what they read, are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PanelLookups::elsewhere",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PanelLookups::siblings",
+			"CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\PackForm::named",
 			// A finding's part read through WooCommerce's CRUD, named and placed by FindingPlace, which is mutated; its one
 			// branch is whether WooCommerce answered with a product. CheckScreenTest (D-2141).
 			"CreativeBranding\\SkateboardBuilder\\Admin\\Check\\FindingRows::about",
@@ -342,7 +348,7 @@
 			"CreativeBranding\\SkateboardBuilder\\Support\\PackMeta::put",
 			// WC_Order's emails: OrderEmailTest.
 			"CreativeBranding\\SkateboardBuilder\\Order\\EmailNotes::after",
-			// Action Scheduler's store: UninstallTest.
+			// Action Scheduler's store, paged by QueuePages, which is mutated: UninstallTest.
 			"CreativeBranding\\SkateboardBuilder\\Install\\QueueGroups::clear",
 			// The Store API's registration and a part line read from WC()->cart: CartShowTest.
 			"CreativeBranding\\SkateboardBuilder\\Cart\\CartLineExtension::extend",
