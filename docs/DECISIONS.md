@@ -696,6 +696,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2194 · A3 is built on defaults, each owner-dependent value a setting, without waiting for the owner's answers; single films are confirmed · 2026-12-07](#d-2194--a3-is-built-on-defaults-each-owner-dependent-value-a-setting-without-waiting-for-the-owners-answers-single-films-are-confirmed--2026-12-07)
 - [D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07](#d-2210--267-quick-look-makes-nothing-from-an-answer-until-the-3d-view-has-drawn-it--2026-12-07)
 - [D-2211 · An image the 3D view already has is handed to the next texture once that texture is returned · 2026-12-07](#d-2211--an-image-the-3d-view-already-has-is-handed-to-the-next-texture-once-that-texture-is-returned--2026-12-07)
+- [D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07](#d-2212--177-the-cards-picture-test-counts-from-the-pictures-release-once-the-fonts-are-in-and-its-tablet-quarantine-is-lifted--2026-12-07)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19262,5 +19263,20 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 - **Not chosen.** Changing the assembly's callback to take the texture as an argument: every asker would have to know a loader may answer inside the call. A loader that never answers inside the call is the contract three's own `ImageLoader` keeps.
 
 **Test.** `three-images.test.ts`, "puts an image already in on a part made again from it": the real loader under the assembly, the deck placed with a graphic, the image in, then the deck made again by a grip. Red before the fix at `:120`, "expected [Function] to not throw an error but 'ReferenceError: Cannot access 'texture' before initialization' was thrown". The first case now checks the late texture is handed its image after the call, in the same task. A browser check (grip picked with the 3D view open, the deck's graphic already drawn) is owed on a lane.
+
+**Status:** Accepted.
+
+### D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07
+
+**Context.** #177: "moves nothing as the pictures load" measured 0.000004946235246564977 on chromium-tablet in every CI run, never off CI, and was quarantined there on 27 November. The quarantine's own line in CI's logs names what moved, the same in runs 47574753380, 47686251976, 47700213597 and 47707507023 (jobs 145845659473, 146208605770, 146242443150, 146265497255): one source, `.cbuild-card__rating`, from x 210.58 (46.30 wide) to x 216.41 (45.52 wide), at the same y. Nothing else moved.
+
+**Cause.** The theme's font arriving, not a picture. The rating sits beside the price in a wrapping flex row (`.cbuild-card__priced`, #137, D-392) where the tablet's card has room; on a desktop's and a phone's card it wraps under the price, at the line's start. Twenty Twenty-Five's Manrope is printed with WordPress's default `font-display: fallback`, so where it comes after the first paint the price is drawn again in it, 5.8 pixels wider, and the rating after it moves. The test's observer is `buffered` and counted every shift since the page began, though every picture is held until `release()`. A static probe here (Chromium at the tablet's 820 by 1180, the build's own styles, one card, Manrope served after the first paint) gives the same single source, `.cbuild-card__rating`, moved 7 pixels along its line, 0.0000079. CI's runners get the font after the first paint, a local site before it, which is why only CI measured it, every time to the digit.
+
+**Decision.** The test counts the step's shifts from the pictures' release, once the fonts still loading have loaded, as the review's thumbnail test has counted them since D-424 for the same reason. Before the release no picture can load, so what it leaves out is no picture's. The assertion stays at 0, and the quarantine on chromium-tablet is lifted.
+
+- **Not chosen.** Changing the card so no box follows the price: any word after the price in the theme's font moves when that font arrives, and the font, and how it is shown, are the theme's. A rating at the row's end still moves by its own width's change.
+- **Not explained here.** The one chromium-desktop failure on 3 December (run 47043805092, a card's photo 75 pixels lower, D-1829) is another shift, after the release. It has not recurred in the 22 failed CI runs since 4 December, whose logs were read for it.
+
+**Test.** `builder.spec.ts`, "moves nothing as the pictures load". Owed on CI, where alone it showed: the chromium-tablet job passes with the quarantine lifted, and the desktop and phone legs still pass.
 
 **Status:** Accepted.

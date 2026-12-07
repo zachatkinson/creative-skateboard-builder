@@ -12358,7 +12358,7 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		page,
 		browserName,
 		javaScriptEnabled,
-	}, testInfo ) => {
+	} ) => {
 		test.skip(
 			'chromium' !== browserName || ! javaScriptEnabled,
 			'Layout shift entries are Chromium’s, read by a script.'
@@ -12397,7 +12397,14 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 							source.node instanceof Element &&
 							null !== source.node.closest( '.cbuild-step' )
 					);
-					if ( ! entry.hadRecentInput && ours ) {
+					// From the gate's release on, once the fonts are in, as the review's thumbnails are counted (D-424): the
+					// theme's font arriving moves a rating beside its price, before any picture could load (#177, D-2212).
+					const from = (
+						window as unknown as { shiftsFrom?: number }
+					 ).shiftsFrom;
+					const loading =
+						undefined !== from && entry.startTime >= from;
+					if ( ! entry.hadRecentInput && ours && loading ) {
 						( window as unknown as { shifted: number } ).shifted +=
 							entry.value;
 						// What moved, and from where to where, for the failure's message (#177).
@@ -12435,6 +12442,18 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 					)
 				)
 		);
+		// The fonts that are loading, not document.fonts.ready: WebKit holds that until the page's load event.
+		await page.evaluate( () =>
+			Promise.all(
+				[ ...document.fonts ]
+					.filter( ( font ) => 'loading' === font.status )
+					.map( ( font ) => font.loaded )
+			)
+		);
+		await page.evaluate( () => {
+			( window as unknown as { shiftsFrom?: number } ).shiftsFrom =
+				performance.now();
+		} );
 		release();
 		await expect
 			.poll( () =>
@@ -12462,23 +12481,6 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		const moved = await page.evaluate(
 			() => ( window as unknown as { moved: string[] } ).moved
 		);
-		// Quarantined on chromium-tablet (#177): CI measures 0.0000049 there, never seen off CI (x86 and the job's
-		// order ruled out). The test still measures there, and says what moved in the report, so CI's run names it.
-		if ( 'chromium-tablet' === testInfo.project.name ) {
-			// CI's list reporter prints a test's output, and keeps no report: the line is the job's log's.
-			// eslint-disable-next-line no-console -- the quarantine's measurement, for #177
-			console.log(
-				`#177 layout shift ${ JSON.stringify( { shifted, moved } ) }`
-			);
-			await testInfo.attach( 'layout-shift-177', {
-				body: JSON.stringify( { shifted, moved }, null, 2 ),
-				contentType: 'application/json',
-			} );
-			test.skip(
-				true,
-				`Quarantined (#177); measured ${ shifted }, what moved: ${ moved.join( '; ' ) || 'nothing' }`
-			);
-		}
 		expect(
 			shifted,
 			`the step's layout shift as the pictures load; what moved: ${ moved.join(
