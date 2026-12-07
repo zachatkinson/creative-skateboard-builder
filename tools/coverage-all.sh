@@ -26,7 +26,7 @@ if [ -s tmp/coverage.xml ] && [ "$(cat tmp/coverage.key 2> /dev/null)" = "$key" 
 	echo "The unit suite's report of this tree (tmp/coverage.xml, from composer test:coverage) is reused."
 else
 	rm -f tmp/coverage.xml tmp/coverage.key
-	php "${lines[@]}" vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --exclude-group benchmark --coverage-clover tmp/coverage.xml --no-output
+	unit_run --coverage-clover tmp/coverage.xml --no-output
 	echo "$key" > tmp/coverage.key
 fi
 if [ -n "${CBUILD_COVERAGE_SHARDS:-}" ]; then

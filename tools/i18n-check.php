@@ -51,6 +51,8 @@ foreach ( array_merge( array( $cbuild_fresh, $cbuild_pot ), $cbuild_pos ) as $cb
 }
 
 $cbuild_problems = array();
+// The sources alone: the translations held to the code's own strings, the committed POT and compiled files not read (D-2189).
+$cbuild_sources = '1' === getenv( 'CBUILD_I18N_SOURCES' );
 // From milestone 9 French ships, complete (roadmap; docs/AUDIT.md, dimension 6), so its file must be there to be read.
 foreach ( array( 'fr_CA' ) as $cbuild_required ) {
 	$cbuild_named = array_filter( $cbuild_pos, static fn( string $file ): bool => str_ends_with( $file, '-' . $cbuild_required . '.po' ) );
@@ -89,10 +91,12 @@ foreach ( $cbuild_pos as $cbuild_po ) {
 	}
 	// WordPress reads the compiled .l10n.php, not the .po: a translation compiled before its strings were translated
 	// shows them in English (the compare's "Compare %s" in fr_CA, 25 November; D-423).
+	// With CBUILD_I18N_SOURCES=1 (/verify's i18n:check-sources), the compiled files are left to the landing, which makes
+	// them (tools/land-i18n.sh), and to CI's strict check: a lane commits only its .po (D-922, D-2189).
 	$cbuild_compiled_file = substr( $cbuild_po, 0, -3 ) . '.l10n.php';
-	$cbuild_compiled      = is_readable( $cbuild_compiled_file ) ? include $cbuild_compiled_file : null;
+	$cbuild_compiled      = ! $cbuild_sources && is_readable( $cbuild_compiled_file ) ? include $cbuild_compiled_file : null;
 	$cbuild_messages      = is_array( $cbuild_compiled ) && is_array( $cbuild_compiled['messages'] ?? null ) ? $cbuild_compiled['messages'] : null;
-	if ( null === $cbuild_messages ) {
+	if ( null === $cbuild_messages && ! $cbuild_sources ) {
 		$cbuild_problems[] = "{$cbuild_po}: no compiled {$cbuild_compiled_file} (run composer i18n:compile)";
 	}
 	foreach ( $cbuild_entries as $cbuild_entry ) {
@@ -133,4 +137,4 @@ if ( array() !== $cbuild_problems ) {
 	fwrite( STDERR, implode( "\n", $cbuild_problems ) . "\n" . count( $cbuild_problems ) . " i18n problem(s).\n" );
 	exit( 1 );
 }
-echo 'i18n: ' . count( $cbuild_kept ) . ' strings, the POT current, ' . count( $cbuild_pos ) . " translation(s) complete.\n";
+echo 'i18n: ' . count( $cbuild_kept ) . ( $cbuild_sources ? " of the code's strings, " : ' strings, the POT current, ' ) . count( $cbuild_pos ) . " translation(s) complete.\n";
