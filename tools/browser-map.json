@@ -3684,6 +3684,7 @@
 		}
 	},
 	"new": [
+		"assets/src/builder/three/hanger.ts",
 		"assets/src/builder/three/truck.ts",
 		"assets/src/builder/three/turned.ts"
 	],
