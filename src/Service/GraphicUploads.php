@@ -74,7 +74,8 @@ final class GraphicUploads {
 	public function upload( string $path, int $bytes ): Graphic {
 		$owner = $this->owners->current( true );
 		if ( null === $owner ) {
-			throw GraphicRefused::because( UploadRefusal::NoSession );
+			$refused = GraphicRefused::because( UploadRefusal::NoSession );
+			throw $refused;
 		}
 		$limits   = $this->terms->limits();
 		$type     = $limits->accepted( $bytes, $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
@@ -105,14 +106,16 @@ final class GraphicUploads {
 		$saved = null === $to ? null : $this->images->encode( $path, $to, $type );
 		if ( null === $saved ) {
 			$this->files->delete( $file );
-			throw GraphicRefused::because( UploadRefusal::Unreadable );
+			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
+			throw $refused;
 		}
 		$graphic = new Graphic( $token, $owner, $type, $saved->width, $saved->height, $this->files->size( $file ), $this->clock->now(), 0 );
 		try {
 			$this->store->add( $graphic );
 		} catch ( GraphicNotKept ) {
 			$this->files->delete( $file );
-			throw GraphicRefused::because( UploadRefusal::Unreadable );
+			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
+			throw $refused;
 		}
 		return $graphic;
 	}

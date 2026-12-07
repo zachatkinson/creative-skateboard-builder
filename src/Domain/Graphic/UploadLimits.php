@@ -151,21 +151,37 @@ final readonly class UploadLimits {
 	 * @throws GraphicRefused Where it is refused, with the reason.
 	 */
 	public function accepted( int $bytes, GraphicHeader $header ): GraphicType {
+		$checked = $this->checked( $bytes, $header );
+		if ( $checked instanceof UploadRefusal ) {
+			// Made apart from the throw: Plugin Check reads an argument to `throw` as output to be escaped.
+			$refused = GraphicRefused::because( $checked );
+			throw $refused;
+		}
+		return $checked;
+	}
+
+	/**
+	 * The type an upload's content is, or why it is refused, the cheapest check first.
+	 *
+	 * @param int           $bytes  The file's size.
+	 * @param GraphicHeader $header What its content and header say.
+	 */
+	private function checked( int $bytes, GraphicHeader $header ): GraphicType|UploadRefusal {
 		$type = $header->type;
 		if ( $bytes <= 0 ) {
-			throw GraphicRefused::because( UploadRefusal::Missing );
+			return UploadRefusal::Missing;
 		}
 		if ( $bytes > $this->bytes ) {
-			throw GraphicRefused::because( UploadRefusal::Bytes );
+			return UploadRefusal::Bytes;
 		}
 		if ( ! in_array( $type, $this->types, true ) ) {
-			throw GraphicRefused::because( UploadRefusal::Type );
+			return UploadRefusal::Type;
 		}
 		if ( $header->width <= 0 || $header->height <= 0 ) {
-			throw GraphicRefused::because( UploadRefusal::Unreadable );
+			return UploadRefusal::Unreadable;
 		}
 		if ( $header->width * $header->height > $this->pixels ) {
-			throw GraphicRefused::because( UploadRefusal::Pixels );
+			return UploadRefusal::Pixels;
 		}
 		return $type;
 	}

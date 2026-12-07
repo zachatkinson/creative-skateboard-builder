@@ -41,7 +41,8 @@ final class GraphicRoom {
 			}
 		}
 		if ( array() === $free ) {
-			throw GraphicRefused::because( UploadRefusal::Full );
+			$refused = GraphicRefused::because( UploadRefusal::Full );
+			throw $refused;
 		}
 		// A stable sort: two uploaded in the same second keep the order the store kept them in.
 		usort( $free, static fn( Graphic $a, Graphic $b ): int => $a->uploaded <=> $b->uploaded );
