@@ -904,6 +904,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
+- [D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07](#d-2185--the-3d-views-first-paint-test-names-what-moved-and-its-0027-is-left-open-with-what-was-ruled-out-253--2026-12-07)
 
 ### Releases and the repository
 
@@ -18776,3 +18777,15 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Why:** a test counts only the shifts the app makes after the moment it measures from.
 
 **Status:** Accepted.
+
+### D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07
+
+**Context.** CI run 47711320750 failed `3d.spec.ts`'s "in French at 320 px wide, View in 3D covers nothing, the board keeps its size and the strip holds it all" once: 0.0266 of the builder's own layout shift from first paint to ready on the 3D page, against 0 on the page with no 3D view. Its trace shows the phone bar's Back and Next laid out differently in the 3D page's first two frames, which came before the board's wheel layers and the store's script had loaded. The test kept no sources.
+
+**Decision.** The test now keeps each shift's sources, the element and its box before and after, and its failure message names them for both pages. No app change is made: the shift could not be made to happen here. On lane 3, Chromium at 320 px in French (chromium-desktop and rtl), with the store's script, the layer images or the theme's font each held 800 ms so the page paints before them, both pages measured the same: 0.0002, the bar's Next moving 3 px as the store starts, and 0.0008 with the font held, the heading's text and View in 3D moving 3 to 4 px as it arrives. Neither shows the bar's rearrangement CI's trace shows. The next sighting's message names its sources.
+
+**Tests.** The test passes on chromium-desktop, fr-ca and rtl with the sources kept.
+
+**Why:** a fix needs a red run that names what moved, and none could be made.
+
+**Status:** Accepted. #253 stays open.
