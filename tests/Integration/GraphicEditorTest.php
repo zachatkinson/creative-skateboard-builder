@@ -121,6 +121,15 @@ final class GraphicEditorTest extends CartTestCase {
 		$before = $path->query( '//p[@id="cbuild-graphic-rights"]/following-sibling::input[@id="cbuild-graphic-file"]' );
 		self::assertNotFalse( $before );
 		self::assertSame( 1, $before->length, 'before the picker' );
+		// Audit #14 (D-2232): the lead and the field name the types the shop takes, rendered by the server, and the
+		// legend's lengths are the inch's pattern.
+		$lead = $path->query( '//p[contains(@class, "cbuild-graphic__lead")]' );
+		self::assertNotFalse( $lead );
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it.', trim( (string) $lead->item( 0 )?->textContent ) );
+		$accept = $path->query( '//input[@id="cbuild-graphic-file"][@accept="image/jpeg,image/png"]' );
+		self::assertNotFalse( $accept );
+		self::assertSame( 1, $accept->length );
+		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $html );
 	}
 
 	public function test_a_placed_graphic_shows_checked_again_and_a_new_width_keeps_its_centre_and_scale(): void {

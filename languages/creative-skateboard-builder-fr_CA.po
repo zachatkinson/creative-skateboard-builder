@@ -7237,3 +7237,39 @@ msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la
 #, php-format
 msgid "%1$s at %2$s"
 msgstr "%1$s à %2$s"
+
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:42
+#, php-format
+msgid "Choose a %s image to upload."
+msgstr "Choisissez une image %s à téléverser."
+
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:52
+#, php-format
+msgid "This file isn't a %s image. Save it as one and upload it again."
+msgstr "Ce fichier n’est pas une image %s. Enregistrez-le dans ce format et téléversez-le de nouveau."
+
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:62
+#, php-format
+msgid "This image couldn't be read or saved. Save it again as a %s and upload it, or try another."
+msgstr "Cette image n’a pas pu être lue ou enregistrée. Enregistrez-la de nouveau en %s et téléversez-la, ou essayez-en une autre."
+
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:118
+#, php-format
+msgid "Print your own image on the underside of this deck. Upload a %s, then place it."
+msgstr "Imprimez votre propre image sous cette planche. Téléversez une image %s, puis placez-la."
+
+#. translators: %s: a length, such as ⅛″.
+#: src/Words/GraphicWords.php:151
+#, php-format
+msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
+msgstr "Ligne tiretée : le fond perdu, %s au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
+
+#. translators: %s: a length, such as ¼″.
+#: src/Words/GraphicWords.php:164
+#, php-format
+msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
+msgstr "Ligne pointillée : la zone sûre, %s en deçà de la ligne de coupe. Gardez-y les mots et les visages."

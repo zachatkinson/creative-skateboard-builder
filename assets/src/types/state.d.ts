@@ -790,6 +790,22 @@ export interface CbuildState {
 			 */
 			failed: string;
 			/**
+			 * From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes; empty where the editor is not shown.
+			 */
+			lead: string;
+			/**
+			 * From 1.9.0 (D-2232): the file field's types, the MIME types the shop takes joined by commas, such as image/jpeg,image/png; empty where the editor is not shown.
+			 */
+			accept: string;
+			/**
+			 * From 1.9.0 (D-2232): the legend's line for the bleed, its length through the inch's pattern; empty where the editor is not shown.
+			 */
+			bleed: string;
+			/**
+			 * From 1.9.0 (D-2232): the legend's line for the safe area, its length through the inch's pattern; empty where the editor is not shown.
+			 */
+			safe: string;
+			/**
 			 * The graphics' nonce, `cbuild_graphic`, where the editor shows.
 			 */
 			nonce: string;

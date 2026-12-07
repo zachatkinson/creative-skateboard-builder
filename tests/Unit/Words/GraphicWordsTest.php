@@ -41,6 +41,26 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'You can keep 1 graphic at a time, and it is part of an order, so no other can be added.', GraphicWords::refused( UploadRefusal::Full, UploadLimits::read( array( 'graphic_count' => 1 ) ) ) );
 	}
 
+	// Audit #14 (D-2232): the types named are the ones the shop takes, and the legend's lengths go through the inch's
+	// pattern.
+	public function test_the_types_named_are_the_ones_the_shop_takes(): void {
+		$both = UploadLimits::read( array() );
+		$png  = $both->filtered( array( 'types' => array( 'image/png' ) ) );
+		self::assertSame( 'JPEG or PNG', GraphicWords::types( $both ) );
+		self::assertSame( 'PNG', GraphicWords::types( $png ) );
+		self::assertSame( 'JPEG', GraphicWords::types( $both->filtered( array( 'types' => array( 'image/jpeg' ) ) ) ) );
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a PNG, then place it.', GraphicWords::lead( $png ) );
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it.', GraphicWords::lead( $both ) );
+		self::assertSame( 'Choose a PNG image to upload.', GraphicWords::refused( UploadRefusal::Missing, $png ) );
+		self::assertSame( 'This file isn\'t a PNG image. Save it as one and upload it again.', GraphicWords::refused( UploadRefusal::Type, $png ) );
+		self::assertSame( 'This image couldn\'t be read or saved. Save it again as a PNG and upload it, or try another.', GraphicWords::refused( UploadRefusal::Unreadable, $png ) );
+	}
+
+	public function test_the_legend_says_the_bleed_and_the_safe_area_in_inches(): void {
+		self::assertSame( 'Dashed line: the bleed, ⅛″ past the cut line. Fill to it so no edge is left blank.', GraphicWords::bleed() );
+		self::assertSame( 'Dotted line: the safe area, ¼″ inside the cut line. Keep words and faces inside it.', GraphicWords::safe() );
+	}
+
 	// Audit #11 (D-2229): a stale form or request says to reload, not to allow cookies.
 	public function test_a_stale_request_says_to_reload_the_page(): void {
 		self::assertSame( 'This page has been open too long. Reload it and try again.', GraphicWords::stale() );

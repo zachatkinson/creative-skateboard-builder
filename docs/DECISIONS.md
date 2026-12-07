@@ -19388,3 +19388,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** `Privacy\ExportTime::of()` writes a moment as "%1$s at %2$s", the date and time from `Admin\SiteTime::said()`, the one place `wp_date()` is called on a moment the Clock gave (D-653). The graphics' "Uploaded" and the saved builds' "Saved first" and "Saved last" use it, so one export reads one way. The pattern is translatable ("%1$s à %2$s" in fr_CA).
 
 **Status:** Accepted.
+
+### D-2232 · The editor names the types the shop takes, and its legend's lengths go through the inch's pattern · 2026-12-07
+
+**Context.** M19's audit (#14): the editor's lead, its file field's `accept` and three refusals said "JPEG or PNG" in their own words, though `cbuild_graphic_limits` may narrow the types to one; and the legend wrote "1/8 in" and "1/4 in" inside its sentences, where STANDARDS.md has every length go through the unit's translatable pattern, as skaters write them (⅛″).
+
+**Decision.** `GraphicWords::types()` names the types the limits hold, as a choice through `ListWords::either()` ("JPEG or PNG", or "PNG"), the formats' own names in every language. The lead (`GraphicWords::lead()`) and the refusals Missing, Type and Unreadable say it through a `%s`. The state's `view.graphic` gains `lead` and `accept` (the MIME types joined by commas), which the template binds, so the field offers only what the shop takes. The legend's bleed and safe area are `DeckSize::BLEED` and `::SAFE` through `MeasureWords::measure()` in fractions: "⅛″" and "¼″", "⅛ po" in French, given as the view's `bleed` and `safe`, which the template binds.
+
+**Status:** Accepted.
