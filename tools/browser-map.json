@@ -3683,7 +3683,10 @@
 			"tests/e2e/shelf.spec.ts": "whole"
 		}
 	},
-	"new": [ "assets/src/builder/three/truck.ts" ],
+	"new": [
+		"assets/src/builder/three/truck.ts",
+		"assets/src/builder/three/turned.ts"
+	],
 	"declared": {
 		"tests/e2e/3d.spec.ts": 62,
 		"tests/e2e/admin-header.spec.ts": 6,
