@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-07T01:57:51+00:00\n"
+"PO-Revision-Date: 2026-12-07T04:22:52+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -156,7 +156,7 @@ msgstr "Vérification du catalogue"
 
 #: src/Admin/BuilderHooks.php:126
 #: src/Admin/BuilderHooks.php:127
-#: src/Admin/SettingsPage.php:78
+#: src/Admin/SettingsPage.php:79
 #: templates/admin/builder-header.php:56
 #: templates/admin/check.php:44
 #: templates/admin/import.php:38
@@ -2626,101 +2626,101 @@ msgid "The shop's own order"
 msgstr "L’ordre de la boutique"
 
 #. translators: 1: the largest file a shopper may upload, in megabytes, such as 10. 2: how many days a graphic no order holds is kept, such as 7.
-#: src/Admin/Settings/GraphicTermFields.php:89
+#: src/Admin/Settings/GraphicTermFields.php:77
 #, php-format
 msgid "%1$s MB a file, kept %2$s day"
 msgid_plural "%1$s MB a file, kept %2$s days"
 msgstr[0] "%1$s Mo par fichier, conservée %2$s jour"
 msgstr[1] "%1$s Mo par fichier, conservée %2$s jours"
 
-#: src/Admin/Settings/GraphicTermFields.php:103
+#: src/Admin/Settings/GraphicTermFields.php:91
 msgid "Largest file"
 msgstr "Fichier le plus lourd"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:105
+#: src/Admin/Settings/GraphicTermFields.php:93
 #, php-format
 msgid "A JPEG or PNG larger than this is refused before it is read. A whole number from %1$d to %2$d."
 msgstr "Un JPEG ou un PNG plus lourd est refusé avant d’être lu. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/GraphicTermFields.php:106
+#: src/Admin/Settings/GraphicTermFields.php:94
 msgid "A JPEG or PNG larger than this is refused before it is read."
 msgstr "Un JPEG ou un PNG plus lourd est refusé avant d’être lu."
 
 #. translators: Megabytes, shown after a number: 10 MB.
-#: src/Admin/Settings/GraphicTermFields.php:108
+#: src/Admin/Settings/GraphicTermFields.php:96
 msgid "MB"
 msgstr "Mo"
 
-#: src/Admin/Settings/GraphicTermFields.php:111
+#: src/Admin/Settings/GraphicTermFields.php:99
 msgid "Most pixels"
 msgstr "Nombre maximal de pixels"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:113
+#: src/Admin/Settings/GraphicTermFields.php:101
 #, php-format
 msgid "An image whose width times height is more than this is refused before it is decoded. A whole number from %1$d to %2$d."
 msgstr "Une image dont la largeur multipliée par la hauteur dépasse ce nombre est refusée avant d’être décodée. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/GraphicTermFields.php:114
+#: src/Admin/Settings/GraphicTermFields.php:102
 msgid "An image whose width times height is more than this is refused before it is decoded."
 msgstr "Une image dont la largeur multipliée par la hauteur dépasse ce nombre est refusée avant d’être décodée."
 
 #. translators: Megapixels, millions of pixels, shown after a number: 30 MP.
-#: src/Admin/Settings/GraphicTermFields.php:116
+#: src/Admin/Settings/GraphicTermFields.php:104
 msgid "MP"
 msgstr "Mpx"
 
-#: src/Admin/Settings/GraphicTermFields.php:119
+#: src/Admin/Settings/GraphicTermFields.php:107
 msgid "Graphics a shopper keeps"
 msgstr "Images conservées par client"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:121
+#: src/Admin/Settings/GraphicTermFields.php:109
 #, php-format
 msgid "One more upload replaces the oldest that no order holds. A whole number from %1$d to %2$d."
 msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/GraphicTermFields.php:122
+#: src/Admin/Settings/GraphicTermFields.php:110
 msgid "One more upload replaces the oldest that no order holds."
 msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande."
 
-#: src/Admin/Settings/GraphicTermFields.php:126
+#: src/Admin/Settings/GraphicTermFields.php:114
 msgid "Days a graphic is kept"
 msgstr "Jours de conservation d’une image"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:128
+#: src/Admin/Settings/GraphicTermFields.php:116
 #, php-format
 msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$d to %2$d."
 msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombre de jours après son téléversement. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/GraphicTermFields.php:129
+#: src/Admin/Settings/GraphicTermFields.php:117
 msgid "A graphic no order holds is deleted this many days after it is uploaded."
 msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombre de jours après son téléversement."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/GraphicTermFields.php:130
-#: src/Admin/Settings/GraphicTermFields.php:137
+#: src/Admin/Settings/GraphicTermFields.php:118
+#: src/Admin/Settings/GraphicTermFields.php:125
 msgid "days"
 msgstr "jours"
 
-#: src/Admin/Settings/GraphicTermFields.php:133
+#: src/Admin/Settings/GraphicTermFields.php:121
 msgid "Days an ordered graphic is kept"
 msgstr "Jours de conservation d’une image commandée"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:135
+#: src/Admin/Settings/GraphicTermFields.php:123
 #, php-format
 msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$d to %2$d."
 msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/GraphicTermFields.php:136
+#: src/Admin/Settings/GraphicTermFields.php:124
 msgid "A graphic an order holds is deleted this many days after the order is completed."
 msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée."
 
@@ -2774,7 +2774,7 @@ msgstr "Choisissez l’ordre recommandé dans la liste."
 
 #. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
 #: src/Admin/Settings/ProblemWords.php:49
-#: src/Admin/Settings/ProblemWords.php:66
+#: src/Admin/Settings/ProblemWords.php:69
 #, php-format
 msgid "Type a whole number from %1$d to %2$d."
 msgstr "Tapez un nombre entier de %1$d à %2$d."
@@ -2951,19 +2951,19 @@ msgstr "Laissez ce champ vide sauf si la boutique est derrière un proxy ou un r
 msgid "Only behind a proxy that names the visitor's address, such as X-Forwarded-For. A visitor who can send it can get past the limit."
 msgstr "Seulement derrière un proxy qui donne l’adresse du visiteur, comme X-Forwarded-For. Un visiteur qui peut l’envoyer contourne la limite."
 
-#: src/Admin/SettingsPage.php:214
+#: src/Admin/SettingsPage.php:215
 msgid "First"
 msgstr "Première"
 
-#: src/Admin/SettingsPage.php:215
+#: src/Admin/SettingsPage.php:216
 msgid "Second"
 msgstr "Deuxième"
 
-#: src/Admin/SettingsPage.php:216
+#: src/Admin/SettingsPage.php:217
 msgid "Third"
 msgstr "Troisième"
 
-#: src/Admin/SettingsPage.php:237
+#: src/Admin/SettingsPage.php:238
 msgid "The settings were not saved. Each problem is shown beside its field."
 msgstr "Les réglages n’ont pas été enregistrés. Chaque problème est indiqué à côté de son champ."
 
