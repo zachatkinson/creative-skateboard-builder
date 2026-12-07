@@ -66,6 +66,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2074 · Module A builds A1 and A2 on settings with defaults; A3 waits for the owner's answers · 2026-12-06](#d-2074--module-a-builds-a1-and-a2-on-settings-with-defaults-a3-waits-for-the-owners-answers--2026-12-06)
 - [D-2076 · The "Your own graphic" switch is off by default until A3 ships · 2026-12-06](#d-2076--the-your-own-graphic-switch-is-off-by-default-until-a3-ships--2026-12-06)
 - [D-2079 · Module A's brief: the decks that take a graphic, the limits, the retention and no cart until A3 · 2026-12-06](#d-2079--module-as-brief-the-decks-that-take-a-graphic-the-limits-the-retention-and-no-cart-until-a3--2026-12-06)
+- [D-2120 · Milestone 19 is trimmed: fast-check and the OpenSSF silver practices move to milestone 20 · 2026-12-06](#d-2120--milestone-19-is-trimmed-fast-check-and-the-openssf-silver-practices-move-to-milestone-20--2026-12-06)
 
 ### Architecture
 
@@ -18441,3 +18442,25 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Sources.** [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html); [CustomSkateboards.com's printing requirements](https://www.customskateboards.com/printing-requirements); [Boardpusher's design help](https://www.boardpusher.com/BP/help/design-help.aspx); CCS's custom deck editor, walked on 4 December (memory: M19 is Module A).
 
 **Status:** Accepted. Each default is reconsidered when the owner's answers come.
+
+### D-2120 · Milestone 19 is trimmed: fast-check and the OpenSSF silver practices move to milestone 20 · 2026-12-06
+
+**Context.** Milestone 18 ran long: seven full CI rounds to merge, a large scope, and flakes. Milestone 19's plan was larger still. Zach, 6 December: "whatever is best for us".
+
+**Decision.**
+
+- **Milestone 19 keeps:**
+  - the CI reliability work;
+  - Module A's A1 and A2;
+  - TEST-1's second half, an audit finding already deferred once (D-2018);
+  - the 1.9.0 removals the version move needs (D-2110);
+  - the wheel-part check on read;
+  - #208;
+  - Cowork's 1.8.0 findings and the device pass's.
+- **Milestone 20 takes:**
+  - the fast-check property tests (Scorecard's Fuzzing check);
+  - the OpenSSF silver practices met internally: the reproducible zip, the assurance case, `GOVERNANCE.md` and the DCO line (D-2047).
+
+  Neither changes what a shopper or the shop sees. A smaller diff also means fewer CI rounds.
+
+**Status:** Accepted.
