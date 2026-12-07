@@ -537,6 +537,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07](#d-2181--gd-scales-a-blurred-layer-up-by-catmull-rom-where-it-refuses-bicubic-265--2026-12-07)
 - [D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07](#d-2190--255-the-part-colour-reader-boxes-a-sample-by-its-hue-before-its-shade-and-reads-a-tinted-body-where-it-is-lit--2026-12-07)
 - [D-2195 · #266: the wheel face reader reads a pale wheel whole, over a soft shadow, and a cut-out by its clear samples · 2026-12-07](#d-2195--266-the-wheel-face-reader-reads-a-pale-wheel-whole-over-a-soft-shadow-and-a-cut-out-by-its-clear-samples--2026-12-07)
+- [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -19106,5 +19107,17 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 **Not chosen.** The ground taken from the corners' own colour, so a cream edge stands clear of a white backdrop: the shadow is no nearer that colour than the cream, and a photo's white is rarely even. The commonest colour of the ring, as `PartColour` reads a body: on White 53 the print is the commonest there.
 
 **Test.** `WheelFaceTest`: White 53, Purple Gel and Grey Gel from `tests/Fixtures/photos/` (sampled from the demo's public 300 by 300 copies by GD, as `PhotoGrid` does); the shadow's colour, its lowest third (row 28 of a 42 box in it, row 27 not), the cut-out's nine tenths (exactly, on a 40 grid) and opacity, the rim's two in five (32 of 80 is not pale, 53 of 132 is), its 200, its band 92 and its mean rounded down, and a wheel whose rim is all ground. `PhotoReadersTest`.
+
+**Status:** Accepted.
+
+### D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07
+
+**Context.** #266 (Cowork's 1.8.0 review, F8): where a wheel's photo gave no face, the 3D view drew the wheel as a lathe with the wheels' layer image wrapped round it, as D-572 kept ("Without a face, the wheels are drawn as before, the layer image included"). A wheel's layer image is the flat picture's side view of a wheel, so wrapped round a lathe it shows a stretched picture of a wheel's side on the tread and both faces: on the demo, White 53 showed its photo smeared round it.
+
+**Decision.** `Front\SceneView\SceneTextures` gives the wheels' `texture` as null, so a wheel with no face is drawn plain: the tread's colour where its photo gives a face (a pack's wheel whose own cell gives none), and `COLOURS.wheel` where not, as `wheelMaker()` in `assets/src/builder/three/parts.ts` already falls back. This undoes D-572's last point for the domain's own scene. The key stays in `view.scene.wheels` and in the schema, and `cbuild_scene` may still set it: a plugin that gives the wheels a texture of its own has it drawn, its face set to null, as D-806 says. So the TypeScript does not change: it draws the texture where there is one, and only a plugin now gives one. The wheels' `3d` layer answer is asked only where their photo is read, as it is held back with it.
+
+**Not chosen.** Dropping the key from the scene, or the view ignoring the texture: `cbuild_scene` has documented the wheels' texture since 1.4.0, and D-806 since 1.5.0. Removing it would be a public removal for no gain.
+
+**Test.** `SceneViewTest::test_the_scene_is_the_domains_with_each_drawn_parts_texture_but_the_wheels` (null, the key kept, the layer not asked); D-806's tests unchanged and passing.
 
 **Status:** Accepted.
