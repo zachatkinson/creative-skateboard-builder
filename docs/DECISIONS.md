@@ -512,6 +512,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1954 · A wheel pack's four faces come from its listed wheels, its gallery or its photo split, in that order · 2026-12-04](#d-1954--a-wheel-packs-four-faces-come-from-its-listed-wheels-its-gallery-or-its-photo-split-in-that-order--2026-12-04)
 - [D-2011 · The spec review's and the auditor's 3D findings: the bushings' colour spec, pan buttons, one view list, the controls-off check · 2026-12-04](#d-2011--the-spec-reviews-and-the-auditors-3d-findings-the-bushings-colour-spec-pan-buttons-one-view-list-the-controls-off-check--2026-12-04)
 - [D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04](#d-2039--a-trick-waiting-to-be-seen-looks-at-the-canvass-box-each-frame-where-the-observer-may-never-say-the-canvas-left--2026-12-04)
+- [D-2121 · The 3D truck, wheels and close-up are rebuilt to look real, in code, in milestone 19 · 2026-12-06](#d-2121--the-3d-truck-wheels-and-close-up-are-rebuilt-to-look-real-in-code-in-milestone-19--2026-12-06)
 
 ### Cart, checkout and orders
 
@@ -18462,5 +18463,39 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
   - the OpenSSF silver practices met internally: the reproducible zip, the assurance case, `GOVERNANCE.md` and the DCO line (D-2047).
 
   Neither changes what a shopper or the shop sees. A smaller diff also means fewer CI rounds.
+
+**Status:** Accepted.
+
+### D-2121 · The 3D truck, wheels and close-up are rebuilt to look real, in code, in milestone 19 · 2026-12-06
+
+**Context.** Zach, 6 December: our trucks "still look like shit" next to Skate Warehouse UK's 3D builder. Their Close up (Fracture Wings V2 Red, seen on 6 December) has:
+
+- a sculpted hanger that tapers into round axle housings, with rounded edges that catch the light;
+- a cast baseplate, rounded coloured bushings and a readable kingpin;
+- wheels with rounded edges and a bearing shield;
+- a camera at wheel height, and a floor shadow.
+
+Ours (`3d-close-up.png`) has:
+
+- a flat hanger extruded with no bevel (`assets/src/builder/three/truck.ts:140`), which reads as a grey rod whose metal has no edge to catch a reflection;
+- a box for a baseplate;
+- square cylinders for wheels;
+- a close-up that looks down at the underside, with no floor shadow.
+
+**Decision.** Zach, 6 December: "we need it in m19, whatever option is best". Built in code, not a bought model:
+
+- A bought model needs money, an artist's turnaround and a model-file dependency, and it would fit truck widths only by scaling.
+- Code keeps each truck built from its own sizes, the colours read from its photo (D-2012) and no copied assets (M18).
+
+The work:
+
+- the hanger swept along a curved profile, with rounded edges and the taper into each axle housing;
+- a chamfered baseplate, bulging bushings, visible washers and the kingpin nut;
+- wheels with rounded edges and a bearing shield;
+- the close-up camera at wheel height near the tail;
+- a soft floor shadow;
+- the trucks and wheels checked at real scale against the deck.
+
+The visual baselines are remade on purpose. Zach sees our close-up beside theirs before it lands.
 
 **Status:** Accepted.
