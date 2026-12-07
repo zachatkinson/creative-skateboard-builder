@@ -1,0 +1,91 @@
+<?php
+/**
+ * The editor on the deck step.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
+
+use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * What the deck step's editor shows (spec: Your own graphic (Module A), The editor (A2)): shown on the deck step where
+ * the kit offers a graphic and the deck it counts takes one; the plain form's fields, which work without the script;
+ * what the last upload sent without it was refused for, in words; and the placed graphic, or none.
+ *
+ * @since 1.9.0
+ */
+final class GraphicView {
+
+	/**
+	 * The parameter a refused upload without the script comes back with, holding the refusal's code.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string SAID = 'cbuild_graphic_said';
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Closure(): ArtPlacing   $placing Places graphics on decks.
+	 * @param Closure(): GraphicTerms $terms   The shop's limits, for the words.
+	 */
+	public function __construct( private Closure $placing, private Closure $terms ) {}
+
+	/**
+	 * The editor's part of the view.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State  $state The build's state, at its step.
+	 * @param string $back  The address the plain form comes back to.
+	 * @return array<string, mixed>
+	 */
+	public function of( State $state, string $back ): array {
+		$placing = ( $this->placing )();
+		$deck    = $placing->deckOn( $state );
+		$shown   = null !== $deck && SlotKey::DECK === $state->step;
+		$placed  = $shown ? $placing->placedOn( $state ) : null;
+		$said    = $shown ? self::said() : '';
+		$refused = UploadRefusal::tryFrom( $said );
+		return array(
+			'shown' => $shown,
+			'kit'   => $state->id,
+			'deck'  => $deck ?? 0,
+			'back'  => $back,
+			'nonce' => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
+			'said'  => match ( true ) {
+				null !== $refused            => GraphicWords::refused( $refused, ( $this->terms )()->limits() ),
+				GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
+				default                      => '',
+			},
+			'art'   => null === $placed ? ArtView::none() : ArtView::of( $placed ),
+		);
+	}
+
+	/**
+	 * The code of the refusal the page's address carries, after an upload sent without the script.
+	 */
+	private static function said(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a code to put in words, which changes nothing.
+		return isset( $_GET[ self::SAID ] ) && is_string( $_GET[ self::SAID ] ) ? sanitize_key( wp_unslash( $_GET[ self::SAID ] ) ) : '';
+	}
+}

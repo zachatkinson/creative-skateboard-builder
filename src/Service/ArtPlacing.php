@@ -76,6 +76,55 @@ final class ArtPlacing {
 	}
 
 	/**
+	 * The deck a build counts that may take a graphic, where the kit offers one; null otherwise.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 */
+	public function deckOn( State $state ): ?int {
+		$part = $state->counted()[ SlotKey::DECK ] ?? null;
+		return null !== $part && $this->decks->offered( $state->id ) && $this->decks->takes( $part->id ) ? $part->id : null;
+	}
+
+	/**
+	 * The graphic placed on a build's deck, checked again on the deck it counts now, or null where none is placed, the
+	 * graphic is gone or not the shopper's, or the deck takes none. A new width keeps the graphic's middle and the width
+	 * it prints at, so its resolution, and checks them again on the new deck (spec: A new width).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 */
+	public function placedOn( State $state ): ?PlacedGraphic {
+		$kept = $this->placed->of( $state->id );
+		$deck = null === $kept ? null : $this->deckOn( $state );
+		$part = $state->counted()[ SlotKey::DECK ] ?? null;
+		if ( null === $kept || null === $deck || null === $part ) {
+			return null;
+		}
+		$graphic = $this->own->find( $kept['token'] );
+		$size    = null === $graphic ? null : self::sizeOf( $part, $state->kit->picture );
+		if ( null === $graphic || null === $size ) {
+			return null;
+		}
+		$art = new ArtSize( $graphic->width, $graphic->height );
+		return new PlacedGraphic( $state->id, $deck, $graphic, $size, PlacedArt::check( $size, $art, Placement::read( $kept['at'] ) ?? Frame::Fit->placed( $size, $art, null ) ) );
+	}
+
+	/**
+	 * Whether a graphic is placed on a kit's deck, which holds the build out of the cart until the shop can take orders
+	 * for one (spec: Module A, A3).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $kit The kit product's ID.
+	 */
+	public function holds( int $kit ): bool {
+		return null !== $this->placed->of( $kit ) && $this->decks->offered( $kit );
+	}
+
+	/**
 	 * Take the graphic off a kit's deck. The graphic stays uploaded.
 	 *
 	 * @since 1.9.0

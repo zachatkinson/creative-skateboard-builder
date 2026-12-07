@@ -9,18 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use DateTimeImmutable;
-use DateTimeZone;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use WC_Product_Simple;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -32,6 +28,8 @@ use WP_REST_Response;
  * own graphic, on a deck of the kit that takes one, where the kit's switch is on (D-2076, D-2150).
  */
 final class PlacementRouteTest extends CartTestCase {
+
+	use PlacesGraphics;
 
 	/** The visitor's session token. */
 	private const VISITOR = '0123456789abcdef0123456789abcdef';
@@ -135,7 +133,9 @@ final class PlacementRouteTest extends CartTestCase {
 		self::assertCount( 8, $guides['holes'], 'two trucks of four holes' );
 		self::assertSame( '-123825 -422275 247650 844550', $view['box'] );
 		self::assertSame( 'translate(0 0) rotate(0)', $view['image']['transform'] );
-		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ), $view['src'] );
+		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ), rawurldecode( (string) remove_query_arg( '_wpnonce', $view['src'] ) ) );
+		parse_str( (string) wp_parse_url( $view['src'], PHP_URL_QUERY ), $query );
+		self::assertNotFalse( wp_verify_nonce( (string) ( $query['_wpnonce'] ?? '' ), 'wp_rest' ), 'an image sends no header, so a signed-in shopper is known by the REST nonce in its address' );
 	}
 
 	public function test_the_placement_is_kept_with_the_visit_and_taken_off_by_delete(): void {
@@ -242,63 +242,5 @@ final class PlacementRouteTest extends CartTestCase {
 		$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request );
 		self::assertInstanceOf( WP_REST_Response::class, $response );
 		return $response;
-	}
-
-	/**
-	 * Turn the kit's Your own graphic switch on or off.
-	 *
-	 * @param bool $on Whether it is on.
-	 */
-	private function offer( bool $on ): void {
-		$kit = wc_get_product( $this->kit );
-		self::assertNotFalse( $kit );
-		$settings                = json_decode( (string) $kit->get_meta( Options::META_KIT_SETTINGS ), true );
-		$settings                = is_array( $settings ) ? $settings : array( 'schema_version' => 1 );
-		$settings['own_graphic'] = $on;
-		$kit->update_meta_data( Options::META_KIT_SETTINGS, (string) wp_json_encode( $settings ) );
-		$kit->save();
-	}
-
-	/**
-	 * Tick a deck's Takes your own graphic.
-	 *
-	 * @param int $deck The deck.
-	 */
-	private function takes( int $deck ): void {
-		$product = wc_get_product( $deck );
-		self::assertNotFalse( $product );
-		$product->update_meta_data( GraphicKeys::DECK, 'yes' );
-		$product->save();
-	}
-
-	/**
-	 * Another deck in the kit's deck step.
-	 *
-	 * @param string $width Its width, in inches.
-	 */
-	private function deck( string $width ): int {
-		$deck = wc_get_product( $this->parts['deck'] );
-		self::assertNotFalse( $deck );
-		$product = new WC_Product_Simple();
-		$product->set_name( 'Another deck' );
-		$product->set_status( 'publish' );
-		$product->set_regular_price( '70' );
-		$product->update_meta_data( Options::META_SPECS, array( 'deck_width' => $width, 'deck_length' => '31.5000', 'hole_pattern' => 'new_school' ) );
-		$product->set_category_ids( $deck->get_category_ids() );
-		$product->save();
-		$this->service( SpecIndexer::class )->index( $product->get_id() );
-		return $product->get_id();
-	}
-
-	/**
-	 * Keep a graphic's record.
-	 *
-	 * @param string $token  Its token.
-	 * @param string $owner  Its owner's key.
-	 * @param int    $width  Its width in pixels.
-	 * @param int    $height Its height in pixels.
-	 */
-	private function graphic( string $token, string $owner, int $width, int $height ): void {
-		$this->service( GraphicStore::class )->add( new Graphic( $token, $owner, GraphicType::Png, $width, $height, 1000, new DateTimeImmutable( '2026-12-06 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
 	}
 }

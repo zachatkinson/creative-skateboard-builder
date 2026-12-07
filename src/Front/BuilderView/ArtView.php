@@ -10,9 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Outline;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
+use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Words\ArtWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -56,7 +58,7 @@ final class ArtView {
 			'kit'        => $placed->kit,
 			'deck'       => $placed->deck,
 			'token'      => $placed->graphic->token,
-			'src'        => rest_url( RestNamespace::NAME . '/graphics/' . $placed->graphic->token ),
+			'src'        => add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), rest_url( RestNamespace::NAME . '/graphics/' . $placed->graphic->token ) ),
 			'at'         => $at->written(),
 			'place'      => array(
 				'x'      => $at->x,
@@ -83,6 +85,7 @@ final class ArtView {
 				'height'    => $height,
 				'transform' => sprintf( 'translate(%d %d) rotate(%d)', $at->x, $at->y, $at->turn ),
 			),
+			'styles'     => self::styles( $frame, $size, $at->x, $at->y, $at->width, $height, $at->turn ),
 			'guides'     => array(
 				'cut'   => self::rect( $size->cut() ),
 				'bleed' => self::rect( $bleed ),
@@ -101,6 +104,71 @@ final class ArtView {
 	}
 
 	/**
+	 * The editor's view with no graphic placed: the same fields, empty, so the template binds the same paths.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function none(): array {
+		$rect = array(
+			'x'      => 0,
+			'y'      => 0,
+			'width'  => 0,
+			'height' => 0,
+			'rx'     => 0,
+		);
+		return array(
+			'shown'      => false,
+			'kit'        => 0,
+			'deck'       => 0,
+			'token'      => '',
+			'src'        => '',
+			'at'         => '',
+			'place'      => array(
+				'x'      => 0,
+				'y'      => 0,
+				'width'  => 0,
+				'height' => 0,
+				'turn'   => 0,
+			),
+			'pixels'     => array(
+				'width'  => 0,
+				'height' => 0,
+			),
+			'dpi'        => 0,
+			'band'       => '',
+			'orderable'  => false,
+			'resolution' => '',
+			'edges'      => array(),
+			'safe'       => '',
+			'box'        => '0 0 0 0',
+			'image'      => array(
+				'x'         => 0,
+				'y'         => 0,
+				'width'     => 0,
+				'height'    => 0,
+				'transform' => '',
+			),
+			'styles'     => array(
+				'frame'   => '',
+				'outside' => '',
+				'bleed'   => '',
+				'art'     => '',
+				'cut'     => '',
+				'safe'    => '',
+				'holes'   => array(),
+			),
+			'guides'     => array(
+				'cut'   => $rect,
+				'bleed' => $rect,
+				'safe'  => $rect,
+				'holes' => array(),
+			),
+		);
+	}
+
+	/**
 	 * An outline as an SVG rectangle round its middle, its ends rounded.
 	 *
 	 * @param Outline $outline The outline.
@@ -114,5 +182,73 @@ final class ArtView {
 			'height' => $outline->length,
 			'rx'     => $outline->round(),
 		);
+	}
+
+	/**
+	 * The editor's pieces as styles, which the template binds to its elements: the Interactivity API draws no SVG on
+	 * the server, so the deck is boxes placed in percentages of its frame, the bleed clipping the graphic, each
+	 * outline's ends rounded by half its width (D-2154).
+	 *
+	 * @param array{int, int} $frame  The frame's width and length.
+	 * @param DeckSize        $size   The deck.
+	 * @param int             $x      The graphic's middle, across.
+	 * @param int             $y      Its middle, along.
+	 * @param int             $width  Its printed width.
+	 * @param int             $height Its printed height.
+	 * @param int             $turn   Its turn, in degrees.
+	 * @return array{frame: string, outside: string, bleed: string, art: string, cut: string, safe: string, holes: list<array{key: int, style: string}>}
+	 */
+	private static function styles( array $frame, DeckSize $size, int $x, int $y, int $width, int $height, int $turn ): array {
+		$bleed  = $size->bleed();
+		$art    = array( $x - intdiv( $width, 2 ), $y - intdiv( $height, 2 ), $width, $height );
+		$turned = sprintf( 'rotate:%ddeg', $turn );
+		return array(
+			'frame'   => sprintf( 'aspect-ratio:%1$d/%2$d;inline-size:min(100%%,calc(70vh*%1$d/%2$d))', $frame[0], $frame[1] ),
+			'outside' => self::box( $frame, $art ) . ';' . $turned,
+			'bleed'   => self::outline( $frame, $bleed ),
+			'art'     => self::box( array( $bleed->width, $bleed->length ), $art ) . ';' . $turned,
+			'cut'     => self::outline( $frame, $size->cut() ),
+			'safe'    => self::outline( $frame, $size->safe() ),
+			'holes'   => array_map(
+				static fn( array $hole, int $key ): array => array(
+					'key'   => $key,
+					'style' => self::box( $frame, array( $hole[0], $hole[1], 0, 0 ) ),
+				),
+				$size->holes,
+				array_keys( $size->holes )
+			),
+		);
+	}
+
+	/**
+	 * An outline's box in a frame, its ends rounded by half its width.
+	 *
+	 * @param array{int, int} $frame   The frame's width and length.
+	 * @param Outline         $outline The outline.
+	 */
+	private static function outline( array $frame, Outline $outline ): string {
+		$box = self::box( $frame, array( -intdiv( $outline->width, 2 ), -intdiv( $outline->length, 2 ), $outline->width, $outline->length ) );
+		return sprintf( '%s;border-radius:50%%/%s%%', $box, self::share( $outline->round(), $outline->length ) );
+	}
+
+	/**
+	 * A box, given from the frame's middle, as its place and size in shares of the frame, which the stylesheet reads as
+	 * it reads a layer's on the board.
+	 *
+	 * @param array{int, int}           $frame The frame's width and length.
+	 * @param array{int, int, int, int} $box   Its left, top, width and height.
+	 */
+	private static function box( array $frame, array $box ): string {
+		return LayerPlace::of( $box[0] + intdiv( $frame[0], 2 ), $box[1] + intdiv( $frame[1], 2 ), $box[2], $box[3], max( 1, $frame[0] ), max( 1, $frame[1] ) );
+	}
+
+	/**
+	 * A part of a whole, in hundredths.
+	 *
+	 * @param int $part  The part.
+	 * @param int $whole The whole.
+	 */
+	private static function share( int $part, int $whole ): string {
+		return LayerPlace::decimal( 100 * $part / max( 1, $whole ) );
 	}
 }

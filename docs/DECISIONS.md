@@ -394,6 +394,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1803 · The error summary and the Catalogue check's lists are h2s, and a test reads each page's outline](#d-1803--the-error-summary-and-the-catalogue-checks-lists-are-h2s-and-a-test-reads-each-pages-outline--2026-12-03)
 - [D-1806 · A phone's 44 pixel targets for the links on lines of their own, each state opened in the test](#d-1806--a-phones-44-pixel-targets-for-the-links-on-lines-of-their-own-each-state-opened-in-the-test--2026-12-03)
 - [D-1807 · The Storefront light phone review's baseline is remade: the environment moved one line by a pixel, not the code](#d-1807--the-storefront-light-phone-reviews-baseline-is-remade-the-environment-moved-one-line-by-a-pixel-not-the-code--2026-12-03)
+- [D-2154 · The editor is a template of its own after the deck step's cards, outside its form, and the view carries it as `view.graphic` · 2026-12-07](#d-2154--the-editor-is-a-template-of-its-own-after-the-deck-steps-cards-outside-its-form-and-the-view-carries-it-as-viewgraphic--2026-12-07)
+- [D-2155 · Without the script, the upload and Remove graphic are a POST to the builder's page, answered before the page and sent back with a code · 2026-12-07](#d-2155--without-the-script-the-upload-and-remove-graphic-are-a-post-to-the-builders-page-answered-before-the-page-and-sent-back-with-a-code--2026-12-07)
 
 ### Accessibility
 
@@ -561,6 +563,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1804 · The order emails say the assembly time after its label, through the review's pattern](#d-1804--the-order-emails-say-the-assembly-time-after-its-label-through-the-reviews-pattern--2026-12-03)
 - [D-2006 · A part that no longer fits is named where a sold-out one is, and French says sold out one way](#d-2006--a-part-that-no-longer-fits-is-named-where-a-sold-out-one-is-and-french-says-sold-out-one-way--2026-12-04)
 - [D-2007 · The Cart block says a changed build in the builder's words, through the Store API's per-line check, and the sign-in form keeps WooCommerce's redirect field alone · 2026-12-04](#d-2007--the-cart-block-says-a-changed-build-in-the-builders-words-through-the-store-apis-per-line-check-and-the-sign-in-form-keeps-woocommerces-redirect-field-alone--2026-12-04)
+- [D-2156 · A build with a graphic placed is refused at `woocommerce_add_to_cart_validation`, before the build's own check · 2026-12-07](#d-2156--a-build-with-a-graphic-placed-is-refused-at-woocommerce_add_to_cart_validation-before-the-builds-own-check--2026-12-07)
 
 ### Saved builds and privacy
 
@@ -18699,3 +18702,32 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Decision.** `PlacedArt` checks the four corners of the graphic's turned box against the safe area's outline. A corner outside it crosses the nose or the tail where it is in that end's curve, and a rail where it is past that rail; a corner can cross both. The edges are codes, `nose`, `tail`, `left` and `right`, the deck nose up, and `Words\ArtWords` names them in one sentence through `ListWords::joined()`. A graphic filled to the edges crosses all four: the words say so, and the shopper decides; nothing is refused for it.
 
 **Status:** Accepted.
+
+### D-2154 · The editor is a template of its own after the deck step's cards, outside its form, and the view carries it as `view.graphic` · 2026-12-07
+
+**Context.** The spec puts the editor in the deck step where the kit offers a graphic. The step is a GET form (D-017), and a form cannot hold the upload's form, which is a POST with a file.
+
+**Decision.**
+
+- `templates/builder/graphic.php` follows the step's form in the panel, its own section, shown on the deck step where `Service\ArtPlacing::deckOn()` names a deck: the kit's switch on and the deck it counts ticked. `Front\BuilderView\GraphicView` gives the view its `graphic`, for the page and the state route alike, through `Front\Builder::withGraphic()` (D-208).
+- The placed graphic is drawn in one SVG, nose up, in the frame of D-2152: the part past the bleed faint, the rest clipped to the bleed, then the guides. The legend names each guide by its line before its words; the colour adds nothing a line does not say.
+- The graphic's address carries the REST nonce (`_wpnonce`), since an image element sends no header and WordPress reads a cookie with no nonce as no one: a signed-in shopper's own graphic would otherwise answer 404.
+- `view.graphic.art` keeps its fields when nothing is placed (`ArtView::none()`), so the template binds the same paths either way.
+
+**Status:** Accepted.
+
+### D-2155 · Without the script, the upload and Remove graphic are a POST to the builder's page, answered before the page and sent back with a code · 2026-12-07
+
+**Context.** The spec: without JavaScript the upload is a plain form and the graphic is placed with Fit to deck. The graphics' route answers JSON, which a plain form would show as a page.
+
+**Decision.** `Front\GraphicForm` takes the form on `template_redirect` (priority 5) on the shop's pages: it checks the graphics' nonce and the builder's rate limit, as the routes do, takes the file through `Service\GraphicUploads` and places it with `Frame::Fit` through `ArtPlacing`, or takes it off for Remove graphic, then answers 303 to the build's address the form named, kept on the site by `wp_validate_redirect()`. A refusal comes back as `cbuild_graphic_said=<code>`, one of the upload's codes or `cbuild_rate_limited`, which `GraphicView` puts in words; a stale nonce comes back as the session's refusal, which says to allow cookies and try again. Nothing else in the address is read.
+
+**Status:** Accepted.
+
+### D-2156 · A build with a graphic placed is refused at `woocommerce_add_to_cart_validation`, before the build's own check · 2026-12-07
+
+**Context.** The brief: no cart until A3, add to cart refused while a graphic is placed, with the reason in words.
+
+**Decision.** `Cart\GraphicCartHooks` answers `woocommerce_add_to_cart_validation` at priority 4, before `CartHooks` (10), for a kit whose deck holds a graphic in the session (`ArtPlacing::holds()`), with a notice: "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart." The shop's form and wc-ajax ask it (includes/class-wc-form-handler.php:1094), and the Store API's add-item does too (src/StoreApi/Utilities/CartController.php:338, WooCommerce 11.3.1), which answers the notice as a 400. The editor says the same sentence under the graphic. A kit whose switch is turned off holds nothing, whatever the session keeps.
+
+**Status:** Accepted until A3, which replaces it with the proof and the approval.

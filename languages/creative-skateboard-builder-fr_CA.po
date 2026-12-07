@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-07T05:41:49+00:00\n"
+"PO-Revision-Date: 2026-12-07T07:15:44+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -1099,6 +1099,7 @@ msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
 #: src/Admin/BuildTab/Switches.php:133
+#: templates/builder/graphic.php:19
 msgid "Your own graphic"
 msgstr "Votre propre image"
 
@@ -3310,6 +3311,11 @@ msgstr "Pour une pièce, son nom avec le libellé de son emplacement."
 msgid "For a part, what the cart says when its build is removed."
 msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré."
 
+#: src/Cart/GraphicCartHooks.php:62
+#: templates/builder/graphic.php:74
+msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
+msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre graphique. Retirez le graphique de la planche pour ajouter ce montage à votre panier."
+
 #. translators: %s: a slot's label, such as Deck, in brackets after the kit's name.
 #: src/Cart/ItemData.php:56
 #, php-format
@@ -3487,7 +3493,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr "Le fichier n’a pas de colonne %s. Ajoutez-en une, ou associez les pièces par l’autre colonne avec --key."
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:360
+#: src/Front/Builder.php:387
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr "%1$s est maintenant en %2$s."
@@ -6807,6 +6813,46 @@ msgstr "Aller à l’étape"
 #: templates/builder/builder.php:39
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
+
+#: templates/builder/graphic.php:20
+msgid "Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it."
+msgstr "Imprimez votre propre image sous cette planche. Téléversez un JPEG ou un PNG, puis placez-le."
+
+#: templates/builder/graphic.php:29
+msgid "Your image"
+msgstr "Votre image"
+
+#: templates/builder/graphic.php:30
+msgid "Use another image"
+msgstr "Utiliser une autre image"
+
+#: templates/builder/graphic.php:32
+msgid "Upload"
+msgstr "Téléverser"
+
+#: templates/builder/graphic.php:36
+msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
+msgstr "Votre graphique sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+
+#: templates/builder/graphic.php:60
+msgid "Solid line: the cut line, where the deck is cut"
+msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
+
+#: templates/builder/graphic.php:61
+msgid "Dashed line: the bleed, 1/8 in past the cut line. Fill to it so no edge is left blank."
+msgstr "Ligne tiretée : le fond perdu, 1/8 po au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
+
+#: templates/builder/graphic.php:62
+msgid "Dotted line: the safe area, 1/4 in inside the cut line. Keep words and faces inside it."
+msgstr "Ligne pointillée : la zone sûre, 1/4 po en deçà de la ligne de coupe. Gardez-y les mots et les visages."
+
+#: templates/builder/graphic.php:63
+msgid "Rings: the truck holes"
+msgstr "Anneaux : les trous des trucks"
+
+#: templates/builder/graphic.php:72
+msgid "Remove graphic"
+msgstr "Retirer le graphique"
 
 #: templates/builder/review.php:91
 msgid "View cart"

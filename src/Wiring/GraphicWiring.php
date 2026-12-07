@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
 use CreativeBranding\SkateboardBuilder\Adapter;
+use CreativeBranding\SkateboardBuilder\Cart;
+use CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Hooks;
 use CreativeBranding\SkateboardBuilder\Port;
@@ -66,6 +68,10 @@ final class GraphicWiring {
 			Rest\GraphicRoute::class           => array( Scope::Rest ),
 			// The editor places a graphic through the REST API (A2).
 			Rest\PlacementRoute::class         => array( Scope::Rest ),
+			// A build is added to the cart by the shop's form, wc-ajax and the Store API (A2).
+			Cart\GraphicCartHooks::class       => array( Scope::Everywhere ),
+			// The editor's plain form is sent to the builder's page (A2).
+			Front\GraphicForm::class           => array( Scope::Storefront ),
 		);
 	}
 }

@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\SentFile;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use WP_Error;
 use WP_HTTP_Response;
@@ -131,10 +132,7 @@ final class GraphicRoute implements Hookable {
 		if ( null !== $refused ) {
 			return $refused;
 		}
-		$file  = Cast::map( $request->get_file_params()[ self::FIELD ] ?? null );
-		$path  = Cast::str( $file['tmp_name'] ?? null );
-		$error = Cast::int( $file['error'] ?? null, UPLOAD_ERR_NO_FILE );
-		$bytes = UPLOAD_ERR_OK === $error && '' !== $path && is_file( $path ) ? Cast::int( filesize( $path ) ) : 0;
+		[ $path, $bytes ] = SentFile::of( $request->get_file_params()[ self::FIELD ] ?? null );
 		try {
 			$graphic = ( $this->uploads )()->upload( $path, $bytes );
 		} catch ( GraphicRefused $refused ) {
