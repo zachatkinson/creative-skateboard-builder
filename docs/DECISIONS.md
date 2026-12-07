@@ -932,6 +932,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
 - [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
 - [D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07](#d-2176--gd-is-asked-for-bicubic-only-where-it-is-phps-bundled-gd-a-system-libgd-233s-bicubic-reads-past-its-buffers--2026-12-07)
+- [D-2177 · The update asks the old release's state route only of the kits that release reads, not of every kit product · 2026-12-07](#d-2177--the-update-asks-the-old-releases-state-route-only-of-the-kits-that-release-reads-not-of-every-kit-product--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
@@ -19030,6 +19031,16 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** `PictureRaster::smoothing()` asks PHP's bundled GD for bicubic, then Catmull-Rom, and a system libgd for Catmull-Rom alone. The blurred layers look as before where GD is bundled; on a system libgd they are as D-2181 already drew them where bicubic was refused. The tests' bicubic probe asks a bundled GD alone.
 
 **Tests.** A new unit test, bicubic asked of PHP's bundled GD alone, failed first ("smoothing() does not exist"). On x64 Ubuntu with Xdebug coverage, PictureRasterTest crashed with exit code 139 before the fix and passes after; with `smoothing()` broken to ask bicubic always, three of its tests fail.
+
+**Status:** Accepted.
+
+### D-2177 · The update asks the old release's state route only of the kits that release reads, not of every kit product · 2026-12-07
+
+**Context.** On a lane whose browser site had 1.9.0's fixture, `npm run upgrade` stopped before the update with "1.8.0's state route did not answer for the kit 180". Kit 180 is the fixture's "Test kit with your own graphic", which 1.8.0's fixture doesn't make. Step 1's uninstall took every kit's documents, 1.8.0's fixture made its own kits again, and 180 was left a published kit product with no documents, which 1.8.0 rightly answers with 404 `cbuild_kit_not_found`. CI's update job starts with no kits (D-1023), so it never met it. Found by the #266 lane.
+
+**Decision.** The loop asks the state route of the published kits the old release reads, listed by `tools/upgrade/seed.php kit-ids` through the release's own `Kits::kit()`, as its `kits` count already reads them. A kit the old release reads and cannot answer for still fails the run, and so does a list that can't be made or is empty.
+
+**Tests.** ShellCheck and `php -l`; the #266 lane's run on lane 3 with kit 180 in place, red before and green after.
 
 **Status:** Accepted.
 
