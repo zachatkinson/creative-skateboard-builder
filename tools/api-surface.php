@@ -261,6 +261,8 @@ cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\S
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\PackMeta' );
 // Options::postTypes() and ::metaKeys() list the shoppers' graphics' post type and meta, on GraphicKeys from 1.9.0.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicKeys' );
+// Options::names() lists My builds' address, on MyBuildsAddress from 1.9.0 (#208, D-2192).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\MyBuildsAddress' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
 // The upkeep jobs' group and names (D-1773): the ports it names are loaded first, as there is no autoloader here.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' );

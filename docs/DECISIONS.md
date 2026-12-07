@@ -594,6 +594,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2103 · Erasing a shopper's data or deleting their account keeps the graphics an order holds · 2026-12-06](#d-2103--erasing-a-shoppers-data-or-deleting-their-account-keeps-the-graphics-an-order-holds--2026-12-06)
 - [D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06](#d-2107--the-retention-job-is-queued-at-the-first-upload-and-a-graphic-whose-order-is-gone-counts-as-unordered--2026-12-06)
 - [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
+- [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
 
 ### SEO and sharing
 
@@ -18835,5 +18836,27 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - **Not chosen.** The migration deleting the readings, as uninstall does: it reaches the transients in the options table, but under a persistent object cache it must find each by its photo, and the next reader's change would need another migration. The version in the name: a new name per version leaves the old ones until their month ends, and uninstall must know every name a release used.
 
 **Test.** `PhotoReadingKeptTest`: a kept reading by an older reader, a later one, 1.8.0's with none, or one named in text is read again and kept by this reader; a wheel face 1.8.0 kept stands; an hour's reading by an older reader or by 1.8.0 is read again; one by an older reader is primed as unseen. `PhotoReadersTest`. `PartColoursTest`, "brass bolts 1.8.0 read black are read again as gold", on a real upload with 1.8.0's two readings set as it kept them. The update test (`tools/upgrade.sh`, `tools/upgrade/seed.php bolts`): on 1.8.0, a 3D kit's hardware takes the brass photo and its state is asked for, so 1.8.0 keeps black; after the update the same build's `view.scene.bolts` must be `#c9a54e`, `gold`. Red before the fix: the integration test failed with `'finish' => 'black', 'color' => '#26272b'` for gold, and `PhotoReadingKeptTest::test_what_was_seen_stands_while_its_file_is_the_same` with "by an older reader (#259)": Failed asserting that two arrays are identical.
+
+**Status:** Accepted.
+
+### D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07
+
+**Context.** #208, the options audit's A4 (#170, approved 27 Nov: "A4 waits" until the account endpoints could carry it). My builds was fixed at `/my-account/my-builds/`. WooCommerce lets a shop set each of its own account endpoints in WooCommerce > Settings > Advanced > Account endpoints, and a shop that renames Orders or Downloads, or translates them, expects to rename My builds there too.
+
+**Checked in WooCommerce 11.3.1** (wp-env's copy):
+
+- `woocommerce_get_query_vars`: includes/class-wc-query.php:238, the query vars built in `init_query_vars()` (:90 to :108) and made endpoints by `add_endpoints()` (:209 to :217). The plugin's comment named :238 in 11.3.0; it is unchanged.
+- `woocommerce_account_menu_items`: includes/wc-account-functions.php:138.
+- The Account endpoints section: includes/admin/settings/class-wc-settings-advanced.php, its title `account_endpoint_options` at :285, Logout's field at :354, its `sectionend` at :361 to :362, and the page's fields through `woocommerce_settings_pages` at :366.
+- A saved field passes `woocommerce_admin_settings_sanitize_option_<id>` (includes/admin/class-wc-admin-settings.php:1038); WooCommerce's own endpoints are made slugs there by `wc_sanitize_endpoint_slug()` (includes/wc-formatting-functions.php:1651, added at :1718 to :1732), which is `sanitize_title()`. Saving the page sets `woocommerce_queue_flush_rewrite_rules` (class-wc-admin-settings.php:102).
+
+**Decision.**
+
+- `Admin\MyBuildsField` adds a text field, My builds, last in the section, before its end, on `woocommerce_settings_pages`, saved in the option `cbuild_my_builds_endpoint`, and makes what is saved a slug on its own sanitize filter, as WooCommerce's are. Left blank, or with nothing a slug is made of, it is saved as `my-builds`: WooCommerce leaves a blank endpoint of its own off the menu, but My builds has its own switch per kit (`save_build`), and a page with no address would leave its saved builds out of reach.
+- `Support\MyBuildsAddress::slug()` reads it, `my-builds` where it was never saved: an update keeps the address a shop has, and nothing is migrated. A class of its own, untyped, as `Options` shipped in 1.8.0 takes no new member (D-1351) and uninstall.php loads it below the floor (gate 39). `Options::names()` lists the option, so uninstall removes it.
+- `SavedBuildHooks::vars()` gives the query variable `my-builds` the shop's address. The key stays, so `woocommerce_account_my-builds_endpoint`, `woocommerce_endpoint_my-builds_title`, the menu's key and `is_wc_endpoint_url( 'my-builds' )` keep working, and `SavedBuildHooks::ENDPOINT` keeps its value. `rewrite()` compares `cbuild_endpoints` with the slug, so a change makes the rules again once on the next `init`, as with an update (D-217).
+- **Not chosen.** A field on the plugin's own Builder tab: the shop looks for an account address beside the others. A new public filter for the address: the option can be set with `update_option()`, and a filter would let two plugins disagree with the field.
+
+**Test.** `MyBuildsAddressTest`, `MyBuildsFieldTest`, `SavedBuildHooksTest::test_my_builds_query_variable_is_the_address_the_shop_set`, `OptionsTest`. `SavedBuildsPageTest`: the field is in WooCommerce's own Advanced settings between Logout and the section's end, saved through `WC_Admin_Settings::save_fields()` as `mes-montages` from "Mes Montages", read as the query variable and the address, the rules made again for it, and blank saved as `my-builds`; and a shop that never saved it keeps `my-builds` with its rules not made again. The update test checks My builds is at `/my-builds/` with its rule after the update from 1.8.0.
 
 **Status:** Accepted.

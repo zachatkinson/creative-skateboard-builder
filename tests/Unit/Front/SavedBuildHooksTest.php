@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
+use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use LogicException;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +25,16 @@ final class SavedBuildHooksTest extends TestCase {
 		$never = static fn(): never => throw new LogicException( 'nothing is read' );
 		$plain = new SavedBuildHooks( $never, $never, new FakeClock(), $never, $never );
 		self::assertNotSame( $plain, $plain->withSession( $never ) );
+	}
+
+	public function test_my_builds_query_variable_is_the_address_the_shop_set(): void {
+		// #208 (D-2192): the key stays `my-builds`, so the hooks named by it stay; its address is the shop's.
+		$GLOBALS['cbuild_test_options'][ MyBuildsAddress::OPTION ] = 'mes-montages';
+		try {
+			self::assertSame( array( SavedBuildHooks::ENDPOINT => 'mes-montages' ), self::hooks()->vars( array() ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_options'] );
+		}
 	}
 
 	/**

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\ShopperSession;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
+use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 
@@ -201,7 +202,8 @@ final class SavedBuildHooks implements Hookable {
 	 */
 	public function vars( mixed $vars ): mixed {
 		if ( is_array( $vars ) ) {
-			$vars[ self::ENDPOINT ] = self::ENDPOINT;
+			// The key stays `my-builds`, so the hooks named by it stay; the address is the shop's (#208, D-2192).
+			$vars[ self::ENDPOINT ] = MyBuildsAddress::slug();
 		}
 		return $vars;
 	}
@@ -292,10 +294,11 @@ final class SavedBuildHooks implements Hookable {
 	 * @since 0.8.0
 	 */
 	public function rewrite(): void {
-		if ( self::ENDPOINT !== get_option( Options::ENDPOINTS ) ) {
+		$slug = MyBuildsAddress::slug();
+		if ( get_option( Options::ENDPOINTS ) !== $slug ) {
 			// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.flush_rewrite_rules_flush_rewrite_rules -- Once per change of the plugin's endpoints, as WooCommerce does after its own (includes/class-wc-install.php), never on every request.
 			flush_rewrite_rules( false );
-			update_option( Options::ENDPOINTS, self::ENDPOINT, true );
+			update_option( Options::ENDPOINTS, $slug, true );
 		}
 	}
 

@@ -207,6 +207,13 @@ if ( ! function_exists( 'add_action' ) ) {
 		return true;
 	}
 }
+// A filter added is kept with the actions, as WordPress keeps both in one list (Admin\MyBuildsField, #208).
+if ( ! function_exists( 'add_filter' ) ) {
+	function add_filter( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+		$GLOBALS['cbuild_test_actions'][ $hook_name ][] = array( $callback, $priority, $accepted_args );
+		return true;
+	}
+}
 if ( ! function_exists( 'has_action' ) ) {
 	function has_action( string $hook_name, callable|false $callback = false ): bool|int {
 		foreach ( $GLOBALS['cbuild_test_actions'][ $hook_name ] ?? array() as [ $added, $priority ] ) {
@@ -346,6 +353,13 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 if ( ! function_exists( 'sanitize_key' ) ) {
 	function sanitize_key( mixed $key ): string {
 		return is_scalar( $key ) ? (string) preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ) : '';
+	}
+}
+// A slug as WordPress makes one of plain text (wp-includes/formatting.php): lower case, each run of anything but a
+// letter, a digit, `_` or `-` one hyphen, none at either end (Support\MyBuildsAddress, #208).
+if ( ! function_exists( 'sanitize_title' ) ) {
+	function sanitize_title( string $title ): string {
+		return trim( (string) preg_replace( '/[^a-z0-9_\-]+/', '-', strtolower( strip_tags( $title ) ) ), '-' );
 	}
 }
 if ( ! function_exists( 'sanitize_textarea_field' ) ) {

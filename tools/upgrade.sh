@@ -356,6 +356,10 @@ if [ "$bolts" != none ]; then
 	[ "$again" = "bolts-read:#c9a54e gold" ] || fail "after the update, the brass bolts $from read as ${bolts#* * } are $again, not gold: a reading an older reader kept was used (#259)"
 	echo "   brass bolts: ${bolts#* * } on $from, ${again#bolts-read:} after the update."
 fi
+# My builds keeps its address: a shop that never saved the 1.9.0 field is at /my-builds/, its rules in place (#208,
+# D-2192).
+address="$(wp eval 'echo wc_get_account_endpoint_url( "my-builds" ), " ", isset( WC()->query->get_query_vars()["my-builds"] ) ? WC()->query->get_query_vars()["my-builds"] : "none", " ", (int) preg_grep( "#(^|/)my-builds\\(#", array_keys( (array) get_option( "rewrite_rules" ) ) );' | tail -n 1)"
+case "$address" in *"/my-builds/ my-builds "[1-9]*) echo "   My builds: $address" ;; *) fail "after the update, My builds is not at its address: $address" ;; esac
 # Every preset is priced, and the old release's saved build is listed.
 # Every kit the old release read, this one reads too.
 kitsread="$(sed -n 's/.*; kits \([0-9]*\) of [0-9]*,.*/\1/p' <<<"$read")"
