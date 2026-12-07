@@ -66,6 +66,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2074 · Module A builds A1 and A2 on settings with defaults; A3 waits for the owner's answers · 2026-12-06](#d-2074--module-a-builds-a1-and-a2-on-settings-with-defaults-a3-waits-for-the-owners-answers--2026-12-06)
 - [D-2076 · The "Your own graphic" switch is off by default until A3 ships · 2026-12-06](#d-2076--the-your-own-graphic-switch-is-off-by-default-until-a3-ships--2026-12-06)
 - [D-2079 · Module A's brief: the decks that take a graphic, the limits, the retention and no cart until A3 · 2026-12-06](#d-2079--module-as-brief-the-decks-that-take-a-graphic-the-limits-the-retention-and-no-cart-until-a3--2026-12-06)
+- [D-2111 · A deck's "Takes your own graphic" is a box in the "In the builder" card, on the product alone · 2026-12-06](#d-2111--a-decks-takes-your-own-graphic-is-a-box-in-the-in-the-builder-card-on-the-product-alone--2026-12-06)
 
 ### Architecture
 
@@ -18528,6 +18529,18 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Context.** WooCommerce starts no session for a REST request.
 
 **Decision.** A signed-in shopper owns a graphic by user ID. A visitor owns it by a token kept in WooCommerce's session under `cbuild_graphic_owner`, made at their first upload; the route starts the session and sets WooCommerce's cookie (`WC()->initialize_session()`, `set_customer_session_cookie( true )`). Only the token's SHA-256 is stored with the graphic. A visitor with no session cannot upload (`cbuild_graphic_no_session`). A visitor's graphics are not carried into an account on sign-in in A1.
+
+**Status:** Accepted.
+
+### D-2111 · A deck's "Takes your own graphic" is a box in the "In the builder" card, on the product alone · 2026-12-06
+
+**Context.** D-2079 has a deck take a graphic only where its Part specs say so, off by default. The Part specs panel already holds two boxes of the shop's own choosing, Not offered and the Mixed pack's tick.
+
+**Decision.**
+
+- **Where.** A box, "Takes your own graphic", in the "In the builder" card, after Not offered: it is about the builder, not the part's fit, so it is not a spec, and a card of its own would hold one box. It is drawn where a kit's deck slot takes the product, as the Mixed pack card is for wheels (D-1901), or where it is ticked, so it can be unticked.
+- **The product alone.** A variation has no box and takes its product's: the graphic is printed on the deck, whatever its colour. `Support\TakesGraphic::of()` is the one reader.
+- **Stored** as `_cbuild_takes_graphic`, `yes` or left out, as Not offered is; uninstall removes it with the plugin's other product meta (`Options::metaKeys()`). It is saved as the other boxes are: only `1` ticks it, the product data box sent without it unticks it, another plugin's save leaves it, and only who may edit the product saves it (D-2031).
 
 **Status:** Accepted.
 

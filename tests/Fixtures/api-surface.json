@@ -94,7 +94,8 @@
         "_cbuild_settings",
         "_cbuild_slots",
         "_cbuild_spec_table",
-        "_cbuild_specs"
+        "_cbuild_specs",
+        "_cbuild_takes_graphic"
     ],
     "post_types": [
         "cbuild_graphic",

@@ -363,7 +363,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function metaKeys(): array {
-		return array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER, self::META_NOT_OFFERED, self::META_RANK, self::META_TABLE_ROWS, self::META_TABLE_SEED, PackMeta::KEY, GraphicKeys::META, ...self::kitDocuments() );
+		return array( self::META_SPECS, self::META_SPEC_TABLE, self::META_LAYER, self::META_NOT_OFFERED, self::META_RANK, self::META_TABLE_ROWS, self::META_TABLE_SEED, PackMeta::KEY, GraphicKeys::META, GraphicKeys::DECK, ...self::kitDocuments() );
 	}
 
 	/**

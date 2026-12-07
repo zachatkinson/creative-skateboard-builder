@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-07T01:33:21+00:00\n"
+"PO-Revision-Date: 2026-12-07T01:38:07+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -369,7 +369,7 @@ msgstr "Modèles prêts"
 #: src/Admin/BuildTab/CardTitles.php:39
 #: src/Admin/PartSpecs/SpecsForm.php:101
 #: src/Admin/PartSpecs/SpecsForm.php:102
-#: templates/admin/part-specs.php:112
+#: templates/admin/part-specs.php:113
 msgid "Picture"
 msgstr "Illustration"
 
@@ -1824,7 +1824,7 @@ msgstr "Taille dans le tableau"
 
 #: src/Admin/Import/Cells.php:40
 #: src/Admin/PartSpecs/Layer.php:85
-#: templates/admin/part-specs.php:115
+#: templates/admin/part-specs.php:116
 msgid "Layer image"
 msgstr "Image de calque"
 
@@ -2071,42 +2071,50 @@ msgstr "Tableau du fabricant et taille"
 msgid "A truck that names its size in a chart takes that row's figures."
 msgstr "Un truck qui indique sa taille dans un tableau prend les valeurs de cette rangée."
 
+#: src/Admin/PartSpecs/GraphicBox.php:56
+msgid "Takes your own graphic"
+msgstr "Accepte votre propre image"
+
+#: src/Admin/PartSpecs/GraphicBox.php:57
+msgid "Ticked, a shopper may upload a graphic of their own for this deck, where the kit's Your own graphic switch is on."
+msgstr "Cochée, un client peut téléverser sa propre image pour cette planche, si l’option Votre propre image de l’ensemble est activée."
+
 #: src/Admin/PartSpecs/Groups.php:190
 msgid "Sold in sets"
 msgstr "Vendu en jeux"
 
-#: src/Admin/PartSpecs/InBuilderForm.php:61
+#: src/Admin/PartSpecs/InBuilderForm.php:66
 msgid "In the builder"
 msgstr "Dans le configurateur"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/PartSpecs/InBuilderForm.php:83
+#: src/Admin/PartSpecs/InBuilderForm.php:88
 msgid "A whole number, higher being better. Left empty, the variation takes its product's rank."
 msgstr "Un nombre entier, et plus il est élevé, mieux c’est. Laissé vide, la variation prend le rang de son produit."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/PartSpecs/InBuilderForm.php:84
+#: src/Admin/PartSpecs/InBuilderForm.php:89
 msgid "A whole number, higher being better. When the builder offers a better part, it offers the next rank up, and where no part in the slot has a rank, the next price up. Leave it empty for none."
 msgstr "Un nombre entier, et plus il est élevé, mieux c’est. Quand le configurateur propose une meilleure pièce, il propose le rang suivant, et là où aucune pièce de l’emplacement n’a de rang, le prix suivant. Laissez-le vide pour n’en donner aucun."
 
-#: src/Admin/PartSpecs/InBuilderForm.php:90
+#: src/Admin/PartSpecs/InBuilderForm.php:95
 msgid "Rank in its slot"
 msgstr "Rang dans son emplacement"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/PartSpecs/InBuilderForm.php:94
+#: src/Admin/PartSpecs/InBuilderForm.php:99
 msgid "A whole number, higher being better. A better part is the next rank up, or the next price up where no part has a rank."
 msgstr "Un nombre entier, plus élevé étant meilleur. Une meilleure pièce a le rang suivant, ou le prix suivant si aucune pièce n’a de rang."
 
-#: src/Admin/PartSpecs/InBuilderForm.php:118
+#: src/Admin/PartSpecs/InBuilderForm.php:123
 msgid "Not offered in the builder"
 msgstr "Non proposé dans le configurateur"
 
-#: src/Admin/PartSpecs/InBuilderForm.php:120
+#: src/Admin/PartSpecs/InBuilderForm.php:125
 msgid "Ticked, no kit offers this product's variations, whatever their own box says. It stays in the shop."
 msgstr "Cochée, aucun ensemble ne propose les variations de ce produit, quelle que soit leur propre case. Le produit reste en boutique."
 
-#: src/Admin/PartSpecs/InBuilderForm.php:121
+#: src/Admin/PartSpecs/InBuilderForm.php:126
 msgid "Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it."
 msgstr "Cochée, aucun ensemble ne propose cette pièce. Elle reste en boutique, et la vérification du catalogue la liste."
 
@@ -2194,7 +2202,7 @@ msgstr "%1$s est maintenant la roue %2$d sur %3$d."
 
 #: src/Admin/PartSpecs/PackForm.php:102
 #: src/Admin/PartSpecs/PackForm.php:125
-#: templates/admin/part-specs.php:153
+#: templates/admin/part-specs.php:154
 msgid "Mixed pack"
 msgstr "Lot mixte"
 
@@ -2236,7 +2244,7 @@ msgstr "Variation #%1$d : %2$s"
 
 #: src/Admin/PartSpecs/SpecsForm.php:148
 #: src/Admin/SpecTables/SizesField.php:126
-#: templates/admin/part-specs.php:87
+#: templates/admin/part-specs.php:88
 #: templates/admin/spec-table.php:153
 msgid "Not set"
 msgstr "Non défini"
@@ -2247,8 +2255,8 @@ msgstr "Non défini"
 msgid "%1$s, size %2$s"
 msgstr "%1$s, taille %2$s"
 
-#: src/Admin/PartSpecsPanel.php:188
-#: templates/admin/part-specs.php:44
+#: src/Admin/PartSpecsPanel.php:189
+#: templates/admin/part-specs.php:45
 msgid "Part specs"
 msgstr "Caractéristiques de la pièce"
 
@@ -6486,23 +6494,23 @@ msgstr "Imprimer la fiche d’assemblage"
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
-#: templates/admin/part-specs.php:48
+#: templates/admin/part-specs.php:49
 msgid "No kit takes this product, so the builder needs nothing of it. To make it a part, put it in a category or brand that a kit's slot takes, or name it in a slot, then save. Its fields appear here."
 msgstr "Aucun ensemble ne prend ce produit, alors le configurateur n’en a besoin de rien. Pour en faire une pièce, placez-le dans une catégorie ou une marque que l’emplacement d’un ensemble prend, ou nommez-le dans un emplacement, puis enregistrez. Ses champs apparaissent alors ici."
 
-#: templates/admin/part-specs.php:50
+#: templates/admin/part-specs.php:51
 msgid "What the builder needs to know of this part to check that it fits. Fill in the group that matches it and leave the rest. A measurement takes a decimal or a fraction: 8.25 or 8 1/4. On a variable product, each variation takes these values unless it has its own."
 msgstr "Ce que le configurateur doit savoir de cette pièce pour vérifier sa compatibilité. Remplissez le groupe qui lui correspond et laissez le reste. Une mesure accepte un nombre décimal ou une fraction : 8,25 ou 8 1/4. Pour un produit variable, chaque variation prend ces valeurs à moins d’avoir les siennes."
 
-#: templates/admin/part-specs.php:52
+#: templates/admin/part-specs.php:53
 msgid "A field left blank takes the parent product's value."
 msgstr "Un champ laissé vide prend la valeur du produit parent."
 
-#: templates/admin/part-specs.php:127
+#: templates/admin/part-specs.php:128
 msgid "The image's attachment ID in the Media Library."
 msgstr "L’ID du fichier joint de l’image dans la médiathèque."
 
-#: templates/admin/part-specs.php:226
+#: templates/admin/part-specs.php:244
 msgid "Rank"
 msgstr "Rang"
 

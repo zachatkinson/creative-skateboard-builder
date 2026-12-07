@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Check\Owners;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Assets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\GraphicBox;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Groups;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\InBuilderForm;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\InBuilderSave;
@@ -262,11 +263,13 @@ final class PartSpecsPanel {
 		$layer   = array() === $groups ? null : $this->layer->field( $product, $inputs->id( 'layer' ), $inputs->name( 'layer' ) );
 		$rank    = InBuilderForm::rank( $product, $groups, $inputs );
 		$whole   = ! $inputs->variable();
-		$pack    = null === $this->packs ? null : PackForm::fields( $product, $this->part->slots( $product->get_id() ), $inputs );
+		$slots   = $this->part->slots( $product->get_id() );
+		$pack    = null === $this->packs ? null : PackForm::fields( $product, $slots, $inputs );
+		$graphic = GraphicBox::field( $product, $slots, $inputs );
 		$kit     = array(
 			'specs'   => $this->form->of( $product, 'cbuild-part-specs' . $inputs->suffix, $groups, Refusals::taken( $product ), $layer ),
 			'pack'    => PackForm::form( $pack, 'cbuild-part-pack' . $inputs->suffix ),
-			'builder' => InBuilderForm::builderForm( $product, 'cbuild-part-builder' . $inputs->suffix, $offer, $rank ),
+			'builder' => InBuilderForm::builderForm( $product, 'cbuild-part-builder' . $inputs->suffix, $offer, $rank, $graphic ),
 		);
 		$scripts = $whole ? KitAssets::addresses( Assets::KIT, CBUILD_PATH, CBUILD_URL ) : array();
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
@@ -292,6 +295,7 @@ final class PartSpecsPanel {
 		( new LayerSave( $this->needs, $check ) )->store( $product, $inputs->sent( 'layer' ) );
 		InBuilderSave::offer( $product, $inputs->formSent(), $inputs->sent( 'not_offered' ) );
 		InBuilderSave::rank( $product, $inputs->sent( 'rank' ) );
+		GraphicBox::store( $product, $inputs );
 		if ( null !== $this->packs ) {
 			( new PackSave( $this->packs ) )->store( $product, $inputs );
 		}

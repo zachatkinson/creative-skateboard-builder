@@ -37,6 +37,13 @@ final class GraphicKeys {
 	public const META = '_cbuild_graphic';
 
 	/**
+	 * A deck product's Part spec "Takes your own graphic": `yes` where ticked, left out where not (D-2111).
+	 *
+	 * @since 1.9.0
+	 */
+	public const DECK = '_cbuild_takes_graphic';
+
+	/**
 	 * The shop session's key for a guest's private token.
 	 *
 	 * @since 1.9.0

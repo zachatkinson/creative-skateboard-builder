@@ -20,6 +20,8 @@ Everything a shop owner can set, with its default and its range. A setting is ad
 - [The Recommended order (1.5.0)](#the-recommended-order-150)
 - [Milestone 18 (1.8.0)](#milestone-18-180)
   - [Mixed pack (L2-3)](#mixed-pack-l2-3)
+- [Milestone 19 (1.9.0)](#milestone-19-190)
+  - [Takes your own graphic (A1)](#takes-your-own-graphic-a1)
 - [Options beside the settings](#options-beside-the-settings)
 
 ## Milestone 1 (0.1.0)
@@ -289,6 +291,16 @@ On a wheel product's Part specs tab, in a card of its own, **Mixed pack**, after
 | Mixed pack | `mixed` in `_cbuild_pack` | ticked, not ticked | not ticked | Ticked, each of the first four gallery photos shows one wheel, in order, for a pack whose wheels are not sold alone. Used where the listed wheels give no face for every wheel, and only where the gallery holds four photos or more. |
 
 The 3D view takes a pack's faces from the first of these that gives a face for every wheel: the listed wheels that are still published, the ticked gallery's first four photos, then the pack's own photo split two by two or in a row of four (D-1954). A pack where none does is drawn with plain faces, and the Catalogue check, asking the view's own rule, lists it under **Packs with plain faces**, not as a fix (D-1903, D-2010). Both are saved by whoever may edit that product (D-2031), through WooCommerce's product save and its nonce, in `woocommerce_admin_process_product_object`. A save without the card, as another plugin's, leaves the pack as it is; the card sent with nothing listed and the tick off takes it off.
+
+## Milestone 19 (1.9.0)
+
+### Takes your own graphic (A1)
+
+On a deck product's Part specs tab, in the "In the builder" card, between Not offered and the rank, kept as `_cbuild_takes_graphic` product meta (D-2111). The box shows where a kit's deck slot takes the product, or where it is ticked, so it can be unticked on a part no kit takes now. A variation has no box and takes its product's.
+
+| Setting | Key | Choices | Default | What it does |
+| --- | --- | --- | --- | --- |
+| Takes your own graphic | `_cbuild_takes_graphic` (product meta) | ticked (`yes`), not ticked (no meta) | not ticked | Ticked, the builder lets a shopper upload a graphic of their own for this deck, where the kit's **Your own graphic** switch is on too (D-2076, D-2079). `Support\TakesGraphic::of()` reads it, a variation through its product. Saved by who may edit the product, through WooCommerce's product save and its nonce. Uninstall removes it. |
 
 ## Options beside the settings
 
