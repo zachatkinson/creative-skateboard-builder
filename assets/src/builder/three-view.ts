@@ -50,19 +50,22 @@ export function flatten( state: State ): void {
 export type Fall = 'load' | 'webgl' | 'lost' | 'error';
 
 /**
- * Why the view last fell back to the board, or null while it hasn't since it last opened.
+ * Why the view last fell back to the board, or null while it hasn't since it last opened; `restored` once the browser
+ * gives back the context it lost, a lost canvas drawing nothing till then.
  */
-let fallen: Fall | null = null;
+let fallen: Fall | 'restored' | null = null;
 
 /**
  * Whether a view that fell back may open again where the board opens in 3D (#269, D-2178): one that stopped on an
- * error or a lost context, which the next view may not meet. A browser with no WebGL 2 can't draw it, and one whose
+ * error, which the next view may not meet, or on a lost context the browser has since given back. A browser with no WebGL 2 can't draw it, and one whose
  * script didn't load keeps that failure, so the board stays.
  *
  * @param state The store's state.
  */
 function again( state: State ): boolean {
-	return state.three.failed && ( 'error' === fallen || 'lost' === fallen );
+	return (
+		state.three.failed && ( 'error' === fallen || 'restored' === fallen )
+	);
 }
 
 /**
@@ -77,6 +80,21 @@ function again( state: State ): boolean {
  */
 function fell( state: State, reason: Fall, why: unknown ): void {
 	fallen = reason;
+	if ( 'lost' === reason ) {
+		// The stage asked the browser to give the context back; once it does, the view opens again where the board
+		// opens in 3D, with no pick to wait for (#269, D-2178).
+		// Stryker disable next-line OptionalChaining: a view falls back only once it has opened on this canvas, under the store's root, so neither is missing here.
+		root?.querySelector( '.cbuild-3d__canvas' )?.addEventListener(
+			'webglcontextrestored',
+			() => {
+				fallen = 'restored';
+				if ( solid( state ) && null !== scened( state.view ) ) {
+					soon( state );
+				}
+			},
+			{ once: true }
+		);
+	}
 	fail( state, {
 		inside: '.cbuild-3d__stage',
 		fall: () => {

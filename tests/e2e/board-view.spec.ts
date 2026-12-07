@@ -191,7 +191,7 @@ test.describe( 'Board view (1.5.0)', () => {
 		await axe( page, 'the board opened in 3D', '.cbuild' );
 	} );
 
-	test( 'the 3D view: going back to a part already shown keeps the board in 3D (#269)', async ( {
+	test( 'the 3D view: one that stopped on a lost context opens again once the browser gives it back, and going back to a part keeps it (#269)', async ( {
 		page,
 	} ) => {
 		const stopped: string[] = [];
@@ -206,9 +206,33 @@ test.describe( 'Board view (1.5.0)', () => {
 			'This browser has no WebGL 2 here; the fallback test covers it.'
 		);
 		const canvas = page.locator( '.cbuild-3d__canvas' );
+		const failed = page.locator( '.cbuild-3d__failed' );
 		await expect( canvas ).toBeVisible();
-		// As Zach did on the demo (#269): another part, and back to one the view has drawn, each image of which is
-		// then loaded already. 1.8.0 stopped the view there and left the 2D picture with no way back.
+		// The view stops, as it did on the demo (#269): its context lost. The browser gives a lost context back, as the
+		// stage asks it to, and the view opens again by itself where the board opens in 3D (D-2178).
+		const lost = await canvas.evaluate( ( shown ) => {
+			const gl = ( shown as HTMLCanvasElement ).getContext( 'webgl2' );
+			const lose = gl?.getExtension( 'WEBGL_lose_context' ) ?? null;
+			( window as Window & { cbuildLose?: unknown } ).cbuildLose = lose;
+			lose?.loseContext();
+			return null !== lose;
+		} );
+		test.skip( ! lost, 'This browser cannot lose a context on purpose.' );
+		await expect( failed ).toBeVisible();
+		await expect( canvas ).toBeHidden();
+		await page.evaluate( () =>
+			(
+				window as Window & {
+					cbuildLose?: { restoreContext: () => void };
+				}
+			 ).cbuildLose?.restoreContext()
+		);
+		await expect(
+			canvas,
+			'open again once the context is back'
+		).toBeVisible();
+		await expect( failed ).toBeHidden();
+		// Then a part, and back to one the view has drawn (#269).
 		for ( const name of [
 			'Builder test wheels 54',
 			'Builder test wheels 52',
@@ -221,29 +245,10 @@ test.describe( 'Board view (1.5.0)', () => {
 				page.getByRole( 'radio', { name: `Choose ${ name }` } )
 			).toBeChecked();
 			await expect( canvas, `3D after ${ name }` ).toBeVisible();
+			await expect( failed ).toBeHidden();
 		}
-		await page
-			.getByRole( 'link', { name: /^Back: / } )
-			.first()
-			.click();
-		await page
-			.getByRole( 'link', { name: /^Back: / } )
-			.first()
-			.click();
-		await expect( page.locator( '#cbuild-heading' ) ).toHaveText( /deck/i );
-		for ( const name of [
-			'Builder test deck 8.5',
-			'Builder test deck 8.0',
-		] ) {
-			await page
-				.getByRole( 'radio', {
-					name: new RegExp( `^Choose ${ name }` ),
-				} )
-				.check();
-			await expect( canvas, `3D after ${ name }` ).toBeVisible();
-		}
-		await expect( page.locator( '.cbuild-3d__failed' ) ).toBeHidden();
-		expect( stopped ).toEqual( [] );
+		expect( stopped ).toHaveLength( 1 );
+		expect( stopped[ 0 ] ).toContain( '(lost)' );
 	} );
 
 	test( 'the 3D view without WebGL: the 2D picture stays with the message and its turn, and the build goes on', async ( {

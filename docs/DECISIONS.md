@@ -19056,11 +19056,12 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.**
 
 - **The loader** hands an image already loaded over in a microtask, once the call has returned, as a fresh load is.
-- **Where the board opens in 3D,** a view that fell back on an error or a lost context opens again on the next view with a scene, through `soon()`. The next view asks, not the fall, so a view that fails each time does so once a shopper's change, never in a loop.
+- **Where the board opens in 3D,** a view that fell back on an error opens again on the next view with a scene, through `soon()`. The next view asks, not the fall, so a view that fails each time does so once a shopper's change, never in a loop.
+- **A lost context** opens again once the browser gives it back (`webglcontextrestored`, which the stage asks for), by itself, with no pick to wait for. Until then the canvas draws nothing, and an open on it fails as no WebGL: the browser run showed it, where the first version, opening on the next view, left the board flat.
 - **The board stays** where the browser has no WebGL 2, or its script didn't load: browsers keep a failed module load, so asking again fails again.
 - **A kit with both views** is unchanged: View in 3D is its way back.
 
-**Tests.** Vitest: three-images.test.ts (red: "Cannot access 'late' before initialization"), and two cases in three-first.test.ts (red: open called 1 time, not 2). A deliberate break dropping the lost context fails its case. StrykerJS: 100 % on three-view.ts and images.ts.
+**Tests.** Vitest: three-images.test.ts (red: "Cannot access 'late' before initialization"), and four cases in three-first.test.ts (an error reopens on the next view; a lost context waits for its restore, then reopens; a second restore and a no-WebGL fall ask nothing). Browser: board-view.spec.ts loses the context on purpose, restores it, then picks wheels and goes back, on Chromium, WebKit and Firefox at desktop and Chromium at phone width; red with the restore handling out ("open again once the context is back": hidden). StrykerJS: 100 % on three-view.ts (158 mutants, two optional chains marked equivalent with their reason) and images.ts. The test shop's pinned scene asks for no image twice, so the loader's crash is held by its Vitest case, which throws the demo's own error.
 
 **Status:** Accepted.
 
