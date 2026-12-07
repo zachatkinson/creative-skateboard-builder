@@ -27,6 +27,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use ZipArchive;
 
 /**
  * Spec: Your own graphic, Retention and Privacy. Seven days for a graphic no order holds and 90 after its order is
@@ -89,8 +90,49 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertTrue( $export['done'] );
 		self::assertCount( 1, $export['data'] );
 		self::assertSame( 'Uploaded graphics', $export['data'][0]['group_label'] );
-		self::assertContains( array( 'name' => 'File', 'value' => $graphic->fileName() ), $export['data'][0]['data'] );
+		self::assertContains(
+			array(
+				'name'  => 'File in this export',
+				'value' => 'uploaded-graphics/' . $graphic->fileName(),
+			),
+			$export['data'][0]['data']
+		);
 		self::assertSame( array(), call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+199@example.com', 1 )['data'], 'an address with no account' );
+	}
+
+	// Audit #7 (D-2225): the archive WordPress sends holds the images themselves, at the path the report lists.
+	public function test_the_exports_archive_holds_the_accounts_images_and_no_one_elses(): void {
+		$graphic = $this->upload( $this->ana );
+		$other   = $this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+193@example.com' ) ) );
+		$request = wp_create_user_request( 'shopper+191@example.com', 'export_personal_data' );
+		self::assertIsInt( $request );
+		$archive = (string) wp_tempnam( 'export.zip' );
+		wp_delete_file( $archive );
+		$zip = new ZipArchive();
+		self::assertTrue( $zip->open( $archive, ZipArchive::CREATE ) );
+		$zip->addFromString( 'index.html', '<p>report</p>' );
+		$zip->close();
+
+		do_action( 'wp_privacy_personal_data_export_file_created', $archive, '', '', $request, '' );
+
+		self::assertTrue( $zip->open( $archive ) );
+		self::assertSame( (string) file_get_contents( self::folder() . '/' . $graphic->fileName() ), $zip->getFromName( 'uploaded-graphics/' . $graphic->fileName() ) );
+		self::assertFalse( $zip->getFromName( 'uploaded-graphics/' . $other->fileName() ), 'no one else\'s' );
+		self::assertSame( '<p>report</p>', $zip->getFromName( 'index.html' ), 'WordPress\'s report kept' );
+		$zip->close();
+
+		$erase = wp_create_user_request( 'shopper+193@example.com', 'remove_personal_data' );
+		$copy  = (string) wp_tempnam( 'erase.zip' );
+		wp_delete_file( $copy );
+		$zip->open( $copy, ZipArchive::CREATE );
+		$zip->addFromString( 'index.html', '<p>report</p>' );
+		$zip->close();
+		do_action( 'wp_privacy_personal_data_export_file_created', $copy, '', '', $erase, '' );
+		$zip->open( $copy );
+		self::assertSame( 1, $zip->numFiles, 'an erasure request adds nothing' );
+		$zip->close();
+		wp_delete_file( $archive );
+		wp_delete_file( $copy );
 	}
 
 	public function test_the_eraser_deletes_an_accounts_graphics_and_keeps_one_an_order_holds(): void {

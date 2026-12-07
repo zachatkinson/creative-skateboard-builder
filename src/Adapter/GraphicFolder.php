@@ -66,6 +66,17 @@ final class GraphicFolder implements GraphicFiles {
 	 *
 	 * @param string $file The file's name.
 	 */
+	public function found( string $file ): ?string {
+		return self::at( $file );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
 	public function size( string $file ): int {
 		$path = self::at( $file );
 		$size = null === $path ? false : filesize( $path );

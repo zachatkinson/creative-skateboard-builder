@@ -19332,3 +19332,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Decision.** `GraphicUploads` says each way through `Logger::hourly()`, once an hour each: `graphic_no_folder` (error), `graphic_not_saved` (warning: a hostile or broken file meets it too) and `graphic_not_recorded` (error), with the type the content is as the only context. `WpGraphicImages`, the boundary with WordPress's editors, says why the editor failed, `graphic_editor_<code>` with `why`: `wp_get_image_editor()`'s or `save()`'s `WP_Error` code (`image_no_editor` and the like), `not_stripped` where `GraphicImagickEditor::forget()` failed, `not_saved` where the file saved is not the one asked for, or `threw_` and the short name of the class thrown. Never the file, its name, its path, the address or the session: nothing in the log is the shopper's (docs/PRIVACY.md).
 
 **Status:** Accepted.
+
+### D-2225 · The export's archive holds the shopper's images themselves · 2026-12-07
+
+**Context.** M19's audit (#7): the privacy policy text says a shopper's images are included when they ask for a copy of their personal data, but the exporter gave only each image's details. WordPress's exporters return text, and its archive holds only `index.html` and `export.json` (wp-admin/includes/privacy-tools.php:545, WordPress 7.1.5). The audit offered adding the image or rewording the text.
+
+**Decision.** The image is added: it is what the shopper gave the shop, and a copy of their data without it is not one (GDPR article 15(3) and 20). On `wp_privacy_personal_data_export_file_created` (privacy-tools.php:569), which fires once WordPress has closed the archive, `GraphicPrivacyHooks::archive()` reads the request, and for an export request whose address is an account's, opens the archive again and adds each of that account's images still in the private folder at `uploaded-graphics/<file>`, from the file on disk (`ZipArchive::addFile()`, so none is read into memory). The report's row names that path ("File in this export"). Only an export request adds anything; an erasure request or an address with no account adds nothing. The images were stripped of their metadata when they were kept, so the archive carries nothing more than the shop holds. The policy text stays as it was, now true.
+
+**Status:** Accepted.

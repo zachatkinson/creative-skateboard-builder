@@ -161,6 +161,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return $this->noFolder ? null : '/private/' . $file;
 	}
 
+	public function found( string $file ): ?string {
+		return isset( $this->files[ $file ] ) ? '/private/' . $file : null;
+	}
+
 	public function size( string $file ): int {
 		return strlen( $this->files[ $file ] ?? '' );
 	}

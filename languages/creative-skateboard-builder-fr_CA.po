@@ -7219,3 +7219,7 @@ msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été 
 #, php-format
 msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."
 msgstr "Votre image n’est pas parvenue à la boutique. Vérifiez votre connexion et que le fichier fait %s Mo ou moins, puis réessayez."
+
+#: src/Privacy/GraphicPrivacyHooks.php:224
+msgid "File in this export"
+msgstr "Fichier dans cette exportation"

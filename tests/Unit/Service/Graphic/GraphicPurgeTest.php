@@ -141,7 +141,7 @@ final class GraphicPurgeTest extends TestCase {
 	}
 
 	public function test_a_users_graphics_are_listed_and_those_no_order_holds_erased(): void {
-		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->graphics );
 		$this->keep( 'a', -2, 0, 'user:5' );
 		$this->keep( 'b', -1, 3, 'user:5' );
 		$this->keep( 'c', 0, 0, 'user:6' );
@@ -159,8 +159,26 @@ final class GraphicPurgeTest extends TestCase {
 		self::assertArrayNotHasKey( 'a.png', $this->graphics->files );
 	}
 
+	// Audit #7 (D-2225): the export's archive holds the images themselves, each by its file's name.
+	public function test_a_users_images_are_found_for_the_export_and_one_gone_from_the_folder_left_out(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->graphics );
+		$this->keep( 'a', -2, 0, 'user:5' );
+		$this->keep( 'b', -1, 3, 'user:5' );
+		$this->keep( 'c', -1, 0, 'user:5' );
+		$this->keep( 'd', 0, 0, 'user:6' );
+		unset( $this->graphics->files['c.png'] );
+		self::assertSame(
+			array(
+				'a.png' => '/private/a.png',
+				'b.png' => '/private/b.png',
+			),
+			$privacy->files( 5 )
+		);
+		self::assertSame( array(), $privacy->files( 0 ) );
+	}
+
 	public function test_the_eraser_goes_on_past_a_graphic_an_order_holds(): void {
-		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->graphics );
 		$this->keep( 'a', -2, 3, 'user:5' );
 		$this->keep( 'b', -1, 0, 'user:5' );
 		self::assertSame(

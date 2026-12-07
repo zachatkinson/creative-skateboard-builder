@@ -32,6 +32,15 @@ interface GraphicFiles {
 	public function path( string $file ): ?string;
 
 	/**
+	 * Where a file of the folder is, or null where it is not there; nothing is made.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function found( string $file ): ?string;
+
+	/**
 	 * The file's size in bytes, or 0 where it is not there.
 	 *
 	 * @since 1.9.0
