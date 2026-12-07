@@ -6,25 +6,11 @@
  */
 import { SelectControl } from '@wordpress/components';
 import { createElement } from '@wordpress/element';
+import { controlProps, type ControlProps } from './control';
 import type { Data, Description, FieldDescription } from './describe';
 
 /** A choice, with the values other fields must hold for it to be offered. */
 type Choice = NonNullable< FieldDescription[ 'elements' ] >[ number ];
-
-/** What DataForm gives a field's control. */
-type Props = {
-	data: Data;
-	field: {
-		id: string;
-		label: string;
-		description?: unknown;
-		getValue: ( args: { item: Data } ) => unknown;
-		setValue: ( args: { item: Data; value: string } ) => Partial< Data >;
-		isDisabled: ( args: { item: Data; field: unknown } ) => boolean;
-	};
-	onChange: ( edits: Partial< Data > ) => void;
-	hideLabelFromVision?: boolean;
-};
 
 /**
  * Whether any of a field's choices is offered on a condition.
@@ -81,31 +67,16 @@ export function followed(
  * @param choices The field's choices.
  */
 export function offeredSelect( choices: Choice[] ) {
-	return function OfferedSelect( {
-		data,
-		field,
-		onChange,
-		hideLabelFromVision,
-	}: Props ) {
-		const value = field.getValue( { item: data } );
+	return function OfferedSelect( props: ControlProps ) {
 		return createElement( SelectControl, {
-			label: field.label,
-			value: String( value ),
-			options: offered( choices, data ).map(
+			...controlProps( props ),
+			value: String( props.field.getValue( { item: props.data } ) ),
+			options: offered( choices, props.data ).map(
 				( { value: one, label } ) => ( {
 					value: one,
 					label,
 				} )
 			),
-			help:
-				'string' === typeof field.description
-					? field.description
-					: undefined,
-			disabled: field.isDisabled( { item: data, field } ),
-			hideLabelFromVision,
-			onChange: ( next: string ) =>
-				onChange( field.setValue( { item: data, value: next } ) ),
-			__next40pxDefaultSize: true,
 		} );
 	};
 }
