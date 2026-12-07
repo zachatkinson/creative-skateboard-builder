@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-07T08:26:21+00:00\n"
+"PO-Revision-Date: 2026-12-07T09:23:42+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -4505,6 +4505,19 @@ msgstr "La boutique ne vend plus cet ensemble."
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr "Une pièce a changé depuis l’enregistrement. Ouvrez le montage pour voir laquelle."
 
+#: src/Front/MyBuildsField.php:60
+#: src/Front/SavedBuildHooks.php:230
+#: src/Front/SavedBuildHooks.php:234
+#: src/Front/SavedBuildHooks.php:247
+msgid "My builds"
+msgstr "Mes montages"
+
+#. translators: %s: the address used when the field is left blank.
+#: src/Front/MyBuildsField.php:62
+#, php-format
+msgid "Endpoint for the \"My account &rarr; My builds\" page. Left blank, it is %s."
+msgstr "Point de terminaison de la page « Mon compte → Mes montages ». Laissé vide, c’est %s."
+
 #: src/Front/MyBuildsView.php:201
 msgid "A saved build"
 msgstr "Un montage enregistré"
@@ -4580,12 +4593,6 @@ msgstr[1] "Vous avez %s montages enregistrés, le plus que vous pouvez garder. S
 #: src/Front/SavedBuildForms.php:54
 msgid "That form has expired. Try again."
 msgstr "Ce formulaire a expiré. Réessayez."
-
-#: src/Front/SavedBuildHooks.php:224
-#: src/Front/SavedBuildHooks.php:228
-#: src/Front/SavedBuildHooks.php:241
-msgid "My builds"
-msgstr "Mes montages"
 
 #. translators: %s: the province, state or country the build ships to.
 #: src/Front/ShippingWords.php:51
