@@ -6,3 +6,4 @@
 - The post type `cbuild_graphic` and its meta `_cbuild_graphic`, one private record a graphic, with no new table (D-2075, D-2101).
 - The daily job `cbuild_purge_graphics`, in the upkeep group: 7 days for a graphic no order holds, 90 after its order is completed for one that does.
 - The privacy exporter and eraser "Uploaded graphics", `creative-skateboard-builder-graphics`; deleting an account deletes its graphics no order holds (D-2103).
+- The kit switch "Your own graphic", `own_graphic` in `_cbuild_settings`, on the Build tab. Unlike every other switch it is off by default, the key left out too, until the shop can approve and print a graphic (D-2076).

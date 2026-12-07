@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-07T01:25:50+00:00\n"
+"PO-Revision-Date: 2026-12-07T01:33:21+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -1070,107 +1070,120 @@ msgstr "Valeurs de l’attribut %s"
 msgid "Search for a value"
 msgstr "Rechercher une valeur"
 
-#: src/Admin/BuildTab/Switches.php:126
+#: src/Admin/BuildTab/Switches.php:127
 #: src/Front/BuilderView/GuideView.php:65
 msgid "Help me choose"
 msgstr "Aidez-moi à choisir"
 
-#: src/Admin/BuildTab/Switches.php:127
+#: src/Admin/BuildTab/Switches.php:128
 msgid "Ready-build picks on cards"
 msgstr "Choix des modèles prêts sur les fiches"
 
-#: src/Admin/BuildTab/Switches.php:128
+#: src/Admin/BuildTab/Switches.php:129
 msgid "Ratings on cards"
 msgstr "Évaluations sur les fiches"
 
-#: src/Admin/BuildTab/Switches.php:129
+#: src/Admin/BuildTab/Switches.php:130
 msgid "Trick buttons"
 msgstr "Boutons de figures"
 
-#: src/Admin/BuildTab/Switches.php:130
+#: src/Admin/BuildTab/Switches.php:131
 #: src/Front/BuilderView/ReviewView.php:163
 msgid "Save build"
 msgstr "Enregistrer le montage"
 
-#: src/Admin/BuildTab/Switches.php:131
+#: src/Admin/BuildTab/Switches.php:132
 #: src/Front/BuilderView/ReviewView.php:157
 #: templates/builder/three-ar.php:46
 msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
 #: src/Admin/BuildTab/Switches.php:133
+msgid "Your own graphic"
+msgstr "Votre propre image"
+
+#: src/Admin/BuildTab/Switches.php:135
 msgid "The 3D view opens on"
 msgstr "La vue 3D s’ouvre sur"
 
-#: src/Admin/BuildTab/Switches.php:134
+#: src/Admin/BuildTab/Switches.php:136
 #: src/Admin/BuildTab/ThreeCard.php:169
 msgid "3D view"
 msgstr "Vue 3D"
 
-#: src/Admin/BuildTab/Switches.php:135
+#: src/Admin/BuildTab/Switches.php:137
 #: templates/builder/three-ar.php:37
 msgid "See it at real size"
 msgstr "La voir en vraie grandeur"
 
-#: src/Admin/BuildTab/Switches.php:178
+#: src/Admin/BuildTab/Switches.php:180
 msgid "To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save."
 msgstr "Pour choisir ses boutons de figures et l’endroit où elle s’ouvre, choisissez Vue 3D ou Les deux sous Vue de la planche, puis enregistrez."
 
-#: src/Admin/BuildTab/Switches.php:200
+#: src/Admin/BuildTab/Switches.php:216
 msgid "At the builder's start, offers a few optional questions that lead to suggested builds. Off, the builder starts at its first step with no questions."
 msgstr "Au début du configurateur, propose quelques questions facultatives qui mènent à des montages suggérés. Désactivé, le configurateur commence à sa première étape, sans questions."
 
-#: src/Admin/BuildTab/Switches.php:201
+#: src/Admin/BuildTab/Switches.php:217
 msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\". Off, no card says it."
 msgstr "Une fiche dont la pièce sert à un montage suggéré l’indique, par exemple « Choisi pour Rue ». Désactivé, aucune fiche ne l’indique."
 
-#: src/Admin/BuildTab/Switches.php:202
+#: src/Admin/BuildTab/Switches.php:218
 msgid "A card whose part has reviews shows its star and score. Off, no card shows them. They are never shown while WooCommerce's star ratings are off."
 msgstr "Une fiche dont la pièce a des avis affiche son étoile et sa note. Désactivé, aucune fiche ne les affiche. Elles ne sont jamais affichées tant que les évaluations par étoiles de WooCommerce sont désactivées."
 
+#: src/Admin/BuildTab/Switches.php:219
+msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. Off until you turn it on."
+msgstr "Une planche dont les Caractéristiques de la pièce acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG. Désactivé jusqu’à ce que vous l’activiez."
+
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:214
+#: src/Admin/BuildTab/Switches.php:231
 msgid "A few optional questions at the builder's start that lead to suggested builds."
 msgstr "Quelques questions facultatives au début du configurateur, qui mènent à des montages suggérés."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:215
+#: src/Admin/BuildTab/Switches.php:232
 msgid "A card whose part a suggested build uses says which, such as \"Picked for Street\"."
 msgstr "Une carte dont un montage suggéré utilise la pièce le dit, par exemple « Choisi pour Rue »."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:216
+#: src/Admin/BuildTab/Switches.php:233
 msgid "A card whose part has reviews shows its star and score, while WooCommerce's star ratings are on."
 msgstr "Une carte dont la pièce a des avis montre son étoile et sa note, tant que les notes par étoiles de WooCommerce sont activées."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:217
+#: src/Admin/BuildTab/Switches.php:234
+msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. Off by default."
+msgstr "Une planche qui l’accepte permet au client de téléverser son propre JPEG ou PNG. Désactivé par défaut."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/BuildTab/Switches.php:235
 msgid "At the review, saves the build to the shopper's My builds, or offers a way to sign in. Off, builds saved before stay."
 msgstr "Au récapitulatif, enregistre le montage dans Mes montages du client, ou propose de se connecter. Décoché, les montages enregistrés restent."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:218
+#: src/Admin/BuildTab/Switches.php:236
 msgid "At the review, the build's link with Copy link, to share it. Off, a link shared before still opens, and the QR code opens the builder."
 msgstr "Au récapitulatif, le lien du montage avec Copier le lien. Décoché, un lien déjà partagé s’ouvre encore et le code QR ouvre le configurateur."
 
-#: src/Admin/BuildTab/Switches.php:226
+#: src/Admin/BuildTab/Switches.php:244
 msgid "Board view"
 msgstr "Vue de la planche"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Switches.php:233
+#: src/Admin/BuildTab/Switches.php:251
 msgid "The 3D view is drawn from the parts' sizes, true to scale with shapes simplified. Where a browser can't show it, the 2D picture stays."
 msgstr "La vue 3D suit les tailles des pièces, à l’échelle et aux formes simplifiées. Si un navigateur ne peut pas l’afficher, l’image 2D reste."
 
-#: src/Admin/BuildTab/Switches.php:243
+#: src/Admin/BuildTab/Switches.php:261
 msgid "2D picture"
 msgstr "Image 2D"
 
-#: src/Admin/BuildTab/Switches.php:244
+#: src/Admin/BuildTab/Switches.php:262
 msgid "3D view: the board opens in 3D"
 msgstr "Vue 3D : la planche s’ouvre en 3D"
 
-#: src/Admin/BuildTab/Switches.php:245
+#: src/Admin/BuildTab/Switches.php:263
 msgid "Both: the 2D picture with View in 3D"
 msgstr "Les deux : l’image 2D avec Voir en 3D"
 
