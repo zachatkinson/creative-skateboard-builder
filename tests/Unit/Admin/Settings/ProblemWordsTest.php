@@ -19,6 +19,14 @@ use PHPUnit\Framework\TestCase;
  */
 final class ProblemWordsTest extends TestCase {
 
+	public function test_a_graphics_setting_out_of_its_range_says_its_own_range(): void {
+		self::assertSame( 'Type a whole number from 1 to 50.', ProblemWords::of( 'graphic_megabytes_invalid' ) );
+		self::assertSame( 'Type a whole number from 1 to 100.', ProblemWords::of( 'graphic_megapixels_invalid' ) );
+		self::assertSame( 'Type a whole number from 1 to 20.', ProblemWords::of( 'graphic_count_invalid' ) );
+		self::assertSame( 'Type a whole number from 1 to 365.', ProblemWords::of( 'graphic_unordered_days_invalid' ) );
+		self::assertSame( 'Type a whole number from 1 to 3650.', ProblemWords::of( 'graphic_ordered_days_invalid' ) );
+	}
+
 	public function test_a_long_assembly_time_is_refused_by_the_name_its_field_has(): void {
 		self::assertSame( 'The assembly time is too long. Use 200 characters or fewer.', ProblemWords::of( SettingsEditor::LEAD_TIME_LONG ) );
 	}

@@ -1,0 +1,133 @@
+<?php
+/**
+ * GraphicPurge and GraphicPrivacy.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use DateTimeImmutable;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The retention deletes each graphic on the Clock (spec: Your own graphic, Retention), and the privacy tools list a
+ * signed-in shopper's graphics and erase those no order holds (Privacy tools).
+ */
+final class GraphicPurgeTest extends TestCase {
+
+	private const int DAY = 86400;
+
+	private InMemoryGraphics $graphics;
+
+	private FakeClock $clock;
+
+	private GraphicPurge $purge;
+
+	protected function setUp(): void {
+		$this->graphics = new InMemoryGraphics();
+		$this->clock    = new FakeClock();
+		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->clock );
+	}
+
+	public function test_an_unordered_graphic_goes_seven_days_after_it_came(): void {
+		$this->keep( 'a', -7 * self::DAY );
+		$this->keep( 'b', -7 * self::DAY + 1 );
+		self::assertSame( 1, $this->purge->run() );
+		self::assertSame( array( 'b' ), array_keys( $this->graphics->records ) );
+		self::assertSame( array( 'b.png' ), array_keys( $this->graphics->files ) );
+		$this->clock->advance( 1 );
+		self::assertSame( 1, $this->purge->run() );
+		self::assertSame( array(), $this->graphics->records );
+	}
+
+	public function test_the_days_are_the_shops(): void {
+		$this->graphics->settings = array( 'graphic_unordered_days' => 1 );
+		$this->keep( 'a', -self::DAY );
+		self::assertSame( 1, $this->purge->run() );
+	}
+
+	public function test_an_order_not_completed_keeps_its_graphic(): void {
+		$this->graphics->orders[9] = null;
+		$this->keep( 'a', -400 * self::DAY, 9 );
+		self::assertSame( 0, $this->purge->run() );
+	}
+
+	public function test_a_completed_orders_graphic_goes_ninety_days_after(): void {
+		$this->graphics->orders[9] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 90 * self::DAY );
+		$this->graphics->orders[8] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 90 * self::DAY + 1 );
+		$this->keep( 'a', -400 * self::DAY, 9 );
+		$this->keep( 'b', -400 * self::DAY, 8 );
+		self::assertSame( 1, $this->purge->run() );
+		self::assertSame( array( 'b' ), array_keys( $this->graphics->records ) );
+	}
+
+	public function test_a_graphic_whose_order_is_gone_ends_as_one_no_order_holds(): void {
+		$this->keep( 'a', -7 * self::DAY, 9 );
+		self::assertSame( 1, $this->purge->run() );
+	}
+
+	public function test_every_page_is_read_before_any_is_deleted(): void {
+		for ( $i = 0; $i < 450; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY + $i );
+		}
+		$this->keep( 'young', 0 );
+		self::assertSame( 450, $this->purge->run() );
+		self::assertSame( array( 'young' ), array_keys( $this->graphics->records ) );
+	}
+
+	public function test_a_full_last_page_is_followed_by_an_empty_one(): void {
+		for ( $i = 0; $i < 200; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY );
+		}
+		self::assertSame( 200, $this->purge->run() );
+	}
+
+	public function test_a_users_graphics_are_listed_and_those_no_order_holds_erased(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$this->keep( 'a', -2, 0, 'user:5' );
+		$this->keep( 'b', -1, 3, 'user:5' );
+		$this->keep( 'c', 0, 0, 'user:6' );
+		$this->keep( 'z', 0, 0, 'user:0' );
+		self::assertSame( array( 'a', 'b' ), array_map( static fn( Graphic $graphic ): string => $graphic->token, $privacy->of( 5 ) ) );
+		self::assertSame( array(), $privacy->of( 0 ), 'a guest has no account to find them by' );
+		self::assertSame(
+			array(
+				'removed' => 1,
+				'kept'    => 1,
+			),
+			$privacy->erase( 5 )
+		);
+		self::assertSame( array( 'b', 'c', 'z' ), array_keys( $this->graphics->records ) );
+		self::assertArrayNotHasKey( 'a.png', $this->graphics->files );
+	}
+
+	public function test_the_eraser_goes_on_past_a_graphic_an_order_holds(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$this->keep( 'a', -2, 3, 'user:5' );
+		$this->keep( 'b', -1, 0, 'user:5' );
+		self::assertSame(
+			array(
+				'removed' => 1,
+				'kept'    => 1,
+			),
+			$privacy->erase( 5 )
+		);
+		self::assertSame( array( 'a' ), array_keys( $this->graphics->records ) );
+	}
+
+	private function keep( string $token, int $age, int $order = 0, string $owner = 'user:1' ): void {
+		$graphic                                    = new Graphic( $token, $owner, GraphicType::Png, 10, 10, 5, new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) ), $order );
+		$this->graphics->records[ $graphic->token ] = $graphic;
+		$this->graphics->files[ $graphic->fileName() ]  = 'bytes';
+	}
+}

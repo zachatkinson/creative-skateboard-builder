@@ -66,6 +66,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2074 · Module A builds A1 and A2 on settings with defaults; A3 waits for the owner's answers · 2026-12-06](#d-2074--module-a-builds-a1-and-a2-on-settings-with-defaults-a3-waits-for-the-owners-answers--2026-12-06)
 - [D-2076 · The "Your own graphic" switch is off by default until A3 ships · 2026-12-06](#d-2076--the-your-own-graphic-switch-is-off-by-default-until-a3-ships--2026-12-06)
 - [D-2079 · Module A's brief: the decks that take a graphic, the limits, the retention and no cart until A3 · 2026-12-06](#d-2079--module-as-brief-the-decks-that-take-a-graphic-the-limits-the-retention-and-no-cart-until-a3--2026-12-06)
+- [D-2111 · A deck's "Takes your own graphic" is a box in the "In the builder" card, on the product alone · 2026-12-06](#d-2111--a-decks-takes-your-own-graphic-is-a-box-in-the-in-the-builder-card-on-the-product-alone--2026-12-06)
+- [D-2112 · The graphics' five settings are a card of the settings screen, checked by the domain and given to the editor as an addition · 2026-12-06](#d-2112--the-graphics-five-settings-are-a-card-of-the-settings-screen-checked-by-the-domain-and-given-to-the-editor-as-an-addition--2026-12-06)
+- [D-2113 · The settings option is written in one place, after the schema checks it · 2026-12-06](#d-2113--the-settings-option-is-written-in-one-place-after-the-schema-checks-it--2026-12-06)
 - [D-2120 · Milestone 19 is trimmed: fast-check and the OpenSSF silver practices move to milestone 20 · 2026-12-06](#d-2120--milestone-19-is-trimmed-fast-check-and-the-openssf-silver-practices-move-to-milestone-20--2026-12-06)
 
 ### Architecture
@@ -96,6 +99,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2056 · A part's layer, Not offered and rank are read from its meta by Support\PartSettings · 2026-12-04](#d-2056--a-parts-layer-not-offered-and-rank-are-read-from-its-meta-by-supportpartsettings--2026-12-04)
 - [D-2051 · What the kits' slots offer is Port\KitOffers, answered by Adapter\WooKitOffers · 2026-12-04](#d-2051--what-the-kits-slots-offer-is-portkitoffers-answered-by-adapterwookitoffers--2026-12-04)
 - [D-2057 · What a check run found is said by Admin\Check\RunResult · 2026-12-04](#d-2057--what-a-check-run-found-is-said-by-admincheckrunresult--2026-12-04)
+- [D-2100 · A graphic is saved again by WordPress's own two editors, with its metadata stripped · 2026-12-06](#d-2100--a-graphic-is-saved-again-by-wordpresss-own-two-editors-with-its-metadata-stripped--2026-12-06)
+- [D-2101 · A graphic's record is a private post of its own type: token, owner, user and time in the post's own fields · 2026-12-06](#d-2101--a-graphics-record-is-a-private-post-of-its-own-type-token-owner-user-and-time-in-the-posts-own-fields--2026-12-06)
+- [D-2105 · Module A's wiring is a class of its own, and the container's counts grow by it · 2026-12-06](#d-2105--module-as-wiring-is-a-class-of-its-own-and-the-containers-counts-grow-by-it--2026-12-06)
 
 ### Fit rules and pricing in the domain
 
@@ -243,6 +249,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1805 · A Build tab slot's name and count keep a real gap, the count wrapping under the name](#d-1805--a-build-tab-slots-name-and-count-keep-a-real-gap-the-count-wrapping-under-the-name--2026-12-03)
 - [D-1823 · What is kept of the kits' parts is a port of its own, `KitCache`](#d-1823--what-is-kept-of-the-kits-parts-is-a-port-of-its-own-kitcache--2026-12-03)
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
+- [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 
 ### The state route and the public API
 
@@ -269,6 +276,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1704 · Until an outside shop runs the plugin, a minor release may remove or change a public item, documented and by expand and contract](#d-1704--until-an-outside-shop-runs-the-plugin-a-minor-release-may-remove-or-change-a-public-item-documented-and-by-expand-and-contract--2026-12-03)
 - [D-1705 · The API snapshot reads 1.7.0's job and the order item's two lines from the classes that hold them](#d-1705--the-api-snapshot-reads-170s-job-and-the-order-items-two-lines-from-the-classes-that-hold-them--2026-12-03)
 - [D-2032 · A builder's page is public by one rule: published, viewable and with no password, whoever has typed it · 2026-12-04](#d-2032--a-builders-page-is-public-by-one-rule-published-viewable-and-with-no-password-whoever-has-typed-it--2026-12-04)
+- [D-2104 · The graphics' route: a nonce to upload and delete, none to read, and 404 to anyone but the owner and staff · 2026-12-06](#d-2104--the-graphics-route-a-nonce-to-upload-and-delete-none-to-read-and-404-to-anyone-but-the-owner-and-staff--2026-12-06)
 
 ### The builder page
 
@@ -576,6 +584,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2031 · A part's fields are saved by whoever may edit that product, not whoever may edit products · 2026-12-04](#d-2031--a-parts-fields-are-saved-by-whoever-may-edit-that-product-not-whoever-may-edit-products--2026-12-04)
 - [D-2033 · A saved build in the page's address is read as a UUID before it is looked up · 2026-12-04](#d-2033--a-saved-build-in-the-pages-address-is-read-as-a-uuid-before-it-is-looked-up--2026-12-04)
 - [D-2075 · Shoppers' graphics are files in a private folder, with no new table · 2026-12-06](#d-2075--shoppers-graphics-are-files-in-a-private-folder-with-no-new-table--2026-12-06)
+- [D-2102 · The graphics' folder denies the web on Apache and IIS, and leans on unguessable names on nginx · 2026-12-06](#d-2102--the-graphics-folder-denies-the-web-on-apache-and-iis-and-leans-on-unguessable-names-on-nginx--2026-12-06)
+- [D-2103 · Erasing a shopper's data or deleting their account keeps the graphics an order holds · 2026-12-06](#d-2103--erasing-a-shoppers-data-or-deleting-their-account-keeps-the-graphics-an-order-holds--2026-12-06)
+- [D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06](#d-2107--the-retention-job-is-queued-at-the-first-upload-and-a-graphic-whose-order-is-gone-counts-as-unordered--2026-12-06)
+- [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
 
 ### SEO and sharing
 
@@ -700,6 +712,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2036 · Uninstall removes every post meta key under the plugin's prefix, and its test seeds what 1.8.0 keeps · 2026-12-05](#d-2036--uninstall-removes-every-post-meta-key-under-the-plugins-prefix-and-its-test-seeds-what-180-keeps--2026-12-05)
 - [D-2071 · Uninstall deletes the photo readings from a persistent object cache by the site's attachments · 2026-12-05](#d-2071--uninstall-deletes-the-photo-readings-from-a-persistent-object-cache-by-the-sites-attachments--2026-12-05)
 - [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
+- [D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06](#d-2110--180-is-the-previous-release-and-every-190-removal-waits-for-1100--2026-12-06)
 
 ### Tooling, CI and tests
 
@@ -17705,6 +17718,8 @@ So a sold-out part said only WooCommerce's "Please remove it from your cart", of
 
 **Why:** a note that names a release already out says either that something was removed that wasn't, or nothing. Holding the note to the version makes the next release's author retarget it or remove the member.
 
+**Amended by D-2110:** nothing of this list goes in 1.9.0; each note now names 1.10.0.
+
 **Amended at the 1.8.0 tag (COH-6).** Six notes still said a member "goes once the previous release is 1.7.0", a wording the test did not read: `Admin\PartSpecsLayout` (three), `Admin\Form\Assets`, and `Port\Kits::forget()` and `::warm()`. Each now says it goes in 1.9.0, and `Port\Kits::forget()` and `::warm()` join this list: 1.7.0's `reaches.json` reaches `warm()`, and `forget()` goes with it rather than alone in a release candidate. `RemovalNotesTest` reads the wording too, due in any release after the one it names. Red run: `test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes` listed the six at RemovalNotesTest.php:107. Deliberate break: due at the named release itself, the case "goes after this release" failed at RemovalNotesTest.php:87.
 
 **Status:** Accepted. Amends D-1838.
@@ -18452,6 +18467,132 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 **Decision.** The fix is in the test support, since nothing in the plugin is at fault: a shop's redirect is spent the first time it opens wp-admin. `IntegrationTestCase::readySecondSite()` (extracted from `hasWpCli()`) installs the site when it must, activates both plugins and then runs `wp transient delete _wc_activation_redirect`, so the second site is in a shop's settled state. `onFreshSite()` points WP-CLI at a throwaway site under its own table prefix (`cbuildfresh_`) in the same database, as an empty server is, and drops its tables before and after with `wp db clean`. It refuses to drop the second site. The uninstall test also checks that the deactivate said "Deactivated 1 of 1", so a command that never ran fails there, not one call later. No retry, wait or longer timeout.
 
 **Tests.** `UninstallTest::test_a_plugin_command_runs_on_a_second_site_woocommerce_was_just_installed_on` readies a fresh site and runs `wp plugin list`. Red before the fix on lane 3's own site: "the command ran, not WooCommerce's redirect to its wizard. Failed asserting that '' contains "creative-skateboard-builder"" at `UninstallTest.php:243`. The CI failure, replayed on a fresh MySQL 8.4 server with `--filter UninstallTest`: "Warning: The 'creative-skateboard-builder' plugin is active. Error: No plugins uninstalled." at `UninstallTest.php:218`. Deliberate break, the transient's delete replaced by a success: the same message at `UninstallTest.php:244`. Green on lane 3's site and on a fresh MySQL 8.4 server.
+
+**Status:** Accepted.
+
+### D-2100 · A graphic is saved again by WordPress's own two editors, with its metadata stripped · 2026-12-06
+
+**Context.** The brief asks for a re-encode through `wp_get_image_editor()`, so nothing of the file as sent is kept. Checked in WordPress 7.1.5: `WP_Image_Editor_Imagick::save()` strips nothing, and `strip_meta()` (wp-includes/class-wp-image-editor-imagick.php:1267) keeps the EXIF, IPTC, XMP, ICC and ICM profiles; `thumbnail_image()` (:604) strips only for resizes. `_wp_image_editor_choose()` (wp-includes/media.php:4417) takes any editor a plugin adds through `wp_image_editors`.
+
+**Decision.**
+
+- While a graphic is saved, `wp_image_editors` offers only WordPress's two editors, with Imagick's as `GraphicImagickEditor`, which turns CMYK into sRGB and calls `stripImage()` (`WpGraphicImages::encode()`).
+- `image_editor_output_format` keeps the type, so a JPEG stays a JPEG and a PNG a PNG; JPEG quality is 92; `maybe_exif_rotate()` turns the image upright before its EXIF goes.
+- A save whose path or type is not the one asked is a failure: the file is deleted and the upload refused as unreadable, with no record.
+
+**Status:** Accepted.
+
+### D-2101 · A graphic's record is a private post of its own type: token, owner, user and time in the post's own fields · 2026-12-06
+
+**Context.** D-2075: the details are meta on a private post type, with no new table.
+
+**Decision.** `cbuild_graphic`, private, with no screen, REST route, export or capability but `manage_woocommerce`. `post_name` is the token, `post_title` the owner's key, `post_author` the user (0 for a visitor), `post_date_gmt` the upload time from the Clock (`Moment::write()`), and one meta array `_cbuild_graphic` holds the type, width, height, bytes and order. A visitor's graphics are found by the title, a query of at most 100, ordered by date then ID. PHPStan's `get_post_meta()` rule allows `PostGraphics` beside `PostSpecTables`, as D-072 allows spec tables.
+
+**Status:** Accepted.
+
+### D-2102 · The graphics' folder denies the web on Apache and IIS, and leans on unguessable names on nginx · 2026-12-06
+
+**Context.** The brief asks for `index.php` and deny rules. nginx reads neither `.htaccess` nor `web.config`.
+
+**Decision.** `uploads/creative-skateboard-builder/graphics/` gets `index.php`, an `.htaccess` with Apache 2.4's `Require all denied` and 2.2's `Deny from all`, and a `web.config` denying every request on IIS, written when the folder is first made (`GraphicFolder`). On nginx the folder is unlisted and each file is named by 128 random bits, so a file is found only by its token, which only its owner and staff are given. `docs/PRIVACY.md` says so.
+
+**Status:** Accepted.
+
+### D-2103 · Erasing a shopper's data or deleting their account keeps the graphics an order holds · 2026-12-06
+
+**Context.** The spec said "Deleting an account deletes them", and the eraser deletes "those no order holds". A graphic an order holds is what the workshop prints.
+
+**Decision.** The coordinator's call, 6 December, flagged to Zach: the eraser and `delete_user` (and `wpmu_delete_user`, on each site) delete the graphics no order holds and keep those one does, saying how many were kept, as WooCommerce keeps the orders themselves. In 1.9.0 no order can hold a graphic, as add to cart is refused until A3, so every graphic goes. The spec's line now says "Deleting an account deletes those no order holds".
+
+**Status:** Accepted.
+
+### D-2104 · The graphics' route: a nonce to upload and delete, none to read, and 404 to anyone but the owner and staff · 2026-12-06
+
+**Context.** The builder shows a graphic in an image element, which sends no header.
+
+**Decision.**
+
+- `POST /cbuild/v1/graphics` and `DELETE /cbuild/v1/graphics/<token>` need the nonce of `cbuild_graphic` in `X-CBuild-Nonce`; a bad one is 403 `cbuild_graphic_nonce`. Upload goes through the state route's rate limit, moved to `Rest\LimitAnswer` for both.
+- `GET` takes no nonce and answers the image itself, with `nosniff`, `Content-Disposition: inline`, a sandboxing CSP and `Cache-Control: private, no-store`, through `rest_pre_serve_request`.
+- A graphic that is not the requester's is 404 `cbuild_no_graphic`, as one that is not there. Staff with `manage_woocommerce` may read any, but not delete one: deleting is the shopper's.
+- The route does not call `is_uploaded_file()`: the path is PHP's own from `$_FILES`, through `WP_REST_Request::get_file_params()`.
+
+**Status:** Accepted.
+
+### D-2105 · Module A's wiring is a class of its own, and the container's counts grow by it · 2026-12-06
+
+**Context.** Adding six ports and three hookables put `Bindings::of()` and `Hookables::of()` past the 60 lines a method may have.
+
+**Decision.** `Wiring\GraphicWiring` holds the graphics' bindings and hookables, which `Bindings` and `Hookables` add to their own. `ContainerTest` counts 59 bindings, 44 factories and 38 hookables, 26 built for every request, at most 47 at boot: the graphics' post type and privacy tools are built in every request, as the spec tables' are; their services wait for their first ask. The refusal codes are `cbuild_graphic_*`, and the methods that name a file are `fileName()` and `served()`, as gate 5 reads `file(` as an outbound request.
+
+**Status:** Accepted.
+
+### D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06
+
+**Decision.** A megabyte is 1,048,576 bytes, as WordPress's own upload sizes count it, and a megapixel a million pixels. The settings are whole numbers: 1 to 50 MB, 1 to 100 megapixels, 1 to 20 graphics; anything else reads as the default. `cbuild_graphic_limits` answers after the settings and may set each limit within the same range and narrow the types, never add one: a type the plugin cannot check and re-encode is never taken (`UploadLimits::filtered()`).
+
+**Status:** Accepted.
+
+### D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06
+
+**Decision.** `cbuild_purge_graphics` runs daily in the upkeep group, queued unique by the first upload, so a shop that never turns graphics on has no job. It reads every graphic before deleting any, 200 a page. One an order holds is kept until the order is completed and then its ordered days; one whose order no longer exists is held to the unordered days from its upload, as nothing will print it.
+
+**Status:** Accepted.
+
+### D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06
+
+**Context.** WooCommerce starts no session for a REST request.
+
+**Decision.** A signed-in shopper owns a graphic by user ID. A visitor owns it by a token kept in WooCommerce's session under `cbuild_graphic_owner`, made at their first upload; the route starts the session and sets WooCommerce's cookie (`WC()->initialize_session()`, `set_customer_session_cookie( true )`). Only the token's SHA-256 is stored with the graphic. A visitor with no session cannot upload (`cbuild_graphic_no_session`). A visitor's graphics are not carried into an account on sign-in in A1.
+
+**Status:** Accepted.
+
+### D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06
+
+**Context.** M19 moves the plugin to 1.9.0, and `RemovalNotesTest` then refuses the 34 notes that say something goes in 1.9.0 (D-1838's list as D-2015 amends it, D-1956, D-2001, D-2051, D-2055). D-1838's rule: a member stays while the previous release's container can build it or its code reaches it. From this release the previous release is 1.8.0, so its fixture was remade first (`tests/Fixtures/previous-release/`, `previous-schemas/`).
+
+**Decision.** Each item was sorted against 1.8.0's fixture with the plugin at 1.8.0. None is safe to remove, so each note names 1.10.0:
+
+- **Classes 1.8.0's container builds** (`services.json`; `PreviousContainerTest::test_the_previous_releases_container_builds_each_of_its_services_from_these_classes`, PreviousContainerTest.php:204, which failed "Admin\Form\Assets is not built: Unknown service …" and the same for `Admin\PartSpecsLayout` and `Support\LayerMeta` when the three were deleted): `Admin\Form\Assets`, `Admin\PartSpecsLayout`, `Support\LayerMeta`, `Support\PartRank`, `Support\StoredKit`, `Support\NotOffered`, `Front\StateAnswer\OwnerWords`, `Front\Words`, `Front\RangeWords` and the eleven `Front\Words\*` classes. `reaches.json` also has 1.8.0's `KitAssets` reach `Form\Assets`.
+- **Methods 1.8.0's container lists** (`services.json`, the same test's "::m() is gone"): `Front\PageTitle::base()` and `::asking()`, and `Port\Kits::forget()` and `::warm()` (`Adapter\WooKits` lists both). The narrowing of `Port\Kits` to `KitOffers` for its other callers waits with them.
+- **Arguments 1.8.0's code passes** (`constructions.json`; `PreviousCallsTest`): 1.8.0 builds `Service\Mismatch` with 2, 3 and 7 arguments and `Service\OrderedPick` with 8, so `$item` and `$slot` stay.
+- **Members 1.8.0's code reaches** (`reaches.json`): 1.8.0's `Service\RouteTerms` reaches `Domain\Kit\BuildTerms::PROXY`, `::RATE`, `::RATE_DEFAULT`, `::RATE_MIN`, `::RATE_MAX`, `::rateFrom()` and `::headerFrom()`, so the route's rules stay in `BuildTerms` and `RouteTerms` keeps asking them.
+
+`npm run upgrade` on lane 1, from 1.8.0 to this tree at 1.9.0, passed: "1.8.0 updates to 1.9.0 through the upload screen, and its container fits 1.9.0's files".
+
+**For 1.10.0.** `graph.php`'s `services` pass lists every class of the previous release's `src/` its container can build, so a class 1.9.0 still declares is in 1.9.0's list too, and 1.10.0 meets the same test. A whole class can go only after a release in which its file declares no class: 1.8.0 removed `Order\EmailHooks` that way, a `class_alias()` in 1.7.0 (D-1613). 1.9.0's removal work should turn each class above into an alias of its moved class where the signatures match, or the notes move again.
+
+**Status:** Accepted (the coordinator's call, 6 December: sort by the fixture, re-date what it holds).
+
+### D-2111 · A deck's "Takes your own graphic" is a box in the "In the builder" card, on the product alone · 2026-12-06
+
+**Context.** D-2079 has a deck take a graphic only where its Part specs say so, off by default. The Part specs panel already holds two boxes of the shop's own choosing, Not offered and the Mixed pack's tick.
+
+**Decision.**
+
+- **Where.** A box, "Takes your own graphic", in the "In the builder" card, after Not offered: it is about the builder, not the part's fit, so it is not a spec, and a card of its own would hold one box. It is drawn where a kit's deck slot takes the product, as the Mixed pack card is for wheels (D-1901), or where it is ticked, so it can be unticked.
+- **The product alone.** A variation has no box and takes its product's: the graphic is printed on the deck, whatever its colour. `Support\TakesGraphic::of()` is the one reader.
+- **Stored** as `_cbuild_takes_graphic`, `yes` or left out, as Not offered is; uninstall removes it with the plugin's other product meta (`Options::metaKeys()`). It is saved as the other boxes are: only `1` ticks it, the product data box sent without it unticks it, another plugin's save leaves it, and only who may edit the product saves it (D-2031).
+
+**Status:** Accepted.
+
+### D-2112 · The graphics' five settings are a card of the settings screen, checked by the domain and given to the editor as an addition · 2026-12-06
+
+**Context.** D-2079 makes each limit and both retention periods a setting. The settings screen's terms are described once (`Settings\Terms`, D-1175) and saved all or none by `SettingsEditor`; `UploadLimits` and `GraphicRetention` already read the five keys. 1.8.0's container builds `SettingsEditor` with its one argument, and its classes may gain no constant or static method (D-208, D-1351).
+
+**Decision.**
+
+- **The card.** "Shoppers' own graphics", shut, with a summary of the largest file and the days kept, between New kits and Advanced: visitor requests. Each setting is typed as a whole number with its range in its note and its unit after it in the admin kit, as the rate limit is. The fields' words are `Settings\GraphicTermFields`, whose `CARD` names the card, since `Cards` may gain no constant.
+- **The check.** `Domain\Graphic\GraphicSettings` holds the five ranges and checks what was typed: digits alone, five at most, in range; one out of range is named on its field (`<key>_invalid`) with its own range in words, and nothing is saved. One not sent keeps the stored one, and a form that sends none, as 1.8.0's in the middle of an update, stores none of them.
+- **The wiring.** `SettingsEditor::withGraphics()` gives the editor `Port\GraphicTerms` through the container's additions, and the port gains `settings()` and `save()`, which checks the whole option against the schema as `OptionShopSettings` does. `Options::settingsKeys()` names the five, from `Support\GraphicKeys::SETTINGS`, a list uninstall can load.
+
+**Status:** Accepted.
+
+### D-2113 · The settings option is written in one place, after the schema checks it · 2026-12-06
+
+**Context.** D-2112's `OptionGraphicTerms::save()` checked the whole of `cbuild_settings` against schema/settings.json and stored it with the same seven lines as `OptionShopSettings::save()`, and the duplication gate (D-895) named the clone.
+
+**Decision.** `Adapter\SettingsOption::write()` checks the option against the schema and stores it, and both adapters call it. It is a new class, so 1.8.0's `OptionShopSettings` keeps its constructor and gains no member (D-208, D-1351). Like the other option adapters it is left out of Infection, since what it does is WordPress's; SettingsPageTest and SettingsFormTest store through it.
 
 **Status:** Accepted.
 

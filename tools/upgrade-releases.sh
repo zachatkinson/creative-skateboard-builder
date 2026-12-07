@@ -25,7 +25,7 @@ support_floor=''
 supported_from=1.0.0
 # Each release's schema version (`Install\Migrations\MigrationRegistry::VERSION`), from supported_from on, kept by hand
 # as WordPress keeps its own lists. Add each release as it is tagged; the self-test holds the list to the tags.
-schemas='1.0.0:7 1.1.0:7 1.2.0:8 1.3.0:8 1.4.0:8 1.5.0:8 1.6.0:8 1.7.0:10'
+schemas='1.0.0:7 1.1.0:7 1.2.0:8 1.3.0:8 1.4.0:8 1.5.0:8 1.6.0:8 1.7.0:10 1.8.0:11'
 
 floor="${CBUILD_SUPPORT_FLOOR-$support_floor}"
 from="${CBUILD_SUPPORTED_FROM-$supported_from}"

@@ -1,0 +1,60 @@
+<?php
+/**
+ * The private folder shoppers' graphics are kept in.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Port;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * `wp-content/uploads/creative-skateboard-builder/graphics/`, with an `index.php` and server rules that refuse direct
+ * requests, never the Media Library (spec: Your own graphic, Storage; D-2075). A file is named by its graphic's token
+ * and its type's ending (`Graphic::file()`), never by anything a request sent.
+ *
+ * @since 1.9.0
+ */
+interface GraphicFiles {
+
+	/**
+	 * Where a file of the folder is, the folder made with its rules first, or null where the site has no uploads folder.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function path( string $file ): ?string;
+
+	/**
+	 * The file's size in bytes, or 0 where it is not there.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function size( string $file ): int;
+
+	/**
+	 * The file's bytes, or null where it is not there.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function read( string $file ): ?string;
+
+	/**
+	 * Delete a file, where it is there.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function delete( string $file ): void;
+}

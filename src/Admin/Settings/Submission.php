@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -88,6 +90,10 @@ final class Submission {
 	private static function terms( array $typed ): array {
 		$terms = array();
 		foreach ( array_keys( Terms::described() ) as $name ) {
+			// A graphics' setting not sent keeps the shop's (1.9.0, D-2112): a form drawn before it, as 1.8.0's, has none.
+			if ( isset( GraphicSettings::RANGES[ $name ] ) && ! array_key_exists( $name, $typed ) ) {
+				continue;
+			}
 			$value          = $typed[ $name ] ?? '';
 			$value          = is_string( $value ) ? $value : '';
 			$terms[ $name ] = 'returns_notice' === $name ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );

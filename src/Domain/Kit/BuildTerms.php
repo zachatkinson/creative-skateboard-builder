@@ -45,7 +45,7 @@ final readonly class BuildTerms {
 	 *
 	 * @since 0.4.0
 	 * @api 1.7.0's `Service\RouteTerms` reads them (`reaches.json`). From 1.7.0 the route reads `Service\RouteTerms::RATE`
-	 *      and `::PROXY` (S1-17, D-1633); 1.9.0 removes these (D-1956).
+	 *      and `::PROXY` (S1-17, D-1633); 1.10.0 removes these (D-1956).
 	 */
 	public const string RATE  = 'rate_limit';
 	public const string PROXY = 'trusted_proxy_header';
@@ -64,7 +64,7 @@ final readonly class BuildTerms {
 	 *
 	 * @since 0.4.0
 	 * @api 1.7.0's `Service\RouteTerms` reads them (`reaches.json`). From 1.7.0 the route reads `Service\RouteTerms`'
-	 *      (S1-17, D-1633); 1.9.0 removes these (D-1956).
+	 *      (S1-17, D-1633); 1.10.0 removes these (D-1956).
 	 */
 	public const int RATE_DEFAULT = 120;
 	public const int RATE_MIN     = 10;
@@ -167,7 +167,7 @@ final readonly class BuildTerms {
 	 *
 	 * @since 0.4.0
 	 * @api 1.7.0's `Service\RouteTerms` calls it (`reaches.json`). From 1.7.0 the route asks
-	 *      `Service\RouteTerms::rateFrom()` (S1-17, D-1633); 1.9.0 removes this (D-1956).
+	 *      `Service\RouteTerms::rateFrom()` (S1-17, D-1633); 1.10.0 removes this (D-1956).
 	 *
 	 * @param mixed $value The setting.
 	 */
@@ -180,7 +180,7 @@ final readonly class BuildTerms {
 	 *
 	 * @since 0.4.0
 	 * @api 1.7.0's `Service\RouteTerms` calls it (`reaches.json`). From 1.7.0 the route asks
-	 *      `Service\RouteTerms::headerFrom()` (S1-17, D-1633); 1.9.0 removes this (D-1956).
+	 *      `Service\RouteTerms::headerFrom()` (S1-17, D-1633); 1.10.0 removes this (D-1956).
 	 *
 	 * @param mixed $value The setting.
 	 */

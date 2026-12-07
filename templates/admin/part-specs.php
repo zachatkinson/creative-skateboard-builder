@@ -11,6 +11,7 @@
  * @var array{id: string, name: string, value: string, open: bool, label: string, note: string}|null $rank The part's rank in its slot (from 1.3.0), a group open where the part has one. None where the panel has no groups and the part has no rank.
  * @var list<string> $scripts The addresses of the admin kit's scripts for the panel, in the order they run, which the screen's script loads once the panel is opened (from 1.5.0, D-621): the script every screen on the kit shares, then the panel's own (D-681). None for a variation, or a build without them.
  * @var array{specs: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, pack?: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, builder: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null} $kit The admin kit's forms (from 1.5.0, D-621): the specs' groups, the Mixed pack card (from 1.8.0, D-1901), and "In the builder", which DataForm stands in front of. Each mount holds the server's own controls, which are the page with no script. None where the panel draws none of a form's fields.
+ * @var array{id: string, name: string, checked: bool, label: string, note: string}|null $graphic "Takes your own graphic" (from 1.9.0, D-2111), on a deck product's tab. 1.8.0's panel sets none.
  * @var array{id: string, name: string, marker: string, label: string, note: string, placeholder: string, own: int, open: bool, wheels: list<array{id: int, label: string}>, order: array{label: string, up: string, down: string, moved: string}, mixed: array{id: string, name: string, checked: bool, label: string, note: string}}|null $pack The Mixed pack card (from 1.8.0, D-1901): "Wheels in this pack" and the tick, on a wheel product's tab. 1.7.0's panel sets none.
  */
 
@@ -201,7 +202,7 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 		</details>
 		<?php $cbuild_close( $kit['pack'] ?? null ); ?>
 	<?php endif; ?>
-	<?php // In the builder, last (D-621): Not offered and the rank. ?>
+	<?php // In the builder, last (D-621): Not offered, a deck's Takes your own graphic and the rank. ?>
 	<?php $cbuild_open( $kit['builder'] ); ?>
 	<?php if ( null !== $offer ) : ?>
 		<?php // A box not ticked sends nothing, so it adds no field to a page of variations (issue #23). ?>
@@ -218,6 +219,23 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 				aria-describedby="<?php echo esc_attr( $offer['id'] . '-note' ); ?>"
 			/>
 			<span class="description" id="<?php echo esc_attr( $offer['id'] . '-note' ); ?>"><?php echo esc_html( $offer['note'] ); ?></span>
+		</p>
+	<?php endif; ?>
+	<?php // A deck's Takes your own graphic (D-2111). A request that began on 1.8.0 sets no $graphic. ?>
+	<?php $cbuild_graphic = $graphic ?? null; ?>
+	<?php if ( null !== $cbuild_graphic ) : ?>
+		<p class="<?php echo esc_attr( $cbuild_row ); ?> cbuild-takes-graphic">
+			<label for="<?php echo esc_attr( $cbuild_graphic['id'] ); ?>"><?php echo esc_html( $cbuild_graphic['label'] ); ?></label>
+			<input
+				type="checkbox"
+				class="checkbox"
+				id="<?php echo esc_attr( $cbuild_graphic['id'] ); ?>"
+				name="<?php echo esc_attr( $cbuild_graphic['name'] ); ?>"
+				value="1"
+				<?php checked( $cbuild_graphic['checked'] ); ?>
+				aria-describedby="<?php echo esc_attr( $cbuild_graphic['id'] . '-note' ); ?>"
+			/>
+			<span class="description" id="<?php echo esc_attr( $cbuild_graphic['id'] . '-note' ); ?>"><?php echo esc_html( $cbuild_graphic['note'] ); ?></span>
 		</p>
 	<?php endif; ?>
 	<?php if ( null !== $rank ) : ?>

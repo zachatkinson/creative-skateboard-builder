@@ -1,0 +1,184 @@
+<?php
+/**
+ * How long a shopper's graphic is kept, and the privacy tools, account deletion and uninstall.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
+use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+
+/**
+ * Spec: Your own graphic, Retention and Privacy. Seven days for a graphic no order holds and 90 after its order is
+ * completed for one that does, on the Clock; the exporter lists an account's graphics and the eraser and account
+ * deletion delete those no order holds (D-2103). UninstallTest holds uninstall's part.
+ */
+final class GraphicKeepingTest extends IntegrationTestCase {
+
+	private const FIXTURE = __DIR__ . '/../Fixtures/graphics/plain.png';
+
+	private int $ana = 0;
+
+	public function set_up(): void {
+		parent::set_up();
+		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+		$this->ana = self::factory()->user->create( array( 'user_email' => 'shopper+191@example.com' ) );
+		$this->service( GraphicPrivacyHooks::class )->register();
+		self::empty();
+	}
+
+	public function tear_down(): void {
+		wp_set_current_user( 0 );
+		self::empty();
+		parent::tear_down();
+	}
+
+	public function test_a_graphic_no_order_holds_goes_seven_days_after_its_upload_on_the_clock(): void {
+		$graphic  = $this->upload( $this->ana );
+		$uploaded = $graphic->uploaded->getTimestamp();
+		self::assertSame( 0, $this->purge( $uploaded + 7 * DAY_IN_SECONDS - 1 ), 'a second before its seventh day ends' );
+		self::assertNotNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
+		self::assertSame( 1, $this->purge( $uploaded + 7 * DAY_IN_SECONDS ) );
+		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
+		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+	}
+
+	public function test_an_ordered_graphic_waits_for_its_order_and_then_its_ninety_days(): void {
+		$order = wc_create_order();
+		$order->save();
+		$held  = $this->kept( (int) $order->get_id() );
+		$start = $held->uploaded->getTimestamp();
+		self::assertSame( 0, $this->purge( $start + 400 * DAY_IN_SECONDS ), 'an order not completed keeps it' );
+
+		$order->set_date_completed( $start + DAY_IN_SECONDS );
+		$order->save();
+		self::assertSame( 0, $this->purge( $start + 91 * DAY_IN_SECONDS - 1 ) );
+		self::assertSame( 1, $this->purge( $start + 91 * DAY_IN_SECONDS ), 'ninety days after the order was completed' );
+
+		$gone = $this->kept( 999999 );
+		self::assertSame( 1, $this->purge( $gone->uploaded->getTimestamp() + 7 * DAY_IN_SECONDS ), 'an order that is gone holds nothing' );
+	}
+
+	public function test_the_exporter_lists_an_accounts_graphics_and_no_one_elses(): void {
+		$graphic = $this->upload( $this->ana );
+		$this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+192@example.com' ) ) );
+		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		$export    = call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+191@example.com', 1 );
+		self::assertTrue( $export['done'] );
+		self::assertCount( 1, $export['data'] );
+		self::assertSame( 'Uploaded graphics', $export['data'][0]['group_label'] );
+		self::assertContains( array( 'name' => 'File', 'value' => $graphic->fileName() ), $export['data'][0]['data'] );
+		self::assertSame( array(), call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+199@example.com', 1 )['data'], 'an address with no account' );
+	}
+
+	public function test_the_eraser_deletes_an_accounts_graphics_and_keeps_one_an_order_holds(): void {
+		$free  = $this->upload( $this->ana );
+		$order = wc_create_order();
+		$order->save();
+		$held = $this->kept( (int) $order->get_id(), $this->ana );
+
+		$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
+		$erased  = call_user_func( $erasers[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+191@example.com', 1 );
+		self::assertTrue( $erased['items_removed'] );
+		self::assertTrue( $erased['items_retained'] );
+		self::assertCount( 1, $erased['messages'] );
+		self::assertNull( $this->service( GraphicStore::class )->find( $free->token ) );
+		self::assertFileDoesNotExist( self::folder() . '/' . $free->fileName() );
+		self::assertNotNull( $this->service( GraphicStore::class )->find( $held->token ), 'kept with its order' );
+	}
+
+	public function test_a_deleted_account_takes_its_graphics_with_it(): void {
+		$graphic = $this->upload( $this->ana );
+		$other   = $this->upload( self::factory()->user->create( array( 'user_email' => 'shopper+192@example.com' ) ) );
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $this->ana );
+		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
+		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+		self::assertNotNull( $this->service( GraphicStore::class )->find( $other->token ), 'no one else\'s' );
+	}
+
+	/**
+	 * Upload the plain PNG as a signed-in user.
+	 *
+	 * @param int $user The user.
+	 */
+	private function upload( int $user ): Graphic {
+		wp_set_current_user( $user );
+		$copy = (string) wp_tempnam( 'plain.png' );
+		copy( self::FIXTURE, $copy );
+		try {
+			return $this->service( GraphicUploads::class )->upload( $copy, (int) filesize( $copy ) );
+		} finally {
+			wp_delete_file( $copy );
+			wp_set_current_user( 0 );
+		}
+	}
+
+	/**
+	 * A graphic an order holds, as A3 will keep one.
+	 *
+	 * @param int $order The order.
+	 * @param int $user  Its owner.
+	 */
+	private function kept( int $order, int $user = 0 ): Graphic {
+		$owner   = 0 === $user ? GraphicOwner::session( wp_generate_password( 20, false ) ) : GraphicOwner::signedIn( $user );
+		$token   = bin2hex( random_bytes( 16 ) );
+		$graphic = new Graphic( $token, $owner->key, GraphicType::Png, 40, 30, 146, $this->service( Clock::class )->now(), $order );
+		copy( self::FIXTURE, (string) $this->service( GraphicFiles::class )->path( $graphic->fileName() ) );
+		$this->service( GraphicStore::class )->add( $graphic );
+		return $graphic;
+	}
+
+	/**
+	 * Run the retention at a moment. How many were deleted.
+	 *
+	 * @param int $at The moment, as a timestamp.
+	 */
+	private function purge( int $at ): int {
+		return ( new GraphicPurge(
+			$this->service( GraphicStore::class ),
+			$this->service( GraphicOrders::class ),
+			$this->service( GraphicTerms::class ),
+			$this->service( GraphicRemoval::class ),
+			new FakeClock( $at )
+		) )->run();
+	}
+
+	/**
+	 * The graphics' folder.
+	 */
+	private static function folder(): string {
+		return wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER;
+	}
+
+	/**
+	 * Delete the graphics' folder, which the database's rollback does not reach.
+	 */
+	private static function empty(): void {
+		foreach ( glob( self::folder() . '/{,.}[!.]*', GLOB_BRACE ) ?: array() as $file ) {
+			wp_delete_file( $file );
+		}
+		if ( is_dir( self::folder() ) ) {
+			rmdir( self::folder() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- The test's own folder, emptied.
+		}
+	}
+
+}

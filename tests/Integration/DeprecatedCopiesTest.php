@@ -41,7 +41,7 @@ use WC_Product_Simple;
  * same stored values, edges included, as its new home, so a change to one rule in 1.7.x cannot leave the copy behind
  * before 1.8.0 removes it.
  *
- * SPEC-12 (D-2001): the words moved from `Front\Words\` to `Words\` in 1.8.0, and each 1.7.0 name stays until 1.9.0,
+ * SPEC-12 (D-2001): the words moved from `Front\Words\` to `Words\` in 1.8.0, and each 1.7.0 name stays until 1.10.0,
  * each method asking its moved class. Here each copy says what its moved class says, member by member.
  */
 final class DeprecatedCopiesTest extends IntegrationTestCase {
@@ -297,7 +297,7 @@ final class DeprecatedCopiesTest extends IntegrationTestCase {
 	}
 
 	// The 1.8.0 release audit's COH-13 (D-2055): the owner's words, which the carts and the order read too, are
-	// `Words\OwnerWords`, and 1.7.0's `Front\StateAnswer\OwnerWords` asks it until 1.9.0. Another plugin's answer is
+	// `Words\OwnerWords`, and 1.7.0's `Front\StateAnswer\OwnerWords` asks it until 1.10.0. Another plugin's answer is
 	// said alike, and one that is no text leaves the owner's words alike.
 	public function test_the_owners_words_are_said_alike(): void {
 		$said = static fn( mixed $text, mixed ...$about ): mixed => 'Rails' === $text ? 'Glissières' : ( 'Odd' === $text ? 7 : $text . ' ' . implode( '|', array_map( 'strval', $about ) ) );

@@ -1,0 +1,121 @@
+<?php
+/**
+ * The private folder shoppers' graphics are kept in.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Adapter;
+
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * `wp-content/uploads/creative-skateboard-builder/graphics/` (spec: Your own graphic, Storage). Before a file is
+ * written there, the folder gets an empty `index.php`, so it is never listed, and the rules that refuse every direct
+ * request: `.htaccess` for Apache (2.4's `Require` and 2.2's `Deny`) and `web.config` for IIS. A server that reads
+ * neither, as nginx, still never lists the folder, and each name is 128 random bits (D-2102). WordPress's direct
+ * filesystem is used, whatever the site's method: the folder is the web server's own uploads, as the pictures' are.
+ *
+ * @since 1.9.0
+ */
+final class GraphicFolder implements GraphicFiles {
+
+	/**
+	 * The rules each server reads, by file.
+	 */
+	private const array RULES = array(
+		'index.php'  => "<?php\n// Silence is golden.\n",
+		'.htaccess'  => "# Creative Skateboard Builder: shoppers' graphics are served only through the shop.\n<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder deny,allow\n\tDeny from all\n</IfModule>\n",
+		'web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n\t<system.webServer>\n\t\t<authorization>\n\t\t\t<deny users=\"*\" />\n\t\t</authorization>\n\t</system.webServer>\n</configuration>\n",
+	);
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function path( string $file ): ?string {
+		$folder = self::folder();
+		if ( null === $folder || ! wp_mkdir_p( $folder ) ) {
+			return null;
+		}
+		$disk = LocalDisk::open();
+		foreach ( self::RULES as $name => $rules ) {
+			if ( ! is_file( $folder . '/' . $name ) && ! $disk->put_contents( $folder . '/' . $name, $rules, 0644 ) ) {
+				return null;
+			}
+		}
+		return $folder . '/' . $file;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function size( string $file ): int {
+		$path = self::at( $file );
+		$size = null === $path ? false : filesize( $path );
+		return false === $size ? 0 : $size;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function read( string $file ): ?string {
+		$path  = self::at( $file );
+		$bytes = null === $path ? false : LocalDisk::open()->get_contents( $path );
+		return is_string( $bytes ) ? $bytes : null;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function delete( string $file ): void {
+		$path = self::at( $file );
+		if ( null !== $path ) {
+			wp_delete_file( $path );
+		}
+	}
+
+	/**
+	 * A file of the folder that is there, or null. A name with a path in it is no file of the folder's.
+	 *
+	 * @param string $file The file's name.
+	 */
+	private static function at( string $file ): ?string {
+		$folder = self::folder();
+		if ( null === $folder || basename( $file ) !== $file || ! is_file( $folder . '/' . $file ) ) {
+			return null;
+		}
+		return $folder . '/' . $file;
+	}
+
+	/**
+	 * The folder, or null where the site has no uploads folder.
+	 */
+	private static function folder(): ?string {
+		return UploadsFolder::of( Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER )['dir'] ?? null;
+	}
+}

@@ -63,11 +63,13 @@ final class Terms {
 			'rate'           => self::rate( ... ),
 			'header'         => self::header( ... ),
 		);
+		$graphics  = GraphicTermFields::described();
 		$described = array();
-		// In the cards' order: which card holds a term is said in Cards alone (C-39).
+		// In the cards' order: which card holds a term is said in Cards alone (C-39). The graphics' are described apart
+		// (1.9.0, D-2112).
 		foreach ( Cards::all() as $card ) {
 			foreach ( $card['terms'] as $name ) {
-				$described[ $name ] = $each[ $name ]();
+				$described[ $name ] = isset( $each[ $name ] ) ? $each[ $name ]() : $graphics[ $name ];
 			}
 		}
 		return $described;
