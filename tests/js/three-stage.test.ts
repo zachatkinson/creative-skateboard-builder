@@ -231,7 +231,7 @@ describe( 'ease', () => {
 } );
 
 describe( 'aim', () => {
-	it( 'looks down on the top, up at the underside, and close at the graphic', () => {
+	it( 'looks down on the top, up at the underside, and close at the tail’s truck from in front of it at the wheels’ height', () => {
 		expect( aim( 'top', false ) ).toEqual( {
 			from: [ 0, 1, -0.0001 ],
 			at: 0,
@@ -242,10 +242,11 @@ describe( 'aim', () => {
 			at: 0,
 			near: 1,
 		} );
+		// D-2136: low, three-quarters from the nose's side of the tail's truck, looking back at it.
 		expect( aim( 'graphic', true ) ).toEqual( {
-			from: [ -0.25, -1, -0.35 ],
-			at: 0.45,
-			near: 0.5,
+			from: [ 0.9, -0.12, -1 ],
+			at: -0.52,
+			near: 0.22,
 		} );
 	} );
 
@@ -2409,7 +2410,7 @@ describe( 'stage, to the letter', () => {
 		expect( midway[ 0 ] ).not.toBeCloseTo( after[ 0 ]!, 3 );
 	} );
 
-	it( 'turns about the deck’s middle for the graphic, nearer the nose by its share of half the length', () => {
+	it( 'turns about the deck’s middle for the close-up, nearer the tail by its share of half the length', () => {
 		const { shown } = open();
 		shown.show( scene(), false );
 		frame();
@@ -2422,9 +2423,9 @@ describe( 'stage, to the letter', () => {
 		vi.advanceTimersByTime( MOVE * 2 );
 		frame();
 		frame();
-		// The fixture's deck is 32″ long: the graphic's point is 0.45 of half of it along.
+		// The fixture's deck is 32″ long: the close-up's point is 0.52 of half of it toward the tail.
 		expect( shown.probe().camera[ 3 ]! - middle ).toBeCloseTo(
-			( 812.8 / 2 ) * 0.45,
+			( 812.8 / 2 ) * -0.52,
 			0
 		);
 	} );

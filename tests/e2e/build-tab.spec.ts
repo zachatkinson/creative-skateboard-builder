@@ -939,7 +939,7 @@ test.describe( 'The Build tab', () => {
 		await expect( opens ).toHaveValue( 'build' );
 		await expect( opens.locator( 'option' ) ).toHaveText( [
 			'The build, as Reset view shows it',
-			'The graphic, as Graphic close-up shows it',
+			'The close-up, as Close up shows it',
 			'The top, as Top shows it',
 		] );
 		await opens.selectOption( 'graphic' );
@@ -1060,7 +1060,7 @@ test.describe( 'The Build tab', () => {
 			'Top',
 			'Underside',
 			'Side',
-			'Graphic close-up',
+			'Close up',
 		] ) {
 			await expect(
 				kit( page ).getByLabel( name, { exact: true } )
@@ -1079,7 +1079,7 @@ test.describe( 'The Build tab', () => {
 		await expect( top ).not.toBeChecked();
 		await expect( opens.locator( 'option' ) ).toHaveText( [
 			'The build, as Reset view shows it',
-			'The graphic, as Graphic close-up shows it',
+			'The close-up, as Close up shows it',
 		] );
 		// Back as the kit's other tests find it: Top on, the 2D picture.
 		await top.click();

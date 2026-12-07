@@ -683,7 +683,7 @@ test.describe( '3D view (milestone 14)', () => {
 			'Top',
 			'Underside',
 			'Side',
-			'Graphic close-up',
+			'Close up',
 			'Reset view',
 		] ) {
 			const before = await frames( page );
@@ -731,16 +731,11 @@ test.describe( '3D view (milestone 14)', () => {
 			'Top',
 			'Underside',
 			'Side',
-			'Graphic close-up',
+			'Close up',
 		] );
 		// The places are in the page's order, one Tab each, and the group's last hands on to what follows it.
 		await places.getByRole( 'button', { name: 'Reset view' } ).focus();
-		for ( const name of [
-			'Top',
-			'Underside',
-			'Side',
-			'Graphic close-up',
-		] ) {
+		for ( const name of [ 'Top', 'Underside', 'Side', 'Close up' ] ) {
 			await page.keyboard.press( tab );
 			await expect(
 				places.getByRole( 'button', { name, exact: true } )
@@ -770,74 +765,91 @@ test.describe( '3D view (milestone 14)', () => {
 	} );
 
 	// Milestone 14's walkthrough, #5 and #6 (D-530): Side was seen with the board at the canvas's foot, and the phone's
-	// Graphic close-up with the nose cut. Read from the pixels a shopper sees: Side puts the board in the canvas's
-	// middle, clear of every edge, and the close-up holds the whole nose, its tail going past the edge as a close-up's
-	// does.
-	test( 'Side puts the board in the canvas’s middle, and the close-up holds the whole nose (walkthrough #5, #6)', async ( {
+	// graphic close-up with the nose cut. Read from the pixels a shopper sees: Side puts the board in the canvas's
+	// middle, clear of every edge, and Close up, at the tail's truck since D-2136, holds the tail's wheels, the deck
+	// running away past the edges as a close-up's does.
+	test( 'Side puts the board in the canvas’s middle, and the close-up holds the tail’s wheels (walkthrough #5, #6)', async ( {
 		page,
 	} ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await open( page );
 		const canvas = page.locator( '.cbuild-3d__canvas' );
 		// The board's box in the canvas's picture: every pixel that is not the frame's ground, read at its top right
-		// corner, which no place draws on.
-		const drawn = async () => {
+		// corner, which no place draws on. Without the floor, a neutral grey pixel is not counted: the floor's shadow
+		// (D-2134) runs to the canvas's foot when the camera is down at the wheels, and the board's parts that matter
+		// there, the cream wheels and the coloured deck, are not grey.
+		const drawn = async ( floorless = false ) => {
 			await still( page );
 			await canvas.evaluate( ( shown ) =>
 				shown.scrollIntoView( { block: 'center' } )
 			);
 			const shot = ( await canvas.screenshot() ).toString( 'base64' );
-			return page.evaluate( async ( png ) => {
-				const image = await createImageBitmap(
-					await (
-						await fetch( `data:image/png;base64,${ png }` )
-					).blob()
-				);
-				const paper = new OffscreenCanvas( image.width, image.height );
-				const pen = paper.getContext( '2d' )!;
-				pen.drawImage( image, 0, 0 );
-				const { data } = pen.getImageData(
-					0,
-					0,
-					image.width,
-					image.height
-				);
-				const at = ( image.width - 1 ) * 4;
-				const ground = [
-					data[ at ]!,
-					data[ at + 1 ]!,
-					data[ at + 2 ]!,
-				];
-				let [ left, top, right, bottom ] = [
-					image.width,
-					image.height,
-					-1,
-					-1,
-				];
-				for ( let y = 0; y < image.height; y++ ) {
-					for ( let x = 0; x < image.width; x++ ) {
-						const i = ( y * image.width + x ) * 4;
-						if (
-							Math.abs( data[ i ]! - ground[ 0 ]! ) +
-								Math.abs( data[ i + 1 ]! - ground[ 1 ]! ) +
-								Math.abs( data[ i + 2 ]! - ground[ 2 ]! ) >
-							24
-						) {
-							left = Math.min( left, x );
-							right = Math.max( right, x );
-							top = Math.min( top, y );
-							bottom = Math.max( bottom, y );
+			return page.evaluate(
+				async ( [ png, bare ] ) => {
+					const image = await createImageBitmap(
+						await (
+							await fetch( `data:image/png;base64,${ png }` )
+						).blob()
+					);
+					const paper = new OffscreenCanvas(
+						image.width,
+						image.height
+					);
+					const pen = paper.getContext( '2d' )!;
+					pen.drawImage( image, 0, 0 );
+					const { data } = pen.getImageData(
+						0,
+						0,
+						image.width,
+						image.height
+					);
+					const at = ( image.width - 1 ) * 4;
+					const ground = [
+						data[ at ]!,
+						data[ at + 1 ]!,
+						data[ at + 2 ]!,
+					];
+					let [ left, top, right, bottom ] = [
+						image.width,
+						image.height,
+						-1,
+						-1,
+					];
+					const grey = ( i: number ) =>
+						Math.max( data[ i ]!, data[ i + 1 ]!, data[ i + 2 ]! ) -
+							Math.min(
+								data[ i ]!,
+								data[ i + 1 ]!,
+								data[ i + 2 ]!
+							) <=
+						8;
+					for ( let y = 0; y < image.height; y++ ) {
+						for ( let x = 0; x < image.width; x++ ) {
+							const i = ( y * image.width + x ) * 4;
+							if (
+								Math.abs( data[ i ]! - ground[ 0 ]! ) +
+									Math.abs( data[ i + 1 ]! - ground[ 1 ]! ) +
+									Math.abs( data[ i + 2 ]! - ground[ 2 ]! ) >
+									24 &&
+								! ( bare && grey( i ) )
+							) {
+								left = Math.min( left, x );
+								right = Math.max( right, x );
+								top = Math.min( top, y );
+								bottom = Math.max( bottom, y );
+							}
 						}
 					}
-				}
-				return {
-					height: image.height,
-					above: top,
-					below: image.height - 1 - bottom,
-					before: left,
-					after: image.width - 1 - right,
-				};
-			}, shot );
+					return {
+						height: image.height,
+						above: top,
+						below: image.height - 1 - bottom,
+						before: left,
+						after: image.width - 1 - right,
+					};
+				},
+				[ shot, floorless ] as const
+			);
 		};
 		const places = page.getByRole( 'group', {
 			name: 'Views of the board',
@@ -857,18 +869,15 @@ test.describe( '3D view (milestone 14)', () => {
 		).toBeLessThanOrEqual( Math.max( 4, side.height * 0.05 ) );
 
 		await places
-			.getByRole( 'button', { name: 'Graphic close-up', exact: true } )
+			.getByRole( 'button', { name: 'Close up', exact: true } )
 			.click();
-		const close = await drawn();
-		// The nose is at the foot and on the left (F43, D-583): the close-up looks from the other side since then, so the
-		// picture is turned half round and the tail, cut on purpose, runs out at the top right (D-724).
+		const close = await drawn( true );
+		// The close-up looks at the tail's truck from in front of it at the wheels' height (D-2136): its wheels stand clear
+		// of the foot, over the floor's shadow. The deck runs out past the canvas's sides and top, cut on purpose: on a
+		// phone the tail's kick too.
 		expect(
 			close.below,
-			'the close-up: the nose clear of the foot'
-		).toBeGreaterThan( 0 );
-		expect(
-			close.before,
-			'the close-up: the nose clear of the side'
+			'the close-up: the wheels clear of the foot'
 		).toBeGreaterThan( 0 );
 	} );
 
@@ -1273,7 +1282,7 @@ test.describe( '3D view (milestone 14)', () => {
 	// three-quarters from the underside where the kit names none, as before.
 	for ( const [ place, button, page ] of [
 		[ 'the build', 'Reset view', 'page' ],
-		[ 'the graphic', 'Graphic close-up', 'graphic' ],
+		[ 'the close-up', 'Close up', 'graphic' ],
 		[ 'the top', 'Top', 'quiet' ],
 	] as const ) {
 		test( `opens on ${ place } where the kit says so, as ${ button } sends it`, async ( {

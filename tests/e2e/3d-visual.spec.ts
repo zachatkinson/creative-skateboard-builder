@@ -110,7 +110,7 @@ test( 'the 3D view at its fixed places', async ( { page, context } ) => {
 		[ 'Reset view', 'three-quarter' ],
 		[ 'Top', 'top' ],
 		[ 'Underside', 'underside' ],
-		[ 'Graphic close-up', 'close-up' ],
+		[ 'Close up', 'close-up' ],
 	] as const ) {
 		await places.getByRole( 'button', { name, exact: true } ).click();
 		await still( page );

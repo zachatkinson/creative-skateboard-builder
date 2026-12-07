@@ -1239,8 +1239,8 @@ msgstr "De côté"
 
 #: src/Admin/BuildTab/ThreeCard.php:160
 #: templates/builder/three.php:76
-msgid "Graphic close-up"
-msgstr "Gros plan sur le graphisme"
+msgid "Close up"
+msgstr "Gros plan"
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/ThreeCard.php:189
@@ -1272,8 +1272,8 @@ msgid "The build, as Reset view shows it"
 msgstr "Le montage, comme le montre Vue de départ"
 
 #: src/Admin/BuildTab/ThreeCard.php:208
-msgid "The graphic, as Graphic close-up shows it"
-msgstr "Le graphisme, comme le montre Gros plan sur le graphisme"
+msgid "The close-up, as Close up shows it"
+msgstr "Le gros plan, comme le montre Gros plan"
 
 #: src/Admin/BuildTab/ThreeCard.php:211
 msgid "The top, as Top shows it"

@@ -157,7 +157,7 @@ final class ThreeCard {
 			'view_top'       => _x( 'Top', 'a view of the board in 3D', 'creative-skateboard-builder' ),
 			'view_under'     => _x( 'Underside', 'a view of the board in 3D', 'creative-skateboard-builder' ),
 			'view_side'      => _x( 'Side', 'a view of the board in 3D', 'creative-skateboard-builder' ),
-			'view_graphic'   => __( 'Graphic close-up', 'creative-skateboard-builder' ),
+			'view_graphic'   => __( 'Close up', 'creative-skateboard-builder' ),
 			default          => Switches::label( $key ),
 		};
 	}
@@ -205,7 +205,7 @@ final class ThreeCard {
 	private static function places( array $settings ): array {
 		$places = array( ViewOpens::Build->value => __( 'The build, as Reset view shows it', 'creative-skateboard-builder' ) );
 		if ( self::offers( $settings, ViewOpens::Graphic ) ) {
-			$places[ ViewOpens::Graphic->value ] = __( 'The graphic, as Graphic close-up shows it', 'creative-skateboard-builder' );
+			$places[ ViewOpens::Graphic->value ] = __( 'The close-up, as Close up shows it', 'creative-skateboard-builder' );
 		}
 		if ( self::offers( $settings, ViewOpens::Top ) ) {
 			$places[ ViewOpens::Top->value ] = __( 'The top, as Top shows it', 'creative-skateboard-builder' );

@@ -9,9 +9,11 @@ export const FOV = 30;
 
 /**
  * Where the camera looks from at a place, as a direction from the board in three's axes (y up, the nose toward +x),
- * and the point it looks at as a share of the deck's half-length toward the nose. Every place looks from the -x and -z
- * side, so the nose is on the screen's left, where the flat board on a phone has it (its image turned a quarter to the
- * left), and the board keeps its ends as the view opens and from place to place (F43, D-583).
+ * and the point it looks at as a share of the deck's half-length toward the nose. Every place looks from the -z side,
+ * and all but the close-up from the -x side too, so the nose is on the screen's left, where the flat board on a phone
+ * has it (its image turned a quarter to the left), and the board keeps its ends as the view opens and from place to
+ * place (F43, D-583). The close-up looks back at the tail's truck from the nose's side of it, and the nose, running
+ * away behind the camera's left, is still on the left (D-2136).
  *
  * @param place The place.
  * @param top   Whether the step shows the top, for the reset.
@@ -29,8 +31,10 @@ export function aim(
 		// and the riser between each and the deck, show (#171, D-518).
 		case 'side':
 			return { from: [ -0.3, 0, -1 ], at: 0, near: 1 };
+		// Low and three-quarters in front of the tail's truck, about level with the wheels: the hanger's shape, the
+		// kingpin's side and both wheels close, and the underside's graphic above them (D-2121, D-2136).
 		case 'graphic':
-			return { from: [ -0.25, -1, -0.35 ], at: 0.45, near: 0.5 };
+			return { from: [ 0.9, -0.12, -1 ], at: -0.52, near: 0.22 };
 		case 'reset':
 			return { from: [ -0.55, top ? 0.6 : -0.6, -0.75 ], at: 0, near: 1 };
 	}
