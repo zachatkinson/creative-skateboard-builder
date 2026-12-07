@@ -17,6 +17,7 @@ import {
 import {
 	edge,
 	face,
+	bearingRaces,
 	bearingRing,
 	halves,
 	mm,
@@ -321,8 +322,9 @@ function mapped(
 }
 
 /**
- * The bearings, two to a wheel, one in each seat, in the colour and finish their photo gave, or steel (D-1953): each a
- * direct child of the wheels' group, so the outward check reads its faces.
+ * The bearings, two to a wheel, one in each seat: each its shield in the colour and finish their photo gave, or steel
+ * (D-1953), between its steel races (D-2121). Each is a direct child of the wheels' group, so the outward check reads
+ * its faces.
  *
  * @param wheel The wheels.
  * @param given The bearings.
@@ -331,20 +333,31 @@ function bearings(
 	wheel: Wheels,
 	given: NonNullable< Scene[ 'bearings' ] >
 ): Mesh[] {
-	const ring = new LatheGeometry(
-		bearingRing( wheel ).map( ( [ r, y ] ) => new Vector2( r, y ) ),
-		24
-	);
+	const lathed = ( points: [ number, number ][] ) =>
+		new LatheGeometry(
+			points.map( ( [ r, y ] ) => new Vector2( r, y ) ),
+			24
+		);
+	const shield = lathed( bearingRing( wheel ) );
+	const race = lathed( bearingRaces( wheel ) );
 	const look = finished( given.color, given.finish, COLOURS.steel );
+	const steel = material( null, COLOURS.steel, 0.25, 0.9 );
 	return wheel.places.flatMap( ( place ) =>
-		[ 0, Math.PI ].map( ( turn ) => {
-			const one = new Mesh( ring, look );
-			one.name = 'bearing';
-			one.position.set( ...spot( place ) );
-			// The second seat is the first turned half round about the vertical, as a far wheel is.
-			one.rotation.z = turn;
-			return one;
-		} )
+		[ 0, Math.PI ].flatMap( ( turn ) =>
+			(
+				[
+					[ 'bearing', shield, look ],
+					[ 'bearing-race', race, steel ],
+				] as const
+			 ).map( ( [ name, shape, drawn ] ) => {
+				const one = new Mesh( shape, drawn );
+				one.name = name;
+				one.position.set( ...spot( place ) );
+				// The second seat is the first turned half round about the vertical, as a far wheel is.
+				one.rotation.z = turn;
+				return one;
+			} )
+		)
 	);
 }
 

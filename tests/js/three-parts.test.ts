@@ -769,6 +769,40 @@ describe( 'bearings', () => {
 		expect( look( plain[ 0 ] ) ).toMatchObject( FINISHES.raw );
 	} );
 
+	// D-2121: each shield between its steel races, which share one shape and one steel for the whole set.
+	it( 'show their shields between steel races, the races in steel whatever the shields’ colour', () => {
+		const made = scene();
+		made.bearings = { part: 77, color: '#c4161c', finish: 'colour' };
+		const all = meshes( wheels( made, none ) );
+		const races = all.filter( ( one ) => 'bearing-race' === one.name );
+		const shields = all.filter( ( one ) => 'bearing' === one.name );
+		expect( races ).toHaveLength( 8 );
+		expect( look( races[ 0 ] ).color.getHexString() ).toBe(
+			COLOURS.steel.slice( 1 )
+		);
+		expect( look( races[ 0 ] ) ).toMatchObject( {
+			roughness: 0.25,
+			metalness: 0.9,
+		} );
+		expect( look( shields[ 0 ] ).color.getHexString() ).toBe( 'c4161c' );
+		expect( new Set( races.map( ( one ) => one.geometry ) ).size ).toBe(
+			1
+		);
+		expect( new Set( races.map( ( one ) => one.material ) ).size ).toBe(
+			1
+		);
+		// Each race beside its shield, at the same place and turn.
+		races.forEach( ( race, at ) => {
+			expect( race.position.toArray() ).toEqual(
+				shields[ at ]!.position.toArray()
+			);
+			expect( race.rotation.z ).toBe( shields[ at ]!.rotation.z );
+		} );
+		expect(
+			( races[ 0 ]!.geometry as LatheGeometry ).parameters.segments
+		).toBe( 24 );
+	} );
+
 	it( 'are drawn with the wheels, so a change of bearings swaps the wheels alone', () => {
 		const before = scene();
 		const after = scene();
