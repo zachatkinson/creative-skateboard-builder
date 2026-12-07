@@ -1106,7 +1106,7 @@ test.describe( 'The Build tab', () => {
 			.getByRole( 'radio', { name: '3D view: the board opens in 3D' } )
 			.check();
 		const top = kit( page ).getByLabel( 'Top', { exact: true } );
-		const graphic = kit( page ).getByLabel( 'Graphic close-up', {
+		const graphic = kit( page ).getByLabel( 'Close up', {
 			exact: true,
 		} );
 		const opens = kit( page ).getByLabel( 'The 3D view opens on' );
@@ -1118,7 +1118,7 @@ test.describe( 'The Build tab', () => {
 			'Top, turned off, leaves the list'
 		).toHaveText( [
 			'The build, as Reset view shows it',
-			'The graphic, as Graphic close-up shows it',
+			'The close-up, as Close up shows it',
 		] );
 		await expect( opens, 'and the select moves to the build' ).toHaveValue(
 			'build'
