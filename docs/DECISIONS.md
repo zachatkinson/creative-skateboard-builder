@@ -924,6 +924,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07](#d-2141--a-class-that-holds-rules-of-its-own-beside-wordpresss-calls-has-the-rules-in-a-class-that-takes-plain-values--2026-12-07)
 - [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
 - [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
+- [D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07](#d-2176--gd-is-asked-for-bicubic-only-where-it-is-phps-bundled-gd-a-system-libgd-233s-bicubic-reads-past-its-buffers--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
@@ -18903,6 +18904,16 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - **Not chosen.** A reader of the last line that isn't blank (`awk 'NF { l = $0 } END { print l }'`) in place of each of upgrade.sh's twenty `tail -n 1`: it fixes the readers one by one, and the next reader written with `tail -n 1` would have the bug again.
 
 **Test.** `tools/wp-env-retry-selftest.sh`, five cases: the triage's one line (`printf '0\nDeprecated: …\n' | quiet | tail -n 1`), PHP's own shape with the blank line before, the deprecation before the answer, one cut from the middle of a line, and an answer's own blank line. The first three were red before the fix. Checked with mawk in Ubuntu 24.04 as well as macOS's awk.
+
+**Status:** Accepted.
+
+### D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07
+
+**Context.** From 7021e7d7 on, CI's unit suite under Xdebug ended in a segmentation fault. D-2188's event log named the test: PictureRasterTest's GD blur. On x64 Ubuntu 26.04 with its PHP 8.5 and system libgd 2.3.3, `imagescale( $image, 4, 4, IMG_BICUBIC )` on a 2 by 2 image crashes PHP whenever Xdebug is loaded, in any mode, off included; without Xdebug it returns an image, and on ARM it returns false (#265, D-2181). Catmull-Rom works on all three. PHP's bundled GD (GD_BUNDLED 1, as wp-env's) has no such fault. The fault is libgd's: it reads out of bounds, so on a host without Xdebug the result is luck, not a guarantee.
+
+**Decision.** `PictureRaster::smoothing()` asks PHP's bundled GD for bicubic, then Catmull-Rom, and a system libgd for Catmull-Rom alone. The blurred layers look as before where GD is bundled; on a system libgd they are as D-2181 already drew them where bicubic was refused. The tests' bicubic probe asks a bundled GD alone.
+
+**Tests.** A new unit test, bicubic asked of PHP's bundled GD alone, failed first ("smoothing() does not exist"). On x64 Ubuntu with Xdebug coverage, PictureRasterTest crashed with exit code 139 before the fix and passes after; with `smoothing()` broken to ask bicubic always, three of its tests fail.
 
 **Status:** Accepted.
 

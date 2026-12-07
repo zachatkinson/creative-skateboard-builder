@@ -139,9 +139,21 @@ final class PictureRasterTest extends TestCase {
 	}
 
 	/**
+	 * The modes this GD is asked for, in order: bicubic first only where GD is PHP's bundled one (D-2176).
+	 *
+	 * @return list<int>
+	 */
+	private static function modes(): array {
+		return 1 === GD_BUNDLED ? array( IMG_BICUBIC, IMG_CATMULLROM ) : array( IMG_CATMULLROM );
+	}
+
+	/**
 	 * Whether GD scales by bicubic here.
 	 */
 	private static function bicubic(): bool {
+		if ( 1 !== GD_BUNDLED ) {
+			return false; // A system libgd's bicubic crashes PHP on x64 with Xdebug loaded (D-2176): never asked.
+		}
 		$small = imagecreatetruecolor( 2, 2 );
 		return false !== imagescale( $small, 4, 4, IMG_BICUBIC );
 	}
@@ -205,7 +217,8 @@ final class PictureRasterTest extends TestCase {
 			self::assertInstanceOf( GdImage::class, $one, $gd );
 			self::assertSame( array( 1, 1 ), array( imagesx( $one ), imagesy( $one ) ), $gd . ': a pixel blurred is a pixel' );
 		}
-		self::assertSame( array( IMG_BICUBIC, IMG_CATMULLROM, IMG_BICUBIC, IMG_CATMULLROM ), $asked, 'bicubic first, then Catmull-Rom, at each blur' );
+		$modes = self::modes();
+		self::assertSame( array_merge( $modes, $modes ), $asked, "the smoothest this GD is asked for first, then Catmull-Rom, at each blur (D-2176)" );
 	}
 
 	public function test_gd_scales_a_blur_by_bicubic_where_it_can_and_gives_none_where_no_smooth_mode_is_given(): void {
@@ -220,17 +233,17 @@ final class PictureRasterTest extends TestCase {
 			return $scaled;
 		};
 		self::assertSame( $scaled, $blur( $layer, 24, 12, $any ) );
-		self::assertSame( array( array( 12, 6, 24, 12, IMG_BICUBIC ) ), $asked, 'bicubic alone, where GD gives it: the cells scaled to the drawn size' );
+		self::assertSame( array( array( 12, 6, 24, 12, self::modes()[0] ) ), $asked, 'the first mode alone, where GD gives it: the cells scaled to the drawn size' );
 		$asked = array();
 		$blur( $layer, 0, -3, $any );
-		self::assertSame( array( array( 6, 6, 1, 1, IMG_BICUBIC ) ), $asked, 'a side of none or less is scaled to one' );
+		self::assertSame( array( array( 6, 6, 1, 1, self::modes()[0] ) ), $asked, 'a side of none or less is scaled to one' );
 		$asked = array();
 		$none  = static function ( GdImage $image, int $width, int $height, int $mode ) use ( &$asked ) {
 			$asked[] = $mode;
 			return false;
 		};
 		self::assertNull( $blur( $layer, 24, 12, $none ), 'no smooth mode, no blur' );
-		self::assertSame( array( IMG_BICUBIC, IMG_CATMULLROM ), $asked, 'each tried once' );
+		self::assertSame( self::modes(), $asked, 'each tried once' );
 	}
 
 	public function test_gd_draws_a_white_canvas_of_the_pictures_size_and_type(): void {
@@ -300,6 +313,15 @@ final class PictureRasterTest extends TestCase {
 			self::assertGreaterThan( 200, self::grey( $image, $x, $y ), $x . ',' . $y . ' outside it' );
 		}
 		self::assertLessThan( 70, self::grey( $image, 33, 1 ), 'and the layer after it drawn' );
+	}
+
+	public function test_bicubic_is_asked_of_php_s_bundled_gd_alone_and_a_system_libgd_scales_by_catmull_rom(): void {
+		// libgd 2.3.3's bicubic reads past its buffers: it refuses on ARM (#265) and crashes PHP on x64 with Xdebug loaded
+		// (CI from 7021e7d7 on), so it is never asked of a system libgd (D-2176).
+		$smooth = ( new ReflectionMethod( PictureRaster::class, 'smoothing' ) )->getClosure();
+		self::assertNotNull( $smooth );
+		self::assertSame( array( IMG_BICUBIC, IMG_CATMULLROM ), $smooth( true ), "PHP's bundled GD" );
+		self::assertSame( array( IMG_CATMULLROM ), $smooth( false ), 'a system libgd' );
 	}
 
 	public function test_gd_blurs_a_layers_colours_four_times(): void {
