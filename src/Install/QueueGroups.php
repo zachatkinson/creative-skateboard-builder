@@ -45,7 +45,7 @@ final class QueueGroups {
 	 */
 	public static function clear( \ActionScheduler_Store $store, string $group ): void {
 		QueuePages::drain(
-			static fn(): mixed => $store->query_actions(
+			static fn() => $store->query_actions(
 				array(
 					'group'    => $group,
 					'status'   => '',

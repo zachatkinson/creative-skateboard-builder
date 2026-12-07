@@ -25,7 +25,7 @@ enum ViewOpens: string {
 	case Build = 'build';
 
 	/**
-	 * The graphic, as Graphic close-up shows it.
+	 * The close-up, as Close up shows it.
 	 *
 	 * @since 1.7.0
 	 */

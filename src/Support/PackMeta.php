@@ -47,7 +47,7 @@ final class PackMeta {
 	 * @param mixed $stored What the meta holds.
 	 * @return array{wheels: list<int>, mixed: bool}
 	 */
-	public static function read( mixed $stored ): array {
+	public static function read( $stored ): array {
 		$stored = is_array( $stored ) ? $stored : array();
 		$wheels = array();
 		foreach ( is_array( $stored['wheels'] ?? null ) ? $stored['wheels'] : array() as $wheel ) {
@@ -69,7 +69,7 @@ final class PackMeta {
 	 *
 	 * @param mixed $wheel What a wheel's place holds.
 	 */
-	private static function id( mixed $wheel ): ?int {
+	private static function id( $wheel ): ?int {
 		if ( is_int( $wheel ) ) {
 			return $wheel > 0 ? $wheel : null;
 		}

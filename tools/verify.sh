@@ -319,7 +319,9 @@ if [ -n "$down" ]; then
 	exit 1
 fi
 shown env CBUILD_COVERAGE_DRIVER=pcov composer test:coverage:all
-step composer i18n:check
+# The translations against the code's own strings (D-2189). The committed POT and compiled files are the landing's
+# (tools/land-i18n.sh) and CI's strict composer i18n:check: a lane commits only its .po (D-922), so they lag here.
+step composer i18n:check-sources
 shown npm run plugin-check
 if [ "$full" -eq 1 ]; then
 	browser bash tools/fresh-lane.sh

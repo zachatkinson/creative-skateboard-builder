@@ -10,6 +10,7 @@ import {
 	Float32BufferAttribute,
 	Group,
 	LatheGeometry,
+	type Material,
 	Mesh,
 	type MeshStandardMaterial,
 	Vector2,
@@ -17,6 +18,7 @@ import {
 import {
 	edge,
 	face,
+	bearingRaces,
 	bearingRing,
 	halves,
 	mm,
@@ -27,7 +29,8 @@ import {
 	type Face,
 } from './shapes';
 import type { Scene, Slot, Spot, Wheels } from './scene';
-import { sized, truckMeshes } from './truck';
+import { sized, TRUCK, truckMeshes } from './truck';
+import { barrel, nut, turned } from './turned';
 import {
 	COLOURS,
 	finished,
@@ -35,12 +38,24 @@ import {
 	stripes,
 	textured,
 	type Textures,
+	urethane,
 } from './materials';
 
 export { TRUCK } from './truck';
 
-/** A bolt's head and shank, in millimetres. */
-export const BOLT = { head: 4.5, rise: 1.2, shank: 2.4 } as const;
+/**
+ * A bolt's head and shank, and its nylock nut's, in millimetres: a 10-32's, 3/8" across the flats, the hex's corners,
+ * its thickness and its collar's, and the collar's radius (D-2136).
+ */
+export const BOLT = {
+	head: 4.5,
+	rise: 1.2,
+	shank: 2.4,
+	nut: 5.5,
+	hex: 3.2,
+	collar: 1.6,
+	ring: 4.6,
+} as const;
 
 /**
  * A face as a geometry.
@@ -255,11 +270,10 @@ function wheelMaker(
 			// A lathe turns about its y, as the axle runs along the scene's.
 			plain ??= new Mesh(
 				lathe( whole ),
-				textured(
+				urethane(
 					textures,
 					wheel.texture,
-					wheel.color ?? COLOURS.wheel,
-					0.55
+					wheel.color ?? COLOURS.wheel
 				)
 			);
 			const one = new Mesh( plain.geometry, plain.material );
@@ -277,13 +291,13 @@ function wheelMaker(
 			new Mesh(
 				outside,
 				kept( photos, `${ shown.url } ${ shown.tread }`, () =>
-					textured( textures, shown.url, shown.tread, 0.55 )
+					urethane( textures, shown.url, shown.tread )
 				)
 			),
 			new Mesh(
 				inside,
 				kept( treads, shown.tread, () =>
-					material( null, shown.tread, 0.55 )
+					urethane( null, null, shown.tread )
 				)
 			)
 		);
@@ -321,8 +335,9 @@ function mapped(
 }
 
 /**
- * The bearings, two to a wheel, one in each seat, in the colour and finish their photo gave, or steel (D-1953): each a
- * direct child of the wheels' group, so the outward check reads its faces.
+ * The bearings, two to a wheel, one in each seat: each its shield in the colour and finish their photo gave, or steel
+ * (D-1953), between its steel races (D-2121). Each is a direct child of the wheels' group, so the outward check reads
+ * its faces.
  *
  * @param wheel The wheels.
  * @param given The bearings.
@@ -331,20 +346,31 @@ function bearings(
 	wheel: Wheels,
 	given: NonNullable< Scene[ 'bearings' ] >
 ): Mesh[] {
-	const ring = new LatheGeometry(
-		bearingRing( wheel ).map( ( [ r, y ] ) => new Vector2( r, y ) ),
-		24
-	);
+	const lathed = ( points: [ number, number ][] ) =>
+		new LatheGeometry(
+			points.map( ( [ r, y ] ) => new Vector2( r, y ) ),
+			24
+		);
+	const shield = lathed( bearingRing( wheel ) );
+	const race = lathed( bearingRaces( wheel ) );
 	const look = finished( given.color, given.finish, COLOURS.steel );
+	const steel = material( null, COLOURS.steel, 0.25, 0.9 );
 	return wheel.places.flatMap( ( place ) =>
-		[ 0, Math.PI ].map( ( turn ) => {
-			const one = new Mesh( ring, look );
-			one.name = 'bearing';
-			one.position.set( ...spot( place ) );
-			// The second seat is the first turned half round about the vertical, as a far wheel is.
-			one.rotation.z = turn;
-			return one;
-		} )
+		[ 0, Math.PI ].flatMap( ( turn ) =>
+			(
+				[
+					[ 'bearing', shield, look ],
+					[ 'bearing-race', race, steel ],
+				] as const
+			 ).map( ( [ name, shape, drawn ] ) => {
+				const one = new Mesh( shape, drawn );
+				one.name = name;
+				one.position.set( ...spot( place ) );
+				// The second seat is the first turned half round about the vertical, as a far wheel is.
+				one.rotation.z = turn;
+				return one;
+			} )
+		)
 	);
 }
 
@@ -379,6 +405,27 @@ export function risers( scene: Scene ): Group | null {
 }
 
 /**
+ * A turned piece of a bolt, stood on the scene's z: a lathe stands on its y.
+ *
+ * @param name  Its name.
+ * @param shape Its lathe.
+ * @param look  Its material.
+ * @param at    Where its middle is.
+ */
+function hung(
+	name: string,
+	shape: BufferGeometry,
+	look: Material,
+	at: [ number, number, number ]
+): Mesh {
+	const made = new Mesh( shape, look );
+	made.name = name;
+	made.rotation.x = Math.PI / 2;
+	made.position.set( ...at );
+	return made;
+}
+
+/**
  * The bolts, a head on the deck's top at each hole and a shank its length down through it.
  *
  * @param scene The scene.
@@ -397,6 +444,14 @@ export function bolts( scene: Scene ): Group | null {
 	const length = mm( bolt.length );
 	const head = new CylinderGeometry( BOLT.head, BOLT.head, BOLT.rise, 16 );
 	const shank = new CylinderGeometry( BOLT.shank, BOLT.shank, length, 8 );
+	const nutShape = turned( nut( BOLT.nut, BOLT.hex ), 6, true );
+	const collar = turned( barrel( BOLT.ring, BOLT.collar, 0.6 ), 16 );
+	const thick = BOLT.hex + BOLT.collar;
+	// The nuts are under the baseplate where there are trucks, or else under the riser or the deck (D-2121).
+	const held =
+		mm( scene.deck.thickness ) +
+		mm( scene.risers?.thickness ) +
+		( scene.trucks ? TRUCK.plate : 0 );
 	for ( const point of bolt.points ) {
 		const [ x, y ] = spot( point );
 		const z = surface( scene.deck, x, y );
@@ -408,6 +463,22 @@ export function bolts( scene: Scene ): Group | null {
 		down.rotation.x = Math.PI / 2;
 		down.position.set( x, y, z - length / 2 );
 		made.add( top, down );
+		// A nut only where the bolt reaches through to hold one.
+		// Stryker disable next-line EqualityOperator: a bolt exactly as long as what it holds and its nut, to the micrometre, is chance.
+		if ( length >= held + thick ) {
+			made.add(
+				hung( 'bolt-nut', nutShape, steel, [
+					x,
+					y,
+					z - held - BOLT.hex / 2,
+				] ),
+				hung( 'bolt-collar', collar, steel, [
+					x,
+					y,
+					z - held - BOLT.hex - BOLT.collar / 2,
+				] )
+			);
+		}
 	}
 	return made;
 }
@@ -456,7 +527,13 @@ export function drawnFrom( slot: Slot, scene: Scene ): string {
 		wheels: [ scene.wheels ?? null, scene.bearings ?? null ],
 		risers: [ scene.risers ?? null, board.thickness, scene.trucks ?? null ],
 		// The deck's sizes alone: its textures change with a grip or a graphic, and the bolts stand on neither (F13).
-		bolts: [ scene.bolts ?? null, { ...board, texture: null } ],
+		// Their nuts hang under the riser and the baseplate, so those count too (D-2121).
+		bolts: [
+			scene.bolts ?? null,
+			{ ...board, texture: null },
+			scene.risers?.thickness ?? 0,
+			null !== ( scene.trucks ?? null ),
+		],
 	};
 	return JSON.stringify( of[ slot ] );
 }

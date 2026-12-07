@@ -48,11 +48,6 @@ final class PictureRaster {
 	 */
 	private const CELLS = 6;
 
-	/**
-	 * How GD scales a blurred layer's cells back up, smoothest first: bicubic, then Catmull-Rom, as a PHP built against
-	 * the system's libgd 2.3.3 refuses bicubic (#265).
-	 */
-	private const SMOOTH = array( IMG_BICUBIC, IMG_CATMULLROM );
 
 	/**
 	 * The layer types a library must read to be counted able to compose at all, for Site Health: PNG and WebP. A
@@ -164,7 +159,7 @@ final class PictureRaster {
 	/**
 	 * A layer blurred at its drawn size, so its artwork can't be made out and its shape stays: averaged down to CELLS
 	 * across its shorter side, which is about the 22 px Mature Content blurs a part with on the page, then scaled back
-	 * up by the smoothest of SMOOTH that GD here gives, its transparency with it (D-309, #265). Null where GD cannot make
+	 * up by the smoothest of smoothing()'s that GD here gives, its transparency with it (D-309, #265). Null where GD cannot make
 	 * the image.
 	 *
 	 * @param \GdImage                                            $layer  The layer image.
@@ -177,13 +172,25 @@ final class PictureRaster {
 		$small             = imagecreatetruecolor( $across, $down );
 		imagealphablending( $small, false );
 		imagecopyresampled( $small, $layer, 0, 0, 0, 0, $across, $down, imagesx( $layer ), imagesy( $layer ) );
-		foreach ( self::SMOOTH as $mode ) {
+		foreach ( self::smoothing( 1 === GD_BUNDLED ) as $mode ) {
 			$blurred = $scale( $small, max( 1, $width ), max( 1, $height ), $mode );
 			if ( false !== $blurred ) {
 				return self::softened( $blurred );
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * How GD scales a blurred layer's cells back up, smoothest first. PHP's bundled GD: bicubic, then Catmull-Rom. A
+	 * system libgd: Catmull-Rom alone, since libgd 2.3.3's bicubic reads past its buffers, refusing on ARM (#265) and
+	 * crashing PHP on x64 with Xdebug loaded (D-2176).
+	 *
+	 * @param bool $bundled Whether GD is PHP's bundled one (GD_BUNDLED).
+	 * @return non-empty-list<int>
+	 */
+	private static function smoothing( bool $bundled ): array {
+		return $bundled ? array( IMG_BICUBIC, IMG_CATMULLROM ) : array( IMG_CATMULLROM );
 	}
 
 	/**

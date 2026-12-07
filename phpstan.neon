@@ -22,6 +22,8 @@ parameters:
     dynamicConstantNames:
         - CBUILD_PATH
         - CBUILD_URL
+        # Whether GD is PHP's bundled one differs between hosts, and CI's PHP from this Mac's (D-2176).
+        - GD_BUNDLED
     scanFiles:
         - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
         - vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php

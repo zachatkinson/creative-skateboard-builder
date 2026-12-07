@@ -13,7 +13,7 @@ mkdir -p tmp
 # shellcheck source=tools/coverage-driver.sh
 source tools/coverage-driver.sh
 rm -f tmp/coverage.key
-php "${lines[@]}" vendor/bin/phpunit -c phpunit.xml.dist --testsuite unit --exclude-group benchmark --coverage-clover tmp/coverage.xml --coverage-text=tmp/coverage.txt
+unit_run --coverage-clover tmp/coverage.xml --coverage-text=tmp/coverage.txt
 unit_key > tmp/coverage.key
 if ! has xdebug; then
 	echo "Xdebug is not loaded; src/Domain's branch coverage cannot be measured." >&2

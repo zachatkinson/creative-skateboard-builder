@@ -535,6 +535,13 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2011 · The spec review's and the auditor's 3D findings: the bushings' colour spec, pan buttons, one view list, the controls-off check · 2026-12-04](#d-2011--the-spec-reviews-and-the-auditors-3d-findings-the-bushings-colour-spec-pan-buttons-one-view-list-the-controls-off-check--2026-12-04)
 - [D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04](#d-2039--a-trick-waiting-to-be-seen-looks-at-the-canvass-box-each-frame-where-the-observer-may-never-say-the-canvas-left--2026-12-04)
 - [D-2121 · The 3D truck, wheels and close-up are rebuilt to look real, in code, in milestone 19 · 2026-12-06](#d-2121--the-3d-truck-wheels-and-close-up-are-rebuilt-to-look-real-in-code-in-milestone-19--2026-12-06)
+- [D-2130 · The hanger is lofted through rounded sections, from round axle housings up to the seat · 2026-12-06](#d-2130--the-hanger-is-lofted-through-rounded-sections-from-round-axle-housings-up-to-the-seat--2026-12-06)
+- [D-2131 · The baseplate is cast with chamfered edges, its bolt holes and the pivot's cup, and the bolts carry nuts under it · 2026-12-06](#d-2131--the-baseplate-is-cast-with-chamfered-edges-its-bolt-holes-and-the-pivots-cup-and-the-bolts-carry-nuts-under-it--2026-12-06)
+- [D-2132 · The wheels are turned as a street wheel, with a dished face, and the bearings show their shields between steel races · 2026-12-06](#d-2132--the-wheels-are-turned-as-a-street-wheel-with-a-dished-face-and-the-bearings-show-their-shields-between-steel-races--2026-12-06)
+- [D-2133 · Graphic close-up looks from beside the tail at the wheels' height, along the board · 2026-12-06](#d-2133--graphic-close-up-looks-from-beside-the-tail-at-the-wheels-height-along-the-board--2026-12-06)
+- [D-2134 · A soft shadow on the floor under the board, baked in code, the world's and not the board's · 2026-12-06](#d-2134--a-soft-shadow-on-the-floor-under-the-board-baked-in-code-the-worlds-and-not-the-boards--2026-12-06)
+- [D-2135 · The truck and wheels checked at real size: the bushings, the housing and the kingpin were small · 2026-12-06](#d-2135--the-truck-and-wheels-checked-at-real-size-the-bushings-the-housing-and-the-kingpin-were-small--2026-12-06)
+- [D-2136 · The truck's second round: nylock nuts outside the wheels, a cast baseplate, barrel and cone bushings, and Close up in front of the truck · 2026-12-06](#d-2136--the-trucks-second-round-nylock-nuts-outside-the-wheels-a-cast-baseplate-barrel-and-cone-bushings-and-close-up-in-front-of-the-truck--2026-12-06)
 - [D-2152 · The editor measures in micrometres round the deck's middle, nose up, and its guides are the 3D view's outline · 2026-12-07](#d-2152--the-editor-measures-in-micrometres-round-the-decks-middle-nose-up-and-its-guides-are-the-3d-views-outline--2026-12-07)
 - [D-2153 · The safe area's warning reads the graphic's turned box against the rounded safe outline, edge by edge · 2026-12-07](#d-2153--the-safe-areas-warning-reads-the-graphics-turned-box-against-the-rounded-safe-outline-edge-by-edge--2026-12-07)
 - [D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07](#d-2181--gd-scales-a-blurred-layer-up-by-catmull-rom-where-it-refuses-bicubic-265--2026-12-07)
@@ -689,6 +696,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2070 · Under a persistent object cache, the photos whose readings it no longer holds have their posts and meta read together · 2026-12-05](#d-2070--under-a-persistent-object-cache-the-photos-whose-readings-it-no-longer-holds-have-their-posts-and-meta-read-together--2026-12-05)
 - [D-2077 · The listed pack's cold query cap moves from 48 to 49 for the wheel-part check on read · 2026-12-06](#d-2077--the-listed-packs-cold-query-cap-moves-from-48-to-49-for-the-wheel-part-check-on-read--2026-12-06)
 - [D-2193 · The 3D view names its kit, and a pack's listed wheel that kit no longer takes gives no face · 2026-12-07](#d-2193--the-3d-view-names-its-kit-and-a-packs-listed-wheel-that-kit-no-longer-takes-gives-no-face--2026-12-07)
+- [D-2194 · A3 is built on defaults, each owner-dependent value a setting, without waiting for the owner's answers; single films are confirmed · 2026-12-07](#d-2194--a3-is-built-on-defaults-each-owner-dependent-value-a-setting-without-waiting-for-the-owners-answers-single-films-are-confirmed--2026-12-07)
 
 ### Compatibility, upgrades and uninstall
 
@@ -735,6 +743,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2046 · Updates are supported from 1.0.0, and the release run is a set chosen by risk · 2026-12-05](#d-2046--updates-are-supported-from-100-and-the-release-run-is-a-set-chosen-by-risk--2026-12-05)
 - [D-2110 · 1.8.0 is the previous release, and every 1.9.0 removal waits for 1.10.0 · 2026-12-06](#d-2110--180-is-the-previous-release-and-every-190-removal-waits-for-1100--2026-12-06)
 - [D-2186 · The update harness quiets the queue through the upload, so no runner of the old release loads a class mid-copy (#252) · 2026-12-07](#d-2186--the-update-harness-quiets-the-queue-through-the-upload-so-no-runner-of-the-old-release-loads-a-class-mid-copy-252--2026-12-07)
+- [D-2187 · Gate 39 also refuses a mixed, never, null, false or true type in a file loaded below the floor, and the three it found go untyped · 2026-12-07](#d-2187--gate-39-also-refuses-a-mixed-never-null-false-or-true-type-in-a-file-loaded-below-the-floor-and-the-three-it-found-go-untyped--2026-12-07)
+- [D-2188 · The unit suite under coverage writes its events as they happen, and a run PHP ends names the tests it was in · 2026-12-07](#d-2188--the-unit-suite-under-coverage-writes-its-events-as-they-happen-and-a-run-php-ends-names-the-tests-it-was-in--2026-12-07)
+- [D-2189 · /verify holds a lane's translations to the code's own strings, and leaves the committed POT and compiled files to the landing and CI · 2026-12-07](#d-2189--verify-holds-a-lanes-translations-to-the-codes-own-strings-and-leaves-the-committed-pot-and-compiled-files-to-the-landing-and-ci--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 
 ### Tooling, CI and tests
@@ -923,6 +934,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2141 · A class that holds rules of its own beside WordPress's calls has the rules in a class that takes plain values · 2026-12-07](#d-2141--a-class-that-holds-rules-of-its-own-beside-wordpresss-calls-has-the-rules-in-a-class-that-takes-plain-values--2026-12-07)
 - [D-2170 · #257: a pick holds Quick Look from the moment it is sent until its answer is in · 2026-12-07](#d-2170--257-a-pick-holds-quick-look-from-the-moment-it-is-sent-until-its-answer-is-in--2026-12-07)
 - [D-2175 · #229: the update test's WP-CLI answers drop the lines WP-CLI's own deprecation leaves blank · 2026-12-07](#d-2175--229-the-update-tests-wp-cli-answers-drop-the-lines-wp-clis-own-deprecation-leaves-blank--2026-12-07)
+- [D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07](#d-2176--gd-is-asked-for-bicubic-only-where-it-is-phps-bundled-gd-a-system-libgd-233s-bicubic-reads-past-its-buffers--2026-12-07)
+- [D-2177 · The update asks the old release's state route only of the kits that release reads, not of every kit product · 2026-12-07](#d-2177--the-update-asks-the-old-releases-state-route-only-of-the-kits-that-release-reads-not-of-every-kit-product--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
@@ -18556,7 +18569,7 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 
 **Decision.** The coordinator's call, 6 December, flagged to Zach: the eraser and `delete_user` (and `wpmu_delete_user`, on each site) delete the graphics no order holds and keep those one does, saying how many were kept, as WooCommerce keeps the orders themselves. In 1.9.0 no order can hold a graphic, as add to cart is refused until A3, so every graphic goes. The spec's line now says "Deleting an account deletes those no order holds".
 
-**Status:** Accepted.
+**Status:** Accepted. Zach confirmed it on 7 December: graphics an order holds are kept on erasure and account deletion.
 
 ### D-2104 · The graphics' route: a nonce to upload and delete, none to read, and 404 to anyone but the owner and staff · 2026-12-06
 
@@ -18701,6 +18714,115 @@ The work:
 - the trucks and wheels checked at real scale against the deck.
 
 The visual baselines are remade on purpose. Zach sees our close-up beside theirs before it lands.
+
+**Status:** Accepted.
+
+### D-2130 · The hanger is lofted through rounded sections, from round axle housings up to the seat · 2026-12-06
+
+**Context.** D-2121: the hanger was a flat six-point shape extruded with no bevel (`truck.ts`), which read as a grey rod, and its metal had no edge to catch the room's reflections.
+
+**Decision.** The hanger's casting is lofted across the board through sections (`assets/src/builder/three/hanger.ts`):
+
+- Each section is a superellipse about the axle's line. From 55 % of the way out to each end it is the housing's circle, 20 mm across (`TRUCK.hanger`, 10 mm, was 9). Toward the middle it grows taller, thicker along the board (26 mm at the middle) and squarer, its power rising from 2 to 4.
+- Its top sweeps up from the housing's top to the seat's foot with a smoothstep, flat at the housing and with a flat run at the middle for the seat. Its bottom stays level with the housing's, so the casting stays inside the truck's room (D-1854).
+- 24 points round each of 25 stations, joined with shared points, so the normals are smooth round the casting; each end is chamfered to 85 % of the housing over its last 4 % and closed by a fan with its own points.
+- A bevelled web (`ExtrudeGeometry`) runs from the casting's middle out under the seat, and the pivot is a tapered pin with a round tip (`turned.ts`), from just inside the casting's top up into the baseplate's cup, thinner on a short truck so its tip stays in the cup.
+
+Everything is from `framed()`: the reach, the axle's centre, the seat's foot. No model file and no new dependency.
+
+**Status:** Accepted.
+
+### D-2131 · The baseplate is cast with chamfered edges, its bolt holes and the pivot's cup, and the bolts carry nuts under it · 2026-12-06
+
+**Context.** D-2121: the baseplate was a box, and the bolts' shanks stood out 8 mm under it with nothing on them.
+
+**Decision.**
+
+- The baseplate is a rounded plate extruded with a 1 mm bevel all round, and the truck's own holes through it: those of the scene's `trucks.holes` that lie wholly inside it, 2 mm short of its edge (`sized().holes`). The pivot's cup is a tapered boss under it, in the baseplate's metal.
+- The kingpin's stack is turned (`turned.ts`): cup washers that open toward their bushings, bulging bushings with rounded edges in the bushings' colour (D-1912, D-2011), a rounded seat in the hanger's metal, and a chamfered hex nut with flat faces. The kingpin is 3/8" (4.6 mm radius, was 3.6).
+- The axle's nuts are chamfered hex nuts, and the speed washers are rounded.
+- Each bolt has a hex nut under whatever it holds: the deck, a riser and the baseplate. A bolt too short to reach through and hold a nut has none. The bolts' group is now drawn from the riser's thickness and whether there are trucks, as well as the bolts and the deck's sizes (`drawnFrom`), so a riser's change swaps the bolts too.
+
+**Status:** Accepted.
+
+### D-2132 · The wheels are turned as a street wheel, with a dished face, and the bearings show their shields between steel races · 2026-12-06
+
+**Context.** D-2121: the wheels read as square-edged cylinders, and no bearing showed in the core.
+
+**Decision.**
+
+- The profile (`shapes.ts`) keeps the scene's diameter, width and contact band. Its face runs from the lip, half the way from the seat to the tread (was 55 %), and is dished in by up to 1 mm at the seat's edge (`WHEEL.dish`, a quarter of a shallow seat's depth at most). The shoulder rounds to the band in 12 steps (was 8).
+- A bearing in each seat is two lathes: its races in steel, cut away between them, and its shield set in 0.3 mm behind them, in the bearings' colour and finish (D-1953). The races share one shape and one steel material for the whole set. The face's photo is mapped as before (M15, D-1954).
+- They are drawn only where the build counts bearings, as before.
+
+**Status:** Accepted.
+
+### D-2133 · Graphic close-up looks from beside the tail at the wheels' height, along the board · 2026-12-06
+
+**Context.** D-2121: our close-up looked down at the underside; Skate Warehouse's Close up sits low near the tail, at wheel height, and looks along the board, so the trucks and wheels fill the near half and the graphic runs away to the nose.
+
+**Decision.** The `graphic` place (`aim.ts`) looks from `[-1, -0.05, -0.42]`, low beside the tail and a little to the side, at a point 0.38 of half the deck's length toward the tail, at 0.3 of the deck's fit. On the fixture the camera sits about level with the hangers. It keeps the nose on the screen's left, as every place does (F43, D-583). The button keeps its name, Graphic close-up, and the kit setting that opens on it (D-660) is unchanged: renaming a public label is Zach's call, and the underside's graphic still fills the far half of the picture.
+
+**Status:** Superseded by D-2136: Zach named the button Close up, and it looks from in front of the tail's truck.
+
+### D-2134 · A soft shadow on the floor under the board, baked in code, the world's and not the board's · 2026-12-06
+
+**Context.** D-2121: the board floated on the frame's ground with no floor shadow.
+
+**Decision.** `floor.ts` lays a plane just under the lowest wheel (or the hangers, or the deck), 1.1 times the deck's length and 1.8 times its width, centred between its tips. Its texture is baked once in code: 64 pixels a side, black, its alpha 0.5 at the middle, fading as a rounded box (power 2.6) from 15 % of the way out to nothing at the edge, smooth and mipmapped. It is cheaper than a shadow map and needs no light to cast it.
+
+- It is the world's, not the board's: a trick lifts the board off it, and AR's export copies the board alone (D-904).
+- It is unlit, transparent and writes no depth. It faces up, so from under the board (Underside, Reset view on a bottom step) it is not drawn.
+- On the dark scheme it is a deeper dark on the frame's ground, and it is given back when the view closes.
+
+The room's lighting (D-492) needed no change: raw and gold hangers read as bright metal, and a colour's finish as anodising, in the side-by-side.
+
+**Status:** Accepted.
+
+### D-2135 · The truck and wheels checked at real size: the bushings, the housing and the kingpin were small · 2026-12-06
+
+**Context.** D-2121 asked for the trucks and wheels checked at real size against the deck: a 5.25" hanger with 53 mm wheels on an 8.25" deck. The fixture is an 8.25" axle (209.55 mm), a 140 mm hanger, a 52 mm drop, a 70 by 55 mm baseplate, and 54 by 32 mm wheels with an 18 mm band, all the server's.
+
+**Decision.** The server's sizes are true, and are kept. Our own shapes' sizes were set against a street truck's:
+
+- the bushings were 22 mm across; they are now 27 % of the baseplate's width or 21 % of its length, whichever is less, about 30 mm on the fixture, as a street truck's;
+- the axle housing was 18 mm across; it is now 20 mm, and the casting 26 mm thick at the middle;
+- the kingpin was 7.2 mm across; it is now a 3/8" pin, 9.2 mm.
+
+The axle (8 mm), its nuts (about 1/2" across the flats), the bearings (a 608's 22 mm by 7 mm) and the wheels were already at size.
+
+One difference is the server's and is left for Zach: the wheels stand with their outer faces at the axle's ends (WheelSide, D-1121), where a real wheel sits inside its speed washer and nut, about 6 mm in. So the 3D axle's nut sits in the bearing's seat, over the inner race, rather than standing out of the wheel. Moving the wheels in would change the 2D picture's wheels too, and the scene's contract.
+
+**Status:** Accepted; the wheels' axle nuts superseded by D-2136, on Zach's answer: they stand outside the wheels.
+
+### D-2136 · The truck's second round: nylock nuts outside the wheels, a cast baseplate, barrel and cone bushings, and Close up in front of the truck · 2026-12-06
+
+**Context.** Zach's review of the first round (D-2130 to D-2135) against Skate Warehouse's close-up asked for four fixes and answered both flags:
+
+- the bushings read as three stacked rings;
+- the baseplate read as a slab with one chamfer, and the nuts as blocks;
+- the axle's nut sat in the bearing's seat and the wheels' edges looked square;
+- the close-up was near side on.
+
+He named the button Close up, put the axle nuts outside the wheels, and asked for bearings in the visual tests' build.
+
+**Decision.**
+
+- **Bushings** (`hardware.ts`): a barrel above the hanger's seat, rounded to 30 % of its height and bulging 8 %, and a cone below, narrowing from the bushings' radius to 80 % of it. Each sits in a cup washer that overlaps it. The seat is no wider than the top bushing and 10 % of the drop tall, so it reads as the hanger's, between the two.
+- **Kingpin and baseplate.** The kingpin is threaded, 16 to the inch, up 30 % of its length from its end, and shows below its nylock nut: a 9/16" hex and its round collar. The baseplate's edges are rounded at 1.5 mm in three steps. Under it stand the kingpin's boss, a turned neck narrower than the top washer, the pivot's cup, and a rib between them.
+- **Bolt nuts** (`parts.ts`): a 10-32's nylock nut, a 3/8" hex 3.2 mm thick and a 1.6 mm collar, in the bolts' look.
+- **Axle nuts** (`truck.ts`): the axle runs past its width at each end by a speed washer, an M8 nylock nut (a 13 mm hex and its collar) and a millimetre of thread. So the wheel sits between two speed washers, 13 mm across, and its nut stands outside it, as on a real truck. The wheels keep their place (WheelSide, D-1121): only the 3D axle is longer, so the 2D picture and the scene's contract are unchanged. The hanger now stops only a speed washer short of the axle's width.
+- **Wheels** (`shapes.ts`): the lip is a third of the way out from the seat, not half, so the shoulder's round to the contact band is broad. The bearing sits up to 1.5 mm into its seat, so the seat's wall shows round its shield.
+- **Close up** (`aim.ts`): from `[0.9, -0.12, -1]`, low and three-quarters in front of the tail's truck, at a point 0.52 of half the deck's length toward the tail, at 0.22 of the deck's fit. The hanger's shape, the kingpin's side and both wheels show, with the underside's graphic above them. The nose is still on the screen's left (F43, D-583): the camera looks back toward the tail. The button and its Build tab switch are Close up, and the opens-on choice is "The close-up, as Close up shows it". The setting's keys (`view_graphic`, `graphic`) are unchanged.
+- **Visual tests**: the pinned scene (`cbuild-e2e-scene.php`) has black-shielded bearings, so the baselines hold the shields.
+
+On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. The 3D chunk stays inside its budget.
+
+**After the baselines (7 December).** Zach landed the round and asked for three more, set here, which supersede the parts above they name:
+
+- **Close up** (`aim.ts`) looks along the board from beyond the tail, three-quarters to the side and a little above the deck, as the reference's close-up does: from `[-1, 0.1, -0.55]` at a point half of half the deck's length toward the tail, at 0.24 of the deck's fit. The tail's truck and wheels are close, the nose's truck shows behind them, and the deck runs away to the nose, its grip showing past the kick. Like every other place it looks from the -x side, so the nose is on the left.
+- **No ring between the bushings** (`hardware.ts`): the seat is no mesh of its own. The top bushing runs to 0.46 of the stack and the bottom one from there, so they meet, and the hanger's web rises to the seat's foot inside the bottom bushing. A truck is 23 meshes and 8,676 triangles.
+- **Urethane** (`materials.ts`): a wheel is roughness 0.42 and lit by the room at 70 % (`envMapIntensity`), on the plain wheel and both halves of a photo wheel. At the room's full strength a near-white wheel clipped to one flat white; at 70 % it keeps its shading round the shoulder. The colour is still the server's (D-2012).
 
 **Status:** Accepted.
 
@@ -18905,6 +19027,26 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 
 **Status:** Accepted.
 
+### D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07
+
+**Context.** From 7021e7d7 on, CI's unit suite under Xdebug ended in a segmentation fault. D-2188's event log named the test: PictureRasterTest's GD blur. On x64 Ubuntu 26.04 with its PHP 8.5 and system libgd 2.3.3, `imagescale( $image, 4, 4, IMG_BICUBIC )` on a 2 by 2 image crashes PHP whenever Xdebug is loaded, in any mode, off included; without Xdebug it returns an image, and on ARM it returns false (#265, D-2181). Catmull-Rom works on all three. PHP's bundled GD (GD_BUNDLED 1, as wp-env's) has no such fault. The fault is libgd's: it reads out of bounds, so on a host without Xdebug the result is luck, not a guarantee.
+
+**Decision.** `PictureRaster::smoothing()` asks PHP's bundled GD for bicubic, then Catmull-Rom, and a system libgd for Catmull-Rom alone. The blurred layers look as before where GD is bundled; on a system libgd they are as D-2181 already drew them where bicubic was refused. The tests' bicubic probe asks a bundled GD alone.
+
+**Tests.** A new unit test, bicubic asked of PHP's bundled GD alone, failed first ("smoothing() does not exist"). On x64 Ubuntu with Xdebug coverage, PictureRasterTest crashed with exit code 139 before the fix and passes after; with `smoothing()` broken to ask bicubic always, three of its tests fail.
+
+**Status:** Accepted.
+
+### D-2177 · The update asks the old release's state route only of the kits that release reads, not of every kit product · 2026-12-07
+
+**Context.** On a lane whose browser site had 1.9.0's fixture, `npm run upgrade` stopped before the update with "1.8.0's state route did not answer for the kit 180". Kit 180 is the fixture's "Test kit with your own graphic", which 1.8.0's fixture doesn't make. Step 1's uninstall took every kit's documents, 1.8.0's fixture made its own kits again, and 180 was left a published kit product with no documents, which 1.8.0 rightly answers with 404 `cbuild_kit_not_found`. CI's update job starts with no kits (D-1023), so it never met it. Found by the #266 lane.
+
+**Decision.** The loop asks the state route of the published kits the old release reads, listed by `tools/upgrade/seed.php kit-ids` through the release's own `Kits::kit()`, as its `kits` count already reads them. A kit the old release reads and cannot answer for still fails the run, and so does a list that can't be made or is empty.
+
+**Tests.** ShellCheck and `php -l`; the #266 lane's run on lane 3 with kit 180 in place, red before and green after.
+
+**Status:** Accepted.
+
 ### D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07
 
 **Context.** CI lost a Next press in five attempts from 3 to 6 December, Firefox on a phone or tablet each time (#250, #251). The pointer went down on Next before the pick's answer and came up after it. The answer changes the step's height, and the phone bar's Next, sticky at the step's end, moves with it. `steady()` scrolls the page to put Next back under the pointer, but only in the next animation frame (D-185, D-267), so a release handled between the answer and that frame comes up off Next. The browser sends that click to the ancestor the press and its release share, and the store never sees it. `early-press.ts` gives a lost click back for hydration and a crossing (#80, #178), but only where the press comes up over its control. D-2073 made the step-heading and bearings tests wait for the pick's answer before Next, which hid the loss without fixing it.
@@ -18988,6 +19130,44 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Why:** the check is of the update, and a runner that loads files WordPress is deleting tests WordPress's copy, not the plugin.
 
 **Status:** Accepted. D-378's note in the harness is updated.
+
+### D-2187 · Gate 39 also refuses a mixed, never, null, false or true type in a file loaded below the floor, and the three it found go untyped · 2026-12-07
+
+**Context.** CI failed the zip's lifecycle on every push from 73574983: uninstalling on PHP 7.4 died with "Return value of QueueGroups::{closure}() must be an instance of …\mixed, array returned" (QueueGroups.php:50). TEST-1's split gave `QueueGroups::clear()` a closure typed `: mixed`. PHP 7.4 parses `mixed` as a class name, so gate 39 (typed constants) and the PHP 7.4 parse step both passed it, and it failed only when the closure returned.
+
+**Decision.** Gate 39 also refuses `mixed`, `never`, `null`, `false` and `true` as a return or parameter type in the files the main file or `uninstall.php` loads, comments aside. It found the closure and two in 1.8.0's `Support\PackMeta` (`read()` and `id()`); all three go untyped, their `@param` and PHPStan's reading unchanged.
+
+**Tests.** A new gate fixture, `39-mixed-type-uninstall-loads`, failed the gates self-test ("gate 39 did not reject") before the gate's new pattern; with it, the self-test's 169 snippets each fail their gate and the tree passes. CI's zip lifecycle on PHP 7.4 is the end-to-end check.
+
+**Status:** Accepted.
+
+### D-2188 · The unit suite under coverage writes its events as they happen, and a run PHP ends names the tests it was in · 2026-12-07
+
+**Context.** From 73574983 on, CI's unit suite under Xdebug (PHP 8.5.13, Xdebug 3.5.3, the same build as the last green run) ended in a segmentation fault some 900 tests in, in both jobs that run it. PHPUnit cannot report a run PHP ends, and the seed's order (1796648602) passed whole in Ubuntu 26.04's PHP 8.5.4 with its Xdebug, as did a run in file order, so the crash could not be found here.
+
+**Decision.** `tools/coverage.sh` and `tools/coverage-all.sh` run the unit suite through `unit_run` (tools/coverage-driver.sh), which gives PHPUnit `--log-events-text tmp/unit-events.txt` and, when the run fails, prints the last three tests it started. The next crash names its test.
+
+**Tests.** A run sent SIGSEGV six seconds in returned 139 and named the three PreviousReachesTest cases it was in. ShellCheck is clean.
+
+**Status:** Accepted. The cause is left open until CI names it.
+
+### D-2194 · A3 is built on defaults, each owner-dependent value a setting, without waiting for the owner's answers; single films are confirmed · 2026-12-07
+
+**Context.** D-2074 held A3 (the proof, the rights statement, the owner's approval or refusal with a refund, and the print file) until the owner answered UX-RESEARCH.md's seven questions. Six of them only set values a shop can change: the refusal reasons, which decks take a graphic, the price, whether white prints white, how long files are kept, and most of the print file's spec.
+
+**Decision.** Zach, 7 December: "if you are saying they will be settings the user can change anyhow i dont see why we would wait". A3 is built now, test-first, on its own branch, each owner-dependent value a setting with a safe default, and lands in milestone 20, not 1.9.0. Question 1 is answered: "i kno2 for a fact one offs are something they can accomodate", so the supplier prints single films. Their cost, lead time and file spec stay settings. The print file's colour profile may need rework once the supplier's spec comes. The graphic switch stays off by default (D-2076) until A3 ships, then follows the per-kit rule.
+
+**Status:** Accepted. Supersedes D-2074's wait.
+
+### D-2189 · /verify holds a lane's translations to the code's own strings, and leaves the committed POT and compiled files to the landing and CI · 2026-12-07
+
+**Context.** A lane commits only its `.po` (D-922); the POT, `.mo`, `.l10n.php` and JSON are made once, at landing, by `tools/land-i18n.sh`. But /verify ran the strict `composer i18n:check`, which fails when the committed POT lacks a string the code has or a compiled file lags its `.po`. So on every lane branch with a new string, /verify failed until the agent made the generated files in the tree and put them back after, and `focused.sh`'s fallback to the full /verify failed the same way (A1's and lane 2's hand-backs in milestone 19).
+
+**Decision.** /verify runs `composer i18n:check-sources`: make-pot from the code into `tmp/`, the translators-comment check, then `tools/i18n-check.php` with that POT on both sides and `CBUILD_I18N_SOURCES=1`, which leaves the compiled files unread. Every translation is still held to every string the code has, complete, unfuzzy, with its placeholders and French spacing. The strict `composer i18n:check` stays as it was, in CI (ci.yml, "The i18n check") and in `land-i18n.sh`'s `i18n:check-po`, so the committed POT and compiled files are still checked before anything merges.
+
+**Tests.** `tools/verify-selftest.sh`: /verify runs the sources check, not the strict one; the sources check passes a whole translation with no compiled file beside it, which the strict check refuses; and it fails a string the code has and the translation lacks. On the real files, with the committed POT missing "Choose the kit this block sells.", the strict check still reports it missing.
+
+**Status:** Accepted.
 
 ### D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07
 

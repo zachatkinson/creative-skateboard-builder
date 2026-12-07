@@ -939,7 +939,7 @@ test.describe( 'The Build tab', () => {
 		await expect( opens ).toHaveValue( 'build' );
 		await expect( opens.locator( 'option' ) ).toHaveText( [
 			'The build, as Reset view shows it',
-			'The graphic, as Graphic close-up shows it',
+			'The close-up, as Close up shows it',
 			'The top, as Top shows it',
 		] );
 		await opens.selectOption( 'graphic' );
@@ -1060,7 +1060,7 @@ test.describe( 'The Build tab', () => {
 			'Top',
 			'Underside',
 			'Side',
-			'Graphic close-up',
+			'Close up',
 		] ) {
 			await expect(
 				kit( page ).getByLabel( name, { exact: true } )
@@ -1079,7 +1079,7 @@ test.describe( 'The Build tab', () => {
 		await expect( top ).not.toBeChecked();
 		await expect( opens.locator( 'option' ) ).toHaveText( [
 			'The build, as Reset view shows it',
-			'The graphic, as Graphic close-up shows it',
+			'The close-up, as Close up shows it',
 		] );
 		// Back as the kit's other tests find it: Top on, the 2D picture.
 		await top.click();
@@ -1106,7 +1106,7 @@ test.describe( 'The Build tab', () => {
 			.getByRole( 'radio', { name: '3D view: the board opens in 3D' } )
 			.check();
 		const top = kit( page ).getByLabel( 'Top', { exact: true } );
-		const graphic = kit( page ).getByLabel( 'Graphic close-up', {
+		const graphic = kit( page ).getByLabel( 'Close up', {
 			exact: true,
 		} );
 		const opens = kit( page ).getByLabel( 'The 3D view opens on' );
@@ -1118,7 +1118,7 @@ test.describe( 'The Build tab', () => {
 			'Top, turned off, leaves the list'
 		).toHaveText( [
 			'The build, as Reset view shows it',
-			'The graphic, as Graphic close-up shows it',
+			'The close-up, as Close up shows it',
 		] );
 		await expect( opens, 'and the select moves to the build' ).toHaveValue(
 			'build'

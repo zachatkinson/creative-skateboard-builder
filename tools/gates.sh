@@ -684,7 +684,7 @@ if gate 38; then
 	fi
 fi
 
-# 39. A typed class constant (PHP 8.3) in a file the main file or uninstall.php loads: those must parse on PHP 7.4, so a
+# 39. A typed class constant (PHP 8.3), or a mixed, never, null, false or true type (PHP 8), in a file the main file or uninstall.php loads: those must parse on PHP 7.4, so a
 # host below the floor sees the notice, and deleting the plugin there works (D-023, D-043). PHPCompatibility has no
 # sniff for it, and a lane runs PHP 8.5 alone: 1.8.0's Support\PackMeta broke the zip's uninstall on PHP 7.4 (D-2002).
 if gate 39; then
@@ -693,10 +693,13 @@ if gate 39; then
 	for file in $loaded; do
 		if [ -f "$file" ]; then
 			hits+="$(grep -nHE '^\s*((public|protected|private|final)\s+)*const\s+[A-Za-z_\\?|]+\s+[A-Za-z_][A-Za-z0-9_]*\s*=' "$file" || true)"
+			# mixed, never and the standalone null, false and true parse on PHP 7.4 as class names, then fail when the
+			# value comes back: 1.9.0's QueueGroups::clear() broke the zip's uninstall on PHP 7.4 that way.
+			hits+="$(grep -nHE '\)\s*:\s*\??(mixed|never|null|false|true)\s*([{;]|=>)|[(,]\s*\??(mixed|never|null|false|true)\s+&?(\.\.\.)?\$' "$file" | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
 		fi
 	done
 	if [ -n "$hits" ]; then
-		echo "Gate 39: a typed constant in a file loaded below the floor, which PHP 7.4 cannot parse; leave it untyped:"; echo "$hits"; status=1
+		echo "Gate 39: a typed constant, or a PHP 8 type PHP 7.4 reads as a class, in a file loaded below the floor; leave it untyped:"; echo "$hits"; status=1
 	fi
 fi
 

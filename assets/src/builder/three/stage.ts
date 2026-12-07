@@ -8,6 +8,7 @@
  * - **Paused** while the canvas is off the screen or the tab is hidden: a change waits, and is drawn once it shows.
  * - **The pixel ratio** is the screen's, at most 2, or 1.5 on a device with 4 GB of memory or less.
  * - **A part change swaps that part's group,** and every other part stays as it was (`assembly`).
+ * - **The floor's shadow** lies under the board's wheels, the world's and not the board's (`floor`, D-2121).
  * - **Lighting:** two plain lights for the first frame, then the room's environment once it has been drawn.
  * - **The camera** opens on the kit's place, then turns to each step's side; drag, the arrow keys, + and −, and the buttons move it,
  *   as far as the kit's zoom and pan allow (D-1951).
@@ -23,6 +24,7 @@ import type { Place, Renderer, Trick } from '../picture';
 import { Assembly } from './assembly';
 import { COLOURS } from './materials';
 import type { Slot } from './scene';
+import { floor, type Floor } from './floor';
 import { Frames } from './frames';
 import type { Step } from './steps';
 import { lighting } from './lighting';
@@ -80,6 +82,7 @@ class Stage {
 	private readonly player: Player;
 	private readonly lights: ReturnType< typeof lighting >;
 	private readonly parts: Assembly;
+	private readonly floor: Floor;
 	private readonly maple: string;
 	private closed = false;
 	private readonly frames: Frames;
@@ -103,6 +106,7 @@ class Stage {
 			controls: this.controls,
 		} = made( canvas, needs.moves ?? MOVES ) );
 		this.maple = needs.maple ?? COLOURS.maple;
+		this.floor = floor( this.world );
 		this.frames = new Frames( this.view, {
 			renderer: this.renderer,
 			memory: needs.memory,
@@ -217,6 +221,7 @@ class Stage {
 		}
 		try {
 			const changed = this.parts.place( scene );
+			this.floor.place( scene );
 			const { director, frames } = this;
 			director.fit( scene.deck );
 			const turned = director.top !== onTop;
@@ -298,6 +303,7 @@ class Stage {
 		this.untouch();
 		controls.dispose();
 		this.parts.close();
+		this.floor.close();
 		this.lights.close();
 		this.renderer.dispose();
 	}
