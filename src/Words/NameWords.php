@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * How a part, a slot or a build is named in words.
  *
- * @since 1.8.0 Replaces `Front\Words\NameWords`, its 1.7.0 name, kept deprecated until 1.10.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\Words\NameWords`, its 1.7.0 name, kept deprecated until 1.11.0 (D-2001).
  */
 final class NameWords {
 

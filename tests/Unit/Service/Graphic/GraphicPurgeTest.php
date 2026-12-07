@@ -111,6 +111,16 @@ final class GraphicPurgeTest extends TestCase {
 		self::assertArrayNotHasKey( 'a.png', $this->graphics->files );
 	}
 
+	public function test_a_graphics_print_file_goes_with_it_in_either_type(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$this->keep( 'a', -2, 0, 'user:5' );
+		$this->graphics->files['a.print.png'] = 'print';
+		$this->graphics->files['a.print.jpg'] = 'print';
+		$this->graphics->files['b.print.png'] = 'another\'s';
+		$privacy->erase( 5 );
+		self::assertSame( array( 'b.print.png' ), array_keys( $this->graphics->files ) );
+	}
+
 	public function test_the_eraser_goes_on_past_a_graphic_an_order_holds(): void {
 		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
 		$this->keep( 'a', -2, 3, 'user:5' );

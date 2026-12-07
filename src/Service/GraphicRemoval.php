@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
@@ -44,6 +45,10 @@ final class GraphicRemoval {
 	 */
 	public function remove( Graphic $graphic ): void {
 		$this->files->delete( $graphic->fileName() );
+		// From 1.10.0 its print file goes with it, in whichever type it was made (D-2207).
+		foreach ( PrintFile::names( $graphic->token ) as $print ) {
+			$this->files->delete( $print );
+		}
 		$this->store->remove( $graphic->token );
 	}
 }

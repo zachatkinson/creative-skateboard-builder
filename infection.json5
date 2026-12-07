@@ -133,6 +133,27 @@
 			"Adapter/WooGraphicOwners.php",
 			"Adapter/WpGraphicImages.php",
 			"Adapter/SettingsOption.php",
+			// A3's printing settings (1.10.0, D-2200) through WordPress's options, as OptionGraphicTerms. SettingsPageTest
+			// proves it; what it reads and keeps is Domain\Graphic\PrintSettings', which is mutated.
+			"Adapter/OptionPrintTerms.php",
+			// A3's proof, confirmations, review and print file (1.10.0, D-2203 to D-2207): the cart's request and notices and the
+			// Store API's RouteException (GraphicCartHooks), the order's CRUD, refunds and notes (WooGraphicReviews,
+			// GraphicOrderHooks), the graphic's post (PostGraphicHolds), GD and ImageMagick (GdPrintImages), rest_url() for the
+			// proof's picture (ProofView, GraphicReviewView), and add_meta_box(), admin-post.php, nonces and capabilities
+			// (GraphicReviewBox, GraphicReviewActions, GraphicReviewHooks, PrintFileHooks). GraphicCheckoutTest,
+			// GraphicReviewTest and PrintFileTest prove them in wp-env; what they decide is Service\GraphicCheckout's,
+			// GraphicApproval's and PrintFiles', Domain\Graphic's, and Words\ProofWords' and ReviewWords', which are mutated.
+			"Cart/GraphicCartHooks.php",
+			"Front/BuilderView/ProofView.php",
+			"Adapter/PostGraphicHolds.php",
+			"Adapter/WooGraphicReviews.php",
+			"Adapter/GdPrintImages.php",
+			"Order/GraphicOrderHooks.php",
+			"Order/GraphicReviewView.php",
+			"Order/GraphicReviewBox.php",
+			"Order/GraphicReviewActions.php",
+			"Order/GraphicReviewHooks.php",
+			"Order/PrintFileHooks.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
 			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
 			// WooPartCardsTest, KitSchemasTest, CheckScreenTest, OwnedPartsTest, PartSpecsPanelTest, PartPhotoTest,

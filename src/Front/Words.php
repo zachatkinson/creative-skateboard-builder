@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 0.4.0
  *
  * @deprecated 1.8.0 Use the classes of `Words\` (SPEC-12, D-2001). Nothing of 1.8.0's calls it; it stays for 1.7.0's
- *             callers (`tests/Fixtures/previous-release/reaches.json`), and 1.10.0 removes it.
+ *             callers (`tests/Fixtures/previous-release/reaches.json`), and 1.11.0 removes it.
  */
 final class Words {
 

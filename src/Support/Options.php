@@ -352,7 +352,7 @@ final class Options {
 	 * @return string[]
 	 */
 	public static function jobs(): array {
-		return array( self::JOB_MIGRATE, self::JOB_INDEX_PART, self::JOB_REINDEX, self::JOB_IMPORT, self::JOB_COMPOSE_PICTURE, self::JOB_PRUNE_PICTURES );
+		return array( self::JOB_MIGRATE, self::JOB_INDEX_PART, self::JOB_REINDEX, self::JOB_IMPORT, self::JOB_COMPOSE_PICTURE, self::JOB_PRUNE_PICTURES, GraphicLineKeys::JOB );
 	}
 
 	/**
@@ -406,7 +406,7 @@ final class Options {
 	 * @return list<string>
 	 */
 	public static function cartKeys(): array {
-		return array( self::CART_BUILD, self::CART_CHILDREN, self::CART_PARENT, self::CART_SLOT );
+		return array( self::CART_BUILD, self::CART_CHILDREN, self::CART_PARENT, self::CART_SLOT, GraphicLineKeys::CART );
 	}
 
 	/**
@@ -417,7 +417,7 @@ final class Options {
 	 * @return list<string>
 	 */
 	public static function orderItemKeys(): array {
-		return array( self::ORDER_BUILD, self::ORDER_ROLE, self::ORDER_PARENT, self::ORDER_CHILDREN, self::ORDER_SLOT, self::ORDER_SNAPSHOT );
+		return array( self::ORDER_BUILD, self::ORDER_ROLE, self::ORDER_PARENT, self::ORDER_CHILDREN, self::ORDER_SLOT, self::ORDER_SNAPSHOT, GraphicLineKeys::LINE, GraphicLineKeys::REVIEW, GraphicLineKeys::PRINT );
 	}
 
 	/**

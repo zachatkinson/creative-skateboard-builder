@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
@@ -19,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -65,6 +67,14 @@ final class SettingsEditor {
 	private ?GraphicTerms $graphics = null;
 
 	/**
+	 * The settings for proving, approving and printing shoppers' graphics, from 1.10.0; none in a copy an earlier
+	 * release's container built.
+	 *
+	 * @var PrintTerms|null
+	 */
+	private ?PrintTerms $printing = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -84,6 +94,20 @@ final class SettingsEditor {
 	public function withGraphics( GraphicTerms $graphics ): self {
 		$copy           = clone $this;
 		$copy->graphics = $graphics;
+		return $copy;
+	}
+
+	/**
+	 * A copy that checks and saves the settings for proving, approving and printing shoppers' graphics too, which the
+	 * screen sends with the terms (1.10.0, D-2200). Called only from the container's additions (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param PrintTerms $printing The settings for printing shoppers' graphics.
+	 */
+	public function withPrinting( PrintTerms $printing ): self {
+		$copy           = clone $this;
+		$copy->printing = $printing;
 		return $copy;
 	}
 
@@ -123,11 +147,14 @@ final class SettingsEditor {
 		}
 		$built    = null === $terms ? null : $this->built( $terms, $separator, $problems );
 		$graphics = null === $terms ? null : $this->graphics( $terms, $problems );
+		$printing = null === $terms ? null : $this->printing( $terms, $problems );
 		$draft    = new SettingsDraft( $mapping, $sources, $problems, $built );
 		if ( null !== $sources && $draft->saved() ) {
 			$this->settings->save( $mapping, $sources, $built );
-			if ( null !== $graphics ) {
-				$graphics();
+			foreach ( array( $graphics, $printing ) as $save ) {
+				if ( null !== $save ) {
+					$save();
+				}
 			}
 		}
 		return $draft;
@@ -201,22 +228,62 @@ final class SettingsEditor {
 		if ( null === $port ) {
 			return null;
 		}
+		return self::saving( self::typed( $terms, array_keys( GraphicSettings::RANGES ) ), static fn( array $typed ): array => GraphicSettings::sent( $typed, $port->settings() ), $port->save( ... ), $problems );
+	}
+
+	/**
+	 * What saves the printing's settings as sent, or null where one is wrong, each such one a problem on its field
+	 * (1.10.0, D-2200). None where nothing stores them or none was sent, as from a form drawn before 1.10.0.
+	 *
+	 * @param array<mixed>                                         $terms    The terms as typed.
+	 * @param list<array{code: string, line: int, field?: string}> $problems Each problem found, to add to.
+	 */
+	private function printing( array $terms, array &$problems ): ?Closure {
+		$port = $this->printing;
+		if ( null === $port ) {
+			return null;
+		}
+		return self::saving( self::typed( $terms, PrintSettings::keys() ), static fn( array $typed ): array => PrintSettings::sent( $typed, $port->settings() ), $port->save( ... ), $problems );
+	}
+
+	/**
+	 * The settings of these keys that were sent, as typed.
+	 *
+	 * @param array<mixed> $terms The terms as typed.
+	 * @param list<string> $keys  The keys.
+	 * @return array<string, string>
+	 */
+	private static function typed( array $terms, array $keys ): array {
 		$typed = array();
-		foreach ( array_keys( GraphicSettings::RANGES ) as $key ) {
+		foreach ( $keys as $key ) {
 			if ( array_key_exists( $key, $terms ) ) {
 				$typed[ $key ] = SentFields::text( $terms, $key );
 			}
 		}
+		return $typed;
+	}
+
+	/**
+	 * What saves settings as sent, or null where none was sent or one is wrong, each such one a problem on its field.
+	 *
+	 * @template T of object
+	 *
+	 * @param array<string, string>                                                                 $typed    The settings sent.
+	 * @param Closure(array<string, string>): array{settings: T|null, wrong: array<string, string>} $sent     Reads them.
+	 * @param Closure(T): void                                                                      $save     Saves them.
+	 * @param list<array{code: string, line: int, field?: string}>                                  $problems Each problem found, to add to.
+	 */
+	private static function saving( array $typed, Closure $sent, Closure $save, array &$problems ): ?Closure {
 		if ( array() === $typed ) {
 			return null;
 		}
-		$sent = GraphicSettings::sent( $typed, $port->settings() );
-		foreach ( $sent['wrong'] as $field => $code ) {
+		$read = $sent( $typed );
+		foreach ( $read['wrong'] as $field => $code ) {
 			$problems[] = compact( 'code', 'field' ) + array( 'line' => 0 );
 		}
-		$settings = $sent['settings'];
-		return null === $settings ? null : static function () use ( $port, $settings ): void {
-			$port->save( $settings );
+		$settings = $read['settings'];
+		return null === $settings ? null : static function () use ( $save, $settings ): void {
+			$save( $settings );
 		};
 	}
 

@@ -85,6 +85,34 @@ export interface CbuildSettings {
 	 */
 	graphic_unordered_days?: number;
 	/**
+	 * The print file's pixels an inch, from 1.10.0 (D-2200). Left out, 300.
+	 */
+	graphic_print_dpi?: number;
+	/**
+	 * The days a deck with the shopper's own graphic adds to the build's lead time, from 1.10.0. Left out, 21.
+	 */
+	graphic_lead_days?: number;
+	/**
+	 * Whether white in a shopper's graphic prints white or shows the wood, from 1.10.0; the proof follows it. Left out, wood.
+	 */
+	graphic_white?: 'wood' | 'white';
+	/**
+	 * The print file's type, from 1.10.0. Left out, png.
+	 */
+	graphic_print_type?: 'png' | 'jpeg';
+	/**
+	 * The print file's colours, from 1.10.0: cmyk only with ImageMagick and a JPEG. Left out, srgb.
+	 */
+	graphic_print_colour?: 'srgb' | 'cmyk';
+	/**
+	 * How far the print file runs past the cut line, in inches as typed, from 1.10.0. Left out, 0.125.
+	 */
+	graphic_print_bleed?: string;
+	/**
+	 * The reasons staff may refuse a graphic for, one a line, from 1.10.0. Left out or empty, the plugin's own.
+	 */
+	graphic_refusals?: string;
+	/**
 	 * How many days a graphic an order holds is kept after the order is completed, from 1.9.0. Left out, 90.
 	 */
 	graphic_ordered_days?: number;

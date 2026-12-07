@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
@@ -273,12 +274,14 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
-	 * The graphics' settings as their fields show them (1.9.0, D-2112): as stored, or each one's default.
+	 * The graphics' settings as their fields show them (1.9.0, D-2112), and from 1.10.0 their printing's (D-2200): as
+	 * stored, or each one's default.
 	 *
 	 * @return array<string, string>
 	 */
 	private function graphicsShown(): array {
-		return array_map( 'strval', GraphicSettings::read( get_option( Options::SETTINGS, array() ) )->values );
+		$stored = get_option( Options::SETTINGS, array() );
+		return array_map( 'strval', GraphicSettings::read( $stored )->values + PrintSettings::read( $stored )->values );
 	}
 
 	/**

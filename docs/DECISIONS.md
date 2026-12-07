@@ -254,6 +254,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
+- [D-2200 · A3's owner-dependent values are seven settings, each default from a custom deck printer's published spec · 2026-12-07](#d-2200--a3s-owner-dependent-values-are-seven-settings-each-default-from-a-custom-deck-printers-published-spec--2026-12-07)
 
 ### The state route and the public API
 
@@ -403,6 +404,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2155 · Without the script, the upload and Remove graphic are a POST to the builder's page, answered before the page and sent back with a code · 2026-12-07](#d-2155--without-the-script-the-upload-and-remove-graphic-are-a-post-to-the-builders-page-answered-before-the-page-and-sent-back-with-a-code--2026-12-07)
 - [D-2157 · The editor's script is a chunk of its own, loaded on the first touch, with its own budget line, and the server's answer replaces what it draws · 2026-12-07](#d-2157--the-editors-script-is-a-chunk-of-its-own-loaded-on-the-first-touch-with-its-own-budget-line-and-the-servers-answer-replaces-what-it-draws--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
+- [D-2202 · The rights statement shows above the upload, and the returns notice at the review and on the deck's cart line · 2026-12-07](#d-2202--the-rights-statement-shows-above-the-upload-and-the-returns-notice-at-the-review-and-on-the-decks-cart-line--2026-12-07)
+- [D-2203 · The proof is the editor's deck drawn again at the review by the server, with white shown as the shop prints it · 2026-12-07](#d-2203--the-proof-is-the-editors-deck-drawn-again-at-the-review-by-the-server-with-white-shown-as-the-shop-prints-it--2026-12-07)
 
 ### Accessibility
 
@@ -543,6 +546,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2153 · The safe area's warning reads the graphic's turned box against the rounded safe outline, edge by edge · 2026-12-07](#d-2153--the-safe-areas-warning-reads-the-graphics-turned-box-against-the-rounded-safe-outline-edge-by-edge--2026-12-07)
 - [D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07](#d-2181--gd-scales-a-blurred-layer-up-by-catmull-rom-where-it-refuses-bicubic-265--2026-12-07)
 - [D-2190 · #255: the part colour reader boxes a sample by its hue before its shade and reads a tinted body where it is lit · 2026-12-07](#d-2190--255-the-part-colour-reader-boxes-a-sample-by-its-hue-before-its-shade-and-reads-a-tinted-body-where-it-is-lit--2026-12-07)
+- [D-2207 · The print file is made in the background with GD from the original at full size, sRGB unless ImageMagick can make a CMYK JPEG · 2026-12-07](#d-2207--the-print-file-is-made-in-the-background-with-gd-from-the-original-at-full-size-srgb-unless-imagemagick-can-make-a-cmyk-jpeg--2026-12-07)
+- [D-2208 · The review box's controls submit forms printed after the order's own form · 2026-12-07](#d-2208--the-review-boxs-controls-submit-forms-printed-after-the-orders-own-form--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -580,6 +585,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2006 · A part that no longer fits is named where a sold-out one is, and French says sold out one way](#d-2006--a-part-that-no-longer-fits-is-named-where-a-sold-out-one-is-and-french-says-sold-out-one-way--2026-12-04)
 - [D-2007 · The Cart block says a changed build in the builder's words, through the Store API's per-line check, and the sign-in form keeps WooCommerce's redirect field alone · 2026-12-04](#d-2007--the-cart-block-says-a-changed-build-in-the-builders-words-through-the-store-apis-per-line-check-and-the-sign-in-form-keeps-woocommerces-redirect-field-alone--2026-12-04)
 - [D-2156 · A build with a graphic placed is refused at `woocommerce_add_to_cart_validation`, before the build's own check · 2026-12-07](#d-2156--a-build-with-a-graphic-placed-is-refused-at-woocommerce_add_to_cart_validation-before-the-builds-own-check--2026-12-07)
+- [D-2204 · A build with a placed graphic goes to the cart only with both confirmations, a deck that takes it and a resolution that prints, checked by the server · 2026-12-07](#d-2204--a-build-with-a-placed-graphic-goes-to-the-cart-only-with-both-confirmations-a-deck-that-takes-it-and-a-resolution-that-prints-checked-by-the-server--2026-12-07)
+- [D-2205 · The deck's own cart line and order line carry the graphic, under keys of their own, and the order holds it · 2026-12-07](#d-2205--the-decks-own-cart-line-and-order-line-carry-the-graphic-under-keys-of-their-own-and-the-order-holds-it--2026-12-07)
+- [D-2206 · Staff approve or refuse a graphic on the order, a refusal refunding the deck's line through WooCommerce · 2026-12-07](#d-2206--staff-approve-or-refuse-a-graphic-on-the-order-a-refusal-refunding-the-decks-line-through-woocommerce--2026-12-07)
 
 ### Saved builds and privacy
 
@@ -1310,6 +1318,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
 - [D-2014 · SECURITY.md walks 1.8.0, and gate 40 refuses a version with fewer than ten walk lines · 2026-12-04](#d-2014--securitymd-walks-180-and-gate-40-refuses-a-version-with-fewer-than-ten-walk-lines--2026-12-04)
 - [D-2015 · What stays until 1.9.0 is said where it is, in D-1838's list and in a Deprecated entry, and a unit test refuses a note that names a release already out · 2026-12-04](#d-2015--what-stays-until-190-is-said-where-it-is-in-d-1838s-list-and-in-a-deprecated-entry-and-a-unit-test-refuses-a-note-that-names-a-release-already-out--2026-12-04)
+- [D-2201 · The plugin moves to 1.10.0 on A3's branch: 1.9.0's members are the fixture's, and the removals wait for 1.11.0 · 2026-12-07](#d-2201--the-plugin-moves-to-1100-on-a3s-branch-190s-members-are-the-fixtures-and-the-removals-wait-for-1110--2026-12-07)
 
 ## The decisions
 
@@ -19236,3 +19245,134 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Test.** `StateRouteTest::test_a_packs_wheel_the_kits_wheels_slot_no_longer_takes_keeps_its_photo_out_of_the_answer`, red before the fix: "one wheel the kit no longer takes: no faces from the list", four faces where none were expected. `WheelPacksTest::test_a_named_kit_must_take_each_listed_wheel`, `WheelPartsTest::test_the_kits_named_alone_are_asked_d_2193`, and `SceneViewTest`'s pack test now asserts the kit is named. Deliberate break: the kit check left out of `published()` fails both integration tests.
 
 **Status:** Accepted.
+
+### D-2200 · A3's owner-dependent values are seven settings, each default from a custom deck printer's published spec · 2026-12-07
+
+**Context.** D-2194: A3 is built now, each value that depends on the owner or the print supplier a setting with a safe default, the defaults taken from the two custom deck printers' published specs `docs/UX-RESEARCH.md` cites. Read on 7 December 2026.
+
+**Decision.** Seven keys of `cbuild_settings`, checked and read by `Domain\Graphic\PrintSettings`, in a card of their own, **Proofs, approval and printing**, after Shoppers' own graphics (`Admin\Settings\PrintTermFields`), saved by `SettingsEditor::withPrinting()` through `Port\PrintTerms` (`Adapter\OptionPrintTerms`, which writes through `SettingsOption::write()`, D-2113). A new class, port and editor method each, as `GraphicSettings`, `GraphicTerms` and `GraphicTermFields` ship in 1.9.0 (docs/STANDARDS.md, Members across an update); `withPrinting()` is called only from the container's additions, which are boot-only (D-208).
+
+| Key | Default | Source |
+| --- | --- | --- |
+| `graphic_print_dpi` | 300, from 150 to 600 | Boardpusher, [Templates & design tips](https://www.boardpusher.com/help/design-tips-templates): "Minimum resolution allowed is 150 DPI, suggested resolution is 300 DPI." The editor's floor stays A2's 150. The ceiling is 600: an 8.5 by 32 in deck with its bleed is about 100 megapixels at 600 DPI and 400 at 1200, which no shared host makes in memory. |
+| `graphic_lead_days` | 21, from 0 to 120 | CustomSkateboards.com, [Delivery information](https://www.customskateboards.com/delivery-information): "1–9 decks: Estimated 3–4 weeks + shipping time". Boardpusher prints in 1 to 3 days ([Shipping & returns](https://www.boardpusher.com/help/shipping-returns)), but prints its own decks; a shop sending a film to a supplier is the slower case, so the safe default promises the start of the longer range. |
+| `graphic_white` | `wood` | Boardpusher, Templates & design tips: "White shows natural wood" and "Semi-transparent, wood grain shows through lighter colors". The safe side: a proof that shows the wood where the print may leave it surprises no one. |
+| `graphic_print_type` | `png` | Both printers take JPEG and PNG from a shopper; CustomSkateboards.com prints from "a 200 dpi jpeg" ([Printing requirements](https://www.customskateboards.com/printing-requirements)). PNG is the default because it loses nothing and both of WordPress's image editors write it; JPEG is offered, at quality 95. No PDF: it would need a library, which is Zach's call (no new run-time dependency). |
+| `graphic_print_colour` | `srgb` | `docs/UX-RESEARCH.md`, Print rules: "Uploaded as sRGB, converted to the supplier's print profile in production". CMYK is offered honestly: only where ImageMagick is WordPress's image editor and the file is a JPEG, as a plain conversion without the supplier's ICC profile, which neither printer publishes. Where it can't be made, the file is sRGB and the order's note says so. |
+| `graphic_print_bleed` | `0.125` in, from 0 to 0.5 with three decimals | `docs/UX-RESEARCH.md`, Print rules: "1/8 in is the usual figure", as A2's guides draw it (D-2152). Inches, as the guides and the shop's decks are measured; a comma is read as a point. |
+| `graphic_refusals` | empty: the plugin's own three | The spec's "logos and characters the shopper doesn't own" (Rights, returns and files), A2's resolution bands, and the owner's question 6. Empty keeps the plugin's own reasons, in words, so a translation follows the shopper's language. Up to 10 of 200 characters. |
+
+- **The bleed of the guides.** The editor's guides stay at 1/8 in (A2's `Outline`, D-2152); the print file uses the setting. A bleed set wider than the guides is filled with white past the graphic, as a print supplier pads one (D-2207). A2's files are not changed while A2 lands in parallel; making the guides follow the setting is left for after, flagged to Zach.
+- **Price.** The owner's question 5 (the price of a custom deck) is the deck product's own price: a deck that takes a graphic is a blank the shop prices as it likes. No surcharge setting is added.
+
+**Status:** Accepted (the lane's call on D-2194's defaults, flagged to Zach).
+
+### D-2201 · The plugin moves to 1.10.0 on A3's branch: 1.9.0's members are the fixture's, and the removals wait for 1.11.0 · 2026-12-07
+
+**Context.** M20's version move. `ClassSinceTest` holds a new class's `@since` to `CBUILD_VERSION`, and A3's classes are 1.10.0's. Moving the version to 1.10.0 on this branch made two tests fail: `ClassSinceTest::test_each_class_the_previous_release_lacks_is_since_this_release` listed the 108 classes 1.9.0 adds, which `members.json`, 1.8.0's, does not hold; and `RemovalNotesTest::test_no_note_in_the_code_names_a_release_that_is_out_as_one_in_which_something_goes` listed the 34 notes D-2110 dated 1.10.0. 1.9.0 is not tagged yet, so its fixture cannot be remade from its release (`tools/upgrade.sh`).
+
+**Decision.**
+
+- **`members.json` is 1.9.0's, provisionally.** Made with `php tools/upgrade/calls.php` from `git archive 0c11aba7` (the base, at 1.9.0): 926 classes, 818 before, none dropped. From now on `PreviousMembersTest` and PHPStan's `PreviousMethodsRule` hold A3 to 1.9.0's classes, so A3's new members go on new classes. The other fixtures (`services.json`, `constructions.json`, `reaches.json`, `loaded.json`, the container and its wiring) stay 1.8.0's. When 1.9.0 tags, M20's plan remakes the whole fixture from the release, which replaces this file; until then `npm run upgrade`'s loaded-check notes, and does not fail on, 1.9.0's classes it finds loaded.
+- **The upgrade notice names 1.8.0, the newest release published.** `tools/upgrade-releases-selftest.sh` holds the notice to the newest published release, which is still 1.8.0, so 1.10.0's says that from 1.8.0 or 1.9.0 no step is needed and that an update from before 1.8.0 is made deactivated. When 1.9.0 is published the notice moves to it.
+- **The removals wait for 1.11.0.** D-2110's rule: a member stays while the previous release's container builds it or its code reaches it, and "1.9.0's removal work should turn each class above into an alias of its moved class where the signatures match, or the notes move again". 1.9.0 did no removal work and still ships every one, so for 1.10.0, whose previous release is 1.9.0, none is safe to remove. Each note names 1.11.0 (34 notes in `src/`, and the 1.8.0 `@since` lines that said "kept deprecated until 1.10.0"). An M20 lane that does the removal work removes the notes with the members.
+
+**Status:** Accepted (the lane's call, flagged to Zach: the fixture must be remade at 1.9.0's tag).
+
+### D-2202 · The rights statement shows above the upload, and the returns notice at the review and on the deck's cart line · 2026-12-07
+
+**Context.** The spec's Rights, returns and files: the shopper is told before they upload that the graphic must be theirs to print, and before they pay that a one-off deck can't be returned unless it arrives faulty. A2 left a line under the editor saying the graphic was held until A3.
+
+**Decision.**
+
+- **Rights.** `templates/builder/graphic.php` says above the upload form, in `.cbuild-graphic__rights`, that the shopper must own the graphic or have permission to print it, and that the shop may refuse one that isn't. A2's `.cbuild-graphic__held` line becomes `.cbuild-graphic__next`: the shopper checks the proof and confirms it at the review, before the build goes to the cart. Only those two paragraphs of A2's template change.
+- **Returns.** `Words\ProofWords::returns()`, "A one-off deck can't be returned unless it arrives faulty.", is said in the proof at the review and on the deck's cart line ("Your own graphic", through `woocommerce_get_item_data`), so it is read in the cart, the mini cart and the checkout's summary before the order is placed. It is the plugin's words, not a setting: the shop's own returns policy for its other parts is the kit's returns notice, which stays as it is. A shop that wants other words translates the string.
+
+**Test.** `GraphicEditorTest`'s rights test and `tests/e2e/graphic-editor.spec.ts`'s rights statement; `GraphicCheckoutTest::test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed` reads the notice on the deck's line; `ProofWordsTest`.
+
+**Status:** Accepted.
+
+### D-2203 · The proof is the editor's deck drawn again at the review by the server, with white shown as the shop prints it · 2026-12-07
+
+**Context.** The spec's Proof: before the order the shopper sees the graphic as it prints, with the cut line, the bleed and the safe area, and confirms it. A2's editor already draws the deck from the server's `ArtView` styles.
+
+**Decision.**
+
+- `Front\BuilderView\ProofView` adds `view.proof` to the state route's answer at the review step, where `ArtPlacing::placedOn()` finds a graphic placed on the build's deck: A2's `ArtView` styles, `src`, resolution and band, and, from the settings, how white prints (D-2200), the days added to the lead time and the returns notice. Elsewhere the same fields are empty, so the template binds the same paths. It reaches the builder through `Builder::withProof()` (`Wiring\Additions`, as A2's `withGraphic()`), since `Builder` is a 1.9.0 class whose constructor an update's request may still call.
+- `templates/builder/proof.php`, included by the review before its total, reuses the editor's deck, layer and guide classes, and adds only `.cbuild-proof` and its parts (`_proof.scss`). It is a picture (`role="img"` with a label naming each guide), and every line of words under it is text.
+- **White.** Where the shop leaves white unprinted (`graphic_white` `wood`), the print area is maple (`#e3c79a`) and the image multiplies with it (`mix-blend-mode: multiply`), so white shows the wood and dark colours keep their own, as on a natural deck. It is a picture's colour, not the theme's. Where white prints white, the image is drawn as it is.
+- **Screen and print.** A plain line under the proof says print comes out a little darker than a screen, the usual proofing note (`docs/UX-RESEARCH.md`, Print rules).
+
+**Test.** `GraphicCheckoutTest::test_the_review_shows_the_proof_where_a_graphic_is_placed_and_nothing_where_none_is`; the A3 browser spec's proof at desktop and phone, with axe.
+
+**Status:** Accepted.
+
+### D-2204 · A build with a placed graphic goes to the cart only with both confirmations, a deck that takes it and a resolution that prints, checked by the server · 2026-12-07
+
+**Context.** The spec: the shopper confirms the proof and that the graphic is theirs to print, and nothing from the browser is trusted. D-2156 refused any build with a graphic placed until A3.
+
+**Decision.**
+
+- **Two checkboxes**, required, in a fieldset inside the review's form, named from `view.proof.fields` (`cbuild[proof]`, `cbuild[rights]`), so the plain form posts them and the script sends them in the Store API's `cbuild` (`cart.ts`: `true` only for a box ticked). The fieldset is hidden and disabled with no proof, so a build without a graphic sends neither.
+- **The server decides** (`Service\GraphicCheckout`): the kit's placed graphic is read again through the kit's own state at the deck the add names, its placement is the server's, and it is refused as `Domain\Graphic\OrderRefusal`: `NotOnDeck` where the deck added is not the one the graphic is placed on or takes none, `TooSoft` where its band is not orderable (under 150 DPI, A2's), `Unconfirmed` where either box is not ticked. Each code has a sentence in `ProofWords::refused()`.
+- **Where.** In the Store API, `woocommerce_store_api_add_to_cart_data` at priority 20 throws `RouteException( code, words, 400 )` before any line is added; in the plain form, `woocommerce_add_to_cart_validation` at priority 4 adds a notice and refuses. Each runs once for the kit's add: BuildAttach adds the parts' lines through `WC_Cart::add_to_cart()` after, and those adds are let through by the kit and deck already confirmed in the request. D-2156's blanket refusal goes.
+
+**Test.** `GraphicCheckoutTest`'s Store API, too-soft, other-deck and plain-form tests; `GraphicCheckoutTest` (unit); `OrderRefusalTest`; `cart.test.ts`.
+
+**Status:** Accepted.
+
+### D-2205 · The deck's own cart line and order line carry the graphic, under keys of their own, and the order holds it · 2026-12-07
+
+**Context.** The spec: each part has its own cart and order line, and the print file needs the graphic, its placement and the deck's size as sold. No new table after milestone 1.
+
+**Decision.**
+
+- **Cart.** `woocommerce_add_cart_item_data` at priority 20 puts `cbuild_graphic` on the deck slot's line alone, where its product or variation is the deck confirmed: `Domain\Graphic\GraphicLine::toArray()`, `{token, kit, deck, at, dpi, width, length}`, all the server's. The kit's line and the other parts' lines carry none. It is a cart key (`Options::cartKeys()`), so the plugin's own cart readers know it.
+- **Order.** `woocommerce_checkout_create_order_line_item` at priority 20 copies it to `_cbuild_graphic_line` and adds `_cbuild_graphic_review`, pending. A later `_cbuild_graphic_print` names the print file. Each key starts with an underscore, so WooCommerce shows none to the shopper or in the order's items; staff see them in the Your own graphic box (D-2206). They are order item keys (`Options::orderItemKeys()`), so uninstall removes them as it removes the others, and `Support\GraphicLineKeys` holds their names, untyped, as `uninstall.php` loads it.
+- **The hold.** On `woocommerce_checkout_order_created` and the Store API's two checkout hooks, `Port\GraphicHolds` (`Adapter\PostGraphicHolds`) writes the order into the graphic's `_cbuild_graphic` meta, so A1's retention keeps it until 90 days after the order completes. A graphic already held keeps its first order: a second order of the same graphic leans on the first's retention, a known limit while a graphic is one record.
+- `get_post_meta()` is allowed in `PostGraphicHolds` beside `PostGraphics` (phpstan.neon), the graphic's post being A1's.
+
+**Test.** `GraphicCheckoutTest::test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it`; `GraphicLineTest`; `OptionsTest`.
+
+**Status:** Accepted.
+
+### D-2206 · Staff approve or refuse a graphic on the order, a refusal refunding the deck's line through WooCommerce · 2026-12-07
+
+**Context.** The spec: nothing prints until the shop approves it, and a refused graphic is refunded. The owner's questions on refunds are open, so the lane decides on WooCommerce's own refund and flags it.
+
+**Decision.**
+
+- **The box.** "Your own graphic", on the order screen (HPOS on or off, `add_meta_boxes` at priority 30) for `edit_shop_orders`, on an order with a deck line that carries a graphic. Each line shows the proof as the shopper confirmed it, drawn by the server from the line's own placement and the graphic's record through `ArtView`, the original to open, its resolution, and where its review stands. Its forms post to `admin-post.php` (`cbuild_graphic_review`) with a nonce for the order's line, and work by keyboard and with no script.
+- **Approve** (`Service\GraphicApproval::approve()`) keeps the review with who and when (the Clock), queues the print file (D-2207) and adds an order note the shopper is told. **Refuse** needs one of the shop's reasons (`graphic_refusals`, or the plugin's three in words), refunds first and keeps the review only once the refund is made, then notes it for the shopper. A line WooCommerce does not refund stays waiting and staff are told why. Each line is decided once.
+- **The refund** (`Adapter\WooGraphicReviews::refund()`): `wc_create_refund()` for the deck's line at its total and its tax, by rate, as the order screen's Refund does, through the payment's gateway where `can_refund_order()` says it can and recorded by hand where it can't, never restocking the blank deck. The rest of the build and the assembly stay as sold; the shop refunds more by hand if it chooses.
+- **Announced** to other plugins as `cbuild_graphic_approved` and `cbuild_graphic_refused`.
+
+**Test.** `GraphicApprovalTest`; `ReviewTest`; `ReviewWordsTest`; `GraphicReviewTest` in wp-env (the box, approve, refuse with a refund by hand and through a gateway that refunds, a stale nonce, a user without the capability); the A3 browser spec's approval screen.
+
+**Status:** Accepted (the lane's call on the refund, flagged to Zach: the owner's refund answer may change what is refunded).
+
+### D-2207 · The print file is made in the background with GD from the original at full size, sRGB unless ImageMagick can make a CMYK JPEG · 2026-12-07
+
+**Context.** The spec: the print file at the supplier's resolution, with the bleed, made from the original, never the screen's copy. No PDF or new run-time dependency without Zach.
+
+**Decision.**
+
+- **The layout** (`Domain\Graphic\PrintLayout`): the deck's width and length as sold plus the bleed on every side, at the shop's DPI, nose up; the graphic scaled to its placed width, its height following its own shape, its middle where it was placed, turned clockwise by its turn; whatever falls outside is cropped. Every length is whole pixels, a half rounded away from zero. A file over 120 megapixels is refused: an 8.5 by 32 in deck at 600 DPI with a 1/2 in bleed is 113, a 10 by 42 in longboard's 163. That and memory are why the resolution's ceiling is 600 (D-2200).
+- **Drawn** by `Adapter\GdPrintImages` with GD, which every WordPress host has: a white sheet, the original resampled to size, turned (GD turns counter-clockwise, so by minus the turn), and laid on it, with the resolution written in. A PNG at level 6, or a JPEG at quality 95. `wp_raise_memory_limit( 'image' )` first. WordPress's image editors scale and crop one image but lay none on another.
+- **CMYK honesty.** Only a JPEG, and only where the Imagick class is here, is converted to CMYK after, as a plain conversion with no print supplier's profile. Otherwise the file is sRGB, and the order's note says so (`PrintOutcome::MadeInSrgb`).
+- **In the background**: `cbuild_make_print_file` through Action Scheduler (`enqueueDistinct`, with the order and the line), so a large file never holds staff's request. The job notes how it went on the order for staff alone. "Make the print file again" queues it once more, for after a change to the settings or a failure. Deactivation cancels it with the other jobs.
+- **Kept** in A1's private graphics folder as `<token>.print.png` or `.jpg` (`Domain\Graphic\PrintFile`), its name on the line, downloaded through `admin-post.php` (`cbuild_graphic_print`) with the line's nonce and `edit_shop_orders`, never a public address. `GraphicRemoval` deletes it with the graphic, so the retention and an erasure take it too. A known limit: the same graphic on two orders' decks shares one print file, the last made.
+
+**Test.** `PrintLayoutTest`; `PrintFilesTest`; `GraphicPurgeTest::test_a_graphics_print_file_goes_with_it_in_either_type`; `PrintFileTest` in wp-env (a real PNG and JPEG, their size and resolution, the colour at the placed middle, CMYK where Imagick is).
+
+**Status:** Accepted (the lane's call; CMYK and the supplier's profile are Zach's question for the print supplier).
+
+### D-2208 · The review box's controls submit forms printed after the order's own form · 2026-12-07
+
+**Context.** WooCommerce draws an order's meta boxes inside its own `<form>` (HPOS's edit screen and the post screen alike). A form cannot nest in another: the parser drops the inner `<form>` tag, so the box's Approve submitted the order's form, and nothing was decided. The browser test of the approval found it; the integration test, which read the box's markup alone, had not.
+
+**Decision.** The box holds no form. Each of its buttons, and the refusal's reason, names its form with HTML's `form` attribute, and `GraphicReviewBox::forms()`, on `admin_footer` (wp-admin/admin-footer.php:78, after the order's form has closed), prints those forms for the box it drew, once: approve, refuse and make again, each with the action, the order, the line and the line's nonce. Approve and refuse stay two forms, so the reason's `required` never stops an approval. It works by keyboard and with no script, as before.
+
+**Test.** `GraphicReviewTest::test_the_box_shows_the_proof_and_the_forms_to_staff_on_an_order_with_a_graphic_alone` (no `<form` in the box, each control's form printed in the footer once, with its nonce); `proof.spec.ts`'s approval, which clicks Approve on the order screen.
+
+**Status:** Accepted (the lane's call).

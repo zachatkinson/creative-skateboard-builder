@@ -19,6 +19,8 @@ defined( 'ABSPATH' ) || exit;
 	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<p class="cbuild-graphic__lead"><?php esc_html_e( 'Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it.', 'creative-skateboard-builder' ); ?></p>
 	<p class="cbuild-graphic__refused" role="alert" data-wp-bind--hidden="!state.view.graphic.said" data-wp-text="state.view.graphic.said"></p>
+	<?php // The rights statement, beside the upload and before it (A3, D-2202). ?>
+	<p class="cbuild-graphic__rights"><?php esc_html_e( 'Upload only an image you made or have permission to print. The shop checks each graphic before printing it and refuses one that isn\'t yours to print.', 'creative-skateboard-builder' ); ?></p>
 	<?php // The plain form: a page with no script sends it, and the graphic comes back placed with Fit to deck. ?>
 	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--action="state.view.graphic.back" data-wp-on--submit="actions.graphicUpload">
 		<input type="hidden" name="cbuild_graphic_ask" value="upload">
@@ -88,6 +90,6 @@ defined( 'ABSPATH' ) || exit;
 			<input type="hidden" name="_wpnonce" data-wp-bind--value="state.view.graphic.nonce">
 			<button class="cbuild-button cbuild-button--quiet" type="submit"><?php esc_html_e( 'Remove graphic', 'creative-skateboard-builder' ); ?></button>
 		</form>
-		<p class="cbuild-graphic__held"><?php esc_html_e( 'This shop can\'t take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.', 'creative-skateboard-builder' ); ?></p>
+		<p class="cbuild-graphic__next"><?php esc_html_e( 'You check the proof and confirm it at the review, before you add the build to your cart.', 'creative-skateboard-builder' ); ?></p>
 	</div>
 </section>

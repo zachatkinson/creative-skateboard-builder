@@ -1040,6 +1040,42 @@
 						}
 					}
 				},
+				"proof": {
+					"description": "From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review.",
+					"type": "object",
+					"required": [ "shown", "white", "src", "styles", "resolution", "band", "prints", "hasLead", "lead", "returns", "fields" ],
+					"properties": {
+						"shown": { "description": "Whether the proof shows.", "type": "boolean" },
+						"white": { "description": "Whether white in the graphic prints white; false where it shows the wood, as the proof then draws it.", "type": "boolean" },
+						"src": { "description": "Where the graphic's image is read, by its owner alone.", "type": "string" },
+						"styles": {
+							"description": "Each box's place, as the editor's `art.styles`.",
+							"type": "object",
+							"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "holes" ],
+							"properties": {
+								"frame": { "type": "string" },
+								"outside": { "type": "string" },
+								"bleed": { "type": "string" },
+								"art": { "type": "string" },
+								"cut": { "type": "string" },
+								"safe": { "type": "string" },
+								"holes": { "type": "array", "items": { "type": "object", "required": [ "key", "style" ], "properties": { "key": { "type": "integer" }, "style": { "type": "string" } } } }
+							}
+						},
+						"resolution": { "description": "The resolution at print size in the shopper's words.", "type": "string" },
+						"band": { "description": "`sharp`, `soft` or `low`, as the editor's; empty where none is placed.", "type": "string", "enum": [ "sharp", "soft", "low", "" ] },
+						"prints": { "description": "How white prints, in words.", "type": "string" },
+						"hasLead": { "description": "Whether the graphic adds days to the lead time.", "type": "boolean" },
+						"lead": { "description": "The days it adds, in words, or empty.", "type": "string" },
+						"returns": { "description": "The one-off deck's returns notice.", "type": "string" },
+						"fields": {
+							"description": "The confirmations' field names, under the build's own `cbuild`.",
+							"type": "object",
+							"required": [ "proof", "rights" ],
+							"properties": { "proof": { "type": "string" }, "rights": { "type": "string" } }
+						}
+					}
+				},
 				"scene": {
 					"description": "From 1.4.0 (#139, D-470): the board in three dimensions, for the 3D view to draw, as `Domain\\Scene\\Scene` measures it from the picks' specs and `cbuild_scene` answers. Present only where the kit's 3D view is on (`view_3d` in `_cbuild_settings`), and null before a deck with a width is picked. Every length is a whole micrometre and every angle a tenth of a degree. The origin is on the deck's top face midway between the trucks; x runs toward the nose, y across and z up. An empty slot's part is null.",
 					"oneOf": [

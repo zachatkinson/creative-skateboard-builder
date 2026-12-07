@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The assembly time as the shopper reads it: the review's line and the order emails' say it through one pattern
  * (WALK-2, D-1804).
  *
- * @since 1.8.0 Replaces `Front\Words\AssemblyWords`, its 1.7.0 name, kept deprecated until 1.10.0 (D-2001).
+ * @since 1.8.0 Replaces `Front\Words\AssemblyWords`, its 1.7.0 name, kept deprecated until 1.11.0 (D-2001).
  */
 final class AssemblyWords {
 

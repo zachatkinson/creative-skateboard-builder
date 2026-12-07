@@ -406,7 +406,7 @@ final class SpecSourcesTest extends IntegrationTestCase {
 			self::assertSame( array(), $settings->attributeMapping() );
 		}
 		self::assertContains( Options::SETTINGS, Options::names(), 'uninstall removes it' );
-		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_unordered_days', 'graphic_ordered_days' ), Options::settingsKeys() );
+		self::assertSame( array( 'attribute_mapping', 'source_order', 'build_discount', 'fixed_coupons', 'rate_limit', 'trusted_proxy_header', 'kit_defaults', 'recommended_order', 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_unordered_days', 'graphic_ordered_days', 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' ), Options::settingsKeys() );
 		self::assertContains( '_cbuild_specs', Options::metaKeys() );
 	}
 

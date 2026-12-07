@@ -52,6 +52,7 @@ defined( 'ABSPATH' ) || exit;
 	</div>
 	<p class="cbuild-review__lead" data-wp-bind--hidden="!state.view.review.hasLead" data-wp-text="state.view.review.lead"></p>
 	<p class="cbuild-review__arrival" data-wp-bind--hidden="!state.view.review.hasArrival" data-wp-text="state.view.review.arrival"></p>
+	<?php require __DIR__ . '/proof.php'; ?>
 	<p class="cbuild-review__total" data-wp-text="state.view.review.total"></p>
 	<p class="cbuild-review__notice" data-wp-bind--hidden="!state.view.review.hasNotice" data-wp-text="state.view.review.notice"></p>
 	<p class="cbuild-review__replaces" data-wp-bind--hidden="!state.view.review.replacing" data-wp-text="state.view.review.replaces"></p>
@@ -60,6 +61,16 @@ defined( 'ABSPATH' ) || exit;
 		$cbuild_carry = array( 'state.view.review.fields' );
 		require __DIR__ . '/carry.php';
 		?>
+		<?php
+		// The two confirmations, in words, where a graphic of the shopper's own is placed (A3, D-2204): fields of this
+		// form, so they go with the build with or without the script, and the server checks both. Shut, and so neither
+		// sent nor required, where there is no graphic.
+		?>
+		<fieldset class="cbuild-proof__confirm" data-wp-bind--hidden="!state.view.proof.shown" data-wp-bind--disabled="!state.view.proof.shown">
+			<legend class="cbuild-proof__legend"><?php esc_html_e( 'Before you add your own graphic', 'creative-skateboard-builder' ); ?></legend>
+			<label class="cbuild-proof__check"><input type="checkbox" value="1" required data-wp-bind--name="state.view.proof.fields.proof"> <?php esc_html_e( 'I checked the proof: where my graphic sits, what the cut line trims and how white prints.', 'creative-skateboard-builder' ); ?></label>
+			<label class="cbuild-proof__check"><input type="checkbox" value="1" required data-wp-bind--name="state.view.proof.fields.rights"> <?php esc_html_e( 'I own this graphic, or I have permission to print it.', 'creative-skateboard-builder' ); ?></label>
+		</fieldset>
 		<button class="cbuild-button cbuild-button--primary" type="submit" data-wp-bind--disabled="!state.view.review.ready" data-wp-text="state.view.review.add"></button>
 	</form>
 	<?php // From 1.5.0 the kit may leave the build's link out (the options audit's S2, D-650). ?>

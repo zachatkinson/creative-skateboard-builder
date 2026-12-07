@@ -1,0 +1,43 @@
+<?php
+/**
+ * Why staff's decision on a graphic was not taken.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
+
+/**
+ * Each reason an approval or a refusal is not taken, as the code the order screen is told (D-2206).
+ *
+ * @since 1.10.0
+ */
+enum ReviewRefusal: string {
+
+	/**
+	 * The order has no such line with a graphic on it.
+	 */
+	case Missing = 'cbuild_graphic_review_missing';
+
+	/**
+	 * Staff decided it already.
+	 */
+	case Decided = 'cbuild_graphic_review_decided';
+
+	/**
+	 * A refusal without one of the shop's reasons.
+	 */
+	case NoReason = 'cbuild_graphic_review_no_reason';
+
+	/**
+	 * A print file asked of a line not approved.
+	 */
+	case NotApproved = 'cbuild_graphic_review_not_approved';
+
+	/**
+	 * WooCommerce did not refund the line, so it stays waiting.
+	 */
+	case NotRefunded = 'cbuild_graphic_review_not_refunded';
+}

@@ -55,7 +55,7 @@ final class ProblemWords {
 		if ( isset( $words[ $code ] ) ) {
 			return $words[ $code ];
 		}
-		return self::graphic( $code ) ?? $code;
+		return self::graphic( $code ) ?? PrintTermFields::problem( $code ) ?? $code;
 	}
 
 	/**

@@ -174,7 +174,7 @@ final class ContainerTest extends TestCase {
 		foreach ( $ids as $id ) {
 			self::assertInstanceOf( $lists['bindings'][ $id ] ?? $id, ( new Container() )->get( $id ), $id );
 		}
-		self::assertSame( array( 61, 48, 41 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007), the bushings\' colours (D-2011) and the shoppers\' graphics\' six ports, route, post type and privacy tools (D-2105), and the editor\'s two ports, placement route, view, plain form and cart hold (D-2150, D-2154 to D-2156) aside' );
+		self::assertSame( array( 65, 54, 44 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'the lists as 1.6.0 had them, the abilities\' limit, the commands, the price context (D-1119), the shopper\'s session (D-1128) and the images by many names, the erasure marks, the picture failure, the renditions\' batches (D-1352), the stored sessions (D-1769) and the parts\' rows by their age (D-1773), the parts\' names (D-1736), the kits\' cache (D-1823), the parts\' colours (D-1953), the wheel packs\' faces (D-1954), the Store API cart\'s check (D-2007), the bushings\' colours (D-2011) and the shoppers\' graphics\' six ports, route, post type and privacy tools (D-2105), and the editor\'s two ports, placement route, view, plain form and cart hold (D-2150, D-2154 to D-2156), A3\'s printing settings (D-2200), and A3\'s graphic holds, reviews and print images, proof view, order line hooks, review box, actions and hooks and print job (D-2203 to D-2207) aside' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -193,7 +193,7 @@ final class ContainerTest extends TestCase {
 		$built = count( (array) ( new \ReflectionProperty( Container::class, 'instances' ) )->getValue( $container ) );
 		$container->get( \CreativeBranding\SkateboardBuilder\Port\Kits::class );
 		self::assertSame( $kept, $lists->getValue( $container ), 'the same closures, kept' );
-		self::assertLessThanOrEqual( 50, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007), and six in 1.9.0, the shoppers\' graphics\' hookables and the editor\'s placement route, plain form and cart hold, whose services wait for their first ask (D-2105, D-2150, D-2155, D-2156)' );
+		self::assertLessThanOrEqual( 53, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007), six in 1.9.0, the shoppers\' graphics\' hookables and the editor\'s placement route, plain form and cart hold, and three in 1.10.0, the deck\'s order line, the review box\'s hooks and the print file\'s job, whose services wait for their first ask (D-2105, D-2150, D-2155, D-2156, D-2205 to D-2207)' );
 	}
 
 	public function test_set_replaces_a_service_and_has_reports_it(): void {
@@ -255,7 +255,7 @@ final class ContainerTest extends TestCase {
 		$container = new Container();
 		$container->set( MigrationStore::class, new InMemoryMigrationStore() );
 		$hookables = $container->hookablesFor( Scope::Everywhere );
-		self::assertCount( 27, $hookables, 'the install\'s, the index\'s, the cards\', the spec tables\', the import\'s, the picture\'s, the kit\'s, the cart\'s nine, the order\'s two, the privacy tools\', the builder\'s, the deck page\'s start button, the saved builds\', the three abilities\' and, from 1.9.0, the shoppers\' graphics\' post type and privacy tools (D-2105) and the cart\'s hold while a graphic is placed (D-2156)' );
+		self::assertCount( 29, $hookables, 'the install\'s, the index\'s, the cards\', the spec tables\', the import\'s, the picture\'s, the kit\'s, the cart\'s nine, the order\'s two, the privacy tools\', the builder\'s, the deck page\'s start button, the saved builds\', the three abilities\' and, from 1.9.0, the shoppers\' graphics\' post type and privacy tools (D-2105) the cart\'s hold while a graphic is placed (D-2156) and, from 1.10.0, the deck\'s order line and the print file\'s job (D-2205, D-2207)' );
 		self::assertContainsOnlyInstancesOf( Hookable::class, $hookables );
 	}
 
@@ -272,8 +272,8 @@ final class ContainerTest extends TestCase {
 	// Claude in Cowork's review of milestone 3, minor 9: mutation testing left the plugin's own scopes unpinned.
 	public function test_each_scope_builds_its_own_hookables_and_no_others(): void {
 		$scopes = array(
-			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\StoreHeldHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\CustomerOrderHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility', 'Hooks\\GraphicHooks', 'Privacy\\GraphicPrivacyHooks', 'Cart\\GraphicCartHooks' ),
-			'Admin'      => array( 'Order\\WorkshopHooks', 'Admin\\SettingsHooks', 'Admin\\PartSpecsHooks', 'Admin\\BuildTabHooks', 'Admin\\BuilderHooks', 'Health\\SiteHealth' ),
+			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\StoreHeldHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\CustomerOrderHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility', 'Hooks\\GraphicHooks', 'Privacy\\GraphicPrivacyHooks', 'Cart\\GraphicCartHooks', 'Order\\GraphicOrderHooks', 'Order\\PrintFileHooks' ),
+			'Admin'      => array( 'Order\\WorkshopHooks', 'Admin\\SettingsHooks', 'Admin\\PartSpecsHooks', 'Admin\\BuildTabHooks', 'Admin\\BuilderHooks', 'Health\\SiteHealth', 'Order\\GraphicReviewHooks' ),
 			'Cli'        => array( 'Hooks\\CliCommands', 'Health\\SiteHealth' ),
 			'Cron'       => array( 'Health\\SiteHealth' ),
 			'Rest'       => array( 'Health\\SiteHealth', 'Rest\\StateRoute', 'Rest\\GraphicRoute', 'Rest\\PlacementRoute' ),

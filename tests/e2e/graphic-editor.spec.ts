@@ -63,7 +63,9 @@ async function upload( page: Page ) {
  * @param page The page.
  */
 const placed = ( page: Page ) =>
-	page.locator( '.cbuild-graphic__art' ).getAttribute( 'style' );
+	page
+		.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		.getAttribute( 'style' );
 
 test.describe( 'the graphic editor', () => {
 	test.beforeEach( async ( { page } ) => {
@@ -109,37 +111,36 @@ test.describe( 'the graphic editor', () => {
 		await page.keyboard.press( ']' );
 		expect( ( await kept ).status() ).toBe( 200 );
 		await expect.poll( () => placed( page ) ).not.toBe( first );
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?1deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?1deg/ );
 		// What the server kept is drawn again on the next page.
 		await page.reload();
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?1deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?1deg/ );
 		await page
 			.getByRole( 'button', {
 				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
 			} )
 			.click();
 		// Fill keeps the turn and covers the bleed: wider than the deck.
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute(
 			'style',
 			/--cbuild-layer-width: ?[1-9]\d{2,}(\.\d+)?%.*rotate: ?1deg/
 		);
 		// A 40 by 30 image, far under 150 DPI at print size: it can't be ordered.
 		await expect(
-			page.locator( '.cbuild-graphic__resolution' )
+			page.locator( '.cbuild-graphic .cbuild-graphic__resolution' )
 		).toHaveAttribute( 'data-band', 'low' );
 		await page
 			.getByRole( 'button', { name: /^(Reset|Réinitialiser)$/ } )
 			.click();
-		await expect( page.locator( '.cbuild-graphic__art' ) ).toHaveAttribute(
-			'style',
-			/rotate: ?0deg/
-		);
+		await expect(
+			page.locator( '.cbuild-graphic .cbuild-graphic__art' )
+		).toHaveAttribute( 'style', /rotate: ?0deg/ );
 		await axe(
 			page,
 			'the editor with the graphic filled',
@@ -154,7 +155,7 @@ test.describe( 'the graphic editor', () => {
 		test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
 		await upload( page );
 		const first = await placed( page );
-		const deck = page.locator( '.cbuild-graphic__deck' );
+		const deck = page.locator( '.cbuild-graphic .cbuild-graphic__deck' );
 		await deck.scrollIntoViewIfNeeded();
 		const box = await deck.boundingBox();
 		expect( box ).not.toBeNull();
@@ -173,7 +174,7 @@ test.describe( 'the graphic editor', () => {
 		await expect.poll( () => placed( page ) ).not.toBe( first );
 	} );
 
-	test( 'refuses Add to cart in words while a graphic is placed', async ( {
+	test( 'says beside the upload whose image may be printed, and that the proof comes at the review', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
@@ -181,10 +182,11 @@ test.describe( 'the graphic editor', () => {
 			false === javaScriptEnabled,
 			'The no-js test sends the form.'
 		);
-		await upload( page );
-		await expect( page.locator( '#cbuild-graphic' ) ).toContainText(
-			/can't take orders for your own graphic yet|ne peut pas encore/
+		await expect( page.locator( '.cbuild-graphic__rights' ) ).toContainText(
+			/permission to print|permission de l’imprimer/
 		);
+		await upload( page );
+		await expect( page.locator( '.cbuild-graphic__next' ) ).toBeVisible();
 	} );
 
 	test( 'uploads through the plain form without the script, placed with Fit to deck', async ( {
@@ -197,7 +199,7 @@ test.describe( 'the graphic editor', () => {
 			page.locator( '.cbuild-graphic__controls' )
 		).toBeHidden();
 		await expect(
-			page.locator( '.cbuild-graphic__resolution' )
+			page.locator( '.cbuild-graphic .cbuild-graphic__resolution' )
 		).not.toBeEmpty();
 	} );
 } );

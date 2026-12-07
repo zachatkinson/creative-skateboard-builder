@@ -1,0 +1,178 @@
+/**
+ * The proof of the shopper's own graphic and its confirmations at the review, and staff's approval on the order (spec:
+ * Your own graphic (Module A), Proof, rights, approval and the print file (A3); D-2203, D-2204, D-2206): axe on each,
+ * the confirmations by keyboard, and a picture of each for the milestone's review, at the project's width.
+ */
+import { mkdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { axe } from './support/axe';
+import { wp } from './support/cli';
+import { login } from './support/login';
+import { expect, test, Page } from './support/test';
+
+interface Fixture {
+	parts: Record< string, number >;
+	graphic: { kit: number; page: string };
+}
+
+const fixture = (): Fixture =>
+	JSON.parse(
+		readFileSync(
+			path.join( process.cwd(), 'tmp', 'e2e-builder.json' ),
+			'utf8'
+		)
+	);
+
+const IMAGE = path.join(
+	process.cwd(),
+	'tests',
+	'Fixtures',
+	'graphics',
+	'plain.png'
+);
+
+const SHOTS = path.join( process.cwd(), 'tmp', 'a3-shots' );
+
+/**
+ * The kit's page at a step, a whole build picked on the 8.0 in deck, which takes a graphic, so the review shows.
+ *
+ * @param step The step.
+ */
+const at = ( step: string ): string => {
+	const { graphic, parts } = fixture();
+	const url = new URL( graphic.page );
+	for ( const [ slot, sku ] of Object.entries( {
+		deck: 'builder-test-deck-8-0',
+		trucks: 'builder-test-trucks-139',
+		wheels: 'builder-test-wheels-52',
+		bearings: 'builder-test-bearings',
+		hardware: 'builder-test-bolts-1',
+		grip: 'builder-test-grip',
+	} ) ) {
+		url.searchParams.set( `cbuild[${ slot }]`, String( parts[ sku ] ) );
+	}
+	url.searchParams.set( 'cbuild[step]', step );
+	return url.toString();
+};
+
+/**
+ * A picture of the page for the review, named by what it shows and the project.
+ *
+ * @param page    The page.
+ * @param name    What it shows.
+ * @param project The project's name.
+ */
+async function shot( page: Page, name: string, project: string ) {
+	mkdirSync( SHOTS, { recursive: true } );
+	await page.screenshot( {
+		path: path.join( SHOTS, `${ name }-${ project }.png` ),
+		fullPage: false,
+	} );
+}
+
+test.describe( 'the proof at the review', () => {
+	test.afterEach( async ( { page } ) => {
+		await page.goto( at( 'deck' ) );
+		const remove = page.getByRole( 'button', {
+			name: /^(Remove graphic|Retirer le graphique)$/,
+		} );
+		if ( await remove.isVisible() ) {
+			await remove.click();
+		}
+	} );
+
+	test( 'shows the graphic as it prints, with its notes and both confirmations, which pass axe and take the keyboard', async ( {
+		page,
+	}, info ) => {
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
+		await editor
+			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+			.click();
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await page.goto( at( 'review' ) );
+		const proof = page.locator( '.cbuild-proof' );
+		await expect( proof ).toBeVisible();
+		await expect( proof.locator( '.cbuild-proof__art' ) ).toHaveAttribute(
+			'src',
+			/\/graphics\/[0-9a-f]{32}/
+		);
+		await expect( proof ).toHaveClass( /cbuild-proof--wood/ );
+		await expect( proof.locator( '.cbuild-proof__returns' ) ).toHaveText(
+			/can't be returned|ne peut pas être retournée/
+		);
+		await proof.scrollIntoViewIfNeeded();
+		await shot( page, 'proof', info.project.name );
+		const confirm = page.locator( '.cbuild-proof__confirm' );
+		await expect( confirm ).toBeVisible();
+		const boxes = confirm.getByRole( 'checkbox' );
+		await expect( boxes ).toHaveCount( 2 );
+		await expect( boxes.nth( 0 ) ).toHaveAttribute(
+			'name',
+			'cbuild[proof]'
+		);
+		await expect( boxes.nth( 1 ) ).toHaveAttribute(
+			'name',
+			'cbuild[rights]'
+		);
+		await boxes.nth( 0 ).focus();
+		await page.keyboard.press( 'Space' );
+		await page.keyboard.press( 'Tab' );
+		await page.keyboard.press( 'Space' );
+		await expect( boxes.nth( 0 ) ).toBeChecked();
+		await expect( boxes.nth( 1 ) ).toBeChecked();
+		await confirm.scrollIntoViewIfNeeded();
+		await shot( page, 'confirmations', info.project.name );
+		await axe( page, 'the review with the proof', '.cbuild' );
+	} );
+} );
+
+test.describe( 'the approval on the order', () => {
+	test.skip(
+		( { javaScriptEnabled } ) => ! javaScriptEnabled,
+		'An admin screen, and axe runs in the page.'
+	);
+
+	test( 'shows the proof to staff and approves it, passing axe', async ( {
+		page,
+	}, info ) => {
+		const order = Number(
+			wp(
+				'eval-file wp-content/plugins/creative-skateboard-builder/tests/e2e/fixtures/graphic-order.php'
+			)
+		);
+		expect( order ).toBeGreaterThan( 0 );
+		await login( page );
+		await page.goto(
+			`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ order }`
+		);
+		const box = page.locator( '#cbuild-graphic-review' );
+		await expect( box ).toBeVisible();
+		await expect(
+			box.locator( '.cbuild-review-graphic__proof' )
+		).toBeVisible();
+		await expect(
+			box.getByRole( 'combobox', {
+				name: /Reason to refuse|Raison du refus/,
+			} )
+		).toBeVisible();
+		await box.scrollIntoViewIfNeeded();
+		await shot( page, 'approval', info.project.name );
+		await axe( page, 'the Your own graphic box', '#cbuild-graphic-review' );
+		await box
+			.getByRole( 'button', {
+				name: /^(Approve for print|Approuver pour l’impression)$/,
+			} )
+			.click();
+		await expect( page.locator( '#cbuild-graphic-review' ) ).toContainText(
+			/Approved\. The print file is being made|Approuvée\. Le fichier/
+		);
+		await expect(
+			page.locator( '#cbuild-graphic-review' ).getByRole( 'button', {
+				name: /^(Make the print file again|Préparer de nouveau le fichier d’impression)$/,
+			} )
+		).toBeVisible();
+		await shot( page, 'approved', info.project.name );
+	} );
+} );

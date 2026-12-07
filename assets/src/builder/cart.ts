@@ -28,6 +28,8 @@ export interface AddItem {
 		picks: Record< string, number >;
 		assembly?: boolean;
 		replace?: string;
+		proof?: boolean;
+		rights?: boolean;
 	};
 }
 
@@ -39,7 +41,7 @@ const PICK = /^cbuild\[picks\]\[([^\]]+)\]$/;
 
 /**
  * The review form's fields as the Store API takes them: the kit, and under `cbuild` the picks, assembly where the
- * form says, and the build it replaces where Edit build sent one.
+ * form says, the build it replaces where Edit build sent one, and the confirmations of the shopper's own graphic.
  *
  * @param fields The form's fields.
  */
@@ -55,6 +57,10 @@ export function body( fields: Iterable< [ string, string ] > ): AddItem {
 			item.cbuild.assembly = '1' === value;
 		} else if ( 'cbuild[replace]' === name ) {
 			item.cbuild.replace = value;
+		} else if ( 'cbuild[proof]' === name || 'cbuild[rights]' === name ) {
+			// From 1.10.0 the confirmations of the shopper's own graphic (A3, D-2204), ticked or not sent at all.
+			item.cbuild[ 'cbuild[proof]' === name ? 'proof' : 'rights' ] =
+				'1' === value;
 		}
 	}
 	return item;

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -247,6 +248,58 @@ final class SettingsEditorTest extends TestCase {
 		$graphics = new InMemoryGraphics();
 		self::assertTrue( $this->editor->withGraphics( $graphics )->submit( array(), self::ORDER, self::TERMS, ',' )->saved() );
 		self::assertSame( array(), $graphics->settings );
+	}
+
+	// A3 (D-2200): the printing's seven settings are sent with the terms and saved with them; one sent wrong is refused
+	// on its field and nothing is saved; one not sent keeps the stored; an editor an earlier release built takes none.
+	public function test_the_printing_settings_are_saved_with_the_terms_and_each_one_wrong_is_refused(): void {
+		$printing = new InMemoryPrintTerms();
+		$printing->settings = array( 'graphic_print_dpi' => 600 );
+		$editor   = $this->editor->withGraphics( new InMemoryGraphics() )->withPrinting( $printing );
+		$sent     = self::TERMS + array(
+			'graphic_lead_days'    => '10',
+			'graphic_white'        => 'white',
+			'graphic_print_type'   => 'jpeg',
+			'graphic_print_colour' => 'cmyk',
+			'graphic_print_bleed'  => '0,25',
+			'graphic_refusals'     => "It isn't yours.\nIt is too soft.",
+		);
+		self::assertTrue( $editor->submit( array(), self::ORDER, $sent, ',' )->saved() );
+		self::assertSame(
+			array(
+				'graphic_print_dpi'    => 600,
+				'graphic_lead_days'    => 10,
+				'graphic_white'        => 'white',
+				'graphic_print_type'   => 'jpeg',
+				'graphic_print_colour' => 'cmyk',
+				'graphic_print_bleed'  => '0.25',
+				'graphic_refusals'     => "It isn't yours.\nIt is too soft.",
+			),
+			$printing->settings,
+			'the resolution not sent keeps the stored'
+		);
+
+		$draft = $editor->submit( array(), self::ORDER, array( 'graphic_print_dpi' => '100', 'graphic_white' => 'grey', 'graphic_lead_days' => '3' ) + $sent, ',' );
+		self::assertFalse( $draft->saved() );
+		self::assertSame(
+			array(
+				array( 'code' => 'graphic_print_dpi_invalid', 'field' => 'graphic_print_dpi', 'line' => 0 ),
+				array( 'code' => 'graphic_white_invalid', 'field' => 'graphic_white', 'line' => 0 ),
+			),
+			$draft->problems
+		);
+		self::assertSame( 10, $printing->settings['graphic_lead_days'], 'nothing saved' );
+		self::assertSame( 1, $this->settings->saves, 'nor the terms' );
+
+		$plain = $this->editor->withGraphics( new InMemoryGraphics() );
+		$plain->withPrinting( $printing );
+		self::assertTrue( $plain->submit( array(), self::ORDER, array( 'graphic_print_dpi' => '100' ) + $sent, ',' )->saved(), 'an editor an earlier release built takes no printing settings, and a copy given them leaves it so' );
+
+		$fresh = new InMemoryPrintTerms();
+		self::assertTrue( $this->editor->withPrinting( $fresh )->submit( array(), self::ORDER, self::TERMS, ',' )->saved() );
+		self::assertSame( array(), $fresh->settings, 'none sent, none written' );
+		$this->editor->withPrinting( $fresh )->submit( array(), self::ORDER, null, ',' );
+		self::assertSame( array(), $fresh->settings, 'no terms sent, the printing settings stay' );
 	}
 
 	public function test_the_terms_are_saved_with_the_mapping_as_the_settings_write_them(): void {

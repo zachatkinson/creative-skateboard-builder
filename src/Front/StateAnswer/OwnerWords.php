@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @deprecated 1.8.0 Use `Words\OwnerWords` (COH-13, D-2055). It stays, each method asking the moved class, for 1.7.0's
  *             callers (`tests/Fixtures/previous-release/reaches.json`): a request that began on 1.7.0 can still reach
- *             it while the files are replaced (D-208). 1.10.0 removes it.
+ *             it while the files are replaced (D-208). 1.11.0 removes it.
  */
 final class OwnerWords {
 

@@ -943,6 +943,69 @@ export interface CbuildState {
 			};
 		};
 		/**
+		 * From 1.10.0 (Module A, A3, D-2203): the proof of the shopper's own graphic at the review, and the two confirmations' field names. The same fields empty (`shown` false) where no graphic is placed on the build's deck, or the step is not the review.
+		 */
+		proof?: {
+			/**
+			 * Whether the proof shows.
+			 */
+			shown: boolean;
+			/**
+			 * Whether white in the graphic prints white; false where it shows the wood, as the proof then draws it.
+			 */
+			white: boolean;
+			/**
+			 * Where the graphic's image is read, by its owner alone.
+			 */
+			src: string;
+			/**
+			 * Each box's place, as the editor's `art.styles`.
+			 */
+			styles: {
+				frame: string;
+				outside: string;
+				bleed: string;
+				art: string;
+				cut: string;
+				safe: string;
+				holes: {
+					key: number;
+					style: string;
+				}[];
+			};
+			/**
+			 * The resolution at print size in the shopper's words.
+			 */
+			resolution: string;
+			/**
+			 * `sharp`, `soft` or `low`, as the editor's; empty where none is placed.
+			 */
+			band: 'sharp' | 'soft' | 'low' | '';
+			/**
+			 * How white prints, in words.
+			 */
+			prints: string;
+			/**
+			 * Whether the graphic adds days to the lead time.
+			 */
+			hasLead: boolean;
+			/**
+			 * The days it adds, in words, or empty.
+			 */
+			lead: string;
+			/**
+			 * The one-off deck's returns notice.
+			 */
+			returns: string;
+			/**
+			 * The confirmations' field names, under the build's own `cbuild`.
+			 */
+			fields: {
+				proof: string;
+				rights: string;
+			};
+		};
+		/**
 		 * From 1.4.0 (#139, D-470): the board in three dimensions, for the 3D view to draw, as `Domain\Scene\Scene` measures it from the picks' specs and `cbuild_scene` answers. Present only where the kit's 3D view is on (`view_3d` in `_cbuild_settings`), and null before a deck with a width is picked. Every length is a whole micrometre and every angle a tenth of a degree. The origin is on the deck's top face midway between the trucks; x runs toward the nose, y across and z up. An empty slot's part is null.
 		 */
 		scene?: null | {

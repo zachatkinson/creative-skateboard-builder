@@ -28,8 +28,8 @@ use DomainException;
 /**
  * Spec: The editor (A2): the editor shows on the deck step where the kit offers a graphic and the deck takes one; a new
  * width keeps the art's centre and scale and checks again; without JavaScript the upload is a plain form and the
- * graphic is placed with Fit to deck; and until A3 a build with a graphic placed is held out of the cart, with the
- * reason in words (D-2154 to D-2156).
+ * graphic is placed with Fit to deck; and a build with a graphic placed is held out of the cart, with the reason in
+ * words, until the shopper confirms it at the review (D-2154 to D-2156, from 1.10.0 D-2204).
  */
 final class GraphicEditorTest extends CartTestCase {
 
@@ -126,7 +126,7 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertNull( $this->redirected(), 'no form, no redirect' );
 	}
 
-	public function test_a_build_with_a_graphic_placed_is_held_out_of_the_cart_in_words(): void {
+	public function test_a_build_with_a_graphic_placed_is_held_out_of_the_cart_in_words_until_it_is_confirmed(): void {
 		$this->service( GraphicCartHooks::class )->register();
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$answer = $this->store(
@@ -136,7 +136,7 @@ final class GraphicEditorTest extends CartTestCase {
 			)
 		);
 		self::assertGreaterThanOrEqual( 400, $answer->get_status() );
-		self::assertStringContainsString( 'This shop can\'t take orders for your own graphic yet.', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'tick both boxes under it', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
 		self::assertSame( array(), self::builds() );
 		$this->service( ArtPlacing::class )->remove( $this->kit );
 		$added = $this->store(

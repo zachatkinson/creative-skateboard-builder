@@ -261,6 +261,8 @@ cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\S
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\PackMeta' );
 // Options::postTypes() and ::metaKeys() list the shoppers' graphics' post type and meta, on GraphicKeys from 1.9.0.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicKeys' );
+// Options::cartKeys() and ::orderItemKeys() list a deck's graphic's keys, on GraphicLineKeys from 1.10.0 (D-2205).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicLineKeys' );
 // Options::names() lists My builds' address, on MyBuildsAddress from 1.9.0 (#208, D-2192).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\MyBuildsAddress' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );

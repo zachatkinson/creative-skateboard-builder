@@ -73,6 +73,8 @@ Everything another plugin, a theme or a shop's own code may rely on, added as it
   - [Offer in the builder again](#offer-in-the-builder-again)
 - [Milestone 19: your own graphic (1.9.0)](#milestone-19-your-own-graphic-190)
   - [Uploads](#uploads)
+- [Milestone 20: the proof and the print file (1.10.0)](#milestone-20-the-proof-and-the-print-file-1100)
+  - [Proof, approval and the print file](#proof-approval-and-the-print-file)
 
 ## Stability from 1.0.0
 
@@ -351,6 +353,13 @@ In the option `cbuild_settings`. [SETTINGS.md](SETTINGS.md) has each key's defau
 | `graphic_count` | 1.9.0 | How many graphics one shopper keeps, from 1 to 20; otherwise 5. |
 | `graphic_unordered_days` | 1.9.0 | Days a graphic no order holds is kept after its upload, from 1 to 365; otherwise 7. |
 | `graphic_ordered_days` | 1.9.0 | Days a graphic an order holds is kept after the order is completed, from 1 to 3650; otherwise 90. |
+| `graphic_print_dpi` | 1.10.0 | The print file's pixels an inch, a whole number from 150 to 600; otherwise 300 (D-2200). |
+| `graphic_lead_days` | 1.10.0 | Days a deck with the shopper's own graphic adds to the build's lead time, from 0 to 120; otherwise 21. |
+| `graphic_white` | 1.10.0 | Whether white in a graphic prints white, `white`, or shows the wood, `wood`; the proof follows it. Otherwise `wood`. |
+| `graphic_print_type` | 1.10.0 | The print file's type: `png` or `jpeg`; otherwise `png`. |
+| `graphic_print_colour` | 1.10.0 | The print file's colours: `srgb`, or `cmyk`, made only with ImageMagick and a JPEG; otherwise `srgb`. |
+| `graphic_print_bleed` | 1.10.0 | How far the print file runs past the cut line, in inches as typed with up to three decimals, from 0 to 0.5; otherwise `0.125`. |
+| `graphic_refusals` | 1.10.0 | The reasons staff may refuse a graphic for, one a line, up to 10 of 200 characters; empty for the plugin's own three. |
 
 ### Options
 
@@ -1183,3 +1192,22 @@ A shopper's own graphic for a deck that takes one (spec: Your own graphic, Uploa
 | `cbuild_purge_graphics` (scheduled action) | 1.9.0 | Daily, in the group `creative-skateboard-builder-upkeep`, from a day after the first upload: deletes each graphic past its retention, 7 days after its upload where no order holds it, 90 days after its order is completed where one does, both settings. A graphic whose order is gone counts as one no order holds. |
 | The privacy exporter and eraser `creative-skateboard-builder-graphics` | 1.9.0 | "Uploaded graphics" in Tools > Export Personal Data and Erase Personal Data, by the account's email address. The eraser deletes the graphics no order holds and says how many an order keeps; deleting an account does the same (D-2103). |
 | `wp-content/uploads/creative-skateboard-builder/graphics/` | 1.9.0 | The files, each named by its token, with an `index.php`, an `.htaccess` that denies every request (Apache 2.2 and 2.4) and a `web.config` that does the same on IIS. On nginx the folder is unlisted and the names are 128 random bits (D-2102). Uninstall deletes it. |
+
+## Milestone 20: the proof and the print file (1.10.0)
+
+### Proof, approval and the print file
+
+A build with the shopper's own graphic shows its proof at the review, and goes to the cart only once the shopper ticks both confirmations: the proof checked, and the graphic theirs or theirs to print (spec: Proof, rights, approval and the print file (A3); D-2202 to D-2207). The deck's own cart line and order line carry the graphic. Nothing prints until staff approve it on the order; a refusal refunds the deck's line. The printing settings are under Settings keys above.
+
+| Item | Since | What it is |
+| --- | --- | --- |
+| `view.proof` (state route) | 1.10.0 | **@since 1.10.0.** The proof at the review: `shown`, where a graphic is placed on the build's deck and the step is the review; `white`, the setting `graphic_white`; `src`, `styles`, `resolution` and `band`, as `view.graphic.art` has them; `prints`, `hasLead`, `lead` and `returns`, in the shopper's words; `fields`, the two confirmations' field names, `cbuild[proof]` and `cbuild[rights]`. The same fields empty where `shown` is false. |
+| `cbuild[proof]`, `cbuild[rights]` (adding a build) | 1.10.0 | **@since 1.10.0.** The two confirmations, with the build's `cbuild`: `true` in the Store API's `cart/add-item` (`"cbuild": {"picks": …, "proof": true, "rights": true}`), `1` in the plain form. A build whose kit holds a placed graphic is refused without both: `cbuild_graphic_unconfirmed` (400, or a notice in the plain form); `cbuild_graphic_not_on_deck` where the deck added is not the one the graphic is placed on, or takes none; `cbuild_graphic_too_soft` where its resolution at print size is under 150 DPI. Each with a sentence for the shopper. |
+| `cbuild_graphic` (cart item key) | 1.10.0 | **@since 1.10.0.** On the deck's line alone: `array{token: string, kit: int, deck: int, at: string, dpi: int, width: int, length: int}`, the graphic's token, the kit, the deck (its product or variation ID), the placement as `x,y,width,turn`, the resolution at print size, and the deck's width and length in micrometres, all the server's. The line shows "Your own graphic" with the returns notice. Read it; never write it. |
+| `_cbuild_graphic_line` (order item key) | 1.10.0 | **@since 1.10.0.** On the deck's order line: the cart line's `cbuild_graphic` as it was sold. The order holds the graphic from then on, so its retention counts from the order's completion. |
+| `_cbuild_graphic_review` (order item key) | 1.10.0 | **@since 1.10.0.** Staff's review: `array{state: string, reason: string, by: int, at: string}`, `state` one of `pending`, `approved` or `refused`, `reason` the refusal's reason (empty otherwise), `by` the user who decided and `at` when, in UTC as `Y-m-d H:i:s` (both 0 and empty while pending). |
+| `_cbuild_graphic_print` (order item key) | 1.10.0 | **@since 1.10.0.** The print file's name in the private graphics folder once it is made, `<token>.print.png` or `<token>.print.jpg`; none before. It goes with the graphic when the graphic is deleted. |
+| `cbuild_graphic_approved` (action) | 1.10.0 | **@since 1.10.0.** `( int $order, int $item )`: staff approved the graphic on the order's deck line `$item`. Fires after the review is kept and the print file queued, and after the order's note the shopper is told. |
+| `cbuild_graphic_refused` (action) | 1.10.0 | **@since 1.10.0.** `( int $order, int $item, string $reason )`: staff refused the graphic for `$reason`, one of the shop's reasons, and the deck's line was refunded with its tax, through the payment's gateway where it refunds this order and by hand where it doesn't. Items are not restocked. A line WooCommerce does not refund stays waiting, and this does not fire. |
+| `cbuild_make_print_file` (scheduled action) | 1.10.0 | **@since 1.10.0.** `( int $order, int $item )`, in the plugin's group, queued once by an approval or by "Make the print file again": makes the line's print file from the original at full resolution and the line's own placement and deck, at `graphic_print_dpi` with `graphic_print_bleed` past the cut line on every side, nose up, on white, as `graphic_print_type`. CMYK is made only for a JPEG with ImageMagick, as a plain conversion with no print supplier's profile; otherwise the file is sRGB and the order's note says so. A file over 120 million pixels is not made. Deactivation cancels it. |
+| `cbuild_graphic_review`, `cbuild_graphic_print` (admin-post actions) | 1.10.0 | The order screen's Your own graphic box: a decision (`decision` `approve`, `refuse` with `reason`, the index of one of the shop's reasons, or `again`) and the print file's download. Each takes `order`, `item` and the nonce of `cbuild_graphic_review_<order>_<item>`, and needs `edit_shop_orders`. |

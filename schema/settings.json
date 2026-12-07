@@ -126,6 +126,44 @@
 			"minimum": 1,
 			"maximum": 365
 		},
+		"graphic_print_dpi": {
+			"description": "The print file's pixels an inch, from 1.10.0 (D-2200). Left out, 300.",
+			"type": "integer",
+			"minimum": 150,
+			"maximum": 600
+		},
+		"graphic_lead_days": {
+			"description": "The days a deck with the shopper's own graphic adds to the build's lead time, from 1.10.0. Left out, 21.",
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 120
+		},
+		"graphic_white": {
+			"description": "Whether white in a shopper's graphic prints white or shows the wood, from 1.10.0; the proof follows it. Left out, wood.",
+			"type": "string",
+			"enum": [ "wood", "white" ]
+		},
+		"graphic_print_type": {
+			"description": "The print file's type, from 1.10.0. Left out, png.",
+			"type": "string",
+			"enum": [ "png", "jpeg" ]
+		},
+		"graphic_print_colour": {
+			"description": "The print file's colours, from 1.10.0: cmyk only with ImageMagick and a JPEG. Left out, srgb.",
+			"type": "string",
+			"enum": [ "srgb", "cmyk" ]
+		},
+		"graphic_print_bleed": {
+			"description": "How far the print file runs past the cut line, in inches as typed, from 1.10.0. Left out, 0.125.",
+			"type": "string",
+			"pattern": "^0?(\\.[0-9]{1,3})?(?!\\n)$",
+			"maxLength": 5
+		},
+		"graphic_refusals": {
+			"description": "The reasons staff may refuse a graphic for, one a line, from 1.10.0. Left out or empty, the plugin's own.",
+			"type": "string",
+			"maxLength": 2009
+		},
 		"graphic_ordered_days": {
 			"description": "How many days a graphic an order holds is kept after the order is completed, from 1.9.0. Left out, 90.",
 			"type": "integer",

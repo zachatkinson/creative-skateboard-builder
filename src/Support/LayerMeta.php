@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @deprecated 1.7.0 Read through `Adapter\PartMeta` and `Domain\Picture\DrawnLayer` (the 1.6.0 audit's S2-18, D-1631). It stays,
  *             unchanged, while the previous release's container can build it: 1.7.0's `services.json` lists it,
- *             though no 1.7.0 code calls it (`PreviousContainerTest`, D-1631, D-1838). 1.10.0 removes it.
+ *             though no 1.7.0 code calls it (`PreviousContainerTest`, D-1631, D-1838). 1.11.0 removes it.
  */
 final class LayerMeta {
 

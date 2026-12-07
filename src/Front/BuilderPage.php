@@ -340,7 +340,7 @@ final class BuilderPage {
 
 	/**
 	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. 1.7.0's code reaches it, so it stays
-	 * until 1.10.0 (D-1838).
+	 * until 1.11.0 (D-1838).
 	 *
 	 * @since 0.6.0
 	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).

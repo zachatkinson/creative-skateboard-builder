@@ -1,0 +1,86 @@
+<?php
+/**
+ * PrintTermFields.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Settings;
+
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\ProblemWords;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A3's settings (D-2200) are a card of their own after Shoppers' own graphics, each described as `Terms` describes a
+ * term, with its problem in words.
+ */
+final class PrintTermFieldsTest extends TestCase {
+
+	public function test_the_card_holds_the_seven_after_the_graphics(): void {
+		$cards = Cards::all();
+		self::assertSame( array( 'specs', 'pricing', 'kits', 'graphics', 'printing', 'requests' ), array_keys( $cards ) );
+		self::assertSame( 'Proofs, approval and printing', $cards['printing']['title'] );
+		self::assertSame( array( 'graphic_print_dpi', 'graphic_lead_days', 'graphic_white', 'graphic_print_type', 'graphic_print_colour', 'graphic_print_bleed', 'graphic_refusals' ), $cards['printing']['terms'] );
+		self::assertSame( 'printing', PrintTermFields::CARD );
+	}
+
+	public function test_each_is_described_with_its_control_range_and_unit(): void {
+		$described = Terms::described();
+		self::assertSame(
+			array(
+				'label' => 'Print resolution',
+				'type'  => 'text',
+				'note'  => 'The pixels an inch of the print file, as the print supplier asks. A whole number from 150 to 600.',
+				'help'  => 'The pixels an inch of the print file, as the print supplier asks.',
+				'max'   => 3,
+				'min'   => 150,
+				'most'  => 600,
+				'mode'  => 'numeric',
+				'unit'  => 'DPI',
+			),
+			$described['graphic_print_dpi']
+		);
+		self::assertSame( array( 3, 0, 120, 'days' ), array( $described['graphic_lead_days']['max'], $described['graphic_lead_days']['min'], $described['graphic_lead_days']['most'], $described['graphic_lead_days']['unit'] ) );
+		self::assertStringEndsWith( 'A whole number from 0 to 120.', $described['graphic_lead_days']['note'] );
+		self::assertSame( array( 'wood' => 'Shows the wood', 'white' => 'Prints white' ), $described['graphic_white']['options'] ?? null );
+		self::assertSame( array( 'png' => 'PNG', 'jpeg' => 'JPEG' ), $described['graphic_print_type']['options'] ?? null );
+		self::assertSame( array( 'srgb', 'cmyk' ), array_keys( $described['graphic_print_colour']['options'] ?? array() ) );
+		self::assertStringContainsString( 'needs ImageMagick', $described['graphic_print_colour']['note'], 'honest about where CMYK works' );
+		self::assertSame( array( 'select', 'select', 'select' ), array( $described['graphic_white']['type'], $described['graphic_print_type']['type'], $described['graphic_print_colour']['type'] ) );
+		self::assertSame( array( 'text', 5, 'decimal', 'in' ), array( $described['graphic_print_bleed']['type'], $described['graphic_print_bleed']['max'], $described['graphic_print_bleed']['mode'], $described['graphic_print_bleed']['unit'] ) );
+		self::assertSame( array( 'textarea', 2009 ), array( $described['graphic_refusals']['type'], $described['graphic_refusals']['max'] ) );
+		foreach ( $described as $name => $term ) {
+			self::assertLessThanOrEqual( 140, mb_strlen( $term['help'] ), $name . '\'s help' );
+		}
+	}
+
+	public function test_the_shut_card_says_the_resolution_and_the_days_or_nothing(): void {
+		self::assertSame( 'Printed at 300 DPI, 21 days more', PrintTermFields::summary( array( 'graphic_print_dpi' => '300', 'graphic_lead_days' => '21' ) ) );
+		self::assertSame( 'Printed at 600 DPI, 1 day more', PrintTermFields::summary( array( 'graphic_print_dpi' => '600', 'graphic_lead_days' => '1' ) ) );
+		self::assertSame( 'Printed at 12,345 DPI, 0 days more', PrintTermFields::summary( array( 'graphic_print_dpi' => '12345', 'graphic_lead_days' => '0' ) ) );
+		foreach ( array( array(), array( 'graphic_print_dpi' => '300' ), array( 'graphic_lead_days' => '21' ), array( 'graphic_print_dpi' => 'x300', 'graphic_lead_days' => '21' ), array( 'graphic_print_dpi' => '300', 'graphic_lead_days' => '21 ' ), array( 'graphic_print_dpi' => '123456', 'graphic_lead_days' => '1' ) ) as $terms ) {
+			self::assertSame( '', PrintTermFields::summary( $terms ), (string) json_encode( $terms ) );
+		}
+	}
+
+	public function test_each_problem_is_said_in_words_on_the_settings_screen(): void {
+		self::assertSame( 'Type a whole number from 150 to 600.', ProblemWords::of( 'graphic_print_dpi_invalid' ) );
+		self::assertSame( 'Type a whole number from 0 to 120.', ProblemWords::of( 'graphic_lead_days_invalid' ) );
+		self::assertSame( 'Type the bleed in inches, from 0 to 0.5, with up to three decimals, such as 0.125.', ProblemWords::of( 'graphic_print_bleed_invalid' ) );
+		self::assertSame( 'Type up to 10 reasons, one a line, each 200 characters or fewer.', ProblemWords::of( 'graphic_refusals_invalid' ) );
+		foreach ( array( 'graphic_white', 'graphic_print_type', 'graphic_print_colour' ) as $key ) {
+			self::assertSame( 'Choose one from the list.', ProblemWords::of( $key . '_invalid' ) );
+		}
+		foreach ( array( 'graphic_white_invalid', 'graphic_print_type_invalid', 'graphic_print_colour_invalid' ) as $code ) {
+			self::assertSame( 'Choose one from the list.', PrintTermFields::problem( $code ), $code );
+		}
+		self::assertNull( PrintTermFields::problem( 'graphic_print_dpi' ) );
+		self::assertNull( PrintTermFields::problem( 'rate_invalid' ) );
+		self::assertSame( 'something_else', ProblemWords::of( 'something_else' ) );
+	}
+}

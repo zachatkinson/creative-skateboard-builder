@@ -53,6 +53,7 @@ final class TabForm {
 		// What a shut card says it holds, in words with their units (the walkthrough of M15, finding 10).
 		$fields[] = Field::says( 'kits_said', $cards[ Cards::KITS ]['title'], CardSummaries::kits( $terms['fee'] ?? '', $terms['default_on'] ?? '' ) );
 		$fields[] = Field::says( 'graphics_said', $cards[ GraphicTermFields::CARD ]['title'], GraphicTermFields::summary( $terms ) );
+		$fields[] = Field::says( 'printing_said', $cards[ PrintTermFields::CARD ]['title'], PrintTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'requests_said', $cards[ Cards::REQUESTS ]['title'], CardSummaries::requests( $terms['rate'] ?? '' ) );
 		return Form::of(
 			'cbuild-settings',
@@ -62,6 +63,7 @@ final class TabForm {
 				Card::of( Cards::PRICING, $cards[ Cards::PRICING ]['title'], $cards[ Cards::PRICING ]['terms'] )->alwaysOpen(),
 				Card::of( Cards::KITS, $cards[ Cards::KITS ]['title'], $cards[ Cards::KITS ]['terms'] )->closed( 'kits_said' ),
 				Card::of( GraphicTermFields::CARD, $cards[ GraphicTermFields::CARD ]['title'], $cards[ GraphicTermFields::CARD ]['terms'] )->closed( 'graphics_said' ),
+				Card::of( PrintTermFields::CARD, $cards[ PrintTermFields::CARD ]['title'], $cards[ PrintTermFields::CARD ]['terms'] )->closed( 'printing_said' ),
 				Card::of( Cards::REQUESTS, $cards[ Cards::REQUESTS ]['title'], $cards[ Cards::REQUESTS ]['terms'] )->closed( 'requests_said' ),
 			)
 		)->failed( $errors )->leftToHost();

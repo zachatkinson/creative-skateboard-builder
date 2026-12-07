@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -92,6 +93,13 @@ final class Builder {
 	 * @var GraphicView|null
 	 */
 	private ?GraphicView $graphic = null;
+
+	/**
+	 * The review's proof of a shopper's own graphic (from 1.10.0, A3).
+	 *
+	 * @var ProofView|null
+	 */
+	private ?ProofView $proof = null;
 
 	/**
 	 * Constructor.
@@ -178,6 +186,20 @@ final class Builder {
 	}
 
 	/**
+	 * The builder with the review's proof of a shopper's own graphic, which the view carries at the review where one
+	 * is placed (A3). Only this release's container calls it (D-208).
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param ProofView $proof The proof's view.
+	 */
+	public function withProof( ProofView $proof ): self {
+		$builder        = clone $this;
+		$builder->proof = $proof;
+		return $builder;
+	}
+
+	/**
 	 * What the builder shows at an address, or null when the shop has no such kit.
 	 *
 	 * @since 0.6.0
@@ -225,6 +247,10 @@ final class Builder {
 		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154).
 		if ( null !== $this->graphic ) {
 			$view['graphic'] = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ) );
+		}
+		// The proof of the shopper's own graphic, at the review where one is placed (A3, D-2203).
+		if ( null !== $this->proof ) {
+			$view['proof'] = $this->proof->of( $state );
 		}
 		return array(
 			'state'  => $state,
