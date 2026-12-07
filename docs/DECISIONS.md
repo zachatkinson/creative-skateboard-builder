@@ -65,6 +65,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1703 · Every finding is fixed, the minors with it, unless it needs an owner call](#d-1703--every-finding-is-fixed-the-minors-with-it-unless-it-needs-an-owner-call--2026-12-03)
 - [D-2074 · Module A builds A1 and A2 on settings with defaults; A3 waits for the owner's answers · 2026-12-06](#d-2074--module-a-builds-a1-and-a2-on-settings-with-defaults-a3-waits-for-the-owners-answers--2026-12-06)
 - [D-2076 · The "Your own graphic" switch is off by default until A3 ships · 2026-12-06](#d-2076--the-your-own-graphic-switch-is-off-by-default-until-a3-ships--2026-12-06)
+- [D-2079 · Module A's brief: the decks that take a graphic, the limits, the retention and no cart until A3 · 2026-12-06](#d-2079--module-as-brief-the-decks-that-take-a-graphic-the-limits-the-retention-and-no-cart-until-a3--2026-12-06)
 
 ### Architecture
 
@@ -18414,3 +18415,29 @@ The body is read in a few loops, not a call a sample (D-2013). The fixed sample 
 - Gate 42 refuses a workflow's `unit-*` upload without `overwrite: true`, with a fixture the gates' self-test must see rejected.
 
 **Status:** Accepted.
+
+### D-2079 · Module A's brief: the decks that take a graphic, the limits, the retention and no cart until A3 · 2026-12-06
+
+**Context.** D-2074 has A1 and A2 built on settings with defaults while the owner's seven answers are out. The brief (`docs/SPEC.md`, Your own graphic) had to set those defaults.
+
+**Decision.** Researched and decided, as Zach asks of UX and design calls (memory: trust researched best practice):
+
+- **Which decks.** A deck part takes a graphic only when its Part specs say so, off by default. The owner's answer 4 then becomes a list of ticks, with no code change.
+- **No cart until A3.** Add to cart is refused while a graphic is placed, with the reason in words. Otherwise a deck would be sold without the shopper's art, or printed without the proof, the rights confirmation and the owner's approval A3 adds.
+- **The limits:**
+  - JPEG and PNG, 10 MB, as CustomSkateboards.com caps them.
+  - 30 megapixels, read from the header before decoding: a 9 by 33 inch deck with 1/8 inch bleed at 300 DPI is about 27.7 MP.
+  - At most five graphics a session.
+  - Each limit is a setting.
+- **The controls,** from OWASP's File Upload Cheat Sheet:
+  - the type read from the content;
+  - re-encoding through `wp_get_image_editor()`;
+  - names made on the server;
+  - storage that refuses direct requests;
+  - files served with `nosniff`, and 404 to anyone else.
+- **Retention:** 7 days for an upload no order holds; for one an order holds, 90 days after the order is completed, until the owner's answer 7.
+- **Resolution bands:** 300 DPI passes, 150 to 299 warns, under 150 is refused, as `docs/UX-RESEARCH.md` sets them from the printers' specs.
+
+**Sources.** [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html); [CustomSkateboards.com's printing requirements](https://www.customskateboards.com/printing-requirements); [Boardpusher's design help](https://www.boardpusher.com/BP/help/design-help.aspx); CCS's custom deck editor, walked on 4 December (memory: M19 is Module A).
+
+**Status:** Accepted. Each default is reconsidered when the owner's answers come.
