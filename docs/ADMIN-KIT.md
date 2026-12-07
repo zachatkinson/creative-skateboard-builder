@@ -142,7 +142,7 @@ echo Mount::close();
 - `listed( rows )`: each row's `id` and a value by column, and the address a linked column goes to. At most 5,000 go to the script (`ROWS_LIMIT`); `beyond()` counts the rest, and the table says "And N more." under itself from `KitWords::more()` (D-1231).
 - `numbered( column )`: whole numbers, sorted as numbers and written as the page's language writes them.
 - `searched( columns, label )`: the search field, matching those columns alone.
-- `filtered( column, choices, shown )`: a filter of the column's values, each shown by its label; `shown` is the values it opens filtered to.
+- `filtered( column, choices, shown, added )`: a filter of the column's values, each shown by its label; `shown` is the values it opens filtered to, and `added` the values offered since 1.8.0, which a view kept before 1.9.0 never knew (below; D-2172).
 - `linked( column, link )` draws a column as a link to the row's address under `link`; `opens( column, label, named )` adds the row action that goes there, such as Fix. `named`, with one `%s` for the row's link, such as "Fix %s", names each row's button for a screen reader, since DataViews gives a button its label alone, and a list of them read the same word over and over; the words shown stay the label (D-792).
 - `titled( title, description )`: the title column at every width, as core's row titles are: bold, given the spare width, linked through DataViews' own link where the column is linked, with the description column under it in grey (D-1000).
 - `sized( column, min, max )`: a column of sentences held between two widths in rem, where it wraps; a desktop table otherwise keeps each cell to one line (D-1000).
@@ -161,7 +161,9 @@ Every table the kit draws, a list's among them, wraps its cells, titles and head
 
 ## A table's saved view
 
-`savedView( screen, fallback )` (`views.ts`) keeps a table's view for each user in core's preferences, which core saves to the user's `persisted_preferences` meta on every admin page. `load()` gives the view kept, at its first page, or the fallback; `save( view )` keeps the columns, sort, filters and page size, never the page or a search. Each screen's script depends on `wp-preferences` (`Assets`), and the uninstaller takes the plugin's scopes out.
+`savedView( screen, fallback )` (`views.ts`) keeps a table's view for each user in core's preferences, which core saves to the user's `persisted_preferences` meta on every admin page. `load()` gives the view kept, at its first page, or the fallback; `save( view )` keeps the columns, sort, filters and page size, never the page or a search.
+
+A view knows what it chose about (`known.ts`, D-2172). It is kept with each filtered column's values as the table offered them, and as it loads, a filter that shows some values shows too each value the table opens showing that the view did not know, so a kind added after the view was kept is never hidden by it. A value it knew and dropped stays dropped. A view kept before 1.9.0 knew each value but those the column says it `added`. Each screen's script depends on `wp-preferences` (`Assets`), and the uninstaller takes the plugin's scopes out.
 
 ## What DataForm does that a screen should know
 

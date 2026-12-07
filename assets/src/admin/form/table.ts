@@ -22,6 +22,8 @@ export type TableColumn = {
 	link?: string;
 	elements?: Array< { value: string; label: string } >;
 	shown?: string[];
+	/** From 1.9.0: the values added since a kept view began to say what it knew (`Table::filtered()`, D-2172). */
+	added?: string[];
 	/** From 1.7.0: the heading's short words, as TableExtras::headed() gives them (D-1826). */
 	short?: string;
 	/** From 1.7.0: the row's key whose value the column sorts by, as TableExtras::sortedBy() gives it (D-1826). */

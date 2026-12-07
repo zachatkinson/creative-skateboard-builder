@@ -223,6 +223,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1904 · The 3D view's switches are a card of their own, each trick under the Trick buttons, the help one short sentence only where a label can't say it · 2026-12-04](#d-1904--the-3d-views-switches-are-a-card-of-their-own-each-trick-under-the-trick-buttons-the-help-one-short-sentence-only-where-a-label-cant-say-it--2026-12-04)
 - [D-1952 · A grip sheet sized in one attribute gives its width and length, the smaller the width · 2026-12-04](#d-1952--a-grip-sheet-sized-in-one-attribute-gives-its-width-and-length-the-smaller-the-width--2026-12-04)
 - [D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07](#d-2171--256-a-size-takes-its-products-pack-the-check-asks-the-sizes-and-the-import-refuses-a-pack-on-a-sizes-row--2026-12-07)
+- [D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07](#d-2172--258-a-kept-view-shows-each-value-it-didnt-know-about-where-the-table-opens-showing-it--2026-12-07)
 
 ### Kits and their settings
 
@@ -18714,5 +18715,20 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 - **No new wiring, no new method on a 1.8.0 class.** Which product a size belongs to is a port of its own, `Port\PackHolders`, which `WooWheelPacks` implements beside `WheelPacks`. The column and the check ask for it of the packs they are given (`PackOnSize::holders()`). Packs that tell none, as a request that began on 1.8.0 holds, are read as 1.8.0 read them (D-1351, D-1352). A constructor parameter or a new argument to `withPacks()` was tried first: 1.8.0's container can't build a class whose constructor takes a port it has no binding for (`PreviousContainerTest`), and PHPStan's `previousMethod` rule holds the rest.
 
 **Tests.** `WheelPackTest::test_a_pack_sold_in_sizes_is_the_products_and_each_size_takes_it`, on the integration site: two products sold in sizes, one listing four wheels with faces and one listing a wheel with no photo. Red before the fix: "the 54 mm size takes its product's pack. Failed asserting that actual size 0 matches expected size 4." at `WheelPackTest.php:422`. Deliberate breaks: the check asking no size gave "the product whose sizes the 3D view draws plain, named once with the kit and slot that offer them"; the import reading a size's row as its own gave "a size's row names the product's row, where the pack goes". Unit tests hold the check, the column and `PackOnSize`, each with packs that tell no holders too (`PackHoldersless`).
+
+**Status:** Accepted.
+
+### D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07
+
+**Context.** #258, the 1.8.0 review's F4. A table's saved view (D-580) keeps its filters whole. The Catalogue check's view kept from 1.7.0 held 1.7.0's filter, the kinds out and disagree, and 1.8.0 added a third the table opens showing, assumed (#242). A filter that shows some kinds hides every other, so the kept view hid the new kind, and the demo's check showed none of its 963 things to fix while the notice counted them. The view never chose to hide it: it chose before the kind existed.
+
+**Decision.**
+
+- **A view says what it knew.** The kit keeps a view with each filtered column's values as the table offered them (`known.ts`, `knowing()`).
+- **On load, a filter catches up.** A filter that shows some values (`isAny`) gains each value the table opens showing that the view did not know (`caughtUp()`). A value the view knew and dropped stays dropped, a filter that hides what it names (`isNone`) is left alone, and a value the table opens hiding is never added. The view's own choice, its columns, sort and page size, is kept.
+- **A view kept before 1.9.0 knew every value but the added.** `Table::filtered()` takes, from 1.9.0, the values added since 1.8.0 (`$added`), and the check names assumed. With no `known`, a kept view knew each value but those. A new value in a later release needs no `added`: a view kept from 1.9.0 says what it knew.
+- **Not chosen:** forgetting kept views on update would throw away each user's columns and page size; versioning the scope (D-630's forget) has the same cost. Showing every kind would undo a filter the user chose.
+
+**Test.** `admin-form-table.test.ts`, "shows a kind a kept view didn’t know about, where the table opens showing it, and keeps one it dropped (#258)": 1.7.0's kept filter loads with assumed. Red before the fix: "1.7.0’s default, kept: expected [ { field: 'kind', …(2) } ] to deeply equal [ { field: 'kind', …(2) } ]" at `admin-form-table.test.ts:322`. Deliberate break: `knewOf()` reading `added` as known gave the same assertion, at `admin-form-table.test.ts:323` once Prettier had laid the test out. `admin-form-known.test.ts` holds the rest; `TableTest` and `CheckScreenTest` hold `added` described and refused where the column offers no such value.
 
 **Status:** Accepted.

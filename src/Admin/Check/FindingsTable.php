@@ -164,7 +164,8 @@ final class FindingsTable {
 			// A phone shows the part, what to fix under it, and the kind (D-792).
 			->narrow( 'part', 'says', array( 'kind' ) )
 			->searched( array( 'part', 'sku' ), __( 'Search by name or SKU', 'creative-skateboard-builder' ) )
-			->filtered( 'kind', self::kinds(), array( self::KIND_OUT, self::KIND_DISAGREE, self::KIND_ASSUMED ) );
+			// The assumed kind is 1.8.0's (#242): a view kept from 1.7.0 shows it too (#258, D-2172).
+			->filtered( 'kind', self::kinds(), array( self::KIND_OUT, self::KIND_DISAGREE, self::KIND_ASSUMED ), array( self::KIND_ASSUMED ) );
 	}
 
 	/**
