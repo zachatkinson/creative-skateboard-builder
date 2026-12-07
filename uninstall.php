@@ -40,6 +40,7 @@ if ( null === \CreativeBranding\SkateboardBuilder\Support\Requirements::platform
 	require_once __DIR__ . '/src/Install/Sites.php';
 	require_once __DIR__ . '/src/Install/NetworkFile.php';
 	require_once __DIR__ . '/src/Install/ErasedTimes.php';
+	require_once __DIR__ . '/src/Install/QueuePages.php';
 	require_once __DIR__ . '/src/Install/QueueGroups.php';
 	require_once __DIR__ . '/src/Install/Uninstaller.php';
 }
