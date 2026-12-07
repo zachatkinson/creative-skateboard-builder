@@ -172,7 +172,7 @@ final class PictureRaster {
 		$small             = imagecreatetruecolor( $across, $down );
 		imagealphablending( $small, false );
 		imagecopyresampled( $small, $layer, 0, 0, 0, 0, $across, $down, imagesx( $layer ), imagesy( $layer ) );
-		foreach ( self::smoothing( 1 === GD_BUNDLED ) as $mode ) {
+		foreach ( self::smoothing( (bool) GD_BUNDLED ) as $mode ) {
 			$blurred = $scale( $small, max( 1, $width ), max( 1, $height ), $mode );
 			if ( false !== $blurred ) {
 				return self::softened( $blurred );
