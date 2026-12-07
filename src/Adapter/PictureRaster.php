@@ -49,6 +49,12 @@ final class PictureRaster {
 	private const CELLS = 6;
 
 	/**
+	 * How GD scales a blurred layer's cells back up, smoothest first: bicubic, then Catmull-Rom, as a PHP built against
+	 * the system's libgd 2.3.3 refuses bicubic (#265).
+	 */
+	private const SMOOTH = array( IMG_BICUBIC, IMG_CATMULLROM );
+
+	/**
 	 * The layer types a library must read to be counted able to compose at all, for Site Health: PNG and WebP. A
 	 * composition with an AVIF layer is drawn by a library that reads AVIF too (D-210).
 	 */
@@ -143,7 +149,7 @@ final class PictureRaster {
 				return false;
 			}
 			if ( $placement->blurred ) {
-				$layer = self::gdBlurred( $layer, $placement->width, $placement->height );
+				$layer = self::gdBlurred( $layer, $placement->width, $placement->height, imagescale( ... ) );
 				if ( null === $layer ) {
 					return false;
 				}
@@ -158,21 +164,34 @@ final class PictureRaster {
 	/**
 	 * A layer blurred at its drawn size, so its artwork can't be made out and its shape stays: averaged down to CELLS
 	 * across its shorter side, which is about the 22 px Mature Content blurs a part with on the page, then scaled back
-	 * up smoothly, its transparency with it (D-309). Null where GD cannot make the image.
+	 * up by the smoothest of SMOOTH that GD here gives, its transparency with it (D-309, #265). Null where GD cannot make
+	 * the image.
 	 *
-	 * @param \GdImage $layer  The layer image.
-	 * @param int      $width  Its drawn width.
-	 * @param int      $height Its drawn height.
+	 * @param \GdImage                                            $layer  The layer image.
+	 * @param int                                                 $width  Its drawn width.
+	 * @param int                                                 $height Its drawn height.
+	 * @param \Closure(\GdImage, int, int, int): (\GdImage|false) $scale  How the cells are scaled up: GD's imagescale().
 	 */
-	private static function gdBlurred( \GdImage $layer, int $width, int $height ): ?\GdImage {
+	private static function gdBlurred( \GdImage $layer, int $width, int $height, \Closure $scale ): ?\GdImage {
 		[ $across, $down ] = self::cells( $width, $height );
 		$small             = imagecreatetruecolor( $across, $down );
 		imagealphablending( $small, false );
 		imagecopyresampled( $small, $layer, 0, 0, 0, 0, $across, $down, imagesx( $layer ), imagesy( $layer ) );
-		$blurred = imagescale( $small, max( 1, $width ), max( 1, $height ), IMG_BICUBIC );
-		if ( false === $blurred ) {
-			return null;
+		foreach ( self::SMOOTH as $mode ) {
+			$blurred = $scale( $small, max( 1, $width ), max( 1, $height ), $mode );
+			if ( false !== $blurred ) {
+				return self::softened( $blurred );
+			}
 		}
+		return null;
+	}
+
+	/**
+	 * A layer's cells scaled up, blurred four times more, its transparency kept (D-309).
+	 *
+	 * @param \GdImage $blurred The cells scaled up.
+	 */
+	private static function softened( \GdImage $blurred ): \GdImage {
 		imagealphablending( $blurred, false );
 		for ( $pass = 0; $pass < 4; $pass++ ) {
 			imagefilter( $blurred, IMG_FILTER_GAUSSIAN_BLUR );

@@ -523,6 +523,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2011 · The spec review's and the auditor's 3D findings: the bushings' colour spec, pan buttons, one view list, the controls-off check · 2026-12-04](#d-2011--the-spec-reviews-and-the-auditors-3d-findings-the-bushings-colour-spec-pan-buttons-one-view-list-the-controls-off-check--2026-12-04)
 - [D-2039 · A trick waiting to be seen looks at the canvas's box each frame, where the observer may never say the canvas left · 2026-12-04](#d-2039--a-trick-waiting-to-be-seen-looks-at-the-canvass-box-each-frame-where-the-observer-may-never-say-the-canvas-left--2026-12-04)
 - [D-2121 · The 3D truck, wheels and close-up are rebuilt to look real, in code, in milestone 19 · 2026-12-06](#d-2121--the-3d-truck-wheels-and-close-up-are-rebuilt-to-look-real-in-code-in-milestone-19--2026-12-06)
+- [D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07](#d-2181--gd-scales-a-blurred-layer-up-by-catmull-rom-where-it-refuses-bicubic-265--2026-12-07)
 
 ### Cart, checkout and orders
 
@@ -18722,5 +18723,17 @@ The visual baselines are remade on purpose. Zach sees our close-up beside theirs
 **Tests.** A Vitest case per rule in `tests/js/press.test.ts`, and a browser test in `builder.spec.ts` at a phone's width: it holds the deck pick's answer, puts the pointer down on Next at the page's end with the page's animation frames held, releases the answer, checks Next has moved from under the pointer, then lets the pointer up. Red on all six engine and width projects without the fix ("Step 1 of 7: Choose your deck"), green with it.
 
 **Why:** the shopper's press was lost by the app, and a test that waits for the answer only hides that.
+
+**Status:** Accepted.
+
+### D-2181 · GD scales a blurred layer up by Catmull-Rom where it refuses bicubic (#265) · 2026-12-07
+
+**Context.** D-2140 found that a PHP built against the system's libgd 2.3.3 (Homebrew's here, and likely the distributions' packages) returns false from `imagescale()` for `IMG_BICUBIC`. `PictureRaster::gdBlurred()` then returned null, so where GD draws, a build with a blurred layer (D-309) got no picture. wp-env's image bundles PHP's own GD, which scales bicubic, so no suite saw it. On that libgd `IMG_CATMULLROM` and `IMG_BILINEAR_FIXED` work.
+
+**Decision.** `gdBlurred()` takes the scaler, GD's `imagescale()` in use, and tries `SMOOTH` in order: bicubic, then Catmull-Rom, the closest of the modes that libgd gives, and like bicubic a cubic curve that keeps the transparency. Null only where neither works. The four blur passes are their own method, `softened()`.
+
+**Tests.** `PictureRasterTest` gives `gdBlurred()` a scaler that refuses bicubic, as that libgd does, so every GD the suite runs on takes the fallback: a blur is made at its drawn size with its transparency, Catmull-Rom is asked for after bicubic, and its colours after four passes are 232 and 22, the same on the bundled GD and on libgd 2.3.3. Where GD gives bicubic, it alone is asked for and its colours are 222 and 29, as before. A scaler that refuses both gives no blur. Red run on this Mac's Homebrew PHP 8.5.12 with libgd 2.3.3: "Failed asserting that null is an instance of class GdImage." (PictureRasterTest.php:196) and "Failed asserting that false is true." (:292), the picture with a blurred layer. Deliberate break: `SMOOTH` back to bicubic alone failed four: the same two, the colours and the order test.
+
+**Why:** a shop's PHP decides which GD it has, and a blurred layer must draw on any of them.
 
 **Status:** Accepted.

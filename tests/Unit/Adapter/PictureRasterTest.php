@@ -24,8 +24,9 @@ use ReflectionMethod;
  * TEST-1 (D-2140): the library a picture is drawn with, and what GD draws: a white canvas, each layer at its place and
  * size over it, a blurred one averaged down to its cells and scaled back up smoothly (D-309). The pictures are JPEG or
  * WebP at QUALITY, so a colour is read within a margin. Imagick's half runs where Imagick is loaded, as in CI's
- * mutation job; GD's blur where GD scales by bicubic, which the GD bundled with PHP does and a system libgd 2.3.3 does
- * not, so a blurred layer is no picture there.
+ * mutation job. GD's blur scales by bicubic where GD gives it, as the GD bundled with PHP does, and by Catmull-Rom
+ * where it refuses bicubic, as a PHP built against the system's libgd 2.3.3 does (#265): a scaler that refuses
+ * bicubic stands in for that GD wherever the suite runs.
  */
 #[CoversClass( PictureRaster::class )]
 final class PictureRasterTest extends TestCase {
@@ -124,6 +125,20 @@ final class PictureRasterTest extends TestCase {
 	}
 
 	/**
+	 * GD's imagescale(), refusing bicubic as a PHP built against the system's libgd 2.3.3 does (#265), and noting each
+	 * mode it is asked for.
+	 *
+	 * @param list<int> $asked The modes asked for.
+	 * @return \Closure(GdImage, int, int, int): (GdImage|false)
+	 */
+	private static function noBicubic( array &$asked ): \Closure {
+		return static function ( GdImage $image, int $width, int $height, int $mode ) use ( &$asked ) {
+			$asked[] = $mode;
+			return IMG_BICUBIC === $mode ? false : imagescale( $image, $width, $height, $mode );
+		};
+	}
+
+	/**
 	 * Whether GD scales by bicubic here.
 	 */
 	private static function bicubic(): bool {
@@ -168,22 +183,54 @@ final class PictureRasterTest extends TestCase {
 		self::assertInstanceOf( GdImage::class, $layer );
 		$blur    = ( new ReflectionMethod( PictureRaster::class, 'gdBlurred' ) )->getClosure();
 		self::assertNotNull( $blur );
-		$blurred = $blur( $layer, 24, 12 );
-		if ( ! self::bicubic() ) {
-			self::assertNull( $blurred, 'GD that does not scale by bicubic makes no blur' );
-			return;
+		$asked   = array();
+		$scalers = array(
+			'GD here'         => imagescale( ... ),
+			'GD with no bicubic' => self::noBicubic( $asked ),
+		);
+		foreach ( $scalers as $gd => $scale ) {
+			if ( 'GD here' === $gd && ! self::bicubic() ) {
+				continue;
+			}
+			$blurred = $blur( $layer, 24, 12, $scale );
+			self::assertInstanceOf( GdImage::class, $blurred, $gd );
+			self::assertSame( array( 24, 12 ), array( imagesx( $blurred ), imagesy( $blurred ) ), $gd );
+			$alpha = static fn( int $x, int $y ): int => ( imagecolorat( $blurred, $x, $y ) >> 24 ) & 0x7F;
+			self::assertLessThan( 10, $alpha( 0, 6 ), $gd . ': the black half stays opaque' );
+			self::assertGreaterThan( 117, $alpha( 23, 6 ), $gd . ': and the clear half clear, not black' );
+			self::assertGreaterThan( 20, $alpha( 11, 6 ), $gd );
+			self::assertLessThan( 107, $alpha( 11, 6 ), $gd . ': and between them a soft edge' );
+			self::assertTrue( imageistruecolor( $blurred ), $gd );
+			$one = $blur( $layer, 1, 1, $scale );
+			self::assertInstanceOf( GdImage::class, $one, $gd );
+			self::assertSame( array( 1, 1 ), array( imagesx( $one ), imagesy( $one ) ), $gd . ': a pixel blurred is a pixel' );
 		}
-		self::assertInstanceOf( GdImage::class, $blurred );
-		self::assertSame( array( 24, 12 ), array( imagesx( $blurred ), imagesy( $blurred ) ) );
-		$alpha = static fn( int $x, int $y ): int => ( imagecolorat( $blurred, $x, $y ) >> 24 ) & 0x7F;
-		self::assertLessThan( 10, $alpha( 0, 6 ), 'the black half stays opaque' );
-		self::assertGreaterThan( 117, $alpha( 23, 6 ), 'and the clear half clear, not black' );
-		self::assertGreaterThan( 20, $alpha( 11, 6 ) );
-		self::assertLessThan( 107, $alpha( 11, 6 ), 'and between them a soft edge' );
-		self::assertTrue( imageistruecolor( $blurred ) );
-		$one = $blur( $layer, 1, 1 );
-		self::assertInstanceOf( GdImage::class, $one );
-		self::assertSame( array( 1, 1 ), array( imagesx( $one ), imagesy( $one ) ), 'a pixel blurred is a pixel' );
+		self::assertSame( array( IMG_BICUBIC, IMG_CATMULLROM, IMG_BICUBIC, IMG_CATMULLROM ), $asked, 'bicubic first, then Catmull-Rom, at each blur' );
+	}
+
+	public function test_gd_scales_a_blur_by_bicubic_where_it_can_and_gives_none_where_no_smooth_mode_is_given(): void {
+		$layer = imagecreatefrompng( $this->layer( static fn( int $x ): int => $x < 2 ? 0x000000 : 0x7F000000 ) );
+		self::assertInstanceOf( GdImage::class, $layer );
+		$blur = ( new ReflectionMethod( PictureRaster::class, 'gdBlurred' ) )->getClosure();
+		self::assertNotNull( $blur );
+		$asked  = array();
+		$scaled = imagecreatetruecolor( 24, 12 );
+		$any    = static function ( GdImage $image, int $width, int $height, int $mode ) use ( &$asked, $scaled ) {
+			$asked[] = array( imagesx( $image ), imagesy( $image ), $width, $height, $mode );
+			return $scaled;
+		};
+		self::assertSame( $scaled, $blur( $layer, 24, 12, $any ) );
+		self::assertSame( array( array( 12, 6, 24, 12, IMG_BICUBIC ) ), $asked, 'bicubic alone, where GD gives it: the cells scaled to the drawn size' );
+		$asked = array();
+		$blur( $layer, 0, -3, $any );
+		self::assertSame( array( array( 6, 6, 1, 1, IMG_BICUBIC ) ), $asked, 'a side of none or less is scaled to one' );
+		$asked = array();
+		$none  = static function ( GdImage $image, int $width, int $height, int $mode ) use ( &$asked ) {
+			$asked[] = $mode;
+			return false;
+		};
+		self::assertNull( $blur( $layer, 24, 12, $none ), 'no smooth mode, no blur' );
+		self::assertSame( array( IMG_BICUBIC, IMG_CATMULLROM ), $asked, 'each tried once' );
 	}
 
 	public function test_gd_draws_a_white_canvas_of_the_pictures_size_and_type(): void {
@@ -242,11 +289,7 @@ final class PictureRasterTest extends TestCase {
 				array( new Placement( 2, '', 32, 0, 8, 8 ), $this->quarters(), 'image/png' ),
 			)
 		);
-		if ( ! self::bicubic() ) {
-			self::assertFalse( $done, 'no blur, no picture' );
-			return;
-		}
-		self::assertTrue( $done );
+		self::assertTrue( $done, 'a picture, whether GD here scales by bicubic or not (#265)' );
 		self::assertInstanceOf( GdImage::class, $image );
 		foreach ( array( array( 10, 4 ), array( 29, 19 ), array( 20, 12 ), array( 10, 19 ), array( 29, 4 ) ) as [ $x, $y ] ) {
 			$grey = self::grey( $image, $x, $y );
@@ -260,19 +303,24 @@ final class PictureRasterTest extends TestCase {
 	}
 
 	public function test_gd_blurs_a_layers_colours_four_times(): void {
-		if ( ! self::bicubic() ) {
-			self::markTestSkipped( 'GD here does not scale by bicubic.' );
-		}
 		$layer = imagecreatefrompng( $this->layer( static fn( int $x ): int => $x < 2 ? 0xFF0000 : 0x0000FF ) );
 		self::assertInstanceOf( GdImage::class, $layer );
 		$blur = ( new ReflectionMethod( PictureRaster::class, 'gdBlurred' ) )->getClosure();
 		self::assertNotNull( $blur );
-		$blurred = $blur( $layer, 24, 12 );
-		self::assertInstanceOf( GdImage::class, $blurred );
-		$red = static fn( int $x ): int => ( imagecolorat( $blurred, $x, 6 ) >> 16 ) & 0xFF;
-		// PHP's bundled GD: three passes give 228 and 24 here, five 217 and 34, none 253 and 3.
-		self::assertEqualsWithDelta( 222, $red( 9 ), 2, 'red, a little blue in it' );
-		self::assertEqualsWithDelta( 29, $red( 13 ), 2, 'blue, a little red in it' );
+		$asked = array();
+		// PHP's bundled GD by bicubic: three passes give 228 and 24 here, five 217 and 34, none 253 and 3. By
+		// Catmull-Rom, the bundled GD and the system's libgd 2.3.3 give 232 and 22 (#265).
+		$expected = array( 'by Catmull-Rom' => array( self::noBicubic( $asked ), 232, 22 ) );
+		if ( self::bicubic() ) {
+			$expected['by bicubic'] = array( imagescale( ... ), 222, 29 );
+		}
+		foreach ( $expected as $by => [ $scale, $reddish, $bluish ] ) {
+			$blurred = $blur( $layer, 24, 12, $scale );
+			self::assertInstanceOf( GdImage::class, $blurred );
+			$red = static fn( int $x ): int => ( imagecolorat( $blurred, $x, 6 ) >> 16 ) & 0xFF;
+			self::assertEqualsWithDelta( $reddish, $red( 9 ), 2, $by . ': red, a little blue in it' );
+			self::assertEqualsWithDelta( $bluish, $red( 13 ), 2, $by . ': blue, a little red in it' );
+		}
 	}
 
 	public function test_a_layer_gd_cannot_read_is_no_picture(): void {
