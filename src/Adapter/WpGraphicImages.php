@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use Throwable;
 use WP_Image_Editor;
@@ -56,6 +57,15 @@ final class WpGraphicImages implements GraphicImages {
 	);
 
 	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Logger $logger Where the editor's failure is said, by its code alone (audit #6, D-2224).
+	 */
+	public function __construct( private Logger $logger ) {}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.9.0
@@ -94,38 +104,45 @@ final class WpGraphicImages implements GraphicImages {
 		add_filter( 'image_editor_output_format', $aside, PHP_INT_MAX );
 		try {
 			$saved = self::saved( $from, $to, $type );
-		} catch ( Throwable ) {
-			$saved = null;
+		} catch ( Throwable $thrown ) {
+			$saved = 'threw_' . basename( str_replace( '\\', '/', $thrown::class ) );
 		} finally {
 			remove_filter( 'image_editor_output_format', $aside, PHP_INT_MAX );
 			remove_filter( 'wp_image_editors', $editors, PHP_INT_MAX );
 		}
-		if ( null === $saved ) {
+		if ( is_string( $saved ) ) {
+			// Why, by the editor's code or the class it threw, never the file or who sent it (audit #6, D-2224).
+			$this->logger->hourly( 'graphic_editor_' . sanitize_key( $saved ), Logger::WARNING, 'The image editor could not save a shopper\'s graphic.', array( 'why' => $saved ) );
 			wp_delete_file( $to );
+			return null;
 		}
 		return $saved;
 	}
 
 	/**
-	 * The image decoded, upright and bare, and saved at full size as its type, or null.
+	 * The image decoded, upright and bare, and saved at full size as its type, or why not: the editor's error code, or
+	 * the step that failed.
 	 *
 	 * @param string      $from The uploaded file.
 	 * @param string      $to   Where the new file goes.
 	 * @param GraphicType $type Its type.
 	 */
-	private static function saved( string $from, string $to, GraphicType $type ): ?GraphicHeader {
+	private static function saved( string $from, string $to, GraphicType $type ): GraphicHeader|string {
 		$editor = wp_get_image_editor( $from, array( 'mime_type' => $type->value ) );
 		if ( ! $editor instanceof WP_Image_Editor ) {
-			return null;
+			return is_wp_error( $editor ) ? Cast::str( $editor->get_error_code() ) : 'no_editor';
 		}
 		$editor->maybe_exif_rotate();
 		if ( $editor instanceof GraphicImagickEditor && ! $editor->forget() ) {
-			return null;
+			return 'not_stripped';
 		}
 		$editor->set_quality( self::QUALITY );
 		$saved = $editor->save( $to, $type->value );
+		if ( is_wp_error( $saved ) ) {
+			return Cast::str( $saved->get_error_code() );
+		}
 		if ( ! is_array( $saved ) || Cast::str( $saved['path'] ?? null ) !== $to || Cast::str( $saved['mime-type'] ?? null ) !== $type->value ) {
-			return null;
+			return 'not_saved';
 		}
 		return new GraphicHeader( $type, Cast::int( $saved['width'] ?? null ), Cast::int( $saved['height'] ?? null ) );
 	}

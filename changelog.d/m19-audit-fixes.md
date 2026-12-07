@@ -15,3 +15,4 @@
 
 - A build is held out of the cart only while its editor shows a placed graphic: a switch to a deck that takes none, a graphic the retention deleted or another replaced, or a sign-in mid-build no longer holds it with no Remove graphic to press (D-2221).
 - The graphics' retention deletes as it reads, ten batches of 200 a run, and queues the next run from where it stopped, so a site with many graphics is worked through in steps (D-2223).
+- A shopper's graphic the site could not keep (no uploads folder, the image editor failing, the record not kept) is said in WooCommerce's log once an hour, by its type and the editor's error code alone (D-2224).

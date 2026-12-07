@@ -19324,3 +19324,11 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 **Consequences.** One action reads at most 2,000 graphics. A graphic an order holds stays among those passed over until its order is completed and its days end.
 
 **Status:** Accepted.
+
+### D-2224 · A graphic the site could not keep is said in the shop's log, by its type and the editor's code alone · 2026-12-07
+
+**Context.** M19's audit (#6): when the image editor could not save a shopper's graphic, the uploads folder could not be written, or the record could not be kept, the upload was refused as unreadable and nothing was written anywhere. A shop whose host lost Imagick, or whose uploads folder became read-only, saw only shoppers told their images could not be read.
+
+**Decision.** `GraphicUploads` says each way through `Logger::hourly()`, once an hour each: `graphic_no_folder` (error), `graphic_not_saved` (warning: a hostile or broken file meets it too) and `graphic_not_recorded` (error), with the type the content is as the only context. `WpGraphicImages`, the boundary with WordPress's editors, says why the editor failed, `graphic_editor_<code>` with `why`: `wp_get_image_editor()`'s or `save()`'s `WP_Error` code (`image_no_editor` and the like), `not_stripped` where `GraphicImagickEditor::forget()` failed, `not_saved` where the file saved is not the one asked for, or `threw_` and the short name of the class thrown. Never the file, its name, its path, the address or the session: nothing in the log is the shopper's (docs/PRIVACY.md).
+
+**Status:** Accepted.

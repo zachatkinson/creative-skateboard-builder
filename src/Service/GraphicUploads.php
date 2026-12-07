@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -67,8 +68,9 @@ final class GraphicUploads {
 	 * @param Queue          $queue   Queues the retention's job.
 	 * @param GraphicDecks   $decks   Whether the kit offers a graphic.
 	 * @param UploadRate     $rate    The hourly count.
+	 * @param Logger         $logger  Where a graphic the site could not keep is said, once an hour each way (D-2224).
 	 */
-	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, private GraphicOwners $owners, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicDecks $decks, private UploadRate $rate ) {}
+	public function __construct( private GraphicStore $store, private GraphicFiles $files, private GraphicImages $images, private GraphicOwners $owners, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicDecks $decks, private UploadRate $rate, private Logger $logger ) {}
 
 	/**
 	 * Take an uploaded file.
@@ -129,6 +131,7 @@ final class GraphicUploads {
 		$to    = $this->files->path( $file );
 		$saved = null === $to ? null : $this->images->encode( $path, $to, $type );
 		if ( null === $saved ) {
+			$this->unsaved( null !== $to, $type );
 			$this->files->delete( $file );
 			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
 			throw $refused;
@@ -137,10 +140,26 @@ final class GraphicUploads {
 		try {
 			$this->store->add( $graphic );
 		} catch ( GraphicNotKept ) {
+			$this->logger->hourly( 'graphic_not_recorded', Logger::ERROR, 'A shopper\'s graphic was refused: its record could not be kept.', array( 'type' => $type->value ) );
 			$this->files->delete( $file );
 			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
 			throw $refused;
 		}
 		return $graphic;
+	}
+
+	/**
+	 * Say, for the shop and once an hour, why a graphic could not be kept: the type alone, never the file, its name or
+	 * who sent it (audit #6, D-2224). No folder is the site's fault; a file the editor can't save may be the shopper's.
+	 *
+	 * @param bool        $folder Whether the uploads folder could be written.
+	 * @param GraphicType $type   The type its content is.
+	 */
+	private function unsaved( bool $folder, GraphicType $type ): void {
+		if ( ! $folder ) {
+			$this->logger->hourly( 'graphic_no_folder', Logger::ERROR, 'A shopper\'s graphic was refused: the uploads folder could not be written.', array( 'type' => $type->value ) );
+			return;
+		}
+		$this->logger->hourly( 'graphic_not_saved', Logger::WARNING, 'A shopper\'s graphic was refused: the image editor could not save it.', array( 'type' => $type->value ) );
 	}
 }

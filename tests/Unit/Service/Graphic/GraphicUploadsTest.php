@@ -18,10 +18,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\UploadRate;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryTally;
@@ -42,6 +44,8 @@ final class GraphicUploadsTest extends TestCase {
 
 	private InMemoryTally $tally;
 
+	private FakeLogger $logger;
+
 	/** The kit whose switch is on. */
 	private const KIT = 7;
 
@@ -53,11 +57,12 @@ final class GraphicUploadsTest extends TestCase {
 		$this->clock    = new FakeClock();
 		$this->queue    = new FakeQueue();
 		$this->tally    = new InMemoryTally();
+		$this->logger   = new FakeLogger();
 		$this->uploads  = $this->uploads( $this->graphics );
 	}
 
 	private function uploads( GraphicStore $store ): GraphicUploads {
-		return new GraphicUploads( $store, $this->graphics, $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $store, $this->graphics ), $this->clock, $this->queue, $this->graphics, new UploadRate( $this->tally, $this->clock ) );
+		return new GraphicUploads( $store, $this->graphics, $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $store, $this->graphics ), $this->clock, $this->queue, $this->graphics, new UploadRate( $this->tally, $this->clock ), $this->logger );
 	}
 
 	private function upload( string $path = '/tmp/a', int $bytes = 10, string $who = self::WHO ): Graphic {
@@ -150,12 +155,16 @@ final class GraphicUploadsTest extends TestCase {
 		$this->graphics->saved = null;
 		$this->refused( UploadRefusal::Unreadable, 10 );
 		self::assertSame( array(), $this->graphics->files );
+		self::assertSame( array( array( 'level' => Logger::WARNING, 'message' => 'A shopper\'s graphic was refused: the image editor could not save it.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines, 'said for the shop, by the type alone (audit #6, D-2224)' );
+		self::assertSame( array( 'graphic_not_saved' => true ), $this->logger->keys, 'once an hour' );
 	}
 
 	public function test_a_site_with_no_uploads_folder_is_refused(): void {
 		$this->graphics->noFolder = true;
 		$this->refused( UploadRefusal::Unreadable, 10 );
 		self::assertSame( array(), $this->graphics->encoded, 'nothing is decoded where it could not be kept' );
+		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: the uploads folder could not be written.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines );
+		self::assertSame( array( 'graphic_no_folder' => true ), $this->logger->keys );
 	}
 
 	public function test_a_record_that_fails_leaves_no_file(): void {
@@ -163,6 +172,13 @@ final class GraphicUploadsTest extends TestCase {
 		$this->refused( UploadRefusal::Unreadable, 10 );
 		self::assertSame( array(), $this->graphics->files );
 		self::assertSame( array(), $this->queue->recurring );
+		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: its record could not be kept.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines );
+		self::assertSame( array( 'graphic_not_recorded' => true ), $this->logger->keys );
+	}
+
+	public function test_a_graphic_kept_says_nothing_in_the_log(): void {
+		$this->upload();
+		self::assertSame( array(), $this->logger->lines );
 	}
 
 	public function test_a_sixth_replaces_the_oldest_unordered_one(): void {

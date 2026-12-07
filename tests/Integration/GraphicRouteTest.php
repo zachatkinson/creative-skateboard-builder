@@ -9,12 +9,16 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\WpGraphicImages;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_REST_Request;
@@ -200,6 +204,28 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 'cbuild_graphic_unreadable', $refused->get_data()['code'] ?? null );
 		self::assertSame( 0, self::records() );
 		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
+	}
+
+	// Audit #6 (D-2224): the editor's failure is said in the shop's log, by its code alone, never the file or who sent it.
+	public function test_the_editors_failure_is_logged_by_its_code_alone(): void {
+		add_filter( 'wp_image_editors', '__return_empty_array' );
+		$logger = new FakeLogger();
+		$from   = $this->copy( 'plain.png' );
+		$to     = get_temp_dir() . 'cbuild-graphic-test.png';
+		self::assertNull( ( new WpGraphicImages( $logger ) )->encode( $from, $to, GraphicType::Png ) );
+		self::assertFileDoesNotExist( $to );
+		self::assertSame(
+			array(
+				array(
+					'level'   => Logger::WARNING,
+					'message' => 'The image editor could not save a shopper\'s graphic.',
+					'context' => array( 'why' => 'image_no_editor' ),
+				),
+			),
+			$logger->lines
+		);
+		self::assertSame( array( 'graphic_editor_image_no_editor' => true ), $logger->keys );
+		remove_filter( 'wp_image_editors', '__return_empty_array' );
 	}
 
 	public function test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there(): void {
