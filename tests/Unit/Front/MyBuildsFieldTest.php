@@ -7,9 +7,9 @@
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
-use CreativeBranding\SkateboardBuilder\Admin\MyBuildsField;
+use CreativeBranding\SkateboardBuilder\Front\MyBuildsField;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -22,15 +22,14 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( MyBuildsField::class )]
 final class MyBuildsFieldTest extends TestCase {
 
-	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_actions'] );
-	}
-
 	public function test_it_adds_the_field_and_makes_what_is_saved_a_slug_on_woocommerces_own_filters(): void {
-		$field = new MyBuildsField();
-		$field->register();
-		self::assertSame( array( array( array( $field, 'fields' ), 10, 1 ) ), $GLOBALS['cbuild_test_actions']['woocommerce_settings_pages'] ?? null );
-		self::assertSame( array( array( array( $field, 'sanitize' ), 10, 1 ) ), $GLOBALS['cbuild_test_actions']['woocommerce_admin_settings_sanitize_option_cbuild_my_builds_endpoint'] ?? null );
+		self::assertSame(
+			array(
+				'woocommerce_settings_pages' => array( MyBuildsField::class, 'fields' ),
+				'woocommerce_admin_settings_sanitize_option_cbuild_my_builds_endpoint' => array( MyBuildsField::class, 'sanitize' ),
+			),
+			MyBuildsField::filters()
+		);
 	}
 
 	public function test_the_field_is_the_last_of_the_account_endpoints(): void {
@@ -46,7 +45,7 @@ final class MyBuildsFieldTest extends TestCase {
 			'type' => 'sectionend',
 			'id'   => 'checkout_endpoint_options',
 		);
-		$fields  = ( new MyBuildsField() )->fields( array( $other, 'not a field', $orders, $account, $other ) );
+		$fields  = MyBuildsField::fields( array( $other, 'not a field', $orders, $account, $other ) );
 		self::assertIsArray( $fields );
 		self::assertSame( array( $other, 'not a field', $orders ), array_slice( $fields, 0, 3 ) );
 		self::assertSame(
@@ -75,13 +74,13 @@ final class MyBuildsFieldTest extends TestCase {
 				'id'   => 'account_endpoint_options',
 			),
 		);
-		self::assertSame( $other, ( new MyBuildsField() )->fields( $other ) );
-		self::assertSame( 'not a list', ( new MyBuildsField() )->fields( 'not a list' ) );
+		self::assertSame( $other, MyBuildsField::fields( $other ) );
+		self::assertSame( 'not a list', MyBuildsField::fields( 'not a list' ) );
 	}
 
 	public function test_what_is_saved_is_made_a_slug_or_my_builds(): void {
-		self::assertSame( 'mes-montages', ( new MyBuildsField() )->sanitize( 'Mes montages' ) );
-		self::assertSame( 'my-builds', ( new MyBuildsField() )->sanitize( '' ) );
-		self::assertSame( 'my-builds', ( new MyBuildsField() )->sanitize( null ) );
+		self::assertSame( 'mes-montages', MyBuildsField::sanitize( 'Mes montages' ) );
+		self::assertSame( 'my-builds', MyBuildsField::sanitize( '' ) );
+		self::assertSame( 'my-builds', MyBuildsField::sanitize( null ) );
 	}
 }

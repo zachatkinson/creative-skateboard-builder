@@ -7,9 +7,8 @@
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Admin;
+namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,20 +21,25 @@ if ( ! defined( 'ABSPATH' ) ) {
  * includes/admin/settings/class-wc-settings-advanced.php, from its title (`account_endpoint_options`, :285) to its end
  * (:361), and passes the page's fields through `woocommerce_settings_pages` (:366). A saved field is passed through
  * `woocommerce_admin_settings_sanitize_option_<id>` (includes/admin/class-wc-admin-settings.php:1038), where it is made
- * a slug as WooCommerce's endpoints are.
+ * a slug as WooCommerce's endpoints are. `Front\SavedBuildHooks`, which serves the address, adds both filters, so
+ * nothing more is built at boot (D-2192).
  *
  * @since 1.9.0
  */
-final class MyBuildsField implements Hookable {
+final class MyBuildsField {
 
 	/**
-	 * Register the hooks.
+	 * The filter the field is added on, and the one the saved field passes, with the method that answers each.
 	 *
 	 * @since 1.9.0
+	 *
+	 * @return array<string, callable>
 	 */
-	public function register(): void {
-		add_filter( 'woocommerce_settings_pages', array( $this, 'fields' ) );
-		add_filter( 'woocommerce_admin_settings_sanitize_option_' . MyBuildsAddress::OPTION, array( $this, 'sanitize' ) );
+	public static function filters(): array {
+		return array(
+			'woocommerce_settings_pages' => array( self::class, 'fields' ),
+			'woocommerce_admin_settings_sanitize_option_' . MyBuildsAddress::OPTION => array( self::class, 'sanitize' ),
+		);
 	}
 
 	/**
@@ -45,7 +49,7 @@ final class MyBuildsField implements Hookable {
 	 *
 	 * @param mixed $fields The page's fields.
 	 */
-	public function fields( mixed $fields ): mixed {
+	public static function fields( mixed $fields ): mixed {
 		if ( ! is_array( $fields ) ) {
 			return $fields;
 		}
@@ -75,7 +79,7 @@ final class MyBuildsField implements Hookable {
 	 *
 	 * @param mixed $value What the field sent.
 	 */
-	public function sanitize( mixed $value ): string {
+	public static function sanitize( mixed $value ): string {
 		return MyBuildsAddress::of( $value );
 	}
 }

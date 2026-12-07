@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\MyBuildsField;
+use CreativeBranding\SkateboardBuilder\Front\MyBuildsField;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
@@ -110,7 +110,7 @@ final class SavedBuildsPageTest extends CartTestCase {
 		include_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-page.php';
 		include_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-advanced.php';
 		include_once WC_ABSPATH . 'includes/admin/class-wc-admin-settings.php';
-		( new MyBuildsField() )->register();
+		self::assertSame( 10, has_filter( 'woocommerce_settings_pages', array( MyBuildsField::class, 'fields' ) ), 'added with My builds\' hooks' );
 		$settings = ( new \WC_Settings_Advanced() )->get_settings_for_section( '' );
 		$ids      = array_column( $settings, 'id' );
 		$at       = array_search( MyBuildsAddress::OPTION, $ids, true );

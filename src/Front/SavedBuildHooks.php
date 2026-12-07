@@ -188,6 +188,10 @@ final class SavedBuildHooks implements Hookable {
 		// After WooCommerce has added its endpoints, on `init` (includes/class-wc-query.php:30).
 		add_action( 'init', array( $this, 'rewrite' ), 99 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'styles' ), 20 );
+		// The address's field in WooCommerce's Account endpoints, and its save (#208, D-2192).
+		foreach ( MyBuildsField::filters() as $hook => $callback ) {
+			add_filter( $hook, $callback );
+		}
 		// Signing in to save a build comes back to it on WooCommerce's form, whose own `redirect` field carries the
 		// request's redirect_to (WooCommerce 11.2.0 and later; D-1702, D-1825, D-2007).
 	}

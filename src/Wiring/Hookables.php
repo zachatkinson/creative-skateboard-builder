@@ -74,7 +74,6 @@ final class Hookables {
 			Order\WorkshopHooks::class             => array( Scope::Admin ),
 			// WooCommerce's settings screen.
 			Admin\SettingsHooks::class             => array( Scope::Admin ),
-			Admin\MyBuildsField::class             => array( Scope::Admin ),
 			Admin\PartSpecsHooks::class            => array( Scope::Admin ),
 			Admin\BuildTabHooks::class             => array( Scope::Admin ),
 			Admin\BuilderHooks::class              => array( Scope::Admin ),

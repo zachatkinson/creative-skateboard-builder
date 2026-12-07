@@ -207,13 +207,6 @@ if ( ! function_exists( 'add_action' ) ) {
 		return true;
 	}
 }
-// A filter added is kept with the actions, as WordPress keeps both in one list (Admin\MyBuildsField, #208).
-if ( ! function_exists( 'add_filter' ) ) {
-	function add_filter( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
-		$GLOBALS['cbuild_test_actions'][ $hook_name ][] = array( $callback, $priority, $accepted_args );
-		return true;
-	}
-}
 if ( ! function_exists( 'has_action' ) ) {
 	function has_action( string $hook_name, callable|false $callback = false ): bool|int {
 		foreach ( $GLOBALS['cbuild_test_actions'][ $hook_name ] ?? array() as [ $added, $priority ] ) {
