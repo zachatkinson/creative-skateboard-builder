@@ -193,7 +193,7 @@ final class WpLayerFileTest extends TestCase {
 			WpLayerFile::of( 7, array( 'gd' ) ),
 			'a file of no layer type is no file, and the original is read'
 		);
-		self::assertNull( WpLayerFile::of( 7, array( 'none' ) ), 'an original no library given reads is not read' );
+		self::assertNull( WpLayerFile::of( 7, array() ), 'an original no library given reads is not read' );
 		$GLOBALS['cbuild_test_original_files'][7] = $this->image( 'jpeg' );
 		self::assertNull( WpLayerFile::of( 7, array( 'gd' ) ), 'nor is the original' );
 
