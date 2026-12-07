@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
+use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -79,6 +80,8 @@ final class FindingPlace {
 			CatalogueCheck::LAYER_MISSING === $finding->code => '#cbuild-spec-layer',
 			CatalogueCheck::NOT_OFFERED === $finding->code => '#cbuild-spec-not-offered',
 			PackFaces::FALLS_BACK === $finding->code => '#cbuild-spec-pack-wheels',
+			// The product's featured photo, in its box on the product's screen (#266, D-2197).
+			WheelFaceFindings::REFUSED === $finding->code => '#postimagediv',
 			in_array( $reason, array( StoredSpecs::TABLE_MISSING, StoredSpecs::SIZE_MISSING ), true ) => '#cbuild-spec-chart',
 			'' !== $finding->spec => '#cbuild-spec-' . str_replace( '_', '-', $finding->spec ),
 			default => '#cbuild_part_specs',
