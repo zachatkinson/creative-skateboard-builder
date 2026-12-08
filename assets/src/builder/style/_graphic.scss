@@ -43,6 +43,14 @@
 	gap: var(--cbuild-gap-small);
 }
 
+/* Its words are the builder's, not a theme's field colour on a dark page, and it takes its row's width, as the rights
+   line does: a file field is as wide as its words, which on Kadence at 360 px was wider than the screen's column and
+   pushed the editor past the sticky stage's edge (the 1.9.0 walkthrough's D-13 and D-15, D-2266). */
+.cbuild .cbuild-graphic__file {
+	inline-size: 100%;
+	color: var(--cbuild-text);
+}
+
 /* The rights line has a row of its own in the upload's form, above the field and the button (D-2227). */
 :where(.cbuild-graphic__rights) {
 	flex-basis: 100%;
@@ -161,4 +169,20 @@
 
 :where(.cbuild-graphic__resolution[data-band="low"], .cbuild-graphic__refused) {
 	color: var(--cbuild-wrong);
+}
+
+/* One wording of the hint: a phone's gestures where the pointer is coarse, the keys where it is fine (UX-12, D-2266),
+   as the 3D view's (D-589). */
+.cbuild-graphic__hint-touch {
+	display: none;
+}
+
+@media (pointer: coarse) {
+	.cbuild-graphic__hint-touch {
+		display: inline;
+	}
+
+	.cbuild-graphic__hint-fine {
+		display: none;
+	}
 }

@@ -44,7 +44,7 @@ use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 		<?php // Before the picker opens, beside the button, and read with the field (spec: Rights, before the picker opens; D-2227). ?>
 		<p class="cbuild-graphic__rights" id="cbuild-graphic-rights"><?php esc_html_e( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', 'creative-skateboard-builder' ); ?></p>
 		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="<?php echo esc_attr( GraphicForm::FILE ); ?>" data-wp-bind--accept="state.view.graphic.accept" aria-describedby="cbuild-graphic-rights" required>
-		<button class="cbuild-button cbuild-graphic__send" type="submit"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
+		<button class="cbuild-chip cbuild-graphic__send" type="submit"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
 	</form>
 	<?php // Shown by the script while an upload is on its way, past a moment, and said in the polite region above (D-2254). ?>
 	<p class="cbuild-graphic__sending" hidden data-wp-bind--hidden="!state.view.graphic.sending" data-wp-text="state.view.graphic.sending"></p>
@@ -73,7 +73,7 @@ use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 			<?php // The controls need the script, which places by numbers the server checks (spec: Without JavaScript). ?>
 			<div class="cbuild-graphic__controls" role="group" aria-labelledby="cbuild-graphic-controls" hidden data-wp-bind--hidden="!state.live" data-wp-on--keydown="actions.graphicKey">
 				<?php // One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine (UX-12, D-2266; as D-589). ?>
-				<p class="cbuild-graphic__hint" id="cbuild-graphic-controls"><?php esc_html_e( 'Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°.', 'creative-skateboard-builder' ); ?></p>
+				<p class="cbuild-graphic__hint" id="cbuild-graphic-controls"><span class="cbuild-graphic__hint-fine"><?php esc_html_e( 'Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°.', 'creative-skateboard-builder' ); ?></span><span class="cbuild-graphic__hint-touch"><?php esc_html_e( 'Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons.', 'creative-skateboard-builder' ); ?></span></p>
 				<div class="cbuild-graphic__row">
 					<button class="cbuild-chip" type="button" data-move="up" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Move graphic up', 'creative-skateboard-builder' ); ?></button>
 					<button class="cbuild-chip" type="button" data-move="down" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Move graphic down', 'creative-skateboard-builder' ); ?></button>

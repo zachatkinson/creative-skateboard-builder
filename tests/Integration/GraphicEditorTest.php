@@ -126,7 +126,7 @@ final class GraphicEditorTest extends CartTestCase {
 		// legend's lengths are the inch's pattern.
 		$lead = $path->query( '//p[contains(@class, "cbuild-graphic__lead")]' );
 		self::assertNotFalse( $lead );
-		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it.', trim( (string) $lead->item( 0 )?->textContent ) );
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 10 MB and 30 megapixels, then place it.', trim( (string) $lead->item( 0 )?->textContent ) );
 		$accept = $path->query( '//input[@id="cbuild-graphic-file"][@accept="image/jpeg,image/png"]' );
 		self::assertNotFalse( $accept );
 		self::assertSame( 1, $accept->length );

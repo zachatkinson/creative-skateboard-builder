@@ -53,8 +53,12 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'JPEG or PNG', GraphicWords::types( $both ) );
 		self::assertSame( 'PNG', GraphicWords::types( $png ) );
 		self::assertSame( 'JPEG', GraphicWords::types( $both->filtered( array( 'types' => array( 'image/jpeg' ) ) ) ) );
-		self::assertSame( 'Print your own image on the underside of this deck. Upload a PNG, then place it.', GraphicWords::lead( $png ) );
-		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it.', GraphicWords::lead( $both ) );
+		// The walkthrough's D-13 (the 1.9.0 audit, D-2266): the lead states the size and the pixels the shop takes, as
+		// the refusals word them, before a file is chosen.
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a PNG of up to 10 MB and 30 megapixels, then place it.', GraphicWords::lead( $png ) );
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 10 MB and 30 megapixels, then place it.', GraphicWords::lead( $both ) );
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 2.5 MB and 19.5 megapixels, then place it.', GraphicWords::lead( $both->filtered( array( 'bytes' => (int) ( 2.5 * UploadLimits::MEGABYTE ), 'pixels' => 19500000 ) ) ) );
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 25 MB and 25 megapixels, then place it.', GraphicWords::lead( $both->filtered( array( 'bytes' => 25 * UploadLimits::MEGABYTE, 'pixels' => 25 * UploadLimits::MEGAPIXEL ) ) ) );
 		self::assertSame( 'Choose a PNG image to upload.', GraphicWords::refused( UploadRefusal::Missing, $png ) );
 		self::assertSame( 'This file isn\'t a PNG image. Save it as one and upload it again.', GraphicWords::refused( UploadRefusal::Type, $png ) );
 		self::assertSame( 'This image couldn\'t be read or saved. Save it again as a PNG and upload it, or try another.', GraphicWords::refused( UploadRefusal::Unreadable, $png ) );

@@ -363,6 +363,37 @@ test.describe( 'the graphic editor', () => {
 		expect( twice, 'names two buttons share' ).toEqual( [] );
 	} );
 
+	// The 1.9.0 audit's UX-12 (D-2266): one wording of the hint shows, a phone's gestures where the pointer is coarse
+	// and the keys where it is fine, as the 3D view's (D-589).
+	test( "names a phone's gestures where the pointer is coarse, the keys where it is fine", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The controls need the script.'
+		);
+		await upload( page );
+		const coarse = await page.evaluate(
+			() => matchMedia( '(pointer: coarse)' ).matches
+		);
+		const hint = page.locator( '#cbuild-graphic-controls' );
+		await expect(
+			hint.locator( '.cbuild-graphic__hint-touch' ),
+			'the touch wording'
+		).toBeVisible( { visible: coarse } );
+		await expect(
+			hint.locator( '.cbuild-graphic__hint-fine' ),
+			'the keys’ wording'
+		).toBeVisible( { visible: ! coarse } );
+		await expect( hint ).toHaveText(
+			coarse
+				? /Drag it to move it|Faites-la glisser/
+				: /Arrow keys|flèches/,
+			{ useInnerText: true }
+		);
+	} );
+
 	// The 1.9.0 audit's D-6 (D-2267): a deck that takes no graphic hides the editor and says the graphic is kept for a
 	// deck that takes one; picking that deck again puts it back.
 	test( 'says the graphic is kept while the deck picked takes none, and puts it back', async ( {
@@ -377,17 +408,20 @@ test.describe( 'the graphic editor', () => {
 		);
 		await page.goto( other.toString() );
 		await expect( page.locator( '#cbuild-graphic' ) ).toBeHidden();
-		// The 1.9.0 audit's D-16 (D-2267): the card of the deck that takes it says so, the others nothing.
+		// The 1.9.0 audit's D-16 (D-2267): a card says so where its deck takes a graphic, the 8.25 in decks' none.
 		await expect(
 			page.locator( '.cbuild-card__graphic:visible' )
-		).toHaveText( [
-			/^(Takes your own graphic|Accepte votre propre image)$/,
-		] );
+		).toHaveCount( 0 );
 		await expect( page.locator( '.cbuild-graphic-kept' ) ).toHaveText(
 			/Your graphic is kept|Votre image est conservée/
 		);
 		await page.goto( deckStep() );
 		await expect( page.locator( '.cbuild-graphic-kept' ) ).toBeHidden();
+		await expect(
+			page.locator( '.cbuild-card__graphic:visible' )
+		).toHaveText( [
+			/^(Takes your own graphic|Accepte votre propre image)$/,
+		] );
 		await expect(
 			page.locator( '#cbuild-graphic .cbuild-graphic__deck' )
 		).toBeVisible();
@@ -604,6 +638,108 @@ test.describe( 'the graphic editor', () => {
 				];
 			} );
 		expect( legend ).toEqual( [ '0px', '0px', '0px', '0px', 'none' ] );
+	} );
+
+	// The walkthrough's D-13 (the 1.9.0 audit, D-2266): on a dark theme the file field's words are the builder's, and
+	// its button and Upload are drawn as the editor's controls are, the step's chips.
+	test( "draws the file field and Upload as the editor's controls, readable on a dark theme", async ( {
+		page,
+		context,
+		baseURL,
+	}, info ) => {
+		test.skip(
+			info.project.name === 'no-js',
+			"The styles are the stylesheet's, the same without the script."
+		);
+		const url = baseURL ?? '';
+		await context.addCookies( [
+			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
+			{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
+		] );
+		await page.goto( deckStep() );
+		const look = ( shown: Element, part: string | null = null ) => {
+			const own = getComputedStyle( shown, part );
+			return [
+				own.color,
+				own.backgroundColor,
+				own.borderTopLeftRadius,
+				own.minHeight,
+				own.fontWeight,
+			];
+		};
+		const chip = await page
+			.locator( '.cbuild-chip:not([aria-pressed="true"])' )
+			.first()
+			.evaluate( look );
+		const editor = page.locator( '#cbuild-graphic' );
+		expect(
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.evaluate( look )
+		).toEqual( chip );
+		const file = editor.locator( 'input[type=file]' );
+		expect(
+			await file.evaluate( ( shown, part ) => {
+				const own = getComputedStyle( shown, part );
+				return [
+					own.color,
+					own.backgroundColor,
+					own.borderTopLeftRadius,
+					own.fontWeight,
+				];
+			}, '::file-selector-button' )
+		).toEqual( [ chip[ 0 ], chip[ 1 ], chip[ 2 ], chip[ 4 ] ] );
+		expect(
+			await file.evaluate( ( shown ) => getComputedStyle( shown ).color ),
+			"the field's own words, as the builder's text"
+		).toBe( chip[ 0 ] );
+		await axe(
+			page,
+			'the upload form on a dark theme',
+			'.cbuild-graphic__upload'
+		);
+	} );
+
+	// The walkthrough's D-15 (the 1.9.0 audit, D-2266): on Kadence at a phone's width the file field's own width,
+	// wider than the screen's column, pushed the editor past the sticky stage's edge, so its words showed beside it.
+	test( "keeps the editor inside the stage's edges on a narrow phone under Kadence", async ( {
+		page,
+		context,
+		baseURL,
+		javaScriptEnabled,
+	} ) => {
+		await context.addCookies( [
+			{ name: 'cbuild_e2e_theme', value: 'kadence', url: baseURL ?? '' },
+		] );
+		for ( const width of [ 320, 360 ] ) {
+			await page.setViewportSize( { width, height: 800 } );
+			await page.goto( deckStep() );
+			if (
+				! ( await page.locator( '.cbuild-graphic__deck' ).isVisible() )
+			) {
+				await upload( page, javaScriptEnabled );
+			}
+			const past = await page.evaluate( () => {
+				const stage = document
+					.querySelector( '.cbuild-picture' )
+					?.getBoundingClientRect();
+				return [ ...document.querySelectorAll( '#cbuild-graphic *' ) ]
+					.filter(
+						( shown ) =>
+							shown.getClientRects().length > 0 &&
+							! shown.classList.contains(
+								'screen-reader-text'
+							) &&
+							stage !== undefined &&
+							( shown.getBoundingClientRect().right >
+								stage.right + 0.5 ||
+								shown.getBoundingClientRect().left <
+									stage.left - 0.5 )
+					)
+					.map( ( shown ) => shown.className );
+			} );
+			expect( past, `at ${ width } px` ).toEqual( [] );
+		}
 	} );
 
 	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.

@@ -45,7 +45,7 @@ final class GraphicWords {
 			UploadRefusal::Bytes      => sprintf(
 				/* translators: %s: the most megabytes a file may have, such as 10. */
 				__( 'This file is over %s MB. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
+				self::megabytes( $limits )
 			),
 			UploadRefusal::Type       => sprintf(
 				/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
@@ -96,7 +96,7 @@ final class GraphicWords {
 		return sprintf(
 			/* translators: %s: the most megabytes a file may have, such as 10. */
 			__( 'Your image didn\'t reach the shop. Check your connection and that the file is %s MB or less, then try again.', 'creative-skateboard-builder' ),
-			number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
+			self::megabytes( $limits )
 		);
 	}
 
@@ -199,11 +199,24 @@ final class GraphicWords {
 	 * @param UploadLimits $limits The shop's limits.
 	 */
 	public static function lead( UploadLimits $limits ): string {
+		$pixels = $limits->most();
 		return sprintf(
-			/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
-			__( 'Print your own image on the underside of this deck. Upload a %s, then place it.', 'creative-skateboard-builder' ),
-			self::types( $limits )
+			/* translators: 1: the image types the shop takes, such as JPEG or PNG. 2: the most megabytes a file may have, such as 10. 3: the most megapixels an image may have, such as 30. */
+			__( 'Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixels, then place it.', 'creative-skateboard-builder' ),
+			self::types( $limits ),
+			self::megabytes( $limits ),
+			// The limits as the refusals word them, before a file is chosen (the walkthrough's D-13, D-2266).
+			number_format_i18n( $pixels / UploadLimits::MEGAPIXEL, 0 === $pixels % UploadLimits::MEGAPIXEL ? 0 : 1 )
 		);
+	}
+
+	/**
+	 * The most megabytes a file may have, to one decimal where it is not whole.
+	 *
+	 * @param UploadLimits $limits The shop's limits.
+	 */
+	private static function megabytes( UploadLimits $limits ): string {
+		return number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 );
 	}
 
 	/**

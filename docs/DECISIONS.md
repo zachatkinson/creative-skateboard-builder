@@ -19806,3 +19806,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** A step after the one shown that has a pick reads "Bearings, picked: …" (fr « choisi »), and the rail links each later step while every step before it, from the one shown, has a pick, the review too where all have; past a step with none, only that one is linked, one tap away, as before. A step done stays "done", as it was.
 
 **Status:** Accepted.
+
+### D-2266 · The graphic editor says a phone's gestures, states the limits before a file is chosen, and stays inside its column on any theme · 2026-12-08
+
+**What happened.** The 1.9.0 audit found the editor's hint named only keys on a phone (UX-12). The walkthrough found that the lead named the types but not the size or the pixels a file may have, the file field took a dark theme's field colour and Upload looked like no other control of the editor (D-13), and on Kadence at 320 and 360 px the file field's own width, about 350 px, pushed the editor past the sticky stage's edge, so its words showed beside the stage (D-15).
+
+**Decision.** The hint has two wordings and shows one: the keys where the pointer is fine, "Drag it to move it, pinch it to scale it, and turn it with the buttons" where it is coarse, as the 3D view's (D-589). The lead says "Upload a JPEG or PNG of up to 10 MB and 30 megapixels", each figure as the refusals word it, the megapixels the most this host can open (`UploadLimits::most()`). The file field's words are the builder's text colour, its button and Upload are drawn as the step's chips, and the field takes its row's width, so it never sets the column's.
+
+**Status:** Accepted.

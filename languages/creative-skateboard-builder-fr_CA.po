@@ -5922,11 +5922,10 @@ msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été 
 msgid "Upload it again on the deck step"
 msgstr "La téléverser de nouveau à l’étape de la planche"
 
-#. translators: %s: the image types the shop takes, such as JPEG or PNG.
-#: src/Words/GraphicWords.php:123
+#. translators: 1: the image types the shop takes, such as JPEG or PNG. 2: the most megabytes a file may have, such as 10. 3: the most megapixels an image may have, such as 30.
 #, php-format
-msgid "Print your own image on the underside of this deck. Upload a %s, then place it."
-msgstr "Imprimez votre propre image sous cette planche. Téléversez une image %s, puis placez-la."
+msgid "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixels, then place it."
+msgstr "Imprimez votre propre image sous cette planche. Téléversez une image %1$s d’au plus %2$s Mo et %3$s mégapixels, puis placez-la."
 
 #. translators: %s: a length, such as ⅛″.
 #: src/Words/GraphicWords.php:156
@@ -7314,6 +7313,9 @@ msgstr "%1$s De %2$s à %3$s %4$s."
 #. translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139."
 msgid "%s Your own graphic is on the deck."
 msgstr "%s Votre propre image est sur la planche."
+
+msgid "Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons."
+msgstr "Placez votre image. Faites-la glisser pour la déplacer, pincez-la pour changer sa taille, et tournez-la avec les boutons."
 
 msgid "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back."
 msgstr "Cette planche ne prend pas votre propre image. Votre image est conservée : choisissez une planche qui l’accepte pour la remettre."
