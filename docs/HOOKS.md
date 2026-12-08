@@ -1005,6 +1005,7 @@ From 1.1.0 the builder's motion (spec: Milestone 11; D-256, D-305). Each moment 
 | --- | --- | --- | --- |
 | Deck picked, trucks, wheels, a part swapped, grip, Show the top, Add to cart | The Web Animations API, on the board's own layers | 280, 240 (60 apart), 220 (40 apart), 200, 300, 400, 400 ms | The `Animation`'s `id`: `cbuild-deck`, `cbuild-trucks`, `cbuild-wheels`, `cbuild-swapped`, `cbuild-grip`, `cbuild-turn`, `cbuild-cart` |
 | A part removed | The stage's other photos slide into their places | 180 ms | `cbuild-removed` |
+| A part new to the board, from 1.3.0 | Its area of the board is outlined, then the outline fades; under reduced motion it shows and fades (#138, D-413) | 600 ms | `cbuild-outline` |
 | Price changes | The bar's total counts between amounts written from the route's `currency`, `aria-hidden`, and ends on the server's string; the estimate fades in | 300 ms | `cbuild-total` (the estimate) |
 | Next step | The page's view transition: the panel (`view-transition-name: cbuild-panel`) slides 16 px the way the shopper goes, and the rail's current step (`cbuild-marker`) follows | 200 ms | `cbuild-panel-in`, `cbuild-panel-out` |
 

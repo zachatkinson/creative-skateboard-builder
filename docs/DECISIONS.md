@@ -970,6 +970,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08](#d-2430--the-previous-releases-members-rule-stops-on-a-fixture-it-cannot-read--2026-12-08)
 - [D-2431 · Gates 14 and 15 leave out the block editor's script alone · 2026-12-08](#d-2431--gates-14-and-15-leave-out-the-block-editors-script-alone--2026-12-08)
 - [D-2433 · Gates 5, 7 and 18 read the templates · 2026-12-08](#d-2433--gates-5-7-and-18-read-the-templates--2026-12-08)
+- [D-2434 · HOOKS.md's motion table names every moment's Animation id, held by a test · 2026-12-08](#d-2434--hooksmds-motion-table-names-every-moments-animation-id-held-by-a-test--2026-12-08)
 
 ### Releases and the repository
 
@@ -19837,5 +19838,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H-6): gates 1 to 4 read `src/`, the templates, the main file and uninstall.php (`gate_files`, S8-4), but gate 5 (no outbound request), gate 7 (nothing of WooCommerce's Internal namespace) and gate 18 (no unguarded mbstring case change) read `php_files`, without `templates/`. A template runs PHP as a class does, and PHPStan does not analyse the templates, so a remote read or an unguarded `mb_strtoupper()` there passed every check.
 
 **Decision.** The three gates read `gate_files`, and leave out comments by the same pattern as gates 1 to 4, which allows a comment after `<?php`. Fixtures `5-remote-read-in-a-template` and `18-case-change-in-a-template` put each in `templates/admin/`, and are rejected; the tree's templates pass.
+
+**Status:** Accepted.
+
+### D-2434 · HOOKS.md's motion table names every moment's Animation id, held by a test · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H3-7): `docs/HOOKS.md`'s motion table lists the `Animation` ids a theme or a test can wait on, and left out `cbuild-outline`, the outline a part new to the board has had since 1.3.0 (#138, D-413). Nothing held the table to `motion.ts`'s moments.
+
+**Decision.** The table gains the outline's row. `tests/js/motion-names-doc.test.ts` reads `TIMES` from `assets/src/builder/motion.ts` and asks that HOOKS.md names `cbuild-<moment>` for each, but `step`, which is the page's view transition, named for its panel.
 
 **Status:** Accepted.
