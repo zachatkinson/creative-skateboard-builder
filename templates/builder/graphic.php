@@ -21,7 +21,7 @@ use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 // The forms' fields are named as GraphicForm reads them (the 1.9.0 audit's COH-D-2, D-2255).
 // Outside the editor, which a deck that takes no graphic hides: the shopper's graphic waits for one that does (D-2267).
 ?>
-<p class="cbuild-graphic-kept" role="status" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.kept" data-wp-text="state.view.graphic.kept"></p>
+<p class="cbuild-graphic-kept" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.kept" data-wp-text="state.view.graphic.kept"></p>
 <section class="cbuild-graphic" id="cbuild-graphic" aria-labelledby="cbuild-graphic-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown">
 	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<?php // The types the shop takes, from its limits (D-2232). ?>
