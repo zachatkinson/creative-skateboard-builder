@@ -964,6 +964,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2324 · Infection names each hook class it leaves out, and CardHooks' and InstallHooks' rules move where it reaches them · 2026-12-08](#d-2324--infection-names-each-hook-class-it-leaves-out-and-cardhooks-and-installhooks-rules-move-where-it-reaches-them--2026-12-08)
 - [D-2325 · The canary takes WooCommerce's release over its release candidate once it ships · 2026-12-08](#d-2325--the-canary-takes-woocommerces-release-over-its-release-candidate-once-it-ships--2026-12-08)
 - [D-2326 · The phones' proxy serves the shop's front end alone · 2026-12-08](#d-2326--the-phones-proxy-serves-the-shops-front-end-alone--2026-12-08)
+- [D-2327 · The dead-code cache's selftest fails when PHPStan cannot run · 2026-12-08](#d-2327--the-dead-code-caches-selftest-fails-when-phpstan-cannot-run--2026-12-08)
 
 ### Releases and the repository
 
@@ -19774,5 +19775,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H2-4, dev-only): during a device pass `tools/phone.sh` binds the proxy to the Mac's LAN address (D-915), and `tools/phone-proxy.mjs` added the lane's token to every request it forwarded. Anyone on the same Wi-Fi reached wp-login.php with wp-env's admin and password, and through a plugin's editor could write to the checkout wp-env mounts. Nothing of it ships in the zip.
 
 **Decision.** The proxy answers 403 to wp-admin (admin-ajax.php with it: the shopper's pages use wc-ajax and REST), wp-login.php and xmlrpc.php, read after decoding, lower-casing and folding doubled slashes (a leading `//` is folded before parsing, since the URL parser reads `//wp-admin/` as a host). It refuses a REST write, by `/wp-json/` or `?rest_route=`, whose method, `_method` parameter or `X-HTTP-Method-Override` header is not GET, HEAD or OPTIONS, outside the shopper's namespaces, `wc/store` and `cbuild/v1`, whose routes check their own nonces and capabilities. It forwards the path it checked, not the raw one. A session cookie from a one-time URL was the finding's other option; the refusal keeps a device pass to one address with nothing new to carry. `tools/phone-selftest.sh` holds each refusal and spelling, and that REST reads and the shopper's writes still reach the site.
+
+**Status:** Accepted.
+
+### D-2327 · The dead-code cache's selftest fails when PHPStan cannot run · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-5): `tools/dcd-cache-selftest.sh` ran each analysis with `|| true` and looked only for "DCD cache file not found" in the last one's output. A PHPStan that could not run at all (a config it could not read, a crash) printed no such line, and the case passed.
+
+**Decision.** Each run's exit is kept. The tree's first and last analyses must exit 0; the mutant's may exit 1, finding the mutant, but not more, which is a crash. A failure prints the exit and the start of PHPStan's output. Run with a config that doesn't exist, the selftest now fails.
 
 **Status:** Accepted.
