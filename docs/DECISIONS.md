@@ -966,6 +966,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2325 · The canary takes WooCommerce's release over its release candidate once it ships · 2026-12-08](#d-2325--the-canary-takes-woocommerces-release-over-its-release-candidate-once-it-ships--2026-12-08)
 - [D-2326 · The phones' proxy serves the shop's front end alone · 2026-12-08](#d-2326--the-phones-proxy-serves-the-shops-front-end-alone--2026-12-08)
 - [D-2327 · The dead-code cache's selftest fails when PHPStan cannot run · 2026-12-08](#d-2327--the-dead-code-caches-selftest-fails-when-phpstan-cannot-run--2026-12-08)
+- [D-2329 · The lane and /verify locks live in /tmp, whatever TMPDIR says · 2026-12-08](#d-2329--the-lane-and-verify-locks-live-in-tmp-whatever-tmpdir-says--2026-12-08)
 
 ### Releases and the repository
 
@@ -19792,5 +19793,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H2-6): `tools/i18n-check.php` held every translated string to the compiled `.l10n.php`, and left out the strings only the scripts use, which are compiled into one JSON a script instead (D-1096), and never compared those with anything. A stale JSON would ship a script's old translation, or none, and pass.
 
 **Decision.** Outside the sources-only check (D-2189), each non-fuzzy script-only entry is looked up, by context and msgid, in the JSON of every script its references name: the file whose `source` is that script, else the name WordPress reads, `<po>-<md5 of the path>.json`. A missing file, a missing key or a different translation is a problem naming the JSON, the string and the script. `tools/verify-selftest.sh` holds a JSON that translates otherwise, none at all, and one that agrees. The tree's own files pass.
+
+**Status:** Accepted.
+
+### D-2329 · The lane and /verify locks live in /tmp, whatever TMPDIR says · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-7): `tools/lane.sh` and `tools/verify.sh` made their locks under `${TMPDIR:-/tmp}`. On macOS each login session has a TMPDIR of its own, and a sandboxed agent's shell gets another, so a lane one shell held was free to the next, and two checkouts could run on one lane's sites at once.
+
+**Decision.** `tools/lock.sh` sets `lock_dir` to `CBUILD_LOCK_DIR`, else `/tmp`, and both scripts make their locks there. The override is for the selftests, which keep their locks in their throwaway folders (lane-, verify-, linux-lane- and site-tools-selftest). `tools/lane-selftest.sh` holds lane 2 and runs a second command under another TMPDIR, which must be refused. A lock an older checkout makes under its own TMPDIR is not seen until it updates; a lane in use when this lands should be let finish before another checkout takes it.
 
 **Status:** Accepted.

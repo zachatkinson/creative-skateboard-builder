@@ -110,7 +110,7 @@ read -r up_port down_port half_port side_port <<< "$(free_pairs 4 | tr '\n' ' ')
 mkdir "$work/cbuild-verify-9990.lock"
 echo "$holder" > "$work/cbuild-verify-9990.lock/pid"
 set +e
-TMPDIR="$work" CBUILD_PORT=9990 bash tools/verify.sh > "$work/second.log" 2>&1
+TMPDIR="$work" CBUILD_LOCK_DIR="$work" CBUILD_PORT=9990 bash tools/verify.sh > "$work/second.log" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 code=$?
 set -e
@@ -142,11 +142,11 @@ git -C "$a" -c user.name=selftest -c user.email=selftest@example.com commit -q -
 git worktree add -q --detach "$b" "$(git -C "$a" rev-parse HEAD)"
 echo ' ' >> "$b/README.md"
 set +e
-( cd "$a" && TMPDIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-b.log" 2>&1
+( cd "$a" && TMPDIR="$work" CBUILD_LOCK_DIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-b.log" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 split_b=$?
 echo ' ' >> "$a/README.md"
-( cd "$a" && TMPDIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-a.log" 2>&1
+( cd "$a" && TMPDIR="$work" CBUILD_LOCK_DIR="$work" CBUILD_PORT="$side_port" bash tools/verify.sh --full --split 2 "$b" ) > "$work/split-a.log" 2>&1
 # shellcheck disable=SC2034 # read by check's eval.
 split_a=$?
 ( cd "$a" && bash tools/verify.sh --full --split 2 ) > /dev/null 2>&1
@@ -179,7 +179,7 @@ stub_run() { # <dir> <log> <verify.sh's arguments…>; echoes the exit code
 	local dir="$1" log="$2"
 	shift 2
 	set +e
-	( cd "$dir" && TMPDIR="$work" CBUILD_PORT="${stub_port:-$up_port}" CBUILD_TESTS_PORT="$(( ${stub_port:-$up_port} + 1 ))" bash tools/verify.sh "$@" ) > "$log" 2>&1
+	( cd "$dir" && TMPDIR="$work" CBUILD_LOCK_DIR="$work" CBUILD_PORT="${stub_port:-$up_port}" CBUILD_TESTS_PORT="$(( ${stub_port:-$up_port} + 1 ))" bash tools/verify.sh "$@" ) > "$log" 2>&1
 	echo $?
 	set -e
 }

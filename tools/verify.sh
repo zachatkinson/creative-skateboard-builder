@@ -122,7 +122,7 @@ fi
 
 # shellcheck source=tools/lock.sh
 source tools/lock.sh
-lock="${TMPDIR:-/tmp}/cbuild-verify-${CBUILD_PORT}.lock"
+lock="${lock_dir}/cbuild-verify-${CBUILD_PORT}.lock"
 tries=0
 until mkdir "$lock" 2> /dev/null; do
 	holder="$(lock_holder "$lock")"

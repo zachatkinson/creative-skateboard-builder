@@ -355,7 +355,7 @@ chmod +x "$fs/bin/"*
 		&& git config commit.gpgsign false && git add -A && git commit -qm base && git worktree add -q --detach ../two HEAD~0 \
 		&& echo more > more.txt && git add more.txt && git commit -qm more
 )
-full_set() { ( cd "$fs/main" && PATH="$fs/bin:$PATH" TMPDIR="$fs" bash tools/full-set.sh "$@" ) > "$fs/out" 2>&1; }
+full_set() { ( cd "$fs/main" && PATH="$fs/bin:$PATH" TMPDIR="$fs" CBUILD_LOCK_DIR="$fs" bash tools/full-set.sh "$@" ) > "$fs/out" 2>&1; }
 # shellcheck disable=SC2034 # read by check's eval.
 fs_plan='  lane 1 ('"$fs"'/main): npx playwright test --project=webkit-desktop --project=webkit-phone --project=webkit-tablet && npx playwright test --project=chromium-tablet --project=no-js --project=fr-ca --project=rtl && npm run upgrade'
 check "full-set.sh's plan gives the items to the lanes in turn, the visual run and the update last in theirs (G1)" \
