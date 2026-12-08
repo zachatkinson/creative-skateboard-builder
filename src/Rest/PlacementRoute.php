@@ -66,22 +66,6 @@ final class PlacementRoute implements Hookable {
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
-		add_filter( 'rest_post_dispatch', array( $this, 'headers' ), 10, 3 );
-	}
-
-	/**
-	 * Keep every answer out of caches and out of search, as the graphics' own route does.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param mixed $response The response.
-	 * @param mixed $server   The server.
-	 * @param mixed $request  The request.
-	 * @return mixed
-	 */
-	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
-		unset( $server );
-		return GraphicAnswers::privately( $response, $request );
 	}
 
 	/**
@@ -90,6 +74,8 @@ final class PlacementRoute implements Hookable {
 	 * @since 1.9.0
 	 */
 	public function routes(): void {
+		// Each path literal, as tools/api-surface.php reads the public routes here; PrivateAnswersTest holds each to
+		// GraphicAnswers' paths and GraphicToken::ROUTE (D-2287).
 		register_rest_route(
 			RestNamespace::NAME,
 			'/graphics/(?P<token>[0-9a-f]{32})/placement',
@@ -99,7 +85,7 @@ final class PlacementRoute implements Hookable {
 				// Its owner and staff alone, checked by the service, so anyone else is told it is not there (404); the
 				// nonce is checked in the callback.
 				'permission_callback' => '__return_true',
-				'args'                => GraphicAnswers::token() + self::kit() + array(
+				'args'                => GraphicAnswers::token() + GraphicAnswers::kit() + array(
 					'deck'  => array(
 						'type'     => 'integer',
 						'minimum'  => 1,
@@ -124,7 +110,7 @@ final class PlacementRoute implements Hookable {
 				'callback'            => RouteGuard::around( array( $this, 'remove' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 				// The shopper's own visit's placement alone is taken off; the nonce is checked in the callback.
 				'permission_callback' => '__return_true',
-				'args'                => self::kit(),
+				'args'                => GraphicAnswers::kit(),
 			)
 		);
 	}
@@ -166,20 +152,5 @@ final class PlacementRoute implements Hookable {
 		}
 		( $this->placing )()->remove( Cast::int( $request['kit'] ) );
 		return new WP_REST_Response( null, 204 );
-	}
-
-	/**
-	 * The kit's argument.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function kit(): array {
-		return array(
-			'kit' => array(
-				'type'     => 'integer',
-				'minimum'  => 1,
-				'required' => true,
-			),
-		);
 	}
 }

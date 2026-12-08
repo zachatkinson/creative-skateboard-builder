@@ -17,3 +17,4 @@
 - A kit a visitor can't see (a draft, private, behind a password, or a product that is no kit) takes no graphic upload and no placement, as the builder's state answers it (SEC-6, D-2282).
 - WordPress's weekly Site Health check runs the graphics memory test too, as the page does (COH-B4-9, D-2283).
 - A failure the graphics routes didn't expect is answered `cbuild_unavailable` and logged once an hour by its class and code, as the state route's is, not a bare 500 with nothing logged (COH-B4-17, D-2284).
+- The graphics upload declares its `kit` argument as the placement does, so none, or one that is no ID, is refused by the argument's schema (400) before anything is read; and one filter keeps every route's answers out of caches and search (COH-B4-8, COH-B4-5, D-2287).

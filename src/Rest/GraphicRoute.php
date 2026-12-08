@@ -81,7 +81,6 @@ final class GraphicRoute implements Hookable {
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
-		add_filter( 'rest_post_dispatch', array( $this, 'headers' ), 10, 3 );
 		add_filter( 'rest_pre_serve_request', array( $this, 'serve' ), 10, 4 );
 	}
 
@@ -91,6 +90,8 @@ final class GraphicRoute implements Hookable {
 	 * @since 1.9.0
 	 */
 	public function routes(): void {
+		// Each path literal, as tools/api-surface.php reads the public routes here; PrivateAnswersTest holds each to
+		// GraphicAnswers' paths and GraphicToken::ROUTE (D-2287).
 		register_rest_route(
 			RestNamespace::NAME,
 			'/graphics',
@@ -99,7 +100,7 @@ final class GraphicRoute implements Hookable {
 				'callback'            => RouteGuard::around( array( $this, 'upload' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 				// Anyone may upload: a guest's graphic is theirs by their session. The nonce is checked in the callback.
 				'permission_callback' => '__return_true',
-				'args'                => array(),
+				'args'                => GraphicAnswers::kit(),
 			)
 		);
 		register_rest_route(
@@ -140,7 +141,7 @@ final class GraphicRoute implements Hookable {
 		}
 		[ $path, $bytes ] = SentFile::of( $request->get_file_params()[ self::FIELD ] ?? null, fn( string $path ): bool => ( $this->sent )()->received( $path ) );
 		try {
-			$graphic = ( $this->uploads )()->upload( $path, $bytes, absint( Cast::int( $request->get_param( 'kit' ) ) ), Sender::who( $limit->header(), Cast::str( $request->get_header( $limit->header() ) ) ) );
+			$graphic = ( $this->uploads )()->upload( $path, $bytes, Cast::int( $request['kit'] ), Sender::who( $limit->header(), Cast::str( $request->get_header( $limit->header() ) ) ) );
 		} catch ( GraphicRefused $refused ) {
 			return self::refusal( $refused, ( $this->terms )() );
 		}
@@ -191,21 +192,6 @@ final class GraphicRoute implements Hookable {
 	}
 
 	/**
-	 * Keep every answer of the routes out of caches and out of search.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param mixed $response The response.
-	 * @param mixed $server   The server.
-	 * @param mixed $request  The request.
-	 * @return mixed
-	 */
-	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
-		unset( $server );
-		return GraphicAnswers::privately( $response, $request );
-	}
-
-	/**
 	 * Send a graphic's bytes as they are, read from its file as they go, where the REST server would write its answer as
 	 * JSON. Its headers are sent by then (wp-includes/rest-api/class-wp-rest-server.php, `serve_request()`).
 	 *
@@ -238,19 +224,7 @@ final class GraphicRoute implements Hookable {
 	 * @param GraphicTerms   $terms   The shop's limits, for the words.
 	 */
 	private static function refusal( GraphicRefused $refused, GraphicTerms $terms ): WP_REST_Response {
-		$status = GraphicWords::status( $refused->reason );
-		$answer = new WP_REST_Response(
-			array(
-				'code'    => $refused->reason->value,
-				'message' => GraphicWords::refused( $refused->reason, $terms->limits() ),
-				'data'    => array( 'status' => $status ),
-			),
-			$status
-		);
-		if ( $refused->wait > 0 ) {
-			$answer->header( 'Retry-After', (string) $refused->wait );
-		}
-		return $answer;
+		return LimitAnswer::refusal( $refused->reason->value, GraphicWords::refused( $refused->reason, $terms->limits() ), GraphicAnswers::status( $refused->reason ), $refused->wait );
 	}
 
 	/**
@@ -267,7 +241,7 @@ final class GraphicRoute implements Hookable {
 			'height'   => $graphic->height,
 			'bytes'    => $graphic->bytes,
 			'uploaded' => str_replace( ' ', 'T', Moment::write( $graphic->uploaded ) ) . 'Z',
-			'url'      => rest_url( RestNamespace::NAME . '/graphics/' . $graphic->token ),
+			'url'      => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . '/' . $graphic->token ),
 		);
 	}
 }

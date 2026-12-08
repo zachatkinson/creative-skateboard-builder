@@ -10,10 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use WP_Error;
-use WP_HTTP_Response;
 use WP_REST_Request;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,6 +35,20 @@ final class GraphicAnswers {
 	 * @since 1.9.0
 	 */
 	public const string NONCE = 'cbuild_graphic';
+
+	/**
+	 * The upload's path, under the plugin's namespace (COH-12, D-2287).
+	 *
+	 * @since 1.9.0
+	 */
+	public const string UPLOADS = '/graphics';
+
+	/**
+	 * A graphic's placement's path, after its token's, and a kit's placement's, after `UPLOADS`.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string PLACEMENT = '/placement';
 
 	/**
 	 * The code a request whose nonce is stale is refused with, by the routes and the plain form (D-2229).
@@ -68,23 +82,6 @@ final class GraphicAnswers {
 	}
 
 	/**
-	 * Keep an answer of the graphics' routes out of caches and out of search.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param mixed $response The response.
-	 * @param mixed $request  The request.
-	 * @return mixed
-	 */
-	public static function privately( mixed $response, mixed $request ): mixed {
-		if ( $response instanceof WP_HTTP_Response && $request instanceof WP_REST_Request && self::ours( $request ) ) {
-			$response->header( 'Cache-Control', 'private, no-store' );
-			$response->header( 'X-Robots-Tag', 'noindex' );
-		}
-		return $response;
-	}
-
-	/**
 	 * Whether a request is for one of the graphics' routes: an upload, a graphic, its placement, or a kit's placement
 	 * taken off.
 	 *
@@ -93,7 +90,7 @@ final class GraphicAnswers {
 	 * @param WP_REST_Request<array<string, mixed>> $request The request.
 	 */
 	public static function ours( WP_REST_Request $request ): bool {
-		return 1 === preg_match( '#^/' . RestNamespace::NAME . '/graphics(?:/' . GraphicToken::ROUTE . '(?:/placement)?|/placement)?$#D', $request->get_route() );
+		return 1 === preg_match( '#^/' . RestNamespace::NAME . self::UPLOADS . '(?:/' . GraphicToken::ROUTE . '(?:' . self::PLACEMENT . ')?|' . self::PLACEMENT . ')?$#D', $request->get_route() );
 	}
 
 	/**
@@ -108,6 +105,43 @@ final class GraphicAnswers {
 			'token' => array(
 				'type'     => 'string',
 				'pattern'  => '^' . GraphicToken::ROUTE . '$',
+				'required' => true,
+			),
+		);
+	}
+
+	/**
+	 * The answer's status for a refused upload: HTTP's, so the edge's, not the words' (COH-8, D-2287).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param UploadRefusal $reason Why.
+	 */
+	public static function status( UploadRefusal $reason ): int {
+		return match ( $reason ) {
+			UploadRefusal::Bytes, UploadRefusal::Pixels, UploadRefusal::Memory => 413,
+			UploadRefusal::Type                                 => 415,
+			UploadRefusal::Unreadable                           => 422,
+			UploadRefusal::Full                                 => 409,
+			UploadRefusal::Off                                  => 404,
+			UploadRefusal::Hourly                               => 429,
+			UploadRefusal::SiteFull, UploadRefusal::Unavailable => 503,
+			default                                             => 400,
+		};
+	}
+
+	/**
+	 * The kit's argument, the upload's and the placements' (COH-B4-8, D-2287).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function kit(): array {
+		return array(
+			'kit' => array(
+				'type'     => 'integer',
+				'minimum'  => 1,
 				'required' => true,
 			),
 		);

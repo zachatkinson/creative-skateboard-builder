@@ -216,9 +216,9 @@ final class GraphicView {
 	 */
 	private static function routes(): array {
 		return array(
-			'upload' => rest_url( RestNamespace::NAME . '/graphics' ),
-			'place'  => rest_url( RestNamespace::NAME . '/graphics/' . self::TOKEN . '/placement' ),
-			'remove' => rest_url( RestNamespace::NAME . '/graphics/placement' ),
+			'upload' => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS ),
+			'place'  => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . '/' . self::TOKEN . GraphicAnswers::PLACEMENT ),
+			'remove' => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . GraphicAnswers::PLACEMENT ),
 		);
 	}
 }

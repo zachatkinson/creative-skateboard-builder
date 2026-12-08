@@ -200,24 +200,4 @@ final class GraphicWords {
 	public static function removed(): string {
 		return __( 'Graphic removed from the deck. You can upload another image.', 'creative-skateboard-builder' );
 	}
-
-	/**
-	 * The answer's status for a refusal.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param UploadRefusal $reason Why.
-	 */
-	public static function status( UploadRefusal $reason ): int {
-		return match ( $reason ) {
-			UploadRefusal::Bytes, UploadRefusal::Pixels, UploadRefusal::Memory => 413,
-			UploadRefusal::Type                         => 415,
-			UploadRefusal::Unreadable                   => 422,
-			UploadRefusal::Full                         => 409,
-			UploadRefusal::Off                          => 404,
-			UploadRefusal::Hourly                       => 429,
-			UploadRefusal::SiteFull, UploadRefusal::Unavailable => 503,
-			default                                     => 400,
-		};
-	}
 }

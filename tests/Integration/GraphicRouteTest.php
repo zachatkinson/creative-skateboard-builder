@@ -59,6 +59,8 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
 		rest_get_server();
 		$this->service( GraphicRoute::class )->register();
+		// Every route's answers kept out of caches by one filter (D-2287).
+		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
 		do_action( 'rest_api_init', rest_get_server() );
 		// The test's output has begun, so WooCommerce's cookie cannot be sent; the session is kept all the same.
@@ -296,9 +298,15 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$plain->set_name( 'Not a kit' );
 		$plain->set_status( 'publish' );
 		$plain->update_meta_data( Options::META_KIT_SETTINGS, '{"schema_version":1,"own_graphic":true}' );
+		// The DRY/SOLID audit's COH-B4-8 (D-2287): the kit is the route's argument, as the placement's is, so none, or one
+		// that is no ID, is refused by its schema before anything is read.
+		foreach ( array( 'none sent' => null, 'zero' => 0, 'not a number' => 'x' ) as $case => $kit ) {
+			$refused = $this->upload( $this->copy( 'plain.png' ), 'graphic.png', null, $kit, null === $kit );
+			self::assertSame( 400, $refused->get_status(), $case );
+			self::assertSame( null === $kit ? 'rest_missing_callback_param' : 'rest_invalid_param', $refused->get_data()['code'] ?? null, $case );
+		}
 		$cases = array(
 			'switch off'                      => self::graphicKit( false ),
-			'no kit'                          => 0,
 			'no such product'                 => 999999,
 			// The release audit's SEC-6 (D-2282): a kit a visitor can't see takes no upload, as the state route says.
 			'a draft kit'                     => self::graphicKit( true, 'draft' ),
@@ -473,10 +481,10 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	 * @param string $nonce The nonce sent, a fresh one by default.
 	 * @param int    $kit   The kit named, the test's own by default.
 	 */
-	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null, ?int $kit = null ): WP_REST_Response {
+	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null, int|string|null $kit = null, bool $noKit = false ): WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', '/cbuild/v1/graphics' );
 		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
-		$request->set_body_params( array( 'kit' => (string) ( $kit ?? $this->kit ) ) );
+		$request->set_body_params( $noKit ? array() : array( 'kit' => (string) ( $kit ?? $this->kit ) ) );
 		$request->set_file_params(
 			array(
 				GraphicRoute::FIELD => array(
