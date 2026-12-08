@@ -19680,3 +19680,17 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The editor's are "Move graphic up" and so on (« Déplacer l’image vers le haut » and so on, « image » as UX-8's glossary has it), with no context, as the words now say what moves. The 3D view's keep theirs. graphic-editor.spec.ts "names its move buttons apart from the 3D view's" opens the 3D view beside the editor and finds no move button's name on two buttons.
 
 **Status:** Accepted.
+
+### D-2252 · The graphic editor leaves a key with Command, Ctrl or Alt and an arrow to the browser, and a chunk that fails to load is tried again, the forms sent plain · 2026-12-08
+
+**What happened.** The 1.9.0 release audit found two faults in `graphic-actions.ts`:
+
+- UX-2: `graphicKey` held `+ = - [ ]` and the arrows from the page whatever the modifier, so Ctrl or Command and plus or minus no longer zoomed the page on an editor button (WCAG 1.4.4), and Alt and an arrow, or Command and `[`, no longer went back.
+- JS-2: `chunk()` kept the first `import()`'s promise, so a chunk that failed to load once failed every later press with an unhandled rejection; and the upload's handler had already held the form, so the plain form's fallback was lost.
+
+**Decision.**
+
+- A key with Command, with Ctrl but not Alt, or an arrow with Alt but not Ctrl, is the browser's, as the 3D view's keys are (D-493). Ctrl and Alt together is AltGr, which types `[` and `]` on many keyboards, so the editor keeps it.
+- A chunk that fails to load is forgotten, so the next press loads it again. The upload and Remove graphic are then sent as their plain forms (`form.submit()`), as without the script, which the server answers as it always has (D-481's approach for the 3D view). A move, a framing or a pointer is lost, and the next press tries again.
+
+**Status:** Accepted.

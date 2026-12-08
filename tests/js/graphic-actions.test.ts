@@ -223,3 +223,88 @@ describe( 'a pointer on the deck', () => {
 		);
 	} );
 } );
+
+// The 1.9.0 audit's UX-2: a key with Ctrl or Command, or Alt with an arrow, is the browser's (as the 3D view's, D-493):
+// Ctrl or Command and plus or minus zoom the page (WCAG 1.4.4), Alt and an arrow or Command and [ go back. AltGr, which
+// is Ctrl and Alt together, types [ and ] on many keyboards, and stays the editor's.
+describe( 'a key with a modifier', () => {
+	it( 'leaves a key with Ctrl or Command, or Alt and an arrow, to the browser', async () => {
+		for ( const held of [
+			{ key: '+', ctrlKey: true },
+			{ key: '-', metaKey: true },
+			{ key: '[', metaKey: true },
+			{ key: ']', ctrlKey: true },
+			{ key: 'ArrowLeft', altKey: true },
+			{ key: 'ArrowRight', metaKey: true },
+		] ) {
+			const pressed = new KeyboardEvent( 'keydown', {
+				...held,
+				cancelable: true,
+			} );
+			graphicActions.graphicKey( pressed );
+			expect( [ held, pressed.defaultPrevented ] ).toEqual( [
+				held,
+				false,
+			] );
+		}
+		await chunk();
+		expect( editor.move ).not.toHaveBeenCalled();
+	} );
+
+	it( 'takes [ and ] typed with AltGr, and a key with Shift', async () => {
+		for ( const held of [
+			{ key: '[', ctrlKey: true, altKey: true },
+			{ key: ']', altKey: true },
+			{ key: '+', shiftKey: true },
+		] ) {
+			const pressed = new KeyboardEvent( 'keydown', {
+				...held,
+				cancelable: true,
+			} );
+			graphicActions.graphicKey( pressed );
+			expect( [ held, pressed.defaultPrevented ] ).toEqual( [
+				held,
+				true,
+			] );
+		}
+		await vi.waitFor( () =>
+			expect( editor.move ).toHaveBeenCalledTimes( 3 )
+		);
+	} );
+} );
+
+// The 1.9.0 audit's JS-2: the editor's chunk failing to load is tried again on the next press, and the upload and
+// Remove graphic are sent as the plain forms, as without the script (as the 3D view's, D-481).
+describe( 'a chunk that fails to load', () => {
+	it( 'is loaded again on the next press, and the forms are sent as without the script', async () => {
+		// The other tests' chunk, loaded before the modules are made again, so they keep the mocks they read.
+		await chunk();
+		vi.resetModules();
+		let fails = 2;
+		vi.doMock( '../../assets/src/builder/graphic/index', () => {
+			if ( fails > 0 ) {
+				fails--;
+				throw new Error( 'The chunk did not load.' );
+			}
+			return { move: vi.fn(), upload: vi.fn() };
+		} );
+		const fresh =
+			await import( '../../assets/src/builder/graphic-actions' );
+		const directive = await import( './support/interactivity' );
+		fresh.graphicActions.graphicMove();
+		await expect( fresh.chunk() ).rejects.toThrow();
+		document.body.innerHTML = '<form></form>';
+		const form = document.body.firstElementChild as HTMLFormElement;
+		directive.setElement( form );
+		const submit = vi
+			.spyOn( form, 'submit' )
+			.mockImplementation( () => undefined );
+		const sent = new SubmitEvent( 'submit', { cancelable: true } );
+		fresh.graphicActions.graphicUpload( sent );
+		expect( sent.defaultPrevented ).toBe( true );
+		await vi.waitFor( () => expect( submit ).toHaveBeenCalledTimes( 1 ) );
+		const loaded = await fresh.chunk();
+		expect( loaded.upload ).toBeDefined();
+		vi.doUnmock( '../../assets/src/builder/graphic/index' );
+	} );
+} );
