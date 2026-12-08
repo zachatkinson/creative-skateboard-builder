@@ -27,6 +27,7 @@ use CreativeBranding\SkateboardBuilder\Hooks\SpecTableHooks;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
@@ -74,7 +75,7 @@ final class HooksWiring {
 			PrivacyHooks::class        => static fn( Container $c ): object => new PrivacyHooks( $c->lazy( SavedBuilds::class ), $c->lazy( ErasedBuilds::class ) ),
 			// Shoppers' graphics' services are built when their job, a privacy tool or a deletion asks (1.9.0).
 			GraphicHooks::class        => static fn( Container $c ): object => new GraphicHooks( $c->lazy( GraphicPurge::class ) ),
-			GraphicPrivacyHooks::class => static fn( Container $c ): object => new GraphicPrivacyHooks( $c->lazy( GraphicPrivacy::class ) ),
+			GraphicPrivacyHooks::class => static fn( Container $c ): object => new GraphicPrivacyHooks( $c->lazy( GraphicPrivacy::class ), $c->lazy( Logger::class ) ),
 			// The commands' graphs are built when WP-CLI is asked for one of them, not on every WP-CLI call (S12-8).
 			CliCommands::class         => static fn( Container $c ): object => new CliCommands( $c->lazy( SpecsCommand::class ), $c->lazy( CheckCommand::class ), $c->lazy( ReindexCommand::class ) ),
 		);

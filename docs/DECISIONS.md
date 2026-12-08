@@ -630,6 +630,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06](#d-2107--the-retention-job-is-queued-at-the-first-upload-and-a-graphic-whose-order-is-gone-counts-as-unordered--2026-12-06)
 - [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
+- [D-2381 · A graphics export says a missing file, and an archive it can't fill is a warning · 2026-12-08](#d-2381--a-graphics-export-says-a-missing-file-and-an-archive-it-cant-fill-is-a-warning--2026-12-08)
 
 ### SEO and sharing
 
@@ -19752,5 +19753,13 @@ No rule is left out and the plugin is unchanged.
 **Options.** Exempt the email's pictures from the 30 days, kept under the folder's cap alone. A picture's file name is the hash of what it draws and its canvas (`Composition::name()`); it does not say what it is for, and the email's 600 px JPEG can be the same file as another use's. Telling them apart needs a name or a record per use, a change to how every picture is stored and found across an update, for an email the shopper has already read. Or keep the rule and say so.
 
 **Decision.** Keep the 30 days for every use, and record it: an order email's picture loads for at least 30 days after it was last drawn, and after that the email shows its alt text, "The build, as drawn", with the parts listed under the kit's line as before. The order itself keeps its picture: its own page, in My Account or the admin, is drawn by the same `EmailPicture` with no email, which asks for the picture again (`wanted()`): the background job draws it again, at the same address, so the old email's picture loads again too. `EmailPicture`'s docblock says so.
+
+**Status:** Accepted.
+
+### D-2381 · A graphics export says a missing file, and an archive it can't fill is a warning · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-D-1 and ALL-D-2, on the personal data export of shoppers' graphics (D-2225). `GraphicPrivacyHooks::archive()` put each image in WordPress's archive and ignored whether the archive opened, each file went in and the archive closed; WordPress sends the archive whatever this action does (wp-admin/includes/privacy-tools.php:540-546 treats a failure there as an error of its own), so an export could arrive without its images and nobody would know. And `export()` listed `File in this export: uploaded-graphics/<name>` for every graphic, though `GraphicPrivacy::files()` puts in only the files still on disk.
+
+**Decision.** An archive that does not open, a file that does not go in, or a close that fails is one warning in the log, which names the export request's ID alone: no address, no name, no file name, so the log holds nothing about the person. The log comes through the constructor, built when it is needed. A graphic whose file is gone is listed with "Missing from the site, so it is not in this export" in place of the path, so the report says what the archive holds.
 
 **Status:** Accepted.

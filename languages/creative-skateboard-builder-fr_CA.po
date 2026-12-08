@@ -5268,6 +5268,10 @@ msgstr "Les images que vous avez téléversées pour une planche."
 msgid "File in this export"
 msgstr "Fichier dans cette exportation"
 
+#: src/Privacy/GraphicPrivacyHooks.php:240
+msgid "Missing from the site, so it is not in this export"
+msgstr "Absent du site, donc il n’est pas dans cette exportation"
+
 #: src/Privacy/GraphicPrivacyHooks.php:227
 msgid "Type"
 msgstr "Type"

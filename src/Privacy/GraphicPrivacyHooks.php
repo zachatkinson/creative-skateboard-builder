@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\Sites;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -51,8 +52,9 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @since 1.9.0
 	 *
 	 * @param Closure(): GraphicPrivacy $graphics A user's graphics, built when a tool or a deletion asks.
+	 * @param (Closure(): Logger)|null  $log      The log, built when an export's archive can't take the images (D-2381).
 	 */
-	public function __construct( private Closure $graphics ) {}
+	public function __construct( private Closure $graphics, private ?Closure $log = null ) {}
 
 	/**
 	 * Attach hooks.
@@ -84,14 +86,22 @@ final class GraphicPrivacyHooks implements Hookable {
 		$asked = wp_get_user_request( Cast::int( $request ) );
 		$user  = $asked instanceof WP_User_Request && 'export_personal_data' === $asked->action_name ? get_user_by( 'email', $asked->email ) : false;
 		$files = $user instanceof WP_User ? ( $this->graphics )()->files( $user->ID ) : array();
-		$zip   = new ZipArchive();
-		if ( array() === $files || true !== $zip->open( Cast::str( $archive ) ) ) {
+		if ( array() === $files ) {
 			return;
 		}
-		foreach ( $files as $name => $path ) {
-			$zip->addFile( $path, self::FOLDER . '/' . $name );
+		$zip   = new ZipArchive();
+		$added = true === $zip->open( Cast::str( $archive ) );
+		if ( $added ) {
+			foreach ( $files as $name => $path ) {
+				$added = $zip->addFile( $path, self::FOLDER . '/' . $name ) && $added;
+			}
+			$added = $zip->close() && $added;
 		}
-		$zip->close();
+		if ( ! $added && null !== $this->log ) {
+			// WordPress sends the archive anyway, so the owner is told here, with the request's ID alone (the 1.9.0
+			// audit's ALL-D-1, D-2381).
+			( $this->log )()->log( 'warning', sprintf( 'The uploaded graphics could not all be put in the archive of personal data export request %d.', Cast::int( $request ) ) );
+		}
 	}
 
 	/**
@@ -143,8 +153,10 @@ final class GraphicPrivacyHooks implements Hookable {
 		$user  = get_user_by( 'email', $email );
 		$items = array();
 		if ( $user instanceof WP_User && $page < 2 ) {
-			foreach ( ( $this->graphics )()->of( $user->ID ) as $graphic ) {
-				$items[] = self::item( $graphic );
+			$graphics = ( $this->graphics )();
+			$files    = $graphics->files( $user->ID );
+			foreach ( $graphics->of( $user->ID ) as $graphic ) {
+				$items[] = self::item( $graphic, isset( $files[ $graphic->fileName() ] ) );
 			}
 		}
 		return array(
@@ -210,9 +222,11 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * One graphic, as the export lists it.
 	 *
 	 * @param Graphic $graphic The graphic.
+	 * @param bool    $found   Whether its file is there to put in the archive; one that is gone is said to be missing
+	 *                         (the 1.9.0 audit's ALL-D-2, D-2381).
 	 * @return array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}
 	 */
-	private static function item( Graphic $graphic ): array {
+	private static function item( Graphic $graphic, bool $found ): array {
 		return array(
 			'group_id'          => 'cbuild-graphics',
 			'group_label'       => self::name(),
@@ -221,7 +235,7 @@ final class GraphicPrivacyHooks implements Hookable {
 			'data'              => array(
 				array(
 					'name'  => __( 'File in this export', 'creative-skateboard-builder' ),
-					'value' => self::FOLDER . '/' . $graphic->fileName(),
+					'value' => $found ? self::FOLDER . '/' . $graphic->fileName() : __( 'Missing from the site, so it is not in this export', 'creative-skateboard-builder' ),
 				),
 				array(
 					'name'  => __( 'Type', 'creative-skateboard-builder' ),

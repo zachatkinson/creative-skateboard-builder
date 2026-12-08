@@ -144,6 +144,65 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		wp_delete_file( $copy );
 	}
 
+	// The 1.9.0 audit's ALL-D-2 (D-2381): a graphic whose file is gone is said to be missing, not named as in the export.
+	public function test_the_exporter_says_a_graphics_file_is_missing_where_it_is_gone(): void {
+		$graphic = $this->upload( $this->ana );
+		wp_delete_file( self::folder() . '/' . $graphic->fileName() );
+		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		$data      = call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+191@example.com', 1 )['data'][0]['data'];
+		self::assertContains(
+			array(
+				'name'  => 'File in this export',
+				'value' => 'Missing from the site, so it is not in this export',
+			),
+			$data
+		);
+		self::assertNotContains( 'uploaded-graphics/' . $graphic->fileName(), array_column( $data, 'value' ) );
+	}
+
+	// The 1.9.0 audit's ALL-D-1 (D-2381): an archive the images can't be put in is a warning in the log, with the
+	// request's ID alone, where the export went without them unsaid.
+	public function test_an_archive_the_images_cant_go_in_is_one_warning_with_the_request_alone(): void {
+		$this->upload( $this->ana );
+		$request = wp_create_user_request( 'shopper+191@example.com', 'export_personal_data' );
+		self::assertIsInt( $request );
+		$logger = new class() implements \WC_Logger_Interface {
+			/**
+			 * The lines written.
+			 *
+			 * @var list<array{level: string, message: string, context: array<mixed>}>
+			 */
+			public array $entries = array();
+			public function add( $handle, $message, $level = \WC_Log_Levels::NOTICE ) {}
+			public function log( $level, $message, $context = array() ) {
+				$this->entries[] = array(
+					'level'   => $level,
+					'message' => $message,
+					'context' => $context,
+				);
+			}
+			public function emergency( $message, $context = array() ) {}
+			public function alert( $message, $context = array() ) {}
+			public function critical( $message, $context = array() ) {}
+			public function error( $message, $context = array() ) {}
+			public function warning( $message, $context = array() ) {}
+			public function notice( $message, $context = array() ) {}
+			public function info( $message, $context = array() ) {}
+			public function debug( $message, $context = array() ) {}
+		};
+		add_filter( 'woocommerce_logging_class', static fn() => $logger );
+		$archive = (string) wp_tempnam( 'not-a-zip.zip' );
+		file_put_contents( $archive, 'not a zip' );
+
+		do_action( 'wp_privacy_personal_data_export_file_created', $archive, '', '', $request, '' );
+
+		wp_delete_file( $archive );
+		self::assertCount( 1, $logger->entries );
+		self::assertSame( 'warning', $logger->entries[0]['level'] );
+		self::assertStringContainsString( (string) $request, $logger->entries[0]['message'] );
+		self::assertStringNotContainsString( 'shopper+191', $logger->entries[0]['message'] . wp_json_encode( $logger->entries[0]['context'] ), 'no address' );
+	}
+
 	// Audit #15 (D-2233): an account's graphics are found by the post's author, an indexed column, not the title alone.
 	public function test_an_accounts_graphics_are_read_by_the_author_column(): void {
 		$graphic = $this->upload( $this->ana );
