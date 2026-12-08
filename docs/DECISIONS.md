@@ -631,6 +631,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
 - [D-2298 · The bytes the site's graphics take are bounded · 2026-12-08](#d-2298--the-bytes-the-sites-graphics-take-are-bounded--2026-12-08)
 - [D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08](#d-2314--privacymd-says-a-visitors-upload-starts-woocommerces-session-cookie-and-names-each-class-that-sets-a-cookie--2026-12-08)
+- [D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08](#d-2444--privacymd-has-a-row-for-the-graphics-retention-job-and-a-unit-test-holds-the-action-scheduler-rows-to-the-scheduled-actions--2026-12-08)
 
 ### SEO and sharing
 
@@ -20342,5 +20343,15 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 **Context.** After S2 landed, /verify's coverage step ran out of memory in `GraphicRouteTest::test_under_gd_with_the_memory_nearly_used_up_an_image_is_refused_naming_no_size` (D-2240), which sets PHP's limit to the memory in use plus 36 MB. Replayed with the run's seed (1796721498), the request died building WordPress's route table. WordPress's test case keeps one REST server for the run, and each test that fires `rest_api_init` registers every route on it again: at that point it held 80,589 handlers (3,366 with the class run alone), and one `get_routes()` took 96 MB. A fresh server for every test in `IntegrationTestCase` was tried. It took the replay's peak from about 760 MB to 283 MB, but five cart tests then answered 404. They reach the state route only because an earlier test registered it on the shared server, and the plugin hands out its REST hookables once a process.
 
 **Decision.** `GraphicRouteTest::set_up()` builds a fresh REST server before it registers its own route, so its requests read a table of one copy whatever ran before. The suite-wide pile-up and the cart tests that lean on it are left for their own change: they are reported, not fixed here. With the same seed the suite passes, 1,262 tests.
+
+**Status:** Accepted.
+
+### D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08
+
+**Context.** The 1.9.0 release audit (UPD-11): PRIVACY.md's inventory had an Action Scheduler row for each upkeep job, `cbuild_import_expiry`, `cbuild_refill_parts` and `cbuild_purge_parts`, but none for `cbuild_purge_graphics` and its `from` argument, which only the graphics' narrative named. The inventory is what a shop builds its records of processing from.
+
+**Decision.** A row for `cbuild_purge_graphics` in the upkeep group: when it is queued (the first upload, and each activation where a graphic is kept, D-2274), its one argument `from` (a count, never a person or a graphic, D-2223), and that a failed run is counted in Site Health (D-2276). `ScheduledActionsDocsTest` reads the API snapshot's `scheduled_actions` and fails for any action no `| Action Scheduler |` row names, so a job added later cannot leave the table behind.
+
+**Tests.** Red: `ScheduledActionsDocsTest`, "+ 0 => 'cbuild_purge_graphics'". Break, the row's action misspelt: the same line.
 
 **Status:** Accepted.
