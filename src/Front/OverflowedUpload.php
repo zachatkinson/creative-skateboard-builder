@@ -46,7 +46,7 @@ final class OverflowedUpload {
 		$empty = array() === $_POST && array() === $_FILES;
 		// phpcs:enable WordPress.Security.NonceVerification
 		$post   = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
-		$length = Cast::int( $_SERVER['CONTENT_LENGTH'] ?? null ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read as a whole number alone, which Cast::int() checks.
+		$length = Cast::int( isset( $_SERVER['CONTENT_LENGTH'] ) ? wp_unslash( $_SERVER['CONTENT_LENGTH'] ) : null ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read as a whole number alone, which Cast::int() checks.
 		return $sent && $empty && $post && $length > 0;
 	}
 
