@@ -9,3 +9,4 @@
 - Uninstall passes over a spec table or graphic record a plugin refuses to delete, where it went round until PHP stopped it and left the rest in place (D-2375).
 - A specs sheet names a maker's chart whatever its case, as the Spec tables screen keeps the names unique (D-2376).
 - The index job's reading of the parts' photos asks the kits for a batch's slots at once, not a product read a part (ALL-A2-3, D-1774).
+- A variation set to "Any" of an attribute is no longer offered, as WooCommerce's cart refused it without a value the builder never asks for; the Catalogue check names each, to give it a value of its own (D-2377).

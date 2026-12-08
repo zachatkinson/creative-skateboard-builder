@@ -67,6 +67,14 @@ final class FindingSentenceTest extends TestCase {
 				),
 				'concave: two sources disagree. The part\'s own field says deep, which is used. The part\'s own field says mellow. Correct the one that is wrong, or clear it.',
 			),
+			'a variation that takes any value'       => array(
+				$finding( 'variation_takes_any', '', '', array( 'attributes' => "Size\nColour" ) ),
+				'Size and Colour are set to Any on its product\'s Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its values there to offer it.',
+			),
+			'one attribute that takes any value'     => array(
+				$finding( 'variation_takes_any', '', '', array( 'attributes' => 'Size' ) ),
+				'Size is set to Any on its product\'s Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its value there to offer it.',
+			),
 			'a chart that is gone'                   => array(
 				$finding( 'value_unread', '', '', array( 'reason' => 'table_missing' ) ),
 				'It names a maker\'s chart that is no longer there. Choose another on its Part specs.',

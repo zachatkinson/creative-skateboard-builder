@@ -512,6 +512,8 @@ final class CatalogueCheck {
 		foreach ( null === $this->kept ? array() : $this->kept->keptOut( ...$ids ) as $id => $from ) {
 			$found[] = new CheckFinding( self::NOT_OFFERED, $id, values: array( 'from' => $from ) );
 		}
+		// A variation set to "Any" of an attribute, which no kit offers (the 1.9.0 audit's ALL-E3, D-2377).
+		$found = array( ...$found, ...AnyValueFindings::of( $this->kept, ...$ids ) );
 		foreach ( $this->indexer->resolve( ...$ids ) as $id => $sourced ) {
 			foreach ( $sourced->resolution->disagreements as $disagreement ) {
 				foreach ( $disagreement->others as $other ) {

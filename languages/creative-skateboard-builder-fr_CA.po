@@ -1611,6 +1611,14 @@ msgstr "« Non proposé dans le configurateur » est coché dans les caractér
 msgid "Not offered in the builder is ticked on its Part specs, so no kit offers it. Untick it there to offer it."
 msgstr "« Non proposé dans le configurateur » est coché dans ses caractéristiques, donc aucun ensemble ne la propose. Décochez-le à cet endroit pour la proposer."
 
+#. translators: %s: one or more attributes' names, such as "Size" or "Size and Colour".
+#: src/Admin/Check/FindingSentence.php:177
+#, php-format
+msgid "%s is set to Any on its product's Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its value there to offer it."
+msgid_plural "%s are set to Any on its product's Variations tab, and the cart needs a value of its own, so no kit offers it. Choose its values there to offer it."
+msgstr[0] "%s est réglé sur « N’importe lequel » dans l’onglet Variations de son produit, et le panier a besoin d’une valeur propre, donc aucun ensemble ne la propose. Choisissez sa valeur à cet endroit pour la proposer."
+msgstr[1] "%s sont réglés sur « N’importe lequel » dans l’onglet Variations de son produit, et le panier a besoin d’une valeur propre, donc aucun ensemble ne la propose. Choisissez ses valeurs à cet endroit pour la proposer."
+
 #. translators: 1: a preset's name. 2: a slot's label.
 #: src/Admin/Check/FindingSentence.php:171
 #, php-format

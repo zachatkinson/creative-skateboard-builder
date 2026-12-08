@@ -230,6 +230,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2372 · A grip sheet sized with a 0 is a value that does not read, not a throw · 2026-12-08](#d-2372--a-grip-sheet-sized-with-a-0-is-a-value-that-does-not-read-not-a-throw--2026-12-08)
 - [D-2373 · The export writes a wheel pack on its product's row alone, not a size's leftover · 2026-12-08](#d-2373--the-export-writes-a-wheel-pack-on-its-products-row-alone-not-a-sizes-leftover--2026-12-08)
 - [D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08](#d-2376--a-specs-sheet-names-a-makers-chart-whatever-its-case--2026-12-08)
+- [D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08](#d-2377--a-variation-set-to-any-of-an-attribute-is-no-part-and-the-catalogue-check-names-it--2026-12-08)
 
 ### Kits and their settings
 
@@ -19712,5 +19713,15 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit's ALL-A2-4: the Spec tables screen keeps a maker's chart's name unique whatever its case (`SpecTableEditor::nameRefused()`), but the specs import matched a sheet's `spec_table` cell to a name case for case (`SpecRow::asking()`), so "independent" in a sheet typed by hand was refused `table_unknown` beside a chart named "Independent".
 
 **Decision.** One rule for both, `Service\ChartNames::same()`: the names in one case, with mbstring where the server has it. A class of its own, as `SpecTableEditor` and `SpecRow` ship in 1.8.0 without it (D-1612). Names are unique by that rule, so a cell still names one chart or none.
+
+**Status:** Accepted.
+
+### D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-E3: a variation set to "Any" of one of its product's attributes, which WooCommerce holds as an empty value, was offered like any other, and then refused at the cart. WooCommerce 11.3.1's `WC_Cart::add_to_cart()` (includes/class-wc-cart.php:1306-1325) checks each of the variation's attributes; for one with no value of its own it needs the shopper's value posted with the item, and without it throws "%s is a required field". The builder posts none, as it asks no such question.
+
+**Options.** Pass a concrete value: the first of the product's options, say. That chooses for the shopper a size or colour they never saw, and the order would record it as theirs; a picture, a fit check and a price would all be of a part the shopper did not choose. Or ask the question in the builder: a step the spec does not have, for a setup WooCommerce itself treats as the shopper's choice on the product's page.
+
+**Decision.** Keep such a variation out. `ShopFactRules` says a variation with an attribute set to "Any" is no part, so no kit offers it, no saved build holds it on reopening, and the cart refuses it as any part no shopper could buy, by the one rule (S4-5). The Catalogue check names each, with the attributes, under a new code `variation_takes_any`, counted as a fix: the owner gives it a value of its own on the Variations tab. The code and the reading live in classes of their own (`Service\AnyValueFindings`, `Port\AnyValues`), which `WooPartsKeptOut` answers, as 1.8.0's `CatalogueCheck` and `PartsKeptOut` ship without them (D-1612, D-1352); a kept-out port that is not an `AnyValues` gives no finding. `AnyValueTest` holds WooCommerce's refusal, so a WooCommerce that stops refusing shows here.
 
 **Status:** Accepted.
