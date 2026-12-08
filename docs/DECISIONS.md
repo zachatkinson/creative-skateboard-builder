@@ -19758,3 +19758,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `RollbackTest::test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before` and `…test_the_shops_settings_with_every_graphics_setting_pass_the_schema_of_the_release_before`. Both pass on the code as it is. Break: 1.8.0's settings schema closed at its top, "cbuild_settings fails the release before's schema: graphic_megabytes is not a valid property of Object." (`RollbackTest.php:270`).
 
 **Status:** Accepted.
+
+### D-2282 · A kit a visitor can't see takes no upload and no placement · 2026-12-08
+
+**Context.** The 1.9.0 release audit's SEC-6. `WooGraphicDecks::offered()` read the kit's Your own graphic switch from any product's settings document, so a draft, private or password-protected kit, which the state route answers as no kit, still took uploads and placements, and so did a plain product holding a kit's settings meta.
+
+**Decision.** `offered()` asks `Kits::isPublic()` first, the one rule the state route, the builder page and saved builds use (D-2053): a kit product, published, with no password. `WooGraphicDecks` is new in 1.9.0, so it takes `Kits` as a collaborator. Staff previewing a draft kit see no editor there, as they see no builder answer from the state route.
+
+**Tests.** `GraphicRouteTest::test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there` (a draft, a private and a password-protected kit, and a product that is no kit: 404 `cbuild_graphic_off`) and `PlacementRouteTest::test_a_kit_a_visitor_cant_see_places_nothing`. `GraphicKit::graphicKit()` now makes a kit product. Red: "a draft kit … Failed asserting that 201 is identical to 404." (`GraphicRouteTest.php:311`) and "Failed asserting that 200 is identical to 404." (`PlacementRouteTest.php:221`); break: the check taken out, the same.
+
+**Status:** Accepted.

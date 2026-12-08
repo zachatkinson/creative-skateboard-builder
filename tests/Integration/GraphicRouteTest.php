@@ -285,7 +285,28 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	}
 
 	public function test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there(): void {
-		foreach ( array( 'switch off' => self::graphicKit( false ), 'no kit' => 0, 'no such product' => 999999 ) as $case => $kit ) {
+		$hidden = self::graphicKit();
+		wp_update_post(
+			array(
+				'ID'            => $hidden,
+				'post_password' => 'secret',
+			)
+		);
+		$plain = new \WC_Product_Simple();
+		$plain->set_name( 'Not a kit' );
+		$plain->set_status( 'publish' );
+		$plain->update_meta_data( Options::META_KIT_SETTINGS, '{"schema_version":1,"own_graphic":true}' );
+		$cases = array(
+			'switch off'                      => self::graphicKit( false ),
+			'no kit'                          => 0,
+			'no such product'                 => 999999,
+			// The release audit's SEC-6 (D-2282): a kit a visitor can't see takes no upload, as the state route says.
+			'a draft kit'                     => self::graphicKit( true, 'draft' ),
+			'a private kit'                   => self::graphicKit( true, 'private' ),
+			'a kit behind a password'         => $hidden,
+			'a product that is no kit'        => $plain->save(),
+		);
+		foreach ( $cases as $case => $kit ) {
 			$refused = $this->upload( $this->copy( 'plain.png' ), 'graphic.png', null, $kit );
 			self::assertSame( 404, $refused->get_status(), $case );
 			self::assertSame( 'cbuild_graphic_off', $refused->get_data()['code'] ?? null, $case );

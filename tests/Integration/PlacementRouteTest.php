@@ -209,6 +209,19 @@ final class PlacementRouteTest extends CartTestCase {
 		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ), self::TOKEN, $elsewhere->get_id() )->get_status(), 'a deck the kit\'s deck step does not take' );
 	}
 
+	// The release audit's SEC-6 (D-2282): a kit a visitor can't see places nothing, its switch on or not.
+	public function test_a_kit_a_visitor_cant_see_places_nothing(): void {
+		$this->offer( true );
+		wp_update_post(
+			array(
+				'ID'          => $this->kit,
+				'post_status' => 'draft',
+			)
+		);
+		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ) )->get_status() );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
+	}
+
 	public function test_a_placement_needs_the_nonce(): void {
 		$answer = $this->place( array( 'frame' => 'fit' ), self::TOKEN, null, 'stale' );
 		self::assertSame( 403, $answer->get_status() );
