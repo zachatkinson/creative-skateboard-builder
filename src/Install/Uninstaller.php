@@ -19,8 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Removes everything the plugin made: the three tables (saved builds with them), the spec tables, every option and transient, the
- * scheduled actions, the object-cache group and the network's cached update manifest. Per site on a network. Never
+ * Removes everything the plugin made: the three tables (saved builds with them), the spec tables and shoppers' graphics'
+ * records (`Options::postTypes()`), every option and transient, the scheduled actions, the object-cache group, the
+ * plugin's uploads folder with the graphics' files, and the network's cached update manifest. Per site on a network. Never
  * touches products or orders: order item meta is part of the shop's records (spec: Uninstall).
  */
 final class Uninstaller {
@@ -60,27 +61,9 @@ final class Uninstaller {
 	public static function site(): void {
 		global $wpdb;
 
-		// The spec tables first, every one, whatever its state: deleting a post fires hooks, and nothing they write
-		// may outlive the options and actions removed below. The type is not registered during uninstall, so the
-		// statuses are named.
-		do {
-			$query  = new \WP_Query(
-				array(
-					'post_type'      => Options::postTypes(),
-					'post_status'    => array_keys( get_post_stati() ),
-					'posts_per_page' => 100,
-					'fields'         => 'ids',
-					'no_found_rows'  => true,
-					'orderby'        => 'none',
-				)
-			);
-			$tables = is_array( $query->posts ) ? $query->posts : array();
-			foreach ( $tables as $table ) {
-				if ( is_int( $table ) ) {
-					wp_delete_post( $table, true );
-				}
-			}
-		} while ( array() !== $tables );
+		// The spec tables and the graphics' records first: deleting a post fires hooks, and nothing they write may
+		// outlive the options and actions removed below.
+		self::deletePosts();
 
 		foreach ( array_reverse( Tables::all() ) as $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
@@ -213,8 +196,39 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Delete the plugin's folder in this site's uploads folder: the layers' renditions and the composed pictures
-	 * (spec: Uninstall). Nothing in it is in the Media Library, and nothing else is in it. WordPress's direct
+	 * Delete the plugin's posts, every one whatever its state: the spec tables and shoppers' graphics' records. A post
+	 * that is not deleted is passed over (D-2375).
+	 */
+	private static function deletePosts(): void {
+		// The types are not registered during uninstall, so the statuses are named. A post that is not deleted, refused
+		// by a plugin's `pre_delete_post` or by the database, is passed over from then on, so each page deletes a post
+		// or sets one aside and the walk ends (the 1.9.0 audit's ALL-A-1).
+		$refused = array();
+		do {
+			$query  = new \WP_Query(
+				array(
+					'post_type'      => Options::postTypes(),
+					'post_status'    => array_keys( get_post_stati() ),
+					'posts_per_page' => 100,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+					'orderby'        => 'none',
+					// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Uninstall's own walk: only the posts a plugin refused to delete, a handful at most.
+					'post__not_in'   => $refused,
+				)
+			);
+			$tables = is_array( $query->posts ) ? $query->posts : array();
+			foreach ( $tables as $table ) {
+				if ( is_int( $table ) && ! wp_delete_post( $table, true ) instanceof \WP_Post ) {
+					$refused[] = $table;
+				}
+			}
+		} while ( array() !== $tables );
+	}
+
+	/**
+	 * Delete the plugin's folder in this site's uploads folder: the layers' renditions, the composed pictures and, from
+	 * 1.9.0, shoppers' graphics in its `graphics/` folder (spec: Uninstall). Nothing in it is in the Media Library, and nothing else is in it. WordPress's direct
 	 * filesystem is used whatever the site's filesystem method: the folder is the web server's own uploads.
 	 */
 	private static function deleteUploads(): void {

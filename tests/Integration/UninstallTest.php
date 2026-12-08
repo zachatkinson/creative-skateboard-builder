@@ -329,6 +329,37 @@ final class UninstallTest extends IntegrationTestCase {
 		}
 	}
 
+	// The 1.9.0 audit's ALL-A-1: the spec tables were deleted a page of 100 at a time until a page came back empty, so
+	// a post a plugin's `pre_delete_post` refused came back on every page, and uninstall went round until PHP stopped
+	// it, with the tables, options and graphics never removed. A refused post is passed over, and asked once.
+	public function test_uninstall_passes_over_a_spec_table_a_plugin_refuses_to_delete_and_removes_the_rest(): void {
+		$tables = $this->service( \CreativeBranding\SkateboardBuilder\Port\SpecTables::class );
+		$kept   = $tables->create( 'Kept', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array() ) );
+		$gone   = $tables->create( 'Gone', \CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable::read( array() ) );
+		update_option( Options::DB_VERSION, '1' );
+		$asked  = 0;
+		$refuse = static function ( mixed $check, \WP_Post $post ) use ( $kept, &$asked ): mixed {
+			if ( $post->ID !== $kept ) {
+				return $check;
+			}
+			++$asked;
+			if ( $asked > 5 ) {
+				throw new \RuntimeException( 'uninstall asked to delete the refused post ' . $asked . ' times' );
+			}
+			return false;
+		};
+		add_filter( 'pre_delete_post', $refuse, 10, 2 );
+		try {
+			$this->withRealTables( static fn() => Uninstaller::site() );
+		} finally {
+			remove_filter( 'pre_delete_post', $refuse, 10 );
+		}
+		self::assertSame( 1, $asked, 'the refused post asked once' );
+		self::assertNull( get_post( $gone ), 'the other table deleted' );
+		self::assertNotNull( get_post( $kept ), 'the refused one left, as the plugin asked' );
+		self::assertFalse( get_option( Options::DB_VERSION ), 'and the rest of uninstall run' );
+	}
+
 	public function test_uninstall_is_idempotent(): void {
 		$this->withRealTables( static fn() => Uninstaller::run() );
 		$this->withRealTables( static fn() => Uninstaller::run() );

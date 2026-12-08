@@ -761,6 +761,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2188 · The unit suite under coverage writes its events as they happen, and a run PHP ends names the tests it was in · 2026-12-07](#d-2188--the-unit-suite-under-coverage-writes-its-events-as-they-happen-and-a-run-php-ends-names-the-tests-it-was-in--2026-12-07)
 - [D-2189 · /verify holds a lane's translations to the code's own strings, and leaves the committed POT and compiled files to the landing and CI · 2026-12-07](#d-2189--verify-holds-a-lanes-translations-to-the-codes-own-strings-and-leaves-the-committed-pot-and-compiled-files-to-the-landing-and-ci--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
+- [D-2375 · Uninstall passes over a post a plugin refuses to delete · 2026-12-08](#d-2375--uninstall-passes-over-a-post-a-plugin-refuses-to-delete--2026-12-08)
 
 ### Tooling, CI and tests
 
@@ -19694,5 +19695,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit's ALL-A2-2: the export's `layer_image` column (`SpecExport::page()`) and the import's own-image check (`LayerColumn::owns()`) asked `PartLayers::fileName()` once a row. `WooPartLayers::fileName()` calls `wp_attachment_is_image()` and `wp_get_original_image_path()`, which read the image's post and meta, unprimed: about two queries a row, some 4,000 at 2,000 parts, though `LayerColumn`'s docblock and the benchmark said the column costs none. `SpecsBenchmarkTest` gave 2,000 parts 20 images between them, so WordPress's cache hid it.
 
 **Decision.** `WooPartLayers::owned()`, which both read first for the page, primes the own images' posts and meta in one go (`_prime_post_caches()`), so each file name after it is read from the cache: two queries a page of 100, not two a row. The port says so. The benchmark gives each part an image of its own and times the export with them, under the same cap as the export without (`PARTS * 1.1 + 60` queries); the plan's cap is unchanged.
+
+**Status:** Accepted.
+
+### D-2375 · Uninstall passes over a post a plugin refuses to delete · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A-1: `Uninstaller::site()` deleted the spec tables (and from 1.9.0 the graphics' records) a `WP_Query` page of 100 at a time until a page came back empty. A post a plugin's `pre_delete_post` filter refuses (wp-includes/post.php, `wp_delete_post()`), or one the database fails to delete, came back on every page, so uninstall went round until PHP's time ran out, and the tables, options and graphics after it were never removed.
+
+**Decision.** A post `wp_delete_post()` does not delete is set aside and left out of the pages after (`post__not_in`, a handful at most), so each page deletes a post or sets one aside and the walk ends. The refused post stays, as the plugin that refused it asked, and the rest of uninstall runs. `UninstallTest::test_uninstall_passes_over_a_spec_table_a_plugin_refuses_to_delete_and_removes_the_rest` refuses one and counts the asks.
 
 **Status:** Accepted.

@@ -286,7 +286,8 @@ final class Options {
 	public const JOB_PRUNE_PICTURES = 'cbuild_prune_pictures';
 
 	/**
-	 * The plugin's folder in the uploads folder: the layers' renditions and the composed pictures. Uninstall removes it.
+	 * The plugin's folder in the uploads folder: the layers' renditions, the composed pictures and, from 1.9.0,
+	 * shoppers' graphics in its `graphics/` folder. Uninstall removes it.
 	 *
 	 * @since 0.7.0
 	 */
