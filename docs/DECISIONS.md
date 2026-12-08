@@ -19758,3 +19758,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** « image » throughout, feminine, the six strings rewritten (« Retirer l’image », « Image retirée de la planche. Vous pouvez en téléverser une autre. », « Les flèches la déplacent »), and `cbuild_typography()`'s glossary refuses « graphique ». A deck's printed design, the brand-or-graphic look and the 3D view's note, stays « graphisme », a word the rule leaves alone.
 
 **Status:** Accepted.
+
+### D-2260 · The browser suites fail on the plugin's own script errors · 2026-12-08
+
+**What happened.** The 1.9.0 audit's TEST-2 found that no browser test failed on an exception thrown from one of the plugin's scripts, or an error one of them logged, unless a test looked for it (AUDIT.md, Testing).
+
+**Decision.** An automatic fixture in `tests/e2e/support/test.ts` watches every page of each test: an uncaught exception whose stack names the plugin's files, and a `console.error()` called from them, fail the test at its end, with the message and the stack. A console error is told by the stack that logs it, read by a wrapper the fixture adds to each page before its scripts run, as the browser gives a module script's console message no address. The browser's own "Failed to load resource" lines are not script errors, so the tests that block a file on purpose need no exception, and there is no allowlist: an error the plugin's scripts throw is fixed at its cause.
+
+**Status:** Accepted.

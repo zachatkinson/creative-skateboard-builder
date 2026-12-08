@@ -12,7 +12,61 @@ export { SITE } from './site';
  * plugins mark theirs, so a run against a real shop (WP_BASE_URL) is told apart from shoppers. Only the shop's own
  * origin gets the header: on a cross-origin request (a theme's web fonts) it would force a CORS preflight.
  */
-export const test = base.extend< { coverage: void } >( {
+export const test = base.extend< {
+	coverage: void;
+	pluginErrors: void;
+} >( {
+	// The suites fail on the plugin's own errors (AUDIT.md, Testing): an exception thrown from one of its scripts, or a
+	// console error one of them logs, on any page of the test's (the 1.9.0 audit's TEST-2, D-2260).
+	pluginErrors: [
+		async ( { context }, provide ) => {
+			const seen: string[] = [];
+			// A console error is told by the stack that logs it: the browser gives a module script's message no
+			// address, and a file that didn't load is the browser's own word, which a test that blocks one expects.
+			await context.exposeFunction(
+				'cbuildPluginError',
+				( said: string ) => {
+					seen.push( `console: ${ said }` );
+				}
+			);
+			await context.addInitScript( ( plugin: string ) => {
+				// eslint-disable-next-line no-console -- the page's own console.error, wrapped to read its stack.
+				const logged = console.error.bind( console );
+				// eslint-disable-next-line no-console -- as above.
+				console.error = ( ...said: unknown[] ) => {
+					const stack = new Error().stack ?? '';
+					if ( stack.includes( plugin ) ) {
+						(
+							window as unknown as {
+								cbuildPluginError: ( said: string ) => void;
+							}
+						 ).cbuildPluginError(
+							`${ said.map( String ).join( ' ' ) }\n${ stack }`
+						);
+					}
+					logged( ...said );
+				};
+			}, PLUGIN );
+			const watch = ( watched: Page ) => {
+				watched.on( 'pageerror', ( error ) => {
+					if ( ( error.stack ?? '' ).includes( PLUGIN ) ) {
+						seen.push( `${ error.message }\n${ error.stack }` );
+					}
+				} );
+			};
+			context.pages().forEach( watch );
+			context.on( 'page', watch );
+			await provide( undefined );
+			if ( seen.length > 0 ) {
+				throw new Error(
+					`The plugin's own scripts threw or logged an error (TEST-2, D-2260):\n${ seen.join(
+						'\n'
+					) }`
+				);
+			}
+		},
+		{ auto: true },
+	],
 	// With CBUILD_COVERAGE_MAP=1 in Chromium, the builder's modules each test reached, for the browser map (W5-cov).
 	coverage: [
 		async ( { browser, context }, provide, info ) => {
@@ -67,6 +121,9 @@ export const test = base.extend< { coverage: void } >( {
 		await provide( page );
 	},
 } );
+
+/** The plugin's own files' path, as a script's stack names them. */
+const PLUGIN = '/plugins/creative-skateboard-builder/';
 
 /**
  * Waits for the builder's ready mark, set once its last region is hydrated (D-296). A page with no builder has nothing
