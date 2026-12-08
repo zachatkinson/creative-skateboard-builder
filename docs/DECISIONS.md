@@ -254,6 +254,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
+- [D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08](#d-2390--a-refused-settings-documents-notice-names-every-card-and-field-it-holds--2026-12-08)
 
 ### The state route and the public API
 
@@ -19644,5 +19645,15 @@ No rule is left out and the plugin is unchanged.
 - **The plugin.** Below a megapixel (`GdMemory::FLOOR`, 1,000,000 pixels) the memory is all but used up, and a size that small means nothing to a shopper. An image within what is left is still taken; a larger one is refused `cbuild_graphic_memory_short` (503, as the site's full count is: it may pass), "This shop can't take this image just now. Try again later, or upload a smaller image." (`UploadLimits::starved()`). From a megapixel up, `cbuild_graphic_memory` names the size as before. Site Health's `cbuild_graphic_memory` test, where the memory is starved, says it is nearly used up and names only the setting's size.
 - **The test.** `GraphicUploadBenchmarkTest` is in the group `own-process`, which `tools/benchmark-integration.sh` (`composer test:benchmark:integration`, CI's command) runs in a PHP process of its own after the other benchmarks; either run failing fails the script. So GD's cap is measured from a request that starts as a shop's would. PHPUnit 9.6's `@runInSeparateProcess` with `@preserveGlobalState disabled`, which WordPress core's suite uses (tests/theme.php, tests/admin/wpAutomaticUpdater.php), was tried first: each child failed, as wp-env's config defines `WP_MEMORY_LIMIT` before the core bootstrap does (bootstrap.php:234), and a child's warning on stderr is a PHPUnit exception. It now asserts that: at most 160 MB taken before the upload, and a cap at least what 256 MB leaves from there. The budget, the 256 MB peak and the refusal of the setting's 30 megapixels are unchanged.
 - **Red runs.** With CI's seed on lane 2, the shared process had taken 215 MB, so GD was held to 1.0 megapixel (CI's runner: 0); the new assertion refuses it, "Failed asserting that 225443840 is equal to 167772160 or is less than 167772160" (GraphicUploadBenchmarkTest.php:125). In its own process the test passes at CI's seed and alone.
+
+**Status:** Accepted.
+
+### D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-2: where the kit's settings document is refused whole (a problem that is no one field's, D-385), the Build tab said "The kit's Builder page, the button on its parts' pages, its width guide and its assembly time in business days were not saved." That was the document in 1.6.0. It now also holds the swaps, the feature switches (Your own graphic among them), the 3D view's controls, the wheel guide and the slots' questions, so an owner who changed one of those read that it was saved.
+
+**Decision.** The sentence names the document by where the owner sees it: "Nothing on the kit's Layout and 3D view cards was saved, nor its width guide, wheel guide, slots' questions or assembly time in business days." The cards are named, not each switch, so the sentence stays true as a card gains a switch. `SettingsAcceptance::settled()`'s docblock says the same.
+
+**Runs.** Red: `BuildTabNoticesTest::test_the_whole_settings_refused_names_every_card_and_field_the_document_holds`, "Failed asserting that two strings are identical" (BuildTabNoticesTest.php:47). Break: the 1.6.0 sentence put back fails the same line.
 
 **Status:** Accepted.

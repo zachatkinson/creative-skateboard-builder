@@ -39,6 +39,18 @@ final class BuildTabNoticesTest extends TestCase {
 	}
 
 	/**
+	 * ALL-B-2 (D-2390): a problem that is no one field's refuses the whole settings document, so its notice names every
+	 * card and field the document holds, not the four it held in 1.6.0. An owner who changed a feature switch or a 3D
+	 * control must not read that only four things went unsaved.
+	 */
+	public function test_the_whole_settings_refused_names_every_card_and_field_the_document_holds(): void {
+		self::assertSame(
+			'Nothing on the kit\'s Layout and 3D view cards was saved, nor its width guide, wheel guide, slots\' questions or assembly time in business days. The Build tab shows them as you chose them, with what to put right.',
+			self::call( 'refused', Codes::SETTINGS )
+		);
+	}
+
+	/**
 	 * One of the tab's sentences.
 	 *
 	 * @param string $method The sentence's method.

@@ -37,8 +37,8 @@ final class SettingsAcceptance {
 	public function __construct( private DocumentProblems $problems ) {}
 
 	/**
-	 * The settings to save, and what is wrong with them. The settings hold four things shown in three sections (D-354):
-	 * the Builder page, the start button, the width guide and the assembly time. A field that is wrong is refused
+	 * The settings to save, and what is wrong with them. The settings (D-354) hold what the Layout and 3D view cards show,
+	 * the width and wheel guides, the slots' questions and the assembly time (D-2390). A field that is wrong is refused
 	 * alone and keeps what the kit has, and the rest is saved (D-385). The domain names one problem at a time, so each
 	 * wrong field is put back in turn until the rest reads. A problem that is no one field's refuses them all.
 	 *
