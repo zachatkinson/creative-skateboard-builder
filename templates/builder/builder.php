@@ -4,6 +4,8 @@
  * address is bound to the view (Front\BuilderView); the words written here never change with the build.
  *
  * @var string $root The root's classes, from the kit's layout (BuilderPage::root()).
+ * @var array{state: \CreativeBranding\SkateboardBuilder\Service\State, answer: array<string, mixed>, view: array<string, mixed>} $shown The build as `BuilderPage::shown()` gives it: its state, the state route's answer and the view the template binds.
+ * @var array{shop: string, title: string} $head The panel's head: the shop's address, and the product's name where the builder prints the page's h1, or empty.
  *
  * @package CreativeBranding\SkateboardBuilder
  */

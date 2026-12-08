@@ -412,6 +412,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
 - [D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08](#d-2391--the-editors-plain-form-checks-the-deck-before-it-keeps-an-upload--2026-12-08)
 - [D-2392 · A part's attribute names go through `wc_attribute_label()` · 2026-12-08](#d-2392--a-parts-attribute-names-go-through-wc_attribute_label--2026-12-08)
+- [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
 
 ### Accessibility
 
@@ -19719,5 +19720,15 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit's ALL-B-7: `Settings\Cards` and `Settings\TabForm` said the tab has four cards; it has had five since the graphics card (1.9.0, D-2112).
 
 **Decision.** Both say five, and `TabForm` names the graphics card among the ones shut with a summary. Comments only: the code and `TermsTest`, which reads the cards from `Cards::all()`, were right, so there is no failing run to show.
+
+**Status:** Accepted.
+
+### D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-C-3 and ALL-C-4: `templates/builder/builder.php` declared only `$root`, though it reads `$shown` and `$head`, which `BuilderPage::render()` sets; and `FindingMessages::of()` returned each finding's `short` (since 1.7.0; required in `schema/state.json` and in `docs/HOOKS.md`) without its return type naming it, which PHPStan let through.
+
+**Decision.** `builder.php` declares `$shown` with `BuilderPage::shown()`'s type and `$head` as `array{shop: string, title: string}`, and `BuilderTemplateTest` holds it to declaring each variable it reads of its own (`TemplateScopes`, `TemplateTypes`). `FindingMessages::of()`'s return type names `short: string`. Neither changes what runs.
+
+**Runs.** Red: `BuilderTemplateTest::test_the_builder_template_declares_each_variable_it_reads`, "Failed asserting that two arrays are identical" with `builder.php: $shown` and `builder.php: $head` (BuilderTemplateTest.php:34). Break: the two `@var` lines taken out fail the same line. The return type is a docblock PHPStan does not hold an array shape's extra key against, so it has no failing run.
 
 **Status:** Accepted.
