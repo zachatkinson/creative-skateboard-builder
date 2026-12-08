@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The tab's four cards, each described once: its title, what the page says under it, and the terms it holds in their
- * order. The page's sections and the admin kit's cards are both drawn from it (the 1.6.0 cohesion review's §1.3,
- * D-1181).
+ * The tab's five cards (the graphics' since 1.9.0, D-2396), each described once: its title, what the page says under
+ * it, and the terms it holds in their order. The page's sections and the admin kit's cards are both drawn from it (the
+ * 1.6.0 cohesion review's §1.3, D-1181).
  *
  * @since 1.7.0
  */

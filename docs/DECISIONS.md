@@ -255,6 +255,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
 - [D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08](#d-2390--a-refused-settings-documents-notice-names-every-card-and-field-it-holds--2026-12-08)
+- [D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08](#d-2396--the-settings-tabs-docblocks-count-its-five-cards--2026-12-08)
 
 ### The state route and the public API
 
@@ -19710,5 +19711,13 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The card, and its disclosure with no script, are named "Wheel pack" ("Lot de roues"); the tick keeps "Mixed pack", as `_cbuild_pack`'s `mixed` and the Catalogue check's sentence (#261, D-2174) name it. `docs/SETTINGS.md` says the card's new name.
 
 **Runs.** Red: `PackFormTest` (PackFormTest.php:120), "Failed asserting that two arrays are identical" ('Wheel pack' expected, 'Mixed pack' given). Break: the card's old name put back fails the same line. `part-specs.spec.ts` opens the card by its new name, in English and in French, when a lane is free.
+
+**Status:** Accepted.
+
+### D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-7: `Settings\Cards` and `Settings\TabForm` said the tab has four cards; it has had five since the graphics card (1.9.0, D-2112).
+
+**Decision.** Both say five, and `TabForm` names the graphics card among the ones shut with a summary. Comments only: the code and `TermsTest`, which reads the cards from `Cards::all()`, were right, so there is no failing run to show.
 
 **Status:** Accepted.
