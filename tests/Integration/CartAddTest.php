@@ -366,19 +366,23 @@ final class CartAddTest extends CartTestCase {
 	/**
 	 * Each way a pick is refused, by both routes: the code a script reads and the sentence a shopper does.
 	 *
-	 * @return iterable<string, array{string, string, string}>
+	 * @return iterable<string, array{string, string, list<string>}>
 	 */
 	public static function refused(): iterable {
-		yield 'slot_unknown' => array( 'slot_unknown', 'nose', 'This kit has no slot called "nose". Start the build again.' );
-		yield 'part_not_in_slot' => array( 'part_not_in_slot', 'deck', 'Deck: Wheels is no longer offered here. Choose another part.' );
-		yield 'part_short' => array( 'part_short', 'trucks', 'Trucks: the shop has fewer of Trucks than a build takes. Choose another part.' );
-		yield 'part_blocked' => array( 'part_blocked', 'deck', 'Deck: Deck does not fit the rest of the build. Choose another part, or change the parts it does not fit.' );
+		yield 'slot_unknown' => array( 'slot_unknown', 'nose', array( 'This kit has no slot called "nose". Start the build again.' ) );
+		yield 'part_not_in_slot' => array( 'part_not_in_slot', 'deck', array( 'Deck: Wheels is no longer offered here. Choose another part.', 'Deck: nothing is chosen yet. Choose a part.' ) );
+		yield 'part_short' => array( 'part_short', 'trucks', array( 'Trucks: the shop has fewer of Trucks than a build takes. Choose another part.' ) );
+		yield 'part_blocked' => array( 'part_blocked', 'deck', array( 'Deck: Deck does not fit the rest of the build. Choose another part, or change the parts it does not fit.', 'Trucks: Wide trucks does not fit the rest of the build. Choose another part, or change the parts it does not fit.' ) );
 	}
 
 	/**
 	 * @dataProvider refused
+	 *
+	 * @param string       $code      The refusal's code.
+	 * @param string       $slot      The slot it names.
+	 * @param list<string> $sentences What the shopper is told, in order.
 	 */
-	public function test_each_refusal_of_a_pick_carries_its_code_and_its_sentence_by_both_routes( string $code, string $slot, string $sentence ): void {
+	public function test_each_refusal_of_a_pick_carries_its_code_and_its_sentence_by_both_routes( string $code, string $slot, array $sentences ): void {
 		$picks = $this->picks();
 		switch ( $code ) {
 			case 'slot_unknown':
@@ -415,13 +419,16 @@ final class CartAddTest extends CartTestCase {
 		self::assertSame( 400, $response->get_status() );
 		$data = $response->get_data();
 		self::assertSame( 'cbuild_build_refused', $data['code'] );
-		// The Store API's messages are HTML, as WooCommerce's own are: the Cart block decodes them.
-		self::assertSame( esc_html( $sentence ), $data['message'] );
+		// The Store API's messages are HTML, as WooCommerce's own are: the Cart block decodes them. The add says every
+		// sentence, as a change of quantity does (COH-B4-1, D-2334).
+		self::assertSame( esc_html( implode( ' ', $sentences ) ), $data['message'] );
 		self::assertContains( array( $code, $slot ), array_map( static fn( array $problem ): array => array( $problem['code'], $problem['slot'] ), $data['data']['problems'] ) );
 		self::assertSame( array(), WC()->cart->get_cart() );
 
 		$this->form( array( 'picks' => $picks ) );
-		self::assertContains( esc_html( $sentence ), self::errors(), 'a notice is HTML too' );
+		foreach ( $sentences as $sentence ) {
+			self::assertContains( esc_html( $sentence ), self::errors(), 'a notice is HTML too' );
+		}
 		self::assertSame( array(), WC()->cart->get_cart() );
 		self::assertSame( array(), wc_get_notices( 'success' ) );
 	}

@@ -98,8 +98,8 @@ final class WpLayerImages implements LayerImages {
 
 	/**
 	 * The layer images of these parts, read together: the parts' meta in one query, their posts, terms and WordPress
-	 * meta in three more, their parents' in another where a variation has none of its own, and the images' posts and
-	 * meta in two more, however many parts there are (D-202, D-308).
+	 * meta in three more, their parents' the same way where a variation has none of its own, and the images' posts and
+	 * meta in two more, however many parts there are (D-202, D-308; COH-B5-10, D-2338).
 	 *
 	 * @since 0.7.0
 	 *
@@ -107,13 +107,10 @@ final class WpLayerImages implements LayerImages {
 	 * @return array<int, int> The attachment's ID by part, for the parts that have one.
 	 */
 	public function attachments( int ...$parts ): array {
-		$this->meta?->prime( ...$parts );
 		// WooCommerce reads each product's post meta and its terms through WordPress's caches: where they are not read
-		// yet, as a step's decks are for their boards, three queries for them all, not two for each (D-308).
-		$cold = array_values( array_filter( array_unique( $parts ), static fn( int $part ): bool => false === wp_cache_get( $part, 'post_meta' ) ) );
-		if ( count( $cold ) > 1 ) {
-			_prime_post_caches( $cold, true, true );
-		}
+		// yet, as a step's decks are for their boards, three queries for them all, not two for each (D-308); and the
+		// same for the products of sizes with no layer image of their own (COH-B5-10, D-2338).
+		ColdParts::prime( $this->meta, $parts );
 		$images = array_map(
 			static fn( array $found ): int => $found[0],
 			OwnOrParent::of(
@@ -122,7 +119,7 @@ final class WpLayerImages implements LayerImages {
 					$product = wc_get_product( $part );
 					return $product instanceof WC_Product ? array( PartMeta::layer( $product ), $product->is_type( 'variation' ) ? $product->get_parent_id() : 0 ) : null;
 				},
-				fn( array $parents ) => $this->meta?->prime( ...$parents ),
+				fn( array $parents ) => ColdParts::prime( $this->meta, $parents ),
 				static function ( int $owner ): int {
 					$product = wc_get_product( $owner );
 					return $product instanceof WC_Product ? PartMeta::layer( $product ) : 0;

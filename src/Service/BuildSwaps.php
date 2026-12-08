@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Swap;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Swapper;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SwapKind;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
@@ -80,20 +80,11 @@ final class BuildSwaps {
 		if ( array() === $slots ) {
 			return array();
 		}
-		$build      = Picks::none();
-		$candidates = array();
-		foreach ( $state->steps as $step ) {
-			$key                = $step->slot->key;
-			$candidates[ $key ] = array();
-			foreach ( array_merge( $step->options->offered, $step->options->hidden ) as $option ) {
-				$candidates[ $key ][] = $option->part;
-			}
-			if ( null !== $step->picked ) {
-				$build = $build->with( $key, $step->picked->part );
-			}
-		}
-		$review = State::REVIEW === $state->step;
-		$asked  = array();
+		// Every slot's parts, offered or hidden, as the guided start reads them, and the build the state counts (D-213).
+		$candidates = GuidedBuilds::candidates( $state );
+		$build      = BuildParts::picks( $state->counted() );
+		$review     = State::REVIEW === $state->step;
+		$asked      = array();
 		foreach ( $slots as $slot ) {
 			array_push( $asked, ...$candidates[ $slot ] );
 		}

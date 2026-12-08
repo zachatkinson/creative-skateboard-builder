@@ -85,11 +85,6 @@ final readonly class PartColour {
 	public const string GOLD = '#c9a54e';
 
 	/**
-	 * The fewest samples a side the grid needs, as `WheelFace` has.
-	 */
-	private const int LEAST = 16;
-
-	/**
 	 * A channel's 256 values are put in eight boxes of 32, by its top three bits.
 	 */
 	private const int COARSE = 5;
@@ -138,7 +133,7 @@ final readonly class PartColour {
 	 */
 	public static function read( array $grid ): ?self {
 		$side = count( $grid );
-		if ( $side < self::LEAST ) {
+		if ( $side < PhotoThresholds::LEAST_SIDE ) {
 			return null;
 		}
 		foreach ( $grid as $row ) {

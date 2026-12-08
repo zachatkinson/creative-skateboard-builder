@@ -297,6 +297,21 @@ final class PhotoReadingKeptTest extends TestCase {
 		self::assertArrayNotHasKey( 'cbuild_test_primed', $GLOBALS );
 	}
 
+	/**
+	 * The 1.9.0 release audit's COH-B5-12 (D-2338): the hour's answer is primed under the name it is kept under, for a
+	 * photo read and for one refused as missing.
+	 */
+	public function test_what_is_primed_is_what_a_read_keeps_for_the_hour(): void {
+		$asked = 0;
+		( new PhotoReading( array() ) )->read( self::KIND, 7, self::reader( $asked ) );
+		$GLOBALS['cbuild_test_attached_files'][9] = '';
+		( new PhotoReading( array() ) )->read( self::KIND, 9, self::reader( $asked ) );
+		PhotoReading::prime( self::KIND, array( 7, 9 ) );
+		$hour = array_keys( array_filter( $GLOBALS['cbuild_test_transient_ttls'], static fn( int $ttl ): bool => 3600 === $ttl ) );
+		self::assertNotSame( array(), $hour );
+		self::assertSame( array_map( static fn( string $name ): string => '_transient_' . $name, $hour ), array_values( array_filter( $GLOBALS['cbuild_test_primed_options'][0], static fn( string $name ): bool => ! str_contains( $name, '_timeout_' ) ) ) );
+	}
+
 	public function test_under_a_persistent_cache_only_the_unseen_attachments_posts_are_primed(): void {
 		$GLOBALS['cbuild_test_object_cache']                            = true;
 		$GLOBALS['cbuild_test_transients']['cbuild_part_colour_seen_7']  = array(

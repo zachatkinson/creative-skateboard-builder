@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Scene;
 
+use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengths;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -104,11 +105,10 @@ final class Scene {
 	private const int HANGER_THIRDS = 2;
 
 	/**
-	 * A riser that gives no thickness: 1/8 in; bolts that give no length: 1 in. In ten-thousandths of an inch.
+	 * A riser that gives no thickness: 1/8 in, in ten-thousandths of an inch. Bolts that give no length are the usual
+	 * bolts over the riser (`BoltLengths::usual()`, COH-A16, D-2336).
 	 */
 	private const int USUAL_RISER = 1250;
-
-	private const int USUAL_BOLT = 10000;
 
 	/**
 	 * The scene of the picks so far, or null before a deck with a width is picked. The kit's picture settings anchor
@@ -134,11 +134,12 @@ final class Scene {
 			$assumed[] = SpecKey::WheelWidth;
 		}
 		$risers = $picks->part( SlotKey::RISERS );
-		$riser  = null === $risers ? 0 : self::size( $risers->specs, SpecKey::RiserThickness, self::USUAL_RISER, $assumed );
+		$raised = null === $risers ? null : self::given( $risers->specs, SpecKey::RiserThickness, Measure::inches( self::USUAL_RISER ), $assumed );
+		$riser  = null === $raised ? 0 : self::um( Board::mm( $raised ) );
 		$bolts  = $picks->part( SlotKey::HARDWARE );
 		$fixed  = null === $bolts ? null : array(
 			'part'   => $bolts->id,
-			'length' => self::size( $bolts->specs, SpecKey::BoltLength, self::USUAL_BOLT, $assumed ),
+			'length' => self::um( Board::mm( self::given( $bolts->specs, SpecKey::BoltLength, BoltLengths::usual( $raised ), $assumed ) ) ),
 			'points' => $holes,
 		);
 		$grip   = $picks->part( SlotKey::GRIP );
@@ -333,11 +334,23 @@ final class Scene {
 	 * @param list<SpecKey> $assumed The specs assumed so far, to add to.
 	 */
 	private static function size( Specs $specs, SpecKey $key, int $usual, array &$assumed ): int {
+		return self::um( Board::mm( self::given( $specs, $key, Measure::inches( $usual ), $assumed ) ) );
+	}
+
+	/**
+	 * A length a part gives, or its usual one; the usual one is named.
+	 *
+	 * @param Specs         $specs   The part's specs.
+	 * @param SpecKey       $key     The spec.
+	 * @param Measure       $usual   The usual length.
+	 * @param list<SpecKey> $assumed The specs assumed so far, to add to.
+	 */
+	private static function given( Specs $specs, SpecKey $key, Measure $usual, array &$assumed ): Measure {
 		$given = $specs->measure( $key );
 		if ( null === $given ) {
 			$assumed[] = $key;
 		}
-		return self::um( Board::mm( $given ?? Measure::inches( $usual ) ) );
+		return $given ?? $usual;
 	}
 
 	/**

@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Canvas;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Composition;
@@ -253,11 +253,7 @@ final class ComposedPictures {
 			// Nothing of the build is drawn, or its picture is made.
 			return;
 		}
-		$picks = array();
-		foreach ( $counted as $slot => $part ) {
-			$picks[ $slot ] = $part->id;
-		}
-		$this->ask( $state->id, $picks, self::FROM_PAGE );
+		$this->ask( $state->id, BuildParts::ids( $counted ), self::FROM_PAGE );
 	}
 
 	/**
@@ -504,11 +500,7 @@ final class ComposedPictures {
 			return array();
 		}
 		$counted = $state->counted();
-		$ids     = array();
-		foreach ( $counted as $slot => $part ) {
-			$ids[ $slot ] = $part->id;
-		}
-		if ( $ids !== $picks ) {
+		if ( BuildParts::ids( $counted ) !== $picks ) {
 			// The build counted is the picks alone (D-213), in step order; picks sent in another order, or for a part the
 			// state holds otherwise, are no build this picture is named for.
 			return array();
@@ -526,11 +518,7 @@ final class ComposedPictures {
 	 * @return array<string, Composition>
 	 */
 	private function drawings( int $id, Kit $kit, array $parts, array $canvases ): array {
-		$built = Picks::none();
-		foreach ( $parts as $slot => $part ) {
-			$built = $built->with( $slot, $part );
-		}
-		$layout = Layout::of( $built, $kit->picture );
+		$layout = Layout::of( BuildParts::picks( $parts ), $kit->picture );
 		$art    = $this->artwork->of( $layout, $parts );
 		$drawn  = array();
 		foreach ( $canvases as $use => [ $width, $height, $type ] ) {

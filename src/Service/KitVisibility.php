@@ -34,10 +34,12 @@ final class KitVisibility {
 	 *
 	 * @since 0.4.0
 	 *
-	 * @param string               $type The kit's product type.
+	 * @since 1.9.0 The kits' types, where it took the one (COH-B4-16, D-2337); a type alone is still taken.
+	 *
+	 * @param string|list<string>  $type The kits' product types.
 	 * @param Closure(): list<int> $kits Every kit product's ID, read when a list asks for them.
 	 */
-	public function __construct( private string $type, private Closure $kits ) {}
+	public function __construct( private string|array $type, private Closure $kits ) {}
 
 	/**
 	 * The posts Yoast SEO leaves out of its sitemaps, with every kit among them (Yoast SEO 28.8,
@@ -82,7 +84,7 @@ final class KitVisibility {
 		$asked[] = array(
 			'taxonomy' => self::TAXONOMY,
 			'field'    => 'slug',
-			'terms'    => array( $this->type ),
+			'terms'    => (array) $this->type,
 			'operator' => 'NOT IN',
 		);
 		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- One term of a small taxonomy, on a query WordPress caches as a sitemap page.
@@ -101,6 +103,6 @@ final class KitVisibility {
 	 * @return mixed
 	 */
 	public function markup( mixed $markup, string $type ): mixed {
-		return $this->type === $type ? array() : $markup;
+		return in_array( $type, (array) $this->type, true ) ? array() : $markup;
 	}
 }

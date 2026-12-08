@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\Budget;
+use CreativeBranding\SkateboardBuilder\Domain\Guide\BudgetCover;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\ReadyBuilds;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
@@ -128,12 +128,8 @@ final readonly class GuidedBuilds {
 			}
 			$made[] = array( $build->tier, $picks );
 		}
-		// The budget is a whole amount; the totals are in the currency's smallest units.
-		for ( $place = 0; null !== $budget && $place < $decimals; $place++ ) {
-			$budget *= 10;
-		}
-		$kept  = Budget::covers( $totals, $budget );
-		$over  = null !== $budget && array() !== $kept && $totals[ $kept[0] ] > $budget;
+		// The budget is a whole amount; the totals are in the currency's smallest units (COH-A12, D-2336).
+		[ 'budget' => $budget, 'kept' => $kept, 'over' => $over ] = BudgetCover::of( $totals, $budget, $decimals );
 		$decks = array();
 		foreach ( $kept as $at ) {
 			$decks[] = $made[ $at ][1][ SlotKey::DECK ] ?? 0;
@@ -148,7 +144,7 @@ final readonly class GuidedBuilds {
 				'picks'  => $picks,
 				'total'  => $this->money->text( $totals[ $at ], $decimals ),
 				'amount' => $totals[ $at ],
-				'over'   => $over ? $this->money->text( $totals[ $at ] - $budget, $decimals ) : '',
+				'over'   => $over && null !== $budget ? $this->money->text( $totals[ $at ] - $budget, $decimals ) : '',
 				// A tile shows its picture whole (D-461): a photo in the shop's single-product size, never cropped, not its
 				// thumbnail, which WooCommerce crops square; a layer image as the card has it, never cropped either.
 				'image'  => $cards[ $deck ]['large'] ?? $cards[ $deck ]['image'] ?? null,

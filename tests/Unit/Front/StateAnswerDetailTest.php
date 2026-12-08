@@ -216,7 +216,8 @@ final class StateAnswerDetailTest extends TestCase {
 		self::assertCount( 2, $asked, 'at the start, each tile asks' );
 
 		$asked  = array();
-		$picked = $answer->of( $this->state( array( SlotKey::DECK => 101 ), SlotKey::DECK ) );
+		// The route's link carries the pick the state counts (COH-B3-1, D-2333: the start is BuildStart::is()'s).
+		$picked = $answer->of( $this->state( array( SlotKey::DECK => 101 ), SlotKey::DECK ), new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK ) );
 		self::assertSame( SlotKey::DECK, $picked['step'] );
 		self::assertSame( array(), $asked, 'a deck picked, still on the deck step' );
 		self::assertSame( InMemoryPartCards::card( 101 )['large'], $picked['presets'][0]['image'] );

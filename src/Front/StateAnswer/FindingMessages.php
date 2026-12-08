@@ -28,7 +28,7 @@ final class FindingMessages {
 	 * @since 1.7.0
 	 *
 	 * @param list<Finding> $findings The findings.
-	 * @return list<array{rule: string, code: string, severity: string, text: string}>
+	 * @return list<array{rule: string, code: string, severity: string, text: string, short: string}>
 	 */
 	public static function of( array $findings ): array {
 		$messages = array();

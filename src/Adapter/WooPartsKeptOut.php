@@ -102,10 +102,6 @@ final class WooPartsKeptOut implements PartsKeptOut {
 	 * @param array<int> $ids Product or variation IDs.
 	 */
 	private function prime( array $ids ): void {
-		$this->meta->prime( ...$ids );
-		$cold = array_values( array_filter( array_unique( $ids ), static fn( int $id ): bool => false === wp_cache_get( $id, 'post_meta' ) ) );
-		if ( count( $cold ) > 1 ) {
-			_prime_post_caches( $cold, true, true );
-		}
+		ColdParts::prime( $this->meta, $ids );
 	}
 }

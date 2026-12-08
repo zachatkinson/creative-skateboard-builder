@@ -61,19 +61,7 @@ final class LayerArtwork {
 			if ( null === $part || $part->id !== $layer->part || array_key_exists( $layer->part, $art ) ) {
 				continue;
 			}
-			$attachment = $found[ $part->id ] ?? null;
-			$image      = null === $attachment ? null : $this->layers->image( $attachment );
-			if ( null === $attachment || null === $image ) {
-				$art[ $layer->part ] = null;
-				continue;
-			}
-			$art[ $layer->part ] = new LayerArt(
-				$attachment,
-				$image['url'],
-				$image['width'],
-				$image['height'],
-				$this->renditions->sources( $attachment, Renditions::drawn( $layer->slot, $part->specs, $image['width'], $image['height'] ) )
-			);
+			$art[ $layer->part ] = $this->art( $layer->slot, $part, $found[ $part->id ] ?? null );
 		}
 		return array_filter( $art );
 	}
@@ -91,19 +79,33 @@ final class LayerArtwork {
 		$found = array() === $decks ? array() : $this->layers->attachments( ...array_map( static fn( Part $deck ): int => $deck->id, $decks ) );
 		$art   = array();
 		foreach ( $decks as $deck ) {
-			$attachment = $found[ $deck->id ] ?? null;
-			$image      = null === $attachment ? null : $this->layers->image( $attachment );
-			if ( null === $attachment || null === $image ) {
-				continue;
+			$drawn = $this->art( SlotKey::DECK, $deck, $found[ $deck->id ] ?? null );
+			if ( null !== $drawn ) {
+				$art[ $deck->id ] = $drawn;
 			}
-			$art[ $deck->id ] = new LayerArt(
-				$attachment,
-				$image['url'],
-				$image['width'],
-				$image['height'],
-				$this->renditions->sources( $attachment, Renditions::drawn( SlotKey::DECK, $deck->specs, $image['width'], $image['height'] ) )
-			);
 		}
 		return $art;
+	}
+
+	/**
+	 * A part's layer art in its slot, with the sizes it is drawn at, or null where it has no layer image or the image
+	 * does not read (the 1.9.0 release audit's COH-A14, D-2336: built here once for a board's layers and the decks).
+	 *
+	 * @param string   $slot       The slot it is drawn in.
+	 * @param Part     $part       The part.
+	 * @param int|null $attachment Its layer image's attachment, or null for none.
+	 */
+	private function art( string $slot, Part $part, ?int $attachment ): ?LayerArt {
+		$image = null === $attachment ? null : $this->layers->image( $attachment );
+		if ( null === $attachment || null === $image ) {
+			return null;
+		}
+		return new LayerArt(
+			$attachment,
+			$image['url'],
+			$image['width'],
+			$image['height'],
+			$this->renditions->sources( $attachment, Renditions::drawn( $slot, $part->specs, $image['width'], $image['height'] ) )
+		);
 	}
 }

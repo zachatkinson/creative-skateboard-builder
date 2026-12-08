@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\ProblemWords;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use PHPUnit\Framework\TestCase;
 
@@ -30,5 +32,16 @@ final class ProblemWordsTest extends TestCase {
 			'Narrowest deck and Widest deck were not saved: the narrowest, 8.5 in, is wider than the widest, 8 in.',
 			ProblemWords::of( 'deck_min', SpecWriter::RANGE, "8.5\t8" )
 		);
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B2-17 (D-2339): the two specs are named by their labels, not typed again.
+	 */
+	public function test_a_narrowest_deck_wider_than_the_widest_is_said_with_the_specs_labels(): void {
+		self::assertStringStartsWith(
+			Labels::spec( SpecKey::DeckMin ) . ' and ' . Labels::spec( SpecKey::DeckMax ) . ' were not saved',
+			ProblemWords::of( 'deck_min', SpecWriter::RANGE, "8.5\t8" )
+		);
+		self::assertStringNotContainsString( 'Narrowest deck', (string) file_get_contents( dirname( __DIR__, 4 ) . '/src/Admin/PartSpecs/ProblemWords.php' ) );
 	}
 }

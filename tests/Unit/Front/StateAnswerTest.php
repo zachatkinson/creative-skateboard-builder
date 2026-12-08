@@ -491,6 +491,14 @@ final class StateAnswerTest extends TestCase {
 		self::assertNotNull( $on );
 		$answer->of( $on );
 		self::assertSame( array(), $asked, 'a build begun shows no presets, and asks for none' );
+
+		// The 1.9.0 release audit's COH-B3-1 (D-2333): a link's pick the shop refused leaves the first step with nothing
+		// counted, and the page draws no tiles (BuildStart::is()), so the answer asks for no picture either.
+		$asked = array();
+		$answer->of( $state, new BuildLink( array( SlotKey::DECK => 999999 ) ) );
+		self::assertSame( array(), $asked, 'a link with a pick is no start, whatever the shop kept of it' );
+		$answer->of( $state, new BuildLink( array(), null, null, null, 1 ) );
+		self::assertSame( array(), $asked, 'nor a link that names a preset' );
 	}
 
 	// Spec, Presets: each tile says its total. #104 (R1): one a part keeps from the cart, Park with its wheels sold out,

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\ChartSize;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
@@ -60,11 +61,7 @@ final class Chart {
 		if ( ! is_string( $chart ) || self::KEEP === $chart ) {
 			return null;
 		}
-		$parts = explode( ':', sanitize_text_field( $chart ), 2 );
-		return array(
-			'table' => absint( $parts[0] ),
-			'size'  => $parts[1] ?? '',
-		);
+		return ChartSize::read( sanitize_text_field( $chart ) );
 	}
 
 	/**
@@ -79,13 +76,13 @@ final class Chart {
 	 */
 	public function chartField( WC_Product $product, string $id, string $name ): array {
 		$named  = StoredSpecs::named( $product->get_meta( Options::META_SPEC_TABLE, true ) );
-		$value  = 0 === $named['table'] && '' === $named['size'] ? '' : $named['table'] . ':' . $named['size'];
+		$value  = 0 === $named['table'] && '' === $named['size'] ? '' : ChartSize::of( $named['table'], $named['size'] );
 		$charts = array();
 		$listed = '' === $value;
 		foreach ( $this->part->tables() as $table => $chart ) {
 			foreach ( $chart['table']->rows as $row ) {
-				$charts[ $chart['name'] ][ $table . ':' . $row->size ] = $row->size;
-				$listed = $listed || $table . ':' . $row->size === $value;
+				$charts[ $chart['name'] ][ ChartSize::of( $table, $row->size ) ] = $row->size;
+				$listed = $listed || ChartSize::of( $table, $row->size ) === $value;
 			}
 		}
 		$options = array( '' => __( 'None', 'creative-skateboard-builder' ) );

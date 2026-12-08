@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Writes one saved build as an item of WordPress's personal data export: its name, kit, parts, assembly, the prices
- * it was saved at, and both times in UTC (S7-6, D-1130).
+ * it was saved at, and both times as the site writes them, in its zone (S7-6, D-1130; D-2231: until 1.9.0, in UTC).
  *
  * @since 1.7.0
  */

@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
-use CreativeBranding\SkateboardBuilder\Admin\Form\FittedHelp;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -46,18 +45,19 @@ final class InBuilderFields {
 	public static function form( string $id, ?array $offer, ?array $rank, Closure $ranked, ?array $graphic = null ): ?Form {
 		$boxes  = array_filter(
 			array(
-				'not_offered'     => $offer,
-				GraphicBox::FIELD => $graphic,
+				PanelFields::NOT_OFFERED => $offer,
+				GraphicBox::FIELD        => $graphic,
 			)
 		);
 		$fields = array();
 		$set    = false;
 		foreach ( $boxes as $key => $box ) {
-			$fields[] = FittedHelp::on( Field::of( $key, $box['name'], $box['label'], 'boolean' )->value( $box['checked'] ? '1' : '' )->at( $box['id'] ), $box['note'] );
+			// Each box's note is the plugin's own words, marked as a help and held to its limit (COH-B2-16, D-2332).
+			$fields[] = Field::of( $key, $box['name'], $box['label'], 'boolean' )->value( $box['checked'] ? Ticked::ON : '' )->help( $box['note'] )->at( $box['id'] );
 			$set      = $set || $box['checked'];
 		}
 		if ( null !== $rank ) {
-			$made     = Field::of( 'rank', $rank['name'], $rank['label'], 'integer' )
+			$made     = Field::of( PanelFields::RANK, $rank['name'], $rank['label'], 'integer' )
 				->value( $rank['value'] )
 				->rules( min: 0, max: 999999999 )
 				->help( $rank['help'] )
@@ -94,8 +94,8 @@ final class InBuilderFields {
 			? /* translators: A field's help, 140 characters at most. */ __( 'A whole number, higher being better. Left empty, the variation takes its product\'s rank.', 'creative-skateboard-builder' )
 			: __( 'A whole number, higher being better. When the builder offers a better part, it offers the next rank up, and where no part in the slot has a rank, the next price up. Leave it empty for none.', 'creative-skateboard-builder' );
 		return array(
-			'id'    => $inputs->id( 'rank' ),
-			'name'  => $inputs->name( 'rank' ),
+			'id'    => $inputs->id( PanelFields::RANK ),
+			'name'  => $inputs->name( PanelFields::RANK ),
 			'value' => null === $own ? '' : (string) $own,
 			'open'  => null !== $own,
 			'label' => __( 'Rank in its slot', 'creative-skateboard-builder' ),
@@ -123,13 +123,13 @@ final class InBuilderFields {
 			return null;
 		}
 		return array(
-			'id'      => $inputs->id( 'not_offered' ),
-			'name'    => $inputs->name( 'not_offered' ),
+			'id'      => $inputs->id( PanelFields::NOT_OFFERED ),
+			'name'    => $inputs->name( PanelFields::NOT_OFFERED ),
 			'checked' => $checked,
 			'label'   => __( 'Not offered in the builder', 'creative-skateboard-builder' ),
 			'note'    => $variable
-				? __( 'Ticked, no kit offers this product\'s variations, whatever their own box says. It stays in the shop.', 'creative-skateboard-builder' )
-				: __( 'Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it.', 'creative-skateboard-builder' ),
+				? /* translators: A field's help, 140 characters at most. */ __( 'Ticked, no kit offers this product\'s variations, whatever their own box says. It stays in the shop.', 'creative-skateboard-builder' )
+				: /* translators: A field's help, 140 characters at most. */ __( 'Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it.', 'creative-skateboard-builder' ),
 		);
 	}
 }

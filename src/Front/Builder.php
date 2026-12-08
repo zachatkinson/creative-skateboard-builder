@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\StepStop;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 
@@ -356,7 +357,7 @@ final class Builder {
 			if ( SlotKey::RISERS === $about->slot->key && $unseen ) {
 				return array( SlotKey::RISERS, null );
 			}
-			if ( $about->slot->required && null === $about->counted() && in_array( $about->slot->key, $steps, true ) ) {
+			if ( StepStop::stops( $about->slot->required, null !== $about->counted() ) && in_array( $about->slot->key, $steps, true ) ) {
 				return array( $about->slot->key, new BuildProblem( Problem::SlotEmpty, $about->slot->key, null ) );
 			}
 		}

@@ -55,7 +55,7 @@ final class SettingsHooks implements Hookable {
 	public function scripts( mixed $screen ): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Which tab is shown; nothing is saved.
 		$tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-		if ( 'woocommerce_page_wc-settings' === $screen && 'cbuild' === $tab ) {
+		if ( 'woocommerce_page_wc-settings' === $screen && SettingsTab::ID === $tab ) {
 			KitAssets::enqueue( 'settings', CBUILD_PATH, CBUILD_URL );
 		}
 	}

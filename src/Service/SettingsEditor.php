@@ -235,7 +235,7 @@ final class SettingsEditor {
 		return array(
 			BuildTerms::DISCOUNT     => AssemblyFields::decimal( SentFields::text( $sent, 'discount' ), $separator ),
 			BuildTerms::COUPONS      => SentFields::text( $sent, 'coupons' ),
-			RouteTerms::RATE         => 1 === preg_match( '/\A\d{1,4}\z/', $rate ) ? (int) $rate : null,
+			RouteTerms::RATE         => 1 === preg_match( '/\A\d{1,' . strlen( (string) RouteTerms::RATE_MAX ) . '}\z/', $rate ) ? (int) $rate : null,
 			RouteTerms::PROXY        => SentFields::text( $sent, 'header' ),
 			BuildTerms::KIT_DEFAULTS => array( 'assembly' => AssemblyFields::document( $sent, $separator ) ),
 			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,

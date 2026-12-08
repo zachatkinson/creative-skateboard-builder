@@ -238,6 +238,12 @@ if ( ! function_exists( '_prime_post_caches' ) ) {
 		$GLOBALS['cbuild_test_primed'][] = array( $ids, $update_term_cache, $update_meta_cache );
 	}
 }
+// What WordPress's object cache holds, by group and key, which a test sets: for Adapter\ColdParts (D-2338).
+if ( ! function_exists( 'wp_cache_get' ) ) {
+	function wp_cache_get( $key, $group = '' ) {
+		return $GLOBALS['cbuild_test_cache'][ $group ][ $key ] ?? false;
+	}
+}
 if ( ! function_exists( 'wp_get_post_parent_id' ) ) {
 	function wp_get_post_parent_id( $post = null ) {
 		return $GLOBALS['cbuild_test_post_parents'][ $post ] ?? 0;

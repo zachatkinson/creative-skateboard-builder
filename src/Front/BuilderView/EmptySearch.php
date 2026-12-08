@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -82,7 +82,7 @@ final class EmptySearch {
 			'clear'     => array(
 				'shown' => $shown && array() === $elsewhere && 0 === $hidden,
 				'text'  => __( 'Clear search', 'creative-skateboard-builder' ),
-				'name'  => BuildLink::PARAM . '[_q]',
+				'name'  => LinkKeys::field( LinkKeys::QUERY ),
 			),
 		);
 	}
