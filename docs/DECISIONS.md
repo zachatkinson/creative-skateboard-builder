@@ -20531,3 +20531,11 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** graphic-editor.spec's "passes axe on storefront, dark, with a resolution too low to print and with a refusal", red on the code before (lane 2): the file field at 1.79:1 on both widths, then on chromium-phone target-size and target-offset on `.cbuild-graphic__send` (support/axe.ts:81). `graphic-editor.test.ts` › "brings the control in focus clear once a refusal is drawn, and only one in the form", red before `clear()`: "expected "vi.fn()" to be called 1 times, but got 0 times" (graphic-editor.test.ts:506); break: the call taken out, the same at :513. StrykerJS: graphic/index.ts 9 of 9 killed.
 
 **Status:** Accepted.
+
+### D-2426 · What D-2422 covers: an answer that is not ok, not a login page · 2026-12-08
+
+**Context.** Commit 12e35d2a's message says "A 503 or a login page was read as the progress page". D-2422 itself names only the host's 502, 503 and 504.
+
+**Decision.** The fix refuses an answer whose `ok` is false. A login page that WordPress sends after a lapsed session answers 200, so it is still read as a page with no bar, and the screen reloads, which takes the admin to that login page. That outcome is sound (the reload shows why), so it stays; the commit's sentence overstated the fix, and this entry stands in its place.
+
+**Status:** Accepted.
