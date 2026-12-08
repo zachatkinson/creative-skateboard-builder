@@ -103,6 +103,9 @@
 			// The placement route: WordPress's REST request and response. PlacementRouteTest proves each answer, the 429
 			// past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
 			"Rest/PlacementRoute.php",
+			// The routes' boundary answers with WordPress's WP_Error: StateRouteTest and GraphicRouteTest prove it, each
+			// failure answered and logged once by its class and code (D-2284).
+			"Rest/RouteGuard.php",
 			"Privacy/GraphicPrivacyHooks.php",
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
@@ -69,8 +70,9 @@ final class GraphicRoute implements Hookable {
 	 * @param Closure(): RateLimit      $limit   The builder's rate limit.
 	 * @param Closure(): GraphicTerms   $terms   The shop's limits, for the words.
 	 * @param Closure(): SentFiles      $sent    Whether PHP received the file sent (D-2230).
+	 * @param Closure(): Logger         $logger  Where a failure the route did not expect is said (D-2284).
 	 */
-	public function __construct( private Closure $uploads, private Closure $own, private Closure $limit, private Closure $terms, private Closure $sent ) {}
+	public function __construct( private Closure $uploads, private Closure $own, private Closure $limit, private Closure $terms, private Closure $sent, private Closure $logger ) {}
 
 	/**
 	 * Add the hooks.
@@ -94,7 +96,7 @@ final class GraphicRoute implements Hookable {
 			'/graphics',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'upload' ),
+				'callback'            => RouteGuard::around( array( $this, 'upload' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 				// Anyone may upload: a guest's graphic is theirs by their session. The nonce is checked in the callback.
 				'permission_callback' => '__return_true',
 				'args'                => array(),
@@ -106,14 +108,14 @@ final class GraphicRoute implements Hookable {
 			array(
 				array(
 					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array( $this, 'read' ),
+					'callback'            => RouteGuard::around( array( $this, 'read' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 					// Its owner and staff alone, checked in the callback, so anyone else is told it is not there (404).
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token(),
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
-					'callback'            => array( $this, 'delete' ),
+					'callback'            => RouteGuard::around( array( $this, 'delete' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 					// As above; the nonce too.
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token(),

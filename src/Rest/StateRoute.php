@@ -243,17 +243,8 @@ final class StateRoute implements Hookable {
 	 * @param Throwable $failure What failed.
 	 */
 	private function unavailable( int $kit, Throwable $failure ): WP_Error {
-		$this->logger?->__invoke()->hourly(
-			'route_' . md5( $failure::class ),
-			Logger::ERROR,
-			'The state route could not answer.',
-			array(
-				'kit'   => $kit,
-				'class' => $failure::class,
-				'code'  => $failure->getCode(),
-			)
-		);
-		return BuildArguments::unavailable();
+		// The one boundary every route of the plugin's answers through (COH-B4-17, D-2284).
+		return RouteGuard::failed( $this->logger?->__invoke(), 'route_', 'The state route could not answer.', $failure, array( 'kit' => $kit ) );
 	}
 
 	/**

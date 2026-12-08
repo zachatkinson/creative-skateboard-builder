@@ -315,6 +315,31 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 0, self::records() );
 	}
 
+	// The DRY/SOLID audit's COH-B4-17 (D-2284): a failure the graphics routes did not expect is answered as the state
+	// route answers one, `cbuild_unavailable`, and logged once an hour by its class and code, never its message.
+	public function test_a_failure_the_graphics_route_did_not_expect_is_answered_unavailable_and_logged_once(): void {
+		$broken = static function (): never {
+			throw new \RuntimeException( 'no row for shopper+1@example.com', 28 );
+		};
+		add_filter( 'cbuild_graphic_limits', $broken );
+		\CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries = array();
+		try {
+			$first  = $this->upload( $this->copy( 'plain.png' ) );
+			$second = $this->upload( $this->copy( 'plain.png' ) );
+		} finally {
+			remove_filter( 'cbuild_graphic_limits', $broken );
+		}
+		foreach ( array( $first, $second ) as $answer ) {
+			self::assertSame( 500, $answer->get_status() );
+			self::assertSame( 'cbuild_unavailable', $answer->get_data()['code'] ?? null );
+		}
+		$entries = array_values( array_filter( \CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector::$entries, static fn( array $entry ): bool => 'The graphics route could not answer.' === $entry['message'] ) );
+		self::assertCount( 1, $entries, 'logged once' );
+		self::assertSame( array( \RuntimeException::class, 28 ), array( $entries[0]['context']['class'] ?? null, $entries[0]['context']['code'] ?? null ) );
+		self::assertStringNotContainsString( 'example.com', (string) wp_json_encode( $entries[0] ), 'the message stays out of the log' );
+		self::assertSame( 0, self::records() );
+	}
+
 	// Spec review S5: an upload counts against the builder's rate limit, as the state route's requests do; past it the
 	// route answers 429 with its code and when to try again, and keeps nothing.
 	public function test_uploads_past_the_builders_rate_limit_are_refused_with_its_code_and_nothing_kept(): void {

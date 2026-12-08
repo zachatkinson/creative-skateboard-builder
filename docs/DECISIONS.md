@@ -19778,3 +19778,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `ContainerTest::test_each_scope_builds_its_own_hookables_and_no_others` (Cron builds both), `HealthResultTest`, and the unchanged `GraphicMemoryHealthTest` and `SiteHealthTest`. Red: "Failed asserting that two arrays are identical." (`ContainerTest.php:289`); break: Cron taken out of the memory test's scopes, the same line fails.
 
 **Status:** Accepted.
+
+### D-2284 · One boundary answers every route's unexpected failure · 2026-12-08
+
+**Context.** The DRY/SOLID audit's COH-B4-17. D-1120's catch-log-answer boundary was on the state route alone (`StateRoute::limited()` and `unavailable()`). The graphics routes (upload, read, delete, place, remove) let a throw reach WordPress, which answered a bare 500 and logged nothing; a plugin's filter throwing in `cbuild_graphic_limits` did that on every upload.
+
+**Decision.** `Rest\RouteGuard`: `failed()` logs a failure once an hour for its class, by its class and code and never its message (SEC-4, SEC-7), and answers `cbuild_unavailable`; `around()` wraps a route's callback in it. The state route's `unavailable()` calls `failed()` (its mark, line and kit unchanged); each graphics route's callback is registered through `around()`, marked `graphic_route_`, "The graphics route could not answer." `GraphicRoute` and `PlacementRoute`, new in 1.9.0, take the log lazily. `RouteGuard` answers with WordPress's `WP_Error`, so it is proven by `StateRouteTest` and `GraphicRouteTest` and left out of the unit mutation run.
+
+**Tests.** `GraphicRouteTest::test_a_failure_the_graphics_route_did_not_expect_is_answered_unavailable_and_logged_once` and `StateRouteTest`'s three failure cases, unchanged. Red: the throw reached the test, "There was 1 error … RuntimeException" (`GraphicRouteTest.php:322`); break: the upload registered without the guard, the same error.
+
+**Status:** Accepted.

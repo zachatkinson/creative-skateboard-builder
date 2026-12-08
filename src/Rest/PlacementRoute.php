@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
@@ -54,8 +55,9 @@ final class PlacementRoute implements Hookable {
 	 * @param Closure(): ArtPlacing    $placing Places a graphic.
 	 * @param Closure(): RateLimit     $limit   The builder's rate limit: the trusted proxy header's name, and Remove's count.
 	 * @param Closure(): PlacementRate $rate    The placements' own count.
+	 * @param Closure(): Logger        $logger  Where a failure the route did not expect is said (D-2284).
 	 */
-	public function __construct( private Closure $placing, private Closure $limit, private Closure $rate ) {}
+	public function __construct( private Closure $placing, private Closure $limit, private Closure $rate, private Closure $logger ) {}
 
 	/**
 	 * Add the hooks.
@@ -93,7 +95,7 @@ final class PlacementRoute implements Hookable {
 			'/graphics/(?P<token>[0-9a-f]{32})/placement',
 			array(
 				'methods'             => WP_REST_Server::EDITABLE,
-				'callback'            => array( $this, 'place' ),
+				'callback'            => RouteGuard::around( array( $this, 'place' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 				// Its owner and staff alone, checked by the service, so anyone else is told it is not there (404); the
 				// nonce is checked in the callback.
 				'permission_callback' => '__return_true',
@@ -119,7 +121,7 @@ final class PlacementRoute implements Hookable {
 			'/graphics/placement',
 			array(
 				'methods'             => WP_REST_Server::DELETABLE,
-				'callback'            => array( $this, 'remove' ),
+				'callback'            => RouteGuard::around( array( $this, 'remove' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 				// The shopper's own visit's placement alone is taken off; the nonce is checked in the callback.
 				'permission_callback' => '__return_true',
 				'args'                => self::kit(),
