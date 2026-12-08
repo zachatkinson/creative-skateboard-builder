@@ -3374,7 +3374,7 @@ msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré.
 #: src/Cart/GraphicCartHooks.php:70
 #: templates/builder/graphic.php:97
 msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
-msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre graphique. Retirez le graphique de la planche pour ajouter ce montage à votre panier."
+msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre image. Retirez l’image de la planche pour ajouter ce montage à votre panier."
 
 #: src/Cart/KitLineEntries.php:54
 msgid "Edit build"
@@ -5436,7 +5436,7 @@ msgstr "%s PPP à la taille d’impression. C’est trop peu pour l’imprimer 
 #: src/Words/ArtWords.php:61
 #, php-format
 msgid "Part of your graphic is outside the safe area at %s. It may be cut off there."
-msgstr "Une partie de votre graphique dépasse la zone sûre %s. Elle pourrait y être coupée."
+msgstr "Une partie de votre image dépasse la zone sûre %s. Elle pourrait y être coupée."
 
 #: src/Words/ArtWords.php:73
 msgid "the nose"
@@ -5943,7 +5943,7 @@ msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez
 
 #: src/Words/GraphicWords.php:200
 msgid "Graphic removed from the deck. You can upload another image."
-msgstr "Graphique retiré de la planche. Vous pouvez téléverser une autre image."
+msgstr "Image retirée de la planche. Vous pouvez en téléverser une autre."
 
 #: src/Words/GuideWords.php:38
 msgctxt "where a shopper skates"
@@ -6988,7 +6988,7 @@ msgstr "Téléverser"
 
 #: templates/builder/graphic.php:47
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
-msgstr "Votre graphique sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+msgstr "Votre image sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
 #: templates/builder/graphic.php:60
 msgid "Solid line: the cut line, where the deck is cut"
@@ -7000,7 +7000,7 @@ msgstr "Anneaux : les trous des trucks"
 
 #: templates/builder/graphic.php:69
 msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
-msgstr "Placez votre graphique. Les flèches le déplacent, plus et moins changent sa taille, et [ et ] le tournent de 1°."
+msgstr "Placez votre image. Les flèches la déplacent, plus et moins changent sa taille, et [ et ] la tournent de 1°."
 
 #: templates/builder/graphic.php:71
 msgid "Move graphic up"
@@ -7056,7 +7056,7 @@ msgstr "Réinitialiser"
 
 #: templates/builder/graphic.php:95
 msgid "Remove graphic"
-msgstr "Retirer le graphique"
+msgstr "Retirer l’image"
 
 #: templates/builder/review.php:93
 msgid "View cart"

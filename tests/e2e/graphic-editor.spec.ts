@@ -96,7 +96,7 @@ test.describe( 'the graphic editor', () => {
 
 	test.afterEach( async ( { page } ) => {
 		const remove = page.getByRole( 'button', {
-			name: /^(Remove graphic|Retirer le graphique)$/,
+			name: /^(Remove graphic|Retirer l’image)$/,
 		} );
 		if ( await remove.isVisible() ) {
 			await remove.click();
@@ -464,7 +464,7 @@ test.describe( 'the graphic editor', () => {
 		await page.goto( deckStep() );
 		await page
 			.getByRole( 'button', {
-				name: /^(Remove graphic|Retirer le graphique)$/,
+				name: /^(Remove graphic|Retirer l’image)$/,
 			} )
 			.click();
 		await expect( layer ).toBeHidden();
@@ -604,12 +604,12 @@ test.describe( 'the graphic editor', () => {
 		const editor = page.locator( '#cbuild-graphic' );
 		await editor
 			.getByRole( 'button', {
-				name: /^(Remove graphic|Retirer le graphique)$/,
+				name: /^(Remove graphic|Retirer l’image)$/,
 			} )
 			.click();
 		await expect( editor.locator( 'input[type=file]' ) ).toBeFocused();
 		await expect( editor.locator( '[aria-live=polite]' ) ).toHaveText(
-			/^(Graphic removed from the deck\. You can upload another image\.|Graphique retiré de la planche\. Vous pouvez téléverser une autre image\.)$/
+			/^(Graphic removed from the deck\. You can upload another image\.|Image retirée de la planche\. Vous pouvez en téléverser une autre\.)$/
 		);
 		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeHidden();
 	} );

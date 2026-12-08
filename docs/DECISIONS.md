@@ -19750,3 +19750,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The disables are gone. `three-parts.test.ts` gives a 21.8 mm bolt through the fixture's 11 mm deck and 6 mm plate (17 + 3.2 + 1.6), which holds its nuts; `three-truck.test.ts` keeps holes exactly 5.2 mm short of the 70 by 55 mm baseplate's end and side, and drops one a micrometre further. The values were checked to land exactly in floating point.
 
 **Status:** Accepted.
+
+### D-2263 · In French the shopper's graphic is « image » throughout · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-8, with the walkthrough's D-18) found the French calling the shopper's graphic « graphique » in six strings and « image » in some thirty, one thing with two names (as 1.8.0's UX-5, D-2025).
+
+**Decision.** « image » throughout, feminine, the six strings rewritten (« Retirer l’image », « Image retirée de la planche. Vous pouvez en téléverser une autre. », « Les flèches la déplacent »), and `cbuild_typography()`'s glossary refuses « graphique ». A deck's printed design, the brand-or-graphic look and the 3D view's note, stays « graphisme », a word the rule leaves alone.
+
+**Status:** Accepted.

@@ -82,18 +82,16 @@ test.describe( 'The builder in French', () => {
 			.getByRole( 'button', { name: 'Remplir jusqu’aux bords' } )
 			.click();
 		await expect( editor.locator( '.cbuild-graphic__safe' ) ).toHaveText(
-			/^Une partie de votre graphique dépasse la zone sûre .+\. Elle pourrait y être coupée\.$/
+			/^Une partie de votre image dépasse la zone sûre .+\. Elle pourrait y être coupée\.$/
 		);
 		await expect( editor.locator( '[aria-live="polite"]' ) ).toHaveText(
 			/\sPPP à la taille d’impression.*dépasse la zone sûre/
 		);
 		await editor
-			.getByRole( 'button', { name: 'Déplacer vers le haut' } )
+			.getByRole( 'button', { name: 'Déplacer l’image vers le haut' } )
 			.click();
 		await axe( page, 'the editor in French', '#cbuild-graphic' );
-		await editor
-			.getByRole( 'button', { name: 'Retirer le graphique' } )
-			.click();
+		await editor.getByRole( 'button', { name: 'Retirer l’image' } ).click();
 		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeHidden();
 	} );
 
