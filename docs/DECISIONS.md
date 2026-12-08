@@ -19790,3 +19790,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** Where the kit offers a graphic, one is kept and the deck the build counts takes none, the deck step says, in a status line outside the hidden editor, "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back." (`view.graphic.kept`, `ArtPlacing::waiting()`); the store forgets the editor's polite words once a view hides the editor. On the deck step, each card whose deck takes a graphic says "Takes your own graphic" beside its other marks (`options[].graphic`, `ArtPlacing::takes()`, `GraphicView::marked()`). Both are said by the server, as every word on the page is.
 
 **Status:** Accepted.
+
+### D-2268 · My builds says which build keeps a graphic; a build opened without its graphic says so at the top, once, with a link · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough found that My builds gave no sign of which saved build keeps the shopper's own graphic, so two saves of the same parts looked alike (D-8), and that the sentence a saved build opens with where the shop no longer keeps its graphic sat at the foot of the review, out of view, and twice on the change panel, with "on the deck step" in words but no way there (D-9).
+
+**Decision.** My builds' row says "With your own graphic" under the build's name where the build keeps one (`entry()['graphic']`). The `gone` sentence is drawn once, above the step's content, where both the review and the change panel open, and ends with a link, "Upload it again on the deck step", to the rail's own address for the deck step (`view.graphic.again`); the review's and the change panel's copies are gone.
+
+**Status:** Accepted.

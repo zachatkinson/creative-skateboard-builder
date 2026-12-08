@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
@@ -274,7 +275,16 @@ final class Builder {
 			return null;
 		}
 		if ( '' !== $gone ) {
-			$shown['view']['graphic'] = array( 'gone' => $gone ) + Cast::map( $shown['view']['graphic'] ?? null );
+			// With a link to the deck step, the rail's own (D-2268).
+			$deck                     = Cast::map( array_column( Cast::items( $shown['view']['progress'] ?? null ), null, 'key' )[ SlotKey::DECK ] ?? null );
+			$again                    = array(
+				'url'  => Cast::str( $deck['url'] ?? null ),
+				'text' => GraphicWords::again(),
+			);
+			$shown['view']['graphic'] = array(
+				'gone'  => $gone,
+				'again' => $again,
+			) + Cast::map( $shown['view']['graphic'] ?? null );
 		}
 		if ( null === $reopened ) {
 			return $shown;

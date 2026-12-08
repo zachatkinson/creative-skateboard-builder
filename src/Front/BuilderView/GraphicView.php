@@ -101,8 +101,13 @@ final class GraphicView {
 			'bleed'     => $words['bleed'],
 			'safe'      => $words['safe'],
 			'nonce'     => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
-			// Said once, as a saved build opens without its graphic (D-2150): `Builder` fills it.
+			// Said once, as a saved build opens without its graphic (D-2150), with a link to the deck step (D-2268):
+			// `Builder` fills them.
 			'gone'      => '',
+			'again'     => array(
+				'url'  => '',
+				'text' => '',
+			),
 			'removed'   => $words['removed'],
 			// On the deck step, where the deck picked takes no graphic and the shopper's waits for one that does (D-2267).
 			'kept'      => null !== $placing && ! $shown && $placing->waiting( $state ) ? GraphicWords::kept() : '',

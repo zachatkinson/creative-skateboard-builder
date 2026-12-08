@@ -54,8 +54,6 @@ defined( 'ABSPATH' ) || exit;
 	<p class="cbuild-review__arrival" data-wp-bind--hidden="!state.view.review.hasArrival" data-wp-text="state.view.review.arrival"></p>
 	<p class="cbuild-review__total" data-wp-text="state.view.review.total"></p>
 	<p class="cbuild-review__notice" data-wp-bind--hidden="!state.view.review.hasNotice" data-wp-text="state.view.review.notice"></p>
-	<?php // A saved build that opens without the graphic it was saved with says so, once (D-2150). ?>
-	<p class="cbuild-review__gone" data-wp-bind--hidden="!state.view.graphic.gone" data-wp-text="state.view.graphic.gone"></p>
 	<?php // A build whose deck holds the shopper's graphic waits out of the cart, and says so before Add to cart (UX-7, D-2258). ?>
 	<p class="cbuild-review__held" id="cbuild-review-held" data-wp-bind--hidden="!state.view.graphic.held" data-wp-text="state.view.graphic.held"></p>
 	<p class="cbuild-review__replaces" data-wp-bind--hidden="!state.view.review.replacing" data-wp-text="state.view.review.replaces"></p>

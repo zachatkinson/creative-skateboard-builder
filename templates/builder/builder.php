@@ -49,6 +49,8 @@ defined( 'ABSPATH' ) || exit;
 					<?php require __DIR__ . '/guide.php'; ?>
 				<?php endif; ?>
 				<?php require __DIR__ . '/swapped.php'; ?>
+				<?php // A saved build that opens without the graphic it was saved with says so, once, at the top of the review or the change panel it opens on, with a link to the deck step (D-2150, D-2268). ?>
+				<p class="cbuild-graphic-gone" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.gone"><span data-wp-text="state.view.graphic.gone"></span> <a data-wp-bind--href="state.view.graphic.again.url" data-wp-text="state.view.graphic.again.text"></a></p>
 				<?php require __DIR__ . '/step.php'; ?>
 				<?php // The shopper's own graphic, after the deck step's cards and outside its form (Module A, A2). ?>
 				<?php require __DIR__ . '/graphic.php'; ?>

@@ -170,7 +170,25 @@ final class GraphicWords {
 	 * @since 1.9.0
 	 */
 	public static function gone(): string {
-		return __( 'The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step.', 'creative-skateboard-builder' );
+		return __( 'The shop no longer keeps the graphic this build was saved with, so it opens without it.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What My builds says of a saved build that keeps the shopper's own graphic (the walkthrough's D-8, D-2268).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function saved(): string {
+		return __( 'With your own graphic', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The link after `gone()`, to the deck step (the walkthrough's D-9, D-2268).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function again(): string {
+		return __( 'Upload it again on the deck step', 'creative-skateboard-builder' );
 	}
 
 	/**

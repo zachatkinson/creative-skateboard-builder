@@ -18,3 +18,4 @@
 - The picture's description, the caption and the 3D canvas's name, says the shopper's graphic is on the deck where one is placed (1.9.0 audit UX-11, D-2265).
 - Back at an earlier step, the rail says a later step's pick and links each later step while every step before it has one, the review too (1.9.0 walkthrough D-19, D-2269).
 - A deck that takes no graphic says the shopper's graphic is kept for one that does, and each deck card that takes a graphic says so (1.9.0 walkthrough D-6, D-16; D-2267).
+- My builds says which saved build keeps your own graphic, and a build that opens without its graphic says so once, at the top, with a link to the deck step (1.9.0 walkthrough D-8, D-9; D-2268).

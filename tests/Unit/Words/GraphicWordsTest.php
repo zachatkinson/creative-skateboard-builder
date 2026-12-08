@@ -94,6 +94,12 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.", GraphicWords::held() );
 	}
 
+	// The walkthrough's D-9 (the 1.9.0 audit, D-2268): the sentence, and the link's words after it.
+	public function test_a_saved_build_opened_without_its_graphic_says_so_and_links_to_the_deck_step(): void {
+		self::assertSame( 'The shop no longer keeps the graphic this build was saved with, so it opens without it.', GraphicWords::gone() );
+		self::assertSame( 'Upload it again on the deck step', GraphicWords::again() );
+	}
+
 	// The 1.9.0 audit's D-16 (D-2267).
 	public function test_a_deck_card_says_it_takes_your_own_graphic(): void {
 		self::assertSame( 'Takes your own graphic', GraphicWords::takes() );

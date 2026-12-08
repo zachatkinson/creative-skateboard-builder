@@ -5916,8 +5916,11 @@ msgid "Your image didn't reach the shop. Check your connection and that the file
 msgstr "Votre image n’est pas parvenue à la boutique. Vérifiez votre connexion et que le fichier fait %s Mo ou moins, puis réessayez."
 
 #: src/Words/GraphicWords.php:110
-msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step."
-msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle. Vous pouvez la téléverser de nouveau à l’étape de la planche."
+msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it."
+msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle."
+
+msgid "Upload it again on the deck step"
+msgstr "La téléverser de nouveau à l’étape de la planche"
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
 #: src/Words/GraphicWords.php:123
@@ -7321,3 +7324,6 @@ msgstr "Accepte votre propre image"
 #. translators: 1: a step's label, such as Wheels, after the step shown. 2: the part picked in it.
 msgid "%1$s, picked: %2$s"
 msgstr "%1$s, choisi : %2$s"
+
+msgid "With your own graphic"
+msgstr "Avec votre propre image"

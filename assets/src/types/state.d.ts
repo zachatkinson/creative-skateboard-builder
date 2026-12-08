@@ -862,6 +862,13 @@ export interface CbuildState {
 			 */
 			removed: string;
 			/**
+			 * From 1.9.0 (the walkthrough's D-9, D-2268): with `gone`, a link to the deck step, where the graphic can be uploaded again: its `url` and `text`, both empty otherwise.
+			 */
+			again: {
+				url: string;
+				text: string;
+			};
+			/**
 			 * From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.
 			 */
 			kept: string;
