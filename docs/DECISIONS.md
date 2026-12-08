@@ -19634,3 +19634,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: the test on webkit-phone in Playwright's Linux image (`tools/visual.sh --project=webkit-phone`), 2 of 2, "partially obscured … 11.5px". Green there 2 of 2, and on chromium-phone, webkit-phone, chromium-desktop, firefox-phone, fr-ca and rtl on macOS. Breaks: the scroll taken out, the same axe failure; the stage's scroll padding set to 0 (`_bar.scss`), "Move down, focused, clear of the stage" fails.
 
 **Status:** Accepted.
+
+### D-2270 · The editor's plain form is taken only from the shop's own pages · 2026-12-08
+
+**Context.** The 1.9.0 release audit's SEC-1. The plain form checks the nonce of `cbuild_graphic`, which for a visitor is made with user 0 and no session token: WooCommerce binds a visitor's nonce to the session only for actions that start `woocommerce` (WooCommerce 11.3.1, includes/class-wc-session-handler.php:653-656), so every visitor holds the same value while the tick lasts, and anyone can read it from the builder page. The form is a simple multipart POST, which needs no CORS preflight, and WooCommerce's session cookie has no SameSite attribute, so Firefox and Safari send it with another site's form. That site could upload an image onto a visitor's deck, replace their uploads and take their placement off. The REST routes are safe: their custom header needs a preflight WordPress refuses.
+
+**Decision.** The form is taken only where the browser says it came from the shop's own pages (`Front\SameOrigin`): `Sec-Fetch-Site: same-origin` where the browser sends it (any other value is refused, `same-site` too); else an `Origin` whose host and port are `home_url()`'s; else, where there is no `Origin` or it is `null`, a `Referer` whose are. A request that says none of these is refused, since every browser the plugin supports sends `Origin` with a form's POST. A refused form does nothing and comes back as a stale one does, saying to reload the page (D-2229). Binding the nonce to the session instead was not chosen: it would start a session for every visitor who sees the editor, which D-2220 keeps for the first upload.
+
+**Tests.** `GraphicEditorTest::test_a_plain_form_from_another_site_keeps_nothing_whatever_its_nonce`: a good nonce from a cross-site or same-site fetch, another origin (with the shop as referer too), the shop's host on another port, a null origin with another referer, and nothing said each keep nothing and place nothing; the shop's origin, and a null origin with the shop as referer, are taken. `SameOriginTest` holds each header's rule. Red: "a cross-site fetch … '<http://localhost:8899/build/>'" (`GraphicEditorTest.php:274`). Break: `Sec-Fetch-Site`'s check made `true`, three of `SameOriginTest`'s cases fail.
+
+**Status:** Accepted.

@@ -73,7 +73,7 @@ final class GraphicEditorTest extends CartTestCase {
 		$this->container()->set( SentFiles::class, new PhpSentFiles() );
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
-		unset( $_GET[ GraphicView::SAID ] );
+		unset( $_GET[ GraphicView::SAID ], $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_REFERER'] );
 		$_POST  = array();
 		$_FILES = array();
 		parent::tear_down();
@@ -249,6 +249,41 @@ final class GraphicEditorTest extends CartTestCase {
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
 		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_missing', $back ), $this->sent() );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
+	}
+
+	// Audit SEC-1 (D-2270): a visitor's nonce is the same for every visitor, so the form is taken only from the shop's
+	// own pages. Another site's form, with a good nonce and the shopper's cookie, keeps nothing and places nothing.
+	public function test_a_plain_form_from_another_site_keeps_nothing_whatever_its_nonce(): void {
+		$back = home_url( '/build/' );
+		$host = (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		$from = array(
+			'a cross-site fetch'                   => array( 'HTTP_SEC_FETCH_SITE' => 'cross-site' ),
+			'a same-site fetch'                    => array( 'HTTP_SEC_FETCH_SITE' => 'same-site' ),
+			'another origin'                       => array( 'HTTP_ORIGIN' => 'https://attacker.example' ),
+			'another origin with the shop referer' => array( 'HTTP_ORIGIN' => 'https://attacker.example', 'HTTP_REFERER' => home_url( '/build/' ) ),
+			'the shop\'s host on another port'     => array( 'HTTP_ORIGIN' => 'http://' . $host . ':1' ),
+			'a null origin from elsewhere'         => array( 'HTTP_ORIGIN' => 'null', 'HTTP_REFERER' => 'https://attacker.example/page' ),
+			'nothing to say where'                 => array(),
+		);
+		foreach ( $from as $case => $headers ) {
+			$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+			unset( $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_REFERER'] );
+			foreach ( $headers as $name => $value ) {
+				$_SERVER[ $name ] = $value;
+			}
+			self::assertSame( add_query_arg( GraphicView::SAID, GraphicAnswers::STALE, $back ), $this->sent(), $case );
+			self::assertNull( WC()->session->get( GraphicKeys::PLACED ), $case . ': nothing placed' );
+			self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), $case . ': the set-up graphic alone' );
+		}
+		// The shop's own page, said by its origin or, where a browser sends no origin, its referer, is taken.
+		foreach ( array( array( 'HTTP_ORIGIN' => untrailingslashit( home_url( '/' ) ) ), array( 'HTTP_ORIGIN' => 'null', 'HTTP_REFERER' => home_url( '/build/' ) ) ) as $headers ) {
+			$this->send( $back, array( 'cbuild_graphic_ask' => 'remove' ) );
+			unset( $_SERVER['HTTP_SEC_FETCH_SITE'] );
+			foreach ( $headers as $name => $value ) {
+				$_SERVER[ $name ] = $value;
+			}
+			self::assertSame( $back, $this->sent() );
+		}
 	}
 
 	public function test_a_form_sent_elsewhere_is_left_alone(): void {
@@ -459,6 +494,8 @@ final class GraphicEditorTest extends CartTestCase {
 			'cbuild_graphic_deck' => (string) $this->parts['deck'],
 			'_wpnonce'            => $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ),
 		);
+		// Sent from the shop's own page, as a browser says (D-2270).
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
 		$_FILES = null === $file ? array() : array(
 			GraphicForm::FILE => array(
 				'name'     => 'deck.png',
