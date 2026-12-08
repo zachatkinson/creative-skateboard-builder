@@ -116,4 +116,20 @@ final class LayerArtworkTest extends TestCase {
 		self::assertSame( array( array( 100, 101, 102, 103 ) ), $layers->together, 'asked for together, once' );
 		self::assertSame( array(), ( new LayerArtwork( $layers, new InMemoryLayerRenditions() ) )->decks( array() ) );
 	}
+
+	/**
+	 * The 1.9.0 release audit's COH-A14 (D-2336): a deck's art on the deck step's card is the art a board with that
+	 * deck alone draws, renditions and all.
+	 */
+	public function test_a_decks_card_art_is_the_art_its_board_draws(): void {
+		$deck                = Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '32' ), 100 );
+		$layers              = new InMemoryLayerImages();
+		$layers->attachments = array( 100 => 10 );
+		$layers->images      = array( 10 => new ImageFacts( 'image/png', 420, 1626, true ) );
+		$renditions          = new InMemoryLayerRenditions();
+		$renditions->make( 10, Renditions::drawn( SlotKey::DECK, $deck->specs, 420, 1626 ) );
+		$artwork = new LayerArtwork( $layers, $renditions );
+		$picks   = array( SlotKey::DECK => $deck );
+		self::assertEquals( $artwork->of( Layout::of( Parts::picks( $picks ) ), $picks ), $artwork->decks( array( $deck ) ) );
+	}
 }
