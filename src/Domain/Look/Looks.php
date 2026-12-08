@@ -26,7 +26,7 @@ final class Looks {
 	public static function of( array $variants ): array {
 		$grouped = array();
 		foreach ( $variants as $variant ) {
-			$key                                    = $variant->product . ':' . $variant->photo . ':' . $variant->layer;
+			$key                                    = LookKey::of( $variant->product, $variant->photo, $variant->layer );
 			$grouped[ $variant->product ][ $key ][] = $variant;
 		}
 		$looks = array();
