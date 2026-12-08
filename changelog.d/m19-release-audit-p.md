@@ -14,3 +14,4 @@
 - A step's sold-out fold holds at most 500 looks, as the step does, so a catalogue with thousands sold out draws no more cards (ALL-A4-2, D-264).
 - Fill to edges stops at the widest a graphic prints at, four deck lengths, so art wider than about 4 to 1 leaves the deck's ends bare, which the editor's check says; recorded, as the cap bounds the print file (ALL-A4-1, D-2380).
 - The pictures' 30 days are recorded for order emails: an email's picture can stop loading 30 days after it was last shown, and the order's own page draws it again (ALL-D-4, D-2379).
+- The parts upkeep reads a batch's posts together before asking each part's parent, not a query a part (ALL-E4).

@@ -488,4 +488,33 @@ final class WooKitsTest extends IntegrationTestCase {
 		self::assertNotContains( CatalogueCheck::SLOT_EMPTY . ':deck:0:', $found );
 		self::assertNotContains( CatalogueCheck::PRESET . ':deck:' . $deck . ':part_not_in_slot', $found, 'the preset\'s deck is the slot\'s' );
 	}
+
+	// The 1.9.0 audit's ALL-E4: the parts upkeep's refill warms 200 parts a batch, and each one's parent was read a post
+	// at a time; the posts are read together first.
+	public function test_warming_reads_the_parts_posts_together_not_one_a_part(): void {
+		global $wpdb;
+		$ids = array();
+		for ( $n = 1; $n <= 12; $n++ ) {
+			$product = new \WC_Product_Simple();
+			$product->set_name( 'Part ' . $n );
+			$ids[] = $product->save();
+		}
+		foreach ( $ids as $id ) {
+			clean_post_cache( $id );
+		}
+		$one = 0;
+		$spy = static function ( string $sql ) use ( &$one, $wpdb ): string {
+			if ( str_starts_with( $sql, "SELECT * FROM {$wpdb->posts} WHERE ID = " ) ) {
+				++$one;
+			}
+			return $sql;
+		};
+		add_filter( 'query', $spy );
+		try {
+			$this->service( Kits::class )->warm( ...$ids );
+		} finally {
+			remove_filter( 'query', $spy );
+		}
+		self::assertSame( 0, $one, 'no post read alone' );
+	}
 }

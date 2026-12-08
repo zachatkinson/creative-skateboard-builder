@@ -309,6 +309,8 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
 	public function warm( int ...$ids ): void {
+		// The parts' posts read together, not a query a part as each one's parent is asked (the 1.9.0 audit's ALL-E4).
+		_prime_post_caches( array_values( array_unique( $ids ) ), false, false );
 		$owners = array();
 		foreach ( $ids as $id ) {
 			$parent                                = Cast::int( wp_get_post_parent_id( $id ) );
