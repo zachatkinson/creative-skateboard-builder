@@ -19774,6 +19774,8 @@ The fixture's first run found one: without WebGL 2, three's renderer logged "Err
 
 Every browser test uploads from one address, and the shop takes 30 graphics an hour from one (`graphic_hourly`, D-2220). One project's run of the editor's specs uploads some 12, so a lane that runs several projects on one site met the cap in its third project, and those uploads were refused for the suite's pace. The cap stays as it is: `tests/e2e/support/uploads.ts` empties the hour's counts as each project starts the editor's file and the French one, which uploads too. CI runs each project's shards on a site of their own, so it never met the cap.
 
+The graphics no order holds build up the same way on a lane's site, which lives for days: lane 1 had 264, past the 200 the site takes (`graphic_site_count`), and every upload was refused as full. The limit stays as it is too: the same setup deletes them with `wp post delete --force`, whose deletion takes each graphic's files (`GraphicHooks`, D-2272).
+
 **Status:** Accepted.
 
 ### D-2261 · The held room reads the step's cards as the state route types them · 2026-12-08
