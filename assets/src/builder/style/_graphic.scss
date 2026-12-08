@@ -57,6 +57,13 @@
 	min-block-size: var(--cbuild-target);
 }
 
+/* Its words ("No file chosen") in the builder's text: a classic theme colours inputs for its light fields, as
+   Storefront's #43454b, which read at 1.8:1 on its dark scheme's ground (WCAG 1.4.3; ALL-G-3, D-2428). Two classes,
+   over a theme's rule for an input by its type. */
+.cbuild .cbuild-graphic__file {
+	color: inherit;
+}
+
 :where(.cbuild-graphic__editor:not([hidden])) {
 	display: grid;
 	gap: var(--cbuild-gap-small);

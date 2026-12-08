@@ -20521,3 +20521,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** builder.spec's "The accent on a dark theme whose contrast colour is dark" › "passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out", red on the code before in chromium-desktop and chromium-phone (lane 2): seven color-contrast nodes, "insufficient color contrast of 1.3 (foreground color: #2a2a2a, background color: #121212 …)" (support/axe.ts:81); green after.
 
 **Status:** Accepted.
+
+### D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08
+
+**Context.** The lane run of D-2412's axe test on Storefront's dark scheme. The file field's words ("No file chosen") took Storefront's input colour, #43454b, on #1b1b1b: 1.79:1 (WCAG 1.4.3). On a phone, the refusal, drawn above the form, pushed the Upload button that keeps focus under the builder's bar: axe's target-size found 82.7 by 14.4 px left (WCAG 2.5.8, and 2.4.11 for the focus).
+
+**Decision.** The file field inherits the builder's text colour, by two classes over a theme's rule for an input by its type. After a refused upload, a frame after the store draws the refusal, the control in focus in the upload's form is scrolled `block: 'nearest'`, which honours the page's scroll padding that holds the bar's height (D-163); focus elsewhere is left alone. Focus is not moved to the refusal, which is a `role="alert"` and is said already.
+
+**Tests.** graphic-editor.spec's "passes axe on storefront, dark, with a resolution too low to print and with a refusal", red on the code before (lane 2): the file field at 1.79:1 on both widths, then on chromium-phone target-size and target-offset on `.cbuild-graphic__send` (support/axe.ts:81). `graphic-editor.test.ts` › "brings the control in focus clear once a refusal is drawn, and only one in the form", red before `clear()`: "expected "vi.fn()" to be called 1 times, but got 0 times" (graphic-editor.test.ts:506); break: the call taken out, the same at :513. StrykerJS: graphic/index.ts 9 of 9 killed.
+
+**Status:** Accepted.

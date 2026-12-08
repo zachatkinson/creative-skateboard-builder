@@ -480,6 +480,49 @@ describe( 'the upload', () => {
 		expect( editor( shop ).said ).toBe( FAILED );
 	} );
 
+	// ALL-G-3 (D-2428): the refusal, drawn above the form, pushed the Upload button that kept focus under the phone's
+	// bar on Storefront (WCAG 2.4.11, 2.5.8). Once it is drawn the control in focus is brought clear, by the page's
+	// scroll padding, which holds the bar's height.
+	it( 'brings the control in focus clear once a refusal is drawn, and only one in the form', async () => {
+		const shop = state( false );
+		const sentForm = form( new File( [ 'x' ], 'big.png' ) );
+		const send = document.createElement( 'button' );
+		sentForm.append( send );
+		const outside = document.createElement( 'button' );
+		document.body.append( sentForm, outside );
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( drawn: FrameRequestCallback ) => frames.push( drawn )
+		);
+		const draw = () =>
+			frames.splice( 0 ).forEach( ( drawn ) => drawn( 0 ) );
+		const brought = vi.fn();
+		send.scrollIntoView = brought;
+		outside.scrollIntoView = brought;
+		send.focus();
+		sent.mockResolvedValueOnce(
+			answer( 413, { message: 'That file is too large.' } )
+		);
+		await upload( shop, sentForm );
+		expect(
+			brought,
+			'not before the refusal is drawn'
+		).not.toHaveBeenCalled();
+		draw();
+		expect( brought ).toHaveBeenCalledTimes( 1 );
+		expect( brought ).toHaveBeenCalledWith( { block: 'nearest' } );
+		outside.focus();
+		sent.mockResolvedValueOnce(
+			answer( 413, { message: 'That file is too large.' } )
+		);
+		await upload( shop, sentForm );
+		draw();
+		expect( brought, 'focus outside the form' ).toHaveBeenCalledTimes( 1 );
+		sentForm.remove();
+		outside.remove();
+	} );
+
 	it( 'asks for a file where none is chosen', async () => {
 		const shop = state( false );
 		const empty = form( null );

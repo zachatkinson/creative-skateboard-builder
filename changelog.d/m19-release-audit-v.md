@@ -18,3 +18,4 @@
 - In a browser without `::details-content`, the filters' drawer keeps its handle at every width, so the filters can be opened (D-2420).
 - The width guide's words keep their gap on the right side in a right-to-left language (D-2421).
 - On a dark theme whose contrast colour is dark too, the words on the picture's and the bar's ground, the total and the side buttons among them, are the text's colour, so they read (D-2427).
+- The graphic editor's file field reads on a classic theme's dark colours, and after a refused upload on a phone the Upload button is brought clear of the bar (D-2428).

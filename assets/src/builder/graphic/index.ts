@@ -240,11 +240,27 @@ export async function upload(
 		// The server's own words, or the view's where no answer could be read: the network failed, or the host refused
 		// the file before the plugin saw it (D-2222).
 		graphic.said = read?.message ?? graphic.failed;
+		clear( form );
 		return;
 	}
 	graphic.art.token = read.token;
 	await placed( state, { frame: 'fit' } );
 	form.reset();
+}
+
+/**
+ * Once the store has drawn a refusal above the form, the form's control in focus brought clear of what sticks over the
+ * page, by its scroll padding: the refusal pushed the Upload button under a phone's bar (WCAG 2.4.11; ALL-G-3, D-2428).
+ *
+ * @param form The upload's form.
+ */
+function clear( form: HTMLFormElement ): void {
+	window.requestAnimationFrame( () => {
+		const focused = form.ownerDocument.activeElement;
+		if ( focused instanceof HTMLElement && form.contains( focused ) ) {
+			focused.scrollIntoView( { block: 'nearest' } );
+		}
+	} );
 }
 
 /**
