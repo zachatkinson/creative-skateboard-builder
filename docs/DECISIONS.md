@@ -107,6 +107,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2337 · One answer to "is this a kit?" everywhere, and PayPal's buttons refused with the others · 2026-12-08](#d-2337--one-answer-to-is-this-a-kit-everywhere-and-paypals-buttons-refused-with-the-others--2026-12-08)
 - [D-2338 · The adapters' copies made one: the photo reading's names, a part's pack holder, the parts read together · 2026-12-08](#d-2338--the-adapters-copies-made-one-the-photo-readings-names-a-parts-pack-holder-the-parts-read-together--2026-12-08)
 - [D-2339 · The admin's copies made one, or pinned to their producers · 2026-12-08](#d-2339--the-admins-copies-made-one-or-pinned-to-their-producers--2026-12-08)
+- [D-2340 · Two docblocks say what the code does: a finding's short sentence, and the export's times in the site's zone · 2026-12-08](#d-2340--two-docblocks-say-what-the-code-does-a-findings-short-sentence-and-the-exports-times-in-the-sites-zone--2026-12-08)
 
 ### Fit rules and pricing in the domain
 
@@ -19788,5 +19789,13 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 - **COH-B2-14.** `Admin\Check\PartEditing::allowed()` asks whether the user may edit a part's owner, for the Part specs panel's save and the check's Offer. `PartEditingTest` red on the old `Offer` (`+0 => 'Offer.php'`).
 - **COH-B2-17.** The Part specs panel's "Narrowest deck and Widest deck were not saved" typed the two specs' labels; it takes them from `Labels::spec()` now, as its other refusals do, in a new msgid with fr_CA's translation. `ProblemWordsTest::test_a_narrowest_deck_wider_than_the_widest_is_said_with_the_specs_labels` red on the typed labels.
 - **COH-B2-3.** The Settings tab's discount (5 characters) and proxy header (64) lengths copy `BuildTerms`' private patterns. Both classes shipped before 1.9.0 and take no new constant, so the copies are pinned: `CountsInWordsTest::test_the_settings_fields_lengths_are_what_the_terms_read` reads both by reflection. One-sided reds: the header at 65, "Failed asserting that 65 is identical to 64."; the discount at 6, "6 is identical to 5".
+
+**Status:** Accepted.
+
+### D-2340 · Two docblocks say what the code does: a finding's short sentence, and the export's times in the site's zone · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B3-11 and COH-B4-12. `FindingMessages::of()`'s return shape left out the `short` sentence each message carries; `SavedBuildExport`'s docblock said the times are in UTC, which D-2231 changed to the site's zone.
+
+**Decision.** Both docblocks are corrected. `FindingMessagesTest::test_each_message_holds_the_keys_its_docblock_names` holds the shape's keys to the message's; red on the old shape, `-4 => 'short'`.
 
 **Status:** Accepted.
