@@ -65,7 +65,7 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 				<?php
 				// Tied to its note and to what the last save refused, as every admin form's controls are (field.php, D-2398).
 				$cbuild_problem   = $cbuild_problems[ $cbuild_field['key'] ?? '' ] ?? '';
-				$cbuild_describes = trim( ( '' !== $cbuild_field['note'] ? $cbuild_field['id'] . '-note' : '' ) . ( '' !== $cbuild_problem ? ' ' . $cbuild_field['id'] . '-problem' : '' ) );
+				$cbuild_describes = trim( ( '' !== $cbuild_problem ? $cbuild_field['id'] . '-problem ' : '' ) . ( '' !== $cbuild_field['note'] ? $cbuild_field['id'] . '-note' : '' ) );
 				$cbuild_invalid   = '' !== $cbuild_problem;
 				?>
 				<p class="<?php echo esc_attr( $cbuild_row ); ?>">
@@ -104,11 +104,12 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 							<?php endforeach; ?>
 						</select>
 					<?php endif; ?>
-					<?php if ( '' !== $cbuild_field['note'] ) : ?>
-						<span class="description" id="<?php echo esc_attr( $cbuild_field['id'] . '-note' ); ?>"><?php echo esc_html( $cbuild_field['note'] ); ?></span>
-					<?php endif; ?>
+					<?php // What the save refused, then the note, each read with the field. ?>
 					<?php if ( '' !== $cbuild_problem ) : ?>
 						<span class="cbuild-part-problem" id="<?php echo esc_attr( $cbuild_field['id'] . '-problem' ); ?>"><?php echo esc_html( $cbuild_problem ); ?></span>
+					<?php endif; ?>
+					<?php if ( '' !== $cbuild_field['note'] ) : ?>
+						<span class="description" id="<?php echo esc_attr( $cbuild_field['id'] . '-note' ); ?>"><?php echo esc_html( $cbuild_field['note'] ); ?></span>
 					<?php endif; ?>
 				</p>
 			<?php endforeach; ?>
