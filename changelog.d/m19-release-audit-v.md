@@ -9,3 +9,4 @@
 - The graphic editor's refusal and its warning that an image is too low in resolution to print are in the text's colour, marked by a red stripe at their start, so they read on a dark theme (D-2412).
 - My builds' compare keeps each row's name readable as it scrolls sideways on a classic theme's dark colours, where it was light words on white (D-2414).
 - The Catalogue check, and any table that keeps a view, opens with a filter that was added but given no value, where it showed no table at all; a kept view that can't be read opens the table's own view (D-2415).
+- A fixed set's row moved to the first or the last place by its arrow keeps focus on its other arrow, where focus fell to the page (D-2416).

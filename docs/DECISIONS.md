@@ -19713,3 +19713,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Red runs.** `admin-form-known.test.ts` › "leaves a filter with no value as it is, since it shows every value": "TypeError: shows is not iterable" (known.ts:69). › "opens the default view, and reports why, where a kept view cannot be read": "Error: unreadable" (admin-form-known.test.ts:86). Breaks: the `Array.isArray()` guard taken out, the first fails again with the same TypeError; the `try` taken out, the second fails with "Error: unreadable".
 
 **Status:** Accepted.
+
+### D-2416 · A fixed set's row moved to either end keeps focus on its other arrow · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-2 (WCAG 2.4.3). A fixed set's moves are its row's own arrow buttons (D-1063), and an arrow is drawn only where it can move the row. Moved to the first or the last place, the row loses the arrow that was pressed, and focus fell to the page's body.
+
+**Decision.** Two frames after such a move, once DataViews has drawn the row in its place, focus goes to the row's other arrow, found in the list's group by its name ("Move down Grip tape"), as Remove hands focus to Add (D-578). Nothing is moved where focus is still in the list by then, so a press that moved focus on is kept; an edited list's moves are in the row's menu, which gives focus back to its own button, and a move to a middle place keeps both arrows.
+
+**Tests.** `admin-form-list.test.ts` › "gives focus to a fixed set's other arrow two frames after a move takes its row to either end", red on the code before: "expected `<body>` to be `<button>`" (admin-form-list.test.ts:749, in its first form with three rows); break: the call to `onToOther()` taken out, the same failure at :757. It takes four rows, so the place a move reaches is told from the place it leaves. › "leaves focus where it is after a move to a middle place, a move in a menu, or where focus stayed", which also holds that nothing is asked where focus was in no list, and nothing focused where the other arrow is gone too. StrykerJS: 36 of 36 killed on the changed lines, one marked equivalent (a document's active element is null only with no body). `build-tab.spec.ts` › "a layer moved to either end by the keyboard keeps focus on its other arrow", on a desktop width (owed a lane).
+
+**Status:** Accepted.

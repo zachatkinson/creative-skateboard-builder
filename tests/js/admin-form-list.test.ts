@@ -705,6 +705,112 @@ describe( "a row's menu", () => {
 		expect( list.sent[ 2 ] ).toEqual( [ two[ 1 ], two[ 0 ] ] );
 	} );
 
+	/** What has focus. */
+	const focused = () => document.body.ownerDocument.activeElement;
+
+	/**
+	 * A fixed set's arrows for each row, as DataViews draws them, in the list's group, the pressed one focused.
+	 *
+	 * @param rows    The rows' names.
+	 * @param pressed The pressed arrow's name.
+	 */
+	function arrows( rows: string[], pressed: string ) {
+		const group = document.createElement( 'div' );
+		group.className = 'cbuild-form__list';
+		for ( const row of rows ) {
+			for ( const move of [ 'Move up', 'Move down' ] ) {
+				const arrow = document.createElement( 'button' );
+				arrow.setAttribute( 'aria-label', `${ move } ${ row }` );
+				group.append( arrow );
+			}
+		}
+		document.body.replaceChildren( group );
+		const named = ( name: string ) =>
+			group.querySelector< HTMLButtonElement >(
+				`[aria-label="${ name }"]`
+			)!;
+		named( pressed ).focus();
+		return named;
+	}
+
+	// ALL-F2-2 (D-2416; WCAG 2.4.3): a row moved to either end of a fixed set loses the arrow that moved it, and focus
+	// fell to the page's body.
+	it( "gives focus to a fixed set's other arrow two frames after a move takes its row to either end", () => {
+		const fixed = { ...rule, fixed: true, max: 4 };
+		// Four rows, so the place a move takes a row to is told from the one it leaves.
+		const four = [
+			...two,
+			{ name: 'Third', on: false },
+			{ name: 'Fourth', on: false },
+		];
+		const up = arrows(
+			[ 'First', 'Second', 'Third', 'Fourth' ],
+			'Move up Second'
+		);
+		const list = control( fixed, four );
+		list.act( 'move-up', 1 );
+		// DataViews draws the row again with no Move up.
+		up( 'Move up Second' ).remove();
+		frame();
+		expect( focused() ).toBe( document.body );
+		frame();
+		expect( focused() ).toBe( up( 'Move down Second' ) );
+
+		const down = arrows(
+			[ 'Second', 'First', 'Third', 'Fourth' ],
+			'Move down Third'
+		);
+		list.act( 'move-down', 2 );
+		down( 'Move down Third' ).remove();
+		frame();
+		frame();
+		expect( focused() ).toBe( down( 'Move up Third' ) );
+	} );
+
+	it( 'leaves focus where it is after a move to a middle place, a move in a menu, or where focus stayed', () => {
+		const three = [ ...two, { name: 'Third', on: false } ];
+		const named = arrows( [ 'First', 'Second', 'Third' ], 'Move up Third' );
+		control( { ...rule, fixed: true }, three ).act( 'move-up', 2 );
+		named( 'Move up Third' ).remove();
+		frame();
+		frame();
+		expect( focused(), 'a middle place keeps both arrows' ).toBe(
+			document.body
+		);
+
+		const menu = arrows( [ 'First', 'Second' ], 'Move up Second' );
+		control( rule, two ).act( 'move-up', 1 );
+		menu( 'Move up Second' ).remove();
+		frame();
+		frame();
+		expect( focused(), "an edited list's moves are in its menu" ).toBe(
+			document.body
+		);
+
+		const kept = arrows( [ 'First', 'Second' ], 'Move up Second' );
+		control( { ...rule, fixed: true }, two ).act( 'move-up', 1 );
+		kept( 'Move down First' ).focus();
+		frame();
+		frame();
+		expect( focused(), 'focus moved on by then' ).toBe(
+			kept( 'Move down First' )
+		);
+
+		// The row gone too by then, as a list drawn again from the server's answer would be: nothing to focus.
+		const gone = arrows( [ 'First', 'Second' ], 'Move up Second' );
+		control( { ...rule, fixed: true }, two ).act( 'move-up', 1 );
+		gone( 'Move up Second' ).remove();
+		gone( 'Move down Second' ).remove();
+		frame();
+		frame();
+		expect( focused(), 'its other arrow gone too' ).toBe( document.body );
+
+		// Pressed where focus is in no list, as a test's own call: nothing is asked of a frame.
+		document.body.replaceChildren();
+		control( { ...rule, fixed: true }, two ).act( 'move-up', 1 );
+		expect( frames, 'outside a list' ).toEqual( [] );
+	} );
+
 	it( 'removes a row, says so with an Undo that puts it back where it was, and its key with it', () => {
 		const three = [ ...two, { name: 'Third', on: false } ];
 		const list = control( rule, three );
