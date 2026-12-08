@@ -91,6 +91,13 @@ final class BuilderGraphicTest extends TestCase {
 	 */
 	private array $taking = array( 101 );
 
+	/**
+	 * The batches the fake was asked which decks take a graphic, for D-2451.
+	 *
+	 * @var list<list<int>>
+	 */
+	public array $batches = array();
+
 	protected function setUp(): void {
 		$this->kits       = new InMemoryKits();
 		$this->layers     = new InMemoryLayerImages();
@@ -124,7 +131,11 @@ final class BuilderGraphicTest extends TestCase {
 	public function test_a_deck_card_says_it_takes_your_own_graphic_where_the_kit_offers_one(): void {
 		$cards = array_column( $this->view( SlotKey::DECK, true, 102 )['step']['options'], 'graphic', 'id' );
 		self::assertSame( array( 101 => GraphicWords::takes(), 102 => '', 103 => '' ), $cards );
+		// One batch of the step's decks, not a question for each card (D-2451); none where the kit offers no graphic.
+		self::assertSame( array( array( 101, 102, 103 ) ), $this->batches );
+		$this->batches = array();
 		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::DECK, false, 102 )['step']['options'], 'graphic' ) ) ), 'a kit that offers none says none' );
+		self::assertSame( array(), $this->batches, 'a kit that offers none reads no deck' );
 		$trucks       = array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'id' );
 		$this->taking = array_merge( array( 101 ), array_map( 'intval', $trucks ) );
 		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'graphic' ) ) ), 'the deck step\'s cards alone' );
@@ -301,6 +312,10 @@ final class BuilderGraphicTest extends TestCase {
 			}
 			public function takes( int $part ): bool {
 				return $this->test->taking( $part );
+			}
+			public function taking( int ...$decks ): array {
+				$this->test->batches[] = $decks;
+				return array_values( array_filter( $decks, $this->test->taking( ... ) ) );
 			}
 		};
 		$placed  = new class( $this ) implements PlacedArts {

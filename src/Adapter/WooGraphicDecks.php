@@ -66,4 +66,18 @@ final class WooGraphicDecks implements GraphicDecks {
 		$product = wc_get_product( $part );
 		return $product instanceof WC_Product && TakesGraphic::of( $product );
 	}
+
+	/**
+	 * Which of these decks take a graphic, each read once through `takes()`. A step's cards are the shelf's, so their
+	 * products are already in the object cache: a read for each makes no query, where `Products::load()` would ask
+	 * for them all again, one query more than the step's cap allows (D-2451).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int ...$decks The decks' part IDs.
+	 * @return list<int>
+	 */
+	public function taking( int ...$decks ): array {
+		return array_values( array_filter( $decks, $this->takes( ... ) ) );
+	}
 }

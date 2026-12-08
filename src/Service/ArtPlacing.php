@@ -104,15 +104,18 @@ final class ArtPlacing {
 	}
 
 	/**
-	 * Whether a deck takes the shopper's graphic in a kit that offers one (the 1.9.0 audit's D-16, D-2267).
+	 * Which of a step's decks take the shopper's graphic in this kit: the kit asked once, and the decks read once each,
+	 * not each card in turn, where the 1.9.0 audit's D-16 asked each card (D-2267, D-2451). None where the kit offers
+	 * no graphic.
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param int $kit  The kit product's ID.
-	 * @param int $deck The deck's ID.
+	 * @param int $kit   The kit's ID.
+	 * @param int ...$decks The decks' part IDs.
+	 * @return list<int>
 	 */
-	public function takes( int $kit, int $deck ): bool {
-		return $this->decks->offered( $kit ) && $this->decks->takes( $deck );
+	public function taking( int $kit, int ...$decks ): array {
+		return array() !== $decks && $this->decks->offered( $kit ) ? $this->decks->taking( ...$decks ) : array();
 	}
 
 	/**
