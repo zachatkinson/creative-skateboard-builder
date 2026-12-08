@@ -4525,7 +4525,7 @@ describe( 'what a press foretells', () => {
 			( state.view as { presets: { shown: boolean } } ).presets.shown
 		).toBe( false );
 		expect( step.hasLead ).toBe( false );
-		// The picked card keeps a line for its swaps, and no other card has any (#228, D-2213).
+		// No card has swaps, and as a deck is never swapped none keeps a line for them (#228, D-2213).
 		expect( step.options ).toEqual( [
 			{
 				value: '11',
@@ -4541,7 +4541,7 @@ describe( 'what a press foretells', () => {
 				recommended: false,
 				checked: true,
 				hasSwaps: false,
-				swapsHeld: true,
+				swapsHeld: false,
 			},
 			null,
 		] );
@@ -4626,7 +4626,7 @@ describe( 'what a press foretells', () => {
 		const cards = ( swaps: boolean ) => ( {
 			...START,
 			step: {
-				slot: 'deck',
+				slot: 'wheels',
 				options: [
 					{ value: '11', hasSwaps: swaps },
 					{ value: '12', hasSwaps: false },

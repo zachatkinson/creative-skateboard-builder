@@ -37,14 +37,16 @@ function cards( view: Shown ): Card[] {
 
 /**
  * At a pick's press: the card picked keeps a line for its swaps, and every other card's swaps go. A slot left empty,
- * by No risers, keeps none, as no card has its value.
+ * by No risers, keeps none, as no card has its value, and nor does the deck step's.
  *
  * @param view  The view shown.
  * @param value The radio's value: a part's ID, or "0" for leaving the slot empty.
  */
 export function reserve( view: Shown, value: string ): void {
+	// A deck is never swapped (#135, D-394).
+	const swapped = 'deck' !== view.step.slot;
 	for ( const card of cards( view ) ) {
-		card.swapsHeld = card.value === value;
+		card.swapsHeld = swapped && card.value === value;
 		card.hasSwaps = false;
 	}
 }

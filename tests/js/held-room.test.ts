@@ -58,6 +58,14 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		] );
 	} );
 
+	it( 'keeps no line on the deck step, as a deck is never swapped (#135)', () => {
+		const view = viewOf( 'deck', [ { value: '8', hasSwaps: true } ] );
+		reserve( view, '8' );
+		expect( cardsOf( view ) ).toEqual( [
+			{ value: '8', hasSwaps: false, swapsHeld: false },
+		] );
+	} );
+
 	it( 'leaves a view with no cards as it is', () => {
 		const view = { step: { slot: 'review' } } as unknown as Shown;
 		reserve( view, '8' );

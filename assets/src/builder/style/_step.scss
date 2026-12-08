@@ -13,6 +13,12 @@ $-dot: 0.625rem;
 	gap: var(--cbuild-gap);
 }
 
+/* A step kept as tall as the last, where a pick's answer moved the builder on, keeps its rows at their own heights and
+   the room under them (#228, D-2213). */
+:where(.cbuild-step) {
+	align-content: start;
+}
+
 :where(
 	.cbuild-step__lead,
 	.cbuild-step__help,
