@@ -959,6 +959,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07](#d-2185--the-3d-views-first-paint-test-names-what-moved-and-its-0027-is-left-open-with-what-was-ruled-out-253--2026-12-07)
 - [D-2310 · Gate 32 reads a PHPUnit skip called on `self::` as well as on `$this->` · 2026-12-08](#d-2310--gate-32-reads-a-phpunit-skip-called-on-self-as-well-as-on-this---2026-12-08)
 - [D-2318 · The decisions' merge driver leaves a conflict for a person where a side changes text above its new entries · 2026-12-08](#d-2318--the-decisions-merge-driver-leaves-a-conflict-for-a-person-where-a-side-changes-text-above-its-new-entries--2026-12-08)
+- [D-2322 · The update's harness runs and checks the upkeep group's jobs with the plugin's own · 2026-12-08](#d-2322--the-updates-harness-runs-and-checks-the-upkeep-groups-jobs-with-the-plugins-own--2026-12-08)
 
 ### Releases and the repository
 
@@ -19729,5 +19730,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H-4): `tools/release-dry-run.sh` builds the zip, then runs `tools/sbom.sh`, which fetches cyclonedx-php-composer through `composer global require` and cyclonedx-npm through `npx` at pinned versions but with their own dependencies unlocked (D-1635), and only then hashes the zip into the manifest, which release.yml attests and publishes. A compromised dependency of either tool could change the zip, and the hash, the attestation and the published file would all be of the changed one.
 
 **Decision.** The script takes the zip's SHA-256 before `sbom.sh` and stops, naming the zip, if it differs after. The hash is held in the script's own shell, which the tools, run as another process, cannot reach. D-1635's unpinned transitive dependencies stand; this orders the steps so they can't touch what ships. `tools/site-tools-selftest.sh` runs the script with a stand-in `sbom.sh` that appends to the zip, and with one that doesn't.
+
+**Status:** Accepted.
+
+### D-2322 · The update's harness runs and checks the upkeep group's jobs with the plugin's own · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-1): from 1.7.0 the plugin files its upkeep jobs (the import's expiry, the parts' refill and purge, and from 1.9.0 the graphics' purge) in a group of their own, `creative-skateboard-builder-upkeep` (D-1767, D-1773), and `Install\QueueGroups::all()` names both groups for the uninstall and `tools/zip-lifecycle.sh`. `tools/upgrade.sh` listed, ran and counted the failed jobs of the plugin's own group alone, and `tools/upgrade/seed.php` queued none of the upkeep jobs, so an update that broke one passed.
+
+**Decision.** `upgrade.sh` holds the groups in one list, `groups=(…)`, and its job runs, its last queue run and its failed-job check loop over it. The seed queues each job the old release's `Port\Upkeep::jobs()` names, with no arguments, in `Upkeep::GROUP`, where the class exists (1.7.0 on). `tools/site-tools-selftest.sh` holds the list to `QueueGroups::all()`, refuses a job listing or queue run of one group alone, and checks the seed reads `Upkeep::jobs()`. The harness itself runs only on a site (`npm run upgrade`), which CI's full run takes.
 
 **Status:** Accepted.

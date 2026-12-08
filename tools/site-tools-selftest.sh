@@ -187,6 +187,14 @@ rm "$bz/changelog.d/lane-thing.md"
 printf '# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-12-08\n\n### Fixed\n\n- A thing.\n' > "$bz/CHANGELOG.md"
 check "a release's zip is made once the changelog is assembled (ALL-H-5)" "CBUILD_RELEASE=1 CBUILD_BUILT=1 bz_run"
 
+# The 1.9.0 audit's ALL-H-1 (D-2322): the update runs and checks every queue group the plugin files jobs in
+# (Install\QueueGroups::all()), the upkeep group's with the plugin's own, and the seed queues each upkeep job.
+groups="$(php -r 'define( "ABSPATH", "/" ); require "vendor/autoload.php"; echo implode( " ", \CreativeBranding\SkateboardBuilder\Install\QueueGroups::all() );')"
+upkeep="$(php -r 'define( "ABSPATH", "/" ); require "vendor/autoload.php"; echo implode( " ", \CreativeBranding\SkateboardBuilder\Port\Upkeep::jobs() );')"
+check "upgrade.sh's queue groups are QueueGroups::all() ($groups) (ALL-H-1)" "[ \"\$(sed -n 's/^groups=(\\(.*\\))\$/\\1/p' tools/upgrade.sh)\" = '$groups' ]"
+check "and its job runs and failed-job checks read each group, not the plugin's alone (ALL-H-1)" "! grep -q 'action list --group=\"\\?\\(\\\$slug\\|creative-skateboard-builder\\)\"\\? ' tools/upgrade.sh && ! grep -q 'action-scheduler run --group=creative-skateboard-builder ' tools/upgrade.sh"
+check "the seed queues each upkeep job, read from Upkeep::jobs(), in its group (ALL-H-1)" "grep -qF 'SkateboardBuilder\\Port\\Upkeep::jobs()' tools/upgrade/seed.php && grep -qF '\$upkeep::GROUP' tools/upgrade/seed.php"
+
 # The 1.9.0 audit's ALL-H-4 (D-2321): the SBOM tools are fetched at run time, after the zip is built and before it is
 # hashed and published; release-dry-run.sh stops if the zip changed while they ran.
 rd="$work/rd"
