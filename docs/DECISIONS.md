@@ -1352,6 +1352,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2321 · The release's zip is hashed before the SBOM tools run and checked after them · 2026-12-08](#d-2321--the-releases-zip-is-hashed-before-the-sbom-tools-run-and-checked-after-them--2026-12-08)
 - [D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08](#d-2432--gates-9-and-10-read-releaseymls-block-scripts-line-by-line--2026-12-08)
 - [D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08](#d-2435--the-members-180-kept-for-older-releases-are-named-in-190s-removals-and-wait-for-1100--2026-12-08)
+- [D-2441 · The API surface reads the spec import's codes · 2026-12-08](#d-2441--the-api-surface-reads-the-spec-imports-codes--2026-12-08)
 
 ## The decisions
 
@@ -19891,5 +19892,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H4-8): `tests/Support/wp-shims.php` defined `rest_url()` and `wp_create_nonce()` twice, and its `sanitize_title()`, `esc_url()`, `add_query_arg()` and `wp_validate_redirect()` were held by nothing. Run against WordPress 7.1.5's source, four answers differed: "Mes créations" made `mes-cr-ations` (WordPress: `mes-creations`), `esc_url()` kept `javascript:` and a space, `add_query_arg()` with one key dropped the fragment, and `wp_validate_redirect()` refused `//shop.test/x` (WordPress: `http://shop.test/x`). Two more showed once the shims were exact: WordPress drops a quote from a redirect and `esc_url()` writes an address's brackets as `%5B` and `%5D`, which `SignInReturnTest` had expected the shim's way.
 
 **Decision.** The duplicates go. The four functions answer through `tests/Support/WordPressAddress`, ported from WordPress 7.1.5 (`sanitize_title_with_dashes`, `esc_url`, `add_query_arg`, `_http_build_query`, `wp_validate_redirect`, `wp_sanitize_redirect`), as `WordPressText` does for the text functions (S13-13). The unit `TextShimsTest` pins WordPress's answers, run from its own source; the integration `TextShimsTest` holds each method to WordPress's function over the same addresses. `SignInReturnTest` expects WordPress's answer. Left: accents by Unicode decomposition, not WordPress's table; no 200-octet cut; no `clean_url` or `allowed_redirect_hosts` filters. No string the plugin passes meets them.
+
+**Status:** Accepted.
+
+### D-2441 · The API surface reads the spec import's codes · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-A2-5): HOOKS.md lists the import's codes as public, but nothing read them, and four were missing: `deck_range_reversed` (`SpecWriter::RANGE`, 0.3.0) and the mixed pack's `pack_not_wheel`, `pack_itself` and `pack_too_many` (`PackWheels`, 1.8.0).
+
+**Decision.** `tools/api-surface.php` gains `import_codes`: each literal string constant of `UploadRefused`, `SpecImport`, `SpecWriter`, `StoredSpecs` and `PackWheels`, read from source as the Catalogue check's codes are (D-2316), but the import's job name (`JOB`) and the writer's key for a table's problem (`TABLE`). api:check then holds each to HOOKS.md. The group joins at 1.9.0, so codes shipped before keep their released changelog entries. HOOKS.md names the four, with the versions they shipped in, and dates its lists of file and row codes.
 
 **Status:** Accepted.

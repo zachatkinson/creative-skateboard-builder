@@ -577,8 +577,28 @@ foreach ( $cbuild_check_files as $cbuild_check_file ) {
 	}
 }
 $cbuild_surface['check_codes'] = cbuild_api_sorted( $cbuild_check_codes );
+// The spec import's codes, which HOOKS.md lists as public: why a file is not read and why a row is not written, each a
+// string constant of the import's, the upload's, the writer's, the stored specs' or the pack's, read from its source
+// (the 1.9.0 audit's ALL-A2-5, D-2441). The import's job and the writer's key for a table's problem are names, not codes.
+$cbuild_import_codes = array();
+$cbuild_import_files = array( 'Port/UploadRefused', 'Service/SpecImport', 'Service/SpecWriter', 'Domain/Spec/StoredSpecs', 'Service/PackWheels' );
+foreach ( $cbuild_import_files as $cbuild_import_file ) {
+	$cbuild_import_path   = $cbuild_root . '/src/' . $cbuild_import_file . '.php';
+	$cbuild_import_source = is_readable( $cbuild_import_path ) ? (string) file_get_contents( $cbuild_import_path ) : '';
+	if ( preg_match_all( "/^\\tpublic const (?:string )?([A-Z_]+)\\s*=\\s*'([a-z_0-9]+)';/m", $cbuild_import_source, $cbuild_found, PREG_SET_ORDER ) > 0 ) {
+		foreach ( $cbuild_found as $cbuild_const ) {
+			if ( ! in_array( $cbuild_const[1], array( 'JOB', 'TABLE' ), true ) ) {
+				$cbuild_import_codes[] = $cbuild_const[2];
+			}
+		}
+	}
+}
+$cbuild_surface['import_codes'] = cbuild_api_sorted( array_values( array_unique( $cbuild_import_codes ) ) );
 // When a group joined the snapshot, where its items shipped before it: the changelog is checked from then on.
-$cbuild_joined = array( 'check_codes' => '1.7.0' );
+$cbuild_joined = array(
+	'check_codes'  => '1.7.0',
+	'import_codes' => '1.9.0',
+);
 // An item that shipped before the snapshot read it: its released entry is left as it was (D-2316).
 $cbuild_joined_items = array( 'pack_faces_fall_back' => '1.9.0' );
 

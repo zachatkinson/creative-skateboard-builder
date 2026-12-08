@@ -630,5 +630,31 @@
         "spec_missing",
         "value_unread",
         "wheel_face_refused"
+    ],
+    "import_codes": [
+        "column_twice",
+        "deck_range_reversed",
+        "file_empty",
+        "file_not_utf8",
+        "file_too_big",
+        "import_running",
+        "key_column_missing",
+        "key_missing",
+        "key_twice",
+        "no_spec_columns",
+        "pack_itself",
+        "pack_not_wheel",
+        "pack_too_many",
+        "part_missing",
+        "rows_too_many",
+        "size_long",
+        "size_missing",
+        "sku_mismatch",
+        "table_ambiguous",
+        "table_missing",
+        "table_unknown",
+        "upload_failed",
+        "upload_missing",
+        "upload_not_csv"
     ]
 }

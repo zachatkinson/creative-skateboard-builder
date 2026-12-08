@@ -418,13 +418,14 @@ What an import reads:
 - **Cells.** A cell that an export neutralised with a leading apostrophe is read without it.
 - **Rows.** A row with anything wrong in it is not written at all.
 
-Why a file is not read: `upload_missing`, `upload_failed`, `upload_not_csv`, `file_too_big`, `file_not_utf8`, `file_empty`, `rows_too_many`, `key_column_missing`, `column_twice`, `no_spec_columns` and `import_running`.
+Why a file is not read, from 0.3.0: `upload_missing`, `upload_failed`, `upload_not_csv`, `file_too_big`, `file_not_utf8`, `file_empty`, `rows_too_many`, `key_column_missing`, `column_twice`, `no_spec_columns` and `import_running`.
 
 Why a row is not written:
 
-- `key_missing`, `key_twice`, `part_missing`, `sku_mismatch`, `table_unknown`, `table_ambiguous`, `table_missing`, `size_missing`, `size_long`,
+- from 0.3.0, `key_missing`, `key_twice`, `part_missing`, `sku_mismatch`, `table_unknown`, `table_ambiguous`, `table_missing`, `size_missing`, `size_long`, and `deck_range_reversed`, a narrowest deck wider than the widest,
 - and the refusal codes of a value (`measure_malformed`, `measure_zero_denominator`, `measure_negative`, `spec_unknown_choice`, `spec_not_positive`, `spec_wrong_kind`),
-- and from 1.0.0 a layer image's: `layer_not_image`, `layer_not_found`, `layer_ambiguous`, `layer_wrong_type`, `layer_unreadable`, `layer_opaque` and `layer_too_small`.
+- and from 1.0.0 a layer image's: `layer_not_image`, `layer_not_found`, `layer_ambiguous`, `layer_wrong_type`, `layer_unreadable`, `layer_opaque` and `layer_too_small`,
+- and from 1.8.0 a mixed pack's, for a wheel `pack_wheels` names: `pack_not_wheel`, not a published wheel a kit's wheels slot takes; `pack_itself`, the pack itself; and `pack_too_many`, past the most a pack lists (D-1902).
 
 ### The Catalogue check
 
