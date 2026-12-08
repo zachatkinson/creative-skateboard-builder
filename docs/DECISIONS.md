@@ -968,6 +968,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2327 · The dead-code cache's selftest fails when PHPStan cannot run · 2026-12-08](#d-2327--the-dead-code-caches-selftest-fails-when-phpstan-cannot-run--2026-12-08)
 - [D-2329 · The lane and /verify locks live in /tmp, whatever TMPDIR says · 2026-12-08](#d-2329--the-lane-and-verify-locks-live-in-tmp-whatever-tmpdir-says--2026-12-08)
 - [D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08](#d-2430--the-previous-releases-members-rule-stops-on-a-fixture-it-cannot-read--2026-12-08)
+- [D-2431 · Gates 14 and 15 leave out the block editor's script alone · 2026-12-08](#d-2431--gates-14-and-15-leave-out-the-block-editors-script-alone--2026-12-08)
 
 ### Releases and the repository
 
@@ -19810,5 +19811,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H2-9): `tools/phpstan/PreviousMethodsRule.php` read its fixtures (the previous release's members, its boot-only and never-loaded classes) with a `json()` that gave an empty array for a file missing, unreadable or not JSON. With no members, the rule had nothing to hold a call to, and passed every one.
 
 **Decision.** `json()` throws a `RuntimeException` naming the file and how to rebuild it (`php tools/upgrade/calls.php`, D-1450), which stops the analysis. The never-loaded list stays optional by its empty argument, as before. `PreviousMethodsRuleTest` holds a missing file and one that is not a JSON object.
+
+**Status:** Accepted.
+
+### D-2431 · Gates 14 and 15 leave out the block editor's script alone · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-2): gates 14 (no markup built in the builder's script) and 15 (no words in the store) read the shopper's front scripts but `! -name 'index.ts'`, meant for the block editor's `assets/src/builder/index.ts`, whose words go through `__()`. It also left out every other `index.ts`: the graphic editor's (`builder/graphic/index.ts`, 410 lines) and the 3D view's (`builder/three/index.ts`), both shopper-facing.
+
+**Decision.** The gates leave out the one path, `assets/src/builder/index.ts`. Both other index files pass as they are. Fixtures: `15-a-sentence-in-a-modules-index` (a sentence in `builder/graphic/index.ts`, rejected) and `0-clean-the-block-editors-words` (the block's `__()` words, passed).
 
 **Status:** Accepted.

@@ -163,13 +163,15 @@ if gate 13; then
 	fi
 fi
 
-# 14 and 15. The shopper's front scripts: assets/src/builder and assets/src/cart, but the editor's block (index.ts, whose
-#     words go through __()) and the type declarations. Comments are left out (D-1563).
+# 14 and 15. The shopper's front scripts: assets/src/builder and assets/src/cart, but the editor's block
+#     (assets/src/builder/index.ts, whose words go through __()) and the type declarations. Only that one index.ts:
+#     every index.ts was left out, the graphic editor's and the 3D view's with it (the 1.9.0 audit's ALL-H-2, D-2431).
+#     Comments are left out (D-1563).
 if gate 14 || gate 15; then
 	front=()
 	for dir in assets/src/builder assets/src/cart; do
 		if [ -d "$dir" ]; then
-			while IFS= read -r file; do front+=( "$file" ); done < <(find "$dir" -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -name 'index.ts' | sort)
+			while IFS= read -r file; do front+=( "$file" ); done < <(find "$dir" -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -path 'assets/src/builder/index.ts' | sort)
 		fi
 	done
 	if [ "${#front[@]}" -gt 0 ]; then
