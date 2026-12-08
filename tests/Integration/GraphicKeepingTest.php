@@ -62,6 +62,39 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		parent::tear_down();
 	}
 
+	// The release audit's COH-14 (D-2289): a page's orders are read in one query, each status `wc_get_order()` finds
+	// one in, the bin's among them, as the one-by-one read did.
+	public function test_the_orders_that_hold_graphics_are_read_at_once_whatever_their_status(): void {
+		$ids = array();
+		foreach ( array( 'pending', 'processing', 'on-hold', 'completed', 'cancelled', 'refunded', 'failed', 'checkout-draft' ) as $status ) {
+			$order = wc_create_order( array( 'status' => $status ) );
+			$ids[] = (int) $order->get_id();
+		}
+		$binned = wc_create_order();
+		$ids[]  = (int) $binned->get_id();
+		$binned->delete();
+		$done     = wc_get_order( $ids[3] );
+		self::assertInstanceOf( \WC_Order::class, $done );
+		$done->set_date_completed( 1800000000 );
+		$done->save();
+		$orders = $this->service( GraphicOrders::class );
+		$asked  = static function ( array $some ) use ( $orders ): int {
+			wp_cache_flush();
+			$before = $GLOBALS['wpdb']->num_queries;
+			$orders->held( $some );
+			return $GLOBALS['wpdb']->num_queries - $before;
+		};
+		self::assertSame( $asked( array_slice( $ids, 0, 2 ) ), $asked( $ids ), 'as many queries for nine orders as for two: not one an order' );
+		$held = $orders->held( array_merge( $ids, array( 999999 ) ) );
+		self::assertSame( $ids, array_values( array_intersect( $ids, array_keys( $held ) ) ), 'each order there, the bin\'s too' );
+		self::assertArrayNotHasKey( 999999, $held, 'an order that is gone' );
+		self::assertSame( 1800000000, $held[ $ids[3] ]?->getTimestamp() );
+		self::assertNull( $held[ $ids[0] ] );
+		foreach ( $ids as $id ) {
+			self::assertSame( wc_get_order( $id ) instanceof \WC_Order, array_key_exists( $id, $held ), 'as wc_get_order() finds it' );
+		}
+	}
+
 	public function test_a_graphic_no_order_holds_goes_seven_days_after_its_upload_on_the_clock(): void {
 		$graphic  = $this->upload( $this->ana );
 		$uploaded = $graphic->uploaded->getTimestamp();

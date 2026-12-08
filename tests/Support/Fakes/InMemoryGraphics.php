@@ -128,6 +128,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public array $orders = array();
 
 	/**
+	 * Each ask for orders, by the IDs asked (COH-14, D-2289).
+	 *
+	 * @var list<list<int>>
+	 */
+	public array $orderReads = array();
+
+	/**
 	 * The settings.
 	 *
 	 * @var array<string, mixed>
@@ -271,12 +278,9 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return $this->staff;
 	}
 
-	public function exists( int $order ): bool {
-		return array_key_exists( $order, $this->orders );
-	}
-
-	public function completedAt( int $order ): ?DateTimeImmutable {
-		return $this->orders[ $order ] ?? null;
+	public function held( array $orders ): array {
+		$this->orderReads[] = $orders;
+		return array_intersect_key( $this->orders, array_flip( $orders ) );
 	}
 
 	public function offered( int $kit ): bool {

@@ -10,15 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use WP_User;
 use WP_User_Request;
-use ZipArchive;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,11 +35,6 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @since 1.9.0
 	 */
 	public const string ID = 'creative-skateboard-builder-graphics';
-
-	/**
-	 * The folder of the export's archive the images are put in.
-	 */
-	private const string FOLDER = 'uploaded-graphics';
 
 	/**
 	 * Constructor.
@@ -83,15 +74,9 @@ final class GraphicPrivacyHooks implements Hookable {
 		unset( $url, $report );
 		$asked = wp_get_user_request( Cast::int( $request ) );
 		$user  = $asked instanceof WP_User_Request && 'export_personal_data' === $asked->action_name ? get_user_by( 'email', $asked->email ) : false;
-		$files = $user instanceof WP_User ? ( $this->graphics )()->files( $user->ID ) : array();
-		$zip   = new ZipArchive();
-		if ( array() === $files || true !== $zip->open( Cast::str( $archive ) ) ) {
-			return;
+		if ( $user instanceof WP_User ) {
+			GraphicArchive::fill( Cast::str( $archive ), ( $this->graphics )()->files( $user->ID ) );
 		}
-		foreach ( $files as $name => $path ) {
-			$zip->addFile( $path, self::FOLDER . '/' . $name );
-		}
-		$zip->close();
 	}
 
 	/**
@@ -105,7 +90,7 @@ final class GraphicPrivacyHooks implements Hookable {
 	public function exporters( mixed $exporters ): mixed {
 		if ( is_array( $exporters ) ) {
 			$exporters[ self::ID ] = array(
-				'exporter_friendly_name' => self::name(),
+				'exporter_friendly_name' => GraphicPrivacyAnswers::name(),
 				'callback'               => array( $this, 'export' ),
 			);
 		}
@@ -123,7 +108,7 @@ final class GraphicPrivacyHooks implements Hookable {
 	public function erasers( mixed $erasers ): mixed {
 		if ( is_array( $erasers ) ) {
 			$erasers[ self::ID ] = array(
-				'eraser_friendly_name' => self::name(),
+				'eraser_friendly_name' => GraphicPrivacyAnswers::name(),
 				'callback'             => array( $this, 'erase' ),
 			);
 		}
@@ -140,17 +125,8 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @return array{data: list<array<string, mixed>>, done: bool}
 	 */
 	public function export( string $email, int $page = 1 ): array {
-		$user  = get_user_by( 'email', $email );
-		$items = array();
-		if ( $user instanceof WP_User && $page < 2 ) {
-			foreach ( ( $this->graphics )()->of( $user->ID ) as $graphic ) {
-				$items[] = self::item( $graphic );
-			}
-		}
-		return array(
-			'data' => $items,
-			'done' => true,
-		);
+		$user = get_user_by( 'email', $email );
+		return GraphicPrivacyAnswers::exported( $this->graphics, $user instanceof WP_User ? $user->ID : null, $page );
 	}
 
 	/**
@@ -163,25 +139,8 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
 	 */
 	public function erase( string $email, int $page = 1 ): array {
-		$user     = get_user_by( 'email', $email );
-		$count    = $user instanceof WP_User && $page < 2 ? ( $this->graphics )()->erase( $user->ID ) : array(
-			'removed' => 0,
-			'kept'    => 0,
-			'failed'  => 0,
-		);
-		$messages = array();
-		if ( $count['kept'] > 0 ) {
-			$messages[] = __( 'A graphic that is part of an order is kept with the order, and deleted on the shop\'s retention once the order is completed.', 'creative-skateboard-builder' );
-		}
-		if ( $count['failed'] > 0 ) {
-			$messages[] = __( 'A graphic\'s file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
-		}
-		return array(
-			'items_removed'  => $count['removed'] > 0,
-			'items_retained' => $count['kept'] + $count['failed'] > 0,
-			'messages'       => $messages,
-			'done'           => true,
-		);
+		$user = get_user_by( 'email', $email );
+		return GraphicPrivacyAnswers::erased( $this->graphics, $user instanceof WP_User ? $user->ID : null, $page );
 	}
 
 	/**
@@ -205,57 +164,10 @@ final class GraphicPrivacyHooks implements Hookable {
 	public function deletedFromNetwork( mixed $user ): void {
 		$id       = is_numeric( $user ) ? (int) $user : 0;
 		$graphics = ( $this->graphics )();
-		Sites::each(
+		RunningSites::each(
 			static function () use ( $id, $graphics ): void {
-				if ( false !== get_option( Options::DB_VERSION ) ) {
-					$graphics->erase( $id );
-				}
+				$graphics->erase( $id );
 			}
 		);
-	}
-
-	/**
-	 * One graphic, as the export lists it.
-	 *
-	 * @param Graphic $graphic The graphic.
-	 * @return array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}
-	 */
-	private static function item( Graphic $graphic ): array {
-		return array(
-			'group_id'          => 'cbuild-graphics',
-			'group_label'       => self::name(),
-			'group_description' => __( 'Images you uploaded to put on a skateboard deck.', 'creative-skateboard-builder' ),
-			'item_id'           => 'cbuild-graphic-' . $graphic->token,
-			'data'              => array(
-				array(
-					'name'  => __( 'File in this export', 'creative-skateboard-builder' ),
-					'value' => self::FOLDER . '/' . $graphic->fileName(),
-				),
-				array(
-					'name'  => __( 'Type', 'creative-skateboard-builder' ),
-					'value' => $graphic->type->value,
-				),
-				array(
-					'name'  => __( 'Size in pixels', 'creative-skateboard-builder' ),
-					/* translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900. */
-					'value' => sprintf( __( '%1$s by %2$s', 'creative-skateboard-builder' ), number_format_i18n( $graphic->width ), number_format_i18n( $graphic->height ) ),
-				),
-				array(
-					'name'  => __( 'File size', 'creative-skateboard-builder' ),
-					'value' => (string) size_format( $graphic->bytes ),
-				),
-				array(
-					'name'  => __( 'Uploaded', 'creative-skateboard-builder' ),
-					'value' => ExportTime::of( $graphic->uploaded ),
-				),
-			),
-		);
-	}
-
-	/**
-	 * The tools' name.
-	 */
-	private static function name(): string {
-		return __( 'Uploaded graphics', 'creative-skateboard-builder' );
 	}
 }

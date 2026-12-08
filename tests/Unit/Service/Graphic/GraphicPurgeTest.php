@@ -138,6 +138,22 @@ final class GraphicPurgeTest extends TestCase {
 		self::assertSame( array(), $this->queue->distinct );
 	}
 
+	// The release audit's COH-14 (D-2289): a page's orders are read at once, not one by one.
+	public function test_a_pages_orders_are_read_in_one_ask(): void {
+		foreach ( array( 1, 2, 3, 4, 5 ) as $order ) {
+			$this->graphics->orders[ $order ] = null;
+			$this->keep( 'o' . $order, -100 * self::DAY, $order );
+		}
+		$this->graphics->orders[2] = $this->clock->now()->setTimestamp( $this->clock->timestamp() - 91 * self::DAY );
+		$this->keep( 'gone', -100 * self::DAY, 7 );
+		$this->keep( 'none', -100 * self::DAY );
+		self::assertSame( 3, $this->purge->run( 0 ), 'the completed order\'s, the missing order\'s and the unordered one' );
+		self::assertCount( 1, $this->graphics->orderReads, 'one ask for the page' );
+		$asked = $this->graphics->orderReads[0];
+		sort( $asked );
+		self::assertSame( array( 1, 2, 3, 4, 5, 7 ), $asked, 'each order once, and no 0' );
+	}
+
 	public function test_a_full_last_page_is_followed_by_an_empty_one(): void {
 		for ( $i = 0; $i < 200; ++$i ) {
 			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY );

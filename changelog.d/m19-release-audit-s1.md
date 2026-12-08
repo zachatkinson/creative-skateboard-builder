@@ -19,3 +19,4 @@
 - A failure the graphics routes didn't expect is answered `cbuild_unavailable` and logged once an hour by its class and code, as the state route's is, not a bare 500 with nothing logged (COH-B4-17, D-2284).
 - The graphics upload declares its `kit` argument as the placement does, so none, or one that is no ID, is refused by the argument's schema (400) before anything is read; and one filter keeps every route's answers out of caches and search (COH-B4-8, COH-B4-5, D-2287).
 - The hold on a build whose deck shows a graphic reads the Store API line's build only where it is the kit's, as the build's own check does, and otherwise the form's (COH-9, D-2288).
+- The graphics' daily retention reads a page's orders in one query, not two for each graphic an order holds (COH-14, D-2289).

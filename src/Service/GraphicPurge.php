@@ -124,15 +124,16 @@ final class GraphicPurge {
 	private function worked( GraphicPage $page, GraphicRetention $retention, DateTimeImmutable $now ): array {
 		$deleted = 0;
 		$kept    = 0;
+		$held    = $this->held( $page );
 		foreach ( $page->graphics as $graphic ) {
-			if ( $this->due( $retention, $graphic->uploaded, $graphic->order, $now ) && $this->removal->remove( $graphic ) ) {
+			if ( $this->due( $retention, $graphic->uploaded, $graphic->order, $held, $now ) && $this->removal->remove( $graphic ) ) {
 				++$deleted;
 				continue;
 			}
 			++$kept;
 		}
 		foreach ( $page->unreadable as $record ) {
-			if ( null === $record->uploaded || $this->due( $retention, $record->uploaded, $record->order, $now ) ) {
+			if ( null === $record->uploaded || $this->due( $retention, $record->uploaded, $record->order, $held, $now ) ) {
 				$this->store->discard( $record->id );
 				continue;
 			}
@@ -145,13 +146,32 @@ final class GraphicPurge {
 	 * Whether a graphic's retention has run out: from its upload where no order there holds it, else from its order's
 	 * completion.
 	 *
-	 * @param GraphicRetention  $retention The shop's retention.
-	 * @param DateTimeImmutable $uploaded  When it came.
-	 * @param int               $order     The order that holds it, or 0.
-	 * @param DateTimeImmutable $now       Now.
+	 * @param GraphicRetention                   $retention The shop's retention.
+	 * @param DateTimeImmutable                  $uploaded  When it came.
+	 * @param int                                $order     The order that holds it, or 0.
+	 * @param array<int, DateTimeImmutable|null> $held      The page's orders there, with when each was completed.
+	 * @param DateTimeImmutable                  $now       Now.
 	 */
-	private function due( GraphicRetention $retention, DateTimeImmutable $uploaded, int $order, DateTimeImmutable $now ): bool {
-		$held = $order > 0 && $this->orders->exists( $order );
-		return $retention->due( $uploaded, $held, $held ? $this->orders->completedAt( $order ) : null, $now );
+	private function due( GraphicRetention $retention, DateTimeImmutable $uploaded, int $order, array $held, DateTimeImmutable $now ): bool {
+		$there = array_key_exists( $order, $held );
+		return $retention->due( $uploaded, $there, $there ? $held[ $order ] : null, $now );
+	}
+
+	/**
+	 * The page's orders that are there, each with when it was completed, read at once (COH-14, D-2289).
+	 *
+	 * @param GraphicPage $page The page.
+	 * @return array<int, DateTimeImmutable|null>
+	 */
+	private function held( GraphicPage $page ): array {
+		$orders = array();
+		foreach ( $page->graphics as $graphic ) {
+			$orders[] = $graphic->order;
+		}
+		foreach ( $page->unreadable as $record ) {
+			$orders[] = $record->order;
+		}
+		$orders = array_values( array_unique( array_filter( $orders, static fn( int $order ): bool => $order > 0 ) ) );
+		return array() === $orders ? array() : $this->orders->held( $orders );
 	}
 }

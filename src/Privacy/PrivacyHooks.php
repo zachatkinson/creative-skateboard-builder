@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
-use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -162,11 +161,10 @@ final class PrivacyHooks implements Hookable {
 		}
 		$id    = is_numeric( $user ) ? (int) $user : 0;
 		$saved = ( $this->saved )();
-		Sites::each(
+		// The one walk of the sites the plugin runs on, which the graphics' handler takes too (COH-2, D-2289).
+		RunningSites::each(
 			static function () use ( $id, $saved ): void {
-				if ( false !== get_option( Options::DB_VERSION ) ) {
-					$saved->forget( $id );
-				}
+				$saved->forget( $id );
 			}
 		);
 	}
