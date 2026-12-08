@@ -1344,6 +1344,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2015 · What stays until 1.9.0 is said where it is, in D-1838's list and in a Deprecated entry, and a unit test refuses a note that names a release already out · 2026-12-04](#d-2015--what-stays-until-190-is-said-where-it-is-in-d-1838s-list-and-in-a-deprecated-entry-and-a-unit-test-refuses-a-note-that-names-a-release-already-out--2026-12-04)
 - [D-2320 · A release's zip is refused until the changelog is assembled for its version · 2026-12-08](#d-2320--a-releases-zip-is-refused-until-the-changelog-is-assembled-for-its-version--2026-12-08)
 - [D-2321 · The release's zip is hashed before the SBOM tools run and checked after them · 2026-12-08](#d-2321--the-releases-zip-is-hashed-before-the-sbom-tools-run-and-checked-after-them--2026-12-08)
+- [D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08](#d-2432--gates-9-and-10-read-releaseymls-block-scripts-line-by-line--2026-12-08)
 
 ## The decisions
 
@@ -19819,5 +19820,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H-2): gates 14 (no markup built in the builder's script) and 15 (no words in the store) read the shopper's front scripts but `! -name 'index.ts'`, meant for the block editor's `assets/src/builder/index.ts`, whose words go through `__()`. It also left out every other `index.ts`: the graphic editor's (`builder/graphic/index.ts`, 410 lines) and the 3D view's (`builder/three/index.ts`), both shopper-facing.
 
 **Decision.** The gates leave out the one path, `assets/src/builder/index.ts`. Both other index files pass as they are. Fixtures: `15-a-sentence-in-a-modules-index` (a sentence in `builder/graphic/index.ts`, rejected) and `0-clean-the-block-editors-words` (the block's `__()` words, passed).
+
+**Status:** Accepted.
+
+### D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-3): `tools/gate-release.awk` scanned each line of a block script (`run: |`) for the commands it runs, then went to the next line, so the rules that note a secret (gate 9) and the dry run (gate 10) never saw a block's lines. A token exported inside a block, beside a script of the repository's, and the dry run run from a block in a job with no installs, both passed. The rule written to catch the dry run in a block sat after that `next`, and never ran.
+
+**Decision.** A block's line is read for `secrets.`, for `npm ci` and for `tools/release-dry-run.sh` as well as scanned, and the dead rule goes. Fixtures: `9-secret-inside-a-block-script` and `10-dry-run-in-a-block-script`, both rejected; release.yml passes as it is.
 
 **Status:** Accepted.
