@@ -382,7 +382,7 @@ Written with `update_user_option()`, so each site of a network has its own, unde
 
 Action Scheduler, in the group `creative-skateboard-builder`. Each can run twice and leave the index as running once would. Pending ones are unscheduled on deactivation, whatever their arguments.
 
-From 1.7.0 the upkeep jobs, `cbuild_import_expiry`, `cbuild_refill_parts` and `cbuild_purge_parts`, are filed in the group `creative-skateboard-builder-upkeep` instead: 1.6.0 has no callback for them, and its Site Health counts the failed actions of the plugin's own group, so one left pending by a rollback would show there as a failed job (D-1767, D-1773). Deactivation unschedules them too, and uninstall deletes both groups.
+From 1.7.0 the upkeep jobs, `cbuild_import_expiry`, `cbuild_refill_parts`, `cbuild_purge_parts` and, from 1.9.0, the graphics' purge (below), are filed in the group `creative-skateboard-builder-upkeep` instead: 1.6.0 has no callback for them, and its Site Health counts the failed actions of the plugin's own group, so one left pending by a rollback would show there as a failed job (D-1767, D-1773). Deactivation unschedules them too, and uninstall deletes both groups.
 
 | Action | Since | Arguments | What it does |
 | --- | --- | --- | --- |

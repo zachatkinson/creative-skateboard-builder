@@ -82,7 +82,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 ## PHP
 
 - PHP 8.5 is the floor (as Creative Search, D-023). `composer.json` pins `platform.php` to `8.5.99`, so no dependency can need more than the floor.
-- **Every file:** `declare( strict_types=1 );` in every file. Every file under `src/` outside the domain stops when requested directly (`if ( ! defined( 'ABSPATH' ) ) { exit; }`, after its `use` lines); gate 17 holds both.
+- **Every file:** `declare( strict_types=1 );` in every file. Every file under `src/` outside the domain stops when requested directly (`if ( ! defined( 'ABSPATH' ) ) { exit; }`, after its `use` lines). Gate 4 holds the first, gate 17 the second.
 - **Classes and types:**
   - Classes are `final` unless built to be extended.
   - Value objects are `readonly`.
@@ -132,7 +132,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
   - An entry goes out of date by its key changing (a part's last change, the index's generation), never by a flush. `wp_cache_flush()` and `wp_cache_flush_runtime()` are banned (gate 2): they empty every other plugin's entries too.
   - `wp_cache_flush_group()` and the `*_multiple` functions only behind `wp_cache_supports()`, with a path that works where the cache has neither.
   - No global group: on a network, each site's entries are its own.
-- **Background work:** Action Scheduler, in the `creative-skateboard-builder` group; from 1.7.0 the upkeep jobs that a rollback's Site Health must not count as failed (the import's expiry and the parts table's refill and purge, `Port\Upkeep::jobs()`) in `creative-skateboard-builder-upkeep` (D-1767, D-1773). Actions are unique where duplicates would waste work, and idempotent always. No WP-Cron for anything that must run.
+- **Background work:** Action Scheduler, in the `creative-skateboard-builder` group; from 1.7.0 the upkeep jobs that a rollback's Site Health must not count as failed (the import's expiry, the parts table's refill and purge and, from 1.9.0, the graphics' purge, `Port\Upkeep::jobs()`) in `creative-skateboard-builder-upkeep` (D-1767, D-1773). Actions are unique where duplicates would waste work, and idempotent always. No WP-Cron for anything that must run.
 - **Settings:** through WooCommerce's settings API (WooCommerce > Settings > Builder), with every option described in `docs/SETTINGS.md`.
 - **Internationalisation:** the spec's French section. The text domain loads on `init`. Translations ship as `.po`, `.mo` and `.l10n.php`.
 - **Privacy:** an exporter, an eraser and policy text through the core privacy API.
@@ -217,7 +217,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 - **Motion:**
   - Same-document view transitions (`document.startViewTransition()`) between steps and for the picture's layers, where the browser supports them.
   - CSS transitions on `transform` and `opacity` only.
-  - Nothing under reduced motion.
+  - Under reduced motion, nothing moves: a change fades in 150 ms with opacity alone (D-256, D-305).
 
 **Browsers:** WordPress's own list (`@wordpress/browserslist-config`). Anything outside it still works without JavaScript.
 
@@ -230,7 +230,7 @@ tools/                    gates.sh, integration/ (PHPUnit 9.6), build, release, 
 | PHP mutation | Infection 0.35 | `infection-domain.json5` at 100 %, `infection.json5` at 98 % |
 | JavaScript unit | Vitest, jsdom | The store's actions and derived state |
 | JavaScript mutation | StrykerJS with the Vitest runner | 98 % on the builder's and the admin's scripts |
-| Browser | Playwright, `@axe-core/playwright` | Chromium, WebKit and Firefox at phone and desktop widths; projects for JavaScript off, fr_CA, right to left and visual snapshots. Firefox on macOS 27 needs the `CFFIXED_USER_HOME` workaround (Search D-022) |
+| Browser | Playwright, `@axe-core/playwright` | Chromium, WebKit and Firefox at phone, tablet and desktop widths; projects for JavaScript off, fr_CA, right to left and visual snapshots. Firefox on macOS 27 needs the `CFFIXED_USER_HOME` workaround (Search D-022) |
 | Lab performance | Lighthouse CI | The builder page on wp-env, median of five (D-344) |
 | Benchmarks | PHPUnit's `benchmark` group | The server budgets, on a generated catalogue |
 
