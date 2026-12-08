@@ -21,8 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The one way the rest of the plugin reaches a graphic by its token (spec: Your own graphic, Who sees it): the shopper
- * who uploaded it, and staff who can manage orders. Anyone else is told it is not there, as a graphic that never was,
- * so a token says nothing to someone who guessed it. The editor, the picture and the 3D view (A2) ask `find()`.
+ * who uploaded it, and staff with `manage_woocommerce`. Anyone else is told it is not there, as a graphic that never
+ * was, so a token says nothing to someone who guessed it. The editor, the picture and the 3D view (A2) ask `find()`.
  *
  * @since 1.9.0
  */

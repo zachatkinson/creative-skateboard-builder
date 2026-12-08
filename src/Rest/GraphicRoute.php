@@ -39,7 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   `cbuild_graphic` in the `X-CBuild-Nonce` header. It counts against the builder's rate limit, as the state route
  *   does, and the graphics' hourly count, and answers 201 with the graphic's details, or a refusal in words with its
  *   code: 404 where the kit takes no graphic (D-2220).
- * - **`GET /graphics/<token>`** serves the file to the shopper who uploaded it and to staff who can manage orders,
+ * - **`GET /graphics/<token>`** serves the file to the shopper who uploaded it and to staff with `manage_woocommerce`,
  *   with its stored type, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, `Cache-Control: private,
  *   no-store` and a policy that runs nothing. It takes no nonce, so an `<img>` can ask for it: who may see it is
  *   checked from the session, not the request (D-2104).
