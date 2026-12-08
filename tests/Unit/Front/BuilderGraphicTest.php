@@ -83,6 +83,13 @@ final class BuilderGraphicTest extends TestCase {
 	 */
 	private array $kept = array();
 
+	/**
+	 * The parts that take a graphic, for the fake.
+	 *
+	 * @var list<int>
+	 */
+	private array $taking = array( 101 );
+
 	protected function setUp(): void {
 		$this->kits       = new InMemoryKits();
 		$this->layers     = new InMemoryLayerImages();
@@ -117,6 +124,8 @@ final class BuilderGraphicTest extends TestCase {
 		$cards = array_column( $this->view( SlotKey::DECK, true, 102 )['step']['options'], 'graphic', 'id' );
 		self::assertSame( array( 101 => GraphicWords::takes(), 102 => '', 103 => '' ), $cards );
 		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::DECK, false, 102 )['step']['options'], 'graphic' ) ) ), 'a kit that offers none says none' );
+		$trucks       = array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'id' );
+		$this->taking = array_merge( array( 101 ), array_map( 'intval', $trucks ) );
 		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'graphic' ) ) ), 'the deck step\'s cards alone' );
 	}
 
@@ -124,6 +133,14 @@ final class BuilderGraphicTest extends TestCase {
 		$view = $this->view( SlotKey::TRUCKS );
 		self::assertFalse( $view['graphic']['shown'] );
 		self::assertSame( array( 0, '' ), array( $view['graphic']['deck'], $view['graphic']['nonce'] ) );
+		self::assertSame(
+			array(
+				'url'  => '',
+				'text' => '',
+			),
+			$view['graphic']['again'],
+			'no link to say, until a saved build opens without its graphic (D-2268)'
+		);
 		self::assertSame(
 			array(
 				'upload' => '',
@@ -232,6 +249,10 @@ final class BuilderGraphicTest extends TestCase {
 				"the graphic in the deck photo's place on the {$step} step"
 			);
 		}
+		// The frame as tall as the editor's room, as wide as its ratio gives (D-2251).
+		[ , , $wide, $long ] = array_map( 'intval', explode( ' ', $art['box'] ) );
+		self::assertNotSame( $wide, $long );
+		self::assertSame( "aspect-ratio:{$wide}/{$long};inline-size:calc(var(--cbuild-graphic-room,70vh)*{$wide}/{$long})", $art['styles']['frame'] );
 		$cut = $art['guides']['cut'];
 		self::assertSame( sprintf( 'aspect-ratio:%d/%d;border-radius:50%%/%s%%', $cut['width'], $cut['height'], LayerPlace::decimal( 100 * $cut['rx'] / $cut['height'] ) ), $art['styles']['shape'], 'the cut line\'s box, its ends rounded' );
 		$this->layers->attachments = array( 101 => 11 );
@@ -260,7 +281,7 @@ final class BuilderGraphicTest extends TestCase {
 				return $this->test->offers( $kit );
 			}
 			public function takes( int $part ): bool {
-				return 101 === $part;
+				return $this->test->taking( $part );
 			}
 		};
 		$placed  = new class( $this ) implements PlacedArts {
@@ -291,7 +312,16 @@ final class BuilderGraphicTest extends TestCase {
 	}
 
 	/**
-	 * What the session keeps placed on a kit, for the fake.
+	 * Whether a part takes a graphic, for the fake.
+	 *
+	 * @param int $part The part.
+	 */
+	public function taking( int $part ): bool {
+		return in_array( $part, $this->taking, true );
+	}
+
+	/**
+	 * What the session keeps placed, for the fake.
 	 *
 	 * @param int $kit The kit.
 	 * @return array{token: string, at: string}|null

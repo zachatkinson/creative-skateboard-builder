@@ -77,15 +77,17 @@ final class RailView {
 		$progress = array();
 		// The step after the current one is a link too once the current one has a pick: one tap away (spec: The step
 		// rail); and so is each later one while every step before it has a pick, as after going back (D-2269).
+		// The review, last, is never a pick, so the walk ends there at the latest.
 		$reach = $at;
-		while ( isset( $all[ $reach + 1 ], $counted[ $all[ $reach ] ] ) ) {
+		while ( isset( $counted[ $all[ $reach ] ] ) ) {
 			++$reach;
 		}
 		foreach ( $all as $number => $key ) {
-			$done       = $number < $at;
-			$linked     = $done || ( $number > $at && $number <= $reach );
-			$named      = State::REVIEW === $key ? __( 'Review', 'creative-skateboard-builder' ) : $label( $key );
-			$picked     = $number !== $at && isset( $counted[ $key ] ) ? Cast::str( $lines[ $key ]['name'] ?? null ) : '';
+			$done   = $number < $at;
+			$linked = $done || ( $number > $at && $number <= $reach );
+			$named  = State::REVIEW === $key ? __( 'Review', 'creative-skateboard-builder' ) : $label( $key );
+			// A slot has a line of the total only where its pick counts; the current step's is not said.
+			$picked     = Cast::str( $lines[ $key ]['name'] ?? null );
 			$progress[] = array(
 				'key'     => $key,
 				'label'   => $named,
