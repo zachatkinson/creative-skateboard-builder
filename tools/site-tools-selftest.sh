@@ -206,7 +206,7 @@ STUB
 chmod +x "$iv/bin/docker"
 ( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS='cbuild-mysql84 cbuild-mariadb1011' CBUILD_TESTS_PORT=8901 bash tools/integration-variants.sh databases ) > /dev/null 2>&1 || true
 check "lane 2's database variants run on servers named for its port (ALL-H2-3)" "grep -qx 'integration cbuild-mysql84-8901' '$work/iv.log' && grep -qx 'integration cbuild-mariadb1011-8901' '$work/iv.log'"
-check "and remove only those, not another lane's (ALL-H2-3)" "grep -q '^docker rm' '$work/iv.log' && ! grep '^docker rm' '$work/iv.log' | grep -qv -- '-8901\$'"
+check "and remove only those, not another lane's (ALL-H2-3)" "grep -q '^docker rm' '$work/iv.log' && [ -z \"\$(grep '^docker rm' '$work/iv.log' | grep -v -- '-8901\$')\" ]"
 : > "$work/iv.log"
 ( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS=cbuild-x-8901 IV_NET=other-net bash tools/matrix-db.sh mysql:8.4 cbuild-x-8901 ) > /dev/null 2>&1 || true
 check "matrix-db.sh starts its own server where the one running by that name is on another network (ALL-H2-3)" "grep -q '^docker run -d --name cbuild-x-8901 --network lane-net' '$work/iv.log'"
