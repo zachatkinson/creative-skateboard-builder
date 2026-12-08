@@ -4870,8 +4870,13 @@ test.describe( "The builder's styles", () => {
 
 	// COH-D-6 (the 1.9.0 release audit; D-2352): a chosen card in focus keeps the 2px inset line it has without focus,
 	// and the ring's light band is --cbuild-focus-ring wide, as a theme sets it, not a 6px of its own.
+	// D-2453: WebKit gives a radio no :focus-visible, from a script's focus() or from Tab, which moves past radios
+	// unless the system says otherwise; Firefox gives it none from focus() after a key. So Chromium and Firefox reach
+	// the radio by the keyboard, and in WebKit the focus rules' own declarations are set on the card and read back,
+	// which holds that its engine computes the ring's shadow as the others do.
 	test( "keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width", async ( {
 		page,
+		browserName,
 	} ) => {
 		await page.goto( linkTo( { step: 'deck', _width: '8in' } ) );
 		// Added by hand: addStyleTag waits for a load event that a page without JavaScript never sends.
@@ -4882,8 +4887,50 @@ test.describe( "The builder's styles", () => {
 		} );
 		const radio = page.locator( '.cbuild-card__control' ).first();
 		await radio.check();
-		await page.keyboard.press( 'Shift' );
+		// The browser writes each shadow's colour first and its inset last.
+		const both =
+			/0px 0px 0px 2px inset, .*0px 0px 0px 9px$|0px 0px 0px 9px, .*0px 0px 0px 2px inset$/;
+		if ( 'webkit' === browserName ) {
+			const shadow = await radio.evaluate( ( control ) => {
+				const card = control.closest( '.cbuild-card' ) as HTMLElement;
+				const rules: CSSStyleRule[] = [];
+				const walk = ( list: CSSRuleList ) => {
+					for ( const rule of Array.from( list ) ) {
+						if ( 'cssRules' in rule && rule.cssRules ) {
+							walk( rule.cssRules as CSSRuleList );
+						}
+						if (
+							rule instanceof CSSStyleRule &&
+							rule.selectorText.includes(
+								'.cbuild-card--chosen:has(> .cbuild-card__control:focus-visible)'
+							)
+						) {
+							rules.push( rule );
+						}
+					}
+				};
+				for ( const sheet of Array.from( document.styleSheets ) ) {
+					try {
+						walk( sheet.cssRules );
+					} catch {
+						// A sheet from another origin is not ours.
+					}
+				}
+				card.style.cssText = rules
+					.map( ( rule ) => rule.style.cssText )
+					.join( ';' );
+				return rules.length > 0
+					? getComputedStyle( card ).boxShadow
+					: 'no focus rule for a chosen card';
+			} );
+			expect( shadow ).toMatch( both );
+			return;
+		}
+		// Tab past the radio's group and back: the keyboard's focus, so :focus-visible, on the checked radio.
 		await radio.focus();
+		await page.keyboard.press( 'Tab' );
+		await page.keyboard.press( 'Shift+Tab' );
+		await expect( radio ).toBeFocused();
 		await expect
 			.poll( () =>
 				radio.evaluate( ( control ) => {
@@ -4896,10 +4943,7 @@ test.describe( "The builder's styles", () => {
 			)
 			.toEqual( {
 				ring: true,
-				shadow: expect.stringMatching(
-					// The browser writes each shadow's colour first and its inset last.
-					/0px 0px 0px 2px inset, .*0px 0px 0px 9px$|0px 0px 0px 9px, .*0px 0px 0px 2px inset$/
-				),
+				shadow: expect.stringMatching( both ),
 			} );
 	} );
 

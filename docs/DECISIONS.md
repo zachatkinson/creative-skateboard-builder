@@ -21387,6 +21387,16 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted.
 
+### D-2453 · The chosen card's focus-ring case reaches the radio by the keyboard, and in WebKit reads the ring's rule from the stylesheet · 2026-12-08
+
+**Context.** CI run 48152508532, webkit-phone shard 1: builder.spec's "keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width" (COH-D-6, D-2352) got `"ring": false` and only the card's 2px inset (builder.spec.ts:4897). Its first run in WebKit. The case gave the radio focus by pressing Shift, then `focus()`. In Playwright that gives a radio `:focus-visible` in Chromium alone; Firefox gives it none from `focus()`, and WebKit none from `focus()` or from Tab, which moves past radios unless the system says otherwise, the reason focus.spec.ts already skips WebKit for its radio rings. The stylesheet is not at fault: on the built `style-index.css` with a chosen card, the two `:has(> .cbuild-card__control:focus-visible)` rules' declarations set on the card compute the same `… 2px inset, rgb(255, 255, 255) 0px 0px 0px 9px` in all three engines, so the `var(--cbuild-accent, var(--cbuild-accent-own))` chain (D-2429) resolves in WebKit.
+
+**Decision.** Chromium and Firefox reach the checked radio by the keyboard (focus, Tab, Shift+Tab), and the case asserts `:focus-visible` before it reads the card. In WebKit, which cannot give a radio `:focus-visible`, the case walks the loaded stylesheets through CSSOM, finds the rule by its selector, `.cbuild-card--chosen:has(> .cbuild-card__control:focus-visible)`, sets that rule's own declarations on the card, and reads the shadow back. Nothing is copied into the test, so a change to the rule reaches it; a missing rule fails with "no focus rule for a chosen card".
+
+**Tests.** Red: CI's webkit-phone run above. Green on lane 1 in chromium, firefox and webkit, desktop and phone, and no-js (7 passed). Breaks: the selector changed to `…:focus)`, webkit-desktop and webkit-phone fail with "no focus rule for a chosen card" (builder.spec.ts:4926); the band taken out of `cbuild-focus-band-over`, chromium-desktop and webkit-phone fail with only the inset left.
+
+**Status:** Accepted.
+
 ### D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08
 
 **Context.** WordPress 7.2 came out on 8 December 2026, and api.wordpress.org offers it. Plugin Check failed /verify with `outdated_tested_upto_header` ("Tested up to: 7.1 < 7.2"). The demo updates itself (D-145), so the newest leg follows the newest release. WooCommerce 11.3.1 is still the newest, and Plugin Check stays 2.2.0. The oldest leg stays WordPress 7.0 with WooCommerce 11.2.0.
