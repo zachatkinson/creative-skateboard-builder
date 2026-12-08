@@ -19677,7 +19677,7 @@ No rule is left out and the plugin is unchanged.
 
 **Decision.** `Adapter\GraphicEditors` holds the one list: `kept()` keeps GD, takes Imagick as `GraphicImagickEditor` and drops the rest, and `under()` runs a piece of work with `wp_image_editors` filtered to it at `PHP_INT_MAX`, taken off after, whatever is thrown. `WpGdRoom` asks `_wp_image_editor_choose()` under it which editor a PNG would get; the save, the display copy's save (D-2297) and the room all choose from it.
 
-**Tests.** `GraphicEditorsTest` (integration): with another GD subclass first in the host's list, the room is still GD's and the limits the deck step gives are the same room. Red and break lines are in the commit.
+**Tests.** `GraphicEditorsTest` (integration): with another GD subclass first in the host's list, the room is still GD's and the limits the deck step gives are the same room. Break, the room asked of WordPress's own list: "Failed asserting that null is not null" (`GraphicEditorsTest.php:38`).
 
 **Status:** Accepted.
 
@@ -19746,7 +19746,7 @@ No rule is left out and the plugin is unchanged.
 - **Serving.** `cbuild/v1/graphics/<token>?size=view` answers the copy, its own type, with the same owner check and headers; the builder's `src` names it. The plain address is still the print file, for staff and for print.
 - **Export.** Left out: the copy is made from the print file, which the export's archive already holds (D-2225), and adds nothing of the shopper's.
 
-**Tests.** Unit: `GraphicUploadsTest` (the copy saved beside it and deleted with it, the fallback names), `OwnGraphicsTest` (served where asked and there), `BuilderGraphicTest` (the `src`). Integration: `GraphicDisplayTest`: a 5,000 by 4,000 photo keeps its print file at full size, its copy is 1,600 by 1,280 WebP under 600,000 bytes, and the editor's `src` names it. Red and break lines are in the commit.
+**Tests.** Unit: `GraphicUploadsTest` (the copy saved beside it and deleted with it, the fallback names), `OwnGraphicsTest` (served where asked and there), `BuilderGraphicTest` (the `src`). Integration: `GraphicDisplayTest`: a 5,000 by 4,000 photo keeps its print file at full size, its copy is 1,600 by 1,280 WebP under 600,000 bytes, and the editor's `src` names it. Break, the `src` without `size=view`: `GraphicDisplayTest.php:97`.
 
 **Status:** Accepted. Supersedes D-2162's "no second copy" point.
 
@@ -19760,7 +19760,7 @@ No rule is left out and the plugin is unchanged.
 - After the record is added, where it replaced none of the shopper's, the site's count is read again (`UploadLimits::pastSite()`); past `graphic_site_count`, the new graphic is taken back out through `GraphicRemoval` and refused `cbuild_graphic_site_full`. Uploads racing each other may refuse one more than strictly needed; none is kept past the count. No lock or table: the recount is one query, and a refusal of a racing upload costs the shopper a retry.
 - **D-2220 corrected.** The bound is `graphic_site_count` times `graphic_megabytes` for the print files, plus a display copy each (D-2297), at most a few hundred KB: at the defaults about 2.1 GB, not 2 GB.
 
-**Tests.** `GraphicUploadsTest::test_a_file_saved_past_the_byte_limit_is_refused_and_leaves_nothing` and `test_uploads_that_pass_the_count_together_keep_none_past_it`; integration `GraphicDisplayTest::test_a_photo_whose_print_file_is_past_the_byte_limit_is_refused`. Break, no bytes check: "The upload was taken." Break, no recount: "The upload was taken past the site's count."
+**Tests.** `GraphicUploadsTest::test_a_file_saved_past_the_byte_limit_is_refused_and_leaves_nothing` and `test_uploads_that_pass_the_count_together_keep_none_past_it`; integration `GraphicDisplayTest::test_a_photo_whose_print_file_is_past_the_byte_limit_is_refused` (a JPEG sent at 0.9 MB that saves at 1.3 MB). Break, no bytes check: "The upload was taken." (`GraphicUploadsTest.php:280`, `GraphicDisplayTest.php:124`) Break, no recount: "The upload was taken past the site's count."
 
 **Status:** Accepted. Corrects D-2220's figure.
 
@@ -19770,7 +19770,7 @@ No rule is left out and the plugin is unchanged.
 
 **Decision.** `Adapter\EditorSave::to()` is the one save: it sets the quality, holds off `image_editor_output_format` for the call, saves, checks the path and type returned (`checked()`, moved from `RenditionNames::saved()`), and deletes any other file the editor wrote unless the caller says it is its own (a layer's other rendition). It answers null or the step that failed with WordPress's error code. The layer renditions, the graphic's print file and its display copy (D-2297) all save through it.
 
-**Tests.** Integration `GraphicDisplayTest::test_a_save_that_writes_another_file_leaves_no_stray_file` (a GD editor whose save writes elsewhere leaves nothing) and `test_an_upload_leaves_only_its_two_files`. `LayerRenditionsTest` and `RenditionNamesTest` still pass on the moved check. Red and break lines are in the commit.
+**Tests.** Integration `GraphicDisplayTest::test_a_save_that_writes_another_file_leaves_no_stray_file` (a GD editor whose save writes elsewhere leaves nothing) and `test_an_upload_leaves_only_its_two_files`. `LayerRenditionsTest` and `RenditionNamesTest` still pass on the moved check. Break, the stray's deletion taken out: "Failed asserting that file \"/tmp/cbuild-stray-….png\" does not exist" (`GraphicDisplayTest.php:158`).
 
 **Status:** Accepted.
 
@@ -19790,7 +19790,7 @@ No rule is left out and the plugin is unchanged.
 
 **Decision.** `send()` flushes and closes the open output buffers before `readfile()`. The folder takes a floor, none on a request; a test passes its runner's level so its own capture stays (`Tests\Support\ServesGraphics`).
 
-**Tests.** `GraphicDisplayTest::test_a_graphic_is_sent_past_an_open_output_buffer`: under a plugin's buffer with no limit, the 4 MB file reaches the capture in chunks and the memory held stays under a quarter of it. Red and break lines are in the commit.
+**Tests.** `GraphicDisplayTest::test_a_graphic_is_sent_past_an_open_output_buffer`: under a plugin's buffer with no limit, holding a few bytes already written, the buffer is flushed and closed before the 4 MB file goes, and what it held goes first. Without the loop: "Failed asserting that 3 is identical to 2" (`GraphicDisplayTest.php:209`). `GraphicRouteTest` and `GraphicSignedInTest`, which capture what is sent, keep their own buffer through `ServesGraphics`.
 
 **Status:** Accepted.
 

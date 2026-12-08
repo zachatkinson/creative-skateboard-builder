@@ -27,6 +27,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\InOneWindow;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -38,6 +39,7 @@ use WP_REST_Response;
 final class GraphicRouteTest extends IntegrationTestCase {
 
 	use GraphicKit;
+	use ServesGraphics;
 	use InOneWindow;
 
 	/**
@@ -70,9 +72,12 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::visitor( null );
 		self::empty();
 		$this->kit = self::graphicKit();
+		// The capture `streamed()` opens is kept (PERF-9, D-2301).
+		$this->keepBuffers();
 	}
 
 	public function tear_down(): void {
+		$this->releaseBuffers();
 		$this->container()->set( SentFiles::class, new PhpSentFiles() );
 		foreach ( $this->made as $file ) {
 			wp_delete_file( $file );
@@ -174,7 +179,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$token = (string) $taken->get_data()['token'];
 		self::assertMatchesRegularExpression( '/\A[0-9a-f]{32}\z/', $token );
 		self::assertFileExists( self::folder() . '/' . $token . '.png' );
-		self::assertSame( array( '.htaccess', $token . '.png', 'index.php', 'web.config' ), self::files() );
+		self::assertSame( array( '.htaccess', $token . '-view.webp', $token . '.png', 'index.php', 'web.config' ), self::files() );
 	}
 
 	public function test_the_folder_refuses_the_web_on_apache_and_iis(): void {
