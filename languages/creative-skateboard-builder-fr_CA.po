@@ -740,10 +740,6 @@ msgstr "Les réglages de l’illustration de l’ensemble n’ont pas été enre
 msgid "The kit's layout was not saved. The Build tab shows it as you chose it, with what to put right."
 msgstr "La disposition de l’ensemble n’a pas été enregistrée. L’onglet Montage l’affiche telle que vous l’avez choisie, avec ce qu’il faut corriger."
 
-#: src/Admin/BuildTab/Refusals.php:99
-msgid "The kit's Builder page, the button on its parts' pages, its width guide and its assembly time in business days were not saved. The Build tab shows them as you chose them, with what to put right."
-msgstr "La page du configurateur de l’ensemble, le bouton sur les pages de ses pièces, son guide des largeurs et son délai d’assemblage en jours ouvrables n’ont pas été enregistrés. L’onglet Montage les affiche tels que vous les avez choisis, avec ce qu’il faut corriger."
-
 #: src/Admin/BuildTab/Refusals.php:100
 msgid "The kit's assembly settings were not saved. The Build tab shows them as you typed them, with what to put right."
 msgstr "Les réglages d’assemblage de l’ensemble n’ont pas été enregistrés. L’onglet Montage les affiche tels que vous les avez saisis, avec ce qu’il faut corriger."
@@ -822,10 +818,6 @@ msgstr "L’emplacement %s"
 #, php-format
 msgid "The %1$s slot, %2$s"
 msgstr "L’emplacement %1$s, %2$s"
-
-#: src/Admin/BuildTab/Rules.php:60
-msgid "Check this rule"
-msgstr "Vérifier cette règle"
 
 #: src/Admin/BuildTab/Rules.php:77
 msgid "Quantities"
@@ -2224,7 +2216,7 @@ msgid "%1$s, size %2$s"
 msgstr "%1$s, taille %2$s"
 
 #: src/Admin/PartSpecsPanel.php:191
-#: templates/admin/part-specs.php:45
+#: templates/admin/part-specs.php:48
 msgid "Part specs"
 msgstr "Caractéristiques de la pièce"
 
@@ -2611,12 +2603,6 @@ msgstr[1] "%1$s Mo par fichier, conservée %2$s jours"
 msgid "Largest file"
 msgstr "Fichier le plus lourd"
 
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:93
-#, php-format
-msgid "A JPEG or PNG larger than this is refused before it is read. A whole number from %1$d to %2$d."
-msgstr "Un JPEG ou un PNG plus lourd est refusé avant d’être lu. Un nombre entier de %1$d à %2$d."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:94
 msgid "A JPEG or PNG larger than this is refused before it is read."
@@ -2630,12 +2616,6 @@ msgstr "Mo"
 #: src/Admin/Settings/GraphicTermFields.php:99
 msgid "Most pixels"
 msgstr "Nombre maximal de pixels"
-
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:101
-#, php-format
-msgid "An image whose width times height is more than this is refused before it is decoded. A whole number from %1$d to %2$d."
-msgstr "Une image dont la largeur multipliée par la hauteur dépasse ce nombre est refusée avant d’être décodée. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:102
@@ -2652,12 +2632,6 @@ msgstr "Mpx"
 msgid "Graphics a shopper keeps"
 msgstr "Images conservées par client"
 
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:109
-#, php-format
-msgid "One more upload replaces the oldest that no order holds. A whole number from %1$d to %2$d."
-msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande. Un nombre entier de %1$d à %2$d."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:110
 msgid "One more upload replaces the oldest that no order holds."
@@ -2667,12 +2641,6 @@ msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie 
 #: src/Health/SiteInfo.php:90
 msgid "Uploads an hour from one address"
 msgstr "Téléversements par heure d’une même adresse"
-
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:116
-#, php-format
-msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$d to %2$d."
-msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure, avec ou sans témoins. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:117
@@ -2684,12 +2652,6 @@ msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une 
 msgid "Graphics the site keeps"
 msgstr "Images conservées par le site"
 
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:123
-#, php-format
-msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$d to %2$d."
-msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à ce que les plus anciennes soient supprimées. Multiplié par le fichier le plus lourd, il borne l’espace disque qu’elles prennent. Un nombre entier de %1$d à %2$d."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:124
 msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted."
@@ -2699,12 +2661,6 @@ msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau tél
 #: src/Health/SiteInfo.php:92
 msgid "Days a graphic is kept"
 msgstr "Jours de conservation d’une image"
-
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:130
-#, php-format
-msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$d to %2$d."
-msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombre de jours après son téléversement. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:131
@@ -2721,12 +2677,6 @@ msgstr "jours"
 #: src/Health/SiteInfo.php:93
 msgid "Days an ordered graphic is kept"
 msgstr "Jours de conservation d’une image commandée"
-
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:137
-#, php-format
-msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$d to %2$d."
-msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:138
@@ -2781,13 +2731,6 @@ msgstr "Choisissez dans la liste où le code promo s’applique."
 msgid "Choose the Recommended order from the list."
 msgstr "Choisissez l’ordre recommandé dans la liste."
 
-#. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/ProblemWords.php:49
-#: src/Admin/Settings/ProblemWords.php:69
-#, php-format
-msgid "Type a whole number from %1$d to %2$d."
-msgstr "Tapez un nombre entier de %1$d à %2$d."
-
 #: src/Admin/Settings/ProblemWords.php:50
 msgid "Type the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most."
 msgstr "Tapez seulement le nom de l’en-tête, comme X-Forwarded-For : des lettres, des chiffres et des traits d’union, en commençant par une lettre, 64 caractères au plus."
@@ -2810,58 +2753,58 @@ msgstr "L’avis sur les retours est trop long. Utilisez 1 000 caractères ou m
 msgid "Line %1$d: %2$s"
 msgstr "Ligne %1$d : %2$s"
 
-#: src/Admin/Settings/TabForm.php:76
+#: src/Admin/Settings/TabForm.php:77
 #: templates/admin/settings-mapping.php:111
 msgid "The spec's own"
 msgstr "Celle de la caractéristique"
 
-#: src/Admin/Settings/TabForm.php:80
+#: src/Admin/Settings/TabForm.php:81
 #: templates/admin/settings-mapping.php:67
 msgid "Attribute"
 msgstr "Attribut"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:82
+#: src/Admin/Settings/TabForm.php:83
 msgid "One of the shop's attributes, such as pa_width, or the name of an attribute a product has of its own."
 msgstr "Un des attributs de la boutique, comme pa_width, ou le nom d’un attribut propre à un produit."
 
-#: src/Admin/Settings/TabForm.php:87
+#: src/Admin/Settings/TabForm.php:88
 #: templates/admin/settings-mapping.php:101
 msgid "Unit"
 msgstr "Unité"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:90
+#: src/Admin/Settings/TabForm.php:91
 msgid "What a value with no unit of its own is in."
 msgstr "L’unité d’une valeur qui n’en précise aucune."
 
-#: src/Admin/Settings/TabForm.php:98
+#: src/Admin/Settings/TabForm.php:99
 msgid "Add a mapping"
 msgstr "Ajouter une association"
 
-#: src/Admin/Settings/TabForm.php:99
+#: src/Admin/Settings/TabForm.php:100
 msgid "Edit the mapping"
 msgstr "Modifier l’association"
 
-#: src/Admin/Settings/TabForm.php:100
+#: src/Admin/Settings/TabForm.php:101
 msgid "No attribute feeds a spec yet. Parts take their specs from their own fields and the makers' charts. Add a mapping to read a spec, such as the deck's width, from an attribute."
 msgstr "Aucun attribut ne fournit encore de caractéristique. Les pièces tirent leurs caractéristiques de leurs propres champs et des tableaux des fabricants. Ajoutez une association pour lire une caractéristique, comme la largeur de la planche, dans un attribut."
 
-#: src/Admin/Settings/TabForm.php:101
+#: src/Admin/Settings/TabForm.php:102
 msgid "The mapping holds 50 lines at most."
 msgstr "L’association compte 50 lignes au plus."
 
-#: src/Admin/Settings/TabForm.php:103
+#: src/Admin/Settings/TabForm.php:104
 msgid "This attribute already feeds this spec."
 msgstr "Cet attribut fournit déjà cette caractéristique."
 
-#: src/Admin/Settings/TabForm.php:106
+#: src/Admin/Settings/TabForm.php:107
 #: templates/admin/settings-mapping.php:23
 msgid "Attribute mapping"
 msgstr "Association des attributs"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:107
+#: src/Admin/Settings/TabForm.php:108
 msgid "Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent's."
 msgstr "Lire une caractéristique dans un attribut que la boutique remplit déjà. Une variante sans valeur propre prend celle de son produit parent."
 
@@ -2872,12 +2815,12 @@ msgid "Source"
 msgstr "Source"
 
 #. translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are.
-#: src/Admin/Settings/TabForm.php:122
+#: src/Admin/Settings/TabForm.php:123
 #, php-format
 msgid "%1$s is now source %2$d of %3$d."
 msgstr "%1$s est maintenant la source %2$d sur %3$d."
 
-#: src/Admin/Settings/TabForm.php:125
+#: src/Admin/Settings/TabForm.php:126
 #: src/Health/SiteInfo.php:121
 #: templates/admin/settings-order.php:20
 #: templates/admin/settings-order.php:23
@@ -2885,7 +2828,7 @@ msgid "Which source wins"
 msgstr "Quelle source l’emporte"
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:126
+#: src/Admin/Settings/TabForm.php:127
 msgid "Where two sources say different things, the one placed first is used, and the Catalogue check lists the part."
 msgstr "Quand deux sources ne disent pas la même chose, celle placée en premier est retenue, et la vérification du catalogue nomme la pièce."
 
@@ -2934,12 +2877,6 @@ msgstr "Comment une étape liste ses pièces tant qu’un client ne les trie pas
 #: src/Health/SiteInfo.php:139
 msgid "Requests a minute from one address"
 msgstr "Demandes par minute d’une même adresse"
-
-#. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/Terms.php:129
-#, php-format
-msgid "A whole number from %1$d to %2$d. An address that asks more often is told to wait until its minute ends."
-msgstr "Un nombre entier de %1$d à %2$d. Une adresse qui fait plus de demandes doit attendre la fin de sa minute."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/Terms.php:133
@@ -6891,15 +6828,15 @@ msgstr "Imprimer la fiche d’assemblage"
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
-#: templates/admin/part-specs.php:49
+#: templates/admin/part-specs.php:52
 msgid "No kit takes this product, so the builder needs nothing of it. To make it a part, put it in a category or brand that a kit's slot takes, or name it in a slot, then save. Its fields appear here."
 msgstr "Aucun ensemble ne prend ce produit, alors le configurateur n’en a besoin de rien. Pour en faire une pièce, placez-le dans une catégorie ou une marque que l’emplacement d’un ensemble prend, ou nommez-le dans un emplacement, puis enregistrez. Ses champs apparaissent alors ici."
 
-#: templates/admin/part-specs.php:51
+#: templates/admin/part-specs.php:54
 msgid "What the builder needs to know of this part to check that it fits. Fill in the group that matches it and leave the rest. A measurement takes a decimal or a fraction: 8.25 or 8 1/4. On a variable product, each variation takes these values unless it has its own."
 msgstr "Ce que le configurateur doit savoir de cette pièce pour vérifier sa compatibilité. Remplissez le groupe qui lui correspond et laissez le reste. Une mesure accepte un nombre décimal ou une fraction : 8,25 ou 8 1/4. Pour un produit variable, chaque variation prend ces valeurs à moins d’avoir les siennes."
 
-#: templates/admin/part-specs.php:53
+#: templates/admin/part-specs.php:56
 msgid "A field left blank takes the parent product's value."
 msgstr "Un champ laissé vide prend la valeur du produit parent."
 
@@ -7049,11 +6986,11 @@ msgstr "Notes"
 msgid "Steps"
 msgstr "Étapes"
 
-#: templates/builder/builder.php:22
+#: templates/builder/builder.php:24
 msgid "Skip to the step"
 msgstr "Aller à l’étape"
 
-#: templates/builder/builder.php:39
+#: templates/builder/builder.php:41
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
 
@@ -7384,3 +7321,71 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Admin/BuildTab/Refusals.php:99
+msgid "Nothing on the kit's Layout and 3D view cards was saved, nor its width guide, wheel guide, slots' questions or assembly time in business days. The Build tab shows them as you chose them, with what to put right."
+msgstr "Rien n’a été enregistré sur les cartes Disposition et Vue 3D de l’ensemble, ni son guide des largeurs, son guide des roues, les questions des emplacements ou son délai d’assemblage en jours ouvrables. L’onglet Montage les affiche tels que vous les avez choisis, avec ce qu’il faut corriger."
+
+#: src/Admin/PartSpecs/PackForm.php:105
+#: templates/admin/part-specs.php:163
+msgid "Wheel pack"
+msgstr "Lot de roues"
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:93
+#, php-format
+msgid "A JPEG or PNG larger than this is refused before it is read. A whole number from %1$s to %2$s."
+msgstr "Un JPEG ou un PNG plus lourd est refusé avant d’être lu. Un nombre entier de %1$s à %2$s."
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:101
+#, php-format
+msgid "An image whose width times height is more than this is refused before it is decoded. A whole number from %1$s to %2$s."
+msgstr "Une image dont la largeur multipliée par la hauteur dépasse ce nombre est refusée avant d’être décodée. Un nombre entier de %1$s à %2$s."
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:109
+#, php-format
+msgid "One more upload replaces the oldest that no order holds. A whole number from %1$s to %2$s."
+msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande. Un nombre entier de %1$s à %2$s."
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:116
+#, php-format
+msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$s to %2$s."
+msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure, avec ou sans témoins. Un nombre entier de %1$s à %2$s."
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:123
+#, php-format
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$s to %2$s."
+msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à ce que les plus anciennes soient supprimées. Multiplié par le fichier le plus lourd, il borne l’espace disque qu’elles prennent. Un nombre entier de %1$s à %2$s."
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:130
+#, php-format
+msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$s to %2$s."
+msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombre de jours après son téléversement. Un nombre entier de %1$s à %2$s."
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:137
+#, php-format
+msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$s to %2$s."
+msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée. Un nombre entier de %1$s à %2$s."
+
+#. translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000.
+#: src/Admin/Settings/ProblemWords.php:49
+#: src/Admin/Settings/ProblemWords.php:69
+#, php-format
+msgid "Type a whole number from %1$s to %2$s."
+msgstr "Tapez un nombre entier de %1$s à %2$s."
+
+#. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
+#: src/Admin/Settings/Terms.php:129
+#, php-format
+msgid "A whole number from %1$s to %2$s. An address that asks more often is told to wait until its minute ends."
+msgstr "Un nombre entier de %1$s à %2$s. Une adresse qui fait plus de demandes doit attendre la fin de sa minute."
+
+#: src/Words/GraphicWords.php:350
+msgid "This deck can't take your own graphic now. Choose another deck, then upload your image again."
+msgstr "Cette planche ne peut pas prendre votre propre image pour l’instant. Choisissez une autre planche, puis téléversez votre image de nouveau."

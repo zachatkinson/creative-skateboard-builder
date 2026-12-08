@@ -168,6 +168,21 @@ final class WooPartLooksKeptTest extends TestCase {
 		self::assertSame( 1, $GLOBALS['cbuild_test_attribute_label_reads'] );
 	}
 
+	// ALL-E2 (D-2392): the name goes through woocommerce_attribute_label, with the arguments wc_attribute_label() gives
+	// it for an attribute's taxonomy, so a translation plugin's name reaches the builder's chip groups.
+	public function test_an_attributes_name_goes_through_woocommerces_label_filter(): void {
+		$GLOBALS['cbuild_test_attribute_labels']                         = array( 'finish' => 'Finish' );
+		$GLOBALS['cbuild_test_filters']['woocommerce_attribute_label'] = static fn( string $label, string $name, string $product ): string => 'pa_finish' === $name && '' === $product ? 'Fini &amp; lustre' : $label;
+		try {
+			$looks = new WooPartLooks( new Products(), $this->createStub( ProductMeta::class ), $this->createStub( PartFacts::class ) );
+			self::assertSame( array( 'pa_finish' => 'Fini & lustre' ), $looks->attributes( array( 'pa_finish' ) ) );
+			$GLOBALS['cbuild_test_filters']['woocommerce_attribute_label'] = static fn(): int => 5;
+			self::assertSame( array( 'pa_finish' => 'Finish' ), $looks->attributes( array( 'pa_finish' ) ), 'a filter that answers no text leaves the shop\'s name' );
+		} finally {
+			unset( $GLOBALS['cbuild_test_filters']['woocommerce_attribute_label'] );
+		}
+	}
+
 	public function test_a_looks_key_is_the_kept_rows(): void {
 		self::assertSame( 'look_7', WooPartLooks::key( 7 ) );
 	}

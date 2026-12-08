@@ -6,7 +6,9 @@
  *   node tools/upgrade/upload.mjs <the zip> [the site, http://localhost:<CBUILD_PORT, else 8898>]
  *
  * When a step fails, the page's picture and HTML are kept in tmp/upgrade/upload-failure.png and .html.
- * CBUILD_UPLOAD_TIMEOUT sets each step's wait, in milliseconds (60 s).
+ * CBUILD_UPLOAD_TIMEOUT sets each step's wait, in milliseconds (60 s). The failed page's picture has a wait of its own,
+ * CBUILD_CAPTURE_TIMEOUT (30 s): a page too busy to answer within the step's wait is often the page worth seeing, and a
+ * picture that is not kept is said, with why (#275, D-2447).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -53,15 +55,27 @@ try {
 	// (F8, D-1527), then the error goes on.
 	if ( page ) {
 		mkdirSync( FAILED, { recursive: true } );
-		await page
-			.screenshot( { path: `${ FAILED }/upload-failure.png`, fullPage: true } )
-			.catch( () => {} );
+		const pictured = await page
+			.screenshot( {
+				path: `${ FAILED }/upload-failure.png`,
+				fullPage: true,
+				timeout: Number( process.env.CBUILD_CAPTURE_TIMEOUT || 30_000 ),
+			} )
+			.then( () => true )
+			.catch( ( failure ) => {
+				process.stderr.write(
+					`The failed page's picture was not kept: ${ failure.message.split( '\n' )[ 0 ] }\n`
+				);
+				return false;
+			} );
 		writeFileSync(
 			`${ FAILED }/upload-failure.html`,
 			await page.content().catch( () => '' )
 		);
 		process.stderr.write(
-			`The upload screen failed at ${ page.url() }: its picture and HTML are in ${ FAILED }/upload-failure.png and .html.\n`
+			pictured
+				? `The upload screen failed at ${ page.url() }: its picture and HTML are in ${ FAILED }/upload-failure.png and .html.\n`
+				: `The upload screen failed at ${ page.url() }: its HTML is in ${ FAILED }/upload-failure.html.\n`
 		);
 	}
 	throw error;

@@ -94,6 +94,13 @@ final class GraphicForm implements Hookable {
 	public const string LIMITED = 'cbuild_rate_limited';
 
 	/**
+	 * The code an upload comes back with where the deck the form names can't take a graphic (ALL-C-1, D-2391).
+	 *
+	 * @since 1.9.0
+	 */
+	public const string NO_DECK = 'cbuild_graphic_no_deck';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.9.0
@@ -173,6 +180,12 @@ final class GraphicForm implements Hookable {
 	 * @param string $who  What the sender is counted as.
 	 */
 	private function upload( int $kit, int $deck, string $who ): string {
+		$placing = ( $this->placing )();
+		// A deck sold out, no longer taking a graphic, or a stale ID: refused before the file is kept or counted, as
+		// nothing could be placed on it (ALL-C-1, D-2391).
+		if ( $placing->refusesDeck( $kit, $deck ) ) {
+			return self::NO_DECK;
+		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in taken(); PHP's own record of the upload, read field by field.
 		[ $path, $bytes ] = SentFile::of( $_FILES[ self::FILE ] ?? null, fn( string $path ): bool => ( $this->sent )()->received( $path ) );
 		try {
@@ -180,7 +193,7 @@ final class GraphicForm implements Hookable {
 		} catch ( GraphicRefused $refused ) {
 			return $refused->reason->value;
 		}
-		( $this->placing )()->place( $kit, $deck, $graphic->token, Frame::Fit );
+		$placing->place( $kit, $deck, $graphic->token, Frame::Fit );
 		return '';
 	}
 

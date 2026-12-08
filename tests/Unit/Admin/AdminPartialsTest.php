@@ -37,6 +37,9 @@ final class AdminPartialsTest extends TestCase {
 			self::assertStringNotContainsString( 'aria-invalid', $text, $file . ' marks a control refused itself' );
 			$using += substr_count( $text, "require __DIR__ . '/field.php';" );
 		}
+		// ALL-B-4 (D-2398): the Part specs panel's text and list fields with no script say what the save refused too,
+		// beside its layers' IDs and Choose buttons, a pack's search and a rank (COH-D-13, D-2363).
+		self::assertSame( 6, substr_count( self::read( 'part-specs.php' ), "require __DIR__ . '/field.php';" ), 'the Part specs fields' );
 		// From 1.9.0 Part specs' controls, the settings' terms' checkbox and the layer's Choose button too (COH-D-13,
 		// COH-D-16, D-2363).
 		self::assertSame( 27, $using, 'each control that can be refused' );

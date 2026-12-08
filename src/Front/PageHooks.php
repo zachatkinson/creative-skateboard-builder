@@ -153,7 +153,7 @@ final class PageHooks implements Hookable {
 	 * Module scripts run in the order they are printed, each once its imports have loaded. With the builder's first,
 	 * the runtime runs in its graph, and the store is registered in the same job as the runtime ends, before
 	 * hydration's first `scheduler.yield()` returns. WordPress prints the queue in the order modules were enqueued
-	 * (class-wp-script-modules.php:506 and :533), in the head for a block theme and in the footer for a classic one,
+	 * (class-wp-script-modules.php:537 and :564 in 7.2, D-2399), in the head for a block theme and in the footer for a classic one,
 	 * so the modules enqueued before the builder's are enqueued again after it, and the builder's goes in the head.
 	 * Every module still loads, and none runs before its turn.
 	 *
