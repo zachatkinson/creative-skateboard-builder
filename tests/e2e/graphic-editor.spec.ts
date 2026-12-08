@@ -8,6 +8,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
+import { uploadsCleared } from './support/uploads';
 import { expect, test, Page } from './support/test';
 
 interface Fixture {
@@ -88,6 +89,10 @@ async function upload( page: Page, scripted = true, image = IMAGE ) {
  */
 const placed = ( page: Page ) =>
 	page.locator( '.cbuild-graphic__art' ).getAttribute( 'style' );
+
+// The hour's upload counts start empty in each project's run of the file, so a lane's projects on one site never meet
+// the shop's hourly cap for the suite's pace (D-2260).
+test.beforeAll( () => uploadsCleared() );
 
 test.describe( 'the graphic editor', () => {
 	test.beforeEach( async ( { page } ) => {

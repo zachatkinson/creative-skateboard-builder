@@ -3,6 +3,7 @@ import path from 'node:path';
 import { test, expect, settled } from './support/test';
 import { axe } from './support/axe';
 import { immersive } from './support/xr';
+import { uploadsCleared } from './support/uploads';
 
 /*
  * Milestone 9 (D-233, D-234): the builder in the French it ships, in the fr-ca project alone. The other specs run there
@@ -25,6 +26,9 @@ const fixture = () =>
 	};
 
 test.describe( 'The builder in French', () => {
+	// Its graphic test uploads: the hour's counts start empty, as the editor's file starts them (D-2260).
+	test.beforeAll( () => uploadsCleared() );
+
 	test.beforeEach( async ( { page }, info ) => {
 		test.skip( 'fr-ca' !== info.project.name, 'The fr-ca project alone' );
 		await page.setExtraHTTPHeaders( {

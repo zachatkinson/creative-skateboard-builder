@@ -19770,6 +19770,10 @@ No rule is left out and the plugin is unchanged.
 
 **Decision.** An automatic fixture in `tests/e2e/support/test.ts` watches every page of each test: an uncaught exception whose stack names the plugin's files, and a `console.error()` called from them, fail the test at its end, with the message and the stack. A console error is told by the stack that logs it, read by a wrapper the fixture adds to each page before its scripts run, as the browser gives a module script's console message no address. The browser's own "Failed to load resource" lines are not script errors, so the tests that block a file on purpose need no exception, and there is no allowlist: an error the plugin's scripts throw is fixed at its cause.
 
+The fixture's first run found one: without WebGL 2, three's renderer logged "Error creating WebGL context" before the view fell back to the board. The view now asks the canvas for a WebGL 2 context first, and gives three the context it got, so no renderer is made where there is none.
+
+Every browser test uploads from one address, and the shop takes 30 graphics an hour from one (`graphic_hourly`, D-2220). One project's run of the editor's specs uploads some 12, so a lane that runs several projects on one site met the cap in its third project, and those uploads were refused for the suite's pace. The cap stays as it is: `tests/e2e/support/uploads.ts` empties the hour's counts as each project starts the editor's file and the French one, which uploads too. CI runs each project's shards on a site of their own, so it never met the cap.
+
 **Status:** Accepted.
 
 ### D-2261 · The held room reads the step's cards as the state route types them · 2026-12-08
