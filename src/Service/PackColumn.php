@@ -169,7 +169,7 @@ final class PackColumn {
 		// A size takes its product's pack, on the product's row; a pack of its own, left from 1.8.0, is not read
 		// (D-2171), so it is not written either, or the sheet's round trip would refuse the row (D-2373).
 		$owners = PackOnSize::holders( $this->packs )?->holders( ...$parts ) ?? array();
-		$own    = array_values( array_filter( $parts, static fn( int $part ): bool => null === PackOnSize::product( $owners, $part ) ) );
+		$own    = array_filter( $parts, static fn( int $part ): bool => null === PackOnSize::product( $owners, $part ) );
 		$held   = array() === $own ? array() : $this->packs->held( ...$own );
 		$skus   = $this->packs->skus( ...array_unique( array_merge( array(), ...array_column( $held, 'wheels' ) ) ) );
 		$cells  = array();

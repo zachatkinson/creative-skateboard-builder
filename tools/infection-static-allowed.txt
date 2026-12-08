@@ -26,3 +26,9 @@ CastInt src/Domain/Guide/ReadyBuilds.php 1
 # A size's name is digits alone where it is read (SizeName::PATTERN), and PHP reads a string of digits as the same number in
 # sums, so the casts in SizeName::read() change nothing at run time; they hold the int PHPStan types the length as (S3-3).
 CastInt src/Domain/Measure/SizeName.php 2
+# The change list's walk over the picks before a change (D-2371): Picks::only() flips its slots, ClosestPart::find() and
+# Change read their parts and findings with foreach, and the walk tests the findings with array() ===, so array_values()
+# on a filtered list or array_diff() changes only keys none of them reads; it keeps the list<> types PHPStan holds them to.
+UnwrapArrayValues src/Domain/Fit/ChangePlanner.php 3
+# The build without its bolts (D-2371): Picks::only() flips the slots it is given, so their keys are read by no one.
+UnwrapArrayValues src/Domain/Fit/RiserClearance.php 1

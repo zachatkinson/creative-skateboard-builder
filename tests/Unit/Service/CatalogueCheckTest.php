@@ -711,6 +711,7 @@ final class CatalogueCheckTest extends TestCase {
 		$this->catalogue->products = array(
 			7 => array( 7 ),
 			8 => array( 8 ),
+			9 => array( 9 ),
 		);
 		$kept  = new class() implements PartsKeptOut, AnyValues {
 			/**
@@ -730,12 +731,18 @@ final class CatalogueCheckTest extends TestCase {
 
 			public function takingAny( int ...$parts ): array {
 				$this->asked[] = $parts;
-				return array_intersect_key( array( 8 => array( 'Size', 'Colour' ) ), array_flip( $parts ) );
+				return array_intersect_key(
+					array(
+						8 => array( 'Size', 'Colour' ),
+						9 => array( 'Size' ),
+					),
+					array_flip( $parts )
+				);
 			}
 		};
 		$check = $this->check->withKeptOut( $kept );
-		self::assertSame( array( 'variation_takes_any part=8 kit=0 attributes=Size%0AColour' ), self::lines( $check->run() ) );
-		self::assertSame( array( array( 7, 8 ) ), $kept->asked, 'read together' );
+		self::assertSame( array( 'variation_takes_any part=8 kit=0 attributes=Size%0AColour', 'variation_takes_any part=9 kit=0 attributes=Size' ), self::lines( $check->run() ) );
+		self::assertSame( array( array( 7, 8, 9 ) ), $kept->asked, 'read together' );
 		self::assertSame(
 			array(),
 			$this->check->withKeptOut(

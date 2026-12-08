@@ -167,7 +167,7 @@ final class FindingSentence {
 	 * @param CheckFinding $finding The finding.
 	 */
 	private static function takesAny( CheckFinding $finding ): string {
-		$names = array_values( array_filter( explode( "\n", $finding->values['attributes'] ?? '' ), static fn( string $name ): bool => '' !== $name ) );
+		$names = explode( "\n", $finding->values['attributes'] ?? '' );
 		return sprintf(
 			/* translators: %s: one or more attributes' names, such as "Size" or "Size and Colour". */
 			_n(

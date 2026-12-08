@@ -157,6 +157,13 @@ final class RiserClearanceTest extends TestCase {
 		self::assertSame( array( 360 => 'riser_not_in_stock' ), $cleared['hidden'] );
 	}
 
+	// A riser in stock but too few for a board clears nothing (D-2371): sold one at a time, a board takes two.
+	public function test_a_riser_in_stock_but_too_few_for_a_board_clears_no_wheels(): void {
+		$cleared = self::cleared( array( self::stocked( Parts::of( array( 'riser_thickness' => '0.5', 'set_size' => 1 ), 406 ), 1 ) ), array( Builds::bolts( '1.5', 601 ) ) );
+		self::assertSame( array( 354 ), $cleared['offered'] );
+		self::assertSame( array( 357 => 'riser_not_in_stock', 360 => 'riser_not_in_stock' ), $cleared['hidden'] );
+	}
+
 	public function test_a_thicker_riser_clears_wheels_that_ask_for_a_thinner_one(): void {
 		$cleared = self::cleared( array( Builds::riser( '0.5', 402 ) ), array( Builds::bolts( '1.5', 601 ) ) );
 		self::assertSame( array( 354, 357, 360 ), $cleared['offered'] );

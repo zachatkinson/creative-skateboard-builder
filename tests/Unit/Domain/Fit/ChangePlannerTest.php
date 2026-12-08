@@ -121,6 +121,10 @@ final class ChangePlannerTest extends TestCase {
 		self::assertNull( $list->proposed->part( SlotKey::BEARINGS ) );
 		self::assertSame( array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::HARDWARE, SlotKey::GRIP ), $list->kept, 'in step order, the bearings out' );
 		self::assertSame( 301, $list->proposed->part( SlotKey::WHEELS )?->id );
+
+		$deckless = Builds::complete()->only( array( SlotKey::TRUCKS, SlotKey::BEARINGS, SlotKey::WHEELS, SlotKey::HARDWARE, SlotKey::GRIP ) );
+		$later    = ( new ChangePlanner( FitEngine::standard() ) )->plan( $kit, $deckless, SlotKey::WHEELS, $included, array() );
+		self::assertSame( array( SlotKey::BEARINGS ), array_column( $later->changes, 'slot' ), 'an empty slot before them is passed over' );
 	}
 
 	public function test_a_pick_before_the_change_that_no_longer_fits_gets_the_closest_part_that_fits_the_whole_build(): void {
