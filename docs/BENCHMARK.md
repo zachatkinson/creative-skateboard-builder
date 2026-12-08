@@ -26,10 +26,19 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
   - [The admin screens' scripts (D-553, D-681)](#the-admin-screens-scripts-d-553-d-681)
   - [Lighthouse on the builder page](#lighthouse-on-the-builder-page)
 - [v1.6.0](#v160)
-- [v1.7.0](#v170)
   - [The builder's files](#the-builders-files)
   - [The server's budgets](#the-servers-budgets)
   - [Lighthouse on the builder page](#lighthouse-on-the-builder-page-1)
+- [v1.7.0](#v170)
+  - [The builder's files](#the-builders-files-1)
+  - [The server's budgets](#the-servers-budgets-1)
+  - [With Redis](#with-redis)
+  - [Lighthouse on the builder page](#lighthouse-on-the-builder-page-2)
+- [v1.8.0](#v180)
+  - [The server's budgets](#the-servers-budgets-2)
+- [v1.9.0](#v190)
+  - [The builder's files](#the-builders-files-2)
+  - [The server's budgets](#the-servers-budgets-3)
 
 ## Budgets (spec: Quality bar, Performance)
 
@@ -47,6 +56,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | The builder's script, compressed (Brotli, quality 11) | Under 15 kB | `npm run budget` | Milestone 6 |
 | The builder's styles, compressed (Brotli, quality 11) | Under 10 kB | `npm run budget` | Milestone 6 |
 | The 3D view's script, `build/builder/three.js`, three.js with it, compressed with gzip | Under 200 kB (D-490); loaded only on the press of View in 3D | `npm run budget` | Milestone 14 |
+| The editor of the shopper's own graphic, `build/builder/graphic.js`, compressed (Brotli, quality 11) | Under 5 kB (D-2157); loaded only at the editor's first use | `npm run budget` | Milestone 19 |
 | Each admin screen's page as it loads, the screen's own script with the admin kit they share, compressed (Brotli, quality 11) | Under 170 kB (174,080 B), each script and later-loaded part under the same line; the admin kit's stylesheet and its RTL twin under 10 kB (D-553, D-681) | `npm run budget` | Milestone 15 |
 | LCP on the builder page, mobile profile, median of five (three before 1.2.0) | 2.5 s or less | `npm run lhci` | Milestone 1 (the front page until milestone 6) |
 | CLS, the same run | Under 0.1; 0 is the target | `npm run lhci` | Milestone 1 |
@@ -703,3 +713,77 @@ The rest:
 - The check: 0.55 s, 134 queries.
 
 Runs made while other lanes ran /verify (load 5 to 15, on 4 and 5 December at e1775135 and 9730ef8e) put the step cold at 80 to 100 ms and My builds at 733 to 770 ms, with the same query counts; this quiet run is the release's figure, as in v1.6.0 and v1.7.0.
+
+## v1.9.0
+
+Milestone 19 added the shopper's own graphic (Module A, A1 and A2). It changed the server's work in three places:
+
+- the deck step of a kit that offers a graphic draws the editor's view, which asks the shop nothing off the deck step (D-2160): the step had gone over its query cap and was brought back under it before the tag;
+- an upload is decoded and saved again inside the shopper's request, at up to 30 megapixels by default, held to 10 seconds (D-2236), and under GD to the pixels the request's memory leaves room for (D-2238);
+- a placement is written to the shopper's session as the editor is dragged, counted by its own rate limit, not the builder's (D-2151, D-2235).
+
+### The builder's files
+
+`npm run budget` on 8 December 2026, after `npm run build` on 51275e5b's code, Brotli 11 unless said:
+
+| File | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the builder's script | 13,961 B | 15,360 B |
+| `build/builder/index.js` | 1,255 B | 15,360 B |
+| `build/builder/graphic.js`, the editor (new, D-2157) | 1,841 B | 5,120 B |
+| `build/builder/qr.js` | 3,750 B | 15,360 B |
+| `build/builder/style-index.css` and its RTL twin | 8,974 B and 8,967 B | 10,240 B |
+| `build/builder/three.js`, gzip | 161,329 B (133,047 B with Brotli) | 204,800 B |
+| `build/builder/three.js` with `build/builder/ar.js`, gzip | 174,396 B | 204,800 B |
+| `build/admin/kit.js`, the admin kit | 130,252 B | 174,080 B |
+| The heaviest admin screen as it loads, Spec tables with the kit | 136,445 B (198,700 B with every part it can load later, not held) | 174,080 B |
+| `build/admin/kit.css` and its RTL twin | 8,154 B and 8,145 B | 10,240 B |
+| `build/cart/lines.js` | 396 B | 15,360 B |
+
+### The server's budgets
+
+`composer test:benchmark` on 8 December 2026 at 51275e5b's code: 1 test, 108 assertions, passing.
+
+`composer test:benchmark:integration` in CI, on the pull request's merge of 51275e5b (run 47969981602, the job "The benchmarks at 2,000 parts (newest)"), 8 December 2026, Xdebug off: 12 tests, 1,686 assertions, passing. Unlike v1.6.0 to v1.8.0, these are a shared runner's figures, not a quiet lane's: the runner's fixed work took 20.16 to 24.39 ms against the reference 7.05 ms, so each budget was scaled by 2.50 (D-124, D-171), the state route's 80 ms to 200 ms. With 500 candidates in a step and 2,000 parts in the kit, p95:
+
+| Request | Cold | Warm |
+| --- | --- | --- |
+| The step | 127.7 ms (44 queries) | 99.2 ms (20) |
+| A move | 124.9 ms (44) | 98.9 ms (20) |
+| A search with a chip and a sort | 116.4 ms (44) | 94.1 ms (20) |
+| The review with six slots picked and their swaps | 110.0 ms (44) | 98.2 ms (21) |
+| The trucks step with a truck picked and its swaps | 133.1 ms (44) | 105.5 ms (20) |
+| A move with the 3D view on | 121.0 ms (44) | 103.4 ms (20) |
+| The wheels step with the 3D view on and wheels with a photo picked | 138.3 ms (45) | 103.6 ms (20) |
+| The review with the 3D view on, the trucks, bolts and bearings coloured from their photos | 113.7 ms (47) | 98.6 ms (21) |
+| The wheels step with the 3D view on and a pack of four listed wheels | 140.4 ms (49) | 108.2 ms (20) |
+| The wheels step with the 3D view on and a pack whose photo is split | 122.0 ms (46) | 104.1 ms (20) |
+| The deck step of a kit that offers a graphic, its deck taking one, the editor shown (new, D-2160) | 156.1 ms (44) | 120.0 ms (15) |
+| The first request after one part moves | 119.1 ms (44) | |
+
+Not held to the budget, and printed so that it is known:
+
+- The first request after two idle hours, with every row aged: 1,236 ms and 109 queries; with nothing kept, 1,245 ms and 113 queries.
+- The first request after a reindex of 2,000 parts: 108.0 ms, 42 queries.
+
+The upload of a shopper's graphic, median of three, against 10 s scaled to 25 s (D-2236):
+
+| Editor | Pixels | Median | Slowest | PHP peak |
+| --- | --- | --- | --- | --- |
+| Imagick alone | 30.0 MP, the setting's cap | 2,753 ms | 2,755 ms | 113 MB |
+| GD alone, in a 256 MB shop | 11.6 MP, the cap that memory leaves room for (D-2238) | 751 ms | 755 ms | 208 MB |
+
+The rest:
+
+- The state route for a visitor whose session holds a 7-part build: p95 19.5 ms, 47 queries; 19.2 ms and 46 with the shopper known.
+- The Store API cart read with one 7-part build: p95 53.2 ms, 28 queries; 7.0 ms and 10 with the same seven products and no build.
+- The Store API add of a 7-part build: p95 69.0 ms, 52 queries, against 300 ms scaled to 750 ms.
+- My builds with 100 builds: p95 896 ms, 103 queries, against 600 ms scaled to 1,500 ms.
+- The composed pictures with GD: 0.53 s and 0.54 s, 19.2 MB above the start; 17 kB and 23 kB a build.
+- The export: 2,000 rows, 150 kB, 1.43 s, 2,106 queries.
+- The import: 1,800 parts in 20 jobs of 100, 36.16 s, a job 1,969 ms at its slowest and 8,222 queries at its most; the saved import is 217 kB.
+- The dry run by SKU: 2,000 rows read in 0.56 s, planned in 0.79 s; 5,000 rows read in 0.02 s and planned in 0.82 s; new layer images planned in 30.47 s, 23.02 s of it the images' own reading.
+- The reindex: 2,000 parts in 22 batches, 2.29 s; the renditions update: 2,000 parts in 10 runs, 3.14 s.
+- The check: 1.14 s, 134 queries, peak memory 263 MB.
+
+Every query count is the same as v1.8.0's but the deck step with the editor, new, and the add, 52 queries where 1.8.0's lane counted 57.
