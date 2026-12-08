@@ -228,6 +228,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07](#d-2172--258-a-kept-view-shows-each-value-it-didnt-know-about-where-the-table-opens-showing-it--2026-12-07)
 - [D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07](#d-2174--261-the-mixed-pack-tick-and-the-checks-sentence-name-the-product-photo-the-3d-view-splits--2026-12-07)
 - [D-2372 · A grip sheet sized with a 0 is a value that does not read, not a throw · 2026-12-08](#d-2372--a-grip-sheet-sized-with-a-0-is-a-value-that-does-not-read-not-a-throw--2026-12-08)
+- [D-2373 · The export writes a wheel pack on its product's row alone, not a size's leftover · 2026-12-08](#d-2373--the-export-writes-a-wheel-pack-on-its-products-row-alone-not-a-sizes-leftover--2026-12-08)
 
 ### Kits and their settings
 
@@ -19676,5 +19677,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit's ALL-A3-3: `SheetSize::readings()` passed a grip sheet's two sizes to `Reading::of()`, which throws `InvalidSpec` (`spec_not_positive`) for a size of 0, or one that rounds to 0: "0 x 33", "9 x 0", "0.00001 x 33". Nothing caught it on the way through `AttributeSpecSource`, so one typo'd sheet stopped the reindex's batch (retried, then left after five failures), and the Catalogue check and the Part specs panel threw.
 
 **Decision.** A pair with a size that is not positive is one value that does not read: an `Unread` of the spec the attribute is mapped to, with the attribute's text and the reason `spec_not_positive`, as a single size of 0 already was. The Catalogue check lists it as it lists any value that does not read, and the reindex goes on. Catching the domain's own typed exception at the one place that builds the pair keeps `Reading::of()` strict for every other caller.
+
+**Status:** Accepted.
+
+### D-2373 · The export writes a wheel pack on its product's row alone, not a size's leftover · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A2-1: `PackColumn::cells()` exported each part's own `_cbuild_pack`. A size that 1.8.0 let hold a pack of its own keeps it, as no migration removes it and nothing reads it since D-2171, so the export wrote it on the size's row; importing the sheet the export wrote then refused that row whole (`pack_on_size`), which breaks the round trip `SpecExport` promises.
+
+**Decision.** The export writes a pack on its product's row alone: the page's parts are asked their holders (`PackHolders`, as the import asks them) and a size's own pack is not read. Packs that tell no holders, as a request begun on 1.8.0 holds, export as 1.8.0 did. No step deletes the leftover meta: it is read by nothing, uninstall removes it (`Options::metaKeys()`), and a migration over every variation would cost more than it saves.
 
 **Status:** Accepted.

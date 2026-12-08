@@ -158,7 +158,7 @@ final class PackColumn {
 	}
 
 	/**
-	 * A pack's wheels as a sheet names them, for the export.
+	 * A pack's wheels as a sheet names them, for the export, on its product's row alone.
 	 *
 	 * @since 1.8.0
 	 *
@@ -166,9 +166,13 @@ final class PackColumn {
 	 * @return array<int, string> The cell of each part that lists wheels, by part.
 	 */
 	public function cells( int ...$parts ): array {
-		$held  = $this->packs->held( ...$parts );
-		$skus  = $this->packs->skus( ...array_unique( array_merge( array(), ...array_column( $held, 'wheels' ) ) ) );
-		$cells = array();
+		// A size takes its product's pack, on the product's row; a pack of its own, left from 1.8.0, is not read
+		// (D-2171), so it is not written either, or the sheet's round trip would refuse the row (D-2373).
+		$owners = PackOnSize::holders( $this->packs )?->holders( ...$parts ) ?? array();
+		$own    = array_values( array_filter( $parts, static fn( int $part ): bool => null === PackOnSize::product( $owners, $part ) ) );
+		$held   = array() === $own ? array() : $this->packs->held( ...$own );
+		$skus   = $this->packs->skus( ...array_unique( array_merge( array(), ...array_column( $held, 'wheels' ) ) ) );
+		$cells  = array();
 		foreach ( $held as $part => $pack ) {
 			if ( array() !== $pack['wheels'] ) {
 				$cells[ $part ] = self::listed( $pack['wheels'], $skus );

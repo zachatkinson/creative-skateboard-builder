@@ -454,6 +454,55 @@ final class WheelPackTest extends IntegrationTestCase {
 		self::assertSame( '', wc_get_product( $sizes['Faced'][0] )->get_meta( PackMeta::KEY, true ), 'no pack is written on a size' );
 	}
 
+	// The 1.9.0 audit's ALL-A2-1: a size kept 1.8.0's pack of its own, which nothing reads since D-2171, and the
+	// export wrote it on the size's row, so importing the sheet the export wrote refused that row whole.
+	public function test_the_export_leaves_a_sizes_leftover_pack_off_and_its_sheet_imports_with_no_problem(): void {
+		$red     = self::product( 'Red', 'RED' );
+		$blue    = self::product( 'Blue', 'BLUE' );
+		$product = new \WC_Product_Variable();
+		$product->set_name( 'Pack in sizes' );
+		$product->set_sku( 'SIZES' );
+		$product->update_meta_data(
+			PackMeta::KEY,
+			array(
+				'wheels' => array( $red->get_id(), $blue->get_id() ),
+				'mixed'  => false,
+			)
+		);
+		$parent = $product->save();
+		$size   = new \WC_Product_Variation();
+		$size->set_parent_id( $parent );
+		$size->set_regular_price( '40' );
+		$size->set_sku( 'SIZES-52' );
+		// As 1.8.0 left it: a pack saved on the size itself.
+		$size->update_meta_data(
+			PackMeta::KEY,
+			array(
+				'wheels' => array( $blue->get_id() ),
+				'mixed'  => false,
+			)
+		);
+		$id = $size->save();
+		self::kit( array( $red->get_id(), $blue->get_id(), $id ) );
+
+		$text = $this->service( SpecExport::class )->text();
+		$rows = array();
+		foreach ( array_slice( explode( "\n", trim( $text ) ), 1 ) as $line ) {
+			$cells             = str_getcsv( $line, ',', '"', '' );
+			$rows[ $cells[0] ] = $cells;
+		}
+		self::assertSame( '', end( $rows[ (string) $id ] ), 'the size\'s leftover pack is not written' );
+		self::assertSame( 'RED, BLUE', end( $rows[ (string) $parent ] ), 'the product\'s pack is' );
+
+		$import = $this->service( SpecImport::class );
+		self::assertSame( array(), $import->read( $text, 'id', '.', get_current_user_id() ) );
+		$state = $import->state();
+		self::assertNotNull( $state );
+		foreach ( $import->plan( $state, 0, 100 ) as $row ) {
+			self::assertSame( array(), $row['problems'], 'the sheet the export wrote imports whole' );
+		}
+	}
+
 	// The auditor's M18 finding (D-2010): the import's page read each pack, each wheel and each wheel's slots in turn,
 	// some eight queries a row. The products a page names are loaded together and their slots asked at once, so a
 	// row's four wheels cost nothing more; what is left a row is WooCommerce's own read of the pack's meta and a share

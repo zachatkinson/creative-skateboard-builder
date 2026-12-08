@@ -4,3 +4,4 @@
 - In a kit that asks for the risers before the wheels, wheels that no riser in stock clears are hidden again, as in the usual order: each riser in stock is judged with the wheels, the one picked too (D-2371).
 - In a kit that asks for the bearings before the wheels, wheels sold with their bearings are hidden beside bearings already picked, and a change to such wheels takes the bearings out, where the cart refused the build. The fit finding `bearings_included` is found on the wheels and the bearings, as a pair that does not fit is (D-2371).
 - A grip sheet sized with a 0, such as "0 x 33", is a value that does not read, listed by the Catalogue check, where it stopped the reindex's batch and made the Catalogue check and the Part specs panel fail (D-2372).
+- The specs export writes a wheel pack on its product's row alone, so a size that kept 1.8.0's pack of its own no longer makes the exported sheet refuse that row on import (D-2373).
