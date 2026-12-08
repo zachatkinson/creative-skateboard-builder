@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Service\RateLimit;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
@@ -234,6 +236,26 @@ final class PlacementRouteTest extends CartTestCase {
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed past it' );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.13';
 		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'another address is counted apart' );
+	}
+
+	// The DRY/SOLID audit's COH-B-7 (D-2275): Remove graphic counts against the builder's rate limit by either path, the
+	// plain form's and the route's; past it the route answers 429 with when to try again, and the placement stays.
+	public function test_a_remove_past_the_builders_rate_limit_is_refused_and_the_placement_kept(): void {
+		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.31';
+		$this->placed( array( 'frame' => 'fit' ) );
+		$request = new WP_REST_Request( 'DELETE', '/cbuild/v1/graphics/placement' );
+		$request->set_param( 'kit', $this->kit );
+		$request->set_header( 'X-CBuild-Nonce', wp_create_nonce( GraphicAnswers::NONCE ) );
+		$limit = $this->service( RateLimit::class );
+		for ( $sent = 1; $sent <= BuildTerms::RATE_MIN; ++$sent ) {
+			self::assertSame( 0, $limit->wait( ...Sender::of( '' ) ) );
+		}
+		$refused = self::dispatched( $request );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( 'cbuild_rate_limited', $refused->get_data()['code'] ?? null );
+		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
+		self::assertNotSame( array(), WC()->session->get( GraphicKeys::PLACED ), 'the placement stays' );
 	}
 
 	public function test_each_answer_is_kept_out_of_caches_and_search(): void {

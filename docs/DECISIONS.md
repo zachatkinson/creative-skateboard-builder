@@ -19688,3 +19688,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `ActivationTest::test_the_graphics_retention_is_queued_again_on_activation_where_a_graphic_is_kept` (no graphic, no job; deactivation cancels it; activation queues it once), `GraphicPurgeOwedTest`, and `GraphicUploadsTest::test_a_full_site_refuses_an_upload_that_replaces_none` (the job cancelled, then a refused upload queues it). Breaks: the activation's call taken out, "queued again … Failed asserting that actual size 0 matches expected size 1." (`ActivationTest.php:234`); the refusal's queueing taken out, "the job that empties it … Failed asserting that two arrays are identical." (`GraphicUploadsTest.php:332`).
 
 **Status:** Accepted.
+
+### D-2275 · The plain form says the wait the rate limit gives, and Remove graphic counts against it on both paths · 2026-12-08
+
+**Context.** The DRY/SOLID audit's COH-B-7. The plain form past the builder's rate limit came back with its code alone, so the editor always said "Try again in 60 seconds", where the route's 429 (`LimitAnswer`) gives the real wait. And the form counted Remove graphic against the rate limit while the route's `DELETE /graphics/placement` did not: one action, two rules.
+
+**Decision.** The form's address carries the wait beside the code (`GraphicView::WAIT`, `cbuild_graphic_wait`), and the editor says that many seconds: a minute where none is carried, an hour at most whatever the address says, since anyone can write one. Remove counts against the builder's rate limit on both paths: the route now asks `LimitAnswer::past()` after the nonce, as the upload does, and answers `cbuild_rate_limited` (429, with `Retry-After`) past it, the placement kept. Counting it on both, not neither, keeps the form's one check before anything is done (D-2229's order) and holds a script that removes in a loop to the same budget as one that uploads.
+
+**Tests.** `GraphicEditorTest::test_a_plain_form_past_the_builders_rate_limit_comes_back_saying_so_and_does_nothing` (the wait carried and said; none given, a minute; too long, an hour) and `PlacementRouteTest::test_a_remove_past_the_builders_rate_limit_is_refused_and_the_placement_kept`. Red: "Error: Undefined constant …GraphicView::WAIT" (`GraphicEditorTest.php:230`) and "Failed asserting that 204 is identical to 429." (`PlacementRouteTest.php:255`).
+
+**Status:** Accepted.

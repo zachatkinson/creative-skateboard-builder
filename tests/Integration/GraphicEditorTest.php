@@ -73,7 +73,7 @@ final class GraphicEditorTest extends CartTestCase {
 		$this->container()->set( SentFiles::class, new PhpSentFiles() );
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
-		unset( $_GET[ GraphicView::SAID ], $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_REFERER'] );
+		unset( $_GET[ GraphicView::SAID ], $_GET[ GraphicView::WAIT ], $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_REFERER'] );
 		$_POST  = array();
 		$_FILES = array();
 		parent::tear_down();
@@ -224,12 +224,24 @@ final class GraphicEditorTest extends CartTestCase {
 		// The removes before it found nothing placed and wrote nothing, which the refused upload must leave as it is.
 		$placed = WC()->session->get( GraphicKeys::PLACED );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
-		self::assertSame( add_query_arg( GraphicView::SAID, GraphicForm::LIMITED, $back ), $this->sent() );
+		// The wait the limit gives, carried in the address as the route's 429 carries it (COH-B-7, D-2275).
+		$to = $this->sent();
+		parse_str( (string) wp_parse_url( $to, PHP_URL_QUERY ), $query );
+		$wait = (int) ( $query[ GraphicView::WAIT ] ?? 0 );
+		self::assertGreaterThan( 0, $wait );
+		self::assertLessThanOrEqual( MINUTE_IN_SECONDS, $wait );
+		self::assertSame( add_query_arg( array( GraphicView::SAID => GraphicForm::LIMITED, GraphicView::WAIT => $wait ), $back ), $to );
 		self::assertNull( $placed );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed' );
 		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
 		$_GET[ GraphicView::SAID ] = GraphicForm::LIMITED;
-		self::assertSame( BuildArguments::tooMany( MINUTE_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'] );
+		$_GET[ GraphicView::WAIT ] = '17';
+		self::assertSame( BuildArguments::tooMany( 17 ), $this->editor( $this->parts['deck'] )['said'], 'the wait it was given' );
+		$_GET[ GraphicView::WAIT ] = '0';
+		self::assertSame( BuildArguments::tooMany( MINUTE_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'], 'a minute where none is given' );
+		$_GET[ GraphicView::WAIT ] = '999999';
+		self::assertSame( BuildArguments::tooMany( HOUR_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'], 'an hour at most, whatever the address says' );
+		unset( $_GET[ GraphicView::WAIT ] );
 		$_SERVER['REMOTE_ADDR'] = $address;
 	}
 

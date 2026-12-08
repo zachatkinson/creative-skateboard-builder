@@ -52,7 +52,7 @@ final class PlacementRoute implements Hookable {
 	 * @since 1.9.0
 	 *
 	 * @param Closure(): ArtPlacing    $placing Places a graphic.
-	 * @param Closure(): RateLimit     $limit   The builder's rate limit, for the trusted proxy header's name.
+	 * @param Closure(): RateLimit     $limit   The builder's rate limit: the trusted proxy header's name, and Remove's count.
 	 * @param Closure(): PlacementRate $rate    The placements' own count.
 	 */
 	public function __construct( private Closure $placing, private Closure $limit, private Closure $rate ) {}
@@ -157,7 +157,8 @@ final class PlacementRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function remove( WP_REST_Request $request ) {
-		$refused = GraphicAnswers::nonce( $request );
+		// Counted against the builder's rate limit, as the plain form's Remove is (COH-B-7, D-2275).
+		$refused = GraphicAnswers::nonce( $request ) ?? LimitAnswer::past( ( $this->limit )(), $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}

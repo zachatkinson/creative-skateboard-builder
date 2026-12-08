@@ -112,7 +112,14 @@ final class GraphicForm implements Hookable {
 		$limit = ( $this->limit )();
 		$wait  = $limit->wait( ...Sender::of( $limit->header() ) );
 		if ( $wait > 0 ) {
-			return add_query_arg( GraphicView::SAID, self::LIMITED, $back );
+			// With the wait the limit gives, as the route's 429 says it (COH-B-7, D-2275).
+			return add_query_arg(
+				array(
+					GraphicView::SAID => self::LIMITED,
+					GraphicView::WAIT => $wait,
+				),
+				$back
+			);
 		}
 		if ( 'remove' === $ask ) {
 			( $this->placing )()->remove( $kit );
