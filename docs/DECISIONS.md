@@ -632,6 +632,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2298 · The bytes the site's graphics take are bounded · 2026-12-08](#d-2298--the-bytes-the-sites-graphics-take-are-bounded--2026-12-08)
 - [D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08](#d-2314--privacymd-says-a-visitors-upload-starts-woocommerces-session-cookie-and-names-each-class-that-sets-a-cookie--2026-12-08)
 - [D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08](#d-2444--privacymd-has-a-row-for-the-graphics-retention-job-and-a-unit-test-holds-the-action-scheduler-rows-to-the-scheduled-actions--2026-12-08)
+- [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](#d-2445--privacymds-once-an-hour-log-keys-and-policy-text-catch-up-with-190-and-a-unit-test-holds-the-keys-to-the-code--2026-12-08)
 
 ### SEO and sharing
 
@@ -20353,5 +20354,15 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 **Decision.** A row for `cbuild_purge_graphics` in the upkeep group: when it is queued (the first upload, and each activation where a graphic is kept, D-2274), its one argument `from` (a count, never a person or a graphic, D-2223), and that a failed run is counted in Site Health (D-2276). `ScheduledActionsDocsTest` reads the API snapshot's `scheduled_actions` and fails for any action no `| Action Scheduler |` row names, so a job added later cannot leave the table behind.
 
 **Tests.** Red: `ScheduledActionsDocsTest`, "+ 0 => 'cbuild_purge_graphics'". Break, the row's action misspelt: the same line.
+
+**Status:** Accepted.
+
+### D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-9): the row for the transient `cbuild_logged_<what>` listed the keys up to 1.7.0, but 1.9.0 writes ten of the graphics' own; the graphics' log row left out `graphic_no_editor`, the display copy's two lines and the graphics routes' failure (D-2284); and the line on the suggested policy text stopped at 1.7.0, though `PrivacyHooks::policy()` adds two paragraphs on the shoppers' graphics. DOCS-9's other three places (`cbuild_deleted`, uninstall and the Site Health tests) were fixed earlier (D-2314 and c1799f7d).
+
+**Decision.** The row names each key with the decision that added it, the log row each line, and the policy line the two paragraphs. `LogKeysDocsTest` reads every key passed to a logger's `hourly()` in `src/`, and every mark passed to `RouteGuard`, and fails for one the row does not name: a whole literal as itself, a literal with more joined to it by its start, and a variable by the literal union its `@param` declares. RouteGuard's own call is left out, since it joins its callers' marks, which the test reads from the callers.
+
+**Tests.** Red: `LogKeysDocsTest`, ten keys missing, from "+ 0 => '`graphic_editor_'" to "+ 9 => '`graphic_route_'". Break, `graphic_no_editor` taken out of the row: "+ 0 => '`graphic_no_editor`'".
 
 **Status:** Accepted.
