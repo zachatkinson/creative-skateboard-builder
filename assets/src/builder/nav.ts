@@ -54,10 +54,6 @@ let narrowing: boolean | undefined;
 /** Whether a pick waits for its answer: only that wait says the picture is being drawn. */
 let picking = false;
 
-/** Whether the answer being shown is a pick's: one that moves the builder on keeps the step's height (#228, D-2213). */
-// Stryker disable next-line BooleanLiteral: equivalent, as every answer's end of the wait sets it before the answer is shown.
-let answeredPick = false;
-
 /**
  * The navigator, made on first use from the page's config.
  *
@@ -72,7 +68,7 @@ export function nav( state: State ): Navigator {
 			locale: String( config.locale ?? '' ),
 			late: String( config.late ?? '' ),
 			fetch: ( input, init ) => window.fetch( input, init ),
-			show: ( view, history, guided ) =>
+			show: ( view, history, guided, picked ) =>
 				show(
 					state,
 					config,
@@ -80,7 +76,7 @@ export function nav( state: State ): Navigator {
 						shown: view as Shown,
 						history,
 						guided,
-						picked: answeredPick,
+						picked,
 					},
 					// A move that narrowed the shelf asks nothing ahead.
 					narrowing ? null : () => foresee( state )
@@ -89,7 +85,6 @@ export function nav( state: State ): Navigator {
 				state.pending = on;
 				state.drawing = on && picking;
 				if ( ! on ) {
-					answeredPick = picking;
 					picking = false;
 					arAnswered();
 					// The answer is in, or failed: what the press foretold gives way to it.

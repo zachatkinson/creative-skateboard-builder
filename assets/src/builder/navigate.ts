@@ -47,6 +47,11 @@ export interface Move {
 	 * alone, so an answer to a later move, or none, never takes it (the auditor's M14 review, F3; D-479).
 	 */
 	press?: 'show' | 'skip' | 'undo' | { swap: string };
+	/**
+	 * Whether a pick made the move: handed back with its own answer alone, as the press is, so a Next pressed while the
+	 * pick waited is no pick's (#228, D-2213).
+	 */
+	picked?: boolean;
 }
 
 /**
@@ -61,7 +66,8 @@ export interface Deps extends Route {
 	show: (
 		view: View,
 		history: Move[ 'history' ],
-		press?: Move[ 'press' ]
+		press: Move[ 'press' ],
+		picked: boolean
 	) => Move[ 'history' ];
 	pending: ( on: boolean ) => void;
 	/** Says the route's rate limit is reached, in its own words, which say when to try again. */
@@ -111,13 +117,13 @@ export class Navigator {
 	pick( move: Move, pressed = false ): void {
 		clearTimeout( this.timer );
 		// The fields are read now: the form may change before the wait is over.
-		const fields = [ ...move.fields ];
+		const picked = { ...move, fields: [ ...move.fields ], picked: true };
 		if ( pressed ) {
-			this.go( { ...move, fields } );
+			this.go( picked );
 			return;
 		}
 		this.waiting();
-		this.timer = setTimeout( () => this.go( { ...move, fields } ), WAIT );
+		this.timer = setTimeout( () => this.go( picked ), WAIT );
 	}
 
 	/**
@@ -230,7 +236,12 @@ export class Navigator {
 				this.deps.limited( view.message );
 				return;
 			}
-			const history = this.deps.show( view, move.history, move.press );
+			const history = this.deps.show(
+				view,
+				move.history,
+				move.press,
+				true === move.picked
+			);
 			if ( 'push' === history ) {
 				this.deps.push( view.url );
 			} else if ( 'replace' === history ) {

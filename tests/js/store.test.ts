@@ -4657,7 +4657,13 @@ describe( 'what a press foretells', () => {
 			[ false, true ],
 		] );
 		expect( sheet.style.minBlockSize, 'the same step' ).toBe( '' );
+		// Not at the pointer's press: the page would move under it, and its click land elsewhere (#228, D-2213).
 		root.dispatchEvent( new Event( 'pointerdown' ) );
+		expect( options(), 'a pointer pressed' ).toEqual( [
+			[ false, undefined ],
+			[ false, true ],
+		] );
+		root.dispatchEvent( new MouseEvent( 'click' ) );
 		expect( options(), 'the next press' ).toEqual( [
 			[ false, undefined ],
 			[ false, false ],
@@ -4709,6 +4715,45 @@ describe( 'what a press foretells', () => {
 		await settle();
 		expect( fetched, 'nothing asked again' ).toHaveLength( 2 );
 		expect( state.view.url ).toBe( READY.url );
+	} );
+
+	// #228 (D-2213): Next's answer asked ahead was shown with the pick's mark still on it, so the step kept the pick's
+	// step's height; the next press gave it back, the page shrank under the pointer, and the press missed its card.
+	it( 'keeps no step height for Next’s answer asked ahead once a pick’s answer is shown', async () => {
+		const { sheet, radio, next } = builder();
+		sheet.getBoundingClientRect = () => ( { height: 300 } ) as DOMRect;
+		radio.checked = true;
+		reply = () => answer( READY );
+		actions.pick( { target: radio } as unknown as Event );
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view ).toEqual( READY );
+		reply = () => answer( NEXT );
+		vi.advanceTimersToNextFrame();
+		await settle();
+		expect( fetched, 'Next asked ahead' ).toHaveLength( 2 );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		await settle();
+		expect( fetched, 'nothing asked again' ).toHaveLength( 2 );
+		expect( state.view, 'Next’s answer shown' ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '' );
+	} );
+
+	it( 'keeps no step height for Next pressed while a pick still waits for its answer', async () => {
+		const { sheet, radio, next } = builder();
+		sheet.getBoundingClientRect = () => ( { height: 300 } ) as DOMRect;
+		radio.checked = true;
+		reply = () => answer( NEXT );
+		actions.pick( { target: radio } as unknown as Event );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view, 'Next’s answer shown' ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '' );
 	} );
 
 	it( 'asks nothing ahead for a Next not lit, not the step’s, on the change panel, with no form or no such button, or after a search', async () => {

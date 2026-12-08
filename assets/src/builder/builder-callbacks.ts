@@ -50,9 +50,10 @@ export const builderCallbacks = {
 			measure( root );
 			root.addEventListener( 'focusin', reveal );
 			root.addEventListener( 'pointerdown', press );
-			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213).
+			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213):
+			// at its click, not as the pointer goes down, or the page would move under the pointer and the click land elsewhere.
 			const gone = (): void => roomGone( state.view );
-			root.addEventListener( 'pointerdown', gone );
+			root.addEventListener( 'click', gone );
 			root.addEventListener( 'keydown', gone );
 			root.addEventListener( 'mousedown', steadyPress );
 			root.ownerDocument.addEventListener( 'pointerup', release );
