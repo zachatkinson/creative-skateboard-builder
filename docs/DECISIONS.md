@@ -19788,3 +19788,11 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `GraphicRouteTest::test_a_failure_the_graphics_route_did_not_expect_is_answered_unavailable_and_logged_once` and `StateRouteTest`'s three failure cases, unchanged. Red: the throw reached the test, "There was 1 error … RuntimeException" (`GraphicRouteTest.php:322`); break: the upload registered without the guard, the same error.
 
 **Status:** Accepted.
+
+### D-2285 · The placement count's test holds its clock · 2026-12-08
+
+**Context.** `PlacementRouteTest::test_a_placement_past_its_own_count_is_refused_with_the_rate_limits_code` failed once in a run of 126 integration tests on lane 1 ("Failed asserting that 200 is identical to 429.", `PlacementRouteTest.php:246`) and passed alone. It counts 599 placements before asking the route; `PlacementRate` counts by the clock's minute, so when the minute turned between the counts and the route's two asks, the route's count started afresh and the 601st was taken.
+
+**Decision.** The test gives the container a `PlacementRate` on a `FakeClock` held 30 seconds into a minute, restores the shared one after, and now also checks `Retry-After` is the rest of that minute (30). Fixed, not retried or quarantined.
+
+**Status:** Accepted.

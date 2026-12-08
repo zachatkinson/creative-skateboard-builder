@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Port\Tally;
+use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
@@ -235,20 +239,29 @@ final class PlacementRouteTest extends CartTestCase {
 	// the rate limit's code and when to try again, and nothing is placed.
 	public function test_a_placement_past_its_own_count_is_refused_with_the_rate_limits_code(): void {
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.12';
-		$rate                   = $this->service( PlacementRate::class );
-		$who                    = Sender::who( '' );
-		for ( $sent = 1; $sent < PlacementRate::LEAST; ++$sent ) {
-			self::assertSame( 0, $rate->wait( $who ) );
+		// The count's clock held at the middle of a minute: the 600 counts before the route is asked take long enough, in
+		// a whole run, for the minute to turn and start a fresh count (the flake D-2285 records).
+		$container = Plugin::container();
+		$was       = $container->get( PlacementRate::class );
+		$rate      = new PlacementRate( $this->service( Tally::class ), new FakeClock( 1_800_000_030 ), $this->service( ShopSettings::class ) );
+		$container->set( PlacementRate::class, $rate );
+		try {
+			$who = Sender::who( '' );
+			for ( $sent = 1; $sent < PlacementRate::LEAST; ++$sent ) {
+				self::assertSame( 0, $rate->wait( $who ) );
+			}
+			self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'the most itself is taken' );
+			WC()->session->set( GraphicKeys::PLACED, null );
+			$refused = $this->place( array( 'frame' => 'fit' ) );
+			self::assertSame( 429, $refused->get_status() );
+			self::assertSame( 'cbuild_rate_limited', $refused->get_data()['code'] ?? null );
+			self::assertSame( '30', $refused->get_headers()['Retry-After'] ?? null, 'the rest of the minute' );
+			self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed past it' );
+			$_SERVER['REMOTE_ADDR'] = '203.0.113.13';
+			self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'another address is counted apart' );
+		} finally {
+			$container->set( PlacementRate::class, $was );
 		}
-		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'the most itself is taken' );
-		WC()->session->set( GraphicKeys::PLACED, null );
-		$refused = $this->place( array( 'frame' => 'fit' ) );
-		self::assertSame( 429, $refused->get_status() );
-		self::assertSame( 'cbuild_rate_limited', $refused->get_data()['code'] ?? null );
-		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
-		self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed past it' );
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.13';
-		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'another address is counted apart' );
 	}
 
 	// The DRY/SOLID audit's COH-B-7 (D-2275): Remove graphic counts against the builder's rate limit by either path, the
