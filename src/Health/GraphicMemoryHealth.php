@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -82,22 +83,18 @@ final class GraphicMemoryHealth implements Hookable {
 	 */
 	public function memory(): array {
 		$limits = ( $this->terms )()->limits();
-		return array(
-			'label'       => $limits->starved()
+		return HealthResult::of(
+			self::TEST_MEMORY,
+			Health::RECOMMENDED,
+			$limits->starved()
 				? __( 'Shoppers\' graphics can hardly be taken: PHP\'s memory for image work is nearly used up', 'creative-skateboard-builder' )
 				: sprintf(
 					/* translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5. */
 					_n( 'Shoppers\' graphics are held to %s megapixel by PHP\'s memory', 'Shoppers\' graphics are held to %s megapixels by PHP\'s memory', GraphicWords::megapixelForm( $limits->most() ), 'creative-skateboard-builder' ),
 					GraphicWords::megapixels( $limits->most() )
 				),
-			'status'      => 'recommended',
-			'badge'       => array(
-				'label' => __( 'Skateboard builder', 'creative-skateboard-builder' ),
-				'color' => 'orange',
-			),
-			'description' => '<p>' . esc_html( self::said( $limits ) ) . '</p>',
-			'actions'     => '<p>' . esc_html__( 'To take the setting\'s full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT).', 'creative-skateboard-builder' ) . '</p>',
-			'test'        => self::TEST_MEMORY,
+			self::said( $limits ),
+			esc_html__( 'To take the setting\'s full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT).', 'creative-skateboard-builder' )
 		);
 	}
 

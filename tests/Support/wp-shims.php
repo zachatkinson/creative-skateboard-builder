@@ -129,6 +129,21 @@ if ( ! function_exists( 'number_format_i18n' ) ) {
 		return number_format( (float) $number, $decimals, $GLOBALS['cbuild_test_decimal'] ?? '.', ',' );
 	}
 }
+if ( ! function_exists( 'size_format' ) ) {
+	// WordPress's: the largest unit the size reaches, by 1,024s, through number_format_i18n().
+	function size_format( $bytes, int $decimals = 0 ): string|false {
+		$units = array( 'TB' => 1024 ** 4, 'GB' => 1024 ** 3, 'MB' => 1024 ** 2, 'KB' => 1024, 'B' => 1 );
+		if ( 0 === $bytes ) {
+			return number_format_i18n( 0, $decimals ) . ' B';
+		}
+		foreach ( $units as $unit => $size ) {
+			if ( (float) $bytes >= $size ) {
+				return number_format_i18n( $bytes / $size, $decimals ) . ' ' . $unit;
+			}
+		}
+		return false;
+	}
+}
 if ( ! function_exists( 'wc_get_price_decimal_separator' ) ) {
 	function wc_get_price_decimal_separator(): string {
 		// The shop's own for prices, which a test may set apart from the language's.

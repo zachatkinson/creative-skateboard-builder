@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Creative Skateboard Builder, network deletions
- * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin's tables and its customers' erasure times, and deleting an account deletes its saved builds on every site, even where the plugin is not loaded. Removed when the plugin is deleted.
+ * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin's tables and its customers' erasure times, and deleting an account deletes its saved builds, and the files of its uploaded graphics with their records, on every site, even where the plugin is not loaded. Removed when the plugin is deleted.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -45,4 +45,23 @@ add_action(
 			delete_metadata( 'user', 0, $wpdb->get_blog_prefix( (int) $site->id ) . 'cbuild_erased', '', true );
 		}
 	}
+);
+
+add_action(
+	'before_delete_post',
+	static function ( $post_id, $post = null ) {
+		// A shopper's graphic's post, deleted by any path, the network's deletion of its author among them: its file goes too.
+		if ( ! $post instanceof WP_Post || 'cbuild_graphic' !== $post->post_type || 1 !== preg_match( '/\A[0-9a-f]{32}\z/', $post->post_name ) ) {
+			return;
+		}
+		$uploads = wp_get_upload_dir();
+		if ( empty( $uploads['basedir'] ) ) {
+			return;
+		}
+		foreach ( array( '.jpg', '-view.webp', '-view.jpg', '.png', '-view.png' ) as $ending ) {
+			wp_delete_file( $uploads['basedir'] . '/creative-skateboard-builder/graphics/' . $post->post_name . $ending );
+		}
+	},
+	10,
+	2
 );

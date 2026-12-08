@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Hooks;
 
+use CreativeBranding\SkateboardBuilder\Cart\LineRoles;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
@@ -63,7 +63,7 @@ final class PictureHooks implements Hookable {
 	 * @param mixed $data      The line's data, the build under `cbuild` for a kit's.
 	 */
 	public function added( mixed $key, mixed $product, mixed $quantity, mixed $variation, mixed $chosen, mixed $data ): void {
-		$build = Build::read( is_array( $data ) ? ( $data[ Options::CART_BUILD ] ?? null ) : null );
+		$build = LineRoles::build( $data );
 		if ( null !== $build ) {
 			( $this->pictures )()->ask( $build->kit, $build->picks );
 		}

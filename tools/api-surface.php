@@ -336,7 +336,7 @@ $cbuild_surface = array(
 	// answers are made from (the 1.9.0 release audit's DOCS-1, D-2316).
 	'rest_error_codes'      => cbuild_api_sorted(
 		array_merge(
-			cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*)'(cbuild_[a-z0-9_]+)'/" ),
+			cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*|LimitAnswer::refusal\\(\\s*|self::refusal\\(\\s*)'(cbuild_[a-z0-9_]+)'/" ),
 			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\UploadRefusal' ),
 			cbuild_api_source_const( $cbuild_root . '/src/Rest/GraphicAnswers.php', 'STALE' )
 		)

@@ -103,6 +103,12 @@
 			// The placement route: WordPress's REST request and response. PlacementRouteTest proves each answer, the 429
 			// past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
 			"Rest/PlacementRoute.php",
+			// The routes' boundary answers with WordPress's WP_Error: StateRouteTest and GraphicRouteTest prove it, each
+			// failure answered and logged once by its class and code (D-2284).
+			"Rest/RouteGuard.php",
+			// The one no-store filter on WordPress's REST response (WP_HTTP_Response, rest_post_dispatch):
+			// PrivateAnswersTest proves each route's headers and that no one else's answer is touched (D-2287).
+			"Rest/PrivateAnswers.php",
 			"Privacy/GraphicPrivacyHooks.php",
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",
@@ -145,6 +151,9 @@
 			"Adapter/OptionGraphicTerms.php",
 			"Adapter/PostGraphics.php",
 			"Adapter/WooGraphicOrders.php",
+			// A kit's switch from its WooCommerce product, on a kit a visitor may see: GraphicRouteTest and
+			// PlacementRouteTest prove a draft, private or no kit takes nothing (SEC-6, D-2282).
+			"Adapter/WooGraphicDecks.php",
 			"Adapter/WooGraphicOwners.php",
 			// WooCommerce's session: SavedBuildsPageTest opens a saved build without a graphic, which must set no cookie
 			// while the page draws, and GraphicEditorTest places and removes (D-2150).

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 use WC_Product;
@@ -20,11 +21,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The kit's switch from its settings document, and the deck's box through `TakesGraphic`, its one reader (D-2111).
+ * The kit's switch from its settings document, on a kit a visitor may see, and the deck's box through `TakesGraphic`,
+ * its one reader (D-2111).
  *
  * @since 1.9.0
  */
 final class WooGraphicDecks implements GraphicDecks {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Kits $kits Which kits a visitor may see.
+	 */
+	public function __construct( private Kits $kits ) {}
 
 	/**
 	 * {@inheritDoc}
@@ -34,6 +45,11 @@ final class WooGraphicDecks implements GraphicDecks {
 	 * @param int $kit The kit product's ID.
 	 */
 	public function offered( int $kit ): bool {
+		// A kit a visitor can't see, a draft, private or behind a password, offers nothing, as the state route answers
+		// it (SEC-6, D-2282): one rule, `Kits::isPublic()`.
+		if ( ! $this->kits->isPublic( $kit ) ) {
+			return false;
+		}
 		$product = wc_get_product( $kit );
 		$found   = $product instanceof WC_Product ? KitDocuments::read( $product, Options::META_KIT_SETTINGS ) : null;
 		return null !== $found && GraphicSwitch::on( $found );

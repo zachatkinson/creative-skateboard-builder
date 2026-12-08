@@ -21,8 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The one way the rest of the plugin reaches a graphic by its token (spec: Your own graphic, Who sees it): the shopper
- * who uploaded it, and staff who can manage orders. Anyone else is told it is not there, as a graphic that never was,
- * so a token says nothing to someone who guessed it. The editor, the picture and the 3D view (A2) ask `find()`.
+ * who uploaded it, and staff with `manage_woocommerce`. Anyone else is told it is not there, as a graphic that never
+ * was, so a token says nothing to someone who guessed it. The editor, the picture and the 3D view (A2) ask `find()`.
  *
  * @since 1.9.0
  */
@@ -104,7 +104,7 @@ final class OwnGraphics {
 
 	/**
 	 * Delete a graphic of the shopper's own that no order holds. Whether one was deleted: another's, staff's included,
-	 * and one an order holds are not.
+	 * one an order holds and one whose file could not be deleted are not.
 	 *
 	 * @since 1.9.0
 	 *
@@ -115,8 +115,7 @@ final class OwnGraphics {
 		if ( null === $graphic || $graphic->ordered() || ! $this->owns( $graphic ) ) {
 			return false;
 		}
-		$this->removal->remove( $graphic );
-		return true;
+		return $this->removal->remove( $graphic );
 	}
 
 	/**

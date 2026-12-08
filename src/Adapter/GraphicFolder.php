@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
+use DirectoryIterator;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -123,11 +125,42 @@ final class GraphicFolder implements GraphicFiles {
 	 *
 	 * @param string $file The file's name.
 	 */
-	public function delete( string $file ): void {
+	public function delete( string $file ): bool {
 		$path = self::at( $file );
-		if ( null !== $path ) {
-			wp_delete_file( $path );
+		if ( null === $path ) {
+			return true;
 		}
+		// wp_delete_file() says whether it deleted only from WordPress 6.7, and a filter may stop it, so the file is looked
+		// for again, past PHP's record of what was there.
+		wp_delete_file( $path );
+		clearstatcache( true, $path );
+		return ! is_file( $path );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $before The moment, as a UTC timestamp.
+	 * @param int $most   How many at most.
+	 * @return list<string>
+	 */
+	public function older( int $before, int $most ): array {
+		$folder = self::folder();
+		$names  = array();
+		if ( null === $folder || ! is_dir( $folder ) || $most < 1 ) {
+			return $names;
+		}
+		foreach ( new DirectoryIterator( $folder ) as $entry ) {
+			if ( $entry->isFile() && null !== GraphicToken::ofFile( $entry->getFilename() ) && $entry->getMTime() < $before ) {
+				$names[] = $entry->getFilename();
+				if ( count( $names ) >= $most ) {
+					break;
+				}
+			}
+		}
+		return $names;
 	}
 
 	/**

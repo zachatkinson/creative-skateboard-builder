@@ -171,6 +171,7 @@
         "cbuild_graphic_saved",
         "cbuild_graphic_site_full",
         "cbuild_graphic_type",
+        "cbuild_graphic_unavailable",
         "cbuild_graphic_unreadable",
         "cbuild_kit_not_found",
         "cbuild_no_graphic",

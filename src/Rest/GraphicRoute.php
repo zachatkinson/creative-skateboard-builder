@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
@@ -39,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   `cbuild_graphic` in the `X-CBuild-Nonce` header. It counts against the builder's rate limit, as the state route
  *   does, and the graphics' hourly count, and answers 201 with the graphic's details, or a refusal in words with its
  *   code: 404 where the kit takes no graphic (D-2220).
- * - **`GET /graphics/<token>`** serves the file to the shopper who uploaded it and to staff who can manage orders,
+ * - **`GET /graphics/<token>`** serves the file to the shopper who uploaded it and to staff with `manage_woocommerce`,
  *   with its stored type, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, `Cache-Control: private,
  *   no-store` and a policy that runs nothing. It takes no nonce, so an `<img>` can ask for it: who may see it is
  *   checked from the session, not the request (D-2104). With `size=view`, its display copy, WebP where it was saved
@@ -77,8 +78,9 @@ final class GraphicRoute implements Hookable {
 	 * @param Closure(): RateLimit      $limit   The builder's rate limit.
 	 * @param Closure(): GraphicTerms   $terms   The shop's limits, for the words.
 	 * @param Closure(): SentFiles      $sent    Whether PHP received the file sent (D-2230).
+	 * @param Closure(): Logger         $logger  Where a failure the route did not expect is said (D-2284).
 	 */
-	public function __construct( private Closure $uploads, private Closure $own, private Closure $limit, private Closure $terms, private Closure $sent ) {}
+	public function __construct( private Closure $uploads, private Closure $own, private Closure $limit, private Closure $terms, private Closure $sent, private Closure $logger ) {}
 
 	/**
 	 * Add the hooks.
@@ -87,7 +89,6 @@ final class GraphicRoute implements Hookable {
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
-		add_filter( 'rest_post_dispatch', array( $this, 'headers' ), 10, 3 );
 		add_filter( 'rest_pre_serve_request', array( $this, 'serve' ), 10, 4 );
 	}
 
@@ -97,15 +98,17 @@ final class GraphicRoute implements Hookable {
 	 * @since 1.9.0
 	 */
 	public function routes(): void {
+		// Each path literal, as tools/api-surface.php reads the public routes here; PrivateAnswersTest holds each to
+		// GraphicAnswers' paths and GraphicToken::ROUTE (D-2287).
 		register_rest_route(
 			RestNamespace::NAME,
 			'/graphics',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'upload' ),
+				'callback'            => RouteGuard::around( array( $this, 'upload' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 				// Anyone may upload: a guest's graphic is theirs by their session. The nonce is checked in the callback.
 				'permission_callback' => '__return_true',
-				'args'                => array(),
+				'args'                => GraphicAnswers::kit(),
 			)
 		);
 		register_rest_route(
@@ -114,7 +117,7 @@ final class GraphicRoute implements Hookable {
 			array(
 				array(
 					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array( $this, 'read' ),
+					'callback'            => RouteGuard::around( array( $this, 'read' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 					// Its owner and staff alone, checked in the callback, so anyone else is told it is not there (404).
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token() + array(
@@ -127,7 +130,7 @@ final class GraphicRoute implements Hookable {
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
-					'callback'            => array( $this, 'delete' ),
+					'callback'            => RouteGuard::around( array( $this, 'delete' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 					// As above; the nonce too.
 					'permission_callback' => '__return_true',
 					'args'                => GraphicAnswers::token(),
@@ -152,7 +155,7 @@ final class GraphicRoute implements Hookable {
 		}
 		[ $path, $bytes ] = SentFile::of( $request->get_file_params()[ self::FIELD ] ?? null, fn( string $path ): bool => ( $this->sent )()->received( $path ) );
 		try {
-			$graphic = ( $this->uploads )()->upload( $path, $bytes, absint( Cast::int( $request->get_param( 'kit' ) ) ), Sender::who( $limit->header(), Cast::str( $request->get_header( $limit->header() ) ) ) );
+			$graphic = ( $this->uploads )()->upload( $path, $bytes, Cast::int( $request['kit'] ), Sender::who( $limit->header(), Cast::str( $request->get_header( $limit->header() ) ) ) );
 		} catch ( GraphicRefused $refused ) {
 			return self::refusal( $refused, ( $this->terms )() );
 		}
@@ -203,21 +206,6 @@ final class GraphicRoute implements Hookable {
 	}
 
 	/**
-	 * Keep every answer of the routes out of caches and out of search.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param mixed $response The response.
-	 * @param mixed $server   The server.
-	 * @param mixed $request  The request.
-	 * @return mixed
-	 */
-	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
-		unset( $server );
-		return GraphicAnswers::privately( $response, $request );
-	}
-
-	/**
 	 * Send a graphic's bytes as they are, read from its file as they go, where the REST server would write its answer as
 	 * JSON. Its headers are sent by then (wp-includes/rest-api/class-wp-rest-server.php, `serve_request()`).
 	 *
@@ -250,19 +238,7 @@ final class GraphicRoute implements Hookable {
 	 * @param GraphicTerms   $terms   The shop's limits, for the words.
 	 */
 	private static function refusal( GraphicRefused $refused, GraphicTerms $terms ): WP_REST_Response {
-		$status = GraphicWords::status( $refused->reason );
-		$answer = new WP_REST_Response(
-			array(
-				'code'    => $refused->reason->value,
-				'message' => GraphicWords::refused( $refused->reason, $terms->limits() ),
-				'data'    => array( 'status' => $status ),
-			),
-			$status
-		);
-		if ( $refused->wait > 0 ) {
-			$answer->header( 'Retry-After', (string) $refused->wait );
-		}
-		return $answer;
+		return LimitAnswer::refusal( $refused->reason->value, GraphicWords::refused( $refused->reason, $terms->limits() ), GraphicAnswers::status( $refused->reason ), $refused->wait );
 	}
 
 	/**
@@ -279,7 +255,7 @@ final class GraphicRoute implements Hookable {
 			'height'   => $graphic->height,
 			'bytes'    => $graphic->bytes,
 			'uploaded' => str_replace( ' ', 'T', Moment::write( $graphic->uploaded ) ) . 'Z',
-			'url'      => rest_url( RestNamespace::NAME . '/graphics/' . $graphic->token ),
+			'url'      => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . '/' . $graphic->token ),
 		);
 	}
 }

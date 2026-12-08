@@ -43,9 +43,8 @@ final class Hookables {
 		return array(
 			// `init`, `admin_init`, the migration job and a network's deleted site: any request.
 			Hooks\InstallHooks::class              => array( Scope::Everywhere ),
-			// A product is saved, and a job runs, on any kind of request.
+			// A product is saved, sold or restocked, and a job runs, on any kind of request.
 			Hooks\IndexHooks::class                => array( Scope::Everywhere ),
-			// A product is saved, sold or restocked on any kind of request.
 			Hooks\CardHooks::class                 => array( Scope::Everywhere ),
 			// A post type is registered on every request, and a table is saved from any.
 			Hooks\SpecTableHooks::class            => array( Scope::Everywhere ),
@@ -79,11 +78,12 @@ final class Hookables {
 			Admin\BuilderHooks::class              => array( Scope::Admin ),
 			Hooks\CliCommands::class               => array( Scope::Cli ),
 			// Site Health's page and Info tab are wp-admin's; its weekly check runs in cron, and WP-CLI can ask too. The
-			// page asks for the Catalogue check's test over REST.
+			// page asks for the Catalogue check's test over REST. The graphics' memory note goes with it (D-2283).
 			Health\SiteHealth::class               => array( Scope::Admin, Scope::Cron, Scope::Cli, Scope::Rest ),
-			Health\GraphicMemoryHealth::class      => array( Scope::Admin, Scope::Cli, Scope::Rest ),
-			// The state route, which the builder's script asks.
+			Health\GraphicMemoryHealth::class      => array( Scope::Admin, Scope::Cron, Scope::Cli, Scope::Rest ),
+			// The state route, and the one filter that keeps every route's answers out of caches (COH-B4-5, D-2287).
 			Rest\StateRoute::class                 => array( Scope::Rest ),
+			Rest\PrivateAnswers::class             => array( Scope::Rest ),
 			// The block is registered on every request, the editor's and the REST renderer's among them.
 			Front\PageHooks::class                 => array( Scope::Everywhere ),
 			// A deck's own product page.
