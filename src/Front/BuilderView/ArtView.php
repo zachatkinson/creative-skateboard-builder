@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Outline;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
@@ -58,7 +59,7 @@ final class ArtView {
 			'kit'        => $placed->kit,
 			'deck'       => $placed->deck,
 			'token'      => $placed->graphic->token,
-			'src'        => add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), rest_url( RestNamespace::NAME . '/graphics/' . $placed->graphic->token ) ),
+			'src'        => self::shown( $placed->graphic->token ),
 			'at'         => $at->written(),
 			'place'      => array(
 				'x'      => $at->x,
@@ -100,6 +101,24 @@ final class ArtView {
 					array_keys( $size->holes )
 				),
 			),
+		);
+	}
+
+	/**
+	 * The address a graphic is shown from: its display copy, at about the size shown, wherever the builder shows it, the
+	 * layer, the 3D underside and the editor; the print file is for print (PERF-3, D-2297).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $token The graphic's token.
+	 */
+	private static function shown( string $token ): string {
+		return add_query_arg(
+			array(
+				'size'     => GraphicRoute::VIEW,
+				'_wpnonce' => wp_create_nonce( 'wp_rest' ),
+			),
+			rest_url( RestNamespace::NAME . '/graphics/' . $token )
 		);
 	}
 

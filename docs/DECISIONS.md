@@ -254,6 +254,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
+- [D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08](#d-2294--the-graphics-limits-and-retention-read-their-settings-through-the-screens-one-table-of-ranges--2026-12-08)
 
 ### The state route and the public API
 
@@ -552,6 +553,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
+- [D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08](#d-2295--the-scenes-deck-carries-its-middle-which-the-3d-view-and-the-editor-both-place-from--2026-12-08)
+- [D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08](#d-2300--a-decks-length-is-said-in-inches-through-the-domains-one-inch--2026-12-08)
+- [D-2296 · A graphic's file names have one owner · 2026-12-08](#d-2296--a-graphics-file-names-have-one-owner--2026-12-08)
+- [D-2297 · A display copy of each shopper's graphic · 2026-12-08](#d-2297--a-display-copy-of-each-shoppers-graphic--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -621,6 +626,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06](#d-2107--the-retention-job-is-queued-at-the-first-upload-and-a-graphic-whose-order-is-gone-counts-as-unordered--2026-12-06)
 - [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
+- [D-2298 · The bytes the site's graphics take are bounded · 2026-12-08](#d-2298--the-bytes-the-sites-graphics-take-are-bounded--2026-12-08)
 
 ### SEO and sharing
 
@@ -668,6 +674,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1798 · A fixed maximum counted in a sentence goes through _n()](#d-1798--a-fixed-maximum-counted-in-a-sentence-goes-through-_n--2026-12-03)
 - [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
 - [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
+- [D-2293 · A graphic's limits are said in megabytes and megapixels one way, and the wheel face's pixel cap is held to its constant · 2026-12-08](#d-2293--a-graphics-limits-are-said-in-megabytes-and-megapixels-one-way-and-the-wheel-faces-pixel-cap-is-held-to-its-constant--2026-12-08)
+- [D-2306 · One megapixel is said in the singular · 2026-12-08](#d-2306--one-megapixel-is-said-in-the-singular--2026-12-08)
 
 ### Performance
 
@@ -706,6 +714,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07](#d-2210--267-quick-look-makes-nothing-from-an-answer-until-the-3d-view-has-drawn-it--2026-12-07)
 - [D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07](#d-2212--177-the-cards-picture-test-counts-from-the-pictures-release-once-the-fonts-are-in-and-its-tablet-quarantine-is-lifted--2026-12-07)
 - [D-2213 · #228: a pick's answer finds its room kept, the picked card's swaps line and the step's height, until the shopper's next press · 2026-12-07](#d-2213--228-a-picks-answer-finds-its-room-kept-the-picked-cards-swaps-line-and-the-steps-height-until-the-shoppers-next-press--2026-12-07)
+- [D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08](#d-2290--under-gd-a-pinned-php-memory-limit-is-the-limit-image-work-runs-under--2026-12-08)
+- [D-2292 · The editor's view reads the graphics' limits without GD's memory room · 2026-12-08](#d-2292--the-editors-view-reads-the-graphics-limits-without-gds-memory-room--2026-12-08)
+- [D-2291 · One image editor list for the room and the save · 2026-12-08](#d-2291--one-image-editor-list-for-the-room-and-the-save--2026-12-08)
+- [D-2299 · One editor save, which leaves no stray file · 2026-12-08](#d-2299--one-editor-save-which-leaves-no-stray-file--2026-12-08)
+- [D-2301 · A graphic is sent past the output buffers · 2026-12-08](#d-2301--a-graphic-is-sent-past-the-output-buffers--2026-12-08)
+- [D-2303 · The upload benchmark times a rotated Display P3 photo · 2026-12-08](#d-2303--the-upload-benchmark-times-a-rotated-display-p3-photo--2026-12-08)
+- [D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08](#d-2305--the-gd-upload-benchmark-reads-the-cap-before-each-upload--2026-12-08)
+- [D-2302 · The state route's benchmark with a graphic placed · 2026-12-08](#d-2302--the-state-routes-benchmark-with-a-graphic-placed--2026-12-08)
+- [D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08](#d-2304--the-graphics-purge-benchmarked-at-2000-due--2026-12-08)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19444,7 +19461,7 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 
 - **`graphic_hourly`** (default 30, 1 to 500): uploads one address may send in a clock hour, counted in the rate limit's tally under an HMAC of `graphic|`, the hour and the address (`Service\UploadRate`), whatever the cookies. Past it, `cbuild_graphic_hourly`, 429 with `Retry-After` to the hour's end. It is counted before a session is started, so a refused request leaves no session row either. The address is read as the rate limit reads it, now one class, `Service\CountedAddress`, from `RateLimit`'s private reading (a release adds no static member to a shipped class, D-1351), and one reader of the request, `Rest\Sender`, for the routes and the plain form (audit #16).
 - **`graphic_site_count`** (default 200, 10 to 10000): graphics no order holds the site keeps. Past it, an upload that replaces none of the shopper's own is refused, `cbuild_graphic_site_full`, 503; one that replaces the shopper's oldest is taken, as it adds nothing. Counted by the post's parent column, which now holds the order (0 where none does) beside the meta, so the count is one indexed query (`PostGraphics::unordered()`); A3 writes both when an order holds a graphic.
-- **Defaults.** 30 an hour lets a shopper try six sessions' worth of art in an hour and keeps a shared address (a school, a carrier's NAT) usable; 200 at the 10 MB default bounds the uploads at about 2 GB, inside a small host's quota, and a small shop's week of real uploads well below it. A count, not bytes: bytes would need every record's meta read on each upload, and the count times the largest file bounds them.
+- **Defaults.** 30 an hour lets a shopper try six sessions' worth of art in an hour and keeps a shared address (a school, a carrier's NAT) usable; 200 at the 10 MB default bounds the uploads at about 2 GB (corrected by D-2298: the saved file was not held to the byte limit, and each graphic has a display copy beside it, D-2297; the bound is now the count times the byte limit plus the copies, about 2.1 GB), inside a small host's quota, and a small shop's week of real uploads well below it. A count, not bytes: bytes would need every record's meta read on each upload, and the count times the largest file bounds them.
 - **Off.** An upload names its kit (`kit`, which the editor's script now sends, as the plain form did); a kit whose switch is off, or no kit, is answered 404 `cbuild_graphic_off` before anything else is read (spec review S3).
 
 **Consequences.** One address at 30 an hour fills a site's 200 in under seven hours and holds new uploads off until the retention frees room: a lost feature for a week, not a full disk. A shop that sees it can lower the days kept or raise the count. Both are in `cbuild_graphic_limits` as `hourly` and `site`.
@@ -19826,3 +19843,186 @@ No rule is left out and the plugin is unchanged.
 **Decision.** A step after the one shown that has a pick reads "Bearings, picked: …" (fr « choisi »), and the rail links each later step while every step before it, from the one shown, has a pick, the review too where all have; past a step with none, only that one is linked, one tap away, as before. A step done stays "done", as it was.
 
 **Status:** Accepted.
+
+### D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-1, should-fix): `WpGdRoom::limit()` took the higher of PHP's `memory_limit` and `image_memory_limit` as the limit GD would decode under, without asking `wp_is_ini_value_changeable( 'memory_limit' )`. `wp_raise_memory_limit()` asks it first and raises nothing where the limit is pinned (wp-includes/functions.php:7972-7974 in WordPress 7.1.5). On a host that pins 128 MB with `php_admin_value`, the cap was sized for 256 MB, about 18 megapixels where the room is about 4, and a 12-megapixel photo stopped PHP part way.
+
+**Decision.** The arithmetic moves into the domain, `GdMemory::limit( current, image, changeable )`: the higher of the two, -1 where either has none, as before; PHP's own limit where it can't be changed. `WpGdRoom` passes `wp_is_ini_value_changeable( 'memory_limit' )`.
+
+**Tests.** `GdMemoryTest::test_the_image_limit_is_the_higher_where_php_can_raise_it_and_php_s_own_where_it_cannot`. Red: "Call to undefined method …GdMemory::limit()". Deliberate break, the `changeable` check taken out: "a pinned limit is the limit / Failed asserting that 268435456 is identical to 134217728." (`GdMemoryTest.php:44`).
+
+**Status:** Accepted.
+
+### D-2291 · One image editor list for the room and the save · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-4 with PERF-2): the graphics' pixel cap under GD was worked out from `wp_image_editor_supports()`, WordPress's own editor list, while the save went through `WpGraphicImages::editors()`, the list the upload filters to (GD, and Imagick as `GraphicImagickEditor`). A host whose editor list differs (another plugin's editor first, or one class swapped) had its room measured for one editor and its file saved by another, and the list was written twice.
+
+**Decision.** `Adapter\GraphicEditors` holds the one list: `kept()` keeps GD, takes Imagick as `GraphicImagickEditor` and drops the rest, and `under()` runs a piece of work with `wp_image_editors` filtered to it at `PHP_INT_MAX`, taken off after, whatever is thrown. The list itself is `GraphicEditorList::kept()`, on plain values and mutated; `GraphicEditors`, the filter, is on Infection's exclude list (D-2141). `WpGdRoom` asks `_wp_image_editor_choose()` under it which editor a PNG would get; the save, the display copy's save (D-2297) and the room all choose from it.
+
+**Tests.** `GraphicEditorsTest` (integration): with another GD subclass first in the host's list, the room is still GD's and the limits the deck step gives are the same room. Break, the room asked of WordPress's own list: "Failed asserting that null is not null" (`GraphicEditorsTest.php:38`).
+
+**Status:** Accepted.
+
+### D-2292 · The editor's view reads the graphics' limits without GD's memory room · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-5, minor): the editor's view on every deck step built its limits with `OptionGraphicTerms::limits()`, which ends in `inMemory( WpGdRoom::pixels() )`, so every deck-step answer ran the image editor's choice (four class files loaded and Imagick tested) for words that name only bytes and types. CI's slowest state-route shape was the editor's deck step.
+
+**Decision.** `GraphicTerms` gains `shown()`: the same limits, filtered and held to the host's upload size, without GD's room. The editor's view reads `shown()`; only the memory refusal said after a plain form, whose words name the size the memory leaves, reads `limits()`. The upload and Site Health still read `limits()`.
+
+**Tests.** `BuilderGraphicTest::test_the_editors_words_work_out_no_memory_room_but_a_memory_refusal_does`: the fake counts each read with the room. Red: "the memory's room is not worked out for the editor / Failed asserting that 1 is identical to 0." (`BuilderGraphicTest.php:146`). Deliberate break, the view back on `limits()`: the same line.
+
+**Status:** Accepted.
+
+### D-2293 · A graphic's limits are said in megabytes and megapixels one way, and the wheel face's pixel cap is held to its constant · 2026-12-08
+
+**Context.** The 1.9.0 release audit: a limit written as a number was formatted in five places, megabytes twice and megapixels three times, by two rules (COH-10); the pixels' refusal said megapixels with no decimal, so a 2,500,000-pixel limit made a 2.8-megapixel image "over 3 megapixels" (UX-9); and the Catalogue check's wheel-face sentence writes "4,096 by 4,096 pixels", a copy of `PixelCap::MOST` nothing held (UX-10).
+
+**Decision.**
+
+- `GraphicWords::megabytes()` and `::megapixels()` say a limit one way: whole where it is whole, else to one decimal, cut down rather than rounded, so the size named is never more than the shop takes. The refusals, the editor's failed upload and Site Health's memory note all ask them. The memory's refusal now says "25 megapixels" where it said "25.0".
+- `CountsInWordsTest` holds the wheel-face sentence's 4,096 by 4,096 to `PixelCap::MOST`, as it holds the other limits written in words (D-2024). The sentence keeps its words: a placeholder would make translators carry a number that has never changed, and the test fails the day it does.
+
+**Tests.** `GraphicWordsTest::test_megabytes_and_megapixels_are_whole_or_one_decimal_never_rounded_up`; `test_a_limit_a_filter_narrowed_to_part_of_a_megabyte_is_said_with_one_decimal` now asks 1.5 megapixels where it asked the rounded 2. Red: "Call to undefined method …GraphicWords::megabytes()" (`GraphicWordsTest.php:101`). Deliberate break, rounded in place of cut down: "just under 3 MB is not 3 / Failed asserting that two strings are identical." (`:103`). `CountsInWordsTest`, the wheel photo's case: with the sentence changed to 4,095, "src/Admin/Check/FaceSentence.php no longer says it" (`CountsInWordsTest.php:59`); with `PixelCap::MOST` changed, "says 16777216, and the code holds 16773120" (`:60`).
+
+**Status:** Accepted.
+
+### D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-11, minor): which least, most and default goes with each of the seven graphic settings was written in `GraphicSettings::RANGES` and again, by hand, in `UploadLimits::read()` and `GraphicRetention::read()`. An eighth setting added to `RANGES` would show and save on the screen and never apply, and a pairing changed in one place would not change in the others.
+
+**Decision.** `UploadLimits::read()` and `GraphicRetention::read()` take their values from `GraphicSettings::read( $stored )->values`, the one table. `UploadLimits`' constants stay, as `RANGES` names them.
+
+**Tests.** `GraphicSettingsTest::test_the_limits_and_the_retention_read_every_setting_as_the_screen_does` feeds each key its least less one, least, middle, most, most plus one, the most as a string, and nothing, and holds the three readings equal. A refactor's test passes on the code before it, which agreed; to show it holds, the old `UploadLimits::read()` was given `COUNT_MAX` for the hourly count's most, and it failed "graphic_hourly at 250" (`GraphicSettingsTest.php`). After the change no second pairing is left to drift; the same break has nowhere to go.
+
+**Status:** Accepted.
+
+### D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-13, minor): the deck's middle, the outermost nose hole plus the nose less half the length, was worked out in PHP for the editor's frame (`DeckSize::ofScene()`) and again in TypeScript (`ends()` in `three/shapes.ts`) for the 3D deck the graphic is laid on, drawn from its sheet's middle. AUDIT.md's dimension 1 asks for one layout both renderers share: a change to `ends()` would have drawn the graphic away from where the editor placed it, with no test across the two.
+
+**Decision.** The scene's deck carries `middle`, worked out once in `Scene` where the nose is: the middle of the deck's length along x from the trucks' midpoint. `DeckSize::ofScene()` places the editor's holes from it, and `ends()` puts the nose and tail half the length either side of it. `schema/state.json`, the generated types, `view.scene` and `cbuild_scene` in HOOKS.md and the API snapshot say so. A plugin answering `cbuild_scene` that moves the deck's holes or nose moves `middle` with them.
+
+**Tests.** `three-shapes.test.ts` "takes the deck's middle from the scene, and puts the ends half its length either side": red, "expected 412.75 to be close to 364.489". `DeckGuidesTest::test_the_holes_are_placed_from_the_middle_the_scene_gives`: red at `DeckGuidesTest.php:110`. `SceneTest::test_the_usual_deck_is_measured_to_the_micrometre` holds the middle, 6,350: red at `SceneTest.php:158`. Deliberate breaks: `ends()` back on its own arithmetic fails the Vitest case the same way; `ofScene()` back on its own fails `DeckGuidesTest.php:110`.
+
+**Status:** Accepted.
+
+### D-2296 · A graphic's file names have one owner · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-A1, minor): a graphic's file name was built twice, by `Graphic::fileName()` and again in `GraphicUploads`, so the file written and the file read, sent, exported and deleted agreed only while the two copies did. The display copy (D-2297) adds names of its own.
+
+**Decision.** `Domain\Graphic\GraphicFile` owns the names: `printed()` the print file's, `<token>.<ext>`, and `views()` the display copy's, `<token>-view.webp` and then `<token>-view.<ext>` where WebP cannot be written. `Graphic::fileName()`, `views()` and `files()` ask it, and the upload writes to the same names.
+
+**Tests.** `GraphicUploadsTest::test_the_files_written_are_named_as_the_graphic_names_them`: the paths handed to the files and the editor are the stored graphic's names. Break, `fileName()` changed alone: it fails at `GraphicUploadsTest.php:256` and `:270`.
+
+**Status:** Accepted.
+
+### D-2297 · A display copy of each shopper's graphic · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-3): the builder showed a shopper's graphic from the print file itself, up to 30 megapixels and 10 MB, in the layer, on the 3D underside and in the editor, each decoding it whole in the browser, on a phone too. D-2162 said no second copy of the shopper's file is kept. Zach's answer (8 Dec) approves one display copy; this supersedes that point of D-2162, as his answer, and the rest of D-2162 stands.
+
+**Decision.**
+
+- At upload, after the print file is saved, the same editor resizes the image to no more than 1,600 px on its longest side (`GraphicFile::VIEW_SIDE`) and saves it at quality 80 as WebP. 1,600 px covers the editor's sheet and the layer at 2x on a large screen; the 3D texture is no larger.
+- **Fallback.** Where the editor cannot write WebP (GD built without it, an Imagick without the delegate), the copy is saved in the print file's own type at the same size, `<token>-view.jpg` or `.png`. Where no copy can be saved at all, the upload still stands, the failure is logged hourly (`graphic_view_not_saved`), and the address serves the print file: showing slowly beats refusing a file that prints.
+- **Names.** `GraphicFile` gives them (D-2296); `Graphic::files()` lists the print file and the copies, and `GraphicRemoval` deletes each, so retention, the purge, the eraser, a deleted account and a replaced upload take the copy with the file.
+- **Serving.** `cbuild/v1/graphics/<token>?size=view` answers the copy, its own type, with the same owner check and headers; the builder's `src` names it. The plain address is still the print file, for staff and for print.
+- **Export.** Left out: the copy is made from the print file, which the export's archive already holds (D-2225), and adds nothing of the shopper's.
+
+**Tests.** Unit: `GraphicUploadsTest` (the copy saved beside it and deleted with it, the fallback names), `OwnGraphicsTest` (served where asked and there), `BuilderGraphicTest` (the `src`). Integration: `GraphicDisplayTest`: a 5,000 by 4,000 photo keeps its print file at full size, its copy is 1,600 by 1,280 WebP under 600,000 bytes, and the editor's `src` names it. Break, the `src` without `size=view`: `GraphicDisplayTest.php:97`.
+
+**Status:** Accepted. Supersedes D-2162's "no second copy" point.
+
+### D-2298 · The bytes the site's graphics take are bounded · 2026-12-08
+
+**Context.** The 1.9.0 release audit (SEC-4): D-2220 bounded the graphics the site keeps by count, saying 200 at the 10 MB default is about 2 GB. Two gaps: the file saved again at print quality can be larger than the file sent (a JPEG sent at quality 60 is saved at 90), so the byte limit did not hold the kept file; and the site's count was read before the add, so uploads sent together could all pass it.
+
+**Decision.**
+
+- A saved file larger than the byte limit (`UploadLimits::bytes`) is deleted with its copy and refused, `cbuild_graphic_saved` (413), "Saved for print, this image comes to over %s MB. Save a smaller copy and upload that."
+- After the record is added, where it replaced none of the shopper's, the site's count is read again (`UploadLimits::pastSite()`); past `graphic_site_count`, the new graphic is taken back out through `GraphicRemoval` and refused `cbuild_graphic_site_full`. Uploads racing each other may refuse one more than strictly needed; none is kept past the count. No lock or table: the recount is one query, and a refusal of a racing upload costs the shopper a retry.
+- **D-2220 corrected.** The bound is `graphic_site_count` times `graphic_megabytes` for the print files, plus a display copy each (D-2297), at most a few hundred KB: at the defaults about 2.1 GB, not 2 GB.
+
+**Tests.** `GraphicUploadsTest::test_a_file_saved_past_the_byte_limit_is_refused_and_leaves_nothing` and `test_uploads_that_pass_the_count_together_keep_none_past_it`; integration `GraphicDisplayTest::test_a_photo_whose_print_file_is_past_the_byte_limit_is_refused` (a JPEG sent at 0.9 MB that saves at 1.3 MB). Break, no bytes check: "The upload was taken." (`GraphicUploadsTest.php:280`, `GraphicDisplayTest.php:124`) Break, no recount: "The upload was taken past the site's count."
+
+**Status:** Accepted. Corrects D-2220's figure.
+
+### D-2299 · One editor save, which leaves no stray file · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-B5-7, should-fix): the editor's save was written twice, in `WpGraphicImages` and in `WpLayerRenditions` with `RenditionNames::saved()`: the output-format aside, the quality, the save, the check of what was written. The layer's copy deleted a file the editor wrote somewhere else than asked; the graphic's deleted only the path it asked for, so an editor of a host's own that wrote elsewhere left a shopper's image outside the folder's rules.
+
+**Decision.** `Adapter\EditorSave::to()` is the one save: it sets the quality, holds off `image_editor_output_format` for the call, saves, checks the path and type returned (`checked()`, moved from `RenditionNames::saved()`), and deletes any other file the editor wrote unless the caller says it is its own (a layer's other rendition). It answers null or the step that failed with WordPress's error code. The layer renditions, the graphic's print file and its display copy (D-2297) all save through it. The check of what the save returned is `SavedImage::checked()`, on plain values and mutated; `EditorSave`, WordPress's calls around it, is on Infection's exclude list with the integration tests that prove it (D-2141).
+
+**Tests.** Integration `GraphicDisplayTest::test_a_save_that_writes_another_file_leaves_no_stray_file` (a GD editor whose save writes elsewhere leaves nothing) and `test_an_upload_leaves_only_its_two_files`. `LayerRenditionsTest` and `RenditionNamesTest` still pass on the moved check. Break, the stray's deletion taken out: "Failed asserting that file \"/tmp/cbuild-stray-….png\" does not exist" (`GraphicDisplayTest.php:158`).
+
+**Status:** Accepted.
+
+### D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-B4-14, minor): `GraphicWords::inches()` turned micrometres into inches with `intdiv( µm * 100, 254 )`, a second copy of the inch beside `ArtSize::INCH`, cut down rather than rounded. It is exact for today's bleed and safe area, and would be a ten-thousandth short for any length that isn't.
+
+**Decision.** `ArtSize::inches()` gives a length in micrometres as a `Measure` in inches, to the nearest ten-thousandth (`Rounding::halfUp`), through `ArtSize::INCH`. The legend's words ask it.
+
+**Tests.** `ArtSizeTest::test_micrometres_are_inches_to_the_nearest_ten_thousandth`. Red: "Call to undefined method …ArtSize::inches()" (`ArtSizeTest.php:35`). Deliberate break, cut down with `intdiv`: "2 µm is 0.79 of a ten-thousandth: one, not none" (`ArtSizeTest.php:27`). `GraphicWordsTest`'s legend still says ⅛″ and ¼″.
+
+**Status:** Accepted.
+
+### D-2301 · A graphic is sent past the output buffers · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-9, minor): `GraphicFolder::send()` streamed a graphic with `readfile()` (D-2235), but under an output buffer a host's `output_buffering` or a plugin's `ob_start()` opened, PHP held every byte in that buffer until the request ended, so a 10 MB file still cost 10 MB of memory.
+
+**Decision.** `send()` flushes and closes the open output buffers before `readfile()`. The folder takes a floor, none on a request; a test passes its runner's level so its own capture stays (`Tests\Support\ServesGraphics`).
+
+**Tests.** `GraphicDisplayTest::test_a_graphic_is_sent_past_an_open_output_buffer`: under a plugin's buffer with no limit, holding a few bytes already written, the buffer is flushed and closed before the 4 MB file goes, and what it held goes first. Without the loop: "Failed asserting that 3 is identical to 2" (`GraphicDisplayTest.php:209`). `GraphicRouteTest` and `GraphicSignedInTest`, which capture what is sent, keep their own buffer through `ServesGraphics`.
+
+**Status:** Accepted.
+
+### D-2302 · The state route's benchmark with a graphic placed · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-4): the state route's benchmark held the deck step of a kit that offers a graphic, but with none placed. A placed graphic adds its record, its placement's view in the editor, and its layer in the picture on every step after, and none of that was measured or capped.
+
+**Decision.** `StateRouteBenchmarkTest` gains two shapes on the kit that offers a graphic, with a visitor's 2,550 by 9,600 graphic placed as Fit to deck keeps it: `placed`, the deck step, where the editor shows it, and `placed_later`, the trucks step after it, where the picture's layer does. Each is timed cold and warm to the route's 80 ms budget, and its queries are capped at their measured counts on lane 2, 8 Dec, as D-2045 caps 1.8.0's shapes: `placed` 46 cold and 15 warm, `placed_later` 47 cold and 20 warm. The graphic is placed only once those shapes start, so the `graphic` shape still measures the kit with none placed.
+
+**Tests.** The benchmark. Break, `placed`'s cold cap one lower: "Failed asserting that 46 is equal to 45 or is less than 45".
+
+**Status:** Accepted.
+
+### D-2303 · The upload benchmark times a rotated Display P3 photo · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-8, minor): the upload benchmark timed a plain PNG, not the costliest photo a phone sends, one held sideways in Display P3, which the upload turns upright (EXIF orientation 6) and converts to sRGB through its profile (D-2237) before it is saved.
+
+**Decision.** `GraphicUploadBenchmarkTest::test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget`: a 6,000 by 5,000 JPEG, orientation 6, with the `p3.png` fixture's profile, under Imagick, uploaded three times: it is kept 5,000 by 6,000, and its median is held to the upload's 10 s budget. Lane 2, 8 Dec: median 6,298 ms, PHP peak 127 MB. GD is not timed: it neither reads the profile nor holds 30 megapixels in a shop's memory (D-2238).
+
+**Tests.** The benchmark itself; it passes on the current code, as a measurement does.
+
+**Status:** Accepted.
+
+### D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-10, minor): the daily `cbuild_purge_graphics` reads 200 graphics a page and up to ten pages a run, and deletes each that is due with its files, but no benchmark held a run at its size: a site at ten times the default count after a week away has 2,000 due.
+
+**Decision.** `GraphicPurgeBenchmarkTest`: 2,000 due graphics, each with a print file and its display copy (D-2297), deleted by one run, with their files, and nothing queued after. The run is held to 15 s (half of Action Scheduler's 30 s a batch; scaled by a shared runner's speed as the other budgets are) and to its queries as measured, twelve a graphic as WordPress deletes its post and 28 or 29 for the pages, the retention and the cache, held to 30: 24,030. Lane 2, 8 Dec, under load: 4,798 ms, PHP peak 193 MB.
+
+**Tests.** The benchmark. Break, the cap at the first run's 24,028: "Failed asserting that 24029 is equal to 24028 or is less than 24028" (`GraphicPurgeBenchmarkTest.php:72`), which is why the cap holds the run-to-run one.
+
+**Status:** Accepted.
+
+### D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08
+
+**Context.** CI's benchmark job on `bd713f3a` (the own-process group): `GraphicUploadBenchmarkTest`, data set "GD alone", refused its own upload at 99 % of GD's held cap with `cbuild_graphic_memory` (`UploadLimits.php:231`, from the test at `:154`). D-2238 worked as designed; the test did not. It read the cap once, then made each image with GD in PHP's own memory and uploaded it: what making the image left of PHP's memory counted against the upload's check, so the room the check saw was below the one the height was worked from. The same run failed on lane 2 on 8 Dec with the same line, so it had not passed for lane 2's having more room; the lanes' earlier green runs read the cap from a request with less taken. The 1.9.0 release audit's PERF-7 also asks that the peaks be the memory PHP took from the system (`memory_get_peak_usage( true )`), which PHP's limit is held against.
+
+**Decision.**
+
+- Under GD, the cap that applies is read just before each upload, after the shop's limit is set again (WordPress lifts it during an upload), and the image is made at 99 % of it.
+- The test's images are made by ImageMagick, whose memory is outside PHP's, so making one moves nothing the cap is worked out from.
+- The setting's 30 megapixels, and an image just past the room the request has, are each refused `cbuild_graphic_memory`.
+- The peaks are `memory_get_peak_usage( true )`. GD's stays inside the 256 MB at the held cap (215 MB on lane 2).
+- No limit or budget moved.
+
+**Tests.** Red, as CI runs it (`bash tools/benchmark-integration.sh`, lane 2): `GraphicRefused: cbuild_graphic_memory` at `GraphicUploadBenchmarkTest.php:154`. Break, the height from the first reading: the same refusal at `:155`.
+
+**Status:** Accepted.
+
+### D-2306 · One megapixel is said in the singular · 2026-12-08
+
+D-2293 says a limit in whole megapixels where it is whole, so a limit of one megapixel read "1 megapixels" in the Health label, the Health note and the two refusals that name megapixels. They go through `_n()` now, as D-1798 has a counted maximum. `_n()` reads its number as a whole one (WordPress's `NOOP_Translations::translate_plural()` casts it to int, wp-includes/pomo/translations.php:533), so 1.5 passed as a float would pick the singular. `GraphicWords::megapixelForm()` gives `_n()` the whole number where the amount is whole, so one megapixel is singular; for a decimal it gives the next whole number, and never less than two, since 0.5 and 1.5 take the plural in English and in French (whose `plural=(n > 1)` reads two as plural). A size in megabytes is said by its symbol, MB (Mo in French), which has no plural, so those sentences keep `__()`. fr_CA has both forms of each sentence.

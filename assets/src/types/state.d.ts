@@ -1066,6 +1066,10 @@ export interface CbuildState {
 				 */
 				tail: number;
 				/**
+				 * From 1.9.0: the middle of the deck's length, along x from the trucks' midpoint, toward the nose. The 3D view draws the deck's ends half its length either side, and the shopper's own graphic is placed from it (D-2295).
+				 */
+				middle: number;
+				/**
 				 * The concave's depth across the deck, at most a quarter of its width.
 				 */
 				concave: number;

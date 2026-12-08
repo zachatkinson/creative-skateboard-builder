@@ -39,6 +39,16 @@ final class GraphicFolder implements GraphicFiles {
 	);
 
 	/**
+	 * Constructor.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $floor The output buffers a file is sent past: those above it are flushed and closed first. None on a
+	 *                   request; a test keeps its own runner's (PERF-9, D-2301).
+	 */
+	public function __construct( private int $floor = 0 ) {}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @since 1.9.0
@@ -92,10 +102,18 @@ final class GraphicFolder implements GraphicFiles {
 	 */
 	public function send( string $file ): bool {
 		$path = self::at( $file );
+		if ( null === $path ) {
+			return false;
+		}
+		// What is buffered goes out first, and each buffer is closed: one a host's `output_buffering` or a plugin's
+		// `ob_start()` opened would hold the whole file in memory before a byte left (PERF-9, D-2301).
+		while ( ob_get_level() > $this->floor && ob_end_flush() ) {
+			continue;
+		}
 		// A file of the folder's own by its checked name, never an address: readfile() writes it out in PHP's chunks,
 		// so a 10 MB graphic is not held in memory (audit #18, D-2235). Exempted by name in gate 5 and PHPStan's list.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- WP_Filesystem has no way to stream a file to the answer.
-		return null !== $path && false !== readfile( $path );
+		return false !== readfile( $path );
 	}
 
 	/**

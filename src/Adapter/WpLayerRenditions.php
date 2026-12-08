@@ -179,40 +179,20 @@ final class WpLayerRenditions implements LayerRenditions {
 		if ( ! $editor instanceof WP_Image_Editor || ! $editor::supports_mime_type( $mime ) ) {
 			return;
 		}
-		$aside   = static function ( mixed $formats ) use ( $mime ): mixed {
-			if ( is_array( $formats ) ) {
-				unset( $formats[ $mime ] );
-			}
-			return $formats;
-		};
-		$quality = static fn(): int => self::QUALITY;
-		add_filter( 'wp_editor_set_quality', $quality, PHP_INT_MAX );
-		// The step a throw came from, for the log (the auditor's 1.0.0 minor 6).
-		$step = 'quality';
 		try {
-			$editor->set_quality( self::QUALITY );
-			$step = 'resize';
 			if ( null !== $size && true !== $editor->resize( $size[0], $size[1], false ) ) {
 				$this->failed( $path, 'resize' );
 				return;
 			}
-			$step = 'save';
-			add_filter( 'image_editor_output_format', $aside, PHP_INT_MAX );
-			$saved = $editor->save( $path, $mime );
 		} catch ( Throwable $failure ) {
-			$this->failed( $path, $step, $failure->getMessage() );
-			return;
-		} finally {
-			remove_filter( 'image_editor_output_format', $aside, PHP_INT_MAX );
-			remove_filter( 'wp_editor_set_quality', $quality, PHP_INT_MAX );
-		}
-		$failed = RenditionNames::saved( $saved, $path, $mime );
-		if ( null === $failed ) {
+			// The step a throw came from, for the log (the auditor's 1.0.0 minor 6).
+			$this->failed( $path, 'resize', $failure->getMessage() );
 			return;
 		}
-		$this->failed( $path, $failed[0] );
-		if ( '' !== $failed[1] && ! self::isRendition( $failed[1] ) ) {
-			wp_delete_file( $failed[1] );
+		// The one save the graphics' go through too (COH-B5-7, D-2299).
+		$failed = EditorSave::to( $editor, $path, $mime, self::QUALITY, static fn( string $written ): bool => self::isRendition( $written ) );
+		if ( null !== $failed ) {
+			$this->failed( $path, $failed[0], $failed[1] );
 		}
 	}
 
