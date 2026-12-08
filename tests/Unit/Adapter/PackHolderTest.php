@@ -28,10 +28,13 @@ final class PackHolderTest extends TestCase {
 			12 => 'product_variation',
 			13 => false,
 		);
-		$GLOBALS['cbuild_test_post_parents'] = array( 11 => 10 );
+		$GLOBALS['cbuild_test_post_parents'] = array(
+			11 => 10,
+			20 => 99,
+		);
 		self::assertSame( 10, PackHolder::of( 11 ), 'a size: its product' );
 		self::assertSame( 12, PackHolder::of( 12 ), 'a size with no product: itself' );
-		self::assertSame( 20, PackHolder::of( 20 ), 'a product: itself' );
+		self::assertSame( 20, PackHolder::of( 20 ), 'a product: itself, whatever its post\'s parent' );
 		self::assertNull( PackHolder::of( 13 ), 'no such post' );
 	}
 

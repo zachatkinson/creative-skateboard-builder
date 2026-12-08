@@ -97,8 +97,7 @@ final class SlotsDocument {
 	 * COH-A5, D-2336).
 	 */
 	private static function longest(): int {
-		preg_match( '/\{0,(\d+)\}\z/', KeyPattern::BODY, $run );
-		return 1 + (int) ( $run[1] ?? 0 );
+		return 1 + intval( preg_replace( '/\A.*\{0,(\d+)\}\z/', '$1', KeyPattern::BODY ) );
 	}
 
 	/**

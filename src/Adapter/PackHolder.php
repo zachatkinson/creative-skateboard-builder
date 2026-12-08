@@ -36,7 +36,10 @@ final class PackHolder {
 		if ( false === $type ) {
 			return null;
 		}
-		$parent = 'product_variation' === $type ? (int) wp_get_post_parent_id( $part ) : 0;
+		if ( 'product_variation' !== $type ) {
+			return $part;
+		}
+		$parent = wp_get_post_parent_id( $part );
 		return $parent > 0 ? $parent : $part;
 	}
 }

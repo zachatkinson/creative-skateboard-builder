@@ -110,4 +110,11 @@ final class AssemblyTest extends TestCase {
 		self::assertSame( 'Returns notice', AssemblyFields::label( 'returns_notice' ) );
 		self::assertSame( 'colour', AssemblyFields::label( 'colour' ) );
 	}
+
+	public function test_the_start_box_is_ticked_for_true_alone(): void {
+		self::assertSame( '1', AssemblyShown::values( array( 'default_on' => true ), array() )['default_on'] );
+		self::assertSame( '', AssemblyShown::values( array( 'default_on' => false ), array() )['default_on'] );
+		self::assertSame( '', AssemblyShown::values( array(), array() )['default_on'], 'nothing stored' );
+		self::assertSame( '', AssemblyShown::values( array( 'default_on' => '1' ), array() )['default_on'], 'not a boolean' );
+	}
 }
