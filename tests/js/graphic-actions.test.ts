@@ -256,6 +256,8 @@ describe( 'a key with a modifier', () => {
 			{ key: '[', ctrlKey: true, altKey: true },
 			{ key: ']', altKey: true },
 			{ key: '+', shiftKey: true },
+			{ key: 'ArrowLeft', ctrlKey: true, altKey: true },
+			{ key: 'ArrowUp' },
 		] ) {
 			const pressed = new KeyboardEvent( 'keydown', {
 				...held,
@@ -268,7 +270,7 @@ describe( 'a key with a modifier', () => {
 			] );
 		}
 		await vi.waitFor( () =>
-			expect( editor.move ).toHaveBeenCalledTimes( 3 )
+			expect( editor.move ).toHaveBeenCalledTimes( 5 )
 		);
 	} );
 } );
@@ -305,6 +307,37 @@ describe( 'a chunk that fails to load', () => {
 		await vi.waitFor( () => expect( submit ).toHaveBeenCalledTimes( 1 ) );
 		const loaded = await fresh.chunk();
 		expect( loaded.upload ).toBeDefined();
+		vi.doUnmock( '../../assets/src/builder/graphic/index' );
+	} );
+
+	it( 'sends Remove graphic as its plain form, and nothing where its element is no form', async () => {
+		await chunk();
+		vi.resetModules();
+		vi.doMock( '../../assets/src/builder/graphic/index', () => {
+			throw new Error( 'The chunk did not load.' );
+		} );
+		const fresh =
+			await import( '../../assets/src/builder/graphic-actions' );
+		const directive = await import( './support/interactivity' );
+		document.body.innerHTML =
+			'<section class="cbuild-graphic"><form></form><div></div></section>';
+		const form = document.body.querySelector( 'form' ) as HTMLFormElement;
+		const submit = vi
+			.spyOn( form, 'submit' )
+			.mockImplementation( () => undefined );
+		directive.setElement( form );
+		const sent = new SubmitEvent( 'submit', { cancelable: true } );
+		fresh.graphicActions.graphicRemove( sent );
+		expect( sent.defaultPrevented ).toBe( true );
+		await vi.waitFor( () => expect( submit ).toHaveBeenCalledTimes( 1 ) );
+		directive.setElement(
+			document.body.querySelector( 'div' ) as HTMLElement
+		);
+		fresh.graphicActions.graphicRemove(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await expect( fresh.chunk() ).rejects.toThrow();
+		expect( submit ).toHaveBeenCalledTimes( 1 );
 		vi.doUnmock( '../../assets/src/builder/graphic/index' );
 	} );
 } );
