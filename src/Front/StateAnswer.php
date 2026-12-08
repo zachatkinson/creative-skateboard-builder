@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\PresetAnswers;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ProblemAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ReopenedAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ShelfAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SlotLabels;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepFilters;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepsAnswer;
@@ -234,10 +235,9 @@ final class StateAnswer {
 		$link  ??= new BuildLink();
 		$view    = $this->timed( 'shelf', fn(): ?ShelfView => $this->shelf?->of( $state, $query ?? ShelfAnswer::page( $link ) ) );
 		$current = null;
-		$labels  = array();
+		$labels  = SlotLabels::of( $state );
 		foreach ( $state->steps as $step ) {
-			$labels[ $step->slot->key ] = self::label( $step->slot->label, $step->slot->key, $state->id );
-			$current                    = $step->slot->key === $state->step ? $step : $current;
+			$current = $step->slot->key === $state->step ? $step : $current;
 		}
 		$page     = OptionPage::size( $link );
 		$all      = $current->options->offered ?? array();
