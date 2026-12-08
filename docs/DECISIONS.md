@@ -718,6 +718,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2291 · One image editor list for the room and the save · 2026-12-08](#d-2291--one-image-editor-list-for-the-room-and-the-save--2026-12-08)
 - [D-2299 · One editor save, which leaves no stray file · 2026-12-08](#d-2299--one-editor-save-which-leaves-no-stray-file--2026-12-08)
 - [D-2301 · A graphic is sent past the output buffers · 2026-12-08](#d-2301--a-graphic-is-sent-past-the-output-buffers--2026-12-08)
+- [D-2303 · The upload benchmark times a rotated Display P3 photo · 2026-12-08](#d-2303--the-upload-benchmark-times-a-rotated-display-p3-photo--2026-12-08)
+- [D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08](#d-2305--the-gd-upload-benchmark-reads-the-cap-before-each-upload--2026-12-08)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19789,5 +19791,31 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `send()` flushes and closes the open output buffers before `readfile()`. The folder takes a floor, none on a request; a test passes its runner's level so its own capture stays (`Tests\Support\ServesGraphics`).
 
 **Tests.** `GraphicDisplayTest::test_a_graphic_is_sent_past_an_open_output_buffer`: under a plugin's buffer with no limit, the 4 MB file reaches the capture in chunks and the memory held stays under a quarter of it. Red and break lines are in the commit.
+
+**Status:** Accepted.
+
+### D-2303 · The upload benchmark times a rotated Display P3 photo · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-8, minor): the upload benchmark timed a plain PNG, not the costliest photo a phone sends, one held sideways in Display P3, which the upload turns upright (EXIF orientation 6) and converts to sRGB through its profile (D-2237) before it is saved.
+
+**Decision.** `GraphicUploadBenchmarkTest::test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget`: a 6,000 by 5,000 JPEG, orientation 6, with the `p3.png` fixture's profile, under Imagick, uploaded three times: it is kept 5,000 by 6,000, and its median is held to the upload's 10 s budget. Lane 2, 8 Dec: median 6,298 ms, PHP peak 127 MB. GD is not timed: it neither reads the profile nor holds 30 megapixels in a shop's memory (D-2238).
+
+**Tests.** The benchmark itself; it passes on the current code, as a measurement does.
+
+**Status:** Accepted.
+
+### D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08
+
+**Context.** CI's benchmark job on `bd713f3a` (the own-process group): `GraphicUploadBenchmarkTest`, data set "GD alone", refused its own upload at 99 % of GD's held cap with `cbuild_graphic_memory` (`UploadLimits.php:231`, from the test at `:154`). D-2238 worked as designed; the test did not. It read the cap once, then made each image with GD in PHP's own memory and uploaded it: what making the image left of PHP's memory counted against the upload's check, so the room the check saw was below the one the height was worked from. The same run failed on lane 2 on 8 Dec with the same line, so it had not passed for lane 2's having more room; the lanes' earlier green runs read the cap from a request with less taken. The 1.9.0 release audit's PERF-7 also asks that the peaks be the memory PHP took from the system (`memory_get_peak_usage( true )`), which PHP's limit is held against.
+
+**Decision.**
+
+- Under GD, the cap that applies is read just before each upload, after the shop's limit is set again (WordPress lifts it during an upload), and the image is made at 99 % of it.
+- The test's images are made by ImageMagick, whose memory is outside PHP's, so making one moves nothing the cap is worked out from.
+- The setting's 30 megapixels, and an image just past the room the request has, are each refused `cbuild_graphic_memory`.
+- The peaks are `memory_get_peak_usage( true )`. GD's stays inside the 256 MB at the held cap (215 MB on lane 2).
+- No limit or budget moved.
+
+**Tests.** Red, as CI runs it (`bash tools/benchmark-integration.sh`, lane 2): `GraphicRefused: cbuild_graphic_memory` at `GraphicUploadBenchmarkTest.php:154`. Break, the height from the first reading: the same refusal at `:155`.
 
 **Status:** Accepted.

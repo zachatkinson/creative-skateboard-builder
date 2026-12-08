@@ -9,6 +9,7 @@
 - An image editor that saves somewhere else than asked leaves no stray copy of a shopper's graphic (D-2299).
 - A graphic is sent past any output buffer a host or a plugin opened, so it is never held whole in memory on its way out (D-2301).
 - A deck's bleed and safe area are said in inches through the plugin's one inch, rounded, not cut down (D-2300).
+- The upload benchmark under GD reads the cap that applies before each upload and makes its images outside PHP's memory, so it measures the upload, and its peaks are the memory PHP takes from the system; a rotated Display P3 photo is timed too (D-2303, D-2305).
 
 ### Changed
 
