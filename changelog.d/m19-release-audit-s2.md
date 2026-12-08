@@ -10,6 +10,7 @@
 - A graphic is sent past any output buffer a host or a plugin opened, so it is never held whole in memory on its way out (D-2301).
 - A deck's bleed and safe area are said in inches through the plugin's one inch, rounded, not cut down (D-2300).
 - The upload benchmark under GD reads the cap that applies before each upload and makes its images outside PHP's memory, so it measures the upload, and its peaks are the memory PHP takes from the system; a rotated Display P3 photo is timed too (D-2303, D-2305).
+- The state route's benchmark holds the deck step and the trucks step after it with a shopper's graphic placed, and the graphics' daily purge is benchmarked at 2,000 graphics due (D-2302, D-2304).
 
 ### Changed
 
