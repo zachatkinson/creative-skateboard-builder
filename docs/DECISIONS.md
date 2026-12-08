@@ -19763,3 +19763,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** `admin-form-variations.test.ts` › "leaves the others mounted where one kit cannot be, and reports why", red on the code before: "expected \"vi.fn()\" to be called with arguments: [ Error: No description. ]" (admin-form-variations.test.ts:77); break: the call taken out, the same failure. StrykerJS: variations.ts 1 of 1 killed on the changed lines.
 
 **Status:** Accepted.
+
+### D-2417 · A rated card's star keeps the system's text colour in forced colours · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-6. A card's rating star is a background cut to its shape by a mask. Forced colours give a background the system's Canvas, so the star went, and the score beside it lost its mark (WCAG 1.4.11).
+
+**Decision.** In forced colours the star opts out (`forced-color-adjust: none`) and is filled with `CanvasText`, the system's text colour, as the shown side's tick keeps `ButtonText` (D-369). The rule sits at the end of `_forced-colours.scss`'s block, apart from the lines another group was changing.
+
+**Tests.** builder.spec's "says the chosen card and the focus by a border and an outline in forced colours" reads the first rated card's star on the wheels step against a probe in `CanvasText` (Chromium only, as forced colours can be turned on only there). Red and break owed to a lane.
+
+**Status:** Accepted.

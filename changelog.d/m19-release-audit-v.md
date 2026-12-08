@@ -13,3 +13,4 @@
 - The import's progress screen asks again when the server answers with an error, where it reloaded onto the error page (D-2422).
 - A row refused for repeating another's kept-apart value marks the field to change as invalid, with the reason, so a screen reader hears it there (D-2423).
 - A moved row's new place is announced in the page's own digits (D-2424).
+- In forced colours a part's rating star shows in the system's text colour, where it was gone (D-2417).

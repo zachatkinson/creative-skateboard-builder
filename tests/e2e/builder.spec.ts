@@ -4733,6 +4733,21 @@ test.describe( "The builder's styles", () => {
 			} )
 		);
 		const cards = page.locator( '.cbuild-card' );
+		// ALL-G-6 (D-2417): the 54 mm wheels' card is rated, and its star, a fill cut to its shape, took the system's
+		// ground and was gone. It keeps the system's text colour.
+		const star = page.locator( '.cbuild-card__star' ).first();
+		await expect( star ).toBeVisible();
+		expect(
+			await star.evaluate( ( drawn ) => {
+				const probe = document.createElement( 'span' );
+				probe.style.color = 'CanvasText';
+				document.body.append( probe );
+				const text = getComputedStyle( probe ).color;
+				probe.remove();
+				return getComputedStyle( drawn ).backgroundColor === text;
+			} ),
+			"the star in the system's text colour"
+		).toBe( true );
 		// The click's answer drawn before the arrow, so the arrow's choice is never drawn over by it. Waited for by the
 		// answer itself: the pick asks 150 ms after the click (D-308), so aria-busy can still be false before it asks,
 		// and under load the answer came after the arrow (three lanes, 23 November).
