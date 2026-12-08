@@ -169,3 +169,52 @@ test.describe( 'Focus on a dark theme whose contrast colour is dark', () => {
 		}
 	} );
 } );
+
+// ALL-G-8 (D-2419): the step's heading takes focus as a step comes (spec: Accessibility). A rule said it was never
+// boxed, and the ring's rule outranked it, so Enter on Next boxed it. It is ringed where the browser shows focus, after
+// a key, so a keyboard shopper sees where they now are; a press of the pointer leaves it unboxed, a theme's `:focus`
+// outline included.
+test.describe( "The step's heading, given focus by Next", () => {
+	test( 'is ringed after Enter on Next, and not after a click on it', async ( {
+		page: on,
+	}, info ) => {
+		test.skip(
+			info.project.name !== 'chromium-desktop' &&
+				info.project.name !== 'firefox-desktop',
+			'Chromium and Firefox at a desktop width: WebKit moves Tab past radios unless the system says otherwise.'
+		);
+		const url = new URL( page() );
+		url.searchParams.set( 'cbuild[_width]', '8in' );
+		await on.goto( url.toString() );
+		await expect( on.locator( '.cbuild' ) ).toHaveAttribute(
+			'aria-busy',
+			'false'
+		);
+		await tabTo( on, '.cbuild-card__control' );
+		await on.keyboard.press( 'Space' );
+		await expect( on.locator( '.cbuild-card--chosen' ) ).toHaveCount( 1 );
+		await tabTo( on, '.cbuild-bar__next:not([hidden])' );
+		await on.keyboard.press( 'Enter' );
+		const heading = on.locator( '.cbuild__heading' );
+		await expect( heading ).toContainText( 'Trucks' );
+		await expect( heading ).toBeFocused();
+		const drawn = () =>
+			heading.evaluate( ( element ) => {
+				const style = getComputedStyle( element );
+				return `${ style.outlineStyle } ${ parseFloat(
+					style.outlineWidth
+				) }`;
+			} );
+		await expect
+			.poll( drawn, { message: 'by the keyboard' } )
+			.toBe( 'solid 2' );
+		await on.locator( '.cbuild-card' ).first().click();
+		await expect( on.locator( '.cbuild-card--chosen' ) ).toHaveCount( 1 );
+		await on.locator( '.cbuild-bar__next:not([hidden])' ).click();
+		await expect( heading ).toContainText( 'Wheels' );
+		await expect( heading ).toBeFocused();
+		expect( ( await drawn() ).split( ' ' )[ 0 ], 'by the pointer' ).toBe(
+			'none'
+		);
+	} );
+} );

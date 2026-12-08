@@ -19783,3 +19783,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** builder.spec's "shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)" reads the figure's colour against its colour at rest and a probe in the muted colour, and holds the opacity at 1 throughout. Red and break owed to a lane.
 
 **Status:** Accepted.
+
+### D-2419 · The step's heading is ringed when focus comes from a key, not from a click · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-8. Next moves focus to the new step's heading (spec: Accessibility). `_frame.scss` said the heading was never boxed, while `_focus.scss`'s ring (0,4,0) outranks its `outline: none` (0,3,0), so after Enter on Next the heading was boxed. The code and its comment disagreed.
+
+**Decision.** Keep the ring where the browser shows focus. After a key, the programmatic focus matches `:focus-visible` in Chromium, Firefox and WebKit, so a keyboard shopper sees where the new step left them; after a click it does not, and the `:focus` rule keeps a theme's outline off. WCAG 2.4.7 asks that keyboard focus be visible, and the HTML spec's focus-visible heuristic exists to show it for script-moved focus after keyboard use; Gatsby's user testing with Fable Tech Labs found sighted keyboard users lost track after a route change when focus went to an element with no visible cue. Sources: W3C, Understanding SC 2.4.7 (<https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html>); CSS Selectors 4, `:focus-visible` (<https://drafts.csswg.org/selectors-4/#the-focus-visible-pseudo>); Gatsby, "What we learned from user testing of accessible client-side routing techniques" (<https://www.gatsbyjs.com/blog/2019-07-11-user-testing-accessible-client-routing/>). The comment is corrected; no rule changes.
+
+**Tests.** focus.spec's "The step's heading, given focus by Next" › "is ringed after Enter on Next, and not after a click on it", Chromium and Firefox at a desktop width. Owed to a lane; its break is the `:focus` rule raised over the ring.
+
+**Status:** Accepted.
