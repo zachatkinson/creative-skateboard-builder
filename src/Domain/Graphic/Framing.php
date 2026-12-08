@@ -17,7 +17,8 @@ use function min;
 /**
  * The editor's three framings (spec: The editor (A2)), each the server's, each with the graphic's middle on the deck's:
  * Fit to deck, the whole graphic at its turn inside the cut line's box, as large as it goes; Fill to edges, the bleed's
- * box covered; and Reset, Fit to deck unturned, which is also how a graphic is first placed and how the page with no
+ * box covered, up to the widest a graphic prints at (`Placement::WIDEST` deck lengths), so art wider than about 4 to 1
+ * stops there short of the deck's ends, which the check names (D-2380); and Reset, Fit to deck unturned, which is also how a graphic is first placed and how the page with no
  * script places it.
  *
  * @since 1.9.0
@@ -44,7 +45,8 @@ final class Framing {
 	}
 
 	/**
-	 * The bleed's box covered by the graphic at its turn: it reaches past the cut line on every side.
+	 * The bleed's box covered by the graphic at its turn: it reaches past the cut line on every side. A width past the
+	 * widest is held to it by `Placement::within()` (D-2380).
 	 *
 	 * @since 1.9.0
 	 *

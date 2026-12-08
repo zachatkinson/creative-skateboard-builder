@@ -559,6 +559,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
+- [D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08](#d-2380--fill-to-edges-stops-at-the-widest-a-graphic-prints-at--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -19732,5 +19733,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit's ALL-E1: `PostSpecTables::create()` and `::update()` throw a `PluginException` when `wp_insert_post()` or `wp_update_post()` gives a `WP_Error`, as a plugin's `wp_insert_post_empty_content` filter can make it (wp-includes/post.php). Nothing between them and the Spec tables screen caught it (`SpecTableEditor` to `ChartActions` to `SpecTablesScreen` to `BuilderRequest`), so the owner got WordPress's critical error page, the rows they had typed were lost and nothing was logged. The audit's settings half is D-073's, which already holds.
 
 **Decision.** `SpecTableEditor` catches the exception and gives a draft with one problem on the chart's name, `table_not_saved` (`Service\ChartNotSaved::CODE`, a class of its own as 1.8.0's editor ships without it, D-1612), so the screen keeps the rows as typed and says to save again, and where the log is. It writes the exception's message to the log, at `error`: the chart's ID or name and WordPress's reason, nothing about a person. The log comes through the constructor, optional, as an earlier release's container builds the editor with the charts alone.
+
+**Status:** Accepted.
+
+### D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A4-1: Fill to edges (`Framing::fill()`) gives the printed width that covers the bleed's box, uncapped, and `Placement::within()` then holds every placement to `WIDEST` (4) deck lengths. A graphic wider than about 3.97 to 1, such as 6000 by 1000 pixels, needs more than that to reach the deck's ends, so after Fill its top and bottom edges leave the bleed short and the check (`PlacedArt::check()`) names them, where `Framing`'s docblock and D-2153 said Fill always covers.
+
+**Decision.** Keep the cap and say what Fill does at it: the widest the cap allows, centred, with the check naming the edges it leaves bare, as it names them for any other placement. The cap bounds the print file the shop is sent, and a graphic that wide would print less than a quarter of itself on the deck. `Framing`'s docblock says so, and `FramingTest` holds a 6:1 graphic to the cap with the check naming the deck's ends.
 
 **Status:** Accepted.

@@ -12,3 +12,4 @@
 - A variation set to "Any" of an attribute is no longer offered, as WooCommerce's cart refused it without a value the builder never asks for; the Catalogue check names each, to give it a value of its own (D-2377).
 - A maker's chart WordPress refuses to save, as a plugin's filter can, keeps its typed rows on the form with a problem that says so, and writes the reason to the log, where the screen gave WordPress's critical error page (D-2378).
 - A step's sold-out fold holds at most 500 looks, as the step does, so a catalogue with thousands sold out draws no more cards (ALL-A4-2, D-264).
+- Fill to edges stops at the widest a graphic prints at, four deck lengths, so art wider than about 4 to 1 leaves the deck's ends bare, which the editor's check says; recorded, as the cap bounds the print file (ALL-A4-1, D-2380).
