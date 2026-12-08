@@ -556,15 +556,28 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		$product = self::simple( array( 'deck_width' => '8.2500' ) );
 		$this->send( $product, array( 'deck_width' => 'wide' ) );
 		$html = $this->panel( $product );
-		$tag  = new \WP_HTML_Tag_Processor( $html );
-		self::assertTrue( $tag->next_tag( array( 'tag_name' => 'input', 'id' => 'cbuild-spec-deck-width' ) ) );
+		$tag  = self::input( $html, 'cbuild-spec-deck-width' );
 		self::assertSame( 'true', $tag->get_attribute( 'aria-invalid' ) );
 		self::assertContains( 'cbuild-spec-deck-width-problem', explode( ' ', (string) $tag->get_attribute( 'aria-describedby' ) ) );
 		self::assertMatchesRegularExpression( '#<span class="cbuild-part-problem" id="cbuild-spec-deck-width-problem">[^<]*&quot;wide&quot; is not a measurement\.[^<]*</span>#', $html );
-		$tag = new \WP_HTML_Tag_Processor( $html );
-		self::assertTrue( $tag->next_tag( array( 'tag_name' => 'input', 'id' => 'cbuild-spec-deck-length' ) ) );
-		self::assertNull( $tag->get_attribute( 'aria-invalid' ), 'a field the save took' );
+		self::assertNull( self::input( $html, 'cbuild-spec-deck-length' )->get_attribute( 'aria-invalid' ), 'a field the save took' );
 		self::assertStringNotContainsString( 'cbuild-spec-deck-width-problem', $this->panel( $product ), 'said once: the next drawing says nothing' );
+	}
+
+	/**
+	 * The panel's input of this ID, found in its markup.
+	 *
+	 * @param string $html The panel.
+	 * @param string $id   The input's ID.
+	 */
+	private static function input( string $html, string $id ): \WP_HTML_Tag_Processor {
+		$tag = new \WP_HTML_Tag_Processor( $html );
+		while ( $tag->next_tag( 'input' ) ) {
+			if ( $id === $tag->get_attribute( 'id' ) ) {
+				return $tag;
+			}
+		}
+		self::fail( 'No input ' . $id );
 	}
 
 	// Claude in Cowork's review of milestone 3, minor 1.

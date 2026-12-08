@@ -266,7 +266,7 @@ final class GraphicEditorTest extends CartTestCase {
 		$plain                  = $this->deck( '8.5000' );
 		foreach ( array( 'a deck that takes none' => $plain, 'an ID that is no deck' => $this->parts['trucks'] ) as $case => $deck ) {
 			$this->send( $back, array( 'cbuild_graphic_ask' => 'upload', 'cbuild_graphic_deck' => (string) $deck ), LayerFiles::draw( 255, 960, false ) );
-			self::assertSame( add_query_arg( GraphicView::SAID, GraphicForm::NO_DECK, $back ), $this->sent(), $case );
+			self::assertSame( add_query_arg( GraphicView::SAID, GraphicForm::NO_DECK, $back ) . '#' . GraphicForm::AT, $this->sent(), $case );
 			self::assertNull( WC()->session->get( GraphicKeys::PLACED ), $case . ': nothing placed' );
 			self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), $case . ': the set-up graphic alone' );
 		}
@@ -274,7 +274,7 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertSame( 'This deck can\'t take your own graphic now. Choose another deck, then upload your image again.', $this->editor( $this->parts['deck'] )['said'] );
 		// Neither refusal was counted: the hour's one upload is still the shopper's.
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
-		self::assertSame( $back, $this->sent(), 'the one upload the hour allows is placed' );
+		self::assertSame( $back . '#' . GraphicForm::AT, $this->sent(), 'the one upload the hour allows is placed' );
 		$_SERVER['REMOTE_ADDR'] = $address;
 	}
 
