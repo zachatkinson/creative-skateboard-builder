@@ -68,14 +68,25 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 
 	// The 1.9.0 audit's JS-3 (D-2261): the room's fields are the state route's, typed by its schema, not cast.
 	it( 'reads the cards as the state types them', () => {
-		type Card = Shown[ 'step' ][ 'options' ][ number ];
-		expectTypeOf< Card[ 'swapsHeld' ] >().toEqualTypeOf<
+		type Option = Shown[ 'step' ][ 'options' ][ number ];
+		expectTypeOf< Option[ 'swapsHeld' ] >().toEqualTypeOf<
 			boolean | undefined
 		>();
-		expectTypeOf< Card[ 'hasSwaps' ] >().toEqualTypeOf<
+		expectTypeOf< Option[ 'hasSwaps' ] >().toEqualTypeOf<
 			boolean | undefined
 		>();
-		expectTypeOf< Card[ 'value' ] >().toEqualTypeOf< string | undefined >();
+		expectTypeOf< Option[ 'value' ] >().toEqualTypeOf<
+			string | undefined
+		>();
+		// And the room writes them on the view's own cards, as the state has them.
+		const view = viewOf( 'deck', [ { value: '8', hasSwaps: true } ] );
+		reserve( view, '8' );
+		const [ held ] = view.step.options as Option[];
+		expect( [ held?.value, held?.hasSwaps, held?.swapsHeld ] ).toEqual( [
+			'8',
+			false,
+			false,
+		] );
 	} );
 
 	it( 'leaves a view with no cards as it is', () => {
