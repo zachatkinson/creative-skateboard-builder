@@ -62,6 +62,8 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 10 MB and 30 megapixels, then place it.', GraphicWords::lead( $both ) );
 		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 2.5 MB and 19.5 megapixels, then place it.', GraphicWords::lead( $both->filtered( array( 'bytes' => (int) ( 2.5 * UploadLimits::MEGABYTE ), 'pixels' => 19500000 ) ) ) );
 		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 25 MB and 25 megapixels, then place it.', GraphicWords::lead( $both->filtered( array( 'bytes' => 25 * UploadLimits::MEGABYTE, 'pixels' => 25 * UploadLimits::MEGAPIXEL ) ) ) );
+		// One megapixel is singular, as the refusals say it (D-2306); the merge with S2 gave the lead `_n()` (D-2266).
+		self::assertSame( 'Print your own image on the underside of this deck. Upload a JPEG or PNG of up to 25 MB and 1 megapixel, then place it.', GraphicWords::lead( $both->filtered( array( 'bytes' => 25 * UploadLimits::MEGABYTE, 'pixels' => UploadLimits::MEGAPIXEL ) ) ) );
 		self::assertSame( 'Choose a PNG image to upload.', GraphicWords::refused( UploadRefusal::Missing, $png ) );
 		self::assertSame( 'This file isn\'t a PNG image. Save it as one and upload it again.', GraphicWords::refused( UploadRefusal::Type, $png ) );
 		self::assertSame( 'This image couldn\'t be read or saved. Save it again as a PNG and upload it, or try another.', GraphicWords::refused( UploadRefusal::Unreadable, $png ) );
