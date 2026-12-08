@@ -104,6 +104,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2105 · Module A's wiring is a class of its own, and the container's counts grow by it · 2026-12-06](#d-2105--module-as-wiring-is-a-class-of-its-own-and-the-containers-counts-grow-by-it--2026-12-06)
 - [D-2331 · The assembly fields, their shown values and their card's summary are described once for the Build tab and Settings · 2026-12-08](#d-2331--the-assembly-fields-their-shown-values-and-their-cards-summary-are-described-once-for-the-build-tab-and-settings--2026-12-08)
 - [D-2336 · The domain's and services' copies made one: each pinned to its producer · 2026-12-08](#d-2336--the-domains-and-services-copies-made-one-each-pinned-to-its-producer--2026-12-08)
+- [D-2337 · One answer to "is this a kit?" everywhere, and PayPal's buttons refused with the others · 2026-12-08](#d-2337--one-answer-to-is-this-a-kit-everywhere-and-paypals-buttons-refused-with-the-others--2026-12-08)
 
 ### Fit rules and pricing in the domain
 
@@ -19742,5 +19743,17 @@ No rule is left out and the plugin is unchanged.
 - **COH-A17.** `Domain\Fit\SizeTarget` holds the one map of a slot measured to another pick's (trucks to the deck's width), which `ClosestPart` and `SizePicker` each kept. A break measuring the trucks to the deck's length failed `SizeTargetTest`, six `ChangePlannerTest` cases and two `SizePickerTest` cases, among them `test_trucks_come_in_the_size_that_fits_the_deck_nearest_its_width`.
 
 COH-A16 changes what the 3D view shows: a hardware part with no bolt length over a riser is drawn at the usual bolts and the riser, as the bolt length rule asks.
+
+**Status:** Accepted.
+
+### D-2337 · One answer to "is this a kit?" everywhere, and PayPal's buttons refused with the others · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B5-9, COH-B-9 and COH-B4-16. S4-12 (D-1733) made `KitType::is()` over `Options::productTypes()` the one answer, so a second kit type would be a kit everywhere at once. Kits were still told three other ways: by the one type's name (the sitemaps' `KitVisibility`, the kits' query in `WooKitMeta`, the Build tab's tab, the kit page's `woocommerce_<type>_add_to_cart`) and by the class (`WooKits::publicOf()`). The express buttons were refused in two places: Stripe's and WooPayments' in `ExpressHooks`, PayPal's in `KitHooks`.
+
+**Decision.** Each reads `Options::productTypes()` or `KitType::is()`. `KitVisibility` takes the list of types (a string still serves, so the 1.8.0 wiring builds it during an update); `wc_get_products()` takes an array of types (WooCommerce 11.3.1, includes/data-stores/class-wc-product-data-store-cpt.php:2378). `WooKitReading` keeps `instanceof KitProduct`: it reads the documents only that class carries. The type's name stays where the type is made: `Options`, `KitProduct` and `KitHooks`' type selector and product class. `ExpressHooks` answers PayPal Payments' filter with `supported()`; `KitHooks::express()` is no longer hooked, and stays, deprecated, asking `ExpressHooks`, because the previous release's hooks call it during an update (`PreviousContainerTest` said "KitHooks::express() is gone" when it was removed).
+
+**Red runs.** `KitTypeAnswersTest` failed on each copy: `BuildTab.php`, `HooksWiring.php`, `PageHooks.php` and `WooKitMeta.php` holding the type's name, `WooKits.php` the class, `KitHooks.php` PayPal's filter. Deliberate breaks: `KitVisibility::markup()` reading the first type alone failed `KitVisibilityTest::test_each_of_the_kits_types_is_left_out`; `WooKitMeta` back on the name failed `test_the_kit_types_name_is_read_where_the_type_is_made_alone`.
+
+**For the landing to run:** `KitProductTest`, `KitHiddenTest`, `BuilderYoastTest` and the Build tab's tests.
 
 **Status:** Accepted.

@@ -139,7 +139,9 @@ final class PageHooks implements Hookable {
 		add_filter( 'single_template_hierarchy', array( $this, 'hierarchy' ), 10, 1 );
 		// WooCommerce 11.3.0: includes/wc-template-functions.php:2174, and the Add to Cart form block at
 		// src/Blocks/BlockTypes/AddToCartForm.php:227. Each fires `woocommerce_<type>_add_to_cart`.
-		add_action( 'woocommerce_' . Options::PRODUCT_TYPE_KIT . '_add_to_cart', array( $this, 'kitPage' ), 10, 0 );
+		foreach ( Options::productTypes() as $type ) {
+			add_action( 'woocommerce_' . $type . '_add_to_cart', array( $this, 'kitPage' ), 10, 0 );
+		}
 		add_action( 'template_redirect', array( $this, 'toBuilder' ), 10, 0 );
 		// Once the query is known and before the template: the kit's own page makes room for its builder.
 		add_action( 'wp', array( $this, 'kitLayout' ), 10, 0 );

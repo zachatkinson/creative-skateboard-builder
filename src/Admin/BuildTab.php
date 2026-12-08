@@ -187,7 +187,7 @@ final class BuildTab {
 		$tabs[ self::PANEL ] = array(
 			'label'    => __( 'Build', 'creative-skateboard-builder' ),
 			'target'   => self::PANEL,
-			'class'    => array( 'show_if_' . Options::PRODUCT_TYPE_KIT ),
+			'class'    => array_map( static fn( string $type ): string => 'show_if_' . $type, Options::productTypes() ),
 			'priority' => 15,
 		);
 		return $tabs;

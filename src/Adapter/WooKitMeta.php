@@ -59,7 +59,7 @@ final class WooKitMeta implements KitMeta {
 	private static function query( array $without ): array {
 		$found = wc_get_products(
 			array(
-				'type'    => Options::PRODUCT_TYPE_KIT,
+				'type'    => Options::productTypes(),
 				'status'  => array_values( array_diff( array_keys( get_post_stati() ), $without ) ),
 				'limit'   => WooKits::MAX_KITS,
 				'orderby' => 'ID',

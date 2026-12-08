@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\KitType;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -469,7 +470,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	public function publicOf( int ...$kits ): array {
 		$public = array();
 		foreach ( $this->products->load( ...$kits ) as $id => $product ) {
-			if ( $product instanceof KitProduct && 'publish' === $product->get_status() && '' === $product->get_post_password() ) {
+			if ( KitType::is( $product ) && 'publish' === $product->get_status() && '' === $product->get_post_password() ) {
 				$public[] = $id;
 			}
 		}
