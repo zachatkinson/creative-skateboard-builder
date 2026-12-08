@@ -684,6 +684,14 @@ export interface CbuildState {
 			 */
 			items?: {
 				key: string;
+				/**
+				 * From 1.9.0 (D-2250): on the deck's photo alone, where a deck with no layer image is drawn by its photo, the shopper's graphic in the photo's place: its image (empty until one is placed), the cut line's box as `ArtView`'s `shape`, and the graphic's place in it as the board's graphic layer's `inner`.
+				 */
+				art?: {
+					src: string;
+					shape: string;
+					inner: string;
+				};
 				[k: string]: unknown;
 			}[];
 			[k: string]: unknown;
@@ -905,7 +913,7 @@ export interface CbuildState {
 					transform: string;
 				};
 				/**
-				 * The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162).
+				 * The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162); and from 1.9.0 the cut line's box on its own, its ratio and its rounded ends, where the picture shows the deck's photo (`shape`, D-2250).
 				 */
 				styles: {
 					frame: string;
@@ -915,6 +923,7 @@ export interface CbuildState {
 					cut: string;
 					safe: string;
 					deck: string;
+					shape: string;
 					holes: {
 						key: number;
 						style: string;

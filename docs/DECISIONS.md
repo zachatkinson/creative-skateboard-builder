@@ -19634,3 +19634,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: the test on webkit-phone in Playwright's Linux image (`tools/visual.sh --project=webkit-phone`), 2 of 2, "partially obscured … 11.5px". Green there 2 of 2, and on chromium-phone, webkit-phone, chromium-desktop, firefox-phone, fr-ca and rtl on macOS. Breaks: the scroll taken out, the same axe failure; the stage's scroll padding set to 0 (`_bar.scss`), "Move down, focused, clear of the stage" fails.
 
 **Status:** Accepted.
+
+### D-2250 · Where a deck has no layer image, the shopper's graphic takes its photo's place in the 2D picture · 2026-12-08
+
+**What happened.** The 1.9.0 release audit's walkthrough (D-1) found the 2D picture kept the stock deck's photo after a graphic was placed on a kit whose deck has no layer image, the sample shop's case. D-2162 adds the `graphic-1` layer only after a `deck-1` layer, and such a deck is drawn by its photo (#82), which has no layer. The spec says the art "replaces the deck's own picture in the 2D picture".
+
+**Decision.** Where the picture shows the deck's photo and a graphic is placed (or the editor is shown, to be filled by its script), the photo's item carries `art`: the graphic's address, the cut line's box as a style (its ratio and ends rounded by half its width, `ArtView`'s new `styles.shape`), and the graphic's place in that box (`styles.deck`, as the layer's `inner`). The template draws it in `span.cbuild-picture__art` in the photo's item, at the photo's height, and the photo is hidden while it shows. The photo has no outline to cut the graphic by, so the cut line's rounded box stands in, as the editor draws it. The editor's script fills it from each answer as it fills the layer.
+
+**Why not a board with a made-up deck layer:** the board's layers are placed from the kit's layout and layer images; a deck with none has no layout box to place, and the photo's place already has the board's size on every step and on the phone's sticky stage.
+
+**Status:** Accepted.

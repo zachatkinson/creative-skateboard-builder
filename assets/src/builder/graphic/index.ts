@@ -147,9 +147,9 @@ export async function placed(
 
 /**
  * Show the server's placement in the picture and the 3D view at once (D-2162): the graphic's layer over the deck, there
- * with no image until one is placed, takes the graphic and its new place, and the 3D deck's underside takes the graphic
- * where it lies. The view is not asked again, so a move made meanwhile is not undone. An answer asked ahead was asked
- * before the move, and is forgotten.
+ * with no image until one is placed, takes the graphic and its new place, as does the deck's photo where it stands in
+ * for the board (D-2250), and the 3D deck's underside takes the graphic where it lies. The view is not asked again, so
+ * a move made meanwhile is not undone. An answer asked ahead was asked before the move, and is forgotten.
  *
  * @param state The store's state.
  * @param art   The placed graphic, as the server answered.
@@ -164,6 +164,13 @@ export function pictured( state: State, art: Art ): void {
 		layer.width = art.pixels.width;
 		layer.height = art.pixels.height;
 		layer.inner = art.styles.deck;
+	}
+	// A deck drawn by its photo takes the graphic in the photo's place, cut by the cut line's box (D-2250).
+	const photo = state.view.picture?.items?.find( ( one ) => one.art )?.art;
+	if ( photo ) {
+		photo.src = art.src;
+		photo.shape = art.styles.shape;
+		photo.inner = art.styles.deck;
 	}
 	const deck = state.view.scene?.deck;
 	if ( deck ) {

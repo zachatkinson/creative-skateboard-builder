@@ -126,7 +126,7 @@ final class BuilderGraphicTest extends TestCase {
 		);
 		self::assertSame( ArtView::none(), $view['graphic']['art'] );
 		self::assertSame( '', ArtView::none()['styles']['deck'] );
-		self::assertSame( array( 'frame', 'outside', 'bleed', 'art', 'cut', 'safe', 'deck', 'holes' ), array_keys( ArtView::none()['styles'] ), 'the same paths as a placed graphic\'s, for the template' );
+		self::assertSame( array( 'frame', 'outside', 'bleed', 'art', 'cut', 'safe', 'deck', 'shape', 'holes' ), array_keys( ArtView::none()['styles'] ), 'the same paths as a placed graphic\'s, for the template' );
 		$layers = $view['picture']['board']['layers'];
 		self::assertSame( array( 'deck-1', 'graphic-1' ), array_column( $layers, 'key' ) );
 		self::assertSame( array( '', 0, 0, '' ), array( $layers[1]['src'], $layers[1]['width'], $layers[1]['height'], $layers[1]['inner'] ) );
@@ -163,6 +163,43 @@ final class BuilderGraphicTest extends TestCase {
 			self::assertArrayHasKey( 'top', $view['scene']['deck']['texture'], 'the top kept' );
 		}
 		self::assertFalse( $this->view( SlotKey::TRUCKS )['graphic']['art']['shown'], 'the editor is the deck step\'s alone' );
+	}
+
+	public function test_a_deck_with_no_layer_image_shows_the_placed_graphic_in_its_photo_s_place(): void {
+		$this->layers->attachments = array();
+		$waiting                   = $this->view( SlotKey::DECK );
+		self::assertTrue( $waiting['picture']['hero'], 'the deck\'s photo stands in for the board' );
+		self::assertSame(
+			array(
+				'src'   => '',
+				'shape' => '',
+				'inner' => '',
+			),
+			$waiting['picture']['items'][0]['art'],
+			'on the deck step the graphic waits with no image, for the editor\'s script to fill'
+		);
+		self::assertArrayNotHasKey( 'art', $this->view( SlotKey::TRUCKS )['picture']['items'][0], 'nothing placed, nothing over the photo' );
+		$this->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '1000,-2000,203200,90',
+		);
+		$art                     = $this->view( SlotKey::DECK )['graphic']['art'];
+		foreach ( array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::GRIP ) as $step ) {
+			$view = $this->view( $step );
+			self::assertSame(
+				array(
+					'src'   => $art['src'],
+					'shape' => $art['styles']['shape'],
+					'inner' => $art['styles']['deck'],
+				),
+				$view['picture']['items'][0]['art'],
+				"the graphic in the deck photo's place on the {$step} step"
+			);
+		}
+		$cut = $art['guides']['cut'];
+		self::assertSame( sprintf( 'aspect-ratio:%d/%d;border-radius:50%%/%s%%', $cut['width'], $cut['height'], LayerPlace::decimal( 100 * $cut['rx'] / $cut['height'] ) ), $art['styles']['shape'], 'the cut line\'s box, its ends rounded' );
+		$this->layers->attachments = array( 101 => 11 );
+		self::assertArrayNotHasKey( 'art', $this->view( SlotKey::TRUCKS )['picture']['items'][0], 'a deck drawn by its layer takes the graphic as a layer' );
 	}
 
 	/**

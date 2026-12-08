@@ -89,6 +89,7 @@ function art(
 			cut: '',
 			safe: '',
 			deck: '',
+			shape: '',
 			holes: [],
 		},
 		guides: {
@@ -673,6 +674,42 @@ describe( 'the picture and the 3D view (D-2162)', () => {
 		sent.mockResolvedValue( answer( 200, art() ) );
 		await frame( shop, 'fit' );
 		expect( layers ).toHaveLength( 1 );
+		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( "take a new graphic into the deck's photo's place, where the deck is drawn by its photo (D-2250)", async () => {
+		const shop = state();
+		const items = [
+			{ key: 'deck', art: { src: '', shape: '', inner: '' } },
+			{ key: 'trucks' },
+		];
+		( shop.view as { picture?: unknown } ).picture = {
+			board: { layers: [] },
+			items,
+		};
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art(),
+				src: '/graphics/new',
+				styles: {
+					...art().styles,
+					deck: 'rotate:0deg',
+					shape: 'aspect-ratio:1/4',
+				},
+			} )
+		);
+		await frame( shop, 'fit' );
+		expect( items ).toEqual( [
+			{
+				key: 'deck',
+				art: {
+					src: '/graphics/new',
+					shape: 'aspect-ratio:1/4',
+					inner: 'rotate:0deg',
+				},
+			},
+			{ key: 'trucks' },
+		] );
 		expect( navigator.go ).not.toHaveBeenCalled();
 	} );
 
