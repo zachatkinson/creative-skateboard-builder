@@ -271,6 +271,10 @@ final class Scene {
 			'wheelbase' => self::um( $board->wheelbase ),
 			'nose'      => $nose,
 			'tail'      => $rest - $nose,
+			// The middle of the deck's length, from the trucks' midpoint toward the nose: the outer nose holes and the
+			// nose, less half the length. The 3D view draws the deck's ends from it and the editor its guides, so the
+			// shopper's graphic lies on both alike (COH-13, D-2295).
+			'middle'    => max( $along ) + $nose - intdiv( $length, 2 ),
 			'concave'   => min( $concave, self::um( intdiv( $board->width, self::CONCAVE_PARTS ) ) ),
 			'kick'      => null === $kick ? self::USUAL_KICK : min( $kick * 10, self::MAX_KICK ),
 			'thickness' => self::THICKNESS,

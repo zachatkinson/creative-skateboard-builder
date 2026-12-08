@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -34,6 +35,7 @@ use WP_REST_Response;
 final class GraphicSignedInTest extends CartTestCase {
 
 	use PlacesGraphics;
+	use ServesGraphics;
 
 	/** The shopper's graphic. */
 	private const TOKEN = 'cccccccccccccccccccccccccccccccc';
@@ -58,6 +60,8 @@ final class GraphicSignedInTest extends CartTestCase {
 		WC()->session->set( GraphicKeys::PLACED, null );
 		$this->offer( true );
 		$this->takes( $this->parts['deck'] );
+		// The capture `streamed()` opens is kept (PERF-9, D-2301).
+		$this->keepBuffers();
 		$this->shopper = self::factory()->user->create(
 			array(
 				'role'       => 'customer',
@@ -76,6 +80,7 @@ final class GraphicSignedInTest extends CartTestCase {
 	public function tear_down(): void {
 		global $wp_rest_auth_cookie;
 		$this->service( GraphicFiles::class )->delete( self::TOKEN . '.png' );
+		$this->releaseBuffers();
 		unset( $_COOKIE[ LOGGED_IN_COOKIE ], $_SERVER['HTTP_X_WP_NONCE'], $_GET['_wpnonce'], $_REQUEST['_wpnonce'] );
 		$wp_rest_auth_cookie = null;
 		WC()->session->set( GraphicKeys::PLACED, null );

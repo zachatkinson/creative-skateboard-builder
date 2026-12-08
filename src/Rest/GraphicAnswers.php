@@ -119,7 +119,7 @@ final class GraphicAnswers {
 	 */
 	public static function status( UploadRefusal $reason ): int {
 		return match ( $reason ) {
-			UploadRefusal::Bytes, UploadRefusal::Pixels, UploadRefusal::Memory => 413,
+			UploadRefusal::Bytes, UploadRefusal::Pixels, UploadRefusal::Memory, UploadRefusal::Saved => 413,
 			UploadRefusal::Type                                 => 415,
 			UploadRefusal::Unreadable                           => 422,
 			UploadRefusal::Full                                 => 409,

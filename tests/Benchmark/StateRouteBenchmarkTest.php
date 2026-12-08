@@ -10,7 +10,12 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WooKits;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
@@ -24,6 +29,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use DateTimeImmutable;
+use DateTimeZone;
 use WC_Product_Simple;
 use WP_REST_Request;
 
@@ -78,6 +85,29 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	 * The shapes that ask with the page, so the answer carries the view and its scene, on the kit with the 3D view on.
 	 */
 	private const SCENES = array( 'face', 'colours', 'packs', 'split' );
+
+	/**
+	 * The shapes with the shopper's graphic placed, which ask with the page on the kit that offers one: the deck step,
+	 * where the editor shows it, and the trucks step after it, where the picture's layer does (the 1.9.0 release audit's
+	 * PERF-4, D-2302).
+	 */
+	private const PLACED = array( 'placed', 'placed_later' );
+
+	/**
+	 * The queries of the shapes with a graphic placed, cold and warm, each its measured count on lane 2, 8 Dec (D-2302).
+	 */
+	private const PLACED_QUERIES = array(
+		// The deck step, two more cold than the base kit's 44; warm, 15, as the kit that offers one with none placed.
+		'placed'       => array(
+			'cold' => 46,
+			'warm' => 15,
+		),
+		// The trucks step after it, the graphic in the picture's layer: three more cold; warm, the base kit's 20.
+		'placed_later' => array(
+			'cold' => 47,
+			'warm' => 20,
+		),
+	);
 
 	/**
 	 * The time a request is held to here: the budget, scaled by the runner's speed on a shared runner (D-124, D-171).
@@ -289,6 +319,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'split'   => array( array( 'wheels' => $ids['wheels'][36] ), 'wheels' ),
 			// The deck step of the kit that offers a graphic, with the page, so the view carries the editor.
 			'graphic' => array( array(), 'deck' ),
+			// PERF-4 (D-2302): the shopper's graphic placed, on the deck step and on the trucks step after it.
+			'placed'       => array( array(), 'deck' ),
+			'placed_later' => array( array( 'trucks' => $ids['trucks'][30] ), 'trucks' ),
 		);
 		// The release audit's PERF-6 (D-1778): with the 3D view on and wheels picked, the scene reads the wheels' face
 		// from their photo, as a shop's wheels have one.
@@ -321,7 +354,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			if ( '' !== $swap ) {
 				// As a swap's link or the review's own reaches the route: the build's own fields, every pick and the step.
 				// The wheels with their photo ask as a move does, with the page, so the answer carries the view and its scene.
-				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) + ( in_array( $swap, array( 'graphic', ...self::SCENES ), true ) ? array( 'page' => $on ) : array() ) );
+				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) + ( in_array( $swap, array( 'graphic', ...self::SCENES, ...self::PLACED ), true ) ? array( 'page' => $on ) : array() ) );
 			} else {
 				$request->set_query_params(
 					( $move ? array(
@@ -407,9 +440,21 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'packs'    => array( false, false, 'packs' ),
 			'split'    => array( false, false, 'split' ),
 			'graphic'  => array( false, false, 'graphic' ),
+			'placed'       => array( false, false, 'placed' ),
+			'placed_later' => array( false, false, 'placed_later' ),
 		);
 		foreach ( $shapes as $shape => [ $move, $narrow, $swap ] ) {
-			$on = in_array( $shape, array( 'three', ...self::SCENES ), true ) ? $three : ( 'graphic' === $shape ? $own : $kit );
+			if ( 'placed' === $shape ) {
+				// From here on, a visitor's graphic, 2,550 by 9,600 pixels, placed on the kit's deck as the editor's Fit to
+				// deck would keep it.
+				add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
+				WC()->initialize_session();
+				WC()->session->set( GraphicKeys::SESSION, '0123456789abcdef0123456789abcdef' );
+				$this->service( GraphicStore::class )->add( new Graphic( 'abcdefabcdefabcdefabcdefabcdef34', GraphicOwner::session( '0123456789abcdef0123456789abcdef' )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-08 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );
+				$this->service( PlacedArts::class )->keep( $own, 'abcdefabcdefabcdefabcdefabcdef34', '0,0,215900,0' );
+				self::assertTrue( $ask( $ids['deck'][0], false, false, 'placed', $own )[2]['view']['graphic']['shown'] ?? false, 'the editor shows the placed graphic' );
+			}
+			$on = in_array( $shape, array( 'three', ...self::SCENES ), true ) ? $three : ( in_array( $shape, array( 'graphic', ...self::PLACED ), true ) ? $own : $kit );
 			// Each shape from an address of its own: the runs are as many requests as one address may make in a minute.
 			$_SERVER['REMOTE_ADDR'] = array(
 				'plain'    => '203.0.113.7',
@@ -423,6 +468,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				'packs'    => '203.0.113.25',
 				'split'    => '203.0.113.27',
 				'graphic'  => '203.0.113.29',
+				'placed'       => '203.0.113.31',
+				'placed_later' => '203.0.113.33',
 			)[ $shape ];
 			// The parts table as a shop's is between changes: each deck's answer asked once, so its looks and cards are
 			// kept beside their facts, as the facts were by the first answer (D-289). "Cold" empties the object cache
@@ -456,9 +503,11 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					'packs'    => 'the wheels step with the 3D view on and a pack of four listed wheels picked, ',
 					'split'    => 'the wheels step with the 3D view on and a pack whose photo is split picked, ',
 					'graphic'  => 'the deck step of a kit that offers a graphic, its deck taking one, ',
+					'placed'       => 'the deck step with the shopper\'s graphic placed, ',
+					'placed_later' => 'the trucks step after the deck with the shopper\'s graphic placed, ',
 				)[ $shape ] . $run;
 				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $name, $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
-				self::assertLessThanOrEqual( 'cold' === $run && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $run ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ), max( $queries ), "The state route's queries, {$name}." );
+				self::assertLessThanOrEqual( self::PLACED_QUERIES[ $shape ][ $run ] ?? ( 'cold' === $run && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $run ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ) ), max( $queries ), "The state route's queries, {$name}." );
 				self::assertLessThan( self::limit(), $p95, "The state route, {$name}." );
 			}
 		}

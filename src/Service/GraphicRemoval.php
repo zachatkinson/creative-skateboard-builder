@@ -38,17 +38,21 @@ final class GraphicRemoval {
 	public function __construct( private GraphicStore $store, private GraphicFiles $files, private Logger $logger ) {}
 
 	/**
-	 * Delete a graphic. The file goes first, so a record is never left pointing at nothing but for a moment. Where the
-	 * file can't be deleted, as when the host refuses, the record is kept, so the retention, the eraser and the export
-	 * still find the file and the next run tries again, and the shop is told in the log by the type alone (audit UPD-4,
-	 * D-2271). Whether it was deleted.
+	 * Delete a graphic. Its files go first, the print file and its display copy (D-2297), so a record is never left
+	 * pointing at nothing but for a moment. Where a file can't be deleted, as when the host refuses, the record is kept,
+	 * so the retention, the eraser and the export still find it and the next run tries again, and the shop is told in
+	 * the log by the type alone (audit UPD-4, D-2271). Whether it was deleted.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param Graphic $graphic The graphic.
 	 */
 	public function remove( Graphic $graphic ): bool {
-		if ( ! $this->files->delete( $graphic->fileName() ) ) {
+		$kept = false;
+		foreach ( $graphic->files() as $file ) {
+			$kept = ! $this->files->delete( $file ) || $kept;
+		}
+		if ( $kept ) {
 			$this->logger->hourly( 'graphic_not_deleted', Logger::ERROR, 'A shopper\'s graphic was kept: its file could not be deleted.', array( 'type' => $graphic->type->value ) );
 			return false;
 		}

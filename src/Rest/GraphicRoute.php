@@ -43,7 +43,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - **`GET /graphics/<token>`** serves the file to the shopper who uploaded it and to staff with `manage_woocommerce`,
  *   with its stored type, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, `Cache-Control: private,
  *   no-store` and a policy that runs nothing. It takes no nonce, so an `<img>` can ask for it: who may see it is
- *   checked from the session, not the request (D-2104).
+ *   checked from the session, not the request (D-2104). With `size=view`, its display copy, WebP where it was saved
+ *   as one, which the builder shows; the print file where no copy was saved (D-2297).
  * - **`DELETE /graphics/<token>`** deletes the shopper's own graphic that no order holds, with the nonce.
  *
  * Anyone else, and a token that names nothing, gets 404, never 403, so a token says nothing to whoever guessed it.
@@ -59,6 +60,13 @@ final class GraphicRoute implements Hookable {
 	 * @since 1.9.0
 	 */
 	public const string FIELD = 'graphic';
+
+	/**
+	 * The `size` a read names to be given the display copy (PERF-3, D-2297).
+	 *
+	 * @since 1.9.0
+	 */
+	public const string VIEW = 'view';
 
 	/**
 	 * Constructor.
@@ -112,7 +120,13 @@ final class GraphicRoute implements Hookable {
 					'callback'            => RouteGuard::around( array( $this, 'read' ), $this->logger, 'graphic_route_', 'The graphics route could not answer.' ),
 					// Its owner and staff alone, checked in the callback, so anyone else is told it is not there (404).
 					'permission_callback' => '__return_true',
-					'args'                => GraphicAnswers::token(),
+					'args'                => GraphicAnswers::token() + array(
+						// The display copy the builder shows, where one was saved (PERF-3, D-2297).
+						'size' => array(
+							'type' => 'string',
+							'enum' => array( self::VIEW ),
+						),
+					),
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
@@ -157,17 +171,17 @@ final class GraphicRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function read( WP_REST_Request $request ) {
-		$found = ( $this->own )()->served( Cast::str( $request['token'] ) );
+		$found = ( $this->own )()->served( Cast::str( $request['token'] ), self::VIEW === $request->get_param( 'size' ) );
 		if ( null === $found ) {
 			return GraphicAnswers::missing();
 		}
 		// The graphic, not its bytes: `serve()` writes its file out as the answer goes (audit #18, D-2235).
-		$response = new WP_REST_Response( new GraphicBody( $found['graphic'] ), 200 );
+		$response = new WP_REST_Response( new GraphicBody( $found['graphic'], $found['file'] ), 200 );
 		$response->set_headers(
 			array(
-				'Content-Type'            => $found['graphic']->type->value,
+				'Content-Type'            => $found['type'],
 				'Content-Length'          => (string) $found['size'],
-				'Content-Disposition'     => 'inline; filename="' . $found['graphic']->fileName() . '"',
+				'Content-Disposition'     => 'inline; filename="' . $found['file'] . '"',
 				'X-Content-Type-Options'  => 'nosniff',
 				'Content-Security-Policy' => "default-src 'none'; sandbox",
 			)
@@ -213,7 +227,7 @@ final class GraphicRoute implements Hookable {
 		if ( ! $body instanceof GraphicBody ) {
 			return $served;
 		}
-		( $this->own )()->send( $body->graphic );
+		( $this->own )()->send( $body->graphic, $body->file );
 		return true;
 	}
 

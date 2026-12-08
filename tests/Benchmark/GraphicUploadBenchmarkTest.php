@@ -13,13 +13,16 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GdMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
-use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RunnerSpeed;
+use Imagick;
+use ImagickDraw;
+use ImagickPixel;
 
 /**
  * M19's plan, Performance, and its spec review (M4): a shopper's upload at the pixel cap, 30 megapixels by default,
@@ -120,51 +123,107 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		$limit   = RunnerSpeed::limit( self::BUDGET );
 		$uploads = $this->service( GraphicUploads::class );
 		$kit     = self::graphicKit();
-		$past    = $gd ? $this->image( self::HEIGHT ) : '';
 		$this->shops( $gd );
-		$most = $this->service( GraphicTerms::class )->limits()->most();
+		$most = $this->held();
 		self::assertSame( $gd, $most < self::WIDTH * self::HEIGHT, 'GD alone is held below the setting' );
 		if ( $gd ) {
 			// Measured from a request as a shop's starts, not from what other tests left: at most 160 MB taken, so the cap
 			// is held for the shop's own memory and is several megapixels (D-2238, D-2240).
 			self::assertLessThanOrEqual( self::START, memory_get_usage( true ), 'the request starts as a shop\'s would' );
 			self::assertGreaterThanOrEqual( GdMemory::pixels( self::MEMORY, self::START ), $most );
-		}
-		// Under GD, just under the held cap: the request's memory at the check is a little more than here.
-		$height = $gd ? intdiv( intdiv( $most * 99, 100 ), self::WIDTH ) : self::HEIGHT;
-		if ( $gd ) {
-			try {
-				$uploads->upload( $past, (int) filesize( $past ), $kit, 'benchmark' );
-				self::fail( 'GD took more pixels than its memory has room for.' );
-			} catch ( GraphicRefused $refused ) {
-				self::assertSame( UploadRefusal::Memory, $refused->reason, 'the setting\'s size is refused for the memory' );
+			// The setting's size, and an image just past the room the request has now, are refused for the memory.
+			foreach ( array( self::HEIGHT, intdiv( intdiv( $this->held() * 101, 100 ), self::WIDTH ) + 1 ) as $past ) {
+				$this->refused( $this->image( $past ), $kit );
 			}
 		}
 		$times = array();
 		$peaks = array();
+		$sizes = array();
 		for ( $upload = 1; $upload <= self::UPLOADS; ++$upload ) {
-			// The test makes its image with the memory it started with, then runs the upload as a shop would.
-			ini_set( 'memory_limit', $this->limit ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The test's own work.
-			$path = $this->image( $height );
+			// Under GD, the cap that applies is read just before each upload, as its own check reads it: what the last
+			// upload's decoding left of PHP's memory counts against it. The image is made outside PHP's memory, by
+			// ImageMagick, so making it moves nothing the cap is worked out from (CI's run on bd713f3a).
+			// WordPress lifts PHP's limit for image work during an upload, so the shop's is set again first.
 			$this->shops( $gd );
-			$size = (int) filesize( $path );
+			$height  = $gd ? intdiv( intdiv( $this->held() * 99, 100 ), self::WIDTH ) : self::HEIGHT;
+			$path    = $this->image( $height );
+			$size    = (int) filesize( $path );
+			$sizes[] = self::WIDTH * $height;
 			self::assertLessThanOrEqual( UploadLimits::MEGABYTES_DEFAULT * UploadLimits::MEGABYTE, $size, 'under the size cap, so the pixels are what is measured' );
 			memory_reset_peak_usage();
 			$started = hrtime( true );
 			$graphic = $uploads->upload( $path, $size, $kit, 'benchmark' );
 			$times[] = ( hrtime( true ) - $started ) / 1e6;
-			$peaks[] = memory_get_peak_usage();
+			$peaks[] = memory_get_peak_usage( true );
 			self::assertSame( array( self::WIDTH, $height ), array( $graphic->width, $graphic->height ), 'kept at full size' );
-			$this->service( GraphicFiles::class )->delete( $graphic->fileName() );
+			$this->service( GraphicRemoval::class )->remove( $graphic );
 		}
+		$height = intdiv( min( $sizes ), self::WIDTH );
 		sort( $times );
 		$median = $times[ intdiv( self::UPLOADS, 2 ) ];
 		self::say( RunnerSpeed::line( self::BUDGET ) );
-		self::say( sprintf( 'An upload at %.1f megapixels, %s: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB', self::WIDTH * $height / UploadLimits::MEGAPIXEL, $editor, $median, max( $times ), max( $peaks ) / 1048576 ) );
+		self::say( sprintf( 'An upload at %.1f megapixels or more, %s: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB', self::WIDTH * $height / UploadLimits::MEGAPIXEL, $editor, $median, max( $times ), max( $peaks ) / 1048576 ) );
 		self::assertLessThanOrEqual( $limit, $median, sprintf( 'the median %.0f ms is over the %.0f ms budget', $median, $limit ) );
 		if ( $gd ) {
 			self::assertLessThanOrEqual( self::MEMORY, max( $peaks ), 'GD stays inside WordPress\'s memory for image work at the held cap' );
 		}
+	}
+
+	/**
+	 * The 1.9.0 release audit's PERF-8 (D-2303): the costliest photo a phone sends, at the setting's 30 megapixels: a
+	 * JPEG turned on its side by its EXIF orientation (6) and in Display P3, so the upload rotates it and converts it to
+	 * sRGB through its profile (D-2237) before it is saved, and makes its display copy (D-2297). Under Imagick, as a
+	 * shop with it runs; its time is held to the same budget.
+	 *
+	 * @group own-process
+	 */
+	public function test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget(): void {
+		add_filter( 'wp_image_editors', static fn(): array => array( 'WP_Image_Editor_Imagick' ) );
+		$limit   = RunnerSpeed::limit( self::BUDGET );
+		$uploads = $this->service( GraphicUploads::class );
+		$kit     = self::graphicKit();
+		$times   = array();
+		$peaks   = array();
+		for ( $upload = 1; $upload <= self::UPLOADS; ++$upload ) {
+			$path = $this->photo();
+			memory_reset_peak_usage();
+			$started = hrtime( true );
+			$graphic = $uploads->upload( $path, (int) filesize( $path ), $kit, 'benchmark' );
+			$times[] = ( hrtime( true ) - $started ) / 1e6;
+			$peaks[] = memory_get_peak_usage( true );
+			self::assertSame( array( self::HEIGHT, self::WIDTH ), array( $graphic->width, $graphic->height ), 'turned upright, at full size' );
+			$this->service( GraphicRemoval::class )->remove( $graphic );
+		}
+		sort( $times );
+		$median = $times[ intdiv( self::UPLOADS, 2 ) ];
+		self::say( RunnerSpeed::line( self::BUDGET ) );
+		self::say( sprintf( 'A rotated Display P3 JPEG at 30.0 megapixels, WP_Image_Editor_Imagick: median %.0f ms, slowest %.0f ms, PHP peak %.0f MB', $median, max( $times ), max( $peaks ) / 1048576 ) );
+		self::assertLessThanOrEqual( $limit, $median, sprintf( 'the median %.0f ms is over the %.0f ms budget', $median, $limit ) );
+	}
+
+	/**
+	 * A 30-megapixel JPEG as a phone saves one held sideways: 6,000 by 5,000 pixels stored, EXIF orientation 6, with the
+	 * Display P3 profile of the `p3.png` fixture.
+	 */
+	private function photo(): string {
+		self::assertTrue( class_exists( Imagick::class ), 'the integration site has Imagick, which makes the test\'s images' );
+		$p3 = new Imagick( dirname( __DIR__ ) . '/Fixtures/graphics/p3.png' );
+		$icc = $p3->getImageProfile( 'icc' );
+		$p3->clear();
+		$image = new Imagick();
+		$image->newImage( self::HEIGHT, self::WIDTH, new ImagickPixel( 'rgb(200,60,40)' ), 'jpeg' );
+		$draw = new ImagickDraw();
+		$draw->setFillColor( new ImagickPixel( 'rgb(30,140,220)' ) );
+		$draw->rectangle( 0, 0, intdiv( self::HEIGHT, 2 ), self::WIDTH - 1 );
+		$image->drawImage( $draw );
+		$image->profileImage( 'icc', $icc );
+		$image->setImageOrientation( Imagick::ORIENTATION_RIGHTTOP );
+		$image->setImageCompressionQuality( 90 );
+		$path = (string) wp_tempnam( 'p3.jpg' );
+		$image->writeImage( 'jpeg:' . $path );
+		$image->clear();
+		$this->made[] = $path;
+		return $path;
 	}
 
 	/**
@@ -179,21 +238,48 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	}
 
 	/**
-	 * A PNG 5,000 pixels wide of sixty bands of colour, small on disk, as PHP would leave an upload.
+	 * The memory room a GD upload would have now, in pixels: the shop's cap, held to it.
+	 */
+	private function held(): int {
+		return $this->service( GraphicTerms::class )->limits()->most();
+	}
+
+	/**
+	 * An upload refused for the memory.
+	 *
+	 * @param string $path The file.
+	 * @param int    $kit  The kit.
+	 */
+	private function refused( string $path, int $kit ): void {
+		try {
+			$this->service( GraphicUploads::class )->upload( $path, (int) filesize( $path ), $kit, 'benchmark' );
+			self::fail( 'GD took more pixels than its memory has room for.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Memory, $refused->reason, 'refused for the memory, with the size the shop takes' );
+		}
+	}
+
+	/**
+	 * A PNG 5,000 pixels wide of sixty bands of colour, small on disk, as PHP would leave an upload. ImageMagick makes
+	 * it, whose memory is outside PHP's, so the room GD's cap is worked out from is the upload's alone.
 	 *
 	 * @param int $height Its height.
 	 */
 	private function image( int $height ): string {
-		$image = imagecreatetruecolor( self::WIDTH, $height );
-		self::assertNotFalse( $image );
+		self::assertTrue( class_exists( Imagick::class ), 'the integration site has Imagick, which makes the test\'s images' );
+		$image = new Imagick();
+		$image->newImage( self::WIDTH, $height, new ImagickPixel( 'black' ), 'png' );
 		$tall = intdiv( $height + 59, 60 );
 		for ( $band = 0; $band < 60; ++$band ) {
-			$colour = (int) imagecolorallocate( $image, ( $band * 37 ) % 256, ( $band * 71 ) % 256, ( $band * 113 ) % 256 );
-			imagefilledrectangle( $image, 0, $band * $tall, self::WIDTH - 1, $band * $tall + $tall - 1, $colour );
+			$draw = new ImagickDraw();
+			$draw->setFillColor( new ImagickPixel( sprintf( 'rgb(%d,%d,%d)', ( $band * 37 ) % 256, ( $band * 71 ) % 256, ( $band * 113 ) % 256 ) ) );
+			$draw->rectangle( 0, $band * $tall, self::WIDTH - 1, $band * $tall + $tall - 1 );
+			$image->drawImage( $draw );
 		}
+		$image->setImageType( Imagick::IMGTYPE_TRUECOLOR );
 		$path = (string) wp_tempnam( 'cap.png' );
-		imagepng( $image, $path, 6 );
-		unset( $image );
+		$image->writeImage( 'png24:' . $path );
+		$image->clear();
 		$this->made[] = $path;
 		return $path;
 	}

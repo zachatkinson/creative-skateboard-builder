@@ -62,11 +62,9 @@ final readonly class GraphicRetention {
 	 * @param mixed $stored The settings, by key.
 	 */
 	public static function read( mixed $stored ): self {
-		$stored = is_array( $stored ) ? $stored : array();
-		return new self(
-			UploadLimits::whole( $stored[ self::UNORDERED_KEY ] ?? null, self::DAYS_MIN, self::UNORDERED_MAX ) ?? self::UNORDERED_DEFAULT,
-			UploadLimits::whole( $stored[ self::ORDERED_KEY ] ?? null, self::DAYS_MIN, self::ORDERED_MAX ) ?? self::ORDERED_DEFAULT
-		);
+		// Each in its range or its default, by `GraphicSettings`' one table (COH-11, D-2294).
+		$values = GraphicSettings::read( $stored )->values;
+		return new self( $values[ self::UNORDERED_KEY ], $values[ self::ORDERED_KEY ] );
 	}
 
 	/**

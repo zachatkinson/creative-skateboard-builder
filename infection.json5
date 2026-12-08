@@ -159,6 +159,12 @@
 			// while the page draws, and GraphicEditorTest places and removes (D-2150).
 			"Adapter/WooPlacedArts.php",
 			"Adapter/WpGraphicImages.php",
+			// WordPress's image editor's save, its filters and the file it wrote: GraphicDisplayTest, an editor that writes
+			// elsewhere leaving no file, and LayerRenditionsTest; the check of what it returned, SavedImage, is mutated (D-2299).
+			"Adapter/EditorSave.php",
+			// `wp_image_editors` filtered for a piece of work: GraphicEditorsTest, a shop's own editor first; the list it
+			// answers, GraphicEditorList, is mutated (D-2291).
+			"Adapter/GraphicEditors.php",
 			"Adapter/SettingsOption.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
 			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,

@@ -87,8 +87,9 @@ final class GraphicView {
 		$deck    = $placing?->deckOn( $state );
 		$shown   = null !== $deck;
 		$said    = $shown ? self::said() : '';
-		$limits  = $shown ? ( $this->terms )()->limits() : null;
-		$words   = self::words( $limits );
+		// The limits the words name, without GD's room, which only the memory refusal names (PERF-5, D-2292).
+		$limits = $shown ? ( $this->terms )()->shown() : null;
+		$words  = self::words( $limits );
 		return array(
 			'shown'   => $shown,
 			'kit'     => $state->id,
@@ -105,7 +106,7 @@ final class GraphicView {
 			// Said once, as a saved build opens without its graphic (D-2150): `Builder` fills it.
 			'gone'    => '',
 			'removed' => $words['removed'],
-			'said'    => null === $limits ? '' : self::spoken( $said, $limits ),
+			'said'    => null === $limits ? '' : $this->spoken( $said, $limits ),
 			'art'     => $shown && null !== $art ? $art : ArtView::none(),
 			// The editor's addresses, only where it is shown.
 			'routes'  => $shown ? self::routes() : array(
@@ -152,11 +153,12 @@ final class GraphicView {
 	 * form (D-2229), or nothing.
 	 *
 	 * @param string       $said   The code.
-	 * @param UploadLimits $limits The shop's limits.
+	 * @param UploadLimits $limits The shop's limits, without GD's room: the memory refusal reads them with it.
 	 */
-	private static function spoken( string $said, UploadLimits $limits ): string {
+	private function spoken( string $said, UploadLimits $limits ): string {
 		$refused = UploadRefusal::tryFrom( $said );
 		return match ( true ) {
+			UploadRefusal::Memory === $refused => GraphicWords::refused( $refused, ( $this->terms )()->limits() ),
 			null !== $refused              => GraphicWords::refused( $refused, $limits ),
 			GraphicForm::LIMITED === $said => BuildArguments::tooMany( self::wait() ),
 			GraphicAnswers::STALE === $said => GraphicWords::stale(),
