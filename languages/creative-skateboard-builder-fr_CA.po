@@ -2255,11 +2255,11 @@ msgstr "Le tableau du fabricant n’a pas été enregistré : ce tableau n’ex
 msgid "The maker's chart was not saved. Choose again."
 msgstr "Le tableau du fabricant n’a pas été enregistré. Choisissez de nouveau."
 
-#. translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in.
-#: src/Admin/PartSpecs/ProblemWords.php:51
+#. translators: 1: the name of the narrowest deck a truck takes. 2: of the widest. 3: a deck's width with its unit, such as 8.6 in. 4: another, such as 8.375 in.
+#: src/Admin/PartSpecs/ProblemWords.php:52
 #, php-format
-msgid "Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s."
-msgstr "Planche la plus étroite et Planche la plus large n’ont pas été enregistrées : la plus étroite, %1$s, est plus large que la plus large, %2$s."
+msgid "%1$s and %2$s were not saved: the narrowest, %3$s, is wider than the widest, %4$s."
+msgstr "%1$s et %2$s n’ont pas été enregistrées : la plus étroite, %3$s, est plus large que la plus large, %4$s."
 
 #. translators: 1: a spec's name. 2: why what was sent was refused, a sentence.
 #: src/Admin/PartSpecs/ProblemWords.php:56
