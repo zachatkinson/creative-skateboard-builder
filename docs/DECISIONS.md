@@ -969,6 +969,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2329 · The lane and /verify locks live in /tmp, whatever TMPDIR says · 2026-12-08](#d-2329--the-lane-and-verify-locks-live-in-tmp-whatever-tmpdir-says--2026-12-08)
 - [D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08](#d-2430--the-previous-releases-members-rule-stops-on-a-fixture-it-cannot-read--2026-12-08)
 - [D-2431 · Gates 14 and 15 leave out the block editor's script alone · 2026-12-08](#d-2431--gates-14-and-15-leave-out-the-block-editors-script-alone--2026-12-08)
+- [D-2433 · Gates 5, 7 and 18 read the templates · 2026-12-08](#d-2433--gates-5-7-and-18-read-the-templates--2026-12-08)
 
 ### Releases and the repository
 
@@ -19828,5 +19829,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H-3): `tools/gate-release.awk` scanned each line of a block script (`run: |`) for the commands it runs, then went to the next line, so the rules that note a secret (gate 9) and the dry run (gate 10) never saw a block's lines. A token exported inside a block, beside a script of the repository's, and the dry run run from a block in a job with no installs, both passed. The rule written to catch the dry run in a block sat after that `next`, and never ran.
 
 **Decision.** A block's line is read for `secrets.`, for `npm ci` and for `tools/release-dry-run.sh` as well as scanned, and the dead rule goes. Fixtures: `9-secret-inside-a-block-script` and `10-dry-run-in-a-block-script`, both rejected; release.yml passes as it is.
+
+**Status:** Accepted.
+
+### D-2433 · Gates 5, 7 and 18 read the templates · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-6): gates 1 to 4 read `src/`, the templates, the main file and uninstall.php (`gate_files`, S8-4), but gate 5 (no outbound request), gate 7 (nothing of WooCommerce's Internal namespace) and gate 18 (no unguarded mbstring case change) read `php_files`, without `templates/`. A template runs PHP as a class does, and PHPStan does not analyse the templates, so a remote read or an unguarded `mb_strtoupper()` there passed every check.
+
+**Decision.** The three gates read `gate_files`, and leave out comments by the same pattern as gates 1 to 4, which allows a comment after `<?php`. Fixtures `5-remote-read-in-a-template` and `18-case-change-in-a-template` put each in `templates/admin/`, and are rejected; the tree's templates pass.
 
 **Status:** Accepted.
