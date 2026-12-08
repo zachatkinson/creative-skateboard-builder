@@ -962,6 +962,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2322 · The update's harness runs and checks the upkeep group's jobs with the plugin's own · 2026-12-08](#d-2322--the-updates-harness-runs-and-checks-the-upkeep-groups-jobs-with-the-plugins-own--2026-12-08)
 - [D-2323 · The variants' database servers are named for the lane's integration port · 2026-12-08](#d-2323--the-variants-database-servers-are-named-for-the-lanes-integration-port--2026-12-08)
 - [D-2324 · Infection names each hook class it leaves out, and CardHooks' and InstallHooks' rules move where it reaches them · 2026-12-08](#d-2324--infection-names-each-hook-class-it-leaves-out-and-cardhooks-and-installhooks-rules-move-where-it-reaches-them--2026-12-08)
+- [D-2325 · The canary takes WooCommerce's release over its release candidate once it ships · 2026-12-08](#d-2325--the-canary-takes-woocommerces-release-over-its-release-candidate-once-it-ships--2026-12-08)
 
 ### Releases and the repository
 
@@ -19756,5 +19757,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H4-1): `infection.json5` left out all of `src/Hooks/` as "the classes that only add hooks". Two held rules of their own: `CardHooks::term()` decided which taxonomies move the parts (PERF-2, D-1772) and `status()` which status moves do, and `InstallHooks` decided when a request queues the migrations, runs them itself, and reads every part again after. CardHooksTermTest's assertions were never mutated, and a new hook class with logic would be left out unseen.
 
 **Decision.** As D-2141 has it for the rest of the plugin, the rules move into classes that take plain values: `Support\PartTerms` (which post types are a part's, which taxonomies are in each part's row or move the parts, and which status moves change one) and `Install\Migrations\MigrationTurns` (on a request, on an admin page, and as the job, given whether the request may run them, which `InlineRule` reads from WordPress). Both are mutated, with `PartTermsTest` and `MigrationTurnsTest`; all 42 mutants are killed. `CardHooks` and `InstallHooks` keep their hooks and constructors and hand WordPress's arguments on. `infection.json5` names each of the twelve hook classes in place of `Hooks/`, so a new one is mutated until it is listed with a reason.
+
+**Status:** Accepted.
+
+### D-2325 · The canary takes WooCommerce's release over its release candidate once it ships · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-8): `tools/wp-env-canary.sh` picked WooCommerce's newest pre-release when it ranked above the newest release, by an inline comparison that split `11.4.0-rc.2` into five parts and read the release's missing fourth as `Number( '' )`, 0, against `'rc'`, so the release candidate ranked above `11.4.0`. Once a release shipped, the weekly canary kept testing its candidate, while the demo auto-updates to the release (D-145).
+
+**Decision.** The pick is `tools/wc-pick.mjs`, which the canary pipes WordPress.org's answer through, with SemVer's order for the versions WooCommerce publishes: major, minor and patch as numbers, a release above its own pre-releases, then pre-releases by name and number (`rc.10` above `rc.2`). `tests/js/wc-pick.test.ts` holds it in Vitest, with the cases the old comparison got wrong.
 
 **Status:** Accepted.
