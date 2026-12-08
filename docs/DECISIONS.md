@@ -19686,3 +19686,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `test_no_inline_stylesheet_selects_by_an_id`, "admin-import.css: [id="cbuild-file"]::file-selector-button"; `test_no_inline_stylesheet_sets_a_side_by_its_physical_name`, "admin-spec-tables.css: margin: 0 16px 12px 0;". Break: either rule put back, the same line.
 
 **Status:** Accepted.
+
+### D-2354 · The editor's moves are one list, MOVES, which the type, the controls' names and the turns are made from · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-C-2: `keys.ts` wrote the ten moves three times (the `Move` type, `named()`'s list) and `place.ts` a fourth time as the turns' table, cast to their names. A move added to one and not the others compiled.
+
+**Decision.** `keys.ts` exports `MOVES` (`as const`); `Move` is its member type, `named()` finds in it, and `TURNS` (typed by the `Turn` type, the moves that turn) gives each turn's degrees, which `place.ts` reads with no cast. graphic.php's `data-move` values are group F's file; `graphic-moves.test.ts` holds them to `MOVES` from the outside, so either side changed alone fails.
+
+**Runs.** Red: `graphic-moves.test.ts`, "TypeError: MOVES is not iterable". Break: `TURNS.left90` as 90 fails "turn 90° or 1°, to the left or the right" (`- 280 + 100`).
+
+**Status:** Accepted.
