@@ -360,6 +360,16 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertFalse( get_option( Options::DB_VERSION ), 'and the rest of uninstall run' );
 	}
 
+	// The release audit's UPD-8 (D-2280): posts are deleted by the `cbuild_` prefix too, as the meta is (D-1772), so a
+	// later release's type, left after a rollback to this one, goes with an uninstall; another plugin's type stays.
+	public function test_uninstall_deletes_posts_of_any_type_under_the_plugins_prefix(): void {
+		$later = self::factory()->post->create( array( 'post_type' => 'cbuild_later', 'post_status' => 'private', 'post_title' => 'user:1' ) );
+		$kept  = self::factory()->post->create( array( 'post_type' => 'cbuildx_other', 'post_status' => 'publish' ) );
+		$this->withRealTables( static fn() => Uninstaller::site() );
+		self::assertNull( get_post( $later ) );
+		self::assertNotNull( get_post( $kept ), 'only the prefix with its underscore' );
+	}
+
 	public function test_uninstall_is_idempotent(): void {
 		$this->withRealTables( static fn() => Uninstaller::run() );
 		$this->withRealTables( static fn() => Uninstaller::run() );

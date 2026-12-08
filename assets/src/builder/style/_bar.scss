@@ -69,6 +69,15 @@
 	font-weight: 600;
 }
 
+/* On a cramped screen, as at 400 % zoom on a laptop's 1280 by 720 (320 by 180 CSS pixels), the bar at the foot and
+   the stage on top left the panel under 51 pixels, less than a card: both scroll with the page there, and the script
+   keeps no room for either (WCAG 1.4.10, 2.4.11; ALL-G-1, D-2410). */
+@include cbuild-at(cramped-screen) {
+	:where(.cbuild-bar) {
+		position: static;
+	}
+}
+
 /* The total, and "Show the parts" whole under it (Cowork's recheck, N6). Not under :where(): Kadence's and
    Storefront's rules for a summary make it a list item, with the theme's marker beside it, and at 412 pixels the
    words broke over two lines. On a line of its own the bar is as high whatever the total is, so Next stays put as a

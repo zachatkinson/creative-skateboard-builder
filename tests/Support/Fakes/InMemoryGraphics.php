@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
@@ -22,8 +23,10 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use DateTimeImmutable;
 
 /**
@@ -36,6 +39,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	 * The pixels GD's memory has room for, or null for none held (D-2238).
 	 */
 	public ?int $room = null;
+
+	/**
+	 * How many times the limits were read with GD's room, which works the memory out (PERF-5).
+	 */
+	public int $roomReads = 0;
 
 	/**
 	 * The records, by token.
@@ -62,6 +70,32 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public ?GraphicHeader $saved;
 
 	/**
+	 * What a page's read throws, or null where it reads.
+	 */
+	public ?\Throwable $pageFails = null;
+
+	/**
+	 * The records that can't be read, by ID; a page reads them after every graphic.
+	 *
+	 * @var array<int, UnreadGraphic>
+	 */
+	public array $unread = array();
+
+	/**
+	 * When each file was last written, by name, as a UTC timestamp; a file not listed was written at 0.
+	 *
+	 * @var array<string, int>
+	 */
+	public array $written = array();
+
+	/**
+	 * The files the host refuses to delete, by name.
+	 *
+	 * @var list<string>
+	 */
+	public array $undeletable = array();
+
+	/**
 	 * Whether a record fails to be kept.
 	 */
 	public bool $failAdd = false;
@@ -70,6 +104,21 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	 * Whether the site has no uploads folder.
 	 */
 	public bool $noFolder = false;
+
+	/**
+	 * Whether an image editor on the site can save the type.
+	 */
+	public bool $editable = true;
+
+	/**
+	 * The size a print file saved has, where it is not its bytes' (SEC-4).
+	 */
+	public ?int $savedSize = null;
+
+	/**
+	 * Whether the editor can write WebP, so the display copy is one (PERF-3).
+	 */
+	public bool $webp = true;
 
 	/**
 	 * The shopper asking, or null for one with no session.
@@ -94,6 +143,20 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public array $orders = array();
 
 	/**
+	 * Each ask for orders, by the IDs asked (COH-14, D-2289).
+	 *
+	 * @var list<list<int>>
+	 */
+	public array $orderReads = array();
+
+	/**
+	 * Each page asked for, from where and how many.
+	 *
+	 * @var list<array{int, int}>
+	 */
+	public array $pageAsks = array();
+
+	/**
 	 * The settings.
 	 *
 	 * @var array<string, mixed>
@@ -115,9 +178,9 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public ?array $takers = null;
 
 	/**
-	 * What was encoded: from, to and type.
+	 * What was encoded: from, to, type and the display copy's paths by type.
 	 *
-	 * @var list<array{string, string, GraphicType}>
+	 * @var list<array{string, string, GraphicType, array<string, string>}>
 	 */
 	public array $encoded = array();
 
@@ -154,8 +217,31 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return count( array_filter( $this->records, static fn( Graphic $graphic ): bool => ! $graphic->ordered() ) );
 	}
 
-	public function page( int $from, int $size ): array {
-		return array_slice( $this->sorted(), $from, $size );
+	public function page( int $from, int $size ): GraphicPage {
+		if ( null !== $this->pageFails ) {
+			throw $this->pageFails;
+		}
+		// As the database would take them: an offset from 0, and a page of one or more.
+		if ( $from < 0 || $size < 1 ) {
+			throw new \InvalidArgumentException( 'page( ' . $from . ', ' . $size . ' )' );
+		}
+		$this->pageAsks[] = array( $from, $size );
+		$all        = array_merge( $this->sorted(), array_values( $this->unread ) );
+		$read       = array_slice( $all, $from, $size );
+		$graphics   = array_values( array_filter( $read, static fn( Graphic|UnreadGraphic $record ): bool => $record instanceof Graphic ) );
+		$unreadable = array_values( array_filter( $read, static fn( Graphic|UnreadGraphic $record ): bool => $record instanceof UnreadGraphic ) );
+		return new GraphicPage( $graphics, $unreadable );
+	}
+
+	public function discard( int $id ): void {
+		unset( $this->unread[ $id ] );
+	}
+
+	public function recorded( array $tokens ): array {
+		if ( ! array_is_list( $tokens ) ) {
+			throw new \InvalidArgumentException( 'the port takes a list' );
+		}
+		return array_values( array_intersect( $tokens, array_keys( $this->records ) ) );
 	}
 
 	public function remove( string $token ): void {
@@ -171,6 +257,9 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function size( string $file ): int {
+		if ( null !== $this->savedSize && isset( $this->files[ $file ] ) && ! str_contains( $file, '-view.' ) ) {
+			return $this->savedSize;
+		}
 		return strlen( $this->files[ $file ] ?? '' );
 	}
 
@@ -182,8 +271,17 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return true;
 	}
 
-	public function delete( string $file ): void {
+	public function older( int $before, int $most ): array {
+		$names = array_keys( array_filter( $this->files, fn( string $bytes, string $name ): bool => null !== GraphicToken::ofFile( $name ) && ( $this->written[ $name ] ?? 0 ) < $before, ARRAY_FILTER_USE_BOTH ) );
+		return array_slice( $names, 0, $most );
+	}
+
+	public function delete( string $file ): bool {
+		if ( in_array( $file, $this->undeletable, true ) ) {
+			return false;
+		}
 		unset( $this->files[ $file ] );
+		return true;
 	}
 
 	public function header( string $path ): GraphicHeader {
@@ -191,10 +289,20 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return $this->header;
 	}
 
-	public function encode( string $from, string $to, GraphicType $type ): ?GraphicHeader {
-		$this->encoded[] = array( $from, $to, $type );
+	public function editable( GraphicType $type ): bool {
+		return $this->editable;
+	}
+
+	public function encode( string $from, string $to, GraphicType $type, array $views ): ?GraphicHeader {
+		$this->encoded[] = array( $from, $to, $type, $views );
 		// The editor writes the file, then may fail: what it leaves must be cleared by the upload.
 		$this->files[ basename( $to ) ] = 'encoded ' . $from;
+		foreach ( $views as $mime => $view ) {
+			if ( 'image/webp' !== $mime || $this->webp ) {
+				$this->files[ basename( $view ) ] = 'view ' . $from;
+				break;
+			}
+		}
 		return $this->saved;
 	}
 
@@ -209,12 +317,9 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return $this->staff;
 	}
 
-	public function exists( int $order ): bool {
-		return array_key_exists( $order, $this->orders );
-	}
-
-	public function completedAt( int $order ): ?DateTimeImmutable {
-		return $this->orders[ $order ] ?? null;
+	public function held( array $orders ): array {
+		$this->orderReads[] = $orders;
+		return array_intersect_key( $this->orders, array_flip( $orders ) );
 	}
 
 	public function offered( int $kit ): bool {
@@ -226,7 +331,12 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function limits(): UploadLimits {
-		return UploadLimits::read( $this->settings )->inMemory( $this->room );
+		++$this->roomReads;
+		return $this->shown()->inMemory( $this->room );
+	}
+
+	public function shown(): UploadLimits {
+		return UploadLimits::read( $this->settings );
 	}
 
 	public function retention(): GraphicRetention {

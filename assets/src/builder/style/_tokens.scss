@@ -17,6 +17,8 @@
 	--cbuild-on-accent: var(--wp--preset--color--base, Canvas);
 	--cbuild-focus: #000;
 	--cbuild-focus-contrast: #fff;
+	--cbuild-guide: #000;
+	--cbuild-guide-halo: #fff;
 	--cbuild-wrong: var(--wp--preset--color--vivid-red, #b32d2e);
 	--cbuild-radius: 0.5rem;
 	--cbuild-gap: var(--wp--preset--spacing--40, 1.5rem);
@@ -110,7 +112,8 @@ $board-places: ".cbuild-board, .cbuild-picture__empty, .cbuild-picture--hero .cb
 
 // The builder's named breakpoints (D-1298), the one place their widths are written. Each is the builder's own width
 // (its container, cbuild) or, ending in "-screen", the screen's, where the rule is about the page, not the builder.
-// The desktop's two columns start at 64rem and a phone's single column ends at 48rem.
+// The desktop's two columns start at 64rem and a phone's single column ends at 48rem. A cramped screen, narrower than
+// 320 px or lower than 20rem, as 400 % zoom makes a laptop's 1280 by 720 (320 by 180), has no room for what sticks.
 $-breakpoints: (
 	wide: container "(width >= 64rem)",
 	stacked: container "(width < 64rem)",
@@ -120,8 +123,8 @@ $-breakpoints: (
 	small: container "(width < 26rem)",
 	short-screen: media "(orientation: landscape) and (max-height: 30rem)",
 	tall-screen: media "not ((orientation: landscape) and (max-height: 30rem))",
-	stacked-screen: media "(320px <= width < 64rem)",
-	tiny-screen: media "(width < 320px)",
+	stacked-screen: media "(320px <= width < 64rem) and (height >= 20rem)",
+	cramped-screen: media "(width < 320px), (height < 20rem)",
 	phone-screen: media "(width < 48rem)",
 	tablet-screen: media "(width >= 48rem)",
 );
@@ -185,6 +188,47 @@ $-breakpoints: (
 	.cbuild {
 		// prettier-ignore
 		--cbuild-muted: rgb(from currentcolor r g b / clamp(0.72 * alpha, alpha * min(140.25 / max(255 - (0.2126 * r + 0.7152 * g + 0.0722 * b), 1), 127.5 / max(0.2126 * r + 0.7152 * g + 0.0722 * b, 1)), alpha));
+	}
+}
+
+/*
+ * The accent is the theme's contrast preset, unless that stands on the ground's side of the middle, not the text's: a
+ * dark theme whose contrast preset is dark too, as the demo's Kadence is (#2a2a2a on a #0b0b0b page, D-229), drew the
+ * chosen card's border, the current step, a pressed chip and the primary button at about 1.3:1 (WCAG 1.4.3, 1.4.11;
+ * ALL-G-2, D-2411). There it is the text's own colour, which reads on the ground. A side is the colour's lightness from
+ * its channels, 0 to 255, either side of 127.5, as for the muted colour. CSS can't compare two colours in one relative
+ * colour, so each rides in a mix with the other's side in the alpha: mixed half and half with a black whose alpha is
+ * 0 or 1, a colour comes back as its channels over 1 + that alpha, and the mix's alpha is (1 + it) / 2. The two halves,
+ * the accent kept where the sides agree and the text where they don't, are mixed and made opaque again. Where the
+ * browser has no relative colours, the accent is the preset, as before.
+ */
+@function -side($r, $g, $b) {
+	@return "clamp(0, (0.2126 * #{$r} + 0.7152 * #{$g} + 0.0722 * #{$b} - 127.5) * 1000, 1)";
+}
+
+// A colour whole, with the other's side in the alpha.
+@function -carried($whole, $sided) {
+	@return "color-mix(in srgb, #{$whole}, rgb(from #{$sided} 0 0 0 / #{-side(r, g, b)}))";
+}
+
+$-preset: "var(--wp--preset--color--contrast, currentcolor)";
+$-back: "calc(r * 2 * alpha) calc(g * 2 * alpha) calc(b * 2 * alpha)";
+$-own: -side("(r * 2 * alpha)", "(g * 2 * alpha)", "(b * 2 * alpha)");
+$-other: "clamp(0, (alpha - 0.75) * 1000, 1)";
+$-agree: "(1 - max(#{$-own} - #{$-other}, #{$-other} - #{$-own}))";
+$-kept: "rgb(from #{-carried($-preset, currentcolor)} #{$-back} / calc(#{$-agree}))";
+$-text: "rgb(from #{-carried(currentcolor, $-preset)} #{$-back} / calc(1 - #{$-agree}))";
+$-guarded: "rgb(from color-mix(in srgb, #{$-kept}, #{$-text}) r g b / calc(alpha * 2))";
+
+@supports (
+	color: rgb(from color-mix(in srgb, red, blue) r g b / calc(alpha * 2))
+) {
+	.cbuild {
+		--cbuild-accent: #{$-guarded};
+		// The stage's and the bar's words, on the ground, are the contrast preset too, and read at 1.3:1 on the demo's
+		// dark ground by the same fault: the same guard keeps them the text's colour there (ALL-G-2, D-2427). Written
+		// out, not the accent's property, so a theme that sets its own accent does not colour these words.
+		--cbuild-on-ground: #{$-guarded};
 	}
 }
 

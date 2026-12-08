@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\PresetAnswers;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ProblemAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ReopenedAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ShelfAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SlotLabels;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepFilters;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepsAnswer;
@@ -234,10 +235,9 @@ final class StateAnswer {
 		$link  ??= new BuildLink();
 		$view    = $this->timed( 'shelf', fn(): ?ShelfView => $this->shelf?->of( $state, $query ?? ShelfAnswer::page( $link ) ) );
 		$current = null;
-		$labels  = array();
+		$labels  = SlotLabels::of( $state );
 		foreach ( $state->steps as $step ) {
-			$labels[ $step->slot->key ] = self::label( $step->slot->label, $step->slot->key, $state->id );
-			$current                    = $step->slot->key === $state->step ? $step : $current;
+			$current = $step->slot->key === $state->step ? $step : $current;
 		}
 		$page     = OptionPage::size( $link );
 		$all      = $current->options->offered ?? array();
@@ -264,7 +264,7 @@ final class StateAnswer {
 				'lead_time'      => self::text( $state->kit->assembly->leadTime, 'lead_time', $state->id ),
 				'returns_notice' => self::text( $state->kit->assembly->returnsNotice, 'returns_notice', $state->id ),
 			),
-			'presets'  => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts ),
+			'presets'  => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts, $link ),
 			'steps'    => StepsAnswer::of( $state, $labels ),
 			'options'  => array_map( $listed, $offered ),
 			'hidden'   => array_map( $listed, $hidden ),
@@ -353,6 +353,7 @@ final class StateAnswer {
 	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for the order's callers and an
 	 *              earlier release's classes (D-208); the front and the cart ask it (C-72).
 	 * @since 1.8.0 `Words\OwnerWords` says it (COH-13, D-2055).
+	 * @api 1.8.0's classes call it (D-208); this release's answer takes its labels from `SlotLabels` (COH-B3-12, D-2344).
 	 *
 	 * @param string $label The owner's label.
 	 * @param string $slot  The slot's key.

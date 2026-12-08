@@ -59,6 +59,27 @@ final class PackOnSize {
 	}
 
 	/**
+	 * The pack each of these parts is drawn from, by part, for those a pack holds: its own, or its product's where it
+	 * is one of the product's sizes (#256, D-2171). Packs that tell no size's product, as a request that began on 1.8.0
+	 * holds, take each part as its own. The 3D view's faces and the Catalogue check both ask it (the 1.9.0 release
+	 * audit's COH-A9, D-2336).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param WheelPacks $packs The packs.
+	 * @param list<int>  $parts The parts.
+	 * @return array<int, int> The pack's product, by part.
+	 */
+	public static function packed( WheelPacks $packs, array $parts ): array {
+		$all = array() === $parts ? array() : $packs->all();
+		if ( array() === $all ) {
+			return array();
+		}
+		$holders = self::holders( $packs )?->holders( ...$parts ) ?? array_combine( $parts, $parts );
+		return array_filter( $holders, static fn( int $holder ): bool => isset( $all[ $holder ] ) );
+	}
+
+	/**
 	 * The sizes' products among these, for their names.
 	 *
 	 * @since 1.9.0

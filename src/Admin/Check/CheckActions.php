@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
+use CreativeBranding\SkateboardBuilder\Admin\PostedAction;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
@@ -48,21 +49,18 @@ final class CheckActions {
 	 * @since 1.7.0
 	 */
 	public function handle(): ?CheckAnswer {
-		if ( ! isset( $_POST['cbuild_action'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
-			return null;
-		}
-		check_admin_referer( CheckScreen::NONCE );
-		if ( 'check' === $_POST['cbuild_action'] ) {
+		$action = PostedAction::of( CheckScreen::NONCE );
+		if ( 'check' === $action ) {
 			return $this->run( null );
 		}
-		if ( 'reindex' === $_POST['cbuild_action'] ) {
+		if ( 'reindex' === $action ) {
 			$this->reindex->requestReindex();
 			return $this->recalled( true );
 		}
-		if ( 'offer' === $_POST['cbuild_action'] ) {
+		if ( 'offer' === $action ) {
 			// "Offer in the builder again" (Zach, 26 November): the parts picked lose the box that keeps them out, then
 			// the check runs again, so the page shows what is left.
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Offer keeps only whole numbers above zero.
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing -- Offer keeps only whole numbers above zero; the nonce is checked in PostedAction::of().
 			return $this->run( ( new Offer( $this->kept ) )->picked( isset( $_POST['cbuild_parts'] ) ? wp_unslash( $_POST['cbuild_parts'] ) : array() ) );
 		}
 		return null;

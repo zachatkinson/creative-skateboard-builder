@@ -75,19 +75,22 @@ final class GraphicPrivacy {
 	 * @since 1.9.0
 	 *
 	 * @param int $user The user's ID.
-	 * @return array{removed: int, kept: int} How many were deleted, and how many an order holds.
+	 * @return array{removed: int, kept: int, failed: int} How many were deleted, how many an order holds, and how many
+	 *                                                    are kept because their file could not be deleted (D-2271).
 	 */
 	public function erase( int $user ): array {
 		$removed = 0;
 		$kept    = 0;
+		$failed  = 0;
 		foreach ( $this->of( $user ) as $graphic ) {
 			if ( $graphic->ordered() ) {
 				++$kept;
-				continue;
+			} elseif ( $this->removal->remove( $graphic ) ) {
+				++$removed;
+			} else {
+				++$failed;
 			}
-			$this->removal->remove( $graphic );
-			++$removed;
 		}
-		return compact( 'removed', 'kept' );
+		return compact( 'removed', 'kept', 'failed' );
 	}
 }

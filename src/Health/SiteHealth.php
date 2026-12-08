@@ -14,8 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationState;
-use CreativeBranding\SkateboardBuilder\Install\Migrations\MigrationStatus;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\StuckMigrations;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
@@ -63,6 +62,11 @@ final class SiteHealth implements Hookable {
 	 * The Catalogue check's route, for Site Health's page, under `RestNamespace::NAME`.
 	 */
 	private const ROUTE = '/site-health/catalogue-check';
+
+	/**
+	 * The pictures' test's route, written out in `routes()` too for the API's snapshot (D-1234; COH-B4-10, D-2342).
+	 */
+	private const PICTURES_ROUTE = '/site-health/composed-pictures';
 
 	/**
 	 * Constructor.
@@ -159,7 +163,7 @@ final class SiteHealth implements Hookable {
 		);
 		$async[ self::TEST_PICTURES ]  = array(
 			'label'             => __( 'The skateboard builder\'s composed pictures', 'creative-skateboard-builder' ),
-			'test'              => rest_url( RestNamespace::NAME . '/site-health/composed-pictures' ),
+			'test'              => rest_url( RestNamespace::NAME . self::PICTURES_ROUTE ),
 			'has_rest'          => true,
 			'async_direct_test' => array( $this, 'pictures' ),
 		);
@@ -199,7 +203,7 @@ final class SiteHealth implements Hookable {
 				$says     = __( 'The index holds each part\'s specs, and a part is read again in the background whenever it is saved.', 'creative-skateboard-builder' );
 				$settings = '';
 		}
-		return self::result( self::TEST_INDEX, $verdict['status'], $label, $says, $settings );
+		return HealthResult::of( self::TEST_INDEX, $verdict['status'], $label, $says, $settings );
 	}
 
 	/**
@@ -213,42 +217,27 @@ final class SiteHealth implements Hookable {
 		$verdict = ( $this->health )()->jobs();
 		$import  = sprintf( '<a href="%s">%s</a>', esc_url( ImportScreen::url() ), esc_html__( 'Open Import and export', 'creative-skateboard-builder' ) );
 		if ( Health::IMPORT_FAILED === $verdict['code'] ) {
-			return self::result( self::TEST_JOBS, $verdict['status'], __( 'The skateboard builder\'s last specs import stopped before its end', 'creative-skateboard-builder' ), __( 'A batch of the import failed four times, so the parts after it were not written. Import the file again: a part already written takes the same values. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), $import );
+			return HealthResult::of( self::TEST_JOBS, $verdict['status'], __( 'The skateboard builder\'s last specs import stopped before its end', 'creative-skateboard-builder' ), __( 'A batch of the import failed four times, so the parts after it were not written. Import the file again: a part already written takes the same values. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), $import );
 		}
 		if ( Health::IMPORT_STALLED === $verdict['code'] ) {
-			return self::result( self::TEST_JOBS, $verdict['status'], __( 'The skateboard builder\'s specs import has no job left to run it', 'creative-skateboard-builder' ), __( 'An import is part way through and nothing is queued to go on, as happens when the plugin is switched off while one runs. Opening Import and export starts it again from where it stopped.', 'creative-skateboard-builder' ), $import );
+			return HealthResult::of( self::TEST_JOBS, $verdict['status'], __( 'The skateboard builder\'s specs import has no job left to run it', 'creative-skateboard-builder' ), __( 'An import is part way through and nothing is queued to go on, as happens when the plugin is switched off while one runs. Opening Import and export starts it again from where it stopped.', 'creative-skateboard-builder' ), $import );
 		}
-		$stuck = $this->stuck();
+		$stuck = StuckMigrations::first( ( $this->migrations )()->states() );
 		if ( null !== $stuck ) {
 			/* translators: 1: an update's name, as the log names it. 2: how many times it has failed. */
 			$label = sprintf( _n( 'The skateboard builder\'s data update %1$s has failed %2$s time', 'The skateboard builder\'s data update %1$s has failed %2$s times', $stuck->attempts, 'creative-skateboard-builder' ), $stuck->key, number_format_i18n( $stuck->attempts ) );
 			$logs  = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ), esc_html__( 'Open the logs', 'creative-skateboard-builder' ) );
-			return self::result( self::TEST_JOBS, 'recommended', $label, __( 'An update to the builder\'s data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), $logs );
+			return HealthResult::of( self::TEST_JOBS, 'recommended', $label, __( 'An update to the builder\'s data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), $logs );
 		}
 		if ( Health::JOBS_FAILED !== $verdict['code'] ) {
-			return self::result( self::TEST_JOBS, $verdict['status'], __( 'No background job of the skateboard builder has failed', 'creative-skateboard-builder' ), __( 'The builder indexes parts and writes imports in the background. A job that fails is tried again, and shows here if it still fails.', 'creative-skateboard-builder' ), '' );
+			return HealthResult::of( self::TEST_JOBS, $verdict['status'], __( 'No background job of the skateboard builder has failed', 'creative-skateboard-builder' ), __( 'The builder indexes parts and writes imports in the background. A job that fails is tried again, and shows here if it still fails.', 'creative-skateboard-builder' ), '' );
 		}
 		/* translators: %s: a number of jobs. */
 		$label   = sprintf( _n( '%s background job of the skateboard builder has failed', '%s background jobs of the skateboard builder have failed', $verdict['failed'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['failed'] ) );
 		$says    = __( 'A part whose job failed may be indexed with what it held before. The Catalogue check lists what needs fixing, and WooCommerce > Status > Logs has each failure\'s reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
 		$actions = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=wc-status&tab=action-scheduler&status=failed' ) ), esc_html__( 'See the failed jobs', 'creative-skateboard-builder' ) )
 			. ' | ' . self::openCheck();
-		return self::result( self::TEST_JOBS, $verdict['status'], $label, $says, $actions );
-	}
-
-	/**
-	 * The first update of the builder's data that has failed at least twice, as `cbuild_migrations` holds it: once may
-	 * be a moment's trouble, and the runner tries again within the hour, but an update that keeps failing would
-	 * otherwise be tried each hour for ever with nothing said (UPD-2, D-2035).
-	 */
-	private function stuck(): ?MigrationState {
-		foreach ( ( $this->migrations )()->states() as $key => $data ) {
-			$state = MigrationState::fromArray( $key, $data );
-			if ( MigrationStatus::Failed === $state->status && $state->attempts >= 2 ) {
-				return $state;
-			}
-		}
-		return null;
+		return HealthResult::of( self::TEST_JOBS, $verdict['status'], $label, $says, $actions );
 	}
 
 	/**
@@ -261,7 +250,7 @@ final class SiteHealth implements Hookable {
 	 */
 	public function network(): array {
 		if ( NetworkFile::inPlace() ) {
-			return self::result(
+			return HealthResult::of(
 				self::TEST_NETWORK,
 				Health::GOOD,
 				__( 'Deleting a site or an account removes the skateboard builder\'s data', 'creative-skateboard-builder' ),
@@ -269,7 +258,7 @@ final class SiteHealth implements Hookable {
 				''
 			);
 		}
-		return self::result(
+		return HealthResult::of(
 			self::TEST_NETWORK,
 			Health::RECOMMENDED,
 			__( 'Deleting a site or an account may leave the skateboard builder\'s data behind', 'creative-skateboard-builder' ),
@@ -289,13 +278,13 @@ final class SiteHealth implements Hookable {
 	public function pictures(): array {
 		$verdict = ( $this->pictures )()->health();
 		if ( ComposedPictures::HEALTH_NO_LIBRARY === $verdict['code'] ) {
-			return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot compose pictures on this server', 'creative-skateboard-builder' ), __( 'PHP has neither GD nor Imagick able to read PNG and WebP and write WebP and JPEG, so carts and share cards show the deck\'s photo instead of the built board. The page\'s own picture is not affected. Your host can turn on GD or Imagick with WebP.', 'creative-skateboard-builder' ), '' );
+			return HealthResult::of( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot compose pictures on this server', 'creative-skateboard-builder' ), __( 'PHP has neither GD nor Imagick able to read PNG and WebP and write WebP and JPEG, so carts and share cards show the deck\'s photo instead of the built board. The page\'s own picture is not affected. Your host can turn on GD or Imagick with WebP.', 'creative-skateboard-builder' ), '' );
 		}
 		if ( ComposedPictures::HEALTH_UNWRITABLE === $verdict['code'] ) {
-			return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make wp-content/uploads writable by the web server.', 'creative-skateboard-builder' ), '' );
+			return HealthResult::of( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make wp-content/uploads writable by the web server.', 'creative-skateboard-builder' ), '' );
 		}
 		if ( PictureHealth::FAILED === $verdict['code'] ) {
-			return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn.', 'creative-skateboard-builder' ), '' );
+			return HealthResult::of( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn.', 'creative-skateboard-builder' ), '' );
 		}
 		// Cowork's M7 review, F2: a part whose layer image has no resized copy is drawn from the full-size file (D-209).
 		$parts      = null === $this->renditions ? array() : ( $this->renditions )()->unrenderedParts();
@@ -317,9 +306,9 @@ final class SiteHealth implements Hookable {
 			}
 			$named = self::named( $parts );
 			$says  = '' === $named ? $says : ListWords::sentences( $says, $named );
-			return self::result( self::TEST_PICTURES, Health::RECOMMENDED, $label, $says, self::openCheck() );
+			return HealthResult::of( self::TEST_PICTURES, Health::RECOMMENDED, $label, $says, self::openCheck() );
 		}
-		return self::result( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder can compose pictures', 'creative-skateboard-builder' ), __( 'Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted.', 'creative-skateboard-builder' ), '' );
+		return HealthResult::of( self::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder can compose pictures', 'creative-skateboard-builder' ), __( 'Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted.', 'creative-skateboard-builder' ), '' );
 	}
 
 	/**
@@ -369,16 +358,16 @@ final class SiteHealth implements Hookable {
 		if ( Health::CHECK_LAYERS === $verdict['code'] ) {
 			/* translators: %s: a number of parts. */
 			$label = sprintf( _n( 'The skateboard builder\'s Catalogue check found %s part with no layer image', 'The skateboard builder\'s Catalogue check found %s parts with no layer image', $verdict['layers'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['layers'] ) );
-			return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, ListWords::sentences( $layers, __( 'Nothing it found keeps a part out of the builder.', 'creative-skateboard-builder' ) ), $open );
+			return HealthResult::of( self::TEST_CATALOGUE, $verdict['status'], $label, ListWords::sentences( $layers, __( 'Nothing it found keeps a part out of the builder.', 'creative-skateboard-builder' ) ), $open );
 		}
 		if ( Health::CHECK_FOUND !== $verdict['code'] ) {
-			return self::result( self::TEST_CATALOGUE, $verdict['status'], __( 'The skateboard builder\'s Catalogue check found nothing to fix', 'creative-skateboard-builder' ), __( 'The check reads every part and lists sources that disagree and values that cannot be read. It found none.', 'creative-skateboard-builder' ), '' );
+			return HealthResult::of( self::TEST_CATALOGUE, $verdict['status'], __( 'The skateboard builder\'s Catalogue check found nothing to fix', 'creative-skateboard-builder' ), __( 'The check reads every part and lists sources that disagree and values that cannot be read. It found none.', 'creative-skateboard-builder' ), '' );
 		}
 		/* translators: %s: a number of findings. */
 		$label = sprintf( _n( 'The skateboard builder\'s Catalogue check found %s thing to fix', 'The skateboard builder\'s Catalogue check found %s things to fix', $verdict['findings'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['findings'] ) );
 		/* translators: %s: a number of parts. */
 		$says = sprintf( _n( 'What it found is in %s part. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed.', 'What it found is in %s parts. Until it is fixed, a part may be left out of the builder or offered by the wrong figure. The check lists each finding with a link to where it is fixed.', $verdict['parts'], 'creative-skateboard-builder' ), number_format_i18n( $verdict['parts'] ) );
-		return self::result( self::TEST_CATALOGUE, $verdict['status'], $label, '' === $layers ? $says : ListWords::sentences( $says, $layers ), $open );
+		return HealthResult::of( self::TEST_CATALOGUE, $verdict['status'], $label, '' === $layers ? $says : ListWords::sentences( $says, $layers ), $open );
 	}
 
 	/**
@@ -398,29 +387,5 @@ final class SiteHealth implements Hookable {
 	 */
 	private static function openCheck(): string {
 		return sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
-	}
-
-	/**
-	 * A test's result as Site Health takes it.
-	 *
-	 * @param string $test    The test's identifier.
-	 * @param string $status  good, recommended or critical.
-	 * @param string $label   The heading.
-	 * @param string $says    The paragraph under it.
-	 * @param string $actions Links, already escaped.
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
-	 */
-	private static function result( string $test, string $status, string $label, string $says, string $actions ): array {
-		return array(
-			'label'       => $label,
-			'status'      => $status,
-			'badge'       => array(
-				'label' => __( 'Skateboard builder', 'creative-skateboard-builder' ),
-				'color' => Health::GOOD === $status ? 'blue' : ( Health::CRITICAL === $status ? 'red' : 'orange' ),
-			),
-			'description' => '<p>' . esc_html( $says ) . '</p>',
-			'actions'     => '' === $actions ? '' : '<p>' . $actions . '</p>',
-			'test'        => $test,
-		);
 	}
 }

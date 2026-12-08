@@ -2,9 +2,14 @@
  * What a kept view knew (#258, D-2172): a filter that shows some values shows too each value the table opens showing
  * that the view did not know, and nothing else changes.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { View } from '@wordpress/dataviews';
-import { caughtUp, knowing } from '../../assets/src/admin/form/known';
+import {
+	caughtUp,
+	knowing,
+	remembering,
+} from '../../assets/src/admin/form/known';
+import { viewOf } from '../../assets/src/admin/form/table';
 import type { TableDescription } from '../../assets/src/admin/form/table';
 
 const table = {
@@ -63,6 +68,31 @@ describe( 'a kept view, caught up', () => {
 			caughtUp( table, view( { filters: kind } ) ).filters,
 			'a view kept before 1.9.0 knew each value no column says it added'
 		).toEqual( kind );
+	} );
+
+	// ALL-F2-1 (D-2415): DataViews' Add filter keeps a filter with no value until one is chosen, and JSON drops the
+	// undefined, so a view kept then has a filter on the column with no value at all. Spread, it threw "is not
+	// iterable" after the server's table was hidden, and the Catalogue check showed nothing on every load.
+	it( 'leaves a filter with no value as it is, since it shows every value', () => {
+		const filters = [ { field: 'kind', operator: 'isAny' } ];
+		expect( caughtUp( table, view( { filters } ) ).filters ).toEqual(
+			filters
+		);
+	} );
+
+	it( 'opens the default view, and reports why, where a kept view cannot be read', () => {
+		const reported = vi.fn();
+		vi.stubGlobal( 'reportError', reported );
+		const broken = new Error( 'unreadable' );
+		const kept = remembering( table, {
+			load: () => {
+				throw broken;
+			},
+			save: () => undefined,
+		} );
+		expect( kept.load() ).toEqual( viewOf( table ) );
+		expect( reported ).toHaveBeenCalledWith( broken );
+		vi.unstubAllGlobals();
 	} );
 
 	it( 'keeps with a view each filtered column’s values, not a column with none', () => {

@@ -38,7 +38,9 @@ final class AdminFormPairsTest extends IntegrationTestCase {
 			self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::term( $name ), $field->controlId(), $name . ': the kit writes into the page\'s control' );
 			self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::termName( $name ), $kit['name'], $name . ': the same name' );
 			self::assertSame( $row['label'], $kit['label'], $name . ': the same label' );
-			self::assertSame( Terms::described()[ $name ]['help'], $kit['description'] ?? null, $name . ': the description\'s help' );
+			// A whole number's help says its range and unit after it, which TermsTest holds (D-2259).
+			$help = Terms::described()[ $name ]['help'];
+			self::assertSame( $help, substr( (string) ( $kit['description'] ?? null ), 0, strlen( $help ) ), $name . ': the description\'s help' );
 			self::assertSame( '' === $row['note'], '' === ( $kit['description'] ?? '' ), $name . ': help on both or neither' );
 			$rules = is_array( $kit['rules'] ?? null ) ? $kit['rules'] : array();
 			if ( isset( $rules['max'] ) ) {

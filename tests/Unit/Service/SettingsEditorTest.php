@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -371,6 +372,17 @@ final class SettingsEditorTest extends TestCase {
 	public function test_a_term_that_is_wrong_is_named_and_nothing_is_saved( array $terms, array $problems ): void {
 		self::assertSame( $problems, $this->wrong( $terms ) );
 		self::assertSame( array() === $problems ? 1 : 0, $this->settings->saves );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-A8 (D-2336): the least and the most rate the route takes are saved, however
+	 * many digits the most has.
+	 */
+	public function test_the_least_and_the_most_rate_are_saved(): void {
+		foreach ( array( RouteTerms::RATE_MIN, RouteTerms::RATE_MAX ) as $rate ) {
+			self::assertSame( array(), $this->wrong( array( 'rate' => (string) $rate ) ), (string) $rate );
+		}
+		self::assertSame( array( 'rate_invalid@0 rate' ), $this->wrong( array( 'rate' => '0' . RouteTerms::RATE_MAX ) ), 'a digit more than the most has is no rate' );
 	}
 
 	public function test_a_wrong_term_keeps_a_good_mapping_from_saving_and_a_wrong_line_keeps_good_terms(): void {

@@ -94,7 +94,7 @@ final class PhotoReading {
 			return null;
 		}
 		$version = PhotoReaders::version( $kind );
-		$seen    = self::seen( Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment, $version );
+		$seen    = self::seen( self::seenKey( $kind, $attachment ), $version );
 		if ( null !== $seen ) {
 			return $seen;
 		}
@@ -105,7 +105,7 @@ final class PhotoReading {
 				'answer' => $this->refused( self::MISSING, $kind, $attachment, 0 ),
 			);
 			set_transient(
-				Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment,
+				self::seenKey( $kind, $attachment ),
 				array(
 					'file'   => null,
 					'reader' => $version,
@@ -115,7 +115,7 @@ final class PhotoReading {
 			return $read;
 		}
 		$at     = (int) filemtime( $file );
-		$key    = Options::TRANSIENT_PREFIX . $kind . $attachment;
+		$key    = self::keptKey( $kind, $attachment );
 		$kept   = get_transient( $key );
 		$answer = is_array( $kept ) && ( $kept['file'] ?? null ) === $file && ( $kept['at'] ?? null ) === $at && ( $kept['reader'] ?? 1 ) === $version && is_array( $kept['answer'] ?? null ) ? $kept['answer'] : null;
 		if ( null === $answer ) {
@@ -137,7 +137,7 @@ final class PhotoReading {
 			'answer' => $answer,
 		);
 		set_transient(
-			Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment,
+			self::seenKey( $kind, $attachment ),
 			array(
 				'file'   => $file,
 				'at'     => $at,
@@ -168,7 +168,7 @@ final class PhotoReading {
 		}
 		if ( wp_using_ext_object_cache() ) {
 			$version = PhotoReaders::version( $kind );
-			$unseen  = array_values( array_filter( $attachments, static fn( int $attachment ): bool => null === self::seen( Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment, $version ) ) );
+			$unseen  = array_values( array_filter( $attachments, static fn( int $attachment ): bool => null === self::seen( self::seenKey( $kind, $attachment ), $version ) ) );
 			if ( array() !== $unseen ) {
 				_prime_post_caches( $unseen, false, true );
 			}
@@ -176,11 +176,33 @@ final class PhotoReading {
 		}
 		$names = array();
 		foreach ( $attachments as $attachment ) {
-			$name    = Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment;
+			$name    = self::seenKey( $kind, $attachment );
 			$names[] = '_transient_' . $name;
 			$names[] = '_transient_timeout_' . $name;
 		}
 		wp_prime_option_caches( $names );
+	}
+
+	/**
+	 * The name the answer is kept under for 30 days, with the file and its time: `cbuild_<kind><ID>` (the 1.9.0 release
+	 * audit's COH-B5-12, D-2338).
+	 *
+	 * @param string $kind       What is read.
+	 * @param int    $attachment The photo's attachment ID.
+	 */
+	private static function keptKey( string $kind, int $attachment ): string {
+		return Options::TRANSIENT_PREFIX . $kind . $attachment;
+	}
+
+	/**
+	 * The name the whole answer is kept under for the hour, with the photo's address: `cbuild_<kind>seen_<ID>`, which
+	 * `read()` writes and reads and `prime()` reads ahead; built in five places before (COH-B5-12, D-2338).
+	 *
+	 * @param string $kind       What is read.
+	 * @param int    $attachment The photo's attachment ID.
+	 */
+	private static function seenKey( string $kind, int $attachment ): string {
+		return Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment;
 	}
 
 	/**

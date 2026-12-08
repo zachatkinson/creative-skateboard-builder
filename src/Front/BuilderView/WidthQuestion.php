@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -66,7 +66,7 @@ final class WidthQuestion {
 				'legend'  => $asking ? __( 'What width do you ride?', 'creative-skateboard-builder' ) : __( 'Width', 'creative-skateboard-builder' ),
 				'chosen'  => $chosen,
 				'change'  => __( 'Change', 'creative-skateboard-builder' ),
-				'name'    => BuildLink::PARAM . '[_width]',
+				'name'    => LinkKeys::field( LinkKeys::WIDTH ),
 				'options' => $widths,
 				'hasNone' => array() !== $none,
 				/* translators: %s: widths, such as 7.75″, 8.125″ or 9″. */

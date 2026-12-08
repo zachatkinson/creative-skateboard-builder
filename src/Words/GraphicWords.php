@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Words;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -45,7 +45,7 @@ final class GraphicWords {
 			UploadRefusal::Bytes      => sprintf(
 				/* translators: %s: the most megabytes a file may have, such as 10. */
 				__( 'This file is over %s MB. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
+				self::megabytes( $limits->bytes )
 			),
 			UploadRefusal::Type       => sprintf(
 				/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
@@ -54,8 +54,8 @@ final class GraphicWords {
 			),
 			UploadRefusal::Pixels     => sprintf(
 				/* translators: %s: the most megapixels an image may have, such as 30. */
-				__( 'This image is over %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->pixels / UploadLimits::MEGAPIXEL )
+				_n( 'This image is over %s megapixel. Save a smaller copy and upload that.', 'This image is over %s megapixels. Save a smaller copy and upload that.', self::megapixelForm( $limits->pixels ), 'creative-skateboard-builder' ),
+				self::megapixels( $limits->pixels )
 			),
 			UploadRefusal::Unreadable => sprintf(
 				/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
@@ -68,17 +68,23 @@ final class GraphicWords {
 				number_format_i18n( $limits->count )
 			),
 			UploadRefusal::NoSession  => __( 'Your visit to the shop couldn\'t be kept. Allow cookies for this site and try again.', 'creative-skateboard-builder' ),
-			UploadRefusal::Off        => __( 'This build doesn\'t take your own graphic.', 'creative-skateboard-builder' ),
+			UploadRefusal::Unavailable => __( 'This shop can\'t take graphics right now. Try again later.', 'creative-skateboard-builder' ),
+			UploadRefusal::Off        => __( 'This build doesn\'t take your own graphic. Reload the page to see what this build offers.', 'creative-skateboard-builder' ),
 			UploadRefusal::Hourly     => sprintf(
 				/* translators: %s: how many graphics one visitor can upload in an hour, such as 30. */
 				_n( 'You can upload %s graphic an hour. Try again later.', 'You can upload %s graphics an hour. Try again later.', $limits->hourly, 'creative-skateboard-builder' ),
 				number_format_i18n( $limits->hourly )
 			),
-			UploadRefusal::SiteFull   => __( 'This shop can\'t take more graphics right now. Try again tomorrow.', 'creative-skateboard-builder' ),
+			UploadRefusal::SiteFull   => __( 'This shop can\'t take more graphics right now. Try again in a few days.', 'creative-skateboard-builder' ),
+			UploadRefusal::Saved      => sprintf(
+				/* translators: %s: the most megabytes a file may have, such as 10. */
+				__( 'Saved for print, this image comes to over %s MB. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
+				self::megabytes( $limits->bytes )
+			),
 			UploadRefusal::Memory     => sprintf(
 				/* translators: %s: the most megapixels an image may have here, such as 19.5. */
-				__( 'This shop takes images of up to %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 )
+				_n( 'This shop takes images of up to %s megapixel. Save a smaller copy and upload that.', 'This shop takes images of up to %s megapixels. Save a smaller copy and upload that.', self::megapixelForm( $limits->most() ), 'creative-skateboard-builder' ),
+				self::megapixels( $limits->most() )
 			),
 			UploadRefusal::MemoryShort => __( 'This shop can\'t take this image just now. Try again later, or upload a smaller image.', 'creative-skateboard-builder' ),
 		};
@@ -97,8 +103,71 @@ final class GraphicWords {
 		return sprintf(
 			/* translators: %s: the most megabytes a file may have, such as 10. */
 			__( 'Your image didn\'t reach the shop. Check your connection and that the file is %s MB or less, then try again.', 'creative-skateboard-builder' ),
-			number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
+			self::megabytes( $limits->bytes )
 		);
+	}
+
+	/**
+	 * What the editor's script says where a placement, a framing or Remove graphic got no answer it could read: the
+	 * network failed, or the host answered with a page of its own (the 1.9.0 audit's UX-3, D-2253).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function unsaved(): string {
+		return __( 'Your change didn\'t reach the shop. Check your connection, then try again.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What the editor's script shows and says while an upload is on its way, past a moment (the 1.9.0 audit's UX-4,
+	 * D-2254).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function uploading(): string {
+		return __( 'Uploading your image.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * Why a build whose deck holds the shopper's graphic waits out of the cart, said in the editor and at the review
+	 * (spec: Module A, A3; the 1.9.0 audit's UX-7, D-2258).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function held(): string {
+		return __( 'This shop can\'t take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What a deck's card says where the deck takes the shopper's graphic, in a kit that offers one (the 1.9.0 audit's
+	 * D-16, D-2267).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function takes(): string {
+		return __( 'Takes your own graphic', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What the deck step says where the deck picked takes no graphic and the shopper's is kept for one that does (the
+	 * 1.9.0 audit's D-6, D-2267).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function kept(): string {
+		return __( 'This deck doesn\'t take your own graphic. Your graphic is kept: choose a deck that takes one to put it back.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The picture's description, said by its caption and as the 3D canvas's name, with the shopper's graphic placed
+	 * (the 1.9.0 audit's UX-11, D-2265).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $description The build in a sentence, as `NameWords::built()` says it.
+	 */
+	public static function described( string $description ): string {
+		/* translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139." */
+		return sprintf( __( '%s Your own graphic is on the deck.', 'creative-skateboard-builder' ), $description );
 	}
 
 	/**
@@ -108,7 +177,25 @@ final class GraphicWords {
 	 * @since 1.9.0
 	 */
 	public static function gone(): string {
-		return __( 'The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step.', 'creative-skateboard-builder' );
+		return __( 'The shop no longer keeps the graphic this build was saved with, so it opens without it.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What My builds says of a saved build that keeps the shopper's own graphic (the walkthrough's D-8, D-2268).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function saved(): string {
+		return __( 'With your own graphic', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The link after `gone()`, to the deck step (the walkthrough's D-9, D-2268).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function again(): string {
+		return __( 'Upload it again on the deck step', 'creative-skateboard-builder' );
 	}
 
 	/**
@@ -119,10 +206,14 @@ final class GraphicWords {
 	 * @param UploadLimits $limits The shop's limits.
 	 */
 	public static function lead( UploadLimits $limits ): string {
+		$pixels = $limits->most();
 		return sprintf(
-			/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
-			__( 'Print your own image on the underside of this deck. Upload a %s, then place it.', 'creative-skateboard-builder' ),
-			self::types( $limits )
+			/* translators: 1: the image types the shop takes, such as JPEG or PNG. 2: the most megabytes a file may have, such as 10. 3: the most megapixels an image may have, such as 30. */
+			_n( 'Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixel, then place it.', 'Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixels, then place it.', self::megapixelForm( $pixels ), 'creative-skateboard-builder' ),
+			self::types( $limits ),
+			// The limits as the refusals word them, before a file is chosen (the walkthrough's D-13, D-2266; D-2293).
+			self::megabytes( $limits->bytes ),
+			self::megapixels( $pixels )
 		);
 	}
 
@@ -144,6 +235,44 @@ final class GraphicWords {
 				$limits->types
 			)
 		);
+	}
+
+	/**
+	 * Bytes as megabytes, for a sentence: whole where they are whole, else to one decimal, cut down, so the size named is
+	 * never more than the limit (COH-10, D-2293).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $bytes The bytes.
+	 */
+	public static function megabytes( int $bytes ): string {
+		return self::units( $bytes, UploadLimits::MEGABYTE );
+	}
+
+	/**
+	 * Pixels as megapixels, for a sentence, as `megabytes()` says bytes (COH-10, UX-9, D-2293).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $pixels The pixels.
+	 */
+	public static function megapixels( int $pixels ): string {
+		return self::units( $pixels, UploadLimits::MEGAPIXEL );
+	}
+
+	/**
+	 * The number `_n()` chooses a sentence's form of megapixels by, for the amount `megapixels()` says: the whole number
+	 * where it is whole, so one megapixel is singular; else the next whole number, and never less than two, since a
+	 * decimal such as 0.5 or 1.5 takes the plural in English and French. `_n()` reads its number as a whole one, and
+	 * 1.5 read so is one (D-2306).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $pixels The pixels.
+	 */
+	public static function megapixelForm( int $pixels ): int {
+		$whole = intdiv( $pixels, UploadLimits::MEGAPIXEL );
+		return 0 === $pixels % UploadLimits::MEGAPIXEL ? $whole : max( 2, $whole + 1 );
 	}
 
 	/**
@@ -173,12 +302,22 @@ final class GraphicWords {
 	}
 
 	/**
+	 * A count in a unit: whole where it is whole, else in tenths, cut down.
+	 *
+	 * @param int $count The count.
+	 * @param int $unit  The unit.
+	 */
+	private static function units( int $count, int $unit ): string {
+		return 0 === $count % $unit ? number_format_i18n( intdiv( $count, $unit ) ) : number_format_i18n( intdiv( $count * 10, $unit ) / 10, 1 );
+	}
+
+	/**
 	 * A deck's length in micrometres, in inches as a skater reads them: ⅛″.
 	 *
 	 * @param int $micrometres The length.
 	 */
 	private static function inches( int $micrometres ): string {
-		return MeasureWords::measure( Measure::inches( intdiv( $micrometres * 100, 254 ) ), true );
+		return MeasureWords::measure( ArtSize::inches( $micrometres ), true );
 	}
 
 	/**
@@ -199,26 +338,5 @@ final class GraphicWords {
 	 */
 	public static function removed(): string {
 		return __( 'Graphic removed from the deck. You can upload another image.', 'creative-skateboard-builder' );
-	}
-
-	/**
-	 * The answer's status for a refusal.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param UploadRefusal $reason Why.
-	 */
-	public static function status( UploadRefusal $reason ): int {
-		return match ( $reason ) {
-			UploadRefusal::Bytes, UploadRefusal::Pixels, UploadRefusal::Memory => 413,
-			UploadRefusal::MemoryShort                  => 503,
-			UploadRefusal::Type                         => 415,
-			UploadRefusal::Unreadable                   => 422,
-			UploadRefusal::Full                         => 409,
-			UploadRefusal::Off                          => 404,
-			UploadRefusal::Hourly                       => 429,
-			UploadRefusal::SiteFull                     => 503,
-			default                                     => 400,
-		};
 	}
 }

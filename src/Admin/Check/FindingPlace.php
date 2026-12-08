@@ -9,6 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
@@ -69,22 +75,24 @@ final class FindingPlace {
 		if ( CatalogueCheck::LOOK_SHARED === $finding->code ) {
 			// The variations' own photos tell them apart: the first of them, on the Variations tab.
 			$first = (int) strtok( $finding->values['parts'] ?? '', ', ' );
-			return $first > 0 ? '#cbuild_variation_' . $first : '#cbuild_part_specs';
+			return '#' . ( $first > 0 ? PanelPlaces::variation( $first ) : PanelPlaces::PANEL );
 		}
 		if ( $owner !== $part && PartsKeptOut::PRODUCT !== ( $finding->values['from'] ?? '' ) ) {
-			return '#cbuild_variation_' . $part;
+			return '#' . PanelPlaces::variation( $part );
 		}
 		$reason = $finding->values['reason'] ?? '';
+		// Each field by the ID its panel draws it with (COH-B-10, D-2345).
+		$inputs = Inputs::product();
 		return match ( true ) {
 			CatalogueCheck::PRESET === $finding->code => '#cbuild_stock',
-			CatalogueCheck::LAYER_MISSING === $finding->code => '#cbuild-spec-layer',
-			CatalogueCheck::NOT_OFFERED === $finding->code => '#cbuild-spec-not-offered',
-			PackFaces::FALLS_BACK === $finding->code => '#cbuild-spec-pack-wheels',
+			CatalogueCheck::LAYER_MISSING === $finding->code => '#' . $inputs->id( PanelFields::LAYER ),
+			CatalogueCheck::NOT_OFFERED === $finding->code => '#' . $inputs->id( PanelFields::NOT_OFFERED ),
+			PackFaces::FALLS_BACK === $finding->code => '#' . $inputs->id( PackForm::WHEELS ),
 			// The product's featured photo, in its box on the product's screen (#266, D-2197).
 			WheelFaceFindings::REFUSED === $finding->code => '#postimagediv',
-			in_array( $reason, array( StoredSpecs::TABLE_MISSING, StoredSpecs::SIZE_MISSING ), true ) => '#cbuild-spec-chart',
-			'' !== $finding->spec => '#cbuild-spec-' . str_replace( '_', '-', $finding->spec ),
-			default => '#cbuild_part_specs',
+			in_array( $reason, array( StoredSpecs::TABLE_MISSING, StoredSpecs::SIZE_MISSING ), true ) => '#' . $inputs->id( PanelFields::TABLE ),
+			'' !== $finding->spec => '#' . $inputs->id( $finding->spec ),
+			default => '#' . PanelPlaces::PANEL,
 		};
 	}
 
@@ -118,7 +126,7 @@ final class FindingPlace {
 		} else {
 			// A slot with no parts, or none in stock: what fills it is chosen on the kit's Slots card (the walkthrough's #6).
 			$row['about'] = __( 'The kit\'s slots', 'creative-skateboard-builder' );
-			$row['link']  = $build . '#cbuild-kit-slots';
+			$row['link']  = $build . '#' . Cards::IDS . '-' . Codes::SLOTS;
 		}
 		return $row;
 	}

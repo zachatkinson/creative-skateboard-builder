@@ -34,6 +34,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryStoredSession
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -130,6 +131,19 @@ final class SavedBuildActsTest extends TestCase {
 		self::assertSame( array( 'Your saved build is updated.', 'success' ), $this->last() );
 		self::assertFalse( array_values( $this->store->rows )[0]?->assembly );
 		self::assertCount( 1, $this->store->rows );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B3-6 (D-2344): the saved build reads assembly as the build's link reads it, on
+	 * where the link says nothing of it, so a value that is neither on nor off is not taken for off.
+	 */
+	public function test_assembly_is_saved_as_the_link_reads_it(): void {
+		foreach ( array( '1' => true, '0' => false, 'yes' => true, '' => true ) as $sent => $saved ) {
+			$this->store->rows = array();
+			$this->save( array( 'picks' => self::COMPLETE, 'assembly' => (string) $sent ) );
+			self::assertSame( $saved, array_values( $this->store->rows )[0]?->assembly, (string) $sent );
+			self::assertSame( $saved, BuildLink::read( array( 'assembly' => (string) $sent ) )->assembly ?? true, 'the link: ' . $sent );
+		}
 	}
 
 	public function test_a_build_that_is_not_ready_or_whose_kit_saves_none_is_not_saved(): void {

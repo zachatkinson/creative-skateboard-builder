@@ -69,8 +69,9 @@ $cbuild_found['packs'] ??= array(
 		</div>
 	<?php endif; ?>
 	<?php
-	// 1.7.0's CheckScreen, the previous release's, gives `$offered` as its words too (COH-12, D-2057). The `@var` keeps
-	// 1.6.0's count and null, as 1.7.0's template declared them, until 1.9.0 narrows it: either says nothing.
+	// 1.7.0's CheckScreen gives `$offered` as its words too (COH-12, D-2057). The `@var` keeps 1.6.0's count and null,
+	// as 1.7.0's template declared them, until 1.10.0 narrows it with 1.9.0's other removals (D-2110, D-2311): either
+	// says nothing.
 	$cbuild_offered = is_string( $offered ) ? $offered : '';
 	?>
 	<?php if ( '' !== $cbuild_offered ) : ?>

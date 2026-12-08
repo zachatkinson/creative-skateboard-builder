@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Spec;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\UnitMarks;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
@@ -36,7 +37,7 @@ final class SheetSize {
 	/**
 	 * A unit written at a size's end.
 	 */
-	private const string MARK = '/(?<mark>"|″|in\.?|inch|inches|mm)\s*\z/iu';
+	private const string MARK = '/' . UnitMarks::PATTERN . '\s*\z/iu';
 
 	/**
 	 * The readings of a mapped attribute's value.

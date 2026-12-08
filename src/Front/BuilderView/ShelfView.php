@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -62,7 +62,7 @@ final class ShelfView {
 				'shown'  => $offered > self::SEARCHED,
 				'label'  => self::searchLabel( $slot ),
 				'hint'   => self::hint( $slot, $groups ),
-				'name'   => BuildLink::PARAM . '[_q]',
+				'name'   => LinkKeys::field( LinkKeys::QUERY ),
 				'value'  => Cast::str( $shelf['query'] ?? null ),
 				'button' => __( 'Search', 'creative-skateboard-builder' ),
 			),
@@ -120,7 +120,7 @@ final class ShelfView {
 			'shown'   => $shown,
 			'label'   => __( 'Sort', 'creative-skateboard-builder' ),
 			'apply'   => __( 'Apply sort', 'creative-skateboard-builder' ),
-			'name'    => BuildLink::PARAM . '[_sort]',
+			'name'    => LinkKeys::field( LinkKeys::SORT ),
 			'options' => array_map(
 				static fn( ShelfSort $order ): array => array(
 					'value'    => $order->value,

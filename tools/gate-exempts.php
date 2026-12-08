@@ -7,8 +7,8 @@
  *
  * An exemption is a statement that leaves a check out: a constant named `QUARANTINED` or `EXEMPT…` (the rules a call
  * of axe() leaves out are given so), Playwright's or Vitest's `skip`, `fixme`, `fail` and `todo`, and PHPUnit's
- * `markTestSkipped()` and `markTestIncomplete()`. Its text is the statement itself, up to its closing bracket, and
- * the comment lines just above it. It is a quarantine when that text says so ("quarantined", `QUARANTINED`), and a
+ * `markTestSkipped()` and `markTestIncomplete()`, called on `$this->` or `self::` (D-2310). Its text is the statement
+ * itself, up to its closing bracket, and the comment lines just above it. It is a quarantine when that text says so ("quarantined", `QUARANTINED`), and a
  * quarantine's issues are what it cites: `#` and a number, which a colour (`#fff`, `#000000`) is not. A skip for what
  * a browser cannot do is no quarantine, though its comment may cite the change that found it.
  *
@@ -21,7 +21,7 @@
 
 declare( strict_types=1 );
 
-const CBUILD_EXEMPTS_STATEMENT = '/\b(?:QUARANTINED|EXEMPT[A-Z_]*)\s*[=:]|\b(?:test|it|describe)(?:\.describe)?\.(?:skip|fixme|fail|todo)\s*\(|->\s*markTest(?:Skipped|Incomplete)\s*\(/';
+const CBUILD_EXEMPTS_STATEMENT = '/\b(?:QUARANTINED|EXEMPT[A-Z_]*)\s*[=:]|\b(?:test|it|describe)(?:\.describe)?\.(?:skip|fixme|fail|todo)\s*\(|(?:->|::)\s*markTest(?:Skipped|Incomplete)\s*\(/';
 const CBUILD_EXEMPTS_ISSUE     = '/(?<![\w&#\/])#(\d{1,5})(?![\w])/';
 const CBUILD_EXEMPTS_COMMENT   = '/^\s*(?:\/\/|\/\*|\*|#(?!\d))/';
 

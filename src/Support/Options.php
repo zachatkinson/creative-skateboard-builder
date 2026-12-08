@@ -447,7 +447,7 @@ final class Options {
 	 * Every settings key (docs/SETTINGS.md).
 	 *
 	 * @since 0.1.0
-	 * @since 1.9.0 The graphics' five (D-2112).
+	 * @since 1.9.0 The graphics' seven (D-2112).
 	 * @api tools/api-surface.php:275 calls it by name for the API snapshot.
 	 *
 	 * @return string[]

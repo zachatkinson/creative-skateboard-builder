@@ -60,8 +60,8 @@ foreach ( array( 'fr_CA' ) as $cbuild_required ) {
 		$cbuild_problems[] = "languages/: no {$cbuild_required} translation, which ships complete (run composer i18n:po and translate it)";
 	}
 }
-$cbuild_code     = array_keys( cbuild_po_entries( $cbuild_fresh ) );
-$cbuild_kept     = array_keys( cbuild_po_entries( $cbuild_pot ) );
+$cbuild_code = array_keys( cbuild_po_entries( $cbuild_fresh ) );
+$cbuild_kept = array_keys( cbuild_po_entries( $cbuild_pot ) );
 foreach ( array_diff( $cbuild_code, $cbuild_kept ) as $cbuild_key ) {
 	$cbuild_problems[] = "{$cbuild_pot}: missing " . cbuild_po_name( $cbuild_key ) . ' (run composer i18n:pot)';
 }
@@ -99,8 +99,29 @@ foreach ( $cbuild_pos as $cbuild_po ) {
 	if ( null === $cbuild_messages && ! $cbuild_sources ) {
 		$cbuild_problems[] = "{$cbuild_po}: no compiled {$cbuild_compiled_file} (run composer i18n:compile)";
 	}
+	// The scripts' strings are compiled into one JSON a script, named for the md5 of its path, which WordPress reads
+	// beside it; each script-only string is held to the JSON of every script it is in (the 1.9.0 audit's ALL-H2-6,
+	// D-2328: it was never compared, and a stale JSON shipped a script's old French).
+	$cbuild_scripts = array();
+	foreach ( ! $cbuild_sources ? ( glob( substr( $cbuild_po, 0, -3 ) . '-*.json' ) ?: array() ) : array() as $cbuild_json_file ) {
+		$cbuild_json = json_decode( (string) file_get_contents( $cbuild_json_file ), true );
+		if ( is_array( $cbuild_json ) && is_string( $cbuild_json['source'] ?? null ) && is_array( $cbuild_json['locale_data']['messages'] ?? null ) ) {
+			$cbuild_scripts[ $cbuild_json['source'] ] = array( $cbuild_json_file, $cbuild_json['locale_data']['messages'] );
+		}
+	}
 	foreach ( $cbuild_entries as $cbuild_entry ) {
 		$cbuild_name = '"' . $cbuild_entry['id'] . '"';
+		if ( ! $cbuild_sources && ! $cbuild_entry['fuzzy'] && cbuild_po_script_only( $cbuild_entry ) ) {
+			$cbuild_strs = $cbuild_entry['strs'];
+			ksort( $cbuild_strs );
+			$cbuild_key = ( '' === $cbuild_entry['ctx'] ? '' : $cbuild_entry['ctx'] . "\4" ) . $cbuild_entry['id'];
+			foreach ( array_unique( array_map( static fn( string $ref ): string => (string) preg_replace( '/:\d+$/', '', $ref ), $cbuild_entry['refs'] ) ) as $cbuild_script ) {
+				[ $cbuild_json_file, $cbuild_json_messages ] = $cbuild_scripts[ $cbuild_script ] ?? array( substr( $cbuild_po, 0, -3 ) . '-' . md5( $cbuild_script ) . '.json', array() );
+				if ( ( $cbuild_json_messages[ $cbuild_key ] ?? null ) !== array_values( $cbuild_strs ) ) {
+					$cbuild_problems[] = "{$cbuild_json_file}: {$cbuild_name} is not compiled as {$cbuild_po} translates it for {$cbuild_script} (run composer i18n:compile)";
+				}
+			}
+		}
 		// A string only the scripts use is in the JSON, not the .l10n.php (D-1096).
 		if ( null !== $cbuild_messages && ! $cbuild_entry['fuzzy'] && ! cbuild_po_script_only( $cbuild_entry ) ) {
 			$cbuild_compiled_key = ( '' === $cbuild_entry['ctx'] ? '' : $cbuild_entry['ctx'] . "\4" ) . $cbuild_entry['id'];

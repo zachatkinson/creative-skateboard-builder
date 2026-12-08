@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuildStart;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
@@ -48,13 +50,16 @@ final class PresetAnswers {
 	 * @param array<string, string>                                                                                                                                                                                                                                                                                                                          $labels  The slots' labels.
 	 * @param array<int, array{name: string, url: string, price: string, stock: string, stock_class: string, image: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, photo: bool, large?: array{src: string, width: int, height: int, srcset: string, sizes: string}|null, rating?: array{average: float, count: int}|null}> $cards The cards.
 	 * @param Amounts                                                                                                                                                                                                                                                                                                                                        $amounts Writes an amount as the shop does.
+	 * @param BuildLink|null                                                                                                                                                                                                                                                                                                                                 $link    The address, whose start `BuildStart::is()` reads as the page does (from 1.9.0); none for one with nothing in it.
 	 * @return list<array<string, mixed>>
 	 */
-	public function of( State $state, array $labels, array $cards, Amounts $amounts ): array {
+	public function of( State $state, array $labels, array $cards, Amounts $amounts, ?BuildLink $link = null ): array {
 		$presets = array();
-		$begun   = self::begun( $state );
-		$tiled   = $state->shownPresets();
-		$tiles   = new PresetTile( $this->cards, $this->pictures );
+		// The tiles show at the start alone, so only there are their pictures looked for (D-252), the start as the page
+		// tells it (the 1.9.0 release audit's COH-B3-1, D-2333).
+		$begun = ! BuildStart::is( $state, $link ?? new BuildLink() );
+		$tiled = $state->shownPresets();
+		$tiles = new PresetTile( $this->cards, $this->pictures );
 		foreach ( $state->kit->presets as $at => $preset ) {
 			$shown = in_array( $at, $tiled, true );
 			$picks = array();
@@ -83,20 +88,6 @@ final class PresetAnswers {
 			);
 		}
 		return $presets;
-	}
-
-	/**
-	 * Whether the build is begun: past its first step, or with a part counted. The tiles show at the start alone, so
-	 * only there are their pictures looked for (D-252).
-	 *
-	 * @param State $state The build's state.
-	 */
-	private static function begun( State $state ): bool {
-		$begun = ( $state->kit->slots->keys()[0] ?? '' ) !== $state->step;
-		foreach ( $state->steps as $step ) {
-			$begun = $begun || null !== $step->counted();
-		}
-		return $begun;
 	}
 
 	/**

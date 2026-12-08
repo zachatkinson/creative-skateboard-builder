@@ -8,7 +8,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 zip="$(bash tools/build-zip.sh)"
 version="$(basename "$zip" .zip | sed 's/^creative-skateboard-builder-//')"
+# The SBOM tools are fetched as they run, with their own dependencies unlocked (D-1635): the zip is hashed before they
+# run and checked after, so nothing they run can change what is hashed, signed and published after them (the 1.9.0
+# audit's ALL-H-4, D-2321).
+built="$(shasum -a 256 "$zip" | cut -d' ' -f1)"
 bash tools/sbom.sh "$version"
+if [ "$(shasum -a 256 "$zip" | cut -d' ' -f1)" != "$built" ]; then
+	echo "${zip} changed while the SBOMs were made; nothing is published from it." >&2
+	exit 1
+fi
 php tools/release-manifest.php "$zip" > tmp/info.json
 # Every class file of the plugin exits unless WordPress is loaded, so the check says ABSPATH is defined, and the script
 # insists on the check's own last line: a check that ended early and quietly would otherwise pass.

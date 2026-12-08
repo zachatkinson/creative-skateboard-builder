@@ -147,7 +147,7 @@ final class CheckScreen {
 	 * @since 0.3.0
 	 */
 	public function render(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! Capability::held() ) {
 			return;
 		}
 		$answer    = $this->answer ?? $this->actions()->recalled();

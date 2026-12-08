@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Look\LookKey;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -308,7 +309,7 @@ final class CatalogueCheck {
 			$groups = array();
 			$owners = array();
 			foreach ( $this->looks->looks( $ids ) as $part => $fact ) {
-				$key              = $fact->product . ':' . $fact->photo . ':' . $fact->layer;
+				$key              = LookKey::of( $fact->product, $fact->photo, $fact->layer );
 				$groups[ $key ][] = $part;
 				$owners[ $key ]   = $fact->product;
 			}

@@ -345,7 +345,7 @@ final class SavedBuilds {
 		foreach ( $state->quote->lines as $line ) {
 			$lines[ $line->slot ] = $line->total;
 		}
-		return new SavedPrices( $this->money->currency(), $lines, $state->quote->total, $this->money->settings()['decimals'] );
+		return new SavedPrices( $this->money->currency(), $lines, $state->quote->total, ShopDecimals::of( $this->money ) );
 	}
 
 	/**

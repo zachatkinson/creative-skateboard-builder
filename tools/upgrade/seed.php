@@ -426,12 +426,22 @@ if ( 'jobs' === ( $cbuild_args[0] ?? '' ) ) {
 		'cbuild_index_part'      => array_map( static fn( $id ): array => array( (int) $id, 0 ), $parts ),
 		'cbuild_compose_picture' => array_map( static fn( $id ): array => array( (int) $id, array() ), $kits ),
 	);
+	// From 1.7.0, the upkeep jobs, each with no arguments, in their own group, as the old release names them: the measure
+	// and the update's failed-job check read them too (the 1.9.0 audit's ALL-H-1, D-2322).
+	$upkeep = 'CreativeBranding\\SkateboardBuilder\\Port\\Upkeep';
+	$groups = array_fill_keys( array_keys( $runs ), $group );
+	if ( class_exists( $upkeep ) ) {
+		foreach ( CreativeBranding\SkateboardBuilder\Port\Upkeep::jobs() as $hook ) {
+			$runs[ $hook ]   = array( array() );
+			$groups[ $hook ] = $upkeep::GROUP;
+		}
+	}
 	foreach ( $runs as $hook => $each ) {
 		if ( ! has_action( $hook ) ) {
 			continue;
 		}
 		foreach ( $each as $job ) {
-			$ids[] = (int) as_enqueue_async_action( $hook, $job, $group );
+			$ids[] = (int) as_enqueue_async_action( $hook, $job, $groups[ $hook ] );
 		}
 		$queued[] = $hook . ' ' . count( $each );
 	}

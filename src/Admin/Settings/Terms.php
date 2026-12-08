@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,11 +32,6 @@ final class Terms {
 	private const DISCOUNT_LENGTH = 5;
 
 	/**
-	 * The longest a fee may be typed.
-	 */
-	private const FEE_LENGTH = 14;
-
-	/**
 	 * The longest a proxy header's name may be.
 	 */
 	private const HEADER_LENGTH = 64;
@@ -56,10 +50,10 @@ final class Terms {
 			'discount'       => self::discount( ... ),
 			'coupons'        => self::coupons( ... ),
 			'recommended'    => self::recommended( ... ),
-			'default_on'     => self::defaultOn( ... ),
-			'fee'            => self::fee( ... ),
-			'lead_time'      => self::leadTime( ... ),
-			'returns_notice' => self::returnsNotice( ... ),
+			'default_on'     => static fn(): array => self::assembly( 'default_on' ),
+			'fee'            => static fn(): array => self::assembly( 'fee' ),
+			'lead_time'      => static fn(): array => self::assembly( 'lead_time' ),
+			'returns_notice' => static fn(): array => self::assembly( 'returns_notice' ),
 			'rate'           => self::rate( ... ),
 			'header'         => self::header( ... ),
 		);
@@ -160,63 +154,16 @@ final class Terms {
 	}
 
 	/**
-	 * Whether a new kit's builds start with assembly chosen.
+	 * One of a new kit's assembly terms, as the Build tab's Assembly card describes the kit's own (the 1.9.0 release
+	 * audit's COH-B2-1, D-2331): its label, control, note, help and longest value.
 	 *
+	 * @param string $name The field, in `AssemblyFields::all()`.
 	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
-	private static function defaultOn(): array {
-		return array(
-			'label' => __( 'Assembly is chosen when a build starts', 'creative-skateboard-builder' ),
-			'type'  => 'checkbox',
-			'note'  => '',
-			'help'  => '',
-		);
-	}
-
-	/**
-	 * A new kit's assembly fee.
-	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
-	 */
-	private static function fee(): array {
-		return array(
-			/* translators: %s: the shop's currency symbol. */
-			'label' => sprintf( __( 'Fee (%s)', 'creative-skateboard-builder' ), html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ) ),
-			'type'  => 'text',
-			'note'  => __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ),
-			'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ),
-			'max'   => self::FEE_LENGTH,
-		);
-	}
-
-	/**
-	 * How long a new kit's assembly takes.
-	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
-	 */
-	private static function leadTime(): array {
-		return array(
-			'label' => AssemblyFields::timeLabel(),
-			'type'  => 'text',
-			'note'  => __( 'How long putting a build together takes, such as 2 business days. The review says it after "Assembly time:".', 'creative-skateboard-builder' ),
-			'help'  => /* translators: A field's help, 140 characters at most. */ __( 'How long putting a build together takes, such as 2 business days.', 'creative-skateboard-builder' ),
-			'max'   => Assembly::MAX_LEAD_TIME,
-		);
-	}
-
-	/**
-	 * The returns notice a new kit shows with assembly.
-	 *
-	 * @return array{label: string, type: string, note: string, help: string, options?: array<string, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
-	 */
-	private static function returnsNotice(): array {
-		return array(
-			'label' => __( 'Returns notice', 'creative-skateboard-builder' ),
-			'type'  => 'textarea',
-			'note'  => __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ),
-			'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Shown at the review to a shopper who chooses assembly.', 'creative-skateboard-builder' ),
-			'max'   => Assembly::MAX_RETURNS_NOTICE,
-		);
+	private static function assembly( string $name ): array {
+		$field = AssemblyFields::all()[ $name ];
+		unset( $field['path'], $field['class'] );
+		return $field;
 	}
 
 	/**
@@ -264,12 +211,13 @@ final class Terms {
 		};
 		$field = Field::of( $name, Controls::termName( $name ), $term['label'], $type )
 			->value( $value )
-			->help( $term['help'] )
+			->help( isset( $term['most'] ) ? self::ranged( $term['help'], $term['min'] ?? 0, $term['most'], $term['unit'] ?? '' ) : $term['help'] )
 			->at( Controls::term( $name ) );
 		if ( isset( $term['options'] ) ) {
 			$field = $field->control( 'radio' )->choices( $term['options'] );
 		}
-		if ( isset( $term['unit'] ) ) {
+		// DataForm's integer control draws no unit after the number: a whole number's unit is in its help (D-2259).
+		if ( isset( $term['unit'] ) && 'integer' !== $type ) {
 			$field = $field->suffix( $term['unit'] );
 		}
 		if ( 'textarea' === $term['type'] ) {
@@ -279,5 +227,22 @@ final class Terms {
 			return $field->rules( required: true, min: $term['min'] ?? null, max: $term['most'] );
 		}
 		return isset( $term['max'] ) ? $field->rules( maxLength: $term['max'] ) : $field;
+	}
+
+	/**
+	 * A whole number's help, with its range and its unit, if it has one, after it (the 1.9.0 audit's D-10, D-2259).
+	 *
+	 * @param string $help  The field's help, a sentence.
+	 * @param int    $least The least it may be.
+	 * @param int    $most  The most it may be.
+	 * @param string $unit  Its unit, such as MB, or empty for none.
+	 */
+	private static function ranged( string $help, int $least, int $most, string $unit ): string {
+		if ( '' === $unit ) {
+			/* translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. */
+			return sprintf( __( '%1$s From %2$s to %3$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ) );
+		}
+		/* translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days. */
+		return sprintf( __( '%1$s From %2$s to %3$s %4$s.', 'creative-skateboard-builder' ), $help, number_format_i18n( $least ), number_format_i18n( $most ), $unit );
 	}
 }

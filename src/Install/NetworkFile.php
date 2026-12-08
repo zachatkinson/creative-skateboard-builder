@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install;
 
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
@@ -25,7 +27,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the builds it saved on a site with the plugin active there alone would stay. So on a network the plugin writes a
  * small must-use file, which loads on every site and in the network's admin, that does those two things and nothing
  * else: it names the plugin's tables for `wpmu_drop_tables`, and on `wpmu_delete_user` (wp-admin/includes/ms.php:174)
- * deletes the account's rows from each site's builds table. Uninstall removes it. One of the files uninstall.php loads itself below the floors, so it
+ * deletes the account's rows from each site's builds table. That deletion also deletes every post the account wrote
+ * on each site (wp-admin/includes/ms.php:183-186), shoppers' graphics' records among them, so on `before_delete_post`
+ * it deletes a graphic's file with its post, by the post's name (audit SEC-3, D-2272). Uninstall removes it. One of the files uninstall.php loads itself below the floors, so it
  * must parse on PHP 7.4 and use nothing but WordPress (D-023, D-043).
  *
  * @since 0.8.0
@@ -61,7 +65,7 @@ final class NetworkFile {
 		return '<?php' . "\n"
 			. '/**' . "\n"
 			. ' * Plugin Name: Creative Skateboard Builder, network deletions' . "\n"
-			. ' * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin\'s tables and its customers\' erasure times, and deleting an account deletes its saved builds on every site, even where the plugin is not loaded. Removed when the plugin is deleted.' . "\n"
+			. ' * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin\'s tables and its customers\' erasure times, and deleting an account deletes its saved builds, and the files of its uploaded graphics with their records, on every site, even where the plugin is not loaded. Removed when the plugin is deleted.' . "\n"
 			. ' */' . "\n\n"
 			. "defined( 'ABSPATH' ) || exit;\n\n"
 			. "add_filter(\n"
@@ -101,6 +105,31 @@ final class NetworkFile {
 			. "\t\t\tdelete_metadata( 'user', 0, \$wpdb->get_blog_prefix( (int) \$site->id ) . '" . StoredNames::ERASED . "', '', true );\n"
 			. "\t\t}\n"
 			. "\t}\n"
+			. ");\n\n"
+			. self::graphicFiles();
+	}
+
+	/**
+	 * The file's last part: a shopper's graphic's post, deleted by any path, takes its file with it (SEC-3, D-2272).
+	 */
+	private static function graphicFiles(): string {
+		return "add_action(\n"
+			. "\t'before_delete_post',\n"
+			. "\tstatic function ( \$post_id, \$post = null ) {\n"
+			. "\t\t// A shopper's graphic's post, deleted by any path, the network's deletion of its author among them: its file goes too.\n"
+			. "\t\tif ( ! \$post instanceof WP_Post || '" . GraphicKeys::POST_TYPE . "' !== \$post->post_type || 1 !== preg_match( '/\\A" . GraphicKeys::TOKEN . "\\z/', \$post->post_name ) ) {\n"
+			. "\t\t\treturn;\n"
+			. "\t\t}\n"
+			. "\t\t\$uploads = wp_get_upload_dir();\n"
+			. "\t\tif ( empty( \$uploads['basedir'] ) ) {\n"
+			. "\t\t\treturn;\n"
+			. "\t\t}\n"
+			. "\t\tforeach ( array( '" . implode( "', '", GraphicKeys::ENDINGS ) . "' ) as \$ending ) {\n"
+			. "\t\t\twp_delete_file( \$uploads['basedir'] . '/" . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER . "/' . \$post->post_name . \$ending );\n"
+			. "\t\t}\n"
+			. "\t},\n"
+			. "\t10,\n"
+			. "\t2\n"
 			. ");\n";
 	}
 

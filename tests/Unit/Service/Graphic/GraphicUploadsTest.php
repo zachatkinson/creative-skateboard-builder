@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
@@ -62,7 +63,7 @@ final class GraphicUploadsTest extends TestCase {
 	}
 
 	private function uploads( GraphicStore $store ): GraphicUploads {
-		return new GraphicUploads( $store, $this->graphics, $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $store, $this->graphics ), $this->clock, $this->queue, $this->graphics, new UploadRate( $this->tally, $this->clock ), $this->logger );
+		return new GraphicUploads( $store, $this->graphics, $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $store, $this->graphics, new FakeLogger() ), $this->clock, $this->queue, $this->graphics, new UploadRate( $this->tally, $this->clock ), $this->logger );
 	}
 
 	private function upload( string $path = '/tmp/a', int $bytes = 10, string $who = self::WHO ): Graphic {
@@ -79,7 +80,7 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertSame( strlen( 'encoded /tmp/php123' ), $graphic->bytes, 'the saved file\'s size, not the upload\'s' );
 		self::assertSame( $this->clock->now()->getTimestamp(), $graphic->uploaded->getTimestamp() );
 		self::assertSame( 0, $graphic->order );
-		self::assertSame( array( array( '/tmp/php123', '/private/' . $graphic->token . '.png', GraphicType::Png ) ), $this->graphics->encoded );
+		self::assertSame( array( array( '/tmp/php123', '/private/' . $graphic->token . '.png', GraphicType::Png, array( 'image/webp' => '/private/' . $graphic->token . '-view.webp', 'image/png' => '/private/' . $graphic->token . '-view.png' ) ) ), $this->graphics->encoded );
 		self::assertSame( $graphic, $this->graphics->find( $graphic->token ) );
 	}
 
@@ -159,17 +160,27 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertSame( array( 'graphic_not_saved' => true ), $this->logger->keys, 'once an hour' );
 	}
 
+	// Audit UPD-6 (D-2277): the site's failures, no folder, no editor and no record, are the shop's, not the file's.
 	public function test_a_site_with_no_uploads_folder_is_refused(): void {
 		$this->graphics->noFolder = true;
-		$this->refused( UploadRefusal::Unreadable, 10 );
+		$this->refused( UploadRefusal::Unavailable, 10 );
 		self::assertSame( array(), $this->graphics->encoded, 'nothing is decoded where it could not be kept' );
 		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: the uploads folder could not be written.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines );
 		self::assertSame( array( 'graphic_no_folder' => true ), $this->logger->keys );
 	}
 
+	public function test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded(): void {
+		$this->graphics->editable = false;
+		$this->refused( UploadRefusal::Unavailable, 10 );
+		self::assertSame( array(), $this->graphics->encoded );
+		self::assertSame( array(), $this->graphics->files );
+		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: no image editor on the site can save its type.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines );
+		self::assertSame( array( 'graphic_no_editor' => true ), $this->logger->keys );
+	}
+
 	public function test_a_record_that_fails_leaves_no_file(): void {
 		$this->graphics->failAdd = true;
-		$this->refused( UploadRefusal::Unreadable, 10 );
+		$this->refused( UploadRefusal::Unavailable, 10 );
 		self::assertSame( array(), $this->graphics->files );
 		self::assertSame( array(), $this->queue->recurring );
 		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: its record could not be kept.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines );
@@ -243,8 +254,16 @@ final class GraphicUploadsTest extends TestCase {
 				return $this->graphics->unordered();
 			}
 
-			public function page( int $from, int $size ): array {
+			public function page( int $from, int $size ): GraphicPage {
 				return $this->graphics->page( $from, $size );
+			}
+
+			public function discard( int $id ): void {
+				$this->graphics->discard( $id );
+			}
+
+			public function recorded( array $tokens ): array {
+				return $this->graphics->recorded( $tokens );
 			}
 
 			public function remove( string $token ): void {
@@ -254,6 +273,99 @@ final class GraphicUploadsTest extends TestCase {
 		$second = $this->uploads( $racing )->upload( '/tmp/a', 10, self::KIT, self::WHO );
 		self::assertNotNull( $this->graphics->find( $second->token ) );
 		self::assertArrayHasKey( $first->fileName(), $this->graphics->files, 'nothing is deleted for a graphic already gone' );
+	}
+
+	// COH-A1 (D-2296): the upload writes its file under the one name every other path finds it by, and the display copy
+	// under the names `Graphic` gives it.
+	public function test_the_files_written_are_named_as_the_graphic_names_them(): void {
+		$graphic = $this->upload( '/tmp/php123', 5000 );
+		self::assertSame( '/private/' . $graphic->fileName(), $this->graphics->encoded[0][1] );
+		self::assertSame( array_map( static fn( string $name ): string => '/private/' . $name, $graphic->views() ), $this->graphics->encoded[0][3] );
+	}
+
+	// PERF-3 (D-2297): a display copy is saved beside the print file and goes with it, whichever path deletes it.
+	public function test_a_display_copy_is_saved_beside_it_and_goes_with_it(): void {
+		$graphic = $this->upload( '/tmp/php123', 5000 );
+		self::assertSame( array( $graphic->fileName(), $graphic->token . '-view.webp' ), array_keys( $this->graphics->files ) );
+		( new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) )->remove( $graphic );
+		self::assertSame( array(), $this->graphics->files );
+		self::assertNull( $this->graphics->find( $graphic->token ) );
+	}
+
+	// PERF-3 (D-2297): where the editor writes no WebP, the copy is the print file's own type.
+	public function test_without_webp_the_display_copy_is_the_print_files_type(): void {
+		$this->graphics->webp   = false;
+		$this->graphics->header = new GraphicHeader( GraphicType::Jpeg, 10, 10 );
+		$this->graphics->saved  = new GraphicHeader( GraphicType::Jpeg, 10, 10 );
+		$graphic                = $this->upload( '/tmp/php123', 5000 );
+		self::assertSame( array( $graphic->fileName(), $graphic->token . '-view.jpg' ), array_keys( $this->graphics->files ) );
+	}
+
+	// SEC-4 (D-2298): a re-encode can be larger than the file sent, 3.2 times for a noisy JPEG at 92. One saved past the
+	// shop's byte limit is refused and deleted, so the site's count times that limit bounds the folder.
+	public function test_a_file_saved_past_the_byte_limit_is_refused_and_leaves_nothing(): void {
+		$this->graphics->savedSize = 10485761;
+		$this->refused( UploadRefusal::Saved, 5000 );
+		self::assertSame( array(), $this->graphics->files, 'neither the file nor its copy is kept' );
+		self::assertSame( array(), $this->graphics->records );
+		$this->graphics->savedSize = 10485760;
+		$this->upload( '/tmp/a', 5000 );
+		self::assertCount( 1, $this->graphics->records, 'at the limit it is kept' );
+	}
+
+	// SEC-4 (D-2298): uploads sent together all pass the site's count before any is added. Each is counted again once it
+	// is added, and one that finds the site past its count takes itself back out, so none is kept past it.
+	public function test_uploads_that_pass_the_count_together_keep_none_past_it(): void {
+		$this->graphics->settings = array( 'graphic_site_count' => 10 );
+		for ( $i = 0; $i < 9; ++$i ) {
+			$this->graphics->add( new Graphic( sprintf( '%032x', $i + 1 ), 'user:' . ( 100 + $i ), GraphicType::Png, 1, 1, 1, $this->clock->now(), 0 ) );
+		}
+		$racing = new class( $this->graphics ) implements GraphicStore {
+
+			public function __construct( private InMemoryGraphics $graphics ) {}
+
+			public function add( Graphic $graphic ): void {
+				// Another request's upload, added while this one was saved.
+				$this->graphics->add( new Graphic( 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 'user:98', GraphicType::Png, 1, 1, 1, $graphic->uploaded, 0 ) );
+				$this->graphics->add( $graphic );
+			}
+
+			public function find( string $token ): ?Graphic {
+				return $this->graphics->find( $token );
+			}
+
+			public function ofOwner( string $owner ): array {
+				return $this->graphics->ofOwner( $owner );
+			}
+
+			public function unordered(): int {
+				return $this->graphics->unordered();
+			}
+
+			public function page( int $from, int $size ): GraphicPage {
+				return $this->graphics->page( $from, $size );
+			}
+
+			public function discard( int $id ): void {
+				$this->graphics->discard( $id );
+			}
+
+			public function recorded( array $tokens ): array {
+				return $this->graphics->recorded( $tokens );
+			}
+
+			public function remove( string $token ): void {
+				$this->graphics->remove( $token );
+			}
+		};
+		try {
+			$this->uploads( $racing )->upload( '/tmp/a', 10, self::KIT, self::WHO );
+			self::fail( 'The upload was taken past the site\'s count.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::SiteFull, $refused->reason );
+		}
+		self::assertSame( 10, $this->graphics->unordered(), 'the other request\'s is kept, and this one is not' );
+		self::assertSame( array(), $this->graphics->files, 'with its files' );
 	}
 
 	private function refused( UploadRefusal $reason, int $bytes, int $kit = self::KIT, string $who = self::WHO ): GraphicRefused {
@@ -316,7 +428,11 @@ final class GraphicUploadsTest extends TestCase {
 		$tenth                  = $this->upload( '/tmp/a', 10, 'who9' );
 		self::assertCount( 11, $this->graphics->records, 'one an order holds takes no room' );
 		$this->graphics->asking = GraphicOwner::signedIn( 2 );
+		// A deactivation cancelled the job.
+		$this->queue->recurring = array();
+		$this->queue->pending   = array();
 		$this->refused( UploadRefusal::SiteFull, 10, self::KIT, 'who10' );
+		self::assertSame( array( GraphicJobs::PURGE => array( $this->clock->timestamp() + 86400, 86400 ) ), $this->queue->recurring, 'the job that empties it, which a deactivation may have cancelled (UPD-1, D-2274)' );
 		self::assertCount( 11, $this->graphics->records );
 		self::assertCount( 10, $this->graphics->encoded, 'nothing more is decoded' );
 		$this->graphics->asking = GraphicOwner::signedIn( 1 );

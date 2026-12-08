@@ -15,6 +15,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 slug=creative-skateboard-builder
+# Every queue group the plugin files jobs in, as Install\QueueGroups::all() names them: its own and, from 1.7.0, the
+# upkeep jobs' (D-1767). The update runs and checks both; it read the plugin's own alone (the 1.9.0 audit's ALL-H-1,
+# D-2322). tools/site-tools-selftest.sh holds the list to the class's.
+groups=(creative-skateboard-builder creative-skateboard-builder-upkeep)
 copy=cbuild-zip
 releases=zachatkinson/creative-releases
 version="$(sed -n "s/^define( 'CBUILD_VERSION', '\([^']*\)' );/\1/p" "$slug.php")"
@@ -141,8 +145,13 @@ jobs() {
 	[ "$1" = all ] && when=(--date='+12 hours' --date_compare='<=')
 	while :; do
 		settle
-		ids="$(wp action-scheduler action list --group="$slug" --status=pending ${when[@]+"${when[@]}"} --per_page=-1 --field=id --format=ids | tail -n 1)"
-		case "$ids" in '') wp_ok || said_nothing "the plugin's waiting jobs could not be listed: ''"; return 0 ;; *[!0-9\ ]*) said_nothing "the plugin's waiting jobs could not be listed: '$ids'" ;; esac
+		ids=''
+		for group in "${groups[@]}"; do
+			listed="$(wp action-scheduler action list --group="$group" --status=pending ${when[@]+"${when[@]}"} --per_page=-1 --field=id --format=ids | tail -n 1)"
+			case "$listed" in '') wp_ok || said_nothing "the plugin's waiting jobs in $group could not be listed: ''" ;; *[!0-9\ ]*) said_nothing "the plugin's waiting jobs in $group could not be listed: '$listed'" ;; esac
+			ids="${ids:+$ids }$listed"
+		done
+		[ -n "$ids" ] || return 0
 		round=$((round + 1))
 		[ "$round" -le 20 ] || fail "the plugin's jobs still queue more after 20 rounds: $ids"
 		# shellcheck disable=SC2086 # One ID a word.
@@ -293,7 +302,9 @@ if [ "$clean" = 1 ]; then
 	npx wp-env run cli -- bash -c "rm -f wp-content/mu-plugins/cbuild-quiet-queue.php" >/dev/null 2>&1 || true
 	[ -s tmp/upgrade/loaded-queue.json ] || fail "the queue run on $from recorded no class, though WP-CLI ran its jobs and the probe: the recorder (tools/upgrade/loaded.php) is broken (#232)"
 fi
-wp action-scheduler run --group=creative-skateboard-builder >/dev/null
+for group in "${groups[@]}"; do
+	wp action-scheduler run --group="$group" >/dev/null
+done
 echo "   on $from: $seed; kits $from reads: $kits; $saved; layer image $layer; placed order $placed; brass bolts (kit, hardware, colour) $bolts; pale wheel (kit, wheels, face) $wheel"
 if [ "$clean" = 1 ]; then
 	# The kits the old release reads, not every kit product: one only a newer fixture made has no documents after step 1
@@ -406,16 +417,19 @@ fi
 case "$read" in *"parts missing copies 0"*) ;; *) fail "after the update, a part has no resized copies of its layer image: $read" ;; esac
 [ "$placed" = 0 ] || case "$read" in *"placed builds 1, out of place 0"*) ;; *) fail "after the update, the build $from's cart placed did not read as one build: $read" ;; esac
 [ "$layer" = 0 ] || case "$read" in *"layer copies 0,"*) fail "after the update, $from's grip has no resized copies: $read" ;; esac
-failed="$(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --format=count | tail -n 1)"
-case "$failed" in ''|*[!0-9]*) said_nothing "the plugin's failed jobs could not be counted: '$failed'" ;; esac
-if [ "$failed" != 0 ]; then
+failed=0
+for group in "${groups[@]}"; do
+	in_group="$(wp action-scheduler action list --group="$group" --status=failed --per_page=-1 --format=count | tail -n 1)"
+	case "$in_group" in ''|*[!0-9]*) said_nothing "the plugin's failed jobs in $group could not be counted: '$in_group'" ;; esac
+	[ "$in_group" = 0 ] && continue
+	failed=$((failed + in_group))
 	# Which, and why: each failed job's hook and arguments, and the log Action Scheduler kept of it.
-	wp_said action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --fields=id,hook,args >&2
-	for one in $(wp action-scheduler action list --group=creative-skateboard-builder --status=failed --per_page=-1 --field=id --format=ids | tail -n 1); do
+	wp_said action-scheduler action list --group="$group" --status=failed --per_page=-1 --fields=id,hook,args >&2
+	for one in $(wp action-scheduler action list --group="$group" --status=failed --per_page=-1 --field=id --format=ids | tail -n 1); do
 		wp_said action-scheduler action logs "$one" >&2
 	done
-	fail "after the update, $failed of the plugin's jobs failed"
-fi
+done
+[ "$failed" = 0 ] || fail "after the update, $failed of the plugin's jobs failed"
 after="$(counted_errors)"
 [ "$after" = "$before" ] || fail "the jobs after the update logged a PHP error naming the plugin or a database error on its tables ($before before, $after after)"
 noise

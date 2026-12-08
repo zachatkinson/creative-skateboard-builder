@@ -11,14 +11,20 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
+use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
@@ -54,6 +60,39 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		wp_set_current_user( 0 );
 		self::empty();
 		parent::tear_down();
+	}
+
+	// The release audit's COH-14 (D-2289): a page's orders are read in one query, each status `wc_get_order()` finds
+	// one in, the bin's among them, as the one-by-one read did.
+	public function test_the_orders_that_hold_graphics_are_read_at_once_whatever_their_status(): void {
+		$ids = array();
+		foreach ( array( 'pending', 'processing', 'on-hold', 'completed', 'cancelled', 'refunded', 'failed', 'checkout-draft' ) as $status ) {
+			$order = wc_create_order( array( 'status' => $status ) );
+			$ids[] = (int) $order->get_id();
+		}
+		$binned = wc_create_order();
+		$ids[]  = (int) $binned->get_id();
+		$binned->delete();
+		$done     = wc_get_order( $ids[3] );
+		self::assertInstanceOf( \WC_Order::class, $done );
+		$done->set_date_completed( 1800000000 );
+		$done->save();
+		$orders = $this->service( GraphicOrders::class );
+		$asked  = static function ( array $some ) use ( $orders ): int {
+			wp_cache_flush();
+			$before = $GLOBALS['wpdb']->num_queries;
+			$orders->held( $some );
+			return $GLOBALS['wpdb']->num_queries - $before;
+		};
+		self::assertSame( $asked( array_slice( $ids, 0, 2 ) ), $asked( $ids ), 'as many queries for nine orders as for two: not one an order' );
+		$held = $orders->held( array_merge( $ids, array( 999999 ) ) );
+		self::assertSame( $ids, array_values( array_intersect( $ids, array_keys( $held ) ) ), 'each order there, the bin\'s too' );
+		self::assertArrayNotHasKey( 999999, $held, 'an order that is gone' );
+		self::assertSame( 1800000000, $held[ $ids[3] ]?->getTimestamp() );
+		self::assertNull( $held[ $ids[0] ] );
+		foreach ( $ids as $id ) {
+			self::assertSame( wc_get_order( $id ) instanceof \WC_Order, array_key_exists( $id, $held ), 'as wc_get_order() finds it' );
+		}
 	}
 
 	public function test_a_graphic_no_order_holds_goes_seven_days_after_its_upload_on_the_clock(): void {
@@ -248,6 +287,150 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertNotNull( $this->service( GraphicStore::class )->find( $other->token ), 'no one else\'s' );
 	}
 
+	// Audit UPD-4 (D-2271): where the host won't delete the file (here a filter that stops wp_delete_file(), as an
+	// offload plugin's may), the record stays, so the eraser, the export and the next run still find the file.
+	public function test_a_graphic_whose_file_the_host_will_not_delete_keeps_its_record_until_it_can(): void {
+		$graphic = $this->upload( $this->ana );
+		$at      = $graphic->uploaded->getTimestamp() + 7 * DAY_IN_SECONDS;
+		add_filter( 'wp_delete_file', '__return_empty_string' );
+		try {
+			self::assertSame( 0, $this->purge( $at ) );
+		} finally {
+			remove_filter( 'wp_delete_file', '__return_empty_string' );
+		}
+		self::assertNotNull( $this->service( GraphicStore::class )->find( $graphic->token ), 'the record kept' );
+		self::assertFileExists( self::folder() . '/' . $graphic->fileName() );
+		self::assertSame( 1, $this->purge( $at ), 'the next run deletes both' );
+		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
+		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+	}
+
+	// Audit SEC-3 and D-20 (D-2272): a graphic's post deleted by any path, here WordPress's own, takes its file.
+	public function test_a_graphics_file_goes_with_its_post_whatever_deletes_it(): void {
+		$graphic = $this->upload( $this->ana );
+		self::assertFileExists( self::folder() . '/' . $graphic->fileName() );
+		self::assertCount( 2, $this->filesOf( $graphic ), 'the print file and its display copy (D-2297)' );
+		wp_delete_post( $this->postOf( $graphic ), true );
+		self::assertSame( array(), $this->filesOf( $graphic ), 'both go' );
+	}
+
+	// Audit SEC-3, UPD-4 (D-2272): a file whose record went where nothing deleted it (here the plugin's listener taken
+	// off) is deleted by the day's run once it is older than the retention for a graphic no order holds; a newer one, and
+	// one with a record, stay.
+	public function test_the_days_run_deletes_a_file_with_no_record_once_past_the_retention(): void {
+		$orphan = $this->upload( $this->ana );
+		$young  = $this->upload( $this->ana );
+		$order  = wc_create_order();
+		$order->save();
+		$held = $this->kept( (int) $order->get_id(), $this->ana );
+		remove_action( 'before_delete_post', array( $this->service( GraphicHooks::class ), 'deleted' ), 10 );
+		try {
+			wp_delete_post( $this->postOf( $orphan ), true );
+			wp_delete_post( $this->postOf( $young ), true );
+		} finally {
+			add_action( 'before_delete_post', array( $this->service( GraphicHooks::class ), 'deleted' ), 10, 2 );
+		}
+		$now = time();
+		touch( self::folder() . '/' . $orphan->fileName(), $now - 7 * DAY_IN_SECONDS - 1 );
+		touch( self::folder() . '/' . $young->fileName(), $now - 7 * DAY_IN_SECONDS + 60 );
+		touch( self::folder() . '/' . $held->fileName(), $now - 400 * DAY_IN_SECONDS );
+		self::assertSame( 0, $this->purge( $now ), 'no graphic is due' );
+		self::assertFileDoesNotExist( self::folder() . '/' . $orphan->fileName() );
+		self::assertFileExists( self::folder() . '/' . $young->fileName(), 'not yet past the retention' );
+		self::assertFileExists( self::folder() . '/' . $held->fileName(), 'an order holds it' );
+		foreach ( array( 'index.php', '.htaccess', 'web.config' ) as $rules ) {
+			self::assertFileExists( self::folder() . '/' . $rules );
+		}
+	}
+
+	/**
+	 * Audit SEC-3 (D-2272): on a network with the plugin active on a site alone, the network's admin deletes an account
+	 * where the plugin is not loaded. WordPress deletes the account's posts on that site, its graphics' records among
+	 * them; the must-use file deletes their files.
+	 */
+	public function test_a_network_deleting_an_account_takes_its_graphics_files_where_the_plugin_is_not_loaded(): void {
+		if ( ! is_multisite() ) {
+			self::markTestSkipped( 'The multisite leg (composer test:integration:multisite).' );
+		}
+		require_once ABSPATH . 'wp-admin/includes/ms.php';
+		$site = (int) self::factory()->blog->create();
+		add_user_to_blog( $site, $this->ana, 'customer' );
+		self::assertTrue( NetworkFile::ensure(), 'the must-use folder is writable here' );
+		$hooks = $this->service( GraphicHooks::class );
+		switch_to_blog( $site );
+		try {
+			$graphic = $this->kept( 0, $this->ana );
+			$file    = self::folder() . '/' . $graphic->fileName();
+			$view    = self::folder() . '/' . $graphic->token . '-view.webp';
+			copy( $file, $view );
+			self::assertFileExists( $file );
+			self::assertStringContainsString( '/sites/' . $site . '/', $file );
+		} finally {
+			restore_current_blog();
+		}
+		try {
+			// The network's admin, where the plugin is not loaded: its own hooks are gone, the must-use file's stay.
+			remove_all_actions( 'wpmu_delete_user' );
+			remove_action( 'before_delete_post', array( $hooks, 'deleted' ), 10 );
+			require NetworkFile::path();
+			wpmu_delete_user( $this->ana );
+			self::assertFileDoesNotExist( $file );
+			self::assertFileDoesNotExist( $view, 'its display copy too (D-2297)' );
+		} finally {
+			// The suite puts every hook back after the test.
+			NetworkFile::remove();
+			switch_to_blog( $site );
+			self::empty();
+			restore_current_blog();
+		}
+	}
+
+	// Audit UPD-3 (D-2273): a record with no meta, as an uninstall of 1.8.0 leaves one, is read as such, counted in
+	// the page's read, and deleted on the retention with its file; it no longer counts against the site.
+	public function test_a_record_that_cant_be_read_is_deleted_on_the_retention_with_its_file(): void {
+		$token  = str_repeat( 'c3', 16 );
+		$gmt    = gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS );
+		$id     = wp_insert_post( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'post_name' => $token, 'post_title' => 'user:' . $this->ana, 'post_date_gmt' => $gmt, 'post_date' => get_date_from_gmt( $gmt ) ), true );
+		self::assertIsInt( $id );
+		copy( self::FIXTURE, (string) $this->service( GraphicFiles::class )->path( $token . '.png' ) );
+		$young = $this->upload( $this->ana );
+		$store = $this->service( GraphicStore::class );
+		$page  = $store->page( 0, 5 );
+		self::assertSame( 2, $page->read() );
+		self::assertSame( array( $id ), array_map( static fn( $record ): int => $record->id, $page->unreadable ) );
+		self::assertSame( 2, $store->unordered() );
+		self::assertSame( 0, $this->purge( time() ), 'no graphic is due' );
+		self::assertNull( get_post( $id ), 'the record that can\'t be read' );
+		self::assertFileDoesNotExist( self::folder() . '/' . $token . '.png', 'and its file, through the post\'s deletion' );
+		self::assertSame( 1, $store->unordered() );
+		self::assertNotNull( $store->find( $young->token ) );
+	}
+
+	public function test_a_record_whose_details_were_not_written_is_refused_and_removed(): void {
+		$refuse = static fn( mixed $check, int $id, string $key ): mixed => GraphicKeys::META === $key ? false : $check;
+		add_filter( 'add_post_metadata', $refuse, 10, 3 );
+		try {
+			$this->upload( $this->ana );
+			self::fail( 'The upload was kept.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Unavailable, $refused->reason, 'the site\'s, not the file\'s (UPD-6, D-2277)' );
+		} finally {
+			remove_filter( 'add_post_metadata', $refuse, 10 );
+		}
+		self::assertSame( array(), get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'fields' => 'ids' ) ) );
+	}
+
+	/**
+	 * The post a graphic is recorded as.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 */
+	private function postOf( Graphic $graphic ): int {
+		$posts = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'name' => $graphic->token, 'fields' => 'ids' ) );
+		self::assertCount( 1, $posts );
+		return (int) $posts[0];
+	}
+
 	/**
 	 * Upload the plain PNG as a signed-in user.
 	 *
@@ -281,6 +464,16 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * Which of a graphic's files are in the folder.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 * @return list<string>
+	 */
+	private function filesOf( Graphic $graphic ): array {
+		return array_values( array_filter( $graphic->files(), static fn( string $file ): bool => is_file( self::folder() . '/' . $file ) ) );
+	}
+
+	/**
 	 * Run the retention at a moment. How many were deleted.
 	 *
 	 * @param int $at The moment, as a timestamp.
@@ -292,7 +485,9 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			$this->service( GraphicTerms::class ),
 			$this->service( GraphicRemoval::class ),
 			new FakeClock( $at ),
-			$this->service( Queue::class )
+			$this->service( Queue::class ),
+			$this->service( GraphicLeftovers::class ),
+			$this->service( Logger::class )
 		) )->run( 0 );
 	}
 
