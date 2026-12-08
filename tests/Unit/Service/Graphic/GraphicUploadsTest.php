@@ -325,7 +325,11 @@ final class GraphicUploadsTest extends TestCase {
 		$tenth                  = $this->upload( '/tmp/a', 10, 'who9' );
 		self::assertCount( 11, $this->graphics->records, 'one an order holds takes no room' );
 		$this->graphics->asking = GraphicOwner::signedIn( 2 );
+		// A deactivation cancelled the job.
+		$this->queue->recurring = array();
+		$this->queue->pending   = array();
 		$this->refused( UploadRefusal::SiteFull, 10, self::KIT, 'who10' );
+		self::assertSame( array( GraphicJobs::PURGE => array( $this->clock->timestamp() + 86400, 86400 ) ), $this->queue->recurring, 'the job that empties it, which a deactivation may have cancelled (UPD-1, D-2274)' );
 		self::assertCount( 11, $this->graphics->records );
 		self::assertCount( 10, $this->graphics->encoded, 'nothing more is decoded' );
 		$this->graphics->asking = GraphicOwner::signedIn( 1 );

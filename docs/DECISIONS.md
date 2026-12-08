@@ -19678,3 +19678,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `GraphicPurgeTest::test_a_record_that_cant_be_read_goes_on_the_retention_and_never_ends_the_run_early` and `::test_a_page_of_records_that_cant_be_read_reads_on`; in wp-env `GraphicKeepingTest::test_a_record_that_cant_be_read_is_deleted_on_the_retention_with_its_file` and `::test_a_record_whose_details_were_not_written_is_refused_and_removed` (`add_post_metadata` refused for the key). Breaks: the read counted by the graphics alone, both unit tests fail, "Failed asserting that two arrays are identical." (`GraphicPurgeTest.php:264`, `:274`); the read-back in `add()` taken out, "The upload was kept." (`GraphicKeepingTest.php:317`).
 
 **Status:** Accepted.
+
+### D-2274 · The graphics' retention is queued again on activation, and by an upload a full site refuses · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-1 (with SEC-2). Deactivation cancels `cbuild_purge_graphics` (`Deactivator.php:57-59`); activation's `UpkeepOwed::ensure()` queues the other upkeep jobs again but not this one; and only a kept upload queued it, which a site holding as many graphics as `graphic_site_count` allows never reaches, since each upload is refused before. A shop that deactivated and reactivated, or rolled back to 1.8.0 (which has no callback, so Action Scheduler stops the action after five failures) and came back, kept every shopper's image past the retention and refused every upload, for good.
+
+**Decision.** `Install\GraphicPurgeOwed::ensure()`, called from each site's activation beside `UpkeepOwed`, queues the daily job a day from now where any graphic's record is kept, readable or not (D-2273), and nothing where none is (D-2107). A class of its own, since `UpkeepOwed` shipped in 1.7.0 and takes no new collaborator (D-1351, D-1450). An upload the full site refuses also queues it (unique, so once), which brings it back after a rollback and return with no activation. An upload refused for any other reason still queues nothing.
+
+**Tests.** `ActivationTest::test_the_graphics_retention_is_queued_again_on_activation_where_a_graphic_is_kept` (no graphic, no job; deactivation cancels it; activation queues it once), `GraphicPurgeOwedTest`, and `GraphicUploadsTest::test_a_full_site_refuses_an_upload_that_replaces_none` (the job cancelled, then a refused upload queues it). Breaks: the activation's call taken out, "queued again … Failed asserting that actual size 0 matches expected size 1." (`ActivationTest.php:234`); the refusal's queueing taken out, "the job that empties it … Failed asserting that two arrays are identical." (`GraphicUploadsTest.php:332`).
+
+**Status:** Accepted.

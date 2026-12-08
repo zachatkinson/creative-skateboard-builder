@@ -47,7 +47,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - **Re-encoded** by the image editor at full size into the private folder, under a random token. The uploaded bytes
  *   are never kept, and nothing the request sent, its file's name least of all, reaches a path.
  * - **Recorded,** and where the record fails, the saved file is deleted: a failure leaves nothing behind.
- * - **The retention's job** is queued once, daily, from the first upload.
+ * - **The retention's job** is queued once, daily, from the first upload, and by an upload the full site refuses, so
+ *   a full site's job, cancelled by a deactivation, comes back (D-2274).
  *
  * @since 1.9.0
  */
@@ -103,6 +104,9 @@ final class GraphicUploads {
 		$type     = $limits->accepted( $bytes, '' !== $path && $bytes > 0 ? $this->images->header( $path ) : GraphicHeader::none() );
 		$replaced = GraphicRoom::replaced( $this->store->ofOwner( $owner->key ), $limits->count );
 		if ( null === $replaced && $limits->siteFull( $this->store->unordered() ) ) {
+			// The job that empties a full site, in case a deactivation cancelled it, so it is never held full for good
+			// (UPD-1, D-2274).
+			$this->purgeQueued();
 			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
 			throw $refused;
 		}
@@ -113,8 +117,15 @@ final class GraphicUploads {
 				$this->removal->remove( $old );
 			}
 		}
-		$this->queue->recurringUnique( $this->clock->now()->getTimestamp() + GraphicJobs::EVERY, GraphicJobs::EVERY, GraphicJobs::PURGE );
+		$this->purgeQueued();
 		return $graphic;
+	}
+
+	/**
+	 * Queue the retention's daily job, where it is not.
+	 */
+	private function purgeQueued(): void {
+		$this->queue->recurringUnique( $this->clock->now()->getTimestamp() + GraphicJobs::EVERY, GraphicJobs::EVERY, GraphicJobs::PURGE );
 	}
 
 	/**
