@@ -127,7 +127,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<?php endif; ?>
 							<?php foreach ( $cbuild_fields as $cbuild_field ) : ?>
 								<?php
-								$cbuild_describes = trim( ( '' === $cbuild_field['note'] ? '' : $cbuild_field['id'] . '-note' ) . ' ' . $cbuild_field['error'] );
+								$cbuild_describes = \CreativeBranding\SkateboardBuilder\Admin\Described::by( '' === $cbuild_field['note'] ? '' : $cbuild_field['id'] . '-note', $cbuild_field['error'] );
 								if ( 'hidden' === $cbuild_field['type'] ) :
 									?>
 									<input type="hidden" name="<?php echo esc_attr( $cbuild_field['name'] ); ?>" value="<?php echo esc_attr( $cbuild_field['value'] ); ?>" />

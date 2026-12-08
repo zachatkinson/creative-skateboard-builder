@@ -37,7 +37,9 @@ final class AdminPartialsTest extends TestCase {
 			self::assertStringNotContainsString( 'aria-invalid', $text, $file . ' marks a control refused itself' );
 			$using += substr_count( $text, "require __DIR__ . '/field.php';" );
 		}
-		self::assertSame( 19, $using, 'each control that can be refused' );
+		// From 1.9.0 Part specs' controls, the settings' terms' checkbox and the layer's Choose button too (COH-D-13,
+		// COH-D-16, D-2363).
+		self::assertSame( 27, $using, 'each control that can be refused' );
 	}
 
 	public function test_a_builds_parts_table_is_one_partial_for_the_build_box_and_the_ticket(): void {

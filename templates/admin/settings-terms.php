@@ -25,7 +25,7 @@ foreach ( $rows as $cbuild_row ) :
 	$cbuild_problem   = is_string( $cbuild_row['problem'] ) ? $cbuild_row['problem'] : '';
 	$cbuild_max       = is_int( $cbuild_row['max'] ?? null ) ? $cbuild_row['max'] : 0;
 	$cbuild_options   = is_array( $cbuild_row['options'] ?? null ) ? $cbuild_row['options'] : array();
-	$cbuild_describes = trim( ( '' !== $cbuild_note ? $cbuild_id . '-note ' : '' ) . ( '' !== $cbuild_problem ? $cbuild_id . '-problem' : '' ) );
+	$cbuild_describes = \CreativeBranding\SkateboardBuilder\Admin\Described::by( '' !== $cbuild_note ? $cbuild_id . '-note' : '', '' !== $cbuild_problem ? $cbuild_id . '-problem' : '' );
 	?>
 	<tr>
 		<th scope="row" class="titledesc"><label for="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_label ); ?></label></th>
@@ -44,7 +44,17 @@ foreach ( $rows as $cbuild_row ) :
 					<?php endforeach; ?>
 				</select>
 			<?php elseif ( 'checkbox' === $cbuild_row['type'] ) : ?>
-				<input type="checkbox" id="<?php echo esc_attr( $cbuild_id ); ?>" name="<?php echo esc_attr( $cbuild_name ); ?>" value="1" <?php checked( '' !== $cbuild_value ); ?> />
+				<input
+					type="checkbox"
+					id="<?php echo esc_attr( $cbuild_id ); ?>"
+					name="<?php echo esc_attr( $cbuild_name ); ?>"
+					value="1"
+					<?php
+					checked( '' !== $cbuild_value );
+					$cbuild_invalid = '' !== $cbuild_problem;
+					require __DIR__ . '/field.php';
+					?>
+				/>
 			<?php elseif ( 'textarea' === $cbuild_row['type'] ) : ?>
 				<textarea
 					id="<?php echo esc_attr( $cbuild_id ); ?>"

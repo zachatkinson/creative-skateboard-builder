@@ -19776,3 +19776,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `SavedBuildNonceTest`, "Class "CreativeBranding\SkateboardBuilder\Front\SavedBuildNonce" not found" and `+ 0 => 'templates/account/my-builds.php: wp_create_nonce( SavedBuildHooks::RESTORE'`. Break: Delete's action written in the template again fails with `+ 0 => 'templates/account/my-builds.php: wp_create_nonce( SavedBuildHooks::DELETE'`.
 
 **Status:** Accepted.
+
+### D-2363 · Every admin control is tied to its words through field.php, its IDs put together by Described::by(), and Part specs' checkbox rows are one partial · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-13 and COH-D-16. field.php prints a control's `aria-describedby` and `aria-invalid` so a control is tied to its words one way (S6-5, D-1218), yet `part-specs.php` wrote `aria-describedby` itself nine times and drew its three checkbox rows (a pack's mixed wheels, Not offered, Takes your own graphic) as three copies; the settings' terms' checkbox skipped field.php, so a refused value was never marked; and `settings-terms.php` and `build-tab.php` each put a control's IDs together with their own `trim()`.
+
+**Decision.** `Admin\Described::by(...$ids)` joins the IDs, leaving out an empty one; the two templates use it (`@api`, as the dead-code detector reads no template, D-1196). Every Part specs control and the layer's Choose button go through field.php, and the three checkbox rows are `templates/admin/checkbox-row.php`, with the same markup. The settings' terms' checkbox goes through field.php. `FieldTiesTest` holds each; `AdminPartialsTest`'s count of controls through field.php rises from 19 to 27, and `JoinedSentencesTest` allows a list of `aria-describedby` IDs, which is no sentence.
+
+**Runs.** Red: `FieldTiesTest`, "Class "…\Admin\Described" not found", `+ 'part-specs.php' => 9`, `+ 0 => 'build-tab.php', 1 => 'settings-terms.php'`, "Failed asserting that 3 is identical to 4." and "…3 is identical to 0.". Break: `settings-terms.php` as it was fails the same two of its own.
+
+**Status:** Accepted.
