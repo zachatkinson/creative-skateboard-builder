@@ -105,6 +105,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2331 · The assembly fields, their shown values and their card's summary are described once for the Build tab and Settings · 2026-12-08](#d-2331--the-assembly-fields-their-shown-values-and-their-cards-summary-are-described-once-for-the-build-tab-and-settings--2026-12-08)
 - [D-2336 · The domain's and services' copies made one: each pinned to its producer · 2026-12-08](#d-2336--the-domains-and-services-copies-made-one-each-pinned-to-its-producer--2026-12-08)
 - [D-2337 · One answer to "is this a kit?" everywhere, and PayPal's buttons refused with the others · 2026-12-08](#d-2337--one-answer-to-is-this-a-kit-everywhere-and-paypals-buttons-refused-with-the-others--2026-12-08)
+- [D-2338 · The adapters' copies made one: the photo reading's names, a part's pack holder, the parts read together · 2026-12-08](#d-2338--the-adapters-copies-made-one-the-photo-readings-names-a-parts-pack-holder-the-parts-read-together--2026-12-08)
 
 ### Fit rules and pricing in the domain
 
@@ -19755,5 +19756,21 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 **Red runs.** `KitTypeAnswersTest` failed on each copy: `BuildTab.php`, `HooksWiring.php`, `PageHooks.php` and `WooKitMeta.php` holding the type's name, `WooKits.php` the class, `KitHooks.php` PayPal's filter. Deliberate breaks: `KitVisibility::markup()` reading the first type alone failed `KitVisibilityTest::test_each_of_the_kits_types_is_left_out`; `WooKitMeta` back on the name failed `test_the_kit_types_name_is_read_where_the_type_is_made_alone`.
 
 **For the landing to run:** `KitProductTest`, `KitHiddenTest`, `BuilderYoastTest` and the Build tab's tests.
+
+**Status:** Accepted.
+
+### D-2338 · The adapters' copies made one: the photo reading's names, a part's pack holder, the parts read together · 2026-12-08
+
+**Context.** The 1.9.0 release audit's minors COH-B5-5, B5-6, B5-10, B5-12 and B5-13: the adapters each wrote a key, a rule or a priming that another adapter wrote too, and a docblock named a key the code does not use.
+
+**Decision.**
+
+- **COH-B5-12.** `PhotoReading` names its two transients once (`keptKey()`, `seenKey()`), where the hour's name was built five times. `PhotoReadingKeptTest::test_what_is_primed_is_what_a_read_keeps_for_the_hour` holds what `prime()` reads to what `read()` writes, for a photo read and one missing. One-sided red: `prime()` naming `…seen7` failed it, `+0 => '_transient_cbuild_part_colour_seen7'`.
+- **COH-B5-13.** `WpWheelFaces`' docblock said the answer is kept under a name made of the file and its time; it is kept under the photo's ID, with the file and its time checked (D-2012).
+- **COH-B5-6.** `Adapter\PackHolder::of()` says whose pack a part takes (a size its product's, D-2171), from the post alone; the view's `WpWheelPacks::faces()` and the check's `WooWheelPacks::holders()` both ask it, where one read the loaded product and the other the post. A size whose product is gone is its own holder in both now; the view read no pack for it before, and a size holds none (the import refuses one on a size's row), so nothing drawn changes. Red: `PackHolderTest::test_the_view_and_the_check_both_ask_here` on the old `WpWheelPacks`; a break that gave such a size no holder failed `test_a_size_takes_its_products_pack_and_any_other_part_its_own`, "a size with no product: itself".
+- **COH-B5-10.** `Adapter\ColdParts::prime()` reads parts' plugin meta, and their posts, meta and terms where WordPress has not read them, for `WpLayerImages` and `WooPartsKeptOut`, which each wrote it. The layer images now read the products of sizes with no layer image of their own the same way, where they read those products' plugin meta alone and left WooCommerce to read each post, its meta and terms one by one; the docblock that promised it is now true. Red: `ColdPartsTest::test_the_layer_images_read_the_sizes_products_as_they_read_the_parts` on the old `WpLayerImages` ("Failed asserting that 0 is identical to 2."); a break putting the parents' meta-only priming back failed it with 1. The unit shims gain `wp_cache_get()`.
+- **COH-B5-5 is not fixed.** `PartPhoto` reads the featured image's meta, where the cards and looks ask `WC_Product::get_image_id()`, which a shop's code can filter. Asking the product means loading it: `PartPhotoTest` holds `ofEach()` at four queries for five parts after a cache flush (D-2060), and a product's type, a size's parent data and their terms would each cost more. Holding the budget and asking the filter cannot both be done here; it is left for the owner (no floor is moved without asking).
+
+**For the landing to run:** `WheelPacksTest`, `CatalogueCheckTest` (integration), `LayerImageFieldTest`, `StateRouteTest`'s query counts and the kept-out parts' tests.
 
 **Status:** Accepted.
