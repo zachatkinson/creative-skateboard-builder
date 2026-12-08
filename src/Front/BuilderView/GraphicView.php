@@ -103,6 +103,8 @@ final class GraphicView {
 			// Said once, as a saved build opens without its graphic (D-2150): `Builder` fills it.
 			'gone'      => '',
 			'removed'   => $words['removed'],
+			// On every step, the review's above all: a graphic placed holds the build out of the cart (UX-7, D-2258).
+			'held'      => null === $art ? '' : GraphicWords::held(),
 			'said'      => null === $limits ? '' : self::spoken( $said, $limits ),
 			'art'       => $shown && null !== $art ? $art : ArtView::none(),
 			// The editor's addresses, only where it is shown.

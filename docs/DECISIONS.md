@@ -19718,3 +19718,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `GraphicForm` sends the shopper back to `#cbuild-graphic` (`GraphicForm::AT`), on a refusal and a success alike, so the page lands on the editor and the browser's sequential focus starts there. Where the view says what the plain form was refused for (`view.graphic.said`), `Builder` starts the title with "Error:" (`RailView::erred()`, which the rail's errors now use too, and which adds it once), so the new page's title, which a screen reader reads on load, says it.
 
 **Status:** Accepted.
+
+### D-2258 · A build with the shopper's graphic says it waits out of the cart, at the review and in the admin · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-7, with the walkthrough's D-7 and D-12) found the switch's note and help, and the graphics card, silent on a build with a graphic being held out of the cart until the shop takes orders for one (A3, M20), and the review keeping Add to cart with no word of it: the shopper learnt it only from the cart's refusal.
+
+**Decision.** `GraphicWords::held()` is the one sentence; the editor shows it as before, and the view's new `view.graphic.held` carries it on every step where a graphic is placed (the art `placedOn()` gives, which is what `ArtPlacing::holds()` reads), so the review shows it before Add to cart. Add to cart stays pressable: the cart's refusal says the same in words, and a button disabled with no focus would hide its reason. The switch's note and help, and the graphics card's description, say a build that holds one can't be added to the cart yet; the help stays under 140 characters in English and French.
+
+**Status:** Accepted.

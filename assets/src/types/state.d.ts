@@ -838,6 +838,10 @@ export interface CbuildState {
 			 */
 			removed: string;
 			/**
+			 * From 1.9.0 (the 1.9.0 audit's UX-7, D-2258): why the build waits out of the cart, on every step where a graphic is placed on its deck, the review's above all; empty where none is.
+			 */
+			held: string;
+			/**
 			 * Why the last upload without the script was refused, in words, or empty.
 			 */
 			said: string;

@@ -531,6 +531,13 @@ test.describe( 'the graphic editor', () => {
 		await expect( page.locator( '#cbuild-graphic' ) ).toContainText(
 			/can't take orders for your own graphic yet|ne peut pas encore/
 		);
+		// The 1.9.0 audit's UX-7 (D-2258): the review says it before Add to cart, too.
+		const review = new URL( deckStep() );
+		review.searchParams.set( 'cbuild[step]', 'review' );
+		await page.goto( review.toString() );
+		await expect( page.locator( '.cbuild-review__held' ) ).toHaveText(
+			/can't take orders for your own graphic yet|ne peut pas encore/
+		);
 	} );
 
 	// The 1.9.0 audit's COH-D-4: a theme's rules for a bare heading's margins and a bare list, after every stylesheet,

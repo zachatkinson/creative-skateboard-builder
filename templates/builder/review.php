@@ -56,6 +56,8 @@ defined( 'ABSPATH' ) || exit;
 	<p class="cbuild-review__notice" data-wp-bind--hidden="!state.view.review.hasNotice" data-wp-text="state.view.review.notice"></p>
 	<?php // A saved build that opens without the graphic it was saved with says so, once (D-2150). ?>
 	<p class="cbuild-review__gone" data-wp-bind--hidden="!state.view.graphic.gone" data-wp-text="state.view.graphic.gone"></p>
+	<?php // A build whose deck holds the shopper's graphic waits out of the cart, and says so before Add to cart (UX-7, D-2258). ?>
+	<p class="cbuild-review__held" id="cbuild-review-held" data-wp-bind--hidden="!state.view.graphic.held" data-wp-text="state.view.graphic.held"></p>
 	<p class="cbuild-review__replaces" data-wp-bind--hidden="!state.view.review.replacing" data-wp-text="state.view.review.replaces"></p>
 	<form class="cbuild-review__form" id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields::REVIEW_FORM ); ?>" method="post" data-wp-on--submit="actions.add" data-wp-bind--action="state.view.review.action">
 		<?php

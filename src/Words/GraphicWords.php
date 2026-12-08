@@ -121,6 +121,16 @@ final class GraphicWords {
 	}
 
 	/**
+	 * Why a build whose deck holds the shopper's graphic waits out of the cart, said in the editor and at the review
+	 * (spec: Module A, A3; the 1.9.0 audit's UX-7, D-2258).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function held(): string {
+		return __( 'This shop can\'t take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * What a saved build says as it opens without the graphic it was saved with, which the shop no longer keeps (Zach's
 	 * answer to the spec review's S6, D-2150).
 	 *

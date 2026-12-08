@@ -86,6 +86,11 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'Uploading your image.', GraphicWords::uploading() );
 	}
 
+	// The 1.9.0 audit's UX-7 (D-2258): the line that says why a build with a graphic waits out of the cart.
+	public function test_a_build_with_a_graphic_is_said_to_wait_out_of_the_cart(): void {
+		self::assertSame( "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.", GraphicWords::held() );
+	}
+
 	// Audit #4, spec review S2 (D-2222): where the script can read no answer, the view's fixed sentence names the limit.
 	public function test_an_upload_with_no_answer_to_read_says_to_check_the_connection_and_the_size(): void {
 		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() ) ) );

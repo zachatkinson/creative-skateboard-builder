@@ -9,3 +9,4 @@
 - The editor's move buttons are named "Move graphic up", "down", "left" and "right", apart from the 3D view's (1.9.0 audit UX-6, D-2256).
 - The editor's plain forms name their fields by `GraphicForm`'s constants, new `BACK`, `KIT`, `DECK` and `NONCE` beside `ASK` and `FILE`; Remove graphic loses a class no stylesheet styled (1.9.0 audit COH-D-2, COH-D-17, D-2255).
 - Without the script, the graphic's plain form comes back at the editor, `#cbuild-graphic`, and a refused file starts the page's title with "Error:" (1.9.0 audit UX-5, D-2257).
+- A build whose deck holds the shopper's graphic says, at the review before Add to cart, that it waits out of the cart (`view.graphic.held`), and the switch's note and help and the graphics card say so in the admin (1.9.0 audit UX-7, D-2258).
