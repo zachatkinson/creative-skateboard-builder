@@ -975,6 +975,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2438 · A template that drops an old variable's @var is reported · 2026-12-08](#d-2438--a-template-that-drops-an-old-variables-var-is-reported--2026-12-08)
 - [D-2439 · PHPStan refuses every post meta call, by name or by meta type · 2026-12-08](#d-2439--phpstan-refuses-every-post-meta-call-by-name-or-by-meta-type--2026-12-08)
 - [D-2440 · The unit suite's slug and address shims answer as WordPress 7.1.5's own, held by the integration suite · 2026-12-08](#d-2440--the-unit-suites-slug-and-address-shims-answer-as-wordpress-715s-own-held-by-the-integration-suite--2026-12-08)
+- [D-2442 · AUDIT.md's core-tables exception names every file gate 22 allows · 2026-12-08](#d-2442--auditmds-core-tables-exception-names-every-file-gate-22-allows--2026-12-08)
 
 ### Releases and the repository
 
@@ -19900,5 +19901,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-A2-5): HOOKS.md lists the import's codes as public, but nothing read them, and four were missing: `deck_range_reversed` (`SpecWriter::RANGE`, 0.3.0) and the mixed pack's `pack_not_wheel`, `pack_itself` and `pack_too_many` (`PackWheels`, 1.8.0).
 
 **Decision.** `tools/api-surface.php` gains `import_codes`: each literal string constant of `UploadRefused`, `SpecImport`, `SpecWriter`, `StoredSpecs` and `PackWheels`, read from source as the Catalogue check's codes are (D-2316), but the import's job name (`JOB`) and the writer's key for a table's problem (`TABLE`). api:check then holds each to HOOKS.md. The group joins at 1.9.0, so codes shipped before keep their released changelog entries. HOOKS.md names the four, with the versions they shipped in, and dates its lists of file and row codes.
+
+**Status:** Accepted.
+
+### D-2442 · AUDIT.md's core-tables exception names every file gate 22 allows · 2026-12-08
+
+**Context.** The 1.9.0 audit's COH-D-12, merged with ALL-H5-1: AUDIT.md lists "the exceptions, and only these", and its SQL on WordPress's tables named `ProductMetaRepository` alone, while `tools/core-tables-allowed.txt` lets gate 22 pass `Uninstaller` too (D-2036). The same finding's `!important` count is R2's (7a06438f, D-2361), on its own branch, and is left to it.
+
+**Decision.** The exception names `Uninstaller` and why. `AuditCoreTablesTest` holds the line to each file the allowlist names, and its decision, so a file added to the list without the audit's word fails.
 
 **Status:** Accepted.
