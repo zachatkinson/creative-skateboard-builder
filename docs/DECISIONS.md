@@ -19716,3 +19716,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: "TypeError: smooth is not a function" (`shapes.ts` had none). Break: the floor's inline step put back fails "is written in one module" with `+ "floor.ts"`.
 
 **Status:** Accepted.
+
+### D-2357 · Every action of the builder's store is one a template binds; the focus listener is a function · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-C-4: `phone-actions.ts` put `reveal` in the store's actions, and no template binds it; `builder-callbacks.ts` already listens with it on the builder's root (`focusin`). An action the page never runs as one is a second way in to the same code.
+
+**Decision.** `reveal` leaves the store's actions and stays `clearance.ts`'s function; the store's tests call it there. `store-actions-bound.test.ts` loads the store and holds that each of its actions is named by an `actions.…` directive in `templates/builder`. The store is private (D-148), so no public API changes.
+
+**Runs.** Red: "expected [ 'reveal' ] to deeply equal []". Break: `reveal` put back in `phoneActions` fails with `+ "reveal"`.
+
+**Status:** Accepted.
