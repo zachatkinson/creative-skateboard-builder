@@ -222,6 +222,7 @@ final class PlacementRouteTest extends CartTestCase {
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.12';
 		$rate                   = $this->service( PlacementRate::class );
 		$who                    = Sender::who( '' );
+		$this->inOneWindow();
 		for ( $sent = 1; $sent < PlacementRate::LEAST; ++$sent ) {
 			self::assertSame( 0, $rate->wait( $who ) );
 		}

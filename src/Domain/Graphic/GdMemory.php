@@ -37,6 +37,14 @@ final class GdMemory {
 	public const int MARGIN = 33554432;
 
 	/**
+	 * The fewest pixels a size is named for: below a megapixel, the memory is all but used up, and a shopper is told to
+	 * try again later or with a smaller image, not a size too small to mean anything (D-2240).
+	 *
+	 * @since 1.9.0
+	 */
+	public const int FLOOR = 1000000;
+
+	/**
 	 * The most pixels the memory left takes, or null where PHP's memory has no limit.
 	 *
 	 * @since 1.9.0

@@ -19647,6 +19647,18 @@ No rule is left out and the plugin is unchanged.
 
 **Status:** Accepted.
 
+### D-2240 · Below a megapixel GD's memory names no size, and the upload benchmark runs in a process of its own · 2026-12-08
+
+**Context.** CI's "The benchmarks at 2,000 parts (newest)" on 68c99fbf failed `GraphicUploadBenchmarkTest` under GD: "ValueError: imagecreatetruecolor(): Argument #2 ($height) must be greater than 0". The job runs every benchmark in one process, in a random order (seed 1796694744); the 2,000-part ones before it left the process with more than 224 MB taken, so the cap D-2238 holds to the memory was 0 and the test made an image 0 pixels high. Two things followed: the test measured whatever the earlier tests left rather than a shop's request, and a shop's request in the same state would have been told "This shop takes images of up to 0.0 megapixels".
+
+**Decision (the coordinator's, under Zach's standing direction for Module A; flagged to Zach).**
+
+- **The plugin.** Below a megapixel (`GdMemory::FLOOR`, 1,000,000 pixels) the memory is all but used up, and a size that small means nothing to a shopper. An image within what is left is still taken; a larger one is refused `cbuild_graphic_memory_short` (503, as the site's full count is: it may pass), "This shop can't take this image just now. Try again later, or upload a smaller image." (`UploadLimits::starved()`). From a megapixel up, `cbuild_graphic_memory` names the size as before. Site Health's `cbuild_graphic_memory` test, where the memory is starved, says it is nearly used up and names only the setting's size.
+- **The test.** `GraphicUploadBenchmarkTest` is in the group `own-process`, which `tools/benchmark-integration.sh` (`composer test:benchmark:integration`, CI's command) runs in a PHP process of its own after the other benchmarks; either run failing fails the script. So GD's cap is measured from a request that starts as a shop's would. PHPUnit 9.6's `@runInSeparateProcess` with `@preserveGlobalState disabled`, which WordPress core's suite uses (tests/theme.php, tests/admin/wpAutomaticUpdater.php), was tried first: each child failed, as wp-env's config defines `WP_MEMORY_LIMIT` before the core bootstrap does (bootstrap.php:234), and a child's warning on stderr is a PHPUnit exception. It now asserts that: at most 160 MB taken before the upload, and a cap at least what 256 MB leaves from there. The budget, the 256 MB peak and the refusal of the setting's 30 megapixels are unchanged.
+- **Red runs.** With CI's seed on lane 2, the shared process had taken 215 MB, so GD was held to 1.0 megapixel (CI's runner: 0); the new assertion refuses it, "Failed asserting that 225443840 is equal to 167772160 or is less than 167772160" (GraphicUploadBenchmarkTest.php:125). In its own process the test passes at CI's seed and alone.
+
+**Status:** Accepted.
+
 ### D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08
 
 **Context.** The 1.9.0 release audit (PERF-1, should-fix): `WpGdRoom::limit()` took the higher of PHP's `memory_limit` and `image_memory_limit` as the limit GD would decode under, without asking `wp_is_ini_value_changeable( 'memory_limit' )`. `wp_raise_memory_limit()` asks it first and raises nothing where the limit is pinned (wp-includes/functions.php:7972-7974 in WordPress 7.1.5). On a host that pins 128 MB with `php_admin_value`, the cap was sized for 256 MB, about 18 megapixels where the room is about 4, and a 12-megapixel photo stopped PHP part way.
@@ -19654,6 +19666,16 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The arithmetic moves into the domain, `GdMemory::limit( current, image, changeable )`: the higher of the two, -1 where either has none, as before; PHP's own limit where it can't be changed. `WpGdRoom` passes `wp_is_ini_value_changeable( 'memory_limit' )`.
 
 **Tests.** `GdMemoryTest::test_the_image_limit_is_the_higher_where_php_can_raise_it_and_php_s_own_where_it_cannot`. Red: "Call to undefined method …GdMemory::limit()". Deliberate break, the `changeable` check taken out: "a pinned limit is the limit / Failed asserting that 268435456 is identical to 134217728." (`GdMemoryTest.php:44`).
+
+**Status:** Accepted.
+
+### D-2291 · One image editor list for the room and the save · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-4 with PERF-2): the graphics' pixel cap under GD was worked out from `wp_image_editor_supports()`, WordPress's own editor list, while the save went through `WpGraphicImages::editors()`, the list the upload filters to (GD, and Imagick as `GraphicImagickEditor`). A host whose editor list differs (another plugin's editor first, or one class swapped) had its room measured for one editor and its file saved by another, and the list was written twice.
+
+**Decision.** `Adapter\GraphicEditors` holds the one list: `kept()` keeps GD, takes Imagick as `GraphicImagickEditor` and drops the rest, and `under()` runs a piece of work with `wp_image_editors` filtered to it at `PHP_INT_MAX`, taken off after, whatever is thrown. `WpGdRoom` asks `_wp_image_editor_choose()` under it which editor a PNG would get; the save, the display copy's save (D-2297) and the room all choose from it.
+
+**Tests.** `GraphicEditorsTest` (integration): with another GD subclass first in the host's list, the room is still GD's and the limits the deck step gives are the same room. Red and break lines are in the commit.
 
 **Status:** Accepted.
 
@@ -19697,26 +19719,6 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The scene's deck carries `middle`, worked out once in `Scene` where the nose is: the middle of the deck's length along x from the trucks' midpoint. `DeckSize::ofScene()` places the editor's holes from it, and `ends()` puts the nose and tail half the length either side of it. `schema/state.json`, the generated types, `view.scene` and `cbuild_scene` in HOOKS.md and the API snapshot say so. A plugin answering `cbuild_scene` that moves the deck's holes or nose moves `middle` with them.
 
 **Tests.** `three-shapes.test.ts` "takes the deck's middle from the scene, and puts the ends half its length either side": red, "expected 412.75 to be close to 364.489". `DeckGuidesTest::test_the_holes_are_placed_from_the_middle_the_scene_gives`: red at `DeckGuidesTest.php:110`. `SceneTest::test_the_usual_deck_is_measured_to_the_micrometre` holds the middle, 6,350: red at `SceneTest.php:158`. Deliberate breaks: `ends()` back on its own arithmetic fails the Vitest case the same way; `ofScene()` back on its own fails `DeckGuidesTest.php:110`.
-
-**Status:** Accepted.
-
-### D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08
-
-**Context.** The 1.9.0 release audit (COH-B4-14, minor): `GraphicWords::inches()` turned micrometres into inches with `intdiv( µm * 100, 254 )`, a second copy of the inch beside `ArtSize::INCH`, cut down rather than rounded. It is exact for today's bleed and safe area, and would be a ten-thousandth short for any length that isn't.
-
-**Decision.** `ArtSize::inches()` gives a length in micrometres as a `Measure` in inches, to the nearest ten-thousandth (`Rounding::halfUp`), through `ArtSize::INCH`. The legend's words ask it.
-
-**Tests.** `ArtSizeTest::test_micrometres_are_inches_to_the_nearest_ten_thousandth`. Red: "Call to undefined method …ArtSize::inches()" (`ArtSizeTest.php:35`). Deliberate break, cut down with `intdiv`: "2 µm is 0.79 of a ten-thousandth: one, not none" (`ArtSizeTest.php:27`). `GraphicWordsTest`'s legend still says ⅛″ and ¼″.
-
-**Status:** Accepted.
-
-### D-2291 · One image editor list for the room and the save · 2026-12-08
-
-**Context.** The 1.9.0 release audit (COH-4 with PERF-2): the graphics' pixel cap under GD was worked out from `wp_image_editor_supports()`, WordPress's own editor list, while the save went through `WpGraphicImages::editors()`, the list the upload filters to (GD, and Imagick as `GraphicImagickEditor`). A host whose editor list differs (another plugin's editor first, or one class swapped) had its room measured for one editor and its file saved by another, and the list was written twice.
-
-**Decision.** `Adapter\GraphicEditors` holds the one list: `kept()` keeps GD, takes Imagick as `GraphicImagickEditor` and drops the rest, and `under()` runs a piece of work with `wp_image_editors` filtered to it at `PHP_INT_MAX`, taken off after, whatever is thrown. `WpGdRoom` asks `_wp_image_editor_choose()` under it which editor a PNG would get; the save, the display copy's save (D-2297) and the room all choose from it.
-
-**Tests.** `GraphicEditorsTest` (integration): with another GD subclass first in the host's list, the room is still GD's and the limits the deck step gives are the same room. Red and break lines are in the commit.
 
 **Status:** Accepted.
 
@@ -19767,6 +19769,16 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `Adapter\EditorSave::to()` is the one save: it sets the quality, holds off `image_editor_output_format` for the call, saves, checks the path and type returned (`checked()`, moved from `RenditionNames::saved()`), and deletes any other file the editor wrote unless the caller says it is its own (a layer's other rendition). It answers null or the step that failed with WordPress's error code. The layer renditions, the graphic's print file and its display copy (D-2297) all save through it.
 
 **Tests.** Integration `GraphicDisplayTest::test_a_save_that_writes_another_file_leaves_no_stray_file` (a GD editor whose save writes elsewhere leaves nothing) and `test_an_upload_leaves_only_its_two_files`. `LayerRenditionsTest` and `RenditionNamesTest` still pass on the moved check. Red and break lines are in the commit.
+
+**Status:** Accepted.
+
+### D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-B4-14, minor): `GraphicWords::inches()` turned micrometres into inches with `intdiv( µm * 100, 254 )`, a second copy of the inch beside `ArtSize::INCH`, cut down rather than rounded. It is exact for today's bleed and safe area, and would be a ten-thousandth short for any length that isn't.
+
+**Decision.** `ArtSize::inches()` gives a length in micrometres as a `Measure` in inches, to the nearest ten-thousandth (`Rounding::halfUp`), through `ArtSize::INCH`. The legend's words ask it.
+
+**Tests.** `ArtSizeTest::test_micrometres_are_inches_to_the_nearest_ten_thousandth`. Red: "Call to undefined method …ArtSize::inches()" (`ArtSizeTest.php:35`). Deliberate break, cut down with `intdiv`: "2 µm is 0.79 of a ten-thousandth: one, not none" (`ArtSizeTest.php:27`). `GraphicWordsTest`'s legend still says ⅛″ and ¼″.
 
 **Status:** Accepted.
 

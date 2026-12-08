@@ -81,4 +81,11 @@ enum UploadRefusal: string {
 	 * @since 1.9.0
 	 */
 	case Saved = 'cbuild_graphic_saved';
+
+	/**
+	 * The same, where the memory left holds less than a megapixel: no size is named (D-2240).
+	 *
+	 * @since 1.9.0
+	 */
+	case MemoryShort = 'cbuild_graphic_memory_short';
 }
