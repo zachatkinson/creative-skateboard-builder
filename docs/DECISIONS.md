@@ -974,6 +974,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2436 · Every Infection ignore names code that is there, held by a test · 2026-12-08](#d-2436--every-infection-ignore-names-code-that-is-there-held-by-a-test--2026-12-08)
 - [D-2438 · A template that drops an old variable's @var is reported · 2026-12-08](#d-2438--a-template-that-drops-an-old-variables-var-is-reported--2026-12-08)
 - [D-2439 · PHPStan refuses every post meta call, by name or by meta type · 2026-12-08](#d-2439--phpstan-refuses-every-post-meta-call-by-name-or-by-meta-type--2026-12-08)
+- [D-2440 · The unit suite's slug and address shims answer as WordPress 7.1.5's own, held by the integration suite · 2026-12-08](#d-2440--the-unit-suites-slug-and-address-shims-answer-as-wordpress-715s-own-held-by-the-integration-suite--2026-12-08)
 
 ### Releases and the repository
 
@@ -19882,5 +19883,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H4-7): CLAUDE.md says products and orders go only through WooCommerce's CRUD, and `phpstan.neon` refused only `get_post_meta()` and `update_post_meta()`. `add_post_meta()`, `delete_post_meta()`, `get_post_custom()` and the `*_metadata( 'post', … )` family reached the same rows unrefused.
 
 **Decision.** The ban takes `add_post_meta()`, `delete_post_meta()`, `get_post_custom()`, `get_post_custom_keys()` and `get_post_custom_values()` by name, and `get_metadata()`, `get_metadata_raw()`, `update_metadata()`, `add_metadata()`, `delete_metadata()` and `metadata_exists()` where their `meta_type` is `post` (disallowed-calls' `allowExceptCaseInsensitiveParams`), so a user's meta, as `ErasedTimes` clears, stays open. No code in `src/` calls them today. A probe class calling each of the eight was refused on none before, on all eight after, and on three with the type's value broken.
+
+**Status:** Accepted.
+
+### D-2440 · The unit suite's slug and address shims answer as WordPress 7.1.5's own, held by the integration suite · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-8): `tests/Support/wp-shims.php` defined `rest_url()` and `wp_create_nonce()` twice, and its `sanitize_title()`, `esc_url()`, `add_query_arg()` and `wp_validate_redirect()` were held by nothing. Run against WordPress 7.1.5's source, four answers differed: "Mes créations" made `mes-cr-ations` (WordPress: `mes-creations`), `esc_url()` kept `javascript:` and a space, `add_query_arg()` with one key dropped the fragment, and `wp_validate_redirect()` refused `//shop.test/x` (WordPress: `http://shop.test/x`). Two more showed once the shims were exact: WordPress drops a quote from a redirect and `esc_url()` writes an address's brackets as `%5B` and `%5D`, which `SignInReturnTest` had expected the shim's way.
+
+**Decision.** The duplicates go. The four functions answer through `tests/Support/WordPressAddress`, ported from WordPress 7.1.5 (`sanitize_title_with_dashes`, `esc_url`, `add_query_arg`, `_http_build_query`, `wp_validate_redirect`, `wp_sanitize_redirect`), as `WordPressText` does for the text functions (S13-13). The unit `TextShimsTest` pins WordPress's answers, run from its own source; the integration `TextShimsTest` holds each method to WordPress's function over the same addresses. `SignInReturnTest` expects WordPress's answer. Left: accents by Unicode decomposition, not WordPress's table; no 200-octet cut; no `clean_url` or `allowed_redirect_hosts` filters. No string the plugin passes meets them.
 
 **Status:** Accepted.
