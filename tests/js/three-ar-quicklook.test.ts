@@ -419,6 +419,45 @@ describe( 'quickLook', () => {
 		expect( view.press() ).toBe( true );
 	} );
 
+	// #267: the answer is in the store at once, but the 3D view draws its scene only after the next frame; where that frame
+	// came past the quiet time, the board from before the answer was made, and the answer's board again after it.
+	it( 'makes nothing of the board before an answer until the 3D view has drawn the answer, however late (#267)', async () => {
+		let behind = false;
+		const { anchor, time, job, needs, view } = open( {
+			behind: vi.fn( () => behind ),
+		} );
+		time.pass();
+		await job.finish();
+		view.hold();
+		behind = true;
+		view.answered();
+		time.pass();
+		expect( job.make ).toHaveBeenCalledOnce();
+		expect( uncancelled( time ) ).toHaveLength( 1 );
+		behind = false;
+		view.changed();
+		time.pass();
+		expect( job.make ).toHaveBeenCalledTimes( 2 );
+		await job.finish();
+		expect( needs.ready ).toHaveBeenCalledTimes( 2 );
+		expect( anchor.getAttribute( 'href' ) ).toContain(
+			'blob:https://shop.example/2#'
+		);
+	} );
+
+	// An answer that changes nothing the board draws, or one that failed, brings no change: the wait goes on until the
+	// 3D view has drawn the store's view, then makes it.
+	it( 'makes the answer’s board once drawn, with no change to wake it', async () => {
+		let behind = true;
+		const { time, job } = open( { behind: () => behind } );
+		time.pass();
+		time.pass();
+		expect( job.make ).not.toHaveBeenCalled();
+		behind = false;
+		time.pass();
+		expect( job.make ).toHaveBeenCalledOnce();
+	} );
+
 	it( 'cancels the wait for a model when a pick is sent', () => {
 		const { time, job, view } = open();
 		expect( uncancelled( time ) ).toHaveLength( 1 );
@@ -608,6 +647,15 @@ describe( 'quickLook', () => {
 		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
 		view.close();
 		expect( at.urls.revokeObjectURL ).toHaveBeenCalledOnce();
+	} );
+
+	it( 'takes the ready model’s href off the anchor on close', async () => {
+		const { anchor, time, job, view } = open();
+		time.pass();
+		await job.finish();
+		expect( anchor.hasAttribute( 'href' ) ).toBe( true );
+		view.close();
+		expect( anchor.hasAttribute( 'href' ) ).toBe( false );
 	} );
 
 	it( 'closes before the first is made with nothing to revoke', () => {

@@ -26,6 +26,18 @@ const opened = vi.hoisted( () => ( {
 
 vi.mock( '../../assets/src/builder/three/index', () => opened );
 
+// The view the 3D view has drawn, told to See it at real size (#267, D-2210).
+const told = vi.hoisted( () => ( { arDrawn: vi.fn() } ) );
+vi.mock( '../../assets/src/builder/ar-view', async ( original ) => {
+	const real = await original< Record< string, unknown > >();
+	return {
+		...real,
+		arDrawn: told.arDrawn.mockImplementation(
+			real.arDrawn as ( view: unknown ) => void
+		),
+	};
+} );
+
 interface Defined {
 	state: {
 		view: Record< string, unknown >;
@@ -136,6 +148,11 @@ describe( 'the board opening in 3D', () => {
 		} );
 		expect( opened.open.mock.calls[ 0 ]![ 0 ].canvas ).toBe( canvas );
 		expect( drawn.show ).toHaveBeenCalledWith( state.view.scene, false );
+		// The view the opening drew is told to See it at real size, after it is drawn (#267, D-2210).
+		expect( told.arDrawn ).toHaveBeenLastCalledWith( state.view );
+		expect(
+			told.arDrawn.mock.invocationCallOrder.at( -1 )
+		).toBeGreaterThan( drawn.show.mock.invocationCallOrder[ 0 ]! );
 	} );
 
 	it( 'waits a moment where the browser has no idle callback', async () => {

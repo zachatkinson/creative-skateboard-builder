@@ -6351,6 +6351,101 @@ test.describe( 'Motion', () => {
 		expect( all, `the cart's layout shift: ${ said }` ).toBe( 0 );
 	} );
 
+	// #228 (D-2213): with the state route's answers held a second, as a real host's take, a pick's answer moved the page
+	// past the 500 ms CLS leaves out after the press: the wheels and a swap by the picked card's smart swaps' line (0.017
+	// and 0.015 on a phone), and No risers, whose answer moves the builder on, by the step's height (0.133). Every shift
+	// on the page counts, the page's own too: what the builder pushes is the builder's. On a phone the wheels and a swap
+	// move nothing now. Left on #228, each its most here: on a desktop, whose cards keep their words in a column 109 px
+	// wide, a swaps line or a price change the answer brings in two lines where the press kept one (0.001); and No
+	// risers' next step, whose own lines and the bar's under it are the new step's (0.054 on a phone, 0.006 on a
+	// desktop), under the 0.1 web.dev counts good.
+	test( 'a pick’s answer a second late moves nothing on the page: the wheels, a swap and No risers', async ( {
+		page,
+	}, info ) => {
+		test.skip(
+			! info.project.name.startsWith( 'chromium' ),
+			'Only Chromium reports layout shift (the Layout Instability API).'
+		);
+		test.setTimeout( 120_000 );
+		const builder = page.locator( '.cbuild' );
+		const parts = {
+			deck: id( 'builder-test-deck-8-0' ),
+			trucks: id( 'builder-test-trucks-139' ),
+			wheels: id( 'builder-test-wheels-54' ),
+			bearings: id( 'builder-test-bearings' ),
+			hardware: id( 'builder-test-bolts-1' ),
+		};
+		const phone = info.project.name.endsWith( '-phone' );
+		const picks: [
+			string,
+			Record< string, string | number >,
+			string,
+			number,
+		][] = [
+			[
+				'the wheels',
+				{ deck: parts.deck, trucks: parts.trucks, step: 'wheels' },
+				'Choose Builder test wheels 54',
+				phone ? 0 : 0.005,
+			],
+			[
+				'a swap',
+				{ ...parts, step: 'wheels' },
+				'Choose Builder test wheels 52',
+				phone ? 0 : 0.005,
+			],
+			[
+				'No risers',
+				{
+					...parts,
+					risers: id( 'builder-test-risers-1-4' ),
+					step: 'risers',
+				},
+				'No risers',
+				0.1,
+			],
+		];
+		const measured: string[] = [];
+		for ( const [ name, link, radio, most ] of picks ) {
+			await page.goto( linkTo( link ) );
+			await expect( builder ).toHaveAttribute( 'data-ready', '' );
+			await emojiDone( page );
+			await holdAnswers( page );
+			// Picked with its card in the middle of the screen, as a phone's shopper picks.
+			const picked = builder.getByRole( 'radio', { name: radio } );
+			await picked.evaluate( ( input ) =>
+				( input.closest( 'li' ) ?? input ).scrollIntoView( {
+					block: 'center',
+				} )
+			);
+			await watchShifts( page );
+			const from = await pageNow( page );
+			await stateAnswered( page, () => picked.check() );
+			await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
+			// The answer drawn and its pictures painted.
+			await page.waitForTimeout( 1000 );
+			const { counted, outside, said } = await shiftsSince( page, from );
+			const all =
+				counted +
+				outside.reduce( ( sum, shift ) => sum + shift.value, 0 );
+			measured.push( `${ name }: ${ said }` );
+			if ( 0 === most ) {
+				expect
+					.soft( all, `${ name }'s layout shift: ${ said }` )
+					.toBe( 0 );
+			} else {
+				expect
+					.soft( all, `${ name }'s layout shift: ${ said }` )
+					.toBeLessThan( most );
+			}
+			await page.unrouteAll( { behavior: 'ignoreErrors' } );
+		}
+		info.annotations.push( {
+			type: 'layout shift, a pick’s answer a second late',
+			description: measured.join( '\n' ),
+		} );
+	} );
+
 	// D-406 found the step's moment shifting with the answers held: Next pressed and its answer a second late, whether
 	// the press asked for it or took the answer asked ahead (D-355) still on its way, as a shopper who knows what they
 	// want presses Next at once. The deck step's width line, which no later step has, stayed until the answer took it,
@@ -12358,7 +12453,7 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		page,
 		browserName,
 		javaScriptEnabled,
-	}, testInfo ) => {
+	} ) => {
 		test.skip(
 			'chromium' !== browserName || ! javaScriptEnabled,
 			'Layout shift entries are Chromium’s, read by a script.'
@@ -12397,7 +12492,14 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 							source.node instanceof Element &&
 							null !== source.node.closest( '.cbuild-step' )
 					);
-					if ( ! entry.hadRecentInput && ours ) {
+					// From the gate's release on, once the fonts are in, as the review's thumbnails are counted (D-424): the
+					// theme's font arriving moves a rating beside its price, before any picture could load (#177, D-2212).
+					const from = (
+						window as unknown as { shiftsFrom?: number }
+					 ).shiftsFrom;
+					const loading =
+						undefined !== from && entry.startTime >= from;
+					if ( ! entry.hadRecentInput && ours && loading ) {
 						( window as unknown as { shifted: number } ).shifted +=
 							entry.value;
 						// What moved, and from where to where, for the failure's message (#177).
@@ -12418,7 +12520,10 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 				}
 			} ).observe( { type: 'layout-shift', buffered: true } );
 		} );
-		await page.goto( at( 'wheels' ) );
+		// Not the load event: it waits on the pictures above the fold, which the gate holds until after this, so on a
+		// phone, where some cards are above the fold, it never came. The builder's ready mark instead, which the support's
+		// goto waits for (#177, D-2212).
+		await page.goto( at( 'wheels' ), { waitUntil: 'domcontentloaded' } );
 		const photos = page.locator(
 			'.cbuild-cards:not(.cbuild-cards--sold-out) .cbuild-card__photo:not([hidden])'
 		);
@@ -12435,6 +12540,18 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 					)
 				)
 		);
+		// The fonts that are loading, not document.fonts.ready: WebKit holds that until the page's load event.
+		await page.evaluate( () =>
+			Promise.all(
+				[ ...document.fonts ]
+					.filter( ( font ) => 'loading' === font.status )
+					.map( ( font ) => font.loaded )
+			)
+		);
+		await page.evaluate( () => {
+			( window as unknown as { shiftsFrom?: number } ).shiftsFrom =
+				performance.now();
+		} );
 		release();
 		await expect
 			.poll( () =>
@@ -12462,23 +12579,6 @@ test.describe( 'Cards side by side on every step (#131)', () => {
 		const moved = await page.evaluate(
 			() => ( window as unknown as { moved: string[] } ).moved
 		);
-		// Quarantined on chromium-tablet (#177): CI measures 0.0000049 there, never seen off CI (x86 and the job's
-		// order ruled out). The test still measures there, and says what moved in the report, so CI's run names it.
-		if ( 'chromium-tablet' === testInfo.project.name ) {
-			// CI's list reporter prints a test's output, and keeps no report: the line is the job's log's.
-			// eslint-disable-next-line no-console -- the quarantine's measurement, for #177
-			console.log(
-				`#177 layout shift ${ JSON.stringify( { shifted, moved } ) }`
-			);
-			await testInfo.attach( 'layout-shift-177', {
-				body: JSON.stringify( { shifted, moved }, null, 2 ),
-				contentType: 'application/json',
-			} );
-			test.skip(
-				true,
-				`Quarantined (#177); measured ${ shifted }, what moved: ${ moved.join( '; ' ) || 'nothing' }`
-			);
-		}
 		expect(
 			shifted,
 			`the step's layout shift as the pictures load; what moved: ${ moved.join(

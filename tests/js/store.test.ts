@@ -4551,9 +4551,24 @@ describe( 'what a press foretells', () => {
 			( state.view as { presets: { shown: boolean } } ).presets.shown
 		).toBe( false );
 		expect( step.hasLead ).toBe( false );
+		// No card has swaps, and as a deck is never swapped none keeps a line for them (#228, D-2213).
 		expect( step.options ).toEqual( [
-			{ value: '11', hasDelta: true, recommended: false, checked: false },
-			{ value: '12', hasDelta: true, recommended: false, checked: true },
+			{
+				value: '11',
+				hasDelta: true,
+				recommended: false,
+				checked: false,
+				hasSwaps: false,
+				swapsHeld: false,
+			},
+			{
+				value: '12',
+				hasDelta: true,
+				recommended: false,
+				checked: true,
+				hasSwaps: false,
+				swapsHeld: false,
+			},
 			null,
 		] );
 		expect( root.hasAttribute( 'data-picked' ) ).toBe( true );
@@ -4629,6 +4644,78 @@ describe( 'what a press foretells', () => {
 		},
 	};
 
+	// #228 (D-2213): an answer past the 500 ms CLS leaves out after the press moved the cards under the picked one by its
+	// swaps' line, and the page under the builder where it moved on to the next step.
+	it( 'keeps the picked card’s swaps line, and the step’s height where a pick’s answer moves on, until the next press', async () => {
+		const { root, sheet, radio } = builder();
+		sheet.getBoundingClientRect = () => ( { height: 300 } ) as DOMRect;
+		const cards = ( swaps: boolean ) => ( {
+			...START,
+			step: {
+				slot: 'wheels',
+				options: [
+					{ value: '11', hasSwaps: swaps },
+					{ value: '12', hasSwaps: false },
+				],
+			},
+		} );
+		const options = () =>
+			(
+				state.view.step as {
+					options: { hasSwaps?: boolean; swapsHeld?: boolean }[];
+				}
+			 ).options.map( ( { hasSwaps, swapsHeld } ) => [
+				hasSwaps,
+				swapsHeld,
+			] );
+		state.view = cards( true );
+		radio.checked = true;
+		reply = () => answer( cards( false ) );
+		actions.pick( { target: radio } as unknown as Event );
+		expect( options(), 'at the press' ).toEqual( [
+			[ false, false ],
+			[ false, true ],
+		] );
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( options(), 'its answer, with no swaps' ).toEqual( [
+			[ false, undefined ],
+			[ false, true ],
+		] );
+		expect( sheet.style.minBlockSize, 'the same step' ).toBe( '' );
+		// Not at the pointer's press: the page would move under it, and its click land elsewhere (#228, D-2213).
+		root.dispatchEvent( new Event( 'pointerdown' ) );
+		expect( options(), 'a pointer pressed' ).toEqual( [
+			[ false, undefined ],
+			[ false, true ],
+		] );
+		root.dispatchEvent( new MouseEvent( 'click' ) );
+		expect( options(), 'the next press' ).toEqual( [
+			[ false, undefined ],
+			[ false, false ],
+		] );
+
+		reply = () => answer( NEXT );
+		actions.pick( { target: radio } as unknown as Event );
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '300px' );
+		root.dispatchEvent( new KeyboardEvent( 'keydown' ) );
+		expect( sheet.style.minBlockSize ).toBe( '' );
+
+		// A move that is no pick's keeps no height.
+		state.view = cards( false );
+		reply = () => answer( NEXT );
+		actions.submit(
+			new SubmitEvent( 'submit', { cancelable: true } ) as never
+		);
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view, 'Next’s answer shown' ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '' );
+	} );
+
 	it( 'asks ahead for the lit Next once a pick’s answer is shown, and shows its answer at the press of Next', async () => {
 		const { radio, next } = builder();
 		radio.checked = true;
@@ -4654,6 +4741,45 @@ describe( 'what a press foretells', () => {
 		await settle();
 		expect( fetched, 'nothing asked again' ).toHaveLength( 2 );
 		expect( state.view.url ).toBe( READY.url );
+	} );
+
+	// #228 (D-2213): Next's answer asked ahead was shown with the pick's mark still on it, so the step kept the pick's
+	// step's height; the next press gave it back, the page shrank under the pointer, and the press missed its card.
+	it( 'keeps no step height for Next’s answer asked ahead once a pick’s answer is shown', async () => {
+		const { sheet, radio, next } = builder();
+		sheet.getBoundingClientRect = () => ( { height: 300 } ) as DOMRect;
+		radio.checked = true;
+		reply = () => answer( READY );
+		actions.pick( { target: radio } as unknown as Event );
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view ).toEqual( READY );
+		reply = () => answer( NEXT );
+		vi.advanceTimersToNextFrame();
+		await settle();
+		expect( fetched, 'Next asked ahead' ).toHaveLength( 2 );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		await settle();
+		expect( fetched, 'nothing asked again' ).toHaveLength( 2 );
+		expect( state.view, 'Next’s answer shown' ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '' );
+	} );
+
+	it( 'keeps no step height for Next pressed while a pick still waits for its answer', async () => {
+		const { sheet, radio, next } = builder();
+		sheet.getBoundingClientRect = () => ( { height: 300 } ) as DOMRect;
+		radio.checked = true;
+		reply = () => answer( NEXT );
+		actions.pick( { target: radio } as unknown as Event );
+		actions.submit(
+			new SubmitEvent( 'submit', { submitter: next, cancelable: true } )
+		);
+		vi.advanceTimersByTime( WAIT );
+		await settle();
+		expect( state.view, 'Next’s answer shown' ).toEqual( NEXT );
+		expect( sheet.style.minBlockSize ).toBe( '' );
 	} );
 
 	it( 'asks nothing ahead for a Next not lit, not the step’s, on the change panel, with no form or no such button, or after a search', async () => {

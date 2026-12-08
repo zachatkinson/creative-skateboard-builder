@@ -69,11 +69,16 @@ export function nav( state: State ): Navigator {
 			rest: String( config.rest ?? '' ),
 			late: String( config.late ?? '' ),
 			fetch: ( input, init ) => window.fetch( input, init ),
-			show: ( view, history, guided ) =>
+			show: ( view, history, guided, picked ) =>
 				show(
 					state,
 					config,
-					{ shown: view as Shown, history, guided },
+					{
+						shown: view as Shown,
+						history,
+						guided,
+						picked,
+					},
 					// A move that narrowed the shelf asks nothing ahead.
 					narrowing ? null : () => foresee( state )
 				),
