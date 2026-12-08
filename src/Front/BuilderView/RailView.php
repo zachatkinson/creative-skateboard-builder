@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -119,20 +120,7 @@ final class RailView {
 		return array(
 			'heading' => $review ? ReviewView::heading() : StepWords::asked( $state, $rail['name'] ),
 			'count'   => $rail['count'],
-			'title'   => $wrong ? self::erred( $rail['title'] ) : $rail['title'],
+			'title'   => $wrong ? TitleWords::erred( $rail['title'] ) : $rail['title'],
 		);
-	}
-
-	/**
-	 * A title with "Error:" first, once.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param string $title The page's title, such as "Step 2 of 7: Trucks", or one that says Error first already.
-	 */
-	public static function erred( string $title ): string {
-		/* translators: %s: the page's heading, such as "Step 2 of 7: Trucks". */
-		$erred = __( 'Error: %s', 'creative-skateboard-builder' );
-		return str_starts_with( $title, sprintf( $erred, '' ) ) ? $title : sprintf( $erred, $title );
 	}
 }

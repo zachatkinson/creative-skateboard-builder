@@ -20,12 +20,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\BearingRule;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\RailView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -234,7 +234,7 @@ final class Builder {
 			// What the plain form was refused for is an error, said first in the title as the rail's are: without the
 			// script the new page's title is what is announced (UX-5, D-2257).
 			if ( '' !== $editor['said'] ) {
-				$view['title'] = RailView::erred( Cast::str( $view['title'] ?? null ) );
+				$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
 			}
 		}
 		return array(
