@@ -51,13 +51,8 @@ final class PackFaces {
 	public static function findings( WheelPacks $packs, WheelPackFaces $faces, array $offered = array() ): array {
 		$all   = $packs->all();
 		$parts = array();
-		$asked = array_keys( $offered );
-		// Packs that tell each size's product, as 1.9.0's do; with 1.8.0's, each part is its own.
-		$holders = PackOnSize::holders( $packs );
-		foreach ( array() === $all || array() === $asked ? array() : ( $holders?->holders( ...$asked ) ?? array_combine( $asked, $asked ) ) as $part => $holder ) {
-			if ( isset( $all[ $holder ] ) ) {
-				$parts[ $holder ][] = $part;
-			}
+		foreach ( PackOnSize::packed( $packs, array_keys( $offered ) ) as $part => $holder ) {
+			$parts[ $holder ][] = $part;
 		}
 		$found = array();
 		foreach ( array_keys( $all ) as $pack ) {
