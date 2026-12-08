@@ -21397,6 +21397,23 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted.
 
+### D-2454 · Each test that opens the product editor starts with every box open, and the Build tab's helper opens Product data before it clicks (#282) · 2026-12-08
+
+**Context.** CI run 48152508532, webkit-phone shard 2: five Build tab cases from build-tab.spec.ts:1077 and check.spec.ts:47 failed. The trace of :1077 shows `#woocommerce-product-data` with the class `postbox` alone before the click on `a[href="#cbuild_build"]`, at (37.89, 354.76) inside the link's box, and `postbox closed` after it: the page moved under the press, which landed on Product data's heading. WordPress keeps a shut box for the user (`closedpostboxes_product`), so every later test opened the product with Product data shut and its tabs hidden.
+
+**Decision.**
+
+- `openProductBoxes()` (support/cli.ts) deletes the administrator's `closedpostboxes_product` and `metaboxhidden_product` in one WP-CLI call, and the five specs that open the product editor (build-tab, part-specs, check, admin-layout, admin-tables) call it before each test, so one stray press reaches no other test.
+- build-tab's `tab()` waits for the page's load, opens Product data by its "Show or hide panel" button where `aria-expanded` is false, on each try, and presses the Build tab link once its box is the same two frames running.
+
+**Tests.** With `closedpostboxes_product` set to the box, on lane 1 (chromium-desktop, webkit-phone):
+
+- Red, the old helpers: build-tab's "the 3D view card shows each trick…" times out in `tab()` (build-tab.spec.ts:44), as in CI.
+- Green, the fix: that case and check.spec's "the check lists a part that names a missing chart…" pass (4 passed); part-specs' "a part is filled in by keyboard…" passes (2 passed).
+- Break, the reset taken out: part-specs' case, whose own `tab()` does not open the box, times out at part-specs.spec.ts:107 in both projects. In that run build-tab's case and check.spec's still passed: `tab()` opened the box, which WordPress then keeps open for the user, so part-specs' case is the break that shows the reset's work.
+
+**Status:** Accepted.
+
 ### D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08
 
 **Context.** WordPress 7.2 came out on 8 December 2026, and api.wordpress.org offers it. Plugin Check failed /verify with `outdated_tested_upto_header` ("Tested up to: 7.1 < 7.2"). The demo updates itself (D-145), so the newest leg follows the newest release. WooCommerce 11.3.1 is still the newest, and Plugin Check stays 2.2.0. The oldest leg stays WordPress 7.0 with WooCommerce 11.2.0.

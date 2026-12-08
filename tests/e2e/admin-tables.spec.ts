@@ -1,6 +1,6 @@
 import { test, expect, Page, answered } from './support/test';
 import { core } from './support/admin-kit/core-words';
-import { wp } from './support/cli';
+import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
 
 /**
@@ -131,6 +131,11 @@ async function fitsAtEachWidth( page: Page, url: string, tables: number ) {
 		).toBeLessThanOrEqual( 0 );
 	}
 }
+
+// Every box of the product editor open, whatever a test before left (#282, D-2454).
+test.beforeEach( () => {
+	openProductBoxes();
+} );
 
 test.describe( "The admin kit's tables fit their box", () => {
 	test.beforeEach( ( { javaScriptEnabled } ) => {
