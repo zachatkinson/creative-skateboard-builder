@@ -65,7 +65,7 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 				<?php
 				// Tied to its note and to what the last save refused, as every admin form's controls are (field.php, D-2398).
 				$cbuild_problem   = $cbuild_problems[ $cbuild_field['key'] ?? '' ] ?? '';
-				$cbuild_describes = trim( ( '' !== $cbuild_problem ? $cbuild_field['id'] . '-problem ' : '' ) . ( '' !== $cbuild_field['note'] ? $cbuild_field['id'] . '-note' : '' ) );
+				$cbuild_describes = \CreativeBranding\SkateboardBuilder\Admin\Described::by( '' !== $cbuild_problem ? $cbuild_field['id'] . '-problem' : '', '' !== $cbuild_field['note'] ? $cbuild_field['id'] . '-note' : '' );
 				$cbuild_invalid   = '' !== $cbuild_problem;
 				?>
 				<p class="<?php echo esc_attr( $cbuild_row ); ?>">
