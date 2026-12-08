@@ -621,7 +621,7 @@ final class ImportScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'id="cbuild-file-problem"', $page );
 		self::assertStringContainsString( 'The file has no column for what parts are matched by.', $page );
 		self::assertStringContainsString( 'The file has no spec columns, so there is nothing to import.', $page );
-		self::assertMatchesRegularExpression( '#<input\s+type="file"\s+id="cbuild-file"\s+name="cbuild_file"\s+accept="\.csv,text/csv"\s+aria-describedby="cbuild-file-problem"\s+aria-invalid="true"#', $page );
+		self::assertMatchesRegularExpression( '#<input\s+type="file"\s+class="cbuild-import__file"\s+id="cbuild-file"\s+name="cbuild_file"\s+accept="\.csv,text/csv"\s+aria-describedby="cbuild-file-problem"\s+aria-invalid="true"#', $page );
 		self::assertStringContainsString( '<label for="cbuild-file">', $page );
 		self::assertStringContainsString( '<label for="cbuild-key">', $page );
 		self::assertStringContainsString( 'enctype="multipart/form-data"', $page );
