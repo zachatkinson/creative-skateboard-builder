@@ -1297,21 +1297,41 @@ test.describe( 'The builder with JavaScript', () => {
 		await expect( deck ).toBeVisible();
 		// Picked and read in the page, so that the test's own round trips do not move the moments: a slow runner's
 		// took longer than 300 ms between a check() and the first reading, which then saw the pending state.
+		// Dimmed in the muted colour, which keeps its contrast, not by an opacity (ALL-G-7, D-2418): the amount's own
+		// words, read against a probe in the muted colour beside them.
 		const seen = await deck.evaluate( ( input, selector ) => {
 			const element = document.querySelector( selector );
-			const opacity = () =>
-				element ? getComputedStyle( element ).opacity : '';
+			const words = element?.firstElementChild;
+			const probe = document.createElement( 'span' );
+			probe.style.color = 'var(--cbuild-muted)';
+			element?.append( probe );
+			const rest = words ? getComputedStyle( words ).color : '';
+			const muted = getComputedStyle( probe ).color;
+			const look = () =>
+				words && element
+					? [
+							getComputedStyle( words ).color === rest
+								? 'rest'
+								: '',
+							getComputedStyle( words ).color === muted
+								? 'muted'
+								: '',
+							getComputedStyle( element ).opacity,
+						].join( ' ' )
+					: '';
 			const at = ( ms: number ) =>
 				new Promise< string >( ( done ) =>
-					setTimeout( () => done( opacity() ), ms )
+					setTimeout( () => done( look() ), ms )
 				);
 			( input as HTMLInputElement ).click();
-			return Promise.all( [ at( 50 ), at( 600 ) ] );
+			return Promise.all( [ at( 50 ), at( 600 ) ] ).finally( () =>
+				probe.remove()
+			);
 		}, '.cbuild-bar__amount' );
 		release();
 		expect( seen, 'no flicker for a quick answer, then dimmed' ).toEqual( [
-			'1',
-			'0.6',
+			'rest  1',
+			' muted 1',
 		] );
 		await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
 			'aria-busy',

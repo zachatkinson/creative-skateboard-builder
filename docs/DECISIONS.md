@@ -19773,3 +19773,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** builder.spec's "says the chosen card and the focus by a border and an outline in forced colours" reads the first rated card's star on the wheels step against a probe in `CanvasText` (Chromium only, as forced colours can be turned on only there). Red and break owed to a lane.
 
 **Status:** Accepted.
+
+### D-2418 · The busy amount turns the muted colour, not 0.6 opacity · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-7. While an answer kept the shopper waiting past 300 ms, the bar's amount and the picture's description were drawn at 0.6 opacity. On a theme whose text is near 4.5:1 that took the amount below it (WCAG 1.4.3), and opacity faded the estimate under it twice over.
+
+**Decision.** The amount's figure turns `--cbuild-muted`, which keeps 4.5:1 where the text is near the limit (D-380). The estimate and the picture's description are muted already, so the busy state no longer touches them. The state is still said to a screen reader by `aria-busy`, as before.
+
+**Tests.** builder.spec's "shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)" reads the figure's colour against its colour at rest and a probe in the muted colour, and holds the opacity at 1 throughout. Red and break owed to a lane.
+
+**Status:** Accepted.

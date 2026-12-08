@@ -14,3 +14,4 @@
 - A row refused for repeating another's kept-apart value marks the field to change as invalid, with the reason, so a screen reader hears it there (D-2423).
 - A moved row's new place is announced in the page's own digits (D-2424).
 - In forced colours a part's rating star shows in the system's text colour, where it was gone (D-2417).
+- While an answer is slow, the total dims to the muted text colour, which stays readable, where it faded to a contrast too low to read (D-2418).
