@@ -1297,22 +1297,41 @@ test.describe( 'The builder with JavaScript', () => {
 		await expect( deck ).toBeVisible();
 		// Picked and read in the page, so that the test's own round trips do not move the moments: a slow runner's
 		// took longer than 300 ms between a check() and the first reading, which then saw the pending state.
+		// Dimmed in the muted colour, which keeps its contrast, not by an opacity (ALL-G-7, D-2418): the amount's own
+		// words, read against a probe in the muted colour beside them.
 		const seen = await deck.evaluate( ( input, selector ) => {
 			const element = document.querySelector( selector );
-			const opacity = () =>
-				element ? getComputedStyle( element ).opacity : '';
+			const words = element?.firstElementChild;
+			const probe = document.createElement( 'span' );
+			probe.style.color = 'var(--cbuild-muted)';
+			element?.append( probe );
+			const rest = words ? getComputedStyle( words ).color : '';
+			const muted = getComputedStyle( probe ).color;
+			const look = () =>
+				words && element
+					? [
+							getComputedStyle( words ).color === rest
+								? 'rest'
+								: '',
+							getComputedStyle( words ).color === muted
+								? 'muted'
+								: '',
+							getComputedStyle( element ).opacity,
+						].join( ' ' )
+					: '';
 			const at = ( ms: number ) =>
 				new Promise< string >( ( done ) =>
-					setTimeout( () => done( opacity() ), ms )
+					setTimeout( () => done( look() ), ms )
 				);
 			( input as HTMLInputElement ).click();
-			return Promise.all( [ at( 50 ), at( 600 ) ] );
+			return Promise.all( [ at( 50 ), at( 600 ) ] ).finally( () =>
+				probe.remove()
+			);
 		}, '.cbuild-bar__amount' );
 		release();
-		// Dimmed by --cbuild-dim, the one dim a theme sets for every waiting part (COH-D-7, D-2352).
 		expect( seen, 'no flicker for a quick answer, then dimmed' ).toEqual( [
-			'1',
-			'0.55',
+			'rest  1',
+			' muted 1',
 		] );
 		await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
 			'aria-busy',
@@ -3446,7 +3465,13 @@ test.describe( 'Fills in the accent on a classic theme', () => {
 							)
 								.slice( 0, 3 )
 								.map( ( part ) => {
-									const c = Number( part ) / 255;
+									// A relative colour, as the accent is from 1.9.0 (D-2411), is given as
+									// `color(srgb …)`, its channels 0 to 1.
+									const c =
+										Number( part ) /
+										( colour.startsWith( 'color(' )
+											? 1
+											: 255 );
 									return c <= 0.04045
 										? c / 12.92
 										: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
@@ -3621,6 +3646,78 @@ test.describe( 'Radios on a dark theme whose contrast colour is dark', () => {
 		expect(
 			contrast( picked.dot, picked.ground ),
 			'the dot stands out from the ground'
+		).toBeGreaterThanOrEqual( 3 );
+	} );
+} );
+
+// ALL-G-2 (D-2411): on the demo's dark Kadence the contrast preset is dark too (#2a2a2a on a #0b0b0b page, D-229), and
+// the accent was that preset unguarded: the chosen card's border and tick, the current step, a pressed width and the
+// primary button about 1.3:1 (WCAG 1.4.3, 1.4.11). The accent is the text's colour there.
+test.describe( 'The accent on a dark theme whose contrast colour is dark', () => {
+	test( 'passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out', async ( {
+		page,
+		context,
+		baseURL,
+	}, info ) => {
+		test.skip(
+			info.project.name === 'no-js',
+			"axe runs as a script in the page; the colours are the stylesheet's, the same with JavaScript."
+		);
+		const url = baseURL || SITE;
+		await context.addCookies( [
+			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
+			{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
+		] );
+		await page.goto( fixture().page );
+		await pickDeck( page, '8.0' );
+		await expect( page.locator( '.cbuild-card--chosen' ) ).toHaveCount( 1 );
+		// The widths, folded behind the chosen one once a deck is listed, opened again: the pressed one shows.
+		await page.locator( '.cbuild-width__chosen' ).click();
+		await expect(
+			page.locator( '.cbuild-width__option[aria-pressed="true"]' )
+		).toBeVisible();
+		await page
+			.locator( '.cbuild-progress' )
+			.evaluate( ( rail ) => rail.scrollIntoView( { block: 'start' } ) );
+		await axe(
+			page,
+			'the demo-dark builder with a card chosen and a width pressed',
+			'.cbuild'
+		);
+		// The chosen card's border against the page, which axe does not measure (WCAG 1.4.11).
+		const contrast = await page
+			.locator( '.cbuild-card--chosen' )
+			.evaluate( ( card ) => {
+				const luminance = ( colour: string ) => {
+					const scale = colour.startsWith( 'color(' ) ? 1 : 255;
+					const [ r, g, b ] = ( colour.match( /[\d.]+/g ) ?? [] )
+						.slice( 0, 3 )
+						.map( ( part ) => {
+							const c = Number( part ) / scale;
+							return c <= 0.04045
+								? c / 12.92
+								: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
+						} );
+					return (
+						0.2126 * ( r ?? 0 ) +
+						0.7152 * ( g ?? 0 ) +
+						0.0722 * ( b ?? 0 )
+					);
+				};
+				const border = luminance(
+					getComputedStyle( card ).borderTopColor
+				);
+				const ground = luminance(
+					getComputedStyle( document.body ).backgroundColor
+				);
+				return (
+					( Math.max( border, ground ) + 0.05 ) /
+					( Math.min( border, ground ) + 0.05 )
+				);
+			} );
+		expect(
+			contrast,
+			"the chosen card's border on the page"
 		).toBeGreaterThanOrEqual( 3 );
 	} );
 } );
@@ -4035,6 +4132,73 @@ test.describe( "The builder's styles", () => {
 		await expect( stage ).toHaveCSS( 'position', 'sticky' );
 		await page.setViewportSize( { width: 300, height: 640 } );
 		await expect( stage ).toHaveCSS( 'position', 'static' );
+	} );
+
+	// ALL-G-1 (D-2410): at 400 % zoom on a laptop's 1280 by 720 the screen is 320 by 180 CSS pixels. The stage stuck
+	// at 34svh on top and the bar at 4.25rem at the foot left the panel under 51 pixels, less than a card, so no card in
+	// focus was ever wholly seen (WCAG 1.4.10, 2.4.11). Both scroll with the page there.
+	test( 'at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 320, height: 180 } );
+		await page.goto(
+			linkTo( { deck: id( 'builder-test-deck-8-0' ), step: 'trucks' } )
+		);
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveCSS(
+			'position',
+			'static'
+		);
+		await expect(
+			page.locator( '.cbuild-bar' ).filter( { visible: true } )
+		).toHaveCSS( 'position', 'static' );
+		// The first card's radio, reached by Tab from the control before it, as a shopper comes to the cards.
+		const radio = page.locator( '.cbuild-card__control' ).first();
+		await radio.focus();
+		await page.keyboard.press( 'Shift+Tab' );
+		const hidden: string[] = [];
+		for ( let tab = 0; tab < 6; tab++ ) {
+			await page.keyboard.press( 'Tab' );
+			// The card that has focus, seen between whatever is stuck over the page: wholly where it fits, and over half
+			// the screen where it is taller (its radio covers it whole, so the radio is no smaller). With the stage and
+			// the bar stuck, under 51 pixels were left, so neither could be.
+			const place = await page.evaluate( () => {
+				const control = document.querySelector( ':focus' );
+				const card = control?.closest( '.cbuild-card' );
+				if ( ! control || ! card ) {
+					return null;
+				}
+				const stuck = ( selector: string ) =>
+					[ ...document.querySelectorAll( selector ) ]
+						.filter( ( one ) =>
+							[ 'sticky', 'fixed' ].includes(
+								getComputedStyle( one ).position
+							)
+						)
+						.map( ( one ) => one.getBoundingClientRect() );
+				const upper = Math.max(
+					0,
+					...stuck( '.cbuild__stage' ).map( ( one ) => one.bottom )
+				);
+				const lower = Math.min(
+					innerHeight,
+					...stuck( '.cbuild-bar' )
+						.filter( ( one ) => one.height > 0 )
+						.map( ( one ) => one.top )
+				);
+				const box = card.getBoundingClientRect();
+				const seen =
+					Math.min( box.bottom, lower ) - Math.max( box.top, upper );
+				return seen >= Math.min( box.height, innerHeight / 2 )
+					? ''
+					: `${ control.className } ${ box.top } to ${ box.bottom }, ${ seen } seen between ${ upper } and ${ lower }`;
+			} );
+			if ( place ) {
+				hidden.push( place );
+			}
+		}
+		expect( hidden, 'in a card, in focus, out of the screen' ).toEqual(
+			[]
+		);
 	} );
 
 	/**
@@ -4684,6 +4848,21 @@ test.describe( "The builder's styles", () => {
 			} )
 		);
 		const cards = page.locator( '.cbuild-card' );
+		// ALL-G-6 (D-2417): the 54 mm wheels' card is rated, and its star, a fill cut to its shape, took the system's
+		// ground and was gone. It keeps the system's text colour.
+		const star = page.locator( '.cbuild-card__star' ).first();
+		await expect( star ).toBeVisible();
+		expect(
+			await star.evaluate( ( drawn ) => {
+				const probe = document.createElement( 'span' );
+				probe.style.color = 'CanvasText';
+				document.body.append( probe );
+				const text = getComputedStyle( probe ).color;
+				probe.remove();
+				return getComputedStyle( drawn ).backgroundColor === text;
+			} ),
+			"the star in the system's text colour"
+		).toBe( true );
 		// The click's answer drawn before the arrow, so the arrow's choice is never drawn over by it. Waited for by the
 		// answer itself: the pick asks 150 ms after the click (D-308), so aria-busy can still be false before it asks,
 		// and under load the answer came after the arrow (three lanes, 23 November).
@@ -10038,18 +10217,27 @@ test.describe( 'Compare saved builds (#136)', () => {
 	test.afterAll( clear );
 
 	// The real-theme runs (Zach, 26 November; D-466): in 1.3.0 the compare's lost rules (D-450) and F32 and F33 all
-	// passed on Twenty Twenty-Five and broke on a real theme, so this runs on Kadence and Storefront too.
-	for ( const theme of [ 'twentytwentyfive', 'storefront', 'kadence' ] ) {
-		test( `three builds compared by keyboard in a table that says what differs in words, on ${ theme }`, async ( {
-			page,
-			context,
-			baseURL,
-			javaScriptEnabled,
-		}, info ) => {
+	// passed on Twenty Twenty-Five and broke on a real theme, so this runs on Kadence and Storefront too. And on each
+	// dark, where the row headers that stay put had the theme's light words on a white ground (ALL-G-5, D-2414).
+	for ( const [ theme, scheme ] of [
+		[ 'twentytwentyfive', 'light' ],
+		[ 'storefront', 'light' ],
+		[ 'kadence', 'light' ],
+		[ 'storefront', 'dark' ],
+		[ 'kadence', 'dark' ],
+	] as const ) {
+		test( `three builds compared by keyboard in a table that says what differs in words, on ${ theme }${
+			'dark' === scheme ? ', dark' : ''
+		}`, async ( { page, context, baseURL, javaScriptEnabled }, info ) => {
 			await context.addCookies( [
 				{
 					name: 'cbuild_e2e_theme',
 					value: theme,
+					url: baseURL || SITE,
+				},
+				{
+					name: 'cbuild_e2e_scheme',
+					value: scheme,
 					url: baseURL || SITE,
 				},
 			] );

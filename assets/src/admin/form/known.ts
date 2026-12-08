@@ -7,7 +7,7 @@
  * column says it added since (`Table::filtered()`'s `$added`).
  */
 import type { View } from '@wordpress/dataviews';
-import type { TableColumn, TableDescription } from './table';
+import { viewOf, type TableColumn, type TableDescription } from './table';
 
 /** A kept view: DataViews' own, and what it knew of each filtered column's values. */
 type Known = View & { known?: Record< string, string[] > };
@@ -53,7 +53,12 @@ export function caughtUp( table: TableDescription, view: Known ): View {
 				( one ) => one.id === filter.field
 			);
 			const elements = column?.elements;
-			if ( 'isAny' !== filter.operator || undefined === elements ) {
+			// A filter added and given no value yet shows every value, and JSON keeps no value for it (ALL-F2-1).
+			if (
+				'isAny' !== filter.operator ||
+				undefined === elements ||
+				! Array.isArray( filter.value )
+			) {
 				return filter;
 			}
 			const knew = knewOf(
@@ -61,7 +66,7 @@ export function caughtUp( table: TableDescription, view: Known ): View {
 				elements.map( ( { value } ) => value ),
 				view
 			);
-			const shows = filter.value as string[];
+			const shows: string[] = filter.value;
 			const unknown = ( column!.shown ?? [] ).filter(
 				( value ) =>
 					! knew.includes( value ) && ! shows.includes( value )
@@ -88,6 +93,22 @@ export function knowing( table: TableDescription, view: View ): Known {
 }
 
 /**
+ * A kept view as the table now offers it, or the table's own where the kept one can't be read: the server's table is
+ * hidden by then, so a throw here left the screen with no table at all (ALL-F2-1, D-2415). Why is reported.
+ *
+ * @param table The table.
+ * @param keep  What keeps the view.
+ */
+function loaded( table: TableDescription, keep: Keep ): View {
+	try {
+		return caughtUp( table, keep.load() );
+	} catch ( error ) {
+		reportError( error );
+		return viewOf( table );
+	}
+}
+
+/**
  * What keeps a table's view, knowing what each view knew.
  *
  * @param table The table.
@@ -95,7 +116,7 @@ export function knowing( table: TableDescription, view: View ): Known {
  */
 export function remembering( table: TableDescription, keep: Keep ): Keep {
 	return {
-		load: () => caughtUp( table, keep.load() ),
+		load: () => loaded( table, keep ),
 		save: ( view ) => keep.save( knowing( table, view ) ),
 	};
 }

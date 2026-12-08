@@ -20727,7 +20727,7 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 
 **Runs.** Red: `style-tokens.test.ts`, four failures, among them "_cards.scss:386: opacity: 0.5;", "_cards.scss:204: min-block-size: 1.5rem;" and "_focus.scss:29: 0 0 0 6px var(--cbuild-focus-contrast);". Break: the stylesheets as they were, the same four.
 
-**Status:** Accepted.
+**Status:** Accepted. The total and the picture's words while the server answers left `--cbuild-dim` when V landed: D-2418 turns the amount the muted colour, which keeps 4.5:1 where an opacity did not, and the description is muted already (merge of 0de7d050).
 
 ### D-2353 · The admin's inline stylesheets select by no ID and set no side by its physical name, and a test holds both · 2026-12-08
 
@@ -20899,6 +20899,173 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 
 **Status:** Accepted.
 
+### D-2410 · On a cramped screen the stage and the bar scroll with the page · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-1 (WCAG 1.4.10, 2.4.11). At 400 % zoom on a laptop's 1280 by 720 the screen is 320 by 180 CSS pixels. The stage stuck on top at 34svh (61 px) and the bar at the foot at 4.25rem or more, so under 51 px was left for the panel: no card in focus could be wholly seen. The stage stopped sticking only below 320 px wide.
+
+**Decision.** One named breakpoint, `cramped-screen`, narrower than 320 px or lower than 20rem (320 px), replaces `tiny-screen`: there the stage and the bar are `position: static`, and the script, which reads their position, keeps no room for either. `stacked-screen`, where the stage's height is kept clear without the script, now also asks for 20rem of height. 20rem keeps a phone held sideways (375 px and up, D-369's short-screen layout) as it is, and catches 400 % zoom on any laptop up to 1280 by 1280. WCAG's own reflow measure for content that scrolls the other way is 256 px high, so the line sits above it ([Understanding 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html); [2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) names sticky headers and footers as the usual cause).
+
+**Test.** `builder.spec.ts` › "at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view". `style-breakpoints.test.ts` lists the two queries as the mixin writes them.
+
+**Status:** Accepted.
+
+### D-2411 · The accent is the text's colour where the contrast preset stands on the ground's side · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-2 (WCAG 1.4.3, 1.4.11). `--cbuild-accent` was the theme's contrast preset with no guard. On the demo's dark Kadence the preset is `#2a2a2a` on a `#0b0b0b` page (D-229's palette, the `demo-dark` fixture), so the chosen card's border and tick, the current step's pill, a pressed width, "Change", "N more" and the primary button stood about 1.3:1 from the page, and the words on a fill, `#121212` on `#2a2a2a`, the same. The muted colour was already guarded (D-380).
+
+**Decision.** The accent stays the preset where the preset is on the same side of the middle as the builder's text, and is the text's own colour where it is not: the text reads on the ground, so a colour on its side does too, and the words on the fill keep `--cbuild-on-accent`, which contrasts with the text. A side is the lightness the muted colour's guard uses, 0.2126 r + 0.7152 g + 0.0722 b, either side of 127.5. A grey on the text's side by that measure stands 4:1 or more from black or white, and about 3.4:1 or more from a `#222` or an `#eee` ground; a pure red, the darkest a colour gets at the middle by that measure, 4:1 from white.
+
+- **How, in CSS alone.** A relative colour reads one colour's channels, so it can't compare two. Each colour is mixed half and half with a black whose alpha is the other's side, 0 or 1. With premultiplied alpha, which `color-mix()` uses, the colour comes back as its channels over (1 + alpha), and the mix's alpha is (1 + alpha) / 2, so a relative colour from the mix has both. The accent kept with the alpha "the sides agree", the text kept with its opposite, are mixed and made opaque again. Written once in `_tokens.scss` by three Sass functions.
+- **Measured** in Chromium, Firefox and WebKit as Playwright 1.65 ships them, on a page of the compiled stylesheet: `#2a2a2a` under `#e8e8e8` text gives the text; `#000` under `#111`, `#fff` under `#f0f0f0`, `#1e5aa8` under `#222` and no preset at all are unchanged. Before the change all three gave `rgb(42, 42, 42)` for the first. Each engine serializes the result as `color(srgb …)`, so the tests that read a colour's channels read both forms.
+- **Where it doesn't run.** A browser without relative colours or `color-mix()` keeps the preset, as before, behind `@supports`. A theme that sets `--cbuild-accent` itself after the builder's stylesheet keeps its colour, as the prototype fixture does.
+- **Not taken.** `contrast-color()` gives black or white for one colour and can't say whether two contrast. CSS `if()` with style queries compares only equal values. A server-side check of the preset can't see a classic theme's text or a dark scheme chosen by a plugin.
+
+**Tests.** `builder.spec.ts` › "The accent on a dark theme whose contrast colour is dark" › "passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out": axe on the builder on `demo-dark`, and the chosen card's border at 3:1 or more on the page (red and break owed to a lane). "the current step and a pressed width read on …" now reads `color(srgb …)` as well as `rgb(…)`.
+
+Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interpolation](https://www.w3.org/TR/css-color-5/); [Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+
+**Status:** Accepted.
+
+### D-2412 · The graphic editor's refusal and low-resolution warning are text-coloured words with a red stripe · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-3 (WCAG 1.4.3). `.cbuild-graphic__refused` and the resolution line at `data-band="low"` were written in `--cbuild-wrong`, the theme's vivid red or `#b32d2e`: about 3.3 to 3.7:1 on a dark theme's ground, under 4.5:1. HOOKS.md already says `--cbuild-wrong` is "never text".
+
+**Decision.** The words are in `--cbuild-text`, and a `0.25rem` stripe in `--cbuild-wrong` at their start marks them, as a part that does not fit is marked at the review (`_review.scss`). The refusal is still `role="alert"`, and the resolution line still says in words that the image can't be ordered, so nothing rests on the red.
+
+**Tests.** `graphic-editor.spec.ts` › "passes axe on storefront, dark, with a resolution too low to print and with a refusal", and on Kadence, dark: axe on the editor at `data-band="low"` and with `document.pdf` refused (red and break owed to a lane).
+
+**Status:** Accepted.
+
+### D-2413 · The graphic editor's guides are two lines, dark and light, in their own style · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-4 (WCAG 1.4.11). The cut line, the bleed, the safe area and the holes were one 2 px border in `--cbuild-text` over the shopper's own graphic, which can be any colour: over dark art on a dark theme they were lost.
+
+**Decision.** Each guide is a 2 px border in `--cbuild-guide` (`#000`) and a 2 px outline right outside it in `--cbuild-guide-halo` (`#fff`), the outline in the border's own style, so the bleed stays dashed and the safe area dotted and the guides are still told apart by line, not colour (spec: Guides). Over any art one of the two stands out by 3:1 or better, as D-229 found for the focus ring. A box-shadow halo was not taken: it is always solid, so on dark art the dashed and dotted guides would have looked solid. The two are new properties, not the focus ring's, so a theme can restyle either without the other, and are documented in HOOKS.md.
+
+**Tests.** `graphic-editor.spec.ts` › "draws each guide in two tones, in its own line style, so it shows on black art": an all-black 40 by 30 PNG (`tests/Fixtures/graphics/black.png`) filled to the edges, and each guide's better tone at 3:1 or more on black and on white, its outline in the border's style and drawn (red and break owed to a lane).
+
+**Status:** Accepted.
+
+### D-2414 · My builds' compare: the row headers that stay put take a ground and words that read together · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-5 (WCAG 1.4.3). Each row's header in the compare stays at the region's start as it scrolls (D-515), on `var(--wp--preset--color--base, Canvas)`, in the theme's own text colour. A classic theme names no base colour, and `Canvas` is white unless the page asks for a dark scheme, so on Storefront's or Kadence's dark colours the header was light words on white, about 1.3:1: D-162's defect, which the phone bar had fixed, in My builds.
+
+**Decision.** As the phone bar's ground does (`_tokens.scss`, D-162): the header's words are `var(--wp--preset--color--contrast, CanvasText)`, paired with its `Canvas` ground; and where the browser has `contrast-color()`, the ground is the colour that contrasts with the theme's text and the words are the text, so a dark theme's header is dark. A block theme's base and contrast presets are used first, as before.
+
+**Tests.** `builder.spec.ts` › "three builds compared by keyboard in a table that says what differs in words, on storefront, dark" and "on kadence, dark", axe on the compare (red and break owed to a lane). The light runs keep their names.
+
+**Status:** Accepted.
+
+### D-2415 · A kept view's filter with no value is left as it is, and a view that can't be read opens the table's own · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-1. DataViews' Add filter keeps a filter with no value until one is chosen (`add-filter.tsx`), and the kept view's JSON drops the `undefined`, so a view kept then has a filter with no `value`. `caughtUp()` (D-2172) spread it as a list and threw "is not iterable" after `standIn()` had hidden the server's table: the Catalogue check showed no findings on every load for that user, with no way to reset.
+
+**Decision.** A filter whose value is not a list is left as it is: with no value chosen it shows every value, so there is nothing it didn't know to add. And a kept view that throws as it is read, for whatever reason, now opens the table's own view, `viewOf()`, and the error is passed to `reportError()` so it still reaches the console; the screen is never left with no table.
+
+**Red runs.** `admin-form-known.test.ts` › "leaves a filter with no value as it is, since it shows every value": "TypeError: shows is not iterable" (known.ts:69). › "opens the default view, and reports why, where a kept view cannot be read": "Error: unreadable" (admin-form-known.test.ts:86). Breaks: the `Array.isArray()` guard taken out, the first fails again with the same TypeError; the `try` taken out, the second fails with "Error: unreadable".
+
+**Status:** Accepted.
+
+### D-2416 · A fixed set's row moved to either end keeps focus on its other arrow · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-2 (WCAG 2.4.3). A fixed set's moves are its row's own arrow buttons (D-1063), and an arrow is drawn only where it can move the row. Moved to the first or the last place, the row loses the arrow that was pressed, and focus fell to the page's body.
+
+**Decision.** Two frames after such a move, once DataViews has drawn the row in its place, focus goes to the row's other arrow, found in the list's group by its name ("Move down Grip tape"), as Remove hands focus to Add (D-578). Nothing is moved where focus is still in the list by then, so a press that moved focus on is kept; an edited list's moves are in the row's menu, which gives focus back to its own button, and a move to a middle place keeps both arrows.
+
+**Tests.** `admin-form-list.test.ts` › "gives focus to a fixed set's other arrow two frames after a move takes its row to either end", red on the code before: "expected `<body>` to be `<button>`" (admin-form-list.test.ts:749, in its first form with three rows); break: the call to `onToOther()` taken out, the same failure at :757. It takes four rows, so the place a move reaches is told from the place it leaves. › "leaves focus where it is after a move to a middle place, a move in a menu, or where focus stayed", which also holds that nothing is asked where focus was in no list, and nothing focused where the other arrow is gone too. StrykerJS: 36 of 36 killed on the changed lines, one marked equivalent (a document's active element is null only with no body). `build-tab.spec.ts` › "a layer moved to either end by the keyboard keeps focus on its other arrow", on a desktop width (owed a lane).
+
+**Status:** Accepted.
+
+### D-2417 · A rated card's star keeps the system's text colour in forced colours · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-6. A card's rating star is a background cut to its shape by a mask. Forced colours give a background the system's Canvas, so the star went, and the score beside it lost its mark (WCAG 1.4.11).
+
+**Decision.** In forced colours the star opts out (`forced-color-adjust: none`) and is filled with `CanvasText`, the system's text colour, as the shown side's tick keeps `ButtonText` (D-369). The rule sits at the end of `_forced-colours.scss`'s block, apart from the lines another group was changing.
+
+**Tests.** builder.spec's "says the chosen card and the focus by a border and an outline in forced colours" reads the first rated card's star on the wheels step against a probe in `CanvasText` (Chromium only, as forced colours can be turned on only there). Red and break owed to a lane.
+
+**Status:** Accepted.
+
+### D-2418 · The busy amount turns the muted colour, not 0.6 opacity · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-7. While an answer kept the shopper waiting past 300 ms, the bar's amount and the picture's description were drawn at 0.6 opacity. On a theme whose text is near 4.5:1 that took the amount below it (WCAG 1.4.3), and opacity faded the estimate under it twice over.
+
+**Decision.** The amount's figure turns `--cbuild-muted`, which keeps 4.5:1 where the text is near the limit (D-380). The estimate and the picture's description are muted already, so the busy state no longer touches them. The state is still said to a screen reader by `aria-busy`, as before.
+
+**Tests.** builder.spec's "shows the pending state only once an answer has kept the shopper waiting 300 ms (Resilience)" reads the figure's colour against its colour at rest and a probe in the muted colour, and holds the opacity at 1 throughout. Red and break owed to a lane.
+
+**Status:** Accepted.
+
+### D-2419 · The step's heading is ringed when focus comes from a key, not from a click · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-8. Next moves focus to the new step's heading (spec: Accessibility). `_frame.scss` said the heading was never boxed, while `_focus.scss`'s ring (0,4,0) outranks its `outline: none` (0,3,0), so after Enter on Next the heading was boxed. The code and its comment disagreed.
+
+**Decision.** Keep the ring where the browser shows focus. After a key, the programmatic focus matches `:focus-visible` in Chromium, Firefox and WebKit, so a keyboard shopper sees where the new step left them; after a click it does not, and the `:focus` rule keeps a theme's outline off. WCAG 2.4.7 asks that keyboard focus be visible, and the HTML spec's focus-visible heuristic exists to show it for script-moved focus after keyboard use; Gatsby's user testing with Fable Tech Labs found sighted keyboard users lost track after a route change when focus went to an element with no visible cue. Sources: W3C, Understanding SC 2.4.7 (<https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html>); CSS Selectors 4, `:focus-visible` (<https://drafts.csswg.org/selectors-4/#the-focus-visible-pseudo>); Gatsby, "What we learned from user testing of accessible client-side routing techniques" (<https://www.gatsbyjs.com/blog/2019-07-11-user-testing-accessible-client-routing/>). The comment is corrected; no rule changes.
+
+**Tests.** focus.spec's "The step's heading, given focus by Next" › "is ringed after Enter on Next, and not after a click on it", Chromium and Firefox at a desktop width. Owed to a lane; its break is the `:focus` rule raised over the ring.
+
+**Status:** Accepted.
+
+### D-2420 · The filters' open drawer and its hidden heading sit under one feature query; D-170 corrected · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-9. D-170 says "a browser without `::details-content` shows the closed drawer, which still works". It doesn't: wider than a phone the drawer's heading, its only handle, is hidden by a rule of its own, so in such a browser the drawer stayed shut and the filters could not be reached.
+
+**Decision.** Both rules, the open content and the hidden heading, sit under `@supports selector(::details-content)` inside the tablet-screen query. A browser without the pseudo-element keeps the drawer, handle and all, at every width; Chromium 131+, Firefox 143+ and Safari 18.4+ have it (MDN, `::details-content`, <https://developer.mozilla.org/en-US/docs/Web/CSS/::details-content>), and an unknown pseudo-element makes `selector()` false (CSS Conditional 4, <https://drafts.csswg.org/css-conditional-4/#support-definition-ext>). D-170's sentence is wrong; this entry stands in its place for that point.
+
+**Tests.** `style-details-content.test.ts` › "opens and loses its heading only where the browser has ::details-content" compiles the stylesheet and finds every drawer rule under the query. Red on the code before: `[":where(.cbuild-filters)::details-content", ".cbuild .cbuild-filters__heading"]` outside it (style-details-content.test.ts:69). The browser tests of the drawer at 390 and 1280 px are unchanged, as every engine in Playwright has the pseudo-element.
+
+**Status:** Accepted.
+
+### D-2421 · Logical properties in the builder's stylesheet, held by Stylelint · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-10. `_width-guide.scss:27` wrote `padding: $gap-tight 1rem $gap-tight 0`, four physical sides, so in a right-to-left language the gap fell on the wrong side of the guide's words. docs/STANDARDS.md asks for logical properties throughout, and nothing held it.
+
+**Decision.** The line is `padding-block` and `padding-inline: 0 1rem`. Stylelint's overrides for `assets/src/builder/**/*.scss` refuse physical side longhands (`margin-left`, `padding-top`, `border-left…`, `scroll-margin-…` and `scroll-padding-…`), a four-value `margin`, `padding`, `inset`, `scroll-margin` or `scroll-padding`, and `left` or `right` for `text-align`, `float` and `clear`. Two or three values stay allowed: they give each axis a pair, which reads the same either way. Only the builder's stylesheet: the admin's styles follow WordPress's, whose RTL sheets are made by flipping physical properties, and they keep them. Built-in rules only, no new tool.
+
+**Tests.** `stylelint-rules.test.ts` › "refuses a physical side, and a shorthand of four sides, and passes the logical ones", red before the rule: "expected [] to deeply equal [ Array(1) ]" (stylelint-rules.test.ts:62). Break: the rule run on the old `_width-guide.scss` refuses line 27:12.
+
+**Status:** Accepted.
+
+### D-2422 · The import's progress asks again where the answer is not the page · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F-1. The import's progress screen asks for its own page every few seconds and reloads once the run is done. A 503 or a login page's answer was read as the page: its text held no progress, so the screen read the run as finished and reloaded on an error page.
+
+**Decision.** The default ask refuses an answer whose `ok` is false, as a failed request is refused, so the screen asks again on its next beat and reloads only on the page's own answer. The test's fetch double now carries `ok`, as a `Response` does.
+
+**Tests.** `import-progress.test.ts` › "an answer that is not the page" › "asks again, and does not reload, after a 503", red on the code before: "expected vi.fn() to not be called at all, but actually been called 1 times" (import-progress.test.ts:108); break: `answer.ok` read as true, the same failure. StrykerJS: progress.ts 1 of 1 killed on the changed lines.
+
+**Status:** Accepted.
+
+### D-2423 · Done's refusal of a row kept apart holds the first kept-apart column invalid · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-3. Done refuses a row whose kept-apart columns (`distinct`) are another row's, and said why only in the alert under the form: the field to change carried no error, so a screen reader on it heard nothing (WCAG 3.3.1).
+
+**Decision.** While that refusal stands, the modal's validity holds `distinct.columns[0]`'s control invalid with the refusal's message, as a range's first end is (D-640). The next edit clears the refusal, and the validity with it; a range's own validity is used where there is no such refusal.
+
+**Tests.** `admin-form-list.test.ts` › "refuses a row whose kept-apart columns are another row's, and says why", red on the code before: "expected undefined to deeply equal { name: { custom: { …(2) } } }" (admin-form-list.test.ts:1044); break: the kept-apart validity taken out, the same failure at :1065. StrykerJS: list-modal.ts 11 of 11 killed on the changed lines.
+
+**Status:** Accepted.
+
+### D-2424 · A moved row's place is said in the page's numbers · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-4. `placed()` put the place and the count into "%1$s is now slot %2$d of %3$d." with `String()`, so an Arabic admin heard Western digits where every table writes its own (`written()`, the page's language through `Intl.NumberFormat`).
+
+**Decision.** `placed()` writes both through `written()` from `table.ts`.
+
+**Tests.** `admin-form-rows.test.ts` › "writes the place and the count as the page's language writes numbers", red on the code before: "expected 'Deck is now slot 2 of 12.' to be 'Deck is now slot ٢ of ١٢.'" (admin-form-rows.test.ts:124); break: the place back to `String()`, "expected 'Deck is now slot 2 of ١٢.'". StrykerJS made no mutant on the changed lines, which are calls alone.
+
+**Status:** Accepted.
+
+### D-2425 · A variation's kit that cannot mount reports why · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-5. The variations' watcher leaves a kit that throws as it mounts as the server drew it, which works alone, but its empty `catch` dropped the error, so nothing in the console said why the kit was not drawn.
+
+**Decision.** The `catch` passes the error to `reportError()`, as the kept view does (D-2415): the page goes on, and the error reaches the console and any error reporter.
+
+**Tests.** `admin-form-variations.test.ts` › "leaves the others mounted where one kit cannot be, and reports why", red on the code before: "expected \"vi.fn()\" to be called with arguments: [ Error: No description. ]" (admin-form-variations.test.ts:77); break: the call taken out, the same failure. StrykerJS: variations.ts 1 of 1 killed on the changed lines.
+
+**Status:** Accepted.
+
 ### D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08
 
 **Context.** The 1.9.0 audit's second pass (ALL-H2-9): `tools/phpstan/PreviousMethodsRule.php` read its fixtures (the previous release's members, its boot-only and never-loaded classes) with a `json()` that gave an empty array for a file missing, unreadable or not JSON. With no members, the rule had nothing to hold a call to, and passed every one.
@@ -21008,6 +21175,34 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 **Context.** After S2 landed, /verify's coverage step ran out of memory in `GraphicRouteTest::test_under_gd_with_the_memory_nearly_used_up_an_image_is_refused_naming_no_size` (D-2240), which sets PHP's limit to the memory in use plus 36 MB. Replayed with the run's seed (1796721498), the request died building WordPress's route table. WordPress's test case keeps one REST server for the run, and each test that fires `rest_api_init` registers every route on it again: at that point it held 80,589 handlers (3,366 with the class run alone), and one `get_routes()` took 96 MB. A fresh server for every test in `IntegrationTestCase` was tried. It took the replay's peak from about 760 MB to 283 MB, but five cart tests then answered 404. They reach the state route only because an earlier test registered it on the shared server, and the plugin hands out its REST hookables once a process.
 
 **Decision.** `GraphicRouteTest::set_up()` builds a fresh REST server before it registers its own route, so its requests read a table of one copy whatever ran before. The suite-wide pile-up and the cart tests that lean on it are left for their own change: they are reported, not fixed here. With the same seed the suite passes, 1,262 tests.
+
+**Status:** Accepted.
+
+### D-2426 · What D-2422 covers: an answer that is not ok, not a login page · 2026-12-08
+
+**Context.** Commit 12e35d2a's message says "A 503 or a login page was read as the progress page". D-2422 itself names only the host's 502, 503 and 504.
+
+**Decision.** The fix refuses an answer whose `ok` is false. A login page that WordPress sends after a lapsed session answers 200, so it is still read as a page with no bar, and the screen reloads, which takes the admin to that login page. That outcome is sound (the reload shows why), so it stays; the commit's sentence overstated the fix, and this entry stands in its place.
+
+**Status:** Accepted.
+
+### D-2427 · The words on the stage's and the bar's ground take the accent's guard · 2026-12-08
+
+**Context.** The lane run of D-2411's axe test on Kadence demo-dark, with the rail in view. `--cbuild-on-ground`, the words on the stage's and the phone bar's ground, is the contrast preset as the accent was: #2a2a2a, and its muted #232323, on the base #121212, at 1.3:1 and 1.19:1 ("Seen from underneath", Underside and Top, Total, the amount, the estimate, Show the parts).
+
+**Decision.** Inside D-2411's feature query, `--cbuild-on-ground` is the same guarded colour: the preset where it stands on the text's side of the middle, else the text. It is written out from the same Sass expression, not `var(--cbuild-accent)`, so a theme that sets its own accent does not colour these words. Where the browser has no relative colours it stays as before. `docs/HOOKS.md`'s row says so.
+
+**Tests.** builder.spec's "The accent on a dark theme whose contrast colour is dark" › "passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out", red on the code before in chromium-desktop and chromium-phone (lane 2): seven color-contrast nodes, "insufficient color contrast of 1.3 (foreground color: #2a2a2a, background color: #121212 …)" (support/axe.ts:81); green after.
+
+**Status:** Accepted.
+
+### D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08
+
+**Context.** The lane run of D-2412's axe test on Storefront's dark scheme. The file field's words ("No file chosen") took Storefront's input colour, #43454b, on #1b1b1b: 1.79:1 (WCAG 1.4.3). On a phone, the refusal, drawn above the form, pushed the Upload button that keeps focus under the builder's bar: axe's target-size found 82.7 by 14.4 px left (WCAG 2.5.8, and 2.4.11 for the focus).
+
+**Decision.** The file field inherits the builder's text colour, by two classes over a theme's rule for an input by its type. After a refused upload, a frame after the store draws the refusal, the control in focus in the upload's form is scrolled `block: 'nearest'`, which honours the page's scroll padding that holds the bar's height (D-163); focus elsewhere is left alone. Focus is not moved to the refusal, which is a `role="alert"` and is said already.
+
+**Tests.** graphic-editor.spec's "passes axe on storefront, dark, with a resolution too low to print and with a refusal", red on the code before (lane 2): the file field at 1.79:1 on both widths, then on chromium-phone target-size and target-offset on `.cbuild-graphic__send` (support/axe.ts:81). `graphic-editor.test.ts` › "brings the control in focus clear once a refusal is drawn, and only one in the form", red before `clear()`: "expected "vi.fn()" to be called 1 times, but got 0 times" (graphic-editor.test.ts:506); break: the call taken out, the same at :513. StrykerJS: graphic/index.ts 9 of 9 killed.
 
 **Status:** Accepted.
 

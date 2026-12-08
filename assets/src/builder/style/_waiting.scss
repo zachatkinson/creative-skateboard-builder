@@ -103,8 +103,9 @@
 
 @include -calm-wait(".cbuild--subtle .cbuild-picture--drawing");
 
-/* Waiting for the server: the shopper's own pick is painted, and the rest says it is on its way. */
-:where(.cbuild[aria-busy="true"])
-	:where(.cbuild-bar__amount, .cbuild-picture__description) {
-	opacity: var(--cbuild-dim);
+/* Waiting for the server: the shopper's own pick is painted, and the rest says it is on its way. The amount turns
+   the muted colour, which keeps 4.5:1 where the theme's text is near the limit (D-380); an opacity of 0.6 took it
+   below that. The estimate under it and the picture's description are muted already (WCAG 1.4.3; ALL-G-7, D-2418). */
+:where(.cbuild[aria-busy="true"]) :where(.cbuild-bar__amount > :first-child) {
+	color: var(--cbuild-muted);
 }

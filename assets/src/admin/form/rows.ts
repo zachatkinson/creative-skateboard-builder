@@ -5,7 +5,7 @@
 import type { FieldDescription, Row } from './describe';
 import { filled } from './filled';
 import { emptyOf, holds } from './holds';
-import { shownAs } from './table';
+import { shownAs, written } from './table';
 
 /**
  * Says a sentence to a screen reader, as wp.a11y.speak does.
@@ -14,8 +14,8 @@ export type Speak = ( sentence: string ) => unknown;
 
 /**
  * Where a moved row now is, in the server's words: `%1$s` the row, `%2$d` its place from 1 and `%3$d` how many rows
- * there are. The Build tab's Slots (templates/admin/build-tab.php) and each ordered list (Field::ordered(), #203) say
- * it so. The words are put in as they are: a row named "$&" stays "$&".
+ * there are, each as the page's language writes a number. The Build tab's Slots (templates/admin/build-tab.php) and each
+ * ordered list (Field::ordered(), #203) say it so. The words are put in as they are: a row named "$&" stays "$&".
  *
  * @param sentence The server's words.
  * @param row      What names the row.
@@ -28,7 +28,8 @@ export function placed(
 	place: number,
 	count: number
 ): string {
-	return filled( sentence, row, String( place ), String( count ) );
+	// The place and the count as the page's language writes them, as the tables' numbers are (ALL-F2-4, D-2424).
+	return filled( sentence, row, written( place ), written( count ) );
 }
 
 /**

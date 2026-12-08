@@ -115,6 +115,18 @@ describe( 'where a moved row now is (#203)', () => {
 		).toBe( 'Place 1 of 3: Deck. Deck.' );
 	} );
 
+	// ALL-F2-4 (D-2424): the place and the count in the page's language, as the tables write their numbers.
+	it( "writes the place and the count as the page's language writes numbers", () => {
+		document.documentElement.lang = 'ar-EG';
+		try {
+			expect(
+				placed( '%1$s is now slot %2$d of %3$d.', 'Deck', 2, 12 )
+			).toBe( 'Deck is now slot ٢ of ١٢.' );
+		} finally {
+			document.documentElement.lang = '';
+		}
+	} );
+
 	// From 1.9.0 the words are filled as every caller fills the server's words, filled() (COH-C-7, D-2359): a mark
 	// reads the word its number or its turn gives, as sprintf() reads it, and one with none is left alone.
 	it( 'puts the words in as they are, by the mark that asks, and leaves a mark with none alone', () => {

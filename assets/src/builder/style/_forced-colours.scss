@@ -50,4 +50,11 @@
 		background: ButtonText;
 		forced-color-adjust: none;
 	}
+
+	/* A card's rating star is a fill cut to its shape: the system took the fill, and the star was gone, beside its
+	   score (ALL-G-6, D-2417). It keeps the system's text colour. */
+	:where(.cbuild-card__star) {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
 }
