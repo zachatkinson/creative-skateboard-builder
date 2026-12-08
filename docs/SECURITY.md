@@ -28,7 +28,7 @@ Walked before each tag by someone other than the author of the milestone. OWASP'
 6. **No outbound request but the update manifest and the release it names** (gate 5). The updater reads only the agency's manifest, over HTTPS with no redirect followed, takes a package only from this plugin's own releases in the agency's releases repository, and checks the zip's SHA-256 before WordPress installs it.
 7. Saved builds are read and changed only by the customer who owns them, checked on every request.
 8. Generated files are made only for builds that pass validation, from a capped queue, and named by a hash, never by anything a visitor sends.
-9. Logs hold part, kit and order IDs, never names, emails or addresses.
+9. Logs hold part, kit and order IDs, never a name, email or address the plugin puts there. A failed part job, reindex batch or import batch also logs its error's own text, which stays in the log and off the page (D-080); the integration suite fails any log line of the plugin's that holds an email or IP address (D-1111).
 10. **Supply chain:**
     - both lock files committed,
     - `composer audit` passing, `npm audit` passing on what the zip ships (D-044),
@@ -251,7 +251,7 @@ The repository is public. These hold what reaches `main` and what a release publ
 
 - **v0.1.0:** A migration that throws releases its lock and logs its name and cursor through `Port\Logger` (tested). No personal data exists to log.
 - **v0.2.0:** The domain logs nothing. Its refusals carry a reason code and a path into the document, never the document's text.
-- **v0.3.0:** A part's job, a reindex batch and an import batch each log their failure with the part or the position and the attempt, and show in Site Health and the Catalogue check. A reindex's error text stays in the log and off the page (D-080). Logs hold IDs only.
+- **v0.3.0:** A part's job, a reindex batch and an import batch each log their failure with the part or the position and the attempt, and show in Site Health and the Catalogue check. A reindex's error text stays in the log and off the page (D-080). Logs hold IDs, and a failed job's error text.
 - **v0.4.0:** A kit that does not read and a build that cannot be priced are logged with the kit's ID, at most once an hour each, and nothing of the request (`BuildStateTest`). The rate limit logs nothing. The parts table and the card cache hold nothing about a person (docs/PRIVACY.md).
 - **v0.5.0:** The cart and the order log nothing of their own. A refusal is a code and a sentence to the shopper, with slot keys and part IDs and nothing about the person.
 - **v0.6.0:** A builder that cannot be shown is logged once an hour a kit, with the kit's ID and the error, never the request (audit 20). The upgrade that renames a reserved slot key logs the kit's ID and the keys (D-169). Both rows are in `docs/PRIVACY.md`.
