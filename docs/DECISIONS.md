@@ -1017,6 +1017,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2442 · AUDIT.md's core-tables exception names every file gate 22 allows · 2026-12-08](#d-2442--auditmds-core-tables-exception-names-every-file-gate-22-allows--2026-12-08)
 - [D-2437 · Each integration test starts with every queue group of the plugin's empty · 2026-12-08](#d-2437--each-integration-test-starts-with-every-queue-group-of-the-plugins-empty--2026-12-08)
 - [D-2443 · GraphicRouteTest builds its own REST server, so the memory test's 36 MB is the upload's alone · 2026-12-08](#d-2443--graphicroutetest-builds-its-own-rest-server-so-the-memory-tests-36-mb-is-the-uploads-alone--2026-12-08)
+- [D-2447 · The update's upload script waits for the failed page's picture on a wait of its own, and says when it is not kept · 2026-12-08](#d-2447--the-updates-upload-script-waits-for-the-failed-pages-picture-on-a-wait-of-its-own-and-says-when-it-is-not-kept--2026-12-08)
 
 ### Releases and the repository
 
@@ -21023,5 +21024,15 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Decision.** A11Y.md's "What 1.9.0 draws" lists what a keyboard, a screen reader or a phone reaches in the editor, with F's fixes (D-2252 to D-2258, D-2265 to D-2269, UX-15), each with the test that proves it. Step 21 of the manual script walks the editor, and the 1.9.0 results row is owed, as 1.7.0's and 1.8.0's are. Gate 43 fails a release CHANGELOG.md has from 1.0.0 on, or the plugin's version, without `## What <version> draws` and a `| <version> |` row in A11Y.md and `## v<version>` in BENCHMARK.md. Patch releases may draw nothing new and are not held; nor are the 0.x releases, which kept these documents unevenly before 1.0.0 made the pass a release's (D-236).
 
 **Tests.** The gates' self-test gains six snippets (a release not drawn, one from the changelog not drawn, one with no results row, one not measured, and a clean tree of each). Red on the tree before this change: "docs/A11Y.md: no section "What 1.9.0 draws"" and "docs/A11Y.md: no results row for 1.9.0". Break, the 1.9.0 row taken out: "docs/A11Y.md: no results row for 1.9.0".
+
+**Status:** Accepted.
+
+### D-2447 · The update's upload script waits for the failed page's picture on a wait of its own, and says when it is not kept · 2026-12-08
+
+**Context.** #275: the site-tools self-test's F8 case failed once in a pre-commit run while other lanes ran browsers, then passed alone. `tools/upgrade/upload.mjs` set the step's wait (`CBUILD_UPLOAD_TIMEOUT`, 2 s in the case) as the page's default, and the failure path's full-page screenshot took it too, with a `.catch` that swallowed its timeout. A page too busy to answer within the step's wait, often the very page worth seeing, lost its picture, and the line after still said the picture was kept.
+
+**Decision.** Zach, 8 Dec: a separate wait is OK. The picture takes `CBUILD_CAPTURE_TIMEOUT`, 30 s by default, and the step's wait is unchanged. A picture not kept is said, with the first line of why, and the closing line names only the HTML. The self-test serves a page whose main thread is busy for 5 s and checks both sides: the picture kept on its own wait, and, with that wait at 0.5 s, no picture and the reason said, the run still failing.
+
+**Tests.** Red, the old script under the busy page: "FAILED: upload.mjs keeps the picture of a page busy past the step's wait, on a wait of its own (#275)" (the HTML kept, no picture, and the line still saying the picture was there), and "FAILED: and says why when the picture's own wait runs out, and still fails". Break, the picture's wait read from `CBUILD_UPLOAD_TIMEOUT` again: the first fails.
 
 **Status:** Accepted.

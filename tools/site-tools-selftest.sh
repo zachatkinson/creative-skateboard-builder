@@ -5,7 +5,8 @@
 #   removes another's, and the drop-in still reaches it as cbuild-redis (B4);
 # - tools/upgrade/loaded.php's records from many requests at once all land (F7);
 # - tools/plugin-check.sh removes its copy when the check fails (F9);
-# - tools/upgrade/upload.mjs keeps the page's picture and HTML when the upload screen fails (F8);
+# - tools/upgrade/upload.mjs keeps the page's picture and HTML when the upload screen fails (F8), on a wait of its own
+#   for the picture, and says why it was not kept when that wait runs out (#275);
 # - tools/build-zip.sh prints the build's own errors when it fails (F9), builds nothing under CBUILD_BUILT=1 and makes
 #   the zip once per tree (S6);
 # - tools/visual.sh builds when run on its own, and tools/verify.sh says it has built (B8);
@@ -128,6 +129,44 @@ set -e
 kill "$server" 2> /dev/null || true
 wait "$server" 2> /dev/null || true
 check "upload.mjs keeps the failed page's picture and HTML, and still fails (F8)" "[ \"\$code\" != 0 ] && [ -s '$up/tmp/upgrade/upload-failure.png' ] && grep -q 'File not found' '$up/tmp/upgrade/upload-failure.html' && grep -q 'upload-failure.png' '$up/out'"
+
+# #275: a page whose main thread is busy past the step's wait. The step fails at its 2 s, and the picture is taken once
+# the page answers, on a wait of its own, not the step's; given too short a wait of its own, the run says the picture
+# was not kept, and why, and still fails.
+stall="$work/stall"
+mkdir -p "$stall"
+cat > "$stall/server.py" << 'PY'
+import http.server, sys
+PAGE = b"<!doctype html><title>Busy</title><p>A busy page</p><script>setTimeout(function(){var e=Date.now()+5000;while(Date.now()<e){}},0)</script>"
+class Busy(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html')
+        self.send_header('Content-Length', str(len(PAGE)))
+        self.end_headers()
+        self.wfile.write(PAGE)
+    def log_message(self, *args):
+        pass
+server = http.server.HTTPServer(('127.0.0.1', 0), Busy)
+open(sys.argv[1], 'w').write(str(server.server_address[1]))
+server.serve_forever()
+PY
+python3 "$stall/server.py" "$stall/port" > /dev/null 2>&1 &
+busy=$!
+for _ in $(seq 1 50); do [ -s "$stall/port" ] && break; sleep 0.1; done
+mkdir -p "$stall/kept" "$stall/short"
+set +e
+( cd "$stall/kept" && CBUILD_UPLOAD_TIMEOUT=2000 node "$root/tools/upgrade/upload.mjs" "$stall/none.zip" "http://127.0.0.1:$(cat "$stall/port")" ) > "$stall/kept/out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+kept=$?
+( cd "$stall/short" && CBUILD_UPLOAD_TIMEOUT=2000 CBUILD_CAPTURE_TIMEOUT=500 node "$root/tools/upgrade/upload.mjs" "$stall/none.zip" "http://127.0.0.1:$(cat "$stall/port")" ) > "$stall/short/out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+short=$?
+set -e
+kill "$busy" 2> /dev/null || true
+wait "$busy" 2> /dev/null || true
+check "upload.mjs keeps the picture of a page busy past the step's wait, on a wait of its own (#275)" "[ \"\$kept\" != 0 ] && [ -s '$stall/kept/tmp/upgrade/upload-failure.png' ] && grep -q 'A busy page' '$stall/kept/tmp/upgrade/upload-failure.html'"
+check "and says why when the picture's own wait runs out, and still fails (#275)" "[ \"\$short\" != 0 ] && [ ! -e '$stall/short/tmp/upgrade/upload-failure.png' ] && grep -q 'The failed page.s picture was not kept' '$stall/short/out'"
 fi
 
 # F9 and S6: build-zip.sh in a throwaway repository, with stand-ins for npm and composer.
