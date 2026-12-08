@@ -951,6 +951,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
 - [D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07](#d-2185--the-3d-views-first-paint-test-names-what-moved-and-its-0027-is-left-open-with-what-was-ruled-out-253--2026-12-07)
+- [D-2310 · Gate 32 reads a PHPUnit skip called on `self::` as well as on `$this->` · 2026-12-08](#d-2310--gate-32-reads-a-phpunit-skip-called-on-self-as-well-as-on-this---2026-12-08)
 
 ### Releases and the repository
 
@@ -19632,5 +19633,13 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 No rule is left out and the plugin is unchanged.
 
 **Runs.** Red: the test on webkit-phone in Playwright's Linux image (`tools/visual.sh --project=webkit-phone`), 2 of 2, "partially obscured … 11.5px". Green there 2 of 2, and on chromium-phone, webkit-phone, chromium-desktop, firefox-phone, fr-ca and rtl on macOS. Breaks: the scroll taken out, the same axe failure; the stage's scroll padding set to 0 (`_bar.scss`), "Move down, focused, clear of the stage" fails.
+
+**Status:** Accepted.
+
+### D-2310 · Gate 32 reads a PHPUnit skip called on `self::` as well as on `$this->` · 2026-12-08
+
+**Context.** The 1.9.0 release audit (TEST-1): gate 32's scanner (`tools/gate-exempts.php`, D-1253) matched only `->markTestSkipped(` and `->markTestIncomplete(`, but every PHP skip in `tests/` is written `self::markTestSkipped(`, as PHPUnit's static assertions are. A PHP test quarantined for an issue that later closed would never have been asked about, and its quarantine would have stayed on.
+
+**Decision.** The scanner reads the call after `->` or `::`. A `.test.php` snippet in `tests/Fixtures/gates` puts a `self::markTestSkipped()` quarantined for a closed issue in `tests/Unit/`, and the self-test fails unless gate 32 rejects it. No PHP test in the tree is quarantined today, so the gate's answer on the tree is unchanged.
 
 **Status:** Accepted.
