@@ -264,7 +264,7 @@ final class StateAnswer {
 				'lead_time'      => self::text( $state->kit->assembly->leadTime, 'lead_time', $state->id ),
 				'returns_notice' => self::text( $state->kit->assembly->returnsNotice, 'returns_notice', $state->id ),
 			),
-			'presets'  => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts ),
+			'presets'  => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts, $link ),
 			'steps'    => StepsAnswer::of( $state, $labels ),
 			'options'  => array_map( $listed, $offered ),
 			'hidden'   => array_map( $listed, $hidden ),

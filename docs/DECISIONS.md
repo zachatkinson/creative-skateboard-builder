@@ -553,6 +553,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
+- [D-2333 · The answer looks for the ready builds' pictures only where the page draws their tiles, at the start BuildStart::is() tells · 2026-12-08](#d-2333--the-answer-looks-for-the-ready-builds-pictures-only-where-the-page-draws-their-tiles-at-the-start-buildstartis-tells--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -19683,5 +19684,15 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The three boxes draw their note with `Field::help()`, and every one of the notes carries the help's translators' mark, so the POT tells translators the limit and `HelpLengthTest` holds the English and each shipped translation to it. `FittedHelp` stays for `SpecsFields`, whose notes name the shop's words. `HelpLengthTest::test_a_note_is_fitted_only_where_it_names_the_shops_own_words` holds that `SpecsFields.php` is its one caller, and `test_the_boxes_fixed_notes_are_marked_helps` that the four notes are marked.
 
 **Red runs.** `test_a_note_is_fitted_only_where_it_names_the_shops_own_words` failed with `+'InBuilderFields.php'`, `+'PackForm.php'`; `test_the_boxes_fixed_notes_are_marked_helps` with "Failed asserting that an array contains 'Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it.'" (HelpLengthTest.php:94). Deliberate break: the graphic box's mark taken off failed the second, "…contains 'Ticked, a shopper may upload a graphic of their own for this deck, where the kit's Your own graphic switch is on.'".
+
+**Status:** Accepted.
+
+### D-2333 · The answer looks for the ready builds' pictures only where the page draws their tiles, at the start BuildStart::is() tells · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B3-1 (should-fix). "The builder is at its start" was written twice: `BuildStart::is()` (the first step, with no pick and no preset in the link), which the page and the guided start read, and `PresetAnswers::begun()` (past the first step, or a part counted), which decided whether the state answer looks for each ready build's composed picture (D-252). They differed: a link whose pick the shop refused, or one that names a preset, leaves the first step with nothing counted, so the page drew no tiles while the answer asked a composed picture for every preset, work D-252 keeps for the tiles alone.
+
+**Decision.** `PresetAnswers::of()` takes the link (an optional fifth argument, so a 1.8.0 caller's four still serve) and asks `BuildStart::is()`; `begun()` is gone. `StateAnswer` passes the link it was given. `StateAnswerDetailTest`'s first-step pick now passes the link the route builds, which carries the pick the state counts.
+
+**Red runs.** `StateAnswerTest::test_a_presets_tile_shows_its_rider_photo_else_the_builds_picture_once_made` failed on "a link with a pick is no start, whatever the shop kept of it", the answer asking for both presets' pictures. Deliberate break: the step-only rule put back failed it the same way.
 
 **Status:** Accepted.
