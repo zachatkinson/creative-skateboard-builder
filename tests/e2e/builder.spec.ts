@@ -4036,6 +4036,55 @@ test.describe( "The builder's styles", () => {
 		await expect( stage ).toHaveCSS( 'position', 'static' );
 	} );
 
+	// ALL-G-1 (D-2410): at 400 % zoom on a laptop's 1280 by 720 the screen is 320 by 180 CSS pixels. The stage stuck
+	// at 34svh on top and the bar at 4.25rem at the foot left the panel under 51 pixels, less than a card, so no card in
+	// focus was ever wholly seen (WCAG 1.4.10, 2.4.11). Both scroll with the page there.
+	test( 'at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 320, height: 180 } );
+		await page.goto(
+			linkTo( { deck: id( 'builder-test-deck-8-0' ), step: 'trucks' } )
+		);
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveCSS(
+			'position',
+			'static'
+		);
+		await expect(
+			page.locator( '.cbuild-bar' ).filter( { visible: true } )
+		).toHaveCSS( 'position', 'static' );
+		// The first card's radio, reached by Tab from the control before it, as a shopper comes to the cards.
+		const radio = page.locator( '.cbuild-card__control' ).first();
+		await radio.focus();
+		await page.keyboard.press( 'Shift+Tab' );
+		const hidden: string[] = [];
+		for ( let tab = 0; tab < 6; tab++ ) {
+			await page.keyboard.press( 'Tab' );
+			// What has focus in a card, or its card where the card fits the screen, wholly inside the screen.
+			const place = await page.evaluate( () => {
+				const control = document.querySelector( ':focus' );
+				const card = control?.closest( '.cbuild-card' );
+				if ( ! control || ! card ) {
+					return null;
+				}
+				const box = (
+					card.getBoundingClientRect().height <= innerHeight
+						? card
+						: control
+				).getBoundingClientRect();
+				return box.top < 0 || box.bottom > innerHeight
+					? `${ control.className } ${ box.top } to ${ box.bottom }`
+					: '';
+			} );
+			if ( place ) {
+				hidden.push( place );
+			}
+		}
+		expect( hidden, 'in a card, in focus, out of the screen' ).toEqual(
+			[]
+		);
+	} );
+
 	/**
 	 * Whether anything in the builder is wider than the builder, or than the page.
 	 *

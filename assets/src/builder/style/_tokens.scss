@@ -110,7 +110,8 @@ $board-places: ".cbuild-board, .cbuild-picture__empty, .cbuild-picture--hero .cb
 
 // The builder's named breakpoints (D-1298), the one place their widths are written. Each is the builder's own width
 // (its container, cbuild) or, ending in "-screen", the screen's, where the rule is about the page, not the builder.
-// The desktop's two columns start at 64rem and a phone's single column ends at 48rem.
+// The desktop's two columns start at 64rem and a phone's single column ends at 48rem. A cramped screen, narrower than
+// 320 px or lower than 20rem, as 400 % zoom makes a laptop's 1280 by 720 (320 by 180), has no room for what sticks.
 $-breakpoints: (
 	wide: container "(width >= 64rem)",
 	stacked: container "(width < 64rem)",
@@ -120,8 +121,8 @@ $-breakpoints: (
 	small: container "(width < 26rem)",
 	short-screen: media "(orientation: landscape) and (max-height: 30rem)",
 	tall-screen: media "not ((orientation: landscape) and (max-height: 30rem))",
-	stacked-screen: media "(320px <= width < 64rem)",
-	tiny-screen: media "(width < 320px)",
+	stacked-screen: media "(320px <= width < 64rem) and (height >= 20rem)",
+	cramped-screen: media "(width < 320px), (height < 20rem)",
 	phone-screen: media "(width < 48rem)",
 	tablet-screen: media "(width >= 48rem)",
 );

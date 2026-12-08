@@ -19646,3 +19646,13 @@ No rule is left out and the plugin is unchanged.
 - **Red runs.** With CI's seed on lane 2, the shared process had taken 215 MB, so GD was held to 1.0 megapixel (CI's runner: 0); the new assertion refuses it, "Failed asserting that 225443840 is equal to 167772160 or is less than 167772160" (GraphicUploadBenchmarkTest.php:125). In its own process the test passes at CI's seed and alone.
 
 **Status:** Accepted.
+
+### D-2410 · On a cramped screen the stage and the bar scroll with the page · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-1 (WCAG 1.4.10, 2.4.11). At 400 % zoom on a laptop's 1280 by 720 the screen is 320 by 180 CSS pixels. The stage stuck on top at 34svh (61 px) and the bar at the foot at 4.25rem or more, so under 51 px was left for the panel: no card in focus could be wholly seen. The stage stopped sticking only below 320 px wide.
+
+**Decision.** One named breakpoint, `cramped-screen`, narrower than 320 px or lower than 20rem (320 px), replaces `tiny-screen`: there the stage and the bar are `position: static`, and the script, which reads their position, keeps no room for either. `stacked-screen`, where the stage's height is kept clear without the script, now also asks for 20rem of height. 20rem keeps a phone held sideways (375 px and up, D-369's short-screen layout) as it is, and catches 400 % zoom on any laptop up to 1280 by 1280. WCAG's own reflow measure for content that scrolls the other way is 256 px high, so the line sits above it ([Understanding 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html); [2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) names sticky headers and footers as the usual cause).
+
+**Test.** `builder.spec.ts` › "at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view". `style-breakpoints.test.ts` lists the two queries as the mixin writes them.
+
+**Status:** Accepted.
