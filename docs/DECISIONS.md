@@ -108,6 +108,14 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2338 · The adapters' copies made one: the photo reading's names, a part's pack holder, the parts read together · 2026-12-08](#d-2338--the-adapters-copies-made-one-the-photo-readings-names-a-parts-pack-holder-the-parts-read-together--2026-12-08)
 - [D-2339 · The admin's copies made one, or pinned to their producers · 2026-12-08](#d-2339--the-admins-copies-made-one-or-pinned-to-their-producers--2026-12-08)
 - [D-2340 · Two docblocks say what the code does: a finding's short sentence, and the export's times in the site's zone · 2026-12-08](#d-2340--two-docblocks-say-what-the-code-does-a-findings-short-sentence-and-the-exports-times-in-the-sites-zone--2026-12-08)
+- [D-2341 · The Settings tab draws the graphics' settings through the port their save goes through · 2026-12-08](#d-2341--the-settings-tab-draws-the-graphics-settings-through-the-port-their-save-goes-through--2026-12-08)
+- [D-2342 · Site Health's stuck-update rule is the migrations', and the pictures' route is named once · 2026-12-08](#d-2342--site-healths-stuck-update-rule-is-the-migrations-and-the-pictures-route-is-named-once--2026-12-08)
+- [D-2343 · The classic cart and the Store API say the held builds in one set of sentences · 2026-12-08](#d-2343--the-classic-cart-and-the-store-api-say-the-held-builds-in-one-set-of-sentences--2026-12-08)
+- [D-2344 · The shopper's pages' copies made one: sizes, the stop rule, the shelf's page, assembly, the link's keys, the slots' labels · 2026-12-08](#d-2344--the-shoppers-pages-copies-made-one-sizes-the-stop-rule-the-shelfs-page-assembly-the-links-keys-the-slots-labels--2026-12-08)
+- [D-2345 · The admin's copies made one: the Catalogue check's anchors, the truck's fit's settings, millimetres · 2026-12-08](#d-2345--the-admins-copies-made-one-the-catalogue-checks-anchors-the-trucks-fits-settings-millimetres--2026-12-08)
+- [D-2346 · The admin's forms read their action, and its screens ask the capability, one way · 2026-12-08](#d-2346--the-admins-forms-read-their-action-and-its-screens-ask-the-capability-one-way--2026-12-08)
+- [D-2347 · An attribute's taxonomy and the terms in each part's row are the domain's · 2026-12-08](#d-2347--an-attributes-taxonomy-and-the-terms-in-each-parts-row-are-the-domains--2026-12-08)
+- [D-2348 · The part's panel's and the admin screens' copies made one · 2026-12-08](#d-2348--the-parts-panels-and-the-admin-screens-copies-made-one--2026-12-08)
 
 ### Fit rules and pricing in the domain
 
@@ -19797,5 +19805,100 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 **Context.** The 1.9.0 release audit's COH-B3-11 and COH-B4-12. `FindingMessages::of()`'s return shape left out the `short` sentence each message carries; `SavedBuildExport`'s docblock said the times are in UTC, which D-2231 changed to the site's zone.
 
 **Decision.** Both docblocks are corrected. `FindingMessagesTest::test_each_message_holds_the_keys_its_docblock_names` holds the shape's keys to the message's; red on the old shape, `-4 => 'short'`.
+
+**Status:** Accepted.
+
+### D-2341 · The Settings tab draws the graphics' settings through the port their save goes through · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B2-12. The graphics' fields on the Settings tab were drawn from the option itself, while their save went through `Port\GraphicTerms`.
+
+**Decision.** The page reads them through the port, given by the container's additions (D-208):
+
+- **COH-B2-12.** The Settings tab drew the graphics' fields from the option itself while their save went through `Port\GraphicTerms`, so a change to where the port reads them would have drawn, and then saved, the wrong values. `SettingsPage::withGraphics()`, given by the container's additions (D-208), draws them as the port reads them. A page built without it, by 1.8.0's container during an update, still reads the stored option, so a save from it never writes defaults over the shop's values. `SettingsPageTest::test_the_graphics_fields_show_what_the_graphic_terms_read` (integration) draws a port's 7 MB over a stored 20 and the container's page the stored 20; written first, it fails on the old page with `withGraphics()` undefined, and runs on the lane.
+
+**Status:** Accepted.
+
+### D-2342 · Site Health's stuck-update rule is the migrations', and the pictures' route is named once · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B4-10 and COH-B4-11.
+
+**Decision.** Each copy reads its producer:
+
+- **COH-B4-11.** The rule that an update of the builder's data is stuck after two failures (UPD-2, D-2035) sat in Site Health. `Install\Migrations\StuckMigrations::first()` holds it beside the state it reads; the service's `Health` may not reach the installer (deptrac), so it is not there. `StuckMigrationsTest::test_an_update_failed_twice_is_stuck_and_once_is_not`; a break at three failures failed it.
+- **COH-B4-10.** The pictures' test's route was written in `routes()` and again in the test's address. `SiteHealth::PICTURES_ROUTE` is the address's; `routes()` keeps the route written out, as the API's snapshot reads it (D-1234). `StuckMigrationsTest::test_the_pictures_route_is_the_one_registered` allows the constant and the registration alone; red on the old file, the constant missing.
+
+**Status:** Accepted.
+
+### D-2343 · The classic cart and the Store API say the held builds in one set of sentences · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B4-3.
+
+**Decision.** One class gives both their sentences:
+
+- **COH-B4-3.** The classic cart's notices (`LineHooks`) and the Store API's answer (`HeldSentences`) each wrote the sentences said of the builds the cart held back. `Cart\HeldWords::sentences()` gives both; D-2012 keeps their looks apart, not their words. `HeldSentencesTest::test_the_store_api_and_the_classic_carts_notices_say_the_same_sentences` red on the old `LineHooks`; a break saying nothing for one line taken out failed `test_a_build_that_came_apart_is_said_alone_with_no_problems`.
+
+**Status:** Accepted.
+
+### D-2344 · The shopper's pages' copies made one: sizes, the stop rule, the shelf's page, assembly, the link's keys, the slots' labels · 2026-12-08
+
+**Context.** The 1.9.0 release audit's minors on the shopper's pages: COH-B3-2 to COH-B3-6, COH-B3-9 and COH-B3-12. Each rule or name was written where it is made and again where it is read.
+
+**Decision.** Each copy reads its producer, from a new 1.9.0 class where the producer shipped in 1.8.0 (D-1612). `StateAnswer::label()` and `FormFields::WIDTH` lost their last callers here and stay, marked `@api`, for 1.8.0's classes held by a request that began on it (D-208):
+
+- **COH-B3-3.** The link's size filter took any 32 characters of a slug, where the step names its sizes by `SizeName`, as the guide's width already is read. It is read by `SizeName::PATTERN` now: text of another shape is no filter. `BuildLinkTest::test_a_size_filter_is_a_sizes_name` red on "large"; a break narrowing it to nine characters failed it on 123.4567in. Two older cases that sent bare numbers ("8", "54") send the names the step writes.
+- **COH-B3-2.** `GuidedStart` read a width with a pattern and a parser of its own; it asks `SizeName::read()`. `BuildLinkTest::test_the_guided_start_reads_a_size_by_its_name` red on the old file.
+- **COH-B3-5.** The shelf's page size, `max( Shelf::SHOWN, shown )`, was worked out in the answer (`ShelfAnswer::page()`) and again in the Show more button. The button asks the answer. `BuilderViewTest::test_show_more_asks_for_the_page_after_the_answers`: with the answer changed on one side, it failed on the old button and passes on the new.
+- **COH-B3-6.** The saved build read assembly as "on only when '1'", where the link reads on unless it says '0'. It reads it as the link does now. `SavedBuildActsTest::test_assembly_is_saved_as_the_link_reads_it` red on "yes", saved as off.
+- **COH-B3-4.** The rule a step stops the shopper on (#100), a required slot with nothing counted, was written in `Builder`'s landing and in `StepView`'s Next. `Service\StepStop::stops()` is both. `StepStopTest`; red on the old `StepView`. A break dropping "required" failed `BuilderTest::test_wheels_that_now_need_risers_stop_on_the_risers_step_before_going_past_it` and `BuilderViewTest::test_next_is_ready_once_the_step_has_a_pick_or_on_a_step_that_needs_none` together.
+- **COH-B3-12.** The answer, the reopened build's answer and the comparison each put the slots' labels together, the answer from the steps alone, so a change on a slot that is not a step was named by its key. `Front\StateAnswer\SlotLabels::of()` labels every slot of the kit for all three. `SlotLabelsTest` red with the class missing; a break leaving out `cbuild_slot_label` failed `test_every_slot_of_the_kit_is_labelled_as_a_shopper_reads_it`.
+- **COH-B3-9.** The link's own keys (`_brand`, `_size`, `_q`, `_chips` and the rest) were spelt in `BuildLink` and again in each step view's form field. `Front\LinkKeys` names each once, with `field()` for a form's name; `FormFields::WIDTH` (1.8.0) is `LinkKeys::WIDTH`. `LinkKeysTest::test_no_view_or_the_link_spells_a_key_of_its_own` reads the code of every file under `src/Front`; red with the class missing, and a break writing `cbuild[_q]` back into `EmptySearch` failed it.
+
+**Status:** Accepted.
+
+### D-2345 · The admin's copies made one: the Catalogue check's anchors, the truck's fit's settings, millimetres · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B-4, COH-B-10 and COH-B-11.
+
+**Decision.** Each copy reads its producer:
+
+- **COH-B-10.** The Catalogue check's anchors copied what the screens draw: `FindingPlace` wrote each field's ID as `Inputs::id()` makes it, the part's panel and a variation's address as `PartSpecsPanel`, `RefusalNotice` and the screen's script (`part-kit.ts`, `part-link.ts`) have them, and the kit's cards and tab as `Cards` and `BuildTab` do. `Admin\PartSpecs\PanelPlaces` names the panel and the variation's address (new, as the panel and the refusal shipped in 1.8.0, D-1612). `FindingPlace` asks `Inputs::product()->id()`, and it and `FindingRows` ask `Cards::IDS`, `Codes` and `BuildTab::PANEL`. The variations' posted names (`cbuild_variation_<field>[row]`) are WooCommerce's `variable_` form, not the address, and stay in `Inputs`. `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws` compares each anchor with its producer and the two TypeScript files with `PanelPlaces`; its literal cases still pin what the browser reads. Red with the class missing; a break renaming the variation's prefix on the PHP side failed it and `test_a_variation_is_reached_by_its_row_unless_its_products_box_keeps_it_out`.
+- **COH-B-4.** The Rules card described the truck's fit's three settings twice, for the page with no script (`first()`) and for the admin kit (`settings()`), labels, help and IDs. `Rules::truck()` describes them once for both. `RulesTest::test_each_setting_is_the_same_control_on_the_page_and_in_the_kit`, as `AdminFormPairsTest` holds the Settings and Assembly cards, compares each of the kit's settings with the control the page draws (the truck's three and the clearance's three limits). On the old file, a change to the page's help for "axle_warn" alone failed it ("r1_warn: the same help").
+- **COH-B-11.** The admin's `Labels::measured()` said millimetres by a msgid of its own, `%s mm` with an ordinary space, beside the shop's `MeasureWords` with a no-break space, the same context and nothing else apart: two entries a translator had to keep alike. The admin takes the shop's msgid, so a number and its unit no longer wrap apart in the admin either. `LabelsTest::test_millimetres_are_said_as_the_shop_says_them` red on the old file ("53.5 mm" against "53.5\u{a0}mm"); the cases that wrote an ordinary space, here, in `RulesTest` and in `PartSpecsPanelTest` (integration), write the no-break space.
+
+**Status:** Accepted.
+
+### D-2346 · The admin's forms read their action, and its screens ask the capability, one way · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B-6.
+
+**Decision.** One class reads the action and one asks the capability. The API's snapshot (`tools/api-surface.php`) reads the Offer action's field from `PostedAction` and its value from `CheckActions`' `$action`, so `admin_fields` is unchanged:
+
+- **COH-B-6.** The import, the Catalogue check and the size charts each read the action a form sent, checked the capability and the nonce, and named `manage_woocommerce`; the check compared the raw post. `Admin\PostedAction::of()` reads it once, as a key, and `Admin\Capability::held()` asks the capability for the screens, the Build tab and the actions. The capability is written out in `Capability` and in the menu's `add_submenu_page()`, not held in a constant: Plugin Check's `WordPress.WP.Capabilities` cannot read a constant. Both classes hold only WordPress's calls, so they are left out of Infection (D-2141); `CheckScreenTest::test_who_cannot_manage_the_shop_runs_nothing_and_sees_nothing_and_the_form_needs_its_nonce`, `ImportScreenTest::test_who_cannot_manage_the_shop_does_nothing_and_sees_nothing_and_a_form_needs_its_nonce` and `SpecTablesScreenTest::test_who_cannot_manage_woocommerce_changes_nothing_and_a_form_needs_its_nonce` prove them. `PostedActionTest` reads the admin's code: one reader of `cbuild_action`, and the capability named in `Capability` and the menu alone. Red on the old files; a break comparing the raw post again in `CheckActions` failed it.
+
+**Status:** Accepted.
+
+### D-2347 · An attribute's taxonomy and the terms in each part's row are the domain's · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B-8.
+
+**Decision.** The prefix and the rule live in the domain:
+
+- **COH-B-8.** The attribute's prefix `pa_` was written where a part's attributes are read (`LookParts`), labelled (`WooPartLooks`), listed (`Products`) and saved (`SavedSources`), and the rule that a brand's or an attribute's term is in each part's row by the term hook (`CardHooks`) and the kits (`WooKits`) apart. `Domain\Spec\AttributeTaxonomy` holds the prefix, `is()`, `name()` and `inRows()`. `inRows()` takes the brands' taxonomy from its caller: the domain may not read `Support\BrandTaxonomy`, and neither the hooks nor the service may reach an adapter (deptrac). WooCommerce's `taxonomy_is_product_attribute()` asks the registered attributes, which a removed attribute's leftover terms are not, so the prefix stays the test. `AttributeTaxonomyTest` red with the class missing; a break writing `'pa_'` back into `WooPartLooks` failed `test_no_file_writes_the_prefix_or_the_rule_of_its_own`.
+
+**Status:** Accepted.
+
+### D-2348 · The part's panel's and the admin screens' copies made one · 2026-12-08
+
+**Context.** The 1.9.0 release audit's admin minors COH-B2-4 to COH-B2-7, COH-B2-9, COH-B2-11 and COH-B2-15.
+
+**Decision.** Each copy reads its producer, from a new 1.9.0 class where the producers shipped in 1.8.0 or earlier (D-1612):
+
+- **COH-B2-4.** The Layer image field chose between the part's own image and its parent's by a rule of its own, beside `DrawnLayer::inUse()`, which the picture draws by. It asks `inUse()`, reading the parent only where the part has none. `LayerInUseTest` reads that it does (red on the old file); `LayerImageFieldTest` (integration) proves what it shows, the parent's image named on a variation with none.
+- **COH-B2-5.** The size charts' field wrote a label with its unit, "%1$s (%2$s)", beside `UnitLabel::of()`, and their refusals "%1$s: %2$s" beside `Labelled::with()`. They ask those now; a refusal whose sentence already starts with the label is no longer said twice, as on every other form. `LabelPatternsTest` reads every file for the two contexts: red on the old files, and a break putting `SizesField`'s copy back failed it.
+- **COH-B2-6.** The part's panel's field keys (`specs`, `spec_table`, `layer`, `not_offered`, `rank`) were written in the panel, its groups, its builder fields, the layer's save and the Catalogue check, and the chart's ID `chart` beside `Chart::KEY`. `Admin\PartSpecs\PanelFields` names them (`TABLE` is `SpecWriter::TABLE`); `Inputs::id()` draws the chart by `Chart::KEY`. `PanelFieldsTest` red with the class missing; a break drawing the chart as "table" failed `test_the_chart_is_drawn_under_its_own_key`.
+- **COH-B2-7.** The "not offered", "takes a graphic" and "mixed pack" boxes were each read from the post by the same test written three times. `Admin\PartSpecs\Ticked::sent()` reads them, and the admin kit's fields post `Ticked::ON`. `TickedTest` red with the class missing; it also holds the panel's template, whose three boxes write the value out, to `Ticked::ON`, and a break posting "on" failed `test_each_box_posts_what_it_reads`.
+- **COH-B2-9.** A chart's ID and a size, "table:size", were joined where a reading names its chart (`TableSpecSource`) and in the panel's chart field (`Chart`), and split where they are said (`InUseWords`) and read back (`Chart::named()`). `Domain\Spec\ChartSize::of()` and `read()` are both; a size may hold a colon, the chart's ID never does, and the ID reads as `absint()` read it. `ChartSizeTest` red with the class missing; a break splitting at every colon failed `test_a_chart_and_a_size_read_back_as_they_were_written` on "L: 9.5".
+- **COH-B2-11.** The notice a form's answer asks for was named by its code where the size charts' and the import's actions send it and again where their pages say it, each page read the address itself, the chart's and its deletion's addresses were built by the list and the chart's page apart, and the import's "Match parts by" choices wrote the columns `SpecSheet` names. `Admin\ScreenNotice` names the codes, puts one in an address (`at()`) and reads it (`read()`); `Admin\SpecTables\ChartAddress` builds a chart's address and its deletion's; the choices are keyed by `SpecSheet::ID` and `SKU`. `ScreenAddressesTest` red with the classes missing; a break renaming the saved chart's code, with the old `ChartWords`, failed `test_each_notice_an_answer_asks_for_is_said` ("stored" said nothing).
+- **COH-B2-15.** `KitAssets` joined a screen's script's dependencies by `BuiltScript::needs()`'s rule written out three times and built the screen's handle three times; `TableMount` and `TableExtras` each opened a table's mount with its class written out. `KitAssets` asks `needs()` and a private `handle()`; `Admin\Form\TableShell::open()` opens both tables' mounts. `ScreenScriptsTest` red with `TableShell` missing; a break writing the handle out again for core's words failed `test_a_screens_scripts_are_joined_by_the_builds_rule`. `KitAssets` registers WordPress's scripts, so the screens' integration tests prove what it loads.
 
 **Status:** Accepted.
