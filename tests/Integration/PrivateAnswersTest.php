@@ -25,9 +25,22 @@ use WP_REST_Response;
  */
 final class PrivateAnswersTest extends IntegrationTestCase {
 
+	/**
+	 * The REST server as it was before this test, with the plugin's own routes on it.
+	 *
+	 * @var mixed
+	 */
+	private mixed $server = null;
+
+	public function set_up(): void {
+		parent::set_up();
+		$this->server = $GLOBALS['wp_rest_server'] ?? null;
+	}
+
 	public function tear_down(): void {
-		// The routes this test's own container registered leave with its server, so no later test is answered by them.
-		$GLOBALS['wp_rest_server'] = null;
+		// The routes this test's own container registered leave with its server, and the server that was comes back:
+		// the plugin's container hands its routes out once, so a server built anew would have none (D-2287).
+		$GLOBALS['wp_rest_server'] = $this->server;
 		parent::tear_down();
 	}
 
