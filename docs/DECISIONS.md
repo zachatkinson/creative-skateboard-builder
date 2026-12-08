@@ -973,6 +973,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2434 · HOOKS.md's motion table names every moment's Animation id, held by a test · 2026-12-08](#d-2434--hooksmds-motion-table-names-every-moments-animation-id-held-by-a-test--2026-12-08)
 - [D-2436 · Every Infection ignore names code that is there, held by a test · 2026-12-08](#d-2436--every-infection-ignore-names-code-that-is-there-held-by-a-test--2026-12-08)
 - [D-2438 · A template that drops an old variable's @var is reported · 2026-12-08](#d-2438--a-template-that-drops-an-old-variables-var-is-reported--2026-12-08)
+- [D-2439 · PHPStan refuses every post meta call, by name or by meta type · 2026-12-08](#d-2439--phpstan-refuses-every-post-meta-call-by-name-or-by-meta-type--2026-12-08)
 
 ### Releases and the repository
 
@@ -19873,5 +19874,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H4-6): `TemplateTypes::narrowed()` (D-1762) held a template's `@var` types to the previous release's, but skipped a variable the new docblock no longer named: the type a previous caller passes was then held to nothing.
 
 **Decision.** Where the template is still in the release and its `@var` for an old variable is gone, `narrowed()` reports `template: $name is no longer declared (@var), where the previous release took <type>`. A template that is gone is left to D-1611's scope test. The release's templates pass as they are.
+
+**Status:** Accepted.
+
+### D-2439 · PHPStan refuses every post meta call, by name or by meta type · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-7): CLAUDE.md says products and orders go only through WooCommerce's CRUD, and `phpstan.neon` refused only `get_post_meta()` and `update_post_meta()`. `add_post_meta()`, `delete_post_meta()`, `get_post_custom()` and the `*_metadata( 'post', … )` family reached the same rows unrefused.
+
+**Decision.** The ban takes `add_post_meta()`, `delete_post_meta()`, `get_post_custom()`, `get_post_custom_keys()` and `get_post_custom_values()` by name, and `get_metadata()`, `get_metadata_raw()`, `update_metadata()`, `add_metadata()`, `delete_metadata()` and `metadata_exists()` where their `meta_type` is `post` (disallowed-calls' `allowExceptCaseInsensitiveParams`), so a user's meta, as `ErasedTimes` clears, stays open. No code in `src/` calls them today. A probe class calling each of the eight was refused on none before, on all eight after, and on three with the type's value broken.
 
 **Status:** Accepted.
