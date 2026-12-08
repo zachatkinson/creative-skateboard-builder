@@ -705,6 +705,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2328 · The strict translation check holds each script's strings to its JSON · 2026-12-08](#d-2328--the-strict-translation-check-holds-each-scripts-strings-to-its-json--2026-12-08)
 - [D-2330 · The admin's lengths, counts and places written in words are held to their constants as D-2024's are · 2026-12-08](#d-2330--the-admins-lengths-counts-and-places-written-in-words-are-held-to-their-constants-as-d-2024s-are--2026-12-08)
 - [D-2332 · The plugin's fixed notes are drawn as marked helps; only a note naming the shop's own words is fitted · 2026-12-08](#d-2332--the-plugins-fixed-notes-are-drawn-as-marked-helps-only-a-note-naming-the-shops-own-words-is-fitted--2026-12-08)
+- [D-2449 · The reindex's "100 at a time" and the check ability's "the first 500" are held to their constants, and every batch or cut written in words has its case · 2026-12-08](#d-2449--the-reindexs-100-at-a-time-and-the-check-abilitys-the-first-500-are-held-to-their-constants-and-every-batch-or-cut-written-in-words-has-its-case--2026-12-08)
 
 ### Performance
 
@@ -21045,3 +21046,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Decision.** Zach, 8 Dec: when an order holding a graphic becomes cancelled, failed or refunded, the graphic is deleted on the unordered retention clock (`graphic_unordered_days`, 7 days by default), counted from that status change, as though it had never been ordered. Nothing is built in 1.9.0; M20's A3 builds it with its tests and puts it in SPEC.md and PRIVACY.md.
 
 **Status:** Accepted, for M20 (A3).
+
+### D-2449 · The reindex's "100 at a time" and the check ability's "the first 500" are held to their constants, and every batch or cut written in words has its case · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B-3, with the places ALL-B-6 and ALL-D-3 added to it: four sentences wrote a limit no `CountsInWordsTest` case held (D-2024). "100 at a time" in Site Health's rebuilding note and in the Catalogue check's notice, and "100 parts at a time" in `wp cbuild reindex --background`, are `IndexJobs::BATCH`. "The first 500" in the check ability's schema is `CatalogueCheckAbility::MOST`. D-2330 had held the other admin counts.
+
+**Decision.** A case for each, in D-2024's form, so a batch or cut that moves fails until its words move with it. The words are unchanged, so nothing is translated again. `test_each_batch_or_cut_written_in_words_has_its_case` reads each translatable sentence in `src/` and `templates/` that writes "N at a time" or "the first N", and fails for one no case holds.
+
+**Tests.** Red, the sweep before the cases: the four sentences, from "+ 0 => 'src/Health/SiteHealth.php: Every part is being read again in the background, 100 at a time: …'" to "+ 3 => 'templates/admin/check.php: …'". Break, `IndexJobs::BATCH` at 50: "src/Health/SiteHealth.php: "in the background, 100 at a time: %s so far." says 100, and the code holds 50", and the same for the check's notice and WP-CLI.
+
+**Status:** Accepted.
