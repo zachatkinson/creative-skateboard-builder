@@ -195,7 +195,7 @@ final class RulesTest extends TestCase {
 		self::assertSame( array( 'mm', 'in' ), array_column( $risers['columns'], 'suffix' ) );
 		self::assertSame( 6, $risers['max'] );
 		self::assertSame( 'cbuild-kit-rules-r3-risers-0-over', $risers['at'] );
-		self::assertSame( 'The suggestion for %1$s mm is now %2$d of %3$d.', $risers['moved'] );
+		self::assertSame( "The suggestion for %1\$s\u{a0}mm is now %2\$d of %3\$d.", $risers['moved'] );
 		self::assertSame( 'The rule holds 6 suggestions at most.', $risers['words']['full'] );
 		self::assertSame( 'For a wheel a little over the limit, the riser that lets it fit. Smallest first.', $risers['description'] );
 	}
