@@ -353,6 +353,7 @@ final class StateAnswer {
 	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for the order's callers and an
 	 *              earlier release's classes (D-208); the front and the cart ask it (C-72).
 	 * @since 1.8.0 `Words\OwnerWords` says it (COH-13, D-2055).
+	 * @api 1.8.0's classes call it (D-208); this release's answer takes its labels from `SlotLabels` (COH-B3-12, D-2344).
 	 *
 	 * @param string $label The owner's label.
 	 * @param string $slot  The slot's key.

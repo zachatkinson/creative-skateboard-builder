@@ -46,6 +46,8 @@ final class FormFields {
 	 * that BuildLink and can include this release's step template (D-1351, D-1482).
 	 *
 	 * @since 1.7.0
+	 * @since 1.9.0 `LinkKeys::WIDTH` (COH-B3-9, D-2344).
+	 * @api 1.8.0's `BuildLink` reads it, held by a request that began on 1.8.0 (D-208).
 	 */
 	public const string WIDTH = LinkKeys::WIDTH;
 
