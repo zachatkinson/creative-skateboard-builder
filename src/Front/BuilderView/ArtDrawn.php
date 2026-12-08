@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -43,7 +44,7 @@ final class ArtDrawn {
 		$picture = Cast::map( $view['picture'] ?? null );
 		if ( ( null !== $art || $editing ) && is_array( $picture['board'] ?? null ) ) {
 			$picture['board'] = self::layered( $picture['board'], $art ?? ArtView::none() );
-			$view['picture']  = self::photo( $picture, $art ?? ArtView::none() );
+			$view['picture']  = self::described( self::photo( $picture, $art ?? ArtView::none() ), null !== $art );
 		}
 		$scene = $view['scene'] ?? null;
 		if ( null !== $art && is_array( $scene ) && is_array( $scene['deck'] ?? null ) ) {
@@ -52,6 +53,22 @@ final class ArtDrawn {
 			$view['scene']            = $scene;
 		}
 		return $view;
+	}
+
+	/**
+	 * The picture's description with the graphic said (UX-11, D-2265): in `graphic`, for the editor's script to show
+	 * once one is placed, and in the description itself where one is.
+	 *
+	 * @param array<string, mixed> $picture The picture.
+	 * @param bool                 $placed  Whether a graphic is placed.
+	 * @return array<string, mixed>
+	 */
+	private static function described( array $picture, bool $placed ): array {
+		$picture['graphic'] = GraphicWords::described( Cast::str( $picture['description'] ?? null ) );
+		if ( $placed ) {
+			$picture['description'] = $picture['graphic'];
+		}
+		return $picture;
 	}
 
 	/**

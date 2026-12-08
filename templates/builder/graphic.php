@@ -19,7 +19,9 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 
 // The forms' fields are named as GraphicForm reads them (the 1.9.0 audit's COH-D-2, D-2255).
+// Outside the editor, which a deck that takes no graphic hides: the shopper's graphic waits for one that does (D-2267).
 ?>
+<p class="cbuild-graphic-kept" role="status" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.kept" data-wp-text="state.view.graphic.kept"></p>
 <section class="cbuild-graphic" id="cbuild-graphic" aria-labelledby="cbuild-graphic-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown">
 	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
 	<?php // The types the shop takes, from its limits (D-2232). ?>
@@ -70,6 +72,7 @@ use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 		<div class="cbuild-graphic__side">
 			<?php // The controls need the script, which places by numbers the server checks (spec: Without JavaScript). ?>
 			<div class="cbuild-graphic__controls" role="group" aria-labelledby="cbuild-graphic-controls" hidden data-wp-bind--hidden="!state.live" data-wp-on--keydown="actions.graphicKey">
+				<?php // One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine (UX-12, D-2266; as D-589). ?>
 				<p class="cbuild-graphic__hint" id="cbuild-graphic-controls"><?php esc_html_e( 'Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°.', 'creative-skateboard-builder' ); ?></p>
 				<div class="cbuild-graphic__row">
 					<button class="cbuild-chip" type="button" data-move="up" data-wp-on--click="actions.graphicMove"><?php esc_html_e( 'Move graphic up', 'creative-skateboard-builder' ); ?></button>

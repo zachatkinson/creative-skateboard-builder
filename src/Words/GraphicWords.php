@@ -68,13 +68,13 @@ final class GraphicWords {
 				number_format_i18n( $limits->count )
 			),
 			UploadRefusal::NoSession  => __( 'Your visit to the shop couldn\'t be kept. Allow cookies for this site and try again.', 'creative-skateboard-builder' ),
-			UploadRefusal::Off        => __( 'This build doesn\'t take your own graphic.', 'creative-skateboard-builder' ),
+			UploadRefusal::Off        => __( 'This build doesn\'t take your own graphic. Reload the page to see what this build offers.', 'creative-skateboard-builder' ),
 			UploadRefusal::Hourly     => sprintf(
 				/* translators: %s: how many graphics one visitor can upload in an hour, such as 30. */
 				_n( 'You can upload %s graphic an hour. Try again later.', 'You can upload %s graphics an hour. Try again later.', $limits->hourly, 'creative-skateboard-builder' ),
 				number_format_i18n( $limits->hourly )
 			),
-			UploadRefusal::SiteFull   => __( 'This shop can\'t take more graphics right now. Try again tomorrow.', 'creative-skateboard-builder' ),
+			UploadRefusal::SiteFull   => __( 'This shop can\'t take more graphics right now. Try again in a few days.', 'creative-skateboard-builder' ),
 			UploadRefusal::Memory     => sprintf(
 				/* translators: %s: the most megapixels an image may have here, such as 19.5. */
 				__( 'This shop takes images of up to %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
@@ -131,13 +131,64 @@ final class GraphicWords {
 	}
 
 	/**
+	 * What a deck's card says where the deck takes the shopper's graphic, in a kit that offers one (the 1.9.0 audit's
+	 * D-16, D-2267).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function takes(): string {
+		return __( 'Takes your own graphic', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What the deck step says where the deck picked takes no graphic and the shopper's is kept for one that does (the
+	 * 1.9.0 audit's D-6, D-2267).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function kept(): string {
+		return __( 'This deck doesn\'t take your own graphic. Your graphic is kept: choose a deck that takes one to put it back.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The picture's description, said by its caption and as the 3D canvas's name, with the shopper's graphic placed
+	 * (the 1.9.0 audit's UX-11, D-2265).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $description The build in a sentence, as `NameWords::built()` says it.
+	 */
+	public static function described( string $description ): string {
+		/* translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139." */
+		return sprintf( __( '%s Your own graphic is on the deck.', 'creative-skateboard-builder' ), $description );
+	}
+
+	/**
 	 * What a saved build says as it opens without the graphic it was saved with, which the shop no longer keeps (Zach's
 	 * answer to the spec review's S6, D-2150).
 	 *
 	 * @since 1.9.0
 	 */
 	public static function gone(): string {
-		return __( 'The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step.', 'creative-skateboard-builder' );
+		return __( 'The shop no longer keeps the graphic this build was saved with, so it opens without it.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What My builds says of a saved build that keeps the shopper's own graphic (the walkthrough's D-8, D-2268).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function saved(): string {
+		return __( 'With your own graphic', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The link after `gone()`, to the deck step (the walkthrough's D-9, D-2268).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function again(): string {
+		return __( 'Upload it again on the deck step', 'creative-skateboard-builder' );
 	}
 
 	/**

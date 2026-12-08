@@ -19766,3 +19766,43 @@ No rule is left out and the plugin is unchanged.
 **Decision.** An automatic fixture in `tests/e2e/support/test.ts` watches every page of each test: an uncaught exception whose stack names the plugin's files, and a `console.error()` called from them, fail the test at its end, with the message and the stack. A console error is told by the stack that logs it, read by a wrapper the fixture adds to each page before its scripts run, as the browser gives a module script's console message no address. The browser's own "Failed to load resource" lines are not script errors, so the tests that block a file on purpose need no exception, and there is no allowlist: an error the plugin's scripts throw is fixed at its cause.
 
 **Status:** Accepted.
+
+### D-2264 · A full site says "Try again in a few days", and a switched-off kit says to reload · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-13, with the walkthrough's D-14) found the site-full refusal saying "Try again tomorrow", untrue where a graphic no order holds is kept 7 days by default, so a place may free only days later; and (UX-14) the refusal for a kit whose switch went off since the page loaded naming no way on.
+
+**Decision.** "This shop can't take more graphics right now. Try again in a few days." and "This build doesn't take your own graphic. Reload the page to see what this build offers.", in English and French. The days aren't counted out: when the oldest graphic goes depends on when it came, which the refusal does not know.
+
+**Status:** Accepted.
+
+### D-2265 · The picture's description says the shopper's graphic · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-11) found the picture's description, read as the caption and as the 3D canvas's name, the same with or without the shopper's art on the deck.
+
+**Decision.** Where a graphic is placed, `ArtDrawn` ends the description with "Your own graphic is on the deck." (`GraphicWords::described()`, one translatable pattern), on every step. Where the editor is shown, `view.picture.graphic` carries that sentence, and the script takes it as the description once a graphic is placed; Remove graphic asks for the view again, which says the deck as it is. The status line keeps its own words: it says what changed, and an upload says itself in the editor's live region.
+
+**Status:** Accepted.
+
+### D-2267 · A deck that takes no graphic says the shopper's is kept, and a deck card says it takes one · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough found that picking a deck that takes no graphic hid the editor without a word, leaving the last resolution line said (D-6), and that no deck card said it takes the shopper's own graphic, so it was found only after a pick, under every card (D-16).
+
+**Decision.** Where the kit offers a graphic, one is kept and the deck the build counts takes none, the deck step says, in a status line outside the hidden editor, "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back." (`view.graphic.kept`, `ArtPlacing::waiting()`); the store forgets the editor's polite words once a view hides the editor. On the deck step, each card whose deck takes a graphic says "Takes your own graphic" beside its other marks (`options[].graphic`, `ArtPlacing::takes()`, `GraphicView::marked()`). Both are said by the server, as every word on the page is.
+
+**Status:** Accepted.
+
+### D-2268 · My builds says which build keeps a graphic; a build opened without its graphic says so at the top, once, with a link · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough found that My builds gave no sign of which saved build keeps the shopper's own graphic, so two saves of the same parts looked alike (D-8), and that the sentence a saved build opens with where the shop no longer keeps its graphic sat at the foot of the review, out of view, and twice on the change panel, with "on the deck step" in words but no way there (D-9).
+
+**Decision.** My builds' row says "With your own graphic" under the build's name where the build keeps one (`entry()['graphic']`). The `gone` sentence is drawn once, above the step's content, where both the review and the change panel open, and ends with a link, "Upload it again on the deck step", to the rail's own address for the deck step (`view.graphic.again`); the review's and the change panel's copies are gone.
+
+**Status:** Accepted.
+
+### D-2269 · Back at an earlier step, a later step picked says so and is a link where every step up to it has a pick · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough (D-19, older than M19) found that going back from Grip tape to Wheels by the rail made Bearings, Hardware and Grip tape, all picked, read "…, to come", with no links: the shopper pressed Next through each to reach the review again.
+
+**Decision.** A step after the one shown that has a pick reads "Bearings, picked: …" (fr « choisi »), and the rail links each later step while every step before it, from the one shown, has a pick, the review too where all have; past a step with none, only that one is linked, one tap away, as before. A step done stays "done", as it was.
+
+**Status:** Accepted.

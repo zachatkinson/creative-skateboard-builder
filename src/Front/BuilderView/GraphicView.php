@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
@@ -100,9 +101,16 @@ final class GraphicView {
 			'bleed'     => $words['bleed'],
 			'safe'      => $words['safe'],
 			'nonce'     => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
-			// Said once, as a saved build opens without its graphic (D-2150): `Builder` fills it.
+			// Said once, as a saved build opens without its graphic (D-2150), with a link to the deck step (D-2268):
+			// `Builder` fills them.
 			'gone'      => '',
+			'again'     => array(
+				'url'  => '',
+				'text' => '',
+			),
 			'removed'   => $words['removed'],
+			// On the deck step, where the deck picked takes no graphic and the shopper's waits for one that does (D-2267).
+			'kept'      => null !== $placing && ! $shown && $placing->waiting( $state ) ? GraphicWords::kept() : '',
 			// On every step, the review's above all: a graphic placed holds the build out of the cart (UX-7, D-2258).
 			'held'      => null === $art ? '' : GraphicWords::held(),
 			'said'      => null === $limits ? '' : self::spoken( $said, $limits ),
@@ -114,6 +122,30 @@ final class GraphicView {
 				'remove' => '',
 			),
 		);
+	}
+
+	/**
+	 * The deck step's cards, each whose deck takes the shopper's graphic saying so, where the kit offers one (the 1.9.0
+	 * audit's D-16, D-2267). Any other step's are left as they are.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State                $state The build's state, at its step.
+	 * @param array<string, mixed> $step  The step's part of the view.
+	 * @return array<string, mixed>
+	 */
+	public function marked( State $state, array $step ): array {
+		if ( SlotKey::DECK !== $state->step ) {
+			return $step;
+		}
+		$placing = ( $this->placing )();
+		$options = array();
+		foreach ( Cast::items( $step['options'] ?? null ) as $option ) {
+			$option    = Cast::map( $option );
+			$options[] = array( 'graphic' => $placing->takes( $state->id, Cast::int( $option['id'] ?? null ) ) ? GraphicWords::takes() : '' ) + $option;
+		}
+		$step['options'] = $options;
+		return $step;
 	}
 
 	/**

@@ -55,8 +55,10 @@ add_action(
 			'.cbuild-e2e-hostile p{margin:0 0 32px}',
 			// A heading's margins, as Kadence's `.single-content h2` and Storefront's.
 			'.cbuild-e2e-hostile h1,.cbuild-e2e-hostile h2,.cbuild-e2e-hostile h3,.cbuild-e2e-hostile h4{margin:1.5em 0 .75em}',
-			// A bare list's indent and bullets, as Storefront's (the 1.9.0 audit's COH-D-4).
-			'.cbuild-e2e-hostile ul{margin:0 0 1em 3em;list-style:disc}',
+			// A bare list's indent and bullets, as Storefront's, on the graphic editor's lists (the 1.9.0 audit's COH-D-4):
+			// the builder's lists of words, the errors' and a change's reasons, keep a theme's indent by design (_base.scss),
+			// so the text blocks the layout cases measure there would move with it.
+			'.cbuild-e2e-hostile .cbuild-graphic ul{margin:0 0 1em 3em;list-style:disc}',
 			// Every button the theme's own, Add to cart's yellow with dark words, as the demo's.
 			'button,.button,a.button,.wp-element-button{background:rgb(232,228,0);color:rgb(18,18,18);border:0;border-radius:6px;padding:.6em 1.4em;font-weight:600}',
 			// Kadence's `.button:focus`: a dark fill and light words in focus, eased in over 0.2 s (F34, #157).

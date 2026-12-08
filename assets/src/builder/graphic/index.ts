@@ -208,6 +208,11 @@ export function pictured( state: State, art: Art ): void {
 		photo.shape = art.styles.shape;
 		photo.inner = art.styles.deck;
 	}
+	// The caption and the 3D canvas's name say the graphic (UX-11, D-2265): Remove graphic asks for the view again.
+	const picture = state.view.picture;
+	if ( picture?.graphic ) {
+		picture.description = picture.graphic;
+	}
 	const deck = state.view.scene?.deck;
 	if ( deck ) {
 		deck.texture.bottom = art.src;

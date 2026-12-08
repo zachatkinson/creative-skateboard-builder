@@ -83,6 +83,13 @@ final class BuilderGraphicTest extends TestCase {
 	 */
 	private array $kept = array();
 
+	/**
+	 * The parts that take a graphic, for the fake.
+	 *
+	 * @var list<int>
+	 */
+	private array $taking = array( 101 );
+
 	protected function setUp(): void {
 		$this->kits       = new InMemoryKits();
 		$this->layers     = new InMemoryLayerImages();
@@ -96,10 +103,44 @@ final class BuilderGraphicTest extends TestCase {
 		$this->graphics->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 ) );
 	}
 
+	// The 1.9.0 audit's D-6 (D-2267): a deck that takes no graphic hides the editor, and says the graphic is kept for a
+	// deck that takes one, on the deck step alone.
+	public function test_a_deck_that_takes_no_graphic_says_the_graphic_is_kept_for_one_that_does(): void {
+		self::assertSame( '', $this->view( SlotKey::DECK, true, 102 )['graphic']['kept'], 'nothing placed, nothing kept' );
+		$this->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '0,0,203200,0',
+		);
+		$other = $this->view( SlotKey::DECK, true, 102 )['graphic'];
+		self::assertFalse( $other['shown'] );
+		self::assertSame( GraphicWords::kept(), $other['kept'] );
+		self::assertSame( '', $this->view( SlotKey::DECK )['graphic']['kept'], 'on a deck that takes it, the editor shows it' );
+		self::assertSame( '', $this->view( SlotKey::TRUCKS, true, 102 )['graphic']['kept'], 'the deck step\'s alone' );
+		self::assertSame( '', $this->view( SlotKey::DECK, false, 102 )['graphic']['kept'], 'a kit that offers none keeps none' );
+	}
+
+	// The 1.9.0 audit's D-16 (D-2267): on the deck step, a card whose deck takes the shopper's graphic says so.
+	public function test_a_deck_card_says_it_takes_your_own_graphic_where_the_kit_offers_one(): void {
+		$cards = array_column( $this->view( SlotKey::DECK, true, 102 )['step']['options'], 'graphic', 'id' );
+		self::assertSame( array( 101 => GraphicWords::takes(), 102 => '', 103 => '' ), $cards );
+		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::DECK, false, 102 )['step']['options'], 'graphic' ) ) ), 'a kit that offers none says none' );
+		$trucks       = array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'id' );
+		$this->taking = array_merge( array( 101 ), array_map( 'intval', $trucks ) );
+		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'graphic' ) ) ), 'the deck step\'s cards alone' );
+	}
+
 	public function test_off_the_deck_step_with_nothing_placed_there_is_no_editor_and_no_graphic(): void {
 		$view = $this->view( SlotKey::TRUCKS );
 		self::assertFalse( $view['graphic']['shown'] );
 		self::assertSame( array( 0, '' ), array( $view['graphic']['deck'], $view['graphic']['nonce'] ) );
+		self::assertSame(
+			array(
+				'url'  => '',
+				'text' => '',
+			),
+			$view['graphic']['again'],
+			'no link to say, until a saved build opens without its graphic (D-2268)'
+		);
 		self::assertSame(
 			array(
 				'upload' => '',
@@ -133,6 +174,10 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( array( '', 0, 0, '' ), array( $layers[1]['src'], $layers[1]['width'], $layers[1]['height'], $layers[1]['inner'] ) );
 		self::assertNull( $view['scene']['deck']['art'], 'the 3D deck keeps its own underside' );
 		self::assertSame( '', $view['graphic']['held'], 'nothing placed, nothing held (UX-7, D-2258)' );
+		// The 1.9.0 audit's UX-11 (D-2265): the description says the graphic once one is placed; until then the
+		// editor's script is given the words to say it with.
+		self::assertSame( $this->view( SlotKey::DECK, false )['picture']['description'], $view['picture']['description'] );
+		self::assertSame( GraphicWords::described( $view['picture']['description'] ), $view['picture']['graphic'] );
 		self::assertNotNull( $view['scene']['deck']['texture']['bottom'] );
 		self::assertSame( $this->view( SlotKey::DECK, false )['scene']['deck']['texture'], $view['scene']['deck']['texture'], 'the deck\'s own underside, with nothing placed' );
 		self::assertSame( $this->view( SlotKey::DECK, false )['picture']['board']['layers'], array( $layers[0] ), 'no layer where the kit offers none' );
@@ -168,6 +213,8 @@ final class BuilderGraphicTest extends TestCase {
 		// The 1.9.0 audit's UX-7 (D-2258): on every step, the review's above all, the build says it waits out of the cart.
 		foreach ( array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::GRIP ) as $step ) {
 			self::assertSame( GraphicWords::held(), $this->view( $step )['graphic']['held'], "held, said on the {$step} step" );
+			$picture = $this->view( $step )['picture'];
+			self::assertStringEndsWith( ' Your own graphic is on the deck.', $picture['description'], "the description says it on the {$step} step (UX-11, D-2265)" );
 		}
 	}
 
@@ -202,6 +249,10 @@ final class BuilderGraphicTest extends TestCase {
 				"the graphic in the deck photo's place on the {$step} step"
 			);
 		}
+		// The frame as tall as the editor's room, as wide as its ratio gives (D-2251).
+		[ , , $wide, $long ] = array_map( 'intval', explode( ' ', $art['box'] ) );
+		self::assertNotSame( $wide, $long );
+		self::assertSame( "aspect-ratio:{$wide}/{$long};inline-size:calc(var(--cbuild-graphic-room,70vh)*{$wide}/{$long})", $art['styles']['frame'] );
 		$cut = $art['guides']['cut'];
 		self::assertSame( sprintf( 'aspect-ratio:%d/%d;border-radius:50%%/%s%%', $cut['width'], $cut['height'], LayerPlace::decimal( 100 * $cut['rx'] / $cut['height'] ) ), $art['styles']['shape'], 'the cut line\'s box, its ends rounded' );
 		$this->layers->attachments = array( 101 => 11 );
@@ -215,9 +266,9 @@ final class BuilderGraphicTest extends TestCase {
 	 * @param bool   $offered Whether the kit offers a graphic.
 	 * @return array<string, mixed>
 	 */
-	private function view( string $step, bool $offered = true ): array {
+	private function view( string $step, bool $offered = true, int $deck = 101 ): array {
 		$this->offered = $offered;
-		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => 101 ), null, $step ), self::BASE );
+		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => $deck ), null, $step ), self::BASE );
 		self::assertNotNull( $shown );
 		return $shown['view'];
 	}
@@ -230,7 +281,7 @@ final class BuilderGraphicTest extends TestCase {
 				return $this->test->offers( $kit );
 			}
 			public function takes( int $part ): bool {
-				return 101 === $part;
+				return $this->test->taking( $part );
 			}
 		};
 		$placed  = new class( $this ) implements PlacedArts {
@@ -261,7 +312,16 @@ final class BuilderGraphicTest extends TestCase {
 	}
 
 	/**
-	 * What the session keeps placed on a kit, for the fake.
+	 * Whether a part takes a graphic, for the fake.
+	 *
+	 * @param int $part The part.
+	 */
+	public function taking( int $part ): bool {
+		return in_array( $part, $this->taking, true );
+	}
+
+	/**
+	 * What the session keeps placed, for the fake.
 	 *
 	 * @param int $kit The kit.
 	 * @return array{token: string, at: string}|null

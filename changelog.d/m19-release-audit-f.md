@@ -15,3 +15,8 @@
 - The 3D view's bolt and baseplate boundaries are tested to the micrometre, with no StrykerJS disable left on them (1.9.0 audit TEST-4, D-2262).
 - In French, the shopper's graphic is « image » throughout, and the translations' check refuses « graphique » (1.9.0 audit UX-8, D-2263).
 - The browser suites fail on an exception thrown, or an error logged, by one of the plugin's own scripts (1.9.0 audit TEST-2; D-2260).
+- A full site's refusal says to try again in a few days, not tomorrow, and a kit switched off since the page loaded says to reload it (1.9.0 audit UX-13, UX-14, D-2264).
+- The picture's description, the caption and the 3D canvas's name, says the shopper's graphic is on the deck where one is placed (1.9.0 audit UX-11, D-2265).
+- Back at an earlier step, the rail says a later step's pick and links each later step while every step before it has one, the review too (1.9.0 walkthrough D-19, D-2269).
+- A deck that takes no graphic says the shopper's graphic is kept for one that does, and each deck card that takes a graphic says so (1.9.0 walkthrough D-6, D-16; D-2267).
+- My builds says which saved build keeps your own graphic, and a build that opens without its graphic says so once, at the top, with a link to the deck step (1.9.0 walkthrough D-8, D-9; D-2268).

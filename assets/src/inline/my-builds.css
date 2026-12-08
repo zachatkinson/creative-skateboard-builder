@@ -104,6 +104,13 @@
 	margin: 0 0 8px;
 }
 
+/* A build that keeps the shopper's own graphic says so on its own line, under its name, at its weight (D-2268). */
+.cbuild-my-builds__graphic {
+	display: block;
+	font-size: 0.875em;
+	font-weight: 400;
+}
+
 /*
  * A phone's responsive table hides its row headers (WooCommerce's woocommerce-smallscreen.css), and the build's name
  * is its row's header: shown, so each row says which build its controls are for (D-412).

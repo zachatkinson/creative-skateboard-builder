@@ -20,6 +20,9 @@ use PHPUnit\Framework\TestCase;
  */
 final class GraphicWordsTest extends TestCase {
 
+	// The 1.9.0 audit's UX-13 (with the walkthrough's D-14) and UX-14 (D-2264): a full site frees a place as the oldest
+	// graphic no order holds is deleted, days away, not tomorrow; a kit switched off since the page loaded is seen by
+	// reloading it.
 	public function test_each_refusal_says_why_and_what_to_do_with_the_shops_limits(): void {
 		$limits = UploadLimits::read( array( 'graphic_megabytes' => 12, 'graphic_megapixels' => 25, 'graphic_count' => 3, 'graphic_hourly' => 4 ) );
 		self::assertSame(
@@ -31,9 +34,9 @@ final class GraphicWordsTest extends TestCase {
 				'This image couldn\'t be read or saved. Save it again as a JPEG or PNG and upload it, or try another.',
 				'You can keep 3 graphics at a time, and each of yours is part of an order, so no other can be added.',
 				'Your visit to the shop couldn\'t be kept. Allow cookies for this site and try again.',
-				'This build doesn\'t take your own graphic.',
+				'This build doesn\'t take your own graphic. Reload the page to see what this build offers.',
 				'You can upload 4 graphics an hour. Try again later.',
-				'This shop can\'t take more graphics right now. Try again tomorrow.',
+				'This shop can\'t take more graphics right now. Try again in a few days.',
 				'This shop takes images of up to 25.0 megapixels. Save a smaller copy and upload that.',
 			),
 			array_map( static fn( UploadRefusal $reason ): string => GraphicWords::refused( $reason, $limits ), UploadRefusal::cases() )
@@ -89,6 +92,27 @@ final class GraphicWordsTest extends TestCase {
 	// The 1.9.0 audit's UX-7 (D-2258): the line that says why a build with a graphic waits out of the cart.
 	public function test_a_build_with_a_graphic_is_said_to_wait_out_of_the_cart(): void {
 		self::assertSame( "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.", GraphicWords::held() );
+	}
+
+	// The walkthrough's D-9 (the 1.9.0 audit, D-2268): the sentence, and the link's words after it.
+	public function test_a_saved_build_opened_without_its_graphic_says_so_and_links_to_the_deck_step(): void {
+		self::assertSame( 'The shop no longer keeps the graphic this build was saved with, so it opens without it.', GraphicWords::gone() );
+		self::assertSame( 'Upload it again on the deck step', GraphicWords::again() );
+	}
+
+	// The 1.9.0 audit's D-16 (D-2267).
+	public function test_a_deck_card_says_it_takes_your_own_graphic(): void {
+		self::assertSame( 'Takes your own graphic', GraphicWords::takes() );
+	}
+
+	// The 1.9.0 audit's D-6 (D-2267).
+	public function test_a_deck_that_takes_no_graphic_says_the_graphic_is_kept(): void {
+		self::assertSame( 'This deck doesn\'t take your own graphic. Your graphic is kept: choose a deck that takes one to put it back.', GraphicWords::kept() );
+	}
+
+	// The 1.9.0 audit's UX-11 (D-2265).
+	public function test_the_picture_s_description_says_the_graphic_after_the_build(): void {
+		self::assertSame( 'The build so far: Deck: Signal. Your own graphic is on the deck.', GraphicWords::described( 'The build so far: Deck: Signal.' ) );
 	}
 
 	// Audit #4, spec review S2 (D-2222): where the script can read no answer, the view's fixed sentence names the limit.

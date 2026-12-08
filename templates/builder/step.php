@@ -163,6 +163,8 @@ defined( 'ABSPATH' ) || exit;
 							<span class="cbuild-card__recommended" data-wp-bind--hidden="!context.option.recommended" data-wp-text="context.option.recommendedAs"></span>
 							<?php // The ready builds that pick it (#137, D-392). ?>
 							<span class="cbuild-card__picked" data-wp-bind--hidden="!context.option.hasPickedFor" data-wp-text="context.option.pickedFor"></span>
+							<?php // A deck that takes the shopper's own graphic, where the kit offers one (D-2267). ?>
+							<span class="cbuild-card__graphic" data-wp-bind--hidden="!context.option.graphic" data-wp-text="context.option.graphic"></span>
 						</span>
 					</label>
 					<ul class="cbuild-card__notes" data-wp-bind--id="context.option.notesId">

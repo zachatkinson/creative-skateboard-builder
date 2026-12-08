@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,7 +33,7 @@ final class RailView {
 	 * @param int    $number The step's place.
 	 * @param int    $at     The place of the step shown.
 	 * @param string $label  The step's label.
-	 * @param string $pick   The part picked in a step done, or empty.
+	 * @param string $pick   The part picked in a step done or to come, or empty.
 	 */
 	private static function place( int $number, int $at, string $label, string $pick ): string {
 		if ( $number < $at ) {
@@ -40,9 +41,13 @@ final class RailView {
 				? sprintf( /* translators: %s: a step's label, such as Risers, done with nothing picked. */ __( '%s, done', 'creative-skateboard-builder' ), $label )
 				: sprintf( /* translators: 1: a step's label, such as Deck. 2: the part picked in it. */ __( '%1$s, done: %2$s', 'creative-skateboard-builder' ), $label, $pick );
 		}
-		return $number === $at
-			? sprintf( /* translators: %s: a step's label, such as Trucks. */ __( '%s, current step', 'creative-skateboard-builder' ), $label )
-			: sprintf( /* translators: %s: a step's label, such as Wheels. */ __( '%s, to come', 'creative-skateboard-builder' ), $label );
+		if ( $number === $at ) {
+			return sprintf( /* translators: %s: a step's label, such as Trucks. */ __( '%s, current step', 'creative-skateboard-builder' ), $label );
+		}
+		// A later step picked already, as after going back (the walkthrough's D-19, D-2269).
+		return '' === $pick
+			? sprintf( /* translators: %s: a step's label, such as Wheels. */ __( '%s, to come', 'creative-skateboard-builder' ), $label )
+			: sprintf( /* translators: 1: a step's label, such as Wheels, after the step shown. 2: the part picked in it. */ __( '%1$s, picked: %2$s', 'creative-skateboard-builder' ), $label, $pick );
 	}
 
 	/**
@@ -71,16 +76,22 @@ final class RailView {
 
 		$progress = array();
 		// The step after the current one is a link too once the current one has a pick: one tap away (spec: The step
-		// rail).
-		$picked = isset( $counted[ $state->step ] );
+		// rail); and so is each later one while every step before it has a pick, as after going back (D-2269).
+		// The review, last, is never a pick, so the walk ends there at the latest.
+		$reach = $at;
+		while ( isset( $counted[ $all[ $reach ] ] ) ) {
+			++$reach;
+		}
 		foreach ( $all as $number => $key ) {
-			$done       = $number < $at;
-			$linked     = $done || ( $picked && $number === $at + 1 );
-			$named      = State::REVIEW === $key ? __( 'Review', 'creative-skateboard-builder' ) : $label( $key );
+			$done   = $number < $at;
+			$linked = $done || ( $number > $at && $number <= $reach );
+			$named  = State::REVIEW === $key ? __( 'Review', 'creative-skateboard-builder' ) : $label( $key );
+			// A slot has a line of the total only where its pick counts; the current step's is not said.
+			$picked     = Cast::str( $lines[ $key ]['name'] ?? null );
 			$progress[] = array(
 				'key'     => $key,
 				'label'   => $named,
-				'state'   => self::place( $number, $at, $named, $done ? Cast::str( $lines[ $key ]['name'] ?? null ) : '' ),
+				'state'   => self::place( $number, $at, $named, $picked ),
 				'done'    => $done,
 				'linked'  => $linked,
 				'current' => $number === $at,
@@ -111,20 +122,7 @@ final class RailView {
 		return array(
 			'heading' => $review ? ReviewView::heading() : StepWords::asked( $state, $rail['name'] ),
 			'count'   => $rail['count'],
-			'title'   => $wrong ? self::erred( $rail['title'] ) : $rail['title'],
+			'title'   => $wrong ? TitleWords::erred( $rail['title'] ) : $rail['title'],
 		);
-	}
-
-	/**
-	 * A title with "Error:" first, once.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param string $title The page's title, such as "Step 2 of 7: Trucks", or one that says Error first already.
-	 */
-	public static function erred( string $title ): string {
-		/* translators: %s: the page's heading, such as "Step 2 of 7: Trucks". */
-		$erred = __( 'Error: %s', 'creative-skateboard-builder' );
-		return str_starts_with( $title, sprintf( $erred, '' ) ) ? $title : sprintf( $erred, $title );
 	}
 }

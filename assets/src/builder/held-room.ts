@@ -18,12 +18,18 @@ import type { Shown } from './shape';
 type Card = Shown[ 'step' ][ 'options' ][ number ];
 
 /**
- * The step's cards in a view.
+ * The step's cards in a view, none where it lists none: what else a plugin put in the list is left alone.
  *
  * @param view The view.
  */
 function cards( view: Shown ): Card[] {
-	return view.step.options;
+	// A view another plugin answered with may list none.
+	const options: unknown = view.step.options;
+	return Array.isArray( options )
+		? options.filter(
+				( option ): option is Card => option instanceof Object
+			)
+		: [];
 }
 
 /**

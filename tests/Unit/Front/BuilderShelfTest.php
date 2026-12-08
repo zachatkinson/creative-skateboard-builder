@@ -411,6 +411,15 @@ final class BuilderShelfTest extends TestCase {
 			unset( $graphics->records[ $token ] );
 			$shown = $this->shown( $link( $same ), null, $saved, $view );
 			self::assertSame( GraphicWords::gone(), $shown['view']['graphic']['gone'] ?? null );
+			// The walkthrough's D-9 (the 1.9.0 audit, D-2268): with a link to the deck step, where it can be uploaded again.
+			self::assertSame(
+				array(
+					'url'  => $shown['view']['progress'][0]['url'],
+					'text' => GraphicWords::again(),
+				),
+				$shown['view']['graphic']['again'] ?? null
+			);
+			self::assertStringContainsString( 'cbuild%5Bstep%5D=deck', $shown['view']['graphic']['again']['url'] );
 			self::assertFalse( $shown['view']['graphic']['shown'] ?? null, 'the rest of the editor\'s view as it was: not on the review' );
 			self::assertArrayHasKey( 'art', $shown['view']['graphic'] );
 			self::assertNull( $placed->of( self::KIT ) );

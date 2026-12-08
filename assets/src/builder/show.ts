@@ -161,6 +161,10 @@ function changing(
 		state.added = false;
 		state.limited = '';
 		state.missing = '';
+		// The editor's polite words are its own graphic's: where a view hides it, they go (D-2267).
+		if ( true !== shown.graphic?.shown ) {
+			state.graphicSaid = '';
+		}
 		say( state, shown, history, config, before, guided );
 		priced( state, before, shown );
 		// The Interactivity API draws the view in a microtask queued as it is set, so one queued after it finds the view
