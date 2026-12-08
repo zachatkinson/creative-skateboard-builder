@@ -632,6 +632,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
 - [D-2298 · The bytes the site's graphics take are bounded · 2026-12-08](#d-2298--the-bytes-the-sites-graphics-take-are-bounded--2026-12-08)
 - [D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08](#d-2314--privacymd-says-a-visitors-upload-starts-woocommerces-session-cookie-and-names-each-class-that-sets-a-cookie--2026-12-08)
+- [D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08](#d-2444--privacymd-has-a-row-for-the-graphics-retention-job-and-a-unit-test-holds-the-action-scheduler-rows-to-the-scheduled-actions--2026-12-08)
+- [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](#d-2445--privacymds-once-an-hour-log-keys-and-policy-text-catch-up-with-190-and-a-unit-test-holds-the-keys-to-the-code--2026-12-08)
 
 ### SEO and sharing
 
@@ -1374,6 +1376,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08](#d-2432--gates-9-and-10-read-releaseymls-block-scripts-line-by-line--2026-12-08)
 - [D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08](#d-2435--the-members-180-kept-for-older-releases-are-named-in-190s-removals-and-wait-for-1100--2026-12-08)
 - [D-2441 · The API surface reads the spec import's codes · 2026-12-08](#d-2441--the-api-surface-reads-the-spec-imports-codes--2026-12-08)
+- [D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08](#d-2317--securitymds-v190-walk-names-every-route-and-the-plain-form-with-their-tests-and-a-unit-test-holds-a01-to-the-routes--2026-12-08)
 
 ## The decisions
 
@@ -20529,6 +20532,36 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 **Context.** After S2 landed, /verify's coverage step ran out of memory in `GraphicRouteTest::test_under_gd_with_the_memory_nearly_used_up_an_image_is_refused_naming_no_size` (D-2240), which sets PHP's limit to the memory in use plus 36 MB. Replayed with the run's seed (1796721498), the request died building WordPress's route table. WordPress's test case keeps one REST server for the run, and each test that fires `rest_api_init` registers every route on it again: at that point it held 80,589 handlers (3,366 with the class run alone), and one `get_routes()` took 96 MB. A fresh server for every test in `IntegrationTestCase` was tried. It took the replay's peak from about 760 MB to 283 MB, but five cart tests then answered 404. They reach the state route only because an earlier test registered it on the shared server, and the plugin hands out its REST hookables once a process.
 
 **Decision.** `GraphicRouteTest::set_up()` builds a fresh REST server before it registers its own route, so its requests read a table of one copy whatever ran before. The suite-wide pile-up and the cart tests that lean on it are left for their own change: they are reported, not fixed here. With the same seed the suite passes, 1,262 tests.
+
+**Status:** Accepted.
+
+### D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-2, DOCS-3, SEC-5): v1.9.0's A01 line said "One route is added" and walked `cbuild/v1/graphics` alone. 1.9.0 adds four routes, two of them the placement's with `__return_true` and ownership in `ArtPlacing::place()`, and the editor's plain form, a POST handler on `template_redirect`. Neither the kit switch's 404 nor the hourly and site caps were walked, A07 said nothing of the placement or the form, no v1.9.0 line named a test, and A09 said "No log line is added" though 1.9.0 logs ten kinds of failure (D-2224). v1.7.0's A01 line had missed `cbuild/v1/site-health/composed-pictures` the same way, which 22bb8119 fixed.
+
+**Decision.** A01 walks the four routes and the plain form, each check with the test that proves it: the nonce, the 404s (not the asker's, a deck not the kit's, a switch off, a kit a visitor can't see, D-2282), the form's same-origin check (D-2270) and rate limit (D-2275). A04 adds `graphic_hourly` and `graphic_site_count` (D-2220). A07 says why a visitor's nonce, the same for every visitor, is enough for the routes: they take it only in `X-CBuild-Nonce`, a header WordPress's CORS answer does not allow (`WP_REST_Server::serve_request()` in 7.1.5), while the form checks its page. A09 lists each line logged, with its tests. `SecurityWalkTest` reads each route in the API snapshot that HOOKS.md dates to 1.7.0 or later and fails unless that release's A01 line names it. It does not read `template_redirect` handlers, which the snapshot does not list; the plain form is walked by hand.
+
+**Tests.** Red: `SecurityWalkTest`, `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'` and `+ 1 => '1.9.0 cbuild/v1/graphics/placement'` (and, on the tree before 22bb8119, v1.7.0's composed pictures route). Break, the PUT route taken out of the line: `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'`.
+
+**Status:** Accepted.
+
+### D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08
+
+**Context.** The 1.9.0 release audit (UPD-11): PRIVACY.md's inventory had an Action Scheduler row for each upkeep job, `cbuild_import_expiry`, `cbuild_refill_parts` and `cbuild_purge_parts`, but none for `cbuild_purge_graphics` and its `from` argument, which only the graphics' narrative named. The inventory is what a shop builds its records of processing from.
+
+**Decision.** A row for `cbuild_purge_graphics` in the upkeep group: when it is queued (the first upload, and each activation where a graphic is kept, D-2274), its one argument `from` (a count, never a person or a graphic, D-2223), and that a failed run is counted in Site Health (D-2276). `ScheduledActionsDocsTest` reads the API snapshot's `scheduled_actions` and fails for any action no `| Action Scheduler |` row names, so a job added later cannot leave the table behind.
+
+**Tests.** Red: `ScheduledActionsDocsTest`, "+ 0 => 'cbuild_purge_graphics'". Break, the row's action misspelt: the same line.
+
+**Status:** Accepted.
+
+### D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-9): the row for the transient `cbuild_logged_<what>` listed the keys up to 1.7.0, but 1.9.0 writes ten of the graphics' own; the graphics' log row left out `graphic_no_editor`, the display copy's two lines and the graphics routes' failure (D-2284); and the line on the suggested policy text stopped at 1.7.0, though `PrivacyHooks::policy()` adds two paragraphs on the shoppers' graphics. DOCS-9's other three places (`cbuild_deleted`, uninstall and the Site Health tests) were fixed earlier (D-2314 and c1799f7d).
+
+**Decision.** The row names each key with the decision that added it, the log row each line, and the policy line the two paragraphs. `LogKeysDocsTest` reads every key passed to a logger's `hourly()` in `src/`, and every mark passed to `RouteGuard`, and fails for one the row does not name: a whole literal as itself, a literal with more joined to it by its start, and a variable by the literal union its `@param` declares. RouteGuard's own call is left out, since it joins its callers' marks, which the test reads from the callers.
+
+**Tests.** Red: `LogKeysDocsTest`, ten keys missing, from "+ 0 => '`graphic_editor_'" to "+ 9 => '`graphic_route_'". Break, `graphic_no_editor` taken out of the row: "+ 0 => '`graphic_no_editor`'".
 
 **Status:** Accepted.
 

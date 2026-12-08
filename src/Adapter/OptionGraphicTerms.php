@@ -46,8 +46,8 @@ final class OptionGraphicTerms implements GraphicTerms {
 		$limits = UploadLimits::read( get_option( Options::SETTINGS, array() ) );
 		/**
 		 * Filters the limits on a shopper's graphic: the types the shop takes, the most bytes a file may have, the most
-		 * pixels its header may claim, how many graphics one session keeps, how many one address may upload in an hour
-		 * and how many no order holds the site keeps. The types can be narrowed, never widened: only `image/jpeg` and
+		 * pixels its header may claim, how many graphics one shopper keeps (an account, or a visitor's session), how many
+		 * one address may upload in an hour and how many no order holds the site keeps. The types can be narrowed, never widened: only `image/jpeg` and
 		 * `image/png` are read. A value out of its range keeps the shop's setting. The bytes are then held to the host's
 		 * upload limit, `wp_max_upload_size()` (D-2222).
 		 *
