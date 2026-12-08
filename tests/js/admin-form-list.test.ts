@@ -719,15 +719,17 @@ describe( "a row's menu", () => {
 		group.className = 'cbuild-form__list';
 		for ( const row of rows ) {
 			for ( const move of [ 'Move up', 'Move down' ] ) {
+				// Named by its words, as DataViews draws a row's own action (a compact button), not by aria-label: the
+				// first form of this double named it by aria-label, and the fix passed here but not in the browser.
 				const arrow = document.createElement( 'button' );
-				arrow.setAttribute( 'aria-label', `${ move } ${ row }` );
+				arrow.textContent = `${ move } ${ row }`;
 				group.append( arrow );
 			}
 		}
 		document.body.replaceChildren( group );
 		const named = ( name: string ) =>
-			group.querySelector< HTMLButtonElement >(
-				`[aria-label="${ name }"]`
+			[ ...group.querySelectorAll< HTMLButtonElement >( 'button' ) ].find(
+				( button ) => name === button.textContent
 			)!;
 		named( pressed ).focus();
 		return named;

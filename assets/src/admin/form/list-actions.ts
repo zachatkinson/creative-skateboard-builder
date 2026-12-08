@@ -107,9 +107,8 @@ function onToOther( other: string ): void {
 				return;
 			}
 			Array.from( group.querySelectorAll< HTMLElement >( 'button' ) )
-				.find(
-					( button ) => other === button.getAttribute( 'aria-label' )
-				)
+				// By its words: DataViews draws a row's own action as a compact button with its label as its text.
+				.find( ( button ) => other === button.textContent )
 				?.focus();
 		} )
 	);
