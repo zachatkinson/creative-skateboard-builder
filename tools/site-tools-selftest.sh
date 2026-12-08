@@ -193,7 +193,7 @@ groups="$(php -r 'define( "ABSPATH", "/" ); require "vendor/autoload.php"; echo 
 upkeep="$(php -r 'define( "ABSPATH", "/" ); require "vendor/autoload.php"; echo implode( " ", \CreativeBranding\SkateboardBuilder\Port\Upkeep::jobs() );')"
 check "upgrade.sh's queue groups are QueueGroups::all() ($groups) (ALL-H-1)" "[ \"\$(sed -n 's/^groups=(\\(.*\\))\$/\\1/p' tools/upgrade.sh)\" = '$groups' ]"
 check "and its job runs and failed-job checks read each group, not the plugin's alone (ALL-H-1)" "! grep -q 'action list --group=\"\\?\\(\\\$slug\\|creative-skateboard-builder\\)\"\\? ' tools/upgrade.sh && ! grep -q 'action-scheduler run --group=creative-skateboard-builder ' tools/upgrade.sh"
-check "the seed queues each upkeep job, read from Upkeep::jobs(), in its group (ALL-H-1)" "grep -qF 'SkateboardBuilder\\Port\\Upkeep::jobs()' tools/upgrade/seed.php && grep -qF '\$upkeep::GROUP' tools/upgrade/seed.php"
+check "the seed queues each upkeep job ($upkeep), read from Upkeep::jobs(), in its group (ALL-H-1)" "grep -qF 'SkateboardBuilder\\Port\\Upkeep::jobs()' tools/upgrade/seed.php && grep -qF '\$upkeep::GROUP' tools/upgrade/seed.php"
 
 # The 1.9.0 audit's ALL-H-4 (D-2321): the SBOM tools are fetched at run time, after the zip is built and before it is
 # hashed and published; release-dry-run.sh stops if the zip changed while they ran.
