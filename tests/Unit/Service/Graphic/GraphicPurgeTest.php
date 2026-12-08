@@ -47,7 +47,7 @@ final class GraphicPurgeTest extends TestCase {
 		$this->clock    = new FakeClock();
 		$this->queue    = new FakeQueue();
 		$this->logger   = new FakeLogger();
-		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, $this->queue, new GraphicLeftovers( $this->graphics, $this->graphics, $this->logger ) );
+		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, $this->queue, new GraphicLeftovers( $this->graphics, $this->graphics, $this->logger ), $this->logger );
 	}
 
 	public function test_an_unordered_graphic_goes_seven_days_after_it_came(): void {
@@ -272,6 +272,31 @@ final class GraphicPurgeTest extends TestCase {
 		$this->keep( 'due', -8 * self::DAY );
 		self::assertSame( 1, $this->purge->run( 0 ), 'the graphic past a page of them' );
 		self::assertSame( array(), $this->graphics->unread );
+	}
+
+	// Audit UPD-2 (D-2276): a run that fails is said in the log, by its class and code alone, and thrown again so the
+	// queue marks it failed.
+	public function test_a_run_that_fails_is_logged_and_thrown_again(): void {
+		$this->graphics->pageFails = new \RuntimeException( 'the database went away', 7 );
+		try {
+			$this->purge->run( 0 );
+			self::fail( 'The failure was swallowed.' );
+		} catch ( \RuntimeException $thrown ) {
+			self::assertSame( $this->graphics->pageFails, $thrown );
+		}
+		self::assertSame(
+			array(
+				array(
+					'level'   => 'error',
+					'message' => 'The graphics\' retention failed; the graphics due were not all deleted.',
+					'context' => array(
+						'class' => 'RuntimeException',
+						'code'  => 7,
+					),
+				),
+			),
+			$this->logger->lines
+		);
 	}
 
 	/**

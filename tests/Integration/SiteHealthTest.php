@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Port\Upkeep;
+use CreativeBranding\SkateboardBuilder\Port\ImportExpiry;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Health\SiteInfo;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
@@ -188,6 +191,19 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( '1 background job of the skateboard builder has failed', $result['label'] );
 		self::assertStringContainsString( 'page=wc-status&#038;tab=action-scheduler&#038;status=failed">See the failed jobs</a>', $result['actions'] );
 		self::assertStringContainsString( 'page=cbuild&#038;tab=check">Open the Catalogue check</a>', $result['actions'] );
+	}
+
+	// The 1.9.0 release audit's UPD-2 (D-2276): the graphics' retention is filed in the upkeep group, which Site Health
+	// left out for the import's expiry (D-1767); its failure is personal data kept past its time, so it is counted. The
+	// upkeep group's other jobs still are not.
+	public function test_a_failed_graphics_retention_reaches_site_health(): void {
+		$jobs = $this->tests()['direct']['cbuild_jobs']['test'];
+		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( ImportExpiry::JOB, array(), Upkeep::GROUP ) );
+		self::assertSame( 'good', $jobs()['status'], 'the import\'s expiry has a second path (D-1767)' );
+		\ActionScheduler::store()->mark_failure( (string) as_enqueue_async_action( GraphicJobs::PURGE, array(), Upkeep::GROUP ) );
+		$result = $jobs();
+		self::assertSame( 'recommended', $result['status'] );
+		self::assertSame( '1 background job of the skateboard builder has failed', $result['label'] );
 	}
 
 	// The 1.8.0 release audit's UPD-2: a failing update of the builder's data was tried each hour for ever, and only

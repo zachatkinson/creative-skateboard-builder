@@ -19698,3 +19698,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `GraphicEditorTest::test_a_plain_form_past_the_builders_rate_limit_comes_back_saying_so_and_does_nothing` (the wait carried and said; none given, a minute; too long, an hour) and `PlacementRouteTest::test_a_remove_past_the_builders_rate_limit_is_refused_and_the_placement_kept`. Red: "Error: Undefined constant …GraphicView::WAIT" (`GraphicEditorTest.php:230`) and "Failed asserting that 204 is identical to 429." (`PlacementRouteTest.php:255`).
 
 **Status:** Accepted.
+
+### D-2276 · A failed graphics' retention is logged and counted in Site Health · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-2. Site Health's jobs test counted failed actions in the plugin's group alone (`ActionSchedulerQueue::failed()`); `cbuild_purge_graphics` is filed in the upkeep group, which D-1767 kept out because the import's expiry has a second path. The retention has none, and `GraphicPurge::run()` logged nothing: a run that threw (a third party's `before_delete_post` failing, the database going away) showed only in Action Scheduler's own list, while Site Health said no job had failed, and after five failures the job stops (D-2274 brings it back).
+
+**Decision.** `failed()` also counts the failed actions of `cbuild_purge_graphics` in the upkeep group, from the same moment; the upkeep's other jobs are still left out. `GraphicPurge::run()` logs a failure at error, by the class and code it threw alone, and throws it again so the queue marks the action failed. After a rollback to 1.8.0 and back, that release's failures of the job (it has no callback) are counted too, which is true: the retention didn't run.
+
+**Tests.** `SiteHealthTest::test_a_failed_graphics_retention_reaches_site_health` (a failed import expiry still says good; a failed retention, recommended) and `GraphicPurgeTest::test_a_run_that_fails_is_logged_and_thrown_again`. Red: "Failed asserting that two strings are identical." (`SiteHealthTest.php:205`). Break: the log line taken out, "Failed asserting that two arrays are identical." (`GraphicPurgeTest.php:287`).
+
+**Status:** Accepted.

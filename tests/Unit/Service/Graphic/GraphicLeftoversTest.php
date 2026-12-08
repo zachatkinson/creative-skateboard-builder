@@ -109,7 +109,7 @@ final class GraphicLeftoversTest extends TestCase {
 	}
 
 	public function test_the_days_run_sweeps_from_the_shops_retention_and_a_later_run_does_not(): void {
-		$purge                    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, new FakeQueue(), $this->leftovers );
+		$purge                    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, new FakeQueue(), $this->leftovers, $this->logger );
 		$this->graphics->settings = array( 'graphic_unordered_days' => 2 );
 		$now                      = $this->clock->timestamp();
 		$this->file( 'aa', $now - 2 * self::DAY - 1 );

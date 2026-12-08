@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
@@ -379,7 +380,8 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			$this->service( GraphicRemoval::class ),
 			new FakeClock( $at ),
 			$this->service( Queue::class ),
-			$this->service( GraphicLeftovers::class )
+			$this->service( GraphicLeftovers::class ),
+			$this->service( Logger::class )
 		) )->run( 0 );
 	}
 

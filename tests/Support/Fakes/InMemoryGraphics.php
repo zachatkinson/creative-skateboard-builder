@@ -65,6 +65,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public ?GraphicHeader $saved;
 
 	/**
+	 * What a page's read throws, or null where it reads.
+	 */
+	public ?\Throwable $pageFails = null;
+
+	/**
 	 * The records that can't be read, by ID; a page reads them after every graphic.
 	 *
 	 * @var array<int, UnreadGraphic>
@@ -179,6 +184,9 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function page( int $from, int $size ): GraphicPage {
+		if ( null !== $this->pageFails ) {
+			throw $this->pageFails;
+		}
 		$all        = array_merge( $this->sorted(), array_values( $this->unread ) );
 		$read       = array_slice( $all, $from, $size );
 		$graphics   = array_values( array_filter( $read, static fn( Graphic|UnreadGraphic $record ): bool => $record instanceof Graphic ) );

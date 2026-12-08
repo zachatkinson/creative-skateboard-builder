@@ -16,8 +16,10 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use DateTimeImmutable;
+use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,8 +50,9 @@ final class GraphicPurge {
 	 * @param Clock            $clock   Now.
 	 * @param Queue            $queue     Where the next run goes, where one run did not read them all.
 	 * @param GraphicLeftovers $leftovers The files whose records went by another path.
+	 * @param Logger           $logger    Where a run that failed is said (D-2276).
 	 */
-	public function __construct( private GraphicStore $store, private GraphicOrders $orders, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicLeftovers $leftovers ) {}
+	public function __construct( private GraphicStore $store, private GraphicOrders $orders, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue, private GraphicLeftovers $leftovers, private Logger $logger ) {}
 
 	/**
 	 * Delete the graphics that are due, from the one a run stopped at. How many were deleted.
@@ -58,8 +61,32 @@ final class GraphicPurge {
 	 *
 	 * @param int $from How many graphics, the oldest first, an earlier run kept before it stopped; 0 for the day's run,
 	 *                  and for anything less.
+	 * @throws Throwable What a run threw, once logged, so the queue marks it failed (D-2276).
 	 */
 	public function run( int $from ): int {
+		try {
+			return $this->from( $from );
+		} catch ( Throwable $failed ) {
+			// Said for the shop, by the class and code alone, and thrown again so the queue marks it failed and Site Health
+			// counts it (UPD-2, D-2276).
+			$this->logger->log(
+				Logger::ERROR,
+				'The graphics\' retention failed; the graphics due were not all deleted.',
+				array(
+					'class' => $failed::class,
+					'code'  => $failed->getCode(),
+				) 
+			);
+			throw $failed;
+		}
+	}
+
+	/**
+	 * Delete the graphics that are due, from where a run stopped. How many were deleted.
+	 *
+	 * @param int $from Where to start.
+	 */
+	private function from( int $from ): int {
 		$retention = $this->terms->retention();
 		$now       = $this->clock->now();
 		$from      = max( 0, $from );
