@@ -13,3 +13,4 @@
 - An upload the site itself can't keep (no uploads folder, no image editor for the type, no record kept) is refused as `cbuild_graphic_unavailable` (503), "This shop can't take graphics right now. Try again later.", not as an image the shopper should save again (UPD-6, D-2277).
 - The suggested privacy policy text says the shop's own retention periods for shoppers' images, not 7 and 90 days whatever the settings (NEW-1, D-2278).
 - Site Health's Info tab lists the seven graphics settings and the My builds endpoint, so a copied report says what the shop set (UPD-10, D-2279).
+- Uninstalling deletes posts of any type under the plugin's `cbuild_` prefix, so a later release's posts left by a rollback go too. After a rollback to 1.8.0, whose uninstall doesn't know shoppers' graphics, install 1.9.0 again before uninstalling (UPD-8, D-2280).

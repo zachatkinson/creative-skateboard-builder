@@ -19738,3 +19738,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `SiteHealthTest::test_the_info_tab_lists_the_versions_and_settings_and_nothing_private` (keys, defaults, labels, and the shop's own values). Red: "Failed asserting that two arrays are identical." (`SiteHealthTest.php:576`); break: the fields left out, the same line fails.
 
 **Status:** Accepted.
+
+### D-2280 · Uninstall deletes posts of any type under the plugin's prefix · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-8. `Uninstaller::site()` deleted posts by the fixed list `Options::postTypes()`. 1.8.0's list has no `cbuild_graphic`, so 1.9.0, a rollback to 1.8.0 and an uninstall keep every graphic's post, whose title is its owner's key: personal data past uninstall. 1.8.0 can't be changed; the same gap would recur with the next release's types. 1.8.0's UPD-7 fixed it for meta alone, by prefix.
+
+**Decision.** With its own list, the uninstall deletes posts of every type under `cbuild_` that the posts table holds (one prepared `SELECT DISTINCT post_type … LIKE 'cbuild\_%'`, in `Install`, where SQL may be), through `wp_delete_post()` so each one's hooks and meta go too. `cbuildx_…` and the like stay. The 1.8.0 gap is noted in PRIVACY.md: reinstall 1.9.0 or later before uninstalling.
+
+**Tests.** `UninstallTest::test_uninstall_deletes_posts_of_any_type_under_the_plugins_prefix`. Red: "Failed asserting that WP_Post Object … is null." (`UninstallTest.php:338`); break: the list alone again, the same line fails.
+
+**Status:** Accepted.
