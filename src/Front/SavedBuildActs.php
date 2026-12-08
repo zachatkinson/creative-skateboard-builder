@@ -128,8 +128,9 @@ final class SavedBuildActs {
 	 */
 	private function save( int $user, int $kit, array $build, string $name, string $uuid ): void {
 		$picks = BuildLink::read( $build['picks'] ?? null )->picks;
-		$on    = $build['assembly'] ?? '1';
-		$saved = ( $this->saved )()->save( $user, $kit, $picks, '1' === $on, $name, $uuid );
+		// Assembly read as the build's link reads it: on unless it says off (COH-B3-6, D-2344).
+		$on    = BuildLink::read( array( 'assembly' => $build['assembly'] ?? null ) )->assembly ?? true;
+		$saved = ( $this->saved )()->save( $user, $kit, $picks, $on, $name, $uuid );
 		match ( $saved['code'] ) {
 			SavedBuilds::SAVED       => $this->said( __( 'The build is saved. It is listed below.', 'creative-skateboard-builder' ) ),
 			SavedBuilds::UPDATED     => $this->said( __( 'Your saved build is updated.', 'creative-skateboard-builder' ) ),

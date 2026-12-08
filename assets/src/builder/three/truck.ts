@@ -78,11 +78,9 @@ function through(
 			mm( point[ 1 ] ) - y,
 		] )
 		.filter(
-			// Stryker disable EqualityOperator: a hole exactly at the edge's room, to the micrometre, is chance.
 			( [ along, side ] ) =>
 				Math.abs( along ) <= length / 2 - room &&
 				Math.abs( side ) <= across / 2 - room
-			// Stryker restore EqualityOperator
 		);
 }
 

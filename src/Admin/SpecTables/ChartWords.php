@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
+use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
+use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
@@ -34,10 +36,10 @@ final class ChartWords {
 	 */
 	public static function notice( string $code ): string {
 		$notices = array(
-			'added'   => __( 'The chart was added. Give it a row for each size.', 'creative-skateboard-builder' ),
-			'saved'   => __( 'The chart was saved. Every part is being read again, in the background.', 'creative-skateboard-builder' ),
-			'deleted' => __( 'The chart was deleted.', 'creative-skateboard-builder' ),
-			'missing' => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_ADDED   => __( 'The chart was added. Give it a row for each size.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_SAVED   => __( 'The chart was saved. Every part is being read again, in the background.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_DELETED => __( 'The chart was deleted.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
 		);
 		return $notices[ $code ] ?? '';
 	}
@@ -82,7 +84,6 @@ final class ChartWords {
 		if ( SpecTableEditor::RANGE === $code ) {
 			return __( 'The narrowest deck is wider than the widest deck. Check the two figures on this row.', 'creative-skateboard-builder' );
 		}
-		/* translators: 1: a field's or a spec's label. 2: why what was typed in it was refused, a sentence. */
-		return sprintf( _x( '%1$s: %2$s', 'a label and why it was refused', 'creative-skateboard-builder' ), $label, SpecProblem::sentence( $code, $typed ) );
+		return Labelled::with( $label, SpecProblem::sentence( $code, $typed ) ); // COH-B2-5, D-2348.
 	}
 }

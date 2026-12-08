@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
+use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\PartTerms;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +39,16 @@ final class PartTermsTest extends TestCase {
 	public function test_a_taxonomy_moves_the_parts_and_is_in_their_rows_or_not( string $taxonomy, bool $moves, bool $inRows ): void {
 		self::assertSame( $moves, PartTerms::moves( $taxonomy ) );
 		self::assertSame( $inRows, PartTerms::inRows( $taxonomy ) );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B-8 (D-2347): the support layer may not read the domain, so `inRows()` writes the
+	 * attribute's prefix of its own; it must say what `Domain\Spec\AttributeTaxonomy` says.
+	 */
+	public function test_the_rows_rule_reads_an_attribute_as_the_domain_does(): void {
+		foreach ( self::taxonomies() as $name => $row ) {
+			self::assertSame( BrandTaxonomy::NAME === $row[0] || AttributeTaxonomy::is( $row[0] ), PartTerms::inRows( $row[0] ), $name );
+		}
 	}
 
 	public function test_a_product_and_a_variation_are_parts_types(): void {

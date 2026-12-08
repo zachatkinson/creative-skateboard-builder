@@ -11,6 +11,7 @@
  * the safe area dotted, the holes rings. Each legend item draws its own line before its words. The strokes keep their
  * width whatever the deck's scale. The deck is a picture, so it does not mirror on a right-to-left page.
  */
+
 :where(.cbuild-graphic) {
 	display: grid;
 	gap: var(--cbuild-gap-small);
@@ -18,8 +19,13 @@
 }
 
 :where(.cbuild-graphic__heading) {
-	margin: 0;
 	font-size: inherit;
+}
+
+/* Its margins at the builder's weight, over its own reset of a bare heading and a theme's (D-321, D-419; the 1.9.0
+   audit's COH-D-4). Its size is the theme's, at no weight, as D-419 has it. */
+.cbuild.cbuild :where(.cbuild-graphic__heading) {
+	margin: 0;
 }
 
 :where(
@@ -37,6 +43,14 @@
 :where(.cbuild-graphic__controls:not([hidden])) {
 	display: grid;
 	gap: var(--cbuild-gap-small);
+}
+
+/* Its words are the builder's, not a theme's field colour on a dark page, and it takes its row's width, as the rights
+   line does: a file field is as wide as its words, which on Kadence at 360 px was wider than the screen's column and
+   pushed the editor past the sticky stage's edge (the 1.9.0 walkthrough's D-13 and D-15, D-2266). */
+.cbuild .cbuild-graphic__file {
+	inline-size: 100%;
+	color: var(--cbuild-text);
 }
 
 /* The rights line has a row of its own in the upload's form, above the field and the button (D-2227). */
@@ -64,22 +78,44 @@
 	color: inherit;
 }
 
+/*
+ * The deck beside what is said of it and its controls (D-2251): the deck is tall and narrow, so the two fit on one
+ * screen together, and each press is seen as it is made. The deck is as tall as the room left between the stage that
+ * sticks on a phone and the bar, at most 70% of the window, and its frame's style gives its width from that height.
+ */
 :where(.cbuild-graphic__editor:not([hidden])) {
+	// prettier-ignore
+	--cbuild-graphic-room: max(12rem, min(70vh, 100svh - var(--cbuild-stage-size, 0px) - var(--cbuild-bar-size, 0px) - 2 * var(--cbuild-gap)));
+
 	display: grid;
-	gap: var(--cbuild-gap-small);
+	grid-template-columns: minmax(0, max-content) minmax(min(100%, 10rem), 1fr);
+	gap: var(--cbuild-gap-small) var(--cbuild-gap);
+	align-items: start;
 }
 
+:where(.cbuild-graphic__side) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+	min-inline-size: 0;
+}
+
+/*
+ * The deck is a picture of the board, drawn the same way whatever the page's direction, as the board is: its
+ * template gives it `dir="ltr"`, and its pieces are placed from its inline start, not its left, which the
+ * right-to-left stylesheet would turn into its right (D-203; the 1.9.0 audit's COH-D-3). What lies past its frame is
+ * not drawn, so a turned graphic never widens the page (WCAG 1.4.10; the 1.9.0 audit's D-4).
+ */
 :where(.cbuild-graphic__deck) {
 	position: relative;
-	margin-inline: auto;
+	overflow: clip;
+	max-inline-size: 100%;
 	touch-action: none;
-	direction: ltr;
 }
 
 :where(.cbuild-graphic__deck > *, .cbuild-graphic__art) {
 	position: absolute;
 	inset-block-start: var(--cbuild-layer-y);
-	left: var(--cbuild-layer-x);
+	inset-inline-start: var(--cbuild-layer-x);
 	inline-size: var(--cbuild-layer-width, auto);
 	block-size: var(--cbuild-layer-height, auto);
 	box-sizing: border-box;
@@ -126,9 +162,6 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--cbuild-gap-small) var(--cbuild-gap);
-	margin: 0;
-	padding: 0;
-	list-style: none;
 	font-size: var(--cbuild-small);
 }
 
@@ -163,4 +196,20 @@
 	padding-inline-start: var(--cbuild-gap-small);
 	border-inline-start: $stripe solid var(--cbuild-wrong);
 	color: var(--cbuild-text);
+}
+
+/* One wording of the hint: a phone's gestures where the pointer is coarse, the keys where it is fine (UX-12, D-2266),
+   as the 3D view's (D-589). */
+.cbuild-graphic__hint-touch {
+	display: none;
+}
+
+@media (pointer: coarse) {
+	.cbuild-graphic__hint-touch {
+		display: inline;
+	}
+
+	.cbuild-graphic__hint-fine {
+		display: none;
+	}
 }

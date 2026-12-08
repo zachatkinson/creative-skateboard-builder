@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -45,8 +46,10 @@ final class FormFields {
 	 * that BuildLink and can include this release's step template (D-1351, D-1482).
 	 *
 	 * @since 1.7.0
+	 * @since 1.9.0 `LinkKeys::WIDTH` (COH-B3-9, D-2344).
+	 * @api 1.8.0's `BuildLink` reads it, held by a request that began on 1.8.0 (D-208).
 	 */
-	public const string WIDTH = '_width';
+	public const string WIDTH = LinkKeys::WIDTH;
 
 	/**
 	 * A GET form's address and the fields that carry the page's own query: a page at `?page_id=5` is still that
@@ -127,11 +130,11 @@ final class FormFields {
 	 */
 	public static function tail( BuildLink $link, string $slot, bool $on, string $width, array $keys ): array {
 		$values = array(
-			'_on'    => $on ? $slot : '',
-			'_brand' => $link->brand,
-			'_size'  => $link->size,
+			LinkKeys::ON    => $on ? $slot : '',
+			LinkKeys::BRAND => $link->brand,
+			LinkKeys::SIZE  => $link->size,
 			// The width every step keeps (D-242), before the deck step's width buttons, so one pressed comes after it.
-			'_width' => '' !== $link->shelf->width ? $link->shelf->width : $width,
+			LinkKeys::WIDTH => '' !== $link->shelf->width ? $link->shelf->width : $width,
 		);
 		if ( null !== $link->assembly ) {
 			$values['assembly'] = $link->assembly ? '1' : '0';
@@ -145,8 +148,8 @@ final class FormFields {
 				$tail[] = self::field( $key, $value );
 			}
 		}
-		$tail = array_merge( $tail, self::fields( BuildLink::PARAM . '[_was]', $link->picks, array(), $keys ) );
-		return '' === $link->replace ? $tail : array_merge( $tail, array( self::field( '_replace', $link->replace ) ) );
+		$tail = array_merge( $tail, self::fields( LinkKeys::field( LinkKeys::WAS ), $link->picks, array(), $keys ) );
+		return '' === $link->replace ? $tail : array_merge( $tail, array( self::field( LinkKeys::REPLACE, $link->replace ) ) );
 	}
 
 	/**

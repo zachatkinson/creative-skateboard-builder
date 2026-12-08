@@ -188,10 +188,12 @@ $-settle: 4s;
 	opacity: 0;
 }
 
+/* The graphic editor's file field's button is drawn as a chip too, as Upload is (the 1.9.0 walkthrough's D-13, D-2266). */
 .cbuild .cbuild-chip,
 .cbuild .cbuild-chip:hover,
 .cbuild .cbuild-chip:focus,
-.cbuild .cbuild-chip:visited {
+.cbuild .cbuild-chip:visited,
+.cbuild .cbuild-graphic__file::file-selector-button {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.375em;
@@ -202,7 +204,8 @@ $-settle: 4s;
 }
 
 .cbuild .cbuild-chip:hover,
-.cbuild .cbuild-chips__control:hover + .cbuild-chip {
+.cbuild .cbuild-chips__control:hover + .cbuild-chip,
+.cbuild .cbuild-graphic__file:hover::file-selector-button {
 	border-color: var(--cbuild-text);
 }
 

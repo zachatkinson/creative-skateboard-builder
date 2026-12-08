@@ -767,6 +767,10 @@
 								"type": "object",
 								"properties": {
 									"id": { "description": "The part's ID.", "type": "integer" },
+									"value": { "description": "The card's radio's value: the part's ID as text.", "type": "string" },
+									"hasSwaps": { "description": "Whether the picked card lists smart swaps (#135).", "type": "boolean" },
+									"graphic": { "description": "From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.", "type": "string" },
+									"swapsHeld": { "description": "From 1.9.0 (#228, D-2213; the 1.9.0 audit's JS-3, D-2261): set by the store alone, at a pick's press: whether the card keeps an unseen line for the swaps its answer may bring. The server leaves it out.", "type": "boolean" },
 									"preload": {
 										"description": "A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).",
 										"type": "object",
@@ -830,10 +834,25 @@
 						"turned": { "description": "Whether the board shows its top: on the grip step, as the server renders it; the store keeps the side the shopper turned it to (0.8.0).", "type": "boolean" },
 						"board": { "$ref": "#/definitions/drawn", "description": "The underside as drawn: its layers, which the motion compares with the last view's (1.1.0)." },
 						"top": { "$ref": "#/definitions/drawn", "description": "The top as drawn, the same way (1.1.0)." },
+						"description": { "description": "The build in a sentence, the caption's and the 3D canvas's name; from 1.9.0 it says the shopper's graphic where one is placed (the 1.9.0 audit's UX-11, D-2265).", "type": "string" },
+						"graphic": { "description": "From 1.9.0 (D-2265): the description with the shopper's graphic said, where one is placed or the editor is shown, for the editor's script to take as the description once a graphic is placed.", "type": "string" },
 						"items": {
 							"description": "The stage's photos, by slot: a part removed is closed over by the rest (1.1.0).",
 							"type": "array",
-							"items": { "type": "object", "required": ["key"], "properties": { "key": { "type": "string" } }, "additionalProperties": true }
+							"items": {
+								"type": "object",
+								"required": ["key"],
+								"properties": {
+									"key": { "type": "string" },
+									"art": {
+										"description": "From 1.9.0 (D-2250): on the deck's photo alone, where a deck with no layer image is drawn by its photo, the shopper's graphic in the photo's place: its image (empty until one is placed), the cut line's box as `ArtView`'s `shape`, and the graphic's place in it as the board's graphic layer's `inner`.",
+										"type": "object",
+										"required": ["src", "shape", "inner"],
+										"properties": { "src": { "type": "string" }, "shape": { "type": "string" }, "inner": { "type": "string" } }
+									}
+								},
+								"additionalProperties": true
+							}
 						}
 					},
 					"additionalProperties": true
@@ -900,7 +919,7 @@
 				"graphic": {
 					"description": "From 1.9.0 (Module A, A2, D-2154): the editor of the shopper's own graphic. Shown on the deck step where the kit's `own_graphic` is on and the deck it counts takes a graphic.",
 					"type": "object",
-					"required": [ "shown", "kit", "deck", "back", "action", "failed", "lead", "accept", "bleed", "safe", "nonce", "gone", "removed", "said", "art", "routes" ],
+					"required": [ "shown", "kit", "deck", "back", "action", "failed", "unsaved", "uploading", "sending", "lead", "accept", "bleed", "safe", "nonce", "gone", "again", "removed", "kept", "held", "said", "art", "routes" ],
 					"properties": {
 						"shown": { "description": "Whether the editor shows.", "type": "boolean" },
 						"kit": { "description": "The kit product's ID.", "type": "integer" },
@@ -908,6 +927,9 @@
 						"back": { "description": "The address the plain form comes back to.", "type": "string" },
 						"action": { "description": "From 1.9.0 (D-2222): the plain form's address, `back` marked with `cbuild_graphic_sent`, so a file over the host's `post_max_size` is still said to be too large; empty where the editor is not shown.", "type": "string" },
 						"failed": { "description": "From 1.9.0 (D-2222): what the script says where an upload got no answer it can read, the network failing or the host refusing the file before the plugin sees it; empty where the editor is not shown.", "type": "string" },
+						"unsaved": { "description": "From 1.9.0 (D-2253): what the script says where a placement or Remove graphic got no answer it can read; empty where the editor is not shown.", "type": "string" },
+						"uploading": { "description": "From 1.9.0 (D-2254): what the script shows and says politely while an upload is on its way, past a moment; empty where the editor is not shown.", "type": "string" },
+						"sending": { "description": "From 1.9.0 (D-2254): the line the editor shows while an upload is on its way: empty from the server, `uploading` once the script has waited a moment.", "type": "string" },
 						"lead": { "description": "From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes; empty where the editor is not shown.", "type": "string" },
 						"accept": { "description": "From 1.9.0 (D-2232): the file field's types, the MIME types the shop takes joined by commas, such as image/jpeg,image/png; empty where the editor is not shown.", "type": "string" },
 						"bleed": { "description": "From 1.9.0 (D-2232): the legend's line for the bleed, its length through the inch's pattern; empty where the editor is not shown.", "type": "string" },
@@ -915,6 +937,9 @@
 						"nonce": { "description": "The graphics' nonce, `cbuild_graphic`, where the editor shows.", "type": "string" },
 						"gone": { "description": "From 1.9.0 (D-2150): said once as a saved build opens without the graphic it was saved with, which the shop no longer keeps; empty otherwise.", "type": "string" },
 						"removed": { "description": "From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.", "type": "string" },
+						"again": { "description": "From 1.9.0 (the walkthrough's D-9, D-2268): with `gone`, a link to the deck step, where the graphic can be uploaded again: its `url` and `text`, both empty otherwise.", "type": "object", "required": [ "url", "text" ], "properties": { "url": { "type": "string" }, "text": { "type": "string" } } },
+						"kept": { "description": "From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.", "type": "string" },
+						"held": { "description": "From 1.9.0 (the 1.9.0 audit's UX-7, D-2258): why the build waits out of the cart, on every step where a graphic is placed on its deck, the review's above all; empty where none is.", "type": "string" },
 						"said": { "description": "Why the last upload without the script was refused, in words, or empty.", "type": "string" },
 						"art": {
 							"description": "The placed graphic as the server checked it, or the same fields empty (`shown` false) where none is placed. Lengths are whole micrometres round the deck's middle, nose up: x across to the right, y along to the tail.",
@@ -968,9 +993,9 @@
 									}
 								},
 								"styles": {
-								"description": "The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162).",
+								"description": "The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162); and from 1.9.0 the cut line's box on its own, its ratio and its rounded ends, where the picture shows the deck's photo (`shape`, D-2250).",
 								"type": "object",
-								"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "deck", "holes" ],
+								"required": [ "frame", "outside", "bleed", "art", "cut", "safe", "deck", "shape", "holes" ],
 								"properties": {
 									"frame": { "type": "string" },
 									"outside": { "type": "string" },
@@ -979,6 +1004,7 @@
 									"cut": { "type": "string" },
 									"safe": { "type": "string" },
 									"deck": { "type": "string" },
+									"shape": { "type": "string" },
 									"holes": { "type": "array", "items": { "type": "object", "required": [ "key", "style" ], "properties": { "key": { "type": "integer" }, "style": { "type": "string" } } } }
 								}
 							},

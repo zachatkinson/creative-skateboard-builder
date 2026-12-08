@@ -17,6 +17,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use PHPUnit\Framework\Attributes\DataProvider;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -104,8 +106,8 @@ final class LabelsTest extends TestCase {
 			'inches, whole'             => array( SpecKey::DeckWidth, '8.000', '8 in' ),
 			'inches, no point'          => array( SpecKey::DeckWidth, '8', '8 in' ),
 			'inches, three places'      => array( SpecKey::RiserThickness, '0.125', '0.125 in' ),
-			'millimetres'               => array( SpecKey::WheelDiameter, '52', '52 mm' ),
-			'millimetres, with a part'  => array( SpecKey::TruckHeight, '53.50', '53.5 mm' ),
+			'millimetres'               => array( SpecKey::WheelDiameter, '52', "52\u{a0}mm" ),
+			'millimetres, with a part'  => array( SpecKey::TruckHeight, '53.50', "53.5\u{a0}mm" ),
 			'a flag set'                => array( SpecKey::SpacersBuiltIn, '1', 'Yes' ),
 			'a flag not set'            => array( SpecKey::SpacersBuiltIn, '0', 'No' ),
 			'a flag with anything else' => array( SpecKey::SpacersBuiltIn, 'yes', 'No' ),
@@ -126,14 +128,14 @@ final class LabelsTest extends TestCase {
 
 	// M16's review, A12: a number given as words, or a placeholder a script fills, with its unit's pattern.
 	public function test_a_number_given_as_words_is_said_with_its_unit(): void {
-		self::assertSame( '%1$s mm', Labels::measured( Unit::Millimetre, '%1$s' ) );
+		self::assertSame( "%1\$s\u{a0}mm", Labels::measured( Unit::Millimetre, '%1$s' ) );
 		self::assertSame( '1¼ in', Labels::measured( Unit::Inch, '1¼' ) );
 	}
 
 	public function test_a_number_is_written_as_the_shops_locale_writes_it(): void {
 		$GLOBALS['cbuild_test_decimal'] = ',';
 		self::assertSame( '8,25 in', Labels::value( SpecKey::DeckWidth, '8.25' ) );
-		self::assertSame( '53,5 mm', Labels::value( SpecKey::TruckHeight, '53.5' ) );
+		self::assertSame( "53,5\u{a0}mm", Labels::value( SpecKey::TruckHeight, '53.5' ) );
 		self::assertSame( '8,25', Labels::typed( '8.25' ) );
 		self::assertSame( '8,5', Labels::typed( '8.500' ) );
 		self::assertSame( '8', Labels::typed( '8.000' ) );
@@ -164,5 +166,14 @@ final class LabelsTest extends TestCase {
 		self::assertSame( 'grip_colour', SpecByName::label( 'grip_colour' ) );
 		self::assertSame( Labels::value( SpecKey::DeckWidth, '8.25' ), SpecByName::value( 'deck_width', '8.25' ) );
 		self::assertSame( '8.25', SpecByName::value( 'grip_colour', '8.25' ) );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B-11 (D-2345): the admin says millimetres by the shop's own pattern, one msgid,
+	 * where it had one of its own that differed by its space alone.
+	 */
+	public function test_millimetres_are_said_as_the_shop_says_them(): void {
+		self::assertSame( MeasureWords::measure( Measure::millimetres( 535000 ) ), Labels::value( SpecKey::TruckHeight, '53.5' ) );
+		self::assertSame( MeasureWords::measure( Measure::millimetres( 520000 ) ), Labels::measured( Unit::Millimetre, '52' ) );
 	}
 }

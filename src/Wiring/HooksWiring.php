@@ -63,7 +63,7 @@ final class HooksWiring {
 	public static function of(): array {
 		return array(
 			// The kit's class is an adapter's, which a Hookable may not name.
-			KitHooks::class            => static fn( Container $c ): object => new KitHooks( KitProduct::class, new KitVisibility( Options::PRODUCT_TYPE_KIT, self::kitIds( $c ) ) ),
+			KitHooks::class            => static fn( Container $c ): object => new KitHooks( KitProduct::class, new KitVisibility( Options::productTypes(), self::kitIds( $c ) ) ),
 			IndexHooks::class          => static fn( Container $c ): object => new IndexHooks( $c->lazy( IndexJobs::class ), $c->get( SavedSources::class ), $c->lazy( PartsUpkeepJobs::class ) ),
 			// The kits answer for what is kept of their parts: one object under both ports (S2-19, D-1823).
 			KitCache::class            => static fn( Container $c ): object => $c->get( Kits::class ),

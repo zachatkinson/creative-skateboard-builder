@@ -12,8 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Fit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 use function abs;
 
@@ -26,14 +24,6 @@ use const PHP_INT_MAX;
  * SPEC-CONFIGURATOR, Saved builds; D-254). It decides nothing about fit itself: the engine says what is offered.
  */
 final readonly class ClosestPart {
-
-	/**
-	 * Where a slot's spec is measured to another pick's, when the build has one: a truck is chosen for the deck it
-	 * goes under, so the swap is the axle nearest the new deck's width, not the one nearest the old truck's.
-	 */
-	private const array TARGETS = array(
-		SlotKey::TRUCKS => array( SlotKey::DECK, SpecKey::DeckWidth ),
-	);
 
 	/**
 	 * Constructor.
@@ -58,10 +48,9 @@ final readonly class ClosestPart {
 	 * @param list<Part> $candidates The slot's parts, as the server found them.
 	 */
 	public function find( Kit $kit, string $slot, Part $was, Picks $build, array $candidates ): ?Option {
-		$spec    = SlotSize::spec( $slot );
-		$wanted  = null === $spec ? null : $was->specs->measure( $spec );
-		$target  = self::TARGETS[ $slot ] ?? null;
-		$wanted  = ( null === $target ? null : $build->part( $target[0] )?->specs->measure( $target[1] ) ) ?? $wanted;
+		$spec = SlotSize::spec( $slot );
+		// A truck is measured to the new deck's width, not the old truck's (COH-A17, D-2336).
+		$wanted  = SizeTarget::of( $slot, $build ) ?? ( null === $spec ? null : $was->specs->measure( $spec ) );
 		$closest = null;
 		$best    = array();
 		foreach ( $this->engine->options( $kit, $slot, $build, $candidates )->offered as $option ) {

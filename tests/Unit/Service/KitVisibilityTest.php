@@ -82,4 +82,18 @@ final class KitVisibilityTest extends TestCase {
 		self::assertSame( array( 7, 9 ), $visibility->excluded( array( '0.5', '-3' ) ), 'a number that is no post\'s ID is left out, not kept as 0' );
 		self::assertSame( array( 4, 5, 7, 9 ), $visibility->excluded( array( 'a' => 4, 0 => 5 ) ), 'whatever the keys it came under' );
 	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B4-16 (D-2337): the kits' types, as `Options::productTypes()` lists them, so a
+	 * second kit type is out of the sitemaps and the markup at once.
+	 */
+	public function test_each_of_the_kits_types_is_left_out(): void {
+		$visibility = new KitVisibility( array( 'cbuild_kit', 'cbuild_deck_kit' ), static fn(): array => array() );
+		$markup     = array( '@type' => 'Product' );
+		self::assertSame( array(), $visibility->markup( $markup, 'cbuild_deck_kit' ) );
+		self::assertSame( $markup, $visibility->markup( $markup, 'simple' ) );
+		$query = $visibility->sitemapQuery( array(), 'product' );
+		self::assertIsArray( $query );
+		self::assertSame( array( 'cbuild_kit', 'cbuild_deck_kit' ), $query['tax_query'][0]['terms'] ?? null );
+	}
 }

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\RankText;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\GraphicBox;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\InBuilderFields;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
@@ -153,5 +154,17 @@ final class InBuilderFieldsTest extends TestCase {
 
 	private static function unasked(): ?int {
 		self::fail( 'The product\'s rank was asked with no rank drawn.' );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B2-8 (D-2339): the rank field's most is the most a stored rank reads as, so the field
+	 * takes no rank the builder would read as none.
+	 */
+	public function test_the_rank_fields_most_is_the_most_a_rank_reads_as(): void {
+		$form = InBuilderFields::form( 'cbuild-builder', null, InBuilderFields::rank( null, false, array( 'deck' ), Inputs::product() ), static fn(): ?int => null );
+		$max  = $form?->toArray()['fields'][0]['rules']['max'] ?? null;
+		self::assertIsInt( $max );
+		self::assertSame( $max, RankText::read( (string) $max ) );
+		self::assertNull( RankText::read( (string) ( $max + 1 ) ) );
 	}
 }

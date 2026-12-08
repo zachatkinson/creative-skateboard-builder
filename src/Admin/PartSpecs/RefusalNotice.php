@@ -41,7 +41,7 @@ final class RefusalNotice {
 		if ( $product->is_type( 'variation' ) ) {
 			/* translators: 1: a variation's ID. 2: a sentence saying what was not saved. */
 			$words = sprintf( __( 'Variation #%1$d: %2$s', 'creative-skateboard-builder' ), $product->get_id(), $words );
-			$field = 'cbuild_variation_' . $product->get_id();
+			$field = PanelPlaces::variation( $product->get_id() );
 		}
 		PartlySaved::mark();
 		// WooCommerce prints its notices through wp_kses_post(), and what was typed is in this one.

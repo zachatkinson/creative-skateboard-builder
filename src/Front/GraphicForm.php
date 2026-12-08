@@ -29,8 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Takes the editor's plain form (spec: The editor (A2), Without JavaScript): an upload, which is placed with Fit to
  * deck, or Remove graphic. Each checks the graphics' nonce and that it came from the shop's own page (`SameOrigin`,
- * D-2270), and goes through the builder's rate limit, as the routes
- * do, then sends the shopper back to the build they came from, with what was refused as a code the editor puts in
+ * D-2270), and goes through the builder's rate limit, as the upload route and the placement's removal do (D-2275),
+ * then sends the shopper back to the build they came from, with what was refused as a code the editor puts in
  * words (D-2155).
  *
  * @since 1.9.0
@@ -50,6 +50,41 @@ final class GraphicForm implements Hookable {
 	 * @since 1.9.0
 	 */
 	public const string FILE = 'cbuild_graphic_file';
+
+	/**
+	 * The field naming the address the form comes back to.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string BACK = 'cbuild_graphic_back';
+
+	/**
+	 * The kit's field.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string KIT = 'cbuild_graphic_kit';
+
+	/**
+	 * The deck's field, on the upload.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string DECK = 'cbuild_graphic_deck';
+
+	/**
+	 * The nonce's field, WordPress's own.
+	 *
+	 * @since 1.9.0
+	 */
+	public const string NONCE = '_wpnonce';
+
+	/**
+	 * The editor's ID in the page, which the form comes back to (UX-5, D-2257).
+	 *
+	 * @since 1.9.0
+	 */
+	public const string AT = 'cbuild-graphic';
 
 	/**
 	 * The code a form past the rate limit comes back with.
@@ -86,7 +121,8 @@ final class GraphicForm implements Hookable {
 	 */
 	public function answer(): void {
 		$back = $this->taken();
-		if ( null !== $back && wp_safe_redirect( $back, 303 ) ) {
+		// Back at the editor, where what happened is shown, not the page's top (UX-5, D-2257).
+		if ( null !== $back && wp_safe_redirect( strtok( $back, '#' ) . '#' . self::AT, 303 ) ) {
 			exit;
 		}
 	}
@@ -101,9 +137,9 @@ final class GraphicForm implements Hookable {
 		}
 		$back = wp_validate_redirect( self::address(), home_url( '/' ) );
 		$ask  = sanitize_key( self::posted( self::ASK ) );
-		$kit  = absint( self::posted( 'cbuild_graphic_kit' ) );
-		$deck = absint( self::posted( 'cbuild_graphic_deck' ) );
-		$sent = self::posted( '_wpnonce' );
+		$kit  = absint( self::posted( self::KIT ) );
+		$deck = absint( self::posted( self::DECK ) );
+		$sent = self::posted( self::NONCE );
 		if ( false === wp_verify_nonce( $sent, GraphicAnswers::NONCE ) || ! SameOrigin::is() ) {
 			// Stale, not a lost session: the page was open too long, or the shopper signed in or out (audit #11, D-2229).
 			// A visitor's nonce is every visitor's, so a form from another site's page is refused with it (SEC-1, D-2270).
@@ -163,6 +199,6 @@ final class GraphicForm implements Hookable {
 	 */
 	private static function address(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce is checked in taken(), before anything is done.
-		return isset( $_POST['cbuild_graphic_back'] ) && is_string( $_POST['cbuild_graphic_back'] ) ? esc_url_raw( wp_unslash( $_POST['cbuild_graphic_back'] ) ) : '';
+		return isset( $_POST[ self::BACK ] ) && is_string( $_POST[ self::BACK ] ) ? esc_url_raw( wp_unslash( $_POST[ self::BACK ] ) ) : '';
 	}
 }

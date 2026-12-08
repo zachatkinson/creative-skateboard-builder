@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
-use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
 use WC_Product;
@@ -129,12 +128,14 @@ final class CartHooks implements Hookable {
 		}
 		$verdict = ( $this->builds )()->consider( $id, $request->get_param( self::REQUEST ), is_numeric( $data['quantity'] ?? null ) ? (int) $data['quantity'] : 1 );
 		if ( null === $verdict->build ) {
+			// As a change of a line's quantity is refused (the 1.9.0 release audit's COH-B4-1, D-2334).
+			$said    = StoreRefusal::of( $verdict, $this->refusals->sentences( $id, $verdict ) );
 			$refused = new RouteException(
-				esc_html( $verdict->refusal->value ?? CartRefusal::NoBuild->value ),
-				esc_html( $this->refusals->sentences( $id, $verdict )[0] ),
-				CartRefusal::KitNotFound === $verdict->refusal ? 404 : 400,
+				esc_html( $said['code'] ),
+				esc_html( $said['message'] ),
+				$said['status'],
 				array(
-					'problems' => Refusals::problems( $verdict ),
+					'problems' => $said['problems'],
 				) // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- codes, slot keys and IDs, sent as JSON.
 			);
 			throw $refused;

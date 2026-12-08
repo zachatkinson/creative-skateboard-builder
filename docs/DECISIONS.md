@@ -102,6 +102,20 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2100 · A graphic is saved again by WordPress's own two editors, with its metadata stripped · 2026-12-06](#d-2100--a-graphic-is-saved-again-by-wordpresss-own-two-editors-with-its-metadata-stripped--2026-12-06)
 - [D-2101 · A graphic's record is a private post of its own type: token, owner, user and time in the post's own fields · 2026-12-06](#d-2101--a-graphics-record-is-a-private-post-of-its-own-type-token-owner-user-and-time-in-the-posts-own-fields--2026-12-06)
 - [D-2105 · Module A's wiring is a class of its own, and the container's counts grow by it · 2026-12-06](#d-2105--module-as-wiring-is-a-class-of-its-own-and-the-containers-counts-grow-by-it--2026-12-06)
+- [D-2331 · The assembly fields, their shown values and their card's summary are described once for the Build tab and Settings · 2026-12-08](#d-2331--the-assembly-fields-their-shown-values-and-their-cards-summary-are-described-once-for-the-build-tab-and-settings--2026-12-08)
+- [D-2336 · The domain's and services' copies made one: each pinned to its producer · 2026-12-08](#d-2336--the-domains-and-services-copies-made-one-each-pinned-to-its-producer--2026-12-08)
+- [D-2337 · One answer to "is this a kit?" everywhere, and PayPal's buttons refused with the others · 2026-12-08](#d-2337--one-answer-to-is-this-a-kit-everywhere-and-paypals-buttons-refused-with-the-others--2026-12-08)
+- [D-2338 · The adapters' copies made one: the photo reading's names, a part's pack holder, the parts read together · 2026-12-08](#d-2338--the-adapters-copies-made-one-the-photo-readings-names-a-parts-pack-holder-the-parts-read-together--2026-12-08)
+- [D-2339 · The admin's copies made one, or pinned to their producers · 2026-12-08](#d-2339--the-admins-copies-made-one-or-pinned-to-their-producers--2026-12-08)
+- [D-2340 · Two docblocks say what the code does: a finding's short sentence, and the export's times in the site's zone · 2026-12-08](#d-2340--two-docblocks-say-what-the-code-does-a-findings-short-sentence-and-the-exports-times-in-the-sites-zone--2026-12-08)
+- [D-2341 · The Settings tab draws the graphics' settings through the port their save goes through · 2026-12-08](#d-2341--the-settings-tab-draws-the-graphics-settings-through-the-port-their-save-goes-through--2026-12-08)
+- [D-2342 · Site Health's stuck-update rule is the migrations', and the pictures' route is named once · 2026-12-08](#d-2342--site-healths-stuck-update-rule-is-the-migrations-and-the-pictures-route-is-named-once--2026-12-08)
+- [D-2343 · The classic cart and the Store API say the held builds in one set of sentences · 2026-12-08](#d-2343--the-classic-cart-and-the-store-api-say-the-held-builds-in-one-set-of-sentences--2026-12-08)
+- [D-2344 · The shopper's pages' copies made one: sizes, the stop rule, the shelf's page, assembly, the link's keys, the slots' labels · 2026-12-08](#d-2344--the-shoppers-pages-copies-made-one-sizes-the-stop-rule-the-shelfs-page-assembly-the-links-keys-the-slots-labels--2026-12-08)
+- [D-2345 · The admin's copies made one: the Catalogue check's anchors, the truck's fit's settings, millimetres · 2026-12-08](#d-2345--the-admins-copies-made-one-the-catalogue-checks-anchors-the-trucks-fits-settings-millimetres--2026-12-08)
+- [D-2346 · The admin's forms read their action, and its screens ask the capability, one way · 2026-12-08](#d-2346--the-admins-forms-read-their-action-and-its-screens-ask-the-capability-one-way--2026-12-08)
+- [D-2347 · An attribute's taxonomy is the domain's, and the terms in each part's row one rule · 2026-12-08](#d-2347--an-attributes-taxonomy-is-the-domains-and-the-terms-in-each-parts-row-one-rule--2026-12-08)
+- [D-2348 · The part's panel's and the admin screens' copies made one · 2026-12-08](#d-2348--the-parts-panels-and-the-admin-screens-copies-made-one--2026-12-08)
 
 ### Fit rules and pricing in the domain
 
@@ -256,6 +270,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
 - [D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08](#d-2294--the-graphics-limits-and-retention-read-their-settings-through-the-screens-one-table-of-ranges--2026-12-08)
 - [D-2313 · Every kit setting is named in the three lists of the kit's settings, and a unit test holds them to the schema · 2026-12-08](#d-2313--every-kit-setting-is-named-in-the-three-lists-of-the-kits-settings-and-a-unit-test-holds-them-to-the-schema--2026-12-08)
+- [D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08](#d-2335--a-kit-documents-keys-are-named-once-for-its-reader-and-its-writer-and-an-enums-choices-are-read-from-its-cases--2026-12-08)
 
 ### The state route and the public API
 
@@ -454,6 +469,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
 - [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
 - [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
+- [D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08](#d-2446--a11ymd-draws-190s-editor-step-21-walks-it-and-gate-43-holds-each-releases-section-results-row-and-benchmarks--2026-12-08)
 
 ### Motion
 
@@ -557,9 +573,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
 - [D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08](#d-2295--the-scenes-deck-carries-its-middle-which-the-3d-view-and-the-editor-both-place-from--2026-12-08)
-- [D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08](#d-2300--a-decks-length-is-said-in-inches-through-the-domains-one-inch--2026-12-08)
 - [D-2296 · A graphic's file names have one owner · 2026-12-08](#d-2296--a-graphics-file-names-have-one-owner--2026-12-08)
 - [D-2297 · A display copy of each shopper's graphic · 2026-12-08](#d-2297--a-display-copy-of-each-shoppers-graphic--2026-12-08)
+- [D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08](#d-2300--a-decks-length-is-said-in-inches-through-the-domains-one-inch--2026-12-08)
+- [D-2333 · The answer looks for the ready builds' pictures only where the page draws their tiles, at the start BuildStart::is() tells · 2026-12-08](#d-2333--the-answer-looks-for-the-ready-builds-pictures-only-where-the-page-draws-their-tiles-at-the-start-buildstartis-tells--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -597,6 +614,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2006 · A part that no longer fits is named where a sold-out one is, and French says sold out one way](#d-2006--a-part-that-no-longer-fits-is-named-where-a-sold-out-one-is-and-french-says-sold-out-one-way--2026-12-04)
 - [D-2007 · The Cart block says a changed build in the builder's words, through the Store API's per-line check, and the sign-in form keeps WooCommerce's redirect field alone · 2026-12-04](#d-2007--the-cart-block-says-a-changed-build-in-the-builders-words-through-the-store-apis-per-line-check-and-the-sign-in-form-keeps-woocommerces-redirect-field-alone--2026-12-04)
 - [D-2156 · A build with a graphic placed is refused at `woocommerce_add_to_cart_validation`, before the build's own check · 2026-12-07](#d-2156--a-build-with-a-graphic-placed-is-refused-at-woocommerce_add_to_cart_validation-before-the-builds-own-check--2026-12-07)
+- [D-2334 · The Store API refuses an add and a change of a build's quantity alike: every sentence, the refusal's code, 404 for a kit not found · 2026-12-08](#d-2334--the-store-api-refuses-an-add-and-a-change-of-a-builds-quantity-alike-every-sentence-the-refusals-code-404-for-a-kit-not-found--2026-12-08)
 
 ### Saved builds and privacy
 
@@ -631,6 +649,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
 - [D-2298 · The bytes the site's graphics take are bounded · 2026-12-08](#d-2298--the-bytes-the-sites-graphics-take-are-bounded--2026-12-08)
 - [D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08](#d-2314--privacymd-says-a-visitors-upload-starts-woocommerces-session-cookie-and-names-each-class-that-sets-a-cookie--2026-12-08)
+- [D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08](#d-2444--privacymd-has-a-row-for-the-graphics-retention-job-and-a-unit-test-holds-the-action-scheduler-rows-to-the-scheduled-actions--2026-12-08)
+- [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](#d-2445--privacymds-once-an-hour-log-keys-and-policy-text-catch-up-with-190-and-a-unit-test-holds-the-keys-to-the-code--2026-12-08)
 
 ### SEO and sharing
 
@@ -682,6 +702,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2306 · One megapixel is said in the singular · 2026-12-08](#d-2306--one-megapixel-is-said-in-the-singular--2026-12-08)
 - [D-2319 · The .po merge driver keys an obsolete entry apart from the header · 2026-12-08](#d-2319--the-po-merge-driver-keys-an-obsolete-entry-apart-from-the-header--2026-12-08)
 - [D-2328 · The strict translation check holds each script's strings to its JSON · 2026-12-08](#d-2328--the-strict-translation-check-holds-each-scripts-strings-to-its-json--2026-12-08)
+- [D-2330 · The admin's lengths, counts and places written in words are held to their constants as D-2024's are · 2026-12-08](#d-2330--the-admins-lengths-counts-and-places-written-in-words-are-held-to-their-constants-as-d-2024s-are--2026-12-08)
+- [D-2332 · The plugin's fixed notes are drawn as marked helps; only a note naming the shop's own words is fitted · 2026-12-08](#d-2332--the-plugins-fixed-notes-are-drawn-as-marked-helps-only-a-note-naming-the-shops-own-words-is-fitted--2026-12-08)
 
 ### Performance
 
@@ -1373,6 +1395,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08](#d-2432--gates-9-and-10-read-releaseymls-block-scripts-line-by-line--2026-12-08)
 - [D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08](#d-2435--the-members-180-kept-for-older-releases-are-named-in-190s-removals-and-wait-for-1100--2026-12-08)
 - [D-2441 · The API surface reads the spec import's codes · 2026-12-08](#d-2441--the-api-surface-reads-the-spec-imports-codes--2026-12-08)
+- [D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08](#d-2317--securitymds-v190-walk-names-every-route-and-the-plain-form-with-their-tests-and-a-unit-test-holds-a01-to-the-routes--2026-12-08)
 
 ## The decisions
 
@@ -19696,6 +19719,192 @@ No rule is left out and the plugin is unchanged.
 
 **Status:** Accepted.
 
+### D-2250 · Where a deck has no layer image, the shopper's graphic takes its photo's place in the 2D picture · 2026-12-08
+
+**What happened.** The 1.9.0 release audit's walkthrough (D-1) found the 2D picture kept the stock deck's photo after a graphic was placed on a kit whose deck has no layer image, the sample shop's case. D-2162 adds the `graphic-1` layer only after a `deck-1` layer, and such a deck is drawn by its photo (#82), which has no layer. The spec says the art "replaces the deck's own picture in the 2D picture".
+
+**Decision.** Where the picture shows the deck's photo and a graphic is placed (or the editor is shown, to be filled by its script), the photo's item carries `art`: the graphic's address, the cut line's box as a style (its ratio and ends rounded by half its width, `ArtView`'s new `styles.shape`), and the graphic's place in that box (`styles.deck`, as the layer's `inner`). The template draws it in `span.cbuild-picture__art` in the photo's item, at the photo's height, and the photo is hidden while it shows. The photo has no outline to cut the graphic by, so the cut line's rounded box stands in, as the editor draws it. The editor's script fills it from each answer as it fills the layer.
+
+**Why not a board with a made-up deck layer:** the board's layers are placed from the kit's layout and layer images; a deck with none has no layout box to place, and the photo's place already has the board's size on every step and on the phone's sticky stage.
+
+**Status:** Accepted.
+
+### D-2251 · The graphic editor's deck stands beside its controls, as tall as the room the stage and bar leave, clipped at its frame and never mirrored · 2026-12-08
+
+**What happened.** The 1.9.0 release audit found four faults in the editor's layout:
+
+- D-5: the deck was `min(100%, 70vh·w/l)` wide, about 590 px tall on a phone under a 287 px sticky stage and a 103 px bar, with its controls below it, so no press was seen as it was made.
+- D-4: a turned graphic's faint part past the bleed (`.cbuild-graphic__outside`) was not clipped, and at 390 px the page scrolled 76 px sideways (WCAG 1.4.10).
+- COH-D-3: `direction: ltr` and a physical `left` in the stylesheet, which rtlcss turns into `rtl` and `right` (D-203), so a right-to-left page drew the graphic mirrored from the board, the 3D view and the print.
+- COH-D-4: the heading and the legend were reset at no weight, under the builder's own `.cbuild.cbuild :where(h3)` and a theme's bare list (D-321, D-419).
+
+**Decision.**
+
+- The deck is tall and narrow, so it stands in a column of its own with everything else beside it: the controls first, then the resolution and safe-area lines, the legend, Remove graphic and the held line (`.cbuild-graphic__side`). Its height is `--cbuild-graphic-room`: the window less the sticky stage's foot and the bar (`--cbuild-stage-size`, `--cbuild-bar-size`, which `clearance.ts` keeps) and two gaps, at most 70vh and at least 12rem; the frame's style gives the width from it. On a 390 by 844 phone the deck and the first controls fit together in the 450 px left.
+- The deck clips what lies past its frame (`overflow: clip`).
+- The deck's template gives it `dir="ltr"`, as the board's does, and its pieces are placed by `inset-inline-start`.
+- The heading's reset is at the builder's weight, the legend joins `_base.scss`'s list of the builder's lists, and the partial uses the tokens.
+
+**Tests.** graphic-editor.spec.ts "keeps a turned graphic inside the deck, the deck beside its controls on one screen…" on a tall fixture (`tests/Fixtures/graphics/tall.png`, 30 by 110), in every project; "keeps its heading and legend against a theme's rules…", with the hostile fixture given Storefront's bare list and heading size.
+
+**Status:** Accepted.
+
+### D-2252 · The graphic editor leaves a key with Command, Ctrl or Alt and an arrow to the browser, and a chunk that fails to load is tried again, the forms sent plain · 2026-12-08
+
+**What happened.** The 1.9.0 release audit found two faults in `graphic-actions.ts`:
+
+- UX-2: `graphicKey` held `+ = - [ ]` and the arrows from the page whatever the modifier, so Ctrl or Command and plus or minus no longer zoomed the page on an editor button (WCAG 1.4.4), and Alt and an arrow, or Command and `[`, no longer went back.
+- JS-2: `chunk()` kept the first `import()`'s promise, so a chunk that failed to load once failed every later press with an unhandled rejection; and the upload's handler had already held the form, so the plain form's fallback was lost.
+
+**Decision.**
+
+- A key with Command, with Ctrl but not Alt, or an arrow with Alt but not Ctrl, is the browser's, as the 3D view's keys are (D-493). Ctrl and Alt together is AltGr, which types `[` and `]` on many keyboards, so the editor keeps it.
+- A chunk that fails to load is forgotten, so the next press loads it again. The upload and Remove graphic are then sent as their plain forms (`form.submit()`), as without the script, which the server answers as it always has (D-481's approach for the 3D view). A move, a framing or a pointer is lost, and the next press tries again.
+
+**Status:** Accepted.
+
+### D-2253 · A placement or Remove graphic the server refused, or that got no answer, says why, and the graphic goes back to where it was kept · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-3, JS-1) found that `placed()` and `remove()` said nothing on a refusal (403 nonce, 429 rate, 404) or a lost request, and a move stayed drawn though the server had not kept it; Vitest cases held the silence.
+
+**Decision.** On a refusal the editor shows the route's own words (its `message`) in its alert line, `view.graphic.said`; where no answer can be read it shows the view's new `unsaved` sentence, "Your change didn't reach the shop. Check your connection, then try again." A refused placement draws the graphic back where the server last kept it (the place held before the first move drawn since), so the editor shows what the picture, the 3D view and the cart hold. A placement kept clears the line. An answer to an ask made before a later move is still not drawn (D-2159), refused or not.
+
+**Status:** Accepted.
+
+### D-2254 · An upload on its way is busy, says so after 300 ms, and a second press sends nothing · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-4) found no sign that an upload was on its way: a 10 MB file on a slow uplink took over a minute with no change, and a second press sent a second file against the hourly, count and site caps.
+
+**Decision.** While an upload is on its way the store's `graphicSending` is true, the form is `aria-busy`, and a second submit sends nothing. Past 300 ms (`BUSY`), so a quick upload says nothing, the editor shows the view's `uploading` words, "Uploading your image.", in a line under the form (`view.graphic.sending`, empty from the server) and says them in its polite region. Both go when the answer comes, kept or refused.
+
+**Status:** Accepted.
+
+### D-2255 · The editor's plain forms name their fields by GraphicForm's constants, and Remove graphic drops an unstyled class · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (COH-D-2, minor) found `graphic.php` naming the forms' fields in its own words, and `GraphicForm` reading three of them by literals, with constants for two (`ASK`, `FILE`). Today they agree; a rename on one side would break the form without the script silently. COH-D-17 found `cbuild-button--quiet` on Remove graphic, a modifier no stylesheet defines.
+
+**Decision.** `GraphicForm` gains `BACK`, `KIT`, `DECK` and `NONCE` (WordPress's `_wpnonce`), the template names every field by the six constants, and the handler reads every field by them; `GraphicFormFieldsTest` holds both files to it. `carry.php` draws its fields from a list in the state; the editor's are fixed names bound to the view's values, so the constants serve and the view's shape is unchanged. Remove graphic is a plain `cbuild-button`, as it was drawn.
+
+**Status:** Accepted.
+
+### D-2256 · The editor's move buttons are "Move graphic up", "down", "left" and "right" · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-6, with the walkthrough's D-17) found the editor's Move up, down, left and right named as the 3D view's pan buttons on the same page, so a screen reader's list of buttons held each name twice (AUDIT §5, P11, W8); the walkthrough's own script pressed the wrong one.
+
+**Decision.** The editor's are "Move graphic up" and so on (« Déplacer l’image vers le haut » and so on, « image » as UX-8's glossary has it), with no context, as the words now say what moves. The 3D view's keep theirs. graphic-editor.spec.ts "names its move buttons apart from the 3D view's" opens the 3D view beside the editor and finds no move button's name on two buttons.
+
+**Status:** Accepted.
+
+### D-2257 · The plain form comes back at the editor, and a refusal starts the title with "Error:" · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-5) found that the editor's plain form, without the script, came back to the page's top with no fragment, its refusal a `role="alert"` paragraph far below (an alert present at load is not announced), and no "Error:" in the title, which `RailView` gives the rail's errors.
+
+**Decision.** `GraphicForm` sends the shopper back to `#cbuild-graphic` (`GraphicForm::AT`), on a refusal and a success alike, so the page lands on the editor and the browser's sequential focus starts there. Where the view says what the plain form was refused for (`view.graphic.said`), `Builder` starts the title with "Error:" (`RailView::erred()`, which the rail's errors now use too, and which adds it once), so the new page's title, which a screen reader reads on load, says it.
+
+**Status:** Accepted.
+
+### D-2258 · A build with the shopper's graphic says it waits out of the cart, at the review and in the admin · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-7, with the walkthrough's D-7 and D-12) found the switch's note and help, and the graphics card, silent on a build with a graphic being held out of the cart until the shop takes orders for one (A3, M20), and the review keeping Add to cart with no word of it: the shopper learnt it only from the cart's refusal.
+
+**Decision.** `GraphicWords::held()` is the one sentence; the editor shows it as before, and the view's new `view.graphic.held` carries it on every step where a graphic is placed (the art `placedOn()` gives, which is what `ArtPlacing::holds()` reads), so the review shows it before Add to cart. Add to cart stays pressable: the cart's refusal says the same in words, and a button disabled with no focus would hide its reason. The switch's note and help, and the graphics card's description, say a build that holds one can't be added to the cart yet; the help stays under 140 characters in English and French.
+
+**Status:** Accepted.
+
+### D-2259 · A whole number's help in the admin kit says its range and its unit · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (D-10, with the range half of the walkthrough's D-11) found the Settings tab's whole numbers drawn by DataForm's `integer` control, which leaves out `config.suffix` (`@wordpress/dataviews` 22.0.0, `dataform-controls/utils/validated-number.mjs`: `ValidatedNumberControl` takes no prefix or suffix), so "Largest file" showed a bare 10 with no MB; and the help, unlike the no-script note, gave no range.
+
+**Decision.** `Terms::field()` gives a whole number (a term with `most`) the help "… From 1 to 50 MB." through one translatable pattern (with and without a unit), and no suffix that the control would drop; a text field such as the build discount keeps its `%` after it. A control of our own in place of DataForm's integer one would give back the suffix, but lose DataForm's clamping on commit (D-571) and its validity messages, so the words carry the unit instead. Every other field with a unit across the admin is a text field, whose suffix DataForm draws. `TermsTest` holds every whole number's help.
+
+**Status:** Accepted.
+
+### D-2260 · The browser suites fail on the plugin's own script errors · 2026-12-08
+
+**What happened.** The 1.9.0 audit's TEST-2 found that no browser test failed on an exception thrown from one of the plugin's scripts, or an error one of them logged, unless a test looked for it (AUDIT.md, Testing).
+
+**Decision.** An automatic fixture in `tests/e2e/support/test.ts` watches every page of each test: an uncaught exception whose stack names the plugin's files, and a `console.error()` called from them, fail the test at its end, with the message and the stack. A console error is told by the stack that logs it, read by a wrapper the fixture adds to each page before its scripts run, as the browser gives a module script's console message no address. The browser's own "Failed to load resource" lines are not script errors, so the tests that block a file on purpose need no exception, and there is no allowlist: an error the plugin's scripts throw is fixed at its cause.
+
+The fixture's first run found one: without WebGL 2, three's renderer logged "Error creating WebGL context" before the view fell back to the board. The view now asks the canvas for a WebGL 2 context first, and gives three the context it got, so no renderer is made where there is none.
+
+Every browser test uploads from one address, and the shop takes 30 graphics an hour from one (`graphic_hourly`, D-2220). One project's run of the editor's specs uploads some 12, so a lane that runs several projects on one site met the cap in its third project, and those uploads were refused for the suite's pace. The cap stays as it is: `tests/e2e/support/uploads.ts` empties the hour's counts as each project starts the editor's file and the French one, which uploads too. CI runs each project's shards on a site of their own, so it never met the cap.
+
+The graphics no order holds build up the same way on a lane's site, which lives for days: lane 1 had 264, past the 200 the site takes (`graphic_site_count`), and every upload was refused as full. The limit stays as it is too: the same setup deletes them with `wp post delete --force`, whose deletion takes each graphic's files (`GraphicHooks`, D-2272).
+
+**Status:** Accepted.
+
+### D-2261 · The held room reads the step's cards as the state route types them · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (JS-3) found `held-room.ts` casting the step's cards to a type of its own, with `swapsHeld`, which the store sets, outside the state's schema.
+
+**Decision.** `schema/state.json` describes the step card's `value`, `hasSwaps` and `swapsHeld` (the last the store's alone, left out by the server), and `held-room.ts` reads `view.step.options` as the generated type gives it, with no cast. Its Vitest case that fed it a review step with no `options` now gives the empty list `StepView::none()` sends, and a type case holds the three fields' types.
+
+**Status:** Accepted.
+
+### D-2262 · The bolt's nut and the baseplate's holes are tested at their exact boundaries · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (TEST-4) found two StrykerJS disables in the 3D view marking killable boundary mutants as chance: a bolt exactly as long as what it holds and its nut (`parts.ts`), and a hole exactly at the baseplate's edge room (`truck.ts`). Both can be set up to the micrometre.
+
+**Decision.** The disables are gone. `three-parts.test.ts` gives a 21.8 mm bolt through the fixture's 11 mm deck and 6 mm plate (17 + 3.2 + 1.6), which holds its nuts; `three-truck.test.ts` keeps holes exactly 5.2 mm short of the 70 by 55 mm baseplate's end and side, and drops one a micrometre further. The values were checked to land exactly in floating point.
+
+**Status:** Accepted.
+
+### D-2263 · In French the shopper's graphic is « image » throughout · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-8, with the walkthrough's D-18) found the French calling the shopper's graphic « graphique » in six strings and « image » in some thirty, one thing with two names (as 1.8.0's UX-5, D-2025).
+
+**Decision.** « image » throughout, feminine, the six strings rewritten (« Retirer l’image », « Image retirée de la planche. Vous pouvez en téléverser une autre. », « Les flèches la déplacent »), and `cbuild_typography()`'s glossary refuses « graphique ». A deck's printed design, the brand-or-graphic look and the 3D view's note, stays « graphisme », a word the rule leaves alone.
+
+**Status:** Accepted.
+
+### D-2264 · A full site says "Try again in a few days", and a switched-off kit says to reload · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-13, with the walkthrough's D-14) found the site-full refusal saying "Try again tomorrow", untrue where a graphic no order holds is kept 7 days by default, so a place may free only days later; and (UX-14) the refusal for a kit whose switch went off since the page loaded naming no way on.
+
+**Decision.** "This shop can't take more graphics right now. Try again in a few days." and "This build doesn't take your own graphic. Reload the page to see what this build offers.", in English and French. The days aren't counted out: when the oldest graphic goes depends on when it came, which the refusal does not know.
+
+**Status:** Accepted.
+
+### D-2265 · The picture's description says the shopper's graphic · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-11) found the picture's description, read as the caption and as the 3D canvas's name, the same with or without the shopper's art on the deck.
+
+**Decision.** Where a graphic is placed, `ArtDrawn` ends the description with "Your own graphic is on the deck." (`GraphicWords::described()`, one translatable pattern), on every step. Where the editor is shown, `view.picture.graphic` carries that sentence, and the script takes it as the description once a graphic is placed; Remove graphic asks for the view again, which says the deck as it is. The status line keeps its own words: it says what changed, and an upload says itself in the editor's live region.
+
+**Status:** Accepted.
+
+### D-2266 · The graphic editor says a phone's gestures, states the limits before a file is chosen, and stays inside its column on any theme · 2026-12-08
+
+**What happened.** The 1.9.0 audit found the editor's hint named only keys on a phone (UX-12). The walkthrough found that the lead named the types but not the size or the pixels a file may have, the file field took a dark theme's field colour and Upload looked like no other control of the editor (D-13), and on Kadence at 320 and 360 px the file field's own width, about 350 px, pushed the editor past the sticky stage's edge, so its words showed beside the stage (D-15).
+
+**Decision.** The hint has two wordings and shows one: the keys where the pointer is fine, "Drag it to move it, pinch it to scale it, and turn it with the buttons" where it is coarse, as the 3D view's (D-589). The lead says "Upload a JPEG or PNG of up to 10 MB and 30 megapixels", each figure as the refusals word it, the megapixels the most this host can open (`UploadLimits::most()`). The file field's words are the builder's text colour, its button and Upload are drawn as the step's chips, and the field takes its row's width, so it never sets the column's.
+
+**Status:** Accepted.
+
+### D-2267 · A deck that takes no graphic says the shopper's is kept, and a deck card says it takes one · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough found that picking a deck that takes no graphic hid the editor without a word, leaving the last resolution line said (D-6), and that no deck card said it takes the shopper's own graphic, so it was found only after a pick, under every card (D-16).
+
+**Decision.** Where the kit offers a graphic, one is kept and the deck the build counts takes none, the deck step says, in a status line outside the hidden editor, "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back." (`view.graphic.kept`, `ArtPlacing::waiting()`); the store forgets the editor's polite words once a view hides the editor. On the deck step, each card whose deck takes a graphic says "Takes your own graphic" beside its other marks (`options[].graphic`, `ArtPlacing::takes()`, `GraphicView::marked()`). Both are said by the server, as every word on the page is.
+
+**Status:** Accepted.
+
+### D-2268 · My builds says which build keeps a graphic; a build opened without its graphic says so at the top, once, with a link · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough found that My builds gave no sign of which saved build keeps the shopper's own graphic, so two saves of the same parts looked alike (D-8), and that the sentence a saved build opens with where the shop no longer keeps its graphic sat at the foot of the review, out of view, and twice on the change panel, with "on the deck step" in words but no way there (D-9).
+
+**Decision.** My builds' row says "With your own graphic" under the build's name where the build keeps one (`entry()['graphic']`). The `gone` sentence is drawn once, above the step's content, where both the review and the change panel open, and ends with a link, "Upload it again on the deck step", to the rail's own address for the deck step (`view.graphic.again`); the review's and the change panel's copies are gone.
+
+**Status:** Accepted.
+
+### D-2269 · Back at an earlier step, a later step picked says so and is a link where every step up to it has a pick · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough (D-19, older than M19) found that going back from Grip tape to Wheels by the rail made Bearings, Hardware and Grip tape, all picked, read "…, to come", with no links: the shopper pressed Next through each to reach the review again.
+
+**Decision.** A step after the one shown that has a pick reads "Bearings, picked: …" (fr « choisi »), and the rail links each later step while every step before it, from the one shown, has a pick, the review too where all have; past a step with none, only that one is linked, one tap away, as before. A step done stays "done", as it was.
+
+**Status:** Accepted.
+
 ### D-2270 · The editor's plain form is taken only from the shop's own pages · 2026-12-08
 
 **Context.** The 1.9.0 release audit's SEC-1. The plain form checks the nonce of `cbuild_graphic`, which for a visitor is made with user 0 and no session token: WooCommerce binds a visitor's nonce to the session only for actions that start `woocommerce` (WooCommerce 11.3.1, includes/class-wc-session-handler.php:653-656), so every visitor holds the same value while the tick lasts, and anyone can read it from the builder page. The form is a simple multipart POST, which needs no CORS preflight, and WooCommerce's session cookie has no SameSite attribute, so Firefox and Safari send it with another site's form. That site could upload an image onto a visitor's deck, replace their uploads and take their placement off. The REST routes are safe: their custom header needs a preflight WordPress refuses.
@@ -20137,6 +20346,16 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 
 **Status:** Accepted.
 
+### D-2317 · SECURITY.md's v1.9.0 walk names every route and the plain form with their tests, and a unit test holds A01 to the routes · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-2, DOCS-3, SEC-5): v1.9.0's A01 line said "One route is added" and walked `cbuild/v1/graphics` alone. 1.9.0 adds four routes, two of them the placement's with `__return_true` and ownership in `ArtPlacing::place()`, and the editor's plain form, a POST handler on `template_redirect`. Neither the kit switch's 404 nor the hourly and site caps were walked, A07 said nothing of the placement or the form, no v1.9.0 line named a test, and A09 said "No log line is added" though 1.9.0 logs ten kinds of failure (D-2224). v1.7.0's A01 line had missed `cbuild/v1/site-health/composed-pictures` the same way, which 22bb8119 fixed.
+
+**Decision.** A01 walks the four routes and the plain form, each check with the test that proves it: the nonce, the 404s (not the asker's, a deck not the kit's, a switch off, a kit a visitor can't see, D-2282), the form's same-origin check (D-2270) and rate limit (D-2275). A04 adds `graphic_hourly` and `graphic_site_count` (D-2220). A07 says why a visitor's nonce, the same for every visitor, is enough for the routes: they take it only in `X-CBuild-Nonce`, a header WordPress's CORS answer does not allow (`WP_REST_Server::serve_request()` in 7.1.5), while the form checks its page. A09 lists each line logged, with its tests. `SecurityWalkTest` reads each route in the API snapshot that HOOKS.md dates to 1.7.0 or later and fails unless that release's A01 line names it. It does not read `template_redirect` handlers, which the snapshot does not list; the plain form is walked by hand.
+
+**Tests.** Red: `SecurityWalkTest`, `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'` and `+ 1 => '1.9.0 cbuild/v1/graphics/placement'` (and, on the tree before 22bb8119, v1.7.0's composed pictures route). Break, the PUT route taken out of the line: `+ 0 => '1.9.0 cbuild/v1/graphics/<token>/placement'`.
+
+**Status:** Accepted.
+
 ### D-2318 · The decisions' merge driver leaves a conflict for a person where a side changes text above its new entries · 2026-12-08
 
 **Context.** The 1.9.0 audit's second pass (ALL-H2-1): `tools/merge-decisions.php` cut each side of a conflict into entries, and where a side had text before its first `### D-` (it added to the last entry both sides shared, then added its own), it gave back no blocks for that side. The conflict was then settled from the other side alone, and the driver exited 0: that side's text and its new entries were dropped with no conflict shown. The coordinator compared every merge on `m19-module-a` since `main`, and none had lost a heading; every landing tonight goes through the driver.
@@ -20230,6 +20449,243 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 **Context.** The 1.9.0 audit's second pass (ALL-H2-7): `tools/lane.sh` and `tools/verify.sh` made their locks under `${TMPDIR:-/tmp}`. On macOS each login session has a TMPDIR of its own, and a sandboxed agent's shell gets another, so a lane one shell held was free to the next, and two checkouts could run on one lane's sites at once.
 
 **Decision.** `tools/lock.sh` sets `lock_dir` to `CBUILD_LOCK_DIR`, else `/tmp`, and both scripts make their locks there. The override is for the selftests, which keep their locks in their throwaway folders (lane-, verify-, linux-lane- and site-tools-selftest). `tools/lane-selftest.sh` holds lane 2 and runs a second command under another TMPDIR, which must be refused. A lock an older checkout makes under its own TMPDIR is not seen until it updates; a lane in use when this lands should be let finish before another checkout takes it.
+
+**Status:** Accepted.
+
+### D-2330 · The admin's lengths, counts and places written in words are held to their constants as D-2024's are · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B-3 (should-fix) and COH-B2-2. D-2024 held sixteen limits written in words to their constants in `CountsInWordsTest`; twenty more had been written since or missed: the wheelbase's 10 to 20 in (the Build tab's refusal, note and help; `PictureSettings::MIN_WHEELBASE`, `MAX_WHEELBASE`), the size guide's widths 5 to 12 in (`SizeGuide::NARROWEST`, `WIDEST`), the wheel guide's sizes 40 to 90 mm (`WheelGuide::SMALLEST`, `LARGEST`), the assembly days' 0 to 60 (`LeadDays::MAX`), the import's "failed four times" on its screen and in Site Health (`ImportState::MAX_FAILURES`) and its "100 rows at a time" (`SpecImport::BATCH`), the discount's "below 100 with up to two decimals" in its refusal and its note (`BuildTerms::PERCENT`), the fee's "up to four decimals" (`Assembly::MAX_DECIMALS`), a pack's "four at most" (`PackWheels::MOST`) and the sources' "first, second and third" (`Origin`'s three cases).
+
+**Decision.** Each is a case in `CountsInWordsTest`, in D-2024's form: the words the file holds, the number they say and the constant. A measure is read in whole units from its ten-thousandths, and the discount's two numbers from its private pattern's runs by reflection, as the proxy header's are (D-1612). The words stay plain numbers, as D-2024 keeps them. The image types the layer and graphic help list (`PNG, WebP or AVIF`, `JPEG or PNG`) are lists, not limits, and stay as they are.
+
+**Red runs.** These pin words that agree today, so the red run is a one-sided change: `LeadDays::MAX` at 61 failed the two assembly-days cases, "src/Admin/BuildTab/AssemblyFields.php: "such as 2-4, from 0 to 60." says 60, and the code holds 61"; the discount's places at `\d{1,3}` failed both discount cases, "src/Admin/Settings/ProblemWords.php: "Type a percentage below 100 with up to two decimals" says 2, and the code holds 3".
+
+**Status:** Accepted.
+
+### D-2331 · The assembly fields, their shown values and their card's summary are described once for the Build tab and Settings · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B2-1 (should-fix), with COH-B-1 and COH-B-2. Settings' New kits card described the fee, Assembly is chosen when a build starts, the assembly time and the returns notice a second time beside the Build tab's `AssemblyFields::all()` (D-1175 says once), and the two had drifted: Settings held the fee to 14 characters, the Build tab to none. Each tab worked out what its fields show apart (`Labels::typed` beside `Cards::measure`), and each wrote the shut card's "Chosen at the start, %s fee" with its own copy of the fee's price. Who decides assembly listed `shopper`, `always` and `never` by hand where `AssemblyChoice` holds them.
+
+**Decision.**
+
+- **One description.** `Settings\Terms` takes the four from `AssemblyFields::all()`, less the Build tab's path and class. The fee's 14 characters move to `BuildTab\AssemblyShown::FEE_LENGTH`, in the fee's one description, so the Build tab's control and its admin kit field take it too; the Build tab's admin kit field takes each field's longest value from the description, where `lead_time` and `returns_notice` named theirs again.
+- **One reading.** `AssemblyShown::values()` gives what each field shows from the assembly and settings documents, for both tabs (Settings takes its four), `decides()` who decides from `AssemblyChoice`, and `summary()` the shut card's words. `CardSummaries::kits()`, which 1.8.0 reaches, says it through `summary()`.
+- **A class of its own.** `AssemblyShown` is new: `AssemblyFields`, `Assembly` and `CardSummaries` shipped in 1.8.0 and take no new public member (D-1612).
+
+**Red runs.** `TermsTest::test_the_new_kits_terms_are_the_build_tabs_assembly_fields` failed on "fee" with `+'max' => 14` (TermsTest.php:76), and `AssemblyTest::test_each_field_takes_the_longest_value_and_shows_the_value_its_description_and_the_tab_give` with "Failed asserting that null is identical to 14" (AssemblyTest.php:90). Deliberate break: the fee's `max` taken off its description failed both, "Failed asserting that null is identical to 14" (AssemblyTest.php:90, TermsTest.php:78).
+
+**For the landing to run:** the Build tab's and Settings' integration tests and `AdminFormPairsTest`, as the Build tab's fee control now carries `maxlength="14"`.
+
+**Status:** Accepted.
+
+### D-2332 · The plugin's fixed notes are drawn as marked helps; only a note naming the shop's own words is fitted · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B2-16 (should-fix). `FittedHelp::on()` draws a note as a field's help only within 140 characters and drops it otherwise without a word (D-1180), which is right for a note that names a shop's attribute or chart. The In the builder card's two boxes (Not offered in the builder, Takes your own graphic) and the pack's Mixed pack box went through it with the plugin's own fixed words, and three of those notes carried no translators' mark, so `HelpLengthTest` (D-740) never held them to the limit: a longer English or French note would have vanished from the admin kit unseen.
+
+**Decision.** The three boxes draw their note with `Field::help()`, and every one of the notes carries the help's translators' mark, so the POT tells translators the limit and `HelpLengthTest` holds the English and each shipped translation to it. `FittedHelp` stays for `SpecsFields`, whose notes name the shop's words. `HelpLengthTest::test_a_note_is_fitted_only_where_it_names_the_shops_own_words` holds that `SpecsFields.php` is its one caller, and `test_the_boxes_fixed_notes_are_marked_helps` that the four notes are marked.
+
+**Red runs.** `test_a_note_is_fitted_only_where_it_names_the_shops_own_words` failed with `+'InBuilderFields.php'`, `+'PackForm.php'`; `test_the_boxes_fixed_notes_are_marked_helps` with "Failed asserting that an array contains 'Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it.'" (HelpLengthTest.php:94). Deliberate break: the graphic box's mark taken off failed the second, "…contains 'Ticked, a shopper may upload a graphic of their own for this deck, where the kit's Your own graphic switch is on.'".
+
+**Status:** Accepted.
+
+### D-2333 · The answer looks for the ready builds' pictures only where the page draws their tiles, at the start BuildStart::is() tells · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B3-1 (should-fix). "The builder is at its start" was written twice: `BuildStart::is()` (the first step, with no pick and no preset in the link), which the page and the guided start read, and `PresetAnswers::begun()` (past the first step, or a part counted), which decided whether the state answer looks for each ready build's composed picture (D-252). They differed: a link whose pick the shop refused, or one that names a preset, leaves the first step with nothing counted, so the page drew no tiles while the answer asked a composed picture for every preset, work D-252 keeps for the tiles alone.
+
+**Decision.** `PresetAnswers::of()` takes the link (an optional fifth argument, so a 1.8.0 caller's four still serve) and asks `BuildStart::is()`; `begun()` is gone. `StateAnswer` passes the link it was given. `StateAnswerDetailTest`'s first-step pick now passes the link the route builds, which carries the pick the state counts.
+
+**Red runs.** `StateAnswerTest::test_a_presets_tile_shows_its_rider_photo_else_the_builds_picture_once_made` failed on "a link with a pick is no start, whatever the shop kept of it", the answer asking for both presets' pictures. Deliberate break: the step-only rule put back failed it the same way.
+
+**Status:** Accepted.
+
+### D-2334 · The Store API refuses an add and a change of a build's quantity alike: every sentence, the refusal's code, 404 for a kit not found · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B4-1 (should-fix). A refused build became a Store API error in two places, and they had drifted. The add-item (`CartHooks::sent()`, a `RouteException`) said the first sentence alone, fell back to `cbuild_no_build` and answered 404 for a kit not found; a change of a line's quantity (`LineHooks::validate()`, a `WP_Error`) said every sentence, fell back to `cbuild_build_refused` and answered 400 always. A shopper adding six of a build two parts are short of was told of the deck alone, and of both when changing a line to six.
+
+**Decision.** `Cart\StoreRefusal::of()` gives both the error's code, message, status and problems: the refusal's code (a verdict always carries one; `cbuild_no_build` otherwise, as `Refusals::sentences()` falls back), every sentence joined as the cart's notices join them, 404 for `cbuild_kit_not_found` and 400 for the rest, and `Refusals::problems()`. A class of its own, as `Refusals`, `CartHooks` and `LineHooks` shipped in 1.8.0 (D-1612). An add with one thing wrong says what it said before; an add with more now says each, as the classic form's notices and the Cart block's change of quantity do.
+
+**Red runs.** `StoreRefusalTest` failed on the class missing. `CartLinesTest::test_an_add_and_a_change_of_quantity_the_stock_refuses_are_answered_alike` holds the two routes equal in wp-env. Deliberate break: the status held at 400 failed `StoreRefusalTest::test_a_kit_not_found_is_404_and_the_rest_400`, "Failed asserting that 400 is identical to 404".
+
+**For the landing to run:** `CartLinesTest`, `CartAddTest` and `CartInvariantTest`.
+
+**Status:** Accepted.
+
+### D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-A2 and COH-A3. `KitSettings` read its switches (`start_button`, `swaps`, `guide`, `picks`, `ratings`, `view_3d`, `tricks`, `ar`, `save_build`, `build_link`) by literal keys, and the kit editor's `SettingsDocument` wrote them from a list of its own; `KitLayout` and `LayoutDocument` did the same for the layout's keys. A key renamed on one side would have stored a switch the builder never reads. `KitSettings` also listed `AssemblyChoice`'s and `BoardView`'s values by hand, where `SettingsDocument` asks the enums.
+
+**Decision.** `Domain\Kit\SettingsKeys` and `Domain\Kit\LayoutKeys` name the keys once, with the list of boxes and of layout choices, and both sides read them; classes of their own, as `KitSettings` and `KitLayout` shipped in 1.8.0 (D-1612). The enums' choices are `array_column( Enum::cases(), 'value' )`: a `values()` on `AssemblyChoice` or `BoardView`, as `ViewOpens` has, would be a static method new on enums 1.8.0 shipped. `DocumentKeysTest` writes each box through `SettingsDocument` and reads it back through `KitSettings`, ticked and unticked, does the same for the layout, and reads each case of both enums.
+
+**Red runs.** These pin a pair that agrees today. One-sided changes: `SettingsKeys::SWAPS` as "swap" with the reader left on "swaps" failed `test_each_switch_the_settings_writer_stores_is_the_one_the_reader_reads` with `-1 => false, +1 => true`; `BoardView::Both` left off the reader's list failed `test_the_kit_reads_each_case_of_who_decides_assembly_and_the_boards_view` on "both".
+
+**Status:** Accepted.
+
+### D-2336 · The domain's and services' copies made one: each pinned to its producer · 2026-12-08
+
+**Context.** The 1.9.0 release audit's minors COH-A5 to COH-A17 (A12 and A13 together): rules, keys, thresholds and loops the domain and the services wrote twice, where one side could change without the other.
+
+**Decision.** Each copy reads its producer; where the producer is a class 1.8.0 shipped, the shared piece is a class new in 1.9.0 (D-1612). Each is pinned by a test that fails when the two disagree, run red against a one-sided change:
+
+- **COH-A5.** `SlotsDocument`'s `KEY_LENGTH`, a copy of `KeyPattern`'s 32, is read from `KeyPattern::BODY`'s run, for `keyFrom()` and a key made unique. One-sided red: `KeyPattern` at `{0,39}` with the old cut at 32 failed `KitEditorTest::test_a_key_made_from_a_label_is_a_key_whatever_the_label`, "no longer key is one".
+- **COH-A6.** `Domain\Look\LookKey::of()` is the one key for "one look": the shelf's `Looks::of()` and the Catalogue check's shared cards. `CatalogueCheckTest` holds the parts the check says share a card to those the shelf groups. One-sided red: `Looks` keyed on product and photo alone failed `test_the_variations_that_share_a_photo_and_so_a_card_are_said_after_everything_else` with the wheels 301 and 302 grouped (`+1 => Array`).
+- **COH-A7.** `Domain\Measure\UnitMarks` holds the marks and the units they name, and the pattern that finds one; `MeasureParser` and `SheetSize` both read it. `UnitMarksTest` holds the pattern to the list both ways. Red: a mark added to the list alone ("millimetres") failed `test_the_pattern_finds_each_mark_the_list_names_in_any_case`, "Failed asserting that 0 is identical to 1."
+- **COH-A8.** `SettingsEditor` reads a rate of at most as many digits as `RouteTerms::RATE_MAX` has, where `\d{1,4}` copied its four, so a longer number is still no rate and the range stays `rateFrom()`'s. Red: `RATE_MAX` at 10000 failed `SettingsEditorTest::test_the_least_and_the_most_rate_are_saved` on "10000"; with the fix it passes at 10000 and at 6000.
+- **COH-A9.** `PackOnSize::packed()` (a class new in 1.9.0) says which pack each part is drawn from, its product's for a size and its own otherwise, among the packs the shop holds; `PackFaces::findings()` and `WheelFaceFindings` ask it, where each worked it out. `PackColumn`'s owners stay `holders()` with none for packs that tell no size, as the sheet's rows ask whose row a pack goes on, not which pack draws a part. Red: the method missing; the identity fallback taken off failed `PackOnSizeTest`'s new case and two of `CatalogueCheckTest`'s, "packs that tell no holders, as 1.8.0's, ask each part itself (#256)".
+- **COH-A10.** `SavedBuilds` reads the decimals through `ShopDecimals::of()` (D-1581). `ShopDecimalsTest` holds that no other class reads `settings()['decimals']`; it failed with `+0 => 'SavedBuilds.php'`.
+- **COH-A11.** `BuildSwaps` takes its candidates from `GuidedBuilds::candidates()` and its build from `State::counted()` (D-213), where it rebuilt both from the steps and read `picked` itself; `Domain\Kit\BuildParts` turns a build's parts into `Picks` or IDs, which `ComposedPictures` did by hand three times. Red: `BuildPartsTest` on the class missing; a break that reversed `BuildParts::ids()` failed five `ComposedPicturesTest` cases, among them `test_the_job_draws_one_picture_for_each_use_and_each_is_found_by_its_name_once_made`.
+- **COH-A12 and COH-A13.** `Domain\Guide\BudgetCover::of()` reads the typed whole budget in minor units through `MinorUnits::from()`, where `GuidedBuilds` multiplied by ten in a loop, and says whether what `Budget::covers()` keeps is over it, which the service worked out beside it. Red: `BudgetCoverTest` on the class missing; the over rule at `>=` failed its "a total of the budget is within it" and `GuidedBuildsTest::test_builds_within_the_budget_are_kept_and_with_none_the_closest_says_how_far_over_it_is`.
+- **COH-A14.** `LayerArtwork` builds a part's `LayerArt` in one private method for a board's layers and the deck step's cards. `LayerArtworkTest::test_a_decks_card_art_is_the_art_its_board_draws` holds the two equal; the decks' copy asking the grip's sizes failed it, "Failed asserting that two arrays are equal."
+- **COH-A15.** `Domain\Scene\PhotoThresholds` names the 3 % a photo's sides may stray from its shape, the opacity under 26 that is clear and the 16 samples a side, which `GridSplit`, `WheelFace`, `Ground` and `PartColour` each wrote. `PhotoThresholdsTest` holds each pair that reads one photo to agree. One-sided reds: `WheelFace` at 17 samples failed `test_a_grid_too_small_for_a_wheel_face_is_too_small_for_a_colour`; `GridSplit` at 4 % failed `test_a_photo_a_wheel_face_takes_as_square_splits_as_a_square_and_one_it_refuses_does_not`, "Failed asserting that an array is null."
+- **COH-A16.** The 3D scene's bolts that give no length are `BoltLengths::usual()` over the riser (an assumed riser's 1/8 in where it gives no thickness), where `Scene` kept a 1 in of its own that ignored the riser; the picture now shows the bolts the bolt length rule (R4) would ask for. The fixtures for the 3D script have no riser, so their 1 in is unchanged. Red: the old `Scene` failed `SceneTest::test_bolts_that_give_no_length_are_the_rules_usual_bolts_over_the_riser` ("a 1/4 in riser: the usual bolts and a quarter") and the updated `test_every_usual_value_is_applied_and_named` ("a 1 1/8 in bolt over the 1/8 in riser").
+- **COH-A17.** `Domain\Fit\SizeTarget` holds the one map of a slot measured to another pick's (trucks to the deck's width), which `ClosestPart` and `SizePicker` each kept. A break measuring the trucks to the deck's length failed `SizeTargetTest`, six `ChangePlannerTest` cases and two `SizePickerTest` cases, among them `test_trucks_come_in_the_size_that_fits_the_deck_nearest_its_width`.
+
+COH-A16 changes what the 3D view shows: a hardware part with no bolt length over a riser is drawn at the usual bolts and the riser, as the bolt length rule asks.
+
+**Status:** Accepted.
+
+### D-2337 · One answer to "is this a kit?" everywhere, and PayPal's buttons refused with the others · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B5-9, COH-B-9 and COH-B4-16. S4-12 (D-1733) made `KitType::is()` over `Options::productTypes()` the one answer, so a second kit type would be a kit everywhere at once. Kits were still told three other ways: by the one type's name (the sitemaps' `KitVisibility`, the kits' query in `WooKitMeta`, the Build tab's tab, the kit page's `woocommerce_<type>_add_to_cart`) and by the class (`WooKits::publicOf()`). The express buttons were refused in two places: Stripe's and WooPayments' in `ExpressHooks`, PayPal's in `KitHooks`.
+
+**Decision.** Each reads `Options::productTypes()` or `KitType::is()`. `KitVisibility` takes the list of types (a string still serves, so the 1.8.0 wiring builds it during an update); `wc_get_products()` takes an array of types (WooCommerce 11.3.1, includes/data-stores/class-wc-product-data-store-cpt.php:2378). `WooKitReading` keeps `instanceof KitProduct`: it reads the documents only that class carries. The type's name stays where the type is made: `Options`, `KitProduct` and `KitHooks`' type selector and product class. `ExpressHooks` answers PayPal Payments' filter with `supported()`; `KitHooks::express()` is no longer hooked, and stays, deprecated, asking `ExpressHooks`, because the previous release's hooks call it during an update (`PreviousContainerTest` said "KitHooks::express() is gone" when it was removed).
+
+**Red runs.** `KitTypeAnswersTest` failed on each copy: `BuildTab.php`, `HooksWiring.php`, `PageHooks.php` and `WooKitMeta.php` holding the type's name, `WooKits.php` the class, `KitHooks.php` PayPal's filter. Deliberate breaks: `KitVisibility::markup()` reading the first type alone failed `KitVisibilityTest::test_each_of_the_kits_types_is_left_out`; `WooKitMeta` back on the name failed `test_the_kit_types_name_is_read_where_the_type_is_made_alone`.
+
+**For the landing to run:** `KitProductTest`, `KitHiddenTest`, `BuilderYoastTest` and the Build tab's tests.
+
+**Status:** Accepted.
+
+### D-2338 · The adapters' copies made one: the photo reading's names, a part's pack holder, the parts read together · 2026-12-08
+
+**Context.** The 1.9.0 release audit's minors COH-B5-5, B5-6, B5-10, B5-12 and B5-13: the adapters each wrote a key, a rule or a priming that another adapter wrote too, and a docblock named a key the code does not use.
+
+**Decision.**
+
+- **COH-B5-12.** `PhotoReading` names its two transients once (`keptKey()`, `seenKey()`), where the hour's name was built five times. `PhotoReadingKeptTest::test_what_is_primed_is_what_a_read_keeps_for_the_hour` holds what `prime()` reads to what `read()` writes, for a photo read and one missing. One-sided red: `prime()` naming `…seen7` failed it, `+0 => '_transient_cbuild_part_colour_seen7'`.
+- **COH-B5-13.** `WpWheelFaces`' docblock said the answer is kept under a name made of the file and its time; it is kept under the photo's ID, with the file and its time checked (D-2012).
+- **COH-B5-6.** `Adapter\PackHolder::of()` says whose pack a part takes (a size its product's, D-2171), from the post alone; the view's `WpWheelPacks::faces()` and the check's `WooWheelPacks::holders()` both ask it, where one read the loaded product and the other the post. A size whose product is gone is its own holder in both now; the view read no pack for it before, and a size holds none (the import refuses one on a size's row), so nothing drawn changes. Red: `PackHolderTest::test_the_view_and_the_check_both_ask_here` on the old `WpWheelPacks`; a break that gave such a size no holder failed `test_a_size_takes_its_products_pack_and_any_other_part_its_own`, "a size with no product: itself".
+- **COH-B5-10.** `Adapter\ColdParts::prime()` reads parts' plugin meta, and their posts, meta and terms where WordPress has not read them, for `WpLayerImages` and `WooPartsKeptOut`, which each wrote it. The layer images now read the products of sizes with no layer image of their own the same way, where they read those products' plugin meta alone and left WooCommerce to read each post, its meta and terms one by one; the docblock that promised it is now true. Red: `ColdPartsTest::test_the_layer_images_read_the_sizes_products_as_they_read_the_parts` on the old `WpLayerImages` ("Failed asserting that 0 is identical to 2."); a break putting the parents' meta-only priming back failed it with 1. The unit shims gain `wp_cache_get()`.
+- **COH-B5-5 is not fixed.** `PartPhoto` reads the featured image's meta, where the cards and looks ask `WC_Product::get_image_id()`, which a shop's code can filter. Asking the product means loading it: `PartPhotoTest` holds `ofEach()` at four queries for five parts after a cache flush (D-2060), and a product's type, a size's parent data and their terms would each cost more. Holding the budget and asking the filter cannot both be done here; it is left for the owner (no floor is moved without asking).
+
+**For the landing to run:** `WheelPacksTest`, `CatalogueCheckTest` (integration), `LayerImageFieldTest`, `StateRouteTest`'s query counts and the kept-out parts' tests.
+
+**Status:** Accepted.
+
+### D-2339 · The admin's copies made one, or pinned to their producers · 2026-12-08
+
+**Context.** The 1.9.0 release audit's admin minors (COH-B and COH-B2): limits, keys, labels and checks the admin wrote beside the code that holds them.
+
+**Decision.** Where the producer is a class 1.9.0 may add to, or a new class can hold the piece, one copy reads the other; where the producer shipped before 1.9.0 and takes no new constant (D-1612), the copy stays and a test pins it, run red against a one-sided change:
+
+- **COH-B-13.** `Options::settingsKeys()`' docblock said the graphics add five keys; they add seven. `CountsInWordsTest` holds the words to `GraphicSettings::RANGES` and `GraphicKeys::SETTINGS`; red on "five" (the file did not hold "The graphics' seven").
+- **COH-B2-8.** The rank field's `max: 999999999` copies `RankText::PATTERN`'s nine digits. `RankText` shipped in 1.7.0 and takes no new constant (D-1612), so the copy stays and is pinned: `InBuilderFieldsTest::test_the_rank_fields_most_is_the_most_a_rank_reads_as` holds the field's most to the most `RankText::read()` reads and one more to none. One-sided red: the field at eight digits, "Failed asserting that 100000000 is null."
+- **COH-B2-10.** `Admin\SettingsTab::ID` is the Builder tab's ID, which `SettingsPage` registers and `SettingsHooks` loads the script for; each wrote `'cbuild'`. `SettingsTabTest` red on the old `SettingsHooks`.
+- **COH-B2-14.** `Admin\Check\PartEditing::allowed()` asks whether the user may edit a part's owner, for the Part specs panel's save and the check's Offer. `PartEditingTest` red on the old `Offer` (`+0 => 'Offer.php'`). It holds WordPress's call alone, so Infection leaves it out with `Offer` and `Owners` (`infection.json5`, D-2141); `PartSpecsPanelTest::test_a_role_that_edits_only_its_own_products_saves_nothing_on_anothers` and `test_who_cannot_edit_products_saves_nothing_and_a_save_without_the_fields_changes_nothing` prove it in wp-env, and `OfferTest` the Offer's side.
+- **COH-B2-17.** The Part specs panel's "Narrowest deck and Widest deck were not saved" typed the two specs' labels; it takes them from `Labels::spec()` now, as its other refusals do, in a new msgid with fr_CA's translation. `ProblemWordsTest::test_a_narrowest_deck_wider_than_the_widest_is_said_with_the_specs_labels` red on the typed labels.
+- **COH-B2-3.** The Settings tab's discount (5 characters) and proxy header (64) lengths copy `BuildTerms`' private patterns. Both classes shipped before 1.9.0 and take no new constant, so the copies are pinned: `CountsInWordsTest::test_the_settings_fields_lengths_are_what_the_terms_read` reads both by reflection. One-sided reds: the header at 65, "Failed asserting that 65 is identical to 64."; the discount at 6, "6 is identical to 5".
+
+**Status:** Accepted.
+
+### D-2340 · Two docblocks say what the code does: a finding's short sentence, and the export's times in the site's zone · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B3-11 and COH-B4-12. `FindingMessages::of()`'s return shape left out the `short` sentence each message carries; `SavedBuildExport`'s docblock said the times are in UTC, which D-2231 changed to the site's zone.
+
+**Decision.** Both docblocks are corrected. `FindingMessagesTest::test_each_message_holds_the_keys_its_docblock_names` holds the shape's keys to the message's; red on the old shape, `-4 => 'short'`.
+
+**Status:** Accepted.
+
+### D-2341 · The Settings tab draws the graphics' settings through the port their save goes through · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B2-12. The graphics' fields on the Settings tab were drawn from the option itself, while their save went through `Port\GraphicTerms`.
+
+**Decision.** The page reads them through the port, given by the container's additions (D-208):
+
+- **COH-B2-12.** The Settings tab drew the graphics' fields from the option itself while their save went through `Port\GraphicTerms`, so a change to where the port reads them would have drawn, and then saved, the wrong values. `SettingsPage::withGraphics()`, given by the container's additions (D-208), draws them as the port reads them. A page built without it, by 1.8.0's container during an update, still reads the stored option, so a save from it never writes defaults over the shop's values. `SettingsPageTest::test_the_graphics_fields_show_what_the_graphic_terms_read` (integration) draws a port's 7 MB over a stored 20 and the container's page the stored 20; written first, it fails on the old page with `withGraphics()` undefined, and runs on the lane.
+
+**Status:** Accepted.
+
+### D-2342 · Site Health's stuck-update rule is the migrations', and the pictures' route is named once · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B4-10 and COH-B4-11.
+
+**Decision.** Each copy reads its producer:
+
+- **COH-B4-11.** The rule that an update of the builder's data is stuck after two failures (UPD-2, D-2035) sat in Site Health. `Install\Migrations\StuckMigrations::first()` holds it beside the state it reads; the service's `Health` may not reach the installer (deptrac), so it is not there. `StuckMigrationsTest::test_an_update_failed_twice_is_stuck_and_once_is_not`; a break at three failures failed it.
+- **COH-B4-10.** The pictures' test's route was written in `routes()` and again in the test's address. `SiteHealth::PICTURES_ROUTE` is the address's; `routes()` keeps the route written out, as the API's snapshot reads it (D-1234). `StuckMigrationsTest::test_the_pictures_route_is_the_one_registered` allows the constant and the registration alone; red on the old file, the constant missing.
+
+**Status:** Accepted.
+
+### D-2343 · The classic cart and the Store API say the held builds in one set of sentences · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B4-3.
+
+**Decision.** One class gives both their sentences:
+
+- **COH-B4-3.** The classic cart's notices (`LineHooks`) and the Store API's answer (`HeldSentences`) each wrote the sentences said of the builds the cart held back. `Cart\HeldWords::sentences()` gives both; D-2012 keeps their looks apart, not their words. `HeldSentencesTest::test_the_store_api_and_the_classic_carts_notices_say_the_same_sentences` red on the old `LineHooks`; a break saying nothing for one line taken out failed `test_a_build_that_came_apart_is_said_alone_with_no_problems`.
+
+**Status:** Accepted.
+
+### D-2344 · The shopper's pages' copies made one: sizes, the stop rule, the shelf's page, assembly, the link's keys, the slots' labels · 2026-12-08
+
+**Context.** The 1.9.0 release audit's minors on the shopper's pages: COH-B3-2 to COH-B3-6, COH-B3-9 and COH-B3-12. Each rule or name was written where it is made and again where it is read.
+
+**Decision.** Each copy reads its producer, from a new 1.9.0 class where the producer shipped in 1.8.0 (D-1612). `StateAnswer::label()` and `FormFields::WIDTH` lost their last callers here and stay, marked `@api`, for 1.8.0's classes held by a request that began on it (D-208):
+
+- **COH-B3-3.** The link's size filter took any 32 characters of a slug, where the step names its sizes by `SizeName`, as the guide's width already is read. It is read by `SizeName::PATTERN` now: text of another shape is no filter. `BuildLinkTest::test_a_size_filter_is_a_sizes_name` red on "large"; a break narrowing it to nine characters failed it on 123.4567in. Two older cases that sent bare numbers ("8", "54") send the names the step writes.
+- **COH-B3-2.** `GuidedStart` read a width with a pattern and a parser of its own; it asks `SizeName::read()`. `BuildLinkTest::test_the_guided_start_reads_a_size_by_its_name` red on the old file.
+- **COH-B3-5.** The shelf's page size, `max( Shelf::SHOWN, shown )`, was worked out in the answer (`ShelfAnswer::page()`) and again in the Show more button. The button asks the answer. `BuilderViewTest::test_show_more_asks_for_the_page_after_the_answers`: with the answer changed on one side, it failed on the old button and passes on the new.
+- **COH-B3-6.** The saved build read assembly as "on only when '1'", where the link reads on unless it says '0'. It reads it as the link does now. `SavedBuildActsTest::test_assembly_is_saved_as_the_link_reads_it` red on "yes", saved as off.
+- **COH-B3-4.** The rule a step stops the shopper on (#100), a required slot with nothing counted, was written in `Builder`'s landing and in `StepView`'s Next. `Service\StepStop::stops()` is both. `StepStopTest`; red on the old `StepView`. A break dropping "required" failed `BuilderTest::test_wheels_that_now_need_risers_stop_on_the_risers_step_before_going_past_it` and `BuilderViewTest::test_next_is_ready_once_the_step_has_a_pick_or_on_a_step_that_needs_none` together.
+- **COH-B3-12.** The answer, the reopened build's answer and the comparison each put the slots' labels together, the answer from its steps and `ChangesAnswer` falling back to a slot's key. The steps are every slot of the kit (`BuildState::walk()`), so the three agreed; `Front\StateAnswer\SlotLabels::of()` labels every slot of the kit for all three, so they cannot drift. `SlotLabelsTest` red with the class missing; a break leaving out `cbuild_slot_label` failed `test_every_slot_of_the_kit_is_labelled_as_a_shopper_reads_it`.
+- **COH-B3-9.** The link's own keys (`_brand`, `_size`, `_q`, `_chips` and the rest) were spelt in `BuildLink` and again in each step view's form field. `Front\LinkKeys` names each once, with `field()` for a form's name; `FormFields::WIDTH` (1.8.0) is `LinkKeys::WIDTH`. `LinkKeysTest::test_no_view_or_the_link_spells_a_key_of_its_own` reads the code of every file under `src/Front`; red with the class missing, and a break writing `cbuild[_q]` back into `EmptySearch` failed it.
+
+**Status:** Accepted.
+
+### D-2345 · The admin's copies made one: the Catalogue check's anchors, the truck's fit's settings, millimetres · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B-4, COH-B-10 and COH-B-11.
+
+**Decision.** Each copy reads its producer:
+
+- **COH-B-10.** The Catalogue check's anchors copied what the screens draw: `FindingPlace` wrote each field's ID as `Inputs::id()` makes it, the part's panel and a variation's address as `PartSpecsPanel`, `RefusalNotice` and the screen's script (`part-kit.ts`, `part-link.ts`) have them, and the kit's cards and tab as `Cards` and `BuildTab` do. `Admin\PartSpecs\PanelPlaces` names the panel and the variation's address (new, as the panel and the refusal shipped in 1.8.0, D-1612). `FindingPlace` asks `Inputs::product()->id()`, and it and `FindingRows` ask `Cards::IDS`, `Codes` and `BuildTab::PANEL`. The variations' posted names (`cbuild_variation_<field>[row]`) are WooCommerce's `variable_` form, not the address, and stay in `Inputs`. `FindingPlaceTest::test_each_anchor_is_the_place_its_screen_draws` compares each anchor with its producer and the two TypeScript files with `PanelPlaces`; its literal cases still pin what the browser reads. Red with the class missing; a break renaming the variation's prefix on the PHP side failed it and `test_a_variation_is_reached_by_its_row_unless_its_products_box_keeps_it_out`.
+- **COH-B-4.** The Rules card described the truck's fit's three settings twice, for the page with no script (`first()`) and for the admin kit (`settings()`), labels, help and IDs. `Rules::truck()` describes them once for both. `RulesTest::test_each_setting_is_the_same_control_on_the_page_and_in_the_kit`, as `AdminFormPairsTest` holds the Settings and Assembly cards, compares each of the kit's settings with the control the page draws (the truck's three and the clearance's three limits). On the old file, a change to the page's help for "axle_warn" alone failed it ("r1_warn: the same help").
+- **COH-B-11.** The admin's `Labels::measured()` said millimetres by a msgid of its own, `%s mm` with an ordinary space, beside the shop's `MeasureWords` with a no-break space, the same context and nothing else apart: two entries a translator had to keep alike. The admin takes the shop's msgid, so a number and its unit no longer wrap apart in the admin either. `LabelsTest::test_millimetres_are_said_as_the_shop_says_them` red on the old file ("53.5 mm" against "53.5\u{a0}mm"); the cases that wrote an ordinary space, here, in `RulesTest` and in `PartSpecsPanelTest` (integration), write the no-break space.
+
+**Status:** Accepted.
+
+### D-2346 · The admin's forms read their action, and its screens ask the capability, one way · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B-6.
+
+**Decision.** One class reads the action and one asks the capability. The API's snapshot (`tools/api-surface.php`) reads the Offer action's field from `PostedAction` and its value from `CheckActions`' `$action`, so `admin_fields` is unchanged:
+
+- **COH-B-6.** The import, the Catalogue check and the size charts each read the action a form sent, checked the capability and the nonce, and named `manage_woocommerce`; the check compared the raw post. `Admin\PostedAction::of()` reads it once, as a key, and `Admin\Capability::held()` asks the capability for the screens, the Build tab and the actions. The capability is written out in `Capability` and in the menu's `add_submenu_page()`, not held in a constant: Plugin Check's `WordPress.WP.Capabilities` cannot read a constant. Both classes hold only WordPress's calls, so they are left out of Infection (D-2141); `CheckScreenTest::test_who_cannot_manage_the_shop_runs_nothing_and_sees_nothing_and_the_form_needs_its_nonce`, `ImportScreenTest::test_who_cannot_manage_the_shop_does_nothing_and_sees_nothing_and_a_form_needs_its_nonce` and `SpecTablesScreenTest::test_who_cannot_manage_woocommerce_changes_nothing_and_a_form_needs_its_nonce` prove them. `PostedActionTest` reads the admin's code: one reader of `cbuild_action`, and the capability named in `Capability` and the menu alone. Red on the old files; a break comparing the raw post again in `CheckActions` failed it.
+
+**Status:** Accepted.
+
+### D-2347 · An attribute's taxonomy is the domain's, and the terms in each part's row one rule · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B-8.
+
+**Decision.** The prefix lives in the domain and the rule in one place:
+
+- **COH-B-8.** The attribute's prefix `pa_` was written where a part's attributes are read (`LookParts`), labelled (`WooPartLooks`), listed (`Products`) and saved (`SavedSources`), and the rule that a brand's or an attribute's term is in each part's row by the term hook (`CardHooks`) and the kits (`WooKits`) apart. `Domain\Spec\AttributeTaxonomy` holds the prefix, `is()` and `name()`. The rule is `Support\PartTerms::inRows()`, which ALL-H4-1 (D-2324) made on the same day; the kits ask it too. The support layer may not read the domain (deptrac), so `PartTerms` writes the prefix of its own, and `PartTermsTest::test_the_rows_rule_reads_an_attribute_as_the_domain_does` holds it to `AttributeTaxonomy::is()`: a break changing the domain's prefix alone failed it on "an attribute". WooCommerce's `taxonomy_is_product_attribute()` asks the registered attributes, which a removed attribute's leftover terms are not, so the prefix stays the test. `AttributeTaxonomyTest` red with the class missing; a break writing `'pa_'` back into `WooPartLooks` failed `test_no_file_writes_the_prefix_or_the_rule_of_its_own`.
+
+**Status:** Accepted.
+
+### D-2348 · The part's panel's and the admin screens' copies made one · 2026-12-08
+
+**Context.** The 1.9.0 release audit's admin minors COH-B2-4 to COH-B2-7, COH-B2-9, COH-B2-11 and COH-B2-15.
+
+**Decision.** Each copy reads its producer, from a new 1.9.0 class where the producers shipped in 1.8.0 or earlier (D-1612):
+
+- **COH-B2-4.** The Layer image field chose between the part's own image and its parent's by a rule of its own, beside `DrawnLayer::inUse()`, which the picture draws by. It asks `inUse()`, reading the parent only where the part has none. `LayerInUseTest` reads that it does (red on the old file); `LayerImageFieldTest` (integration) proves what it shows, the parent's image named on a variation with none.
+- **COH-B2-5.** The size charts' field wrote a label with its unit, "%1$s (%2$s)", beside `UnitLabel::of()`, and their refusals "%1$s: %2$s" beside `Labelled::with()`. They ask those now. `Labelled::with()` leaves a sentence that already starts with its label as it is; `SpecProblem`'s sentences never do, so the charts say what they said. `LabelPatternsTest` reads every file for the two contexts: red on the old files, and a break putting `SizesField`'s copy back failed it.
+- **COH-B2-6.** The part's panel's field keys (`specs`, `spec_table`, `layer`, `not_offered`, `rank`) were written in the panel, its groups, its builder fields, the layer's save and the Catalogue check, and the chart's ID `chart` beside `Chart::KEY`. `Admin\PartSpecs\PanelFields` names them (`TABLE` is `SpecWriter::TABLE`); `Inputs::id()` draws the chart by `Chart::KEY`. `PanelFieldsTest` red with the class missing; a break drawing the chart as "table" failed `test_the_chart_is_drawn_under_its_own_key`.
+- **COH-B2-7.** The "not offered", "takes a graphic" and "mixed pack" boxes were each read from the post by the same test written three times. `Admin\PartSpecs\Ticked::sent()` reads them, and the admin kit's fields post `Ticked::ON`. `TickedTest` red with the class missing; it also holds the panel's template, whose three boxes write the value out, to `Ticked::ON`, and a break posting "on" failed `test_each_box_posts_what_it_reads`.
+- **COH-B2-9.** A chart's ID and a size, "table:size", were joined where a reading names its chart (`TableSpecSource`) and in the panel's chart field (`Chart`), and split where they are said (`InUseWords`) and read back (`Chart::named()`). `Domain\Spec\ChartSize::of()` and `read()` are both; a size may hold a colon, the chart's ID never does, and the ID reads as `absint()` read it. `ChartSizeTest` red with the class missing; a break splitting at every colon failed `test_a_chart_and_a_size_read_back_as_they_were_written` on "L: 9.5".
+- **COH-B2-11.** The notice a form's answer asks for was named by its code where the size charts' and the import's actions send it and again where their pages say it, each page read the address itself, the chart's and its deletion's addresses were built by the list and the chart's page apart, and the import's "Match parts by" choices wrote the columns `SpecSheet` names. `Admin\ScreenNotice` names the codes, puts one in an address (`at()`) and reads it (`read()`); `Admin\SpecTables\ChartAddress` builds a chart's address and its deletion's; the choices are keyed by `SpecSheet::ID` and `SKU`. `ScreenAddressesTest` red with the classes missing; a break renaming the saved chart's code, with the old `ChartWords`, failed `test_each_notice_an_answer_asks_for_is_said` ("stored" said nothing).
+- **COH-B2-15.** `KitAssets` joined a screen's script's dependencies by `BuiltScript::needs()`'s rule written out three times and built the screen's handle three times; `TableMount` and `TableExtras` each opened a table's mount with its class written out. `KitAssets` asks `needs()` and a private `handle()`; `Admin\Form\TableShell::open()` opens both tables' mounts. `ScreenScriptsTest` red with `TableShell` missing; a break writing the handle out again for core's words failed `test_a_screens_scripts_are_joined_by_the_builds_rule`. `KitAssets` registers WordPress's scripts, so the screens' integration tests prove what it loads.
 
 **Status:** Accepted.
 
@@ -20512,6 +20968,14 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted.
 
+### D-2426 · What D-2422 covers: an answer that is not ok, not a login page · 2026-12-08
+
+**Context.** Commit 12e35d2a's message says "A 503 or a login page was read as the progress page". D-2422 itself names only the host's 502, 503 and 504.
+
+**Decision.** The fix refuses an answer whose `ok` is false. A login page that WordPress sends after a lapsed session answers 200, so it is still read as a page with no bar, and the screen reloads, which takes the admin to that login page. That outcome is sound (the reload shows why), so it stays; the commit's sentence overstated the fix, and this entry stands in its place.
+
+**Status:** Accepted.
+
 ### D-2427 · The words on the stage's and the bar's ground take the accent's guard · 2026-12-08
 
 **Context.** The lane run of D-2411's axe test on Kadence demo-dark, with the rail in view. `--cbuild-on-ground`, the words on the stage's and the phone bar's ground, is the contrast preset as the accent was: #2a2a2a, and its muted #232323, on the base #121212, at 1.3:1 and 1.19:1 ("Seen from underneath", Underside and Top, Total, the amount, the estimate, Show the parts).
@@ -20532,10 +20996,32 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted.
 
-### D-2426 · What D-2422 covers: an answer that is not ok, not a login page · 2026-12-08
+### D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08
 
-**Context.** Commit 12e35d2a's message says "A 503 or a login page was read as the progress page". D-2422 itself names only the host's 502, 503 and 504.
+**Context.** The 1.9.0 release audit (UPD-11): PRIVACY.md's inventory had an Action Scheduler row for each upkeep job, `cbuild_import_expiry`, `cbuild_refill_parts` and `cbuild_purge_parts`, but none for `cbuild_purge_graphics` and its `from` argument, which only the graphics' narrative named. The inventory is what a shop builds its records of processing from.
 
-**Decision.** The fix refuses an answer whose `ok` is false. A login page that WordPress sends after a lapsed session answers 200, so it is still read as a page with no bar, and the screen reloads, which takes the admin to that login page. That outcome is sound (the reload shows why), so it stays; the commit's sentence overstated the fix, and this entry stands in its place.
+**Decision.** A row for `cbuild_purge_graphics` in the upkeep group: when it is queued (the first upload, and each activation where a graphic is kept, D-2274), its one argument `from` (a count, never a person or a graphic, D-2223), and that a failed run is counted in Site Health (D-2276). `ScheduledActionsDocsTest` reads the API snapshot's `scheduled_actions` and fails for any action no `| Action Scheduler |` row names, so a job added later cannot leave the table behind.
+
+**Tests.** Red: `ScheduledActionsDocsTest`, "+ 0 => 'cbuild_purge_graphics'". Break, the row's action misspelt: the same line.
+
+**Status:** Accepted.
+
+### D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-9): the row for the transient `cbuild_logged_<what>` listed the keys up to 1.7.0, but 1.9.0 writes ten of the graphics' own; the graphics' log row left out `graphic_no_editor`, the display copy's two lines and the graphics routes' failure (D-2284); and the line on the suggested policy text stopped at 1.7.0, though `PrivacyHooks::policy()` adds two paragraphs on the shoppers' graphics. DOCS-9's other three places (`cbuild_deleted`, uninstall and the Site Health tests) were fixed earlier (D-2314 and c1799f7d).
+
+**Decision.** The row names each key with the decision that added it, the log row each line, and the policy line the two paragraphs. `LogKeysDocsTest` reads every key passed to a logger's `hourly()` in `src/`, and every mark passed to `RouteGuard`, and fails for one the row does not name: a whole literal as itself, a literal with more joined to it by its start, and a variable by the literal union its `@param` declares. RouteGuard's own call is left out, since it joins its callers' marks, which the test reads from the callers.
+
+**Tests.** Red: `LogKeysDocsTest`, ten keys missing, from "+ 0 => '`graphic_editor_'" to "+ 9 => '`graphic_route_'". Break, `graphic_no_editor` taken out of the row: "+ 0 => '`graphic_no_editor`'".
+
+**Status:** Accepted.
+
+### D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08
+
+**Context.** The 1.9.0 release audit (UX-1, with DOCS-5): 1.9.0 reached its audit with no "What 1.9.0 draws", no script step and no results row for the shopper's graphic editor, the release's one new screen, and no `## v1.9.0` in BENCHMARK.md; 1.8.0's audit had found the same (DOCS-2). Nothing held these documents to the releases.
+
+**Decision.** A11Y.md's "What 1.9.0 draws" lists what a keyboard, a screen reader or a phone reaches in the editor, with F's fixes (D-2252 to D-2258, D-2265 to D-2269, UX-15), each with the test that proves it. Step 21 of the manual script walks the editor, and the 1.9.0 results row is owed, as 1.7.0's and 1.8.0's are. Gate 43 fails a release CHANGELOG.md has from 1.0.0 on, or the plugin's version, without `## What <version> draws` and a `| <version> |` row in A11Y.md and `## v<version>` in BENCHMARK.md. Patch releases may draw nothing new and are not held; nor are the 0.x releases, which kept these documents unevenly before 1.0.0 made the pass a release's (D-236).
+
+**Tests.** The gates' self-test gains six snippets (a release not drawn, one from the changelog not drawn, one with no results row, one not measured, and a clean tree of each). Red on the tree before this change: "docs/A11Y.md: no section "What 1.9.0 draws"" and "docs/A11Y.md: no results row for 1.9.0". Break, the 1.9.0 row taken out: "docs/A11Y.md: no results row for 1.9.0".
 
 **Status:** Accepted.

@@ -44,6 +44,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecIndex;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecSource;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryWheelPacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\PackHoldersless;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Look;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Looks;
+use CreativeBranding\SkateboardBuilder\Domain\Look\Variant;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -395,6 +398,13 @@ final class CatalogueCheckTest extends TestCase {
 		$lines = self::lines( $this->check->run() );
 		self::assertSame( array( 'look_shared part=10 kit=5 deck parts=110%2C+111' ), array_values( array_filter( $lines, static fn( string $line ): bool => str_starts_with( $line, 'look_shared' ) ) ), 'a photo of its own is a card of its own, and so is another layer image' );
 		self::assertStringStartsWith( 'look_shared', (string) end( $lines ), 'last' );
+
+		// The 1.9.0 release audit's COH-A6 (D-2336): the parts the check says share a card are the ones the shelf
+		// draws as one look, on the same key.
+		$facts = $this->looks->facts;
+		$looks = Looks::of( array_map( static fn( Part $part ): Variant => new Variant( $part, $facts[ $part->id ]->product, $facts[ $part->id ]->photo, $facts[ $part->id ]->layer, array() ), array_merge( $slots['deck'], $slots['wheels'] ) ) );
+		$cards = array_values( array_filter( array_map( static fn( Look $look ): array => array_map( static fn( Part $part ): int => $part->id, $look->parts() ), $looks ), static fn( array $ids ): bool => count( $ids ) > 1 ) );
+		self::assertSame( array( array( 110, 111 ) ), $cards );
 	}
 
 	// The auditor's 1.0.0 minor 11: Site Health's copy works out no shared cards; the check it came from still does.

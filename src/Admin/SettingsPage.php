@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
@@ -22,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
@@ -67,6 +69,13 @@ final class SettingsPage extends WC_Settings_Page {
 	private ?Refused $refused = null;
 
 	/**
+	 * Where the graphics' settings are read, as their save writes them; null where the page was built without it.
+	 *
+	 * @var GraphicTerms|null
+	 */
+	private ?GraphicTerms $graphics = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -75,7 +84,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @param SettingsEditor $editor   Checks and saves them.
 	 */
 	public function __construct( private ShopSettings $settings, private SettingsEditor $editor ) {
-		$this->id    = 'cbuild';
+		$this->id    = SettingsTab::ID;
 		$this->label = __( 'Builder', 'creative-skateboard-builder' );
 		parent::__construct();
 		add_action( 'woocommerce_admin_field_' . Controls::MAPPING, array( $this, 'mappingField' ), 10, 0 );
@@ -225,7 +234,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @since 0.3.0
 	 */
 	public function save(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! Capability::held() ) {
 			return;
 		}
 		check_admin_referer( 'woocommerce-settings' );
@@ -273,12 +282,28 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
-	 * The graphics' settings as their fields show them (1.9.0, D-2112): as stored, or each one's default.
+	 * This page, reading the graphics' settings through `GraphicTerms` (the 1.9.0 release audit's COH-B2-12, D-2341).
+	 * Called only from the container's additions (D-208). The page is the one WooCommerce was handed, with its hooks
+	 * added in its constructor, so it is given the port itself, not copied.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicTerms $graphics Where the graphics' settings are read.
+	 */
+	public function withGraphics( GraphicTerms $graphics ): self {
+		$this->graphics = $graphics;
+		return $this;
+	}
+
+	/**
+	 * The graphics' settings as their fields show them (1.9.0, D-2112): as `GraphicTerms` reads them, the port their
+	 * save goes through (COH-B2-12, D-2341). A page built without it, by 1.8.0's container during an update, reads
+	 * the stored settings, so a save from it never writes the defaults over the shop's.
 	 *
 	 * @return array<string, string>
 	 */
 	private function graphicsShown(): array {
-		return array_map( 'strval', GraphicSettings::read( get_option( Options::SETTINGS, array() ) )->values );
+		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( get_option( Options::SETTINGS, array() ) ) )->values );
 	}
 
 	/**
@@ -294,15 +319,11 @@ final class SettingsPage extends WC_Settings_Page {
 		$assembly = $terms->assembly;
 		$text     = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
 		return array(
-			'discount'       => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
-			'coupons'        => $terms->fixedCoupons,
-			'recommended'    => $terms->recommendedOrder,
-			'rate'           => (string) $route->rateLimit,
-			'header'         => $route->proxyHeader,
-			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
-			'fee'            => Labels::typed( $text( $assembly['fee'] ?? '' ) ),
-			'lead_time'      => $text( $assembly['lead_time'] ?? '' ),
-			'returns_notice' => $text( $assembly['returns_notice'] ?? '' ),
-		);
+			'discount'    => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
+			'coupons'     => $terms->fixedCoupons,
+			'recommended' => $terms->recommendedOrder,
+			'rate'        => (string) $route->rateLimit,
+			'header'      => $route->proxyHeader,
+		) + array_diff_key( AssemblyShown::values( $assembly, array() ), array_flip( array( 'assembly', 'lead_days' ) ) );
 	}
 }

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 
@@ -44,7 +45,7 @@ final class LookParts {
 	public static function attributes( bool $variation, mixed $chosen, array $held ): array {
 		$attributes = array();
 		foreach ( $variation && is_array( $chosen ) ? $chosen : array() as $taxonomy => $value ) {
-			if ( is_string( $taxonomy ) && str_starts_with( $taxonomy, 'pa_' ) && is_string( $value ) && '' !== $value ) {
+			if ( is_string( $taxonomy ) && AttributeTaxonomy::is( $taxonomy ) && is_string( $value ) && '' !== $value ) {
 				$attributes[ $taxonomy ] = array( $value );
 			}
 		}

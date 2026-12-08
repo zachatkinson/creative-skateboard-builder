@@ -32,6 +32,6 @@ final class TableMount {
 	 * @param Table $table The table.
 	 */
 	public static function open( Table $table ): string {
-		return MountShell::open( 'cbuild-table', $table->id, $table->toArray(), '' );
+		return TableShell::open( $table->id, $table->toArray() );
 	}
 }

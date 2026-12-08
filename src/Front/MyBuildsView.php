@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use WC_DateTime;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -123,7 +124,7 @@ final class MyBuildsView {
 	 * @since 0.8.0
 	 *
 	 * @param int $user The customer's user ID.
-	 * @return list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}>
+	 * @return list<array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic: string}>
 	 */
 	public function rows( int $user ): array {
 		// The builds share their kits' slots: each slot's parts are read once for the page (audit of milestone 8).
@@ -205,7 +206,7 @@ final class MyBuildsView {
 	 * One build's row, as WordPress dates it and draws its deck's photo.
 	 *
 	 * @param SavedBuild $build The build.
-	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}
+	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic: string}
 	 */
 	private function row( SavedBuild $build ): array {
 		return $this->entry( $build, $this->check->priced( $build->kit, $build->picks, $build->assembly ), self::when( $build ), self::photo( ... ) );
@@ -221,7 +222,7 @@ final class MyBuildsView {
 	 * @param State|null           $state Its state, priced, or null where it does not read.
 	 * @param string               $saved When it was saved, as the shop writes it.
 	 * @param Closure(int): string $photo A deck's photo, by its ID.
-	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null}
+	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic: string}
 	 */
 	public function entry( SavedBuild $build, ?State $state, string $saved, Closure $photo ): array {
 		$ready = null !== $state && $state->ready();
@@ -238,6 +239,8 @@ final class MyBuildsView {
 			'ready'   => $ready,
 			'saved'   => $saved,
 			'open'    => $this->open( $build ),
+			// The shopper's own graphic, kept with the build and put back as it opens (D-2150, D-2268).
+			'graphic' => null === $build->art ? '' : GraphicWords::saved(),
 		);
 	}
 

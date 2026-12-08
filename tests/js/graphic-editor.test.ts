@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	BUSY,
 	PAUSE,
 	SAYING,
 	drag,
@@ -26,6 +27,13 @@ import type { State } from '../../assets/src/builder/shape';
 /** What the view says where an upload got no answer the script can read. */
 const FAILED =
 	"Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.";
+
+/** What the editor says where a placement or Remove graphic got no answer it can read (D-2253). */
+const UNSAVED =
+	"Your change didn't reach the shop. Check your connection, then try again.";
+
+/** What the editor says while an upload is on its way (D-2254). */
+const UPLOADING = 'Uploading your image.';
 
 /** What Remove graphic says once (D-2226). */
 const REMOVED = 'Graphic removed from the deck. You can upload another image.';
@@ -89,6 +97,7 @@ function art(
 			cut: '',
 			safe: '',
 			deck: '',
+			shape: '',
 			holes: [],
 		},
 		guides: {
@@ -108,6 +117,7 @@ function art(
 function state( shown = true ): State {
 	return {
 		graphicSaid: '',
+		graphicSending: false,
 		view: {
 			url: 'https://shop.example/build/?cbuild%5Bdeck%5D=9&cbuild%5Bstep%5D=deck',
 			picture: {
@@ -125,6 +135,8 @@ function state( shown = true ): State {
 				back: '',
 				action: '',
 				failed: FAILED,
+				unsaved: UNSAVED,
+				uploading: UPLOADING,
 				lead: '',
 				accept: 'image/jpeg,image/png',
 				bleed: '',
@@ -133,6 +145,7 @@ function state( shown = true ): State {
 				removed: REMOVED,
 				nonce: 'n0nce',
 				said: '',
+				sending: '',
 				art: { ...art(), shown },
 				routes: ROUTES,
 			},
@@ -293,17 +306,56 @@ describe( 'a move', () => {
 		expect( sent ).not.toHaveBeenCalled();
 	} );
 
-	it( 'leaves the view as it was when the server refuses, or the network fails', async () => {
+	// The 1.9.0 audit's UX-3 (D-2253): a placement refused or lost says why, in the server's words or the view's, and
+	// the graphic goes back to where the server last kept it.
+	it( 'says why the server refused a placement, or that it was lost, and draws the last one kept', async () => {
 		const shop = state();
 		sent.mockResolvedValueOnce(
-			answer( 404, { code: 'cbuild_no_graphic' } )
+			answer( 403, {
+				code: 'cbuild_graphic_nonce',
+				message: 'This page has been open too long.',
+			} )
 		);
-		await frame( shop, 'fill' );
+		move( shop, 'up' );
+		expect( editor( shop ).art.at ).not.toBe( '0,0,215900,0' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
 		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+		expect( editor( shop ).art.place ).toEqual( art().place );
+		expect( editor( shop ).said ).toBe(
+			'This page has been open too long.'
+		);
 		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
 		await frame( shop, 'fill' );
 		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
-		expect( shop.graphicSaid ).toBe( '' );
+		expect( editor( shop ).said, 'the network failed' ).toBe( UNSAVED );
+		sent.mockResolvedValueOnce(
+			new Response( '<html>502</html>', { status: 502 } )
+		);
+		await frame( shop, 'fit' );
+		expect( editor( shop ).said, 'no answer it can read' ).toBe( UNSAVED );
+		// Kept, the words go.
+		sent.mockResolvedValueOnce( answer( 200, art( '0,-3175,215900,0' ) ) );
+		await frame( shop, 'fit' );
+		expect( editor( shop ).said ).toBe( '' );
+		expect( editor( shop ).art.at ).toBe( '0,-3175,215900,0' );
+	} );
+
+	it( 'keeps a move made since a refused placement was sent, and sends it', async () => {
+		const shop = state();
+		let answered: ( value: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		);
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		move( shop, 'left' );
+		const moved = editor( shop ).art.at;
+		answered( answer( 429, { message: 'Too many.' } ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( editor( shop ).art.at, 'the move made since stays' ).toBe(
+			moved
+		);
+		expect( editor( shop ).said ).toBe( '' );
 	} );
 } );
 
@@ -523,6 +575,39 @@ describe( 'the upload', () => {
 		outside.remove();
 	} );
 
+	// The 1.9.0 audit's UX-4 (D-2254): an upload on its way is busy and, past a moment, says so; a second press of
+	// Upload while it is on its way sends nothing.
+	it( 'is busy while on its way, says so past a moment, and sends one file at a time', async () => {
+		const shop = state( false );
+		let answered: ( value: Response ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( done ) => ( answered = done ) )
+		).mockResolvedValueOnce( answer( 200, art() ) );
+		const sentForm = form( new File( [ 'png' ], 'deck.png' ) );
+		const first = upload( shop, sentForm );
+		expect( shop.graphicSending ).toBe( true );
+		await vi.advanceTimersByTimeAsync( BUSY - 1 );
+		expect( editor( shop ).sending ).toBe( '' );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( editor( shop ).sending ).toBe( UPLOADING );
+		expect( shop.graphicSaid ).toBe( UPLOADING );
+		await upload( shop, sentForm );
+		expect( sent, 'a second press sends nothing' ).toHaveBeenCalledTimes(
+			1
+		);
+		answered( answer( 201, { token: 'b'.repeat( 32 ) } ) );
+		await first;
+		expect( shop.graphicSending ).toBe( false );
+		expect( editor( shop ).sending ).toBe( '' );
+		expect( sent ).toHaveBeenCalledTimes( 2 );
+		// A quick one says nothing, and a refused one is no longer busy.
+		sent.mockResolvedValueOnce( answer( 413, { message: 'Too large.' } ) );
+		await upload( shop, sentForm );
+		await vi.advanceTimersByTimeAsync( BUSY );
+		expect( editor( shop ).sending ).toBe( '' );
+		expect( shop.graphicSending ).toBe( false );
+	} );
+
 	it( 'asks for a file where none is chosen', async () => {
 		const shop = state( false );
 		const empty = form( null );
@@ -549,11 +634,14 @@ describe( 'Remove graphic', () => {
 	it( 'takes the graphic off the deck, focuses the file field and says so once', async () => {
 		const shop = state();
 		shop.graphicSaid = 'something';
+		// What an earlier refusal said goes with the graphic (D-2253).
+		editor( shop ).said = 'Your graphic could not be saved.';
 		const field = document.createElement( 'input' );
 		field.type = 'file';
 		document.body.append( field );
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
 		await remove( shop, field );
+		expect( editor( shop ).said ).toBe( '' );
 		const [ url, init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
 		expect( url ).toBe( ROUTES.remove );
 		expect( init.method ).toBe( 'DELETE' );
@@ -572,16 +660,23 @@ describe( 'Remove graphic', () => {
 		field.remove();
 	} );
 
-	it( 'leaves it where the server refuses, or the network fails', async () => {
+	// The 1.9.0 audit's UX-3 (D-2253).
+	it( "leaves it where the server refuses, or the network fails, and says why in the server's words or the view's", async () => {
 		const shop = state();
 		const field = document.createElement( 'input' );
 		document.body.append( field );
-		sent.mockResolvedValueOnce( answer( 403, {} ) );
+		sent.mockResolvedValueOnce(
+			answer( 403, { message: 'This page has been open too long.' } )
+		);
 		await remove( shop, field );
 		expect( editor( shop ).art.shown ).toBe( true );
+		expect( editor( shop ).said ).toBe(
+			'This page has been open too long.'
+		);
 		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
 		await remove( shop );
 		expect( editor( shop ).art.shown ).toBe( true );
+		expect( editor( shop ).said ).toBe( UNSAVED );
 		expect( field.ownerDocument.activeElement ).not.toBe( field );
 		await vi.advanceTimersByTimeAsync( SAYING );
 		expect( shop.graphicSaid ).toBe( '' );
@@ -717,6 +812,73 @@ describe( 'the picture and the 3D view (D-2162)', () => {
 		await frame( shop, 'fit' );
 		expect( layers ).toHaveLength( 1 );
 		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( "take a new graphic into the deck's photo's place, where the deck is drawn by its photo (D-2250)", async () => {
+		const shop = state();
+		const items = [
+			{ key: 'deck', art: { src: '', shape: '', inner: '' } },
+			{ key: 'trucks' },
+		];
+		( shop.view as { picture?: unknown } ).picture = {
+			board: { layers: [] },
+			items,
+		};
+		sent.mockResolvedValue(
+			answer( 200, {
+				...art(),
+				src: '/graphics/new',
+				styles: {
+					...art().styles,
+					deck: 'rotate:0deg',
+					shape: 'aspect-ratio:1/4',
+				},
+			} )
+		);
+		await frame( shop, 'fit' );
+		expect( items ).toEqual( [
+			{
+				key: 'deck',
+				art: {
+					src: '/graphics/new',
+					shape: 'aspect-ratio:1/4',
+					inner: 'rotate:0deg',
+				},
+			},
+			{ key: 'trucks' },
+		] );
+		expect( navigator.go ).not.toHaveBeenCalled();
+		// Items with no photo in the board's place: none takes it, and the rest of the picture is still told.
+		const plain = [ { key: 'trucks' } ];
+		( shop.view as { picture?: unknown } ).picture = {
+			board: { layers: [] },
+			items: plain,
+			description: '',
+			graphic: 'Your own graphic is on the deck.',
+		};
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		expect( plain ).toEqual( [ { key: 'trucks' } ] );
+		expect(
+			( shop.view.picture as { description?: string } ).description
+		).toBe( 'Your own graphic is on the deck.' );
+	} );
+
+	// The 1.9.0 audit's UX-11 (D-2265): the picture's description, the caption and the canvas's name, says the graphic.
+	it( "say the graphic in the picture's description once one is placed", async () => {
+		const shop = state();
+		const picture = {
+			board: { layers: [] },
+			description: 'The build so far: Deck: Signal.',
+			graphic:
+				'The build so far: Deck: Signal. Your own graphic is on the deck.',
+		};
+		( shop.view as { picture?: unknown } ).picture = picture;
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		expect( picture.description ).toBe(
+			'The build so far: Deck: Signal. Your own graphic is on the deck.'
+		);
 	} );
 
 	it( 'leave a view with no picture, or no board, as it is', () => {

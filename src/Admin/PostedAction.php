@@ -1,0 +1,40 @@
+<?php
+/**
+ * What an admin form asked for.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The action an admin form sent under `cbuild_action`, once who sent it may ask and the nonce is theirs. The import,
+ * the Catalogue check and the size charts each read it, the check comparing the post as sent (the 1.9.0 release
+ * audit's COH-B-6, D-2346).
+ *
+ * @since 1.9.0
+ */
+final class PostedAction {
+
+	/**
+	 * The action, as a key; null where none was sent or who sent it may not ask. A nonce that is not theirs stops the
+	 * request (`check_admin_referer()`).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $nonce The form's nonce action.
+	 */
+	public static function of( string $nonce ): ?string {
+		if ( ! isset( $_POST['cbuild_action'] ) || ! Capability::held() ) {
+			return null;
+		}
+		check_admin_referer( $nonce );
+		return is_string( $_POST['cbuild_action'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_action'] ) ) : '';
+	}
+}

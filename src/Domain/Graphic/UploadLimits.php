@@ -15,11 +15,12 @@ use function is_int;
 use function is_string;
 
 /**
- * The types a shop takes, the most bytes and pixels a file may have, how many graphics one session keeps, how many one
- * address may upload in an hour and how many no order holds the site keeps (spec: Your own graphic, Uploads (A1)). JPEG
- * and PNG, 10 MB, 30 megapixels, five, 30 an hour and 200 by default (D-2079, D-2220). Each limit but the types is a
- * setting, and `cbuild_graphic_limits` answers last: it may narrow the types and set each limit within its range, never
- * add a type. A file is held to them before it is decoded, from its size and its header alone.
+ * The types a shop takes, the most bytes and pixels a file may have, how many graphics one shopper keeps (an account,
+ * or a visitor's session), how many one address may upload in an hour and how many no order holds the site keeps (spec:
+ * Your own graphic, Uploads (A1)). JPEG and PNG, 10 MB, 30 megapixels, five, 30 an hour and 200 by default (D-2079,
+ * D-2220). Each limit but the types is a setting, and `cbuild_graphic_limits` answers last: it may narrow the types and
+ * set each limit within its range, never add a type. A file is held to them before it is decoded, from its size and its
+ * header alone.
  *
  * @since 1.9.0
  */
@@ -71,7 +72,7 @@ final readonly class UploadLimits {
 	 * @param list<GraphicType> $types  The types the shop takes.
 	 * @param int               $bytes  The most bytes a file may have.
 	 * @param int               $pixels The most pixels its header may claim.
-	 * @param int               $count  How many graphics a session keeps.
+	 * @param int               $count  How many graphics one shopper keeps: an account, or a visitor's session.
 	 * @param int               $hourly How many graphics one address may upload in an hour.
 	 * @param int               $site   How many graphics no order holds the site keeps.
 	 * @param int|null          $memory The most pixels the request's memory leaves room for, where it is fewer than
