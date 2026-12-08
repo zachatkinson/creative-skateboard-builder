@@ -11,3 +11,4 @@
 - The index job's reading of the parts' photos asks the kits for a batch's slots at once, not a product read a part (ALL-A2-3, D-1774).
 - A variation set to "Any" of an attribute is no longer offered, as WooCommerce's cart refused it without a value the builder never asks for; the Catalogue check names each, to give it a value of its own (D-2377).
 - A maker's chart WordPress refuses to save, as a plugin's filter can, keeps its typed rows on the form with a problem that says so, and writes the reason to the log, where the screen gave WordPress's critical error page (D-2378).
+- A step's sold-out fold holds at most 500 looks, as the step does, so a catalogue with thousands sold out draws no more cards (ALL-A4-2, D-264).
