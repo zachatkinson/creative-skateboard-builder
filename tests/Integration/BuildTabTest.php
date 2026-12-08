@@ -408,7 +408,9 @@ final class BuildTabTest extends IntegrationTestCase {
 			self::notices()
 		);
 		// The kit's summary is kept for its links, which lead the notice's to DataForm's control, and not shown.
-		self::assertMatchesRegularExpression( '/<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1" hidden>/', $this->panel( $kit ) );
+		$summary = self::summary( $this->panel( $kit ) );
+		self::assertSame( '-1', $summary->get_attribute( 'tabindex' ) );
+		self::assertTrue( $summary->get_attribute( 'hidden' ) );
 		// WordPress's message after the redirect says the product was updated in part.
 		$location = (string) apply_filters( 'redirect_post_location', 'post.php?post=' . $kit->get_id() . '&action=edit&message=1', $kit->get_id() );
 		self::assertStringContainsString( 'message=' . PartlySaved::MESSAGE, $location );
