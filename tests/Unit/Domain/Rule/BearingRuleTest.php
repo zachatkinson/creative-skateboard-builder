@@ -118,7 +118,7 @@ final class BearingRuleTest extends TestCase {
 
 	public function test_wheels_that_come_with_their_bearings_block_a_bearing(): void {
 		$included = Parts::of( array( 'wheel_diameter' => '54', 'bearings_included' => true ) );
-		$blocked  = new Finding( RuleId::R5, Severity::Block, MessageCode::BearingsIncluded, Source::Maker, array( SlotKey::BEARINGS ), array() );
+		$blocked  = new Finding( RuleId::R5, Severity::Block, MessageCode::BearingsIncluded, Source::Maker, array( SlotKey::BEARINGS, SlotKey::WHEELS ), array() );
 		self::assertEquals( array( $blocked ), self::check( array( SlotKey::WHEELS => $included, SlotKey::BEARINGS => self::bearings( '8' ) ) ) );
 		self::assertSame( array(), self::check( array( SlotKey::WHEELS => $included ) ), 'no bearing picked' );
 		self::assertSame( array(), self::check( array( SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ) ), SlotKey::BEARINGS => self::bearings( '8' ) ) ), 'plain wheels take bearings' );

@@ -9,7 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
+use CreativeBranding\SkateboardBuilder\Service\ChartNotSaved;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
+use CreativeBranding\SkateboardBuilder\Support\PluginException;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySpecTables;
 use PHPUnit\Framework\TestCase;
 
@@ -54,6 +57,29 @@ final class SpecTableEditorTest extends TestCase {
 	 */
 	private static function codes( array $problems ): array {
 		return array_map( static fn( array $problem ): string => implode( ':', $problem ), $problems );
+	}
+
+	// The 1.9.0 audit's ALL-E1 (D-2378): WordPress refusing to save a chart, as a `wp_insert_post_empty_content` filter
+	// can, is a problem on the draft, whose typed rows the screen keeps, and one line in the log: not an error page.
+	public function test_a_chart_wordpress_refuses_to_save_is_a_problem_on_the_draft_and_one_log_line(): void {
+		$log    = new FakeLogger();
+		$editor = new SpecTableEditor( $this->tables, $log );
+		$id     = $editor->add( 'Independent' )->id;
+
+		$this->tables->updateFails = new PluginException( 'The spec table 1 could not be saved: Content, title, and excerpt are empty.' );
+		$draft                     = $editor->save( $id, 'Independent', array( self::row( '139', array( 'truck_axle_width' => '8.0' ) ) ) );
+		self::assertFalse( $draft->saved() );
+		self::assertSame( array( '0:name:' . ChartNotSaved::CODE ), self::codes( $draft->problems ) );
+		self::assertSame( array( 'error The spec table 1 could not be saved: Content, title, and excerpt are empty.' ), array_map( static fn( array $line ): string => $line['level'] . ' ' . $line['message'], $log->lines ) );
+
+		$this->tables->fails = new PluginException( 'The spec table Thunder could not be saved: no.' );
+		$added               = $editor->add( 'Thunder' );
+		self::assertSame( array( 0, array( '0:name:' . ChartNotSaved::CODE ) ), array( $added->id, self::codes( $added->problems ) ), 'a new chart too' );
+		self::assertCount( 2, $log->lines );
+		$this->tables->fails = null;
+
+		$this->tables->updateFails = new PluginException( 'Not logged where the editor has no log.' );
+		self::assertSame( array( '0:name:' . ChartNotSaved::CODE ), self::codes( $this->editor->save( $id, 'Independent', array() )->problems ) );
 	}
 
 	public function test_a_chart_is_added_by_its_name_with_no_rows(): void {

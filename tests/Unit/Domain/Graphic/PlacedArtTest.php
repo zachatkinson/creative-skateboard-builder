@@ -231,6 +231,18 @@ final class PlacedArtTest extends TestCase {
 		self::assertEquals( new Placement( 0, 0, 216707, 0 ), Framing::fill( self::deck(), new ArtSize( 1000, 3780 ), 0 ), '216,706.35 rounded up, so it covers' );
 	}
 
+	// The 1.9.0 audit's ALL-A4-1 (D-2380): art wider than about 4 to 1 would need more than the widest a graphic prints
+	// at, four deck lengths, to reach the ends. Fill gives the widest, and the check says the ends are bare.
+	public function test_fill_stops_at_the_widest_and_art_too_wide_to_cover_leaves_the_ends(): void {
+		$wide   = new ArtSize( 6000, 1000 );
+		$filled = Framing::fill( self::deck(), $wide, 0 );
+		$placed = PlacedArt::check( self::deck(), $wide, $filled );
+		self::assertSame( Placement::WIDEST * self::deck()->length, $placed->placement->width );
+		self::assertSame( array( 'left', 'right' ), array_map( static fn( SafeEdge $edge ): string => $edge->value, $placed->edges ), 'past the sides, short of the ends' );
+		$covered = PlacedArt::check( self::deck(), new ArtSize( 3900, 1000 ), Framing::fill( self::deck(), new ArtSize( 3900, 1000 ), 0 ) );
+		self::assertCount( 4, $covered->edges, 'under the widest, Fill reaches past every edge' );
+	}
+
 	public function test_reset_is_fit_to_deck_unturned(): void {
 		self::assertEquals( Framing::fit( self::deck(), self::art(), 0 ), Framing::reset( self::deck(), self::art() ) );
 	}

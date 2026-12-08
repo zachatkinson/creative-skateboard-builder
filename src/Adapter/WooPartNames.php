@@ -18,7 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Each part's name as WooCommerce gives it, a variation's with its attributes. The parts' posts and their parents'
- * are read in two queries first (`PartPosts`, D-1119), so naming the few parts a refusal is about asks no query a part.
+ * are read in two queries first (`PartPosts`, D-1119); each part's meta is still read on its own, a query a part, which
+ * for the few parts a refusal is about is a few (the 1.9.0 audit's ALL-E5).
  *
  * @since 1.7.0
  */

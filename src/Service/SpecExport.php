@@ -19,8 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Every product and variation with what it holds itself, a page at a time, so a shop of any size is written without
- * being held whole. What a part takes from a chart or an attribute is not written: importing the sheet back must
+ * Every product and variation with what it holds itself, read a page of `PAGE` at a time, so no query loads the
+ * whole shop. The sheet itself is one string, `text()`, about a hundred bytes a part: some 200 kB at 2,000 parts, which
+ * the screen's download and `wp cbuild specs export` write whole (the 1.9.0 audit's ALL-A2-7). What a part takes from a chart or an attribute is not written: importing the sheet back must
  * change nothing. Each cell goes through `Csv::line()`, which keeps a spreadsheet from running it.
  *
  * @since 0.3.0

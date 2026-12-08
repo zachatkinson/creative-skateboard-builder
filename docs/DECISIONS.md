@@ -132,6 +132,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-246 · Bearings: R5 kept, and wheels sold with bearings skip the step; risers as built, plus Add risers](#d-246--bearings-r5-kept-and-wheels-sold-with-bearings-skip-the-step-risers-as-built-plus-add-risers--2026-11-18)
 - [D-261 · How the build picks a look's size, where the spec leaves a tie](#d-261--how-the-build-picks-a-looks-size-where-the-spec-leaves-a-tie--2026-11-18)
 - [D-1957 · The recommender and the size picker keep their own rules; the engine already keeps bearings out · 2026-12-04](#d-1957--the-recommender-and-the-size-picker-keep-their-own-rules-the-engine-already-keeps-bearings-out--2026-12-04)
+- [D-2370 · A swap's own slot has no problem after it, so a sold-out pick is never swapped for another sold-out part · 2026-12-08](#d-2370--a-swaps-own-slot-has-no-problem-after-it-so-a-sold-out-pick-is-never-swapped-for-another-sold-out-part--2026-12-08)
+- [D-2371 · A kit's slot order changes no answer: the riser is judged with the wheels, and the bundled bearings are found on both slots · 2026-12-08](#d-2371--a-kits-slot-order-changes-no-answer-the-riser-is-judged-with-the-wheels-and-the-bundled-bearings-are-found-on-both-slots--2026-12-08)
 
 ### Specs, the index and the Catalogue check
 
@@ -239,6 +241,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2171 · #256: a size takes its product's pack, the check asks the sizes, and the import refuses a pack on a size's row · 2026-12-07](#d-2171--256-a-size-takes-its-products-pack-the-check-asks-the-sizes-and-the-import-refuses-a-pack-on-a-sizes-row--2026-12-07)
 - [D-2172 · #258: a kept view shows each value it didn't know about, where the table opens showing it · 2026-12-07](#d-2172--258-a-kept-view-shows-each-value-it-didnt-know-about-where-the-table-opens-showing-it--2026-12-07)
 - [D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07](#d-2174--261-the-mixed-pack-tick-and-the-checks-sentence-name-the-product-photo-the-3d-view-splits--2026-12-07)
+- [D-2372 · A grip sheet sized with a 0 is a value that does not read, not a throw · 2026-12-08](#d-2372--a-grip-sheet-sized-with-a-0-is-a-value-that-does-not-read-not-a-throw--2026-12-08)
+- [D-2373 · The export writes a wheel pack on its product's row alone, not a size's leftover · 2026-12-08](#d-2373--the-export-writes-a-wheel-pack-on-its-products-row-alone-not-a-sizes-leftover--2026-12-08)
+- [D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08](#d-2376--a-specs-sheet-names-a-makers-chart-whatever-its-case--2026-12-08)
+- [D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08](#d-2377--a-variation-set-to-any-of-an-attribute-is-no-part-and-the-catalogue-check-names-it--2026-12-08)
+- [D-2378 · A chart WordPress refuses to save is a problem on the form and a line in the log · 2026-12-08](#d-2378--a-chart-wordpress-refuses-to-save-is-a-problem-on-the-form-and-a-line-in-the-log--2026-12-08)
 
 ### Kits and their settings
 
@@ -585,6 +592,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2297 · A display copy of each shopper's graphic · 2026-12-08](#d-2297--a-display-copy-of-each-shoppers-graphic--2026-12-08)
 - [D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08](#d-2300--a-decks-length-is-said-in-inches-through-the-domains-one-inch--2026-12-08)
 - [D-2333 · The answer looks for the ready builds' pictures only where the page draws their tiles, at the start BuildStart::is() tells · 2026-12-08](#d-2333--the-answer-looks-for-the-ready-builds-pictures-only-where-the-page-draws-their-tiles-at-the-start-buildstartis-tells--2026-12-08)
+- [D-2379 · An order email's picture keeps the pictures' 30 days, recorded · 2026-12-08](#d-2379--an-order-emails-picture-keeps-the-pictures-30-days-recorded--2026-12-08)
+- [D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08](#d-2380--fill-to-edges-stops-at-the-widest-a-graphic-prints-at--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -657,6 +666,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
 - [D-2298 · The bytes the site's graphics take are bounded · 2026-12-08](#d-2298--the-bytes-the-sites-graphics-take-are-bounded--2026-12-08)
 - [D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08](#d-2314--privacymd-says-a-visitors-upload-starts-woocommerces-session-cookie-and-names-each-class-that-sets-a-cookie--2026-12-08)
+- [D-2381 · A graphics export says a missing file, and an archive it can't fill is a warning · 2026-12-08](#d-2381--a-graphics-export-says-a-missing-file-and-an-archive-it-cant-fill-is-a-warning--2026-12-08)
 - [D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08](#d-2444--privacymd-has-a-row-for-the-graphics-retention-job-and-a-unit-test-holds-the-action-scheduler-rows-to-the-scheduled-actions--2026-12-08)
 - [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](#d-2445--privacymds-once-an-hour-log-keys-and-policy-text-catch-up-with-190-and-a-unit-test-holds-the-keys-to-the-code--2026-12-08)
 - [D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08](#d-2448--for-m20s-a3-a-cancelled-failed-or-refunded-orders-graphic-is-deleted-on-the-unordered-clock-from-its-status-change--2026-12-08)
@@ -754,14 +764,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07](#d-2212--177-the-cards-picture-test-counts-from-the-pictures-release-once-the-fonts-are-in-and-its-tablet-quarantine-is-lifted--2026-12-07)
 - [D-2213 · #228: a pick's answer finds its room kept, the picked card's swaps line and the step's height, until the shopper's next press · 2026-12-07](#d-2213--228-a-picks-answer-finds-its-room-kept-the-picked-cards-swaps-line-and-the-steps-height-until-the-shoppers-next-press--2026-12-07)
 - [D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08](#d-2290--under-gd-a-pinned-php-memory-limit-is-the-limit-image-work-runs-under--2026-12-08)
-- [D-2292 · The editor's view reads the graphics' limits without GD's memory room · 2026-12-08](#d-2292--the-editors-view-reads-the-graphics-limits-without-gds-memory-room--2026-12-08)
 - [D-2291 · One image editor list for the room and the save · 2026-12-08](#d-2291--one-image-editor-list-for-the-room-and-the-save--2026-12-08)
+- [D-2292 · The editor's view reads the graphics' limits without GD's memory room · 2026-12-08](#d-2292--the-editors-view-reads-the-graphics-limits-without-gds-memory-room--2026-12-08)
 - [D-2299 · One editor save, which leaves no stray file · 2026-12-08](#d-2299--one-editor-save-which-leaves-no-stray-file--2026-12-08)
 - [D-2301 · A graphic is sent past the output buffers · 2026-12-08](#d-2301--a-graphic-is-sent-past-the-output-buffers--2026-12-08)
-- [D-2303 · The upload benchmark times a rotated Display P3 photo · 2026-12-08](#d-2303--the-upload-benchmark-times-a-rotated-display-p3-photo--2026-12-08)
-- [D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08](#d-2305--the-gd-upload-benchmark-reads-the-cap-before-each-upload--2026-12-08)
 - [D-2302 · The state route's benchmark with a graphic placed · 2026-12-08](#d-2302--the-state-routes-benchmark-with-a-graphic-placed--2026-12-08)
+- [D-2303 · The upload benchmark times a rotated Display P3 photo · 2026-12-08](#d-2303--the-upload-benchmark-times-a-rotated-display-p3-photo--2026-12-08)
 - [D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08](#d-2304--the-graphics-purge-benchmarked-at-2000-due--2026-12-08)
+- [D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08](#d-2305--the-gd-upload-benchmark-reads-the-cap-before-each-upload--2026-12-08)
+- [D-2374 · A page's own layer images are read with it, so their file names cost no query a row · 2026-12-08](#d-2374--a-pages-own-layer-images-are-read-with-it-so-their-file-names-cost-no-query-a-row--2026-12-08)
 
 ### Compatibility, upgrades and uninstall
 
@@ -813,6 +824,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2189 · /verify holds a lane's translations to the code's own strings, and leaves the committed POT and compiled files to the landing and CI · 2026-12-07](#d-2189--verify-holds-a-lanes-translations-to-the-codes-own-strings-and-leaves-the-committed-pot-and-compiled-files-to-the-landing-and-ci--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 - [D-2311 · The check template's `$offered` waits for 1.10.0 with 1.9.0's other removals, and a note that a release "narrows" a type is read as due · 2026-12-08](#d-2311--the-check-templates-offered-waits-for-1100-with-190s-other-removals-and-a-note-that-a-release-narrows-a-type-is-read-as-due--2026-12-08)
+- [D-2375 · Uninstall passes over a post a plugin refuses to delete · 2026-12-08](#d-2375--uninstall-passes-over-a-post-a-plugin-refuses-to-delete--2026-12-08)
 - [D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08](#d-2399--the-newest-leg-runs-wordpress-72-and-what-the-plugin-relies-on-in-core-is-read-again-in-its-source--2026-12-08)
 - [D-2400 · A form summary's attributes are read in the tests, not matched in WordPress 7.1's order · 2026-12-08](#d-2400--a-form-summarys-attributes-are-read-in-the-tests-not-matched-in-wordpress-71s-order--2026-12-08)
 
@@ -20920,6 +20932,111 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 
 **Status:** Accepted.
 
+### D-2370 · A swap's own slot has no problem after it, so a sold-out pick is never swapped for another sold-out part · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A3-1: `Swapper::first()` took a part where the build after the swap had no problem the build before lacked, by code and slot. With the pick sold out, a cheaper part also sold out had only the problem the pick had, in the same slot, so it was offered as For less, as Better and in the same board for less, though the cart refuses it as it refuses the pick. A shared link or a saved build reaches such a pick (`BuildState`, `BuildSwaps`).
+
+**Decision.** A swap's own slot has no problem at all after it, whatever the pick had (`Swapper::clear()`); the rest of the build still keeps the problems it had and takes on no other. `SwapperTest::test_a_sold_out_pick_is_never_swapped_for_another_sold_out_part` holds For less, Better and the board.
+
+**Status:** Accepted.
+
+### D-2371 · A kit's slot order changes no answer: the riser is judged with the wheels, and the bundled bearings are found on both slots · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A3-2. `Slots::fromDocument()` holds only two orders: the deck first, and the risers before the hardware. A kit that asks for the slots in another order the schema allows met two faults. (a) `RiserClearance::blocked()` judged each riser through `FitEngine::options()`, which reads only the picks before the risers; with the risers before the wheels it had no wheels to read, so R3 asked for no riser and any riser "cleared" wheels that no riser in stock clears, the W2 trap D-245 closed. (b) R5's `bearings_included` finding read the Bearings slot alone, so with the bearings before the wheels the wheels step offered wheels sold with their bearings beside bearings already picked, and the cart refused the build; `ChangePlanner` walked only the slots after a change, so nothing took those bearings out. The verifier's conditions: one engine, with InvariantTest's one D-245 exception kept; the riser judged whatever the order; the bundled bearings seen at the wheels step and the planner walking the earlier slots a change affects; both orders tested with deliberate breaks; no new public `DocumentError`, which would refuse kits already stored.
+
+**Decision.**
+
+- **The riser.** At the wheels step each riser in stock is judged by `FitEngine::judge()` against the picks before the wheels with the wheels in, in place of any riser picked before them. The bolts are left out of that judgement: `bolted()` already asks whether any bolt in stock reaches through the riser, and judging it against bolts picked before the wheels would hide a riser a re-pick of the bolts allows (W2). In the usual order the picks before the wheels are all before the risers, so the answer is the one `options()` gave.
+- **The bundled bearings.** R5's `bearings_included` finding reads the Bearings and the Wheels slots, as every pair that does not fit is found on both of its slots. The wheels step hides such wheels beside bearings picked before them; in the usual order the bearings come after and are not read, as before. The validator now finds the pair on both slots, so a cart line's problems name the wheels and the bearings, and Edit build opens on the earlier of the two, as it does for R5's bore.
+- **The change list.** `ChangePlanner::plan()` asks about each pick before the change too, for the blocking findings that read the slot changed alone, so a fault between two earlier picks is still not the change's to raise (`test_only_the_slots_after_the_change_are_asked_about`). The closest part for such a pick is chosen among those the change leaves fitting.
+- **Not done.** No new refusal in `Slots::fromDocument()` and no Build-tab warning: the order now gives the same answers, so neither is needed.
+
+**Status:** Accepted.
+
+### D-2372 · A grip sheet sized with a 0 is a value that does not read, not a throw · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A3-3: `SheetSize::readings()` passed a grip sheet's two sizes to `Reading::of()`, which throws `InvalidSpec` (`spec_not_positive`) for a size of 0, or one that rounds to 0: "0 x 33", "9 x 0", "0.00001 x 33". Nothing caught it on the way through `AttributeSpecSource`, so one typo'd sheet stopped the reindex's batch (retried, then left after five failures), and the Catalogue check and the Part specs panel threw.
+
+**Decision.** A pair with a size that is not positive is one value that does not read: an `Unread` of the spec the attribute is mapped to, with the attribute's text and the reason `spec_not_positive`, as a single size of 0 already was. The Catalogue check lists it as it lists any value that does not read, and the reindex goes on. Catching the domain's own typed exception at the one place that builds the pair keeps `Reading::of()` strict for every other caller.
+
+**Status:** Accepted.
+
+### D-2373 · The export writes a wheel pack on its product's row alone, not a size's leftover · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A2-1: `PackColumn::cells()` exported each part's own `_cbuild_pack`. A size that 1.8.0 let hold a pack of its own keeps it, as no migration removes it and nothing reads it since D-2171, so the export wrote it on the size's row; importing the sheet the export wrote then refused that row whole (`pack_on_size`), which breaks the round trip `SpecExport` promises.
+
+**Decision.** The export writes a pack on its product's row alone: the page's parts are asked their holders (`PackHolders`, as the import asks them) and a size's own pack is not read. Packs that tell no holders, as a request begun on 1.8.0 holds, export as 1.8.0 did. No step deletes the leftover meta: it is read by nothing, uninstall removes it (`Options::metaKeys()`), and a migration over every variation would cost more than it saves.
+
+**Status:** Accepted.
+
+### D-2374 · A page's own layer images are read with it, so their file names cost no query a row · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A2-2: the export's `layer_image` column (`SpecExport::page()`) and the import's own-image check (`LayerColumn::owns()`) asked `PartLayers::fileName()` once a row. `WooPartLayers::fileName()` calls `wp_attachment_is_image()` and `wp_get_original_image_path()`, which read the image's post and meta, unprimed: about two queries a row, some 4,000 at 2,000 parts, though `LayerColumn`'s docblock and the benchmark said the column costs none. `SpecsBenchmarkTest` gave 2,000 parts 20 images between them, so WordPress's cache hid it.
+
+**Decision.** `WooPartLayers::owned()`, which both read first for the page, primes the own images' posts and meta in one go (`_prime_post_caches()`), so each file name after it is read from the cache: two queries a page of 100, not two a row. The port says so. The benchmark gives each part an image of its own and times the export with them, under the same cap as the export without (`PARTS * 1.1 + 60` queries); the plan's cap is unchanged.
+
+**Status:** Accepted.
+
+### D-2375 · Uninstall passes over a post a plugin refuses to delete · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A-1: `Uninstaller::site()` deleted the spec tables (and from 1.9.0 the graphics' records) a `WP_Query` page of 100 at a time until a page came back empty. A post a plugin's `pre_delete_post` filter refuses (wp-includes/post.php, `wp_delete_post()`), or one the database fails to delete, came back on every page, so uninstall went round until PHP's time ran out, and the tables, options and graphics after it were never removed.
+
+**Decision.** A post `wp_delete_post()` does not delete is set aside and left out of the pages after (`post__not_in`, a handful at most), so each page deletes a post or sets one aside and the walk ends. The refused post stays, as the plugin that refused it asked, and the rest of uninstall runs. `UninstallTest::test_uninstall_passes_over_a_spec_table_a_plugin_refuses_to_delete_and_removes_the_rest` refuses one and counts the asks.
+
+**Status:** Accepted.
+
+### D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A2-4: the Spec tables screen keeps a maker's chart's name unique whatever its case (`SpecTableEditor::nameRefused()`), but the specs import matched a sheet's `spec_table` cell to a name case for case (`SpecRow::asking()`), so "independent" in a sheet typed by hand was refused `table_unknown` beside a chart named "Independent".
+
+**Decision.** One rule for both, `Service\ChartNames::same()`: the names in one case, with mbstring where the server has it. A class of its own, as `SpecTableEditor` and `SpecRow` ship in 1.8.0 without it (D-1612). Names are unique by that rule, so a cell still names one chart or none.
+
+**Status:** Accepted.
+
+### D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-E3: a variation set to "Any" of one of its product's attributes, which WooCommerce holds as an empty value, was offered like any other, and then refused at the cart. WooCommerce 11.3.1's `WC_Cart::add_to_cart()` (includes/class-wc-cart.php:1306-1325) checks each of the variation's attributes; for one with no value of its own it needs the shopper's value posted with the item, and without it throws "%s is a required field". The builder posts none, as it asks no such question.
+
+**Options.** Pass a concrete value: the first of the product's options, say. That chooses for the shopper a size or colour they never saw, and the order would record it as theirs; a picture, a fit check and a price would all be of a part the shopper did not choose. Or ask the question in the builder: a step the spec does not have, for a setup WooCommerce itself treats as the shopper's choice on the product's page.
+
+**Decision.** Keep such a variation out. `ShopFactRules` says a variation with an attribute set to "Any" is no part, so no kit offers it, no saved build holds it on reopening, and the cart refuses it as any part no shopper could buy, by the one rule (S4-5). The Catalogue check names each, with the attributes, under a new code `variation_takes_any`, counted as a fix: the owner gives it a value of its own on the Variations tab. The code and the reading live in classes of their own (`Service\AnyValueFindings`, `Port\AnyValues`), which `WooPartsKeptOut` answers, as 1.8.0's `CatalogueCheck` and `PartsKeptOut` ship without them (D-1612, D-1352); a kept-out port that is not an `AnyValues` gives no finding. `AnyValueTest` holds WooCommerce's refusal, so a WooCommerce that stops refusing shows here.
+
+**Status:** Accepted.
+
+### D-2378 · A chart WordPress refuses to save is a problem on the form and a line in the log · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-E1: `PostSpecTables::create()` and `::update()` throw a `PluginException` when `wp_insert_post()` or `wp_update_post()` gives a `WP_Error`, as a plugin's `wp_insert_post_empty_content` filter can make it (wp-includes/post.php). Nothing between them and the Spec tables screen caught it (`SpecTableEditor` to `ChartActions` to `SpecTablesScreen` to `BuilderRequest`), so the owner got WordPress's critical error page, the rows they had typed were lost and nothing was logged. The audit's settings half is D-073's, which already holds.
+
+**Decision.** `SpecTableEditor` catches the exception and gives a draft with one problem on the chart's name, `table_not_saved` (`Service\ChartNotSaved::CODE`, a class of its own as 1.8.0's editor ships without it, D-1612), so the screen keeps the rows as typed and says to save again, and where the log is. It writes the exception's message to the log, at `error`: the chart's ID or name and WordPress's reason, nothing about a person. The log comes through the constructor, optional, as an earlier release's container builds the editor with the charts alone.
+
+**Status:** Accepted.
+
+### D-2379 · An order email's picture keeps the pictures' 30 days, recorded · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-D-4: an order email shows the build's picture by its address in the uploads folder (`Order\EmailPicture`, the `email` canvas). `ComposedPictures::prune()` deletes each picture not shown for `KEPT_DAYS` (30) and then the oldest until the folder is under `MOST_BYTES` (D-198). An email's picture is fetched by the shopper's mail client straight from the folder, which runs no PHP and so marks no use, so after 30 days the picture in an old email no longer loads.
+
+**Options.** Exempt the email's pictures from the 30 days, kept under the folder's cap alone. A picture's file name is the hash of what it draws and its canvas (`Composition::name()`); it does not say what it is for, and the email's 600 px JPEG can be the same file as another use's. Telling them apart needs a name or a record per use, a change to how every picture is stored and found across an update, for an email the shopper has already read. Or keep the rule and say so.
+
+**Decision.** Keep the 30 days for every use, and record it: an order email's picture loads for at least 30 days after it was last drawn, and after that the email shows its alt text, "The build, as drawn", with the parts listed under the kit's line as before. The order itself keeps its picture: its own page, in My Account or the admin, is drawn by the same `EmailPicture` with no email, which asks for the picture again (`wanted()`): the background job draws it again, at the same address, so the old email's picture loads again too. `EmailPicture`'s docblock says so.
+
+**Status:** Accepted.
+
+### D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A4-1: Fill to edges (`Framing::fill()`) gives the printed width that covers the bleed's box, uncapped, and `Placement::within()` then holds every placement to `WIDEST` (4) deck lengths. A graphic wider than about 3.97 to 1, such as 6000 by 1000 pixels, needs more than that to reach the deck's ends, so after Fill its top and bottom edges leave the bleed short and the check (`PlacedArt::check()`) names them, where `Framing`'s docblock and D-2153 said Fill always covers.
+
+**Decision.** Keep the cap and say what Fill does at it: the widest the cap allows, centred, with the check naming the edges it leaves bare, as it names them for any other placement. The cap bounds the print file the shop is sent, and a graphic that wide would print less than a quarter of itself on the deck. `Framing`'s docblock says so, and `FramingTest` holds a 6:1 graphic to the cap with the check naming the deck's ends.
+
+**Status:** Accepted.
+
+### D-2381 · A graphics export says a missing file, and an archive it can't fill is a warning · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-D-1 and ALL-D-2, on the personal data export of shoppers' graphics (D-2225). `GraphicPrivacyHooks::archive()` put each image in WordPress's archive and ignored whether the archive opened, each file went in and the archive closed; WordPress sends the archive whatever this action does (wp-admin/includes/privacy-tools.php:540-546 treats a failure there as an error of its own), so an export could arrive without its images and nobody would know. And `export()` listed `File in this export: uploaded-graphics/<name>` for every graphic, though `GraphicPrivacy::files()` puts in only the files still on disk.
+
+**Decision.** An archive that does not open, a file that does not go in, or a close that fails is one warning in the log, which names the export request's ID alone: no address, no name, no file name, so the log holds nothing about the person. The log comes through the constructor, built when it is needed. A graphic whose file is gone is listed with "Missing from the site, so it is not in this export" in place of the path, so the report says what the archive holds.
+
+**Status:** Accepted.
+
 ### D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08
 
 **Context.** The 1.9.0 release audit's ALL-B-2: where the kit's settings document is refused whole (a problem that is no one field's, D-385), the Build tab said "The kit's Builder page, the button on its parts' pages, its width guide and its assembly time in business days were not saved." That was the document in 1.6.0. It now also holds the swaps, the feature switches (Your own graphic among them), the 3D view's controls, the wheel guide and the slots' questions, so an owner who changed one of those read that it was saved.
@@ -21175,6 +21292,34 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted.
 
+### D-2426 · What D-2422 covers: an answer that is not ok, not a login page · 2026-12-08
+
+**Context.** Commit 12e35d2a's message says "A 503 or a login page was read as the progress page". D-2422 itself names only the host's 502, 503 and 504.
+
+**Decision.** The fix refuses an answer whose `ok` is false. A login page that WordPress sends after a lapsed session answers 200, so it is still read as a page with no bar, and the screen reloads, which takes the admin to that login page. That outcome is sound (the reload shows why), so it stays; the commit's sentence overstated the fix, and this entry stands in its place.
+
+**Status:** Accepted.
+
+### D-2427 · The words on the stage's and the bar's ground take the accent's guard · 2026-12-08
+
+**Context.** The lane run of D-2411's axe test on Kadence demo-dark, with the rail in view. `--cbuild-on-ground`, the words on the stage's and the phone bar's ground, is the contrast preset as the accent was: #2a2a2a, and its muted #232323, on the base #121212, at 1.3:1 and 1.19:1 ("Seen from underneath", Underside and Top, Total, the amount, the estimate, Show the parts).
+
+**Decision.** Inside D-2411's feature query, `--cbuild-on-ground` is the same guarded colour: the preset where it stands on the text's side of the middle, else the text. It is written out from the same Sass expression, not `var(--cbuild-accent)`, so a theme that sets its own accent does not colour these words. Where the browser has no relative colours it stays as before. `docs/HOOKS.md`'s row says so.
+
+**Tests.** builder.spec's "The accent on a dark theme whose contrast colour is dark" › "passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out", red on the code before in chromium-desktop and chromium-phone (lane 2): seven color-contrast nodes, "insufficient color contrast of 1.3 (foreground color: #2a2a2a, background color: #121212 …)" (support/axe.ts:81); green after.
+
+**Status:** Accepted.
+
+### D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08
+
+**Context.** The lane run of D-2412's axe test on Storefront's dark scheme. The file field's words ("No file chosen") took Storefront's input colour, #43454b, on #1b1b1b: 1.79:1 (WCAG 1.4.3). On a phone, the refusal, drawn above the form, pushed the Upload button that keeps focus under the builder's bar: axe's target-size found 82.7 by 14.4 px left (WCAG 2.5.8, and 2.4.11 for the focus).
+
+**Decision.** The file field inherits the builder's text colour, by two classes over a theme's rule for an input by its type. After a refused upload, a frame after the store draws the refusal, the control in focus in the upload's form is scrolled `block: 'nearest'`, which honours the page's scroll padding that holds the bar's height (D-163); focus elsewhere is left alone. Focus is not moved to the refusal, which is a `role="alert"` and is said already.
+
+**Tests.** graphic-editor.spec's "passes axe on storefront, dark, with a resolution too low to print and with a refusal", red on the code before (lane 2): the file field at 1.79:1 on both widths, then on chromium-phone target-size and target-offset on `.cbuild-graphic__send` (support/axe.ts:81). `graphic-editor.test.ts` › "brings the control in focus clear once a refusal is drawn, and only one in the form", red before `clear()`: "expected "vi.fn()" to be called 1 times, but got 0 times" (graphic-editor.test.ts:506); break: the call taken out, the same at :513. StrykerJS: graphic/index.ts 9 of 9 killed.
+
+**Status:** Accepted.
+
 ### D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08
 
 **Context.** The 1.9.0 audit's second pass (ALL-H2-9): `tools/phpstan/PreviousMethodsRule.php` read its fixtures (the previous release's members, its boot-only and never-loaded classes) with a `json()` that gave an empty array for a file missing, unreadable or not JSON. With no members, the rule had nothing to hold a call to, and passed every one.
@@ -21284,34 +21429,6 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Context.** After S2 landed, /verify's coverage step ran out of memory in `GraphicRouteTest::test_under_gd_with_the_memory_nearly_used_up_an_image_is_refused_naming_no_size` (D-2240), which sets PHP's limit to the memory in use plus 36 MB. Replayed with the run's seed (1796721498), the request died building WordPress's route table. WordPress's test case keeps one REST server for the run, and each test that fires `rest_api_init` registers every route on it again: at that point it held 80,589 handlers (3,366 with the class run alone), and one `get_routes()` took 96 MB. A fresh server for every test in `IntegrationTestCase` was tried. It took the replay's peak from about 760 MB to 283 MB, but five cart tests then answered 404. They reach the state route only because an earlier test registered it on the shared server, and the plugin hands out its REST hookables once a process.
 
 **Decision.** `GraphicRouteTest::set_up()` builds a fresh REST server before it registers its own route, so its requests read a table of one copy whatever ran before. The suite-wide pile-up and the cart tests that lean on it are left for their own change: they are reported, not fixed here. With the same seed the suite passes, 1,262 tests.
-
-**Status:** Accepted.
-
-### D-2426 · What D-2422 covers: an answer that is not ok, not a login page · 2026-12-08
-
-**Context.** Commit 12e35d2a's message says "A 503 or a login page was read as the progress page". D-2422 itself names only the host's 502, 503 and 504.
-
-**Decision.** The fix refuses an answer whose `ok` is false. A login page that WordPress sends after a lapsed session answers 200, so it is still read as a page with no bar, and the screen reloads, which takes the admin to that login page. That outcome is sound (the reload shows why), so it stays; the commit's sentence overstated the fix, and this entry stands in its place.
-
-**Status:** Accepted.
-
-### D-2427 · The words on the stage's and the bar's ground take the accent's guard · 2026-12-08
-
-**Context.** The lane run of D-2411's axe test on Kadence demo-dark, with the rail in view. `--cbuild-on-ground`, the words on the stage's and the phone bar's ground, is the contrast preset as the accent was: #2a2a2a, and its muted #232323, on the base #121212, at 1.3:1 and 1.19:1 ("Seen from underneath", Underside and Top, Total, the amount, the estimate, Show the parts).
-
-**Decision.** Inside D-2411's feature query, `--cbuild-on-ground` is the same guarded colour: the preset where it stands on the text's side of the middle, else the text. It is written out from the same Sass expression, not `var(--cbuild-accent)`, so a theme that sets its own accent does not colour these words. Where the browser has no relative colours it stays as before. `docs/HOOKS.md`'s row says so.
-
-**Tests.** builder.spec's "The accent on a dark theme whose contrast colour is dark" › "passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out", red on the code before in chromium-desktop and chromium-phone (lane 2): seven color-contrast nodes, "insufficient color contrast of 1.3 (foreground color: #2a2a2a, background color: #121212 …)" (support/axe.ts:81); green after.
-
-**Status:** Accepted.
-
-### D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08
-
-**Context.** The lane run of D-2412's axe test on Storefront's dark scheme. The file field's words ("No file chosen") took Storefront's input colour, #43454b, on #1b1b1b: 1.79:1 (WCAG 1.4.3). On a phone, the refusal, drawn above the form, pushed the Upload button that keeps focus under the builder's bar: axe's target-size found 82.7 by 14.4 px left (WCAG 2.5.8, and 2.4.11 for the focus).
-
-**Decision.** The file field inherits the builder's text colour, by two classes over a theme's rule for an input by its type. After a refused upload, a frame after the store draws the refusal, the control in focus in the upload's form is scrolled `block: 'nearest'`, which honours the page's scroll padding that holds the bar's height (D-163); focus elsewhere is left alone. Focus is not moved to the refusal, which is a `role="alert"` and is said already.
-
-**Tests.** graphic-editor.spec's "passes axe on storefront, dark, with a resolution too low to print and with a refusal", red on the code before (lane 2): the file field at 1.79:1 on both widths, then on chromium-phone target-size and target-offset on `.cbuild-graphic__send` (support/axe.ts:81). `graphic-editor.test.ts` › "brings the control in focus clear once a refusal is drawn, and only one in the form", red before `clear()`: "expected "vi.fn()" to be called 1 times, but got 0 times" (graphic-editor.test.ts:506); break: the call taken out, the same at :513. StrykerJS: graphic/index.ts 9 of 9 killed.
 
 **Status:** Accepted.
 

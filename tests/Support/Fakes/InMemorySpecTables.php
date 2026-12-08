@@ -31,6 +31,11 @@ final class InMemorySpecTables implements SpecTables {
 
 	public int $failsAfter = 0;
 
+	/**
+	 * When set, update() throws it.
+	 */
+	public ?\Throwable $updateFails = null;
+
 	public function find( int ...$ids ): array {
 		$found = array();
 		foreach ( $ids as $id ) {
@@ -102,6 +107,9 @@ final class InMemorySpecTables implements SpecTables {
 	 * @param SpecTable $table The rows.
 	 */
 	public function update( int $id, string $name, SpecTable $table ): void {
+		if ( null !== $this->updateFails ) {
+			throw $this->updateFails;
+		}
 		$this->made[ $id ]['name']  = $name;
 		$this->made[ $id ]['table'] = $table;
 		++$this->updates;

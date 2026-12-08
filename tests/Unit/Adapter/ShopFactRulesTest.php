@@ -115,6 +115,32 @@ final class ShopFactRulesTest extends TestCase {
 		self::assertFalse( self::fact( self::read( array( 'variation' => true, 'status' => 'private', 'owner' => $owner ) ) )->sellable );
 	}
 
+	// The 1.9.0 audit's ALL-E3 (D-2377): a variation set to "Any" of an attribute is no part, as WooCommerce's cart
+	// refuses it without the value a shopper chooses on the product's page (class-wc-cart.php:1306-1325 at 11.3.1).
+	public function test_a_variation_that_takes_any_value_of_an_attribute_is_no_part(): void {
+		$owner = array(
+			'status'     => 'publish',
+			'visibility' => 'visible',
+			'password'   => '',
+		);
+		$any   = static fn( array $attributes ): bool => self::fact(
+			self::read(
+				array(
+					'variation'  => true,
+					'parent'     => 4,
+					'attributes' => $attributes,
+					'owner'      => $owner,
+				)
+			)
+		)->sellable;
+		self::assertFalse( $any( array( 'pa_size' => '' ) ), 'any size' );
+		self::assertFalse( $any( array( 'pa_size' => '8-25', 'colour' => '' ) ), 'one of two taking any' );
+		self::assertTrue( $any( array( 'pa_size' => '8-25' ) ), 'a value of its own' );
+		self::assertTrue( $any( array() ), 'no attribute at all' );
+		self::assertTrue( $any( array( 'colour' => array( 'red' ) ) ), 'a value WooCommerce never gives is not "Any"' );
+		self::assertTrue( self::fact( self::read( array( 'attributes' => array( 'pa_size' => '' ) ) ) )->sellable, 'a product\'s own attributes are no variation\'s' );
+	}
+
 	/**
 	 * Parts a shopper could not buy.
 	 *

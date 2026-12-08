@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
+use CreativeBranding\SkateboardBuilder\Service\ChartNotSaved;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -67,6 +68,8 @@ final class ChartWords {
 			SpecTableEditor::DATE_INVALID   => __( 'The day it was read is not a date. Choose one, or clear it.', 'creative-skateboard-builder' ),
 			/* translators: %s: the most sizes a maker's chart holds, 100. */
 			SpecTableEditor::TOO_MANY       => sprintf( _n( 'A chart holds %s size at most. Clear some rows.', 'A chart holds %s sizes at most. Clear some rows.', SpecTableEditor::MAX_ROWS, 'creative-skateboard-builder' ), number_format_i18n( SpecTableEditor::MAX_ROWS ) ),
+			// WordPress refused the save, as a plugin's filter can (the 1.9.0 audit's ALL-E1, D-2378).
+			ChartNotSaved::CODE             => __( 'WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why.', 'creative-skateboard-builder' ),
 		);
 		return $problems[ $code ] ?? $code;
 	}

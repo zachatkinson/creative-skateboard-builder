@@ -21,11 +21,16 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Source;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
+use function array_diff;
+use function array_values;
+
 /**
  * R3 only warns that wheels over the trucks' limit need a riser; a step hides them when the kit can't supply one.
  * Wheels stay offered only when a riser in stock at least as thick as R3 asks has bolts in stock that R4 allows for
  * it, and a riser stays offered only when it has such bolts, so a shopper who takes one always has hardware to pick
- * (SPEC-CONFIGURATOR, Only what fits; Risers; D-245). A kit with no Hardware slot needs no bolts.
+ * (SPEC-CONFIGURATOR, Only what fits; Risers; D-245). A kit with no Hardware slot needs no bolts. Each riser is judged
+ * with the wheels whatever order the kit asks for the two in, so a riser picked before the wheels is held to them too
+ * (D-2371).
  *
  * It asks the engine what fits, and is the one place outside the engine's rules that makes a Block finding: R3's for
  * the wheels and R4's for a riser, each a reason to hide the part from the step. The validator asks the engine alone,
@@ -129,7 +134,7 @@ final readonly class RiserClearance {
 	 * Why no riser the kit can supply clears the wheels, or null when one does.
 	 *
 	 * @param Kit                 $kit    The kit.
-	 * @param Picks               $build  The build with the wheels.
+	 * @param Picks               $build  The build with the wheels: the picks before them and the wheels.
 	 * @param list<Part>          $risers The kit's risers.
 	 * @param list<Part>          $bolts  The kit's bolts.
 	 * @param array<string, bool> $bolted The bolts' answers so far, by the riser's thickness.
@@ -138,17 +143,20 @@ final readonly class RiserClearance {
 		if ( null === $kit->slots->get( SlotKey::RISERS ) ) {
 			return MessageCode::RiserNoSlot;
 		}
-		$code = MessageCode::RiserNotInStock;
+		$code     = MessageCode::RiserNotInStock;
+		$unbolted = $build->only( array_values( array_diff( $build->slots(), array( SlotKey::HARDWARE ) ) ) );
 		// One riser at a time, as the engine judges each alone, so the first that clears ends the search. One out of
 		// stock is never available.
 		foreach ( $risers as $riser ) {
 			if ( ! $riser->inStock ) {
 				continue;
 			}
-			// Judged alone, a riser is one option or none.
-			$option = $this->engine->options( $kit, SlotKey::RISERS, $build, array( $riser ) )->offered[0] ?? null;
-			// R3 warns of a riser thinner than it asks for, so one offered without that warning clears the wheels.
-			if ( null === $option || ! $option->available() || null !== self::asking( $option ) ) {
+			// Judged with the wheels in whatever order the kit asks for them, in place of any riser picked before them
+			// (D-2371): the risers step alone reads only the picks before it. The bolts are left out, as bolted()
+			// answers for every bolt in stock, not the one picked (W2).
+			$option = new Option( $riser, $this->engine->judge( $kit, SlotKey::RISERS, $riser, $unbolted ), $this->engine->quantity( $kit, SlotKey::RISERS, $riser ) );
+			// R3 warns of a riser thinner than it asks for, so one that fits without that warning clears the wheels.
+			if ( Severity::Block === $option->severity || ! $option->available() || null !== self::asking( $option ) ) {
 				continue;
 			}
 			if ( $this->bolted( $kit, $build, $option->part, $bolts, $bolted ) ) {

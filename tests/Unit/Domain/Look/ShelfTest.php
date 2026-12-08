@@ -315,6 +315,20 @@ final class ShelfTest extends TestCase {
 		self::assertSame( array(), self::list( SlotKey::WHEELS, $parts, $shelved, new ShelfAsk( from: 500 ) )->looks, 'past the cap' );
 	}
 
+	// The 1.9.0 audit's ALL-A4-2: the sold-out fold stops at the same 500, so a step of thousands sold out draws no
+	// more cards than one in stock (D-264).
+	public function test_the_sold_out_fold_stops_at_the_five_hundredth_look_too(): void {
+		$parts   = array();
+		$shelved = array();
+		for ( $i = 0; $i < 520; $i++ ) {
+			$parts[]               = self::wheel( 10000 + $i, '54', inStock: false );
+			$shelved[ 10000 + $i ] = self::shelved( 20000 + $i, 30000 + $i, array(), array(), array( 'name' => sprintf( 'Wheel %04d', $i ) ) );
+		}
+		$listing = self::list( SlotKey::WHEELS, $parts, $shelved );
+		self::assertCount( Shelf::MOST, $listing->soldOut );
+		self::assertSame( array_slice( array_keys( self::cards( $listing->soldOut ) ), 0, 1 ), array( '20000:30000:0' ), 'the first in the order kept' );
+	}
+
 	public function test_the_deck_step_asks_the_width_first_then_lists_the_decks_in_it(): void {
 		$deck    = static fn( string $width, int $id, bool $inStock = true ): Part => Parts::of( array( 'deck_width' => $width, 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), $id, 6000, 'baker', $inStock );
 		$parts   = array( $deck( '9', 105, false ), $deck( '8', 101 ), $deck( '8.25', 102 ), $deck( '8.25', 103, false ), $deck( '8.5', 104 ) );

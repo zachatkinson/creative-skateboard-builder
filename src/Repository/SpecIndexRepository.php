@@ -146,8 +146,8 @@ final class SpecIndexRepository implements SpecIndex {
 	private const string AFTER = 'SELECT DISTINCT part_id FROM %i WHERE part_id > %d ORDER BY part_id LIMIT %d';
 
 	/**
-	 * The write's head: every column but the two source columns, unused from 1.7.0, whose empty defaults fill them
-	 * (D-1344).
+	 * The write's head: every column the table has. The two source columns, unused from 1.7.0 (D-1344), were dropped
+	 * by 1.8.0's schema 5.
 	 */
 	private const string REPLACE = 'REPLACE INTO %i (part_id, spec, number, text, indexed_at) VALUES ';
 

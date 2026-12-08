@@ -54,8 +54,9 @@ final class Shelf {
 	public const int SHOWN = 30;
 
 	/**
-	 * The most looks a step lists, page by page: search and filters narrow past it (spec: 30 at a time). The build
-	 * link's `_shown` stops at the same number (`BuildLink::MOST`), and the state route's `from` before it.
+	 * The most looks a step lists, page by page, and the most its sold-out fold holds: search and filters narrow past
+	 * it (spec: 30 at a time). The build link's `_shown` stops at the same number (`BuildLink::MOST`), and the state
+	 * route's `from` before it.
 	 */
 	public const int MOST = 500;
 
@@ -119,7 +120,8 @@ final class Shelf {
 		$decks  = SlotKey::DECK === $slot && null !== $spec;
 		return new Listing(
 			array_slice( $capped, $ask->from, $ask->shown ),
-			$soldOut,
+			// The fold stops at the same cap, so it draws no more cards than the step (the 1.9.0 audit's ALL-A4-2).
+			array_slice( $soldOut, 0, self::MOST ),
 			$groups,
 			$decks ? self::widths( $looks, $spec ) : array(),
 			count( $looks ),

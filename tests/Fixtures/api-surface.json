@@ -636,6 +636,7 @@
         "spec_assumed",
         "spec_missing",
         "value_unread",
+        "variation_takes_any",
         "wheel_face_refused"
     ],
     "import_codes": [

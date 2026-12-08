@@ -39,7 +39,7 @@ final class GraphicPrivacyAnswers {
 	 */
 	public static function exported( Closure $graphics, ?int $user, int $page ): array {
 		return array(
-			'data' => null === $user || $page > 1 ? array() : array_map( self::item( ... ), $graphics()->of( $user ) ),
+			'data' => null === $user || $page > 1 ? array() : self::items( $graphics(), $user ),
 			'done' => true,
 		);
 	}
@@ -89,12 +89,26 @@ final class GraphicPrivacyAnswers {
 	}
 
 	/**
+	 * A user's graphics, as the export lists them, each saying whether its file is there for the archive.
+	 *
+	 * @param GraphicPrivacy $graphics The graphics.
+	 * @param int            $user     The user's ID.
+	 * @return list<array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}>
+	 */
+	private static function items( GraphicPrivacy $graphics, int $user ): array {
+		$files = $graphics->files( $user );
+		return array_map( static fn( Graphic $graphic ): array => self::item( $graphic, isset( $files[ $graphic->fileName() ] ) ), $graphics->of( $user ) );
+	}
+
+	/**
 	 * One graphic, as the export lists it: its file in the archive, its type, pixels and size, and when it came.
 	 *
 	 * @param Graphic $graphic The graphic.
+	 * @param bool    $found   Whether its file is there to put in the archive; one that is gone is said to be missing
+	 *                         (the 1.9.0 audit's ALL-D-2, D-2381).
 	 * @return array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}
 	 */
-	private static function item( Graphic $graphic ): array {
+	private static function item( Graphic $graphic, bool $found ): array {
 		return array(
 			'group_id'          => 'cbuild-graphics',
 			'group_label'       => self::name(),
@@ -103,7 +117,7 @@ final class GraphicPrivacyAnswers {
 			'data'              => array(
 				array(
 					'name'  => __( 'File in this export', 'creative-skateboard-builder' ),
-					'value' => GraphicArchive::FOLDER . '/' . $graphic->fileName(),
+					'value' => $found ? GraphicArchive::FOLDER . '/' . $graphic->fileName() : __( 'Missing from the site, so it is not in this export', 'creative-skateboard-builder' ),
 				),
 				array(
 					'name'  => __( 'Type', 'creative-skateboard-builder' ),

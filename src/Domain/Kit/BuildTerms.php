@@ -84,7 +84,7 @@ final readonly class BuildTerms {
 	 * @param int                  $rateLimit    Requests a minute from one address.
 	 * @param string               $proxyHeader  The header a trusted proxy names the visitor's address in, '' for none.
 	 * @param array<string, mixed> $assembly     The assembly document a new kit starts from.
-	 * @param string               $recommendedOrder One of `ORDERS` (1.5.0, D-661).
+	 * @param string               $recommendedOrder A `RecommendedOrder` case's value (1.5.0, D-661).
 	 */
 	private function __construct( public int $discount, public string $fixedCoupons, public int $rateLimit, public string $proxyHeader, public array $assembly, public string $recommendedOrder ) {}
 
