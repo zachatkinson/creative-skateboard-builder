@@ -21194,3 +21194,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `BuildTabTest` fail with "Failed asserting that null is true."
 
 **Status:** Accepted.
+
+### D-2451 · The deck step's cards are marked for the shopper's graphic with the kit asked once and the decks read in one batch · 2026-12-08
+
+**What happened.** CI's benchmark "The benchmarks at 2,000 parts (newest)" failed twice on the 1.9.0 release: the deck step of a kit offering the shopper's graphic took 203 ms against 200, its cold median against the base step up from about 1.2 to 1.5 times at D-2267's card marks (2f1880a9). `GraphicView::marked()` asked `ArtPlacing::takes()` for each of the step's 24 cards, and each asked `GraphicDecks::offered()` again, through `Kits::isPublic()`, a product query and the kit's settings document, then read its own deck. All of it came from cache after the first card, so no query cap caught it: some 40 ms of PHP on a slow runner.
+
+**Decision.** `marked()` asks the new `ArtPlacing::taking( $kit, ...$decks )`: the kit is asked once, and where it offers no graphic the cards are left unmarked without a deck read. Where it does, the new `GraphicDecks::taking( ...$decks )` reads each deck once through `takes()`. The step's cards are the shelf's, so their products are already in the object cache and a read for each makes no query. One `Products::load()` was tried first: it asked for the decks again, one query more, and took the deck step with the shopper's graphic placed to 47 queries cold against its cap of 46, which stays where it is. `ArtPlacing::takes()`, which only the marks used, is removed: it was new in 1.9.0. No memo in the adapter, as the suites run many requests in one process.
+
+**Tests.** The cost is counted, not timed. `GraphicMarksTest` asks the state route for the deck step with 12 cards, then 24: WooCommerce's product queries are the same number for both, and the products it makes, against the same step on a kit that offers none, are one more per deck at most, with the editor's own deck; the marks are those D-2267 set. `BuilderGraphicTest` holds the one batch.
+
+**Status:** Accepted.
