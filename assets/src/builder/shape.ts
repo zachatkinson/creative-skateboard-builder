@@ -103,6 +103,8 @@ export interface State {
 	laid: string;
 	/** What the editor of the shopper's own graphic last said politely: the resolution and the safe area, at most once a second (A2). */
 	graphicSaid: string;
+	/** Whether an upload of the shopper's own graphic is on its way: a second press of Upload sends nothing (D-2254). */
+	graphicSending: boolean;
 	/** Whether the brand row shows chips it has not yet been laid out for: it then shows its first line alone. */
 	readonly laying: boolean;
 	/** Whether the rest are open. */

@@ -19694,3 +19694,19 @@ No rule is left out and the plugin is unchanged.
 - A chunk that fails to load is forgotten, so the next press loads it again. The upload and Remove graphic are then sent as their plain forms (`form.submit()`), as without the script, which the server answers as it always has (D-481's approach for the 3D view). A move, a framing or a pointer is lost, and the next press tries again.
 
 **Status:** Accepted.
+
+### D-2253 · A placement or Remove graphic the server refused, or that got no answer, says why, and the graphic goes back to where it was kept · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-3, JS-1) found that `placed()` and `remove()` said nothing on a refusal (403 nonce, 429 rate, 404) or a lost request, and a move stayed drawn though the server had not kept it; Vitest cases held the silence.
+
+**Decision.** On a refusal the editor shows the route's own words (its `message`) in its alert line, `view.graphic.said`; where no answer can be read it shows the view's new `unsaved` sentence, "Your change didn't reach the shop. Check your connection, then try again." A refused placement draws the graphic back where the server last kept it (the place held before the first move drawn since), so the editor shows what the picture, the 3D view and the cart hold. A placement kept clears the line. An answer to an ask made before a later move is still not drawn (D-2159), refused or not.
+
+**Status:** Accepted.
+
+### D-2254 · An upload on its way is busy, says so after 300 ms, and a second press sends nothing · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-4) found no sign that an upload was on its way: a 10 MB file on a slow uplink took over a minute with no change, and a second press sent a second file against the hourly, count and site caps.
+
+**Decision.** While an upload is on its way the store's `graphicSending` is true, the form is `aria-busy`, and a second submit sends nothing. Past 300 ms (`BUSY`), so a quick upload says nothing, the editor shows the view's `uploading` words, "Uploading your image.", in a line under the form (`view.graphic.sending`, empty from the server) and says them in its polite region. Both go when the answer comes, kept or refused.
+
+**Status:** Accepted.

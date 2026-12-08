@@ -80,6 +80,12 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'Graphic removed from the deck. You can upload another image.', GraphicWords::removed() );
 	}
 
+	// The 1.9.0 audit's UX-3 and UX-4 (D-2253, D-2254): a change the script could not keep, and an upload on its way.
+	public function test_a_change_lost_says_to_check_the_connection_and_an_upload_on_its_way_says_so(): void {
+		self::assertSame( "Your change didn't reach the shop. Check your connection, then try again.", GraphicWords::unsaved() );
+		self::assertSame( 'Uploading your image.', GraphicWords::uploading() );
+	}
+
 	// Audit #4, spec review S2 (D-2222): where the script can read no answer, the view's fixed sentence names the limit.
 	public function test_an_upload_with_no_answer_to_read_says_to_check_the_connection_and_the_size(): void {
 		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() ) ) );

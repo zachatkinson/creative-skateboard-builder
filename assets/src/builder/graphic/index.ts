@@ -22,6 +22,12 @@ export const PAUSE = 150;
 /** The least time between two things the editor says. */
 export const SAYING = 1000;
 
+/** How long an upload is on its way before the editor says so: a quick one says nothing (D-2254). */
+export const BUSY = 300;
+
+/** Where the graphic was when the server last kept it, while a move drawn since waits for its answer (D-2253). */
+let kept: Place | null = null;
+
 let sending: ReturnType< typeof setTimeout > | undefined;
 
 /** How many moves the shopper has made: an answer to an ask made before the last of them is not drawn (D-2159). */
@@ -54,6 +60,7 @@ function current( art: Art ): Place {
  * @param place Where it is now.
  */
 export function drawn( art: Art, place: Place ): void {
+	kept ??= current( art );
 	const shown = styles(
 		framed( art.box ),
 		{
@@ -136,13 +143,42 @@ export async function placed(
 		{ 'Content-Type': 'application/json' }
 	);
 	// A move made since is drawn already and sent once the shopper pauses: its own answer is the one drawn.
-	if ( null === answer || ! answer.ok || made !== moves ) {
+	if ( made !== moves ) {
+		return;
+	}
+	if ( null === answer || ! answer.ok ) {
+		// Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server
+		// last kept it, which the picture, the 3D view and the cart still hold (D-2253).
+		graphic.said = await refusal( graphic, answer );
+		if ( null !== kept ) {
+			const back = kept;
+			drawn( graphic.art, back );
+		}
+		kept = null;
 		return;
 	}
 	const art = ( await answer.json() ) as Art;
+	kept = null;
+	graphic.said = '';
 	graphic.art = art;
 	pictured( state, art );
 	say( state, [ art.resolution, art.safe ].filter( Boolean ).join( ' ' ) );
+}
+
+/**
+ * Why a placement or Remove graphic was not kept: the server's words, or the view's where no answer could be read.
+ *
+ * @param graphic The editor's view.
+ * @param answer  The route's answer, or null where the network failed.
+ */
+async function refusal(
+	graphic: Graphic,
+	answer: Response | null
+): Promise< string > {
+	const read = ( await answer?.json().catch( () => null ) ) as {
+		message?: unknown;
+	} | null;
+	return 'string' === typeof read?.message ? read.message : graphic.unsaved;
 }
 
 /**
@@ -233,11 +269,44 @@ export async function upload(
 		form.reportValidity();
 		return;
 	}
+	// One file at a time: a second press while one is on its way sends nothing (D-2254).
+	if ( state.graphicSending ) {
+		return;
+	}
 	const body = new FormData();
 	body.append( 'graphic', file );
 	// The kit the shopper is building: the server takes an upload only for a kit whose switch is on (D-2220).
 	body.append( 'kit', String( graphic.kit ) );
 	graphic.said = '';
+	state.graphicSending = true;
+	// Past a moment, the editor says the image is on its way, shown and said politely (D-2254).
+	const busy = setTimeout( () => {
+		graphic.sending = graphic.uploading;
+		state.graphicSaid = graphic.uploading;
+	}, BUSY );
+	try {
+		await uploaded( state, graphic, body, form );
+	} finally {
+		clearTimeout( busy );
+		graphic.sending = '';
+		state.graphicSending = false;
+	}
+}
+
+/**
+ * Send an upload, and place it with Fit to deck once the server keeps it; or say why not.
+ *
+ * @param state   The store's state.
+ * @param graphic The editor's view.
+ * @param body    The upload.
+ * @param form    The upload's form, emptied once the graphic is placed.
+ */
+async function uploaded(
+	state: State,
+	graphic: Graphic,
+	body: FormData,
+	form: HTMLFormElement
+): Promise< void > {
 	const answer = await asked( graphic, graphic.routes.upload, 'POST', body );
 	const read = ( await answer?.json().catch( () => null ) ) as {
 		token?: string;
@@ -276,12 +345,16 @@ export async function remove(
 		JSON.stringify( { kit: graphic.kit } ),
 		{ 'Content-Type': 'application/json' }
 	);
-	if ( answer?.ok ) {
-		graphic.art.shown = false;
-		again( state );
-		field?.focus();
-		say( state, graphic.removed );
+	if ( ! answer?.ok ) {
+		// Refused or lost, the graphic stays, and the editor says why (D-2253).
+		graphic.said = await refusal( graphic, answer );
+		return;
 	}
+	graphic.said = '';
+	graphic.art.shown = false;
+	again( state );
+	field?.focus();
+	say( state, graphic.removed );
 }
 
 /**

@@ -798,6 +798,18 @@ export interface CbuildState {
 			 */
 			failed: string;
 			/**
+			 * From 1.9.0 (D-2253): what the script says where a placement or Remove graphic got no answer it can read; empty where the editor is not shown.
+			 */
+			unsaved: string;
+			/**
+			 * From 1.9.0 (D-2254): what the script shows and says politely while an upload is on its way, past a moment; empty where the editor is not shown.
+			 */
+			uploading: string;
+			/**
+			 * From 1.9.0 (D-2254): the line the editor shows while an upload is on its way: empty from the server, `uploading` once the script has waited a moment.
+			 */
+			sending: string;
+			/**
 			 * From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes; empty where the editor is not shown.
 			 */
 			lead: string;

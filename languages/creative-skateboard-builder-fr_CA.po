@@ -7293,3 +7293,9 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+msgid "Your change didn't reach the shop. Check your connection, then try again."
+msgstr "Votre modification n’est pas parvenue à la boutique. Vérifiez votre connexion, puis réessayez."
+
+msgid "Uploading your image."
+msgstr "Téléversement de votre image en cours."

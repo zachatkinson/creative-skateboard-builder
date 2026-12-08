@@ -101,6 +101,26 @@ final class GraphicWords {
 	}
 
 	/**
+	 * What the editor's script says where a placement, a framing or Remove graphic got no answer it could read: the
+	 * network failed, or the host answered with a page of its own (the 1.9.0 audit's UX-3, D-2253).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function unsaved(): string {
+		return __( 'Your change didn\'t reach the shop. Check your connection, then try again.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What the editor's script shows and says while an upload is on its way, past a moment (the 1.9.0 audit's UX-4,
+	 * D-2254).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function uploading(): string {
+		return __( 'Uploading your image.', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * What a saved build says as it opens without the graphic it was saved with, which the shop no longer keeps (Zach's
 	 * answer to the spec review's S6, D-2150).
 	 *

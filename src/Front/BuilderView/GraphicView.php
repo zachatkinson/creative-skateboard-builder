@@ -83,25 +83,30 @@ final class GraphicView {
 		$limits  = $shown ? ( $this->terms )()->limits() : null;
 		$words   = self::words( $limits );
 		return array(
-			'shown'   => $shown,
-			'kit'     => $state->id,
-			'deck'    => $deck ?? 0,
-			'back'    => $back,
+			'shown'     => $shown,
+			'kit'       => $state->id,
+			'deck'      => $deck ?? 0,
+			'back'      => $back,
 			// The plain form's address, marked so a file PHP threw away for its size is still said (D-2222).
-			'action'  => $shown ? add_query_arg( OverflowedUpload::SENT, '1', $back ) : '',
-			'failed'  => $words['failed'],
-			'lead'    => $words['lead'],
-			'accept'  => $words['accept'],
-			'bleed'   => $words['bleed'],
-			'safe'    => $words['safe'],
-			'nonce'   => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
+			'action'    => $shown ? add_query_arg( OverflowedUpload::SENT, '1', $back ) : '',
+			'failed'    => $words['failed'],
+			// What the script says where a placement or Remove graphic got no answer it could read (D-2253), and shows
+			// while an upload is on its way, in `sending`, which the server leaves empty (D-2254).
+			'unsaved'   => $words['unsaved'],
+			'uploading' => $words['uploading'],
+			'sending'   => '',
+			'lead'      => $words['lead'],
+			'accept'    => $words['accept'],
+			'bleed'     => $words['bleed'],
+			'safe'      => $words['safe'],
+			'nonce'     => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
 			// Said once, as a saved build opens without its graphic (D-2150): `Builder` fills it.
-			'gone'    => '',
-			'removed' => $words['removed'],
-			'said'    => null === $limits ? '' : self::spoken( $said, $limits ),
-			'art'     => $shown && null !== $art ? $art : ArtView::none(),
+			'gone'      => '',
+			'removed'   => $words['removed'],
+			'said'      => null === $limits ? '' : self::spoken( $said, $limits ),
+			'art'       => $shown && null !== $art ? $art : ArtView::none(),
 			// The editor's addresses, only where it is shown.
-			'routes'  => $shown ? self::routes() : array(
+			'routes'    => $shown ? self::routes() : array(
 				'upload' => '',
 				'place'  => '',
 				'remove' => '',
@@ -113,30 +118,35 @@ final class GraphicView {
 	 * The editor's fixed words, from the shop's limits, or none where it is not shown and the limits are not read.
 	 *
 	 * @param UploadLimits|null $limits The shop's limits, where the editor is shown.
-	 * @return array{failed: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
+	 * @return array{failed: string, unsaved: string, uploading: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
 	 */
 	private static function words( ?UploadLimits $limits ): array {
 		if ( null === $limits ) {
 			return array(
-				'failed'  => '',
-				'lead'    => '',
-				'accept'  => '',
-				'bleed'   => '',
-				'safe'    => '',
-				'removed' => '',
+				'failed'    => '',
+				'unsaved'   => '',
+				'uploading' => '',
+				'lead'      => '',
+				'accept'    => '',
+				'bleed'     => '',
+				'safe'      => '',
+				'removed'   => '',
 			);
 		}
 		return array(
 			// What the script says where an upload got no answer it could read (D-2222).
-			'failed'  => GraphicWords::failed( $limits ),
+			'failed'    => GraphicWords::failed( $limits ),
+			// What the script says where a change got no answer, and while an upload is on its way (D-2253, D-2254).
+			'unsaved'   => GraphicWords::unsaved(),
+			'uploading' => GraphicWords::uploading(),
 			// The lead and the file field's types, from the types the shop takes (D-2232).
-			'lead'    => GraphicWords::lead( $limits ),
-			'accept'  => implode( ',', array_map( static fn( GraphicType $type ): string => $type->value, $limits->types ) ),
+			'lead'      => GraphicWords::lead( $limits ),
+			'accept'    => implode( ',', array_map( static fn( GraphicType $type ): string => $type->value, $limits->types ) ),
 			// The legend's bleed and safe area, their lengths through the inch's pattern (D-2232).
-			'bleed'   => GraphicWords::bleed(),
-			'safe'    => GraphicWords::safe(),
+			'bleed'     => GraphicWords::bleed(),
+			'safe'      => GraphicWords::safe(),
 			// Said once as Remove graphic takes it off the deck, the file field focused (D-2226).
-			'removed' => GraphicWords::removed(),
+			'removed'   => GraphicWords::removed(),
 		);
 	}
 
