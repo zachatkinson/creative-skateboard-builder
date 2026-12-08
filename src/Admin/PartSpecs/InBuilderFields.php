@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
-use CreativeBranding\SkateboardBuilder\Admin\Form\FittedHelp;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -53,7 +52,8 @@ final class InBuilderFields {
 		$fields = array();
 		$set    = false;
 		foreach ( $boxes as $key => $box ) {
-			$fields[] = FittedHelp::on( Field::of( $key, $box['name'], $box['label'], 'boolean' )->value( $box['checked'] ? '1' : '' )->at( $box['id'] ), $box['note'] );
+			// Each box's note is the plugin's own words, marked as a help and held to its limit (COH-B2-16, D-2332).
+			$fields[] = Field::of( $key, $box['name'], $box['label'], 'boolean' )->value( $box['checked'] ? '1' : '' )->help( $box['note'] )->at( $box['id'] );
 			$set      = $set || $box['checked'];
 		}
 		if ( null !== $rank ) {
@@ -128,8 +128,8 @@ final class InBuilderFields {
 			'checked' => $checked,
 			'label'   => __( 'Not offered in the builder', 'creative-skateboard-builder' ),
 			'note'    => $variable
-				? __( 'Ticked, no kit offers this product\'s variations, whatever their own box says. It stays in the shop.', 'creative-skateboard-builder' )
-				: __( 'Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it.', 'creative-skateboard-builder' ),
+				? /* translators: A field's help, 140 characters at most. */ __( 'Ticked, no kit offers this product\'s variations, whatever their own box says. It stays in the shop.', 'creative-skateboard-builder' )
+				: /* translators: A field's help, 140 characters at most. */ __( 'Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it.', 'creative-skateboard-builder' ),
 		);
 	}
 }

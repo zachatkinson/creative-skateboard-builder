@@ -11,6 +11,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Form;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\InBuilderFields;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -63,6 +65,34 @@ final class HelpLengthTest extends TestCase {
 		$files = glob( dirname( __DIR__, 4 ) . '/languages/*.po' );
 		self::assertNotEmpty( $files, 'fr_CA ships' );
 		self::assertSame( array(), self::over( self::helps(), (array) $files ) );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B2-16 (D-2332): `FittedHelp` drops a note over the limit without a word, which is
+	 * right only for a note that names the shop's own attributes and charts. The plugin's fixed words are a help
+	 * marked for translators and held to the limit here, so they are drawn as one, never fitted.
+	 */
+	public function test_a_note_is_fitted_only_where_it_names_the_shops_own_words(): void {
+		$fitted = array();
+		foreach ( self::sources() as $file ) {
+			if ( str_contains( (string) file_get_contents( $file ), 'FittedHelp::on(' ) ) {
+				$fitted[] = basename( $file );
+			}
+		}
+		self::assertSame( array( 'SpecsFields.php' ), $fitted );
+	}
+
+	public function test_the_boxes_fixed_notes_are_marked_helps(): void {
+		$marked = array_column( self::helps(), 'id' );
+		$notes  = array(
+			InBuilderFields::offer( true, false, array(), Inputs::product() )['note'] ?? '',
+			InBuilderFields::offer( true, true, array(), Inputs::product() )['note'] ?? '',
+			'Ticked, a shopper may upload a graphic of their own for this deck, where the kit\'s Your own graphic switch is on.',
+			'Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row.',
+		);
+		foreach ( $notes as $note ) {
+			self::assertContains( $note, $marked );
+		}
 	}
 
 	public function test_a_shipped_translation_over_the_limit_is_named(): void {

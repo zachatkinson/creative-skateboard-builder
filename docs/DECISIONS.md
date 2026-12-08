@@ -670,6 +670,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
 - [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
 - [D-2330 · The admin's lengths, counts and places written in words are held to their constants as D-2024's are · 2026-12-08](#d-2330--the-admins-lengths-counts-and-places-written-in-words-are-held-to-their-constants-as-d-2024s-are--2026-12-08)
+- [D-2332 · The plugin's fixed notes are drawn as marked helps; only a note naming the shop's own words is fitted · 2026-12-08](#d-2332--the-plugins-fixed-notes-are-drawn-as-marked-helps-only-a-note-naming-the-shops-own-words-is-fitted--2026-12-08)
 
 ### Performance
 
@@ -19672,5 +19673,15 @@ No rule is left out and the plugin is unchanged.
 **Red runs.** `TermsTest::test_the_new_kits_terms_are_the_build_tabs_assembly_fields` failed on "fee" with `+'max' => 14` (TermsTest.php:76), and `AssemblyTest::test_each_field_takes_the_longest_value_and_shows_the_value_its_description_and_the_tab_give` with "Failed asserting that null is identical to 14" (AssemblyTest.php:90). Deliberate break: the fee's `max` taken off its description failed both, "Failed asserting that null is identical to 14" (AssemblyTest.php:90, TermsTest.php:78).
 
 **For the landing to run:** the Build tab's and Settings' integration tests and `AdminFormPairsTest`, as the Build tab's fee control now carries `maxlength="14"`.
+
+**Status:** Accepted.
+
+### D-2332 · The plugin's fixed notes are drawn as marked helps; only a note naming the shop's own words is fitted · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B2-16 (should-fix). `FittedHelp::on()` draws a note as a field's help only within 140 characters and drops it otherwise without a word (D-1180), which is right for a note that names a shop's attribute or chart. The In the builder card's two boxes (Not offered in the builder, Takes your own graphic) and the pack's Mixed pack box went through it with the plugin's own fixed words, and three of those notes carried no translators' mark, so `HelpLengthTest` (D-740) never held them to the limit: a longer English or French note would have vanished from the admin kit unseen.
+
+**Decision.** The three boxes draw their note with `Field::help()`, and every one of the notes carries the help's translators' mark, so the POT tells translators the limit and `HelpLengthTest` holds the English and each shipped translation to it. `FittedHelp` stays for `SpecsFields`, whose notes name the shop's words. `HelpLengthTest::test_a_note_is_fitted_only_where_it_names_the_shops_own_words` holds that `SpecsFields.php` is its one caller, and `test_the_boxes_fixed_notes_are_marked_helps` that the four notes are marked.
+
+**Red runs.** `test_a_note_is_fitted_only_where_it_names_the_shops_own_words` failed with `+'InBuilderFields.php'`, `+'PackForm.php'`; `test_the_boxes_fixed_notes_are_marked_helps` with "Failed asserting that an array contains 'Ticked, no kit offers this part. It stays in the shop, and the Catalogue check lists it.'" (HelpLengthTest.php:94). Deliberate break: the graphic box's mark taken off failed the second, "…contains 'Ticked, a shopper may upload a graphic of their own for this deck, where the kit's Your own graphic switch is on.'".
 
 **Status:** Accepted.
