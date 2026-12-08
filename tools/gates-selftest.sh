@@ -56,6 +56,16 @@ for fixture in "$fixtures"/*.fixture; do
 			printf '<?php\ndeclare( strict_types=1 );\nif ( ! defined( '"'"'ABSPATH'"'"' ) ) {\n\texit;\n}\nfinal class Probe {\n\tpublic const KEPT = 1;\n\tpublic function held(): void {}\n}\n' > "$root/src/Support/Probe.php"
 			;;
 		*.test.php) mkdir -p "$root/tests/Unit"; cp "$fixture" "$root/tests/Unit/ProbeTest.php" ;;
+		# A11Y.md or BENCHMARK.md, with a main file at 1.8.0 and a changelog whose releases are 1.7.0 and 0.9.0 (gate 43).
+		*.a11y.md | *.benchmark.md)
+			mkdir -p "$root/docs"
+			case "$name" in
+				*.a11y.md) cp "$fixture" "$root/docs/A11Y.md" ;;
+				*) cp "$fixture" "$root/docs/BENCHMARK.md" ;;
+			esac
+			printf '<?php\ndeclare( strict_types=1 );\ndefine( '"'"'CBUILD_VERSION'"'"', '"'"'1.8.0'"'"' );\n' > "$root/creative-skateboard-builder.php"
+			printf '# Changelog\n\n## [1.7.0] - 2026-12-03\n\n### Added\n\n- A thing.\n\n## [0.9.0] - 2026-11-20\n\n### Added\n\n- An older thing.\n' > "$root/CHANGELOG.md"
+			;;
 		*.sh) mkdir -p "$root/tools"; cp "$fixture" "$root/tools/probe.sh" ;;
 		*.spec.ts) mkdir -p "$root/tests/e2e"; cp "$fixture" "$root/tests/e2e/probe.spec.ts" ;;
 		*.ts) mkdir -p "$root/assets/src/admin"; cp "$fixture" "$root/assets/src/admin/probe.ts" ;;

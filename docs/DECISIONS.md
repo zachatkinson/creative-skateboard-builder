@@ -454,6 +454,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
 - [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
 - [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
+- [D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08](#d-2446--a11ymd-draws-190s-editor-step-21-walks-it-and-gate-43-holds-each-releases-section-results-row-and-benchmarks--2026-12-08)
 
 ### Motion
 
@@ -20528,5 +20529,15 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 **Context.** After S2 landed, /verify's coverage step ran out of memory in `GraphicRouteTest::test_under_gd_with_the_memory_nearly_used_up_an_image_is_refused_naming_no_size` (D-2240), which sets PHP's limit to the memory in use plus 36 MB. Replayed with the run's seed (1796721498), the request died building WordPress's route table. WordPress's test case keeps one REST server for the run, and each test that fires `rest_api_init` registers every route on it again: at that point it held 80,589 handlers (3,366 with the class run alone), and one `get_routes()` took 96 MB. A fresh server for every test in `IntegrationTestCase` was tried. It took the replay's peak from about 760 MB to 283 MB, but five cart tests then answered 404. They reach the state route only because an earlier test registered it on the shared server, and the plugin hands out its REST hookables once a process.
 
 **Decision.** `GraphicRouteTest::set_up()` builds a fresh REST server before it registers its own route, so its requests read a table of one copy whatever ran before. The suite-wide pile-up and the cart tests that lean on it are left for their own change: they are reported, not fixed here. With the same seed the suite passes, 1,262 tests.
+
+**Status:** Accepted.
+
+### D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08
+
+**Context.** The 1.9.0 release audit (UX-1, with DOCS-5): 1.9.0 reached its audit with no "What 1.9.0 draws", no script step and no results row for the shopper's graphic editor, the release's one new screen, and no `## v1.9.0` in BENCHMARK.md; 1.8.0's audit had found the same (DOCS-2). Nothing held these documents to the releases.
+
+**Decision.** A11Y.md's "What 1.9.0 draws" lists what a keyboard, a screen reader or a phone reaches in the editor, with F's fixes (D-2252 to D-2258, D-2265 to D-2269, UX-15), each with the test that proves it. Step 21 of the manual script walks the editor, and the 1.9.0 results row is owed, as 1.7.0's and 1.8.0's are. Gate 43 fails a release CHANGELOG.md has from 1.0.0 on, or the plugin's version, without `## What <version> draws` and a `| <version> |` row in A11Y.md and `## v<version>` in BENCHMARK.md. Patch releases may draw nothing new and are not held; nor are the 0.x releases, which kept these documents unevenly before 1.0.0 made the pass a release's (D-236).
+
+**Tests.** The gates' self-test gains six snippets (a release not drawn, one from the changelog not drawn, one with no results row, one not measured, and a clean tree of each). Red on the tree before this change: "docs/A11Y.md: no section "What 1.9.0 draws"" and "docs/A11Y.md: no results row for 1.9.0". Break, the 1.9.0 row taken out: "docs/A11Y.md: no results row for 1.9.0".
 
 **Status:** Accepted.

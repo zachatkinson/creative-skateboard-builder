@@ -37,6 +37,8 @@
 #  41. The shopper's scripts or styles reaching outside the builder's root, but in a file tools/outside-root-allowed.txt
 #      lists with its decision (the 1.8.0 audit's JS-3, D-2017).
 #  42. A workflow's upload of an artifact named unit-* without overwrite: true (#254, D-2078).
+#  43. A release in CHANGELOG.md from 1.0.0 on, or the plugin's version, without its A11Y.md section and results row or
+#      its BENCHMARK.md section (the 1.9.0 audit's UX-1 and DOCS-5, D-2446).
 # Gate 1 also covers the database's clock in a statement (1c); SQL built from strings is PHPCS's (D-1561). Every gate has snippets it
 # must reject in tests/Fixtures/gates/, run by tools/gates-selftest.sh.
 # Run: composer gates
@@ -780,6 +782,34 @@ if gate 42; then
 			echo "Gate 42: a unit-* artifact uploaded without overwrite: true, so a rerun's result sits beside the failed attempt's for e2e-merge to read:"; echo "$hits"; status=1
 		fi
 	done
+fi
+
+# 43. A11Y.md and BENCHMARK.md keep up with the releases (the 1.9.0 audit's UX-1 and DOCS-5, D-2446; 1.8.0's DOCS-2
+# was the same finding): 1.9.0 reached its audit with no "What 1.9.0 draws", no script step or results row for its
+# editor, and no `## v1.9.0` measurements. Each minor or major release CHANGELOG.md has from 1.0.0 on, and the version
+# the main file defines, has `## What <version> draws` and a `| <version> |` row in A11Y.md, and `## v<version>` in
+# BENCHMARK.md. A patch release may draw nothing new and is not held; the 0.x releases kept these documents unevenly
+# before 1.0.0 made the pass a release's (D-236). A tree without either document, as most of the self-test's, has
+# nothing to hold there.
+if gate 43; then
+	releases="$(sed -nE "s/^define\( 'CBUILD_VERSION', '([0-9]+\.[0-9]+\.[0-9]+)' \);$/\1/p" "$main" 2> /dev/null | sed -n 1p)"
+	if [ -f CHANGELOG.md ]; then
+		releases+=$'\n'"$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.0)\].*/\1/p' CHANGELOG.md)"
+	fi
+	hits=""
+	while IFS= read -r release; do
+		case "$release" in '' | 0.*) continue ;; esac
+		if [ -f docs/A11Y.md ]; then
+			grep -qxF -- "## What ${release} draws" docs/A11Y.md || hits+="docs/A11Y.md: no section \"What ${release} draws\""$'\n'
+			grep -qE "^\| ${release//./\\.} \|" docs/A11Y.md || hits+="docs/A11Y.md: no results row for ${release}"$'\n'
+		fi
+		if [ -f docs/BENCHMARK.md ]; then
+			grep -qxF -- "## v${release}" docs/BENCHMARK.md || hits+="docs/BENCHMARK.md: no section v${release}"$'\n'
+		fi
+	done < <(sort -u <<<"$releases")
+	if [ -n "$hits" ]; then
+		echo "Gate 43: a release without its accessibility section and results row, or its benchmarks; write them with the release:"; printf '%s' "$hits"; status=1
+	fi
 fi
 
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi
