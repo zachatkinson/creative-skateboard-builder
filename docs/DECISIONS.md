@@ -706,6 +706,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07](#d-2210--267-quick-look-makes-nothing-from-an-answer-until-the-3d-view-has-drawn-it--2026-12-07)
 - [D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07](#d-2212--177-the-cards-picture-test-counts-from-the-pictures-release-once-the-fonts-are-in-and-its-tablet-quarantine-is-lifted--2026-12-07)
 - [D-2213 · #228: a pick's answer finds its room kept, the picked card's swaps line and the step's height, until the shopper's next press · 2026-12-07](#d-2213--228-a-picks-answer-finds-its-room-kept-the-picked-cards-swaps-line-and-the-steps-height-until-the-shoppers-next-press--2026-12-07)
+- [D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08](#d-2290--under-gd-a-pinned-php-memory-limit-is-the-limit-image-work-runs-under--2026-12-08)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19632,5 +19633,15 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 No rule is left out and the plugin is unchanged.
 
 **Runs.** Red: the test on webkit-phone in Playwright's Linux image (`tools/visual.sh --project=webkit-phone`), 2 of 2, "partially obscured … 11.5px". Green there 2 of 2, and on chromium-phone, webkit-phone, chromium-desktop, firefox-phone, fr-ca and rtl on macOS. Breaks: the scroll taken out, the same axe failure; the stage's scroll padding set to 0 (`_bar.scss`), "Move down, focused, clear of the stage" fails.
+
+**Status:** Accepted.
+
+### D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-1, should-fix): `WpGdRoom::limit()` took the higher of PHP's `memory_limit` and `image_memory_limit` as the limit GD would decode under, without asking `wp_is_ini_value_changeable( 'memory_limit' )`. `wp_raise_memory_limit()` asks it first and raises nothing where the limit is pinned (wp-includes/functions.php:7972-7974 in WordPress 7.1.5). On a host that pins 128 MB with `php_admin_value`, the cap was sized for 256 MB, about 18 megapixels where the room is about 4, and a 12-megapixel photo stopped PHP part way.
+
+**Decision.** The arithmetic moves into the domain, `GdMemory::limit( current, image, changeable )`: the higher of the two, -1 where either has none, as before; PHP's own limit where it can't be changed. `WpGdRoom` passes `wp_is_ini_value_changeable( 'memory_limit' )`.
+
+**Tests.** `GdMemoryTest::test_the_image_limit_is_the_higher_where_php_can_raise_it_and_php_s_own_where_it_cannot`. Red: "Call to undefined method …GdMemory::limit()". Deliberate break, the `changeable` check taken out: "a pinned limit is the limit / Failed asserting that 268435456 is identical to 134217728." (`GdMemoryTest.php:44`).
 
 **Status:** Accepted.
