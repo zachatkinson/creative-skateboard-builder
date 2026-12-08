@@ -1347,6 +1347,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2320 · A release's zip is refused until the changelog is assembled for its version · 2026-12-08](#d-2320--a-releases-zip-is-refused-until-the-changelog-is-assembled-for-its-version--2026-12-08)
 - [D-2321 · The release's zip is hashed before the SBOM tools run and checked after them · 2026-12-08](#d-2321--the-releases-zip-is-hashed-before-the-sbom-tools-run-and-checked-after-them--2026-12-08)
 - [D-2432 · Gates 9 and 10 read release.yml's block scripts line by line · 2026-12-08](#d-2432--gates-9-and-10-read-releaseymls-block-scripts-line-by-line--2026-12-08)
+- [D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08](#d-2435--the-members-180-kept-for-older-releases-are-named-in-190s-removals-and-wait-for-1100--2026-12-08)
 
 ## The decisions
 
@@ -19846,5 +19847,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H3-7): `docs/HOOKS.md`'s motion table lists the `Animation` ids a theme or a test can wait on, and left out `cbuild-outline`, the outline a part new to the board has had since 1.3.0 (#138, D-413). Nothing held the table to `motion.ts`'s moments.
 
 **Decision.** The table gains the outline's row. `tests/js/motion-names-doc.test.ts` reads `TIMES` from `assets/src/builder/motion.ts` and asks that HOOKS.md names `cbuild-<moment>` for each, but `step`, which is the page's view transition, named for its panel.
+
+**Status:** Accepted.
+
+### D-2435 · The members 1.8.0 kept for older releases are named in 1.9.0's removals and wait for 1.10.0 · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H3-8): `changelog.d/m19-removals-wait.md` names what D-2110 keeps until 1.10.0, and left out the members whose notes, written by 1.8.0 or before, keep them for an older release's code: `Front\StateAnswer::size()`, `::label()` and `::text()`, `Front\BuilderPage::sent()`, `Front\SignInReturn::field()`, `Front\Words::measure()` and `::span()`, and the optional last arguments of `withLayers()` on `Service\SpecImport` (`$named`), `Service\ImportPlan` (`$needs`, `$named`) and `Service\ComposedPictures` (`$failure`). A developer reading the changelog saw no word of them.
+
+**Decision.** The fragment names them, beside D-2110's list. Each waits for 1.10.0, as D-2110's do: 1.8.0's `members.json` has every one of the methods, and `reaches.json` has 1.8.0's `Wiring\Additions` and `SpecImport` calling `withLayers()`. 1.8.0's own code reaches none of the other methods, but an update from an older release within the update floor (1.0.0, D-2046) runs that release's code in the request it began, so they are sorted again against 1.9.0's fixture when 1.10.0 is made, as D-1838 sets out. Nothing is removed or renamed here.
 
 **Status:** Accepted.
