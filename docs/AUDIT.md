@@ -275,7 +275,7 @@ The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 
 **The platform.**
 
-- The floors are PHP 8.5, WordPress 7.0 and WooCommerce 11.2. The matrix tests the oldest pair (7.0 with 11.2.0) and the newest (7.1.5 with 11.3.1, D-139, D-235), on MySQL 8.4 and MariaDB 10.11, each run as its own database server for the leg, as Creative Search's `tools/matrix-db.sh` does. MySQL 8.0 and MariaDB 10.6 reached end of life in 2026.
+- The floors are PHP 8.5, WordPress 7.0 and WooCommerce 11.2. The matrix tests the oldest pair (7.0 with 11.2.0) and the newest (7.2 with 11.3.1, D-139, D-235, D-2399), on MySQL 8.4 and MariaDB 10.11, each run as its own database server for the leg, as Creative Search's `tools/matrix-db.sh` does. MySQL 8.0 and MariaDB 10.6 reached end of life in 2026.
 - HPOS is tested on, off and syncing; the Cart and Checkout blocks and a classic checkout; the Interactivity API Mini-Cart.
 - Themes: Kadence, Storefront and Twenty Twenty-Five.
 - Page caches, and a persistent object cache: the leg runs on a Redis server with Redis Object Cache's drop-in, so two processes share it (`tools/object-cache.sh`, D-066).

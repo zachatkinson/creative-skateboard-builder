@@ -803,6 +803,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2189 · /verify holds a lane's translations to the code's own strings, and leaves the committed POT and compiled files to the landing and CI · 2026-12-07](#d-2189--verify-holds-a-lanes-translations-to-the-codes-own-strings-and-leaves-the-committed-pot-and-compiled-files-to-the-landing-and-ci--2026-12-07)
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 - [D-2311 · The check template's `$offered` waits for 1.10.0 with 1.9.0's other removals, and a note that a release "narrows" a type is read as due · 2026-12-08](#d-2311--the-check-templates-offered-waits-for-1100-with-190s-other-removals-and-a-note-that-a-release-narrows-a-type-is-read-as-due--2026-12-08)
+- [D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08](#d-2399--the-newest-leg-runs-wordpress-72-and-what-the-plugin-relies-on-in-core-is-read-again-in-its-source--2026-12-08)
 
 ### Tooling, CI and tests
 
@@ -21045,3 +21046,28 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Decision.** Zach, 8 Dec: when an order holding a graphic becomes cancelled, failed or refunded, the graphic is deleted on the unordered retention clock (`graphic_unordered_days`, 7 days by default), counted from that status change, as though it had never been ordered. Nothing is built in 1.9.0; M20's A3 builds it with its tests and puts it in SPEC.md and PRIVACY.md.
 
 **Status:** Accepted, for M20 (A3).
+
+### D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08
+
+**Context.** WordPress 7.2 came out on 8 December 2026, and api.wordpress.org offers it. Plugin Check failed /verify with `outdated_tested_upto_header` ("Tested up to: 7.1 < 7.2"). The demo updates itself (D-145), so the newest leg follows the newest release. WooCommerce 11.3.1 is still the newest, and Plugin Check stays 2.2.0. The oldest leg stays WordPress 7.0 with WooCommerce 11.2.0.
+
+**Decision.**
+
+- `.wp-env.json` and `.wp-env.tests.json` pin `wordpress-7.2.zip`, which CI reads too, and `tools/wp-env.sh`'s pin check (D-548) reads the pin from them.
+- readme.txt says "Tested up to: 7.2". README.md and AUDIT.md name 7.2 as the newest pair.
+- Every WordPress function, hook and event the spec relies on that 7.2 touches was read again in 7.2's source, beside 7.1.5's:
+  - **The REST server's CORS answer** (D-2317). Its allow-list is unchanged: `Authorization`, `X-WP-Nonce`, `Content-Disposition`, `Content-MD5` and `Content-Type`, through `rest_allowed_cors_headers`. It is at `wp-includes/rest-api/class-wp-rest-server.php:460` to `:484` in 7.2 (`:412` to `:436` in 7.1.5). `X-CBuild-Nonce` is still not in it.
+  - **`rest_cookie_check_errors()`** is unchanged. It is at `wp-includes/rest-api.php:1250` in 7.2 (`:1134` in 7.1.5), and `GraphicSignedInTest`'s note names both.
+  - **`wp_is_ini_value_changeable()`** is unchanged, at `wp-includes/load.php:1753`.
+  - **`wp_image_editors`** is unchanged. `_wp_image_editor_choose()` is the same function, at `wp-includes/media.php:4421`, and the filter is at `:4434`.
+  - **Script modules.** The order modules print in is unchanged (`get_sorted_dependencies( $this->queue )` at `wp-includes/class-wp-script-modules.php:537` and `:564`, `:506` and `:533` in 7.1.5), so `PageHooks::storeFirst()` holds, and its note names 7.2's lines. 7.2 also counts the import map's modules when it decides whether `@wordpress/a11y` is there, and warns once a classic script for a missing module dependency. The plugin uses neither.
+  - **Interactivity API.**
+    - `wp_interactivity_process_directives()` now keeps its caller's stacks and puts them back (`class-wp-interactivity-api.php:517`). A nested call, as `BuilderPage` makes, no longer empties the outer one's.
+    - New in 7.2, none of which the templates use:
+      - the `data-wp-html` directive, with `wp_interactivity_as_dangerous_html()`;
+      - island namespaces for `data-wp-interactive` with no value (`:1133`);
+      - the server's refusal of `data-wp-bind--on…` (`:1248`).
+    - A directive that sets an element's content stops the server from processing directives inside it. In the templates, `data-wp-text` sits on elements with no directives inside them.
+- **Tests.** /verify on 7.2 in lane 3, Plugin Check included, and the whole chromium-desktop and chromium-phone step. A break 7.2 brings is fixed test-first under a decision of its own.
+
+**Status:** Accepted.
