@@ -454,6 +454,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
 - [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
 - [D-2393 · Each rule's switch with no script is named by what the rule checks · 2026-12-08](#d-2393--each-rules-switch-with-no-script-is-named-by-what-the-rule-checks--2026-12-08)
+- [D-2395 · The Part specs card that holds a wheel pack is named Wheel pack · 2026-12-08](#d-2395--the-part-specs-card-that-holds-a-wheel-pack-is-named-wheel-pack--2026-12-08)
 
 ### Motion
 
@@ -19699,5 +19700,15 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The Settings tab's whole-number notes (the rate limit's and the seven graphics settings') and their refusals (`ProblemWords`) take `%1$s` and `%2$s`, each number through `number_format_i18n()`. The nine strings change; their French follows. `docs/SETTINGS.md`'s refusal table says it the same way. The typed-in limits in other sentences ("2 MB", "5,000 rows", COH-B-3) are another group's.
 
 **Runs.** Red: `ProblemWordsTest` (ProblemWordsTest.php:27, "1 to 3650", and :69, "10 to 6000") and `TermsTest` (TermsTest.php:52). Break: the three classes put back fail the same three lines.
+
+**Status:** Accepted.
+
+### D-2395 · The Part specs card that holds a wheel pack is named Wheel pack · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-5: on a wheel product's Part specs, the card (with no script, its disclosure) and the tick inside it were both named "Mixed pack", so a screen reader's list of controls held two of that name doing two things: one opens the card, one says the pack's photos are each a wheel.
+
+**Decision.** The card, and its disclosure with no script, are named "Wheel pack" ("Lot de roues"); the tick keeps "Mixed pack", as `_cbuild_pack`'s `mixed` and the Catalogue check's sentence (#261, D-2174) name it. `docs/SETTINGS.md` says the card's new name.
+
+**Runs.** Red: `PackFormTest` (PackFormTest.php:120), "Failed asserting that two arrays are identical" ('Wheel pack' expected, 'Mixed pack' given). Break: the card's old name put back fails the same line. `part-specs.spec.ts` opens the card by its new name, in English and in French, when a lane is free.
 
 **Status:** Accepted.

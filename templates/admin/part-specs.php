@@ -151,7 +151,7 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 	<?php if ( null !== $cbuild_pack ) : ?>
 		<?php $cbuild_open( $kit['pack'] ?? null ); ?>
 		<details class="cbuild-pack"<?php echo $cbuild_pack['open'] ? ' open' : ''; ?>>
-			<summary><?php esc_html_e( 'Mixed pack', 'creative-skateboard-builder' ); ?></summary>
+			<summary><?php esc_html_e( 'Wheel pack', 'creative-skateboard-builder' ); ?></summary>
 			<input type="hidden" name="<?php echo esc_attr( $cbuild_pack['marker'] ); ?>" value="1" />
 			<p class="<?php echo esc_attr( $cbuild_row ); ?>" id="<?php echo esc_attr( $cbuild_pack['id'] . '-field' ); ?>">
 				<label for="<?php echo esc_attr( $cbuild_pack['id'] ); ?>" id="<?php echo esc_attr( $cbuild_pack['id'] . '-label' ); ?>"><?php echo esc_html( $cbuild_pack['label'] ); ?></label>

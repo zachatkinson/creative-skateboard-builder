@@ -7311,3 +7311,8 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Admin/PartSpecs/PackForm.php:106
+#: templates/admin/part-specs.php:154
+msgid "Wheel pack"
+msgstr "Lot de roues"

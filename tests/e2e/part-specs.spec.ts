@@ -599,7 +599,7 @@ test.describe( 'The Part specs panel', () => {
 		await login( page );
 		await edit( page, 'cart-test-wheels', 'Cart test wheels' );
 		await tab( page, PANEL );
-		await open( page, PANEL, 'Mixed pack' );
+		await open( page, PANEL, 'Wheel pack' );
 		const panel = page.locator( PANEL );
 		// WooCommerce's search for several: a group named by its label, its search box too.
 		await expect(
@@ -645,7 +645,7 @@ test.describe( 'The Part specs panel', () => {
 			await login( page );
 			await edit( page, 'cart-test-wheels', 'Cart test wheels' );
 			await tab( page, PANEL );
-			await open( page, PANEL, 'Mixed pack' );
+			await open( page, PANEL, 'Wheel pack' );
 			const panel = page.locator( PANEL );
 			await expect(
 				panel.getByRole( 'group', { name: 'Wheels in this pack' } )
@@ -756,7 +756,7 @@ test.describe( 'The Part specs panel', () => {
 			await login( page );
 			await edit( page, 'cart-test-wheels', 'Cart test wheels' );
 			await tab( page, PANEL );
-			await open( page, PANEL, 'Mixed pack' );
+			await open( page, PANEL, 'Wheel pack' );
 			const panel = page.locator( PANEL );
 			const order = panel.getByRole( 'list', {
 				name: 'Order of the wheels in this pack',
@@ -807,7 +807,7 @@ test.describe( 'The Part specs panel', () => {
 				} );
 				await page.reload();
 				await tab( page, PANEL );
-				await open( page, PANEL, 'Lot mixte' );
+				await open( page, PANEL, 'Lot de roues' );
 				const ordre = panel.getByRole( 'list', {
 					name: 'Ordre des roues de ce lot',
 				} );

@@ -285,7 +285,7 @@ One more key of `cbuild_settings`, on WooCommerce > Settings > Builder, in the *
 
 ### Mixed pack (L2-3)
 
-On a wheel product's Part specs tab, in a card of its own, **Mixed pack**, after the specs and before "In the builder", kept as `_cbuild_pack` product meta, `array{ wheels: list<int>, mixed: bool }` (D-1901). The card shows where a kit's wheels slot takes the product, or where it holds a pack, so one can be taken off a part no kit takes now. It is not on a variation. It is shut unless the product holds a pack. A product saved before 1.8.0 has none.
+On a wheel product's Part specs tab, in a card of its own, **Wheel pack** (Mixed pack before 1.9.0, as the tick in it is still named; D-2395), after the specs and before "In the builder", kept as `_cbuild_pack` product meta, `array{ wheels: list<int>, mixed: bool }` (D-1901). The card shows where a kit's wheels slot takes the product, or where it holds a pack, so one can be taken off a part no kit takes now. It is not on a variation. It is shut unless the product holds a pack. A product saved before 1.8.0 has none.
 
 | Setting | Key | Choices | Default | What it does |
 | --- | --- | --- | --- | --- |

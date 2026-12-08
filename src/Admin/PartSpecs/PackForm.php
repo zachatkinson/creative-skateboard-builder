@@ -1,6 +1,6 @@
 <?php
 /**
- * The Part specs panel's Mixed pack card: "Wheels in this pack" and the "Mixed pack" tick.
+ * The Part specs panel's Wheel pack card: "Wheels in this pack" and the "Mixed pack" tick.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -103,7 +103,7 @@ final class PackForm {
 			Field::drawn( self::WHEELS, $pack['label'], $pack['id'] . '-field' ),
 			FittedHelp::on( Field::of( self::MIXED, $pack['mixed']['name'], $pack['mixed']['label'], 'boolean' )->value( $pack['mixed']['checked'] ? '1' : '' )->at( $pack['mixed']['id'] ), $pack['mixed']['note'] ),
 		);
-		$card   = Card::of( 'pack', __( 'Mixed pack', 'creative-skateboard-builder' ), array( self::WHEELS, self::MIXED ) );
+		$card   = Card::of( 'pack', __( 'Wheel pack', 'creative-skateboard-builder' ), array( self::WHEELS, self::MIXED ) );
 		return Form::of( $id, $fields, array( $pack['open'] ? $card : $card->closed( '' ) ) );
 	}
 }
