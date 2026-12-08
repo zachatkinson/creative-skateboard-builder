@@ -36,9 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	);
 	require __DIR__ . '/builder-header.php';
 	?>
-	<?php if ( '' !== $notice ) : ?>
-		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
-	<?php endif; ?>
+	<?php require __DIR__ . '/outcome.php'; ?>
 	<?php
 	// The admin kit's table, as every list in the admin is drawn (the 1.6.0 audit's S6-1, D-1826): the server's table
 	// is the page with no script, and its Delete is a link to the page that asks first. With one, each row's Delete

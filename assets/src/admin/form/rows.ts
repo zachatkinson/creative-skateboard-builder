@@ -3,6 +3,8 @@
  * holds them, with the words said of a row. Nothing here draws or posts.
  */
 import type { FieldDescription, Row } from './describe';
+import { filled } from './filled';
+import { emptyOf, holds } from './holds';
 import { shownAs, written } from './table';
 
 /**
@@ -26,16 +28,8 @@ export function placed(
 	place: number,
 	count: number
 ): string {
-	const parts: Record< string, string > = {
-		'1$s': row,
-		// As the page's language writes them, as the tables' numbers are (ALL-F2-4, D-2424).
-		'2$d': written( place ),
-		'3$d': written( count ),
-	};
-	return sentence.replace(
-		/%(1\$s|2\$d|3\$d)/g,
-		( _, which: string ) => parts[ which ] as string
-	);
+	// The place and the count as the page's language writes them, as the tables' numbers are (ALL-F2-4, D-2424).
+	return filled( sentence, row, written( place ), written( count ) );
 }
 
 /**
@@ -120,12 +114,8 @@ export function replaced< T >( rows: readonly T[], at: number, row: T ): T[] {
 export function shown( row: Row, columns: readonly FieldDescription[] ): Row {
 	const kept: Row = { ...row };
 	for ( const column of columns ) {
-		const when = Object.entries( column.visibleWhen ?? {} )[ 0 ];
-		if (
-			undefined !== when &&
-			! when[ 1 ].includes( String( row[ when[ 0 ] ] ) )
-		) {
-			kept[ column.id ] = 'boolean' === column.type ? false : '';
+		if ( ! holds( column.visibleWhen, row ) ) {
+			kept[ column.id ] = emptyOf( column );
 		}
 	}
 	return kept;

@@ -41,9 +41,13 @@ final class TickedTest extends TestCase {
 		foreach ( array( 'InBuilderFields.php', 'PackForm.php' ) as $file ) {
 			self::assertStringContainsString( "['checked'] ? Ticked::ON : ''", (string) file_get_contents( $root . '/src/Admin/PartSpecs/' . $file ), $file );
 		}
-		// The page with no script writes the value out; GraphicBox's box is drawn through the same template.
+		// The page with no script writes the value out; GraphicBox's box is drawn through the same template, whose three
+		// boxes are one partial (COH-D-13, D-2363).
 		$template = (string) file_get_contents( $root . '/templates/admin/part-specs.php' );
-		self::assertSame( 3, substr_count( $template, 'type="checkbox"' ) );
-		self::assertSame( 3, preg_match_all( '#type="checkbox"(?:(?!/>).)*?value="' . Ticked::ON . '"#s', $template ) );
+		$row      = (string) file_get_contents( $root . '/templates/admin/checkbox-row.php' );
+		self::assertSame( 0, substr_count( $template, 'type="checkbox"' ) );
+		self::assertSame( 3, substr_count( $template, "require __DIR__ . '/checkbox-row.php';" ) );
+		self::assertSame( 1, substr_count( $row, 'type="checkbox"' ) );
+		self::assertSame( 1, preg_match_all( '#type="checkbox"(?:(?!/>).)*?value="' . Ticked::ON . '"#s', $row ) );
 	}
 }

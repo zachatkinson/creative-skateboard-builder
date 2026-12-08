@@ -1,0 +1,18 @@
+/*
+ * An order's board, in the order's Build box and on the build tickets (Order\OrderBoard), printed inline after
+ * board-layer.css, which places its layers. A board is the same board in either direction, so the template gives it
+ * `dir="ltr"` and its wheels stay where they are on a right-to-left screen (D-203).
+ */
+.cbuild-order__board {
+	position: relative;
+	display: block;
+	block-size: 16rem;
+	aspect-ratio: var(--cbuild-board-ratio, 1 / 4);
+}
+
+.cbuild-order__image {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+}

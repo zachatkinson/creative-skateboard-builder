@@ -24,9 +24,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * WooCommerce > Settings > Builder in the admin kit's four cards (D-608): Where specs come from and Builds open, New
- * kits and Advanced: visitor requests shut with a summary. Each field is at the control the page with no script drew
- * for it, by the IDs the page's own helpers give (S3-1, S6-6, D-1175), its cards as `Cards` describes them (D-1181).
+ * WooCommerce > Settings > Builder in the admin kit's five cards (D-608, D-2396): Where specs come from and Builds
+ * open, New kits, Shoppers' own graphics and Advanced: visitor requests shut with a summary. Each field is at the
+ * control the page with no script drew for it, by the IDs the page's own helpers give (S3-1, S6-6, D-1175), its cards
+ * as `Cards` describes them (D-1181).
  *
  * @since 1.7.0
  */

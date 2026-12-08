@@ -71,22 +71,34 @@ export class Assembly {
 		return changed;
 	}
 
-	// A texture is drawn once it has arrived; until then, and where it fails, the part's colour shows.
+	// A texture is drawn once it has arrived; until then, and where it fails, the part's colour shows. A loader may say
+	// it arrived before it returns the texture, as one holding the image already would: the arrival is kept until the
+	// texture is in hand, never read from inside its own callback, where it threw and the view fell to 2D (D-2178's
+	// cause, D-2364).
 	private readonly textures: Textures = {
-		load: ( url, use, under, laid ) => {
+		load: ( url, onto, under, laid ) => {
 			if ( ! url || this.stage.closed() ) {
 				return null;
 			}
-			const texture = this.needs.texture(
+			let texture: Texture | null = null;
+			let early = false;
+			const put = ( arrived: Texture ): void => {
+				// An image that arrives after the view has closed is put on nothing.
+				if ( this.stage.closed() ) {
+					return;
+				}
+				onto( arrived );
+				this.stage.invalidate();
+				this.needs.changed?.();
+			};
+			texture = this.needs.texture(
 				url,
 				() => {
-					// An image that arrives after the view has closed is put on nothing.
-					if ( this.stage.closed() || ! texture ) {
-						return;
+					if ( texture ) {
+						put( texture );
+					} else {
+						early = true;
 					}
-					use( texture );
-					this.stage.invalidate();
-					this.needs.changed?.();
 				},
 				under,
 				() => {
@@ -97,6 +109,9 @@ export class Assembly {
 				},
 				...( laid ? [ laid ] : [] )
 			);
+			if ( early && texture ) {
+				put( texture );
+			}
 			return texture;
 		},
 	};

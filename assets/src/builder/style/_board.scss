@@ -6,6 +6,9 @@
 
 @use "tokens" as *;
 
+// A layer is placed as a share of the board, by the rule an order's board shares (COH-D-10, D-2369).
+@use "../../inline/board-layer";
+
 /*
  * The picture: the board, drawn to scale from the layout (D-195), then what is in the box. The view places each layer
  * as a share of the board, so the board sets one size: at most 36rem tall, and 60% of the window below that, which
@@ -25,14 +28,6 @@
 	aspect-ratio: var(--cbuild-board-ratio, 1 / 4);
 	margin-inline: auto;
 	margin-block-end: var(--cbuild-gap-small);
-}
-
-:where(.cbuild-board__layer) {
-	position: absolute;
-	inset-block-start: var(--cbuild-layer-y);
-	inset-inline-start: var(--cbuild-layer-x);
-	inline-size: var(--cbuild-layer-width);
-	block-size: var(--cbuild-layer-height);
 }
 
 /*
@@ -59,7 +54,7 @@
  */
 :where(.cbuild-board__layer--graphic) {
 	overflow: hidden;
-	background: var(--cbuild-maple, #dcbf8f);
+	background: $maple;
 	mask: var(--cbuild-mask) center / contain no-repeat;
 }
 
@@ -95,7 +90,7 @@
 }
 
 :where(.cbuild-board--top .cbuild-board__layer--deck) {
-	background: var(--cbuild-maple, #dcbf8f);
+	background: $maple;
 }
 
 /* A 1-inch swatch from 1.0.x, repeated nose to tail across the deck. */

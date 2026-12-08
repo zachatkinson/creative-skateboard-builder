@@ -43,9 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	);
 	require __DIR__ . '/builder-header.php';
 	?>
-	<?php if ( '' !== $notice ) : ?>
-		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
-	<?php endif; ?>
+	<?php require __DIR__ . '/outcome.php'; ?>
 	<form method="post" action="<?php echo esc_url( $action ); ?>">
 		<?php wp_nonce_field( $nonce ); ?>
 		<input type="hidden" name="cbuild_action" value="save" />

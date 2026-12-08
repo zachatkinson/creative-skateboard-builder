@@ -369,6 +369,9 @@ final class BuilderShelfTest extends TestCase {
 			$_GET[ GraphicView::SAID ] = GraphicAnswers::STALE;
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
 			self::assertSame( GraphicWords::stale(), $said, 'or that the page was open too long, not to allow cookies (audit #11, D-2229)' );
+			$_GET[ GraphicView::SAID ] = GraphicForm::NO_DECK;
+			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+			self::assertSame( GraphicWords::noDeck(), $said, 'or that the deck it named takes no graphic (ALL-C-1, D-2391)' );
 		} finally {
 			unset( $_GET[ GraphicView::SAID ], $_GET[ GraphicView::WAIT ] );
 		}

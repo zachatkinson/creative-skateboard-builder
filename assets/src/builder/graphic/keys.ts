@@ -3,18 +3,39 @@
  * 1°. In the store's own bundle, so a key the editor takes is held from the page at once, before its chunk is in.
  */
 
+/**
+ * Every move a control or a key asks of the graphic, by the name a control's `data-move` gives it (graphic.php), said
+ * once: the type, the controls' names and the turns are made from it (COH-C-2, D-2354).
+ */
+export const MOVES = [
+	'up',
+	'down',
+	'left',
+	'right',
+	'larger',
+	'smaller',
+	'left90',
+	'right90',
+	'left1',
+	'right1',
+] as const;
+
 /** What a control or a key asks of the graphic. */
-export type Move =
-	| 'up'
-	| 'down'
-	| 'left'
-	| 'right'
-	| 'larger'
-	| 'smaller'
-	| 'left90'
-	| 'right90'
-	| 'left1'
-	| 'right1';
+export type Move = ( typeof MOVES )[ number ];
+
+/** A move that turns the graphic. */
+export type Turn = Exclude<
+	Move,
+	'up' | 'down' | 'left' | 'right' | 'larger' | 'smaller'
+>;
+
+/** How far each turn turns the graphic, in degrees: below 0 to the left. */
+export const TURNS: Readonly< Record< Turn, number > > = {
+	left90: -90,
+	right90: 90,
+	left1: -1,
+	right1: 1,
+};
 
 const KEYS: Readonly< Partial< Record< string, Move > > > = {
 	ArrowUp: 'up',
@@ -43,17 +64,5 @@ export function keyed( key: string ): Move | null {
  * @param asked What the control names.
  */
 export function named( asked: string | undefined ): Move | null {
-	const moves: readonly string[] = [
-		'up',
-		'down',
-		'left',
-		'right',
-		'larger',
-		'smaller',
-		'left90',
-		'right90',
-		'left1',
-		'right1',
-	];
-	return moves.includes( String( asked ) ) ? ( asked as Move ) : null;
+	return MOVES.find( ( move ) => move === asked ) ?? null;
 }

@@ -13,24 +13,7 @@
  */
 import { root } from './root';
 import type { Shown } from './shape';
-
-/** A card as the state route gives it (the 1.9.0 audit's JS-3, D-2261). */
-type Card = Shown[ 'step' ][ 'options' ][ number ];
-
-/**
- * The step's cards in a view, none where it lists none: what else a plugin put in the list is left alone.
- *
- * @param view The view.
- */
-function cards( view: Shown ): Card[] {
-	// A view another plugin answered with may list none.
-	const options: unknown = view.step.options;
-	return Array.isArray( options )
-		? options.filter(
-				( option ): option is Card => option instanceof Object
-			)
-		: [];
-}
+import { cards } from './step-cards';
 
 /**
  * At a pick's press: the card picked keeps a line for its swaps, and every other card's swaps go. A slot left empty,

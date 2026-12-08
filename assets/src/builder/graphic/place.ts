@@ -4,7 +4,7 @@
  * and y along to the tail, the width the graphic prints at, and its clockwise turn in degrees. The server keeps the
  * placement on the deck and works out its resolution and safe area; this only draws the move until it answers.
  */
-import type { Move } from './keys';
+import { TURNS, type Move, type Turn } from './keys';
 
 /** A placement, with the height its width gives. */
 export interface Place {
@@ -75,10 +75,8 @@ export function sized( place: Place, width: number, pixels: Size ): Place {
  * @param place Where it is.
  * @param move  Which way and how far.
  */
-function turned( place: Place, move: Move ): Place {
-	const by = { left90: -90, right90: 90, left1: -1, right1: 1 }[
-		move as 'left90' | 'right90' | 'left1' | 'right1'
-	];
+function turned( place: Place, move: Turn ): Place {
+	const by = TURNS[ move ];
 	return { ...place, turn: ( ( ( place.turn + by ) % 360 ) + 360 ) % 360 };
 }
 

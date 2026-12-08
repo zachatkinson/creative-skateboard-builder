@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use WC_Order;
+use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\Sheets;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,11 +42,6 @@ final class BuildBox {
 	 * @since 0.8.0
 	 */
 	public const string STYLE = 'cbuild-order';
-
-	/**
-	 * The box's rules beside the board's.
-	 */
-	private const string STYLES = '.cbuild-order__build{margin:0 0 16px}.cbuild-order__parts{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.cbuild-order__parts .cbuild-order__scroll{flex:1 1 32rem;overflow-x:auto}.cbuild-order__specs{margin:0;padding:0;list-style:none}.cbuild-order__picture{margin:0;flex:0 0 auto}.cbuild-order__picture figcaption{max-inline-size:16rem}';
 
 	/**
 	 * What the box shows of the order it was added for, by the order's ID.
@@ -87,7 +84,7 @@ final class BuildBox {
 		$this->shown[ $order->get_id() ] = $view;
 		add_meta_box( self::ID, __( 'Build', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'default' );
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, OrderBoard::STYLES . self::STYLES );
+		wp_add_inline_style( self::STYLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( Sheets::ORDER_BOARD ) . Inline::text( Sheets::ORDER_BOX ) );
 		wp_enqueue_style( self::STYLE );
 	}
 

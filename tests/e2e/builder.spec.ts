@@ -3722,6 +3722,131 @@ test.describe( 'The accent on a dark theme whose contrast colour is dark', () =>
 	} );
 } );
 
+// The release audit of 1.9.0 (D-2429): the accent's guard (D-2411) reads the words' side from `currentcolor`, and
+// the primary button sets its own `color` to the colour on the accent, so on a block theme the guard took the words
+// for the text and filled the button in them: white on white on Twenty Twenty-Five light, near black on near black
+// on its dark scheme. axe called it 1:1 and left it for review, not as a violation, and the accent's own cases ran on
+// classic themes and Kadence, whose Next is dimmed at the blank start. So the words are read here, as painted, on
+// the block theme, on the classic themes whose rule for a `button` gives it their own fill and words (D-321), and on
+// a shop's own accent, which the button keeps.
+test.describe( 'The primary button on its own fill (D-2429)', () => {
+	// The last: a block theme whose contrast preset is dark on a dark page, as the demo's Kadence's is (D-2411), and
+	// which, unlike Kadence, leaves a `button` alone, so the button's own accent is the text's colour.
+	for ( const [ theme, scheme, style ] of [
+		[ 'twentytwentyfive', 'light', '' ],
+		[ 'twentytwentyfive', 'dark', '' ],
+		[ 'twentytwentyfive', 'prototype', '' ],
+		[ 'storefront', 'light', '' ],
+		[ 'storefront', 'dark', '' ],
+		[ 'kadence', 'demo-dark', '' ],
+		[
+			'twentytwentyfive',
+			'dark',
+			'.cbuild { --wp--preset--color--contrast: #2a2a2a; color: #f4f1ea }',
+		],
+	] as const ) {
+		test( `Next and Add to cart read on their own fill on ${ theme }, ${ scheme }${
+			style ? ', its contrast preset dark' : ''
+		}`, async ( { page, context, baseURL }, info ) => {
+			const url = baseURL || SITE;
+			await context.addCookies( [
+				{ name: 'cbuild_e2e_theme', value: theme, url },
+				{ name: 'cbuild_e2e_scheme', value: scheme, url },
+			] );
+			/**
+			 * The contrast between each shown primary button's words, as painted, and its own fill.
+			 */
+			const read = () =>
+				page
+					.locator( '.cbuild-button--primary, .cbuild-step__next' )
+					.filter( { visible: true } )
+					.evaluateAll( ( buttons ) =>
+						buttons.map( ( button ) => {
+							const luminance = ( colour: string ) => {
+								const scale = colour.startsWith( 'color(' )
+									? 1
+									: 255;
+								const [ r, g, b ] = (
+									colour.match( /[\d.]+/g ) ?? []
+								)
+									.slice( 0, 3 )
+									.map( ( part ) => {
+										const c = Number( part ) / scale;
+										return c <= 0.04045
+											? c / 12.92
+											: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
+									} );
+								return (
+									0.2126 * ( r ?? 0 ) +
+									0.7152 * ( g ?? 0 ) +
+									0.0722 * ( b ?? 0 )
+								);
+							};
+							const own = getComputedStyle( button );
+							const words = luminance(
+								own.webkitTextFillColor || own.color
+							);
+							const ground = luminance( own.backgroundColor );
+							return {
+								name: button.textContent?.trim() ?? '',
+								fill: own.backgroundColor,
+								ratio:
+									( Math.max( words, ground ) + 0.05 ) /
+									( Math.min( words, ground ) + 0.05 ),
+							};
+						} )
+					);
+			const steps = [
+				{
+					deck: id( 'builder-test-deck-8-0' ),
+					step: 'deck',
+				},
+				{
+					deck: id( 'builder-test-deck-8-0' ),
+					trucks: id( 'builder-test-trucks-139' ),
+					wheels: id( 'builder-test-wheels-52' ),
+					bearings: id( 'builder-test-bearings' ),
+					hardware: id( 'builder-test-bolts-1' ),
+					grip: id( 'builder-test-grip' ),
+					step: 'review',
+				},
+			];
+			for ( const picked of steps ) {
+				await page.goto( linkTo( picked ) );
+				// Added by hand: a page without the script never fires the load event addStyleTag waits for.
+				await page.evaluate( ( css ) => {
+					const sheet = document.createElement( 'style' );
+					sheet.textContent = css;
+					document.head.append( sheet );
+				}, style );
+				const shown = await read();
+				expect(
+					shown.length,
+					`a primary button on ${ picked.step }`
+				).toBeGreaterThan( 0 );
+				for ( const { name, ratio, fill } of shown ) {
+					expect(
+						ratio,
+						`"${ name }" on its fill, ${ picked.step }`
+					).toBeGreaterThanOrEqual( 4.5 );
+					if ( 'prototype' === scheme ) {
+						expect( fill, "the shop's own accent" ).toBe(
+							'rgb(242, 230, 0)'
+						);
+					}
+				}
+				if ( info.project.name !== 'no-js' ) {
+					await axe(
+						page,
+						`the ${ picked.step } on ${ theme }, ${ scheme }`,
+						'.cbuild-bar'
+					);
+				}
+			}
+		} );
+	}
+} );
+
 // Milestone 11's walkthrough (#100, F15): on Kadence the step's Next had aria-disabled and was never dimmed, since the
 // theme's rule for every `button` outweighed the dimmed look at no weight; Storefront's did too. Pressed, Next keeps
 // focus, and on a desktop the pointer is over it, so the look must hold under a theme's `button:focus` and
@@ -4741,6 +4866,83 @@ test.describe( "The builder's styles", () => {
 		} ) );
 		expect( shadows.ring ).toBe( true );
 		expect( shadows.shadow ).toContain( 'inset' );
+	} );
+
+	// COH-D-6 (the 1.9.0 release audit; D-2352): a chosen card in focus keeps the 2px inset line it has without focus,
+	// and the ring's light band is --cbuild-focus-ring wide, as a theme sets it, not a 6px of its own.
+	test( "keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width", async ( {
+		page,
+	} ) => {
+		await page.goto( linkTo( { step: 'deck', _width: '8in' } ) );
+		// Added by hand: addStyleTag waits for a load event that a page without JavaScript never sends.
+		await page.evaluate( () => {
+			const style = document.createElement( 'style' );
+			style.textContent = '.cbuild { --cbuild-focus-ring: 9px; }';
+			document.head.append( style );
+		} );
+		const radio = page.locator( '.cbuild-card__control' ).first();
+		await radio.check();
+		await page.keyboard.press( 'Shift' );
+		await radio.focus();
+		await expect
+			.poll( () =>
+				radio.evaluate( ( control ) => {
+					const card = control.closest( '.cbuild-card' )!;
+					return {
+						ring: control.matches( ':focus-visible' ),
+						shadow: getComputedStyle( card ).boxShadow,
+					};
+				} )
+			)
+			.toEqual( {
+				ring: true,
+				shadow: expect.stringMatching(
+					// The browser writes each shadow's colour first and its inset last.
+					/0px 0px 0px 2px inset, .*0px 0px 0px 9px$|0px 0px 0px 9px, .*0px 0px 0px 2px inset$/
+				),
+			} );
+	} );
+
+	// COH-D-5 (the 1.9.0 release audit; D-2355): in forced colours a pressed filter's border is 3px in the system's
+	// Highlight, over the 1px its own rule sets at three classes' weight, hovered or not.
+	test( "draws a pressed filter's thick border in forced colours", async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip(
+			'chromium' !== browserName,
+			'Only Chromium lets a test turn forced colours on.'
+		);
+		await page.emulateMedia( { forcedColors: 'active' } );
+		await page.goto( linkTo( { step: 'deck' } ) );
+		const pressed = page.locator(
+			'.cbuild-filters__option[aria-pressed="true"]'
+		);
+		// A filter as the step's template draws it, pressed, added again until the store's hydration leaves it.
+		await expect( async () => {
+			await page.evaluate( () => {
+				if (
+					document.querySelector(
+						'.cbuild-filters__option[aria-pressed="true"]'
+					)
+				) {
+					return;
+				}
+				const option = document.createElement( 'button' );
+				option.className = 'cbuild-filters__option';
+				option.setAttribute( 'aria-pressed', 'true' );
+				option.textContent = 'Pressed';
+				document.querySelector( '.cbuild' )?.append( option );
+			} );
+			await expect( pressed ).toBeAttached( { timeout: 1000 } );
+		} ).toPass();
+		const border = () =>
+			pressed.evaluate( ( option ) =>
+				parseFloat( getComputedStyle( option ).borderTopWidth )
+			);
+		expect( await border() ).toBeGreaterThanOrEqual( 3 );
+		await pressed.hover();
+		expect( await border() ).toBeGreaterThanOrEqual( 3 );
 	} );
 
 	test( 'says the chosen card and the focus by a border and an outline in forced colours', async ( {
@@ -8831,6 +9033,67 @@ test.describe( 'The phone bar', () => {
 			expect( await seen(), "the next step's heading" ).toBe( 'clear' );
 		} );
 	}
+
+	// COH-D-8 (the 1.9.0 release audit; D-2355): without the script, a theme's taller stage, set on the builder as
+	// HOOKS.md says, keeps focus clear of it too. The page's root can't read what is set on the builder, so each control
+	// keeps its own margin from the stage (WCAG 2.4.11).
+	test( "keeps the control in focus clear of a theme's taller stage without the script", async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false !== javaScriptEnabled,
+			'With the script the stage is measured where it is drawn.'
+		);
+		await page.setViewportSize( { width: 390, height: 700 } );
+		// A deck picked, so the stage holds a picture and sticks on top (a bare stage scrolls with the page).
+		await page.goto(
+			linkTo( {
+				deck: id( 'builder-test-deck-8-0' ),
+				step: 'trucks',
+				_width: '8in',
+			} )
+		);
+		// Added by hand: addStyleTag waits for a load event that a page without JavaScript never sends.
+		await page.evaluate( () => {
+			const style = document.createElement( 'style' );
+			style.textContent = '.cbuild { --cbuild-stage-height: 55svh; }';
+			document.head.append( style );
+		} );
+		await expect( page.locator( '.cbuild-card' ).first() ).toBeVisible();
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveCSS(
+			'position',
+			'sticky'
+		);
+		await page.evaluate( () =>
+			window.scrollTo( 0, document.documentElement.scrollHeight )
+		);
+		await page
+			.locator( '.cbuild-cards input[type="radio"]' )
+			.last()
+			.focus();
+		for ( let back = 0; back < 6; back++ ) {
+			await page.keyboard.press( 'Shift+Tab' );
+			const behind = await page.evaluate( () => {
+				const focused = document.body.ownerDocument.activeElement;
+				if ( ! ( focused instanceof HTMLElement ) ) {
+					return 'nothing in focus';
+				}
+				if ( focused.closest( '.cbuild__stage' ) ) {
+					return 'clear';
+				}
+				const box = focused.getBoundingClientRect();
+				const at = document.elementFromPoint(
+					box.left + Math.min( box.width / 2, 20 ),
+					box.top + Math.min( box.height / 2, 10 )
+				);
+				return at?.closest( '.cbuild__stage' )
+					? 'behind the stage'
+					: 'clear';
+			} );
+			expect( behind, `after ${ back + 1 } Shift+Tab` ).toBe( 'clear' );
+		}
+	} );
 
 	test( 'opens the parts list above itself, and its button moves the build on', async ( {
 		page,

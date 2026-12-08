@@ -46,7 +46,7 @@ final class GraphicTermFields {
 			$described[ $key ] = array(
 				'label' => $words[ $key ]['label'],
 				'type'  => 'text',
-				'note'  => sprintf( $words[ $key ]['note'], $least, $most ),
+				'note'  => sprintf( $words[ $key ]['note'], number_format_i18n( $least ), number_format_i18n( $most ) ),
 				'help'  => $words[ $key ]['help'],
 				'max'   => strlen( (string) $most ),
 				'min'   => $least,
@@ -90,7 +90,7 @@ final class GraphicTermFields {
 			UploadLimits::BYTES_KEY         => array(
 				'label' => __( 'Largest file', 'creative-skateboard-builder' ),
 				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
-				'note'  => __( 'A JPEG or PNG larger than this is refused before it is read. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'note'  => __( 'A JPEG or PNG larger than this is refused before it is read. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A JPEG or PNG larger than this is refused before it is read.', 'creative-skateboard-builder' ),
 				/* translators: Megabytes, shown after a number: 10 MB. */
 				'unit'  => __( 'MB', 'creative-skateboard-builder' ),
@@ -98,7 +98,7 @@ final class GraphicTermFields {
 			UploadLimits::PIXELS_KEY        => array(
 				'label' => __( 'Most pixels', 'creative-skateboard-builder' ),
 				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
-				'note'  => __( 'An image whose width times height is more than this is refused before it is decoded. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'note'  => __( 'An image whose width times height is more than this is refused before it is decoded. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'An image whose width times height is more than this is refused before it is decoded.', 'creative-skateboard-builder' ),
 				/* translators: Megapixels, millions of pixels, shown after a number: 30 MP. */
 				'unit'  => __( 'MP', 'creative-skateboard-builder' ),
@@ -106,35 +106,35 @@ final class GraphicTermFields {
 			UploadLimits::COUNT_KEY         => array(
 				'label' => __( 'Graphics a shopper keeps', 'creative-skateboard-builder' ),
 				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
-				'note'  => __( 'One more upload replaces the oldest that no order holds. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'note'  => __( 'One more upload replaces the oldest that no order holds. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'One more upload replaces the oldest that no order holds.', 'creative-skateboard-builder' ),
 				'unit'  => '',
 			),
 			UploadLimits::HOURLY_KEY        => array(
 				'label' => __( 'Uploads an hour from one address', 'creative-skateboard-builder' ),
 				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
-				'note'  => __( 'More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'note'  => __( 'More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'More uploads than this from one address in an hour are refused until the hour ends.', 'creative-skateboard-builder' ),
 				'unit'  => '',
 			),
 			UploadLimits::SITE_KEY          => array(
 				'label' => __( 'Graphics the site keeps', 'creative-skateboard-builder' ),
 				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
-				'note'  => __( 'Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'note'  => __( 'Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted.', 'creative-skateboard-builder' ),
 				'unit'  => '',
 			),
 			GraphicRetention::UNORDERED_KEY => array(
 				'label' => __( 'Days a graphic is kept', 'creative-skateboard-builder' ),
 				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
-				'note'  => __( 'A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'note'  => __( 'A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A graphic no order holds is deleted this many days after it is uploaded.', 'creative-skateboard-builder' ),
 				'unit'  => __( 'days', 'creative-skateboard-builder' ),
 			),
 			GraphicRetention::ORDERED_KEY   => array(
 				'label' => __( 'Days an ordered graphic is kept', 'creative-skateboard-builder' ),
 				/* translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50. */
-				'note'  => __( 'A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$d to %2$d.', 'creative-skateboard-builder' ),
+				'note'  => __( 'A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'A graphic an order holds is deleted this many days after the order is completed.', 'creative-skateboard-builder' ),
 				'unit'  => __( 'days', 'creative-skateboard-builder' ),
 			),

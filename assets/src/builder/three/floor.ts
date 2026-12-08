@@ -13,7 +13,7 @@ import {
 	type Object3D,
 	PlaneGeometry,
 } from 'three';
-import { ends, mm } from './shapes';
+import { ends, mm, smooth } from './shapes';
 import type { Scene } from './scene';
 import { TRUCK } from './truck';
 import { upright } from './world';
@@ -42,11 +42,7 @@ export function shade( u: number, v: number ): number {
 	const out =
 		( Math.abs( u ) ** FLOOR.power + Math.abs( v ) ** FLOOR.power ) **
 		( 1 / FLOOR.power );
-	const t = Math.min(
-		Math.max( ( out - FLOOR.fade ) / ( 1 - FLOOR.fade ), 0 ),
-		1
-	);
-	const fall = 1 - t * t * ( 3 - 2 * t );
+	const fall = 1 - smooth( ( out - FLOOR.fade ) / ( 1 - FLOOR.fade ) );
 	return FLOOR.dark * fall;
 }
 

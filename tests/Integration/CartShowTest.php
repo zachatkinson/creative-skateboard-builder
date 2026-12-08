@@ -410,7 +410,7 @@ final class CartShowTest extends CartTestCase {
 		self::assertFalse( wp_styles()->registered[ CartAssets::HANDLE ]->src, 'the styles are in the page, and no file is asked for' );
 		$styles = wp_styles()->get_data( CartAssets::HANDLE, 'after' );
 		self::assertCount( 1, $styles );
-		self::assertStringContainsString( '.wc-block-cart-items__row:has(.cbuild-part)>:first-child', $styles[0] );
+		self::assertStringContainsString( '.wc-block-cart-items__row:has(.cbuild-part) > :first-child', $styles[0] );
 		self::assertStringContainsString( 'border-inline-start:1.5em solid transparent', $styles[0] );
 		self::assertFalse( wp_script_is( CartAssets::HANDLE ), 'the Mini-Cart brings no script' );
 

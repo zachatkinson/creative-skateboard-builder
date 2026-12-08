@@ -20,13 +20,15 @@
 	@include cbuild-focus-ring;
 }
 
-/* A chosen card, and a pressed filter, keep their inset line in the accent while they have focus. */
+/* A chosen card, and a pressed filter, keep their inset line in the accent while they have focus, each at the width
+   it has without focus (_cards.scss, _filters.scss), with the ring's band at --cbuild-focus-ring (COH-D-6, D-2352). */
 .cbuild.cbuild .cbuild-card--chosen:has(> .cbuild-card__control:focus-visible),
-.cbuild.cbuild .cbuild-card:has(> .cbuild-card__control:checked:focus-visible),
+.cbuild.cbuild .cbuild-card:has(> .cbuild-card__control:checked:focus-visible) {
+	@include cbuild-focus-band-over(2px);
+}
+
 .cbuild.cbuild .cbuild-filters__option[aria-pressed="true"]:focus-visible {
-	box-shadow:
-		inset 0 0 0 1px var(--cbuild-accent),
-		0 0 0 6px var(--cbuild-focus-contrast);
+	@include cbuild-focus-band-over(1px);
 }
 
 @media (forced-colors: active) {

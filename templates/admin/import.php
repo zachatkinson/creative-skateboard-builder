@@ -43,9 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	);
 	require __DIR__ . '/builder-header.php';
 	?>
-	<?php if ( '' !== $notice ) : ?>
-		<div class="notice <?php echo $failed ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>
-	<?php endif; ?>
+	<?php require __DIR__ . '/outcome.php'; ?>
 	<ol class="cbuild-steps" aria-label="<?php esc_attr_e( 'Steps of an import', 'creative-skateboard-builder' ); ?>">
 		<?php foreach ( $steps as $cbuild_step => $cbuild_name ) : ?>
 			<li<?php echo $cbuild_step === $step ? ' aria-current="step"' : ''; ?>><?php echo esc_html( $cbuild_name ); ?></li>
@@ -192,6 +190,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<label for="cbuild-file"><?php esc_html_e( 'CSV file, 2 MB and 5,000 rows at most', 'creative-skateboard-builder' ); ?></label><br />
 					<input
 						type="file"
+						class="cbuild-import__file"
 						id="cbuild-file"
 						name="<?php echo esc_attr( $file ); ?>"
 						accept=".csv,text/csv"

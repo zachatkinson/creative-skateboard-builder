@@ -57,7 +57,7 @@ final class Rules {
 	 */
 	public function groups( array $document ): array {
 		$id     = Cards::IDS . '-rules';
-		$switch = fn( string $key ): array => $this->fields->field( $id . '-' . $key . '-enabled', Cards::FIELD . '[rules][' . $key . '][enabled]', __( 'Check this rule', 'creative-skateboard-builder' ), 'checkbox', true === ( self::rule( $document, $key )['enabled'] ?? false ) ? '1' : '' );
+		$switch = fn( string $key ): array => $this->fields->field( $id . '-' . $key . '-enabled', Cards::FIELD . '[rules][' . $key . '][enabled]', self::name( $key ), 'checkbox', true === ( self::rule( $document, $key )['enabled'] ?? false ) ? '1' : '' );
 		$r6     = self::rule( $document, 'r6' );
 		$groups = array(
 			array( self::name( 'r1' ), 'r1', array( $switch( 'r1' ), ...$this->first( self::rule( $document, 'r1' ) ) ) ),

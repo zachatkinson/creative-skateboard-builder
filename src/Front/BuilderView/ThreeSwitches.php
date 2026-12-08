@@ -34,11 +34,12 @@ final class ThreeSwitches {
 	 * (the options audit's T2, D-660), and whether the board opens in 3D, the kit's Board view the 3D view (#156, D-690).
 	 * From 1.6.0 whether it offers See it at real size, the board in the room, which the device's own test then decides
 	 * (D-910). From 1.8.0 its controls, each a switch of the kit's (D-1951): the tricks and view buttons offered, and
-	 * whether it zooms and pans; `tricks` is false where every trick is off.
+	 * whether it zooms and pans; `tricks` is false where every trick is off. From 1.9.0 the view and trick buttons with
+	 * their words, which the template draws (COH-D-1, D-2351).
 	 *
 	 * @param State              $state   The build's state.
 	 * @param array<string, int> $counted The parts the total counts, by slot.
-	 * @return array{shown: bool, first: bool, tricks: bool, ar: bool, canvas: string, opens: string, veiled: bool, controls: array{tricks: list<string>, views: list<string>, zoom: bool, pan: bool}}
+	 * @return array{shown: bool, first: bool, tricks: bool, ar: bool, canvas: string, opens: string, veiled: bool, controls: array{tricks: list<string>, views: list<string>, zoom: bool, pan: bool}, buttons: array{views: list<array{value: string, text: string}>, tricks: list<array{value: string, text: string}>}}
 	 */
 	public static function three( State $state, array $counted ): array {
 		$settings = $state->kit->settings;
@@ -70,6 +71,7 @@ final class ThreeSwitches {
 				'zoom'   => $controls->zoom,
 				'pan'    => $controls->pan,
 			),
+			'buttons'  => ThreeButtons::of( $controls->views(), $controls->tricks() ),
 		);
 	}
 }

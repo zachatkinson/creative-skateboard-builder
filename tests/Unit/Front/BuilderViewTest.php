@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeButtons;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
@@ -1495,6 +1496,10 @@ final class BuilderViewTest extends TestCase {
 						'zoom'   => true,
 						'pan'    => true,
 					),
+					'buttons'  => ThreeButtons::of(
+						array( 'top', 'under', 'side', 'graphic' ),
+						false === ( $settings['tricks'] ?? true ) ? array() : array( 'ollie', 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' )
+					),
 				),
 				$three( $settings, $start ),
 				$case
@@ -1524,6 +1529,8 @@ final class BuilderViewTest extends TestCase {
 			$some['controls'],
 			'each switch off leaves its control out'
 		);
+		self::assertSame( array( 'Top', 'Underside', 'Side' ), array_column( $some['buttons']['views'], 'text' ), 'and its button, with words (D-2351)' );
+		self::assertSame( array( 'kickflip', 'heelflip', 'pop-shove-it', '360-flip' ), array_column( $some['buttons']['tricks'], 'value' ) );
 		$GLOBALS['cbuild_test_filters']['cbuild_part_classes'] = static fn( array $classes, int $part, string $slot ): array => 102 === $part && SlotKey::DECK === $slot ? array( 'is-flagged' ) : $classes;
 		self::assertSame( 'cbuild-3d__canvas is-flagged', $three( array( 'view_3d' => true ), new BuildLink( array( SlotKey::DECK => 102 ), null, SlotKey::TRUCKS ) )['canvas'] );
 		// The options audit's N2 (M16): a canvas a plugin veils is not shown sharp at real size, so the view says so.

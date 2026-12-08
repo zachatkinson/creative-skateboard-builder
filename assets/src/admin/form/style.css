@@ -5,6 +5,16 @@
  */
 @import url(../../../../node_modules/@wordpress/dataviews/build-style/style.css);
 
+/* A field the server refused is marked where it is, in WordPress's error red and twice as thick, so it is seen apart
+   from the fields that saved by its border's weight as well as its colour (WCAG 1.4.1, 3.3.1; D-386), on every screen
+   field.php marks one on, which each loads this sheet (COH-D-23, D-2365): the Build tab's kit and every screen's
+   `.wrap`, at the Build tab's rule's weight, three classes. Focus keeps WordPress's own ring. */
+/* stylelint-disable-next-line selector-class-pattern -- WordPress's own `.wrap`, which every admin screen's content sits in. */
+:is(.cbuild-kit, .wrap) [aria-invalid="true"]:not(:focus) {
+	border-color: #d63638;
+	box-shadow: 0 0 0 1px #d63638;
+}
+
 /* A list (list.ts): its label as DataForm writes a field's, the Add button under the table, the Undo at the foot. */
 .cbuild-form__list-label {
 	margin-block-end: 8px;
@@ -107,9 +117,11 @@
  * and floats and narrows its fields, so DataForm's labels stood off the card's left edge, over their radios and
  * switches. DataForm's own layout is put back for its fields, as on Settings, where no panel's rules reach; a part the
  * server drew (`Field::drawn()`) keeps its screen's styles. Each selector outranks WooCommerce's, 0,2,1 at most.
+ * Part specs too, whose card a variation's panel holds in no options panel (D-621): these rules are its, and it keeps
+ * no copy of its own (COH-D-9, D-2367).
  * Their class names are matched as attributes, as DataForm's above: they are WordPress's, not BEM under the prefix.
  */
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	:is(label, legend):not(.cbuild-form__drawn *) {
 	float: none;
@@ -118,7 +130,7 @@
 	padding: 0;
 }
 
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	p:not(.cbuild-form__drawn *) {
 	margin: 8px 0 0;
@@ -127,19 +139,19 @@
 	line-height: 18px;
 }
 
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	p:not(.cbuild-form__drawn *)::after {
 	content: none;
 }
 
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	:is(input, select, textarea):not(.cbuild-form__drawn *) {
 	float: none;
 }
 
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	:is(input:not([type="checkbox"], [type="radio"]), select):not(
 		.cbuild-form__drawn *
@@ -148,7 +160,7 @@
 }
 
 /* A box first in its card is held 4 pixels off the card's heading, so each is a target WCAG 2.2 counts apart (D-621). */
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	[class~="components-checkbox-control"]:not(.cbuild-form__drawn *) {
 	padding-block: 4px;

@@ -9,6 +9,7 @@ import { NAME } from '../../assets/src/builder/name';
 import { SETTLE } from '../../assets/src/builder/say';
 import { INTENT } from '../../assets/src/builder/card-actions';
 import { reset } from '../../assets/src/builder/reset';
+import { reveal } from '../../assets/src/builder/clearance';
 import '../../assets/src/builder/view';
 import { HOLD, SLOW, WAIT } from '../../assets/src/builder/navigate';
 
@@ -18,7 +19,6 @@ interface Actions {
 	copy: () => Promise< void >;
 	under: () => void;
 	over: () => void;
-	reveal: ( event: FocusEvent ) => void;
 	pick: ( event: Event ) => void;
 	search: ( event: Event ) => void;
 	narrow: ( event: Event ) => void;
@@ -2731,21 +2731,21 @@ describe( 'keeping focus clear of the phone bar', () => {
 
 	it( 'brings a control the bar covers into view above it', () => {
 		const { below, scrolled } = page( 632 );
-		actions.reveal( { target: below } as unknown as FocusEvent );
+		reveal( { target: below } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
 	} );
 
 	it( 'leaves a control the bar does not cover, the bar itself, and a page with no bar alone', () => {
 		let { below, scrolled } = page( 650 );
-		actions.reveal( { target: below } as unknown as FocusEvent );
+		reveal( { target: below } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 		( { below, scrolled } = page( -1 ) );
-		actions.reveal( { target: below } as unknown as FocusEvent );
+		reveal( { target: below } as unknown as FocusEvent );
 		// The bar is not shown at this width.
 		expect( scrolled ).toEqual( [] );
 		const inBar = document.querySelector( '.in-bar' )!;
-		actions.reveal( { target: inBar } as unknown as FocusEvent );
-		actions.reveal( { target: document } as unknown as FocusEvent );
+		reveal( { target: inBar } as unknown as FocusEvent );
+		reveal( { target: document } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 	} );
 
@@ -2846,7 +2846,7 @@ describe( 'keeping focus clear of the phone bar', () => {
 			bar.prepend( line );
 			line.getBoundingClientRect = () =>
 				( { top: 610, bottom: 642, height: 32 } ) as DOMRect;
-			actions.reveal( { target: below } as unknown as FocusEvent );
+			reveal( { target: below } as unknown as FocusEvent );
 			expect( scrolled, `${ said }` ).toEqual( [
 				'{"block":"nearest"}',
 			] );
@@ -2857,14 +2857,14 @@ describe( 'keeping focus clear of the phone bar', () => {
 			// Hidden, a line has no box at all.
 			empty.getBoundingClientRect = () =>
 				( { top: 0, bottom: 0, height: 0 } ) as DOMRect;
-			actions.reveal( { target: below } as unknown as FocusEvent );
+			reveal( { target: below } as unknown as FocusEvent );
 			expect( scrolled, `${ said }, empty` ).toEqual( [] );
 		}
 	} );
 
 	it( "leaves a control whose foot meets the bar's top alone", () => {
 		const { below, scrolled } = page( 644 );
-		actions.reveal( { target: below } as unknown as FocusEvent );
+		reveal( { target: below } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 	} );
 
@@ -2872,7 +2872,7 @@ describe( 'keeping focus clear of the phone bar', () => {
 		const { below, scrolled } = page( 632 );
 		reset();
 		expect( () =>
-			actions.reveal( { target: below } as unknown as FocusEvent )
+			reveal( { target: below } as unknown as FocusEvent )
 		).not.toThrow();
 		expect( scrolled ).toEqual( [] );
 	} );
@@ -3058,16 +3058,16 @@ describe( 'keeping focus clear of the stage that sticks on top', () => {
 
 	it( 'brings a control the stuck stage covers into view below it', () => {
 		const { under, scrolled } = page( 'sticky' );
-		actions.reveal( { target: under } as unknown as FocusEvent );
+		reveal( { target: under } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [ '{"block":"nearest"}' ] );
 	} );
 
 	it( 'leaves a control in the stage, and one under a stage that scrolls with the page, alone', () => {
 		let { under, inside, scrolled } = page( 'sticky' );
-		actions.reveal( { target: inside } as unknown as FocusEvent );
+		reveal( { target: inside } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 		( { under, inside, scrolled } = page( 'static' ) );
-		actions.reveal( { target: under } as unknown as FocusEvent );
+		reveal( { target: under } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 	} );
 
@@ -3075,7 +3075,7 @@ describe( 'keeping focus clear of the stage that sticks on top', () => {
 		const { under, scrolled } = page( 'sticky' );
 		under.getBoundingClientRect = () =>
 			( { top: 300, bottom: 344 } ) as DOMRect;
-		actions.reveal( { target: under } as unknown as FocusEvent );
+		reveal( { target: under } as unknown as FocusEvent );
 		expect( scrolled ).toEqual( [] );
 	} );
 } );

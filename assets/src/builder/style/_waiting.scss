@@ -15,7 +15,7 @@
 :where(.cbuild-board__layer)::after {
 	position: absolute;
 	box-sizing: border-box;
-	border: 2px solid var(--cbuild-accent);
+	border: 2px solid $accent;
 	border-radius: calc(var(--cbuild-radius) / 2);
 	content: "";
 	inset: 0;
@@ -30,7 +30,7 @@
 :where(.cbuild-board--top)
 	:where(.cbuild-board__layer--deck, .cbuild-board__layer--grip)::after {
 	border: 0;
-	background: color-mix(in srgb, var(--cbuild-accent) 35%, transparent);
+	background: color-mix(in srgb, $accent 35%, transparent);
 }
 
 /*
@@ -55,12 +55,7 @@
 	inset-inline-start: 0;
 	inline-size: 40%;
 	block-size: 3px;
-	background: linear-gradient(
-		90deg,
-		transparent,
-		var(--cbuild-accent, currentcolor),
-		transparent
-	);
+	background: linear-gradient(90deg, transparent, $accent, transparent);
 	animation: cbuild-drawing 1.1s linear 4; /* nothing loops: four runs, 4.4 s, then the dim alone says it */
 	content: "";
 	transform: translateX(-100%);
@@ -86,26 +81,22 @@
 }
 
 /* Where motion is calm, reduced or the kit's Motion subtle, the wait is said by the dim alone, a fade of 150 ms like
-   every moment there (D-256, D-308). */
-@media (prefers-reduced-motion: reduce) {
-	:where(.cbuild-picture--drawing)::after {
+   every moment there (D-256, D-308), said once for both (COH-D-21, D-2361). */
+@mixin -calm-wait($drawing) {
+	:where(#{$drawing})::after {
 		display: none;
 	}
 
-	:where(.cbuild-picture--drawing)
-		:where(.cbuild-board, .cbuild-board__layer) {
+	:where(#{$drawing}) :where(.cbuild-board, .cbuild-board__layer) {
 		transition-duration: $quick;
 	}
 }
 
-:where(.cbuild--subtle .cbuild-picture--drawing)::after {
-	display: none;
+@media (prefers-reduced-motion: reduce) {
+	@include -calm-wait(".cbuild-picture--drawing");
 }
 
-:where(.cbuild--subtle .cbuild-picture--drawing)
-	:where(.cbuild-board, .cbuild-board__layer) {
-	transition-duration: $quick;
-}
+@include -calm-wait(".cbuild--subtle .cbuild-picture--drawing");
 
 /* Waiting for the server: the shopper's own pick is painted, and the rest says it is on its way. The amount turns
    the muted colour, which keeps 4.5:1 where the theme's text is near the limit (D-380); an opacity of 0.6 took it

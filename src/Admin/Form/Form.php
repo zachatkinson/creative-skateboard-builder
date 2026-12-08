@@ -91,9 +91,8 @@ final class Form {
 	 */
 	private static function assertConditions( array $fields, array $ids ): void {
 		foreach ( $fields as $field ) {
-			$when = $field->toArray()['visibleWhen'] ?? array();
 			// Each condition, as a field may have more than one from 1.8.0 (D-1904).
-			foreach ( array_keys( is_array( $when ) ? $when : array() ) as $condition ) {
+			foreach ( Conditions::of( $field ) as $condition ) {
 				if ( ! isset( $ids[ $condition ] ) ) {
 					throw new InvalidArgumentException( esc_html( sprintf( 'The field "%s" is shown with "%s", which the form has not.', $field->id, $condition ) ) );
 				}

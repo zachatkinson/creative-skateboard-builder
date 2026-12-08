@@ -339,4 +339,14 @@ final class GraphicWords {
 	public static function removed(): string {
 		return __( 'Graphic removed from the deck. You can upload another image.', 'creative-skateboard-builder' );
 	}
+
+	/**
+	 * What the plain form came back saying where the deck it named can't take a graphic: sold out, no longer taking
+	 * one, or not the build's deck (ALL-C-1, D-2391).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function noDeck(): string {
+		return __( 'This deck can\'t take your own graphic now. Choose another deck, then upload your image again.', 'creative-skateboard-builder' );
+	}
 }

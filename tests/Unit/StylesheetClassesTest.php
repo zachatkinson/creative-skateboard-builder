@@ -1,6 +1,6 @@
 <?php
 /**
- * The builder's stylesheets name only classes the plugin prints.
+ * The plugin's stylesheets name only classes the plugin prints.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -31,7 +31,8 @@ final class StylesheetClassesTest extends TestCase {
 
 	public function test_each_class_the_stylesheets_name_is_printed(): void {
 		$named = array();
-		foreach ( self::files( 'assets/src/builder', '.scss' ) as $sheet ) {
+		// From 1.9.0 the admin's and the shop pages' inline stylesheets too (COH-D-17, D-2361).
+		foreach ( array_merge( self::files( 'assets/src/builder', '.scss' ), self::files( 'assets/src/inline', '.css' ) ) as $sheet ) {
 			// A name Sass finishes from a variable (`.cbuild-3d__#{$row}`) is not one.
 			preg_match_all( '/\.(cbuild-[a-z0-9_-]++)(?!#\{)/', (string) file_get_contents( $sheet ), $found );
 			$named = array_merge( $named, $found[1] );
