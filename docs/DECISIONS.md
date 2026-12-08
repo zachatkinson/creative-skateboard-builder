@@ -19796,3 +19796,13 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The test gives the container a `PlacementRate` on a `FakeClock` held 30 seconds into a minute, restores the shared one after, and now also checks `Retry-After` is the rest of that minute (30). Fixed, not retried or quarantined.
 
 **Status:** Accepted.
+
+### D-2286 · One window count behind the builder's, the placements' and the uploads' limits · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-3. The salted hash of the sender and the window, cut to 40 characters, the tally's add and the wait to the window's end were written three times: `MinuteCount` (the builder's limit), `PlacementRate` and `UploadRate`, each with its own window and how long its count is kept.
+
+**Decision.** `Service\WindowCount::wait( Tally, now, name, who, window, most, keep )` does it once; the three ask it with their own name (`''`, `placement|`, `graphic|`), window and keep, so every key is the one kept before and a count under way when the release lands goes on. Static, because `MinuteCount` shipped in 1.8.0 and takes no new collaborator (D-1351).
+
+**Tests.** `WindowCountTest` (the wait, the key kept before, how long, each name and sender and window apart), with `RateLimitTest`, `PlacementRateTest` and `UploadRateTest` unchanged. A refactor: no red. Break: the name left out of what is hashed, `PlacementRateTest.php:65`, `UploadRateTest.php:52` and `WindowCountTest.php:29` fail.
+
+**Status:** Accepted.
