@@ -79,6 +79,13 @@ final class GraphicForm implements Hookable {
 	public const string NONCE = '_wpnonce';
 
 	/**
+	 * The editor's ID in the page, which the form comes back to (UX-5, D-2257).
+	 *
+	 * @since 1.9.0
+	 */
+	public const string AT = 'cbuild-graphic';
+
+	/**
 	 * The code a form past the rate limit comes back with.
 	 *
 	 * @since 1.9.0
@@ -113,7 +120,8 @@ final class GraphicForm implements Hookable {
 	 */
 	public function answer(): void {
 		$back = $this->taken();
-		if ( null !== $back && wp_safe_redirect( $back, 303 ) ) {
+		// Back at the editor, where what happened is shown, not the page's top (UX-5, D-2257).
+		if ( null !== $back && wp_safe_redirect( strtok( $back, '#' ) . '#' . self::AT, 303 ) ) {
 			exit;
 		}
 	}

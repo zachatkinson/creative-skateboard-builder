@@ -607,6 +607,31 @@ test.describe( 'the graphic editor', () => {
 		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeHidden();
 	} );
 
+	// The 1.9.0 audit's UX-5 (D-2257) and UX-15: a refused file says why in the editor, with and without the script;
+	// without it the page comes back at the editor, its title saying Error first, and axe reads the refusal's state.
+	test( 'says why a file is refused, at the editor, with and without the script', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor
+			.locator( 'input[type=file]' )
+			.setInputFiles( path.join( path.dirname( IMAGE ), 'image.gif' ) );
+		await editor
+			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+			.click();
+		const refused = editor.locator( '.cbuild-graphic__refused' );
+		await expect( refused ).toBeVisible();
+		await expect( refused ).toHaveText( /JPEG or PNG|JPEG ou PNG/ );
+		if ( false === javaScriptEnabled ) {
+			expect( new URL( page.url() ).hash ).toBe( '#cbuild-graphic' );
+			await expect( page ).toHaveTitle( /^(Error|Erreur)\s?: / );
+			// axe runs in the page's own script, which this project turns off.
+			return;
+		}
+		await axe( page, 'the editor refusing a file', '#cbuild-graphic' );
+	} );
+
 	test( 'uploads through the plain form without the script, placed with Fit to deck', async ( {
 		page,
 		javaScriptEnabled,

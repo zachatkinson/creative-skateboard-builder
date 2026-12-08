@@ -188,21 +188,21 @@ final class GraphicEditorTest extends CartTestCase {
 	public function test_without_the_script_an_upload_is_placed_with_fit_to_deck_and_the_shopper_sent_back(): void {
 		$back = home_url( '/build/?cbuild%5Bdeck%5D=' . $this->parts['deck'] );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
-		self::assertSame( $back, $this->sent(), 'back to the build, 303' );
+		self::assertSame( $back . '#cbuild-graphic', $this->sent(), 'back to the build\'s editor, 303 (UX-5, D-2257)' );
 		$kept = WC()->session->get( GraphicKeys::PLACED );
 		self::assertIsArray( $kept );
 		self::assertSame( '0,0,215900,0', $kept[ $this->kit ]['at'] ?? null, 'fitted to the 8.5 by 32 in deck\'s cut line' );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'remove' ) );
-		self::assertSame( $back, $this->sent() );
+		self::assertSame( $back . '#cbuild-graphic', $this->sent() );
 		self::assertSame( array(), WC()->session->get( GraphicKeys::PLACED ), 'Remove graphic takes it off' );
 	}
 
 	public function test_a_refused_plain_upload_comes_back_with_its_code_and_the_editor_says_it(): void {
 		$back = home_url( '/build/' );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ) );
-		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_missing', $back ), $this->sent() );
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_missing', $back ) . '#cbuild-graphic', $this->sent() );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), null, 'stale' );
-		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_nonce', $back ), $this->sent(), 'a form whose nonce is stale does nothing, and says to reload (D-2229)' );
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_nonce', $back ) . '#cbuild-graphic', $this->sent(), 'a form whose nonce is stale does nothing, and says to reload (D-2229)' );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 		$_GET[ GraphicView::SAID ] = 'cbuild_graphic_missing';
 		self::assertNotSame( '', $this->editor( $this->parts['deck'] )['said'] );
@@ -219,12 +219,12 @@ final class GraphicEditorTest extends CartTestCase {
 		$back                   = home_url( '/build/' );
 		for ( $sent = 1; $sent <= BuildTerms::RATE_MIN; ++$sent ) {
 			$this->send( $back, array( 'cbuild_graphic_ask' => 'remove' ) );
-			self::assertSame( $back, $this->sent(), 'form ' . $sent );
+			self::assertSame( $back . '#cbuild-graphic', $this->sent(), 'form ' . $sent );
 		}
 		// The removes before it found nothing placed and wrote nothing, which the refused upload must leave as it is.
 		$placed = WC()->session->get( GraphicKeys::PLACED );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
-		self::assertSame( add_query_arg( GraphicView::SAID, GraphicForm::LIMITED, $back ), $this->sent() );
+		self::assertSame( add_query_arg( GraphicView::SAID, GraphicForm::LIMITED, $back ) . '#cbuild-graphic', $this->sent() );
 		self::assertNull( $placed );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed' );
 		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
@@ -237,7 +237,7 @@ final class GraphicEditorTest extends CartTestCase {
 		$this->offer( false );
 		$back = home_url( '/build/' );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
-		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_off', $back ), $this->sent() );
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_off', $back ) . '#cbuild-graphic', $this->sent() );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
 	}
@@ -247,13 +247,13 @@ final class GraphicEditorTest extends CartTestCase {
 		$this->container()->set( SentFiles::class, new PhpSentFiles() );
 		$back = home_url( '/build/' );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
-		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_missing', $back ), $this->sent() );
+		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_missing', $back ) . '#cbuild-graphic', $this->sent() );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 	}
 
 	public function test_a_form_sent_elsewhere_is_left_alone(): void {
 		$this->send( 'https://elsewhere.example/', array( 'cbuild_graphic_ask' => 'remove' ) );
-		self::assertSame( home_url( '/' ), $this->sent(), 'never sent off the site' );
+		self::assertSame( home_url( '/' ) . '#cbuild-graphic', $this->sent(), 'never sent off the site' );
 		$_POST = array();
 		self::assertNull( $this->redirected(), 'no form, no redirect' );
 	}
@@ -350,7 +350,7 @@ final class GraphicEditorTest extends CartTestCase {
 					'size'     => 0,
 				),
 			);
-			self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_bytes', $back ), $this->sent() );
+			self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_bytes', $back ) . '#cbuild-graphic', $this->sent() );
 
 			$_POST                     = array();
 			$_FILES                    = array();

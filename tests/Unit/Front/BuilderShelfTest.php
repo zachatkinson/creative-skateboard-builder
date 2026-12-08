@@ -349,9 +349,12 @@ final class BuilderShelfTest extends TestCase {
 			$editor['routes']
 		);
 		self::assertSame( '', $editor['said'] );
+		self::assertStringStartsWith( 'Step 1 of ', $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['title'], 'nothing refused, no error' );
 		try {
 			$_GET[ GraphicView::SAID ] = UploadRefusal::Hourly->value;
-			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+			$refused                   = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view'];
+			$said                      = $refused['graphic']['said'];
+			self::assertStringStartsWith( 'Error: Step 1 of ', $refused['title'], 'a refusal is an error in the title, as without the script it is announced by the new page alone (UX-5, D-2257)' );
 			self::assertSame( GraphicWords::refused( UploadRefusal::Hourly, $graphics->limits() ), $said, 'what the plain form was refused for' );
 			$_GET[ GraphicView::SAID ] = GraphicForm::LIMITED;
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];

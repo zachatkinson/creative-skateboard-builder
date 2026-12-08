@@ -19710,3 +19710,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** While an upload is on its way the store's `graphicSending` is true, the form is `aria-busy`, and a second submit sends nothing. Past 300 ms (`BUSY`), so a quick upload says nothing, the editor shows the view's `uploading` words, "Uploading your image.", in a line under the form (`view.graphic.sending`, empty from the server) and says them in its polite region. Both go when the answer comes, kept or refused.
 
 **Status:** Accepted.
+
+### D-2257 · The plain form comes back at the editor, and a refusal starts the title with "Error:" · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-5) found that the editor's plain form, without the script, came back to the page's top with no fragment, its refusal a `role="alert"` paragraph far below (an alert present at load is not announced), and no "Error:" in the title, which `RailView` gives the rail's errors.
+
+**Decision.** `GraphicForm` sends the shopper back to `#cbuild-graphic` (`GraphicForm::AT`), on a refusal and a success alike, so the page lands on the editor and the browser's sequential focus starts there. Where the view says what the plain form was refused for (`view.graphic.said`), `Builder` starts the title with "Error:" (`RailView::erred()`, which the rail's errors now use too, and which adds it once), so the new page's title, which a screen reader reads on load, says it.
+
+**Status:** Accepted.
