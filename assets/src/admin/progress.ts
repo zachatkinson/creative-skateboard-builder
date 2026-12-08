@@ -20,7 +20,13 @@ export function follow(
 	ask: ( url: string ) => Promise< string > = ( url ) =>
 		window
 			.fetch( url, { credentials: 'same-origin' } )
-			.then( ( answer ) => answer.text() ),
+			// An answer that is not the page, as a host's 502, 503 or 504, has no bar either: a failure, asked again,
+			// not the import's end (ALL-F-1, D-2422).
+			.then( ( answer ) =>
+				answer.ok
+					? answer.text()
+					: Promise.reject( new Error( String( answer.status ) ) )
+			),
 	reload: () => void = () => window.location.reload()
 ): () => void {
 	if ( null === doc.getElementById( 'cbuild-progress' ) ) {

@@ -19723,3 +19723,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** `admin-form-list.test.ts` › "gives focus to a fixed set's other arrow two frames after a move takes its row to either end", red on the code before: "expected `<body>` to be `<button>`" (admin-form-list.test.ts:749, in its first form with three rows); break: the call to `onToOther()` taken out, the same failure at :757. It takes four rows, so the place a move reaches is told from the place it leaves. › "leaves focus where it is after a move to a middle place, a move in a menu, or where focus stayed", which also holds that nothing is asked where focus was in no list, and nothing focused where the other arrow is gone too. StrykerJS: 36 of 36 killed on the changed lines, one marked equivalent (a document's active element is null only with no body). `build-tab.spec.ts` › "a layer moved to either end by the keyboard keeps focus on its other arrow", on a desktop width (owed a lane).
 
 **Status:** Accepted.
+
+### D-2422 · The import's progress asks again where the answer is not the page · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F-1. The import's progress screen asks for its own page every few seconds and reloads once the run is done. A 503 or a login page's answer was read as the page: its text held no progress, so the screen read the run as finished and reloaded on an error page.
+
+**Decision.** The default ask refuses an answer whose `ok` is false, as a failed request is refused, so the screen asks again on its next beat and reloads only on the page's own answer. The test's fetch double now carries `ok`, as a `Response` does.
+
+**Tests.** `import-progress.test.ts` › "an answer that is not the page" › "asks again, and does not reload, after a 503", red on the code before: "expected vi.fn() to not be called at all, but actually been called 1 times" (import-progress.test.ts:108); break: `answer.ok` read as true, the same failure. StrykerJS: progress.ts 1 of 1 killed on the changed lines.
+
+**Status:** Accepted.
