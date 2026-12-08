@@ -21,8 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A wheel's photo is its featured image, or its product's for a size with none of its own (`PartPhoto`, D-2060). It is
  * read at WordPress's `medium` size where that was made, else whole, into a grid of 64 by 64 samples: by GD, from the
- * file's own bytes, or by Imagick where GD cannot read it. The domain decides from the grid (WheelFace). The answer, a face or a refusal, is kept in a transient named by the file
- * and its time, so a new photo is read again and the old answer is let lapse. A file over `MOST_PIXELS` is not decoded,
+ * file's own bytes, or by Imagick where GD cannot read it. The domain decides from the grid (WheelFace). The answer, a
+ * face or a refusal, is kept by `PhotoReading` for 30 days under the photo's ID (`cbuild_wheel_face_<ID>`), with the
+ * file and its time it was read from, so a photo written over or edited is read again (D-2012; the 1.9.0 release
+ * audit's COH-B5-13, D-2338, where this said the name was the file's and its time's). A file over `MOST_PIXELS` is not decoded,
  * as it would be inside a shopper's request. Where the file gives no size, the size WordPress listed for the photo
  * holds the cap, and a photo of no known size is not decoded. A file refused is logged once, with the answer kept for
  * it (M15's audit, D-807; M16's, D-1090). From 1.7.0 the whole answer, with the photo's address, is also kept for the
