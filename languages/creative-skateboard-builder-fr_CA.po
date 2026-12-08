@@ -834,10 +834,6 @@ msgstr "L’emplacement %s"
 msgid "The %1$s slot, %2$s"
 msgstr "L’emplacement %1$s, %2$s"
 
-#: src/Admin/BuildTab/Rules.php:60
-msgid "Check this rule"
-msgstr "Vérifier cette règle"
-
 #: src/Admin/BuildTab/Rules.php:77
 msgid "Quantities"
 msgstr "Quantités"

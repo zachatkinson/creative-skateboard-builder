@@ -453,6 +453,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
 - [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
 - [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
+- [D-2393 · Each rule's switch with no script is named by what the rule checks · 2026-12-08](#d-2393--each-rules-switch-with-no-script-is-named-by-what-the-rule-checks--2026-12-08)
 
 ### Motion
 
@@ -19677,5 +19678,15 @@ No rule is left out and the plugin is unchanged.
 **Decision.** Each attribute the shop's list holds is named by `wc_attribute_label( 'pa_…' )`, checked in WooCommerce 11.3.1 (woocommerce/includes/wc-attribute-functions.php:213-239): for a product attribute's taxonomy it reads the same cached list and passes the label through `apply_filters( 'woocommerce_attribute_label', $label, $name, $product )`. An attribute the list lacks is still named by none, where WooCommerce would fall back on its slug, as before.
 
 **Runs.** `WooPartLooksTest::test_an_attributes_name_goes_through_woocommerces_label_filter` is written first for wp-env (a filter on `woocommerce_attribute_label` reaches `attributes()`); its red run and break (the unfiltered list put back) run when a lane is free. `WooPartLooks` is left out of Infection as WooCommerce's (D-2140).
+
+**Status:** Accepted.
+
+### D-2393 · Each rule's switch with no script is named by what the rule checks · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-1: the Build tab's Rules card with no script labelled each of the six switches "Check this rule", so a screen reader moving by form controls heard the same name six times; the fieldset's legend named the rule, but only to one who reads by group. The admin kit's toggles were already named by `Rules::name()` (D-609).
+
+**Decision.** The switch is labelled `Rules::name()`, as the toggle is: "Truck fits the deck's width" and so on. The legend says the same, which is the group's name, not a second control's. The string "Check this rule" goes.
+
+**Runs.** Red: `RulesTest::test_the_form_with_no_script_draws_each_rule_with_its_settings`, "Failed asserting that two arrays are identical." (RulesTest.php:221). Break: "Check this rule" put back fails the same line.
 
 **Status:** Accepted.
