@@ -101,6 +101,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public bool $noFolder = false;
 
 	/**
+	 * Whether an image editor on the site can save the type.
+	 */
+	public bool $editable = true;
+
+	/**
 	 * The shopper asking, or null for one with no session.
 	 */
 	public ?GraphicOwner $asking;
@@ -242,6 +247,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public function header( string $path ): GraphicHeader {
 		++$this->headerReads;
 		return $this->header;
+	}
+
+	public function editable( GraphicType $type ): bool {
+		return $this->editable;
 	}
 
 	public function encode( string $from, string $to, GraphicType $type ): ?GraphicHeader {

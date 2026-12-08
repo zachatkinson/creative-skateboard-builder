@@ -250,11 +250,14 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 0, self::records() );
 	}
 
-	public function test_a_failed_save_leaves_no_file_and_no_record(): void {
+	// The release audit's UPD-6 (D-2277): a site with no image editor for the type is the site's fault, not the file's, so
+	// it is refused as the shop being unable to take graphics now (503), not as an image to save again.
+	public function test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops(): void {
 		add_filter( 'wp_image_editors', '__return_empty_array' );
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
-		self::assertSame( 422, $refused->get_status() );
-		self::assertSame( 'cbuild_graphic_unreadable', $refused->get_data()['code'] ?? null );
+		self::assertSame( 503, $refused->get_status() );
+		self::assertSame( 'cbuild_graphic_unavailable', $refused->get_data()['code'] ?? null );
+		self::assertSame( 'This shop can\'t take graphics right now. Try again later.', $refused->get_data()['message'] ?? null );
 		self::assertSame( 0, self::records() );
 		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
 	}

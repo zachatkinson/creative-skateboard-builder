@@ -35,6 +35,7 @@ final class GraphicWordsTest extends TestCase {
 				'You can upload 4 graphics an hour. Try again later.',
 				'This shop can\'t take more graphics right now. Try again tomorrow.',
 				'This shop takes images of up to 25.0 megapixels. Save a smaller copy and upload that.',
+				'This shop can\'t take graphics right now. Try again later.',
 			),
 			array_map( static fn( UploadRefusal $reason ): string => GraphicWords::refused( $reason, $limits ), UploadRefusal::cases() )
 		);
@@ -55,6 +56,7 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'Choose a PNG image to upload.', GraphicWords::refused( UploadRefusal::Missing, $png ) );
 		self::assertSame( 'This file isn\'t a PNG image. Save it as one and upload it again.', GraphicWords::refused( UploadRefusal::Type, $png ) );
 		self::assertSame( 'This image couldn\'t be read or saved. Save it again as a PNG and upload it, or try another.', GraphicWords::refused( UploadRefusal::Unreadable, $png ) );
+		self::assertSame( 'This shop can\'t take graphics right now. Try again later.', GraphicWords::refused( UploadRefusal::Unavailable, $png ), 'the site\'s failure, not the file\'s (UPD-6, D-2277)' );
 	}
 
 	// D-2238: the memory's refusal names the largest size the shop takes here and what to do.
@@ -96,7 +98,7 @@ final class GraphicWordsTest extends TestCase {
 
 	public function test_each_refusal_has_its_status(): void {
 		self::assertSame(
-			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503, 413 ),
+			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503, 413, 503 ),
 			array_map( static fn( UploadRefusal $reason ): int => GraphicWords::status( $reason ), UploadRefusal::cases() )
 		);
 	}

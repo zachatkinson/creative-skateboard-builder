@@ -120,6 +120,28 @@ final class WpGraphicImages implements GraphicImages {
 	}
 
 	/**
+	 * Whether one of the editors `encode()` would use can save the type.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicType $type The type.
+	 */
+	public function editable( GraphicType $type ): bool {
+		$editors = static fn( mixed $editors ): array => self::editors( $editors );
+		add_filter( 'wp_image_editors', $editors, PHP_INT_MAX );
+		try {
+			return wp_image_editor_supports(
+				array(
+					'mime_type' => $type->value,
+					'methods'   => array( 'save' ),
+				)
+			);
+		} finally {
+			remove_filter( 'wp_image_editors', $editors, PHP_INT_MAX );
+		}
+	}
+
+	/**
 	 * The image decoded, upright and bare, and saved at full size as its type, or why not: the editor's error code, or
 	 * the step that failed.
 	 *

@@ -7301,3 +7301,7 @@ msgstr "planche à roulettes"
 #: src/Privacy/GraphicPrivacyHooks.php
 msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
 msgstr "Le fichier d’une image n’a pas pu être supprimé du serveur. Il est donc conservé, et la suppression est tentée de nouveau chaque jour. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder."
+
+#: src/Words/GraphicWords.php
+msgid "This shop can't take graphics right now. Try again later."
+msgstr "Cette boutique ne peut pas prendre d’images pour le moment. Réessayez plus tard."

@@ -140,9 +140,15 @@ final class GraphicUploads {
 		$token = GraphicToken::of( random_bytes( 16 ) );
 		$file  = $token . '.' . $type->extension();
 		$to    = $this->files->path( $file );
-		$saved = null === $to ? null : $this->images->encode( $path, $to, $type );
+		if ( null === $to || ! $this->images->editable( $type ) ) {
+			// The site's failure, not the file's: said as the shop being unable to take one now (UPD-6, D-2277).
+			$this->unsaved( null === $to ? 'graphic_no_folder' : 'graphic_no_editor', $type );
+			$refused = GraphicRefused::because( UploadRefusal::Unavailable );
+			throw $refused;
+		}
+		$saved = $this->images->encode( $path, $to, $type );
 		if ( null === $saved ) {
-			$this->unsaved( null !== $to, $type );
+			$this->unsaved( 'graphic_not_saved', $type );
 			$this->files->delete( $file );
 			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
 			throw $refused;
@@ -153,7 +159,7 @@ final class GraphicUploads {
 		} catch ( GraphicNotKept ) {
 			$this->logger->hourly( 'graphic_not_recorded', Logger::ERROR, 'A shopper\'s graphic was refused: its record could not be kept.', array( 'type' => $type->value ) );
 			$this->files->delete( $file );
-			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
+			$refused = GraphicRefused::because( UploadRefusal::Unavailable );
 			throw $refused;
 		}
 		return $graphic;
@@ -161,16 +167,18 @@ final class GraphicUploads {
 
 	/**
 	 * Say, for the shop and once an hour, why a graphic could not be kept: the type alone, never the file, its name or
-	 * who sent it (audit #6, D-2224). No folder is the site's fault; a file the editor can't save may be the shopper's.
+	 * who sent it (audit #6, D-2224). No folder and no editor are the site's fault, said as errors; a file the editor
+	 * can't save may be the shopper's.
 	 *
-	 * @param bool        $folder Whether the uploads folder could be written.
-	 * @param GraphicType $type   The type its content is.
+	 * @param 'graphic_no_folder'|'graphic_no_editor'|'graphic_not_saved' $why Why.
+	 * @param GraphicType                                                 $type The type its content is.
 	 */
-	private function unsaved( bool $folder, GraphicType $type ): void {
-		if ( ! $folder ) {
-			$this->logger->hourly( 'graphic_no_folder', Logger::ERROR, 'A shopper\'s graphic was refused: the uploads folder could not be written.', array( 'type' => $type->value ) );
-			return;
-		}
-		$this->logger->hourly( 'graphic_not_saved', Logger::WARNING, 'A shopper\'s graphic was refused: the image editor could not save it.', array( 'type' => $type->value ) );
+	private function unsaved( string $why, GraphicType $type ): void {
+		$said = array(
+			'graphic_no_folder' => 'A shopper\'s graphic was refused: the uploads folder could not be written.',
+			'graphic_no_editor' => 'A shopper\'s graphic was refused: no image editor on the site can save its type.',
+			'graphic_not_saved' => 'A shopper\'s graphic was refused: the image editor could not save it.',
+		);
+		$this->logger->hourly( $why, 'graphic_not_saved' === $why ? Logger::WARNING : Logger::ERROR, $said[ $why ], array( 'type' => $type->value ) );
 	}
 }

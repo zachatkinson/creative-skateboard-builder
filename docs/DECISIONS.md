@@ -19708,3 +19708,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `SiteHealthTest::test_a_failed_graphics_retention_reaches_site_health` (a failed import expiry still says good; a failed retention, recommended) and `GraphicPurgeTest::test_a_run_that_fails_is_logged_and_thrown_again`. Red: "Failed asserting that two strings are identical." (`SiteHealthTest.php:205`). Break: the log line taken out, "Failed asserting that two arrays are identical." (`GraphicPurgeTest.php:287`).
 
 **Status:** Accepted.
+
+### D-2277 · The site's own failure to keep an upload is refused as `cbuild_graphic_unavailable` (503) · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-6. No uploads folder, no image editor for the type, an editor's failure and a record not kept were all refused as `cbuild_graphic_unreadable` (422), "This image couldn't be read or saved. Save it again as a … and upload it, or try another." Three of the four are the site's fault: the shopper was told to fix a file that was fine, and tried again with the same result.
+
+**Decision.** A new refusal, `UploadRefusal::Unavailable` (`cbuild_graphic_unavailable`, 503), "This shop can't take graphics right now. Try again later.", for no uploads folder, no image editor that can save the type (`GraphicImages::editable()`, `wp_image_editor_supports()` over the editors `encode()` would use, asked before anything is decoded) and a record not kept. An editor that is there and fails on this file stays `Unreadable` (422), since the file may be the cause. No editor is logged at error, hourly, as `graphic_no_editor`, by the type alone (D-2224). A case added to an enum new in 1.9.0, so nothing shipped changes.
+
+**Tests.** `GraphicUploadsTest::test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded`, `…no_uploads_folder…`, `…record_that_fails…`, `GraphicWordsTest` (words and 503), `GraphicRouteTest::test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops` and `GraphicKeepingTest::test_a_record_whose_details_were_not_written_is_refused_and_removed`. Red: "Error: Undefined constant …UploadRefusal::Unavailable" (`GraphicUploadsTest.php:166`). Break: the editor check taken out, `GraphicUploadsTest.php:281` and `:174` fail.
+
+**Status:** Accepted.

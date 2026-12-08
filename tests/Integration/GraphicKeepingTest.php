@@ -317,7 +317,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			$this->upload( $this->ana );
 			self::fail( 'The upload was kept.' );
 		} catch ( GraphicRefused $refused ) {
-			self::assertSame( UploadRefusal::Unreadable, $refused->reason );
+			self::assertSame( UploadRefusal::Unavailable, $refused->reason, 'the site\'s, not the file\'s (UPD-6, D-2277)' );
 		} finally {
 			remove_filter( 'add_post_metadata', $refuse, 10 );
 		}

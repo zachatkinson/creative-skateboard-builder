@@ -160,17 +160,27 @@ final class GraphicUploadsTest extends TestCase {
 		self::assertSame( array( 'graphic_not_saved' => true ), $this->logger->keys, 'once an hour' );
 	}
 
+	// Audit UPD-6 (D-2277): the site's failures, no folder, no editor and no record, are the shop's, not the file's.
 	public function test_a_site_with_no_uploads_folder_is_refused(): void {
 		$this->graphics->noFolder = true;
-		$this->refused( UploadRefusal::Unreadable, 10 );
+		$this->refused( UploadRefusal::Unavailable, 10 );
 		self::assertSame( array(), $this->graphics->encoded, 'nothing is decoded where it could not be kept' );
 		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: the uploads folder could not be written.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines );
 		self::assertSame( array( 'graphic_no_folder' => true ), $this->logger->keys );
 	}
 
+	public function test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded(): void {
+		$this->graphics->editable = false;
+		$this->refused( UploadRefusal::Unavailable, 10 );
+		self::assertSame( array(), $this->graphics->encoded );
+		self::assertSame( array(), $this->graphics->files );
+		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: no image editor on the site can save its type.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines );
+		self::assertSame( array( 'graphic_no_editor' => true ), $this->logger->keys );
+	}
+
 	public function test_a_record_that_fails_leaves_no_file(): void {
 		$this->graphics->failAdd = true;
-		$this->refused( UploadRefusal::Unreadable, 10 );
+		$this->refused( UploadRefusal::Unavailable, 10 );
 		self::assertSame( array(), $this->graphics->files );
 		self::assertSame( array(), $this->queue->recurring );
 		self::assertSame( array( array( 'level' => Logger::ERROR, 'message' => 'A shopper\'s graphic was refused: its record could not be kept.', 'context' => array( 'type' => 'image/png' ) ) ), $this->logger->lines );

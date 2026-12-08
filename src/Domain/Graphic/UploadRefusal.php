@@ -73,4 +73,12 @@ enum UploadRefusal: string {
 	 * @since 1.9.0
 	 */
 	case Memory = 'cbuild_graphic_memory';
+
+	/**
+	 * The site can't keep a graphic now, whatever the file: no uploads folder, no image editor for the type, or no
+	 * record kept (audit UPD-6, D-2277).
+	 *
+	 * @since 1.9.0
+	 */
+	case Unavailable = 'cbuild_graphic_unavailable';
 }
