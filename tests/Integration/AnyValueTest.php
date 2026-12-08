@@ -9,14 +9,18 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Adapter\WooKitOffers;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Port\AnyValues;
-use CreativeBranding\SkateboardBuilder\Port\KitOffers;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Service\AnyValueFindings;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use WC_Product_Attribute;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -57,11 +61,12 @@ final class AnyValueTest extends IntegrationTestCase {
 	public function test_a_variation_set_to_any_is_no_part_and_the_check_names_its_attribute(): void {
 		[ $parent, $sized, $any ] = self::sizes();
 
-		$offers = $this->service( KitOffers::class );
-		self::assertInstanceOf( WooKitOffers::class, $offers );
-		$facts = $offers->says( 0, $sized, $any );
-		self::assertTrue( $facts[ $sized ]->sellable, 'a size of its own' );
-		self::assertFalse( $facts[ $any ]->sellable, 'any size' );
+		$this->service( SpecIndexer::class )->index( $sized, $any );
+		$slots                        = KitDocuments::slots();
+		$slots['slots'][1]['sources'] = array( 'products' => array( $parent ) );
+		$kit                          = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
+		$offered                      = array_map( static fn( Part $part ): int => $part->id, $this->service( Kits::class )->candidates( $kit, $slots['slots'][1]['key'] ) );
+		self::assertSame( array( $sized ), $offered, 'a size of its own, and not any size' );
 
 		$kept = $this->service( PartsKeptOut::class );
 		self::assertInstanceOf( AnyValues::class, $kept );

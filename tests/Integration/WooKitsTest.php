@@ -274,7 +274,8 @@ final class WooKitsTest extends IntegrationTestCase {
 		$slots                        = KitDocuments::slots();
 		$slots['slots'][1]['sources'] = array( 'categories' => array( $trucks ) );
 		$kit                          = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
-		self::assertSame( array( $v139, $v149, $any ), $this->ids( $kit, 'trucks' ), 'each variation that is enabled and priced, and never the parent' );
+		// The 1.9.0 audit's ALL-E3 (D-2377): the one set to any size is no part, as the cart refuses it with no value.
+		self::assertSame( array( $v139, $v149 ), $this->ids( $kit, 'trucks' ), 'each variation that is enabled, priced and of a size, and never the parent' );
 
 		$slots['slots'][1]['sources']['attributes'] = array(
 			array(
@@ -283,11 +284,11 @@ final class WooKitsTest extends IntegrationTestCase {
 			),
 		);
 		$narrowed                                   = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
-		self::assertSame( array( $v149, $any ), $this->ids( $narrowed, 'trucks' ), 'the 149, and the one that is any size' );
+		self::assertSame( array( $v149 ), $this->ids( $narrowed, 'trucks' ), 'the 149; the one that is any size is no part (D-2377)' );
 
 		$slots['slots'][1]['sources'] = array( 'products' => array( $v139, $parent->get_id() ) );
 		$named                        = KitFactory::kit( 'Complete', array( Options::META_KIT_SLOTS => $slots ) )->get_id();
-		self::assertSame( array( $v139, $v149, $any ), $this->ids( $named, 'trucks' ), 'a variation named, and a parent named for all of its own' );
+		self::assertSame( array( $v139, $v149 ), $this->ids( $named, 'trucks' ), 'a variation named, and a parent named for all of its own that are parts' );
 
 		// C-65 (D-1341): which slots take a variation is the parts' own rule, and the values asked for are read once a
 		// request, however often a product's slots are asked.
