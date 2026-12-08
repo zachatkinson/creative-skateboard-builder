@@ -9,7 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\CardSummaries;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +63,30 @@ final class TermsTest extends TestCase {
 			self::assertSame( '', GraphicTermFields::summary( $terms ), (string) json_encode( $terms ) );
 		}
 		self::assertSame( 'graphics', GraphicTermFields::CARD );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B2-1 (D-2331): New kits' four assembly terms are the Build tab's Assembly fields,
+	 * described once: their label, control, note, help and longest value, the fee's 14 characters on both tabs.
+	 */
+	public function test_the_new_kits_terms_are_the_build_tabs_assembly_fields(): void {
+		$described = Terms::described();
+		foreach ( array( 'default_on', 'fee', 'lead_time', 'returns_notice' ) as $name ) {
+			$tab = array_diff_key( AssemblyFields::all()[ $name ], array_flip( array( 'path', 'class' ) ) );
+			self::assertSame( $tab, $described[ $name ], $name );
+		}
+		self::assertSame( AssemblyShown::FEE_LENGTH, $described['fee']['max'] ?? null );
+		self::assertSame( array( 'maxLength' => AssemblyShown::FEE_LENGTH ), Terms::field( 'fee', '' )->toArray()['rules'] ?? null );
+	}
+
+	/**
+	 * COH-B-1 (D-2331): New kits' shut card says the fee as the Build tab's Assembly card does.
+	 */
+	public function test_new_kits_says_its_fee_as_the_build_tabs_assembly_card_does(): void {
+		foreach ( array( '12.5', 'free', '' ) as $fee ) {
+			self::assertSame( AssemblyShown::summary( $fee, 'shopper', true ), CardSummaries::kits( $fee, '1' ) );
+			self::assertSame( AssemblyShown::summary( $fee, 'shopper', false ), CardSummaries::kits( $fee, '' ) );
+		}
 	}
 
 	public function test_terms_describes_and_reads_nothing_back(): void {

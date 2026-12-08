@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly as KitAssembly;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -59,6 +60,7 @@ final class AssemblyFields {
 				'type'  => 'text',
 				'note'  => __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Charged once for a build that is put together. 0 for none.', 'creative-skateboard-builder' ),
+				'max'   => AssemblyShown::FEE_LENGTH,
 			),
 			'lead_time'      => array(
 				'path'  => 'assembly.lead_time',
@@ -128,9 +130,9 @@ final class AssemblyFields {
 	 */
 	public static function deciders(): array {
 		return array(
-			'shopper' => __( 'The shopper chooses', 'creative-skateboard-builder' ),
-			'always'  => __( 'Always assembled', 'creative-skateboard-builder' ),
-			'never'   => __( 'Never assembled', 'creative-skateboard-builder' ),
+			AssemblyChoice::Shopper->value => __( 'The shopper chooses', 'creative-skateboard-builder' ),
+			AssemblyChoice::Always->value  => __( 'Always assembled', 'creative-skateboard-builder' ),
+			AssemblyChoice::Never->value   => __( 'Never assembled', 'creative-skateboard-builder' ),
 		);
 	}
 }

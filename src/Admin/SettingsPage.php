@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Mount;
@@ -294,15 +295,11 @@ final class SettingsPage extends WC_Settings_Page {
 		$assembly = $terms->assembly;
 		$text     = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
 		return array(
-			'discount'       => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
-			'coupons'        => $terms->fixedCoupons,
-			'recommended'    => $terms->recommendedOrder,
-			'rate'           => (string) $route->rateLimit,
-			'header'         => $route->proxyHeader,
-			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
-			'fee'            => Labels::typed( $text( $assembly['fee'] ?? '' ) ),
-			'lead_time'      => $text( $assembly['lead_time'] ?? '' ),
-			'returns_notice' => $text( $assembly['returns_notice'] ?? '' ),
-		);
+			'discount'    => Labels::typed( $text( $stored[ BuildTerms::DISCOUNT ] ) ),
+			'coupons'     => $terms->fixedCoupons,
+			'recommended' => $terms->recommendedOrder,
+			'rate'        => (string) $route->rateLimit,
+			'header'      => $route->proxyHeader,
+		) + array_diff_key( AssemblyShown::values( $assembly, array() ), array_flip( array( 'assembly', 'lead_days' ) ) );
 	}
 }

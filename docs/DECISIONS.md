@@ -102,6 +102,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2100 · A graphic is saved again by WordPress's own two editors, with its metadata stripped · 2026-12-06](#d-2100--a-graphic-is-saved-again-by-wordpresss-own-two-editors-with-its-metadata-stripped--2026-12-06)
 - [D-2101 · A graphic's record is a private post of its own type: token, owner, user and time in the post's own fields · 2026-12-06](#d-2101--a-graphics-record-is-a-private-post-of-its-own-type-token-owner-user-and-time-in-the-posts-own-fields--2026-12-06)
 - [D-2105 · Module A's wiring is a class of its own, and the container's counts grow by it · 2026-12-06](#d-2105--module-as-wiring-is-a-class-of-its-own-and-the-containers-counts-grow-by-it--2026-12-06)
+- [D-2331 · The assembly fields, their shown values and their card's summary are described once for the Build tab and Settings · 2026-12-08](#d-2331--the-assembly-fields-their-shown-values-and-their-cards-summary-are-described-once-for-the-build-tab-and-settings--2026-12-08)
 
 ### Fit rules and pricing in the domain
 
@@ -19655,5 +19656,21 @@ No rule is left out and the plugin is unchanged.
 **Decision.** Each is a case in `CountsInWordsTest`, in D-2024's form: the words the file holds, the number they say and the constant. A measure is read in whole units from its ten-thousandths, and the discount's two numbers from its private pattern's runs by reflection, as the proxy header's are (D-1612). The words stay plain numbers, as D-2024 keeps them. The image types the layer and graphic help list (`PNG, WebP or AVIF`, `JPEG or PNG`) are lists, not limits, and stay as they are.
 
 **Red runs.** These pin words that agree today, so the red run is a one-sided change: `LeadDays::MAX` at 61 failed the two assembly-days cases, "src/Admin/BuildTab/AssemblyFields.php: "such as 2-4, from 0 to 60." says 60, and the code holds 61"; the discount's places at `\d{1,3}` failed both discount cases, "src/Admin/Settings/ProblemWords.php: "Type a percentage below 100 with up to two decimals" says 2, and the code holds 3".
+
+**Status:** Accepted.
+
+### D-2331 · The assembly fields, their shown values and their card's summary are described once for the Build tab and Settings · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B2-1 (should-fix), with COH-B-1 and COH-B-2. Settings' New kits card described the fee, Assembly is chosen when a build starts, the assembly time and the returns notice a second time beside the Build tab's `AssemblyFields::all()` (D-1175 says once), and the two had drifted: Settings held the fee to 14 characters, the Build tab to none. Each tab worked out what its fields show apart (`Labels::typed` beside `Cards::measure`), and each wrote the shut card's "Chosen at the start, %s fee" with its own copy of the fee's price. Who decides assembly listed `shopper`, `always` and `never` by hand where `AssemblyChoice` holds them.
+
+**Decision.**
+
+- **One description.** `Settings\Terms` takes the four from `AssemblyFields::all()`, less the Build tab's path and class. The fee's 14 characters move to `BuildTab\AssemblyShown::FEE_LENGTH`, in the fee's one description, so the Build tab's control and its admin kit field take it too; the Build tab's admin kit field takes each field's longest value from the description, where `lead_time` and `returns_notice` named theirs again.
+- **One reading.** `AssemblyShown::values()` gives what each field shows from the assembly and settings documents, for both tabs (Settings takes its four), `decides()` who decides from `AssemblyChoice`, and `summary()` the shut card's words. `CardSummaries::kits()`, which 1.8.0 reaches, says it through `summary()`.
+- **A class of its own.** `AssemblyShown` is new: `AssemblyFields`, `Assembly` and `CardSummaries` shipped in 1.8.0 and take no new public member (D-1612).
+
+**Red runs.** `TermsTest::test_the_new_kits_terms_are_the_build_tabs_assembly_fields` failed on "fee" with `+'max' => 14` (TermsTest.php:76), and `AssemblyTest::test_each_field_takes_the_longest_value_and_shows_the_value_its_description_and_the_tab_give` with "Failed asserting that null is identical to 14" (AssemblyTest.php:90). Deliberate break: the fee's `max` taken off its description failed both, "Failed asserting that null is identical to 14" (AssemblyTest.php:90, TermsTest.php:78).
+
+**For the landing to run:** the Build tab's and Settings' integration tests and `AdminFormPairsTest`, as the Build tab's fee control now carries `maxlength="14"`.
 
 **Status:** Accepted.
