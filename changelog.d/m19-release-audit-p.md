@@ -8,3 +8,4 @@
 - The specs export and import read a page's own layer images with the page, so each row's image name costs no query of its own: about 4,000 fewer queries at 2,000 parts (D-2374).
 - Uninstall passes over a spec table or graphic record a plugin refuses to delete, where it went round until PHP stopped it and left the rest in place (D-2375).
 - A specs sheet names a maker's chart whatever its case, as the Spec tables screen keeps the names unique (D-2376).
+- The index job's reading of the parts' photos asks the kits for a batch's slots at once, not a product read a part (ALL-A2-3, D-1774).
