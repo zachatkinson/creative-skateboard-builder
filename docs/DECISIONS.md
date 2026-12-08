@@ -254,6 +254,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
+- [D-2313 · Every kit setting is named in the three lists of the kit's settings, and a unit test holds them to the schema · 2026-12-08](#d-2313--every-kit-setting-is-named-in-the-three-lists-of-the-kits-settings-and-a-unit-test-holds-them-to-the-schema--2026-12-08)
 
 ### The state route and the public API
 
@@ -19662,5 +19663,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit (JS-5): HOOKS.md's row for `PUT cbuild/v1/graphics/<token>/placement` listed the editor's view as `{shown, …, image, guides}`, without `styles`, which the editor's script reads (`styles.outside`, `styles.art`, `styles.deck`). A script reading the documented answer would not know the field was there, and a change to it would not show against the document.
 
 **Decision.** The row lists `styles` in its place and says what it holds. `PlacementAnswerDocTest` reads the row's field list and holds it, in order, to the keys of `ArtView::none()`, which `BuilderGraphicTest` already holds to a placed graphic's. The route's answer is not added to `composer api:check`'s snapshot: its fields are documented as the route's answer, and the test catches the drift the finding names.
+
+**Status:** Accepted.
+
+### D-2313 · Every kit setting is named in the three lists of the kit's settings, and a unit test holds them to the schema · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-8): HOOKS.md's `schema/kit-settings.json` and `_cbuild_settings` rows and PRIVACY.md's product meta row list the kit's settings by version, and all three stopped at 1.8.0, without `own_graphic` (D-2076). Checking them against the schema found two older gaps: the `_cbuild_settings` row never named 1.6.0's `ar` (D-909), and PRIVACY.md never named 1.2.0's `lead_days` (#142).
+
+**Decision.** The three rows name each setting with its version, `own_graphic` as false where it is left out. `KitSettingsDocsTest` reads every property of `schema/kit-settings.json` but `schema_version`, which HOOKS.md documents once for every kit document, and fails while any of the three rows leaves one out.
 
 **Status:** Accepted.
