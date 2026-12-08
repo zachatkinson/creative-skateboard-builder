@@ -82,26 +82,42 @@ final class GraphicMemoryHealth implements Hookable {
 	public function memory(): array {
 		$limits = ( $this->terms )()->limits();
 		return array(
-			'label'       => sprintf(
-				/* translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5. */
-				__( 'Shoppers\' graphics are held to %s megapixels by PHP\'s memory', 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 )
-			),
+			'label'       => $limits->starved()
+				? __( 'Shoppers\' graphics can hardly be taken: PHP\'s memory for image work is nearly used up', 'creative-skateboard-builder' )
+				: sprintf(
+					/* translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5. */
+					__( 'Shoppers\' graphics are held to %s megapixels by PHP\'s memory', 'creative-skateboard-builder' ),
+					number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 )
+				),
 			'status'      => 'recommended',
 			'badge'       => array(
 				'label' => __( 'Skateboard builder', 'creative-skateboard-builder' ),
 				'color' => 'orange',
 			),
-			'description' => '<p>' . esc_html(
-				sprintf(
-					/* translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30. */
-					__( 'This site saves images with GD, which holds a whole image in PHP\'s memory. With the memory WordPress gives image work, a shopper\'s graphic can have up to %1$s megapixels, fewer than the %2$s the shop\'s setting allows. Larger ones are refused before they are read, with the size the shop takes.', 'creative-skateboard-builder' ),
-					number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 ),
-					number_format_i18n( $limits->pixels / UploadLimits::MEGAPIXEL )
-				)
-			) . '</p>',
+			'description' => '<p>' . esc_html( self::said( $limits ) ) . '</p>',
 			'actions'     => '<p>' . esc_html__( 'To take the setting\'s full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT).', 'creative-skateboard-builder' ) . '</p>',
 			'test'        => self::TEST_MEMORY,
+		);
+	}
+
+	/**
+	 * What the test says: the size the memory takes, or, below a megapixel, that it takes almost none (D-2240).
+	 *
+	 * @param UploadLimits $limits The shop's limits, held to the memory.
+	 */
+	private static function said( UploadLimits $limits ): string {
+		if ( $limits->starved() ) {
+			return sprintf(
+				/* translators: %s: the most megapixels the shop's setting allows, such as 30. */
+				__( 'This site saves images with GD, which holds a whole image in PHP\'s memory. The memory WordPress gives image work is nearly used up, so a shopper\'s graphic of less than a megapixel can be taken, not the %s the shop\'s setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image.', 'creative-skateboard-builder' ),
+				number_format_i18n( $limits->pixels / UploadLimits::MEGAPIXEL )
+			);
+		}
+		return sprintf(
+			/* translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30. */
+			__( 'This site saves images with GD, which holds a whole image in PHP\'s memory. With the memory WordPress gives image work, a shopper\'s graphic can have up to %1$s megapixels, fewer than the %2$s the shop\'s setting allows. Larger ones are refused before they are read, with the size the shop takes.', 'creative-skateboard-builder' ),
+			number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 ),
+			number_format_i18n( $limits->pixels / UploadLimits::MEGAPIXEL )
 		);
 	}
 }

@@ -173,6 +173,15 @@ final readonly class UploadLimits {
 	}
 
 	/**
+	 * Whether the memory holds the pixels below a megapixel, too few to name as the shop's size (D-2240).
+	 *
+	 * @since 1.9.0
+	 */
+	public function starved(): bool {
+		return null !== $this->memory && $this->memory < GdMemory::FLOOR;
+	}
+
+	/**
 	 * As `cbuild_graphic_limits` is given them.
 	 *
 	 * @since 1.9.0
@@ -249,7 +258,7 @@ final readonly class UploadLimits {
 			return UploadRefusal::Pixels;
 		}
 		if ( $header->width * $header->height > $this->most() ) {
-			return UploadRefusal::Memory;
+			return $this->starved() ? UploadRefusal::MemoryShort : UploadRefusal::Memory;
 		}
 		return $type;
 	}

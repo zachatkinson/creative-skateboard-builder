@@ -4747,6 +4747,16 @@ msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans
 msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
 msgstr "Pour prendre toute la taille du réglage, demandez à votre hébergeur l’extension PHP Imagick, ou plus de mémoire pour le travail sur les images (WP_MAX_MEMORY_LIMIT)."
 
+msgid "This shop can't take this image just now. Try again later, or upload a smaller image."
+msgstr "Cette boutique ne peut pas prendre cette image pour le moment. Réessayez plus tard, ou téléversez une image plus petite."
+
+msgid "Shoppers' graphics can hardly be taken: PHP's memory for image work is nearly used up"
+msgstr "Les images des clients ne peuvent presque plus être prises : la mémoire de PHP pour le travail sur les images est presque épuisée"
+
+#. translators: %s: the most megapixels the shop's setting allows, such as 30.
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. The memory WordPress gives image work is nearly used up, so a shopper's graphic of less than a megapixel can be taken, not the %s the shop's setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image."
+msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. La mémoire que WordPress donne au travail sur les images est presque épuisée : l’image d’un client de moins d’un mégapixel peut être prise, pas les %s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, en demandant au client de réessayer plus tard ou avec une image plus petite."
+
 #: src/Health/SiteHealth.php:138
 msgid "The skateboard builder's specs index"
 msgstr "L’index des caractéristiques du configurateur de planches à roulettes"
