@@ -994,6 +994,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2440 · The unit suite's slug and address shims answer as WordPress 7.1.5's own, held by the integration suite · 2026-12-08](#d-2440--the-unit-suites-slug-and-address-shims-answer-as-wordpress-715s-own-held-by-the-integration-suite--2026-12-08)
 - [D-2442 · AUDIT.md's core-tables exception names every file gate 22 allows · 2026-12-08](#d-2442--auditmds-core-tables-exception-names-every-file-gate-22-allows--2026-12-08)
 - [D-2437 · Each integration test starts with every queue group of the plugin's empty · 2026-12-08](#d-2437--each-integration-test-starts-with-every-queue-group-of-the-plugins-empty--2026-12-08)
+- [D-2443 · GraphicRouteTest builds its own REST server, so the memory test's 36 MB is the upload's alone · 2026-12-08](#d-2443--graphicroutetest-builds-its-own-rest-server-so-the-memory-tests-36-mb-is-the-uploads-alone--2026-12-08)
 
 ### Releases and the repository
 
@@ -20130,5 +20131,13 @@ D-2293 says a limit in whole megapixels where it is whole, so a limit of one meg
 **Context.** The 1.9.0 audit's COH-D-12, merged with ALL-H5-1: AUDIT.md lists "the exceptions, and only these", and its SQL on WordPress's tables named `ProductMetaRepository` alone, while `tools/core-tables-allowed.txt` lets gate 22 pass `Uninstaller` too (D-2036). The same finding's `!important` count is R2's (7a06438f, D-2361), on its own branch, and is left to it.
 
 **Decision.** The exception names `Uninstaller` and why. `AuditCoreTablesTest` holds the line to each file the allowlist names, and its decision, so a file added to the list without the audit's word fails.
+
+**Status:** Accepted.
+
+### D-2443 · GraphicRouteTest builds its own REST server, so the memory test's 36 MB is the upload's alone · 2026-12-08
+
+**Context.** After S2 landed, /verify's coverage step ran out of memory in `GraphicRouteTest::test_under_gd_with_the_memory_nearly_used_up_an_image_is_refused_naming_no_size` (D-2240), which sets PHP's limit to the memory in use plus 36 MB. Replayed with the run's seed (1796721498), the request died building WordPress's route table. WordPress's test case keeps one REST server for the run, and each test that fires `rest_api_init` registers every route on it again: at that point it held 80,589 handlers (3,366 with the class run alone), and one `get_routes()` took 96 MB. A fresh server for every test in `IntegrationTestCase` was tried. It took the replay's peak from about 760 MB to 283 MB, but five cart tests then answered 404. They reach the state route only because an earlier test registered it on the shared server, and the plugin hands out its REST hookables once a process.
+
+**Decision.** `GraphicRouteTest::set_up()` builds a fresh REST server before it registers its own route, so its requests read a table of one copy whatever ran before. The suite-wide pile-up and the cart tests that lean on it are left for their own change: they are reported, not fixed here. With the same seed the suite passes, 1,262 tests.
 
 **Status:** Accepted.

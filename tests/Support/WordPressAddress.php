@@ -197,7 +197,10 @@ final class WordPressAddress {
 			}
 		}
 		if ( ! isset( $lp['host'] ) && isset( $lp['path'] ) && '' !== $lp['path'] && '/' !== $lp['path'][0] ) {
-			$location = '/' . $location;
+			// A relative path is under the request's folder, as WordPress puts it.
+			$uri      = (string) ( $_SERVER['REQUEST_URI'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- read as WordPress reads it.
+			$folder   = '' === $uri ? '' : (string) preg_replace( '|(?<=.)/+|', '/', str_replace( '\\', '/', dirname( (string) parse_url( 'http://placeholder' . $uri, PHP_URL_PATH ) . '?' ) ) );
+			$location = '/' . ltrim( $folder . '/', '/' ) . $location;
 		}
 		return isset( $lp['host'] ) && $host !== $lp['host'] ? $fallback : $location;
 	}

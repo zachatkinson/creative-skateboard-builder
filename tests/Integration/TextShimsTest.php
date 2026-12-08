@@ -100,7 +100,18 @@ final class TextShimsTest extends IntegrationTestCase {
 	 * @dataProvider addresses
 	 */
 	public function test_wp_validate_redirect_answers_as_wordpress( string $text ): void {
-		self::assertSame( wp_validate_redirect( $text, '/f' ), WordPressAddress::redirect( $text, '/f', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) );
+		// A relative path is put under the request's folder, set here, whatever the run left there.
+		$was                    = $_SERVER['REQUEST_URI'] ?? null;
+		$_SERVER['REQUEST_URI'] = '/kit/?cbuild[step]=deck';
+		try {
+			self::assertSame( wp_validate_redirect( $text, '/f' ), WordPressAddress::redirect( $text, '/f', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) );
+		} finally {
+			if ( null === $was ) {
+				unset( $_SERVER['REQUEST_URI'] );
+			} else {
+				$_SERVER['REQUEST_URI'] = $was;
+			}
+		}
 	}
 
 	/**
