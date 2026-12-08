@@ -943,6 +943,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2176 · GD is asked for bicubic only where it is PHP's bundled GD: a system libgd 2.3.3's bicubic reads past its buffers · 2026-12-07](#d-2176--gd-is-asked-for-bicubic-only-where-it-is-phps-bundled-gd-a-system-libgd-233s-bicubic-reads-past-its-buffers--2026-12-07)
 - [D-2177 · The update asks the old release's state route only of the kits that release reads, not of every kit product · 2026-12-07](#d-2177--the-update-asks-the-old-releases-state-route-only-of-the-kits-that-release-reads-not-of-every-kit-product--2026-12-07)
 - [D-2178 · Where the board opens in 3D, a view that stopped on an error or a lost context opens again on the next view; a loaded image is handed over after the call · 2026-12-07](#d-2178--where-the-board-opens-in-3d-a-view-that-stopped-on-an-error-or-a-lost-context-opens-again-on-the-next-view-a-loaded-image-is-handed-over-after-the-call--2026-12-07)
+- [D-2239 · The graphic editor's axe check reads the editor from its head, and a focused control is held clear of the stage that sticks on a phone · 2026-12-07](#d-2239--the-graphic-editors-axe-check-reads-the-editor-from-its-head-and-a-focused-control-is-held-clear-of-the-stage-that-sticks-on-a-phone--2026-12-07)
 - [D-2182 · The zip lifecycle tries a PHP 7.4 run again where Docker itself failed, with exit code 125 (#263) · 2026-12-07](#d-2182--the-zip-lifecycle-tries-a-php-74-run-again-where-docker-itself-failed-with-exit-code-125-263--2026-12-07)
 - [D-2183 · A browser test's command that a signal ended says which signal, and is not tried again (#248) · 2026-12-07](#d-2183--a-browser-tests-command-that-a-signal-ended-says-which-signal-and-is-not-tried-again-248--2026-12-07)
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
@@ -19368,5 +19369,20 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 **Not chosen.** Clearing the kept answer in the test: that is what the update itself must make unnecessary.
 
 **Test.** `npm run upgrade` from 1.8.0 on lane 3: 1.8.0 reads `none`, 1.9.0 reads the face.
+
+**Status:** Accepted.
+
+### D-2239 · The graphic editor's axe check reads the editor from its head, and a focused control is held clear of the stage that sticks on a phone · 2026-12-07
+
+**What happened.** CI's newest browser run on e1b1ac52 failed one test: graphic-editor.spec.ts "places, scales and turns the graphic…" on webkit-phone, axe's `target-size` on Move down, "partially obscured (smallest space is 136.4px by 11.5px)" by the stage's Underside button. To click Reset, Playwright scrolled it into view, and on Linux WebKit's metrics that left the editor's top row half under the stage, which sticks on a phone. macOS's WebKit and Chromium stop a few pixels lower, so it passed there.
+
+**Decision.** As D-288, D-380 and D-382 found for other states, a target half under a sticky stage or bar at the place a test's last click left the page is not a defect: any target is under a sticky element at some scroll. Focus hidden by it would be (WCAG 2.4.11), and the page's scroll padding keeps it clear. So the test now:
+
+- focuses Move down from where Reset left the page, and checks it comes to rest wholly below the stage that sticks;
+- then brings the editor's head into view, as a shopper scrolled to it, before axe reads every target as before.
+
+No rule is left out and the plugin is unchanged.
+
+**Runs.** Red: the test on webkit-phone in Playwright's Linux image (`tools/visual.sh --project=webkit-phone`), 2 of 2, "partially obscured … 11.5px". Green there 2 of 2, and on chromium-phone, webkit-phone, chromium-desktop, firefox-phone, fr-ca and rtl on macOS. Breaks: the scroll taken out, the same axe failure; the stage's scroll padding set to 0 (`_bar.scss`), "Move down, focused, clear of the stage" fails.
 
 **Status:** Accepted.

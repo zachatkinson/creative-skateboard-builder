@@ -162,6 +162,34 @@ test.describe( 'the graphic editor', () => {
 			'style',
 			/rotate: ?0deg/
 		);
+		// Reset was scrolled into view to be clicked, which can leave the top row under the stage that sticks on a
+		// phone. Focus moved there is kept clear of the stage by the page's scroll padding (WCAG 2.4.11, D-2239).
+		const down = page.getByRole( 'button', {
+			name: /^(Move down|Déplacer vers le bas)$/,
+		} );
+		await down.focus();
+		const clear = await down.evaluate( ( button ) => {
+			const stage = document
+				.querySelector( '.cbuild__stage' )
+				?.getBoundingClientRect();
+			const sticks =
+				'sticky' ===
+				getComputedStyle(
+					document.querySelector( '.cbuild__stage' ) as Element
+				).position;
+			return (
+				! sticks ||
+				button.getBoundingClientRect().top >= ( stage?.bottom ?? 0 )
+			);
+		} );
+		expect( clear, 'Move down, focused, clear of the stage' ).toBe( true );
+		// axe reads the editor from its head, as a shopper sees it scrolled to, clear of the stage by the scroll padding
+		// (D-288, D-382): not where the test's last click left the page.
+		await page
+			.locator( '#cbuild-graphic' )
+			.evaluate( ( editor ) =>
+				editor.scrollIntoView( { block: 'start' } )
+			);
 		await axe(
 			page,
 			'the editor with the graphic filled',
