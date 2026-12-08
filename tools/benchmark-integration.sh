@@ -9,4 +9,14 @@ cd "$(dirname "$0")/.."
 if [ ! -f tools/integration/vendor/bin/phpunit ]; then
 	composer install --working-dir=tools/integration --no-interaction --quiet
 fi
-exec npx wp-env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/creative-skateboard-builder -- env WORDPRESS_TABLE_PREFIX=wptests_ XDEBUG_MODE=off "CBUILD_BENCHMARK_SHARED=${CBUILD_BENCHMARK_SHARED:-0}" php -d xdebug.mode=off -d memory_limit=512M tools/integration/vendor/bin/phpunit -c phpunit-integration.xml.dist tests/Benchmark "$@"
+# The group own-process runs in a PHP process of its own, after the rest: GraphicUploadBenchmarkTest measures GD's
+# memory from a request that starts as a shop's does, which the 2,000-part benchmarks' leavings would not (D-2240).
+# PHPUnit 9.6's @runInSeparateProcess fails here, as wp-env's config defines WP_MEMORY_LIMIT before the core suite's
+# bootstrap does, and a child's warning on stderr fails its test. Both runs go; either failing fails the script.
+benchmarks() {
+	npx wp-env run cli --config=.wp-env.tests.json --env-cwd=wp-content/plugins/creative-skateboard-builder -- env WORDPRESS_TABLE_PREFIX=wptests_ XDEBUG_MODE=off "CBUILD_BENCHMARK_SHARED=${CBUILD_BENCHMARK_SHARED:-0}" php -d xdebug.mode=off -d memory_limit=512M tools/integration/vendor/bin/phpunit -c phpunit-integration.xml.dist tests/Benchmark "$@"
+}
+status=0
+benchmarks --exclude-group own-process "$@" || status=$?
+benchmarks --group own-process "$@" || status=$?
+exit "$status"
