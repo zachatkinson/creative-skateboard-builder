@@ -231,6 +231,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2373 · The export writes a wheel pack on its product's row alone, not a size's leftover · 2026-12-08](#d-2373--the-export-writes-a-wheel-pack-on-its-products-row-alone-not-a-sizes-leftover--2026-12-08)
 - [D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08](#d-2376--a-specs-sheet-names-a-makers-chart-whatever-its-case--2026-12-08)
 - [D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08](#d-2377--a-variation-set-to-any-of-an-attribute-is-no-part-and-the-catalogue-check-names-it--2026-12-08)
+- [D-2378 · A chart WordPress refuses to save is a problem on the form and a line in the log · 2026-12-08](#d-2378--a-chart-wordpress-refuses-to-save-is-a-problem-on-the-form-and-a-line-in-the-log--2026-12-08)
 
 ### Kits and their settings
 
@@ -19723,5 +19724,13 @@ No rule is left out and the plugin is unchanged.
 **Options.** Pass a concrete value: the first of the product's options, say. That chooses for the shopper a size or colour they never saw, and the order would record it as theirs; a picture, a fit check and a price would all be of a part the shopper did not choose. Or ask the question in the builder: a step the spec does not have, for a setup WooCommerce itself treats as the shopper's choice on the product's page.
 
 **Decision.** Keep such a variation out. `ShopFactRules` says a variation with an attribute set to "Any" is no part, so no kit offers it, no saved build holds it on reopening, and the cart refuses it as any part no shopper could buy, by the one rule (S4-5). The Catalogue check names each, with the attributes, under a new code `variation_takes_any`, counted as a fix: the owner gives it a value of its own on the Variations tab. The code and the reading live in classes of their own (`Service\AnyValueFindings`, `Port\AnyValues`), which `WooPartsKeptOut` answers, as 1.8.0's `CatalogueCheck` and `PartsKeptOut` ship without them (D-1612, D-1352); a kept-out port that is not an `AnyValues` gives no finding. `AnyValueTest` holds WooCommerce's refusal, so a WooCommerce that stops refusing shows here.
+
+**Status:** Accepted.
+
+### D-2378 · A chart WordPress refuses to save is a problem on the form and a line in the log · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-E1: `PostSpecTables::create()` and `::update()` throw a `PluginException` when `wp_insert_post()` or `wp_update_post()` gives a `WP_Error`, as a plugin's `wp_insert_post_empty_content` filter can make it (wp-includes/post.php). Nothing between them and the Spec tables screen caught it (`SpecTableEditor` to `ChartActions` to `SpecTablesScreen` to `BuilderRequest`), so the owner got WordPress's critical error page, the rows they had typed were lost and nothing was logged. The audit's settings half is D-073's, which already holds.
+
+**Decision.** `SpecTableEditor` catches the exception and gives a draft with one problem on the chart's name, `table_not_saved` (`Service\ChartNotSaved::CODE`, a class of its own as 1.8.0's editor ships without it, D-1612), so the screen keeps the rows as typed and says to save again, and where the log is. It writes the exception's message to the log, at `error`: the chart's ID or name and WordPress's reason, nothing about a person. The log comes through the constructor, optional, as an earlier release's container builds the editor with the charts alone.
 
 **Status:** Accepted.

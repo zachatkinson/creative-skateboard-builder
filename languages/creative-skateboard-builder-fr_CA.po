@@ -3242,6 +3242,10 @@ msgid_plural "A chart holds %s sizes at most. Clear some rows."
 msgstr[0] "Un tableau contient %s taille au plus. Effacez des lignes."
 msgstr[1] "Un tableau contient %s tailles au plus. Effacez des lignes."
 
+#: src/Admin/SpecTables/ChartWords.php:69
+msgid "WordPress did not save the chart. The rows are still here to save again. If it happens again, WooCommerce > Status > Logs says why."
+msgstr "WordPress n’a pas enregistré le tableau. Les lignes sont toujours là pour l’enregistrer de nouveau. Si cela se reproduit, la raison se trouve dans WooCommerce > État > Journaux."
+
 #: src/Admin/SpecTables/ChartWords.php:83
 msgid "The narrowest deck is wider than the widest deck. Check the two figures on this row."
 msgstr "La planche la plus étroite est plus large que la planche la plus large. Vérifiez les deux chiffres de cette ligne."
