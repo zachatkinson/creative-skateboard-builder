@@ -21377,6 +21377,16 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted, for M20 (A3).
 
+### D-2452 · The cart moment's shot is remade: D-2418's muted amount repaints the bar, which moves Add to cart's words 1 px · 2026-12-08
+
+**Context.** From V's landing the visual case "The end state of each moment: cart" (Twenty Twenty-Five, light, desktop) failed by 202 pixels: Add to cart's words 1 px higher than the baseline, the same glyphs, the button's box unmoved (D-2429 bisected it to `_waiting.scss`). On lane 1, a declaration at a time: D-2418's rule has one declaration, `color: var(--cbuild-muted)` on `.cbuild-bar__amount > :first-child` while the builder is busy. Without it the shot matches; with it alone it moves; 1.8.0's `opacity` on the amount and the picture's description passes.
+
+**Cause.** Not layout. Measured in Chromium on lane 1, before the press and after the build is added: the words' box stays 10.59375 px below the button's top and 22 px tall, the line height 20.8 px, no transform, opacity or `will-change`. After the add the page has scrolled 459 px and the sticky bar's button stands at y 723.625, a fraction of a pixel. A change of the amount's colour repaints the bar's own layer there, and Chromium snaps the words, at their fractional place, to the pixel above; With 1.8.0's opacity the bar kept the raster its baseline holds, most likely because an opacity under 1 draws the amount on a layer of its own while it runs (not confirmed in Chromium's layers). The other moments' Next stays put; none of them scrolls the page before the shot. No line height, font or inline baseline changed.
+
+**Decision.** The shot is remade (`bash tools/visual.sh --update-snapshots`, the cart case alone, as the coordinator allowed for this one shot). Matching the old pixels would take back the amount's opacity, which D-2418 removed because it took the amount under 4.5:1, or a `will-change` layer kept only to repeat an old raster. No box test is added: the words' place in the button is unchanged, which is what one would hold.
+
+**Status:** Accepted.
+
 ### D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08
 
 **Context.** WordPress 7.2 came out on 8 December 2026, and api.wordpress.org offers it. Plugin Check failed /verify with `outdated_tested_upto_header` ("Tested up to: 7.1 < 7.2"). The demo updates itself (D-145), so the newest leg follows the newest release. WooCommerce 11.3.1 is still the newest, and Plugin Check stays 2.2.0. The oldest leg stays WordPress 7.0 with WooCommerce 11.2.0.
