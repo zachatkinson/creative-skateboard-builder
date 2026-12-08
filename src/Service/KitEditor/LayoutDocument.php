@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\LayoutKeys;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,12 +36,12 @@ final class LayoutDocument {
 	 */
 	public static function from( array $sent ): array {
 		$document = array( 'schema_version' => 1 );
-		foreach ( array( 'stage_side', 'board_size', 'search', 'motion' ) as $key ) {
+		foreach ( LayoutKeys::CHOICES as $key ) {
 			if ( is_string( $sent[ $key ] ?? null ) ) {
 				$document[ $key ] = SentFields::text( $sent, $key );
 			}
 		}
-		$document['show_presets'] = SentFields::on( $sent, 'show_presets' );
+		$document[ LayoutKeys::SHOW_PRESETS ] = SentFields::on( $sent, LayoutKeys::SHOW_PRESETS );
 		return $document;
 	}
 }

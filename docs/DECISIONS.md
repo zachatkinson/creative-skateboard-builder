@@ -255,6 +255,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
+- [D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08](#d-2335--a-kit-documents-keys-are-named-once-for-its-reader-and-its-writer-and-an-enums-choices-are-read-from-its-cases--2026-12-08)
 
 ### The state route and the public API
 
@@ -19707,5 +19708,15 @@ No rule is left out and the plugin is unchanged.
 **Red runs.** `StoreRefusalTest` failed on the class missing. `CartLinesTest::test_an_add_and_a_change_of_quantity_the_stock_refuses_are_answered_alike` holds the two routes equal in wp-env. Deliberate break: the status held at 400 failed `StoreRefusalTest::test_a_kit_not_found_is_404_and_the_rest_400`, "Failed asserting that 400 is identical to 404".
 
 **For the landing to run:** `CartLinesTest`, `CartAddTest` and `CartInvariantTest`.
+
+**Status:** Accepted.
+
+### D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-A2 and COH-A3. `KitSettings` read its switches (`start_button`, `swaps`, `guide`, `picks`, `ratings`, `view_3d`, `tricks`, `ar`, `save_build`, `build_link`) by literal keys, and the kit editor's `SettingsDocument` wrote them from a list of its own; `KitLayout` and `LayoutDocument` did the same for the layout's keys. A key renamed on one side would have stored a switch the builder never reads. `KitSettings` also listed `AssemblyChoice`'s and `BoardView`'s values by hand, where `SettingsDocument` asks the enums.
+
+**Decision.** `Domain\Kit\SettingsKeys` and `Domain\Kit\LayoutKeys` name the keys once, with the list of boxes and of layout choices, and both sides read them; classes of their own, as `KitSettings` and `KitLayout` shipped in 1.8.0 (D-1612). The enums' choices are `array_column( Enum::cases(), 'value' )`: a `values()` on `AssemblyChoice` or `BoardView`, as `ViewOpens` has, would be a static method new on enums 1.8.0 shipped. `DocumentKeysTest` writes each box through `SettingsDocument` and reads it back through `KitSettings`, ticked and unticked, does the same for the layout, and reads each case of both enums.
+
+**Red runs.** These pin a pair that agrees today. One-sided changes: `SettingsKeys::SWAPS` as "swap" with the reader left on "swaps" failed `test_each_switch_the_settings_writer_stores_is_the_one_the_reader_reads` with `-1 => false, +1 => true`; `BoardView::Both` left off the reader's list failed `test_the_kit_reads_each_case_of_who_decides_assembly_and_the_boards_view` on "both".
 
 **Status:** Accepted.

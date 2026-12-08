@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
@@ -36,7 +37,7 @@ final class SettingsDocument {
 	 * D-409), the 3D view and its tricks (1.4.0, D-474), See it at real size (1.6.0, D-909), and Save build and the
 	 * build's link (1.5.0, D-650). From 1.8.0 each of the 3D view's controls, `ViewControls`' keys (D-1904).
 	 */
-	private const BOXES = array( 'swaps', 'guide', 'picks', 'ratings', 'view_3d', 'tricks', 'ar', 'save_build', 'build_link', GraphicSwitch::KEY );
+	private const BOXES = array( ...SettingsKeys::BOXES, GraphicSwitch::KEY );
 
 	/**
 	 * The settings document from the tab's fields (D-354). Show "Build a complete with this deck" on its parts' pages
@@ -58,8 +59,8 @@ final class SettingsDocument {
 	 */
 	public static function from( array $sent, ?array $stored, string $separator ): array {
 		$document = array(
-			'schema_version' => 1,
-			'start_button'   => SentFields::on( $sent, 'start_button' ),
+			'schema_version'           => 1,
+			SettingsKeys::START_BUTTON => SentFields::on( $sent, SettingsKeys::START_BUTTON ),
 		);
 		if ( is_array( $sent['width_guide'] ?? null ) ) {
 			$document['width_guide'] = WidthGuideSection::from( $sent['width_guide'], $separator );
@@ -129,9 +130,9 @@ final class SettingsDocument {
 		// Whether the kit's view offers the 3D view: only the 2D picture does not.
 		$solid = BoardView::Flat->value !== $kept;
 		if ( null !== $board && null !== BoardView::tryFrom( $board ) ) {
-			$document['board_view'] = $board;
-			$document['view_3d']    = BoardView::from( $board )->offers3d();
-		} elseif ( is_string( $kept ) && ( ! isset( $document['view_3d'] ) || $solid === $document['view_3d'] ) ) {
+			$document['board_view']            = $board;
+			$document[ SettingsKeys::VIEW_3D ] = BoardView::from( $board )->offers3d();
+		} elseif ( is_string( $kept ) && ( ! isset( $document[ SettingsKeys::VIEW_3D ] ) || $solid === $document[ SettingsKeys::VIEW_3D ] ) ) {
 			$document['board_view'] = $kept;
 		}
 		return $document;
