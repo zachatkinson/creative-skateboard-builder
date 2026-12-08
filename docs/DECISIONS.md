@@ -106,6 +106,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2336 · The domain's and services' copies made one: each pinned to its producer · 2026-12-08](#d-2336--the-domains-and-services-copies-made-one-each-pinned-to-its-producer--2026-12-08)
 - [D-2337 · One answer to "is this a kit?" everywhere, and PayPal's buttons refused with the others · 2026-12-08](#d-2337--one-answer-to-is-this-a-kit-everywhere-and-paypals-buttons-refused-with-the-others--2026-12-08)
 - [D-2338 · The adapters' copies made one: the photo reading's names, a part's pack holder, the parts read together · 2026-12-08](#d-2338--the-adapters-copies-made-one-the-photo-readings-names-a-parts-pack-holder-the-parts-read-together--2026-12-08)
+- [D-2339 · The admin's copies made one, or pinned to their producers · 2026-12-08](#d-2339--the-admins-copies-made-one-or-pinned-to-their-producers--2026-12-08)
 
 ### Fit rules and pricing in the domain
 
@@ -19772,5 +19773,20 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 - **COH-B5-5 is not fixed.** `PartPhoto` reads the featured image's meta, where the cards and looks ask `WC_Product::get_image_id()`, which a shop's code can filter. Asking the product means loading it: `PartPhotoTest` holds `ofEach()` at four queries for five parts after a cache flush (D-2060), and a product's type, a size's parent data and their terms would each cost more. Holding the budget and asking the filter cannot both be done here; it is left for the owner (no floor is moved without asking).
 
 **For the landing to run:** `WheelPacksTest`, `CatalogueCheckTest` (integration), `LayerImageFieldTest`, `StateRouteTest`'s query counts and the kept-out parts' tests.
+
+**Status:** Accepted.
+
+### D-2339 · The admin's copies made one, or pinned to their producers · 2026-12-08
+
+**Context.** The 1.9.0 release audit's admin minors (COH-B and COH-B2): limits, keys, labels and checks the admin wrote beside the code that holds them.
+
+**Decision.** Where the producer is a class 1.9.0 may add to, or a new class can hold the piece, one copy reads the other; where the producer shipped before 1.9.0 and takes no new constant (D-1612), the copy stays and a test pins it, run red against a one-sided change:
+
+- **COH-B-13.** `Options::settingsKeys()`' docblock said the graphics add five keys; they add seven. `CountsInWordsTest` holds the words to `GraphicSettings::RANGES` and `GraphicKeys::SETTINGS`; red on "five" (the file did not hold "The graphics' seven").
+- **COH-B2-8.** The rank field's `max: 999999999` copies `RankText::PATTERN`'s nine digits. `RankText` shipped in 1.7.0 and takes no new constant (D-1612), so the copy stays and is pinned: `InBuilderFieldsTest::test_the_rank_fields_most_is_the_most_a_rank_reads_as` holds the field's most to the most `RankText::read()` reads and one more to none. One-sided red: the field at eight digits, "Failed asserting that 100000000 is null."
+- **COH-B2-10.** `Admin\SettingsTab::ID` is the Builder tab's ID, which `SettingsPage` registers and `SettingsHooks` loads the script for; each wrote `'cbuild'`. `SettingsTabTest` red on the old `SettingsHooks`.
+- **COH-B2-14.** `Admin\Check\PartEditing::allowed()` asks whether the user may edit a part's owner, for the Part specs panel's save and the check's Offer. `PartEditingTest` red on the old `Offer` (`+0 => 'Offer.php'`).
+- **COH-B2-17.** The Part specs panel's "Narrowest deck and Widest deck were not saved" typed the two specs' labels; it takes them from `Labels::spec()` now, as its other refusals do, in a new msgid with fr_CA's translation. `ProblemWordsTest::test_a_narrowest_deck_wider_than_the_widest_is_said_with_the_specs_labels` red on the typed labels.
+- **COH-B2-3.** The Settings tab's discount (5 characters) and proxy header (64) lengths copy `BuildTerms`' private patterns. Both classes shipped before 1.9.0 and take no new constant, so the copies are pinned: `CountsInWordsTest::test_the_settings_fields_lengths_are_what_the_terms_read` reads both by reflection. One-sided reds: the header at 65, "Failed asserting that 65 is identical to 64."; the discount at 6, "6 is identical to 5".
 
 **Status:** Accepted.
