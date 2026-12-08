@@ -26,8 +26,8 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Site Health > Info has a "Skateboard builder" section with these; it can be copied in whole.
-      placeholder: Plugin 1.0.0, WordPress 7.1, WooCommerce 11.3, PHP 8.5, theme
+      description: Site Health > Info has a "Creative Skateboard Builder" section with these; it can be copied in whole.
+      placeholder: The plugin's, WordPress's, WooCommerce's and PHP's versions, and the theme
     validations:
       required: true
   - type: textarea
