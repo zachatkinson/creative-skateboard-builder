@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\InOneWindow;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -37,6 +38,7 @@ use WP_REST_Response;
 final class GraphicRouteTest extends IntegrationTestCase {
 
 	use GraphicKit;
+	use InOneWindow;
 
 	/**
 	 * The kit the uploads are for, its switch on.
@@ -295,6 +297,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	// route answers 429 with its code and when to try again, and keeps nothing.
 	public function test_uploads_past_the_builders_rate_limit_are_refused_with_its_code_and_nothing_kept(): void {
 		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		$this->inOneWindow();
 		for ( $upload = 1; $upload <= BuildTerms::RATE_MIN; ++$upload ) {
 			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
 		}

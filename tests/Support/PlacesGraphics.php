@@ -11,9 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -26,23 +24,7 @@ use WC_Product_Simple;
  */
 trait PlacesGraphics {
 
-	/**
-	 * Start a count that must stay inside one rate-limit window clear of the window's turn (#271).
-	 *
-	 * The limits count by the real Clock's minute, and a count that crosses a turn starts again past it, so a test that
-	 * fills a window and checks the one past it is refused waits, here, for the next window when fewer than `$needed`
-	 * seconds of this one are left. It waits at most that long.
-	 *
-	 * @param int $needed The seconds the count takes, with room to spare.
-	 */
-	protected function inOneWindow( int $needed = 15 ): void {
-		$now  = $this->service( Clock::class )->now()->getTimestamp();
-		$left = RateLimit::WINDOW - $now % RateLimit::WINDOW;
-		if ( $left < $needed ) {
-			usleep( $left * 1000000 + 100000 );
-		}
-	}
-
+	use InOneWindow;
 
 	/**
 	 * Turn the kit's Your own graphic switch on or off.
