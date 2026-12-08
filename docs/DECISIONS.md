@@ -972,6 +972,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2433 · Gates 5, 7 and 18 read the templates · 2026-12-08](#d-2433--gates-5-7-and-18-read-the-templates--2026-12-08)
 - [D-2434 · HOOKS.md's motion table names every moment's Animation id, held by a test · 2026-12-08](#d-2434--hooksmds-motion-table-names-every-moments-animation-id-held-by-a-test--2026-12-08)
 - [D-2436 · Every Infection ignore names code that is there, held by a test · 2026-12-08](#d-2436--every-infection-ignore-names-code-that-is-there-held-by-a-test--2026-12-08)
+- [D-2438 · A template that drops an old variable's @var is reported · 2026-12-08](#d-2438--a-template-that-drops-an-old-variables-var-is-reported--2026-12-08)
 
 ### Releases and the repository
 
@@ -19864,5 +19865,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H4-2): `infection.json5`'s DecrementInteger ignores held `\$blurred = imagescale\(.+`, an equivalence on the blurred layer's `max( 1, … )` sizes (D-2140). Since #265 (D-2181) the scale is handed in, and the line reads `$blurred = $scale( … )`, so the pattern matched nothing and the ignore was dead text no one could check. Nothing held an ignore to the code it named.
 
 **Decision.** The pattern is retargeted to `\$blurred = \$scale\(.+`, the same equivalence on the line as it now stands. `tests/Unit/Tools/InfectionIgnoresTest.php` reads both configs with the JSON5 reader Infection itself brings, and asks that each method an `ignore` names exists and each `ignoreSourceCodeByRegex` matches a line of `src/`. Infection run on `PictureRaster.php` lists the line's mutants among those configured to be ignored.
+
+**Status:** Accepted.
+
+### D-2438 · A template that drops an old variable's @var is reported · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-6): `TemplateTypes::narrowed()` (D-1762) held a template's `@var` types to the previous release's, but skipped a variable the new docblock no longer named: the type a previous caller passes was then held to nothing.
+
+**Decision.** Where the template is still in the release and its `@var` for an old variable is gone, `narrowed()` reports `template: $name is no longer declared (@var), where the previous release took <type>`. A template that is gone is left to D-1611's scope test. The release's templates pass as they are.
 
 **Status:** Accepted.
