@@ -201,7 +201,7 @@ $-deck-block: 7rem;
 :where(.cbuild-swap:not(.cbuild-button)) {
 	display: inline-flex;
 	align-items: center;
-	min-block-size: 1.5rem;
+	min-block-size: var(--cbuild-control);
 	font-size: var(--cbuild-small);
 }
 
@@ -211,7 +211,7 @@ $-deck-block: 7rem;
 .cbuild .cbuild-card__swaps--held[hidden] {
 	display: flex;
 	visibility: hidden;
-	min-block-size: 1.5rem;
+	min-block-size: var(--cbuild-control);
 }
 
 @include cbuild-at(phone) {
@@ -248,7 +248,7 @@ $-deck-block: 7rem;
 :where(.cbuild-swapped__undo) {
 	display: inline-flex;
 	align-items: center;
-	min-block-size: 1.5rem;
+	min-block-size: var(--cbuild-control);
 }
 
 /* A link on its own line: a phone's 44 px target (spec: Targets), its words still small. A card's page, a swap and its
@@ -383,7 +383,7 @@ $-deck-block: 7rem;
 }
 
 :where(.cbuild-card--sold-out) :where(.cbuild-card__photo) {
-	opacity: 0.5;
+	opacity: var(--cbuild-dim);
 }
 
 /* The parts that do not fit. */

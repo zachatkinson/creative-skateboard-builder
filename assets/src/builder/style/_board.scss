@@ -59,7 +59,7 @@
  */
 :where(.cbuild-board__layer--graphic) {
 	overflow: hidden;
-	background: var(--cbuild-maple, #dcbf8f);
+	background: $maple;
 	mask: var(--cbuild-mask) center / contain no-repeat;
 }
 
@@ -95,7 +95,7 @@
 }
 
 :where(.cbuild-board--top .cbuild-board__layer--deck) {
-	background: var(--cbuild-maple, #dcbf8f);
+	background: $maple;
 }
 
 /* A 1-inch swatch from 1.0.x, repeated nose to tail across the deck. */

@@ -52,6 +52,9 @@
 // limited line's insets, which line up with them.
 $panel-inset: max(var(--cbuild-gap), (100% - var(--cbuild-measure)) / 2);
 
+// The deck's maple where nothing covers it, the theme's or the usual (D-601), said once (COH-D-7, D-2352).
+$maple: var(--cbuild-maple, #dcbf8f);
+
 // A chosen card: the radio checked, as the shopper's own pick paints it before the server answers.
 $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked)";
 
@@ -93,6 +96,14 @@ $button-inline: 0.625rem;
 	outline: 2px solid var(--cbuild-focus);
 	outline-offset: 2px;
 	box-shadow: 0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
+}
+
+// The focus ring's light band over what a control already shows inside its edge: a chosen card's line or a pressed
+// filter's, at its own width (COH-D-6, D-2352).
+@mixin cbuild-focus-band-over($inset) {
+	box-shadow:
+		inset 0 0 0 $inset var(--cbuild-accent),
+		0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
 }
 
 // The stage's title over the side it shows, in the stage's first column, where its controls are laid out in rows.

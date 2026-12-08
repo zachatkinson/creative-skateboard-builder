@@ -963,7 +963,7 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-gap` | 0.6.0 | Space between the builder's pieces | `--wp--preset--spacing--40`, then `1.5rem` |
 | `--cbuild-gap-small` | 0.6.0 | Space inside them | `--wp--preset--spacing--20`, then `0.5rem` |
 | `--cbuild-target` | 0.6.0 | The least height and width of a button | `2.75rem` |
-| `--cbuild-control` | 0.6.0 | A radio's size, and the least height of a link that is a control | `1.5rem` |
+| `--cbuild-control` | 0.6.0 | A radio's size, and the least height of a link that is a control. **@since 1.9.0** a smart swap's link and Undo too, which kept their own 1.5rem (COH-D-7, D-2352) | `1.5rem` |
 | `--cbuild-small` | 0.6.0 | Small text | `--wp--preset--font-size--small`, then `0.875rem` |
 | `--cbuild-card-width` | 0.6.0 | The narrowest a part's card is before the cards wrap. From 1.0.0 the default is `13.5rem`, for the card's photo beside its words | `13.5rem` |
 | `--cbuild-ground` | 0.6.0 | The phone bar's ground, and its parts list's | `--wp--preset--color--base`, then the colour that contrasts with the builder's text (`contrast-color()`), else `Canvas` |
@@ -981,7 +981,7 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-3d-ground` | 1.4.0 | The 3D view's ground, behind the board: its canvas is clear, so this shows through it (D-500) | `--cbuild-ground` |
 | `--cbuild-maple` | 1.5.0 | **@since 1.5.0** (the options audit's L3, D-601). The deck's maple where nothing covers it: the flat board's top before a grip, and in the 3D view the deck's top without a grip and the ground under its graphic. Set it where the builder can read it, on `.cbuild` or above, as the other properties. The 3D view reads it once as it opens, as an opaque colour; a translucent one, or one the browser can't read, draws the usual. A deck's edge stays in its plies. | `#dcbf8f` |
 | `--cbuild-focus-ring` | 1.7.0 | **@since 1.7.0** (the 1.6.0 audit's S6-10, D-1291). The width of the light band around the focus ring, on every control the builder rings, the size chips' as the rest | `6px` |
-| `--cbuild-dim` | 1.7.0 | **@since 1.7.0** (S6-13, D-1291). The opacity of what can't be used now: a dimmed Next, a sold-out size, the board while a pick's picture is on its way | `0.55` |
+| `--cbuild-dim` | 1.7.0 | **@since 1.7.0** (S6-13, D-1291). The opacity of what can't be used now: a dimmed Next, a sold-out size, the board while a pick's picture is on its way. **@since 1.9.0** also a sold-out part's photo and a radio that can't be picked, and the total and the picture's words while the server answers, which kept their own 0.5 and 0.6 (COH-D-7, D-2352) | `0.55` |
 | `--cbuild-measure` | 1.7.0 | **@since 1.7.0** (S6-8, D-1291). On a desktop, the widest the panel's words run, in the middle of the panel; the bar's line under it keeps to the same column | `40rem` |
 | `--cbuild-gutter-start` | 1.7.0 | **@since 1.7.0** (S6-8, S10-11, D-1291). Full width and stacked, the space at the builder's start: the theme's root padding on that side (the right one, right to left), never under 16 px. A theme sets it for another gutter | `max(1rem, var(--wp--style--root--padding-left, 0px))`, the right padding right to left |
 | `--cbuild-gutter-end` | 1.7.0 | **@since 1.7.0** (S6-8, S10-11, D-1291). The same at the builder's end | `max(1rem, var(--wp--style--root--padding-right, 0px))`, the left padding right to left |

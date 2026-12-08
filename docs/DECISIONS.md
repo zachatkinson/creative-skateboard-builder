@@ -19696,3 +19696,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `graphic-moves.test.ts`, "TypeError: MOVES is not iterable". Break: `TURNS.left90` as 90 fails "turn 90° or 1°, to the left or the right" (`- 280 + 100`).
 
 **Status:** Accepted.
+
+### D-2352 · The builder's stylesheets read the dim, control, focus-ring and maple custom properties wherever they apply, and a test holds it · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-6 and COH-D-7. HOOKS.md lets a theme set `--cbuild-dim`, `--cbuild-control`, `--cbuild-focus-ring` and `--cbuild-maple`, but rules wrote the values out: a sold-out part's photo and a radio that can't be picked at `opacity: 0.5`, the total and the picture's words while the server answers at 0.6; a smart swap's link and Undo at `min-block-size: 1.5rem`; the maple's `#dcbf8f` fallback twice in `_board.scss`; and a chosen card or pressed filter in focus drew the ring's band at a 6px of its own, over a 1px inset line where a chosen card has 2px without focus, so its line thinned as it took focus.
+
+**Decision.** Those rules read the custom properties. The maple's fallback is `$maple` in `_tokens.scss`, said once. A new mixin, `cbuild-focus-band-over($inset)`, draws the control's own inset line at its own width (a card's 2px, a filter's 1px) under the band at `--cbuild-focus-ring`. The dimmed values move from 0.5 and 0.6 to the theme's `--cbuild-dim` (0.55), which HOOKS.md now names for them. `style-tokens.test.ts` reads the stylesheets: no opacity literal outside `_graphic.scss` (the editor's art outside the deck, group F's, is no control that can't be used), no `min-block-size: 1.5rem`, no band at a pixel width, and the maple's colour once. A browser test sets `--cbuild-focus-ring: 9px` and reads a chosen card in focus: a 2px inset and a 9px band.
+
+**Runs.** Red: `style-tokens.test.ts`, four failures, among them "_cards.scss:386: opacity: 0.5;", "_cards.scss:204: min-block-size: 1.5rem;" and "_focus.scss:29: 0 0 0 6px var(--cbuild-focus-contrast);". Break: the stylesheets as they were, the same four.
+
+**Status:** Accepted.

@@ -4578,6 +4578,37 @@ test.describe( "The builder's styles", () => {
 		expect( shadows.shadow ).toContain( 'inset' );
 	} );
 
+	// COH-D-6 (the 1.9.0 release audit; D-2352): a chosen card in focus keeps the 2px inset line it has without focus,
+	// and the ring's light band is --cbuild-focus-ring wide, as a theme sets it, not a 6px of its own.
+	test( "keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width", async ( {
+		page,
+	} ) => {
+		await page.goto( linkTo( { step: 'deck', _width: '8in' } ) );
+		await page.addStyleTag( {
+			content: '.cbuild { --cbuild-focus-ring: 9px; }',
+		} );
+		const radio = page.locator( '.cbuild-card__control' ).first();
+		await radio.check();
+		await page.keyboard.press( 'Shift' );
+		await radio.focus();
+		await expect
+			.poll( () =>
+				radio.evaluate( ( control ) => {
+					const card = control.closest( '.cbuild-card' )!;
+					return {
+						ring: control.matches( ':focus-visible' ),
+						shadow: getComputedStyle( card ).boxShadow,
+					};
+				} )
+			)
+			.toEqual( {
+				ring: true,
+				shadow: expect.stringMatching(
+					/inset 0px 0px 0px 2px.*0px 0px 0px 9px|0px 0px 0px 9px.*inset 0px 0px 0px 2px/
+				),
+			} );
+	} );
+
 	test( 'says the chosen card and the focus by a border and an outline in forced colours', async ( {
 		page,
 		browserName,

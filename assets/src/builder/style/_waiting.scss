@@ -110,5 +110,5 @@
 /* Waiting for the server: the shopper's own pick is painted, and the rest says it is on its way. */
 :where(.cbuild[aria-busy="true"])
 	:where(.cbuild-bar__amount, .cbuild-picture__description) {
-	opacity: 0.6;
+	opacity: var(--cbuild-dim);
 }
