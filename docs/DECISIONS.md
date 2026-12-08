@@ -976,6 +976,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2439 · PHPStan refuses every post meta call, by name or by meta type · 2026-12-08](#d-2439--phpstan-refuses-every-post-meta-call-by-name-or-by-meta-type--2026-12-08)
 - [D-2440 · The unit suite's slug and address shims answer as WordPress 7.1.5's own, held by the integration suite · 2026-12-08](#d-2440--the-unit-suites-slug-and-address-shims-answer-as-wordpress-715s-own-held-by-the-integration-suite--2026-12-08)
 - [D-2442 · AUDIT.md's core-tables exception names every file gate 22 allows · 2026-12-08](#d-2442--auditmds-core-tables-exception-names-every-file-gate-22-allows--2026-12-08)
+- [D-2437 · Each integration test starts with every queue group of the plugin's empty · 2026-12-08](#d-2437--each-integration-test-starts-with-every-queue-group-of-the-plugins-empty--2026-12-08)
 
 ### Releases and the repository
 
@@ -19909,5 +19910,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's COH-D-12, merged with ALL-H5-1: AUDIT.md lists "the exceptions, and only these", and its SQL on WordPress's tables named `ProductMetaRepository` alone, while `tools/core-tables-allowed.txt` lets gate 22 pass `Uninstaller` too (D-2036). The same finding's `!important` count is R2's (7a06438f, D-2361), on its own branch, and is left to it.
 
 **Decision.** The exception names `Uninstaller` and why. `AuditCoreTablesTest` holds the line to each file the allowlist names, and its decision, so a file added to the list without the audit's word fails.
+
+**Status:** Accepted.
+
+### D-2437 · Each integration test starts with every queue group of the plugin's empty · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-3): `IntegrationTestCase::set_up()` cleared the plugin's Action Scheduler group, which WordPress's test suite never reinstalls (Creative Search, `reviews/M1.md`), but not the upkeep group (`Upkeep::GROUP`, D-1773). A test's own transaction rolls its actions back, but one committed, as a table's DDL commits, outlived it and reached the next test.
+
+**Decision.** `clearQueues()` deletes the actions of each group `QueueGroups::all()` names, outside the transaction, before every test. `QueueClearingTest` leaves a committed action in each group and finds both empty in the test after.
 
 **Status:** Accepted.
