@@ -275,7 +275,7 @@ The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 
 **The platform.**
 
-- The floors are PHP 8.5, WordPress 7.0 and WooCommerce 11.2. The matrix tests the oldest pair (7.0 with 11.2.0) and the newest (7.1.5 with 11.3.1, D-139, D-235), on MySQL 8.4 and MariaDB 10.11, each run as its own database server for the leg, as Creative Search's `tools/matrix-db.sh` does. MySQL 8.0 and MariaDB 10.6 reached end of life in 2026.
+- The floors are PHP 8.5, WordPress 7.0 and WooCommerce 11.2. The matrix tests the oldest pair (7.0 with 11.2.0) and the newest (7.2 with 11.3.1, D-139, D-235, D-2399), on MySQL 8.4 and MariaDB 10.11, each run as its own database server for the leg, as Creative Search's `tools/matrix-db.sh` does. MySQL 8.0 and MariaDB 10.6 reached end of life in 2026.
 - HPOS is tested on, off and syncing; the Cart and Checkout blocks and a classic checkout; the Interactivity API Mini-Cart.
 - Themes: Kadence, Storefront and Twenty Twenty-Five.
 - Page caches, and a persistent object cache: the leg runs on a Redis server with Redis Object Cache's drop-in, so two processes share it (`tools/object-cache.sh`, D-066).
@@ -317,11 +317,11 @@ The exceptions, and only these (the 1.6.0 audit's S14-6, O15):
 - **The deep dive's patterns.** `UX-RESEARCH.md` numbers them, P1 to P12. Each one is either in, with its test, or marked out with a reason. Its list of what goes wrong (W1 to W9) is checked as never done.
 - **Copy.** Plain words and sentence case. No em dashes, superlatives or templated constructions. An error names the problem and the fix. Numbers carry their units. Every string is read in English and French. The grep gate flags em dashes and the banned words in the POT file.
 - **Motion helps or it isn't there.** It confirms a pick (the card settles, the part slides into place in the picture) and keeps the shopper oriented between steps (view transitions).
-  - 150 to 250 ms, easing out.
+  - Each moment's time is M11's table, as `assets/src/builder/motion.ts` has it: the deck's settle 280 ms, trucks 240, wheels 220, a swap 200, a removal 180, the grip 300, the turn 400, the total's count 300, a step 200, the cart 400 and a changed part's outline 600; anything the table doesn't name takes 150 to 250 ms. Each eases out (D-305, D-306, D-329).
   - Only `transform` and `opacity` animate.
   - Input is never blocked.
   - Nothing loops, autoplays or moves behind text.
-  - Nothing moves under reduced motion.
+  - Nothing moves under reduced motion: each moment is a fade of opacity alone, 150 ms or less, as it is on a kit whose Motion is subtle (D-256).
 - **Look.** The builder takes the theme's fonts, colours and spacing through custom properties with preset fallbacks, so it looks right on dark and light themes:
   - text contrast of 4.5:1 and interface contrast of 3:1;
   - it fits a narrow column (container queries) as well as the full width.

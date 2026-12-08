@@ -19,7 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * wheel by size, has its photo on the product, not on each size (M18's walkthrough, D-2060). The one place the 3D
  * view's readers find a part's photo: its colour (`WpPartColours`), a wheel's face (`WpWheelFaces`) and a pack's
  * wheels' kept faces (`WpWheelPacks`). It reads the post and its meta, not the WooCommerce product, so a part already
- * read asks no query, and the parts' photos are found together (`ofEach()`).
+ * read asks no query, and the parts' photos are found together (`ofEach()`). So a filter a shop's code puts on
+ * `WC_Product::get_image_id()` is not honoured here, where the cards and looks honour it: accepted for the query budget
+ * `PartPhotoTest` holds (Zach, 8 Dec; COH-B5-5, D-2338).
  *
  * @since 1.8.0
  */

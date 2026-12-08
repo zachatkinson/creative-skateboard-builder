@@ -46,7 +46,7 @@ final class ProblemWords {
 			SettingsEditor::COUPONS_INVALID   => __( 'Choose where the coupon applies from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::ORDER_UNKNOWN     => __( 'Choose the Recommended order from the list.', 'creative-skateboard-builder' ),
 			/* translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000. */
-			SettingsEditor::RATE_INVALID      => sprintf( __( 'Type a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), RouteTerms::RATE_MIN, RouteTerms::RATE_MAX ),
+			SettingsEditor::RATE_INVALID      => sprintf( __( 'Type a whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( RouteTerms::RATE_MIN ), number_format_i18n( RouteTerms::RATE_MAX ) ),
 			SettingsEditor::HEADER_INVALID    => __( 'Type the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', 'creative-skateboard-builder' ),
 			SettingsEditor::FEE_INVALID       => __( 'Type an amount with up to four decimals, or 0 for none.', 'creative-skateboard-builder' ),
 			SettingsEditor::LEAD_TIME_LONG    => __( 'The assembly time is too long. Use 200 characters or fewer.', 'creative-skateboard-builder' ),
@@ -66,6 +66,6 @@ final class ProblemWords {
 	private static function graphic( string $code ): ?string {
 		$range = GraphicSettings::rangeOf( $code );
 		/* translators: 1: the least the number may be, such as 1. 2: the most it may be, such as 6000. */
-		return null === $range ? null : sprintf( __( 'Type a whole number from %1$d to %2$d.', 'creative-skateboard-builder' ), $range[0], $range[1] );
+		return null === $range ? null : sprintf( __( 'Type a whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), number_format_i18n( $range[0] ), number_format_i18n( $range[1] ) );
 	}
 }

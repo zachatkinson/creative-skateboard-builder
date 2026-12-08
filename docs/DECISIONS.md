@@ -278,6 +278,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08](#d-2294--the-graphics-limits-and-retention-read-their-settings-through-the-screens-one-table-of-ranges--2026-12-08)
 - [D-2313 · Every kit setting is named in the three lists of the kit's settings, and a unit test holds them to the schema · 2026-12-08](#d-2313--every-kit-setting-is-named-in-the-three-lists-of-the-kits-settings-and-a-unit-test-holds-them-to-the-schema--2026-12-08)
 - [D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08](#d-2335--a-kit-documents-keys-are-named-once-for-its-reader-and-its-writer-and-an-enums-choices-are-read-from-its-cases--2026-12-08)
+- [D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08](#d-2390--a-refused-settings-documents-notice-names-every-card-and-field-it-holds--2026-12-08)
+- [D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08](#d-2396--the-settings-tabs-docblocks-count-its-five-cards--2026-12-08)
 
 ### The state route and the public API
 
@@ -434,6 +436,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2161 · A placed graphic is kept with the session, a kit each, until A3 carries it to the order line · 2026-12-07](#d-2161--a-placed-graphic-is-kept-with-the-session-a-kit-each-until-a3-carries-it-to-the-order-line--2026-12-07)
 - [D-2162 · The placed graphic over the picture's deck and on the 3D deck's underside · 2026-12-07](#d-2162--the-placed-graphic-over-the-pictures-deck-and-on-the-3d-decks-underside--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
+- [D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08](#d-2391--the-editors-plain-form-checks-the-deck-before-it-keeps-an-upload--2026-12-08)
+- [D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08](#d-2392--a-parts-attribute-names-go-through-woocommerce_attribute_label--2026-12-08)
+- [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
 
 ### Accessibility
 
@@ -476,6 +481,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
 - [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
 - [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
+- [D-2393 · Each rule's switch with no script is named by what the rule checks · 2026-12-08](#d-2393--each-rules-switch-with-no-script-is-named-by-what-the-rule-checks--2026-12-08)
+- [D-2395 · The Part specs card that holds a wheel pack is named Wheel pack · 2026-12-08](#d-2395--the-part-specs-card-that-holds-a-wheel-pack-is-named-wheel-pack--2026-12-08)
+- [D-2398 · The Part specs fields with no script say what the save refused · 2026-12-08](#d-2398--the-part-specs-fields-with-no-script-say-what-the-save-refused--2026-12-08)
 - [D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08](#d-2446--a11ymd-draws-190s-editor-step-21-walks-it-and-gate-43-holds-each-releases-section-results-row-and-benchmarks--2026-12-08)
 
 ### Motion
@@ -661,6 +669,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2381 · A graphics export says a missing file, and an archive it can't fill is a warning · 2026-12-08](#d-2381--a-graphics-export-says-a-missing-file-and-an-archive-it-cant-fill-is-a-warning--2026-12-08)
 - [D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08](#d-2444--privacymd-has-a-row-for-the-graphics-retention-job-and-a-unit-test-holds-the-action-scheduler-rows-to-the-scheduled-actions--2026-12-08)
 - [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](#d-2445--privacymds-once-an-hour-log-keys-and-policy-text-catch-up-with-190-and-a-unit-test-holds-the-keys-to-the-code--2026-12-08)
+- [D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08](#d-2448--for-m20s-a3-a-cancelled-failed-or-refunded-orders-graphic-is-deleted-on-the-unordered-clock-from-its-status-change--2026-12-08)
 
 ### SEO and sharing
 
@@ -714,6 +723,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2328 · The strict translation check holds each script's strings to its JSON · 2026-12-08](#d-2328--the-strict-translation-check-holds-each-scripts-strings-to-its-json--2026-12-08)
 - [D-2330 · The admin's lengths, counts and places written in words are held to their constants as D-2024's are · 2026-12-08](#d-2330--the-admins-lengths-counts-and-places-written-in-words-are-held-to-their-constants-as-d-2024s-are--2026-12-08)
 - [D-2332 · The plugin's fixed notes are drawn as marked helps; only a note naming the shop's own words is fitted · 2026-12-08](#d-2332--the-plugins-fixed-notes-are-drawn-as-marked-helps-only-a-note-naming-the-shops-own-words-is-fitted--2026-12-08)
+- [D-2394 · The settings' limits over 999 are written as the language writes numbers · 2026-12-08](#d-2394--the-settings-limits-over-999-are-written-as-the-language-writes-numbers--2026-12-08)
 
 ### Performance
 
@@ -814,6 +824,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 - [D-2311 · The check template's `$offered` waits for 1.10.0 with 1.9.0's other removals, and a note that a release "narrows" a type is read as due · 2026-12-08](#d-2311--the-check-templates-offered-waits-for-1100-with-190s-other-removals-and-a-note-that-a-release-narrows-a-type-is-read-as-due--2026-12-08)
 - [D-2375 · Uninstall passes over a post a plugin refuses to delete · 2026-12-08](#d-2375--uninstall-passes-over-a-post-a-plugin-refuses-to-delete--2026-12-08)
+- [D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08](#d-2399--the-newest-leg-runs-wordpress-72-and-what-the-plugin-relies-on-in-core-is-read-again-in-its-source--2026-12-08)
+- [D-2400 · A form summary's attributes are read in the tests, not matched in WordPress 7.1's order · 2026-12-08](#d-2400--a-form-summarys-attributes-are-read-in-the-tests-not-matched-in-wordpress-71s-order--2026-12-08)
 
 ### Tooling, CI and tests
 
@@ -1029,6 +1041,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2442 · AUDIT.md's core-tables exception names every file gate 22 allows · 2026-12-08](#d-2442--auditmds-core-tables-exception-names-every-file-gate-22-allows--2026-12-08)
 - [D-2437 · Each integration test starts with every queue group of the plugin's empty · 2026-12-08](#d-2437--each-integration-test-starts-with-every-queue-group-of-the-plugins-empty--2026-12-08)
 - [D-2443 · GraphicRouteTest builds its own REST server, so the memory test's 36 MB is the upload's alone · 2026-12-08](#d-2443--graphicroutetest-builds-its-own-rest-server-so-the-memory-tests-36-mb-is-the-uploads-alone--2026-12-08)
+- [D-2447 · The update's upload script waits for the failed page's picture on a wait of its own, and says when it is not kept · 2026-12-08](#d-2447--the-updates-upload-script-waits-for-the-failed-pages-picture-on-a-wait-of-its-own-and-says-when-it-is-not-kept--2026-12-08)
 
 ### Releases and the repository
 
@@ -5487,7 +5500,7 @@ M11's interim audit, two of its should-fixes.
 
 AUDIT.md (Motion) and SPEC.md (Quality bar) still give 150 to 250 ms for the builder's motion, from before milestone 11. SPEC-CONFIGURATOR's table for M11, which this milestone builds to, gives 280 ms for the deck's settle, 300 ms for the grip and 400 ms for the turn (D-305, D-306). The later, specific table wins, as AUDIT.md's own rule says where two documents differ; D-220's range is read as the default for anything the table doesn't name. Found by M11's interim audit.
 
-**Status:** Accepted; the two documents are Zach's to bring into line, listed in M11's review.
+**Status:** Accepted; the two documents were Zach's to bring into line, listed in M11's review. Zach, 8 Dec: the documents follow the code. AUDIT.md (Motion) and SPEC.md (Quality bar) now give M11's times as `motion.ts` has them, with 150 to 250 ms for anything the table doesn't name, and under reduced motion a fade of 150 ms or less, not nothing (D-256; the 1.9.0 release audit's ALL-H5-5).
 
 ### D-330 · On a phone the rail shows every step in one row: the step shown named, the others numbered · 2026-11-23
 
@@ -20577,7 +20590,7 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 - **COH-B5-13.** `WpWheelFaces`' docblock said the answer is kept under a name made of the file and its time; it is kept under the photo's ID, with the file and its time checked (D-2012).
 - **COH-B5-6.** `Adapter\PackHolder::of()` says whose pack a part takes (a size its product's, D-2171), from the post alone; the view's `WpWheelPacks::faces()` and the check's `WooWheelPacks::holders()` both ask it, where one read the loaded product and the other the post. A size whose product is gone is its own holder in both now; the view read no pack for it before, and a size holds none (the import refuses one on a size's row), so nothing drawn changes. Red: `PackHolderTest::test_the_view_and_the_check_both_ask_here` on the old `WpWheelPacks`; a break that gave such a size no holder failed `test_a_size_takes_its_products_pack_and_any_other_part_its_own`, "a size with no product: itself".
 - **COH-B5-10.** `Adapter\ColdParts::prime()` reads parts' plugin meta, and their posts, meta and terms where WordPress has not read them, for `WpLayerImages` and `WooPartsKeptOut`, which each wrote it. The layer images now read the products of sizes with no layer image of their own the same way, where they read those products' plugin meta alone and left WooCommerce to read each post, its meta and terms one by one; the docblock that promised it is now true. Red: `ColdPartsTest::test_the_layer_images_read_the_sizes_products_as_they_read_the_parts` on the old `WpLayerImages` ("Failed asserting that 0 is identical to 2."); a break putting the parents' meta-only priming back failed it with 1. The unit shims gain `wp_cache_get()`.
-- **COH-B5-5 is not fixed.** `PartPhoto` reads the featured image's meta, where the cards and looks ask `WC_Product::get_image_id()`, which a shop's code can filter. Asking the product means loading it: `PartPhotoTest` holds `ofEach()` at four queries for five parts after a cache flush (D-2060), and a product's type, a size's parent data and their terms would each cost more. Holding the budget and asking the filter cannot both be done here; it is left for the owner (no floor is moved without asking).
+- **COH-B5-5 is not fixed.** `PartPhoto` reads the featured image's meta, where the cards and looks ask `WC_Product::get_image_id()`, which a shop's code can filter. Asking the product means loading it: `PartPhotoTest` holds `ofEach()` at four queries for five parts after a cache flush (D-2060), and a product's type, a size's parent data and their terms would each cost more. Holding the budget and asking the filter cannot both be done here; it is left for the owner (no floor is moved without asking). Zach, 8 Dec: keep the primed read of the raw meta. A filter on the image ID is not honoured in the 3D view's photo readings, and that is accepted for the query budget, which stays as `PartPhotoTest` holds it. `PartPhoto`'s docblock says so.
 
 **For the landing to run:** `WheelPacksTest`, `CatalogueCheckTest` (integration), `LayerImageFieldTest`, `StateRouteTest`'s query counts and the kept-out parts' tests.
 
@@ -20803,6 +20816,94 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 **Context.** The 1.9.0 release audit's ALL-D-1 and ALL-D-2, on the personal data export of shoppers' graphics (D-2225). `GraphicPrivacyHooks::archive()` put each image in WordPress's archive and ignored whether the archive opened, each file went in and the archive closed; WordPress sends the archive whatever this action does (wp-admin/includes/privacy-tools.php:540-546 treats a failure there as an error of its own), so an export could arrive without its images and nobody would know. And `export()` listed `File in this export: uploaded-graphics/<name>` for every graphic, though `GraphicPrivacy::files()` puts in only the files still on disk.
 
 **Decision.** An archive that does not open, a file that does not go in, or a close that fails is one warning in the log, which names the export request's ID alone: no address, no name, no file name, so the log holds nothing about the person. The log comes through the constructor, built when it is needed. A graphic whose file is gone is listed with "Missing from the site, so it is not in this export" in place of the path, so the report says what the archive holds.
+
+**Status:** Accepted.
+
+### D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-2: where the kit's settings document is refused whole (a problem that is no one field's, D-385), the Build tab said "The kit's Builder page, the button on its parts' pages, its width guide and its assembly time in business days were not saved." That was the document in 1.6.0. It now also holds the swaps, the feature switches (Your own graphic among them), the 3D view's controls, the wheel guide and the slots' questions, so an owner who changed one of those read that it was saved.
+
+**Decision.** The sentence names the document by where the owner sees it: "Nothing on the kit's Layout and 3D view cards was saved, nor its width guide, wheel guide, slots' questions or assembly time in business days." The cards are named, not each switch, so the sentence stays true as a card gains a switch. `SettingsAcceptance::settled()`'s docblock says the same.
+
+**Runs.** Red: `BuildTabNoticesTest::test_the_whole_settings_refused_names_every_card_and_field_the_document_holds`, "Failed asserting that two strings are identical" (BuildTabNoticesTest.php:47). Break: the 1.6.0 sentence put back fails the same line.
+
+**Status:** Accepted.
+
+### D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-C-1: `Front\GraphicForm` stored and counted the shopper's file, then ignored `ArtPlacing::place()`'s null. Where the deck the form named had sold out, no longer took a graphic, or was a stale `cbuild_graphic_deck`, the file was kept and counted against the hour and the site, nothing was placed, and the shopper came back to the build with nothing said. The placement route answers the same case `cbuild_no_graphic` (404).
+
+**Decision.** `ArtPlacing::refusesDeck()` says whether a kit that offers a graphic names a deck that can't take one, by the same check `place()` makes (`deckOf()`). The plain form asks it after the nonce and the rate limit and before the upload, so such an upload is neither stored nor counted, and it comes back with `cbuild_graphic_said=cbuild_graphic_no_deck` (`GraphicForm::NO_DECK`), which the editor says as "This deck can't take your own graphic now. Choose another deck, then upload your image again." (`GraphicWords::noDeck()`). A kit whose switch is off is still the upload's to refuse, as `cbuild_graphic_off`. The code is the form's, as `cbuild_rate_limited` is, not a new `UploadRefusal`: the route takes no deck with an upload.
+
+**Runs.** Red: `ArtPlacingTest::test_a_deck_the_kit_offers_a_graphic_for_refuses_one_it_cannot_place`, "Call to undefined method ArtPlacing::refusesDeck()" (ArtPlacingTest.php:126). Break: `refusesDeck()` answering false, "Failed asserting that false is true." (ArtPlacingTest.php:127). `GraphicEditorTest::test_a_plain_upload_for_a_deck_that_cannot_take_it_keeps_and_counts_nothing_and_says_so` holds the form in wp-env (a deck that takes none, and the trucks' ID: the code in the address, nothing placed or kept, and the hour's one upload still the shopper's); it runs when a lane is free.
+
+**Status:** Accepted.
+
+### D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-E2: `WooPartLooks::attributes()`, which names the builder's chip groups (`StepShelf`), read `wc_get_attribute_taxonomy_labels()` alone, so `woocommerce_attribute_label`, the filter WPML, Polylang and a shop's own code use to name an attribute, never reached the builder, though it reaches WooCommerce's own pages.
+
+**Decision.** Each attribute the shop's list holds passes its label through `woocommerce_attribute_label` with the arguments `wc_attribute_label()` gives it for a product attribute's taxonomy, checked in WooCommerce 11.3.1 (woocommerce/includes/wc-attribute-functions.php:213-238): `apply_filters( 'woocommerce_attribute_label', $label, 'pa_…', '' )`. The filter is applied here, not through `wc_attribute_label()`, so the list is still read once for every attribute (`WooPartLooksKeptTest` holds the one read), where `wc_attribute_label()` reads it for each. A filter that answers no text leaves the shop's label, and an attribute the list lacks is still named by none, as before.
+
+**Runs.** Red: `WooPartLooksKeptTest::test_an_attributes_name_goes_through_woocommerces_label_filter`, "Failed asserting that two arrays are identical", 'Fini & lustre' expected, 'Finish' given (WooPartLooksKeptTest.php:178). Break: the filter taken out fails the same line. `WooPartLooksTest::test_an_attributes_name_goes_through_woocommerces_label_filter` holds it with a real `add_filter()` in wp-env when a lane is free.
+
+**Status:** Accepted.
+
+### D-2393 · Each rule's switch with no script is named by what the rule checks · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-1: the Build tab's Rules card with no script labelled each of the six switches "Check this rule", so a screen reader moving by form controls heard the same name six times; the fieldset's legend named the rule, but only to one who reads by group. The admin kit's toggles were already named by `Rules::name()` (D-609).
+
+**Decision.** The switch is labelled `Rules::name()`, as the toggle is: "Truck fits the deck's width" and so on. The legend says the same, which is the group's name, not a second control's. The string "Check this rule" goes.
+
+**Runs.** Red: `RulesTest::test_the_form_with_no_script_draws_each_rule_with_its_settings`, "Failed asserting that two arrays are identical." (RulesTest.php:221). Break: "Check this rule" put back fails the same line.
+
+**Status:** Accepted.
+
+### D-2394 · The settings' limits over 999 are written as the language writes numbers · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-3: the settings' notes and refusals printed their ranges through `%d`: "A whole number from 1 to 3650.", "Type a whole number from 10 to 6000.". The copy rules write numbers as the language does, 3,650 in English and 3 650 in French, as every other count in the plugin is written through `number_format_i18n()`.
+
+**Decision.** The Settings tab's whole-number notes (the rate limit's and the seven graphics settings') and their refusals (`ProblemWords`) take `%1$s` and `%2$s`, each number through `number_format_i18n()`. The nine strings change; their French follows. `docs/SETTINGS.md`'s refusal table says it the same way. The typed-in limits in other sentences ("2 MB", "5,000 rows", COH-B-3) are another group's.
+
+**Runs.** Red: `ProblemWordsTest` (ProblemWordsTest.php:27, "1 to 3650", and :69, "10 to 6000") and `TermsTest` (TermsTest.php:52). Break: the three classes put back fail the same three lines.
+
+**Status:** Accepted.
+
+### D-2395 · The Part specs card that holds a wheel pack is named Wheel pack · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-5: on a wheel product's Part specs, the card (with no script, its disclosure) and the tick inside it were both named "Mixed pack", so a screen reader's list of controls held two of that name doing two things: one opens the card, one says the pack's photos are each a wheel.
+
+**Decision.** The card, and its disclosure with no script, are named "Wheel pack" ("Lot de roues"); the tick keeps "Mixed pack", as `_cbuild_pack`'s `mixed` and the Catalogue check's sentence (#261, D-2174) name it. `docs/SETTINGS.md` says the card's new name.
+
+**Runs.** Red: `PackFormTest` (PackFormTest.php:120), "Failed asserting that two arrays are identical" ('Wheel pack' expected, 'Mixed pack' given). Break: the card's old name put back fails the same line. `part-specs.spec.ts` opens the card by its new name, in English and in French, when a lane is free.
+
+**Status:** Accepted.
+
+### D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-7: `Settings\Cards` and `Settings\TabForm` said the tab has four cards; it has had five since the graphics card (1.9.0, D-2112).
+
+**Decision.** Both say five, and `TabForm` names the graphics card among the ones shut with a summary. Comments only: the code and `TermsTest`, which reads the cards from `Cards::all()`, were right, so there is no failing run to show.
+
+**Status:** Accepted.
+
+### D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-C-3 and ALL-C-4: `templates/builder/builder.php` declared only `$root`, though it reads `$shown` and `$head`, which `BuilderPage::render()` sets; and `FindingMessages::of()` returned each finding's `short` (since 1.7.0; required in `schema/state.json` and in `docs/HOOKS.md`) without its return type naming it, which PHPStan let through.
+
+**Decision.** `builder.php` declares `$shown` with `BuilderPage::shown()`'s type and `$head` as `array{shop: string, title: string}`, and `BuilderTemplateTest` holds it to declaring each variable it reads of its own (`TemplateScopes`, `TemplateTypes`). `FindingMessages::of()`'s return type names `short: string`. Neither changes what runs.
+
+**Runs.** Red: `BuilderTemplateTest::test_the_builder_template_declares_each_variable_it_reads`, "Failed asserting that two arrays are identical" with `builder.php: $shown` and `builder.php: $head` (BuilderTemplateTest.php:34). Break: the two `@var` lines taken out fail the same line. The return type is a docblock PHPStan does not hold an array shape's extra key against, so it has no failing run.
+
+**Status:** Accepted.
+
+### D-2398 · The Part specs fields with no script say what the save refused · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-4: `templates/admin/part-specs.php` drew the spec fields with no script without `aria-invalid` or the refusal, though `field.php` says every admin form's controls tie themselves to their problem through it. The refusals (`Refusals::taken()`, said once and then deleted) were read in `PartSpecsPanel::draw()` for the admin kit's form alone, so a page with no script had only WooCommerce's notice at the top.
+
+**Decision.** `draw()` reads the refusals once and hands them both to the kit's form and, as `$problems` (by spec key), to the template. Each text and list field goes through `field.php`: `aria-describedby` names its note and its problem, `aria-invalid` marks a refused one, and the problem is printed before its note in `.cbuild-part-problem`, in WordPress's error red (before, so the field's words are not a copy of the Build tab's, which `npm run duplication` refuses). A request that began on 1.8.0 sets no `$problems`, so the template reads it with a default (D-1611), and a field's `key` likewise.
+
+**Runs.** Red: `AdminPartialsTest::test_every_admin_control_is_tied_to_its_words_through_one_partial`, "Failed asserting that 0 is identical to 2." (AdminPartialsTest.php:41), with the template as it was. Break: the template put back fails the same line. `PartSpecsPanelTest::test_a_refused_field_with_no_script_is_marked_invalid_and_tied_to_its_problem` holds the drawn panel in wp-env (the refused field invalid and tied to its printed problem, a field the save took unmarked, said once); it runs when a lane is free.
 
 **Status:** Accepted.
 
@@ -21140,5 +21241,73 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Decision.** A11Y.md's "What 1.9.0 draws" lists what a keyboard, a screen reader or a phone reaches in the editor, with F's fixes (D-2252 to D-2258, D-2265 to D-2269, UX-15), each with the test that proves it. Step 21 of the manual script walks the editor, and the 1.9.0 results row is owed, as 1.7.0's and 1.8.0's are. Gate 43 fails a release CHANGELOG.md has from 1.0.0 on, or the plugin's version, without `## What <version> draws` and a `| <version> |` row in A11Y.md and `## v<version>` in BENCHMARK.md. Patch releases may draw nothing new and are not held; nor are the 0.x releases, which kept these documents unevenly before 1.0.0 made the pass a release's (D-236).
 
 **Tests.** The gates' self-test gains six snippets (a release not drawn, one from the changelog not drawn, one with no results row, one not measured, and a clean tree of each). Red on the tree before this change: "docs/A11Y.md: no section "What 1.9.0 draws"" and "docs/A11Y.md: no results row for 1.9.0". Break, the 1.9.0 row taken out: "docs/A11Y.md: no results row for 1.9.0".
+
+**Status:** Accepted.
+
+### D-2447 · The update's upload script waits for the failed page's picture on a wait of its own, and says when it is not kept · 2026-12-08
+
+**Context.** #275: the site-tools self-test's F8 case failed once in a pre-commit run while other lanes ran browsers, then passed alone. `tools/upgrade/upload.mjs` set the step's wait (`CBUILD_UPLOAD_TIMEOUT`, 2 s in the case) as the page's default, and the failure path's full-page screenshot took it too, with a `.catch` that swallowed its timeout. A page too busy to answer within the step's wait, often the very page worth seeing, lost its picture, and the line after still said the picture was kept.
+
+**Decision.** Zach, 8 Dec: a separate wait is OK. The picture takes `CBUILD_CAPTURE_TIMEOUT`, 30 s by default, and the step's wait is unchanged. A picture not kept is said, with the first line of why, and the closing line names only the HTML. The self-test serves a page whose main thread is busy for 5 s and checks both sides: the picture kept on its own wait, and, with that wait at 0.5 s, no picture and the reason said, the run still failing.
+
+**Tests.** Red, the old script under the busy page: "FAILED: upload.mjs keeps the picture of a page busy past the step's wait, on a wait of its own (#275)" (the HTML kept, no picture, and the line still saying the picture was there), and "FAILED: and says why when the picture's own wait runs out, and still fails". Break, the picture's wait read from `CBUILD_UPLOAD_TIMEOUT` again: the first fails.
+
+**Status:** Accepted.
+
+### D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08
+
+**Context.** The 1.9.0 release audit (ALL-A-5, latent): `GraphicRetention` keeps a graphic an order holds until 90 days after the order is completed. An order that is cancelled, fails or is refunded never completes, so its shopper's art would be kept for good, and the eraser leaves a graphic an order holds. The spec (SPEC.md, Your own graphic) names only the completed order. 1.9.0 is not affected in practice, since a build with a graphic placed is held out of the cart (D-2258) until M20's A3 sells it; A3 is where it begins to matter.
+
+**Decision.** Zach, 8 Dec: when an order holding a graphic becomes cancelled, failed or refunded, the graphic is deleted on the unordered retention clock (`graphic_unordered_days`, 7 days by default), counted from that status change, as though it had never been ordered. Nothing is built in 1.9.0; M20's A3 builds it with its tests and puts it in SPEC.md and PRIVACY.md.
+
+**Status:** Accepted, for M20 (A3).
+
+### D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08
+
+**Context.** WordPress 7.2 came out on 8 December 2026, and api.wordpress.org offers it. Plugin Check failed /verify with `outdated_tested_upto_header` ("Tested up to: 7.1 < 7.2"). The demo updates itself (D-145), so the newest leg follows the newest release. WooCommerce 11.3.1 is still the newest, and Plugin Check stays 2.2.0. The oldest leg stays WordPress 7.0 with WooCommerce 11.2.0.
+
+**Decision.**
+
+- `.wp-env.json` and `.wp-env.tests.json` pin `wordpress-7.2.zip`, which CI reads too, and `tools/wp-env.sh`'s pin check (D-548) reads the pin from them.
+- readme.txt says "Tested up to: 7.2". README.md and AUDIT.md name 7.2 as the newest pair.
+- Every WordPress function, hook and event the spec relies on that 7.2 touches was read again in 7.2's source, beside 7.1.5's:
+  - **The REST server's CORS answer** (D-2317). Its allow-list is unchanged: `Authorization`, `X-WP-Nonce`, `Content-Disposition`, `Content-MD5` and `Content-Type`, through `rest_allowed_cors_headers`. It is at `wp-includes/rest-api/class-wp-rest-server.php:460` to `:484` in 7.2 (`:412` to `:436` in 7.1.5). `X-CBuild-Nonce` is still not in it.
+  - **`rest_cookie_check_errors()`** is unchanged. It is at `wp-includes/rest-api.php:1250` in 7.2 (`:1134` in 7.1.5), and `GraphicSignedInTest`'s note names both.
+  - **`wp_is_ini_value_changeable()`** is unchanged, at `wp-includes/load.php:1753`.
+  - **`wp_image_editors`** is unchanged. `_wp_image_editor_choose()` is the same function, at `wp-includes/media.php:4421`, and the filter is at `:4434`.
+  - **Script modules.** The order modules print in is unchanged (`get_sorted_dependencies( $this->queue )` at `wp-includes/class-wp-script-modules.php:537` and `:564`, `:506` and `:533` in 7.1.5), so `PageHooks::storeFirst()` holds, and its note names 7.2's lines. 7.2 also counts the import map's modules when it decides whether `@wordpress/a11y` is there, and warns once a classic script for a missing module dependency. The plugin uses neither.
+  - **Interactivity API.**
+    - `wp_interactivity_process_directives()` now keeps its caller's stacks and puts them back (`class-wp-interactivity-api.php:517`). A nested call, as `BuilderPage` makes, no longer empties the outer one's.
+    - New in 7.2, none of which the templates use:
+      - the `data-wp-html` directive, with `wp_interactivity_as_dangerous_html()`;
+      - island namespaces for `data-wp-interactive` with no value (`:1133`);
+      - the server's refusal of `data-wp-bind--on…` (`:1248`).
+    - A directive that sets an element's content stops the server from processing directives inside it. In the templates, `data-wp-text` sits on elements with no directives inside them.
+- **Tests.** /verify on 7.2 in lane 3, Plugin Check included, and the whole chromium-desktop and chromium-phone step. A break 7.2 brings is fixed test-first under a decision of its own.
+
+**Status:** Accepted.
+
+### D-2400 · A form summary's attributes are read in the tests, not matched in WordPress 7.1's order · 2026-12-08
+
+**Context.** On WordPress 7.2, three integration tests failed:
+
+- `ImportScreenTest::test_a_refused_file_is_named_in_the_kits_summary_and_keeps_what_parts_are_matched_by`;
+- `BuildTabTest::test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial`;
+- `PartSpecsFormTest::test_a_refusal_is_shown_on_its_field_when_the_panel_is_next_drawn_for_who_sent_it_once`.
+
+7.2 writes `wp_get_admin_notice()` through `WP_HTML_Tag_Processor` (`wp-includes/functions.php:9403`), not by joining strings. The summary that `Mount` asks it for now comes out as `<div hidden tabindex="-1" class="notice notice-error inline cbuild-form__summary">`. 7.1.5 printed `class="…" tabindex="-1" hidden`, and the tests matched that text. The markup means the same, so the page, its script and its focus are unchanged.
+
+**Decision.**
+
+- `IntegrationTestCase::summary()` finds the summary by its class with the tag processor. The three tests assert its `tabindex` and `hidden` as attributes, on 7.0 and 7.2 alike.
+- The import screen's summary is also held to have no `hidden`, which its old pattern held by ending at `tabindex="-1">`.
+- No plugin code changes.
+
+**Tests.** Red, on 7.2: the three tests above. Two of their lines:
+
+- `matches PCRE pattern "/<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1" hidden>/"` (BuildTabTest.php:411);
+- `"#…<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1">…#s"` (ImportScreenTest.php:666).
+
+Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `BuildTabTest` fail with "Failed asserting that null is true."
 
 **Status:** Accepted.

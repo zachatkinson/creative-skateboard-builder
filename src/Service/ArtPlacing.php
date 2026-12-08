@@ -78,6 +78,20 @@ final class ArtPlacing {
 	}
 
 	/**
+	 * Whether a kit that offers a graphic names a deck that can't take one: not of its deck step, sold out, no longer
+	 * taking one, or a build the shop can't price. The plain form asks before it keeps the file, so such an upload is
+	 * neither stored nor counted (ALL-C-1, D-2391). False where the kit offers none, which the upload refuses itself.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $kit  The kit product's ID.
+	 * @param int $deck The deck's part ID.
+	 */
+	public function refusesDeck( int $kit, int $deck ): bool {
+		return $this->decks->offered( $kit ) && null === $this->deckOf( $kit, $deck );
+	}
+
+	/**
 	 * The deck a build counts that may take a graphic, where the kit offers one; null otherwise.
 	 *
 	 * @since 1.9.0

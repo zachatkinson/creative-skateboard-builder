@@ -82,7 +82,7 @@ More, on desktop and phone, light and dark, in English and French: [docs/reviews
 | PHP | 8.5 or newer |
 | Database | MySQL 8.0 or MariaDB 10.6 or newer |
 
-It is tested on WordPress 7.0 and 7.1 with WooCommerce 11.2 and 11.3, on MySQL 8.4 and MariaDB 10.11, with and without a persistent object cache, with HPOS on, off and syncing, and on multisite. Below any requirement the plugin does nothing and says so on the Plugins screen.
+It is tested on WordPress 7.0 and 7.2 with WooCommerce 11.2 and 11.3, on MySQL 8.4 and MariaDB 10.11, with and without a persistent object cache, with HPOS on, off and syncing, and on multisite. Below any requirement the plugin does nothing and says so on the Plugins screen.
 
 ## Installation
 
