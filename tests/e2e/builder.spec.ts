@@ -4158,21 +4158,39 @@ test.describe( "The builder's styles", () => {
 		const hidden: string[] = [];
 		for ( let tab = 0; tab < 6; tab++ ) {
 			await page.keyboard.press( 'Tab' );
-			// What has focus in a card, or its card where the card fits the screen, wholly inside the screen.
+			// The card that has focus, seen between whatever is stuck over the page: wholly where it fits, and over half
+			// the screen where it is taller (its radio covers it whole, so the radio is no smaller). With the stage and
+			// the bar stuck, under 51 pixels were left, so neither could be.
 			const place = await page.evaluate( () => {
 				const control = document.querySelector( ':focus' );
 				const card = control?.closest( '.cbuild-card' );
 				if ( ! control || ! card ) {
 					return null;
 				}
-				const box = (
-					card.getBoundingClientRect().height <= innerHeight
-						? card
-						: control
-				).getBoundingClientRect();
-				return box.top < 0 || box.bottom > innerHeight
-					? `${ control.className } ${ box.top } to ${ box.bottom }`
-					: '';
+				const stuck = ( selector: string ) =>
+					[ ...document.querySelectorAll( selector ) ]
+						.filter( ( one ) =>
+							[ 'sticky', 'fixed' ].includes(
+								getComputedStyle( one ).position
+							)
+						)
+						.map( ( one ) => one.getBoundingClientRect() );
+				const upper = Math.max(
+					0,
+					...stuck( '.cbuild__stage' ).map( ( one ) => one.bottom )
+				);
+				const lower = Math.min(
+					innerHeight,
+					...stuck( '.cbuild-bar' )
+						.filter( ( one ) => one.height > 0 )
+						.map( ( one ) => one.top )
+				);
+				const box = card.getBoundingClientRect();
+				const seen =
+					Math.min( box.bottom, lower ) - Math.max( box.top, upper );
+				return seen >= Math.min( box.height, innerHeight / 2 )
+					? ''
+					: `${ control.className } ${ box.top } to ${ box.bottom }, ${ seen } seen between ${ upper } and ${ lower }`;
 			} );
 			if ( place ) {
 				hidden.push( place );

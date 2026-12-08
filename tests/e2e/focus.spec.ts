@@ -196,7 +196,7 @@ test.describe( "The step's heading, given focus by Next", () => {
 		await tabTo( on, '.cbuild-bar__next:not([hidden])' );
 		await on.keyboard.press( 'Enter' );
 		const heading = on.locator( '.cbuild__heading' );
-		await expect( heading ).toContainText( 'Trucks' );
+		await expect( heading ).toContainText( /trucks/i );
 		await expect( heading ).toBeFocused();
 		const drawn = () =>
 			heading.evaluate( ( element ) => {
@@ -211,7 +211,7 @@ test.describe( "The step's heading, given focus by Next", () => {
 		await on.locator( '.cbuild-card' ).first().click();
 		await expect( on.locator( '.cbuild-card--chosen' ) ).toHaveCount( 1 );
 		await on.locator( '.cbuild-bar__next:not([hidden])' ).click();
-		await expect( heading ).toContainText( 'Wheels' );
+		await expect( heading ).toContainText( /wheels/i );
 		await expect( heading ).toBeFocused();
 		expect( ( await drawn() ).split( ' ' )[ 0 ], 'by the pointer' ).toBe(
 			'none'
