@@ -7307,3 +7307,7 @@ msgstr "%1$s De %2$s à %3$s."
 #. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days.
 msgid "%1$s From %2$s to %3$s %4$s."
 msgstr "%1$s De %2$s à %3$s %4$s."
+
+#. translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139."
+msgid "%s Your own graphic is on the deck."
+msgstr "%s Votre propre image est sur la planche."

@@ -133,6 +133,10 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( array( '', 0, 0, '' ), array( $layers[1]['src'], $layers[1]['width'], $layers[1]['height'], $layers[1]['inner'] ) );
 		self::assertNull( $view['scene']['deck']['art'], 'the 3D deck keeps its own underside' );
 		self::assertSame( '', $view['graphic']['held'], 'nothing placed, nothing held (UX-7, D-2258)' );
+		// The 1.9.0 audit's UX-11 (D-2265): the description says the graphic once one is placed; until then the
+		// editor's script is given the words to say it with.
+		self::assertSame( $this->view( SlotKey::DECK, false )['picture']['description'], $view['picture']['description'] );
+		self::assertSame( GraphicWords::described( $view['picture']['description'] ), $view['picture']['graphic'] );
 		self::assertNotNull( $view['scene']['deck']['texture']['bottom'] );
 		self::assertSame( $this->view( SlotKey::DECK, false )['scene']['deck']['texture'], $view['scene']['deck']['texture'], 'the deck\'s own underside, with nothing placed' );
 		self::assertSame( $this->view( SlotKey::DECK, false )['picture']['board']['layers'], array( $layers[0] ), 'no layer where the kit offers none' );
@@ -168,6 +172,8 @@ final class BuilderGraphicTest extends TestCase {
 		// The 1.9.0 audit's UX-7 (D-2258): on every step, the review's above all, the build says it waits out of the cart.
 		foreach ( array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::GRIP ) as $step ) {
 			self::assertSame( GraphicWords::held(), $this->view( $step )['graphic']['held'], "held, said on the {$step} step" );
+			$picture = $this->view( $step )['picture'];
+			self::assertStringEndsWith( ' Your own graphic is on the deck.', $picture['description'], "the description says it on the {$step} step (UX-11, D-2265)" );
 		}
 	}
 

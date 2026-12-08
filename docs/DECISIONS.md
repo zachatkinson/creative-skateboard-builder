@@ -19766,3 +19766,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** "This shop can't take more graphics right now. Try again in a few days." and "This build doesn't take your own graphic. Reload the page to see what this build offers.", in English and French. The days aren't counted out: when the oldest graphic goes depends on when it came, which the refusal does not know.
 
 **Status:** Accepted.
+
+### D-2265 · The picture's description says the shopper's graphic · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (UX-11) found the picture's description, read as the caption and as the 3D canvas's name, the same with or without the shopper's art on the deck.
+
+**Decision.** Where a graphic is placed, `ArtDrawn` ends the description with "Your own graphic is on the deck." (`GraphicWords::described()`, one translatable pattern), on every step. Where the editor is shown, `view.picture.graphic` carries that sentence, and the script takes it as the description once a graphic is placed; Remove graphic asks for the view again, which says the deck as it is. The status line keeps its own words: it says what changed, and an upload says itself in the editor's live region.
+
+**Status:** Accepted.

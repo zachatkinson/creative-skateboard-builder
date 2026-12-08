@@ -131,6 +131,19 @@ final class GraphicWords {
 	}
 
 	/**
+	 * The picture's description, said by its caption and as the 3D canvas's name, with the shopper's graphic placed
+	 * (the 1.9.0 audit's UX-11, D-2265).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $description The build in a sentence, as `NameWords::built()` says it.
+	 */
+	public static function described( string $description ): string {
+		/* translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139." */
+		return sprintf( __( '%s Your own graphic is on the deck.', 'creative-skateboard-builder' ), $description );
+	}
+
+	/**
 	 * What a saved build says as it opens without the graphic it was saved with, which the shop no longer keeps (Zach's
 	 * answer to the spec review's S6, D-2150).
 	 *

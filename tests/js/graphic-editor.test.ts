@@ -804,6 +804,23 @@ describe( 'the picture and the 3D view (D-2162)', () => {
 		expect( navigator.go ).not.toHaveBeenCalled();
 	} );
 
+	// The 1.9.0 audit's UX-11 (D-2265): the picture's description, the caption and the canvas's name, says the graphic.
+	it( "say the graphic in the picture's description once one is placed", async () => {
+		const shop = state();
+		const picture = {
+			board: { layers: [] },
+			description: 'The build so far: Deck: Signal.',
+			graphic:
+				'The build so far: Deck: Signal. Your own graphic is on the deck.',
+		};
+		( shop.view as { picture?: unknown } ).picture = picture;
+		sent.mockResolvedValue( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		expect( picture.description ).toBe(
+			'The build so far: Deck: Signal. Your own graphic is on the deck.'
+		);
+	} );
+
 	it( 'leave a view with no picture, or no board, as it is', () => {
 		for ( const picture of [ undefined, {} ] ) {
 			const shop = state();

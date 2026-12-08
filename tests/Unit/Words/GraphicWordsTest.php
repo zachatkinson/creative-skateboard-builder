@@ -94,6 +94,11 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.", GraphicWords::held() );
 	}
 
+	// The 1.9.0 audit's UX-11 (D-2265).
+	public function test_the_picture_s_description_says_the_graphic_after_the_build(): void {
+		self::assertSame( 'The build so far: Deck: Signal. Your own graphic is on the deck.', GraphicWords::described( 'The build so far: Deck: Signal.' ) );
+	}
+
 	// Audit #4, spec review S2 (D-2222): where the script can read no answer, the view's fixed sentence names the limit.
 	public function test_an_upload_with_no_answer_to_read_says_to_check_the_connection_and_the_size(): void {
 		self::assertSame( "Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.", GraphicWords::failed( UploadLimits::read( array() ) ) );

@@ -692,6 +692,14 @@ export interface CbuildState {
 			board?: Drawn;
 			top?: Drawn1;
 			/**
+			 * The build in a sentence, the caption's and the 3D canvas's name; from 1.9.0 it says the shopper's graphic where one is placed (the 1.9.0 audit's UX-11, D-2265).
+			 */
+			description?: string;
+			/**
+			 * From 1.9.0 (D-2265): the description with the shopper's graphic said, where one is placed or the editor is shown, for the editor's script to take as the description once a graphic is placed.
+			 */
+			graphic?: string;
+			/**
 			 * The stage's photos, by slot: a part removed is closed over by the rest (1.1.0).
 			 */
 			items?: {
