@@ -128,6 +128,24 @@ check "a side that changes the entry above its own conflicts" "! git merge -q --
 check "and keeps both sides' entries for the person" "grep -q '^### D-470 · Extends' docs/DECISIONS.md && grep -q '^### D-490 · Adds' docs/DECISIONS.md && grep -q '^More on the first.' docs/DECISIONS.md"
 git merge --abort 2>/dev/null || git reset -q --hard
 
+# A .po with an obsolete entry (`#~`) keeps its header and that entry through a merge of two lanes' additions (the 1.9.0
+# audit's ALL-H2-2, D-2319): both keyed to the header's '' before, so the header, Plural-Forms with it, was lost.
+git switch -q main
+git switch -qc obsolete
+printf 'msgid ""\nmsgstr ""\n"Plural-Forms: nplurals=2; plural=(n > 1);\\n"\n\n#: a.php:1\nmsgid "Deck"\nmsgstr "Planche"\n\n#~ msgid "Old words"\n#~ msgstr "Vieux mots"\n' > languages/fr.po
+git commit -qam obsolete
+git switch -qc obsolete-one
+printf '\n#: b.php:1\nmsgid "Trucks"\nmsgstr "Trucks"\n' >> languages/fr.po
+git commit -qam obsolete-one
+git switch -q obsolete
+git switch -qc obsolete-two
+printf '\n#: c.php:1\nmsgid "Wheels"\nmsgstr "Roues"\n' >> languages/fr.po
+git commit -qam obsolete-two
+check "two lanes' translations merge beside an obsolete entry" "git merge -q --no-edit obsolete-one >/dev/null 2>&1"
+check "the header keeps its Plural-Forms, first" "[ \"\$(sed -n 1p languages/fr.po)\" = 'msgid \"\"' ] && grep -q '^\"Plural-Forms: ' languages/fr.po"
+check "the obsolete entry is kept once, and both lanes' entries" "[ \"\$(grep -c '^#~ msgid \"Old words\"' languages/fr.po)\" = 1 ] && grep -q 'msgstr \"Trucks\"' languages/fr.po && grep -q 'msgstr \"Roues\"' languages/fr.po"
+git merge --abort 2>/dev/null || true
+
 # The translations' landing (D-922): two lane commits that each changed only the .po are cherry-picked onto one tree
 # with no conflict, and tools/land-i18n.sh, with a stand-in for Composer, commits the generated files alone, as a
 # fresh compile of the landed .po makes them. The stand-in's compile writes each file from the .po's translations.

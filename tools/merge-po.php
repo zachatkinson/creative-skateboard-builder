@@ -43,14 +43,21 @@ function cbuild_po_entries( string $po ): array {
 
 /**
  * An entry's key: its msgctxt and msgid, with each continued line joined, so a comment or a translation changing
- * leaves it the same entry.
+ * leaves it the same entry. An obsolete entry's (`#~ msgid …`) is read the same way and marked `#~`, apart from the
+ * live entry of the same msgid and from the header, which it was keyed with before (the 1.9.0 audit's ALL-H2-2,
+ * D-2319): the header, Plural-Forms with it, and every obsolete entry but the last were lost in a merge.
  *
  * @param string $block The entry.
  */
 function cbuild_po_key( string $block ): string {
-	$key   = '';
-	$field = '';
+	$key      = '';
+	$field    = '';
+	$obsolete = false;
 	foreach ( explode( "\n", $block ) as $line ) {
+		if ( str_starts_with( $line, '#~ ' ) ) {
+			$obsolete = true;
+			$line     = substr( $line, 3 );
+		}
 		if ( 1 === preg_match( '/^(msgctxt|msgid|msgid_plural|msgstr(?:\[\d+\])?)\s+(".*")$/', $line, $found ) ) {
 			$field = $found[1];
 			if ( 'msgctxt' === $field || 'msgid' === $field ) {
@@ -59,6 +66,9 @@ function cbuild_po_key( string $block ): string {
 		} elseif ( str_starts_with( $line, '"' ) && ( 'msgctxt' === $field || 'msgid' === $field ) ) {
 			$key .= $line;
 		}
+	}
+	if ( $obsolete ) {
+		return '#~' . $key;
 	}
 	return 'msgid:""' === $key ? '' : $key;
 }

@@ -672,6 +672,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1798 · A fixed maximum counted in a sentence goes through _n()](#d-1798--a-fixed-maximum-counted-in-a-sentence-goes-through-_n--2026-12-03)
 - [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
 - [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
+- [D-2319 · The .po merge driver keys an obsolete entry apart from the header · 2026-12-08](#d-2319--the-po-merge-driver-keys-an-obsolete-entry-apart-from-the-header--2026-12-08)
 
 ### Performance
 
@@ -19702,5 +19703,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H2-1): `tools/merge-decisions.php` cut each side of a conflict into entries, and where a side had text before its first `### D-` (it added to the last entry both sides shared, then added its own), it gave back no blocks for that side. The conflict was then settled from the other side alone, and the driver exited 0: that side's text and its new entries were dropped with no conflict shown. The coordinator compared every merge on `m19-module-a` since `main`, and none had lost a heading; every landing tonight goes through the driver.
 
 **Decision.** A side with text before its first entry is not an addition alone: `cbuild_decision_blocks()` gives null, and the conflict is left marked for a person, as a change to a line the base had already is (D-462). `tools/landing-selftest.sh` holds it: one lane adds a line to the shared entry and D-470, another adds D-490, and the merge must stop with both entries and the line in the file.
+
+**Status:** Accepted.
+
+### D-2319 · The .po merge driver keys an obsolete entry apart from the header · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-2): `tools/merge-po.php` keyed each entry by its msgctxt and msgid, read only from lines that start with them. An obsolete entry's lines start with `#~`, so its key was empty, the header's key: in a merge the last obsolete entry took the header's place, and the header, Plural-Forms with it, was lost, with every other obsolete entry.
+
+**Decision.** An obsolete entry's key is read from its lines with the `#~` taken off, and marked `#~`, so it is apart from the header and from a live entry of the same msgid; the header is only the live entry with an empty msgid. `tools/landing-selftest.sh` merges two lanes' additions beside an obsolete entry and checks the header comes first with its Plural-Forms, the obsolete entry is kept once, and both lanes' entries are there.
 
 **Status:** Accepted.
