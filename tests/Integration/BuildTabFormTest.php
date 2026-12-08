@@ -259,7 +259,7 @@ final class BuildTabFormTest extends IntegrationTestCase {
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_low' )['visibleWhen'] );
 		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_risers' )['visibleWhen'] );
 		// M16's review, A12: a move names the suggestion by its figure with its unit, through the unit's own pattern.
-		self::assertSame( 'The suggestion for %1$s mm is now %2$d of %3$d.', self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
+		self::assertSame( "The suggestion for %1\$s\u{a0}mm is now %2\$d of %3\$d.", self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
 		self::assertDoesNotMatchRegularExpression( '/>R[1-8][.,] /', $panel, 'no rule is a number, on the page with no script either' );
 		self::assertStringContainsString( "Truck fits the deck's width", $panel );
 	}
