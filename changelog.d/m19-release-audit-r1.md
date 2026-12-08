@@ -8,4 +8,3 @@
 - A saved build reads its assembly as the build's link does: on unless the form says off (D-2344).
 - A size filter in the builder's address is read only as a size's name, such as 8.25in or 54mm (D-2344).
 - The admin writes millimetres with a no-break space, as the shop does, so a number and its unit stay together; translators have one "%s mm" to keep (D-2345).
-- A size chart's refusal that already names its field is not prefixed with the field's name again (D-2348).
