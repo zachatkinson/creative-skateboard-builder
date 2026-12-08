@@ -111,6 +111,22 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'This image is over 2.5 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Pixels, UploadLimits::read( array() )->filtered( array( 'pixels' => 2500000 ) ) ) );
 	}
 
+	// D-2306: a limit of one megapixel is said in the singular; any other, whole or not, in the plural. A size in
+	// megabytes is said by its symbol, MB, which has no plural.
+	public function test_one_megapixel_is_said_in_the_singular(): void {
+		$one = UploadLimits::read( array() )->filtered( array( 'pixels' => 1000000 ) );
+		self::assertSame( 'This image is over 1 megapixel. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Pixels, $one ) );
+		self::assertSame( 'This shop takes images of up to 1 megapixel. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Memory, $one ) );
+		self::assertSame( 'This file is over 1 MB. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Bytes, UploadLimits::read( array() )->filtered( array( 'bytes' => 1048576 ) ) ) );
+		self::assertSame( 1, GraphicWords::megapixelForm( 1000000 ) );
+		self::assertSame( 30, GraphicWords::megapixelForm( 30000000 ) );
+		self::assertSame( 0, GraphicWords::megapixelForm( 0 ) );
+		self::assertSame( 2, GraphicWords::megapixelForm( 1500000 ), '1.5 is plural' );
+		self::assertSame( 2, GraphicWords::megapixelForm( 1000001 ), 'just over one, said as 1.0, is plural' );
+		self::assertSame( 2, GraphicWords::megapixelForm( 500000 ), '0.5 is plural' );
+		self::assertSame( 13, GraphicWords::megapixelForm( 12999999 ), '12.9 takes the form of the next whole number' );
+	}
+
 	public function test_each_refusal_has_its_status(): void {
 		self::assertSame(
 			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503, 413, 413, 503 ),

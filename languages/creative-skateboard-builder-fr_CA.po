@@ -4732,8 +4732,10 @@ msgstr "Les images des clients ne peuvent presque plus être prises : la mémoi
 #. translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5.
 #: src/Health/GraphicMemoryHealth.php:90
 #, php-format
-msgid "Shoppers' graphics are held to %s megapixels by PHP's memory"
-msgstr "La mémoire de PHP limite les images des clients à %s mégapixels"
+msgid "Shoppers' graphics are held to %s megapixel by PHP's memory"
+msgid_plural "Shoppers' graphics are held to %s megapixels by PHP's memory"
+msgstr[0] "La mémoire de PHP limite les images des clients à %s mégapixel"
+msgstr[1] "La mémoire de PHP limite les images des clients à %s mégapixels"
 
 #: src/Health/GraphicMemoryHealth.php:95
 #: src/Health/SiteHealth.php:417
@@ -4754,8 +4756,10 @@ msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans
 #. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
 #: src/Health/GraphicMemoryHealth.php:119
 #, php-format
-msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
-msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixels, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixel, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgid_plural "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgstr[0] "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixel, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
+msgstr[1] "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixels, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
 
 #: src/Health/SiteHealth.php:138
 msgid "The skateboard builder's specs index"
@@ -5876,8 +5880,10 @@ msgstr "Ce fichier n’est pas une image %s. Enregistrez-le dans ce format et t�
 #. translators: %s: the most megapixels an image may have, such as 30.
 #: src/Words/GraphicWords.php:57
 #, php-format
-msgid "This image is over %s megapixels. Save a smaller copy and upload that."
-msgstr "Cette image dépasse %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
+msgid "This image is over %s megapixel. Save a smaller copy and upload that."
+msgid_plural "This image is over %s megapixels. Save a smaller copy and upload that."
+msgstr[0] "Cette image dépasse %s mégapixel. Enregistrez une copie plus petite et téléversez-la."
+msgstr[1] "Cette image dépasse %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
 #: src/Words/GraphicWords.php:62
@@ -5922,8 +5928,10 @@ msgstr "Enregistrée pour l’impression, cette image dépasse %s Mo. Enregistre
 #. translators: %s: the most megapixels an image may have here, such as 19.5.
 #: src/Words/GraphicWords.php:85
 #, php-format
-msgid "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
-msgstr "Cette boutique prend des images d’au plus %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
+msgid "This shop takes images of up to %s megapixel. Save a smaller copy and upload that."
+msgid_plural "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
+msgstr[0] "Cette boutique prend des images d’au plus %s mégapixel. Enregistrez une copie plus petite et téléversez-la."
+msgstr[1] "Cette boutique prend des images d’au plus %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
 
 #: src/Words/GraphicWords.php:88
 msgid "This shop can't take this image just now. Try again later, or upload a smaller image."

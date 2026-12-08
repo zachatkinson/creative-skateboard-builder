@@ -87,7 +87,7 @@ final class GraphicMemoryHealth implements Hookable {
 				? __( 'Shoppers\' graphics can hardly be taken: PHP\'s memory for image work is nearly used up', 'creative-skateboard-builder' )
 				: sprintf(
 					/* translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5. */
-					__( 'Shoppers\' graphics are held to %s megapixels by PHP\'s memory', 'creative-skateboard-builder' ),
+					_n( 'Shoppers\' graphics are held to %s megapixel by PHP\'s memory', 'Shoppers\' graphics are held to %s megapixels by PHP\'s memory', GraphicWords::megapixelForm( $limits->most() ), 'creative-skateboard-builder' ),
 					GraphicWords::megapixels( $limits->most() )
 				),
 			'status'      => 'recommended',
@@ -116,7 +116,7 @@ final class GraphicMemoryHealth implements Hookable {
 		}
 		return sprintf(
 			/* translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30. */
-			__( 'This site saves images with GD, which holds a whole image in PHP\'s memory. With the memory WordPress gives image work, a shopper\'s graphic can have up to %1$s megapixels, fewer than the %2$s the shop\'s setting allows. Larger ones are refused before they are read, with the size the shop takes.', 'creative-skateboard-builder' ),
+			_n( 'This site saves images with GD, which holds a whole image in PHP\'s memory. With the memory WordPress gives image work, a shopper\'s graphic can have up to %1$s megapixel, fewer than the %2$s the shop\'s setting allows. Larger ones are refused before they are read, with the size the shop takes.', 'This site saves images with GD, which holds a whole image in PHP\'s memory. With the memory WordPress gives image work, a shopper\'s graphic can have up to %1$s megapixels, fewer than the %2$s the shop\'s setting allows. Larger ones are refused before they are read, with the size the shop takes.', GraphicWords::megapixelForm( $limits->most() ), 'creative-skateboard-builder' ),
 			GraphicWords::megapixels( $limits->most() ),
 			GraphicWords::megapixels( $limits->pixels )
 		);

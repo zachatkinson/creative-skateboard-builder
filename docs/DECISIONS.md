@@ -675,6 +675,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
 - [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
 - [D-2293 · A graphic's limits are said in megabytes and megapixels one way, and the wheel face's pixel cap is held to its constant · 2026-12-08](#d-2293--a-graphics-limits-are-said-in-megabytes-and-megapixels-one-way-and-the-wheel-faces-pixel-cap-is-held-to-its-constant--2026-12-08)
+- [D-2306 · One megapixel is said in the singular · 2026-12-08](#d-2306--one-megapixel-is-said-in-the-singular--2026-12-08)
 
 ### Performance
 
@@ -19841,3 +19842,7 @@ No rule is left out and the plugin is unchanged.
 **Tests.** The benchmark. Break, the cap at the first run's 24,028: "Failed asserting that 24029 is equal to 24028 or is less than 24028" (`GraphicPurgeBenchmarkTest.php:72`), which is why the cap holds the run-to-run one.
 
 **Status:** Accepted.
+
+### D-2306 · One megapixel is said in the singular · 2026-12-08
+
+D-2293 says a limit in whole megapixels where it is whole, so a limit of one megapixel read "1 megapixels" in the Health label, the Health note and the two refusals that name megapixels. They go through `_n()` now, as D-1798 has a counted maximum. `_n()` reads its number as a whole one (WordPress's `NOOP_Translations::translate_plural()` casts it to int, wp-includes/pomo/translations.php:533), so 1.5 passed as a float would pick the singular. `GraphicWords::megapixelForm()` gives `_n()` the whole number where the amount is whole, so one megapixel is singular; for a decimal it gives the next whole number, and never less than two, since 0.5 and 1.5 take the plural in English and in French (whose `plural=(n > 1)` reads two as plural). A size in megabytes is said by its symbol, MB (Mo in French), which has no plural, so those sentences keep `__()`. fr_CA has both forms of each sentence.

@@ -54,7 +54,7 @@ final class GraphicWords {
 			),
 			UploadRefusal::Pixels     => sprintf(
 				/* translators: %s: the most megapixels an image may have, such as 30. */
-				__( 'This image is over %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
+				_n( 'This image is over %s megapixel. Save a smaller copy and upload that.', 'This image is over %s megapixels. Save a smaller copy and upload that.', self::megapixelForm( $limits->pixels ), 'creative-skateboard-builder' ),
 				self::megapixels( $limits->pixels )
 			),
 			UploadRefusal::Unreadable => sprintf(
@@ -82,7 +82,7 @@ final class GraphicWords {
 			),
 			UploadRefusal::Memory     => sprintf(
 				/* translators: %s: the most megapixels an image may have here, such as 19.5. */
-				__( 'This shop takes images of up to %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
+				_n( 'This shop takes images of up to %s megapixel. Save a smaller copy and upload that.', 'This shop takes images of up to %s megapixels. Save a smaller copy and upload that.', self::megapixelForm( $limits->most() ), 'creative-skateboard-builder' ),
 				self::megapixels( $limits->most() )
 			),
 			UploadRefusal::MemoryShort => __( 'This shop can\'t take this image just now. Try again later, or upload a smaller image.', 'creative-skateboard-builder' ),
@@ -172,6 +172,21 @@ final class GraphicWords {
 	 */
 	public static function megapixels( int $pixels ): string {
 		return self::units( $pixels, UploadLimits::MEGAPIXEL );
+	}
+
+	/**
+	 * The number `_n()` chooses a sentence's form of megapixels by, for the amount `megapixels()` says: the whole number
+	 * where it is whole, so one megapixel is singular; else the next whole number, and never less than two, since a
+	 * decimal such as 0.5 or 1.5 takes the plural in English and French. `_n()` reads its number as a whole one, and
+	 * 1.5 read so is one (D-2306).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $pixels The pixels.
+	 */
+	public static function megapixelForm( int $pixels ): int {
+		$whole = intdiv( $pixels, UploadLimits::MEGAPIXEL );
+		return 0 === $pixels % UploadLimits::MEGAPIXEL ? $whole : max( 2, $whole + 1 );
 	}
 
 	/**
