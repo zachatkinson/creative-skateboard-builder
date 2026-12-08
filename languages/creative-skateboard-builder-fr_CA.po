@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-08T11:32:29+00:00\n"
+"PO-Revision-Date: 2026-12-08T12:44:00+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -470,7 +470,7 @@ msgstr "Vérifier la longueur de la feuille en plus de sa largeur"
 
 #: src/Admin/BuildTab/ControlLabels.php:78
 #: src/Privacy/BuildExport.php:52
-#: templates/account/my-builds.php:108
+#: templates/account/my-builds.php:112
 msgid "Name"
 msgstr "Nom"
 
@@ -1099,7 +1099,7 @@ msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
 #: src/Admin/BuildTab/Switches.php:133
-#: templates/builder/graphic.php:19
+#: templates/builder/graphic.php:26
 msgid "Your own graphic"
 msgstr "Votre propre image"
 
@@ -1134,8 +1134,8 @@ msgid "A card whose part has reviews shows its star and score. Off, no card show
 msgstr "Une fiche dont la pièce a des avis affiche son étoile et sa note. Désactivé, aucune fiche ne les affiche. Elles ne sont jamais affichées tant que les évaluations par étoiles de WooCommerce sont désactivées."
 
 #: src/Admin/BuildTab/Switches.php:219
-msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. Off until you turn it on."
-msgstr "Une planche dont les Caractéristiques de la pièce acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG. Désactivé jusqu’à ce que vous l’activiez."
+msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet. Off until you turn it on."
+msgstr "Une planche dont les Caractéristiques de la pièce acceptent votre propre image permet au client de téléverser son propre JPEG ou PNG. Un montage qui en porte une ne peut pas encore être ajouté au panier. Désactivé jusqu’à ce que vous l’activiez."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:231
@@ -1154,8 +1154,8 @@ msgstr "Une carte dont la pièce a des avis montre son étoile et sa note, tant 
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:234
-msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. Off by default."
-msgstr "Une planche qui l’accepte permet au client de téléverser son propre JPEG ou PNG. Désactivé par défaut."
+msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet. Off by default."
+msgstr "Une planche qui l’accepte permet au client de téléverser son JPEG ou PNG, sans commande possible pour l’instant. Désactivé par défaut."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:235
@@ -2102,6 +2102,7 @@ msgid "A truck that names its size in a chart takes that row's figures."
 msgstr "Un truck qui indique sa taille dans un tableau prend les valeurs de cette rangée."
 
 #: src/Admin/PartSpecs/GraphicBox.php:56
+#: src/Words/GraphicWords.php:147
 msgid "Takes your own graphic"
 msgstr "Accepte votre propre image"
 
@@ -2625,8 +2626,8 @@ msgid "Shoppers' own graphics"
 msgstr "Images des clients"
 
 #: src/Admin/Settings/Cards.php:82
-msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one."
-msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte."
+msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic can't be added to the cart yet."
+msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client ne peut pas encore être ajouté au panier."
 
 #: src/Admin/Settings/Cards.php:86
 msgid "Advanced: visitor requests"
@@ -3023,6 +3024,18 @@ msgstr "Laissez ce champ vide sauf si la boutique est derrière un proxy ou un r
 msgid "Only behind a proxy that names the visitor's address, such as X-Forwarded-For. A visitor who can send it can get past the limit."
 msgstr "Seulement derrière un proxy qui donne l’adresse du visiteur, comme X-Forwarded-For. Un visiteur qui peut l’envoyer contourne la limite."
 
+#. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50.
+#: src/Admin/Settings/Terms.php:296
+#, php-format
+msgid "%1$s From %2$s to %3$s."
+msgstr "%1$s De %2$s à %3$s."
+
+#. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days.
+#: src/Admin/Settings/Terms.php:299
+#, php-format
+msgid "%1$s From %2$s to %3$s %4$s."
+msgstr "%1$s De %2$s à %3$s %4$s."
+
 #: src/Admin/SettingsPage.php:215
 msgid "First"
 msgstr "Première"
@@ -3154,7 +3167,7 @@ msgid "Parts"
 msgstr "Pièces"
 
 #: src/Admin/SpecTables/ChartTable.php:96
-#: templates/account/my-builds.php:121
+#: templates/account/my-builds.php:125
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -3377,9 +3390,9 @@ msgid "For a part, what the cart says when its build is removed."
 msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré."
 
 #: src/Cart/GraphicCartHooks.php:68
-#: templates/builder/graphic.php:97
+#: src/Words/GraphicWords.php:137
 msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
-msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre graphique. Retirez le graphique de la planche pour ajouter ce montage à votre panier."
+msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre image. Retirez l’image de la planche pour ajouter ce montage à votre panier."
 
 #: src/Cart/KitLineEntries.php:54
 msgid "Edit build"
@@ -3564,7 +3577,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr "Le fichier n’a pas de colonne %s. Ajoutez-en une, ou associez les pièces par l’autre colonne avec --key."
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:403
+#: src/Front/Builder.php:421
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr "%1$s est maintenant en %2$s."
@@ -4087,52 +4100,52 @@ msgid "Start from %s"
 msgstr "Partir du modèle %s"
 
 #. translators: %s: a step's label, such as Risers, done with nothing picked.
-#: src/Front/BuilderView/RailView.php:40
+#: src/Front/BuilderView/RailView.php:41
 #, php-format
 msgid "%s, done"
 msgstr "%s, terminé"
 
 #. translators: %s: a step's label, such as Risers, done with nothing picked.
-#: src/Front/BuilderView/RailView.php:41
+#: src/Front/BuilderView/RailView.php:42
 #, php-format
 msgid "%1$s, done: %2$s"
 msgstr "%1$s, terminé : %2$s"
 
 #. translators: %s: a step's label, such as Trucks.
-#: src/Front/BuilderView/RailView.php:44
+#: src/Front/BuilderView/RailView.php:45
 #, php-format
 msgid "%s, current step"
 msgstr "%s, étape en cours"
 
-#. translators: %s: a step's label, such as Trucks.
-#: src/Front/BuilderView/RailView.php:45
+#. translators: %s: a step's label, such as Wheels.
+#: src/Front/BuilderView/RailView.php:49
 #, php-format
 msgid "%s, to come"
 msgstr "%s, à venir"
 
-#: src/Front/BuilderView/RailView.php:65
-#: src/Front/BuilderView/RailView.php:79
+#. translators: %s: a step's label, such as Wheels.
+#: src/Front/BuilderView/RailView.php:50
+#, php-format
+msgid "%1$s, picked: %2$s"
+msgstr "%1$s, choisi : %2$s"
+
+#: src/Front/BuilderView/RailView.php:70
+#: src/Front/BuilderView/RailView.php:88
 #: src/Front/BuilderView/StepView.php:217
 msgid "Review"
 msgstr "Récapitulatif"
 
 #. translators: 1: the step's number. 2: how many steps there are. 3: the step's name, such as Trucks.
-#: src/Front/BuilderView/RailView.php:67
+#: src/Front/BuilderView/RailView.php:72
 #, php-format
 msgid "Step %1$s of %2$s: %3$s"
 msgstr "Étape %1$s sur %2$s : %3$s"
 
 #. translators: 1: the step's number. 2: how many steps there are. Read before the step's question.
-#: src/Front/BuilderView/RailView.php:70
+#: src/Front/BuilderView/RailView.php:75
 #, php-format
 msgid "Step %1$s of %2$s:"
 msgstr "Étape %1$s sur %2$s :"
-
-#. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
-#: src/Front/BuilderView/RailView.php:115
-#, php-format
-msgid "Error: %s"
-msgstr "Erreur : %s"
 
 #: src/Front/BuilderView/ReviewRows.php:61
 msgid "Fits"
@@ -4566,12 +4579,12 @@ msgid "This build cannot be priced at the moment."
 msgstr "Le prix de ce montage ne peut pas être établi pour le moment."
 
 #: src/Front/CompareView.php:374
-#: templates/account/my-builds.php:105
+#: templates/account/my-builds.php:109
 msgid "The shop no longer sells this kit."
 msgstr "La boutique ne vend plus cet ensemble."
 
 #: src/Front/CompareView.php:377
-#: templates/account/my-builds.php:90
+#: templates/account/my-builds.php:94
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr "Une pièce a changé depuis l’enregistrement. Ouvrez le montage pour voir laquelle."
 
@@ -4588,7 +4601,7 @@ msgstr "Mes montages"
 msgid "Endpoint for the \"My account &rarr; My builds\" page. Left blank, it is %s."
 msgstr "Point de terminaison de la page « Mon compte → Mes montages ». Laissé vide, c’est %s."
 
-#: src/Front/MyBuildsView.php:201
+#: src/Front/MyBuildsView.php:202
 msgid "A saved build"
 msgstr "Un montage enregistré"
 
@@ -5486,7 +5499,7 @@ msgstr "%s PPP à la taille d’impression. C’est trop peu pour l’imprimer 
 #: src/Words/ArtWords.php:61
 #, php-format
 msgid "Part of your graphic is outside the safe area at %s. It may be cut off there."
-msgstr "Une partie de votre graphique dépasse la zone sûre %s. Elle pourrait y être coupée."
+msgstr "Une partie de votre image dépasse la zone sûre %s. Elle pourrait y être coupée."
 
 #: src/Words/ArtWords.php:73
 msgid "the nose"
@@ -5944,8 +5957,8 @@ msgid "This shop can't take graphics right now. Try again later."
 msgstr "Cette boutique ne peut pas prendre d’images pour le moment. Réessayez plus tard."
 
 #: src/Words/GraphicWords.php:72
-msgid "This build doesn't take your own graphic."
-msgstr "Ce montage ne prend pas votre propre image."
+msgid "This build doesn't take your own graphic. Reload the page to see what this build offers."
+msgstr "Ce montage ne prend pas votre propre image. Rechargez la page pour voir ce que ce montage propose."
 
 #. translators: %s: how many graphics one visitor can upload in an hour, such as 30.
 #: src/Words/GraphicWords.php:75
@@ -5956,8 +5969,8 @@ msgstr[0] "Vous pouvez téléverser %s image par heure. Réessayez plus tard."
 msgstr[1] "Vous pouvez téléverser %s images par heure. Réessayez plus tard."
 
 #: src/Words/GraphicWords.php:78
-msgid "This shop can't take more graphics right now. Try again tomorrow."
-msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez demain."
+msgid "This shop can't take more graphics right now. Try again in a few days."
+msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez dans quelques jours."
 
 #. translators: %s: the most megabytes a file may have, such as 10.
 #: src/Words/GraphicWords.php:81
@@ -5984,34 +5997,62 @@ msgid "Your image didn't reach the shop. Check your connection and that the file
 msgstr "Votre image n’est pas parvenue à la boutique. Vérifiez votre connexion et que le fichier fait %s Mo ou moins, puis réessayez."
 
 #: src/Words/GraphicWords.php:117
-msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step."
-msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle. Vous pouvez la téléverser de nouveau à l’étape de la planche."
+msgid "Your change didn't reach the shop. Check your connection, then try again."
+msgstr "Votre modification n’est pas parvenue à la boutique. Vérifiez votre connexion, puis réessayez."
 
-#. translators: %s: the image types the shop takes, such as JPEG or PNG.
-#: src/Words/GraphicWords.php:130
+#: src/Words/GraphicWords.php:127
+msgid "Uploading your image."
+msgstr "Téléversement de votre image en cours."
+
+#: src/Words/GraphicWords.php:157
+msgid "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back."
+msgstr "Cette planche ne prend pas votre propre image. Votre image est conservée : choisissez une planche qui l’accepte pour la remettre."
+
+#. translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139."
+#: src/Words/GraphicWords.php:170
 #, php-format
-msgid "Print your own image on the underside of this deck. Upload a %s, then place it."
-msgstr "Imprimez votre propre image sous cette planche. Téléversez une image %s, puis placez-la."
+msgid "%s Your own graphic is on the deck."
+msgstr "%s Votre propre image est sur la planche."
+
+#: src/Words/GraphicWords.php:180
+msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it."
+msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle."
+
+#: src/Words/GraphicWords.php:189
+msgid "With your own graphic"
+msgstr "Avec votre propre image"
+
+#: src/Words/GraphicWords.php:198
+msgid "Upload it again on the deck step"
+msgstr "La téléverser de nouveau à l’étape de la planche"
+
+#. translators: 1: the image types the shop takes, such as JPEG or PNG. 2: the most megabytes a file may have, such as 10. 3: the most megapixels an image may have, such as 30.
+#: src/Words/GraphicWords.php:212
+#, php-format
+msgid "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixel, then place it."
+msgid_plural "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixels, then place it."
+msgstr[0] "Imprimez votre propre image sous cette planche. Téléversez une image %1$s d’au plus %2$s Mo et %3$s mégapixel, puis placez-la."
+msgstr[1] "Imprimez votre propre image sous cette planche. Téléversez une image %1$s d’au plus %2$s Mo et %3$s mégapixels, puis placez-la."
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:201
+#: src/Words/GraphicWords.php:286
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr "Ligne tiretée : le fond perdu, %s au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:214
+#: src/Words/GraphicWords.php:299
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr "Ligne pointillée : la zone sûre, %s en deçà de la ligne de coupe. Gardez-y les mots et les visages."
 
-#: src/Words/GraphicWords.php:245
+#: src/Words/GraphicWords.php:330
 msgid "This page has been open too long. Reload it and try again."
 msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
 
-#: src/Words/GraphicWords.php:255
+#: src/Words/GraphicWords.php:340
 msgid "Graphic removed from the deck. You can upload another image."
-msgstr "Graphique retiré de la planche. Vous pouvez téléverser une autre image."
+msgstr "Image retirée de la planche. Vous pouvez en téléverser une autre."
 
 #: src/Words/GuideWords.php:38
 msgctxt "where a shopper skates"
@@ -6493,6 +6534,12 @@ msgstr "Un cran au-dessus : %s, même prix"
 msgid "Swapped: %s."
 msgstr "Remplacement : %s."
 
+#. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
+#: src/Words/TitleWords.php:33
+#, php-format
+msgid "Error: %s"
+msgstr "Erreur : %s"
+
 #: templates/account/compare.php:18
 msgid "Back to My builds"
 msgstr "Retour à Mes montages"
@@ -6511,13 +6558,13 @@ msgstr "Vos montages côte à côte, aux prix d’aujourd’hui"
 
 #. translators: %s: the saved build's name.
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:103
+#: templates/account/my-builds.php:107
 #, php-format
 msgid "Open %s"
 msgstr "Ouvrir %s"
 
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:103
+#: templates/account/my-builds.php:107
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -6527,7 +6574,7 @@ msgstr "Diffère"
 
 #: templates/account/compare.php:66
 #: templates/account/my-builds.php:68
-#: templates/account/my-builds.php:86
+#: templates/account/my-builds.php:90
 msgid "Total today"
 msgstr "Total aujourd’hui"
 
@@ -6564,57 +6611,57 @@ msgid "Start a build"
 msgstr "Commencer un montage"
 
 #: templates/account/my-builds.php:69
-#: templates/account/my-builds.php:93
+#: templates/account/my-builds.php:97
 msgid "Saved"
 msgstr "Enregistré"
 
 #: templates/account/my-builds.php:70
-#: templates/account/my-builds.php:94
+#: templates/account/my-builds.php:98
 #: templates/admin/spec-tables.php:59
 msgid "Actions"
 msgstr "Actions"
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:98
+#: templates/account/my-builds.php:102
 #, php-format
 msgid "Compare %s"
 msgstr "Comparer %s"
 
-#: templates/account/my-builds.php:99
+#: templates/account/my-builds.php:103
 msgid "Compare"
 msgstr "Comparer"
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:109
+#: templates/account/my-builds.php:113
 #, php-format
 msgid "Name of %s"
 msgstr "Nom de %s"
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:114
+#: templates/account/my-builds.php:118
 #, php-format
 msgid "Rename %s"
 msgstr "Renommer %s"
 
-#: templates/account/my-builds.php:114
+#: templates/account/my-builds.php:118
 msgid "Rename"
 msgstr "Renommer"
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:121
+#: templates/account/my-builds.php:125
 #, php-format
 msgid "Delete %s"
 msgstr "Supprimer %s"
 
 #. translators: %s: the most builds compared at once, such as 3.
-#: templates/account/my-builds.php:137
+#: templates/account/my-builds.php:141
 #, php-format
 msgid "Tick up to %s build, then compare them side by side at today's prices."
 msgid_plural "Tick up to %s builds, then compare them side by side at today's prices."
 msgstr[0] "Cochez jusqu’à %s montage, puis comparez-les côte à côte aux prix d’aujourd’hui."
 msgstr[1] "Cochez jusqu’à %s montages, puis comparez-les côte à côte aux prix d’aujourd’hui."
 
-#: templates/account/my-builds.php:140
+#: templates/account/my-builds.php:144
 msgid "Compare the ticked builds"
 msgstr "Comparer les montages cochés"
 
@@ -7038,97 +7085,97 @@ msgstr "Aller à l’étape"
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
 
-#: templates/builder/graphic.php:35
+#: templates/builder/graphic.php:42
 msgid "Your image"
 msgstr "Votre image"
 
-#: templates/builder/graphic.php:36
+#: templates/builder/graphic.php:43
 msgid "Use another image"
 msgstr "Utiliser une autre image"
 
-#: templates/builder/graphic.php:38
+#: templates/builder/graphic.php:45
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
 
-#: templates/builder/graphic.php:40
+#: templates/builder/graphic.php:47
 msgid "Upload"
 msgstr "Téléverser"
 
-#: templates/builder/graphic.php:47
+#: templates/builder/graphic.php:56
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
-msgstr "Votre graphique sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
+msgstr "Votre image sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
-#: templates/builder/graphic.php:60
-msgid "Solid line: the cut line, where the deck is cut"
-msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
-
-#: templates/builder/graphic.php:63
-msgid "Rings: the truck holes"
-msgstr "Anneaux : les trous des trucks"
-
-#: templates/builder/graphic.php:69
+#: templates/builder/graphic.php:76
 msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
-msgstr "Placez votre graphique. Les flèches le déplacent, plus et moins changent sa taille, et [ et ] le tournent de 1°."
+msgstr "Placez votre image. Les flèches la déplacent, plus et moins changent sa taille, et [ et ] la tournent de 1°."
 
-#: templates/builder/graphic.php:71
-msgctxt "move the graphic on the deck"
-msgid "Move up"
-msgstr "Déplacer vers le haut"
+#: templates/builder/graphic.php:76
+msgid "Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons."
+msgstr "Placez votre image. Faites-la glisser pour la déplacer, pincez-la pour changer sa taille, et tournez-la avec les boutons."
 
-#: templates/builder/graphic.php:72
-msgctxt "move the graphic on the deck"
-msgid "Move down"
-msgstr "Déplacer vers le bas"
+#: templates/builder/graphic.php:78
+msgid "Move graphic up"
+msgstr "Déplacer l’image vers le haut"
 
-#: templates/builder/graphic.php:73
-msgctxt "move the graphic on the deck"
-msgid "Move left"
-msgstr "Déplacer à gauche"
+#: templates/builder/graphic.php:79
+msgid "Move graphic down"
+msgstr "Déplacer l’image vers le bas"
 
-#: templates/builder/graphic.php:74
-msgctxt "move the graphic on the deck"
-msgid "Move right"
-msgstr "Déplacer à droite"
+#: templates/builder/graphic.php:80
+msgid "Move graphic left"
+msgstr "Déplacer l’image à gauche"
 
-#: templates/builder/graphic.php:77
+#: templates/builder/graphic.php:81
+msgid "Move graphic right"
+msgstr "Déplacer l’image à droite"
+
+#: templates/builder/graphic.php:84
 msgid "Larger"
 msgstr "Plus grand"
 
-#: templates/builder/graphic.php:78
+#: templates/builder/graphic.php:85
 msgid "Smaller"
 msgstr "Plus petit"
 
-#: templates/builder/graphic.php:79
+#: templates/builder/graphic.php:86
 msgid "Turn left 90°"
 msgstr "Tourner à gauche de 90°"
 
-#: templates/builder/graphic.php:80
+#: templates/builder/graphic.php:87
 msgid "Turn right 90°"
 msgstr "Tourner à droite de 90°"
 
-#: templates/builder/graphic.php:81
+#: templates/builder/graphic.php:88
 msgid "Turn left 1°"
 msgstr "Tourner à gauche de 1°"
 
-#: templates/builder/graphic.php:82
+#: templates/builder/graphic.php:89
 msgid "Turn right 1°"
 msgstr "Tourner à droite de 1°"
 
-#: templates/builder/graphic.php:85
+#: templates/builder/graphic.php:92
 msgid "Fit to deck"
 msgstr "Ajuster à la planche"
 
-#: templates/builder/graphic.php:86
+#: templates/builder/graphic.php:93
 msgid "Fill to edges"
 msgstr "Remplir jusqu’aux bords"
 
-#: templates/builder/graphic.php:87
+#: templates/builder/graphic.php:94
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: templates/builder/graphic.php:95
+#: templates/builder/graphic.php:100
+msgid "Solid line: the cut line, where the deck is cut"
+msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
+
+#: templates/builder/graphic.php:103
+msgid "Rings: the truck holes"
+msgstr "Anneaux : les trous des trucks"
+
+#: templates/builder/graphic.php:110
 msgid "Remove graphic"
-msgstr "Retirer le graphique"
+msgstr "Retirer l’image"
 
 #: templates/builder/review.php:93
 msgid "View cart"

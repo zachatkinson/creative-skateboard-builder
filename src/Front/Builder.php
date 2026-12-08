@@ -25,6 +25,8 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -227,8 +229,15 @@ final class Builder {
 		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
 		if ( null !== $this->graphic ) {
 			$art             = $this->graphic->placed( $state );
-			$view['graphic'] = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
-			$view            = ArtDrawn::onto( $view, $art, true === $view['graphic']['shown'] );
+			$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
+			$view['graphic'] = $editor;
+			$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
+			$view['step']    = $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) );
+			// What the plain form was refused for is an error, said first in the title as the rail's are: without the
+			// script the new page's title is what is announced (UX-5, D-2257).
+			if ( '' !== $editor['said'] ) {
+				$view['title'] = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
+			}
 		}
 		return array(
 			'state'  => $state,
@@ -266,7 +275,16 @@ final class Builder {
 			return null;
 		}
 		if ( '' !== $gone ) {
-			$shown['view']['graphic'] = array( 'gone' => $gone ) + Cast::map( $shown['view']['graphic'] ?? null );
+			// With a link to the deck step, the rail's own (D-2268).
+			$deck                     = Cast::map( array_column( Cast::items( $shown['view']['progress'] ?? null ), null, 'key' )[ SlotKey::DECK ] ?? null );
+			$again                    = array(
+				'url'  => Cast::str( $deck['url'] ?? null ),
+				'text' => GraphicWords::again(),
+			);
+			$shown['view']['graphic'] = array(
+				'gone'  => $gone,
+				'again' => $again,
+			) + Cast::map( $shown['view']['graphic'] ?? null );
 		}
 		if ( null === $reopened ) {
 			return $shown;

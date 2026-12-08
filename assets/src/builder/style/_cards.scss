@@ -149,7 +149,7 @@ $-deck-block: 7rem;
 	gap: 0 0.5rem;
 }
 
-:where(.cbuild-card__picked) {
+:where(.cbuild-card__picked, .cbuild-card__graphic) {
 	font-size: var(--cbuild-small);
 	font-weight: 600;
 }

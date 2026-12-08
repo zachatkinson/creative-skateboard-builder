@@ -16,3 +16,6 @@ msgstr "Monter un skate complet avec cette planche"
 
 msgid "Tap the floor to place the board. Drag or use the Turn buttons to turn it."
 msgstr "Touchez le sol pour placer la planche. Glissez ou utilisez les boutons Tourner pour la tourner."
+
+msgid "Remove graphic"
+msgstr "Retirer le graphique"

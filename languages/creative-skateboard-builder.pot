@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T11:32:24+00:00\n"
+"POT-Creation-Date: 2026-12-08T12:43:55+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -471,7 +471,7 @@ msgstr ""
 
 #: src/Admin/BuildTab/ControlLabels.php:78
 #: src/Privacy/BuildExport.php:52
-#: templates/account/my-builds.php:108
+#: templates/account/my-builds.php:112
 msgid "Name"
 msgstr ""
 
@@ -1100,7 +1100,7 @@ msgid "Link to this build"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:133
-#: templates/builder/graphic.php:19
+#: templates/builder/graphic.php:26
 msgid "Your own graphic"
 msgstr ""
 
@@ -1135,7 +1135,7 @@ msgid "A card whose part has reviews shows its star and score. Off, no card show
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:219
-msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. Off until you turn it on."
+msgid "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet. Off until you turn it on."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -1155,7 +1155,7 @@ msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/BuildTab/Switches.php:234
-msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. Off by default."
+msgid "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet. Off by default."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -2103,6 +2103,7 @@ msgid "A truck that names its size in a chart takes that row's figures."
 msgstr ""
 
 #: src/Admin/PartSpecs/GraphicBox.php:56
+#: src/Words/GraphicWords.php:147
 msgid "Takes your own graphic"
 msgstr ""
 
@@ -2626,7 +2627,7 @@ msgid "Shoppers' own graphics"
 msgstr ""
 
 #: src/Admin/Settings/Cards.php:82
-msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one."
+msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic can't be added to the cart yet."
 msgstr ""
 
 #: src/Admin/Settings/Cards.php:86
@@ -3024,6 +3025,18 @@ msgstr ""
 msgid "Only behind a proxy that names the visitor's address, such as X-Forwarded-For. A visitor who can send it can get past the limit."
 msgstr ""
 
+#. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50.
+#: src/Admin/Settings/Terms.php:296
+#, php-format
+msgid "%1$s From %2$s to %3$s."
+msgstr ""
+
+#. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days.
+#: src/Admin/Settings/Terms.php:299
+#, php-format
+msgid "%1$s From %2$s to %3$s %4$s."
+msgstr ""
+
 #: src/Admin/SettingsPage.php:215
 msgid "First"
 msgstr ""
@@ -3155,7 +3168,7 @@ msgid "Parts"
 msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:96
-#: templates/account/my-builds.php:121
+#: templates/account/my-builds.php:125
 msgid "Delete"
 msgstr ""
 
@@ -3378,7 +3391,7 @@ msgid "For a part, what the cart says when its build is removed."
 msgstr ""
 
 #: src/Cart/GraphicCartHooks.php:68
-#: templates/builder/graphic.php:97
+#: src/Words/GraphicWords.php:137
 msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
 msgstr ""
 
@@ -3565,7 +3578,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr ""
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:403
+#: src/Front/Builder.php:421
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr ""
@@ -4088,51 +4101,51 @@ msgid "Start from %s"
 msgstr ""
 
 #. translators: %s: a step's label, such as Risers, done with nothing picked.
-#: src/Front/BuilderView/RailView.php:40
+#: src/Front/BuilderView/RailView.php:41
 #, php-format
 msgid "%s, done"
 msgstr ""
 
 #. translators: %s: a step's label, such as Risers, done with nothing picked.
-#: src/Front/BuilderView/RailView.php:41
+#: src/Front/BuilderView/RailView.php:42
 #, php-format
 msgid "%1$s, done: %2$s"
 msgstr ""
 
 #. translators: %s: a step's label, such as Trucks.
-#: src/Front/BuilderView/RailView.php:44
+#: src/Front/BuilderView/RailView.php:45
 #, php-format
 msgid "%s, current step"
 msgstr ""
 
-#. translators: %s: a step's label, such as Trucks.
-#: src/Front/BuilderView/RailView.php:45
+#. translators: %s: a step's label, such as Wheels.
+#: src/Front/BuilderView/RailView.php:49
 #, php-format
 msgid "%s, to come"
 msgstr ""
 
-#: src/Front/BuilderView/RailView.php:65
-#: src/Front/BuilderView/RailView.php:79
+#. translators: %s: a step's label, such as Wheels.
+#: src/Front/BuilderView/RailView.php:50
+#, php-format
+msgid "%1$s, picked: %2$s"
+msgstr ""
+
+#: src/Front/BuilderView/RailView.php:70
+#: src/Front/BuilderView/RailView.php:88
 #: src/Front/BuilderView/StepView.php:217
 msgid "Review"
 msgstr ""
 
 #. translators: 1: the step's number. 2: how many steps there are. 3: the step's name, such as Trucks.
-#: src/Front/BuilderView/RailView.php:67
+#: src/Front/BuilderView/RailView.php:72
 #, php-format
 msgid "Step %1$s of %2$s: %3$s"
 msgstr ""
 
 #. translators: 1: the step's number. 2: how many steps there are. Read before the step's question.
-#: src/Front/BuilderView/RailView.php:70
+#: src/Front/BuilderView/RailView.php:75
 #, php-format
 msgid "Step %1$s of %2$s:"
-msgstr ""
-
-#. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
-#: src/Front/BuilderView/RailView.php:115
-#, php-format
-msgid "Error: %s"
 msgstr ""
 
 #: src/Front/BuilderView/ReviewRows.php:61
@@ -4567,12 +4580,12 @@ msgid "This build cannot be priced at the moment."
 msgstr ""
 
 #: src/Front/CompareView.php:374
-#: templates/account/my-builds.php:105
+#: templates/account/my-builds.php:109
 msgid "The shop no longer sells this kit."
 msgstr ""
 
 #: src/Front/CompareView.php:377
-#: templates/account/my-builds.php:90
+#: templates/account/my-builds.php:94
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr ""
 
@@ -4589,7 +4602,7 @@ msgstr ""
 msgid "Endpoint for the \"My account &rarr; My builds\" page. Left blank, it is %s."
 msgstr ""
 
-#: src/Front/MyBuildsView.php:201
+#: src/Front/MyBuildsView.php:202
 msgid "A saved build"
 msgstr ""
 
@@ -5945,7 +5958,7 @@ msgid "This shop can't take graphics right now. Try again later."
 msgstr ""
 
 #: src/Words/GraphicWords.php:72
-msgid "This build doesn't take your own graphic."
+msgid "This build doesn't take your own graphic. Reload the page to see what this build offers."
 msgstr ""
 
 #. translators: %s: how many graphics one visitor can upload in an hour, such as 30.
@@ -5957,7 +5970,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Words/GraphicWords.php:78
-msgid "This shop can't take more graphics right now. Try again tomorrow."
+msgid "This shop can't take more graphics right now. Try again in a few days."
 msgstr ""
 
 #. translators: %s: the most megabytes a file may have, such as 10.
@@ -5985,32 +5998,60 @@ msgid "Your image didn't reach the shop. Check your connection and that the file
 msgstr ""
 
 #: src/Words/GraphicWords.php:117
-msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step."
+msgid "Your change didn't reach the shop. Check your connection, then try again."
 msgstr ""
 
-#. translators: %s: the image types the shop takes, such as JPEG or PNG.
-#: src/Words/GraphicWords.php:130
-#, php-format
-msgid "Print your own image on the underside of this deck. Upload a %s, then place it."
+#: src/Words/GraphicWords.php:127
+msgid "Uploading your image."
 msgstr ""
+
+#: src/Words/GraphicWords.php:157
+msgid "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back."
+msgstr ""
+
+#. translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139."
+#: src/Words/GraphicWords.php:170
+#, php-format
+msgid "%s Your own graphic is on the deck."
+msgstr ""
+
+#: src/Words/GraphicWords.php:180
+msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it."
+msgstr ""
+
+#: src/Words/GraphicWords.php:189
+msgid "With your own graphic"
+msgstr ""
+
+#: src/Words/GraphicWords.php:198
+msgid "Upload it again on the deck step"
+msgstr ""
+
+#. translators: 1: the image types the shop takes, such as JPEG or PNG. 2: the most megabytes a file may have, such as 10. 3: the most megapixels an image may have, such as 30.
+#: src/Words/GraphicWords.php:212
+#, php-format
+msgid "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixel, then place it."
+msgid_plural "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixels, then place it."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:201
+#: src/Words/GraphicWords.php:286
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr ""
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:214
+#: src/Words/GraphicWords.php:299
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr ""
 
-#: src/Words/GraphicWords.php:245
+#: src/Words/GraphicWords.php:330
 msgid "This page has been open too long. Reload it and try again."
 msgstr ""
 
-#: src/Words/GraphicWords.php:255
+#: src/Words/GraphicWords.php:340
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr ""
 
@@ -6494,6 +6535,12 @@ msgstr ""
 msgid "Swapped: %s."
 msgstr ""
 
+#. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
+#: src/Words/TitleWords.php:33
+#, php-format
+msgid "Error: %s"
+msgstr ""
+
 #: templates/account/compare.php:18
 msgid "Back to My builds"
 msgstr ""
@@ -6512,13 +6559,13 @@ msgstr ""
 
 #. translators: %s: the saved build's name.
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:103
+#: templates/account/my-builds.php:107
 #, php-format
 msgid "Open %s"
 msgstr ""
 
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:103
+#: templates/account/my-builds.php:107
 msgid "Open"
 msgstr ""
 
@@ -6528,7 +6575,7 @@ msgstr ""
 
 #: templates/account/compare.php:66
 #: templates/account/my-builds.php:68
-#: templates/account/my-builds.php:86
+#: templates/account/my-builds.php:90
 msgid "Total today"
 msgstr ""
 
@@ -6565,57 +6612,57 @@ msgid "Start a build"
 msgstr ""
 
 #: templates/account/my-builds.php:69
-#: templates/account/my-builds.php:93
+#: templates/account/my-builds.php:97
 msgid "Saved"
 msgstr ""
 
 #: templates/account/my-builds.php:70
-#: templates/account/my-builds.php:94
+#: templates/account/my-builds.php:98
 #: templates/admin/spec-tables.php:59
 msgid "Actions"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:98
+#: templates/account/my-builds.php:102
 #, php-format
 msgid "Compare %s"
 msgstr ""
 
-#: templates/account/my-builds.php:99
+#: templates/account/my-builds.php:103
 msgid "Compare"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:109
+#: templates/account/my-builds.php:113
 #, php-format
 msgid "Name of %s"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:114
+#: templates/account/my-builds.php:118
 #, php-format
 msgid "Rename %s"
 msgstr ""
 
-#: templates/account/my-builds.php:114
+#: templates/account/my-builds.php:118
 msgid "Rename"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:121
+#: templates/account/my-builds.php:125
 #, php-format
 msgid "Delete %s"
 msgstr ""
 
 #. translators: %s: the most builds compared at once, such as 3.
-#: templates/account/my-builds.php:137
+#: templates/account/my-builds.php:141
 #, php-format
 msgid "Tick up to %s build, then compare them side by side at today's prices."
 msgid_plural "Tick up to %s builds, then compare them side by side at today's prices."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/account/my-builds.php:140
+#: templates/account/my-builds.php:144
 msgid "Compare the ticked builds"
 msgstr ""
 
@@ -7039,95 +7086,95 @@ msgstr ""
 msgid "Back to the shop"
 msgstr ""
 
-#: templates/builder/graphic.php:35
+#: templates/builder/graphic.php:42
 msgid "Your image"
 msgstr ""
 
-#: templates/builder/graphic.php:36
+#: templates/builder/graphic.php:43
 msgid "Use another image"
 msgstr ""
 
-#: templates/builder/graphic.php:38
+#: templates/builder/graphic.php:45
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr ""
 
-#: templates/builder/graphic.php:40
+#: templates/builder/graphic.php:47
 msgid "Upload"
 msgstr ""
 
-#: templates/builder/graphic.php:47
+#: templates/builder/graphic.php:56
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr ""
 
-#: templates/builder/graphic.php:60
-msgid "Solid line: the cut line, where the deck is cut"
-msgstr ""
-
-#: templates/builder/graphic.php:63
-msgid "Rings: the truck holes"
-msgstr ""
-
-#: templates/builder/graphic.php:69
+#: templates/builder/graphic.php:76
 msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
 msgstr ""
 
-#: templates/builder/graphic.php:71
-msgctxt "move the graphic on the deck"
-msgid "Move up"
-msgstr ""
-
-#: templates/builder/graphic.php:72
-msgctxt "move the graphic on the deck"
-msgid "Move down"
-msgstr ""
-
-#: templates/builder/graphic.php:73
-msgctxt "move the graphic on the deck"
-msgid "Move left"
-msgstr ""
-
-#: templates/builder/graphic.php:74
-msgctxt "move the graphic on the deck"
-msgid "Move right"
-msgstr ""
-
-#: templates/builder/graphic.php:77
-msgid "Larger"
+#: templates/builder/graphic.php:76
+msgid "Place your graphic. Drag it to move it, pinch it to scale it, and turn it with the buttons."
 msgstr ""
 
 #: templates/builder/graphic.php:78
-msgid "Smaller"
+msgid "Move graphic up"
 msgstr ""
 
 #: templates/builder/graphic.php:79
-msgid "Turn left 90°"
+msgid "Move graphic down"
 msgstr ""
 
 #: templates/builder/graphic.php:80
-msgid "Turn right 90°"
+msgid "Move graphic left"
 msgstr ""
 
 #: templates/builder/graphic.php:81
-msgid "Turn left 1°"
+msgid "Move graphic right"
 msgstr ""
 
-#: templates/builder/graphic.php:82
-msgid "Turn right 1°"
+#: templates/builder/graphic.php:84
+msgid "Larger"
 msgstr ""
 
 #: templates/builder/graphic.php:85
-msgid "Fit to deck"
+msgid "Smaller"
 msgstr ""
 
 #: templates/builder/graphic.php:86
-msgid "Fill to edges"
+msgid "Turn left 90°"
 msgstr ""
 
 #: templates/builder/graphic.php:87
+msgid "Turn right 90°"
+msgstr ""
+
+#: templates/builder/graphic.php:88
+msgid "Turn left 1°"
+msgstr ""
+
+#: templates/builder/graphic.php:89
+msgid "Turn right 1°"
+msgstr ""
+
+#: templates/builder/graphic.php:92
+msgid "Fit to deck"
+msgstr ""
+
+#: templates/builder/graphic.php:93
+msgid "Fill to edges"
+msgstr ""
+
+#: templates/builder/graphic.php:94
 msgid "Reset"
 msgstr ""
 
-#: templates/builder/graphic.php:95
+#: templates/builder/graphic.php:100
+msgid "Solid line: the cut line, where the deck is cut"
+msgstr ""
+
+#: templates/builder/graphic.php:103
+msgid "Rings: the truck holes"
+msgstr ""
+
+#: templates/builder/graphic.php:110
 msgid "Remove graphic"
 msgstr ""
 
