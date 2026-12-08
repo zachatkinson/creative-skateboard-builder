@@ -9,11 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Words;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -210,7 +210,7 @@ final class GraphicWords {
 	 * @param int $micrometres The length.
 	 */
 	private static function inches( int $micrometres ): string {
-		return MeasureWords::measure( Measure::inches( intdiv( $micrometres * 100, 254 ) ), true );
+		return MeasureWords::measure( ArtSize::inches( $micrometres ), true );
 	}
 
 	/**

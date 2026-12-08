@@ -554,6 +554,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
 - [D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08](#d-2295--the-scenes-deck-carries-its-middle-which-the-3d-view-and-the-editor-both-place-from--2026-12-08)
+- [D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08](#d-2300--a-decks-length-is-said-in-inches-through-the-domains-one-inch--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -19690,5 +19691,15 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The scene's deck carries `middle`, worked out once in `Scene` where the nose is: the middle of the deck's length along x from the trucks' midpoint. `DeckSize::ofScene()` places the editor's holes from it, and `ends()` puts the nose and tail half the length either side of it. `schema/state.json`, the generated types, `view.scene` and `cbuild_scene` in HOOKS.md and the API snapshot say so. A plugin answering `cbuild_scene` that moves the deck's holes or nose moves `middle` with them.
 
 **Tests.** `three-shapes.test.ts` "takes the deck's middle from the scene, and puts the ends half its length either side": red, "expected 412.75 to be close to 364.489". `DeckGuidesTest::test_the_holes_are_placed_from_the_middle_the_scene_gives`: red at `DeckGuidesTest.php:110`. `SceneTest::test_the_usual_deck_is_measured_to_the_micrometre` holds the middle, 6,350: red at `SceneTest.php:158`. Deliberate breaks: `ends()` back on its own arithmetic fails the Vitest case the same way; `ofScene()` back on its own fails `DeckGuidesTest.php:110`.
+
+**Status:** Accepted.
+
+### D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-B4-14, minor): `GraphicWords::inches()` turned micrometres into inches with `intdiv( µm * 100, 254 )`, a second copy of the inch beside `ArtSize::INCH`, cut down rather than rounded. It is exact for today's bleed and safe area, and would be a ten-thousandth short for any length that isn't.
+
+**Decision.** `ArtSize::inches()` gives a length in micrometres as a `Measure` in inches, to the nearest ten-thousandth (`Rounding::halfUp`), through `ArtSize::INCH`. The legend's words ask it.
+
+**Tests.** `ArtSizeTest::test_micrometres_are_inches_to_the_nearest_ten_thousandth`. Red: "Call to undefined method …ArtSize::inches()" (`ArtSizeTest.php:35`). Deliberate break, cut down with `intdiv`: "2 µm is 0.79 of a ten-thousandth: one, not none" (`ArtSizeTest.php:27`). `GraphicWordsTest`'s legend still says ⅛″ and ¼″.
 
 **Status:** Accepted.
