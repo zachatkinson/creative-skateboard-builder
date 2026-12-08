@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\BushingColour;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKind;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\BushingWords;
 use WC_Product;
@@ -77,7 +76,7 @@ final class Groups {
 			$kind   = in_array( self::SLOTS[ $keys[0]->value ] ?? '', $slots, true ) || ( $sets && SpecKey::SetSize === $keys[0] );
 			$trucks = in_array( SpecKey::AxleWidth, $keys, true );
 			if ( $trucks ) {
-				$fields[] = $this->chart->chartField( $product, $inputs->id( SpecWriter::TABLE ), $inputs->name( 'spec_table' ) );
+				$fields[] = $this->chart->chartField( $product, $inputs->id( PanelFields::TABLE ), $inputs->name( PanelFields::TABLE ) );
 			}
 			foreach ( $keys as $key ) {
 				$fields[] = self::field( $key, $own, $notes, $inputs );
@@ -118,7 +117,7 @@ final class Groups {
 		return array(
 			'key'     => $key->value,
 			'id'      => $inputs->id( $key->value ),
-			'name'    => $inputs->name( 'specs' ) . '[' . $key->value . ']',
+			'name'    => $inputs->name( PanelFields::SPECS ) . '[' . $key->value . ']',
 			'label'   => Labels::field( $key ),
 			'value'   => null === $options && null !== $key->unit() ? Labels::typed( $value ) : $value,
 			'note'    => $notes[ $key->value ] ?? '',
@@ -138,7 +137,7 @@ final class Groups {
 		return array(
 			'key'     => BushingColour::KEY,
 			'id'      => $inputs->id( BushingColour::KEY ),
-			'name'    => $inputs->name( 'specs' ) . '[' . BushingColour::KEY . ']',
+			'name'    => $inputs->name( PanelFields::SPECS ) . '[' . BushingColour::KEY . ']',
 			'label'   => BushingWords::name(),
 			'value'   => $own[ BushingColour::KEY ] ?? '',
 			'note'    => '',

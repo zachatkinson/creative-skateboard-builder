@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Service\StepStop;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -217,7 +218,7 @@ final class StepView {
 				'text'    => sprintf( __( 'Next: %s', 'creative-skateboard-builder' ), State::REVIEW === $next ? __( 'Review', 'creative-skateboard-builder' ) : Cast::str( $about[ $next ]['label'] ?? $next ) ),
 				// Next goes on once the step has a pick, or where the step needs none: the rule the server stops a step
 				// on, a required slot with nothing counted (#100). Until then the store dims it, and a press says this.
-				'ready'   => ! Cast::bool( $step['required'] ?? null ) || $picked,
+				'ready'   => ! StepStop::stops( Cast::bool( $step['required'] ?? null ), $picked ),
 				'missing' => StepWords::missing( $slot, Cast::str( $step['label'] ?? $slot ) ),
 			),
 		);

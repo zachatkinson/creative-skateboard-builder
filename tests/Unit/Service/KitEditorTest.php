@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Service\KitDraft;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -301,6 +302,10 @@ final class KitEditorTest extends TestCase {
 		self::assertSame( 'a_b', SlotsDocument::keyFrom( '--A   b--' ) );
 		self::assertSame( str_repeat( 'a', 32 ), SlotsDocument::keyFrom( str_repeat( 'A', 40 ) ) );
 		self::assertSame( str_repeat( 'a', 31 ), SlotsDocument::keyFrom( str_repeat( 'a', 31 ) . ' b' ), 'cut at 32 with no underscore left at its end' );
+		// The 1.9.0 release audit's COH-A5 (D-2336): the longest key made is the longest KeyPattern takes.
+		$longest = SlotsDocument::keyFrom( str_repeat( 'A', 80 ) );
+		self::assertTrue( KeyPattern::is( $longest ) );
+		self::assertFalse( KeyPattern::is( $longest . 'a' ), 'no longer key is one' );
 	}
 
 	public function test_each_thing_wrong_with_a_slot_is_named_with_its_field_and_no_slot_is_saved(): void {

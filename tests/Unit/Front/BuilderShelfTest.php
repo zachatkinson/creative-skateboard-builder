@@ -319,7 +319,7 @@ final class BuilderShelfTest extends TestCase {
 		$graphics           = new InMemoryGraphics();
 		$graphics->offering = array( self::KIT );
 		$state              = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics ) ), $graphics, new InMemoryPlacedArts() );
+		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
 		$read               = 0;
 		$view               = new GraphicView(
 			static fn(): ArtPlacing => $placing,
@@ -335,6 +335,7 @@ final class BuilderShelfTest extends TestCase {
 		self::assertSame( GraphicWords::failed( $graphics->limits() ), $editor['failed'] );
 		self::assertSame( 'nonce-cbuild_graphic', $editor['nonce'] );
 		self::assertSame( GraphicWords::removed(), $editor['removed'], 'said once as Remove graphic takes it off (D-2226)' );
+		self::assertSame( array( GraphicWords::unsaved(), GraphicWords::uploading(), '' ), array( $editor['unsaved'], $editor['uploading'], $editor['sending'] ), 'a change lost, and an upload on its way (D-2253, D-2254)' );
 		self::assertSame( GraphicWords::lead( $graphics->limits() ), $editor['lead'], 'the types the shop takes (D-2232)' );
 		self::assertSame( 'image/jpeg,image/png', $editor['accept'] );
 		self::assertSame( array( GraphicWords::bleed(), GraphicWords::safe() ), array( $editor['bleed'], $editor['safe'] ) );
@@ -348,13 +349,23 @@ final class BuilderShelfTest extends TestCase {
 			$editor['routes']
 		);
 		self::assertSame( '', $editor['said'] );
+		self::assertStringStartsWith( 'Step 1 of ', $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['title'], 'nothing refused, no error' );
 		try {
 			$_GET[ GraphicView::SAID ] = UploadRefusal::Hourly->value;
-			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+			$refused                   = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view'];
+			$said                      = $refused['graphic']['said'];
+			self::assertStringStartsWith( 'Error: Step 1 of ', $refused['title'], 'a refusal is an error in the title, as without the script it is announced by the new page alone (UX-5, D-2257)' );
 			self::assertSame( GraphicWords::refused( UploadRefusal::Hourly, $graphics->limits() ), $said, 'what the plain form was refused for' );
 			$_GET[ GraphicView::SAID ] = GraphicForm::LIMITED;
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
 			self::assertSame( BuildArguments::tooMany( MINUTE_IN_SECONDS ), $said, 'or that it came too often' );
+			// The wait the address carries, an hour at most (COH-B-7, D-2275).
+			foreach ( array( '120' => 120, '99999' => HOUR_IN_SECONDS, 'x' => MINUTE_IN_SECONDS ) as $carried => $wait ) {
+				$_GET[ GraphicView::WAIT ] = (string) $carried;
+				$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
+				self::assertSame( BuildArguments::tooMany( $wait ), $said, 'the wait carried: ' . $carried );
+			}
+			unset( $_GET[ GraphicView::WAIT ] );
 			$_GET[ GraphicView::SAID ] = GraphicAnswers::STALE;
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
 			self::assertSame( GraphicWords::stale(), $said, 'or that the page was open too long, not to allow cookies (audit #11, D-2229)' );
@@ -362,11 +373,11 @@ final class BuilderShelfTest extends TestCase {
 			$said                      = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'deck' ) ), null, null, $view )['view']['graphic']['said'];
 			self::assertSame( GraphicWords::noDeck(), $said, 'or that the deck it named takes no graphic (ALL-C-1, D-2391)' );
 		} finally {
-			unset( $_GET[ GraphicView::SAID ] );
+			unset( $_GET[ GraphicView::SAID ], $_GET[ GraphicView::WAIT ] );
 		}
 		$read   = 0;
 		$editor = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'trucks' ) ), null, null, $view )['view']['graphic'];
-		self::assertSame( array( false, '', '', '', '', '', '', '' ), array( $editor['shown'], $editor['action'], $editor['failed'], $editor['removed'], $editor['lead'], $editor['accept'], $editor['bleed'], $editor['safe'] ) );
+		self::assertSame( array( false, '', '', '', '', '', '', '', '', '', '' ), array( $editor['shown'], $editor['action'], $editor['failed'], $editor['removed'], $editor['lead'], $editor['accept'], $editor['bleed'], $editor['safe'], $editor['unsaved'], $editor['uploading'], $editor['sending'] ) );
 		self::assertSame( 0, $editor['deck'] );
 		self::assertSame(
 			array(
@@ -390,7 +401,7 @@ final class BuilderShelfTest extends TestCase {
 		$graphics->records[ $token ] = new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
 		$placed   = new InMemoryPlacedArts();
 		$state    = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$placing  = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics ) ), $graphics, $placed );
+		$placing  = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $placed );
 		$view     = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics );
 		$store    = new InMemorySavedBuilds();
 		$saved    = new SavedBuilds( $store, $state, new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $this->kits );
@@ -410,6 +421,15 @@ final class BuilderShelfTest extends TestCase {
 			unset( $graphics->records[ $token ] );
 			$shown = $this->shown( $link( $same ), null, $saved, $view );
 			self::assertSame( GraphicWords::gone(), $shown['view']['graphic']['gone'] ?? null );
+			// The walkthrough's D-9 (the 1.9.0 audit, D-2268): with a link to the deck step, where it can be uploaded again.
+			self::assertSame(
+				array(
+					'url'  => $shown['view']['progress'][0]['url'],
+					'text' => GraphicWords::again(),
+				),
+				$shown['view']['graphic']['again'] ?? null
+			);
+			self::assertStringContainsString( 'cbuild%5Bstep%5D=deck', $shown['view']['graphic']['again']['url'] );
 			self::assertFalse( $shown['view']['graphic']['shown'] ?? null, 'the rest of the editor\'s view as it was: not on the review' );
 			self::assertArrayHasKey( 'art', $shown['view']['graphic'] );
 			self::assertNull( $placed->of( self::KIT ) );

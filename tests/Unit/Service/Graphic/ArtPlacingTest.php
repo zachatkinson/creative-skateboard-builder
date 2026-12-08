@@ -74,7 +74,7 @@ final class ArtPlacingTest extends TestCase {
 		);
 		$this->placed  = new InMemoryPlacedArts();
 		$placed        = $this->placed;
-		$own           = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$own           = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
 		$this->placing = new ArtPlacing( new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), $this->money, new ShopFit() ), $own, $this->graphics, $placed );
 		$placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
 	}

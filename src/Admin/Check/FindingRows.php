@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
@@ -75,7 +78,7 @@ final class FindingRows {
 		// A preset that names a part no longer in its slot, or that no longer fits, is put right on the kit's Presets
 		// card; one that names a part sold out, on the part's stock (#5).
 		if ( CatalogueCheck::PRESET === $finding->code && 'part_sold_out' !== ( $finding->values['problem'] ?? '' ) && '' !== $build ) {
-			$row['link'] = $build . '#cbuild-kit-presets';
+			$row['link'] = $build . '#' . Cards::IDS . '-' . Codes::PRESETS;
 		}
 		$kit = $this->kits[ $finding->kit ]['name'] ?? '';
 		if ( 0 !== $finding->kit && '' === $kit ) {
@@ -85,7 +88,7 @@ final class FindingRows {
 				'about' => __( 'The kit\'s Build tab', 'creative-skateboard-builder' ),
 				'name'  => '',
 				'sku'   => '',
-				'link'  => $build . '#cbuild_build',
+				'link'  => $build . '#' . BuildTab::PANEL,
 			);
 		}
 		return array(

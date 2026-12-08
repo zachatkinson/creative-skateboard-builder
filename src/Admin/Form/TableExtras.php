@@ -200,7 +200,7 @@ final class TableExtras {
 	 * @api Called by name from `templates/admin/spec-tables.php`, which the dead-code detector does not read (D-1196).
 	 */
 	public function open(): string {
-		return MountShell::open( 'cbuild-table', $this->table->id, $this->toArray(), '' );
+		return TableShell::open( $this->table->id, $this->toArray() );
 	}
 
 	/**

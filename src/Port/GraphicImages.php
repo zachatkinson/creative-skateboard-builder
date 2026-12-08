@@ -35,15 +35,28 @@ interface GraphicImages {
 	public function header( string $path ): GraphicHeader;
 
 	/**
-	 * Decode the file and save it again, at full size, as its type, with no metadata. Null where the image editor
-	 * could not, and then nothing is left at the target.
+	 * Whether an image editor on the site can save the type, so a site without one refuses an upload as its own fault,
+	 * not the file's (audit UPD-6, D-2277).
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param string      $from The uploaded file.
-	 * @param string      $to   Where the new file goes.
-	 * @param GraphicType $type Its type.
+	 * @param GraphicType $type The type.
+	 */
+	public function editable( GraphicType $type ): bool;
+
+	/**
+	 * Decode the file and save it again, at full size, as its type, with no metadata. Null where the image editor
+	 * could not, and then nothing is left at the target. Then a display copy, no more than `GraphicFile::VIEW_SIDE`
+	 * on its longest side, at the first of `$views` whose type the editor writes (PERF-3, D-2297); where none can be
+	 * saved, none is left, and the print file is shown.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string                $from  The uploaded file.
+	 * @param string                $to    Where the new file goes.
+	 * @param GraphicType           $type  Its type.
+	 * @param array<string, string> $views Where the display copy may go, by the type it would be, the first wanted first.
 	 * @return GraphicHeader|null The saved file's type and size.
 	 */
-	public function encode( string $from, string $to, GraphicType $type ): ?GraphicHeader;
+	public function encode( string $from, string $to, GraphicType $type, array $views ): ?GraphicHeader;
 }

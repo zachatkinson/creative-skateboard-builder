@@ -88,5 +88,14 @@ check "an encoded climb out of the proof folder is refused" '[ "$(fetch /ar-proo
 check "a plain climb never reads the repository's files" '[ "$(fetch /ar-proof/../../package.json)" = 200 ] && ! grep -q "\"devDependencies\"" "$work/body"'
 check "anything else goes to the site with the token" '[ "$(fetch /shop/)" = 200 ] && grep -q "\"x-cbuild-phone\":\"$(cat "$work/phone/token")\"" "$work/body"'
 check "with the origin, https and the phone's own Host" 'grep -q "\"x-cbuild-phone-origin\":\"https://phone-selftest.local:18921\"" "$work/body" && grep -q "\"x-forwarded-proto\":\"https\"" "$work/body" && grep -q "\"host\":\"phone-selftest.local:18921\"" "$work/body"'
+# The 1.9.0 audit's ALL-H2-4 (D-2326): anyone on the Wi-Fi reaches the proxy during a device pass, so it serves the
+# shop's front end alone. wp-admin, wp-login.php and xmlrpc.php are refused however they are spelt, and a REST write
+# outside the shopper's namespaces (the Store API and the builder's), by its method, `_method` or the override header.
+send() { curl -s --cacert "$CAROOT/rootCA.pem" --path-as-is -o "$work/body" -w '%{http_code}' "$@" || true; }
+at=https://127.0.0.1:18921
+check "wp-login.php, wp-admin and xmlrpc.php are refused (ALL-H2-4)" '[ "$(fetch /wp-login.php)" = 403 ] && [ "$(fetch "/wp-login.php?action=lostpassword")" = 403 ] && [ "$(fetch /wp-admin/)" = 403 ] && [ "$(fetch /wp-admin)" = 403 ] && [ "$(fetch /wp-admin/admin-ajax.php)" = 403 ] && [ "$(fetch /xmlrpc.php)" = 403 ]'
+check "spelt otherwise too: encoded, doubled or climbed to (ALL-H2-4)" '[ "$(fetch /%77p-login.php)" = 403 ] && [ "$(fetch //wp-admin/)" = 403 ] && [ "$(fetch /shop/../wp-admin/)" = 403 ] && [ "$(fetch /WP-ADMIN/)" = 403 ]'
+check "a REST write outside the shopper's namespaces is refused (ALL-H2-4)" '[ "$(send -X POST "$at/wp-json/wp/v2/users")" = 403 ] && [ "$(send -X POST "$at/?rest_route=/wp/v2/plugins")" = 403 ] && [ "$(send -X DELETE "$at/wp-json/wp/v2/posts/1")" = 403 ] && [ "$(send "$at/wp-json/wp/v2/users?_method=POST")" = 403 ] && [ "$(send -H "X-HTTP-Method-Override: PUT" "$at/wp-json/wp/v2/users/1")" = 403 ]'
+check "a REST read, and a write to the Store API or the builder, still reach the site (ALL-H2-4)" '[ "$(send "$at/wp-json/wp/v2/posts")" = 200 ] && [ "$(send -X POST "$at/wp-json/wc/store/v1/cart/add-item")" = 200 ] && [ "$(send -X POST "$at/?rest_route=/cbuild/v1/state")" = 200 ] && [ "$(send -X POST "$at/shop/?add-to-cart=12")" = 200 ]'
 
 [ "$fail" -eq 0 ] && echo "phone.sh: every case holds." || exit 1

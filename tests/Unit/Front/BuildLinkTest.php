@@ -15,6 +15,8 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use PHPUnit\Framework\Attributes\DataProvider;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,7 +39,7 @@ final class BuildLinkTest extends TestCase {
 		self::assertTrue( ( new BuildLink() )->isClean() );
 		self::assertSame( 0, ( new BuildLink() )->shown );
 		self::assertFalse( BuildLink::read( array( 'step' => 'deck' ) )->isClean(), 'a step alone is a state' );
-		foreach ( array( array( 'assembly' => '0' ), array( 'deck' => '1' ), array( '_was' => array( 'deck' => '1' ) ), array( 'preset' => '0' ), array( '_brand' => 'a' ), array( '_size' => '8' ), array( '_shown' => '48' ), array( '_replace' => '0b9c4f6e-58a1-4d0e-9d57-3c1f2a6b7e10' ) ) as $sent ) {
+		foreach ( array( array( 'assembly' => '0' ), array( 'deck' => '1' ), array( '_was' => array( 'deck' => '1' ) ), array( 'preset' => '0' ), array( '_brand' => 'a' ), array( '_size' => '8in' ), array( '_shown' => '48' ), array( '_replace' => '0b9c4f6e-58a1-4d0e-9d57-3c1f2a6b7e10' ) ) as $sent ) {
 			self::assertFalse( BuildLink::read( $sent )->isClean(), (string) key( $sent ) );
 		}
 	}
@@ -109,7 +111,7 @@ final class BuildLinkTest extends TestCase {
 			),
 			'deck'     => '12',
 			'_brand'   => 'spitfire',
-			'_size'    => '54',
+			'_size'    => '54mm',
 			'_replace' => '0b9c4f6e-58a1-4d0e-9d57-3c1f2a6b7e10',
 		);
 		$want = array(
@@ -124,7 +126,7 @@ final class BuildLinkTest extends TestCase {
 				'wheels' => '30',
 			),
 			'_brand'   => 'spitfire',
-			'_size'    => '54',
+			'_size'    => '54mm',
 			'_shown'   => '48',
 			'_replace' => '0b9c4f6e-58a1-4d0e-9d57-3c1f2a6b7e10',
 		);
@@ -594,5 +596,28 @@ final class BuildLinkTest extends TestCase {
 			self::assertSame( array(), BuildLink::read( $sent )->undo, 'IDs alone, each a slot\'s' );
 		}
 		self::assertSame( array( 'deck' => '12' ), ( new BuildLink( undo: array( 'deck' => 12, 'bolts' => 8 ) ) )->query( self::slots() )['_undo'], 'a slot the kit lacks is left out' );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B3-3 (D-2344): a size filter is a size's name, as the step's sizes are named
+	 * (`SizeName`), as the width the guide sends is; text of another shape is no filter.
+	 */
+	public function test_a_size_filter_is_a_sizes_name(): void {
+		foreach ( array( Measure::inches( 82500 ), Measure::millimetres( 540000 ), Measure::inches( 1234567 ) ) as $size ) {
+			$named = SizeName::of( $size );
+			self::assertSame( $named, BuildLink::read( array( '_size' => $named, 'step' => 'trucks' ) )->size, $named );
+		}
+		foreach ( array( 'large', '8', '8.25cm', '8.250001in' ) as $other ) {
+			self::assertSame( '', BuildLink::read( array( '_size' => $other, 'step' => 'trucks' ) )->size, $other );
+		}
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B3-2 (D-2344): the guided start reads a width by `SizeName`, not a pattern of its own.
+	 */
+	public function test_the_guided_start_reads_a_size_by_its_name(): void {
+		$code = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Front/GuidedStart.php' );
+		self::assertStringContainsString( 'SizeName::read(', $code );
+		self::assertStringNotContainsString( '(in|mm)', $code );
 	}
 }

@@ -72,4 +72,20 @@ final class GraphicKeys {
 	 * @since 1.9.0
 	 */
 	public const FOLDER = 'graphics';
+
+	/**
+	 * A graphic's token, as a pattern, and its file's endings, for the network's must-use file, which uninstall.php
+	 * loads below the floor, where the domain's `GraphicToken` (an enum's file) can't be (gate 39). `GraphicKeysTest`
+	 * holds them to `GraphicToken::ROUTE` and `GraphicToken::files()` (D-2272).
+	 *
+	 * @since 1.9.0
+	 */
+	public const TOKEN = '[0-9a-f]{32}';
+
+	/**
+	 * See `TOKEN`.
+	 *
+	 * @since 1.9.0
+	 */
+	public const ENDINGS = array( '.jpg', '-view.webp', '-view.jpg', '.png', '-view.png' );
 }

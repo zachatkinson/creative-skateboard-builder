@@ -69,6 +69,6 @@ final class PackSave {
 			RefusalNotice::tell( $product, PackForm::WHEELS, (string) PackWords::problem( $refused['code'], $name ) );
 		}
 		$mixed = $inputs->sent( PackForm::MIXED );
-		PackMeta::put( $product, $kept['wheels'], is_string( $mixed ) && '1' === sanitize_text_field( $mixed ) );
+		PackMeta::put( $product, $kept['wheels'], Ticked::sent( $mixed ) );
 	}
 }

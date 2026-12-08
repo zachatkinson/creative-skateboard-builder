@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -21,7 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class CardSummaries {
 
 	/**
-	 * What New kits holds: the fee, and whether assembly is chosen at the start.
+	 * What New kits holds: the fee, and whether assembly is chosen at the start, as the Build tab's Assembly card says
+	 * a kit's (the 1.9.0 release audit's COH-B-1, D-2331).
 	 *
 	 * @since 1.7.0
 	 *
@@ -29,13 +33,7 @@ final class CardSummaries {
 	 * @param string $default_on Whether assembly is chosen at the start, as shown: "1" where it is.
 	 */
 	public static function kits( string $fee, string $default_on ): string {
-		$plain = str_replace( wc_get_price_decimal_separator(), '.', $fee );
-		$price = is_numeric( $plain ) ? html_entity_decode( wp_strip_all_tags( wc_price( (float) $plain ) ), ENT_QUOTES, 'UTF-8' ) : $fee;
-		return '1' === $default_on
-			/* translators: %s: the assembly fee, such as $15.00. */
-			? sprintf( __( 'Chosen at the start, %s fee', 'creative-skateboard-builder' ), $price )
-			/* translators: %s: the assembly fee, such as $15.00. */
-			: sprintf( __( '%s fee', 'creative-skateboard-builder' ), $price );
+		return AssemblyShown::summary( $fee, AssemblyChoice::Shopper->value, '1' === $default_on );
 	}
 
 	/**

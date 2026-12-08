@@ -32,6 +32,14 @@ interface GraphicTerms {
 	public function limits(): UploadLimits;
 
 	/**
+	 * The same limits without the pixels GD's memory has room for, which takes the image editor's choice to work out:
+	 * for words that name no pixels, as the editor's (PERF-5, D-2292).
+	 *
+	 * @since 1.9.0
+	 */
+	public function shown(): UploadLimits;
+
+	/**
 	 * How long graphics are kept.
 	 *
 	 * @since 1.9.0

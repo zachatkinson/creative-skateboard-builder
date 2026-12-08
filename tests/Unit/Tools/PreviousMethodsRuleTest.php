@@ -59,6 +59,24 @@ final class PreviousMethodsRuleTest extends RuleTestCase {
 		$this->analyse( array( __DIR__ . '/data/Caller.php' ), array( array( $said, 29 ), array( $said, 31 ), array( $looks, 32 ), array( $looks, 33 ) ) );
 	}
 
+	// The 1.9.0 audit's ALL-H2-9 (D-2430): a fixture missing or unreadable gave an empty map, and the rule passed every call.
+	public function test_a_members_file_it_cannot_read_stops_the_analysis(): void {
+		$this->expectException( \RuntimeException::class );
+		$this->expectExceptionMessageMatches( '/no-such-members\.json/' );
+		new PreviousMethodsRule( self::FIXTURES . 'no-such-members.json', self::FIXTURES . 'boot-only.json' );
+	}
+
+	public function test_a_file_that_is_no_json_object_stops_the_analysis(): void {
+		$file = (string) tempnam( sys_get_temp_dir(), 'members' );
+		file_put_contents( $file, 'not json' );
+		try {
+			$this->expectException( \RuntimeException::class );
+			new PreviousMethodsRule( self::members(), $file );
+		} finally {
+			unlink( $file );
+		}
+	}
+
 	public function test_a_call_on_a_class_the_previous_release_never_loads_is_not_reported(): void {
 		$this->never = (string) tempnam( sys_get_temp_dir(), 'never' );
 		file_put_contents( $this->never, '{"CreativeBranding\\\\SkateboardBuilder\\\\Domain\\\\Saved\\\\SavedBuild": "measured", "CreativeBranding\\\\SkateboardBuilder\\\\Adapter\\\\WooPartLooks": "measured"}' );

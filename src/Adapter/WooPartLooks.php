@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
@@ -194,7 +195,7 @@ final class WooPartLooks implements PartLooks {
 		$labels = wc_get_attribute_taxonomy_labels();
 		$names  = array();
 		foreach ( $taxonomies as $taxonomy ) {
-			$label = str_starts_with( $taxonomy, 'pa_' ) ? ( $labels[ substr( $taxonomy, 3 ) ] ?? null ) : null;
+			$label = AttributeTaxonomy::is( $taxonomy ) ? ( $labels[ AttributeTaxonomy::name( $taxonomy ) ] ?? null ) : null;
 			if ( is_string( $label ) ) {
 				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied as wc_attribute_label() applies it.
 				$named              = apply_filters( 'woocommerce_attribute_label', $label, $taxonomy, '' );

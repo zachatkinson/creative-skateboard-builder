@@ -108,7 +108,8 @@ interface Queue {
 	public function scheduleDistinct( int $timestamp, string $hook, array $args ): void;
 
 	/**
-	 * How many of the plugin's actions have failed and are still on the queue's record.
+	 * How many of the plugin's actions have failed and are still on the queue's record: its group's, and from 1.9.0 the
+	 * graphics' retention's (D-2276).
 	 *
 	 * @since 0.3.0
 	 *

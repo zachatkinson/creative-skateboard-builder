@@ -32,7 +32,7 @@ final class PreviousSchemasTest extends TestCase {
 		}
 		$files = glob( $root . '/tests/Fixtures/previous-schemas/*.json' );
 		self::assertIsArray( $files );
-		self::assertCount( 7, $files, 'the seven kit documents\' schemas' );
+		self::assertCount( 8, $files, 'the seven kit documents\' schemas and the shop\'s settings\' (UPD-7, D-2281)' );
 		$copy = (string) tempnam( sys_get_temp_dir(), 'cbuild-schema-' );
 		try {
 			foreach ( $files as $file ) {

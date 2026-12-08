@@ -88,11 +88,6 @@ final class WheelFaceFindings {
 	 * @return array<int, int> The pack's product, by part.
 	 */
 	private static function packed( ?WheelPacks $packs, array $parts ): array {
-		if ( null === $packs || array() === $parts ) {
-			return array();
-		}
-		$all     = $packs->all();
-		$holders = PackOnSize::holders( $packs )?->holders( ...$parts ) ?? array_combine( $parts, $parts );
-		return array_filter( $holders, static fn( int $holder ): bool => isset( $all[ $holder ] ) );
+		return null === $packs ? array() : PackOnSize::packed( $packs, $parts );
 	}
 }

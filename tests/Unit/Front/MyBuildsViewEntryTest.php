@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\ShareCard;
@@ -29,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
@@ -119,6 +121,7 @@ final class MyBuildsViewEntryTest extends TestCase {
 				'ready'   => true,
 				'saved'   => '1 November 2026',
 				'open'    => $this->view->open( $build ),
+				'graphic' => '',
 			),
 			$row
 		);
@@ -128,6 +131,16 @@ final class MyBuildsViewEntryTest extends TestCase {
 		self::assertSame( $this->pictures->url( self::KIT, self::COMPLETE, ComposedPictures::CART ), $row['picture'] );
 		self::assertNotNull( $row['picture'] );
 		self::assertSame( '', $row['photo'] );
+	}
+
+	// The walkthrough's D-8 (the 1.9.0 audit, D-2268): a row says the build keeps the shopper's own graphic, which
+	// opening it puts back, so two saves of the same parts are told apart.
+	public function test_a_build_that_keeps_a_graphic_says_so(): void {
+		$at    = new DateTimeImmutable( '2026-11-01' );
+		$plain = self::build();
+		$art   = new SavedBuild( $plain->uuid, 7, self::KIT, self::COMPLETE, true, 'Street', $at, $at, null, new SavedArt( str_repeat( 'a', 32 ), '0,0,150000,0' ) );
+		self::assertSame( '', $this->entry( $plain, null )['graphic'] );
+		self::assertSame( GraphicWords::saved(), $this->entry( $art, null )['graphic'] );
 	}
 
 	public function test_a_deck_drawn_otherwise_or_no_deck_has_no_photo(): void {

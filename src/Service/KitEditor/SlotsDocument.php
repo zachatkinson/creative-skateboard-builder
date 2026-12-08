@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -31,11 +32,6 @@ final class SlotsDocument {
 	 * @since 1.7.0 From 0.4.0 to 1.6.0, `self::KINDS`.
 	 */
 	public const KINDS = array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::BEARINGS, SlotKey::HARDWARE, SlotKey::GRIP, SlotKey::SPACERS );
-
-	/**
-	 * The longest a key may be, as the schema says.
-	 */
-	private const KEY_LENGTH = 32;
 
 	/**
 	 * The slots document from the tab's rows, in the order sent. A row with neither a key nor a label is no row.
@@ -93,7 +89,15 @@ final class SlotsDocument {
 		if ( 1 !== preg_match( '/\A[a-z]/', $key ) ) {
 			$key = 's_' . $key;
 		}
-		return rtrim( substr( $key, 0, self::KEY_LENGTH ), '_' );
+		return rtrim( substr( $key, 0, self::longest() ), '_' );
+	}
+
+	/**
+	 * The longest a key may be, as `KeyPattern` says: its first letter and its run after (the 1.9.0 release audit's
+	 * COH-A5, D-2336).
+	 */
+	private static function longest(): int {
+		return 1 + intval( preg_replace( '/\A.*\{0,(\d+)\}\z/', '$1', KeyPattern::BODY ) );
 	}
 
 	/**
@@ -132,7 +136,7 @@ final class SlotsDocument {
 		while ( in_array( $key, $taken, true ) ) {
 			++$n;
 			$suffix = '_' . $n;
-			$key    = substr( $base, 0, self::KEY_LENGTH - strlen( $suffix ) ) . $suffix;
+			$key    = substr( $base, 0, self::longest() - strlen( $suffix ) ) . $suffix;
 		}
 		return $key;
 	}

@@ -74,7 +74,7 @@ final class Offer {
 				$ids,
 				static function ( int $id ): bool {
 					$product = wc_get_product( $id );
-					return $product instanceof \WC_Product && current_user_can( 'edit_post', Owners::of( $product ) );
+					return $product instanceof \WC_Product && PartEditing::allowed( $product );
 				}
 			)
 		);

@@ -87,6 +87,7 @@ const { state } = store(
 				opened: '',
 				laid: '',
 				graphicSaid: '',
+				graphicSending: false,
 			},
 			arState,
 			turnState,

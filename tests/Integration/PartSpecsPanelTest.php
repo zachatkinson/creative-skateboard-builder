@@ -333,7 +333,7 @@ final class PartSpecsPanelTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<span class="description" id="cbuild-spec-deck-width-note">In use: 8.25 in, from the Width &lt;b&gt; attribute.</span>', $panel );
 		self::assertMatchesRegularExpression( '/id="cbuild-spec-deck-width"[^>]*aria-describedby="cbuild-spec-deck-width-note"/s', $panel, 'tied to its field' );
 		self::assertStringContainsString( 'id="cbuild-spec-axle-width-note">In use: 8.5 in, from Indy &amp; &quot;Co&quot;&#039;s chart, size 149.</span>', $panel );
-		self::assertStringContainsString( 'id="cbuild-spec-truck-height-note">In use: 55 mm, from Indy', $panel );
+		self::assertStringContainsString( "id=\"cbuild-spec-truck-height-note\">In use: 55\u{a0}mm, from Indy", $panel );
 		self::assertStringContainsString( '<optgroup label="Indy &amp; &quot;Co&quot;">', $panel );
 		self::assertStringNotContainsString( '<b>', $panel );
 		self::assertStringContainsString( '<option value="' . $chart . ':149"  selected=\'selected\'>149</option>', $panel );

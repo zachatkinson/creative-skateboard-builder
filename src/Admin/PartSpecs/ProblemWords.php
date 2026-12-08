@@ -47,8 +47,9 @@ final class ProblemWords {
 			};
 		}
 		if ( SpecWriter::RANGE === $code ) {
-			/* translators: 1: a deck's width with its unit, such as 8.6 in. 2: another, such as 8.375 in. */
-			return sprintf( __( 'Narrowest deck and Widest deck were not saved: the narrowest, %1$s, is wider than the widest, %2$s.', 'creative-skateboard-builder' ), ...Sentences::ends( $text ) );
+			// The two specs by their labels, so a label changed is changed here too (COH-B2-17, D-2339).
+			/* translators: 1: the name of the narrowest deck a truck takes. 2: of the widest. 3: a deck's width with its unit, such as 8.6 in. 4: another, such as 8.375 in. */
+			return sprintf( __( '%1$s and %2$s were not saved: the narrowest, %3$s, is wider than the widest, %4$s.', 'creative-skateboard-builder' ), Labels::spec( SpecKey::DeckMin ), Labels::spec( SpecKey::DeckMax ), ...Sentences::ends( $text ) );
 		}
 		$spec = SpecKey::tryFrom( $key );
 		$name = BushingColour::KEY === $key ? BushingWords::name() : $key;

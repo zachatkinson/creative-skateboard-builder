@@ -32,7 +32,7 @@ This is version 1.9.0.
 * **Parts kept out, from 1.2.0.** A part's Part specs can keep it out of the builder while it stays in the shop.
 * **Compare, from 1.3.0.** Under My builds, a customer can see up to three saved builds side by side at today's prices, with what differs said in words.
 * **Help me choose, from 1.3.0.** At the builder's start, a shopper can answer a shoe size, where they skate and a budget, each optional, and see up to three ready builds from parts in stock that fit, with why.
-* **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, and from 1.8.0 move it, drawn to scale from the parts' sizes, and see it from the top, the underside or close to the graphic. Where the browser can't draw it, the board is drawn flat as before.
+* **The 3D view, from 1.4.0.** Where a kit turns it on, the shopper can turn and zoom the build in 3D, and from 1.8.0 move it, drawn to scale from the parts' sizes, and see it from the top, the underside or the side, or close up, looking along the board from beyond the tail. Where the browser can't draw it, the board is drawn flat as before.
 * **The admin, from 1.5.0.** The builder's settings, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check are drawn as WordPress's own cards and tables: rare settings wait in shut cards, lists are edited in a modal, a change that can't be saved is named on its field, and long tables filter, search and keep each user's view. Where the admin's own script doesn't load, each screen is the server's form, as before.
 * **The board at real size, from 1.6.0.** On an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size, with an Add to cart banner where the build is ready. On Android, in a browser with WebXR such as Chrome, the same button places the board on the floor, where Turn left and Turn right turn it. On a computer, it shows a QR code that opens the build on a phone. A kit can turn it off.
 * **More kit choices, from 1.5.0.** A kit's Build tab can show the board as the 2D picture, in 3D from the start, or both, give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens. A shop can list each step's parts in its own menu order.
@@ -96,6 +96,7 @@ Everything the plugin made:
 * Its options and transients
 * Its scheduled actions
 * The resized layer images and composed pictures in `uploads/creative-skateboard-builder/`
+* Shoppers' own graphics: their records, and their files in `uploads/creative-skateboard-builder/graphics/`
 * On a network, the must-use file it wrote
 * What it kept on products, such as each part's specs, layer image and mixed pack, and each kit's settings
 
@@ -137,7 +138,18 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 == Changelog ==
 
 = 1.9.0 =
-* A shopper can upload a graphic of their own, JPEG or PNG, read back only by them and the shop's staff, and deleted 7 days after upload, or 90 days after the order is completed. It is off by default.
+* A shopper can upload a graphic of their own, JPEG or PNG, read back only by them and the shop's staff, and deleted 7 days after upload, or 90 days after the order is completed. It is off by default: a kit's Build tab turns it on, and a deck's Part specs say whether it takes one.
+* On the deck step, an editor places the graphic on the chosen deck, with its cut line, bleed, safe area and truck holes drawn. The shopper moves, scales and turns it by pointer, touch, keys or buttons, or presses Fit, Fill or Reset, and the editor says whether it will print sharp. Without JavaScript the upload is a plain form that fits the graphic to the deck.
+* The placed graphic shows on the deck in the picture and on the board's underside in 3D, on every step.
+* While a graphic is placed, Add to cart says in words that the build can't be ordered yet: printing shoppers' graphics comes in a later release.
+* A saved build keeps its placed graphic, and opening it from My builds puts the graphic back.
+* The shop sets the largest file, the most pixels, how many graphics a shopper keeps, how many one address uploads in an hour, how many the site keeps and how long, at WooCommerce > Settings > Builder.
+* My builds' address can be changed in WooCommerce > Settings > Advanced > Account endpoints.
+* The 3D view's trucks, bushings, wheels, washers and nuts look like the real parts, and the board casts a soft shadow. The Graphic close-up button is now Close up, looking along the board from beyond the tail.
+* The 3D view draws bolts, bearings and hangers close to the colours their photos show, brass bolts gold, and reads a shop's photos again with the update.
+* The Catalogue check names each wheel whose photo gives the 3D view no face, and the 3D view draws that wheel plain in its colour.
+* The 3D view opens again after an error, and no longer stops when the shopper goes back to a wheel it has shown.
+* Fixes from the 1.8.0 review and the 1.9.0 release audit, listed in CHANGELOG.md.
 * For developers: the update checks start from 1.8.0, and the removals 1.8.0 announced for 1.9.0 wait for 1.10.0.
 
 = 1.8.0 =

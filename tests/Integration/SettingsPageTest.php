@@ -11,12 +11,14 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\SettingsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
@@ -430,6 +432,49 @@ final class SettingsPageTest extends IntegrationTestCase {
 		ob_start();
 		$this->page()->termsField( array( 'group' => 'graphics' ) );
 		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="20"/', (string) ob_get_clean(), 'drawn as stored' );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B2-12 (D-2341): the tab draws the graphics' settings as `GraphicTerms` reads them,
+	 * the port its save goes through, not from the option itself; and the container's page is given it.
+	 */
+	public function test_the_graphics_fields_show_what_the_graphic_terms_read(): void {
+		$read = GraphicSettings::read( array( 'graphic_megabytes' => 7, 'graphic_ordered_days' => 99 ) );
+		$port = new class( $read ) implements GraphicTerms {
+			/**
+			 * Constructor.
+			 *
+			 * @param GraphicSettings $read What it reads.
+			 */
+			public function __construct( private GraphicSettings $read ) {}
+
+			public function limits(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits {
+				return \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits::read( array() );
+			}
+
+			public function shown(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits {
+				return $this->limits();
+			}
+
+			public function retention(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention {
+				return \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention::read( array() );
+			}
+
+			public function settings(): GraphicSettings {
+				return $this->read;
+			}
+
+			public function save( GraphicSettings $settings ): void {}
+		};
+		update_option( Options::SETTINGS, array( 'graphic_megabytes' => 20 ) );
+		ob_start();
+		$this->page()->withGraphics( $port )->termsField( array( 'group' => 'graphics' ) );
+		$drawn = (string) ob_get_clean();
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="7"/', $drawn, 'as the port reads it, not the option' );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_ordered_days"[^>]*value="99"/', $drawn );
+		ob_start();
+		$this->service( SettingsPage::class )->termsField( array( 'group' => 'graphics' ) );
+		self::assertMatchesRegularExpression( '/id="cbuild-terms-graphic_megabytes"[^>]*value="20"/', (string) ob_get_clean(), 'the container\'s page reads the shop\'s' );
 	}
 
 	public function test_the_terms_keys_are_the_domains(): void {

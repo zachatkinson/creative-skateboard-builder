@@ -173,10 +173,27 @@ final class Rules {
 	 * @return list<array<string, mixed>>
 	 */
 	private function first( array $r1 ): array {
+		$first = array();
+		foreach ( self::truck() as $field => [ , $help ] ) {
+			$first[] = $this->text( 'r1', $field, UnitLabel::of( ControlLabels::rule( $field ), Labels::sign( Unit::Inch ) ), $r1[ $field ] ?? '', $help );
+		}
+		return $first;
+	}
+
+	/**
+	 * The truck's fit's settings, described once for the page with no script and the admin kit (the 1.9.0 release
+	 * audit's COH-B-4, D-2345): each setting's key, its field's ID in the kit and its help.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	private static function truck(): array {
 		return array(
-			$this->text( 'r1', 'range_tolerance', UnitLabel::of( ControlLabels::rule( 'range_tolerance' ), Labels::sign( Unit::Inch ) ), $r1['range_tolerance'] ?? '', __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ),
-			$this->text( 'r1', 'axle_fit', UnitLabel::of( ControlLabels::rule( 'axle_fit' ), Labels::sign( Unit::Inch ) ), $r1['axle_fit'] ?? '', __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ),
-			$this->text( 'r1', 'axle_warn', UnitLabel::of( ControlLabels::rule( 'axle_warn' ), Labels::sign( Unit::Inch ) ), $r1['axle_warn'] ?? '', __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ),
+			/* translators: A field's help, 140 characters at most. */
+			'range_tolerance' => array( 'r1_range', __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ),
+			/* translators: A field's help, 140 characters at most. */
+			'axle_fit'        => array( 'r1_fit', __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ),
+			/* translators: A field's help, 140 characters at most. */
+			'axle_warn'       => array( 'r1_warn', __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ),
 		);
 	}
 
@@ -219,10 +236,10 @@ final class Rules {
 		$rule        = self::rule( $document, $key );
 		$on          = $key . '_on';
 		return match ( $key ) {
-			'r1'    => array(
-				Cards::when( Cards::typed( 'r1_range', 'rules.r1.range_tolerance', ControlLabels::rule( 'range_tolerance' ), $rule['range_tolerance'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'A truck fits a deck inside the range its maker publishes. 0 holds to the range.', 'creative-skateboard-builder' ) ), $on ),
-				Cards::when( Cards::typed( 'r1_fit', 'rules.r1.axle_fit', ControlLabels::rule( 'axle_fit' ), $rule['axle_fit'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'How far the axle\'s width may be from the deck\'s.', 'creative-skateboard-builder' ) ), $on ),
-				Cards::when( Cards::typed( 'r1_warn', 'rules.r1.axle_warn', ControlLabels::rule( 'axle_warn' ), $rule['axle_warn'] ?? '' )->suffix( $inches )->help( /* translators: A field's help, 140 characters at most. */ __( 'Further than this and the truck is not offered.', 'creative-skateboard-builder' ) ), $on ),
+			'r1'    => array_map(
+				static fn( string $field, array $about ): Field => Cards::when( Cards::typed( $about[0], 'rules.r1.' . $field, ControlLabels::rule( $field ), $rule[ $field ] ?? '' )->suffix( $inches )->help( $about[1] ), $on ),
+				array_keys( self::truck() ),
+				self::truck()
 			),
 			'r3'    => self::clearance( $rule, $inches, $millimetres ),
 			'r6'    => array( Cards::when( Cards::toggle( 'r6_length', 'rules.r6.check_length', ControlLabels::rule( 'check_length' ), Cards::ticked( $rule['check_length'] ?? false ) ), $on ) ),

@@ -9,6 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use DateTimeImmutable;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Hooks\InstallHooks;
 use CreativeBranding\SkateboardBuilder\Install\Activator;
@@ -213,6 +218,23 @@ final class ActivationTest extends IntegrationTestCase {
 		self::assertCount( 1, self::pendingJobs( \CreativeBranding\SkateboardBuilder\Port\PartsUpkeep::PURGE ), 'the purge once' );
 		Deactivator::deactivate();
 		self::assertSame( array(), self::pendingJobs( \CreativeBranding\SkateboardBuilder\Port\PartsUpkeep::PURGE ), 'deactivation cancels the purge' );
+	}
+
+	// The release audit's UPD-1 (D-2274): deactivation cancels the graphics' retention, and only an upload queued it
+	// again, which a full site never reaches. Activation queues it again where a graphic is kept, and not where none is.
+	public function test_the_graphics_retention_is_queued_again_on_activation_where_a_graphic_is_kept(): void {
+		Activator::activate();
+		Deactivator::deactivate();
+		Activator::activate();
+		self::assertSame( array(), self::pendingJobs( GraphicJobs::PURGE ), 'no graphic, no job (D-2107)' );
+		$this->service( GraphicStore::class )->add( new Graphic( str_repeat( 'd4', 16 ), 'user:1', GraphicType::Png, 1, 1, 1, new DateTimeImmutable(), 0 ) );
+		Deactivator::deactivate();
+		self::assertSame( array(), self::pendingJobs( GraphicJobs::PURGE ), 'deactivation cancels it' );
+		Activator::activate();
+		self::assertCount( 1, self::pendingJobs( GraphicJobs::PURGE ), 'queued again' );
+		Activator::activate();
+		self::assertCount( 1, self::pendingJobs( GraphicJobs::PURGE ), 'once' );
+		Deactivator::deactivate();
 	}
 
 	public function test_the_update_queues_the_expiry_of_an_import_1_6_0_left_waiting_at_once_when_its_hour_has_passed(): void {

@@ -31,6 +31,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
@@ -62,7 +63,7 @@ final class HooksWiring {
 	public static function of(): array {
 		return array(
 			// The kit's class is an adapter's, which a Hookable may not name.
-			KitHooks::class            => static fn( Container $c ): object => new KitHooks( KitProduct::class, new KitVisibility( Options::PRODUCT_TYPE_KIT, self::kitIds( $c ) ) ),
+			KitHooks::class            => static fn( Container $c ): object => new KitHooks( KitProduct::class, new KitVisibility( Options::productTypes(), self::kitIds( $c ) ) ),
 			IndexHooks::class          => static fn( Container $c ): object => new IndexHooks( $c->lazy( IndexJobs::class ), $c->get( SavedSources::class ), $c->lazy( PartsUpkeepJobs::class ) ),
 			// The kits answer for what is kept of their parts: one object under both ports (S2-19, D-1823).
 			KitCache::class            => static fn( Container $c ): object => $c->get( Kits::class ),
@@ -73,7 +74,7 @@ final class HooksWiring {
 			// Saved builds' services are built when a privacy tool, a deletion or an email asks.
 			PrivacyHooks::class        => static fn( Container $c ): object => new PrivacyHooks( $c->lazy( SavedBuilds::class ), $c->lazy( ErasedBuilds::class ) ),
 			// Shoppers' graphics' services are built when their job, a privacy tool or a deletion asks (1.9.0).
-			GraphicHooks::class        => static fn( Container $c ): object => new GraphicHooks( $c->lazy( GraphicPurge::class ) ),
+			GraphicHooks::class        => static fn( Container $c ): object => new GraphicHooks( $c->lazy( GraphicPurge::class ), $c->lazy( GraphicLeftovers::class ) ),
 			GraphicPrivacyHooks::class => static fn( Container $c ): object => new GraphicPrivacyHooks( $c->lazy( GraphicPrivacy::class ) ),
 			// The commands' graphs are built when WP-CLI is asked for one of them, not on every WP-CLI call (S12-8).
 			CliCommands::class         => static fn( Container $c ): object => new CliCommands( $c->lazy( SpecsCommand::class ), $c->lazy( CheckCommand::class ), $c->lazy( ReindexCommand::class ) ),

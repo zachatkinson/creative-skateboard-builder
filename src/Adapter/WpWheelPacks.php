@@ -77,8 +77,10 @@ final class WpWheelPacks implements WheelPackFaces {
 	 */
 	public function faces( int $part, int $kit = 0 ): array {
 		$product = wc_get_product( $part );
-		$holder  = $product instanceof WC_Product && $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : $product;
-		$stored  = $holder instanceof WC_Product ? $holder->get_meta( PackMeta::KEY, true ) : null;
+		// Whose pack the part takes, as the Catalogue check asks it (COH-B5-6, D-2338).
+		$held   = PackHolder::of( $part );
+		$holder = null === $held || $held === $part ? $product : wc_get_product( $held );
+		$stored = $holder instanceof WC_Product ? $holder->get_meta( PackMeta::KEY, true ) : null;
 		if ( ! $product instanceof WC_Product || ! $holder instanceof WC_Product || ! is_array( $stored ) ) {
 			return array();
 		}

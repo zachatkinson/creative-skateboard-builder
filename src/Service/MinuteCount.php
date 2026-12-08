@@ -46,10 +46,6 @@ final class MinuteCount {
 	 * @param string $who What the sender is counted as.
 	 */
 	public function of( string $who ): int {
-		$now    = $this->clock->now()->getTimestamp();
-		$minute = intdiv( $now, RateLimit::WINDOW );
-		$key    = substr( hash_hmac( 'sha256', $minute . '|' . $who, $this->tally->salt() ), 0, 40 );
-		$count  = $this->tally->add( $key, 2 * RateLimit::WINDOW );
-		return $count > RouteTerms::read( $this->settings->terms()->toArray() )->rateLimit ? RateLimit::WINDOW - $now % RateLimit::WINDOW : 0;
+		return WindowCount::wait( $this->tally, $this->clock->now()->getTimestamp(), '', $who, RateLimit::WINDOW, RouteTerms::read( $this->settings->terms()->toArray() )->rateLimit, 2 * RateLimit::WINDOW );
 	}
 }

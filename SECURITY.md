@@ -21,4 +21,4 @@ A fix ships as a new release in [zachatkinson/creative-releases](https://github.
 
 ## What the plugin does about it
 
-[docs/SECURITY.md](docs/SECURITY.md) walks the OWASP Top 10 against the code for each release: who can do what, what is stored, how every request is checked, and the one outbound request it makes (the update manifest).
+[docs/SECURITY.md](docs/SECURITY.md) walks the OWASP Top 10 against the code for each release: who can do what, what is stored, how every request is checked, and the two outbound requests it makes: the update manifest, and the release's zip when the shop updates.

@@ -269,6 +269,7 @@ final class PrivacyTest extends CartTestCase {
 		self::assertStringContainsString( 'we keep each image you upload, saved again without its metadata', $text );
 		self::assertStringContainsString( 'deleted 7 days after you upload it', $text );
 		self::assertStringContainsString( 'deleted 90 days after the order is completed', $text );
+		self::assertStringNotContainsString( 'The shop may set other periods.', $text, 'it says the shop\'s own (NEW-1, D-2278)' );
 	}
 
 	/**

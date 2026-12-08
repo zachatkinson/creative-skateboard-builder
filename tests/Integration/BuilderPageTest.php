@@ -202,9 +202,10 @@ final class BuilderPageTest extends IntegrationTestCase {
 			$regions[] = strtok( $region->getAttribute( 'class' ), ' ' );
 		}
 		// From 1.3.0 the smart swap's notice is a piece of its own, before the step (#135, D-397); from 1.9.0 the editor of
-		// the shopper's own graphic follows the step (D-2154).
+		// the shopper's own graphic follows the step (D-2154), after the line that says a graphic waits for a deck that
+		// takes one (D-2267), and the line a saved build opens with where its graphic is gone sits after the errors (D-2268).
 		self::assertSame(
-			array( 'cbuild__status', 'cbuild-progress', 'cbuild__stage', 'cbuild-errors', 'cbuild__heading', 'cbuild-step__lead', 'cbuild-guide', 'cbuild-swapped', 'cbuild-step', 'cbuild-graphic', 'cbuild-presets', 'cbuild-changes', 'cbuild-review', 'cbuild-bar' ),
+			array( 'cbuild__status', 'cbuild-progress', 'cbuild__stage', 'cbuild-errors', 'cbuild-graphic-gone', 'cbuild__heading', 'cbuild-step__lead', 'cbuild-guide', 'cbuild-swapped', 'cbuild-step', 'cbuild-graphic-kept', 'cbuild-graphic', 'cbuild-presets', 'cbuild-changes', 'cbuild-review', 'cbuild-bar' ),
 			$regions
 		);
 		// No directive is left outside a region, where nothing would run it.

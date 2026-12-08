@@ -9,11 +9,22 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
 
+use CreativeBranding\SkateboardBuilder\Adapter\PixelCap;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerRenditions;
+use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
@@ -48,7 +59,100 @@ final class CountsInWordsTest extends TestCase {
 		yield 'a reindex stopped, on the check' => array( 'src/Admin/Check/FindingSentence.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
 		yield 'a reindex stopped, in Site Health' => array( 'src/Health/SiteHealth.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
 		yield 'a copy failed, in Site Health' => array( 'src/Health/SiteHealth.php', 'Making a copy failed in the last 30 days.', 30, self::held( WpLayerRenditions::class, 'FAILED_DAYS' ) );
+		// UX-10 of the 1.9.0 release audit (D-2293): the wheel face's refusal on the Catalogue check names the pixel cap.
+		yield 'a wheel photo read, on the check' => array( 'src/Admin/Check/FaceSentence.php', 'no larger than 4,096 by 4,096 pixels', 4096 * 4096, PixelCap::MOST );
 		yield 'a picture kept, in Site Health' => array( 'src/Health/SiteHealth.php', 'Pictures not shown for 30 days are deleted.', 30, ComposedPictures::KEPT_DAYS );
+		yield from self::measures();
+		yield from self::counts();
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B-3 and COH-B2-2 (D-2330): the lengths a field takes, written in its help and
+	 * its refusal. A measure is held in ten-thousandths of its unit.
+	 *
+	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
+	 */
+	private static function measures(): iterable {
+		$wheelbase = array(
+			'the wheelbase refused'   => array( 'src/Admin/Sentences.php', 'type a wheelbase from 10 to 20 in, or leave it empty.' ),
+			'the wheelbase\'s note'   => array( 'src/Admin/BuildTab/Picture.php', 'is not in its specs, from 10 to 20 in.' ),
+			'the wheelbase\'s help'   => array( 'src/Admin/BuildTab/Picture.php', '__( \'From 10 to 20 in. Leave it empty' ),
+		);
+		foreach ( $wheelbase as $name => $said ) {
+			yield $name . ', its least' => array( $said[0], $said[1], 10, self::whole( PictureSettings::MIN_WHEELBASE ) );
+			yield $name . ', its most' => array( $said[0], $said[1], 20, self::whole( PictureSettings::MAX_WHEELBASE ) );
+		}
+		yield 'a guide\'s width refused, its least' => array( 'src/Admin/Sentences.php', 'type a width from 5 to 12 in.', 5, self::whole( SizeGuide::NARROWEST ) );
+		yield 'a guide\'s width refused, its most' => array( 'src/Admin/Sentences.php', 'type a width from 5 to 12 in.', 12, self::whole( SizeGuide::WIDEST ) );
+		yield 'a wheel size refused, its least' => array( 'src/Admin/Sentences.php', 'type a size from 40 to 90 mm.', 40, self::whole( WheelGuide::SMALLEST ) );
+		yield 'a wheel size refused, its most' => array( 'src/Admin/Sentences.php', 'type a size from 40 to 90 mm.', 90, self::whole( WheelGuide::LARGEST ) );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B-3 and COH-B2-2 (D-2330): counts and places written into the admin's words.
+	 *
+	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
+	 */
+	private static function counts(): iterable {
+		yield 'the assembly days\' note' => array( 'src/Admin/BuildTab/AssemblyFields.php', 'such as 2-4, from 0 to 60.', 60, LeadDays::MAX );
+		yield 'the assembly days\' help' => array( 'src/Admin/BuildTab/AssemblyFields.php', 'such as 2 or 2-4, from 0 to 60,', 60, LeadDays::MAX );
+		yield 'an import stopped, on its screen' => array( 'src/Admin/ImportScreen.php', 'a batch failed four times.', 4, ImportState::MAX_FAILURES );
+		yield 'an import stopped, in Site Health' => array( 'src/Health/SiteHealth.php', 'A batch of the import failed four times,', 4, ImportState::MAX_FAILURES );
+		yield 'an import started' => array( 'src/Admin/ImportScreen.php', 'in the background, 100 rows at a time.', 100, SpecImport::BATCH );
+		foreach ( array( 'src/Admin/Settings/ProblemWords.php' => 'Type a percentage below 100 with up to two decimals', 'src/Admin/Settings/Terms.php' => 'Below 100, with up to two decimals.' ) as $file => $words ) {
+			yield 'the discount in ' . $file . ', below' => array( $file, $words, 100, self::percentBelow() );
+			yield 'the discount in ' . $file . ', its places' => array( $file, $words, 2, self::percentPlaces() );
+		}
+		yield 'the fee refused' => array( 'src/Admin/Settings/ProblemWords.php', 'Type an amount with up to four decimals', 4, Assembly::MAX_DECIMALS );
+		yield 'a pack\'s wheels' => array( 'src/Admin/PartSpecs/PackCard.php', 'in order, four at most.', 4, PackWheels::MOST );
+		yield 'the graphics\' settings keys (COH-B-13, D-2339)' => array( 'src/Support/Options.php', '@since 1.9.0 The graphics\' seven', 7, count( GraphicSettings::RANGES ) );
+		yield 'the graphics\' settings keys listed' => array( 'src/Support/Options.php', '@since 1.9.0 The graphics\' seven', 7, count( GraphicKeys::SETTINGS ) );
+		yield 'the sources\' order refused' => array( 'src/Admin/Settings/ProblemWords.php', 'Put each source in one place: first, second and third.', 3, count( Origin::cases() ) );
+	}
+
+	/**
+	 * A measure's whole number of its unit.
+	 *
+	 * @param int $ten_thousandths The measure, in ten-thousandths of its unit.
+	 */
+	private static function whole( int $ten_thousandths ): int {
+		self::assertSame( 0, $ten_thousandths % 10000, 'The words say a whole number' );
+		return intdiv( $ten_thousandths, 10000 );
+	}
+
+	/**
+	 * The percentage the discount stays below: ten to the power of the whole part's digits.
+	 */
+	private static function percentBelow(): int {
+		return 10 ** self::percentRun( 'whole' );
+	}
+
+	/**
+	 * The most decimal places the discount takes.
+	 */
+	private static function percentPlaces(): int {
+		return self::percentRun( 'places' );
+	}
+
+	/**
+	 * The most digits the discount's pattern takes in one of its named groups.
+	 *
+	 * @param string $group The group: whole or places.
+	 */
+	private static function percentRun( string $group ): int {
+		$pattern = ( new \ReflectionClassConstant( BuildTerms::class, 'PERCENT' ) )->getValue();
+		self::assertIsString( $pattern );
+		self::assertSame( 1, preg_match( '/\(\?<' . $group . '>\\\\d\{1,(\d+)\}\)/', $pattern, $run ), 'The discount\'s pattern has no ' . $group . ' run' );
+		return (int) $run[1];
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B2-3 (D-2339): the Settings tab's discount and proxy header fields take as many
+	 * characters as `BuildTerms`' patterns read, its whole digits, a point and its places, and the header's run.
+	 */
+	public function test_the_settings_fields_lengths_are_what_the_terms_read(): void {
+		self::assertSame( self::percentRun( 'whole' ) + 1 + self::percentPlaces(), self::held( Terms::class, 'DISCOUNT_LENGTH' ), 'the discount, "99.99"' );
+		self::assertSame( self::headerLength(), self::held( Terms::class, 'HEADER_LENGTH' ), 'the proxy header' );
 	}
 
 	#[DataProvider( 'written' )]

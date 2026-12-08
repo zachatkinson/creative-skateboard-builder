@@ -44,10 +44,11 @@ final class FrenchTypographyTest extends TestCase {
 				'Wheels of %s suit a skatepark.'          => array( 'says « skatepark » (the glossary says « planchodrome », D-2025)' ),
 				'Build a complete with this deck'         => array( 'says « skate complet » (the glossary says « planche complète », D-2025)' ),
 				'Tap the floor to place the board. Drag or use the Turn buttons to turn it.' => array( 'says « Glissez » (the glossary says « Faites glisser », D-2025)' ),
+				'Remove graphic'                          => array( 'says « graphique » for the shopper\'s graphic (the glossary says « image », D-2263)' ),
 			),
 			$said
 		);
-		self::assertSame( array(), cbuild_typography( 'fr_CA', 'La boutique, au planchodrome, une planche complète. Faites glisser.' ) );
+		self::assertSame( array(), cbuild_typography( 'fr_CA', 'La boutique, au planchodrome, une planche complète. Faites glisser votre image. Marque ou graphisme.' ) );
 		self::assertSame( array(), cbuild_typography( 'en_US', 'The shop at the skatepark.' ), 'only fr_CA is checked' );
 	}
 

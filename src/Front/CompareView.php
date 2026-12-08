@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangedWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\Amounts;
-use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SlotLabels;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
@@ -394,9 +394,7 @@ final class CompareView {
 		if ( null === $state ) {
 			return $slots;
 		}
-		foreach ( $state->kit->slots->all() as $slot ) {
-			$slots['labels'][ $slot->key ] = OwnerWords::label( $slot->label, $slot->key, $state->id );
-		}
+		$slots['labels'] = SlotLabels::of( $state );
 		foreach ( $state->quote->lines as $line ) {
 			$slots['parts'][ $line->slot ] = $line->part;
 			$slots['lines'][ $line->slot ] = $line->total;

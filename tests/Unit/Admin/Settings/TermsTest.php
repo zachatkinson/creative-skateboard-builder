@@ -9,7 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\CardSummaries;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
 use PHPUnit\Framework\TestCase;
@@ -54,6 +57,33 @@ final class TermsTest extends TestCase {
 		self::assertStringStartsWith( 'A whole number from 10 to 6,000.', $described['rate']['note'] );
 	}
 
+	// The 1.9.0 audit's D-10 (D-2259): DataForm's integer control draws no unit after the number, so the admin kit's help
+	// says each whole number's range, and its unit where it has one.
+	public function test_each_whole_number_s_help_in_the_admin_kit_says_its_range_and_its_unit(): void {
+		$helps = array();
+		foreach ( Terms::described() as $name => $term ) {
+			if ( isset( $term['most'] ) ) {
+				$helps[ $name ] = Terms::field( $name, '' )->toArray()['description'] ?? null;
+			}
+		}
+		self::assertSame(
+			array(
+				'graphic_megabytes'      => 'A JPEG or PNG larger than this is refused before it is read. From 1 to 50 MB.',
+				'graphic_megapixels'     => 'An image whose width times height is more than this is refused before it is decoded. From 1 to 100 MP.',
+				'graphic_count'          => 'One more upload replaces the oldest that no order holds. From 1 to 20.',
+				'graphic_hourly'         => 'More uploads than this from one address in an hour are refused until the hour ends. From 1 to 500.',
+				'graphic_site_count'     => 'Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. From 10 to 10,000.',
+				'graphic_unordered_days' => $helps['graphic_unordered_days'],
+				'graphic_ordered_days'   => 'A graphic an order holds is deleted this many days after the order is completed. From 1 to 3,650 days.',
+				'rate'                   => 'An address that asks more often is told to wait until its minute ends. From 10 to 6,000.',
+			),
+			$helps
+		);
+		self::assertStringEndsWith( ' days.', (string) $helps['graphic_unordered_days'] );
+		self::assertArrayNotHasKey( 'suffix', Terms::field( 'graphic_megabytes', '' )->toArray(), 'no unit DataForm\'s integer control leaves out' );
+		self::assertSame( '%', Terms::field( 'discount', '' )->toArray()['suffix'] ?? null, 'a text field keeps its unit after it' );
+	}
+
 	public function test_the_graphics_card_says_its_largest_file_and_its_days_or_nothing(): void {
 		self::assertSame( '10 MB a file, kept 7 days', GraphicTermFields::summary( array( 'graphic_megabytes' => '10', 'graphic_unordered_days' => '7' ) ) );
 		self::assertSame( '1 MB a file, kept 1 day', GraphicTermFields::summary( array( 'graphic_megabytes' => '1', 'graphic_unordered_days' => '1' ) ) );
@@ -62,6 +92,30 @@ final class TermsTest extends TestCase {
 			self::assertSame( '', GraphicTermFields::summary( $terms ), (string) json_encode( $terms ) );
 		}
 		self::assertSame( 'graphics', GraphicTermFields::CARD );
+	}
+
+	/**
+	 * The 1.9.0 release audit's COH-B2-1 (D-2331): New kits' four assembly terms are the Build tab's Assembly fields,
+	 * described once: their label, control, note, help and longest value, the fee's 14 characters on both tabs.
+	 */
+	public function test_the_new_kits_terms_are_the_build_tabs_assembly_fields(): void {
+		$described = Terms::described();
+		foreach ( array( 'default_on', 'fee', 'lead_time', 'returns_notice' ) as $name ) {
+			$tab = array_diff_key( AssemblyFields::all()[ $name ], array_flip( array( 'path', 'class' ) ) );
+			self::assertSame( $tab, $described[ $name ], $name );
+		}
+		self::assertSame( AssemblyShown::FEE_LENGTH, $described['fee']['max'] ?? null );
+		self::assertSame( array( 'maxLength' => AssemblyShown::FEE_LENGTH ), Terms::field( 'fee', '' )->toArray()['rules'] ?? null );
+	}
+
+	/**
+	 * COH-B-1 (D-2331): New kits' shut card says the fee as the Build tab's Assembly card does.
+	 */
+	public function test_new_kits_says_its_fee_as_the_build_tabs_assembly_card_does(): void {
+		foreach ( array( '12.5', 'free', '' ) as $fee ) {
+			self::assertSame( AssemblyShown::summary( $fee, 'shopper', true ), CardSummaries::kits( $fee, '1' ) );
+			self::assertSame( AssemblyShown::summary( $fee, 'shopper', false ), CardSummaries::kits( $fee, '' ) );
+		}
 	}
 
 	public function test_terms_describes_and_reads_nothing_back(): void {

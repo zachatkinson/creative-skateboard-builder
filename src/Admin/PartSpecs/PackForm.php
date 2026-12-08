@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
-use CreativeBranding\SkateboardBuilder\Admin\Form\FittedHelp;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use WC_Product;
@@ -101,7 +100,7 @@ final class PackForm {
 		}
 		$fields = array(
 			Field::drawn( self::WHEELS, $pack['label'], $pack['id'] . '-field' ),
-			FittedHelp::on( Field::of( self::MIXED, $pack['mixed']['name'], $pack['mixed']['label'], 'boolean' )->value( $pack['mixed']['checked'] ? '1' : '' )->at( $pack['mixed']['id'] ), $pack['mixed']['note'] ),
+			Field::of( self::MIXED, $pack['mixed']['name'], $pack['mixed']['label'], 'boolean' )->value( $pack['mixed']['checked'] ? Ticked::ON : '' )->help( $pack['mixed']['note'] )->at( $pack['mixed']['id'] ),
 		);
 		$card   = Card::of( 'pack', __( 'Wheel pack', 'creative-skateboard-builder' ), array( self::WHEELS, self::MIXED ) );
 		return Form::of( $id, $fields, array( $pack['open'] ? $card : $card->closed( '' ) ) );

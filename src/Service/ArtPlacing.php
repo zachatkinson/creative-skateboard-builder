@@ -104,6 +104,32 @@ final class ArtPlacing {
 	}
 
 	/**
+	 * Whether a deck takes the shopper's graphic in a kit that offers one (the 1.9.0 audit's D-16, D-2267).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $kit  The kit product's ID.
+	 * @param int $deck The deck's ID.
+	 */
+	public function takes( int $kit, int $deck ): bool {
+		return $this->decks->offered( $kit ) && $this->decks->takes( $deck );
+	}
+
+	/**
+	 * Whether the shopper's graphic is kept for a kit that offers one while the deck the build counts takes none: the
+	 * graphic goes back on as a deck that takes one is picked (the 1.9.0 audit's D-6, D-2267).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 */
+	public function waiting( State $state ): bool {
+		$kept = $this->placed->of( $state->id );
+		$part = $state->counted()[ SlotKey::DECK ] ?? null;
+		return null !== $kept && null !== $part && $this->decks->offered( $state->id ) && ! $this->decks->takes( $part->id ) && null !== $this->own->find( $kept['token'] );
+	}
+
+	/**
 	 * The graphic placed on a build's deck, checked again on the deck it counts now, or null where none is placed, the
 	 * graphic is gone or not the shopper's, or the deck takes none. A new width keeps the graphic's middle and the width
 	 * it prints at, so its resolution, and checks them again on the new deck (spec: A new width).
