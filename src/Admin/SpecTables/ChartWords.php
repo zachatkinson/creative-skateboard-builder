@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
+use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
@@ -82,7 +83,6 @@ final class ChartWords {
 		if ( SpecTableEditor::RANGE === $code ) {
 			return __( 'The narrowest deck is wider than the widest deck. Check the two figures on this row.', 'creative-skateboard-builder' );
 		}
-		/* translators: 1: a field's or a spec's label. 2: why what was typed in it was refused, a sentence. */
-		return sprintf( _x( '%1$s: %2$s', 'a label and why it was refused', 'creative-skateboard-builder' ), $label, SpecProblem::sentence( $code, $typed ) );
+		return Labelled::with( $label, SpecProblem::sentence( $code, $typed ) ); // COH-B2-5, D-2348.
 	}
 }
