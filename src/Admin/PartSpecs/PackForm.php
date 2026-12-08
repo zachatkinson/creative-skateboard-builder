@@ -100,7 +100,7 @@ final class PackForm {
 		}
 		$fields = array(
 			Field::drawn( self::WHEELS, $pack['label'], $pack['id'] . '-field' ),
-			Field::of( self::MIXED, $pack['mixed']['name'], $pack['mixed']['label'], 'boolean' )->value( $pack['mixed']['checked'] ? '1' : '' )->help( $pack['mixed']['note'] )->at( $pack['mixed']['id'] ),
+			Field::of( self::MIXED, $pack['mixed']['name'], $pack['mixed']['label'], 'boolean' )->value( $pack['mixed']['checked'] ? Ticked::ON : '' )->help( $pack['mixed']['note'] )->at( $pack['mixed']['id'] ),
 		);
 		$card   = Card::of( 'pack', __( 'Mixed pack', 'creative-skateboard-builder' ), array( self::WHEELS, self::MIXED ) );
 		return Form::of( $id, $fields, array( $pack['open'] ? $card : $card->closed( '' ) ) );

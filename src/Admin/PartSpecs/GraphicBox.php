@@ -72,7 +72,7 @@ final class GraphicBox {
 		if ( $inputs->variable() || ( ! $inputs->formSent() && null === $sent ) ) {
 			return;
 		}
-		if ( is_string( $sent ) && '1' === sanitize_text_field( $sent ) ) {
+		if ( Ticked::sent( $sent ) ) {
 			$product->update_meta_data( GraphicKeys::DECK, TakesGraphic::YES );
 		} else {
 			$product->delete_meta_data( GraphicKeys::DECK );

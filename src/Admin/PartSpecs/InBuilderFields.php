@@ -53,7 +53,7 @@ final class InBuilderFields {
 		$set    = false;
 		foreach ( $boxes as $key => $box ) {
 			// Each box's note is the plugin's own words, marked as a help and held to its limit (COH-B2-16, D-2332).
-			$fields[] = Field::of( $key, $box['name'], $box['label'], 'boolean' )->value( $box['checked'] ? '1' : '' )->help( $box['note'] )->at( $box['id'] );
+			$fields[] = Field::of( $key, $box['name'], $box['label'], 'boolean' )->value( $box['checked'] ? Ticked::ON : '' )->help( $box['note'] )->at( $box['id'] );
 			$set      = $set || $box['checked'];
 		}
 		if ( null !== $rank ) {
