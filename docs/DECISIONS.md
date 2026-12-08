@@ -118,6 +118,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-246 · Bearings: R5 kept, and wheels sold with bearings skip the step; risers as built, plus Add risers](#d-246--bearings-r5-kept-and-wheels-sold-with-bearings-skip-the-step-risers-as-built-plus-add-risers--2026-11-18)
 - [D-261 · How the build picks a look's size, where the spec leaves a tie](#d-261--how-the-build-picks-a-looks-size-where-the-spec-leaves-a-tie--2026-11-18)
 - [D-1957 · The recommender and the size picker keep their own rules; the engine already keeps bearings out · 2026-12-04](#d-1957--the-recommender-and-the-size-picker-keep-their-own-rules-the-engine-already-keeps-bearings-out--2026-12-04)
+- [D-2370 · A swap's own slot has no problem after it, so a sold-out pick is never swapped for another sold-out part · 2026-12-08](#d-2370--a-swaps-own-slot-has-no-problem-after-it-so-a-sold-out-pick-is-never-swapped-for-another-sold-out-part--2026-12-08)
 
 ### Specs, the index and the Catalogue check
 
@@ -19644,5 +19645,13 @@ No rule is left out and the plugin is unchanged.
 - **The plugin.** Below a megapixel (`GdMemory::FLOOR`, 1,000,000 pixels) the memory is all but used up, and a size that small means nothing to a shopper. An image within what is left is still taken; a larger one is refused `cbuild_graphic_memory_short` (503, as the site's full count is: it may pass), "This shop can't take this image just now. Try again later, or upload a smaller image." (`UploadLimits::starved()`). From a megapixel up, `cbuild_graphic_memory` names the size as before. Site Health's `cbuild_graphic_memory` test, where the memory is starved, says it is nearly used up and names only the setting's size.
 - **The test.** `GraphicUploadBenchmarkTest` is in the group `own-process`, which `tools/benchmark-integration.sh` (`composer test:benchmark:integration`, CI's command) runs in a PHP process of its own after the other benchmarks; either run failing fails the script. So GD's cap is measured from a request that starts as a shop's would. PHPUnit 9.6's `@runInSeparateProcess` with `@preserveGlobalState disabled`, which WordPress core's suite uses (tests/theme.php, tests/admin/wpAutomaticUpdater.php), was tried first: each child failed, as wp-env's config defines `WP_MEMORY_LIMIT` before the core bootstrap does (bootstrap.php:234), and a child's warning on stderr is a PHPUnit exception. It now asserts that: at most 160 MB taken before the upload, and a cap at least what 256 MB leaves from there. The budget, the 256 MB peak and the refusal of the setting's 30 megapixels are unchanged.
 - **Red runs.** With CI's seed on lane 2, the shared process had taken 215 MB, so GD was held to 1.0 megapixel (CI's runner: 0); the new assertion refuses it, "Failed asserting that 225443840 is equal to 167772160 or is less than 167772160" (GraphicUploadBenchmarkTest.php:125). In its own process the test passes at CI's seed and alone.
+
+**Status:** Accepted.
+
+### D-2370 · A swap's own slot has no problem after it, so a sold-out pick is never swapped for another sold-out part · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A3-1: `Swapper::first()` took a part where the build after the swap had no problem the build before lacked, by code and slot. With the pick sold out, a cheaper part also sold out had only the problem the pick had, in the same slot, so it was offered as For less, as Better and in the same board for less, though the cart refuses it as it refuses the pick. A shared link or a saved build reaches such a pick (`BuildState`, `BuildSwaps`).
+
+**Decision.** A swap's own slot has no problem at all after it, whatever the pick had (`Swapper::clear()`); the rest of the build still keeps the problems it had and takes on no other. `SwapperTest::test_a_sold_out_pick_is_never_swapped_for_another_sold_out_part` holds For less, Better and the board.
 
 **Status:** Accepted.

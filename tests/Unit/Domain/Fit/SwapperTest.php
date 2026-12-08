@@ -232,6 +232,17 @@ final class SwapperTest extends TestCase {
 		self::assertSame( array( 'less' => 343 ), self::offered( $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'a short part is new where the pick was sold out' );
 	}
 
+	// The 1.9.0 audit's ALL-A3-1: with the pick sold out, a cheaper sold-out part had only the problem the pick had, in
+	// the same slot, so it passed as for less, and as the board's, though the cart would refuse it too.
+	public function test_a_sold_out_pick_is_never_swapped_for_another_sold_out_part(): void {
+		[ $build, $candidates ] = self::build( self::wheel( 300, 1000, '54', false ), array( self::wheel( 350, 600, '54', false ), self::wheel( 343, 900 ) ) );
+		$swapper                = new Swapper( FitEngine::standard(), 0 );
+		self::assertSame( array( 'less' => 343 ), self::offered( $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() ) ), 'the cheapest in stock, not the cheaper sold-out part' );
+		self::assertSame( array( 'better' => 344 ), self::offered( $swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, array( SlotKey::WHEELS => array( self::wheel( 300, 1000, '54', false ), self::wheel( 351, 1100, '54', false ), self::wheel( 344, 1200 ) ) ) + $candidates, array() ) ), 'the next dearer in stock, not the sold-out one' );
+		$board = $swapper->board( KitDocuments::kit(), $build, $candidates );
+		self::assertSame( array( SlotKey::WHEELS => 343 ), array_map( static fn( $option ): int => $option->part->id, $board->to ?? array() ), 'the board takes the wheels in stock' );
+	}
+
 	public function test_a_part_with_no_set_size_is_never_swapped_in_and_a_pick_with_none_is_offered_nothing(): void {
 		$loose                  = Parts::of( array( 'wheel_diameter' => '54' ), 327, 100 );
 		[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), array( $loose ) );

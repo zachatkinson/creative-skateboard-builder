@@ -30,8 +30,8 @@ use const PHP_INT_MIN;
  * board for less, every slot but the deck at once. The deck is the shopper's look, so it is never swapped (D-394).
  *
  * Every swap is the build with the part in its place, checked by the validator as the cart checks a build: the part
- * fits the whole build with no warning, the shop holds what the build takes of it, and the build has no problem it did
- * not have before. A part that fails is passed over for the next, so a swap is offered only where one exists. It asks
+ * fits the whole build with no warning, the shop holds what the build takes of it, its slot has no problem whatever the
+ * pick had, and the build has no problem it did not have before. A part that fails is passed over for the next, so a swap is offered only where one exists. It asks
  * the engine and decides nothing about fit itself, and it reads no price: the parts come from the server.
  */
 final readonly class Swapper {
@@ -216,11 +216,27 @@ final readonly class Swapper {
 		}
 		foreach ( array_keys( $order ) as $id ) {
 			$after = $this->validator->validate( $kit, $build->with( $slot, $found[ $id ] ), $ids );
-			if ( Severity::Fits === $after->build[ $slot ]->severity && self::within( $after, $before ) ) {
+			if ( Severity::Fits === $after->build[ $slot ]->severity && self::clear( $after, $slot ) && self::within( $after, $before ) ) {
 				return $after;
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Whether the slot swapped has no problem at all: a part sold out or short is no swap, though the pick was sold out
+	 * too (the 1.9.0 audit's ALL-A3-1).
+	 *
+	 * @param Validation $after The build after a swap.
+	 * @param string     $slot  The slot swapped.
+	 */
+	private static function clear( Validation $after, string $slot ): bool {
+		foreach ( $after->problems as $problem ) {
+			if ( $problem->slot === $slot ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
