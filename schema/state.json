@@ -1649,7 +1649,7 @@
 				"three": {
 					"description": "From 1.4.0: the 3D view (#139). Whether the kit offers it (`view_3d`) and its trick buttons (`tricks`), and the canvas's classes, with the deck's `cbuild_part_classes` after its own; from 1.5.0 the place it opens on (`view_3d_opens`, D-660) and whether the board opens in 3D (`board_view`, #156, D-690).",
 					"type": "object",
-					"required": ["shown", "first", "tricks", "ar", "canvas", "opens", "veiled", "controls"],
+					"required": ["shown", "first", "tricks", "ar", "canvas", "opens", "veiled", "controls", "buttons"],
 					"properties": {
 						"shown": { "description": "Whether the kit offers the 3D view: its Board view is the 3D view or both.", "type": "boolean" },
 						"first": { "description": "From 1.5.0 (D-690): whether the board opens in 3D, the kit's Board view the 3D view. The store opens it in the 2D picture's place once the page is idle, and offers no View in 3D; where it can't be shown the 2D picture stays. False for both, where View in 3D opens it, and wherever the view is not shown.", "type": "boolean" },
@@ -1667,6 +1667,15 @@
 								"views": { "description": "The view buttons offered but Reset view, by value, in the order they show.", "type": "array", "items": { "type": "string", "enum": ["top", "under", "side", "graphic"] } },
 								"zoom": { "description": "Whether the view zooms: the wheel, a pinch and the zoom buttons.", "type": "boolean" },
 								"pan": { "description": "Whether the view pans: the board moved by dragging it.", "type": "boolean" }
+							}
+						},
+						"buttons": {
+							"description": "From 1.9.0 (COH-D-1, D-2351): the view buttons offered but Reset view, and the trick buttons, each with its value and its words, in the order they show. The template draws them; the Build tab's switches say the same words.",
+							"type": "object",
+							"required": ["views", "tricks"],
+							"properties": {
+								"views": { "type": "array", "items": { "$ref": "#/definitions/button" } },
+								"tricks": { "description": "None where the kit's Trick buttons are off.", "type": "array", "items": { "$ref": "#/definitions/button" } }
 							}
 						}
 					}
@@ -2697,6 +2706,12 @@
 					"type": "string"
 				}
 			}
+		},
+		"button": {
+			"description": "A button of the 3D view's: its value, which the store reads, and its words.",
+			"type": "object",
+			"required": ["value", "text"],
+			"properties": { "value": { "type": "string" }, "text": { "type": "string" } }
 		},
 		"field": {
 			"description": "A hidden field a form carries: its name and value, as the address without JavaScript has them.",

@@ -19661,3 +19661,18 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: the contract test on the old schema, "describes every path of the view a template binds", 468 paths missing, the first "bar.php: context.note.text (view.summary.notes[].text)"; `tsc` on the castless store with the old types fails on each read. Green: Vitest 1,699, `tsc`.
 
 **Status:** Accepted.
+
+### D-2351 · The 3D view's buttons come with the view, named by one class the Build tab shares · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-1. `templates/builder/three.php` held its own list of the view buttons and the tricks, each with its words, beside `ViewControls::TRICKS` and `::VIEWS` and `ThreeCard::label()`, which named the same controls for the Build tab. D-1951 made `ViewControls` the one list for the template, the answer and the tab; the template still skipped any trick its own list lacked, so a trick added to `ViewControls` would be offered by the kit and the answer and dropped by the page without a word.
+
+**Decision.**
+
+- `Words\ControlWords` names each trick and view button by its button's value (`named()`) and by its settings key (`keyed()`), once. `ThreeCard::label()` reads it for those keys, and keeps zoom's and pan's own words, which name switches, not buttons.
+- `ThreeSwitches` gives the view `three.buttons`: the view buttons offered but Reset view and the tricks offered, each `{value, text}`, in order, from `Front\BuilderView\ThreeButtons::of()`, a class of its own, as a release adds no static method to a class the last one shipped (D-1351). The template loops over them and holds no list or words of its own for them. A view a cache kept from 1.7.0, with no controls, gets every view and trick from the same method, as before.
+- `schema/state.json` describes `three.buttons` and a `button` definition, and HOOKS.md's `view.three` row names it: `view.three` is public (D-487), so `buttons` is an addition `@since 1.9.0`.
+- The hint's and the moves' group's wordings stay in the template: the verifier took them off the finding, as they depend on zoom and pan alone.
+
+**Runs.** Red: `ControlWordsTest` before the class existed ("Class ControlWords not found"); `ThreeViewTest::test_the_template_draws_the_view_and_trick_buttons_the_view_gives_with_their_words` on the old template, which drew the five tricks it knew and not the view's `nollie`. Break: `ThreeCard::label()` given back its own `'Close up'` as `'Close-up'`, `test_every_control_is_named_once_and_the_build_tabs_switch_says_the_same` fails on `view_graphic`.
+
+**Status:** Accepted.

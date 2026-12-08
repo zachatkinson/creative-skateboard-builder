@@ -1581,6 +1581,16 @@ export interface CbuildState {
 				 */
 				pan: boolean;
 			};
+			/**
+			 * From 1.9.0 (COH-D-1, D-2351): the view buttons offered but Reset view, and the trick buttons, each with its value and its words, in the order they show. The template draws them; the Build tab's switches say the same words.
+			 */
+			buttons: {
+				views: Button[];
+				/**
+				 * None where the kit's Trick buttons are off.
+				 */
+				tricks: Button[];
+			};
 		};
 		/**
 		 * Where the builder's forms go: the builder page's own address.
@@ -2771,6 +2781,13 @@ export interface Drawn1 {
 	 */
 	style: string;
 	[k: string]: unknown;
+}
+/**
+ * A button of the 3D view's: its value, which the store reads, and its words.
+ */
+export interface Button {
+	value: string;
+	text: string;
 }
 /**
  * A ready build's tile, at the start or among the guide's builds: its photo, name, words and total, and the fields its Start button sends (templates/builder/tile.php).
