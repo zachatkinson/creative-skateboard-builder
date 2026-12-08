@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T15:55:32+00:00\n"
+"POT-Creation-Date: 2026-12-08T17:20:39+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -359,7 +359,7 @@ msgstr ""
 #: src/Admin/BuildTab/CardTitles.php:39
 #: src/Admin/PartSpecs/SpecsFields.php:76
 #: src/Admin/PartSpecs/SpecsFields.php:77
-#: templates/admin/part-specs.php:113
+#: templates/admin/part-specs.php:122
 msgid "Picture"
 msgstr ""
 
@@ -742,7 +742,7 @@ msgid "The kit's layout was not saved. The Build tab shows it as you chose it, w
 msgstr ""
 
 #: src/Admin/BuildTab/Refusals.php:99
-msgid "The kit's Builder page, the button on its parts' pages, its width guide and its assembly time in business days were not saved. The Build tab shows them as you chose them, with what to put right."
+msgid "Nothing on the kit's Layout and 3D view cards was saved, nor its width guide, wheel guide, slots' questions or assembly time in business days. The Build tab shows them as you chose them, with what to put right."
 msgstr ""
 
 #: src/Admin/BuildTab/Refusals.php:100
@@ -822,10 +822,6 @@ msgstr ""
 #: src/Admin/BuildTab/Refusals.php:260
 #, php-format
 msgid "The %1$s slot, %2$s"
-msgstr ""
-
-#: src/Admin/BuildTab/Rules.php:60
-msgid "Check this rule"
 msgstr ""
 
 #: src/Admin/BuildTab/Rules.php:77
@@ -1840,7 +1836,7 @@ msgstr ""
 
 #: src/Admin/Import/Cells.php:40
 #: src/Admin/PartSpecs/Layer.php:88
-#: templates/admin/part-specs.php:116
+#: templates/admin/part-specs.php:125
 msgid "Layer image"
 msgstr ""
 
@@ -1867,7 +1863,7 @@ msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Import/ReportTables.php:66
-#: src/Admin/Settings/TabForm.php:83
+#: src/Admin/Settings/TabForm.php:84
 #: templates/admin/import.php:160
 #: templates/admin/settings-mapping.php:84
 msgid "Spec"
@@ -2222,14 +2218,17 @@ msgid "%1$s is now wheel %2$d of %3$d."
 msgstr ""
 
 #: src/Admin/PartSpecs/PackCard.php:70
-#: src/Admin/PartSpecs/PackForm.php:105
-#: templates/admin/part-specs.php:154
 msgid "Mixed pack"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/PartSpecs/PackCard.php:72
 msgid "Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row."
+msgstr ""
+
+#: src/Admin/PartSpecs/PackForm.php:105
+#: templates/admin/part-specs.php:163
+msgid "Wheel pack"
 msgstr ""
 
 #. translators: %s: the size that was chosen.
@@ -2266,7 +2265,7 @@ msgstr ""
 
 #: src/Admin/PartSpecs/SpecsFields.php:124
 #: src/Admin/SpecTables/SizesField.php:127
-#: templates/admin/part-specs.php:88
+#: templates/admin/part-specs.php:93
 #: templates/admin/spec-table.php:153
 msgid "Not set"
 msgstr ""
@@ -2278,7 +2277,7 @@ msgid "%1$s, size %2$s"
 msgstr ""
 
 #: src/Admin/PartSpecsPanel.php:191
-#: templates/admin/part-specs.php:45
+#: templates/admin/part-specs.php:48
 msgid "Part specs"
 msgstr ""
 
@@ -2668,7 +2667,7 @@ msgstr ""
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:93
 #, php-format
-msgid "A JPEG or PNG larger than this is refused before it is read. A whole number from %1$d to %2$d."
+msgid "A JPEG or PNG larger than this is refused before it is read. A whole number from %1$s to %2$s."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -2688,7 +2687,7 @@ msgstr ""
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:101
 #, php-format
-msgid "An image whose width times height is more than this is refused before it is decoded. A whole number from %1$d to %2$d."
+msgid "An image whose width times height is more than this is refused before it is decoded. A whole number from %1$s to %2$s."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -2709,7 +2708,7 @@ msgstr ""
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:109
 #, php-format
-msgid "One more upload replaces the oldest that no order holds. A whole number from %1$d to %2$d."
+msgid "One more upload replaces the oldest that no order holds. A whole number from %1$s to %2$s."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -2725,7 +2724,7 @@ msgstr ""
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:116
 #, php-format
-msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$d to %2$d."
+msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$s to %2$s."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -2741,7 +2740,7 @@ msgstr ""
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:123
 #, php-format
-msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$d to %2$d."
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$s to %2$s."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -2757,7 +2756,7 @@ msgstr ""
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:130
 #, php-format
-msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$d to %2$d."
+msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$s to %2$s."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -2779,7 +2778,7 @@ msgstr ""
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:137
 #, php-format
-msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$d to %2$d."
+msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$s to %2$s."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -2839,7 +2838,7 @@ msgstr ""
 #: src/Admin/Settings/ProblemWords.php:49
 #: src/Admin/Settings/ProblemWords.php:69
 #, php-format
-msgid "Type a whole number from %1$d to %2$d."
+msgid "Type a whole number from %1$s to %2$s."
 msgstr ""
 
 #: src/Admin/Settings/ProblemWords.php:50
@@ -2864,74 +2863,74 @@ msgstr ""
 msgid "Line %1$d: %2$s"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:76
+#: src/Admin/Settings/TabForm.php:77
 #: templates/admin/settings-mapping.php:111
 msgid "The spec's own"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:80
+#: src/Admin/Settings/TabForm.php:81
 #: templates/admin/settings-mapping.php:67
 msgid "Attribute"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:82
+#: src/Admin/Settings/TabForm.php:83
 msgid "One of the shop's attributes, such as pa_width, or the name of an attribute a product has of its own."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:87
+#: src/Admin/Settings/TabForm.php:88
 #: templates/admin/settings-mapping.php:101
 msgid "Unit"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:90
+#: src/Admin/Settings/TabForm.php:91
 msgid "What a value with no unit of its own is in."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:98
+#: src/Admin/Settings/TabForm.php:99
 msgid "Add a mapping"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:99
+#: src/Admin/Settings/TabForm.php:100
 msgid "Edit the mapping"
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:100
+#: src/Admin/Settings/TabForm.php:101
 msgid "No attribute feeds a spec yet. Parts take their specs from their own fields and the makers' charts. Add a mapping to read a spec, such as the deck's width, from an attribute."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:101
+#: src/Admin/Settings/TabForm.php:102
 msgid "The mapping holds 50 lines at most."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:103
+#: src/Admin/Settings/TabForm.php:104
 msgid "This attribute already feeds this spec."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:106
+#: src/Admin/Settings/TabForm.php:107
 #: templates/admin/settings-mapping.php:23
 msgid "Attribute mapping"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:107
+#: src/Admin/Settings/TabForm.php:108
 msgid "Read a spec from a product attribute the shop already fills in. A variation with no value of its own takes its parent's."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:118
+#: src/Admin/Settings/TabForm.php:119
 #: src/Admin/SpecTables/SizesField.php:131
 #: templates/admin/spec-table.php:162
 msgid "Source"
 msgstr ""
 
 #. translators: 1: a source of a part's specs, such as The part's own field. 2: its new place in the order. 3: how many sources there are.
-#: src/Admin/Settings/TabForm.php:122
+#: src/Admin/Settings/TabForm.php:123
 #, php-format
 msgid "%1$s is now source %2$d of %3$d."
 msgstr ""
 
-#: src/Admin/Settings/TabForm.php:125
+#: src/Admin/Settings/TabForm.php:126
 #: src/Health/SiteInfo.php:121
 #: templates/admin/settings-order.php:20
 #: templates/admin/settings-order.php:23
@@ -2939,7 +2938,7 @@ msgid "Which source wins"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/TabForm.php:126
+#: src/Admin/Settings/TabForm.php:127
 msgid "Where two sources say different things, the one placed first is used, and the Catalogue check lists the part."
 msgstr ""
 
@@ -2992,7 +2991,7 @@ msgstr ""
 #. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
 #: src/Admin/Settings/Terms.php:129
 #, php-format
-msgid "A whole number from %1$d to %2$d. An address that asks more often is told to wait until its minute ends."
+msgid "A whole number from %1$s to %2$s. An address that asks more often is told to wait until its minute ends."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
@@ -6043,6 +6042,10 @@ msgstr ""
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr ""
 
+#: src/Words/GraphicWords.php:350
+msgid "This deck can't take your own graphic now. Choose another deck, then upload your image again."
+msgstr ""
+
 #: src/Words/GuideWords.php:38
 msgctxt "where a shopper skates"
 msgid "Street"
@@ -6901,23 +6904,23 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: templates/admin/part-specs.php:49
+#: templates/admin/part-specs.php:52
 msgid "No kit takes this product, so the builder needs nothing of it. To make it a part, put it in a category or brand that a kit's slot takes, or name it in a slot, then save. Its fields appear here."
 msgstr ""
 
-#: templates/admin/part-specs.php:51
+#: templates/admin/part-specs.php:54
 msgid "What the builder needs to know of this part to check that it fits. Fill in the group that matches it and leave the rest. A measurement takes a decimal or a fraction: 8.25 or 8 1/4. On a variable product, each variation takes these values unless it has its own."
 msgstr ""
 
-#: templates/admin/part-specs.php:53
+#: templates/admin/part-specs.php:56
 msgid "A field left blank takes the parent product's value."
 msgstr ""
 
-#: templates/admin/part-specs.php:128
+#: templates/admin/part-specs.php:137
 msgid "The image's attachment ID in the Media Library."
 msgstr ""
 
-#: templates/admin/part-specs.php:244
+#: templates/admin/part-specs.php:253
 msgid "Rank"
 msgstr ""
 
@@ -7059,11 +7062,11 @@ msgstr ""
 msgid "Steps"
 msgstr ""
 
-#: templates/builder/builder.php:22
+#: templates/builder/builder.php:24
 msgid "Skip to the step"
 msgstr ""
 
-#: templates/builder/builder.php:39
+#: templates/builder/builder.php:41
 msgid "Back to the shop"
 msgstr ""
 

@@ -206,6 +206,7 @@ final class GraphicView {
 			null !== $refused              => GraphicWords::refused( $refused, $limits ),
 			GraphicForm::LIMITED === $said => BuildArguments::tooMany( self::wait() ),
 			GraphicAnswers::STALE === $said => GraphicWords::stale(),
+			GraphicForm::NO_DECK === $said => GraphicWords::noDeck(),
 			default                        => '',
 		};
 	}

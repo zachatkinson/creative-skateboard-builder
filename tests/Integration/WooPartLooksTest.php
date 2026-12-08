@@ -160,6 +160,19 @@ final class WooPartLooksTest extends IntegrationTestCase {
 		self::assertSame( array(), $this->looks()->attributes( array() ) );
 	}
 
+	// ALL-E2 (D-2392): the chip group's name goes through woocommerce_attribute_label, as WooCommerce's own do, so a
+	// translation plugin's name for the attribute reaches the builder.
+	public function test_an_attributes_name_goes_through_woocommerces_label_filter(): void {
+		self::attribute( 'finish', 'Gloss' );
+		$named = static fn( string $label, string $name ): string => 'pa_finish' === $name ? 'Fini' : $label;
+		add_filter( 'woocommerce_attribute_label', $named, 10, 2 );
+		try {
+			self::assertSame( array( 'pa_finish' => 'Fini' ), $this->looks()->attributes( array( 'pa_nothing', 'pa_finish', 'brand' ) ) );
+		} finally {
+			remove_filter( 'woocommerce_attribute_label', $named, 10 );
+		}
+	}
+
 	public function test_a_look_is_kept_and_read_again_when_its_part_or_parent_is_saved(): void {
 		$wheel = new WC_Product_Simple();
 		$wheel->set_name( 'Before' );

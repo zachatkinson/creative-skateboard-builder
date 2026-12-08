@@ -142,7 +142,8 @@ final class PackFormTest extends TestCase {
 				'cards'  => array(
 					array(
 						'id'     => 'pack',
-						'label'  => 'Mixed pack',
+						// ALL-B-5 (D-2395): the card is not named as the tick in it is.
+						'label'  => 'Wheel pack',
 						'fields' => array( PackForm::WHEELS, PackForm::MIXED ),
 						'open'   => true,
 					),

@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class FindingMessages {
 	/**
-	 * Findings as the answer carries them: the rule, the code, how bad, and the sentence.
+	 * Findings as the answer carries them: the rule, the code, how bad, the sentence and its short form.
 	 *
 	 * @since 1.7.0
 	 *

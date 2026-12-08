@@ -271,6 +271,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08](#d-2294--the-graphics-limits-and-retention-read-their-settings-through-the-screens-one-table-of-ranges--2026-12-08)
 - [D-2313 · Every kit setting is named in the three lists of the kit's settings, and a unit test holds them to the schema · 2026-12-08](#d-2313--every-kit-setting-is-named-in-the-three-lists-of-the-kits-settings-and-a-unit-test-holds-them-to-the-schema--2026-12-08)
 - [D-2335 · A kit document's keys are named once for its reader and its writer, and an enum's choices are read from its cases · 2026-12-08](#d-2335--a-kit-documents-keys-are-named-once-for-its-reader-and-its-writer-and-an-enums-choices-are-read-from-its-cases--2026-12-08)
+- [D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08](#d-2390--a-refused-settings-documents-notice-names-every-card-and-field-it-holds--2026-12-08)
+- [D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08](#d-2396--the-settings-tabs-docblocks-count-its-five-cards--2026-12-08)
 
 ### The state route and the public API
 
@@ -427,6 +429,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2161 · A placed graphic is kept with the session, a kit each, until A3 carries it to the order line · 2026-12-07](#d-2161--a-placed-graphic-is-kept-with-the-session-a-kit-each-until-a3-carries-it-to-the-order-line--2026-12-07)
 - [D-2162 · The placed graphic over the picture's deck and on the 3D deck's underside · 2026-12-07](#d-2162--the-placed-graphic-over-the-pictures-deck-and-on-the-3d-decks-underside--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
+- [D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08](#d-2391--the-editors-plain-form-checks-the-deck-before-it-keeps-an-upload--2026-12-08)
+- [D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08](#d-2392--a-parts-attribute-names-go-through-woocommerce_attribute_label--2026-12-08)
+- [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
 
 ### Accessibility
 
@@ -469,6 +474,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
 - [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
 - [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
+- [D-2393 · Each rule's switch with no script is named by what the rule checks · 2026-12-08](#d-2393--each-rules-switch-with-no-script-is-named-by-what-the-rule-checks--2026-12-08)
+- [D-2395 · The Part specs card that holds a wheel pack is named Wheel pack · 2026-12-08](#d-2395--the-part-specs-card-that-holds-a-wheel-pack-is-named-wheel-pack--2026-12-08)
+- [D-2398 · The Part specs fields with no script say what the save refused · 2026-12-08](#d-2398--the-part-specs-fields-with-no-script-say-what-the-save-refused--2026-12-08)
 - [D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08](#d-2446--a11ymd-draws-190s-editor-step-21-walks-it-and-gate-43-holds-each-releases-section-results-row-and-benchmarks--2026-12-08)
 
 ### Motion
@@ -705,6 +713,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2328 · The strict translation check holds each script's strings to its JSON · 2026-12-08](#d-2328--the-strict-translation-check-holds-each-scripts-strings-to-its-json--2026-12-08)
 - [D-2330 · The admin's lengths, counts and places written in words are held to their constants as D-2024's are · 2026-12-08](#d-2330--the-admins-lengths-counts-and-places-written-in-words-are-held-to-their-constants-as-d-2024s-are--2026-12-08)
 - [D-2332 · The plugin's fixed notes are drawn as marked helps; only a note naming the shop's own words is fitted · 2026-12-08](#d-2332--the-plugins-fixed-notes-are-drawn-as-marked-helps-only-a-note-naming-the-shops-own-words-is-fitted--2026-12-08)
+- [D-2394 · The settings' limits over 999 are written as the language writes numbers · 2026-12-08](#d-2394--the-settings-limits-over-999-are-written-as-the-language-writes-numbers--2026-12-08)
 
 ### Performance
 
@@ -20688,6 +20697,94 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 - **COH-B2-9.** A chart's ID and a size, "table:size", were joined where a reading names its chart (`TableSpecSource`) and in the panel's chart field (`Chart`), and split where they are said (`InUseWords`) and read back (`Chart::named()`). `Domain\Spec\ChartSize::of()` and `read()` are both; a size may hold a colon, the chart's ID never does, and the ID reads as `absint()` read it. `ChartSizeTest` red with the class missing; a break splitting at every colon failed `test_a_chart_and_a_size_read_back_as_they_were_written` on "L: 9.5".
 - **COH-B2-11.** The notice a form's answer asks for was named by its code where the size charts' and the import's actions send it and again where their pages say it, each page read the address itself, the chart's and its deletion's addresses were built by the list and the chart's page apart, and the import's "Match parts by" choices wrote the columns `SpecSheet` names. `Admin\ScreenNotice` names the codes, puts one in an address (`at()`) and reads it (`read()`); `Admin\SpecTables\ChartAddress` builds a chart's address and its deletion's; the choices are keyed by `SpecSheet::ID` and `SKU`. `ScreenAddressesTest` red with the classes missing; a break renaming the saved chart's code, with the old `ChartWords`, failed `test_each_notice_an_answer_asks_for_is_said` ("stored" said nothing).
 - **COH-B2-15.** `KitAssets` joined a screen's script's dependencies by `BuiltScript::needs()`'s rule written out three times and built the screen's handle three times; `TableMount` and `TableExtras` each opened a table's mount with its class written out. `KitAssets` asks `needs()` and a private `handle()`; `Admin\Form\TableShell::open()` opens both tables' mounts. `ScreenScriptsTest` red with `TableShell` missing; a break writing the handle out again for core's words failed `test_a_screens_scripts_are_joined_by_the_builds_rule`. `KitAssets` registers WordPress's scripts, so the screens' integration tests prove what it loads.
+
+**Status:** Accepted.
+
+### D-2390 · A refused settings document's notice names every card and field it holds · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-2: where the kit's settings document is refused whole (a problem that is no one field's, D-385), the Build tab said "The kit's Builder page, the button on its parts' pages, its width guide and its assembly time in business days were not saved." That was the document in 1.6.0. It now also holds the swaps, the feature switches (Your own graphic among them), the 3D view's controls, the wheel guide and the slots' questions, so an owner who changed one of those read that it was saved.
+
+**Decision.** The sentence names the document by where the owner sees it: "Nothing on the kit's Layout and 3D view cards was saved, nor its width guide, wheel guide, slots' questions or assembly time in business days." The cards are named, not each switch, so the sentence stays true as a card gains a switch. `SettingsAcceptance::settled()`'s docblock says the same.
+
+**Runs.** Red: `BuildTabNoticesTest::test_the_whole_settings_refused_names_every_card_and_field_the_document_holds`, "Failed asserting that two strings are identical" (BuildTabNoticesTest.php:47). Break: the 1.6.0 sentence put back fails the same line.
+
+**Status:** Accepted.
+
+### D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-C-1: `Front\GraphicForm` stored and counted the shopper's file, then ignored `ArtPlacing::place()`'s null. Where the deck the form named had sold out, no longer took a graphic, or was a stale `cbuild_graphic_deck`, the file was kept and counted against the hour and the site, nothing was placed, and the shopper came back to the build with nothing said. The placement route answers the same case `cbuild_no_graphic` (404).
+
+**Decision.** `ArtPlacing::refusesDeck()` says whether a kit that offers a graphic names a deck that can't take one, by the same check `place()` makes (`deckOf()`). The plain form asks it after the nonce and the rate limit and before the upload, so such an upload is neither stored nor counted, and it comes back with `cbuild_graphic_said=cbuild_graphic_no_deck` (`GraphicForm::NO_DECK`), which the editor says as "This deck can't take your own graphic now. Choose another deck, then upload your image again." (`GraphicWords::noDeck()`). A kit whose switch is off is still the upload's to refuse, as `cbuild_graphic_off`. The code is the form's, as `cbuild_rate_limited` is, not a new `UploadRefusal`: the route takes no deck with an upload.
+
+**Runs.** Red: `ArtPlacingTest::test_a_deck_the_kit_offers_a_graphic_for_refuses_one_it_cannot_place`, "Call to undefined method ArtPlacing::refusesDeck()" (ArtPlacingTest.php:126). Break: `refusesDeck()` answering false, "Failed asserting that false is true." (ArtPlacingTest.php:127). `GraphicEditorTest::test_a_plain_upload_for_a_deck_that_cannot_take_it_keeps_and_counts_nothing_and_says_so` holds the form in wp-env (a deck that takes none, and the trucks' ID: the code in the address, nothing placed or kept, and the hour's one upload still the shopper's); it runs when a lane is free.
+
+**Status:** Accepted.
+
+### D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-E2: `WooPartLooks::attributes()`, which names the builder's chip groups (`StepShelf`), read `wc_get_attribute_taxonomy_labels()` alone, so `woocommerce_attribute_label`, the filter WPML, Polylang and a shop's own code use to name an attribute, never reached the builder, though it reaches WooCommerce's own pages.
+
+**Decision.** Each attribute the shop's list holds passes its label through `woocommerce_attribute_label` with the arguments `wc_attribute_label()` gives it for a product attribute's taxonomy, checked in WooCommerce 11.3.1 (woocommerce/includes/wc-attribute-functions.php:213-238): `apply_filters( 'woocommerce_attribute_label', $label, 'pa_…', '' )`. The filter is applied here, not through `wc_attribute_label()`, so the list is still read once for every attribute (`WooPartLooksKeptTest` holds the one read), where `wc_attribute_label()` reads it for each. A filter that answers no text leaves the shop's label, and an attribute the list lacks is still named by none, as before.
+
+**Runs.** Red: `WooPartLooksKeptTest::test_an_attributes_name_goes_through_woocommerces_label_filter`, "Failed asserting that two arrays are identical", 'Fini & lustre' expected, 'Finish' given (WooPartLooksKeptTest.php:178). Break: the filter taken out fails the same line. `WooPartLooksTest::test_an_attributes_name_goes_through_woocommerces_label_filter` holds it with a real `add_filter()` in wp-env when a lane is free.
+
+**Status:** Accepted.
+
+### D-2393 · Each rule's switch with no script is named by what the rule checks · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-1: the Build tab's Rules card with no script labelled each of the six switches "Check this rule", so a screen reader moving by form controls heard the same name six times; the fieldset's legend named the rule, but only to one who reads by group. The admin kit's toggles were already named by `Rules::name()` (D-609).
+
+**Decision.** The switch is labelled `Rules::name()`, as the toggle is: "Truck fits the deck's width" and so on. The legend says the same, which is the group's name, not a second control's. The string "Check this rule" goes.
+
+**Runs.** Red: `RulesTest::test_the_form_with_no_script_draws_each_rule_with_its_settings`, "Failed asserting that two arrays are identical." (RulesTest.php:221). Break: "Check this rule" put back fails the same line.
+
+**Status:** Accepted.
+
+### D-2394 · The settings' limits over 999 are written as the language writes numbers · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-3: the settings' notes and refusals printed their ranges through `%d`: "A whole number from 1 to 3650.", "Type a whole number from 10 to 6000.". The copy rules write numbers as the language does, 3,650 in English and 3 650 in French, as every other count in the plugin is written through `number_format_i18n()`.
+
+**Decision.** The Settings tab's whole-number notes (the rate limit's and the seven graphics settings') and their refusals (`ProblemWords`) take `%1$s` and `%2$s`, each number through `number_format_i18n()`. The nine strings change; their French follows. `docs/SETTINGS.md`'s refusal table says it the same way. The typed-in limits in other sentences ("2 MB", "5,000 rows", COH-B-3) are another group's.
+
+**Runs.** Red: `ProblemWordsTest` (ProblemWordsTest.php:27, "1 to 3650", and :69, "10 to 6000") and `TermsTest` (TermsTest.php:52). Break: the three classes put back fail the same three lines.
+
+**Status:** Accepted.
+
+### D-2395 · The Part specs card that holds a wheel pack is named Wheel pack · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-5: on a wheel product's Part specs, the card (with no script, its disclosure) and the tick inside it were both named "Mixed pack", so a screen reader's list of controls held two of that name doing two things: one opens the card, one says the pack's photos are each a wheel.
+
+**Decision.** The card, and its disclosure with no script, are named "Wheel pack" ("Lot de roues"); the tick keeps "Mixed pack", as `_cbuild_pack`'s `mixed` and the Catalogue check's sentence (#261, D-2174) name it. `docs/SETTINGS.md` says the card's new name.
+
+**Runs.** Red: `PackFormTest` (PackFormTest.php:120), "Failed asserting that two arrays are identical" ('Wheel pack' expected, 'Mixed pack' given). Break: the card's old name put back fails the same line. `part-specs.spec.ts` opens the card by its new name, in English and in French, when a lane is free.
+
+**Status:** Accepted.
+
+### D-2396 · The Settings tab's docblocks count its five cards · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-7: `Settings\Cards` and `Settings\TabForm` said the tab has four cards; it has had five since the graphics card (1.9.0, D-2112).
+
+**Decision.** Both say five, and `TabForm` names the graphics card among the ones shut with a summary. Comments only: the code and `TermsTest`, which reads the cards from `Cards::all()`, were right, so there is no failing run to show.
+
+**Status:** Accepted.
+
+### D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-C-3 and ALL-C-4: `templates/builder/builder.php` declared only `$root`, though it reads `$shown` and `$head`, which `BuilderPage::render()` sets; and `FindingMessages::of()` returned each finding's `short` (since 1.7.0; required in `schema/state.json` and in `docs/HOOKS.md`) without its return type naming it, which PHPStan let through.
+
+**Decision.** `builder.php` declares `$shown` with `BuilderPage::shown()`'s type and `$head` as `array{shop: string, title: string}`, and `BuilderTemplateTest` holds it to declaring each variable it reads of its own (`TemplateScopes`, `TemplateTypes`). `FindingMessages::of()`'s return type names `short: string`. Neither changes what runs.
+
+**Runs.** Red: `BuilderTemplateTest::test_the_builder_template_declares_each_variable_it_reads`, "Failed asserting that two arrays are identical" with `builder.php: $shown` and `builder.php: $head` (BuilderTemplateTest.php:34). Break: the two `@var` lines taken out fail the same line. The return type is a docblock PHPStan does not hold an array shape's extra key against, so it has no failing run.
+
+**Status:** Accepted.
+
+### D-2398 · The Part specs fields with no script say what the save refused · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-4: `templates/admin/part-specs.php` drew the spec fields with no script without `aria-invalid` or the refusal, though `field.php` says every admin form's controls tie themselves to their problem through it. The refusals (`Refusals::taken()`, said once and then deleted) were read in `PartSpecsPanel::draw()` for the admin kit's form alone, so a page with no script had only WooCommerce's notice at the top.
+
+**Decision.** `draw()` reads the refusals once and hands them both to the kit's form and, as `$problems` (by spec key), to the template. Each text and list field goes through `field.php`: `aria-describedby` names its note and its problem, `aria-invalid` marks a refused one, and the problem is printed before its note in `.cbuild-part-problem`, in WordPress's error red (before, so the field's words are not a copy of the Build tab's, which `npm run duplication` refuses). A request that began on 1.8.0 sets no `$problems`, so the template reads it with a default (D-1611), and a field's `key` likewise.
+
+**Runs.** Red: `AdminPartialsTest::test_every_admin_control_is_tied_to_its_words_through_one_partial`, "Failed asserting that 0 is identical to 2." (AdminPartialsTest.php:41), with the template as it was. Break: the template put back fails the same line. `PartSpecsPanelTest::test_a_refused_field_with_no_script_is_marked_invalid_and_tied_to_its_problem` holds the drawn panel in wp-env (the refused field invalid and tied to its printed problem, a field the save took unmarked, said once); it runs when a lane is free.
 
 **Status:** Accepted.
 

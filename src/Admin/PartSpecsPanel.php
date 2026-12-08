@@ -268,12 +268,16 @@ final class PartSpecsPanel {
 		$slots   = $this->part->slots( $product->get_id() );
 		$pack    = null === $this->packs ? null : PackForm::fields( $product, $slots, $inputs );
 		$graphic = GraphicBox::field( $product, $slots, $inputs );
-		$kit     = array(
-			PanelFields::SPECS => $this->form->of( $product, 'cbuild-part-specs' . $inputs->suffix, $groups, Refusals::taken( $product ), $layer ),
+		// What the last save refused, read once (it is said once), for the admin kit's form and the fields with no script
+		// alike (ALL-B-4, D-2398).
+		$refused  = Refusals::taken( $product );
+		$problems = $refused->toArray();
+		$kit      = array(
+			PanelFields::SPECS => $this->form->of( $product, 'cbuild-part-specs' . $inputs->suffix, $groups, $refused, $layer ),
 			'pack'             => PackForm::form( $pack, 'cbuild-part-pack' . $inputs->suffix ),
 			'builder'          => InBuilderForm::builderForm( $product, 'cbuild-part-builder' . $inputs->suffix, $offer, $rank, $graphic ),
 		);
-		$scripts = $whole ? KitAssets::addresses( Assets::KIT, CBUILD_PATH, CBUILD_URL ) : array();
+		$scripts  = $whole ? KitAssets::addresses( Assets::KIT, CBUILD_PATH, CBUILD_URL ) : array();
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
 	}
 
