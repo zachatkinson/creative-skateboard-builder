@@ -191,16 +191,18 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 
 		// The auditor's 1.0.0 should-fix P3: a sheet exported with each part's own Layer image, by its file name, read
 		// back and planned whole. A part's own image is no change and is not looked up (P1), so the column costs the
-		// plan no query a row.
-		$images = array();
-		for ( $at = 0; $at < 20; $at++ ) {
-			$images[] = LayerFiles::attachment( 420, 1626 );
-		}
+		// plan no query a row. One image a part, as a shop has (the 1.9.0 audit's ALL-A2-2): twenty shared images left
+		// WordPress's cache to hide the two queries a row the file's name cost, the export and the plan both.
+		$images = self::layers( count( $ids ) );
 		foreach ( $ids as $at => $id ) {
-			update_post_meta( $id, Options::META_LAYER, (string) $images[ $at % 20 ] );
+			update_post_meta( $id, Options::META_LAYER, (string) $images[ $at ] );
 		}
-		$sheet = (string) $this->service( SpecExport::class )->text();
+		[ $took, $queries, $sheet ] = self::timed( fn() => (string) $this->service( SpecExport::class )->text() );
+		self::say( sprintf( 'export with a layer image a part: %.2f s, %d queries', $took, $queries ) );
 		self::assertStringContainsString( ',layer_image,', strtok( $sheet, "\n" ) );
+		self::assertStringContainsString( ',bench-layer-0.png,', $sheet );
+		self::assertLessThan( self::REQUEST, $took, 'the export answers in one request' );
+		self::assertLessThan( self::PARTS * 1.1 + 60, $queries, 'no query a row for its image\'s name' );
 		[ $took, $queries ]          = self::timed( static fn() => $import->read( $sheet ) );
 		$state                       = $import->state();
 		self::assertInstanceOf( ImportState::class, $state );

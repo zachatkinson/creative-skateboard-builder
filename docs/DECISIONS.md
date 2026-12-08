@@ -710,6 +710,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07](#d-2210--267-quick-look-makes-nothing-from-an-answer-until-the-3d-view-has-drawn-it--2026-12-07)
 - [D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07](#d-2212--177-the-cards-picture-test-counts-from-the-pictures-release-once-the-fonts-are-in-and-its-tablet-quarantine-is-lifted--2026-12-07)
 - [D-2213 · #228: a pick's answer finds its room kept, the picked card's swaps line and the step's height, until the shopper's next press · 2026-12-07](#d-2213--228-a-picks-answer-finds-its-room-kept-the-picked-cards-swaps-line-and-the-steps-height-until-the-shoppers-next-press--2026-12-07)
+- [D-2374 · A page's own layer images are read with it, so their file names cost no query a row · 2026-12-08](#d-2374--a-pages-own-layer-images-are-read-with-it-so-their-file-names-cost-no-query-a-row--2026-12-08)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19685,5 +19686,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit's ALL-A2-1: `PackColumn::cells()` exported each part's own `_cbuild_pack`. A size that 1.8.0 let hold a pack of its own keeps it, as no migration removes it and nothing reads it since D-2171, so the export wrote it on the size's row; importing the sheet the export wrote then refused that row whole (`pack_on_size`), which breaks the round trip `SpecExport` promises.
 
 **Decision.** The export writes a pack on its product's row alone: the page's parts are asked their holders (`PackHolders`, as the import asks them) and a size's own pack is not read. Packs that tell no holders, as a request begun on 1.8.0 holds, export as 1.8.0 did. No step deletes the leftover meta: it is read by nothing, uninstall removes it (`Options::metaKeys()`), and a migration over every variation would cost more than it saves.
+
+**Status:** Accepted.
+
+### D-2374 · A page's own layer images are read with it, so their file names cost no query a row · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A2-2: the export's `layer_image` column (`SpecExport::page()`) and the import's own-image check (`LayerColumn::owns()`) asked `PartLayers::fileName()` once a row. `WooPartLayers::fileName()` calls `wp_attachment_is_image()` and `wp_get_original_image_path()`, which read the image's post and meta, unprimed: about two queries a row, some 4,000 at 2,000 parts, though `LayerColumn`'s docblock and the benchmark said the column costs none. `SpecsBenchmarkTest` gave 2,000 parts 20 images between them, so WordPress's cache hid it.
+
+**Decision.** `WooPartLayers::owned()`, which both read first for the page, primes the own images' posts and meta in one go (`_prime_post_caches()`), so each file name after it is read from the cache: two queries a page of 100, not two a row. The port says so. The benchmark gives each part an image of its own and times the export with them, under the same cap as the export without (`PARTS * 1.1 + 60` queries); the plan's cap is unchanged.
 
 **Status:** Accepted.

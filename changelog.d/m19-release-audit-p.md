@@ -5,3 +5,4 @@
 - In a kit that asks for the bearings before the wheels, wheels sold with their bearings are hidden beside bearings already picked, and a change to such wheels takes the bearings out, where the cart refused the build. The fit finding `bearings_included` is found on the wheels and the bearings, as a pair that does not fit is (D-2371).
 - A grip sheet sized with a 0, such as "0 x 33", is a value that does not read, listed by the Catalogue check, where it stopped the reindex's batch and made the Catalogue check and the Part specs panel fail (D-2372).
 - The specs export writes a wheel pack on its product's row alone, so a size that kept 1.8.0's pack of its own no longer makes the exported sheet refuse that row on import (D-2373).
+- The specs export and import read a page's own layer images with the page, so each row's image name costs no query of its own: about 4,000 fewer queries at 2,000 parts (D-2374).
