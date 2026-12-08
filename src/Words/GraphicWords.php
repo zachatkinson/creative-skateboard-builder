@@ -75,6 +75,11 @@ final class GraphicWords {
 				number_format_i18n( $limits->hourly )
 			),
 			UploadRefusal::SiteFull   => __( 'This shop can\'t take more graphics right now. Try again tomorrow.', 'creative-skateboard-builder' ),
+			UploadRefusal::Saved      => sprintf(
+				/* translators: %s: the most megabytes a file may have, such as 10. */
+				__( 'Saved for print, this image comes to over %s MB. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
+				self::megabytes( $limits->bytes )
+			),
 			UploadRefusal::Memory     => sprintf(
 				/* translators: %s: the most megapixels an image may have here, such as 19.5. */
 				__( 'This shop takes images of up to %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
@@ -242,7 +247,7 @@ final class GraphicWords {
 	 */
 	public static function status( UploadRefusal $reason ): int {
 		return match ( $reason ) {
-			UploadRefusal::Bytes, UploadRefusal::Pixels, UploadRefusal::Memory => 413,
+			UploadRefusal::Bytes, UploadRefusal::Pixels, UploadRefusal::Memory, UploadRefusal::Saved => 413,
 			UploadRefusal::Type                         => 415,
 			UploadRefusal::Unreadable                   => 422,
 			UploadRefusal::Full                         => 409,

@@ -265,7 +265,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$logger = new FakeLogger();
 		$from   = $this->copy( 'plain.png' );
 		$to     = get_temp_dir() . 'cbuild-graphic-test.png';
-		self::assertNull( ( new WpGraphicImages( $logger ) )->encode( $from, $to, GraphicType::Png ) );
+		self::assertNull( ( new WpGraphicImages( $logger ) )->encode( $from, $to, GraphicType::Png, array() ) );
 		self::assertFileDoesNotExist( $to );
 		self::assertSame(
 			array(

@@ -73,4 +73,12 @@ enum UploadRefusal: string {
 	 * @since 1.9.0
 	 */
 	case Memory = 'cbuild_graphic_memory';
+
+	/**
+	 * Saved again for print, the file is larger than the shop's byte limit, so the site's count would not bound the
+	 * folder (SEC-4, D-2298).
+	 *
+	 * @since 1.9.0
+	 */
+	case Saved = 'cbuild_graphic_saved';
 }

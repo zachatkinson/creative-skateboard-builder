@@ -207,6 +207,18 @@ final readonly class UploadLimits {
 	}
 
 	/**
+	 * Whether the site keeps more graphics no order holds than it may, counted with a new one already recorded, so the
+	 * new one is taken back out (SEC-4, D-2298).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $unordered How many graphics no order holds the site keeps, the new one among them.
+	 */
+	public function pastSite( int $unordered ): bool {
+		return $unordered > $this->site;
+	}
+
+	/**
 	 * The type of a file within every limit, from its size and what its header says. The size comes first, as the
 	 * cheapest; the pixels last, so a header that claims too many is refused before anything is decoded.
 	 *

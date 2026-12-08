@@ -10,11 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRoom;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
@@ -44,9 +46,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   one is kept; where an order holds each, the upload is refused.
  * - **Room on the site:** where the site keeps as many graphics no order holds as the shop allows, one that replaces
  *   none is refused, so the uploads folder can't fill the disk (D-2220).
- * - **Re-encoded** by the image editor at full size into the private folder, under a random token. The uploaded bytes
- *   are never kept, and nothing the request sent, its file's name least of all, reaches a path.
- * - **Recorded,** and where the record fails, the saved file is deleted: a failure leaves nothing behind.
+ * - **Re-encoded** by the image editor at full size into the private folder, under a random token, with a display copy
+ *   beside it (D-2297). The uploaded bytes are never kept, and nothing the request sent, its file's name least of all,
+ *   reaches a path. A saved file past the shop's byte limit is refused, so the site's count bounds the folder (D-2298).
+ * - **Recorded,** and where the record fails, the saved files are deleted: a failure leaves nothing behind. Recorded,
+ *   it is counted again, so uploads that passed the site's count together keep none past it (D-2298).
  * - **The retention's job** is queued once, daily, from the first upload.
  *
  * @since 1.9.0
@@ -106,8 +110,10 @@ final class GraphicUploads {
 			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
 			throw $refused;
 		}
-		$graphic = $this->kept( $path, $owner->key, $type );
-		if ( null !== $replaced ) {
+		$graphic = $this->kept( $path, $owner->key, $type, $limits->bytes );
+		if ( null === $replaced ) {
+			$this->counted( $graphic, $limits );
+		} else {
 			$old = $this->store->find( $replaced );
 			if ( null !== $old ) {
 				$this->removal->remove( $old );
@@ -118,34 +124,90 @@ final class GraphicUploads {
 	}
 
 	/**
-	 * The file re-encoded into the private folder and recorded.
+	 * The file re-encoded into the private folder with its display copy, under the names `GraphicFile` gives them
+	 * (COH-A1, PERF-3, D-2296, D-2297), and recorded.
 	 *
 	 * @param string      $path  The file PHP received.
 	 * @param string      $owner The owner's key.
 	 * @param GraphicType $type  The type its content is.
-	 * @throws GraphicRefused Where the image editor can't save it or the record can't be kept, with nothing left behind.
+	 * @param int         $most  The most bytes the saved file may have: the shop's byte limit (SEC-4, D-2298).
+	 * @throws GraphicRefused Where the image editor can't save it, the saved file is past the limit or the record can't
+	 *                        be kept, with nothing left behind.
 	 */
-	private function kept( string $path, string $owner, GraphicType $type ): Graphic {
+	private function kept( string $path, string $owner, GraphicType $type, int $most ): Graphic {
 		$token = GraphicToken::of( random_bytes( 16 ) );
-		$file  = $token . '.' . $type->extension();
+		$file  = GraphicFile::printed( $token, $type );
+		$names = array( $file, ...array_values( GraphicFile::views( $token, $type ) ) );
 		$to    = $this->files->path( $file );
-		$saved = null === $to ? null : $this->images->encode( $path, $to, $type );
+		$saved = null === $to ? null : $this->images->encode( $path, $to, $type, $this->paths( GraphicFile::views( $token, $type ) ) );
 		if ( null === $saved ) {
 			$this->unsaved( null !== $to, $type );
-			$this->files->delete( $file );
+			$this->forget( $names );
 			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
 			throw $refused;
 		}
-		$graphic = new Graphic( $token, $owner, $type, $saved->width, $saved->height, $this->files->size( $file ), $this->clock->now(), 0 );
+		$bytes = $this->files->size( $file );
+		if ( $bytes > $most ) {
+			// Saved again at print quality, a noisy photo can be three times what was sent (SEC-4, D-2298).
+			$this->forget( $names );
+			$refused = GraphicRefused::because( UploadRefusal::Saved );
+			throw $refused;
+		}
+		$graphic = new Graphic( $token, $owner, $type, $saved->width, $saved->height, $bytes, $this->clock->now(), 0 );
 		try {
 			$this->store->add( $graphic );
 		} catch ( GraphicNotKept ) {
 			$this->logger->hourly( 'graphic_not_recorded', Logger::ERROR, 'A shopper\'s graphic was refused: its record could not be kept.', array( 'type' => $type->value ) );
-			$this->files->delete( $file );
+			$this->forget( $names );
 			$refused = GraphicRefused::because( UploadRefusal::Unreadable );
 			throw $refused;
 		}
 		return $graphic;
+	}
+
+	/**
+	 * A new graphic counted again once it is recorded, where it replaces none: uploads sent together all pass the
+	 * site's count before any is added, so one that now finds the site past its count takes itself back out and is
+	 * refused, and none is kept past it (SEC-4, D-2298).
+	 *
+	 * @param Graphic      $graphic The graphic, recorded.
+	 * @param UploadLimits $limits  The shop's limits.
+	 * @throws GraphicRefused Where the site is past its count.
+	 */
+	private function counted( Graphic $graphic, UploadLimits $limits ): void {
+		if ( $limits->pastSite( $this->store->unordered() ) ) {
+			$this->removal->remove( $graphic );
+			$refused = GraphicRefused::because( UploadRefusal::SiteFull );
+			throw $refused;
+		}
+	}
+
+	/**
+	 * Where each file of the folder goes, by its key; one the folder can't give is left out.
+	 *
+	 * @param array<string, string> $names The files' names, by key.
+	 * @return array<string, string>
+	 */
+	private function paths( array $names ): array {
+		$paths = array();
+		foreach ( $names as $key => $name ) {
+			$path = $this->files->path( $name );
+			if ( null !== $path ) {
+				$paths[ $key ] = $path;
+			}
+		}
+		return $paths;
+	}
+
+	/**
+	 * Delete each of a graphic's files that is there.
+	 *
+	 * @param list<string> $names The files' names.
+	 */
+	private function forget( array $names ): void {
+		foreach ( $names as $name ) {
+			$this->files->delete( $name );
+		}
 	}
 
 	/**

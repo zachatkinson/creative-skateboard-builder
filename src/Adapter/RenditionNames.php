@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -98,27 +97,5 @@ final class RenditionNames {
 	 */
 	public static function resize( mixed $original, array $size ): ?array {
 		return is_array( $original ) && array( $original[0] ?? null, $original[1] ?? null ) === $size ? null : $size;
-	}
-
-	/**
-	 * What an image editor's save did: null where it wrote the file asked for in the type asked for, else the step
-	 * that failed and the other file it wrote, if it wrote one.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param mixed  $saved What the save returned.
-	 * @param string $path  The file asked for.
-	 * @param string $mime  The type asked for.
-	 * @return array{0: 'save'|'type', 1: string}|null
-	 */
-	public static function saved( mixed $saved, string $path, string $mime ): ?array {
-		if ( ! is_array( $saved ) ) {
-			return array( 'save', '' );
-		}
-		$written = Cast::str( $saved['path'] ?? null );
-		if ( $written === $path && Cast::str( $saved['mime-type'] ?? null ) === $mime ) {
-			return null;
-		}
-		return array( 'type', $written === $path ? '' : $written );
 	}
 }

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GdMemory;
+use WP_Image_Editor_GD;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -17,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Where WordPress would save a graphic with GD (`_wp_image_editor_choose()`, wp-includes/media.php:4417 in WordPress
- * 7.1.5), the most pixels the request's memory leaves room for: the limit `wp_raise_memory_limit( 'image' )` gives image
+ * 7.1.5, under `GraphicEditors`' list, as the save is), the most pixels the request's memory leaves room for: the limit `wp_raise_memory_limit( 'image' )` gives image
  * work (wp-includes/functions.php:7970, its `image_memory_limit` filter at :8023) less the memory the request has taken now, through
  * `GdMemory` (D-2238). Null under Imagick, whose memory is ImageMagick's, and where PHP's memory has no limit.
  *
@@ -31,7 +32,9 @@ final class WpGdRoom {
 	 * @since 1.9.0
 	 */
 	public static function pixels(): ?int {
-		if ( 'WP_Image_Editor_GD' !== _wp_image_editor_choose( array( 'mime_type' => 'image/png' ) ) ) {
+		// Chosen under the list the save uses, so a shop's own editor first, which the save leaves out, is not taken for
+		// the one that saves (COH-4, PERF-2, D-2291).
+		if ( WP_Image_Editor_GD::class !== GraphicEditors::under( static fn(): string|false => _wp_image_editor_choose( array( 'mime_type' => 'image/png' ) ) ) ) {
 			return null;
 		}
 		// The memory PHP has taken from the system, which its limit is held against, not the part of it in use.

@@ -5910,6 +5910,12 @@ msgid "This shop takes images of up to %s megapixels. Save a smaller copy and up
 msgstr "Cette boutique prend des images d’au plus %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
 
 #. translators: %s: the most megabytes a file may have, such as 10.
+#: src/Words/GraphicWords.php:80
+#, php-format
+msgid "Saved for print, this image comes to over %s MB. Save a smaller copy and upload that."
+msgstr "Enregistrée pour l’impression, cette image dépasse %s Mo. Enregistrez une copie plus petite et téléversez-la."
+
+#. translators: %s: the most megabytes a file may have, such as 10.
 #: src/Words/GraphicWords.php:98
 #, php-format
 msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."

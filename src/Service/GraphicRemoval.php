@@ -36,14 +36,17 @@ final class GraphicRemoval {
 	public function __construct( private GraphicStore $store, private GraphicFiles $files ) {}
 
 	/**
-	 * Delete a graphic. The file goes first, so a record is never left pointing at nothing but for a moment.
+	 * Delete a graphic. Its files go first, the print file and its display copy (D-2297), so a record is never left
+	 * pointing at nothing but for a moment.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param Graphic $graphic The graphic.
 	 */
 	public function remove( Graphic $graphic ): void {
-		$this->files->delete( $graphic->fileName() );
+		foreach ( $graphic->files() as $file ) {
+			$this->files->delete( $file );
+		}
 		$this->store->remove( $graphic->token );
 	}
 }

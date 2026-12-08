@@ -77,6 +77,16 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public bool $noFolder = false;
 
 	/**
+	 * The size a print file saved has, where it is not its bytes' (SEC-4).
+	 */
+	public ?int $savedSize = null;
+
+	/**
+	 * Whether the editor can write WebP, so the display copy is one (PERF-3).
+	 */
+	public bool $webp = true;
+
+	/**
 	 * The shopper asking, or null for one with no session.
 	 */
 	public ?GraphicOwner $asking;
@@ -120,9 +130,9 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public ?array $takers = null;
 
 	/**
-	 * What was encoded: from, to and type.
+	 * What was encoded: from, to, type and the display copy's paths by type.
 	 *
-	 * @var list<array{string, string, GraphicType}>
+	 * @var list<array{string, string, GraphicType, array<string, string>}>
 	 */
 	public array $encoded = array();
 
@@ -176,6 +186,9 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function size( string $file ): int {
+		if ( null !== $this->savedSize && isset( $this->files[ $file ] ) && ! str_contains( $file, '-view.' ) ) {
+			return $this->savedSize;
+		}
 		return strlen( $this->files[ $file ] ?? '' );
 	}
 
@@ -196,10 +209,16 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return $this->header;
 	}
 
-	public function encode( string $from, string $to, GraphicType $type ): ?GraphicHeader {
-		$this->encoded[] = array( $from, $to, $type );
+	public function encode( string $from, string $to, GraphicType $type, array $views ): ?GraphicHeader {
+		$this->encoded[] = array( $from, $to, $type, $views );
 		// The editor writes the file, then may fail: what it leaves must be cleared by the upload.
 		$this->files[ basename( $to ) ] = 'encoded ' . $from;
+		foreach ( $views as $mime => $view ) {
+			if ( 'image/webp' !== $mime || $this->webp ) {
+				$this->files[ basename( $view ) ] = 'view ' . $from;
+				break;
+			}
+		}
 		return $this->saved;
 	}
 

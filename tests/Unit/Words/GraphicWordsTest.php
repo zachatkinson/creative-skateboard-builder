@@ -35,6 +35,8 @@ final class GraphicWordsTest extends TestCase {
 				'You can upload 4 graphics an hour. Try again later.',
 				'This shop can\'t take more graphics right now. Try again tomorrow.',
 				'This shop takes images of up to 25 megapixels. Save a smaller copy and upload that.',
+				// SEC-4 (D-2298): saved again for print, past the byte limit.
+				'Saved for print, this image comes to over 12 MB. Save a smaller copy and upload that.',
 			),
 			array_map( static fn( UploadRefusal $reason ): string => GraphicWords::refused( $reason, $limits ), UploadRefusal::cases() )
 		);
@@ -111,7 +113,7 @@ final class GraphicWordsTest extends TestCase {
 
 	public function test_each_refusal_has_its_status(): void {
 		self::assertSame(
-			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503, 413 ),
+			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503, 413, 413 ),
 			array_map( static fn( UploadRefusal $reason ): int => GraphicWords::status( $reason ), UploadRefusal::cases() )
 		);
 	}

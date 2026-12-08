@@ -555,6 +555,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
 - [D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08](#d-2295--the-scenes-deck-carries-its-middle-which-the-3d-view-and-the-editor-both-place-from--2026-12-08)
 - [D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08](#d-2300--a-decks-length-is-said-in-inches-through-the-domains-one-inch--2026-12-08)
+- [D-2296 · A graphic's file names have one owner · 2026-12-08](#d-2296--a-graphics-file-names-have-one-owner--2026-12-08)
+- [D-2297 · A display copy of each shopper's graphic · 2026-12-08](#d-2297--a-display-copy-of-each-shoppers-graphic--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -624,6 +626,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06](#d-2107--the-retention-job-is-queued-at-the-first-upload-and-a-graphic-whose-order-is-gone-counts-as-unordered--2026-12-06)
 - [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
+- [D-2298 · The bytes the site's graphics take are bounded · 2026-12-08](#d-2298--the-bytes-the-sites-graphics-take-are-bounded--2026-12-08)
 
 ### SEO and sharing
 
@@ -712,6 +715,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2213 · #228: a pick's answer finds its room kept, the picked card's swaps line and the step's height, until the shopper's next press · 2026-12-07](#d-2213--228-a-picks-answer-finds-its-room-kept-the-picked-cards-swaps-line-and-the-steps-height-until-the-shoppers-next-press--2026-12-07)
 - [D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08](#d-2290--under-gd-a-pinned-php-memory-limit-is-the-limit-image-work-runs-under--2026-12-08)
 - [D-2292 · The editor's view reads the graphics' limits without GD's memory room · 2026-12-08](#d-2292--the-editors-view-reads-the-graphics-limits-without-gds-memory-room--2026-12-08)
+- [D-2291 · One image editor list for the room and the save · 2026-12-08](#d-2291--one-image-editor-list-for-the-room-and-the-save--2026-12-08)
+- [D-2299 · One editor save, which leaves no stray file · 2026-12-08](#d-2299--one-editor-save-which-leaves-no-stray-file--2026-12-08)
+- [D-2301 · A graphic is sent past the output buffers · 2026-12-08](#d-2301--a-graphic-is-sent-past-the-output-buffers--2026-12-08)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19450,7 +19456,7 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 
 - **`graphic_hourly`** (default 30, 1 to 500): uploads one address may send in a clock hour, counted in the rate limit's tally under an HMAC of `graphic|`, the hour and the address (`Service\UploadRate`), whatever the cookies. Past it, `cbuild_graphic_hourly`, 429 with `Retry-After` to the hour's end. It is counted before a session is started, so a refused request leaves no session row either. The address is read as the rate limit reads it, now one class, `Service\CountedAddress`, from `RateLimit`'s private reading (a release adds no static member to a shipped class, D-1351), and one reader of the request, `Rest\Sender`, for the routes and the plain form (audit #16).
 - **`graphic_site_count`** (default 200, 10 to 10000): graphics no order holds the site keeps. Past it, an upload that replaces none of the shopper's own is refused, `cbuild_graphic_site_full`, 503; one that replaces the shopper's oldest is taken, as it adds nothing. Counted by the post's parent column, which now holds the order (0 where none does) beside the meta, so the count is one indexed query (`PostGraphics::unordered()`); A3 writes both when an order holds a graphic.
-- **Defaults.** 30 an hour lets a shopper try six sessions' worth of art in an hour and keeps a shared address (a school, a carrier's NAT) usable; 200 at the 10 MB default bounds the uploads at about 2 GB, inside a small host's quota, and a small shop's week of real uploads well below it. A count, not bytes: bytes would need every record's meta read on each upload, and the count times the largest file bounds them.
+- **Defaults.** 30 an hour lets a shopper try six sessions' worth of art in an hour and keeps a shared address (a school, a carrier's NAT) usable; 200 at the 10 MB default bounds the uploads at about 2 GB (corrected by D-2298: the saved file was not held to the byte limit, and each graphic has a display copy beside it, D-2297; the bound is now the count times the byte limit plus the copies, about 2.1 GB), inside a small host's quota, and a small shop's week of real uploads well below it. A count, not bytes: bytes would need every record's meta read on each upload, and the count times the largest file bounds them.
 - **Off.** An upload names its kit (`kit`, which the editor's script now sends, as the plain form did); a kit whose switch is off, or no kit, is answered 404 `cbuild_graphic_off` before anything else is read (spec review S3).
 
 **Consequences.** One address at 30 an hour fills a site's 200 in under seven hours and holds new uploads off until the retention frees room: a lost feature for a week, not a full disk. A shop that sees it can lower the days kept or raise the count. Both are in `cbuild_graphic_limits` as `hourly` and `site`.
@@ -19701,5 +19707,75 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `ArtSize::inches()` gives a length in micrometres as a `Measure` in inches, to the nearest ten-thousandth (`Rounding::halfUp`), through `ArtSize::INCH`. The legend's words ask it.
 
 **Tests.** `ArtSizeTest::test_micrometres_are_inches_to_the_nearest_ten_thousandth`. Red: "Call to undefined method …ArtSize::inches()" (`ArtSizeTest.php:35`). Deliberate break, cut down with `intdiv`: "2 µm is 0.79 of a ten-thousandth: one, not none" (`ArtSizeTest.php:27`). `GraphicWordsTest`'s legend still says ⅛″ and ¼″.
+
+**Status:** Accepted.
+
+### D-2291 · One image editor list for the room and the save · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-4 with PERF-2): the graphics' pixel cap under GD was worked out from `wp_image_editor_supports()`, WordPress's own editor list, while the save went through `WpGraphicImages::editors()`, the list the upload filters to (GD, and Imagick as `GraphicImagickEditor`). A host whose editor list differs (another plugin's editor first, or one class swapped) had its room measured for one editor and its file saved by another, and the list was written twice.
+
+**Decision.** `Adapter\GraphicEditors` holds the one list: `kept()` keeps GD, takes Imagick as `GraphicImagickEditor` and drops the rest, and `under()` runs a piece of work with `wp_image_editors` filtered to it at `PHP_INT_MAX`, taken off after, whatever is thrown. `WpGdRoom` asks `_wp_image_editor_choose()` under it which editor a PNG would get; the save, the display copy's save (D-2297) and the room all choose from it.
+
+**Tests.** `GraphicEditorsTest` (integration): with another GD subclass first in the host's list, the room is still GD's and the limits the deck step gives are the same room. Red and break lines are in the commit.
+
+**Status:** Accepted.
+
+### D-2296 · A graphic's file names have one owner · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-A1, minor): a graphic's file name was built twice, by `Graphic::fileName()` and again in `GraphicUploads`, so the file written and the file read, sent, exported and deleted agreed only while the two copies did. The display copy (D-2297) adds names of its own.
+
+**Decision.** `Domain\Graphic\GraphicFile` owns the names: `printed()` the print file's, `<token>.<ext>`, and `views()` the display copy's, `<token>-view.webp` and then `<token>-view.<ext>` where WebP cannot be written. `Graphic::fileName()`, `views()` and `files()` ask it, and the upload writes to the same names.
+
+**Tests.** `GraphicUploadsTest::test_the_files_written_are_named_as_the_graphic_names_them`: the paths handed to the files and the editor are the stored graphic's names. Break, `fileName()` changed alone: it fails at `GraphicUploadsTest.php:256` and `:270`.
+
+**Status:** Accepted.
+
+### D-2297 · A display copy of each shopper's graphic · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-3): the builder showed a shopper's graphic from the print file itself, up to 30 megapixels and 10 MB, in the layer, on the 3D underside and in the editor, each decoding it whole in the browser, on a phone too. D-2162 said no second copy of the shopper's file is kept. Zach's answer (8 Dec) approves one display copy; this supersedes that point of D-2162, as his answer, and the rest of D-2162 stands.
+
+**Decision.**
+
+- At upload, after the print file is saved, the same editor resizes the image to no more than 1,600 px on its longest side (`GraphicFile::VIEW_SIDE`) and saves it at quality 80 as WebP. 1,600 px covers the editor's sheet and the layer at 2x on a large screen; the 3D texture is no larger.
+- **Fallback.** Where the editor cannot write WebP (GD built without it, an Imagick without the delegate), the copy is saved in the print file's own type at the same size, `<token>-view.jpg` or `.png`. Where no copy can be saved at all, the upload still stands, the failure is logged hourly (`graphic_view_not_saved`), and the address serves the print file: showing slowly beats refusing a file that prints.
+- **Names.** `GraphicFile` gives them (D-2296); `Graphic::files()` lists the print file and the copies, and `GraphicRemoval` deletes each, so retention, the purge, the eraser, a deleted account and a replaced upload take the copy with the file.
+- **Serving.** `cbuild/v1/graphics/<token>?size=view` answers the copy, its own type, with the same owner check and headers; the builder's `src` names it. The plain address is still the print file, for staff and for print.
+- **Export.** Left out: the copy is made from the print file, which the export's archive already holds (D-2225), and adds nothing of the shopper's.
+
+**Tests.** Unit: `GraphicUploadsTest` (the copy saved beside it and deleted with it, the fallback names), `OwnGraphicsTest` (served where asked and there), `BuilderGraphicTest` (the `src`). Integration: `GraphicDisplayTest`: a 5,000 by 4,000 photo keeps its print file at full size, its copy is 1,600 by 1,280 WebP under 600,000 bytes, and the editor's `src` names it. Red and break lines are in the commit.
+
+**Status:** Accepted. Supersedes D-2162's "no second copy" point.
+
+### D-2298 · The bytes the site's graphics take are bounded · 2026-12-08
+
+**Context.** The 1.9.0 release audit (SEC-4): D-2220 bounded the graphics the site keeps by count, saying 200 at the 10 MB default is about 2 GB. Two gaps: the file saved again at print quality can be larger than the file sent (a JPEG sent at quality 60 is saved at 90), so the byte limit did not hold the kept file; and the site's count was read before the add, so uploads sent together could all pass it.
+
+**Decision.**
+
+- A saved file larger than the byte limit (`UploadLimits::bytes`) is deleted with its copy and refused, `cbuild_graphic_saved` (413), "Saved for print, this image comes to over %s MB. Save a smaller copy and upload that."
+- After the record is added, where it replaced none of the shopper's, the site's count is read again (`UploadLimits::pastSite()`); past `graphic_site_count`, the new graphic is taken back out through `GraphicRemoval` and refused `cbuild_graphic_site_full`. Uploads racing each other may refuse one more than strictly needed; none is kept past the count. No lock or table: the recount is one query, and a refusal of a racing upload costs the shopper a retry.
+- **D-2220 corrected.** The bound is `graphic_site_count` times `graphic_megabytes` for the print files, plus a display copy each (D-2297), at most a few hundred KB: at the defaults about 2.1 GB, not 2 GB.
+
+**Tests.** `GraphicUploadsTest::test_a_file_saved_past_the_byte_limit_is_refused_and_leaves_nothing` and `test_uploads_that_pass_the_count_together_keep_none_past_it`; integration `GraphicDisplayTest::test_a_photo_whose_print_file_is_past_the_byte_limit_is_refused`. Break, no bytes check: "The upload was taken." Break, no recount: "The upload was taken past the site's count."
+
+**Status:** Accepted. Corrects D-2220's figure.
+
+### D-2299 · One editor save, which leaves no stray file · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-B5-7, should-fix): the editor's save was written twice, in `WpGraphicImages` and in `WpLayerRenditions` with `RenditionNames::saved()`: the output-format aside, the quality, the save, the check of what was written. The layer's copy deleted a file the editor wrote somewhere else than asked; the graphic's deleted only the path it asked for, so an editor of a host's own that wrote elsewhere left a shopper's image outside the folder's rules.
+
+**Decision.** `Adapter\EditorSave::to()` is the one save: it sets the quality, holds off `image_editor_output_format` for the call, saves, checks the path and type returned (`checked()`, moved from `RenditionNames::saved()`), and deletes any other file the editor wrote unless the caller says it is its own (a layer's other rendition). It answers null or the step that failed with WordPress's error code. The layer renditions, the graphic's print file and its display copy (D-2297) all save through it.
+
+**Tests.** Integration `GraphicDisplayTest::test_a_save_that_writes_another_file_leaves_no_stray_file` (a GD editor whose save writes elsewhere leaves nothing) and `test_an_upload_leaves_only_its_two_files`. `LayerRenditionsTest` and `RenditionNamesTest` still pass on the moved check. Red and break lines are in the commit.
+
+**Status:** Accepted.
+
+### D-2301 · A graphic is sent past the output buffers · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-9, minor): `GraphicFolder::send()` streamed a graphic with `readfile()` (D-2235), but under an output buffer a host's `output_buffering` or a plugin's `ob_start()` opened, PHP held every byte in that buffer until the request ended, so a 10 MB file still cost 10 MB of memory.
+
+**Decision.** `send()` flushes and closes the open output buffers before `readfile()`. The folder takes a floor, none on a request; a test passes its runner's level so its own capture stays (`Tests\Support\ServesGraphics`).
+
+**Tests.** `GraphicDisplayTest::test_a_graphic_is_sent_past_an_open_output_buffer`: under a plugin's buffer with no limit, the 4 MB file reaches the capture in chunks and the memory held stays under a quarter of it. Red and break lines are in the commit.
 
 **Status:** Accepted.

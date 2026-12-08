@@ -162,7 +162,8 @@ final class BuilderGraphicTest extends TestCase {
 		$art                     = $this->view( SlotKey::DECK )['graphic']['art'];
 		self::assertTrue( $art['shown'] );
 		self::assertSame( '1000,-2000,203200,90', $art['at'] );
-		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?_wpnonce=nonce-wp_rest', $art['src'] );
+		// PERF-3 (D-2297): the builder shows the display copy, the layer, the 3D underside and the editor alike.
+		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest', $art['src'] );
 		$cut    = $art['guides']['cut'];
 		$height = $art['place']['height'];
 		self::assertSame( 812800, $height, 'a 1 by 4 image at 8 in' );

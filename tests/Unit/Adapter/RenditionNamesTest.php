@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Adapter\EditorSave;
 use CreativeBranding\SkateboardBuilder\Adapter\RenditionNames;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -67,7 +68,7 @@ final class RenditionNamesTest extends TestCase {
 
 	public function test_a_save_is_said_done_only_for_the_file_and_type_asked(): void {
 		self::assertNull(
-			RenditionNames::saved(
+			EditorSave::checked(
 				array(
 					'path'      => '/r/1.avif',
 					'mime-type' => 'image/avif',
@@ -76,10 +77,10 @@ final class RenditionNamesTest extends TestCase {
 				'image/avif'
 			)
 		);
-		self::assertSame( array( 'save', '' ), RenditionNames::saved( false, '/r/1.avif', 'image/avif' ) );
+		self::assertSame( array( 'save', '' ), EditorSave::checked( false, '/r/1.avif', 'image/avif' ) );
 		self::assertSame(
 			array( 'type', '' ),
-			RenditionNames::saved(
+			EditorSave::checked(
 				array(
 					'path'      => '/r/1.avif',
 					'mime-type' => 'image/png',
@@ -90,7 +91,7 @@ final class RenditionNamesTest extends TestCase {
 		);
 		self::assertSame(
 			array( 'type', '/r/1.png' ),
-			RenditionNames::saved(
+			EditorSave::checked(
 				array(
 					'path'      => '/r/1.png',
 					'mime-type' => 'image/avif',
@@ -99,6 +100,6 @@ final class RenditionNamesTest extends TestCase {
 				'image/avif'
 			)
 		);
-		self::assertSame( array( 'type', '' ), RenditionNames::saved( array(), '/r/1.avif', 'image/avif' ) );
+		self::assertSame( array( 'type', '' ), EditorSave::checked( array(), '/r/1.avif', 'image/avif' ) );
 	}
 }

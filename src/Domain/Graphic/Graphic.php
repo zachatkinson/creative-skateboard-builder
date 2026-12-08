@@ -13,7 +13,8 @@ use DateTimeImmutable;
 
 /**
  * What the plugin keeps of an upload (spec: Your own graphic, Storage): its token, owner, type, pixels, bytes and when
- * it came, and the order that holds it, if one does. The file itself is the re-encoded image, named by the token.
+ * it came, and the order that holds it, if one does. The file itself is the re-encoded image, named by the token, with a
+ * display copy beside it (`GraphicFile`).
  *
  * @since 1.9.0
  */
@@ -50,6 +51,30 @@ final readonly class Graphic {
 	 * @since 1.9.0
 	 */
 	public function fileName(): string {
-		return $this->token . '.' . $this->type->extension();
+		return GraphicFile::printed( $this->token, $this->type );
+	}
+
+	/**
+	 * Its display copy's names in the private folder, by the type each is (PERF-3, D-2297): one of them is there, or
+	 * none where the copy could not be saved.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @return array<string, string>
+	 */
+	public function views(): array {
+		return GraphicFile::views( $this->token, $this->type );
+	}
+
+	/**
+	 * Every name its files may have: the print file's, then the display copy's. A path that deletes a graphic deletes
+	 * each (PERF-3, D-2297).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @return list<string>
+	 */
+	public function files(): array {
+		return array( $this->fileName(), ...array_values( $this->views() ) );
 	}
 }
