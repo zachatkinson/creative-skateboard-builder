@@ -1332,6 +1332,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1828 · The rest of S4-10: a part's owner, WordPress's disk and the schemas are each read in one place, which PHPStan holds](#d-1828--the-rest-of-s4-10-a-parts-owner-wordpresss-disk-and-the-schemas-are-each-read-in-one-place-which-phpstan-holds--2026-12-03)
 - [D-2014 · SECURITY.md walks 1.8.0, and gate 40 refuses a version with fewer than ten walk lines · 2026-12-04](#d-2014--securitymd-walks-180-and-gate-40-refuses-a-version-with-fewer-than-ten-walk-lines--2026-12-04)
 - [D-2015 · What stays until 1.9.0 is said where it is, in D-1838's list and in a Deprecated entry, and a unit test refuses a note that names a release already out · 2026-12-04](#d-2015--what-stays-until-190-is-said-where-it-is-in-d-1838s-list-and-in-a-deprecated-entry-and-a-unit-test-refuses-a-note-that-names-a-release-already-out--2026-12-04)
+- [D-2320 · A release's zip is refused until the changelog is assembled for its version · 2026-12-08](#d-2320--a-releases-zip-is-refused-until-the-changelog-is-assembled-for-its-version--2026-12-08)
 
 ## The decisions
 
@@ -19711,5 +19712,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H2-2): `tools/merge-po.php` keyed each entry by its msgctxt and msgid, read only from lines that start with them. An obsolete entry's lines start with `#~`, so its key was empty, the header's key: in a merge the last obsolete entry took the header's place, and the header, Plural-Forms with it, was lost, with every other obsolete entry.
 
 **Decision.** An obsolete entry's key is read from its lines with the `#~` taken off, and marked `#~`, so it is apart from the header and from a live entry of the same msgid; the header is only the live entry with an empty msgid. `tools/landing-selftest.sh` merges two lanes' additions beside an obsolete entry and checks the header comes first with its Plural-Forms, the obsolete entry is kept once, and both lanes' entries are there.
+
+**Status:** Accepted.
+
+### D-2320 · A release's zip is refused until the changelog is assembled for its version · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-5): `tools/build-zip.sh` held the version to agree across the header, the constant, readme.txt and package.json, but nothing checked before a tag that CHANGELOG.md had the version's entry and that `changelog.d/` held no fragment left unassembled (D-464). 1.2.0 shipped with its entry still `[Unreleased]`, and a tag made before `--assemble` would ship a release whose changelog leaves its own entries out.
+
+**Decision.** Under `CBUILD_RELEASE=1`, which release.yml's build job sets on the step that runs `tools/release-dry-run.sh`, `build-zip.sh` refuses the zip while CHANGELOG.md has no `## [<version>]` or any `changelog.d/*.md` is left, naming each. Every other build, /verify's and CI's dry run among them, runs while fragments wait and is not held to it, so the check is the release's alone. `tools/site-tools-selftest.sh` holds both sides and the assembled case.
 
 **Status:** Accepted.

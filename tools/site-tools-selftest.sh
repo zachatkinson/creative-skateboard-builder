@@ -170,6 +170,23 @@ check "and a changed build makes it again (S6)" "CBUILD_BUILT=1 bz_run && grep -
 echo 'more' >> "$bz/readme.txt"
 check "as does a changed file (S6)" "CBUILD_BUILT=1 bz_run && grep -q '^composer install' '$work/bz.log'"
 
+# The 1.9.0 audit's ALL-H-5 (D-2320): a release's zip, under CBUILD_RELEASE=1 as release.yml's build job sets it, is
+# refused while CHANGELOG.md has no entry for the version or a fragment is left in changelog.d/; any other build is not.
+mkdir -p "$bz/changelog.d"
+printf 'changelog.d\n' >> "$bz/.distignore"
+printf '# Changelog\n\n## [Unreleased]\n\n## [0.9.0] - 2026-11-20\n' > "$bz/CHANGELOG.md"
+printf '### Fixed\n\n- A thing.\n' > "$bz/changelog.d/lane-thing.md"
+set +e
+CBUILD_RELEASE=1 CBUILD_BUILT=1 bz_run
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "a release's zip is refused with no changelog entry for its version and a fragment left (ALL-H-5)" "[ \"\$code\" != 0 ] && grep -q 'CHANGELOG.md has no entry for 1.0.0' '$work/bz.out' && grep -q 'changelog.d/lane-thing.md' '$work/bz.out'"
+check "any other build is not held to it (ALL-H-5)" "CBUILD_BUILT=1 bz_run"
+rm "$bz/changelog.d/lane-thing.md"
+printf '# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-12-08\n\n### Fixed\n\n- A thing.\n' > "$bz/CHANGELOG.md"
+check "a release's zip is made once the changelog is assembled (ALL-H-5)" "CBUILD_RELEASE=1 CBUILD_BUILT=1 bz_run"
+
 # B8 and S6: visual.sh, run on its own, builds before anything else; verify.sh says it has built, straight after its build.
 vs="$work/vs"
 mkdir -p "$vs/tools" "$vs/bin"
