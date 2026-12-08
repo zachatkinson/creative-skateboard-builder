@@ -117,9 +117,11 @@
  * and floats and narrows its fields, so DataForm's labels stood off the card's left edge, over their radios and
  * switches. DataForm's own layout is put back for its fields, as on Settings, where no panel's rules reach; a part the
  * server drew (`Field::drawn()`) keeps its screen's styles. Each selector outranks WooCommerce's, 0,2,1 at most.
+ * Part specs too, whose card a variation's panel holds in no options panel (D-621): these rules are its, and it keeps
+ * no copy of its own (COH-D-9, D-2367).
  * Their class names are matched as attributes, as DataForm's above: they are WordPress's, not BEM under the prefix.
  */
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	:is(label, legend):not(.cbuild-form__drawn *) {
 	float: none;
@@ -128,7 +130,7 @@
 	padding: 0;
 }
 
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	p:not(.cbuild-form__drawn *) {
 	margin: 8px 0 0;
@@ -137,19 +139,19 @@
 	line-height: 18px;
 }
 
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	p:not(.cbuild-form__drawn *)::after {
 	content: none;
 }
 
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	:is(input, select, textarea):not(.cbuild-form__drawn *) {
 	float: none;
 }
 
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	:is(input:not([type="checkbox"], [type="radio"]), select):not(
 		.cbuild-form__drawn *
@@ -158,7 +160,7 @@
 }
 
 /* A box first in its card is held 4 pixels off the card's heading, so each is a target WCAG 2.2 counts apart (D-621). */
-[class~="woocommerce_options_panel"]
+:is([class~="woocommerce_options_panel"], .cbuild-part-specs)
 	.cbuild-form__app
 	[class~="components-checkbox-control"]:not(.cbuild-form__drawn *) {
 	padding-block: 4px;

@@ -19816,3 +19816,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `OutcomeNoticeTest`, `+ 0 => 'import.php', 1 => 'spec-table.php', 2 => 'spec-tables.php'`. Break: `import.php`'s copy put back fails with `+ 0 => 'import.php'`.
 
 **Status:** Accepted.
+
+### D-2367 · The kit's fields in Part specs keep DataForm's layout by the kit's rules, with no copy of Part specs' own · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-9: `admin-part-specs.css` kept its own copy of the rules that put DataForm's layout back inside WooCommerce's product panels (D-621), beside the kit's (D-770), which D-770 left because a variation's Part specs is in no options panel. The copy had drifted: its labels kept WooCommerce's padding, and it reached a part the server drew, which its later rules then had to undo.
+
+**Decision.** The kit's rules name `:is([class~="woocommerce_options_panel"], .cbuild-part-specs)`, so they reach Part specs, a variation's among it, at the same weight, and Part specs' copy goes. A part the server drew is left to its screen's rules, as everywhere (D-770), so the Mixed pack's drawn search keeps its label above the field by its own rule, which now unfloats it as the copy did. `admin-panel-reset.test.ts` holds that Part specs has no copy and the kit's rules name it; `admin-layout.spec.ts`'s Part specs case holds the layout in the browser.
+
+**Runs.** Red: `admin-panel-reset.test.ts`, "expected [ '.cbuild-form__app label', …(3) ] to deeply equal []". Break: `admin-part-specs.css` as it was fails the same line.
+
+**Status:** Accepted.
