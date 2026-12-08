@@ -3445,7 +3445,13 @@ test.describe( 'Fills in the accent on a classic theme', () => {
 							)
 								.slice( 0, 3 )
 								.map( ( part ) => {
-									const c = Number( part ) / 255;
+									// A relative colour, as the accent is from 1.9.0 (D-2411), is given as
+									// `color(srgb …)`, its channels 0 to 1.
+									const c =
+										Number( part ) /
+										( colour.startsWith( 'color(' )
+											? 1
+											: 255 );
 									return c <= 0.04045
 										? c / 12.92
 										: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
@@ -3620,6 +3626,78 @@ test.describe( 'Radios on a dark theme whose contrast colour is dark', () => {
 		expect(
 			contrast( picked.dot, picked.ground ),
 			'the dot stands out from the ground'
+		).toBeGreaterThanOrEqual( 3 );
+	} );
+} );
+
+// ALL-G-2 (D-2411): on the demo's dark Kadence the contrast preset is dark too (#2a2a2a on a #0b0b0b page, D-229), and
+// the accent was that preset unguarded: the chosen card's border and tick, the current step, a pressed width and the
+// primary button about 1.3:1 (WCAG 1.4.3, 1.4.11). The accent is the text's colour there.
+test.describe( 'The accent on a dark theme whose contrast colour is dark', () => {
+	test( 'passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out', async ( {
+		page,
+		context,
+		baseURL,
+	}, info ) => {
+		test.skip(
+			info.project.name === 'no-js',
+			"axe runs as a script in the page; the colours are the stylesheet's, the same with JavaScript."
+		);
+		const url = baseURL || SITE;
+		await context.addCookies( [
+			{ name: 'cbuild_e2e_theme', value: 'kadence', url },
+			{ name: 'cbuild_e2e_scheme', value: 'demo-dark', url },
+		] );
+		await page.goto( fixture().page );
+		await pickDeck( page, '8.0' );
+		await expect( page.locator( '.cbuild-card--chosen' ) ).toHaveCount( 1 );
+		// The widths, folded behind the chosen one once a deck is listed, opened again: the pressed one shows.
+		await page.locator( '.cbuild-width__chosen' ).click();
+		await expect(
+			page.locator( '.cbuild-width__option[aria-pressed="true"]' )
+		).toBeVisible();
+		await page
+			.locator( '.cbuild-progress' )
+			.evaluate( ( rail ) => rail.scrollIntoView( { block: 'start' } ) );
+		await axe(
+			page,
+			'the demo-dark builder with a card chosen and a width pressed',
+			'.cbuild'
+		);
+		// The chosen card's border against the page, which axe does not measure (WCAG 1.4.11).
+		const contrast = await page
+			.locator( '.cbuild-card--chosen' )
+			.evaluate( ( card ) => {
+				const luminance = ( colour: string ) => {
+					const scale = colour.startsWith( 'color(' ) ? 1 : 255;
+					const [ r, g, b ] = ( colour.match( /[\d.]+/g ) ?? [] )
+						.slice( 0, 3 )
+						.map( ( part ) => {
+							const c = Number( part ) / scale;
+							return c <= 0.04045
+								? c / 12.92
+								: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
+						} );
+					return (
+						0.2126 * ( r ?? 0 ) +
+						0.7152 * ( g ?? 0 ) +
+						0.0722 * ( b ?? 0 )
+					);
+				};
+				const border = luminance(
+					getComputedStyle( card ).borderTopColor
+				);
+				const ground = luminance(
+					getComputedStyle( document.body ).backgroundColor
+				);
+				return (
+					( Math.max( border, ground ) + 0.05 ) /
+					( Math.min( border, ground ) + 0.05 )
+				);
+			} );
+		expect(
+			contrast,
+			"the chosen card's border on the page"
 		).toBeGreaterThanOrEqual( 3 );
 	} );
 } );

@@ -190,6 +190,42 @@ $-breakpoints: (
 }
 
 /*
+ * The accent is the theme's contrast preset, unless that stands on the ground's side of the middle, not the text's: a
+ * dark theme whose contrast preset is dark too, as the demo's Kadence is (#2a2a2a on a #0b0b0b page, D-229), drew the
+ * chosen card's border, the current step, a pressed chip and the primary button at about 1.3:1 (WCAG 1.4.3, 1.4.11;
+ * ALL-G-2, D-2411). There it is the text's own colour, which reads on the ground. A side is the colour's lightness from
+ * its channels, 0 to 255, either side of 127.5, as for the muted colour. CSS can't compare two colours in one relative
+ * colour, so each rides in a mix with the other's side in the alpha: mixed half and half with a black whose alpha is
+ * 0 or 1, a colour comes back as its channels over 1 + that alpha, and the mix's alpha is (1 + it) / 2. The two halves,
+ * the accent kept where the sides agree and the text where they don't, are mixed and made opaque again. Where the
+ * browser has no relative colours, the accent is the preset, as before.
+ */
+@function -side($r, $g, $b) {
+	@return "clamp(0, (0.2126 * #{$r} + 0.7152 * #{$g} + 0.0722 * #{$b} - 127.5) * 1000, 1)";
+}
+
+// A colour whole, with the other's side in the alpha.
+@function -carried($whole, $sided) {
+	@return "color-mix(in srgb, #{$whole}, rgb(from #{$sided} 0 0 0 / #{-side(r, g, b)}))";
+}
+
+$-preset: "var(--wp--preset--color--contrast, currentcolor)";
+$-back: "calc(r * 2 * alpha) calc(g * 2 * alpha) calc(b * 2 * alpha)";
+$-own: -side("(r * 2 * alpha)", "(g * 2 * alpha)", "(b * 2 * alpha)");
+$-other: "clamp(0, (alpha - 0.75) * 1000, 1)";
+$-agree: "(1 - max(#{$-own} - #{$-other}, #{$-other} - #{$-own}))";
+$-kept: "rgb(from #{-carried($-preset, currentcolor)} #{$-back} / calc(#{$-agree}))";
+$-text: "rgb(from #{-carried(currentcolor, $-preset)} #{$-back} / calc(1 - #{$-agree}))";
+
+@supports (
+	color: rgb(from color-mix(in srgb, red, blue) r g b / calc(alpha * 2))
+) {
+	.cbuild {
+		--cbuild-accent: #{"rgb(from color-mix(in srgb, #{$-kept}, #{$-text}) r g b / calc(alpha * 2))"};
+	}
+}
+
+/*
  * A fill in the accent. Where the theme names no colour presets (a classic theme), the accent is the text's colour,
  * `currentcolor`, which a custom property resolves where it is used: a fill that set its own `color` would paint its
  * ground the colour of its words. So a fill keeps the text as its `color`, and so as its ground, and paints its words

@@ -954,7 +954,7 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-muted` | 0.6.0 | Secondary text: help, counts, notes | the text at 72 % |
 | `--cbuild-line` | 0.6.0 | Borders and rules | the text at 28 % |
 | `--cbuild-surface` | 0.6.0 | A card's and the summary's ground | the text at 5 % |
-| `--cbuild-accent` | 0.6.0 | The chosen card, a pressed filter, the primary button | `--wp--preset--color--contrast`, then the text |
+| `--cbuild-accent` | 0.6.0 | The chosen card, a pressed filter, the primary button | `--wp--preset--color--contrast`, then the text. From 1.9.0 the text too where the preset stands on the ground's side of the middle, as a dark theme's dark contrast preset does (D-2411) |
 | `--cbuild-on-accent` | 0.6.0 | Text on the accent | `--wp--preset--color--base`, then `Canvas` |
 | `--cbuild-focus` | 0.6.0 | The focus ring's outline. From 0.9.0 it no longer takes the theme's colours, since a dark theme's contrast preset can be dark too (D-229) | `#000` |
 | `--cbuild-focus-contrast` | 0.9.0 | The band on each side of the focus ring, so the ring reads on a dark page and a light one | `#fff` |

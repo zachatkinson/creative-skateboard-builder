@@ -19656,3 +19656,20 @@ No rule is left out and the plugin is unchanged.
 **Test.** `builder.spec.ts` › "at 320 by 180 CSS pixels the stage and the bar scroll with the page, and what Tab reaches in the cards is in view". `style-breakpoints.test.ts` lists the two queries as the mixin writes them.
 
 **Status:** Accepted.
+
+### D-2411 · The accent is the text's colour where the contrast preset stands on the ground's side · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-2 (WCAG 1.4.3, 1.4.11). `--cbuild-accent` was the theme's contrast preset with no guard. On the demo's dark Kadence the preset is `#2a2a2a` on a `#0b0b0b` page (D-229's palette, the `demo-dark` fixture), so the chosen card's border and tick, the current step's pill, a pressed width, "Change", "N more" and the primary button stood about 1.3:1 from the page, and the words on a fill, `#121212` on `#2a2a2a`, the same. The muted colour was already guarded (D-380).
+
+**Decision.** The accent stays the preset where the preset is on the same side of the middle as the builder's text, and is the text's own colour where it is not: the text reads on the ground, so a colour on its side does too, and the words on the fill keep `--cbuild-on-accent`, which contrasts with the text. A side is the lightness the muted colour's guard uses, 0.2126 r + 0.7152 g + 0.0722 b, either side of 127.5. A grey on the text's side by that measure stands 4:1 or more from black or white, and about 3.4:1 or more from a `#222` or an `#eee` ground; a pure red, the darkest a colour gets at the middle by that measure, 4:1 from white.
+
+- **How, in CSS alone.** A relative colour reads one colour's channels, so it can't compare two. Each colour is mixed half and half with a black whose alpha is the other's side, 0 or 1. With premultiplied alpha, which `color-mix()` uses, the colour comes back as its channels over (1 + alpha), and the mix's alpha is (1 + alpha) / 2, so a relative colour from the mix has both. The accent kept with the alpha "the sides agree", the text kept with its opposite, are mixed and made opaque again. Written once in `_tokens.scss` by three Sass functions.
+- **Measured** in Chromium, Firefox and WebKit as Playwright 1.65 ships them, on a page of the compiled stylesheet: `#2a2a2a` under `#e8e8e8` text gives the text; `#000` under `#111`, `#fff` under `#f0f0f0`, `#1e5aa8` under `#222` and no preset at all are unchanged. Before the change all three gave `rgb(42, 42, 42)` for the first. Each engine serializes the result as `color(srgb …)`, so the tests that read a colour's channels read both forms.
+- **Where it doesn't run.** A browser without relative colours or `color-mix()` keeps the preset, as before, behind `@supports`. A theme that sets `--cbuild-accent` itself after the builder's stylesheet keeps its colour, as the prototype fixture does.
+- **Not taken.** `contrast-color()` gives black or white for one colour and can't say whether two contrast. CSS `if()` with style queries compares only equal values. A server-side check of the preset can't see a classic theme's text or a dark scheme chosen by a plugin.
+
+**Tests.** `builder.spec.ts` › "The accent on a dark theme whose contrast colour is dark" › "passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out": axe on the builder on `demo-dark`, and the chosen card's border at 3:1 or more on the page (red and break owed to a lane). "the current step and a pressed width read on …" now reads `color(srgb …)` as well as `rgb(…)`.
+
+Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interpolation](https://www.w3.org/TR/css-color-5/); [Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+
+**Status:** Accepted.
