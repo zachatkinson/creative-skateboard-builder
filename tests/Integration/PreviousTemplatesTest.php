@@ -12,20 +12,20 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
 /**
- * D-1611: a request that began on 1.6.0 runs 1.6.0's screen and, once the files are replaced, includes this release's
- * template. `PreviousTemplateScopesTest` holds the variables by their names and types; the Catalogue check and the Spec
- * tables render here with 1.6.0's int `$offered` and charts (D-1762). My builds, the Build box and the builder read
- * what 1.7.0's callers set, with no default for 1.6.0's (D-1956).
+ * D-1611: a request that began on the previous release runs its screen and, once the files are replaced, includes this
+ * release's template. `PreviousTemplateScopesTest` holds the variables by their names and types; the Catalogue check
+ * and the Spec tables render here with what 1.8.0's `CheckScreen` and `ChartList` set, the fixture's release, and no
+ * default for an earlier one's (D-2110, D-2311).
  */
 final class PreviousTemplatesTest extends IntegrationTestCase {
 
 	public function test_the_check_from_the_previous_releases_screen_says_what_it_offered_and_nothing_when_none(): void {
 		$none = self::render( 'templates/admin/check.php', self::checkScope( '' ) );
-		self::assertStringNotContainsString( 'notice-success', $none, '1.7.0 gives an empty sentence when nothing was offered: no empty notice' );
+		self::assertStringNotContainsString( 'notice-success', $none, '1.8.0 gives an empty sentence when nothing was offered: no empty notice' );
 
 		$said = \CreativeBranding\SkateboardBuilder\Admin\Check\OfferedWords::said( 3, 2, 100 );
 		$some = self::render( 'templates/admin/check.php', self::checkScope( $said ) );
-		self::assertStringContainsString( '3 parts are offered in the builder again.', $some, 'the sentence 1.7.0 made' );
+		self::assertStringContainsString( '3 parts are offered in the builder again.', $some, 'the sentence 1.8.0 made' );
 		self::assertStringContainsString( '2 more parts picked were left for the next press: one press offers 100 at most.', $some );
 	}
 
@@ -39,7 +39,8 @@ final class PreviousTemplatesTest extends IntegrationTestCase {
 						'name'     => 'Independent',
 						'sizes'    => 4,
 						'parts'    => 2,
-						'read_on'  => 'December 1, 2026',
+						'read_on'  => '2026-12-01',
+						'read'     => 'December 1, 2026',
 						'url'      => 'https://example.com/chart/7',
 						'delete'   => 'https://example.com/chart/7/delete',
 						'question' => 'Delete it?',
@@ -60,12 +61,13 @@ final class PreviousTemplatesTest extends IntegrationTestCase {
 				'asking'  => false,
 			)
 		);
-		self::assertStringContainsString( '<td>December 1, 2026</td>', $html, '1.6.0 gives read_on, not read (DIFF-2)' );
+		self::assertStringContainsString( '<td>December 1, 2026</td>', $html, 'the day as 1.8.0 wrote it for the site (S6-24)' );
 	}
 
 	/**
-	 * What 1.7.0's `CheckScreen::render()` gives the template, the previous release's: its lists from
-	 * `Findings::listed()`, which 1.7.0 has without the packs (D-1903), and what was offered as its sentence.
+	 * What 1.8.0's `CheckScreen::render()` gives the template, the previous release's: its lists from
+	 * `Findings::listed()`, the packs among them (D-1903), what the run found as `RunResult::of()` said it, and what
+	 * was offered as its sentence.
 	 *
 	 * @param string $offered The sentence `OfferedWords::said()` made, or ''.
 	 * @return array<string, mixed>
@@ -85,11 +87,13 @@ final class PreviousTemplatesTest extends IntegrationTestCase {
 				'scenes' => $list,
 				'looks'  => $list,
 				'out'    => $list,
+				'packs'  => $list,
 			),
 			'count'     => 0,
 			'unlaid'    => 0,
 			'table'     => null,
 			'others'    => 0,
+			'result'    => \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::of( 0, 0 ),
 			'tabs'      => array(),
 			'nonce'     => 'cbuild_check',
 			'back'      => 'https://example.com/check',
