@@ -19796,3 +19796,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `three-stage.test.ts` "puts a texture on its part when the loader says it arrived before it returns", "expected +0 to be 1" (no frame drawn: the view stopped). Break: `assembly.ts` as it was fails the same line.
 
 **Status:** Accepted.
+
+### D-2365 · A refused admin field is marked by the kit's stylesheet, on every screen that marks one · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-23 (aria-invalid only, as the lead scoped it): field.php marks a refused control `aria-invalid="true"` on the import, the settings, Spec tables and the Build tab, but only `admin-build-tab.css` drew it, in WordPress's error red and twice as thick (D-386); elsewhere a refused field looked like the rest, told apart by the notice alone.
+
+**Decision.** The rule moves to the admin kit's stylesheet (`assets/src/admin/form/style.css`), which each of those screens loads through `KitAssets::enqueue()`, as `:is(.cbuild-kit, .wrap) [aria-invalid="true"]:not(:focus)`, the Build tab's weight (three classes) kept, so WooCommerce's field rules don't outweigh it there. `admin-invalid-style.test.ts` holds the rule's place and that each such screen loads the kit. The greys and the two error reds COH-D-23 also names are left, as the lead scoped D-23 to aria-invalid.
+
+**Runs.** Red: `admin-invalid-style.test.ts` "is marked by the kit's stylesheet, once", "expected '/*\n* The admin kit's styles (docs/…' to match /\[aria-invalid="true"\]:not\(:focus\)…/". Break: the kit's stylesheet as it was fails the same line.
+
+**Status:** Accepted.

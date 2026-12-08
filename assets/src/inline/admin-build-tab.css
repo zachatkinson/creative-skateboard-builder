@@ -224,12 +224,6 @@
 	background: #fcf0f1;
 }
 
-/* A field not saved is marked where it is, in WordPress's error red and twice as thick, so it is seen apart from the fields that saved by its border's weight as well as its colour (WCAG 1.4.1, 3.3.1; D-386). Focus keeps WordPress's own ring. */
-.cbuild-kit [aria-invalid="true"]:not(:focus) {
-	border-color: #d63638;
-	box-shadow: 0 0 0 1px #d63638;
-}
-
 /* A section the admin kit shows in its card as drawn (D-609): the card's heading names it, and the card is its box. */
 .cbuild-kit .cbuild-form__drawn > .options_group {
 	border: 0;
