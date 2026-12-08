@@ -178,8 +178,9 @@ final class WooPartLooks implements PartLooks {
 	/**
 	 * The shop's names of these global attributes, from WooCommerce's cached list of them
 	 * (`wc_get_attribute_taxonomy_labels()`, woocommerce/includes/wc-attribute-functions.php:121), each through
-	 * `wc_attribute_label()` (:213-239), so `woocommerce_attribute_label` reaches it, as a translation plugin's does
-	 * (ALL-E2, D-2392). An attribute the list lacks is named by none, not by its slug as WooCommerce would.
+	 * `woocommerce_attribute_label` with the arguments `wc_attribute_label()` gives it for an attribute's taxonomy
+	 * (:213-238), so a translation plugin's name reaches the builder (ALL-E2, D-2392). The list is read once for them
+	 * all, where `wc_attribute_label()` reads it for each.
 	 *
 	 * @since 1.0.0
 	 *
@@ -193,8 +194,11 @@ final class WooPartLooks implements PartLooks {
 		$labels = wc_get_attribute_taxonomy_labels();
 		$names  = array();
 		foreach ( $taxonomies as $taxonomy ) {
-			if ( str_starts_with( $taxonomy, 'pa_' ) && isset( $labels[ substr( $taxonomy, 3 ) ] ) ) {
-				$names[ $taxonomy ] = html_entity_decode( (string) wc_attribute_label( $taxonomy ), ENT_QUOTES, 'UTF-8' );
+			$label = str_starts_with( $taxonomy, 'pa_' ) ? ( $labels[ substr( $taxonomy, 3 ) ] ?? null ) : null;
+			if ( is_string( $label ) ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied as wc_attribute_label() applies it.
+				$named              = apply_filters( 'woocommerce_attribute_label', $label, $taxonomy, '' );
+				$names[ $taxonomy ] = html_entity_decode( is_string( $named ) ? $named : $label, ENT_QUOTES, 'UTF-8' );
 			}
 		}
 		return $names;

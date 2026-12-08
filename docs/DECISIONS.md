@@ -411,7 +411,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2162 · The placed graphic over the picture's deck and on the 3D deck's underside · 2026-12-07](#d-2162--the-placed-graphic-over-the-pictures-deck-and-on-the-3d-decks-underside--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
 - [D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08](#d-2391--the-editors-plain-form-checks-the-deck-before-it-keeps-an-upload--2026-12-08)
-- [D-2392 · A part's attribute names go through `wc_attribute_label()` · 2026-12-08](#d-2392--a-parts-attribute-names-go-through-wc_attribute_label--2026-12-08)
+- [D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08](#d-2392--a-parts-attribute-names-go-through-woocommerce_attribute_label--2026-12-08)
 - [D-2397 · The builder's template declares what it reads, and the findings' shape names `short` · 2026-12-08](#d-2397--the-builders-template-declares-what-it-reads-and-the-findings-shape-names-short--2026-12-08)
 
 ### Accessibility
@@ -19676,13 +19676,13 @@ No rule is left out and the plugin is unchanged.
 
 **Status:** Accepted.
 
-### D-2392 · A part's attribute names go through `wc_attribute_label()` · 2026-12-08
+### D-2392 · A part's attribute names go through `woocommerce_attribute_label` · 2026-12-08
 
 **Context.** The 1.9.0 release audit's ALL-E2: `WooPartLooks::attributes()`, which names the builder's chip groups (`StepShelf`), read `wc_get_attribute_taxonomy_labels()` alone, so `woocommerce_attribute_label`, the filter WPML, Polylang and a shop's own code use to name an attribute, never reached the builder, though it reaches WooCommerce's own pages.
 
-**Decision.** Each attribute the shop's list holds is named by `wc_attribute_label( 'pa_…' )`, checked in WooCommerce 11.3.1 (woocommerce/includes/wc-attribute-functions.php:213-239): for a product attribute's taxonomy it reads the same cached list and passes the label through `apply_filters( 'woocommerce_attribute_label', $label, $name, $product )`. An attribute the list lacks is still named by none, where WooCommerce would fall back on its slug, as before.
+**Decision.** Each attribute the shop's list holds passes its label through `woocommerce_attribute_label` with the arguments `wc_attribute_label()` gives it for a product attribute's taxonomy, checked in WooCommerce 11.3.1 (woocommerce/includes/wc-attribute-functions.php:213-238): `apply_filters( 'woocommerce_attribute_label', $label, 'pa_…', '' )`. The filter is applied here, not through `wc_attribute_label()`, so the list is still read once for every attribute (`WooPartLooksKeptTest` holds the one read), where `wc_attribute_label()` reads it for each. A filter that answers no text leaves the shop's label, and an attribute the list lacks is still named by none, as before.
 
-**Runs.** `WooPartLooksTest::test_an_attributes_name_goes_through_woocommerces_label_filter` is written first for wp-env (a filter on `woocommerce_attribute_label` reaches `attributes()`); its red run and break (the unfiltered list put back) run when a lane is free. `WooPartLooks` is left out of Infection as WooCommerce's (D-2140).
+**Runs.** Red: `WooPartLooksKeptTest::test_an_attributes_name_goes_through_woocommerces_label_filter`, "Failed asserting that two arrays are identical", 'Fini & lustre' expected, 'Finish' given (WooPartLooksKeptTest.php:178). Break: the filter taken out fails the same line. `WooPartLooksTest::test_an_attributes_name_goes_through_woocommerces_label_filter` holds it with a real `add_filter()` in wp-env when a lane is free.
 
 **Status:** Accepted.
 
