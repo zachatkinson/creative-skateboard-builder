@@ -82,8 +82,8 @@ final class KitAssets {
 		}
 		self::style( $url, $kit );
 		wp_register_script( self::SCRIPT, $url . self::KIT . '.js', $kit['dependencies'], $kit['version'], true );
-		wp_enqueue_script( 'cbuild-admin-' . $screen, $url . $build['path'] . '.js', array_values( array_unique( array_merge( array( self::SCRIPT ), $build['dependencies'], $also ) ) ), $build['version'], true );
-		self::coreWords( 'cbuild-admin-' . $screen );
+		wp_enqueue_script( self::handle( $screen ), $url . $build['path'] . '.js', BuiltScript::needs( array( 'dependencies' => array( self::SCRIPT ) ), array( ...$build['dependencies'], ...$also ) ), $build['version'], true );
+		self::coreWords( self::handle( $screen ) );
 		return true;
 	}
 
@@ -114,8 +114,8 @@ final class KitAssets {
 		// What the screen needs comes before the script that loads it, as core's words do, which need wp-i18n: a handle
 		// of its own with no file, registered with them and enqueued before the loader is, which is left as its page
 		// registered it (the 1.6.0 audit's S3-31).
-		$needs = 'cbuild-admin-' . $screen . '-needs';
-		wp_register_script( $needs, false, array_values( array_unique( array_merge( $kit['dependencies'], $build['dependencies'], array( 'wp-i18n' ) ) ) ), CBUILD_VERSION, true );
+		$needs = self::handle( $screen ) . '-needs';
+		wp_register_script( $needs, false, BuiltScript::needs( $kit, array( ...$build['dependencies'], 'wp-i18n' ) ), CBUILD_VERSION, true );
 		wp_enqueue_script( $needs );
 		self::coreWords( $host );
 		return true;
@@ -167,8 +167,18 @@ final class KitAssets {
 			return null;
 		}
 		// Core's preferences, with the persistence core gives them, which keep a table's view (views.ts, D-580).
-		$build['dependencies'] = array_values( array_unique( array_merge( $build['dependencies'], array( 'wp-preferences' ) ) ) );
+		$build['dependencies'] = BuiltScript::needs( $build, array( 'wp-preferences' ) );
 		return $build;
+	}
+
+	/**
+	 * A screen's script's handle, which another plugin names it by (M15's plan, "The public API it adds"), made once
+	 * for the script and its words (COH-B2-15, D-2348).
+	 *
+	 * @param string $screen The screen's entry.
+	 */
+	private static function handle( string $screen ): string {
+		return 'cbuild-admin-' . $screen;
 	}
 
 	/**
