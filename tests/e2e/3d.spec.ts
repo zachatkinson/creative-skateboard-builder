@@ -2137,6 +2137,47 @@ test.describe( '3D view (milestone 14)', () => {
 		} );
 	}
 
+	// D-2364 (D-2178's cause, the demo falling to 2D at the grip step): a kit whose board opens in 3D, its deck with its
+	// art underneath, built to the grip, and a grip with its own texture picked. The view stays open and drawn.
+	test( 'stays in 3D through the build to a grip with its own texture', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'The 3D view needs the script.' );
+		const warned: string[] = [];
+		page.on( 'console', ( message ) => {
+			if ( 'warning' === message.type() ) {
+				warned.push( message.text() );
+			}
+		} );
+		await page.goto( build( fixture().three.first ) );
+		test.skip(
+			! ( await drawsWebGL( page ) ),
+			'This browser has no WebGL 2 here; the fallback tests cover it.'
+		);
+		await settled( page );
+		await next( page, /bearings/i );
+		await onward( page, 'Builder test bearings', /hardware/i );
+		await onward( page, 'Builder test bolts 1', /grip/i );
+		const grip = page.getByRole( 'radio', {
+			name: 'Choose Builder test grip',
+			exact: true,
+		} );
+		await Promise.all( [
+			page.waitForResponse( ( answer ) => isRoute( answer.url() ) ),
+			grip.check(),
+		] );
+		await settled( page );
+		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+		await expect( page.locator( '.cbuild-picture--flat' ) ).toHaveCount(
+			0
+		);
+		await expect( page.locator( '.cbuild-3d__failed' ) ).toBeHidden();
+		expect(
+			warned.filter( ( text ) => text.includes( 'The 3D view stopped' ) )
+		).toEqual( [] );
+	} );
+
 	// The measured CSS coverage's unused rules (D-1301): a kit whose board opens in 3D, on a phone held sideways. From
 	// the first paint the board, and then the open view's frame, sits beside the picture's heading, in the column the
 	// open view gives it, and the camera's rows go under it.

@@ -19786,3 +19786,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `FieldTiesTest`, "Class "…\Admin\Described" not found", `+ 'part-specs.php' => 9`, `+ 0 => 'build-tab.php', 1 => 'settings-terms.php'`, "Failed asserting that 3 is identical to 4." and "…3 is identical to 0.". Break: `settings-terms.php` as it was fails the same two of its own.
 
 **Status:** Accepted.
+
+### D-2364 · The 3D view's assembly takes a texture's arrival whenever the loader says it, never reading the texture inside its own callback · 2026-12-08
+
+**Context.** Zach's report of the demo falling to 2D at the grip step (D-2178's cause), sent into R2 by the coordinator. `Assembly`'s texture load read `texture`, the loader's return, inside the callback it passed the loader. 1.9.0's `images.ts` answers in a microtask, so it holds today; a loader that answered before returning, as one holding the image already would, threw "Cannot access 'texture' before initialization", and the view stopped and fell to 2D.
+
+**Decision.** The load keeps an arrival that comes before the texture is in hand and puts the texture on its part once the loader returns it; one that comes after is put on at once, as before, and nothing is put on once the view has closed. A stage test gives the assembly a loader that answers synchronously; a browser test builds a kit that opens in 3D, its deck with its art underneath, through deck, trucks, wheels, bearings and hardware to a grip with its own texture, and holds the view open and drawn, no `cbuild-picture--flat`, no "The 3D view stopped" warning. The browser test passes on the current loader too (it answers in a microtask); it holds the journey Zach's report took.
+
+**Runs.** Red: `three-stage.test.ts` "puts a texture on its part when the loader says it arrived before it returns", "expected +0 to be 1" (no frame drawn: the view stopped). Break: `assembly.ts` as it was fails the same line.
+
+**Status:** Accepted.
