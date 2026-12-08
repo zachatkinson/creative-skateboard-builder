@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * What SavedBuildExport writes of a saved build (S7-6, D-1130): its name, kit, parts, assembly, the prices it was
- * saved at, and both times in UTC. SavedBuildExport names the products through WooCommerce, so this is unit tested
+ * saved at, and both times as the site writes them, in its zone (D-2231; UTC until 1.9.0). SavedBuildExport names the products through WooCommerce, so this is unit tested
  * apart from it (TEST-1, D-2141).
  *
  * @since 1.9.0 Until 1.8.0, `SavedBuildExport::item()` and `::prices()`.
@@ -67,11 +67,11 @@ final class BuildExport {
 				...self::prices( $build, $title, $price, $decimals ),
 				array(
 					'name'  => __( 'Saved first', 'creative-skateboard-builder' ),
-					'value' => $build->created->format( 'Y-m-d H:i:s' ) . ' UTC',
+					'value' => ExportTime::of( $build->created ),
 				),
 				array(
 					'name'  => __( 'Saved last', 'creative-skateboard-builder' ),
-					'value' => $build->updated->format( 'Y-m-d H:i:s' ) . ' UTC',
+					'value' => ExportTime::of( $build->updated ),
 				),
 			),
 		);

@@ -37,14 +37,18 @@ final class LimitAnswer {
 	 */
 	public static function past( RateLimit $limit, WP_REST_Request $request ): ?WP_REST_Response {
 		$header = $limit->header();
-		// The connection's own address, which counts requests and is never kept (Service\RateLimit). The routes' answers
-		// say no-store, so no cache stands between the address and the count.
-		// phpcs:ignore WordPressVIPMinimum.Variables.ServerVariables.UserControlledHeaders, WordPressVIPMinimum.Variables.RestrictedVariables.cache_constraints___SERVER__REMOTE_ADDR__ -- read as an address or not at all, and only to count.
-		$remote = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ), FILTER_VALIDATE_IP );
-		$wait   = $limit->wait(
-			false === $remote ? '' : $remote,
-			'' === $header ? '' : sanitize_text_field( Cast::str( $request->get_header( $header ) ) )
-		);
+		return self::after( $limit->wait( ...Sender::of( $header, Cast::str( $request->get_header( $header ) ) ) ) );
+	}
+
+	/**
+	 * The refusal of a request that must wait some seconds, or null where it need not (`Service\PlacementRate`,
+	 * D-2235).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $wait The seconds to wait.
+	 */
+	public static function after( int $wait ): ?WP_REST_Response {
 		if ( $wait <= 0 ) {
 			return null;
 		}

@@ -18882,7 +18882,9 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 
 **Consequences.** A placement lasts as long as the session. Saving the build to My builds does not carry the graphic in A2; that, with the proof, is A3's, flagged to Zach.
 
-**Status:** Accepted (the lane's call, flagged).
+**Amended 7 Dec (Zach's answer to the M19 spec review's S6, through AskUserQuestion).** A saved build keeps the placed graphic. Save build keeps the graphic the editor shows on the build's deck (`ArtPlacing::saved()`, so a deck that takes none, or a graphic gone or not the customer's, keeps none) as `Domain\Saved\SavedArt`, its token and placement, in the picks document under `_art`, beside `_prices` (D-254): no column, and a key that is no slot key, so 1.8.0 reads the picks alone. Saved again, it keeps what the deck shows then; a rename keeps it. Opened from My builds, the graphic goes back on the kit's deck in the session (`ArtPlacing::reopen()`), checked again on the deck as every read is; a build saved with none opens with none. Where the shop no longer keeps it (the retention deleted it, or another upload replaced it), the build opens without it and says so once, `view.graphic.gone`, on the review and the change panel: "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step." `SavedBuilds` takes the placements through `withArt()`, which only 1.9.0's container calls (D-1352); without it a save keeps the graphic the build has. The graphic itself is still kept by the retention's days alone: a saved build does not hold it, as an order does.
+
+**Status:** Accepted (the lane's call, flagged); saved builds amended as Zach's answer.
 
 ### D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07
 
@@ -19292,7 +19294,7 @@ On the fixture a truck is 24 meshes and 9,380 triangles, up from 17 and 6,876. T
 
 **Context.** Where a placed graphic is kept was left open in A2's first round: with the shopper's session, a kit each (`cbuild_placed_art`, D-2150), or also in the build's link and a saved build.
 
-**Decision.** For 1.9.0 it is kept with the session alone, a kit each, and not in the build's link, a saved build or the cart. The cart is held while a graphic is placed (D-2156), so no order can carry one yet; A3 carries the placement to the order line with the proof and the approval. A link is shared and a saved build outlives the session, while the graphic it would name is the shopper's own and private (its address answers its owner alone), so neither can carry it without A3's rules for who may see it.
+**Decision.** For 1.9.0 it is kept with the session alone, a kit each, and not in the build's link, a saved build or the cart. (Amended 7 Dec: a saved build keeps it, Zach's answer to the spec review's S6; see D-2150.) The cart is held while a graphic is placed (D-2156), so no order can carry one yet; A3 carries the placement to the order line with the proof and the approval. A link is shared and a saved build outlives the session, while the graphic it would name is the shopper's own and private (its address answers its owner alone), so neither can carry it without A3's rules for who may see it.
 
 **Status:** Accepted for 1.9.0; A3 revisits it.
 
@@ -19369,6 +19371,190 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 **Not chosen.** Clearing the kept answer in the test: that is what the update itself must make unnecessary.
 
 **Test.** `npm run upgrade` from 1.8.0 on lane 3: 1.8.0 reads `none`, 1.9.0 reads the face.
+
+**Status:** Accepted.
+
+### D-2220 · Uploads are capped by address an hour and by graphics on the site, both settings, and refused for a kit whose switch is off · 2026-12-07
+
+**Context.** M19's audit (#2, blocker): a request with no cookie is given a new session each time (`WooGraphicOwners::current()`), so the count a session keeps (`graphic_count`, `GraphicUploads`) never binds. At the state route's 120 requests a minute per address, 10 MB each, kept 7 days, one address could fill the disk. The spec review (S3) also found an upload taken for a kit whose Your own graphic switch is off, through the route and the plain form. Zach's direction (7 Dec): Module A's choices are settings with defaults. OWASP's File Upload Cheat Sheet asks for limits "in order to protect the file storage capacity" (Upload and Download Limits), and CWE-770 names allocation without limits or throttling.
+
+**Decision.**
+
+- **`graphic_hourly`** (default 30, 1 to 500): uploads one address may send in a clock hour, counted in the rate limit's tally under an HMAC of `graphic|`, the hour and the address (`Service\UploadRate`), whatever the cookies. Past it, `cbuild_graphic_hourly`, 429 with `Retry-After` to the hour's end. It is counted before a session is started, so a refused request leaves no session row either. The address is read as the rate limit reads it, now one class, `Service\CountedAddress`, from `RateLimit`'s private reading (a release adds no static member to a shipped class, D-1351), and one reader of the request, `Rest\Sender`, for the routes and the plain form (audit #16).
+- **`graphic_site_count`** (default 200, 10 to 10000): graphics no order holds the site keeps. Past it, an upload that replaces none of the shopper's own is refused, `cbuild_graphic_site_full`, 503; one that replaces the shopper's oldest is taken, as it adds nothing. Counted by the post's parent column, which now holds the order (0 where none does) beside the meta, so the count is one indexed query (`PostGraphics::unordered()`); A3 writes both when an order holds a graphic.
+- **Defaults.** 30 an hour lets a shopper try six sessions' worth of art in an hour and keeps a shared address (a school, a carrier's NAT) usable; 200 at the 10 MB default bounds the uploads at about 2 GB, inside a small host's quota, and a small shop's week of real uploads well below it. A count, not bytes: bytes would need every record's meta read on each upload, and the count times the largest file bounds them.
+- **Off.** An upload names its kit (`kit`, which the editor's script now sends, as the plain form did); a kit whose switch is off, or no kit, is answered 404 `cbuild_graphic_off` before anything else is read (spec review S3).
+
+**Consequences.** One address at 30 an hour fills a site's 200 in under seven hours and holds new uploads off until the retention frees room: a lost feature for a week, not a full disk. A shop that sees it can lower the days kept or raise the count. Both are in `cbuild_graphic_limits` as `hourly` and `site`.
+
+**Status:** Accepted (owner direction: settings with defaults; values the lane's, flagged).
+
+### D-2221 · The cart holds a build only while its editor would show the placed graphic · 2026-12-07
+
+**Context.** M19's spec review (S1) and audit (#3): `ArtPlacing::holds()` refused Add to cart wherever a placement was kept for the kit and the kit offered a graphic. A switch to a deck that takes none, a graphic the retention deleted or another upload replaced, or a sign-in mid-build (which makes the shopper another owner) left the placement kept, while the editor showed no graphic and so no Remove graphic: the build could not reach the cart.
+
+**Decision.** `holds( $kit, $picks )` works out the build being added (`BuildState`) and asks `placedOn()`, the editor's own reading: a graphic still there and the asker's, on the deck the build counts, which takes one, in a kit that offers one. `GraphicCartHooks` reads the picks as the build's own check does: the build the Store API put on the line, or the picks the shop's form posted. A build that can't be priced is left to the build's own check and its words.
+
+**Consequences.** What holds the cart and what the editor shows are one reading, so the build held always has Remove graphic beside it. The placement stays kept, so switching back to the deck shows it again.
+
+**Status:** Accepted.
+
+### D-2222 · An upload over the host's limits is said to be too large, in the host's size · 2026-12-07
+
+**Context.** M19's audit (#4) and spec review (S2): PHP refuses a file over `upload_max_filesize` or the form's `MAX_FILE_SIZE` with `UPLOAD_ERR_INI_SIZE` or `UPLOAD_ERR_FORM_SIZE` and no file, which `SentFile` read as no file, so the shopper was told "Choose a JPEG or PNG image to upload." The shop's `graphic_megabytes` (10 by default) can be above the host's limit, often 2 or 8 MB, so the refusal named a size the host never takes. Over `post_max_size` PHP empties the whole request, `$_POST` and `$_FILES` both, and the plain form came back with nothing said. A web server over its own limit answers 413 with its own page, which the editor's script could not read, and it said nothing.
+
+**Decision.**
+
+- **Too large, not missing.** `SentFile` gives a file PHP refused for its size no path and `PHP_INT_MAX` bytes, so `UploadLimits::accepted()` refuses it `cbuild_graphic_bytes`; no header is read where no path came (`GraphicUploads`). `UPLOAD_ERR_PARTIAL` stays no file: the file was cut short, not too big.
+- **The host's size.** `UploadLimits::within()` holds the bytes to `wp_max_upload_size()` (the smaller of `upload_max_filesize` and `post_max_size`, through `upload_size_limit`) after the setting and `cbuild_graphic_limits`, so every word names the size the host takes. The setting keeps its value: a host that takes more later gives the shop its own again.
+- **An emptied request.** The plain form posts to its address marked `cbuild_graphic_sent` (`view.graphic.action`). A POST to an address with that mark, with a body and no fields or files, is one PHP emptied (`Front\OverflowedUpload`): the form sends the shopper back saying the file is too large. There is no nonce to check, since none came, and nothing is done but saying so.
+- **An answer the script can't read.** The view carries a fixed sentence, `view.graphic.failed`, naming the size: "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again." The script says it where the network failed or the answer was not the route's JSON.
+
+**Consequences.** Each way a file can be too large is said in words with the size the shop can take. The integration test `GraphicEditorTest::test_a_file_over_the_hosts_limits_is_said_to_be_too_large_in_the_hosts_size` sets the host's limit through `upload_size_limit`.
+
+**Status:** Accepted.
+
+### D-2223 · The retention deletes as it reads, ten batches a run, and queues the next run from where it stopped · 2026-12-07
+
+**Context.** M19's audit (#5): `GraphicPurge::run()` read every graphic before deleting any (D-2107), holding every due record in memory, and one run had to get through the whole site inside one Action Scheduler action. A site past the site's cap, or with a year of ordered graphics, could outlast the action's time and start again from the top the next day, never finishing.
+
+**Decision.** A run reads 200 graphics at a time, the oldest first, and deletes the due ones in that batch before the next read. The next read passes over the graphics the run kept, not the ones it deleted, so a deletion moves nothing under it. A run reads at most `GraphicJobs::PAGES` (10) batches. Where more remain, it queues `cbuild_purge_graphics` again, distinct, with where it stopped (the count of graphics it kept), and that run goes on from there. The daily run passes nothing and starts from the oldest. The graphics are read by their upload date, which never changes, so a graphic uploaded between runs lands after the point a run stopped. Reading only those past a date (the audit's `date_query`) would leave out the ordered ones, whose days run from their order's completion, so every graphic is still read, a bounded step at a time. This amends D-2107's "reads every graphic before deleting any".
+
+**Consequences.** One action reads at most 2,000 graphics. A graphic an order holds stays among those passed over until its order is completed and its days end.
+
+**Status:** Accepted.
+
+### D-2224 · A graphic the site could not keep is said in the shop's log, by its type and the editor's code alone · 2026-12-07
+
+**Context.** M19's audit (#6): when the image editor could not save a shopper's graphic, the uploads folder could not be written, or the record could not be kept, the upload was refused as unreadable and nothing was written anywhere. A shop whose host lost Imagick, or whose uploads folder became read-only, saw only shoppers told their images could not be read.
+
+**Decision.** `GraphicUploads` says each way through `Logger::hourly()`, once an hour each: `graphic_no_folder` (error), `graphic_not_saved` (warning: a hostile or broken file meets it too) and `graphic_not_recorded` (error), with the type the content is as the only context. `WpGraphicImages`, the boundary with WordPress's editors, says why the editor failed, `graphic_editor_<code>` with `why`: `wp_get_image_editor()`'s or `save()`'s `WP_Error` code (`image_no_editor` and the like), `not_stripped` where `GraphicImagickEditor::forget()` failed, `not_saved` where the file saved is not the one asked for, or `threw_` and the short name of the class thrown. Never the file, its name, its path, the address or the session: nothing in the log is the shopper's (docs/PRIVACY.md).
+
+**Status:** Accepted.
+
+### D-2225 · The export's archive holds the shopper's images themselves · 2026-12-07
+
+**Context.** M19's audit (#7): the privacy policy text says a shopper's images are included when they ask for a copy of their personal data, but the exporter gave only each image's details. WordPress's exporters return text, and its archive holds only `index.html` and `export.json` (wp-admin/includes/privacy-tools.php:545, WordPress 7.1.5). The audit offered adding the image or rewording the text.
+
+**Decision.** The image is added: it is what the shopper gave the shop, and a copy of their data without it is not one (GDPR article 15(3) and 20). On `wp_privacy_personal_data_export_file_created` (privacy-tools.php:569), which fires once WordPress has closed the archive, `GraphicPrivacyHooks::archive()` reads the request, and for an export request whose address is an account's, opens the archive again and adds each of that account's images still in the private folder at `uploaded-graphics/<file>`, from the file on disk (`ZipArchive::addFile()`, so none is read into memory). The report's row names that path ("File in this export"). Only an export request adds anything; an erasure request or an address with no account adds nothing. The images were stripped of their metadata when they were kept, so the archive carries nothing more than the shop holds. The policy text stays as it was, now true.
+
+**Status:** Accepted.
+
+### D-2226 · Remove graphic moves focus to the file field and says once what happened · 2026-12-07
+
+**Context.** M19's audit (#8): Remove graphic sits in the editor, which is hidden once the graphic is off the deck, so focus fell to the page's body and a screen reader heard nothing; the polite region the editor speaks through was hidden with it.
+
+**Decision.** Once the route answers, the script moves focus to the upload's file field, the next thing a shopper who removed a graphic does (WCAG 2.2 2.4.3, Focus Order; the APG's guidance that focus goes to a logical place when the focused element is removed), and says once, through the editor's polite region, "Graphic removed from the deck. You can upload another image.", the view's `removed`, in the shop's language. The region moves out of the editor, to the top of the section, so it is not hidden as it speaks. A refusal or a failed network leaves focus and the graphic where they were. Without the script the page reloads with the plain form, as before.
+
+**Status:** Accepted.
+
+### D-2227 · The rights line sits in the upload's form, above the field, and is read with it · 2026-12-07
+
+**Context.** M19's spec review (B1): the spec puts one line beside the upload button, before the picker opens, saying the shopper must own the art or have permission to print it and that the shop can refuse any graphic. The template had none.
+
+**Decision.** "Upload only an image you own or have permission to print. The shop can refuse any graphic." is a paragraph of its own row at the top of the upload's form, above the file field and the Upload button, so it is seen before the picker opens and on a phone's narrow screen. The file field names it in `aria-describedby`, so a screen reader reads it with the field (WCAG 2.2 1.3.1 and 3.3.2). It is the template's, through the text domain, in fr_CA too, and the same with or without the script.
+
+**Status:** Accepted.
+
+### D-2228 · A shopper's graphic is on the deck's underside, in the 2D picture and the 3D view · 2026-12-07
+
+**Context.** M19's spec review (M2): the spec said the shopper's art replaces the deck's picture "on the 3D deck's top" and in "the 3D deck's top texture". A deck's graphic is printed on its underside, the face the grip tape does not cover; the editor's lead already says "Print your own image on the underside of this deck", the 2D picture's deck layer is the underside (D-369), and the 3D view's graphic close-up looks at the underside (D-2121).
+
+**Decision.** The graphic face is the underside, everywhere. The spec's two places now say the 3D deck's underside. The top stays the grip's, as D-369 set it.
+
+**Status:** Accepted.
+
+### D-2229 · A plain form whose nonce is stale says to reload the page, as the routes do · 2026-12-07
+
+**Context.** M19's audit (#11): the editor's plain form, sent with a stale nonce (the page open past a day, or the shopper signed in or out in another tab), came back with `cbuild_graphic_no_session`, whose sentence tells the shopper to allow cookies, which is not what went wrong. The routes already answered `cbuild_graphic_nonce`, "This page has been open too long. Reload it and try again."
+
+**Decision.** The form comes back with `cbuild_graphic_nonce` too (`GraphicAnswers::STALE`), and the editor says the same sentence, `GraphicWords::stale()`, which the routes now take from there as well. `cbuild_graphic_no_session` is left to a session that really could not be kept.
+
+**Status:** Accepted.
+
+### D-2230 · A graphic is read only from a file PHP received as the request's upload · 2026-12-07
+
+**Context.** M19's audit (#12): `SentFile::of()` took whatever path the request's record of files named, checking only that a file was there. PHP fills `$_FILES` itself, but a REST request built on the site (`rest_do_request()`, another plugin) can name any path in its file parameters, and the tests could only feed the routes copies of fixtures because nothing asked PHP. The CSV import already asks `is_uploaded_file()` (`RequestUploads`).
+
+**Decision.** `SentFile::of()` takes a check, and the route and the plain form give it the port `SentFiles`, whose adapter `PhpSentFiles` answers `is_uploaded_file()`. A file PHP did not receive with the request is no file, refused as `cbuild_graphic_missing`. The integration tests that upload a fixture's copy replace the port with `ReceivedFiles` through the container's `set()`, which exists for tests, and put `PhpSentFiles` back after; one test in each of `GraphicRouteTest` and `GraphicEditorTest` keeps `PhpSentFiles` and is refused. The browser tests upload for real.
+
+**Status:** Accepted.
+
+### D-2231 · A personal data export gives its times as the site writes them, in the site's zone · 2026-12-07
+
+**Context.** M19's audit (#13): the graphics' exporter gave an upload's time as `2026-12-06 12:00:00 UTC`, the plugin's storage form, where WordPress's own export report and the shop's pages write a date and time in the site's formats (Settings > General) and time zone. The saved builds' exporter did the same since 1.0.0 (D-1130).
+
+**Decision.** `Privacy\ExportTime::of()` writes a moment as "%1$s at %2$s", the date and time from `Admin\SiteTime::said()`, the one place `wp_date()` is called on a moment the Clock gave (D-653). The graphics' "Uploaded" and the saved builds' "Saved first" and "Saved last" use it, so one export reads one way. The pattern is translatable ("%1$s à %2$s" in fr_CA).
+
+**Status:** Accepted.
+
+### D-2232 · The editor names the types the shop takes, and its legend's lengths go through the inch's pattern · 2026-12-07
+
+**Context.** M19's audit (#14): the editor's lead, its file field's `accept` and three refusals said "JPEG or PNG" in their own words, though `cbuild_graphic_limits` may narrow the types to one; and the legend wrote "1/8 in" and "1/4 in" inside its sentences, where STANDARDS.md has every length go through the unit's translatable pattern, as skaters write them (⅛″).
+
+**Decision.** `GraphicWords::types()` names the types the limits hold, as a choice through `ListWords::either()` ("JPEG or PNG", or "PNG"), the formats' own names in every language. The lead (`GraphicWords::lead()`) and the refusals Missing, Type and Unreadable say it through a `%s`. The state's `view.graphic` gains `lead` and `accept` (the MIME types joined by commas), which the template binds, so the field offers only what the shop takes. The legend's bleed and safe area are `DeckSize::BLEED` and `::SAFE` through `MeasureWords::measure()` in fractions: "⅛″" and "¼″", "⅛ po" in French, given as the view's `bleed` and `safe`, which the template binds.
+
+**Status:** Accepted.
+
+### D-2233 · A signed-in shopper's graphics are found by the post's author · 2026-12-07
+
+**Context.** M19's audit (#15): `PostGraphics::ofOwner()` found an owner's graphics by the post's title, which `wp_posts` does not index. The query's post type and status narrow it to the graphics through the `type_status_date` index, so it reads at most the site's graphics, but the exporter, the eraser and a deleted account read by account.
+
+**Decision.** Where the owner's key names a user (`GraphicOwner::userId()`), the query asks for that author too, and MySQL reads the `post_author` index; the title stays in the query, so a post whose author changed is not taken for the shopper's. A visitor's key is a hash with no column of its own: it is still read by the title among the graphics alone, which the site's cap on graphics no order holds (D-2220) keeps small. No column or table is added.
+
+**Status:** Accepted.
+
+### D-2234 · The privacy policy text claims no public address for a graphic · 2026-12-07
+
+**Context.** M19's audit (#17): the suggested policy text said a shopper's graphic "has no public address". The folder's `.htaccess` and `web.config` refuse the web on Apache and IIS, but nginx reads neither, and there a file is reachable by anyone who has its name (D-2102), which is 128 random bits and never published.
+
+**Decision.** The text says what holds on every server: the image is not in the Media Library, the shop shows it only to the shopper and its staff, and its file is named by a long random code that is never published. PRIVACY.md and D-2102 already say the same of nginx.
+
+**Status:** Accepted.
+
+### D-2235 · A graphic is streamed from its file, and placements have a rate limit of their own · 2026-12-07
+
+**Context.** M19's audit (#18): `GET cbuild/v1/graphics/<token>` read the whole file into memory (`GraphicFiles::read()`) and echoed it, up to 10 MB a request; and `PUT …/placement` counted against no limit (D-2151), so one address could make the server place and write the session as fast as it could send.
+
+**Decision.**
+
+- The port's `read()` gives way to `send()`, which writes the file to the answer with `readfile()`, PHP's chunked copy; WP_Filesystem has no way to stream. The adapter reads only a file of its own folder by a name it checked (`GraphicFolder::at()`), never an address, and gate 5 and PHPStan's banned calls exempt that one call by name, as the gate's comment provides for. `OwnGraphics::served()` reads the size, not the bytes; the answer's body is `Rest\GraphicBody`, which names the graphic and is `null` as JSON, so neither the owner's key nor the file is written out where something renders the answer as JSON.
+- Placements are counted by address a minute in the rate limit's tally, apart from the builder's count, which a drag (one every 150 ms, 400 a minute) would spend: five times the shop's rate limit, never fewer than 600 (`Service\PlacementRate`). Past it the route answers 429 `cbuild_rate_limited` with `Retry-After`, as the state route does (`LimitAnswer::after()`). No setting is added: the shop's rate limit already sets it. `DELETE` stays uncounted: it writes one session key and a shopper sends it once.
+
+**Status:** Accepted.
+
+### D-2236 · An upload at the pixel cap is held to 10 seconds, and GD's memory to WordPress's for image work · 2026-12-07
+
+**Context.** M19's plan named, under Performance, "the benchmark of an upload at the pixel cap", which the spec review found missing (M4). The spec sets no budget for it: an upload is decoded and saved again inside the shopper's request (A1), at up to 30 megapixels by default.
+
+**Decision.** `GraphicUploadBenchmarkTest` uploads a 5,000 by 6,000 PNG three times through `GraphicUploads`, under GD alone and Imagick alone, and holds the median to 10 seconds, scaled on a shared runner as the other budgets are (D-124, D-171): the editor shows its progress, and a request past that is one a host's 30-second limit puts at risk on a slower machine. GD decodes into PHP's memory, so its peak is held to 256 MB, `WP_MAX_MEMORY_LIMIT`'s default, which WordPress raises a request to for image work; past it a shop's upload would fail. Imagick's memory is ImageMagick's, outside PHP's count, so only its time is held. The figures go into BENCHMARK.md from the first lane run; if they show either budget is wrong, the budget is the owner's call, not a change made to pass.
+
+**Status:** Accepted.
+
+### D-2237 · A graphic with a colour profile is turned to sRGB through it before the profile is stripped; GD keeps the numbers · 2026-12-07
+
+**Context.** M19's spec review (S4) and audit (#10): the spec stores a graphic "as sRGB", but `GraphicImagickEditor::forget()` stripped an embedded ICC profile without converting, so a Display P3 photo, as a phone takes, or an Adobe RGB one, had its numbers read as sRGB's and printed duller. Converting needs an sRGB profile to convert to: either a published profile shipped with the plugin, or one written in code. The second was built first (2dcaee96) while the question was with Zach.
+
+**Decision (Zach's answer, 7 Dec: ship the published profile).**
+
+- **The profile** is `sRGB-v4.icc` from Compact ICC Profiles by Clinton Ingram, <https://github.com/saucecontrol/Compact-ICC-Profiles>, `profiles/sRGB-v4.icc` at commit `bdd84663061bc4ae95ca70decff54f581e27f702` (7 June 2023; the repository has no tags), 480 bytes, git blob `d9f3c055bd4d7573124090569e1b9533932214eb`, SHA-256 `c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353`. The raw file and the GitHub API's copy were compared byte for byte and the blob hash checked against the repository's tree. Licence: CC0 1.0 Universal, the repository's `license`, kept as `licenses/compact-icc-profiles.txt` and named in readme.txt's third-party section. It ships as `data/sRGB-v4.icc`, a folder `.distignore` does not exclude, and `.gitattributes` marks `*.icc` binary. `Support\SrgbProfile::bytes()` reads it; the integration test `SrgbProfileTest` holds it to the hash above. The profile written in code is removed.
+- **Checked** through ImageMagick 7 on the Mac: the fixture's Display P3 rgb(180, 120, 80) turns to 74.6332 %, 45.7210 %, 28.1376 % with it and to 74.6304 %, 45.7191 %, 28.1315 % with `/System/Library/ColorSync/Profiles/sRGB Profile.icc`, within 0.01 % on each channel.
+- `forget()` converts with `Imagick::profileImage( 'icc', … )` where the image has an ICC profile, a CMYK one with a profile included; where the shipped file cannot be read it does not save the graphic, which is logged by its code (D-2224); a CMYK image without a profile goes through `transformImageColorspace()` as before; then everything is stripped.
+- **GD's limit.** GD reads no colour profile: it decodes the numbers and writes them back without one, so under GD a wide-gamut photo keeps its numbers, now read as sRGB's, and looks a little duller than it should. WordPress prefers Imagick where it is installed; a shop on GD alone gets the numbers kept and nothing worse. Converting under GD would mean reading and applying the profile in PHP, which is not attempted. The integration test asserts both behaviours with `tests/Fixtures/graphics/p3.png`, a 40 by 30 rgb(180, 120, 80) tagged with a Display P3 profile (P3's primaries, checked against macOS's `Display P3.icc` to the level; the fixture as first committed had lost its profile to a chunk filter, and is made again with it).
+
+**Status:** Accepted.
+
+### D-2238 · Under GD a graphic's pixels are held to what the request's memory leaves room for · 2026-12-07
+
+**Context.** The benchmark of D-2236, run on lane 2, held Imagick's time but not GD's memory: a 30-megapixel PNG, the default cap, took GD 1,035 ms and a PHP peak of 347 MB, 8.2 bytes a pixel above the 113 MB the request held before it (measured three times: 8.197 to 8.202). A shop's request has WordPress's 256 MB for image work (`WP_MAX_MEMORY_LIMIT`), so under GD alone a full-size upload would stop PHP part way, with no words for the shopper. D-2236 left a failing budget to the owner.
+
+**Decision (the coordinator's call under Zach's standing direction that Module A's choices are settings with defaults, decided and recorded; flagged to Zach).** Neither a fixed lower cap nor a warning alone:
+
+- Under GD the most pixels an upload may have is the lower of `graphic_megapixels` (30 by default; Imagick keeps it in full) and what the request's memory leaves room for: the limit for image work as `wp_raise_memory_limit( 'image' )` would set it (the higher of PHP's `memory_limit` and `image_memory_limit` applied to `WP_MAX_MEMORY_LIMIT`, -1 where either has none; wp-includes/functions.php:7970 and :8023 in WordPress 7.1.5), less `memory_get_usage( true )` at the check (the memory PHP has taken, which its limit is held against: a coverage run's process held 450 MB more than it used), less a margin of 32 MB for the rest of the request, divided by 9 bytes a pixel, the 8.2 measured rounded up to the next whole byte (`Domain\Graphic\GdMemory`). The editor is the one `_wp_image_editor_choose()` (wp-includes/media.php:4417) picks for PNG (`Adapter\WpGdRoom`); a limit of -1 holds nothing.
+- It is checked from the header with the other limits, after the setting's own pixel check, before anything is decoded (`UploadLimits::inMemory()`, `most()`), and refused with its own reason, `cbuild_graphic_memory` (413), in words that name the largest size the shop takes and what to do: "This shop takes images of up to 12.9 megapixels. Save a smaller copy and upload that."
+- Site Health adds `cbuild_graphic_memory` (recommended) only where GD holds the cap below the setting, naming both sizes and asking for Imagick or more memory for image work (`Health\GraphicMemoryHealth`). SETTINGS.md, HOOKS.md, SECURITY.md and BENCHMARK.md say so.
+- **Tests.** Unit: the arithmetic with injected memory figures (`GdMemoryTest`), the limits and refusal (`UploadLimitsTest`), the words (`GraphicWordsTest`) and the Site Health note (`GraphicMemoryHealthTest`). Integration: under GD with the image memory filtered to 64 MB and PHP's limit 64 MB past the memory the request has taken, a 12-megapixel PNG is refused `cbuild_graphic_memory` and nothing kept, a small one is taken, Imagick takes the large one, and GD given 1 GB does (`GraphicRouteTest`). The benchmark runs GD as a shop's request, with PHP's limit and the image limit at 256 MB (the core test suite's bootstrap sets `WP_MAX_MEMORY_LIMIT` to -1, so it is given back through `image_memory_limit`): the setting's 30 megapixels is refused for the memory, and an upload just under the held cap, 11.9 megapixels from a request that had taken 128 MB, peaks at 210 MB, inside 256 MB. With 5 bytes a pixel in place of 9 the cap rose to 23.2 megapixels and the peak to 294 MB, which the benchmark failed.
+- The 113 MB the test process holds is more than a shop's front-end request, which starts nearer 50 to 80 MB; there the held cap is about 16 to 19 megapixels.
 
 **Status:** Accepted.
 

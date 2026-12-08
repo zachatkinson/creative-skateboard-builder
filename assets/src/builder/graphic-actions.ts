@@ -95,13 +95,17 @@ export const graphicActions = {
 		}
 	} ),
 	/**
-	 * Remove graphic, through the route.
+	 * Remove graphic, through the route; focus then goes to the upload's file field (D-2226).
 	 *
 	 * @param event The form's submit.
 	 */
 	graphicRemove: withSyncEvent( ( event: SubmitEvent ): void => {
 		event.preventDefault();
-		void chunk().then( ( editor ) => editor.remove( state ) );
+		const field =
+			on()
+				?.closest( '.cbuild-graphic' )
+				?.querySelector< HTMLElement >( 'input[type=file]' ) ?? null;
+		void chunk().then( ( editor ) => editor.remove( state, field ) );
 	} ),
 	/**
 	 * A pointer down on the deck.

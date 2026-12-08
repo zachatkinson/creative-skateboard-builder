@@ -17,8 +17,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\PlacedArts;
@@ -113,15 +115,62 @@ final class ArtPlacing {
 	}
 
 	/**
-	 * Whether a graphic is placed on a kit's deck, which holds the build out of the cart until the shop can take orders
-	 * for one (spec: Module A, A3).
+	 * Whether the build being added holds a graphic on its deck, which holds it out of the cart until the shop can take
+	 * orders for one (spec: Module A, A3). Only what the editor would show holds it: a graphic still there and the
+	 * shopper's, on the deck the build counts, which takes one, in a kit that offers one. A switch to a deck that takes
+	 * none, a graphic the retention deleted or another upload replaced, or a sign-in that makes the shopper another
+	 * owner, holds nothing, as the editor then shows no graphic to remove (audit #3, D-2221).
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param int $kit The kit product's ID.
+	 * @param int          $kit   The kit product's ID.
+	 * @param array<mixed> $picks The build's picks: slot key to part ID.
 	 */
-	public function holds( int $kit ): bool {
-		return null !== $this->placed->of( $kit ) && $this->decks->offered( $kit );
+	public function holds( int $kit, array $picks ): bool {
+		if ( null === $this->placed->of( $kit ) ) {
+			return false;
+		}
+		try {
+			// A form's IDs are text, each read as the cart reads it (`PostId`); what is no ID is no pick.
+			$state = $this->states->of( $kit, array_map( PostId::of( ... ), $picks ) );
+		} catch ( InvalidMoney ) {
+			// The build's own check refuses a build that can't be priced, in its own words.
+			return false;
+		}
+		return null !== $state && null !== $this->placedOn( $state );
+	}
+
+	/**
+	 * The graphic the editor shows on a build's deck, as a saved build keeps it, or null where it shows none (Zach's
+	 * answer to the spec review's S6, D-2150).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 */
+	public function saved( State $state ): ?SavedArt {
+		$placed = $this->placedOn( $state );
+		return null === $placed ? null : new SavedArt( $placed->graphic->token, $placed->placed->placement->written() );
+	}
+
+	/**
+	 * Put a saved build's graphic back on its kit's deck as the build opens, so the editor shows it as it was saved; a
+	 * build saved with none opens with none. True where the build was saved with a graphic the shopper no longer has:
+	 * the retention deleted it, or another upload replaced it, and the build opens without it and says so (D-2150).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int           $kit The kit product's ID.
+	 * @param SavedArt|null $art The graphic the build was saved with, or none.
+	 */
+	public function reopen( int $kit, ?SavedArt $art ): bool {
+		$gone = null !== $art && null === $this->own->find( $art->token );
+		if ( null === $art || $gone ) {
+			$this->placed->forget( $kit );
+			return $gone;
+		}
+		$this->placed->keep( $kit, $art->token, $art->at );
+		return false;
 	}
 
 	/**

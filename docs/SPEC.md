@@ -594,7 +594,7 @@ A build is a parent line (the kit) with a child line per part, the model Woo's o
 
 From 1.9.0, a shopper can put their own artwork on a deck. The rules follow two custom deck printers' published specs and the research in `docs/UX-RESEARCH.md` (Module A); the owner's file spec replaces them when it comes. Milestone 19 builds A1 and A2 on settings with defaults; A3 waits for the owner's seven answers (D-2074). The kit's switch, **Your own graphic**, is off by default until A3 ships (D-2076).
 
-**Which decks.** A deck part takes a graphic only when its Part specs say so (**Takes your own graphic**, off by default). It is a blank: the shopper's art replaces the deck's own picture in the 2D picture and on the 3D deck's underside. A kit with the switch on and no such deck shows nothing new.
+**Which decks.** A deck part takes a graphic only when its Part specs say so (**Takes your own graphic**, off by default). It is a blank: the shopper's art replaces the deck's own picture in the 2D picture and on the 3D deck's underside, the face a deck's graphic is printed on (D-2228). A kit with the switch on and no such deck shows nothing new.
 
 **Until A3.** The shopper can upload, place and see their graphic, and save it with the build. Add to cart is refused while a graphic is placed, with the reason in words ("This shop can't take orders for your own graphic yet"), so a deck is never sold without the art the shopper chose.
 

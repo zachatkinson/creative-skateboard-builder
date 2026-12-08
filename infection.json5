@@ -97,10 +97,22 @@
 			// deliberate break (D-2105, D-2111). What they ask, the services and the domain, is mutated.
 			"Rest/GraphicRoute.php",
 			"Rest/LimitAnswer.php",
+			// The graphics' routes' WordPress answers (WP_REST_Request, WP_Error): GraphicRouteTest and
+			// PlacementRouteTest, each nonce and code (D-2229).
+			"Rest/GraphicAnswers.php",
+			// The placement route: WordPress's REST request and response. PlacementRouteTest proves each answer, the 429
+			// past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
+			"Rest/PlacementRoute.php",
 			"Privacy/GraphicPrivacyHooks.php",
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",
 			// Adapters: WooCommerce's products, WordPress's options, posts, uploads, filesystem and the queue.
+			// PHP's is_uploaded_file(), true only for a real upload: GraphicRouteTest and GraphicEditorTest, each refusing a
+			// file PHP did not receive (D-2230).
+			"Adapter/PhpSentFiles.php",
+			// WordPress's image editor choice and memory limit for image work: GraphicRouteTest under GD with the limit
+			// filtered, refused, and under Imagick and with more memory, taken; the arithmetic, GdMemory, is mutated (D-2238).
+			"Adapter/WpGdRoom.php",
 			"Adapter/ActionSchedulerQueue.php",
 			"Adapter/AttributeSpecSource.php",
 			"Adapter/DiskFiles.php",
@@ -127,10 +139,16 @@
 			// fixtures in tests/Fixtures/graphics/.
 			"Adapter/GraphicFolder.php",
 			"Adapter/GraphicImagickEditor.php",
+			// The shipped sRGB profile's file, through WordPress's filesystem: SrgbProfileTest (integration) holds its bytes
+			// to upstream's (D-2237).
+			"Support/SrgbProfile.php",
 			"Adapter/OptionGraphicTerms.php",
 			"Adapter/PostGraphics.php",
 			"Adapter/WooGraphicOrders.php",
 			"Adapter/WooGraphicOwners.php",
+			// WooCommerce's session: SavedBuildsPageTest opens a saved build without a graphic, which must set no cookie
+			// while the page draws, and GraphicEditorTest places and removes (D-2150).
+			"Adapter/WooPlacedArts.php",
 			"Adapter/WpGraphicImages.php",
 			"Adapter/SettingsOption.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
@@ -185,6 +203,9 @@
 			"Cart/PriceHooks.php",
 			"Cart/ShipHooks.php",
 			"Cart/ShowHooks.php",
+			// The hold on a build with a graphic placed (D-2221): reads WooCommerce's line or form and adds its notice.
+			// The deciding, ArtPlacing::holds(), is mutated (ArtPlacingTest); GraphicEditorTest proves the hook.
+			"Cart/GraphicCartHooks.php",
 			// The Store API cart's answer for a changed build (D-2007): throws WooCommerce's RouteException.
 			"Cart/StoreHeldHooks.php",
 			// WooCommerce's Blocks integration: implements its interface, which loads only with WooCommerce. Nothing
@@ -251,6 +272,9 @@
 			// My builds' rename, delete and undo forms: the request, each build's nonce and wc_add_notice(); what they do is
 			// SavedBuildActs', which is mutated. SavedBuildsPageTest (TEST-1, D-2140, D-2141).
 			"Front/SavedBuildForms.php",
+			// The editor's plain form: the request, the graphics' nonce, $_FILES and wp_safe_redirect(). What it decides is
+			// GraphicUploads', ArtPlacing's and OverflowedUpload's, each mutated. GraphicEditorTest (D-2155, D-2222).
+			"Front/GraphicForm.php",
 			// The share card's tags on the page and in Yoast: is_singular(), the queried WP_Post and wp_head. ShareCardTest and
 			// ShareCardYoastTest; the card and its tags are ShareCard's and ShareTags', mutated (TEST-1, D-2140, D-2141).
 			"Front/ShareHooks.php",
@@ -393,7 +417,10 @@
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelPacks::faces",
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpWheelPacks::published",
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::of",
-			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::prime"
+			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::prime",
+			// Site Health's filter for the graphics' memory note: SiteHealthTest, under GD and Imagick (D-2238). tests()
+			// and memory() are mutated.
+			"CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth::register"
 		],
 		"CastInt": {
 			"ignore": [

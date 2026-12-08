@@ -27,8 +27,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Each upload is a private post of `cbuild_graphic` (D-2075, D-2101): its token is the post's name, its owner's key the
- * title, a signed-in shopper the author, and its upload the post's date, each a column WordPress indexes or queries
- * without a meta query; its type, pixels, bytes and order are one meta value. The post type is registered with no
+ * title, a signed-in shopper the author, its upload the post's date and the order that holds it the parent, 0 where none
+ * does (D-2220), each a column WordPress indexes or queries without a meta query; its type, pixels, bytes and order are
+ * one meta value. The post type is registered with no
  * screen, no REST route and no address (`Hooks\GraphicHooks`), so nothing but the plugin's route shows one.
  *
  * @since 1.9.0
@@ -59,6 +60,8 @@ final class PostGraphics implements GraphicStore {
 					'post_name'     => $graphic->token,
 					'post_title'    => $graphic->owner,
 					'post_author'   => GraphicOwner::kept( $graphic->owner )->userId(),
+					// The order, where one holds it, so the graphics no order holds are counted by an indexed column.
+					'post_parent'   => $graphic->order,
 					'post_date_gmt' => $gmt,
 					'post_date'     => get_date_from_gmt( $gmt ),
 					'meta_input'    => array(
@@ -102,13 +105,38 @@ final class PostGraphics implements GraphicStore {
 	 * @return list<Graphic>
 	 */
 	public function ofOwner( string $owner ): array {
+		$user = GraphicOwner::kept( $owner )->userId();
 		return $this->query(
 			array(
+				// The title is not indexed: a signed-in owner's are found by the author, which is (audit #15, D-2233); a
+				// visitor's by the title among the graphics alone, which the type and status's index narrows to.
 				'title'          => $owner,
+				'author'         => $user > 0 ? $user : '',
 				// More than a session keeps at its most (`UploadLimits::COUNT_MAX`), with room for those orders hold.
 				'posts_per_page' => self::MOST,
 			)
 		);
+	}
+
+	/**
+	 * {@inheritDoc} Counted by the posts' parent column, which WordPress indexes, in one query that reads no post.
+	 *
+	 * @since 1.9.0
+	 */
+	public function unordered(): int {
+		$found = new WP_Query(
+			array(
+				'post_type'              => GraphicKeys::POST_TYPE,
+				'post_status'            => 'private',
+				'post_parent'            => 0,
+				'fields'                 => 'ids',
+				'posts_per_page'         => 1,
+				'ignore_sticky_posts'    => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		return $found->found_posts;
 	}
 
 	/**

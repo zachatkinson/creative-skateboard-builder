@@ -136,9 +136,11 @@
         "build_discount",
         "fixed_coupons",
         "graphic_count",
+        "graphic_hourly",
         "graphic_megabytes",
         "graphic_megapixels",
         "graphic_ordered_days",
+        "graphic_site_count",
         "graphic_unordered_days",
         "kit_defaults",
         "rate_limit",
@@ -156,7 +158,6 @@
         "cbuild/v1/site-health/composed-pictures"
     ],
     "rest_error_codes": [
-        "cbuild_graphic_nonce",
         "cbuild_kit_not_found",
         "cbuild_no_graphic",
         "cbuild_no_price",
@@ -340,6 +341,7 @@
     ],
     "site_health_tests": [
         "cbuild_catalogue",
+        "cbuild_graphic_memory",
         "cbuild_index",
         "cbuild_jobs",
         "cbuild_network",
@@ -416,8 +418,8 @@
         "schema/kit-settings.json": "da5cf514b4e41c95c5899012c2f9a77336dad6c312cea39e6a73779fec5e750b",
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
-        "schema/settings.json": "5cc3f7b22c64a8805869c7cabce73530eb4dafd3d5e81eb2c6115fba57814040",
-        "schema/state.json": "79ac4f3c0c31b280844f1a75b17418133973c41a0e0d916c472913a18feb72b7"
+        "schema/settings.json": "0dfd13dbeb248306cd988f7c4a64a5f223dbf7b5bb741583043c410f37ce9b6d",
+        "schema/state.json": "5617a295c8af655649497f41448e02adcc1bf9fc74702aabf83e31901ef891c8"
     },
     "spec_keys": [
         "deck_width",

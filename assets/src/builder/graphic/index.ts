@@ -228,6 +228,8 @@ export async function upload(
 	}
 	const body = new FormData();
 	body.append( 'graphic', file );
+	// The kit the shopper is building: the server takes an upload only for a kit whose switch is on (D-2220).
+	body.append( 'kit', String( graphic.kit ) );
 	graphic.said = '';
 	const answer = await asked( graphic, graphic.routes.upload, 'POST', body );
 	const read = ( await answer?.json().catch( () => null ) ) as {
@@ -235,7 +237,9 @@ export async function upload(
 		message?: string;
 	} | null;
 	if ( ! answer?.ok || 'string' !== typeof read?.token ) {
-		graphic.said = read?.message ?? '';
+		// The server's own words, or the view's where no answer could be read: the network failed, or the host refused
+		// the file before the plugin saw it (D-2222).
+		graphic.said = read?.message ?? graphic.failed;
 		return;
 	}
 	graphic.art.token = read.token;
@@ -244,11 +248,16 @@ export async function upload(
 }
 
 /**
- * Take the graphic off the deck. It stays uploaded.
+ * Take the graphic off the deck. It stays uploaded. The Remove graphic button goes with the editor, so focus moves to
+ * the file field, and what happened is said once (D-2226).
  *
  * @param state The store's state.
+ * @param field The upload's file field, where focus goes.
  */
-export async function remove( state: State ): Promise< void > {
+export async function remove(
+	state: State,
+	field: HTMLElement | null = null
+): Promise< void > {
 	const graphic = editing( state );
 	if ( null === graphic ) {
 		return;
@@ -262,8 +271,9 @@ export async function remove( state: State ): Promise< void > {
 	);
 	if ( answer?.ok ) {
 		graphic.art.shown = false;
-		state.graphicSaid = '';
 		again( state );
+		field?.focus();
+		say( state, graphic.removed );
 	}
 }
 

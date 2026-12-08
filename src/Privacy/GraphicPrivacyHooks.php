@@ -11,12 +11,14 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
-use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Install\Sites;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WP_User;
+use WP_User_Request;
+use ZipArchive;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The exporter lists a signed-in shopper's graphics, and the eraser deletes those no order holds; deleting an account
  * deletes them too (spec: Your own graphic, Privacy tools). Registered apart from the saved builds' tools, under its
- * own name, so each says what it found.
+ * own name, so each says what it found. The export's archive holds the images themselves (D-2225).
  *
  * @since 1.9.0
  */
@@ -37,6 +39,11 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @since 1.9.0
 	 */
 	public const string ID = 'creative-skateboard-builder-graphics';
+
+	/**
+	 * The folder of the export's archive the images are put in.
+	 */
+	private const string FOLDER = 'uploaded-graphics';
 
 	/**
 	 * Constructor.
@@ -57,6 +64,34 @@ final class GraphicPrivacyHooks implements Hookable {
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'erasers' ) );
 		add_action( 'delete_user', array( $this, 'deleted' ) );
 		add_action( 'wpmu_delete_user', array( $this, 'deletedFromNetwork' ) );
+		add_action( 'wp_privacy_personal_data_export_file_created', array( $this, 'archive' ), 10, 4 );
+	}
+
+	/**
+	 * Put the images themselves in the export's archive, in a folder of their own beside WordPress's report, which
+	 * lists each by that path (audit #7, D-2225). WordPress's exporters give it text alone, and its archive is closed
+	 * when this action fires, so it is opened again.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param mixed $archive The archive's path.
+	 * @param mixed $url     Its address.
+	 * @param mixed $report  The HTML report's path.
+	 * @param mixed $request The export request's ID.
+	 */
+	public function archive( mixed $archive, mixed $url, mixed $report, mixed $request ): void {
+		unset( $url, $report );
+		$asked = wp_get_user_request( Cast::int( $request ) );
+		$user  = $asked instanceof WP_User_Request && 'export_personal_data' === $asked->action_name ? get_user_by( 'email', $asked->email ) : false;
+		$files = $user instanceof WP_User ? ( $this->graphics )()->files( $user->ID ) : array();
+		$zip   = new ZipArchive();
+		if ( array() === $files || true !== $zip->open( Cast::str( $archive ) ) ) {
+			return;
+		}
+		foreach ( $files as $name => $path ) {
+			$zip->addFile( $path, self::FOLDER . '/' . $name );
+		}
+		$zip->close();
 	}
 
 	/**
@@ -185,8 +220,8 @@ final class GraphicPrivacyHooks implements Hookable {
 			'item_id'           => 'cbuild-graphic-' . $graphic->token,
 			'data'              => array(
 				array(
-					'name'  => __( 'File', 'creative-skateboard-builder' ),
-					'value' => $graphic->fileName(),
+					'name'  => __( 'File in this export', 'creative-skateboard-builder' ),
+					'value' => self::FOLDER . '/' . $graphic->fileName(),
 				),
 				array(
 					'name'  => __( 'Type', 'creative-skateboard-builder' ),
@@ -203,7 +238,7 @@ final class GraphicPrivacyHooks implements Hookable {
 				),
 				array(
 					'name'  => __( 'Uploaded', 'creative-skateboard-builder' ),
-					'value' => Moment::write( $graphic->uploaded ) . ' UTC',
+					'value' => ExportTime::of( $graphic->uploaded ),
 				),
 			),
 		);

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
@@ -29,7 +30,12 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms {
+final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImages, GraphicOwners, GraphicOrders, GraphicTerms, GraphicDecks {
+
+	/**
+	 * The pixels GD's memory has room for, or null for none held (D-2238).
+	 */
+	public ?int $room = null;
 
 	/**
 	 * The records, by token.
@@ -95,6 +101,20 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public array $settings = array();
 
 	/**
+	 * The kits whose Your own graphic switch is on, by ID.
+	 *
+	 * @var list<int>
+	 */
+	public array $offering = array( 7 );
+
+	/**
+	 * The decks that take a graphic, by ID, or null where every deck does.
+	 *
+	 * @var list<int>|null
+	 */
+	public ?array $takers = null;
+
+	/**
 	 * What was encoded: from, to and type.
 	 *
 	 * @var list<array{string, string, GraphicType}>
@@ -130,6 +150,10 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return array_values( array_filter( $this->sorted(), static fn( Graphic $graphic ): bool => $owner === $graphic->owner ) );
 	}
 
+	public function unordered(): int {
+		return count( array_filter( $this->records, static fn( Graphic $graphic ): bool => ! $graphic->ordered() ) );
+	}
+
 	public function page( int $from, int $size ): array {
 		return array_slice( $this->sorted(), $from, $size );
 	}
@@ -142,12 +166,20 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return $this->noFolder ? null : '/private/' . $file;
 	}
 
+	public function found( string $file ): ?string {
+		return isset( $this->files[ $file ] ) ? '/private/' . $file : null;
+	}
+
 	public function size( string $file ): int {
 		return strlen( $this->files[ $file ] ?? '' );
 	}
 
-	public function read( string $file ): ?string {
-		return $this->files[ $file ] ?? null;
+	public function send( string $file ): bool {
+		if ( ! isset( $this->files[ $file ] ) ) {
+			return false;
+		}
+		echo $this->files[ $file ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fake file's bytes, as readfile() writes them.
+		return true;
 	}
 
 	public function delete( string $file ): void {
@@ -185,8 +217,16 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return $this->orders[ $order ] ?? null;
 	}
 
+	public function offered( int $kit ): bool {
+		return in_array( $kit, $this->offering, true );
+	}
+
+	public function takes( int $part ): bool {
+		return null === $this->takers || in_array( $part, $this->takers, true );
+	}
+
 	public function limits(): UploadLimits {
-		return UploadLimits::read( $this->settings );
+		return UploadLimits::read( $this->settings )->inMemory( $this->room );
 	}
 
 	public function retention(): GraphicRetention {

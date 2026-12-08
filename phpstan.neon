@@ -127,6 +127,9 @@ parameters:
         -
             function: 'readfile()'
             message: 'takes a URL as readily as a path; the one outbound request is the update manifest'
+            # The graphics' folder streams its own file, by a name it checked is in the folder (D-2235).
+            allowIn:
+                - src/Adapter/GraphicFolder.php
         -
             function: 'file()'
             message: 'takes a URL as readily as a path; the one outbound request is the update manifest'

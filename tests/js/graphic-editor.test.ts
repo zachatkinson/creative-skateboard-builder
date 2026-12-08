@@ -23,6 +23,13 @@ import { NAME } from '../../assets/src/builder/name';
 import type { Pointer } from '../../assets/src/builder/graphic/index';
 import type { State } from '../../assets/src/builder/shape';
 
+/** What the view says where an upload got no answer the script can read. */
+const FAILED =
+	"Your image didn't reach the shop. Check your connection and that the file is 10 MB or less, then try again.";
+
+/** What Remove graphic says once (D-2226). */
+const REMOVED = 'Graphic removed from the deck. You can upload another image.';
+
 const navigator = vi.hoisted( () => ( { forget: vi.fn(), go: vi.fn() } ) );
 
 vi.mock( '../../assets/src/builder/nav', () => ( { nav: () => navigator } ) );
@@ -116,6 +123,14 @@ function state( shown = true ): State {
 				kit: 7,
 				deck: 9,
 				back: '',
+				action: '',
+				failed: FAILED,
+				lead: '',
+				accept: 'image/jpeg,image/png',
+				bleed: '',
+				safe: '',
+				gone: '',
+				removed: REMOVED,
 				nonce: 'n0nce',
 				said: '',
 				art: { ...art(), shown },
@@ -397,6 +412,7 @@ describe( 'the upload', () => {
 		expect( url ).toBe( ROUTES.upload );
 		expect( init.method ).toBe( 'POST' );
 		expect( ( init.body as FormData ).get( 'graphic' ) ).toBe( file );
+		expect( ( init.body as FormData ).get( 'kit' ) ).toBe( '7' );
 		expect( init.headers ).toEqual( { 'X-CBuild-Nonce': 'n0nce' } );
 		expect( sent.mock.calls[ 1 ]?.[ 0 ] ).toBe(
 			ROUTES.place.replace( 'TOKEN', 'b'.repeat( 32 ) )
@@ -430,13 +446,17 @@ describe( 'the upload', () => {
 		expect( editor( shop ).said ).toBe( 'odd' );
 		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
 		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
-		expect( editor( shop ).said ).toBe( '' );
+		expect( editor( shop ).said, 'the network failed' ).toBe( FAILED );
+		editor( shop ).said = '';
 		sent.mockResolvedValueOnce(
 			new Response( 'not json', { status: 201 } )
 		);
 		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
-		expect( editor( shop ).said ).toBe( '' );
-		expect( sent ).toHaveBeenCalledTimes( 3 );
+		expect( editor( shop ).said, 'no answer it can read' ).toBe( FAILED );
+		sent.mockResolvedValueOnce( answer( 201, {} ) );
+		await upload( shop, form( new File( [ 'x' ], 'a.png' ) ) );
+		expect( editor( shop ).said, 'an answer with no token' ).toBe( FAILED );
+		expect( sent ).toHaveBeenCalledTimes( 4 );
 	} );
 
 	it( "says why an upload is refused, in the server's words", async () => {
@@ -450,11 +470,14 @@ describe( 'the upload', () => {
 		await upload( shop, form( new File( [ 'x' ], 'big.png' ) ) );
 		expect( editor( shop ).said ).toBe( 'That file is too large.' );
 		expect( sent ).toHaveBeenCalledTimes( 1 );
+		// A web server over its own size limit answers 413 in its own page, which the script can't read (D-2222).
 		sent.mockResolvedValueOnce(
-			new Response( 'not json', { status: 500 } )
+			new Response( '<html>413 Request Entity Too Large</html>', {
+				status: 413,
+			} )
 		);
 		await upload( shop, form( new File( [ 'x' ], 'big.png' ) ) );
-		expect( editor( shop ).said ).toBe( '' );
+		expect( editor( shop ).said ).toBe( FAILED );
 	} );
 
 	it( 'asks for a file where none is chosen', async () => {
@@ -480,11 +503,14 @@ describe( 'the upload', () => {
 } );
 
 describe( 'Remove graphic', () => {
-	it( 'takes the graphic off the deck', async () => {
+	it( 'takes the graphic off the deck, focuses the file field and says so once', async () => {
 		const shop = state();
 		shop.graphicSaid = 'something';
+		const field = document.createElement( 'input' );
+		field.type = 'file';
+		document.body.append( field );
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
-		await remove( shop );
+		await remove( shop, field );
 		const [ url, init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
 		expect( url ).toBe( ROUTES.remove );
 		expect( init.method ).toBe( 'DELETE' );
@@ -494,17 +520,29 @@ describe( 'Remove graphic', () => {
 		} );
 		expect( JSON.parse( String( init.body ) ) ).toEqual( { kit: 7 } );
 		expect( editor( shop ).art.shown ).toBe( false );
-		expect( shop.graphicSaid ).toBe( '' );
+		expect(
+			field.ownerDocument.activeElement,
+			'focus to the file field (D-2226)'
+		).toBe( field );
+		await vi.advanceTimersByTimeAsync( SAYING );
+		expect( shop.graphicSaid ).toBe( REMOVED );
+		field.remove();
 	} );
 
 	it( 'leaves it where the server refuses, or the network fails', async () => {
 		const shop = state();
+		const field = document.createElement( 'input' );
+		document.body.append( field );
 		sent.mockResolvedValueOnce( answer( 403, {} ) );
-		await remove( shop );
+		await remove( shop, field );
 		expect( editor( shop ).art.shown ).toBe( true );
 		sent.mockRejectedValueOnce( new TypeError( 'offline' ) );
 		await remove( shop );
 		expect( editor( shop ).art.shown ).toBe( true );
+		expect( field.ownerDocument.activeElement ).not.toBe( field );
+		await vi.advanceTimersByTimeAsync( SAYING );
+		expect( shop.graphicSaid ).toBe( '' );
+		field.remove();
 	} );
 } );
 

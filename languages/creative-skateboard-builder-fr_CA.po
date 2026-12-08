@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-07T23:47:30+00:00\n"
+"PO-Revision-Date: 2026-12-08T00:41:25+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -2726,38 +2726,68 @@ msgid "One more upload replaces the oldest that no order holds."
 msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande."
 
 #: src/Admin/Settings/GraphicTermFields.php:114
+msgid "Uploads an hour from one address"
+msgstr "Téléversements par heure d’une même adresse"
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:116
+#, php-format
+msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$d to %2$d."
+msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure, avec ou sans témoins. Un nombre entier de %1$d à %2$d."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:117
+msgid "More uploads than this from one address in an hour are refused until the hour ends."
+msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure."
+
+#: src/Admin/Settings/GraphicTermFields.php:121
+msgid "Graphics the site keeps"
+msgstr "Images conservées par le site"
+
+#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
+#: src/Admin/Settings/GraphicTermFields.php:123
+#, php-format
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$d to %2$d."
+msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à ce que les plus anciennes soient supprimées. Multiplié par le fichier le plus lourd, il borne l’espace disque qu’elles prennent. Un nombre entier de %1$d à %2$d."
+
+#. translators: A field's help, 140 characters at most.
+#: src/Admin/Settings/GraphicTermFields.php:124
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted."
+msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à la suppression des plus anciennes."
+
+#: src/Admin/Settings/GraphicTermFields.php:128
 msgid "Days a graphic is kept"
 msgstr "Jours de conservation d’une image"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:116
+#: src/Admin/Settings/GraphicTermFields.php:130
 #, php-format
 msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$d to %2$d."
 msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombre de jours après son téléversement. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/GraphicTermFields.php:117
+#: src/Admin/Settings/GraphicTermFields.php:131
 msgid "A graphic no order holds is deleted this many days after it is uploaded."
 msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombre de jours après son téléversement."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/GraphicTermFields.php:118
-#: src/Admin/Settings/GraphicTermFields.php:125
+#: src/Admin/Settings/GraphicTermFields.php:132
+#: src/Admin/Settings/GraphicTermFields.php:139
 msgid "days"
 msgstr "jours"
 
-#: src/Admin/Settings/GraphicTermFields.php:121
+#: src/Admin/Settings/GraphicTermFields.php:135
 msgid "Days an ordered graphic is kept"
 msgstr "Jours de conservation d’une image commandée"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:123
+#: src/Admin/Settings/GraphicTermFields.php:137
 #, php-format
 msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$d to %2$d."
 msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée. Un nombre entier de %1$d à %2$d."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/Settings/GraphicTermFields.php:124
+#: src/Admin/Settings/GraphicTermFields.php:138
 msgid "A graphic an order holds is deleted this many days after the order is completed."
 msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée."
 
@@ -3341,8 +3371,8 @@ msgstr "Pour une pièce, son nom avec le libellé de son emplacement."
 msgid "For a part, what the cart says when its build is removed."
 msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré."
 
-#: src/Cart/GraphicCartHooks.php:62
-#: templates/builder/graphic.php:91
+#: src/Cart/GraphicCartHooks.php:70
+#: templates/builder/graphic.php:97
 msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
 msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre graphique. Retirez le graphique de la planche pour ajouter ce montage à votre panier."
 
@@ -3529,7 +3559,7 @@ msgid "The file has no %s column. Add one, or match parts by the other with --ke
 msgstr "Le fichier n’a pas de colonne %s. Ajoutez-en une, ou associez les pièces par l’autre colonne avec --key."
 
 #. translators: 1: a deck's name, such as Hard Hat. 2: the width it is now, such as 8.5″.
-#: src/Front/Builder.php:391
+#: src/Front/Builder.php:403
 #, php-format
 msgid "%1$s is now %2$s."
 msgstr "%1$s est maintenant en %2$s."
@@ -4691,6 +4721,32 @@ msgstr "%s et plus"
 msgid "%s and wider"
 msgstr "%s et plus large"
 
+#: src/Health/GraphicMemoryHealth.php:68
+msgid "The skateboard builder's graphics and PHP's memory"
+msgstr "Les images du configurateur de planches à roulettes et la mémoire de PHP"
+
+#. translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5.
+#: src/Health/GraphicMemoryHealth.php:87
+#, php-format
+msgid "Shoppers' graphics are held to %s megapixels by PHP's memory"
+msgstr "La mémoire de PHP limite les images des clients à %s mégapixels"
+
+#: src/Health/GraphicMemoryHealth.php:92
+#: src/Health/SiteHealth.php:417
+#: build/builder/index.js:1
+msgid "Skateboard builder"
+msgstr "Configurateur de planches à roulettes"
+
+#. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
+#: src/Health/GraphicMemoryHealth.php:98
+#, php-format
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixels, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
+
+#: src/Health/GraphicMemoryHealth.php:103
+msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
+msgstr "Pour prendre toute la taille du réglage, demandez à votre hébergeur l’extension PHP Imagick, ou plus de mémoire pour le travail sur les images (WP_MAX_MEMORY_LIMIT)."
+
 #: src/Health/SiteHealth.php:138
 msgid "The skateboard builder's specs index"
 msgstr "L’index des caractéristiques du configurateur de planches à roulettes"
@@ -4946,11 +5002,6 @@ msgstr[1] "Ce qu’elle a trouvé touche %s pièces. Tant que ce n’est pas cor
 msgid "Open the Catalogue check"
 msgstr "Ouvrir la vérification du catalogue"
 
-#: src/Health/SiteHealth.php:417
-#: build/builder/index.js:1
-msgid "Skateboard builder"
-msgstr "Configurateur de planches à roulettes"
-
 #: src/Health/SiteInfo.php:60
 msgid "Version"
 msgstr "Version"
@@ -4975,11 +5026,11 @@ msgstr "Index des caractéristiques"
 msgid "Failed background jobs"
 msgstr "Tâches en arrière-plan qui ont échoué"
 
-#: src/Hooks/GraphicHooks.php:66
+#: src/Hooks/GraphicHooks.php:67
 msgid "Shoppers' graphics"
 msgstr "Images des clients"
 
-#: src/Hooks/GraphicHooks.php:67
+#: src/Hooks/GraphicHooks.php:68
 msgid "Shopper's graphic"
 msgstr "Image d’un client"
 
@@ -5177,41 +5228,47 @@ msgstr "Prix à l’enregistrement"
 msgid "Total when saved"
 msgstr "Total à l’enregistrement"
 
-#: src/Privacy/GraphicPrivacyHooks.php:139
+#. translators: 1: a date, as the site writes dates, such as November 29, 2026. 2: a time, as the site writes times, such as 2:02 pm.
+#: src/Privacy/ExportTime.php:38
+#, php-format
+msgid "%1$s at %2$s"
+msgstr "%1$s à %2$s"
+
+#: src/Privacy/GraphicPrivacyHooks.php:174
 msgid "A graphic that is part of an order is kept with the order, and deleted on the shop's retention once the order is completed."
 msgstr "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée selon la durée de conservation de la boutique une fois la commande terminée."
 
-#: src/Privacy/GraphicPrivacyHooks.php:184
+#: src/Privacy/GraphicPrivacyHooks.php:219
 msgid "Images you uploaded to put on a skateboard deck."
 msgstr "Les images que vous avez téléversées pour une planche."
 
-#: src/Privacy/GraphicPrivacyHooks.php:188
-msgid "File"
-msgstr "Fichier"
+#: src/Privacy/GraphicPrivacyHooks.php:223
+msgid "File in this export"
+msgstr "Fichier dans cette exportation"
 
-#: src/Privacy/GraphicPrivacyHooks.php:192
+#: src/Privacy/GraphicPrivacyHooks.php:227
 msgid "Type"
 msgstr "Type"
 
-#: src/Privacy/GraphicPrivacyHooks.php:196
+#: src/Privacy/GraphicPrivacyHooks.php:231
 msgid "Size in pixels"
 msgstr "Taille en pixels"
 
 #. translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900.
-#: src/Privacy/GraphicPrivacyHooks.php:198
+#: src/Privacy/GraphicPrivacyHooks.php:233
 #, php-format
 msgid "%1$s by %2$s"
 msgstr "%1$s sur %2$s"
 
-#: src/Privacy/GraphicPrivacyHooks.php:201
+#: src/Privacy/GraphicPrivacyHooks.php:236
 msgid "File size"
 msgstr "Taille du fichier"
 
-#: src/Privacy/GraphicPrivacyHooks.php:205
+#: src/Privacy/GraphicPrivacyHooks.php:240
 msgid "Uploaded"
 msgstr "Date de téléversement"
 
-#: src/Privacy/GraphicPrivacyHooks.php:216
+#: src/Privacy/GraphicPrivacyHooks.php:251
 msgid "Uploaded graphics"
 msgstr "Images téléversées"
 
@@ -5244,8 +5301,8 @@ msgid "A link to a build holds only the parts picked, and nothing about you. A p
 msgstr "Un lien vers un montage contient seulement les pièces choisies, et rien sur vous. Une image d’un montage contient seulement les images des pièces."
 
 #: src/Privacy/PrivacyHooks.php:193
-msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. Only you and the shop's staff can see it: it is not in the site's Media Library and has no public address. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie."
-msgstr "Lorsque la boutique vous permet de mettre votre propre image sur une planche, nous conservons chaque image que vous téléversez, enregistrée de nouveau sans ses métadonnées, avec le moment du téléversement et sa taille. Seuls vous et le personnel de la boutique pouvez la voir : elle n’est pas dans la Médiathèque du site et n’a aucune adresse publique. Si vous n’êtes pas connecté, elle est conservée avec votre visite de la boutique, au moyen du témoin du panier."
+msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site's Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie."
+msgstr "Lorsque la boutique vous permet de mettre votre propre image sur une planche, nous conservons chaque image que vous téléversez, enregistrée de nouveau sans ses métadonnées, avec le moment du téléversement et sa taille. Elle n’est pas dans la Médiathèque du site, et la boutique ne la montre qu’à vous et à son personnel. Son fichier porte un long code aléatoire qui n’est jamais publié. Si vous n’êtes pas connecté, elle est conservée avec votre visite de la boutique, au moyen du témoin du panier."
 
 #: src/Privacy/PrivacyHooks.php:194
 msgid "An image no order holds is deleted 7 days after you upload it. An image that is part of an order is kept with the order, and deleted 90 days after the order is completed. The shop may set other periods. Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
@@ -5315,11 +5372,7 @@ msgstr "Ce montage ne peut pas être chiffré avec les réglages de devise de la
 msgid "The builder could not answer just now. Try again in a moment."
 msgstr "Le configurateur n’a pas pu répondre pour l’instant. Réessayez dans un moment."
 
-#: src/Rest/GraphicAnswers.php:50
-msgid "This page has been open too long. Reload it and try again."
-msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
-
-#: src/Rest/GraphicAnswers.php:59
+#: src/Rest/GraphicAnswers.php:67
 msgid "This graphic isn't here."
 msgstr "Cette image n’est pas ici."
 
@@ -5792,41 +5845,105 @@ msgid_plural "%s parts hidden: they do not fit the rest of the build."
 msgstr[0] "%s pièce masquée : elle n’est pas compatible avec le reste du montage."
 msgstr[1] "%s pièces masquées : elles ne sont pas compatibles avec le reste du montage."
 
-#: src/Words/GraphicWords.php:37
-msgid "Choose a JPEG or PNG image to upload."
-msgstr "Choisissez une image JPEG ou PNG à téléverser."
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:42
+#, php-format
+msgid "Choose a %s image to upload."
+msgstr "Choisissez une image %s à téléverser."
 
 #. translators: %s: the most megabytes a file may have, such as 10.
-#: src/Words/GraphicWords.php:40
+#: src/Words/GraphicWords.php:47
 #, php-format
 msgid "This file is over %s MB. Save a smaller copy and upload that."
 msgstr "Ce fichier dépasse %s Mo. Enregistrez une copie plus petite et téléversez-la."
 
-#: src/Words/GraphicWords.php:43
-msgid "This file isn't a JPEG or PNG image. Save it as one and upload it again."
-msgstr "Ce fichier n’est pas une image JPEG ou PNG. Enregistrez-le dans l’un de ces formats et téléversez-le de nouveau."
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:52
+#, php-format
+msgid "This file isn't a %s image. Save it as one and upload it again."
+msgstr "Ce fichier n’est pas une image %s. Enregistrez-le dans ce format et téléversez-le de nouveau."
 
 #. translators: %s: the most megapixels an image may have, such as 30.
-#: src/Words/GraphicWords.php:46
+#: src/Words/GraphicWords.php:57
 #, php-format
 msgid "This image is over %s megapixels. Save a smaller copy and upload that."
 msgstr "Cette image dépasse %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
 
-#: src/Words/GraphicWords.php:49
-msgid "This image couldn't be read or saved. Save it again as a JPEG or PNG and upload it, or try another."
-msgstr "Cette image n’a pas pu être lue ou enregistrée. Enregistrez-la de nouveau en JPEG ou PNG et téléversez-la, ou essayez-en une autre."
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:62
+#, php-format
+msgid "This image couldn't be read or saved. Save it again as a %s and upload it, or try another."
+msgstr "Cette image n’a pas pu être lue ou enregistrée. Enregistrez-la de nouveau en %s et téléversez-la, ou essayez-en une autre."
 
 #. translators: %s: how many graphics a shopper can keep, such as 5.
-#: src/Words/GraphicWords.php:52
+#: src/Words/GraphicWords.php:67
 #, php-format
 msgid "You can keep %s graphic at a time, and it is part of an order, so no other can be added."
 msgid_plural "You can keep %s graphics at a time, and each of yours is part of an order, so no other can be added."
 msgstr[0] "Vous pouvez garder %s image à la fois, et elle fait partie d’une commande, alors aucune autre ne peut être ajoutée."
 msgstr[1] "Vous pouvez garder %s images à la fois, et chacune des vôtres fait partie d’une commande, alors aucune autre ne peut être ajoutée."
 
-#: src/Words/GraphicWords.php:55
+#: src/Words/GraphicWords.php:70
 msgid "Your visit to the shop couldn't be kept. Allow cookies for this site and try again."
 msgstr "Votre visite de la boutique n’a pas pu être conservée. Autorisez les témoins pour ce site et réessayez."
+
+#: src/Words/GraphicWords.php:71
+msgid "This build doesn't take your own graphic."
+msgstr "Ce montage ne prend pas votre propre image."
+
+#. translators: %s: how many graphics one visitor can upload in an hour, such as 30.
+#: src/Words/GraphicWords.php:74
+#, php-format
+msgid "You can upload %s graphic an hour. Try again later."
+msgid_plural "You can upload %s graphics an hour. Try again later."
+msgstr[0] "Vous pouvez téléverser %s image par heure. Réessayez plus tard."
+msgstr[1] "Vous pouvez téléverser %s images par heure. Réessayez plus tard."
+
+#: src/Words/GraphicWords.php:77
+msgid "This shop can't take more graphics right now. Try again tomorrow."
+msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez demain."
+
+#. translators: %s: the most megapixels an image may have here, such as 19.5.
+#: src/Words/GraphicWords.php:80
+#, php-format
+msgid "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
+msgstr "Cette boutique prend des images d’au plus %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
+
+#. translators: %s: the most megabytes a file may have, such as 10.
+#: src/Words/GraphicWords.php:98
+#, php-format
+msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."
+msgstr "Votre image n’est pas parvenue à la boutique. Vérifiez votre connexion et que le fichier fait %s Mo ou moins, puis réessayez."
+
+#: src/Words/GraphicWords.php:110
+msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step."
+msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle. Vous pouvez la téléverser de nouveau à l’étape de la planche."
+
+#. translators: %s: the image types the shop takes, such as JPEG or PNG.
+#: src/Words/GraphicWords.php:123
+#, php-format
+msgid "Print your own image on the underside of this deck. Upload a %s, then place it."
+msgstr "Imprimez votre propre image sous cette planche. Téléversez une image %s, puis placez-la."
+
+#. translators: %s: a length, such as ⅛″.
+#: src/Words/GraphicWords.php:156
+#, php-format
+msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
+msgstr "Ligne tiretée : le fond perdu, %s au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
+
+#. translators: %s: a length, such as ¼″.
+#: src/Words/GraphicWords.php:169
+#, php-format
+msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
+msgstr "Ligne pointillée : la zone sûre, %s en deçà de la ligne de coupe. Gardez-y les mots et les visages."
+
+#: src/Words/GraphicWords.php:190
+msgid "This page has been open too long. Reload it and try again."
+msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
+
+#: src/Words/GraphicWords.php:200
+msgid "Graphic removed from the deck. You can upload another image."
+msgstr "Graphique retiré de la planche. Vous pouvez téléverser une autre image."
 
 #: src/Words/GuideWords.php:38
 msgctxt "where a shopper skates"
@@ -6853,107 +6970,99 @@ msgstr "Aller à l’étape"
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
 
-#: templates/builder/graphic.php:20
-msgid "Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it."
-msgstr "Imprimez votre propre image sous cette planche. Téléversez un JPEG ou un PNG, puis placez-le."
-
-#: templates/builder/graphic.php:29
+#: templates/builder/graphic.php:35
 msgid "Your image"
 msgstr "Votre image"
 
-#: templates/builder/graphic.php:30
+#: templates/builder/graphic.php:36
 msgid "Use another image"
 msgstr "Utiliser une autre image"
 
-#: templates/builder/graphic.php:32
+#: templates/builder/graphic.php:38
+msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
+msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
+
+#: templates/builder/graphic.php:40
 msgid "Upload"
 msgstr "Téléverser"
 
-#: templates/builder/graphic.php:39
+#: templates/builder/graphic.php:47
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr "Votre graphique sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
-#: templates/builder/graphic.php:52
+#: templates/builder/graphic.php:60
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
 
-#: templates/builder/graphic.php:53
-msgid "Dashed line: the bleed, 1/8 in past the cut line. Fill to it so no edge is left blank."
-msgstr "Ligne tiretée : le fond perdu, 1/8 po au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
-
-#: templates/builder/graphic.php:54
-msgid "Dotted line: the safe area, 1/4 in inside the cut line. Keep words and faces inside it."
-msgstr "Ligne pointillée : la zone sûre, 1/4 po en deçà de la ligne de coupe. Gardez-y les mots et les visages."
-
-#: templates/builder/graphic.php:55
+#: templates/builder/graphic.php:63
 msgid "Rings: the truck holes"
 msgstr "Anneaux : les trous des trucks"
 
-#: templates/builder/graphic.php:63
+#: templates/builder/graphic.php:69
 msgid "Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°."
 msgstr "Placez votre graphique. Les flèches le déplacent, plus et moins changent sa taille, et [ et ] le tournent de 1°."
 
-#: templates/builder/graphic.php:65
+#: templates/builder/graphic.php:71
 msgctxt "move the graphic on the deck"
 msgid "Move up"
 msgstr "Déplacer vers le haut"
 
-#: templates/builder/graphic.php:66
+#: templates/builder/graphic.php:72
 msgctxt "move the graphic on the deck"
 msgid "Move down"
 msgstr "Déplacer vers le bas"
 
-#: templates/builder/graphic.php:67
+#: templates/builder/graphic.php:73
 msgctxt "move the graphic on the deck"
 msgid "Move left"
 msgstr "Déplacer à gauche"
 
-#: templates/builder/graphic.php:68
+#: templates/builder/graphic.php:74
 msgctxt "move the graphic on the deck"
 msgid "Move right"
 msgstr "Déplacer à droite"
 
-#: templates/builder/graphic.php:71
+#: templates/builder/graphic.php:77
 msgid "Larger"
 msgstr "Plus grand"
 
-#: templates/builder/graphic.php:72
+#: templates/builder/graphic.php:78
 msgid "Smaller"
 msgstr "Plus petit"
 
-#: templates/builder/graphic.php:73
+#: templates/builder/graphic.php:79
 msgid "Turn left 90°"
 msgstr "Tourner à gauche de 90°"
 
-#: templates/builder/graphic.php:74
+#: templates/builder/graphic.php:80
 msgid "Turn right 90°"
 msgstr "Tourner à droite de 90°"
 
-#: templates/builder/graphic.php:75
+#: templates/builder/graphic.php:81
 msgid "Turn left 1°"
 msgstr "Tourner à gauche de 1°"
 
-#: templates/builder/graphic.php:76
+#: templates/builder/graphic.php:82
 msgid "Turn right 1°"
 msgstr "Tourner à droite de 1°"
 
-#: templates/builder/graphic.php:79
+#: templates/builder/graphic.php:85
 msgid "Fit to deck"
 msgstr "Ajuster à la planche"
 
-#: templates/builder/graphic.php:80
+#: templates/builder/graphic.php:86
 msgid "Fill to edges"
 msgstr "Remplir jusqu’aux bords"
 
-#: templates/builder/graphic.php:81
+#: templates/builder/graphic.php:87
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: templates/builder/graphic.php:89
+#: templates/builder/graphic.php:95
 msgid "Remove graphic"
 msgstr "Retirer le graphique"
 
-#: templates/builder/review.php:91
+#: templates/builder/review.php:93
 msgid "View cart"
 msgstr "Voir le panier"
 

@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
+use CreativeBranding\SkateboardBuilder\Health\GraphicMemoryHealth;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
@@ -102,6 +103,35 @@ final class SiteHealthTest extends IntegrationTestCase {
 		// What another plugin broke is handed on as it came.
 		self::assertSame( 'broken', $this->service( SiteHealth::class )->tests( 'broken' ) );
 		self::assertSame( 'broken', $this->service( SiteHealth::class )->info( 'broken' ) );
+	}
+
+	// D-2238: where GD's memory holds shoppers' graphics below the setting, a direct test says so; under Imagick none.
+	public function test_site_health_says_when_gds_memory_holds_the_graphics_below_the_setting(): void {
+		$before = (string) ini_get( 'memory_limit' );
+		$given  = static fn(): string => '64M';
+		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
+		$magick = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+		add_filter( 'image_memory_limit', $given );
+		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
+		try {
+			$this->service( GraphicMemoryHealth::class )->register();
+			add_filter( 'wp_image_editors', $magick );
+			$tests = (array) apply_filters( 'site_status_tests', array( 'direct' => array() ) );
+			self::assertArrayNotHasKey( 'cbuild_graphic_memory', (array) $tests['direct'], 'Imagick\'s memory is not PHP\'s' );
+			remove_filter( 'wp_image_editors', $magick );
+			add_filter( 'wp_image_editors', $gd );
+			$tests = (array) apply_filters( 'site_status_tests', array( 'direct' => array() ) );
+			$test  = (array) $tests['direct']['cbuild_graphic_memory'];
+			self::assertSame( array( $this->service( GraphicMemoryHealth::class ), 'memory' ), $test['test'] );
+			$result = $this->service( GraphicMemoryHealth::class )->memory();
+			self::assertSame( 'recommended', $result['status'] );
+			self::assertMatchesRegularExpression( '/^Shoppers\' graphics are held to [0-3]\.\d megapixels by PHP\'s memory$/', $result['label'] );
+		} finally {
+			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
+			remove_filter( 'wp_image_editors', $gd );
+			remove_filter( 'wp_image_editors', $magick );
+			remove_filter( 'image_memory_limit', $given );
+		}
 	}
 
 	public function test_the_index_is_good_until_a_reindex_stalls_or_fails(): void {

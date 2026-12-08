@@ -251,13 +251,25 @@ final class Builder {
 	 * @throws InvalidMoney When the build cannot be priced in the shop's currency settings.
 	 */
 	private function reopen( int $kit, BuildLink $link, string $base, SavedBuilds $saved ): ?array {
-		$reopened = $saved->reopened( get_current_user_id(), $link->saved );
-		if ( null === $reopened || $kit !== $reopened->build->kit ) {
-			return $this->show( $kit, new BuildLink( $link->picks, null, $link->step, $link->assembly ), $base );
-		}
-		$shown = $this->show( $kit, new BuildLink( $reopened->check->picks, null, State::REVIEW, $reopened->build->assembly ), $base );
+		$user     = get_current_user_id();
+		$reopened = $saved->reopened( $user, $link->saved );
+		$build    = null === $reopened ? $saved->find( $user, $link->saved ) : $reopened->build;
+		$mine     = null !== $build && $kit === $build->kit;
+		$reopened = $mine ? $reopened : null;
+		// Its graphic back on the deck as it was saved, before the view is drawn, or a sentence where the shop no longer
+		// keeps it (D-2150).
+		$gone  = ! $mine || null === $this->graphic ? '' : $this->graphic->reopened( $kit, $build->art );
+		$shown = null === $reopened
+			? $this->show( $kit, new BuildLink( $link->picks, null, $link->step, $link->assembly ), $base )
+			: $this->show( $kit, new BuildLink( $reopened->check->picks, null, State::REVIEW, $reopened->build->assembly ), $base );
 		if ( null === $shown ) {
 			return null;
+		}
+		if ( '' !== $gone ) {
+			$shown['view']['graphic'] = array( 'gone' => $gone ) + Cast::map( $shown['view']['graphic'] ?? null );
+		}
+		if ( null === $reopened ) {
+			return $shown;
 		}
 		$panel           = $this->writer->reopened( $reopened );
 		$shown['view']   = ChangesView::reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );

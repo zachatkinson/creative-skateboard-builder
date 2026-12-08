@@ -38,8 +38,22 @@ final class OwnGraphicsTest extends TestCase {
 
 	public function test_its_owner_finds_it(): void {
 		self::assertSame( self::TOKEN, $this->own->find( self::TOKEN )?->token );
-		self::assertSame( 'bytes', $this->own->served( self::TOKEN )['bytes'] ?? null );
+		// Audit #18 (D-2235): its size is read, not its bytes, which go out from the file as the answer is sent.
+		self::assertSame( 5, $this->own->served( self::TOKEN )['size'] ?? null );
 		self::assertSame( self::TOKEN, $this->own->served( self::TOKEN )['graphic']->token ?? null );
+		ob_start();
+		$sent = $this->own->send( self::graphic( 'user:1', 0 ) );
+		self::assertSame( 'bytes', ob_get_clean() );
+		self::assertTrue( $sent );
+	}
+
+	public function test_a_file_that_went_before_it_was_sent_sends_nothing(): void {
+		$graphic               = self::graphic( 'user:1', 0 );
+		$this->graphics->files = array();
+		ob_start();
+		$sent = $this->own->send( $graphic );
+		self::assertSame( '', ob_get_clean() );
+		self::assertFalse( $sent );
 	}
 
 	public function test_another_shopper_finds_nothing(): void {

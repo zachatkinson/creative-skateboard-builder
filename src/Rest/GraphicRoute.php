@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
@@ -34,9 +35,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * `cbuild/v1/graphics` (spec: Your own graphic, Uploads (A1)):
  *
- * - **`POST /graphics`** takes one file, `graphic`, as a form upload, with the nonce `cbuild_graphic` in the
- *   `X-CBuild-Nonce` header. It counts against the builder's rate limit, as the state route does, and answers 201 with
- *   the graphic's details, or a refusal in words with its code.
+ * - **`POST /graphics`** takes one file, `graphic`, as a form upload, and the kit's ID, `kit`, with the nonce
+ *   `cbuild_graphic` in the `X-CBuild-Nonce` header. It counts against the builder's rate limit, as the state route
+ *   does, and the graphics' hourly count, and answers 201 with the graphic's details, or a refusal in words with its
+ *   code: 404 where the kit takes no graphic (D-2220).
  * - **`GET /graphics/<token>`** serves the file to the shopper who uploaded it and to staff who can manage orders,
  *   with its stored type, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, `Cache-Control: private,
  *   no-store` and a policy that runs nothing. It takes no nonce, so an `<img>` can ask for it: who may see it is
@@ -66,8 +68,9 @@ final class GraphicRoute implements Hookable {
 	 * @param Closure(): OwnGraphics    $own     Reads and deletes one, for whoever may.
 	 * @param Closure(): RateLimit      $limit   The builder's rate limit.
 	 * @param Closure(): GraphicTerms   $terms   The shop's limits, for the words.
+	 * @param Closure(): SentFiles      $sent    Whether PHP received the file sent (D-2230).
 	 */
-	public function __construct( private Closure $uploads, private Closure $own, private Closure $limit, private Closure $terms ) {}
+	public function __construct( private Closure $uploads, private Closure $own, private Closure $limit, private Closure $terms, private Closure $sent ) {}
 
 	/**
 	 * Add the hooks.
@@ -128,15 +131,16 @@ final class GraphicRoute implements Hookable {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function upload( WP_REST_Request $request ) {
-		$refused = GraphicAnswers::nonce( $request ) ?? LimitAnswer::past( ( $this->limit )(), $request );
+		$limit   = ( $this->limit )();
+		$refused = GraphicAnswers::nonce( $request ) ?? LimitAnswer::past( $limit, $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
-		[ $path, $bytes ] = SentFile::of( $request->get_file_params()[ self::FIELD ] ?? null );
+		[ $path, $bytes ] = SentFile::of( $request->get_file_params()[ self::FIELD ] ?? null, fn( string $path ): bool => ( $this->sent )()->received( $path ) );
 		try {
-			$graphic = ( $this->uploads )()->upload( $path, $bytes );
+			$graphic = ( $this->uploads )()->upload( $path, $bytes, absint( Cast::int( $request->get_param( 'kit' ) ) ), Sender::who( $limit->header(), Cast::str( $request->get_header( $limit->header() ) ) ) );
 		} catch ( GraphicRefused $refused ) {
-			return new WP_Error( $refused->reason->value, GraphicWords::refused( $refused->reason, ( $this->terms )()->limits() ), array( 'status' => GraphicWords::status( $refused->reason ) ) );
+			return self::refusal( $refused, ( $this->terms )() );
 		}
 		return new WP_REST_Response( self::details( $graphic ), 201 );
 	}
@@ -154,11 +158,12 @@ final class GraphicRoute implements Hookable {
 		if ( null === $found ) {
 			return GraphicAnswers::missing();
 		}
-		$response = new WP_REST_Response( $found['bytes'], 200 );
+		// The graphic, not its bytes: `serve()` writes its file out as the answer goes (audit #18, D-2235).
+		$response = new WP_REST_Response( new GraphicBody( $found['graphic'] ), 200 );
 		$response->set_headers(
 			array(
 				'Content-Type'            => $found['graphic']->type->value,
-				'Content-Length'          => (string) strlen( $found['bytes'] ),
+				'Content-Length'          => (string) $found['size'],
 				'Content-Disposition'     => 'inline; filename="' . $found['graphic']->fileName() . '"',
 				'X-Content-Type-Options'  => 'nosniff',
 				'Content-Security-Policy' => "default-src 'none'; sandbox",
@@ -199,8 +204,8 @@ final class GraphicRoute implements Hookable {
 	}
 
 	/**
-	 * Send a graphic's bytes as they are, where the REST server would write its answer as JSON. Its headers are sent by
-	 * then (wp-includes/rest-api/class-wp-rest-server.php, `serve_request()`).
+	 * Send a graphic's bytes as they are, read from its file as they go, where the REST server would write its answer as
+	 * JSON. Its headers are sent by then (wp-includes/rest-api/class-wp-rest-server.php, `serve_request()`).
 	 *
 	 * @since 1.9.0
 	 *
@@ -214,13 +219,36 @@ final class GraphicRoute implements Hookable {
 		if ( true === $served || ! $result instanceof WP_HTTP_Response || ! $request instanceof WP_REST_Request || 'GET' !== $request->get_method() || 200 !== $result->get_status() || ! GraphicAnswers::ours( $request ) ) {
 			return $served;
 		}
-		$bytes = $result->get_data();
-		if ( ! is_string( $bytes ) ) {
+		$body = $result->get_data();
+		// An image's bytes, re-encoded by the image editor and sent with its own type, nosniff and a policy that runs
+		// nothing. A file deleted since `read()` found it sends nothing, and its length says so to the browser.
+		if ( ! $body instanceof GraphicBody ) {
 			return $served;
 		}
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- An image's bytes, re-encoded by the image editor and sent with its own type, nosniff and a policy that runs nothing.
-		echo $bytes;
+		( $this->own )()->send( $body->graphic );
 		return true;
+	}
+
+	/**
+	 * A refused upload's answer: its code, its words and its status, and how long to wait where waiting helps.
+	 *
+	 * @param GraphicRefused $refused Why.
+	 * @param GraphicTerms   $terms   The shop's limits, for the words.
+	 */
+	private static function refusal( GraphicRefused $refused, GraphicTerms $terms ): WP_REST_Response {
+		$status = GraphicWords::status( $refused->reason );
+		$answer = new WP_REST_Response(
+			array(
+				'code'    => $refused->reason->value,
+				'message' => GraphicWords::refused( $refused->reason, $terms->limits() ),
+				'data'    => array( 'status' => $status ),
+			),
+			$status
+		);
+		if ( $refused->wait > 0 ) {
+			$answer->header( 'Retry-After', (string) $refused->wait );
+		}
+		return $answer;
 	}
 
 	/**

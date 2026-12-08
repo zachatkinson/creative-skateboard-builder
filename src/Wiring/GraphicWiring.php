@@ -43,6 +43,7 @@ final class GraphicWiring {
 			Port\GraphicStore::class  => Adapter\PostGraphics::class,
 			Port\GraphicFiles::class  => Adapter\GraphicFolder::class,
 			Port\GraphicImages::class => Adapter\WpGraphicImages::class,
+			Port\SentFiles::class     => Adapter\PhpSentFiles::class,
 			Port\GraphicOwners::class => Adapter\WooGraphicOwners::class,
 			Port\GraphicOrders::class => Adapter\WooGraphicOrders::class,
 			Port\GraphicTerms::class  => Adapter\OptionGraphicTerms::class,

@@ -9,12 +9,22 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\PhpSentFiles;
+use CreativeBranding\SkateboardBuilder\Adapter\WpGraphicImages;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
+use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicBody;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -25,6 +35,13 @@ use WP_REST_Response;
  * save leaves nothing (D-2100, D-2102, D-2104).
  */
 final class GraphicRouteTest extends IntegrationTestCase {
+
+	use GraphicKit;
+
+	/**
+	 * The kit the uploads are for, its switch on.
+	 */
+	private int $kit = 0;
 
 	private const FIXTURES = __DIR__ . '/../Fixtures/graphics/';
 
@@ -37,6 +54,8 @@ final class GraphicRouteTest extends IntegrationTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		// A test's copy of a fixture is never in PHP's record of the request's uploads: it is counted as sent (D-2230).
+		$this->container()->set( SentFiles::class, new ReceivedFiles() );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
 		rest_get_server();
 		$this->service( GraphicRoute::class )->register();
@@ -48,9 +67,11 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		WC()->initialize_session();
 		self::visitor( null );
 		self::empty();
+		$this->kit = self::graphicKit();
 	}
 
 	public function tear_down(): void {
+		$this->container()->set( SentFiles::class, new PhpSentFiles() );
 		foreach ( $this->made as $file ) {
 			wp_delete_file( $file );
 		}
@@ -87,7 +108,16 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	public function test_each_hostile_file_is_refused_or_saved_again_without_what_it_hid( string $editor ): void {
 		add_filter( 'wp_image_editors', static fn(): array => array( $editor ) );
 
-		foreach ( array( 'svg.png' => 'cbuild_graphic_type', 'image.gif' => 'cbuild_graphic_type', 'bomb.png' => 'cbuild_graphic_pixels' ) as $file => $code ) {
+		// Each sent as graphic.png, so its type is read from its content (SPEC: Uploads (A1), Types). The PDF and the
+		// animated WebP are spec review M3's.
+		$hostile = array(
+			'svg.png'       => 'cbuild_graphic_type',
+			'image.gif'     => 'cbuild_graphic_type',
+			'document.pdf'  => 'cbuild_graphic_type',
+			'animated.webp' => 'cbuild_graphic_type',
+			'bomb.png'      => 'cbuild_graphic_pixels',
+		);
+		foreach ( $hostile as $file => $code ) {
 			$refused = $this->upload( $this->copy( $file ) );
 			self::assertSame( $code, $refused->get_data()['code'] ?? null, $file );
 		}
@@ -107,6 +137,33 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		}
 		$exif = $this->upload( $this->copy( 'exif.jpg' ) )->get_data();
 		self::assertStringNotContainsString( 'Exif', (string) file_get_contents( self::folder() . '/' . $exif['token'] . '.jpg' ), 'no Exif segment is left' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
+	}
+
+	// Spec review S4 (D-2237): a Display P3 photo of rgb(180, 120, 80) is turned to sRGB through its profile under
+	// Imagick, (190, 117, 72) as macOS's own sRGB profile gives it within a level, and its profile goes. GD cannot read a
+	// profile: it keeps the numbers, read as sRGB's, which D-2237 records.
+	public function test_a_wide_gamut_photo_keeps_its_colours_under_imagick_and_its_numbers_under_gd(): void {
+		$expected = array(
+			'WP_Image_Editor_Imagick' => array( 190, 117, 72 ),
+			'WP_Image_Editor_GD'      => array( 180, 120, 80 ),
+		);
+		foreach ( $expected as $editor => $colour ) {
+			$only = static fn(): array => array( $editor );
+			add_filter( 'wp_image_editors', $only );
+			$taken = $this->upload( $this->copy( 'p3.png' ) );
+			remove_filter( 'wp_image_editors', $only );
+			self::assertSame( 201, $taken->get_status(), $editor );
+			$saved = self::folder() . '/' . $taken->get_data()['token'] . '.png';
+			self::assertStringNotContainsString( 'iCCP', (string) file_get_contents( $saved ), $editor . ' kept a profile' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The saved file, read back.
+			$image = imagecreatefrompng( $saved );
+			self::assertNotFalse( $image );
+			// An editor may save a one-colour image with a palette, whose pixel is an index: read its colour.
+			$pixel = imagecolorsforindex( $image, (int) imagecolorat( $image, 20, 15 ) );
+			$read  = array( $pixel['red'], $pixel['green'], $pixel['blue'] );
+			foreach ( $colour as $channel => $value ) {
+				self::assertEqualsWithDelta( $value, $read[ $channel ], 1, $editor . ': ' . implode( ', ', $read ) );
+			}
+		}
 	}
 
 	public function test_a_name_sent_is_never_the_files_name(): void {
@@ -136,7 +193,7 @@ final class GraphicRouteTest extends IntegrationTestCase {
 
 		$read = $this->ask( 'GET', $token );
 		self::assertSame( 200, $read->get_status() );
-		self::assertStringStartsWith( "\x89PNG", (string) $read->get_data() );
+		self::assertStringStartsWith( "\x89PNG", $this->streamed( $read, $token ) );
 		$headers = $read->get_headers();
 		self::assertSame( 'image/png', $headers['Content-Type'] ?? null );
 		self::assertSame( 'nosniff', $headers['X-Content-Type-Options'] ?? null );
@@ -184,6 +241,15 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertFileDoesNotExist( self::folder() . '/' . $tokens[0] . '.png' );
 	}
 
+	// Audit #12 (D-2230): with PHP's own record, a file the request's record names that PHP did not receive is no file.
+	public function test_a_file_php_did_not_receive_with_the_request_is_refused_as_missing(): void {
+		$this->container()->set( SentFiles::class, new PhpSentFiles() );
+		$refused = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 400, $refused->get_status() );
+		self::assertSame( 'cbuild_graphic_missing', $refused->get_data()['code'] ?? null );
+		self::assertSame( 0, self::records() );
+	}
+
 	public function test_a_failed_save_leaves_no_file_and_no_record(): void {
 		add_filter( 'wp_image_editors', '__return_empty_array' );
 		$refused = $this->upload( $this->copy( 'plain.png' ) );
@@ -191,6 +257,130 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		self::assertSame( 'cbuild_graphic_unreadable', $refused->get_data()['code'] ?? null );
 		self::assertSame( 0, self::records() );
 		self::assertSame( array( '.htaccess', 'index.php', 'web.config' ), self::files() );
+	}
+
+	// Audit #6 (D-2224): the editor's failure is said in the shop's log, by its code alone, never the file or who sent it.
+	public function test_the_editors_failure_is_logged_by_its_code_alone(): void {
+		add_filter( 'wp_image_editors', '__return_empty_array' );
+		$logger = new FakeLogger();
+		$from   = $this->copy( 'plain.png' );
+		$to     = get_temp_dir() . 'cbuild-graphic-test.png';
+		self::assertNull( ( new WpGraphicImages( $logger ) )->encode( $from, $to, GraphicType::Png ) );
+		self::assertFileDoesNotExist( $to );
+		self::assertSame(
+			array(
+				array(
+					'level'   => Logger::WARNING,
+					'message' => 'The image editor could not save a shopper\'s graphic.',
+					'context' => array( 'why' => 'image_no_editor' ),
+				),
+			),
+			$logger->lines
+		);
+		self::assertSame( array( 'graphic_editor_image_no_editor' => true ), $logger->keys );
+		remove_filter( 'wp_image_editors', '__return_empty_array' );
+	}
+
+	public function test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there(): void {
+		foreach ( array( 'switch off' => self::graphicKit( false ), 'no kit' => 0, 'no such product' => 999999 ) as $case => $kit ) {
+			$refused = $this->upload( $this->copy( 'plain.png' ), 'graphic.png', null, $kit );
+			self::assertSame( 404, $refused->get_status(), $case );
+			self::assertSame( 'cbuild_graphic_off', $refused->get_data()['code'] ?? null, $case );
+		}
+		self::assertNull( WC()->session->get( GraphicKeys::SESSION ), 'no session is given for it' );
+		self::assertSame( 0, self::records() );
+	}
+
+	// Spec review S5: an upload counts against the builder's rate limit, as the state route's requests do; past it the
+	// route answers 429 with its code and when to try again, and keeps nothing.
+	public function test_uploads_past_the_builders_rate_limit_are_refused_with_its_code_and_nothing_kept(): void {
+		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		for ( $upload = 1; $upload <= BuildTerms::RATE_MIN; ++$upload ) {
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
+		}
+		$kept    = self::records();
+		$refused = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( 'cbuild_rate_limited', $refused->get_data()['code'] ?? null );
+		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
+		self::assertSame( $kept, self::records(), 'nothing kept past the limit' );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.11';
+		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'another address is counted apart' );
+	}
+
+	public function test_cookieless_uploads_from_one_address_are_refused_past_the_hourly_count(): void {
+		update_option( Options::SETTINGS, array( 'graphic_hourly' => 3 ) );
+		for ( $upload = 1; $upload <= 3; ++$upload ) {
+			// No cookie: each request is a new visitor, so a session's count alone would never bind.
+			self::visitor( null );
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
+		}
+		self::visitor( null );
+		$refused = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( 'cbuild_graphic_hourly', $refused->get_data()['code'] ?? null );
+		self::assertSame( 'You can upload 3 graphics an hour. Try again later.', $refused->get_data()['message'] ?? null );
+		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
+		self::assertLessThanOrEqual( 3600, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
+		self::assertSame( 3, self::records() );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.10';
+		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'another address is counted apart' );
+	}
+
+	// D-2238: under GD the most pixels are held to what the request's memory leaves room for, the limit WordPress gives
+	// image work less what the request uses, and a larger image is refused before it is read with the size the shop
+	// takes. Imagick, and GD given the memory, take it within the setting.
+	public function test_under_gd_an_image_past_the_memorys_room_is_refused_before_it_is_read(): void {
+		$wide = (string) wp_tempnam( 'wide.png' );
+		$made = imagecreatetruecolor( 4000, 3000 );
+		imagepng( $made, $wide, 9 );
+		$this->made[] = $wide;
+		unset( $made );
+		$before = (string) ini_get( 'memory_limit' );
+		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
+		$given  = static fn(): string => '64M';
+		add_filter( 'image_memory_limit', $given );
+		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
+		try {
+			add_filter( 'wp_image_editors', $gd );
+			$refused = $this->upload( $this->copy_of( $wide ) );
+			self::assertSame( 413, $refused->get_status() );
+			self::assertSame( 'cbuild_graphic_memory', $refused->get_data()['code'] ?? null );
+			self::assertMatchesRegularExpression( '/^This shop takes images of up to [0-3]\.\d megapixels\. Save a smaller copy and upload that\.$/', (string) ( $refused->get_data()['message'] ?? '' ) );
+			self::assertSame( 0, self::records() );
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'a small one is taken' );
+			remove_filter( 'wp_image_editors', $gd );
+			$imagick = static fn(): array => array( 'WP_Image_Editor_Imagick' );
+			add_filter( 'wp_image_editors', $imagick );
+			self::assertSame( 201, $this->upload( $this->copy_of( $wide ) )->get_status(), 'Imagick\'s memory is not PHP\'s' );
+			remove_filter( 'wp_image_editors', $imagick );
+			remove_filter( 'image_memory_limit', $given );
+			$more = static fn(): string => '1G';
+			add_filter( 'image_memory_limit', $more );
+			add_filter( 'wp_image_editors', $gd );
+			self::assertSame( 201, $this->upload( $this->copy_of( $wide ) )->get_status(), 'GD given the memory' );
+			remove_filter( 'image_memory_limit', $more );
+		} finally {
+			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
+			remove_filter( 'wp_image_editors', $gd );
+			remove_filter( 'image_memory_limit', $given );
+		}
+	}
+
+	public function test_a_full_site_refuses_an_upload_that_replaces_none(): void {
+		update_option( Options::SETTINGS, array( 'graphic_site_count' => 10 ) );
+		for ( $upload = 1; $upload <= 10; ++$upload ) {
+			self::visitor( null );
+			self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'upload ' . $upload );
+		}
+		self::visitor( null );
+		$refused = $this->upload( $this->copy( 'plain.png' ) );
+		self::assertSame( 503, $refused->get_status() );
+		self::assertSame( 'cbuild_graphic_site_full', $refused->get_data()['code'] ?? null );
+		self::assertSame( 10, self::records() );
+		$held = get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) );
+		wp_update_post( array( 'ID' => (int) $held[0], 'post_parent' => 42 ) );
+		self::assertSame( 201, $this->upload( $this->copy( 'plain.png' ) )->get_status(), 'one an order holds takes no room' );
 	}
 
 	/**
@@ -215,15 +405,29 @@ final class GraphicRouteTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * A copy of a file made in the test, as PHP would leave an upload.
+	 *
+	 * @param string $file The file.
+	 */
+	private function copy_of( string $file ): string {
+		$copy = (string) wp_tempnam( 'upload.png' );
+		copy( $file, $copy );
+		$this->made[] = $copy;
+		return $copy;
+	}
+
+	/**
 	 * Upload a file through the route.
 	 *
 	 * @param string $path  The file.
 	 * @param string $name  The name sent with it.
 	 * @param string $nonce The nonce sent, a fresh one by default.
+	 * @param int    $kit   The kit named, the test's own by default.
 	 */
-	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null ): WP_REST_Response {
+	private function upload( string $path, string $name = 'graphic.png', ?string $nonce = null, ?int $kit = null ): WP_REST_Response {
 		$request = new WP_REST_Request( 'POST', '/cbuild/v1/graphics' );
 		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
+		$request->set_body_params( array( 'kit' => (string) ( $kit ?? $this->kit ) ) );
 		$request->set_file_params(
 			array(
 				GraphicRoute::FIELD => array(
@@ -249,6 +453,24 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		$request = new WP_REST_Request( $method, '/cbuild/v1/graphics/' . $token );
 		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
 		return self::dispatch( $request );
+	}
+
+	/**
+	 * What the REST server writes for a read's answer, through the route's own `serve()` (audit #18, D-2235): the
+	 * file's bytes, streamed, and its length as the answer said it.
+	 *
+	 * @param WP_REST_Response $read  The read's answer.
+	 * @param string           $token The graphic's token.
+	 */
+	private function streamed( WP_REST_Response $read, string $token ): string {
+		self::assertInstanceOf( GraphicBody::class, $read->get_data(), 'the answer holds the graphic, not its bytes' );
+		self::assertSame( 'null', wp_json_encode( $read->get_data() ), 'and as JSON it is nothing' );
+		ob_start();
+		$served = $this->service( GraphicRoute::class )->serve( false, $read, new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . $token ), rest_get_server() );
+		$bytes  = (string) ob_get_clean();
+		self::assertTrue( $served );
+		self::assertSame( (string) strlen( $bytes ), $read->get_headers()['Content-Length'] ?? null );
+		return $bytes;
 	}
 
 	/**
