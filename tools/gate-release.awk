@@ -120,8 +120,14 @@ job == "" { next }
 	if ( $0 ~ /^[[:space:]]*#/ ) next
 	if ( $0 ~ /^[[:space:]]*$/ ) next
 
+	# A block script's line. The secret and the dry run are read here too: the `next` hid them from the rules below,
+	# so a token exported in a block, or the dry run run from one, passed gates 9 and 10 (the 1.9.0 audit's ALL-H-3,
+	# D-2432).
 	if ( inrun && indent_of( $0 ) > runindent ) {
 		scan( $0 )
+		if ( $0 ~ /secrets[.\[]/ ) secret[job] = 1
+		if ( $0 ~ /^[[:space:]]*npm ci[[:space:]]*$/ ) npm[job] = 1
+		if ( $0 ~ /release-dry-run\.sh/ ) dryrun( job )
 		next
 	}
 	inrun = 0
@@ -147,9 +153,6 @@ job == "" { next }
 		}
 	}
 }
-
-# Inside a block script, the dry run's line is seen by the block rule above; this catches it there too.
-inrun && /release-dry-run\.sh/ { dryrun( job ) }
 
 function dryrun( j ) {
 	if ( ! composer[j] || ! npm[j] ) ten = ten "\n  job " j

@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Product_Simple;
+use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 
 /**
  * An upload names the kit it is for, and is taken only where that kit's switch is on (D-2220).
@@ -18,14 +18,16 @@ use WC_Product_Simple;
 trait GraphicKit {
 
 	/**
-	 * A product holding a kit's settings with the switch on or off: all the upload reads of a kit.
+	 * A kit, published, holding its settings with the switch on or off: all the upload reads of a kit. A kit product,
+	 * since one a visitor can't see takes no upload (SEC-6, D-2282).
 	 *
-	 * @param bool $on Whether the switch is on.
+	 * @param bool   $on     Whether the switch is on.
+	 * @param string $status Its status.
 	 */
-	protected static function graphicKit( bool $on = true ): int {
-		$kit = new WC_Product_Simple();
+	protected static function graphicKit( bool $on = true, string $status = 'publish' ): int {
+		$kit = new KitProduct();
 		$kit->set_name( 'A kit that offers a graphic' );
-		$kit->set_status( 'publish' );
+		$kit->set_status( $status );
 		$kit->update_meta_data(
 			Options::META_KIT_SETTINGS,
 			(string) wp_json_encode(

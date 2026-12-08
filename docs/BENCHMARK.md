@@ -12,6 +12,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 - [v0.5.0](#v050)
 - [v0.6.0](#v060)
 - [v0.7.0](#v070)
+- [v0.8.0](#v080)
 - [v0.9.0](#v090)
 - [v1.0.0](#v100)
 - [v1.1.0](#v110)
@@ -26,10 +27,20 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
   - [The admin screens' scripts (D-553, D-681)](#the-admin-screens-scripts-d-553-d-681)
   - [Lighthouse on the builder page](#lighthouse-on-the-builder-page)
 - [v1.6.0](#v160)
-- [v1.7.0](#v170)
   - [The builder's files](#the-builders-files)
   - [The server's budgets](#the-servers-budgets)
   - [Lighthouse on the builder page](#lighthouse-on-the-builder-page-1)
+- [v1.7.0](#v170)
+  - [The builder's files](#the-builders-files-1)
+  - [The server's budgets](#the-servers-budgets-1)
+  - [With Redis](#with-redis)
+  - [Lighthouse on the builder page](#lighthouse-on-the-builder-page-2)
+- [v1.8.0](#v180)
+  - [The server's budgets](#the-servers-budgets-2)
+- [v1.9.0](#v190)
+  - [The builder's files](#the-builders-files-2)
+  - [The server's budgets](#the-servers-budgets-3)
+  - [Lighthouse on the builder page](#lighthouse-on-the-builder-page-3)
 
 ## Budgets (spec: Quality bar, Performance)
 
@@ -41,17 +52,22 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | The fit engine with 500 candidates | The slowest slot under 40 ms, half the state route's budget; four times the candidates in under six times the time | `composer test:benchmark` (`FitEngineBenchmarkTest`) | Milestone 2 |
 | A build's three composed pictures, with GD, layers shot at 6.5 pixels to the millimetre | Under 4 s and 64 MB above the job's start; the files measured against the 200 MB cap | `composer test:benchmark:integration` (`ComposerBenchmarkTest`) | Milestone 7 |
 | Rebuilding the specs index for 2,000 parts | Recorded; in jobs of 100, each under 10 s and 400 queries | `composer test:benchmark:integration` (`SpecsBenchmarkTest`) | Milestone 3 |
-| The specs export, the Catalogue check, a 5,000-row import read and shown, and each job of 100 import writes, at 2,000 parts | Each under 10 s, a third of PHP's usual limit for a request, and one query a product | `composer test:benchmark:integration` | Milestone 3 |
+| The specs export, the Catalogue check, a 5,000-row import read and shown, and each job of 100 import writes, at 2,000 parts | Each under 10 s, a third of PHP's usual limit for a request. The export, the check and the import's read at one query a product, asserted; each job of 100 writes' queries recorded, since each product is saved through WooCommerce's CRUD (8,222 at the most at v1.8.0 and v1.9.0, below) | `composer test:benchmark:integration` | Milestone 3 |
 | My builds with a customer's 100 saved builds, p95 of 10 views with the caches emptied | Under 600 ms and 130 queries, the same queries as for one build (D-222) | `composer test:benchmark:integration` (`MyBuildsBenchmarkTest`) | Milestone 8 |
-| A shopper's graphic uploaded at the pixel cap, decoded and saved again in the request, median of three: under Imagick alone at the setting's 30 megapixels (5,000 by 6,000); under GD alone, in a shop's 256 MB, just under the cap that memory leaves room for, after the setting's 30 megapixels is refused `cbuild_graphic_memory` (D-2238) | Under 10 s; GD's PHP peak inside `WP_MAX_MEMORY_LIMIT`'s 256 MB (D-2236). Lane 2, 7 Dec: Imagick 30.0 MP median 1,465 ms, PHP peak 117 MB; GD held to 11.9 MP from a request that had taken 128 MB, median 410 ms, peak 210 MB. At 30 MP GD took 1,035 ms and peaked at 347 MB, 8.2 bytes a pixel above the request's own memory, which is why the cap is held | `composer test:benchmark:integration` (`GraphicUploadBenchmarkTest`) | Milestone 19 |
+| A shopper's graphic uploaded at the pixel cap, decoded and saved again in the request, median of three: under Imagick alone at the setting's 30 megapixels (5,000 by 6,000); under GD alone, in a shop's 256 MB, just under the cap that memory leaves room for, read again before each upload as its own check reads it, its image made by ImageMagick outside PHP's memory (D-2305), after the setting's 30 megapixels and an image just past the room are refused `cbuild_graphic_memory` (D-2238) | Under 10 s; GD's PHP peak inside `WP_MAX_MEMORY_LIMIT`'s 256 MB (D-2236). Lane 2, 8 Dec, PHP's peaks as the memory it took from the system (D-2305): Imagick 30.0 MP median 2,968 ms, peak 119 MB; GD held to 11.6 MP, median 595 ms, peak 215 MB. Lane 2, 7 Dec: Imagick 30.0 MP median 1,465 ms, PHP peak 117 MB; GD held to 11.9 MP from a request that had taken 128 MB, median 410 ms, peak 210 MB. At 30 MP GD took 1,035 ms and peaked at 347 MB, 8.2 bytes a pixel above the request's own memory, which is why the cap is held | `composer test:benchmark:integration` (`GraphicUploadBenchmarkTest`) | Milestone 19 |
+| A 30-megapixel JPEG held sideways (EXIF orientation 6) in Display P3, under Imagick: turned upright, converted to sRGB through its profile, saved and its display copy made, median of three (D-2303) | Under 10 s, as the upload's | `composer test:benchmark:integration` (`GraphicUploadBenchmarkTest`) | 1.9.0 release audit, PERF-8. Lane 2, 8 Dec: median 6,298 ms, slowest 6,781 ms, PHP peak 127 MB |
+| The graphics' daily purge with 2,000 graphics due, each with its print file and display copy, one run (D-2304) | Under 15 s and 24,030 queries; all deleted with their files, nothing queued after | `composer test:benchmark:integration` (`GraphicPurgeBenchmarkTest`) | 1.9.0 release audit, PERF-10. Lane 2, 8 Dec, under load: 4,798 ms and 4,935 ms, 24,028 and 24,029 queries, PHP peak 105 to 193 MB |
+| The state route with a shopper's graphic placed: the deck step, where the editor shows it, and the trucks step after it, where the picture's layer does, p95 of 40, cold and warm (D-2302) | Under 80 ms; 46 and 15 queries on the deck step, 47 and 20 on the trucks step | `composer test:benchmark:integration` (`StateRouteBenchmarkTest`) | 1.9.0 release audit, PERF-4 |
 | The builder's script, compressed (Brotli, quality 11) | Under 15 kB | `npm run budget` | Milestone 6 |
 | The builder's styles, compressed (Brotli, quality 11) | Under 10 kB | `npm run budget` | Milestone 6 |
-| The 3D view's script, `build/builder/three.js`, three.js with it, compressed with gzip | Under 200 kB (D-490); loaded only on the press of View in 3D | `npm run budget` | Milestone 14 |
+| The 3D view's script, `build/builder/three.js`, three.js with it, compressed with gzip | Under 200 kB (D-490); loaded on the press of View in 3D, or with the page where a kit opens in 3D (D-1951) | `npm run budget` | Milestone 14 |
+| The editor of the shopper's own graphic, `build/builder/graphic.js`, compressed (Brotli, quality 11) | Under 5 kB (D-2157); loaded only at the editor's first use | `npm run budget` | Milestone 19 |
 | Each admin screen's page as it loads, the screen's own script with the admin kit they share, compressed (Brotli, quality 11) | Under 170 kB (174,080 B), each script and later-loaded part under the same line; the admin kit's stylesheet and its RTL twin under 10 kB (D-553, D-681) | `npm run budget` | Milestone 15 |
 | LCP on the builder page, mobile profile, median of five (three before 1.2.0) | 2.5 s or less | `npm run lhci` | Milestone 1 (the front page until milestone 6) |
 | CLS, the same run | Under 0.1; 0 is the target | `npm run lhci` | Milestone 1 |
 | TBT, the same run | Under 200 ms | `npm run lhci` | Milestone 1 |
 | LCP, CLS and TBT on a build link's review, its deck, trucks and wheels drawn as layers, on Kadence | The same limits; its SEO score is not asserted, as the page says noindex (D-147) | `npm run lhci` | Milestone 7 |
+| LCP, CLS and TBT on a kit that opens in 3D, its 3D script loaded with the page, on Kadence | The same limits (PERF-2, D-2038) | `npm run lhci` | Milestone 18 |
 | A pick's own selected state painted, on a 4× slowed CPU | Within 100 ms | Playwright | Milestone 6 |
 | Queries the plugin adds to a request with the schema current | 0 | The integration suite (`InstallHooksTest`) | Milestone 1 |
 | Requests for a file of the plugin's on a page without a builder | 0 | Playwright (`smoke.spec.ts`) | Milestone 1 |
@@ -211,7 +227,7 @@ A move's slowest single request was 90.7 ms, a cold one; the budget is the p95's
 | CLS, Kadence | 0.000 | Under 0.1 |
 | TBT, Kadence | 0 ms | Under 200 ms |
 | Lighthouse SEO, both themes | 0.92 | 0.9 or more |
-| LCP and CLS, Twenty Twenty-Five, reported (D-165) | 2.28 s and 0.133 | Not held: the shift is the theme's web font |
+| LCP and CLS, Twenty Twenty-Five (D-165) | 2.28 s and 0.133 | LCP 2.5 s; CLS a warning, not held: the shift is the theme's web font |
 | A pick's own selected state painted, 4× slowed CPU | Under 100 ms in Chromium, desktop and phone (only Chromium can slow its CPU) | 100 ms |
 
 Until 0.6.0 the first row was the second: a reindex emptied the parts table a batch at a time, and the next visitor's request read every part from the shop. Each batch now writes the rows of the parts it indexed, in the background (issue #28, D-140), and the first request after it is held to the 80 ms budget and to the cold run's 42 queries.
@@ -255,11 +271,26 @@ The queries the board adds, three a cold request, are the parts' meta read toget
 | CLS and TBT, Kadence | 0.000 and 0 ms | Under 0.1 and 200 ms |
 | A build link's review with its layers drawn, Kadence: LCP, CLS, TBT | 1.97 s, 0.000, 9 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
-| LCP and CLS, Twenty Twenty-Five, reported (D-165) | 2.28 s and 0.012 | Not held |
+| LCP and CLS, Twenty Twenty-Five (D-165) | 2.28 s and 0.012 | LCP 2.5 s; CLS a warning, not held |
 | The largest paint on a phone | The deck's layer (`builder.spec.ts`, The largest paint, D-204) | The deck's layer |
 | A pick's own selected state painted, 4× slowed CPU | Under 100 ms in Chromium, desktop and phone | 100 ms |
 
-Twenty Twenty-Five's shift measured 0.012 here, against 0.133 for 0.6.0; it stays reported, not held, until a run shows why it moved. The build link's review scores 0.61 for SEO, which is not asserted: the page says `noindex` (D-147).
+Twenty Twenty-Five's shift measured 0.012 here, against 0.133 for 0.6.0; it stays a warning, not held, until a run shows why it moved; the page's LCP is held on both themes. The build link's review scores 0.61 for SEO, which is not asserted: the page says `noindex` (D-147).
+
+## v0.8.0
+
+No section was written at the tag (17 November 2026). The numbers are milestone 8's review's, measured on the milestone 8 branch on the Apple M1 Max in wp-env, WordPress 7.1.4 and WooCommerce 11.3.0, with the catalogue of v0.7.0 (`docs/reviews/M8.md`, Gates):
+
+| What | Measured | Budget |
+| --- | --- | --- |
+| The state route, p95: cold, warm, a move cold, a move warm, after a part moves | 63.7, 48.0, 65.8, 44.9 and 66.6 ms, at 45, 18 and 40 queries | 80 ms |
+| Adding a 7-part build to the cart, p95 | 28.7 ms, 58 queries | 300 ms |
+| A Store API cart read with the build | 25.6 ms, 28 queries | Recorded |
+| My builds with a customer's 100 saved builds, p95 (`MyBuildsBenchmarkTest`, new) | 398 ms, 112 queries | 600 ms, 130 queries |
+| A build's three composed pictures, with GD | 0.39 s, 19.3 MB | 4 s, 64 MB |
+| The 2,000-part jobs | Each inside its limits | 10 s each |
+
+Lighthouse, mobile, median of three: the builder page on Twenty Twenty-Five, LCP 2.32 s, CLS 0.012, TBT 3 ms, SEO 0.92; on Kadence, LCP 1.96 s, CLS 0, TBT 7 ms, SEO 0.92; a build link's review on Kadence, LCP 1.95 s, CLS 0, TBT 22 ms, its SEO not asserted since it says noindex (D-147).
 
 ## v0.9.0
 
@@ -298,7 +329,7 @@ Twenty Twenty-Five's shift measured 0.012 here, against 0.133 for 0.6.0; it stay
 | --- | --- | --- |
 | The store's script, Brotli 11 | 3,027 B | 15,360 B |
 | The styles, and their RTL twin | 2,987 B | 10,240 B |
-| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.30 s, 0.012, 1 ms (medians) | LCP and CLS reported (D-165); TBT under 200 ms |
+| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.30 s, 0.012, 1 ms (medians) | LCP 2.5 s and TBT under 200 ms; CLS a warning, not held (D-165) |
 | LCP, CLS and TBT, Kadence | 1.95 s, 0.000, 5 ms | 2.5 s, 0.1, 200 ms |
 | A build link's review with its layers drawn, Kadence | 1.98 s, 0.000, 21 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
@@ -349,7 +380,7 @@ With Redis the cart's add is p95 52.5 ms and 48 queries, its read 39.6 ms, and M
 | --- | --- | --- |
 | The store's script, Brotli 11 | 3,774 B | 15,360 B |
 | The styles, and their RTL twin | 5,033 B and 5,034 B | 10,240 B |
-| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.35 s, 0.012, 27 ms (medians) | LCP and CLS reported (D-165); TBT under 200 ms |
+| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.35 s, 0.012, 27 ms (medians) | LCP 2.5 s and TBT under 200 ms; CLS a warning, not held (D-165) |
 | LCP, CLS and TBT, Kadence | 1.97 s, 0.000, 33 ms | 2.5 s, 0.1, 200 ms |
 | A build link's review with its layers drawn, Kadence | 2.00 s, 0.000, 51 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
@@ -397,7 +428,7 @@ With Redis the route was not timed again: milestone 11 changed no query, and the
 | --- | --- | --- |
 | The store's script, Brotli 11, the motion with it | 7,133 B (3,774 B in 1.0.0) | 15,360 B |
 | The styles, and their RTL twin | 6,172 B and 6,175 B (38.7 kB raw, 31.0 kB in 1.0.0) | 10,240 B |
-| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.35 s, 0.012, 0 ms (medians) | LCP and CLS reported (D-165); TBT under 200 ms |
+| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.35 s, 0.012, 0 ms (medians) | LCP 2.5 s and TBT under 200 ms; CLS a warning, not held (D-165) |
 | LCP, CLS and TBT, Kadence | 2.02 s, 0.000, 0 ms | 2.5 s, 0.1, 200 ms |
 | A build link's review with its layers drawn, Kadence | 2.10 s, 0.000, 0 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
@@ -408,7 +439,7 @@ Each moment answers a press within 200 ms at 4 times slower (INP from Event Timi
 
 ### A press with its answer held back (#118, #121)
 
-The route held back 800 ms after the request, as a slow host answers (Cowork's review of 1.1.0, F20), and the shifts counted (`hadRecentInput` false) for a second after the answer. Chromium only, as the Layout Instability API is. The fixture's builder page at 1280 by 720 (Desktop Chrome) and 412 by 839 (Pixel 7); `builder.spec.ts`, "what an answer 800 ms late moves is no layout shift: a width, a deck, Next and a truck".
+The route held back 800 ms after the request, as a slow host answers (Cowork's review of 1.1.0, F20), and the shifts counted (`hadRecentInput` false) for a second after the answer. Chromium only, as the Layout Instability API is. The fixture's builder page at 1280 by 720 (Desktop Chrome) and 412 by 839 (Pixel 7); `builder.spec.ts`, "what an answer 800 ms late moves is no layout shift: a width, a deck, Next and a truck", which now holds the answer back a second and is titled "what an answer a second late moves is no layout shift: a width, a deck, Next and a truck".
 
 | Press | Desktop, 1.1.0 | Desktop, 1.2.0 | Phone, 1.1.0 | Phone, 1.2.0 | Held to |
 | --- | --- | --- | --- | --- | --- |
@@ -533,7 +564,7 @@ The builder's budgets did not change, and none of the admin's code is in its fil
 
 | Run | LCP | CLS | TBT | Budget |
 | --- | --- | --- | --- | --- |
-| Twenty Twenty-Five | 2.37 s | 0.012 | 0 ms | LCP and CLS reported (D-165); TBT under 200 ms |
+| Twenty Twenty-Five | 2.37 s | 0.012 | 0 ms | LCP 2.5 s and TBT under 200 ms; CLS a warning, not held (D-165) |
 | Kadence | 2.23 s | 0.000 | 0 ms | 2.5 s, 0.1, 200 ms |
 | A build link's review with its layers drawn, Kadence | 2.31 s | 0.000 | 0 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | | | 0.9 or more |
@@ -703,3 +734,89 @@ The rest:
 - The check: 0.55 s, 134 queries.
 
 Runs made while other lanes ran /verify (load 5 to 15, on 4 and 5 December at e1775135 and 9730ef8e) put the step cold at 80 to 100 ms and My builds at 733 to 770 ms, with the same query counts; this quiet run is the release's figure, as in v1.6.0 and v1.7.0.
+
+## v1.9.0
+
+Milestone 19 added the shopper's own graphic (Module A, A1 and A2). It changed the server's work in three places:
+
+- the deck step of a kit that offers a graphic draws the editor's view, which asks the shop nothing off the deck step (D-2160): the step had gone over its query cap and was brought back under it before the tag;
+- an upload is decoded and saved again inside the shopper's request, at up to 30 megapixels by default, held to 10 seconds (D-2236), and under GD to the pixels the request's memory leaves room for (D-2238);
+- a placement is written to the shopper's session as the editor is dragged, counted by its own rate limit, not the builder's (D-2151, D-2235).
+
+### The builder's files
+
+`npm run budget` on 8 December 2026, after `npm run build` on 51275e5b's code, Brotli 11 unless said:
+
+| File | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the builder's script | 13,961 B | 15,360 B |
+| `build/builder/index.js` | 1,255 B | 15,360 B |
+| `build/builder/graphic.js`, the editor (new, D-2157) | 1,841 B | 5,120 B |
+| `build/builder/qr.js` | 3,750 B | 15,360 B |
+| `build/builder/style-index.css` and its RTL twin | 8,974 B and 8,967 B | 10,240 B |
+| `build/builder/three.js`, gzip | 161,329 B (133,047 B with Brotli) | 204,800 B |
+| `build/builder/three.js` with `build/builder/ar.js`, gzip | 174,396 B | 204,800 B |
+| `build/admin/kit.js`, the admin kit | 130,252 B | 174,080 B |
+| The heaviest admin screen as it loads, Spec tables with the kit | 136,445 B (198,700 B with every part it can load later, not held) | 174,080 B |
+| `build/admin/kit.css` and its RTL twin | 8,154 B and 8,145 B | 10,240 B |
+| `build/cart/lines.js` | 396 B | 15,360 B |
+
+### The server's budgets
+
+`composer test:benchmark` on 8 December 2026 at 51275e5b's code: 1 test, 108 assertions, passing.
+
+`composer test:benchmark:integration` in CI, on the pull request's merge of 51275e5b (run 47969981602, the job "The benchmarks at 2,000 parts (newest)"), 8 December 2026, Xdebug off: 12 tests, 1,686 assertions, passing. Unlike v1.6.0 to v1.8.0, these are a shared runner's figures, not a quiet lane's: the runner's fixed work took 20.16 to 24.39 ms against the reference 7.05 ms, so each budget was scaled by 2.50 (D-124, D-171), the state route's 80 ms to 200 ms. With 500 candidates in a step and 2,000 parts in the kit, p95:
+
+| Request | Cold | Warm |
+| --- | --- | --- |
+| The step | 127.7 ms (44 queries) | 99.2 ms (20) |
+| A move | 124.9 ms (44) | 98.9 ms (20) |
+| A search with a chip and a sort | 116.4 ms (44) | 94.1 ms (20) |
+| The review with six slots picked and their swaps | 110.0 ms (44) | 98.2 ms (21) |
+| The trucks step with a truck picked and its swaps | 133.1 ms (44) | 105.5 ms (20) |
+| A move with the 3D view on | 121.0 ms (44) | 103.4 ms (20) |
+| The wheels step with the 3D view on and wheels with a photo picked | 138.3 ms (45) | 103.6 ms (20) |
+| The review with the 3D view on, the trucks, bolts and bearings coloured from their photos | 113.7 ms (47) | 98.6 ms (21) |
+| The wheels step with the 3D view on and a pack of four listed wheels | 140.4 ms (49) | 108.2 ms (20) |
+| The wheels step with the 3D view on and a pack whose photo is split | 122.0 ms (46) | 104.1 ms (20) |
+| The deck step of a kit that offers a graphic, its deck taking one, the editor shown (new, D-2160) | 156.1 ms (44) | 120.0 ms (15) |
+| The first request after one part moves | 119.1 ms (44) | |
+
+Not held to the budget, and printed so that it is known:
+
+- The first request after two idle hours, with every row aged: 1,236 ms and 109 queries; with nothing kept, 1,245 ms and 113 queries.
+- The first request after a reindex of 2,000 parts: 108.0 ms, 42 queries.
+
+The upload of a shopper's graphic, median of three, against 10 s scaled to 25 s (D-2236):
+
+| Editor | Pixels | Median | Slowest | PHP peak |
+| --- | --- | --- | --- | --- |
+| Imagick alone | 30.0 MP, the setting's cap | 2,753 ms | 2,755 ms | 113 MB |
+| GD alone, in a 256 MB shop | 11.6 MP, the cap that memory leaves room for (D-2238) | 751 ms | 755 ms | 208 MB |
+
+The rest:
+
+- The state route for a visitor whose session holds a 7-part build: p95 19.5 ms, 47 queries; 19.2 ms and 46 with the shopper known.
+- The Store API cart read with one 7-part build: p95 53.2 ms, 28 queries; 7.0 ms and 10 with the same seven products and no build.
+- The Store API add of a 7-part build: p95 69.0 ms, 52 queries, against 300 ms scaled to 750 ms.
+- My builds with 100 builds: p95 896 ms, 103 queries, against 600 ms scaled to 1,500 ms.
+- The composed pictures with GD: 0.53 s and 0.54 s, 19.2 MB above the start; 17 kB and 23 kB a build.
+- The export: 2,000 rows, 150 kB, 1.43 s, 2,106 queries.
+- The import: 1,800 parts in 20 jobs of 100, 36.16 s, a job 1,969 ms at its slowest and 8,222 queries at its most; the saved import is 217 kB.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job (newest) in the same run, 47969981602, mobile profile, five runs each, medians (`tools/lhci-summary.php`):
+
+| Page | LCP | TBT | CLS | Held to |
+| --- | --- | --- | --- | --- |
+| The builder page, Kadence | 2,223 ms | 30 ms | 0.000 | LCP 2.5 s, TBT 200 ms, CLS 0.1 |
+| A kit that opens in 3D, Kadence (D-2038) | 2,231 ms | 27 ms | 0.000 | The same |
+| A build link's review, Kadence | 2,358 ms | 33 ms | 0.000 | The same; SEO not asserted (D-147) |
+| The builder page, Twenty Twenty-Five | 2,372 ms | 53 ms | 0.012 | LCP and TBT the same; CLS a warning (D-165) |
+
+- The dry run by SKU: 2,000 rows read in 0.56 s, planned in 0.79 s; 5,000 rows read in 0.02 s and planned in 0.82 s; new layer images planned in 30.47 s, 23.02 s of it the images' own reading.
+- The reindex: 2,000 parts in 22 batches, 2.29 s; the renditions update: 2,000 parts in 10 runs, 3.14 s.
+- The check: 1.14 s, 134 queries, peak memory 263 MB.
+
+Every query count is the same as v1.8.0's but the deck step with the editor, new, and the add, 52 queries where 1.8.0's lane counted 57.

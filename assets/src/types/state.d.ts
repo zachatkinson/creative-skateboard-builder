@@ -598,6 +598,22 @@ export interface CbuildState {
 				 */
 				id?: number;
 				/**
+				 * The card's radio's value: the part's ID as text.
+				 */
+				value?: string;
+				/**
+				 * Whether the picked card lists smart swaps (#135).
+				 */
+				hasSwaps?: boolean;
+				/**
+				 * From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.
+				 */
+				graphic?: string;
+				/**
+				 * From 1.9.0 (#228, D-2213; the 1.9.0 audit's JS-3, D-2261): set by the store alone, at a pick's press: whether the card keeps an unseen line for the swaps its answer may bring. The server leaves it out.
+				 */
+				swapsHeld?: boolean;
+				/**
 				 * A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).
 				 */
 				preload?: {
@@ -680,10 +696,26 @@ export interface CbuildState {
 			board?: Drawn;
 			top?: Drawn1;
 			/**
+			 * The build in a sentence, the caption's and the 3D canvas's name; from 1.9.0 it says the shopper's graphic where one is placed (the 1.9.0 audit's UX-11, D-2265).
+			 */
+			description?: string;
+			/**
+			 * From 1.9.0 (D-2265): the description with the shopper's graphic said, where one is placed or the editor is shown, for the editor's script to take as the description once a graphic is placed.
+			 */
+			graphic?: string;
+			/**
 			 * The stage's photos, by slot: a part removed is closed over by the rest (1.1.0).
 			 */
 			items?: {
 				key: string;
+				/**
+				 * From 1.9.0 (D-2250): on the deck's photo alone, where a deck with no layer image is drawn by its photo, the shopper's graphic in the photo's place: its image (empty until one is placed), the cut line's box as `ArtView`'s `shape`, and the graphic's place in it as the board's graphic layer's `inner`.
+				 */
+				art?: {
+					src: string;
+					shape: string;
+					inner: string;
+				};
 				[k: string]: unknown;
 			}[];
 			[k: string]: unknown;
@@ -790,6 +822,18 @@ export interface CbuildState {
 			 */
 			failed: string;
 			/**
+			 * From 1.9.0 (D-2253): what the script says where a placement or Remove graphic got no answer it can read; empty where the editor is not shown.
+			 */
+			unsaved: string;
+			/**
+			 * From 1.9.0 (D-2254): what the script shows and says politely while an upload is on its way, past a moment; empty where the editor is not shown.
+			 */
+			uploading: string;
+			/**
+			 * From 1.9.0 (D-2254): the line the editor shows while an upload is on its way: empty from the server, `uploading` once the script has waited a moment.
+			 */
+			sending: string;
+			/**
 			 * From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes; empty where the editor is not shown.
 			 */
 			lead: string;
@@ -817,6 +861,21 @@ export interface CbuildState {
 			 * From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.
 			 */
 			removed: string;
+			/**
+			 * From 1.9.0 (the walkthrough's D-9, D-2268): with `gone`, a link to the deck step, where the graphic can be uploaded again: its `url` and `text`, both empty otherwise.
+			 */
+			again: {
+				url: string;
+				text: string;
+			};
+			/**
+			 * From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.
+			 */
+			kept: string;
+			/**
+			 * From 1.9.0 (the 1.9.0 audit's UX-7, D-2258): why the build waits out of the cart, on every step where a graphic is placed on its deck, the review's above all; empty where none is.
+			 */
+			held: string;
 			/**
 			 * Why the last upload without the script was refused, in words, or empty.
 			 */
@@ -905,7 +964,7 @@ export interface CbuildState {
 					transform: string;
 				};
 				/**
-				 * The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162).
+				 * The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162); and from 1.9.0 the cut line's box on its own, its ratio and its rounded ends, where the picture shows the deck's photo (`shape`, D-2250).
 				 */
 				styles: {
 					frame: string;
@@ -915,6 +974,7 @@ export interface CbuildState {
 					cut: string;
 					safe: string;
 					deck: string;
+					shape: string;
 					holes: {
 						key: number;
 						style: string;
@@ -1005,6 +1065,10 @@ export interface CbuildState {
 				 * From the tail truck's outer holes to the tail's tip.
 				 */
 				tail: number;
+				/**
+				 * From 1.9.0: the middle of the deck's length, along x from the trucks' midpoint, toward the nose. The 3D view draws the deck's ends half its length either side, and the shopper's own graphic is placed from it (D-2295).
+				 */
+				middle: number;
 				/**
 				 * The concave's depth across the deck, at most a quarter of its width.
 				 */

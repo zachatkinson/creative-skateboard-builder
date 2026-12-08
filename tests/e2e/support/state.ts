@@ -8,7 +8,7 @@
 import { expect, type Page } from '@playwright/test';
 
 /** The state route, under pretty or plain permalinks. */
-const STATE = /cbuild(%2F|\/)v1(%2F|\/)kits(%2F|\/)\d+(%2F|\/)state/;
+export const STATE = /cbuild(%2F|\/)v1(%2F|\/)kits(%2F|\/)\d+(%2F|\/)state/;
 
 /**
  * Press what asks the state route, and wait for its answer.

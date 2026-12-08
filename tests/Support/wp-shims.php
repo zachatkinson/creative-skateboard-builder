@@ -129,6 +129,21 @@ if ( ! function_exists( 'number_format_i18n' ) ) {
 		return number_format( (float) $number, $decimals, $GLOBALS['cbuild_test_decimal'] ?? '.', ',' );
 	}
 }
+if ( ! function_exists( 'size_format' ) ) {
+	// WordPress's: the largest unit the size reaches, by 1,024s, through number_format_i18n().
+	function size_format( $bytes, int $decimals = 0 ): string|false {
+		$units = array( 'TB' => 1024 ** 4, 'GB' => 1024 ** 3, 'MB' => 1024 ** 2, 'KB' => 1024, 'B' => 1 );
+		if ( 0 === $bytes ) {
+			return number_format_i18n( 0, $decimals ) . ' B';
+		}
+		foreach ( $units as $unit => $size ) {
+			if ( (float) $bytes >= $size ) {
+				return number_format_i18n( $bytes / $size, $decimals ) . ' ' . $unit;
+			}
+		}
+		return false;
+	}
+}
 if ( ! function_exists( 'wc_get_price_decimal_separator' ) ) {
 	function wc_get_price_decimal_separator(): string {
 		// The shop's own for prices, which a test may set apart from the language's.
@@ -316,41 +331,9 @@ if ( ! function_exists( 'wp_create_nonce' ) ) {
 	}
 }
 if ( ! function_exists( 'add_query_arg' ) ) {
-	// The one form the plugin calls outside the integration suite: the arguments, then the address. As WordPress's, the
-	// values are not encoded here, and a list's keys are written in brackets as `%5B` and `%5D` (_http_build_query()).
-	// The other form, a key, its value and the address, sets that one key, in its place where the address has it
-	// (Admin\PartlySaved; TEST-1, D-2140).
+	// Either form, as WordPress's (Tests\Support\WordPressAddress, ALL-H4-8, D-2440).
 	function add_query_arg( array|string $args, mixed $url, mixed $address = null ): string {
-		if ( is_string( $args ) ) {
-			$address = (string) $address;
-			$base    = strtok( $address, '?' );
-			$query   = (string) parse_url( $address, PHP_URL_QUERY );
-			$set     = array();
-			foreach ( '' === $query ? array() : explode( '&', $query ) as $pair ) {
-				$parts            = explode( '=', $pair, 2 );
-				$set[ $parts[0] ] = $parts[1] ?? '';
-			}
-			$set[ $args ] = (string) $url;
-			$pairs        = array();
-			foreach ( $set as $key => $value ) {
-				$pairs[] = $key . '=' . $value;
-			}
-			return $base . '?' . implode( '&', $pairs );
-		}
-		$url   = (string) $url;
-		$pairs = array();
-		$add   = static function ( array $args, string $prefix ) use ( &$add, &$pairs ): void {
-			foreach ( $args as $key => $value ) {
-				$name = '' === $prefix ? (string) $key : $prefix . '%5B' . $key . '%5D';
-				if ( is_array( $value ) ) {
-					$add( $value, $name );
-					continue;
-				}
-				$pairs[] = $name . '=' . $value;
-			}
-		};
-		$add( $args, '' );
-		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . implode( '&', $pairs );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::queried( $args, $url, $address );
 	}
 }
 
@@ -377,11 +360,11 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 		return is_scalar( $key ) ? (string) preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ) : '';
 	}
 }
-// A slug as WordPress makes one of plain text (wp-includes/formatting.php): lower case, each run of anything but a
-// letter, a digit, `_` or `-` one hyphen, none at either end (Support\MyBuildsAddress, #208).
+// A slug as WordPress makes one (Support\MyBuildsAddress, #208).
 if ( ! function_exists( 'sanitize_title' ) ) {
+	// As WordPress's in its save context (WordPressAddress, ALL-H4-8, D-2440).
 	function sanitize_title( string $title ): string {
-		return trim( (string) preg_replace( '/[^a-z0-9_\-]+/', '-', strtolower( strip_tags( $title ) ) ), '-' );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::titled( $title );
 	}
 }
 if ( ! function_exists( 'sanitize_textarea_field' ) ) {
@@ -410,9 +393,9 @@ if ( ! function_exists( 'urlencode_deep' ) ) {
 	}
 }
 if ( ! function_exists( 'esc_url' ) ) {
-	// Only what the unit suite needs of WordPress's: an address with its HTML characters written as entities.
+	// As WordPress's in its display context (WordPressAddress, ALL-H4-8, D-2440).
 	function esc_url( string $url ): string {
-		return str_replace( array( '&', "'" ), array( '&#038;', '&#039;' ), $url );
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::url( $url );
 	}
 }
 if ( ! function_exists( 'wp_timezone' ) ) {
@@ -512,15 +495,9 @@ if ( ! function_exists( 'get_permalink' ) ) {
 	}
 }
 if ( ! function_exists( 'wp_validate_redirect' ) ) {
-	// As WordPress's for the unit suite's one site: an address on shop.test, or a path, is kept; any other is the
-	// fallback.
+	// As WordPress's, the shop's host `shop.test` (WordPressAddress, ALL-H4-8, D-2440).
 	function wp_validate_redirect( string $location, string $fallback = '' ): string {
-		$location = trim( $location );
-		$host     = parse_url( $location, PHP_URL_HOST );
-		if ( str_starts_with( $location, '//' ) || ( null !== $host && 'shop.test' !== $host ) || ( null === $host && str_contains( $location, ':' ) && ! str_starts_with( $location, '/' ) ) ) {
-			return $fallback;
-		}
-		return $location;
+		return \CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress::redirect( $location, $fallback );
 	}
 }
 if ( ! function_exists( 'wp_parse_str' ) ) {
@@ -623,12 +600,6 @@ if ( ! function_exists( 'get_objects_in_term' ) ) {
 		return $found;
 	}
 }
-if ( ! function_exists( 'wp_create_nonce' ) ) {
-	// A nonce that names its action, so a test sees which one was made (GraphicView, D-2222).
-	function wp_create_nonce( string|int $action = -1 ): string {
-		return 'nonce-' . $action;
-	}
-}
 if ( ! function_exists( 'remove_query_arg' ) ) {
 	// The form the plugin calls outside the integration suite: one key, from the request's own address.
 	function remove_query_arg( string $key, string|false $url = false ): string {
@@ -637,10 +608,5 @@ if ( ! function_exists( 'remove_query_arg' ) ) {
 		parse_str( (string) parse_url( $address, PHP_URL_QUERY ), $query );
 		unset( $query[ $key ] );
 		return array() === $query ? $base : $base . '?' . http_build_query( $query );
-	}
-}
-if ( ! function_exists( 'rest_url' ) ) {
-	function rest_url( string $path = '' ): string {
-		return home_url( '/wp-json/' . ltrim( $path, '/' ) );
 	}
 }

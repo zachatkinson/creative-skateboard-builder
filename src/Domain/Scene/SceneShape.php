@@ -17,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
  * route writes it: `Front\SceneView\SceneContract` maps it to `view.scene`, textures and colours included.
  *
  * @phpstan-type Point array{int, int}
- * @phpstan-type Deck array{part: int, width: int, length: int, wheelbase: int, nose: int, tail: int, concave: int, kick: int, thickness: int, plies: int, holes: array{pattern: string, spacing: int, columns: int, points: list<Point>}}
+ * @phpstan-type Deck array{part: int, width: int, length: int, wheelbase: int, nose: int, tail: int, middle: int, concave: int, kick: int, thickness: int, plies: int, holes: array{pattern: string, spacing: int, columns: int, points: list<Point>}}
  * @phpstan-type Trucks array{part: int, axle: int, height: int, hanger: int, baseplate: array{length: int, width: int}, holes: list<Point>, centres: list<array{int, int, int}>}
  * @phpstan-type Wheels array{part: int, diameter: int, width: int, contact: int, places: list<array{int, int, int}>}
  * @phpstan-type Risers array{part: int, thickness: int}

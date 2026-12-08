@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\Clock;
+use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
 use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -220,7 +221,13 @@ final class ActionSchedulerQueue implements Queue {
 			$query['modified']         = $since;
 			$query['modified_compare'] = '>';
 		}
-		return count( as_get_scheduled_actions( $query, 'ids' ) );
+		// The graphics' retention too, filed with the upkeep: a failure of its keeps personal data past its time, and it
+		// has no second path, as the import's expiry has (UPD-2, D-2276).
+		$purge = array(
+			'group' => Upkeep::GROUP,
+			'hook'  => GraphicJobs::PURGE,
+		) + $query;
+		return count( as_get_scheduled_actions( $query, 'ids' ) ) + count( as_get_scheduled_actions( $purge, 'ids' ) );
 	}
 
 	/**
@@ -267,8 +274,8 @@ final class ActionSchedulerQueue implements Queue {
 	/**
 	 * The group an action is filed in: the plugin's, but for the upkeep jobs, which have one of their own. 1.6.0 has
 	 * no callback for them and counts every failed action of the plugin's group in Site Health, so one left pending
-	 * by a rollback would show there as a failed job (UPD-3, D-1767, D-1773). `failed()` counts the plugin's group
-	 * alone.
+	 * by a rollback would show there as a failed job (UPD-3, D-1767, D-1773). `failed()` counts the plugin's group,
+	 * and of the upkeep's the graphics' retention alone (D-2276).
 	 *
 	 * @param string $hook The action.
 	 */

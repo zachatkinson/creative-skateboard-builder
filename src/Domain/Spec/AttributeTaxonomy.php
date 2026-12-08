@@ -15,8 +15,8 @@ use function substr;
 
 /**
  * A global product attribute's taxonomy is its name after `pa_`. The prefix was written where a part's attributes are
- * read, labelled, listed and saved, and the rule that a brand's or an attribute's term is in each part's row by the
- * term hook and the kits apart (the 1.9.0 release audit's COH-B-8, D-2347).
+ * read, labelled, listed and saved, (the 1.9.0 release audit's COH-B-8,
+ * D-2347).
  *
  * @since 1.9.0
  */
@@ -49,18 +49,5 @@ final class AttributeTaxonomy {
 	 */
 	public static function name( string $taxonomy ): string {
 		return self::is( $taxonomy ) ? substr( $taxonomy, strlen( self::PREFIX ) ) : '';
-	}
-
-	/**
-	 * Whether a taxonomy's terms are in each part's row: the brand's slug and an attribute's values are, so a term of
-	 * theirs that moves ages the rows; no other taxonomy's does (PERF-2, D-1772).
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param string $taxonomy The taxonomy.
-	 * @param string $brand    The brands' taxonomy, as the shop names it.
-	 */
-	public static function inRows( string $taxonomy, string $brand ): bool {
-		return $brand === $taxonomy || self::is( $taxonomy );
 	}
 }

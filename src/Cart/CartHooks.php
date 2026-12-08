@@ -15,7 +15,6 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
@@ -167,11 +166,11 @@ final class CartHooks implements Hookable {
 			return $passed;
 		}
 		$builds = ( $this->builds )();
-		$sent   = Build::read( is_array( $item ) ? ( $item[ Options::CART_BUILD ] ?? null ) : null );
+		$sent   = LineRoles::build( $item );
 		if ( null !== $sent && $id === $sent->kit && $builds->admits( $id ) ) {
 			return true;
 		}
-		$verdict = $builds->consider( $id, self::posted(), is_numeric( $quantity ) ? (int) $quantity : 1 );
+		$verdict = $builds->consider( $id, PostedBuild::sent(), is_numeric( $quantity ) ? (int) $quantity : 1 );
 		if ( null !== $verdict->build ) {
 			return true;
 		}
@@ -198,7 +197,7 @@ final class CartHooks implements Hookable {
 		if ( ! is_array( $item ) || isset( $item[ Options::CART_BUILD ] ) || ! KitType::is( $id ) ) {
 			return $item;
 		}
-		$verdict = ( $this->builds )()->consider( $id, self::posted(), is_numeric( $quantity ) ? (int) $quantity : 1 );
+		$verdict = ( $this->builds )()->consider( $id, PostedBuild::sent(), is_numeric( $quantity ) ? (int) $quantity : 1 );
 		if ( null !== $verdict->build ) {
 			$item[ Options::CART_BUILD ] = $verdict->build->toArray();
 		}
@@ -236,7 +235,7 @@ final class CartHooks implements Hookable {
 		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) ) {
 			return $purchasable;
 		}
-		return null !== Build::read( is_array( $values ) ? ( $values[ Options::CART_BUILD ] ?? null ) : null );
+		return null !== LineRoles::build( $values );
 	}
 
 	/**
@@ -249,7 +248,7 @@ final class CartHooks implements Hookable {
 	 */
 	public function priced( mixed $item ): mixed {
 		$product = is_array( $item ) ? ( $item['data'] ?? null ) : null;
-		$build   = is_array( $item ) ? Build::read( $item[ Options::CART_BUILD ] ?? null ) : null;
+		$build   = LineRoles::build( $item );
 		if ( $product instanceof WC_Product && null !== $build && KitType::is( $product ) ) {
 			$product->set_price( MinorUnits::to( ( $this->builds )()->fee( $build ), wc_get_price_decimals() ) );
 		}
@@ -290,15 +289,5 @@ final class CartHooks implements Hookable {
 		// other, whose message becomes the notice.
 		$refused = new RouteException( esc_html( $refusal->value ), esc_html( RefusalWords::refusal( $refusal ) ), 400 );
 		throw $refused;
-	}
-
-	/**
-	 * The build the form posted. WooCommerce's add-to-cart form carries no nonce, and none is needed for what is
-	 * read here: slot keys and IDs, each checked against the shop before anything is added.
-	 */
-	private static function posted(): mixed {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
-		$sent = isset( $_POST[ self::REQUEST ] ) ? map_deep( wp_unslash( $_POST[ self::REQUEST ] ), 'sanitize_text_field' ) : null;
-		return $sent;
 	}
 }

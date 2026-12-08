@@ -284,7 +284,7 @@ jobs:
       # waits on it but what needs this job. actionlint checks the syntax, the expressions and, with ShellCheck, every
       # run script; zizmor checks them for security at its pedantic persona, with its online audits. Each is its
       # release's binary at a pinned version and checksum (tools/workflow-lint.sh): the repository allows GitHub's own
-      # actions and three named ones, so neither tool is an action.
+      # actions and four named ones (D-545), so neither tool is an action.
       - name: actionlint and zizmor
         env:
           GH_TOKEN: ${{ github.token }}
@@ -385,9 +385,6 @@ jobs:
       - run: npm run build
       - run: npm run budget
 
-  # The ARM runner trial (approved 27 November 2026, D-569): the static and JavaScript checks again on GitHub's ARM
-  # runner, to measure it against the x64 jobs above before moving any job. It blocks nothing: it is in no required
-  # check, and its failure fails no run. It goes once the trial is decided.
   mutation:
     name: Mutation testing (Infection and StrykerJS), and the release dry run
     needs: scope

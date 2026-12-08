@@ -51,7 +51,7 @@ final class SignInReturnTest extends TestCase {
 		$_GET['redirect_to'] = addslashes( self::BUILD . '&cbuild[_q]=Tom\'s' );
 		ob_start();
 		SignInReturn::field();
-		self::assertSame( '<input type="hidden" name="redirect" value="https://shop.test/kit/?cbuild[step]=review&#038;cbuild[_q]=Tom&#039;s" />', ob_get_clean() );
+		self::assertSame( '<input type="hidden" name="redirect" value="https://shop.test/kit/?cbuild%5Bstep%5D=review&#038;cbuild%5B_q%5D=Toms" />', ob_get_clean(), 'WordPress\'s own answer: wp_validate_redirect() drops the quote and esc_url() encodes the brackets (ALL-H4-8, D-2440)' );
 		$_GET['redirect_to'] = 'https://shop.test/kit/';
 		ob_start();
 		SignInReturn::field();

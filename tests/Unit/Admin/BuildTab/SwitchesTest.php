@@ -93,7 +93,7 @@ final class SwitchesTest extends TestCase {
 		self::assertSame( '', self::form( array() )['own_graphic']['value'], 'off by default, unlike the others (D-2076)' );
 		self::assertSame( '', self::form( array( 'own_graphic' => 1 ) )['own_graphic']['value'], 'only true is on' );
 		self::assertSame( '1', self::form( array( 'own_graphic' => true ) )['own_graphic']['value'] );
-		self::assertSame( 'A deck that takes one lets the shopper upload a JPEG or PNG of their own. Off by default.', self::form( array() )['own_graphic']['description'] );
+		self::assertSame( "A deck that takes one lets the shopper upload a JPEG or PNG of their own. A build with one can't be ordered yet. Off by default.", self::form( array() )['own_graphic']['description'], 'says a build with one waits out of the cart (UX-7, D-2258)' );
 		self::assertSame( '1', self::form( array() )['guide']['value'], 'the others stay on by default' );
 	}
 
@@ -147,7 +147,7 @@ final class SwitchesTest extends TestCase {
 		self::assertSame( 'The 3D view is drawn from the parts\' sizes, true to scale with shapes simplified. Where a browser can\'t show it, the 2D picture stays. To choose its trick buttons and where it opens, choose 3D view or Both under Board view, then save.', $flat[3]['note'] );
 		self::assertStringStartsWith( 'At the review, saves the build', $flat[4]['note'] );
 		self::assertStringStartsWith( 'At the review, the build\'s link', $flat[5]['note'] );
-		self::assertSame( 'A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. Off until you turn it on.', $flat[6]['note'] );
+		self::assertSame( "A deck whose Part specs take your own graphic lets the shopper upload a JPEG or PNG of their own. A build that holds one can't be added to the cart yet. Off until you turn it on.", $flat[6]['note'] );
 		self::assertSame( array( '2d', '3d', 'both' ), array_keys( $flat[3]['options'] ) );
 		self::assertSame( '3d', ( new Switches( new Fields() ) )->groups( array( 'board_view' => '3d' ) )[3]['value'] );
 	}

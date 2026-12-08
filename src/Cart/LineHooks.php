@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\BuildLines;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
@@ -248,6 +247,6 @@ final class LineHooks implements Hookable {
 	 * @param mixed $item The cart item.
 	 */
 	private static function kit( mixed $item ): int {
-		return Build::read( is_array( $item ) ? ( $item[ Options::CART_BUILD ] ?? null ) : null )->kit ?? 0;
+		return LineRoles::build( $item )->kit ?? 0;
 	}
 }

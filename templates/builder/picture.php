@@ -60,6 +60,8 @@ $cbuild_first = true === ( $shown['view']['three']['first'] ?? false );
 		<template data-wp-each--item="state.view.picture.items" data-wp-each-key="context.item.key">
 			<li data-wp-bind--class="context.item.classes" data-wp-bind--hidden="context.item.drawn">
 				<img class="cbuild-picture__photo" alt="" decoding="async" data-wp-bind--loading="context.item.loading" data-wp-bind--fetchpriority="context.item.priority" data-wp-bind--hidden="!context.item.hasImage" data-wp-bind--src="context.item.src" data-wp-bind--srcset="context.item.srcset" data-wp-bind--sizes="context.item.sizes" data-wp-bind--width="context.item.width" data-wp-bind--height="context.item.height">
+				<?php // The shopper's graphic in the deck's photo's place, where a deck with no layer image is drawn by its photo (D-2250). ?>
+				<span class="cbuild-picture__art" dir="ltr" hidden data-wp-bind--hidden="!context.item.art.src" data-wp-bind--style="context.item.art.shape"><img alt="" decoding="async" draggable="false" data-wp-bind--src="context.item.art.src" data-wp-bind--style="context.item.art.inner"></span>
 				<span class="cbuild-picture__label" data-wp-text="context.item.label"></span>
 			</li>
 		</template>

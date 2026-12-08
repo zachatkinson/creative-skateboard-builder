@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Hooks;
 
-use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
@@ -18,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PartTerms;
 use WC_Product;
 use WP_Post;
 
@@ -59,10 +58,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class CardHooks implements Hookable {
 
-	/**
-	 * The post types a part has.
-	 */
-	private const array TYPES = array( 'product', 'product_variation' );
 
 	/**
 	 * Constructor.
@@ -165,7 +160,7 @@ final class CardHooks implements Hookable {
 	 * @param mixed $post The post as it was.
 	 */
 	public function deleted( mixed $id, mixed $post ): void {
-		if ( $post instanceof WP_Post && in_array( $post->post_type, self::TYPES, true ) ) {
+		if ( $post instanceof WP_Post && PartTerms::isPart( $post->post_type ) ) {
 			$this->moved( $id );
 		}
 	}
@@ -180,7 +175,7 @@ final class CardHooks implements Hookable {
 	 */
 	public function terms( mixed $id ): void {
 		$id = Cast::int( $id );
-		if ( in_array( get_post_type( $id ), self::TYPES, true ) ) {
+		if ( PartTerms::isPart( (string) get_post_type( $id ) ) ) {
 			$this->stale();
 			( $this->kits )()->forget( $id );
 		}
@@ -198,14 +193,12 @@ final class CardHooks implements Hookable {
 	public function term( mixed $term, mixed $ttId, mixed $taxonomy ): void {
 		unset( $term, $ttId );
 		$taxonomy = Cast::str( $taxonomy );
-		// A brand's slug and an attribute's values are in each part's row; a slot reads its categories. No other
-		// taxonomy is a part's: a blog category, a tag or a menu moves nothing (PERF-2, D-1772).
-		$inRows = AttributeTaxonomy::inRows( $taxonomy, BrandTaxonomy::NAME );
-		if ( ! $inRows && 'product_cat' !== $taxonomy ) {
+		// Which taxonomies are a part's is Support\PartTerms' rule (PERF-2, D-1772; ALL-H4-1, D-2324).
+		if ( ! PartTerms::moves( $taxonomy ) ) {
 			return;
 		}
 		$this->stale();
-		if ( $inRows ) {
+		if ( PartTerms::inRows( $taxonomy ) ) {
 			( $this->kits )()->termMoved( $taxonomy );
 		}
 	}
@@ -220,7 +213,7 @@ final class CardHooks implements Hookable {
 	 * @param mixed $post   The post.
 	 */
 	public function status( mixed $now, mixed $before, mixed $post ): void {
-		if ( $now !== $before && $post instanceof WP_Post && in_array( $post->post_type, self::TYPES, true ) ) {
+		if ( $post instanceof WP_Post && PartTerms::statusMoved( $now, $before, $post->post_type ) ) {
 			$this->stale();
 			( $this->kits )()->forget( $post->ID );
 		}

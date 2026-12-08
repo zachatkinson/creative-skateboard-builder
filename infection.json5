@@ -108,6 +108,12 @@
 			// The placement route: WordPress's REST request and response. PlacementRouteTest proves each answer, the 429
 			// past PlacementRate's count among them (D-2235); ArtPlacing and PlacementRate, which it asks, are mutated.
 			"Rest/PlacementRoute.php",
+			// The routes' boundary answers with WordPress's WP_Error: StateRouteTest and GraphicRouteTest prove it, each
+			// failure answered and logged once by its class and code (D-2284).
+			"Rest/RouteGuard.php",
+			// The one no-store filter on WordPress's REST response (WP_HTTP_Response, rest_post_dispatch):
+			// PrivateAnswersTest proves each route's headers and that no one else's answer is touched (D-2287).
+			"Rest/PrivateAnswers.php",
 			"Privacy/GraphicPrivacyHooks.php",
 			"Admin/PartSpecs/GraphicBox.php",
 			"Support/TakesGraphic.php",
@@ -150,11 +156,20 @@
 			"Adapter/OptionGraphicTerms.php",
 			"Adapter/PostGraphics.php",
 			"Adapter/WooGraphicOrders.php",
+			// A kit's switch from its WooCommerce product, on a kit a visitor may see: GraphicRouteTest and
+			// PlacementRouteTest prove a draft, private or no kit takes nothing (SEC-6, D-2282).
+			"Adapter/WooGraphicDecks.php",
 			"Adapter/WooGraphicOwners.php",
 			// WooCommerce's session: SavedBuildsPageTest opens a saved build without a graphic, which must set no cookie
 			// while the page draws, and GraphicEditorTest places and removes (D-2150).
 			"Adapter/WooPlacedArts.php",
 			"Adapter/WpGraphicImages.php",
+			// WordPress's image editor's save, its filters and the file it wrote: GraphicDisplayTest, an editor that writes
+			// elsewhere leaving no file, and LayerRenditionsTest; the check of what it returned, SavedImage, is mutated (D-2299).
+			"Adapter/EditorSave.php",
+			// `wp_image_editors` filtered for a piece of work: GraphicEditorsTest, a shop's own editor first; the list it
+			// answers, GraphicEditorList, is mutated (D-2291).
+			"Adapter/GraphicEditors.php",
 			"Adapter/SettingsOption.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
 			// products, sessions, shipping zones and taxes, which the unit suite has no class for. OptionCacheTest,
@@ -286,9 +301,24 @@
 			// Start building on a deck's page: is_singular(), wc_get_product() and WC_Product_Variable; the choice is
 			// StartChoice's, mutated. StartButtonTest (TEST-1, D-2140, D-2141).
 			"Front/StartButton.php",
-			// SQL through $wpdb, and the classes that only add hooks.
+			// SQL through $wpdb.
 			"Repository",
-			"Hooks/",
+			// The classes that add hooks and hand WordPress's arguments on, each named: a rule of their own goes in a class
+			// Infection reaches, as CardHooks' taxonomies (Support/PartTerms.php) and InstallHooks' migrations
+			// (Install/Migrations/MigrationTurns.php) are; it excluded all of Hooks/ before (ALL-H4-1, D-2324).
+			// HooksRegisteredOnceTest and the integration suite prove each hook.
+			"Hooks/CardHooks.php",
+			"Hooks/CliCommands.php",
+			"Hooks/CliHooks.php",
+			"Hooks/GraphicHooks.php",
+			"Hooks/ImportExpiryJob.php",
+			"Hooks/ImportHooks.php",
+			"Hooks/IndexHooks.php",
+			"Hooks/InstallHooks.php",
+			"Hooks/KitHooks.php",
+			"Hooks/PartsUpkeepHooks.php",
+			"Hooks/PictureHooks.php",
+			"Hooks/SpecTableHooks.php",
 			"Plugin.php",
 			"Hookable.php",
 			// Activation, the schema and uninstall: dbDelta, $wpdb and the request WordPress is serving.
@@ -472,7 +502,8 @@
 				// Equivalent (D-2140): a canvas, a drawn layer and its cells are a pixel at least (Canvas refuses less); max()
 				// is for static analysis.
 				"\\$canvas = imagecreatetruecolor\\(.+",
-				"\\$blurred = imagescale\\(.+",
+				// The blurred layer's scale, GD's imagescale() handed in since #265 (D-2181, D-2436).
+				"\\$blurred = \\$scale\\(.+",
 				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);"
 			]
 		},

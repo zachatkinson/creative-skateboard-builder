@@ -2,7 +2,7 @@
 # The workflows' lint (D-299, #74): actionlint, with ShellCheck on every run script, and zizmor at its pedantic persona,
 # with its online audits when GH_TOKEN is set. CI's scope job runs it.
 #
-# The repository allows GitHub's own actions and three named ones (Settings > Actions), so the two tools are not
+# The repository allows GitHub's own actions and four named ones (Settings > Actions; D-545), so the two tools are not
 # actions: each is its release's Linux binary, at the version and SHA-256 pinned here, checked before it runs. A tool on
 # the PATH at the pinned version is used as it is (the development Mac's, from Homebrew). Dependabot can't see these
 # pins: bump them by hand, with the checksum the release lists.

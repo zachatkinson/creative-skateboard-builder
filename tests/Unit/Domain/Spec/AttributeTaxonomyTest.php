@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The 1.9.0 release audit's COH-B-8 (D-2347): the attribute's prefix was written in five places, and the rule that a
- * brand's or an attribute's term is in each part's row in two.
+ * brand's or an attribute's term is in each part's row in two, now `Support\PartTerms::inRows()` (ALL-H4-1, D-2324).
  */
 final class AttributeTaxonomyTest extends TestCase {
 
@@ -26,17 +26,10 @@ final class AttributeTaxonomyTest extends TestCase {
 		self::assertSame( '', AttributeTaxonomy::name( 'product_tag' ) );
 	}
 
-	public function test_a_brands_and_an_attributes_terms_are_in_each_parts_row_and_no_other(): void {
-		self::assertTrue( AttributeTaxonomy::inRows( 'brand', 'brand' ) );
-		self::assertTrue( AttributeTaxonomy::inRows( 'pa_colour', 'brand' ) );
-		self::assertFalse( AttributeTaxonomy::inRows( 'product_cat', 'brand' ) );
-		self::assertFalse( AttributeTaxonomy::inRows( 'category', 'brand' ) );
-	}
-
 	public function test_no_file_writes_the_prefix_or_the_rule_of_its_own(): void {
 		$root = dirname( __DIR__, 4 ) . '/src/';
 		foreach ( array( 'Hooks/CardHooks.php', 'Adapter/WooKits.php' ) as $file ) {
-			self::assertStringContainsString( 'AttributeTaxonomy::inRows(', (string) file_get_contents( $root . $file ), $file );
+			self::assertStringContainsString( 'PartTerms::inRows(', (string) file_get_contents( $root . $file ), $file );
 		}
 		foreach ( array( 'Hooks/CardHooks.php', 'Adapter/WooKits.php', 'Adapter/LookParts.php', 'Adapter/WooPartLooks.php', 'Adapter/Products.php', 'Service/SavedSources.php' ) as $file ) {
 			self::assertStringNotContainsString( "'pa_'", (string) file_get_contents( $root . $file ), $file );

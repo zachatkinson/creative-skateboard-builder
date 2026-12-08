@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 
 use function abs;
@@ -33,6 +34,17 @@ final readonly class ArtSize {
 	 * @since 1.9.0
 	 */
 	public const int INCH = 25400;
+
+	/**
+	 * A length in micrometres in inches, to the nearest ten-thousandth, through the one inch above (COH-B4-14, D-2300).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $micrometres The length.
+	 */
+	public static function inches( int $micrometres ): Measure {
+		return Measure::inches( Rounding::halfUp( $micrometres * 10000, self::INCH ) );
+	}
 
 	/**
 	 * Its width in pixels, one at least.

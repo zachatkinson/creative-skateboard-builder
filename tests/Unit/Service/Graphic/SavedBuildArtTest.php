@@ -74,7 +74,7 @@ final class SavedBuildArtTest extends TestCase {
 		$this->store  = new InMemorySavedBuilds();
 		$states       = new BuildState( $kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new ShopFit() );
 		$this->plain  = new SavedBuilds( $this->store, $states, new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $kits );
-		$this->saved  = $this->plain->withArt( new ArtPlacing( $states, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics ) ), $graphics, $this->placed ) );
+		$this->saved  = $this->plain->withArt( new ArtPlacing( $states, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $this->placed ) );
 	}
 
 	public function test_a_build_saved_with_a_graphic_placed_keeps_it(): void {
