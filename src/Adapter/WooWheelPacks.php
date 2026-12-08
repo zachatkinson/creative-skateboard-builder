@@ -90,9 +90,9 @@ final class WooWheelPacks implements WheelPacks, PackHolders {
 		_prime_post_caches( $parts, false, false );
 		$holders = array();
 		foreach ( $parts as $part ) {
-			$post = get_post( $part );
-			if ( null !== $post ) {
-				$holders[ $part ] = 'product_variation' === $post->post_type && $post->post_parent > 0 ? $post->post_parent : $part;
+			$holder = PackHolder::of( $part );
+			if ( null !== $holder ) {
+				$holders[ $part ] = $holder;
 			}
 		}
 		return $holders;
