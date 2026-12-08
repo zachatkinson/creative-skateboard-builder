@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
+use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
@@ -66,6 +67,13 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @var Refused|null
 	 */
 	private ?Refused $refused = null;
+
+	/**
+	 * Where the graphics' settings are read, as their save writes them; null where the page was built without it.
+	 *
+	 * @var GraphicTerms|null
+	 */
+	private ?GraphicTerms $graphics = null;
 
 	/**
 	 * Constructor.
@@ -274,12 +282,28 @@ final class SettingsPage extends WC_Settings_Page {
 	}
 
 	/**
-	 * The graphics' settings as their fields show them (1.9.0, D-2112): as stored, or each one's default.
+	 * This page, reading the graphics' settings through `GraphicTerms` (the 1.9.0 release audit's COH-B2-12, D-2341).
+	 * Called only from the container's additions (D-208). The page is the one WooCommerce was handed, with its hooks
+	 * added in its constructor, so it is given the port itself, not copied.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicTerms $graphics Where the graphics' settings are read.
+	 */
+	public function withGraphics( GraphicTerms $graphics ): self {
+		$this->graphics = $graphics;
+		return $this;
+	}
+
+	/**
+	 * The graphics' settings as their fields show them (1.9.0, D-2112): as `GraphicTerms` reads them, the port their
+	 * save goes through (COH-B2-12, D-2341). A page built without it, by 1.8.0's container during an update, reads
+	 * the stored settings, so a save from it never writes the defaults over the shop's.
 	 *
 	 * @return array<string, string>
 	 */
 	private function graphicsShown(): array {
-		return array_map( 'strval', GraphicSettings::read( get_option( Options::SETTINGS, array() ) )->values );
+		return array_map( 'strval', ( $this->graphics?->settings() ?? GraphicSettings::read( get_option( Options::SETTINGS, array() ) ) )->values );
 	}
 
 	/**
