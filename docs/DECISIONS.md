@@ -19826,3 +19826,23 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `admin-panel-reset.test.ts`, "expected [ '.cbuild-form__app label', …(3) ] to deeply equal []". Break: `admin-part-specs.css` as it was fails the same line.
 
 **Status:** Accepted.
+
+### D-2368 · Every stylesheet the plugin prints is a stylesheet under Stylelint, none a PHP string · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-10: the 1.6.0 audit moved the admin's and My builds' inline rules into `assets/src/inline/` (S6-28, D-1146; L2-29, D-1313), but six were still PHP strings no linter read: the carts' (`CartAssets`), a kit's page (`PageHooks`, with one of the five `!important` rules, which gate 34 could not see), an order's Build box (`BuildBox`), the build tickets (`TicketPage`), an order's board (`OrderBoard::STYLES`) and the indent of a part's row (`PartRowIndent::rule()`).
+
+**Decision.** Each is a stylesheet in `assets/src/inline/` (`cart-lines.css`, `kit-page.css`, `order-box.css`, `tickets.css`, `order-board.css`, `part-row.css`), built to one line by `tools/inline-assets.cjs` and read through `Inline::text()` by the names on a new class, `Support\Sheets` (a release adds no constant to a class the previous one shipped, D-1351). The emails' indent takes `part-row.css` with its logical side swapped for `left` or `right`, so the rule is said once. `OrderBoard::STYLES` stays, deprecated and marked `@api`, because 1.8.0's Build box and ticket page read it in a request begun before the update (reaches.json); nothing of 1.9.0's reads it, and it goes in 1.10.0. `PhpStylesheetsTest` refuses a rule in a PHP string anywhere in `src/` but those two kept constants, and any class of this release that reads `OrderBoard::STYLES`. AUDIT.md's `!important` line names the kit page's stylesheet, and gate 34 now reads all five.
+
+**Runs.** Red: `PhpStylesheetsTest::test_no_class_writes_a_rule_in_a_php_string`, `+ 0 => 'src/Order/OrderBoard.php: '.cbuild-order__board{position:relative;display:block;block-'` and ten more (TicketPage, BuildBox, CartAssets ×3, PageHooks ×5). Break: `BuildBox.php` as it was fails with `+ 0 => 'src/Order/BuildBox.php: '.cbuild-order__build{margin:0 0 16px}.cbuild-order__parts{d'`, and `test_nothing_of_this_release_prints_the_order_boards_old_rules` with `+ 0 => 'BuildBox.php'`.
+
+**Status:** Accepted.
+
+### D-2369 · An order's board places its layers by the builder's own rule · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-10, second half: `OrderBoard::STYLES` copied the builder's layer rule (`_board.scss`'s `:where(.cbuild-board__layer)`) for `.cbuild-order__layer`, five declarations kept in step by hand.
+
+**Decision.** The rule is `assets/src/inline/board-layer.css`, `:where(.cbuild-board__layer, .cbuild-order__layer)`, which the builder's stylesheet takes in with `@use` (Sass reads a CSS file) at the head of `_board.scss`, before every later rule that changes a layer, as before, and the Build box and tickets print it before `order-board.css`. The order's layer loses the one class's weight it had; nothing in the admin or the tickets' page sets a `picture`'s position. `PhpStylesheetsTest::test_the_order_board_lays_its_layers_out_by_the_builders_rule` holds it.
+
+**Runs.** Red: that test, `file_get_contents(.../assets/src/inline/board-layer.css): Failed to open stream` and `Failed asserting that '' matches PCRE pattern "/:where\(\s*\.cbuild-board__layer,\s*\.cbuild-order__layer\s*\)…/"`. Break: `_board.scss` as it was fails with `Failed asserting that '/**\n…' contains "@use "../../inline/board-layer""`.
+
+**Status:** Accepted.

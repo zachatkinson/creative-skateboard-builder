@@ -1,0 +1,9 @@
+/*
+ * A build's part, indented under its kit's line on an order's own page, in My account and after checkout
+ * (Order\PartRowIndent), on the plugin's own handle. The emails take the same rule with a physical side, which
+ * PartRowIndent writes for `padding-inline-start`: Outlook reads no logical property.
+ */
+.cbuild-order-part td:first-child,
+.cbuild-order-part th:first-child {
+	padding-inline-start: 24px;
+}

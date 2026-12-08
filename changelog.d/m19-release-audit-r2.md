@@ -2,6 +2,11 @@
 
 - `schema/state.json` describes every field of the view the builder's templates bind and its script reads, and the script's types are made from it, so a renamed field fails a test rather than the builder going quiet (COH-C-1, D-2350).
 - The 3D view's view and trick buttons come with the state's view, as `view.three.buttons`, each with its words, which the Build tab's switches share: a trick the plugin adds is drawn with no change to the template (COH-D-1, D-2351).
+- The carts', a kit's page's and an order's screens' rules are stylesheets under the same checks as the rest, and an order's board places its layers by the builder's own rule (COH-D-10, D-2368, D-2369).
+
+### Deprecated
+
+- `Order\OrderBoard::STYLES`, which 1.9.0 no longer reads; the board's rules are the stylesheets `Support\Sheets::BOARD_LAYER` and `ORDER_BOARD` name. It goes in 1.10.0 (D-2368).
 
 ### Fixed
 
