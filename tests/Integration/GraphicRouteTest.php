@@ -61,6 +61,11 @@ final class GraphicRouteTest extends IntegrationTestCase {
 		// A test's copy of a fixture is never in PHP's record of the request's uploads: it is counted as sent (D-2230).
 		$this->container()->set( SentFiles::class, new ReceivedFiles() );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+		// A REST server of the test's own: WordPress's test case keeps one for the run, and each test that fires
+		// `rest_api_init` registers every route on it again. In one random order a route held some 24 copies of its
+		// handlers and one get_routes() took 96 MB, past the 36 MB the memory test leaves (D-2443). This class registers
+		// the route it reaches itself.
+		$GLOBALS['wp_rest_server'] = null;
 		rest_get_server();
 		$this->service( GraphicRoute::class )->register();
 		// Every route's answers kept out of caches by one filter (D-2287).

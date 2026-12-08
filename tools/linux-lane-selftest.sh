@@ -24,6 +24,7 @@ check() {
 
 # The lane's lock goes in this TMPDIR, never beside the real lanes' (tools/lane.sh).
 export TMPDIR="$work"
+export CBUILD_LOCK_DIR="$work"
 stub="$work/stub"
 mkdir -p "$stub/bin" "$stub/home"
 cat > "$stub/orb" <<'STUB'

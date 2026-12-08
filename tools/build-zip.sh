@@ -15,6 +15,24 @@ for other in "$constant" "$stable" "$package"; do
 		exit 1
 	fi
 done
+# A release's zip, which release.yml's build job asks for with CBUILD_RELEASE=1, is made only from an assembled
+# changelog: CHANGELOG.md has the version's entry, and no fragment is left in changelog.d/ (`php tools/changelog.php
+# --assemble`, D-464). Nothing else checked it before a tag (the 1.9.0 audit's ALL-H-5, D-2320). Any other build, as
+# /verify's and CI's dry run, is made from a tree whose fragments wait, and is not held to it.
+if [ "${CBUILD_RELEASE:-}" = 1 ]; then
+	unassembled=""
+	if ! grep -qE "^## \[${version//./\\.}\]" CHANGELOG.md 2> /dev/null; then
+		unassembled+="CHANGELOG.md has no entry for ${version}; assemble the fragments with php tools/changelog.php --assemble ${version} <date>."$'\n'
+	fi
+	for fragment in changelog.d/*.md; do
+		[ -e "$fragment" ] || continue
+		unassembled+="${fragment} is not assembled into CHANGELOG.md."$'\n'
+	done
+	if [ -n "$unassembled" ]; then
+		printf '%s' "$unassembled" >&2
+		exit 1
+	fi
+fi
 # The build's output goes to a log, printed when it fails: webpack writes its errors to stdout, which this script keeps
 # for the zip's path, and `>/dev/null` hid them (F9, D-1527). CBUILD_BUILT=1 says the caller has just built this tree,
 # as /verify has, and the build is not made again (S6, D-1528).

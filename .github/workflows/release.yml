@@ -183,8 +183,11 @@ jobs:
         if: steps.plan.outputs.release == 'yes'
       # The zip, the CycloneDX SBOMs of what it ships (D-003, D-030), info.json read back by the updater's own class,
       # and the release notes: the script CI's release dry run runs, so every line of it has run before a tag meets it.
+      # CBUILD_RELEASE=1: build-zip.sh refuses a changelog not assembled for the version (ALL-H-5, D-2320).
       - name: Build the release's files
         if: steps.plan.outputs.release == 'yes'
+        env:
+          CBUILD_RELEASE: '1'
         run: bash tools/release-dry-run.sh
       # An earlier run published the release and stopped before info.json: write it from that zip, which is public.
       - name: The published zip, for info.json

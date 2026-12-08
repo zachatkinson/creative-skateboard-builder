@@ -1,6 +1,8 @@
 // The phones' HTTPS proxy (D-915, D-1036), started by tools/phone.sh, never in CI. Node's own https and http, so no
 // package is added. It listens on one LAN address, never a wildcard, and:
 // - serves tests/ar-proof/ at /ar-proof/, and three from node_modules at /ar-proof/three/, for device pass 1;
+// - refuses wp-admin, wp-login.php, xmlrpc.php and a REST write outside the shopper's namespaces: anyone on the Wi-Fi
+//   reaches it during a device pass, and wp-env's admin is admin/password (the 1.9.0 audit's ALL-H2-4, D-2326);
 // - forwards every other request to the lane's browser site, with the phone's host and the token header that
 //   tests/e2e/mu-plugins/cbuild-e2e-phone.php checks before it gives WordPress the proxy's origin as its address.
 //
@@ -72,11 +74,52 @@ const file = ( pathname ) => {
 	return undefined;
 };
 
+// The shop's back office, by any spelling: decoded, lower-cased, with doubled slashes folded. new URL() has already
+// folded ../ and %2e%2e.
+const OFFICE = /^\/(?:wp-admin(?:\/|$)|wp-login\.php$|xmlrpc\.php$)/;
+// The REST namespaces a shopper's page writes to: WooCommerce's Store API (the cart and checkout) and the builder's.
+const SHOPPER = /^\/(?:wc\/store|cbuild\/v1)(?:\/|$)/;
+const READS = [ 'GET', 'HEAD', 'OPTIONS' ];
+
+// Whether the request is one the phones' proxy refuses.
+const refused = ( request, url ) => {
+	let path;
+	try {
+		path = decodeURIComponent( url.pathname );
+	} catch {
+		return true;
+	}
+	path = path.toLowerCase().replace( /\/{2,}/g, '/' );
+	if ( OFFICE.test( path ) ) {
+		return true;
+	}
+	const rest = path.startsWith( '/wp-json/' )
+		? path.slice( '/wp-json'.length )
+		: url.searchParams.get( 'rest_route' );
+	if ( null === rest || undefined === rest ) {
+		return false;
+	}
+	const method = (
+		url.searchParams.get( '_method' ) ||
+		request.headers[ 'x-http-method-override' ] ||
+		request.method ||
+		'GET'
+	).toUpperCase();
+	return ! READS.includes( method ) && ! SHOPPER.test( rest.toLowerCase() );
+};
+
 const server = https.createServer(
 	{ cert: readFileSync( args.cert ), key: readFileSync( args.key ) },
 	( request, response ) => {
-		const { pathname } = new URL( request.url, args.origin );
-		const local = file( pathname );
+		// Leading slashes folded first: new URL() reads //wp-admin/ as a host. What is checked is what is forwarded.
+		const url = new URL( request.url.replace( /^\/+/, '/' ), args.origin );
+		if ( refused( request, url ) ) {
+			response
+				.writeHead( 403, { 'content-type': 'text/plain' } )
+				.end( "The phones' proxy serves the shop's front end alone." );
+			return;
+		}
+		const local = file( url.pathname );
 		if ( local === null ) {
 			response
 				.writeHead( 404, { 'content-type': 'text/plain' } )
@@ -97,7 +140,7 @@ const server = https.createServer(
 				host: target.hostname,
 				port: target.port,
 				method: request.method,
-				path: request.url,
+				path: url.pathname + url.search,
 				headers: {
 					...request.headers,
 					// The phone's own host: WordPress's canonical redirect sends a request whose host is not home's to home.

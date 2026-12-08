@@ -119,7 +119,7 @@ final class PostGraphics implements GraphicStore {
 				// visitor's by the title among the graphics alone, which the type and status's index narrows to.
 				'title'          => $owner,
 				'author'         => $user > 0 ? $user : '',
-				// More than a session keeps at its most (`UploadLimits::COUNT_MAX`), with room for those orders hold.
+				// More than one shopper keeps at its most (`UploadLimits::COUNT_MAX`), with room for those orders hold.
 				'posts_per_page' => self::MOST,
 			)
 		);

@@ -1,0 +1,6 @@
+/**
+ * The block editor's script: its words go through __().
+ */
+import { __ } from '@wordpress/i18n';
+
+export const title = __( 'Skateboard builder', 'creative-skateboard-builder' );

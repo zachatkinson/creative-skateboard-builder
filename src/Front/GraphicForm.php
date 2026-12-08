@@ -29,8 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Takes the editor's plain form (spec: The editor (A2), Without JavaScript): an upload, which is placed with Fit to
  * deck, or Remove graphic. Each checks the graphics' nonce and that it came from the shop's own page (`SameOrigin`,
- * D-2270), and goes through the builder's rate limit, as the routes
- * do, then sends the shopper back to the build they came from, with what was refused as a code the editor puts in
+ * D-2270), and goes through the builder's rate limit, as the upload route and the placement's removal do (D-2275),
+ * then sends the shopper back to the build they came from, with what was refused as a code the editor puts in
  * words (D-2155).
  *
  * @since 1.9.0
