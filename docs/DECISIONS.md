@@ -19746,3 +19746,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `admin-form-filled.test.ts` "fills a count's mark, in turn or by its number", `Received: "%d rows picked"`; `admin-form-table.test.ts`, `Received: "%1$s picked"`. Break: `filled()`'s pattern back to `s` alone fails the first with the same line.
 
 **Status:** Accepted.
+
+### D-2360 · Spec tables' Add chart writes the server's controls through the kit's write() · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-C-8: `spec-tables-add.ts` wrote each field with its own unescaped `querySelector` and a bare `.value`, skipping `inputs.ts` `write()`, which escapes the name, turns on a control the server drew turned off so it is sent, and fires its change (D-620).
+
+**Decision.** `inputs.ts` gains `writeWhereDrawn()`, which is `write()` for a name the form drew a control for and nothing for one it didn't, as Add chart skips a field its form lacks; Add chart writes through it.
+
+**Runs.** Red: `spec-tables-add.test.ts` "writes as the kit writes: a control turned off is turned on, and its change fired", "expected [ true, 'Thunder', +0 ] to deeply equal [ false, 'Thunder', 1 ]". Break: `spec-tables-add.ts` as it was fails the same line.
+
+**Status:** Accepted.

@@ -86,6 +86,24 @@ export function write( root: HTMLElement, name: string, value: Value ): void {
 	}
 }
 
+/**
+ * Writes a value as `write()` does into the server form's controls of a name, where it drew any: for a form that
+ * draws a field only some of the time, as Spec tables' Add chart (COH-C-8, D-2360).
+ *
+ * @param root  The server form, or the kit's part of it.
+ * @param name  The input name, as the field's description gives it.
+ * @param value The value.
+ */
+export function writeWhereDrawn(
+	root: HTMLElement,
+	name: string,
+	value: Value
+): void {
+	if ( 0 !== controls( root, name ).length ) {
+		write( root, name, value );
+	}
+}
+
 /** Each form taken over: how many kits hold it, and whether its checks were off before the first. */
 const held = new WeakMap< HTMLFormElement, { kits: number; was: boolean } >();
 
