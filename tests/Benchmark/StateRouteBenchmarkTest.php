@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -234,12 +235,29 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				),
 			)
 		)->get_id();
+		// 1.9.0: the same kit offering the shopper's own graphic, its decks taking one (Module A, D-2160): the deck step's
+		// view then carries the editor, which reads the kit's switch and the deck's.
+		$own = KitFactory::kit(
+			'Complete with your own graphic',
+			array(
+				Options::META_KIT_SLOTS    => $slots,
+				Options::META_KIT_PRESETS  => array(
+					'schema_version' => 1,
+					'presets'        => $presets,
+				),
+				Options::META_KIT_SETTINGS => array(
+					'schema_version' => 1,
+					'own_graphic'    => true,
+				),
+			)
+		)->get_id();
 		self::assertSame( 2000, array_sum( array_map( 'count', $ids ) ) );
 		// Milestone 7's plan: "the route's benchmark with layers held to 80 ms". The decks the runs pick have layer
 		// images and their renditions, so each answer draws the board and reads its attachments.
 		foreach ( array_slice( $ids['deck'], 0, 7 ) as $deck ) {
 			$product = wc_get_product( $deck );
 			$product->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
+			$product->update_meta_data( GraphicKeys::DECK, 'yes' );
 			$product->save();
 		}
 		$this->service( PartRenditions::class )->make( ...array_slice( $ids['deck'], 0, 7 ) );
@@ -269,6 +287,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'colours' => array( $picked, 'review' ),
 			'packs'   => array( array( 'wheels' => $ids['wheels'][31] ), 'wheels' ),
 			'split'   => array( array( 'wheels' => $ids['wheels'][36] ), 'wheels' ),
+			// The deck step of the kit that offers a graphic, with the page, so the view carries the editor.
+			'graphic' => array( array(), 'deck' ),
 		);
 		// The release audit's PERF-6 (D-1778): with the 3D view on and wheels picked, the scene reads the wheels' face
 		// from their photo, as a shop's wheels have one.
@@ -301,7 +321,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			if ( '' !== $swap ) {
 				// As a swap's link or the review's own reaches the route: the build's own fields, every pick and the step.
 				// The wheels with their photo ask as a move does, with the page, so the answer carries the view and its scene.
-				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) + ( in_array( $swap, self::SCENES, true ) ? array( 'page' => $on ) : array() ) );
+				$request->set_query_params( array( 'cbuild' => array_map( 'strval', array( 'deck' => $deck ) + $more ) + array( 'step' => $step ) ) + ( in_array( $swap, array( 'graphic', ...self::SCENES ), true ) ? array( 'page' => $on ) : array() ) );
 			} else {
 				$request->set_query_params(
 					( $move ? array(
@@ -374,6 +394,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 		self::assertSame( array( true, true, true ), array( isset( $coloured['trucks']['color'] ), isset( $coloured['bolts']['color'] ), isset( $coloured['bearings']['color'] ) ), 'the colours are read from the photos' );
 		self::assertCount( 4, $ask( $ids['deck'][0], false, false, 'packs', $three )[2]['view']['scene']['wheels']['faces'] ?? array(), 'the pack\'s faces, from its listed wheels' );
 		self::assertCount( 4, $ask( $ids['deck'][0], false, false, 'split', $three )[2]['view']['scene']['wheels']['faces'] ?? array(), 'the pack\'s faces, split from its photo' );
+		self::assertTrue( $ask( $ids['deck'][0], false, false, 'graphic', $own )[2]['view']['graphic']['shown'] ?? false, 'the deck step carries the editor' );
 		$shapes = array(
 			'plain'    => array( false, false, '' ),
 			'move'     => array( true, false, '' ),
@@ -385,9 +406,10 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			'colours'  => array( false, false, 'colours' ),
 			'packs'    => array( false, false, 'packs' ),
 			'split'    => array( false, false, 'split' ),
+			'graphic'  => array( false, false, 'graphic' ),
 		);
 		foreach ( $shapes as $shape => [ $move, $narrow, $swap ] ) {
-			$on = in_array( $shape, array( 'three', ...self::SCENES ), true ) ? $three : $kit;
+			$on = in_array( $shape, array( 'three', ...self::SCENES ), true ) ? $three : ( 'graphic' === $shape ? $own : $kit );
 			// Each shape from an address of its own: the runs are as many requests as one address may make in a minute.
 			$_SERVER['REMOTE_ADDR'] = array(
 				'plain'    => '203.0.113.7',
@@ -400,6 +422,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				'colours'  => '203.0.113.23',
 				'packs'    => '203.0.113.25',
 				'split'    => '203.0.113.27',
+				'graphic'  => '203.0.113.29',
 			)[ $shape ];
 			// The parts table as a shop's is between changes: each deck's answer asked once, so its looks and cards are
 			// kept beside their facts, as the facts were by the first answer (D-289). "Cold" empties the object cache
@@ -432,6 +455,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					'colours'  => 'the review with the 3D view on and the trucks, bolts and bearings coloured from their photos, ',
 					'packs'    => 'the wheels step with the 3D view on and a pack of four listed wheels picked, ',
 					'split'    => 'the wheels step with the 3D view on and a pack whose photo is split picked, ',
+					'graphic'  => 'the deck step of a kit that offers a graphic, its deck taking one, ',
 				)[ $shape ] . $run;
 				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most', $name, $p95, $times[ (int) ( count( $times ) / 2 ) ], max( $times ), max( $queries ) ) );
 				self::assertLessThanOrEqual( 'cold' === $run && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $run ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ), max( $queries ), "The state route's queries, {$name}." );

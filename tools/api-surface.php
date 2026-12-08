@@ -382,7 +382,7 @@ foreach ( glob( $cbuild_root . '/schema/*.json' ) ?: array() as $cbuild_schema_f
 	$cbuild_digests[ $cbuild_name ] = hash( 'sha256', json_encode( $cbuild_schema, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR ) );
 }
 // Site Health's test ids, which a site's monitoring keys on.
-$cbuild_surface['site_health_tests'] = cbuild_api_matches( array( $cbuild_root . '/src/Health/SiteHealth.php' ), "/const TEST_[A-Z_]+\\s*=\\s*'([^']+)'/" );
+$cbuild_surface['site_health_tests'] = cbuild_api_matches( (array) glob( $cbuild_root . '/src/Health/*.php' ), "/const (?:string )?TEST_[A-Z_]+\\s*=\\s*'([^']+)'/" ); // Every Site Health test's ID, the graphics' memory note's too (D-2238).
 
 // Each command's arguments and flags, as its OPTIONS section gives them: `Class::method` to the synopsis.
 $cbuild_synopses = array();

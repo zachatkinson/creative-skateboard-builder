@@ -56,6 +56,8 @@ The 3D view uses three.js 0.187.0 (https://threejs.org), copyright 2010 to 2026 
 
 The QR code a desktop shows for a phone, from 1.6.0, is drawn by lean-qr 2.7.4 (https://github.com/davidje13/lean-qr), copyright 2021 to 2025 David Evans, under the MIT License. Its license is in `licenses/lean-qr.txt`.
 
+A shopper's own graphic is turned to sRGB, from 1.9.0, through the sRGB-v4 profile of Compact ICC Profiles (https://github.com/saucecontrol/Compact-ICC-Profiles), by Clinton Ingram, dedicated to the public domain under CC0 1.0. It is `data/sRGB-v4.icc`, and its dedication is in `licenses/compact-icc-profiles.txt`.
+
 The admin screens, from 1.5.0, bundle these packages:
 
 * `@wordpress/dataviews` 22.0.0, `@wordpress/ui` 0.26.0, `@wordpress/icons` 20.0.0, `@wordpress/react-inert-value` 2.2.0 and `@wordpress/kebab-case` 2.2.0, copyright 2016 to 2026 their contributors, under the GPL version 2 or later, as the plugin is.

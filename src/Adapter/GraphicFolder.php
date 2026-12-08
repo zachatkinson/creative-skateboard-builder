@@ -66,6 +66,17 @@ final class GraphicFolder implements GraphicFiles {
 	 *
 	 * @param string $file The file's name.
 	 */
+	public function found( string $file ): ?string {
+		return self::at( $file );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
 	public function size( string $file ): int {
 		$path = self::at( $file );
 		$size = null === $path ? false : filesize( $path );
@@ -79,10 +90,12 @@ final class GraphicFolder implements GraphicFiles {
 	 *
 	 * @param string $file The file's name.
 	 */
-	public function read( string $file ): ?string {
-		$path  = self::at( $file );
-		$bytes = null === $path ? false : LocalDisk::open()->get_contents( $path );
-		return is_string( $bytes ) ? $bytes : null;
+	public function send( string $file ): bool {
+		$path = self::at( $file );
+		// A file of the folder's own by its checked name, never an address: readfile() writes it out in PHP's chunks,
+		// so a 10 MB graphic is not held in memory (audit #18, D-2235). Exempted by name in gate 5 and PHPStan's list.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- WP_Filesystem has no way to stream a file to the answer.
+		return null !== $path && false !== readfile( $path );
 	}
 
 	/**

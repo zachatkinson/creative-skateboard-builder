@@ -27,7 +27,8 @@ vi.mock( 'three', async () => {
 	return { ...three, ImageLoader };
 } );
 
-const { images } = await import( '../../assets/src/builder/three/images' );
+const { images, LAID } =
+	await import( '../../assets/src/builder/three/images' );
 
 beforeEach( () => {
 	loads.length = 0;
@@ -85,5 +86,56 @@ describe( 'images', () => {
 		] );
 		texture( '/gone.jpg', vi.fn(), '#333333', refused );
 		expect( loads ).toHaveLength( 2 );
+	} );
+
+	it( "draws the shopper's graphic where it lies on a sheet the deck's shape, over the maple (D-2162)", () => {
+		const calls: unknown[][] = [];
+		const sheet = { width: 0, height: 0 } as OffscreenCanvas;
+		const pen = {
+			canvas: sheet,
+			fillStyle: '',
+			fillRect: ( ...args: unknown[] ) =>
+				calls.push( [ 'fill', pen.fillStyle, ...args ] ),
+			translate: ( ...args: unknown[] ) =>
+				calls.push( [ 'translate', ...args ] ),
+			rotate: ( ...args: unknown[] ) =>
+				calls.push( [ 'rotate', ...args ] ),
+			drawImage: ( ...args: unknown[] ) =>
+				calls.push( [ 'draw', ...args.slice( 1 ) ] ),
+		};
+		( sheet as unknown as { getContext: () => unknown } ).getContext = () =>
+			pen;
+		const texture = images( window, () => sheet );
+		const made = texture( '/graphic.png', vi.fn(), '#dcbf8f', undefined, {
+			x: 21590,
+			y: -81280,
+			width: 107950,
+			height: 406400,
+			turn: 90,
+			across: 215900,
+			along: 812800,
+		} );
+		const image = document.createElement( 'img' );
+		Object.defineProperties( image, {
+			naturalWidth: { value: 2550 },
+			naturalHeight: { value: 9600 },
+		} );
+		loads[ 0 ]!.done( image );
+		// 640 across, and as long as the deck is for its width: 640 * 812800 / 215900.
+		expect( [ sheet.width, sheet.height ] ).toEqual( [ LAID, 2409 ] );
+		const scale = LAID / 215900;
+		expect( calls ).toEqual( [
+			[ 'fill', '#dcbf8f', 0, 0, LAID, 2409 ],
+			[ 'translate', 320 + 21590 * scale, 1204.5 - 81280 * scale ],
+			[ 'rotate', Math.PI / 2 ],
+			[
+				'draw',
+				( -107950 * scale ) / 2,
+				( -406400 * scale ) / 2,
+				107950 * scale,
+				406400 * scale,
+			],
+		] );
+		expect( made?.image ).toBe( sheet );
 	} );
 } );

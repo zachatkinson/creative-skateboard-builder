@@ -127,6 +127,13 @@ export class Navigator {
 	}
 
 	/**
+	 * Forget the answer asked ahead: what it was asked for has changed since, as a graphic placed on the deck (D-2162).
+	 */
+	forget(): void {
+		this.ahead = undefined;
+	}
+
+	/**
 	 * Drop the answer waited for, and any pick waiting to be asked: the shopper has gone on typing, and the answer would
 	 * put the search box back to what it was asked with (the auditor's M10 review, 19). The next move asks again.
 	 */

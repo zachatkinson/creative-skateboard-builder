@@ -120,6 +120,18 @@
 			"minimum": 1,
 			"maximum": 20
 		},
+		"graphic_hourly": {
+			"description": "How many graphics one address may upload in an hour, from 1.9.0 (D-2220). Left out, 30.",
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 500
+		},
+		"graphic_site_count": {
+			"description": "How many graphics no order holds the site keeps at once, from 1.9.0; past it a new upload that replaces none is refused (D-2220). Left out, 200.",
+			"type": "integer",
+			"minimum": 10,
+			"maximum": 10000
+		},
 		"graphic_unordered_days": {
 			"description": "How many days a graphic no order holds is kept after its upload, from 1.9.0. Left out, 7.",
 			"type": "integer",

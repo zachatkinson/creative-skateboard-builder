@@ -9,8 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Words;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -34,26 +37,167 @@ final class GraphicWords {
 	 */
 	public static function refused( UploadRefusal $reason, UploadLimits $limits ): string {
 		return match ( $reason ) {
-			UploadRefusal::Missing    => __( 'Choose a JPEG or PNG image to upload.', 'creative-skateboard-builder' ),
+			UploadRefusal::Missing    => sprintf(
+				/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
+				__( 'Choose a %s image to upload.', 'creative-skateboard-builder' ),
+				self::types( $limits )
+			),
 			UploadRefusal::Bytes      => sprintf(
 				/* translators: %s: the most megabytes a file may have, such as 10. */
 				__( 'This file is over %s MB. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
 				number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
 			),
-			UploadRefusal::Type       => __( 'This file isn\'t a JPEG or PNG image. Save it as one and upload it again.', 'creative-skateboard-builder' ),
+			UploadRefusal::Type       => sprintf(
+				/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
+				__( 'This file isn\'t a %s image. Save it as one and upload it again.', 'creative-skateboard-builder' ),
+				self::types( $limits )
+			),
 			UploadRefusal::Pixels     => sprintf(
 				/* translators: %s: the most megapixels an image may have, such as 30. */
 				__( 'This image is over %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
 				number_format_i18n( $limits->pixels / UploadLimits::MEGAPIXEL )
 			),
-			UploadRefusal::Unreadable => __( 'This image couldn\'t be read or saved. Save it again as a JPEG or PNG and upload it, or try another.', 'creative-skateboard-builder' ),
+			UploadRefusal::Unreadable => sprintf(
+				/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
+				__( 'This image couldn\'t be read or saved. Save it again as a %s and upload it, or try another.', 'creative-skateboard-builder' ),
+				self::types( $limits )
+			),
 			UploadRefusal::Full       => sprintf(
 				/* translators: %s: how many graphics a shopper can keep, such as 5. */
 				_n( 'You can keep %s graphic at a time, and it is part of an order, so no other can be added.', 'You can keep %s graphics at a time, and each of yours is part of an order, so no other can be added.', $limits->count, 'creative-skateboard-builder' ),
 				number_format_i18n( $limits->count )
 			),
 			UploadRefusal::NoSession  => __( 'Your visit to the shop couldn\'t be kept. Allow cookies for this site and try again.', 'creative-skateboard-builder' ),
+			UploadRefusal::Off        => __( 'This build doesn\'t take your own graphic.', 'creative-skateboard-builder' ),
+			UploadRefusal::Hourly     => sprintf(
+				/* translators: %s: how many graphics one visitor can upload in an hour, such as 30. */
+				_n( 'You can upload %s graphic an hour. Try again later.', 'You can upload %s graphics an hour. Try again later.', $limits->hourly, 'creative-skateboard-builder' ),
+				number_format_i18n( $limits->hourly )
+			),
+			UploadRefusal::SiteFull   => __( 'This shop can\'t take more graphics right now. Try again tomorrow.', 'creative-skateboard-builder' ),
+			UploadRefusal::Memory     => sprintf(
+				/* translators: %s: the most megapixels an image may have here, such as 19.5. */
+				__( 'This shop takes images of up to %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
+				number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 )
+			),
 		};
+	}
+
+	/**
+	 * What the editor's script says where an upload got no answer it could read: the network failed, or the host
+	 * refused the file before the plugin saw it, as a web server does over its own size limit (audit #4, spec review
+	 * S2, D-2222).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param UploadLimits $limits The shop's limits.
+	 */
+	public static function failed( UploadLimits $limits ): string {
+		return sprintf(
+			/* translators: %s: the most megabytes a file may have, such as 10. */
+			__( 'Your image didn\'t reach the shop. Check your connection and that the file is %s MB or less, then try again.', 'creative-skateboard-builder' ),
+			number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
+		);
+	}
+
+	/**
+	 * What a saved build says as it opens without the graphic it was saved with, which the shop no longer keeps (Zach's
+	 * answer to the spec review's S6, D-2150).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function gone(): string {
+		return __( 'The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The editor's lead: where the image goes, and the types the shop takes (audit #14, D-2232).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param UploadLimits $limits The shop's limits.
+	 */
+	public static function lead( UploadLimits $limits ): string {
+		return sprintf(
+			/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
+			__( 'Print your own image on the underside of this deck. Upload a %s, then place it.', 'creative-skateboard-builder' ),
+			self::types( $limits )
+		);
+	}
+
+	/**
+	 * The types the shop takes, as a choice: "JPEG or PNG", or "PNG" where `cbuild_graphic_limits` narrowed them
+	 * (audit #14, D-2232). The formats' own names, the same in every language.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param UploadLimits $limits The shop's limits.
+	 */
+	public static function types( UploadLimits $limits ): string {
+		return ListWords::either(
+			array_map(
+				static fn( GraphicType $type ): string => match ( $type ) {
+					GraphicType::Jpeg => 'JPEG',
+					GraphicType::Png  => 'PNG',
+				},
+				$limits->types
+			)
+		);
+	}
+
+	/**
+	 * The legend's bleed: how far past the cut line, through the length's pattern (audit #14, D-2232).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function bleed(): string {
+		return sprintf(
+			/* translators: %s: a length, such as ⅛″. */
+			__( 'Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank.', 'creative-skateboard-builder' ),
+			self::inches( DeckSize::BLEED )
+		);
+	}
+
+	/**
+	 * The legend's safe area: how far inside the cut line, through the length's pattern (audit #14, D-2232).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function safe(): string {
+		return sprintf(
+			/* translators: %s: a length, such as ¼″. */
+			__( 'Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it.', 'creative-skateboard-builder' ),
+			self::inches( DeckSize::SAFE )
+		);
+	}
+
+	/**
+	 * A deck's length in micrometres, in inches as a skater reads them: ⅛″.
+	 *
+	 * @param int $micrometres The length.
+	 */
+	private static function inches( int $micrometres ): string {
+		return MeasureWords::measure( Measure::inches( intdiv( $micrometres * 100, 254 ) ), true );
+	}
+
+	/**
+	 * What a graphics' request says whose nonce is stale: the page was open too long, or the shopper signed in or out
+	 * in another tab. The plain form and the routes say the same (audit #11, D-2229).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function stale(): string {
+		return __( 'This page has been open too long. Reload it and try again.', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What the script says, once, as Remove graphic takes the graphic off the deck and focus moves to the file field
+	 * (audit #8, D-2226).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function removed(): string {
+		return __( 'Graphic removed from the deck. You can upload another image.', 'creative-skateboard-builder' );
 	}
 
 	/**
@@ -65,10 +209,13 @@ final class GraphicWords {
 	 */
 	public static function status( UploadRefusal $reason ): int {
 		return match ( $reason ) {
-			UploadRefusal::Bytes, UploadRefusal::Pixels => 413,
+			UploadRefusal::Bytes, UploadRefusal::Pixels, UploadRefusal::Memory => 413,
 			UploadRefusal::Type                         => 415,
 			UploadRefusal::Unreadable                   => 422,
 			UploadRefusal::Full                         => 409,
+			UploadRefusal::Off                          => 404,
+			UploadRefusal::Hourly                       => 429,
+			UploadRefusal::SiteFull                     => 503,
 			default                                     => 400,
 		};
 	}

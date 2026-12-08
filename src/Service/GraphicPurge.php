@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\Queue;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,8 +23,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The daily job (`GraphicJobs::PURGE`): every graphic whose retention has run out, on the Clock, is deleted (spec:
  * Your own graphic, Retention). One no order holds, or whose order is gone, ends its days after it came; one an order
- * holds ends its days after that order is completed, and is kept while it is not. Every graphic is read, a batch at a
- * time, before any is deleted, so a delete never moves a page under the read.
+ * holds ends its days after that order is completed, and is kept while it is not. A batch is read, its due graphics
+ * deleted, and the next read past the ones it kept, so a delete never moves a page under the read and nothing due waits
+ * in memory. A run reads at most `GraphicJobs::PAGES` batches and queues the next run from where it stopped, so a site
+ * with many graphics is worked through in steps that each fit a request (audit #5, D-2223).
  *
  * @since 1.9.0
  */
@@ -40,31 +42,42 @@ final class GraphicPurge {
 	 * @param GraphicTerms   $terms   The shop's retention.
 	 * @param GraphicRemoval $removal Deletes one.
 	 * @param Clock          $clock   Now.
+	 * @param Queue          $queue   Where the next run goes, where one run did not read them all.
 	 */
-	public function __construct( private GraphicStore $store, private GraphicOrders $orders, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock ) {}
+	public function __construct( private GraphicStore $store, private GraphicOrders $orders, private GraphicTerms $terms, private GraphicRemoval $removal, private Clock $clock, private Queue $queue ) {}
 
 	/**
-	 * Delete every graphic that is due. How many were deleted.
+	 * Delete the graphics that are due, from the one a run stopped at. How many were deleted.
 	 *
 	 * @since 1.9.0
+	 *
+	 * @param int $from How many graphics, the oldest first, an earlier run kept before it stopped; 0 for the day's run,
+	 *                  and for anything less.
 	 */
-	public function run(): int {
+	public function run( int $from ): int {
 		$retention = $this->terms->retention();
 		$now       = $this->clock->now();
-		$due       = array();
-		$from      = 0;
+		$from      = max( 0, $from );
+		$deleted   = 0;
+		$pages     = 0;
 		do {
 			$page = $this->store->page( $from, GraphicJobs::BATCH );
 			foreach ( $page as $graphic ) {
 				$held = $graphic->ordered() && $this->orders->exists( $graphic->order );
 				if ( $retention->due( $graphic->uploaded, $held, $held ? $this->orders->completedAt( $graphic->order ) : null, $now ) ) {
-					$due[] = $graphic;
+					$this->removal->remove( $graphic );
+					++$deleted;
+					continue;
 				}
+				// Kept, so the next read passes over it; the ones deleted are gone from under it.
+				++$from;
 			}
-			$from += GraphicJobs::BATCH;
-			$more  = GraphicJobs::BATCH === count( $page );
-		} while ( $more );
-		array_walk( $due, fn( Graphic $graphic ) => $this->removal->remove( $graphic ) );
-		return count( $due );
+			$more = GraphicJobs::BATCH === count( $page );
+			++$pages;
+		} while ( $more && $pages < GraphicJobs::PAGES );
+		if ( $more ) {
+			$this->queue->enqueueDistinct( GraphicJobs::PURGE, array( 'from' => $from ) );
+		}
+		return $deleted;
 	}
 }

@@ -32,6 +32,15 @@ interface GraphicFiles {
 	public function path( string $file ): ?string;
 
 	/**
+	 * Where a file of the folder is, or null where it is not there; nothing is made.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $file The file's name.
+	 */
+	public function found( string $file ): ?string;
+
+	/**
 	 * The file's size in bytes, or 0 where it is not there.
 	 *
 	 * @since 1.9.0
@@ -41,13 +50,14 @@ interface GraphicFiles {
 	public function size( string $file ): int;
 
 	/**
-	 * The file's bytes, or null where it is not there.
+	 * Send the file's bytes to the answer as they are read, never held whole in memory (audit #18, D-2235). Whether it
+	 * was there to send.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param string $file The file's name.
 	 */
-	public function read( string $file ): ?string;
+	public function send( string $file ): bool;
 
 	/**
 	 * Delete a file, where it is there.

@@ -221,6 +221,9 @@ final class BuilderPage {
 				'title'    => PageTitle::around( ( $this->own ??= new OwnTitle() )->read() ),
 				// What the step says when the route has not answered within the store's limit (D-364).
 				'late'     => __( 'The shop did not answer in time. Try again in a moment.', 'creative-skateboard-builder' ),
+				// A signed-in shopper's REST nonce, without which WordPress reads every REST request from the page as a
+				// visitor's; none for a visitor, whose page may be cached and whom the routes read by the session (D-2158).
+				'rest'     => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 			)
 		);
 		// The block's own render enqueues it; the kit's page has no block.

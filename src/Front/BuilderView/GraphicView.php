@@ -10,9 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
+use CreativeBranding\SkateboardBuilder\Front\OverflowedUpload;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
@@ -63,36 +67,121 @@ final class GraphicView {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param State  $state The build's state, at its step.
-	 * @param string $back  The address the plain form comes back to.
+	 * @param State                     $state The build's state, at its step.
+	 * @param string                    $back  The address the plain form comes back to.
+	 * @param array<string, mixed>|null $art   The graphic placed on the build's deck, as `ArtView::of()` gives it, or
+	 *                                         null for none: `placed()`'s, which the picture and the 3D view draw too.
 	 * @return array<string, mixed>
 	 */
-	public function of( State $state, string $back ): array {
-		$placing = ( $this->placing )();
-		$deck    = $placing->deckOn( $state );
-		$shown   = null !== $deck && SlotKey::DECK === $state->step;
-		$placed  = $shown ? $placing->placedOn( $state ) : null;
+	public function of( State $state, string $back, ?array $art ): array {
+		// Off the deck step the editor is not shown, and nothing it needs is built or asked: every step's view carries
+		// it, and the state route is held to its queries (D-2160).
+		$placing = SlotKey::DECK === $state->step ? ( $this->placing )() : null;
+		$deck    = $placing?->deckOn( $state );
+		$shown   = null !== $deck;
 		$said    = $shown ? self::said() : '';
-		$refused = UploadRefusal::tryFrom( $said );
+		$limits  = $shown ? ( $this->terms )()->limits() : null;
+		$words   = self::words( $limits );
 		return array(
-			'shown'  => $shown,
-			'kit'    => $state->id,
-			'deck'   => $deck ?? 0,
-			'back'   => $back,
-			'nonce'  => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
-			'said'   => match ( true ) {
-				null !== $refused            => GraphicWords::refused( $refused, ( $this->terms )()->limits() ),
-				GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
-				default                      => '',
-			},
-			'art'    => null === $placed ? ArtView::none() : ArtView::of( $placed ),
-			// Where the editor's script sends what the shopper does: the placement's address names its graphic by `TOKEN`.
-			'routes' => array(
-				'upload' => rest_url( RestNamespace::NAME . '/graphics' ),
-				'place'  => rest_url( RestNamespace::NAME . '/graphics/' . self::TOKEN . '/placement' ),
-				'remove' => rest_url( RestNamespace::NAME . '/graphics/placement' ),
+			'shown'   => $shown,
+			'kit'     => $state->id,
+			'deck'    => $deck ?? 0,
+			'back'    => $back,
+			// The plain form's address, marked so a file PHP threw away for its size is still said (D-2222).
+			'action'  => $shown ? add_query_arg( OverflowedUpload::SENT, '1', $back ) : '',
+			'failed'  => $words['failed'],
+			'lead'    => $words['lead'],
+			'accept'  => $words['accept'],
+			'bleed'   => $words['bleed'],
+			'safe'    => $words['safe'],
+			'nonce'   => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
+			// Said once, as a saved build opens without its graphic (D-2150): `Builder` fills it.
+			'gone'    => '',
+			'removed' => $words['removed'],
+			'said'    => null === $limits ? '' : self::spoken( $said, $limits ),
+			'art'     => $shown && null !== $art ? $art : ArtView::none(),
+			// The editor's addresses, only where it is shown.
+			'routes'  => $shown ? self::routes() : array(
+				'upload' => '',
+				'place'  => '',
+				'remove' => '',
 			),
 		);
+	}
+
+	/**
+	 * The editor's fixed words, from the shop's limits, or none where it is not shown and the limits are not read.
+	 *
+	 * @param UploadLimits|null $limits The shop's limits, where the editor is shown.
+	 * @return array{failed: string, lead: string, accept: string, bleed: string, safe: string, removed: string}
+	 */
+	private static function words( ?UploadLimits $limits ): array {
+		if ( null === $limits ) {
+			return array(
+				'failed'  => '',
+				'lead'    => '',
+				'accept'  => '',
+				'bleed'   => '',
+				'safe'    => '',
+				'removed' => '',
+			);
+		}
+		return array(
+			// What the script says where an upload got no answer it could read (D-2222).
+			'failed'  => GraphicWords::failed( $limits ),
+			// The lead and the file field's types, from the types the shop takes (D-2232).
+			'lead'    => GraphicWords::lead( $limits ),
+			'accept'  => implode( ',', array_map( static fn( GraphicType $type ): string => $type->value, $limits->types ) ),
+			// The legend's bleed and safe area, their lengths through the inch's pattern (D-2232).
+			'bleed'   => GraphicWords::bleed(),
+			'safe'    => GraphicWords::safe(),
+			// Said once as Remove graphic takes it off the deck, the file field focused (D-2226).
+			'removed' => GraphicWords::removed(),
+		);
+	}
+
+	/**
+	 * What the plain form came back saying, from the code its address carries: a refusal, the rate limit, a stale
+	 * form (D-2229), or nothing.
+	 *
+	 * @param string       $said   The code.
+	 * @param UploadLimits $limits The shop's limits.
+	 */
+	private static function spoken( string $said, UploadLimits $limits ): string {
+		$refused = UploadRefusal::tryFrom( $said );
+		return match ( true ) {
+			null !== $refused              => GraphicWords::refused( $refused, $limits ),
+			GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
+			GraphicAnswers::STALE === $said => GraphicWords::stale(),
+			default                        => '',
+		};
+	}
+
+	/**
+	 * Put a saved build's graphic back on its kit's deck as it opens, and what it says where the shop no longer keeps
+	 * it: empty where it says nothing (Zach's answer to the spec review's S6, D-2150).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int           $kit The kit product's ID.
+	 * @param SavedArt|null $art The graphic the build was saved with, or none.
+	 */
+	public function reopened( int $kit, ?SavedArt $art ): string {
+		return ( $this->placing )()->reopen( $kit, $art ) ? GraphicWords::gone() : '';
+	}
+
+	/**
+	 * The graphic placed on the build's deck, checked again, on any step (spec: Where it shows, D-2162), or null. A
+	 * build the session holds no placement for asks the shop nothing: the session is read first (D-2160).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param State $state The build's state.
+	 * @return array<string, mixed>|null
+	 */
+	public function placed( State $state ): ?array {
+		$placed = ( $this->placing )()->placedOn( $state );
+		return null === $placed ? null : ArtView::of( $placed );
 	}
 
 	/**
@@ -101,5 +190,18 @@ final class GraphicView {
 	private static function said(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a code to put in words, which changes nothing.
 		return isset( $_GET[ self::SAID ] ) && is_string( $_GET[ self::SAID ] ) ? sanitize_key( wp_unslash( $_GET[ self::SAID ] ) ) : '';
+	}
+
+	/**
+	 * Where the editor's script sends what the shopper does: the placement's address names its graphic by `TOKEN`.
+	 *
+	 * @return array{upload: string, place: string, remove: string}
+	 */
+	private static function routes(): array {
+		return array(
+			'upload' => rest_url( RestNamespace::NAME . '/graphics' ),
+			'place'  => rest_url( RestNamespace::NAME . '/graphics/' . self::TOKEN . '/placement' ),
+			'remove' => rest_url( RestNamespace::NAME . '/graphics/placement' ),
+		);
 	}
 }

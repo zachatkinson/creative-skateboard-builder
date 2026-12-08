@@ -455,6 +455,8 @@ final class BuilderPageTest extends IntegrationTestCase {
 				'title'    => PageTitle::around( PageTitle::base() ),
 				// What the step says when the route has not answered in time (D-364).
 				'late'     => 'The shop did not answer in time. Try again in a moment.',
+				// No REST nonce for a visitor: the page may be cached, and the routes read a visitor by the session.
+				'rest'     => '',
 			),
 			wp_interactivity_config( BuilderPage::STORE )
 		);
@@ -465,6 +467,17 @@ final class BuilderPageTest extends IntegrationTestCase {
 		self::assertTrue( wp_style_is( BuilderPage::STYLE ), 'nor its styles (D-159)' );
 		self::assertStringEndsWith( 'build/builder/style-index.css', (string) wp_styles()->registered[ BuilderPage::STYLE ]->src, 'the block\'s own stylesheet, from its block.json' );
 		self::assertNotNull( wp_script_modules()->get_registered( BuilderPage::MODULE ), 'the block registers it, from build/builder/view.js' );
+	}
+
+	public function test_a_signed_in_shoppers_page_gives_the_store_their_rest_nonce_so_the_routes_read_them_as_themselves(): void {
+		$shopper = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+1@example.com' ) );
+		wp_set_current_user( $shopper );
+		$this->go_to( (string) get_permalink( $this->kit ) );
+		$this->kitPage();
+		$nonce = wp_interactivity_config( BuilderPage::STORE )['rest'] ?? null;
+		self::assertIsString( $nonce );
+		self::assertSame( 1, wp_verify_nonce( $nonce, 'wp_rest' ), 'WordPress reads the shopper from the cookie only with this nonce (D-2158)' );
+		wp_set_current_user( 0 );
 	}
 
 	public function test_a_build_link_opens_on_its_step_with_its_picks_carried_and_the_recommendation_labelled_not_checked(): void {

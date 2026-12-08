@@ -1348,6 +1348,30 @@ describe( 'stage', () => {
 		expect( given ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'asks for the deck underside’s graphic where it lies, and every other texture as before (D-2162)', () => {
+		const texture = vi.fn( () => new Texture() );
+		const { shown } = open( { texture } );
+		const placed = scene();
+		placed.deck.texture = { top: '/top.png', bottom: '/graphic.png' };
+		placed.deck.art = { x: 1, y: 2, width: 3, height: 4, turn: 5 };
+		shown.show( placed, false );
+		frame();
+		const asked = texture.mock.calls as unknown[][];
+		const top = asked.find( ( call ) => '/top.png' === call[ 0 ] );
+		const bottom = asked.find( ( call ) => '/graphic.png' === call[ 0 ] );
+		expect( top ).toHaveLength( 4 );
+		expect( bottom?.[ 4 ] ).toEqual( {
+			x: 1,
+			y: 2,
+			width: 3,
+			height: 4,
+			turn: 5,
+			across: placed.deck.width,
+			along: placed.deck.length,
+		} );
+		shown.close();
+	} );
+
 	it( 'puts no texture on a part once the view has closed', () => {
 		let arrived: ( () => void ) | undefined;
 		const pending = new Texture();

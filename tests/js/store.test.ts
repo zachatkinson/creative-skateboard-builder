@@ -2162,6 +2162,32 @@ describe( 'the store', () => {
 		expect( state.limited ).toBe( '' );
 	} );
 
+	it( "sends a signed-in shopper's REST nonce with each move, so the route reads them as themselves (D-2158)", async () => {
+		const inits: ( RequestInit | undefined )[] = [];
+		vi.stubGlobal( 'fetch', ( input: string, init?: RequestInit ) => {
+			fetched.push( new URL( input ) );
+			inits.push( init );
+			return Promise.resolve().then( reply );
+		} );
+		setConfig( NAME, { endpoint: ENDPOINT, rest: 'r3st' } );
+		document.body.innerHTML =
+			'<a href="/?cbuild%5Bstep%5D=trucks">Next</a>';
+		setElement( document.querySelector( 'a' ) );
+		await move();
+		expect( inits[ 0 ]?.headers ).toEqual( {
+			Accept: 'application/json',
+			'X-WP-Nonce': 'r3st',
+		} );
+		// A visitor's page, cached before 1.9.0 or not, sends none.
+		reset();
+		setConfig( NAME, { endpoint: ENDPOINT } );
+		setElement( document.querySelector( 'a' ) );
+		await move();
+		expect( inits.at( -1 )?.headers ).toEqual( {
+			Accept: 'application/json',
+		} );
+	} );
+
 	it( 'says the step alone in the title when the page gave no title, and moves no focus with no builder found', async () => {
 		setConfig( NAME, { endpoint: ENDPOINT } );
 		document.body.innerHTML =

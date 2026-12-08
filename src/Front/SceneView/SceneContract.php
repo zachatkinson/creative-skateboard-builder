@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-type Point array{int, int}
  * @phpstan-type Shape array{
  *     assumed: list<string>,
- *     deck: array{part: int, width: int, length: int, wheelbase: int, nose: int, tail: int, concave: int, kick: int, thickness: int, plies: int, holes: array{pattern: string, spacing: int, columns: int, points: list<Point>}, texture: array{top: null, bottom: null}},
+ *     deck: array{part: int, width: int, length: int, wheelbase: int, nose: int, tail: int, concave: int, kick: int, thickness: int, plies: int, holes: array{pattern: string, spacing: int, columns: int, points: list<Point>}, texture: array{top: null, bottom: null}, art: null},
  *     trucks: array{part: int, axle: int, height: int, hanger: int, baseplate: array{length: int, width: int, color: null}, holes: list<Point>, centres: list<array{int, int, int}>, color: null, finish: null, bushings: array{color: null}}|null,
  *     wheels: array{part: int, diameter: int, width: int, contact: int, texture: null, color: null, places: list<array{int, int, int}>, faces: array{}}|null,
  *     risers: array{part: int, thickness: int}|null,
@@ -62,6 +62,8 @@ final class SceneContract {
 					'top'    => null,
 					'bottom' => null,
 				),
+				// The shopper's own graphic, put on after `cbuild_scene` where one is placed (D-2162).
+				'art'     => null,
 			),
 			'trucks'   => null === $scene->trucks ? null : self::trucks( $scene->trucks ),
 			'wheels'   => null === $wheels ? null : array(

@@ -82,6 +82,8 @@ final class BoardPicture {
 					Cast::items( $image['sources'] ?? null )
 				),
 				'priority' => SlotKey::DECK === $slot ? 'high' : 'auto',
+				// The image's own place in its layer: only the shopper's graphic has one (D-2162).
+				'inner'    => '',
 			);
 		}
 		return self::framed( $layers, $width, $height );
@@ -112,7 +114,7 @@ final class BoardPicture {
 		$height = Cast::int( $picture['height'] ?? null );
 		$top    = $height > 0 && $width > 0 ? Cast::items( $picture['top'] ?? null ) : array();
 		$deck   = self::deckOf( $top );
-		$mask   = array() === $deck ? '' : self::url( self::address( Cast::map( $deck['image'] ?? null ) ) );
+		$mask   = array() === $deck ? '' : LayerFile::style( Cast::map( $deck['image'] ?? null ) );
 		$layers = array();
 		$seen   = array();
 		foreach ( '' === $mask ? array() : $top as $layer ) {
@@ -157,7 +159,7 @@ final class BoardPicture {
 		// The grip takes the deck's box and outline, so it is cut where the deck is; its sheet is sized against them.
 		$style   = array( self::placed( SlotKey::GRIP === $slot ? $deck : $layer, $width, $height ) );
 		$style[] = in_array( $slot, array( SlotKey::DECK, SlotKey::GRIP ), true ) ? '--cbuild-mask:' . $mask : '';
-		$style[] = SlotKey::DECK === $slot ? '' : '--cbuild-image:' . self::url( self::address( Cast::map( $layer['image'] ?? null ) ) );
+		$style[] = SlotKey::DECK === $slot ? '' : '--cbuild-image:' . LayerFile::style( Cast::map( $layer['image'] ?? null ) );
 		$style[] = SlotKey::GRIP === $slot ? self::sheet( $layer, $deck ) : '';
 		return implode( ';', array_filter( $style, static fn( string $part ): bool => '' !== $part ) );
 	}
@@ -193,34 +195,6 @@ final class BoardPicture {
 	 */
 	private static function placed( array $layer, int $width, int $height ): string {
 		return LayerPlace::of( Cast::int( $layer['x'] ?? null ), Cast::int( $layer['y'] ?? null ), Cast::int( $layer['width'] ?? null ), Cast::int( $layer['height'] ?? null ), $width, $height );
-	}
-
-	/**
-	 * One file of a layer image for a style: the largest WebP rendition made, or else AVIF's, or else its own file.
-	 * A `srcset` lists its files smallest first.
-	 *
-	 * @param array<string, mixed> $image The layer's image.
-	 */
-	private static function address( array $image ): string {
-		$sets = ImageSources::sets( $image );
-		foreach ( array( 'image/webp', 'image/avif' ) as $type ) {
-			$files = explode( ', ', Cast::str( $sets[ $type ] ?? '' ) );
-			$last  = explode( ' ', (string) end( $files ) )[0];
-			if ( '' !== $last ) {
-				return $last;
-			}
-		}
-		return Cast::str( $image['src'] ?? null );
-	}
-
-	/**
-	 * An address as a style's `url()`: quoted, with every character a URL does not need written as its escape, so
-	 * no quote, backslash, space or line in it can end the string or the declaration.
-	 *
-	 * @param string $address The address.
-	 */
-	private static function url( string $address ): string {
-		return 'url("' . preg_replace_callback( '/[^A-Za-z0-9\-._~:\/?#\[\]@!$&\'()*+,;=%]/', static fn( array $found ): string => rawurlencode( $found[0] ), $address ) . '")';
 	}
 
 	/**

@@ -17,10 +17,16 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <section class="cbuild-graphic" id="cbuild-graphic" aria-labelledby="cbuild-graphic-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.shown">
 	<h3 class="cbuild-graphic__heading" id="cbuild-graphic-heading"><?php esc_html_e( 'Your own graphic', 'creative-skateboard-builder' ); ?></h3>
-	<p class="cbuild-graphic__lead"><?php esc_html_e( 'Print your own image on the underside of this deck. Upload a JPEG or PNG, then place it.', 'creative-skateboard-builder' ); ?></p>
+	<?php // The types the shop takes, from its limits (D-2232). ?>
+	<p class="cbuild-graphic__lead" data-wp-text="state.view.graphic.lead"></p>
 	<p class="cbuild-graphic__refused" role="alert" data-wp-bind--hidden="!state.view.graphic.said" data-wp-text="state.view.graphic.said"></p>
+	<?php
+	// Said politely, at most once a second, by the editor's script as the shopper moves the graphic, and once as Remove
+	// graphic takes it off the deck: outside the editor, which is hidden then (D-2226).
+	?>
+	<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
 	<?php // The plain form: a page with no script sends it, and the graphic comes back placed with Fit to deck. ?>
-	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--action="state.view.graphic.back" data-wp-on--submit="actions.graphicUpload">
+	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--action="state.view.graphic.action" data-wp-on--submit="actions.graphicUpload">
 		<input type="hidden" name="cbuild_graphic_ask" value="upload">
 		<input type="hidden" name="cbuild_graphic_back" data-wp-bind--value="state.view.graphic.back">
 		<input type="hidden" name="cbuild_graphic_kit" data-wp-bind--value="state.view.graphic.kit">
@@ -28,7 +34,9 @@ defined( 'ABSPATH' ) || exit;
 		<input type="hidden" name="_wpnonce" data-wp-bind--value="state.view.graphic.nonce">
 		<label class="cbuild-graphic__label" for="cbuild-graphic-file" data-wp-bind--hidden="state.view.graphic.art.shown"><?php esc_html_e( 'Your image', 'creative-skateboard-builder' ); ?></label>
 		<label class="cbuild-graphic__label" for="cbuild-graphic-file" data-wp-bind--hidden="!state.view.graphic.art.shown"><?php esc_html_e( 'Use another image', 'creative-skateboard-builder' ); ?></label>
-		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="cbuild_graphic_file" accept="image/jpeg,image/png" required>
+		<?php // Before the picker opens, beside the button, and read with the field (spec: Rights, before the picker opens; D-2227). ?>
+		<p class="cbuild-graphic__rights" id="cbuild-graphic-rights"><?php esc_html_e( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', 'creative-skateboard-builder' ); ?></p>
+		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="cbuild_graphic_file" data-wp-bind--accept="state.view.graphic.accept" aria-describedby="cbuild-graphic-rights" required>
 		<button class="cbuild-button cbuild-graphic__send" type="submit"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
 	</form>
 	<div class="cbuild-graphic__editor" data-wp-bind--hidden="!state.view.graphic.art.shown">
@@ -50,14 +58,12 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 		<ul class="cbuild-graphic__legend">
 			<li class="cbuild-graphic__key cbuild-graphic__key--cut"><?php esc_html_e( 'Solid line: the cut line, where the deck is cut', 'creative-skateboard-builder' ); ?></li>
-			<li class="cbuild-graphic__key cbuild-graphic__key--bleed"><?php esc_html_e( 'Dashed line: the bleed, 1/8 in past the cut line. Fill to it so no edge is left blank.', 'creative-skateboard-builder' ); ?></li>
-			<li class="cbuild-graphic__key cbuild-graphic__key--safe"><?php esc_html_e( 'Dotted line: the safe area, 1/4 in inside the cut line. Keep words and faces inside it.', 'creative-skateboard-builder' ); ?></li>
+			<li class="cbuild-graphic__key cbuild-graphic__key--bleed" data-wp-text="state.view.graphic.bleed"></li>
+			<li class="cbuild-graphic__key cbuild-graphic__key--safe" data-wp-text="state.view.graphic.safe"></li>
 			<li class="cbuild-graphic__key cbuild-graphic__key--hole"><?php esc_html_e( 'Rings: the truck holes', 'creative-skateboard-builder' ); ?></li>
 		</ul>
 		<p class="cbuild-graphic__resolution" data-wp-bind--data-band="state.view.graphic.art.band" data-wp-text="state.view.graphic.art.resolution"></p>
 		<p class="cbuild-graphic__safe" data-wp-bind--hidden="!state.view.graphic.art.safe" data-wp-text="state.view.graphic.art.safe"></p>
-		<?php // Said politely, at most once a second, by the editor's script as the shopper moves the graphic. ?>
-		<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
 		<?php // The controls need the script, which places by numbers the server checks (spec: Without JavaScript). ?>
 		<div class="cbuild-graphic__controls" role="group" aria-labelledby="cbuild-graphic-controls" hidden data-wp-bind--hidden="!state.live" data-wp-on--keydown="actions.graphicKey">
 			<p class="cbuild-graphic__hint" id="cbuild-graphic-controls"><?php esc_html_e( 'Place your graphic. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°.', 'creative-skateboard-builder' ); ?></p>

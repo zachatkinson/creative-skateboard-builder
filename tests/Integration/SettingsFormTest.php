@@ -84,7 +84,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 				array( 'specs', array( 'mapping', 'order' ), null ),
 				array( 'pricing', array( 'discount', 'coupons', 'recommended' ), null ),
 				array( 'kits', array( 'default_on', 'fee', 'lead_time', 'returns_notice' ), 'kits_said' ),
-				array( 'graphics', array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_unordered_days', 'graphic_ordered_days' ), 'graphics_said' ),
+				array( 'graphics', array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days' ), 'graphics_said' ),
 				array( 'requests', array( 'rate', 'header' ), 'requests_said' ),
 			),
 			$cards

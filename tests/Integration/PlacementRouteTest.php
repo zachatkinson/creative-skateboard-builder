@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
+use CreativeBranding\SkateboardBuilder\Rest\Sender;
+use CreativeBranding\SkateboardBuilder\Service\PlacementRate;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
@@ -52,6 +54,7 @@ final class PlacementRouteTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
+		unset( $_SERVER['REMOTE_ADDR'] );
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		parent::tear_down();
@@ -172,6 +175,20 @@ final class PlacementRouteTest extends CartTestCase {
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
 	}
 
+	public function test_a_signed_in_shoppers_placement_is_checked_against_their_own_graphic_and_refused_on_anothers(): void {
+		$shopper = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+1@example.com' ) );
+		$other   = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+2@example.com' ) );
+		$this->graphic( 'dddddddddddddddddddddddddddddddd', GraphicOwner::signedIn( $shopper )->key, 2550, 9600 );
+		$this->graphic( 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', GraphicOwner::signedIn( $other )->key, 2550, 9600 );
+		wp_set_current_user( $shopper );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), 'dddddddddddddddddddddddddddddddd' )->get_status(), 'their own' );
+		$answer = $this->place( array( 'frame' => 'fit' ), 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee' );
+		self::assertSame( 404, $answer->get_status(), 'another shopper\'s is not there' );
+		self::assertSame( 'cbuild_no_graphic', $answer->as_error()->get_error_code() );
+		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'nor the session\'s, once they are signed in' );
+		wp_set_current_user( 0 );
+	}
+
 	public function test_the_editor_is_offered_only_on_a_deck_that_takes_a_graphic_in_a_kit_whose_switch_is_on(): void {
 		$this->offer( false );
 		self::assertSame( 404, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'the switch off' );
@@ -197,6 +214,26 @@ final class PlacementRouteTest extends CartTestCase {
 		$request = new WP_REST_Request( 'DELETE', '/cbuild/v1/graphics/placement' );
 		$request->set_param( 'kit', $this->kit );
 		self::assertSame( 403, self::dispatched( $request )->get_status() );
+	}
+
+	// Audit #18 (D-2235): placements count against their own limit by address, and the one past it is answered 429 with
+	// the rate limit's code and when to try again, and nothing is placed.
+	public function test_a_placement_past_its_own_count_is_refused_with_the_rate_limits_code(): void {
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.12';
+		$rate                   = $this->service( PlacementRate::class );
+		$who                    = Sender::who( '' );
+		for ( $sent = 1; $sent < PlacementRate::LEAST; ++$sent ) {
+			self::assertSame( 0, $rate->wait( $who ) );
+		}
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'the most itself is taken' );
+		WC()->session->set( GraphicKeys::PLACED, null );
+		$refused = $this->place( array( 'frame' => 'fit' ) );
+		self::assertSame( 429, $refused->get_status() );
+		self::assertSame( 'cbuild_rate_limited', $refused->get_data()['code'] ?? null );
+		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
+		self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed past it' );
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.13';
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status(), 'another address is counted apart' );
 	}
 
 	public function test_each_answer_is_kept_out_of_caches_and_search(): void {

@@ -207,6 +207,7 @@ final class SettingsEditorTest extends TestCase {
 			'graphic_megabytes'      => '20',
 			'graphic_megapixels'     => '40',
 			'graphic_count'          => '8',
+			'graphic_hourly'         => '12',
 			'graphic_unordered_days' => '14',
 		);
 		self::assertTrue( $editor->submit( array(), self::ORDER, $sent, ',' )->saved() );
@@ -215,6 +216,8 @@ final class SettingsEditorTest extends TestCase {
 				'graphic_megabytes'      => 20,
 				'graphic_megapixels'     => 40,
 				'graphic_count'          => 8,
+				'graphic_hourly'         => 12,
+				'graphic_site_count'     => 200,
 				'graphic_unordered_days' => 14,
 				'graphic_ordered_days'   => 90,
 			),

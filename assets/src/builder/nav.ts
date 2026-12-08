@@ -66,6 +66,7 @@ export function nav( state: State ): Navigator {
 			endpoint: String( config.endpoint ),
 			page: Number( config.page ?? 0 ),
 			locale: String( config.locale ?? '' ),
+			rest: String( config.rest ?? '' ),
 			late: String( config.late ?? '' ),
 			fetch: ( input, init ) => window.fetch( input, init ),
 			show: ( view, history, guided, picked ) =>

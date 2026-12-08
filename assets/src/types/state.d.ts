@@ -782,9 +782,41 @@ export interface CbuildState {
 			 */
 			back: string;
 			/**
+			 * From 1.9.0 (D-2222): the plain form's address, `back` marked with `cbuild_graphic_sent`, so a file over the host's `post_max_size` is still said to be too large; empty where the editor is not shown.
+			 */
+			action: string;
+			/**
+			 * From 1.9.0 (D-2222): what the script says where an upload got no answer it can read, the network failing or the host refusing the file before the plugin sees it; empty where the editor is not shown.
+			 */
+			failed: string;
+			/**
+			 * From 1.9.0 (D-2232): the editor's lead, naming the image types the shop takes; empty where the editor is not shown.
+			 */
+			lead: string;
+			/**
+			 * From 1.9.0 (D-2232): the file field's types, the MIME types the shop takes joined by commas, such as image/jpeg,image/png; empty where the editor is not shown.
+			 */
+			accept: string;
+			/**
+			 * From 1.9.0 (D-2232): the legend's line for the bleed, its length through the inch's pattern; empty where the editor is not shown.
+			 */
+			bleed: string;
+			/**
+			 * From 1.9.0 (D-2232): the legend's line for the safe area, its length through the inch's pattern; empty where the editor is not shown.
+			 */
+			safe: string;
+			/**
 			 * The graphics' nonce, `cbuild_graphic`, where the editor shows.
 			 */
 			nonce: string;
+			/**
+			 * From 1.9.0 (D-2150): said once as a saved build opens without the graphic it was saved with, which the shop no longer keeps; empty otherwise.
+			 */
+			gone: string;
+			/**
+			 * From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.
+			 */
+			removed: string;
 			/**
 			 * Why the last upload without the script was refused, in words, or empty.
 			 */
@@ -873,7 +905,7 @@ export interface CbuildState {
 					transform: string;
 				};
 				/**
-				 * The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place.
+				 * The editor's pieces as the styles the template binds: the frame's ratio and size, the graphic past the bleed and in it, the bleed, the cut line and the safe area, each in percentages of the frame, and each hole's place; and the graphic on the deck's cut line, as the picture's graphic layer places its image (D-2162).
 				 */
 				styles: {
 					frame: string;
@@ -882,6 +914,7 @@ export interface CbuildState {
 					art: string;
 					cut: string;
 					safe: string;
+					deck: string;
 					holes: {
 						key: number;
 						style: string;
@@ -1001,11 +1034,21 @@ export interface CbuildState {
 					points: ScenePoint[];
 				};
 				/**
-				 * Same-origin rendition URLs of the plugin's own layer images, each after `cbuild_composed_layer` with the use `3d`: null where the part has none, or the answer is other than `as_is`. The top is the grip's.
+				 * Same-origin rendition URLs of the plugin's own layer images, each after `cbuild_composed_layer` with the use `3d`: null where the part has none, or the answer is other than `as_is`. The top is the grip's. From 1.9.0 the bottom is the shopper's own graphic where one is placed, put on after `cbuild_scene` (D-2162).
 				 */
 				texture: {
 					top: string | null;
 					bottom: string | null;
+				};
+				/**
+				 * From 1.9.0: the shopper's own graphic on the underside, put on after `cbuild_scene`: its middle from the deck's with the nose up, its printed width and height, and its turn in degrees (D-2162). Null where none is placed.
+				 */
+				art: null | {
+					x: number;
+					y: number;
+					width: number;
+					height: number;
+					turn: number;
 				};
 			};
 			trucks: null | {
@@ -1946,6 +1989,10 @@ export interface Drawn {
 			srcset: string;
 			[k: string]: unknown;
 		}[];
+		/**
+		 * Its image's own place in it, as custom properties: only the shopper's graphic over the deck has one, `graphic-1` (1.9.0, D-2162).
+		 */
+		inner?: string;
 		[k: string]: unknown;
 	}[];
 	[k: string]: unknown;
@@ -1979,6 +2026,10 @@ export interface Drawn1 {
 			srcset: string;
 			[k: string]: unknown;
 		}[];
+		/**
+		 * Its image's own place in it, as custom properties: only the shopper's graphic over the deck has one, `graphic-1` (1.9.0, D-2162).
+		 */
+		inner?: string;
 		[k: string]: unknown;
 	}[];
 	[k: string]: unknown;

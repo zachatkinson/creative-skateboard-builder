@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -222,9 +223,12 @@ final class Builder {
 		if ( null !== $this->scene && $state->kit->settings->view3d ) {
 			$view['scene'] = $this->scene->of( $state );
 		}
-		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154).
+		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154), and the
+		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
 		if ( null !== $this->graphic ) {
-			$view['graphic'] = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ) );
+			$art             = $this->graphic->placed( $state );
+			$view['graphic'] = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
+			$view            = ArtDrawn::onto( $view, $art, true === $view['graphic']['shown'] );
 		}
 		return array(
 			'state'  => $state,
@@ -247,13 +251,25 @@ final class Builder {
 	 * @throws InvalidMoney When the build cannot be priced in the shop's currency settings.
 	 */
 	private function reopen( int $kit, BuildLink $link, string $base, SavedBuilds $saved ): ?array {
-		$reopened = $saved->reopened( get_current_user_id(), $link->saved );
-		if ( null === $reopened || $kit !== $reopened->build->kit ) {
-			return $this->show( $kit, new BuildLink( $link->picks, null, $link->step, $link->assembly ), $base );
-		}
-		$shown = $this->show( $kit, new BuildLink( $reopened->check->picks, null, State::REVIEW, $reopened->build->assembly ), $base );
+		$user     = get_current_user_id();
+		$reopened = $saved->reopened( $user, $link->saved );
+		$build    = null === $reopened ? $saved->find( $user, $link->saved ) : $reopened->build;
+		$mine     = null !== $build && $kit === $build->kit;
+		$reopened = $mine ? $reopened : null;
+		// Its graphic back on the deck as it was saved, before the view is drawn, or a sentence where the shop no longer
+		// keeps it (D-2150).
+		$gone  = ! $mine || null === $this->graphic ? '' : $this->graphic->reopened( $kit, $build->art );
+		$shown = null === $reopened
+			? $this->show( $kit, new BuildLink( $link->picks, null, $link->step, $link->assembly ), $base )
+			: $this->show( $kit, new BuildLink( $reopened->check->picks, null, State::REVIEW, $reopened->build->assembly ), $base );
 		if ( null === $shown ) {
 			return null;
+		}
+		if ( '' !== $gone ) {
+			$shown['view']['graphic'] = array( 'gone' => $gone ) + Cast::map( $shown['view']['graphic'] ?? null );
+		}
+		if ( null === $reopened ) {
+			return $shown;
 		}
 		$panel           = $this->writer->reopened( $reopened );
 		$shown['view']   = ChangesView::reopened( $shown['view'], $panel, $shown['state'], $reopened->build->assembly );

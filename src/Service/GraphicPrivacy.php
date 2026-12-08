@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,8 +34,9 @@ final class GraphicPrivacy {
 	 *
 	 * @param GraphicStore   $store   The records.
 	 * @param GraphicRemoval $removal Deletes one.
+	 * @param GraphicFiles   $files   The private folder, where the export finds each image (audit #7, D-2225).
 	 */
-	public function __construct( private GraphicStore $store, private GraphicRemoval $removal ) {}
+	public function __construct( private GraphicStore $store, private GraphicRemoval $removal, private GraphicFiles $files ) {}
 
 	/**
 	 * A user's graphics, the oldest first.
@@ -46,6 +48,25 @@ final class GraphicPrivacy {
 	 */
 	public function of( int $user ): array {
 		return $user > 0 ? $this->store->ofOwner( GraphicOwner::signedIn( $user )->key ) : array();
+	}
+
+	/**
+	 * A user's images, for the export's archive: each file's name, and where it is, for those still there.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $user The user's ID.
+	 * @return array<string, string>
+	 */
+	public function files( int $user ): array {
+		$files = array();
+		foreach ( $this->of( $user ) as $graphic ) {
+			$path = $this->files->found( $graphic->fileName() );
+			if ( null !== $path ) {
+				$files[ $graphic->fileName() ] = $path;
+			}
+		}
+		return $files;
 	}
 
 	/**

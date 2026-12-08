@@ -820,7 +820,7 @@ $cbuild_first_page = (int) wp_insert_post(
 	)
 );
 
-// The kit that offers the shopper's own graphic (1.9.0, Module A, A2): the same parts, its switch on, and the 8.0 in
+// The kit that offers the shopper's own graphic (1.9.0, Module A, A2): the same parts, its switch and its 3D view on, and the 8.0 in
 // deck taking a graphic. The other kits keep the switch off, its default, so the deck's mark changes nothing there.
 $cbuild_post         = get_page_by_path( 'graphic-editor-kit', OBJECT, 'product' );
 $cbuild_own_kit      = new CreativeBranding\SkateboardBuilder\Adapter\KitProduct( $cbuild_post instanceof WP_Post ? $cbuild_post->ID : 0 );
@@ -840,6 +840,8 @@ foreach ( $cbuild_kit->documents() as $cbuild_key => $cbuild_document ) {
 	array(
 		'schema_version' => 1,
 		'own_graphic'    => true,
+		// With the 3D view, whose deck's underside takes the graphic too (D-2162).
+		'view_3d'        => true,
 	)
 );
 $cbuild_own_kit->save();

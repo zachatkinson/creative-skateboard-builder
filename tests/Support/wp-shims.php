@@ -297,6 +297,18 @@ if ( ! function_exists( 'home_url' ) ) {
 		return ( $GLOBALS['cbuild_test_home_url'] ?? 'https://shop.test' ) . $path;
 	}
 }
+if ( ! function_exists( 'rest_url' ) ) {
+	function rest_url( string $path = '' ): string {
+		// The REST API's root under the unit suite's shop (the editor's routes, A2).
+		return home_url( '/wp-json/' . ltrim( $path, '/' ) );
+	}
+}
+if ( ! function_exists( 'wp_create_nonce' ) ) {
+	function wp_create_nonce( string|int $action = -1 ): string {
+		// A nonce that names its action, so a test can tell which one a view carries.
+		return 'nonce-' . $action;
+	}
+}
 if ( ! function_exists( 'add_query_arg' ) ) {
 	// The one form the plugin calls outside the integration suite: the arguments, then the address. As WordPress's, the
 	// values are not encoded here, and a list's keys are written in brackets as `%5B` and `%5D` (_http_build_query()).
@@ -603,5 +615,26 @@ if ( ! function_exists( 'get_objects_in_term' ) ) {
 			$found = array( ...$found, ...( $GLOBALS['cbuild_test_term_objects'][ is_string( $taxonomies ) ? $taxonomies : '' ][ $term ] ?? array() ) );
 		}
 		return $found;
+	}
+}
+if ( ! function_exists( 'wp_create_nonce' ) ) {
+	// A nonce that names its action, so a test sees which one was made (GraphicView, D-2222).
+	function wp_create_nonce( string|int $action = -1 ): string {
+		return 'nonce-' . $action;
+	}
+}
+if ( ! function_exists( 'remove_query_arg' ) ) {
+	// The form the plugin calls outside the integration suite: one key, from the request's own address.
+	function remove_query_arg( string $key, string|false $url = false ): string {
+		$address = false === $url ? (string) ( $_SERVER['REQUEST_URI'] ?? '' ) : $url;
+		$base    = (string) strtok( $address, '?' );
+		parse_str( (string) parse_url( $address, PHP_URL_QUERY ), $query );
+		unset( $query[ $key ] );
+		return array() === $query ? $base : $base . '?' . http_build_query( $query );
+	}
+}
+if ( ! function_exists( 'rest_url' ) ) {
+	function rest_url( string $path = '' ): string {
+		return home_url( '/wp-json/' . ltrim( $path, '/' ) );
 	}
 }

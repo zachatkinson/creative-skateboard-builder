@@ -22,12 +22,24 @@
 
 :where(
 	.cbuild-graphic__lead,
+	.cbuild-graphic__rights,
 	.cbuild-graphic__resolution,
 	.cbuild-graphic__safe,
 	.cbuild-graphic__refused,
 	.cbuild-graphic__held
 ) {
 	margin: 0;
+}
+
+/* The controls' rows, apart as the editor's other pieces are; hidden until the script runs. */
+:where(.cbuild-graphic__controls:not([hidden])) {
+	display: grid;
+	gap: var(--cbuild-gap-small);
+}
+
+/* The rights line has a row of its own in the upload's form, above the field and the button (D-2227). */
+:where(.cbuild-graphic__rights) {
+	flex-basis: 100%;
 }
 
 :where(.cbuild-graphic__upload, .cbuild-graphic__row) {

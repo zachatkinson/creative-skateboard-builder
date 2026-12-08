@@ -53,6 +53,13 @@ interface GraphicStore {
 	public function ofOwner( string $owner ): array;
 
 	/**
+	 * How many graphics no order holds the site keeps (D-2220).
+	 *
+	 * @since 1.9.0
+	 */
+	public function unordered(): int;
+
+	/**
 	 * A page of every graphic, the oldest first.
 	 *
 	 * @since 1.9.0

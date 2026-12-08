@@ -56,20 +56,32 @@ final class OwnGraphics {
 	}
 
 	/**
-	 * A graphic's bytes, for its owner or staff, or null.
+	 * A graphic and its file's size, for its owner or staff, or null where either is not there. The bytes are not read:
+	 * `send()` writes them out as the answer goes (audit #18, D-2235).
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param string $token Its token.
-	 * @return array{graphic: Graphic, bytes: string}|null
+	 * @return array{graphic: Graphic, size: int}|null
 	 */
 	public function served( string $token ): ?array {
 		$graphic = $this->find( $token );
-		$bytes   = null === $graphic ? null : $this->files->read( $graphic->fileName() );
-		return null === $graphic || null === $bytes ? null : array(
+		$file    = null === $graphic ? null : $this->files->found( $graphic->fileName() );
+		return null === $graphic || null === $file ? null : array(
 			'graphic' => $graphic,
-			'bytes'   => $bytes,
+			'size'    => $this->files->size( $graphic->fileName() ),
 		);
+	}
+
+	/**
+	 * Write a graphic `served()` found to the answer, read as it goes. Whether its file was still there.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param Graphic $graphic The graphic.
+	 */
+	public function send( Graphic $graphic ): bool {
+		return $this->files->send( $graphic->fileName() );
 	}
 
 	/**
