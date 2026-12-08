@@ -148,4 +148,27 @@ final class GraphicSettingsTest extends TestCase {
 		self::assertSame( UploadLimits::COUNT_KEY . GraphicSettings::INVALID, 'graphic_count_invalid' );
 		self::assertSame( GraphicRetention::UNORDERED_KEY, 'graphic_unordered_days' );
 	}
+
+	// COH-11 of the 1.9.0 release audit (D-2294): the limits and the retention read each setting as the settings screen
+	// does, by the one table of ranges and defaults, so a key or a pairing can't drift between them.
+	public function test_the_limits_and_the_retention_read_every_setting_as_the_screen_does(): void {
+		foreach ( GraphicSettings::RANGES as $key => [ $least, $most ] ) {
+			foreach ( array( $least - 1, $least, intdiv( $least + $most, 2 ), $most, $most + 1, (string) $most, null ) as $value ) {
+				$stored = array( $key => $value );
+				$shown  = GraphicSettings::read( $stored )->values;
+				$limits = UploadLimits::read( $stored );
+				$kept   = GraphicRetention::read( $stored );
+				$read   = array(
+					UploadLimits::BYTES_KEY         => intdiv( $limits->bytes, UploadLimits::MEGABYTE ),
+					UploadLimits::PIXELS_KEY        => intdiv( $limits->pixels, UploadLimits::MEGAPIXEL ),
+					UploadLimits::COUNT_KEY         => $limits->count,
+					UploadLimits::HOURLY_KEY        => $limits->hourly,
+					UploadLimits::SITE_KEY          => $limits->site,
+					GraphicRetention::UNORDERED_KEY => $kept->unorderedDays,
+					GraphicRetention::ORDERED_KEY   => $kept->orderedDays,
+				);
+				self::assertSame( $shown, $read, $key . ' at ' . var_export( $value, true ) );
+			}
+		}
+	}
 }

@@ -37,6 +37,14 @@ final class GdMemory {
 	public const int MARGIN = 33554432;
 
 	/**
+	 * The fewest pixels a size is named for: below a megapixel, the memory is all but used up, and a shopper is told to
+	 * try again later or with a smaller image, not a size too small to mean anything (D-2240).
+	 *
+	 * @since 1.9.0
+	 */
+	public const int FLOOR = 1000000;
+
+	/**
 	 * The most pixels the memory left takes, or null where PHP's memory has no limit.
 	 *
 	 * @since 1.9.0
@@ -49,5 +57,23 @@ final class GdMemory {
 			return null;
 		}
 		return max( 0, intdiv( $limit - $used - self::MARGIN, self::BYTES_PER_PIXEL ) );
+	}
+
+	/**
+	 * The memory limit image work runs under, as `wp_raise_memory_limit( 'image' )` would set it: the higher of PHP's
+	 * and WordPress's for images, -1 where either has none; but where PHP's limit can't be changed, as a host that pins
+	 * it with `php_admin_value` has it, WordPress raises nothing, so PHP's own is the limit (PERF-1, D-2290).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int  $current    PHP's `memory_limit`, in bytes; -1 for none.
+	 * @param int  $image      WordPress's limit for image work, in bytes; -1 for none.
+	 * @param bool $changeable Whether PHP's limit may be changed (`wp_is_ini_value_changeable()`).
+	 */
+	public static function limit( int $current, int $image, bool $changeable ): int {
+		if ( ! $changeable || -1 === $current ) {
+			return $current;
+		}
+		return -1 === $image ? -1 : max( $current, $image );
 	}
 }

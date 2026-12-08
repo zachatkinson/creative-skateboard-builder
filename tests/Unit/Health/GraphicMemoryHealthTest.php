@@ -18,6 +18,23 @@ use PHPUnit\Framework\TestCase;
  */
 final class GraphicMemoryHealthTest extends TestCase {
 
+	// D-2240: below a megapixel the note names no size: the memory is nearly used up.
+	public function test_where_the_memory_is_nearly_used_up_it_says_so_with_no_size(): void {
+		$graphics       = new InMemoryGraphics();
+		$graphics->room = 0;
+		$health         = new GraphicMemoryHealth( static fn(): InMemoryGraphics => $graphics );
+		self::assertArrayHasKey( GraphicMemoryHealth::TEST_MEMORY, (array) ( (array) $health->tests( array() ) )['direct'] );
+		$result = $health->memory();
+		self::assertSame( 'Shoppers\' graphics can hardly be taken: PHP\'s memory for image work is nearly used up', $result['label'] );
+		self::assertSame( '<p>This site saves images with GD, which holds a whole image in PHP&#039;s memory. The memory WordPress gives image work is nearly used up, so a shopper&#039;s graphic of less than a megapixel can be taken, not the 30 the shop&#039;s setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image.</p>', $result['description'] );
+		self::assertSame( 'recommended', $result['status'] );
+		$graphics->room = 1000000;
+		// D-2306: one megapixel is said in the singular, here and in the note.
+		$result = $health->memory();
+		self::assertSame( 'Shoppers\' graphics are held to 1 megapixel by PHP\'s memory', $result['label'], 'a megapixel is named' );
+		self::assertStringContainsString( 'can have up to 1 megapixel, fewer than the 30', $result['description'] );
+	}
+
 	public function test_nothing_is_added_where_the_memory_holds_nothing(): void {
 		$graphics = new InMemoryGraphics();
 		$health   = new GraphicMemoryHealth( static fn(): InMemoryGraphics => $graphics );

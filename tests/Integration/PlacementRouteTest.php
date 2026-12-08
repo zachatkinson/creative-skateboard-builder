@@ -142,7 +142,8 @@ final class PlacementRouteTest extends CartTestCase {
 		self::assertSame( 'aspect-ratio:247650/844550;inline-size:min(100%,calc(70vh*247650/844550))', $view['styles']['frame'] );
 		self::assertStringEndsWith( ';border-radius:50%/13.2812%', $view['styles']['cut'], 'the ends rounded by half the width' );
 		self::assertCount( 8, $view['styles']['holes'] );
-		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ), rawurldecode( (string) remove_query_arg( '_wpnonce', $view['src'] ) ) );
+		// The display copy's address (PERF-3, D-2297).
+		self::assertSame( rest_url( 'cbuild/v1/graphics/' . self::TOKEN ) . '&size=view', rawurldecode( (string) remove_query_arg( '_wpnonce', $view['src'] ) ) );
 		parse_str( (string) wp_parse_url( $view['src'], PHP_URL_QUERY ), $query );
 		self::assertNotFalse( wp_verify_nonce( (string) ( $query['_wpnonce'] ?? '' ), 'wp_rest' ), 'an image sends no header, so a signed-in shopper is known by the REST nonce in its address' );
 	}
@@ -222,6 +223,7 @@ final class PlacementRouteTest extends CartTestCase {
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.12';
 		$rate                   = $this->service( PlacementRate::class );
 		$who                    = Sender::who( '' );
+		$this->inOneWindow();
 		for ( $sent = 1; $sent < PlacementRate::LEAST; ++$sent ) {
 			self::assertSame( 0, $rate->wait( $who ) );
 		}

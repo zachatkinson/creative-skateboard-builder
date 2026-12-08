@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GdMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicHeader;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -46,6 +47,12 @@ final class UploadLimitsTest extends TestCase {
 		}
 	}
 
+	// SEC-4 (D-2298): once the new graphic is counted, the site is past its count only above it, not at it.
+	public function test_the_site_is_past_its_count_only_above_it(): void {
+		$limits = UploadLimits::read( array( 'graphic_site_count' => 10 ) );
+		self::assertSame( array( false, false, true ), array( $limits->pastSite( 9 ), $limits->pastSite( 10 ), $limits->pastSite( 11 ) ) );
+	}
+
 	public function test_a_filter_sets_the_hourly_and_site_limits_within_their_ranges(): void {
 		$shop = UploadLimits::read( array() );
 		$set  = $shop->filtered( array( 'hourly' => 1, 'site' => 10 ) );
@@ -77,18 +84,18 @@ final class UploadLimitsTest extends TestCase {
 		$limits = UploadLimits::read( array( 'graphic_megapixels' => 30, 'graphic_hourly' => 7, 'graphic_site_count' => 70, 'graphic_count' => 3 ) );
 		self::assertNull( $limits->memory );
 		self::assertSame( 30000000, $limits->most() );
-		$held = $limits->inMemory( 2000 );
-		self::assertSame( array( 2000, 2000, 30000000 ), array( $held->memory, $held->most(), $held->pixels ), 'the setting is kept and said' );
+		$held = $limits->inMemory( 2000000 );
+		self::assertSame( array( 2000000, 2000000, 30000000 ), array( $held->memory, $held->most(), $held->pixels ), 'the setting is kept and said' );
 		self::assertSame( array( $limits->types, $limits->bytes, 3, 7, 70 ), array( $held->types, $held->bytes, $held->count, $held->hourly, $held->site ) );
 		self::assertSame( $limits, $limits->inMemory( null ), 'Imagick, or no memory limit' );
 		self::assertSame( $limits, $limits->inMemory( 30000000 ), 'room for the setting' );
 		self::assertSame( 29999999, $limits->inMemory( 29999999 )->memory, 'a pixel under' );
 		self::assertSame( 0, $limits->inMemory( 0 )->most() );
-		self::assertSame( 2000, $held->within( 1000 )->memory, 'kept as the bytes are held' );
-		self::assertSame( 2000, $held->filtered( array( 'hourly' => 9 ) )->memory, 'and as a filter answers' );
-		self::assertSame( GraphicType::Png, $held->accepted( 10, new GraphicHeader( GraphicType::Png, 50, 40 ) ), 'at the room' );
+		self::assertSame( 2000000, $held->within( 1000 )->memory, 'kept as the bytes are held' );
+		self::assertSame( 2000000, $held->filtered( array( 'hourly' => 9 ) )->memory, 'and as a filter answers' );
+		self::assertSame( GraphicType::Png, $held->accepted( 10, new GraphicHeader( GraphicType::Png, 2000, 1000 ) ), 'at the room' );
 		try {
-			$held->accepted( 10, new GraphicHeader( GraphicType::Png, 50, 41 ) );
+			$held->accepted( 10, new GraphicHeader( GraphicType::Png, 2000, 1001 ) );
 			self::fail( 'A pixel past the room was taken.' );
 		} catch ( GraphicRefused $refused ) {
 			self::assertSame( UploadRefusal::Memory, $refused->reason );
@@ -98,6 +105,31 @@ final class UploadLimitsTest extends TestCase {
 			self::fail( 'A file past the setting was taken.' );
 		} catch ( GraphicRefused $refused ) {
 			self::assertSame( UploadRefusal::Pixels, $refused->reason, 'past the setting is the setting\'s refusal' );
+		}
+	}
+
+	// D-2240: below a megapixel the memory is all but used up, and a larger image is refused with its own reason, no
+	// size named; an image within what is left is still taken.
+	public function test_below_a_megapixel_the_memory_refuses_with_its_own_reason(): void {
+		$limits = UploadLimits::read( array() );
+		self::assertSame( 1000000, GdMemory::FLOOR );
+		self::assertFalse( $limits->starved(), 'nothing held' );
+		self::assertFalse( $limits->inMemory( 1000000 )->starved(), 'a megapixel is a size' );
+		self::assertTrue( $limits->inMemory( 999999 )->starved() );
+		self::assertTrue( $limits->inMemory( 0 )->starved() );
+		$short = $limits->inMemory( 2000 );
+		self::assertSame( GraphicType::Png, $short->accepted( 10, new GraphicHeader( GraphicType::Png, 50, 40 ) ), 'within what is left' );
+		try {
+			$short->accepted( 10, new GraphicHeader( GraphicType::Png, 50, 41 ) );
+			self::fail( 'A pixel past the room was taken.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::MemoryShort, $refused->reason );
+		}
+		try {
+			$limits->inMemory( 1000000 )->accepted( 10, new GraphicHeader( GraphicType::Png, 1000, 1001 ) );
+			self::fail( 'A pixel past a megapixel\'s room was taken.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Memory, $refused->reason, 'a megapixel is named' );
 		}
 	}
 

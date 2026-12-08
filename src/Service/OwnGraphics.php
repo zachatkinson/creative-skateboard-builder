@@ -56,32 +56,50 @@ final class OwnGraphics {
 	}
 
 	/**
-	 * A graphic and its file's size, for its owner or staff, or null where either is not there. The bytes are not read:
-	 * `send()` writes them out as the answer goes (audit #18, D-2235).
+	 * A graphic and the file to serve of it, its type and its size, for its owner or staff, or null where either is not
+	 * there. Asked for the view, the display copy, in the type it was saved as, or the print file where no copy was
+	 * saved (PERF-3, D-2297); else the print file. The bytes are not read: `send()` writes them out as the answer goes
+	 * (audit #18, D-2235).
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param string $token Its token.
-	 * @return array{graphic: Graphic, size: int}|null
+	 * @param bool   $view  Whether the display copy is asked for.
+	 * @return array{graphic: Graphic, size: int, file: string, type: string}|null
 	 */
-	public function served( string $token ): ?array {
+	public function served( string $token, bool $view = false ): ?array {
 		$graphic = $this->find( $token );
-		$file    = null === $graphic ? null : $this->files->found( $graphic->fileName() );
-		return null === $graphic || null === $file ? null : array(
-			'graphic' => $graphic,
-			'size'    => $this->files->size( $graphic->fileName() ),
-		);
+		if ( null === $graphic ) {
+			return null;
+		}
+		// Where it is asked, the display copy's names first, by the type each is; the print file last, in its own.
+		$files   = $view ? $graphic->views() : array();
+		$files[] = $graphic->fileName();
+		foreach ( $files as $type => $file ) {
+			if ( null !== $this->files->found( $file ) ) {
+				return array(
+					'graphic' => $graphic,
+					'size'    => $this->files->size( $file ),
+					'file'    => $file,
+					'type'    => is_string( $type ) ? $type : $graphic->type->value,
+				);
+			}
+		}
+		return null;
 	}
 
 	/**
-	 * Write a graphic `served()` found to the answer, read as it goes. Whether its file was still there.
+	 * Write a file of a graphic `served()` found to the answer, read as it goes: the print file unless another of its
+	 * own is named. Whether it was still there; a file not the graphic's is never sent.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param Graphic $graphic The graphic.
+	 * @param string  $file    Which of its files, `served()`'s; the print file where none is named.
 	 */
-	public function send( Graphic $graphic ): bool {
-		return $this->files->send( $graphic->fileName() );
+	public function send( Graphic $graphic, string $file = '' ): bool {
+		$file = '' === $file ? $graphic->fileName() : $file;
+		return in_array( $file, $graphic->files(), true ) && $this->files->send( $file );
 	}
 
 	/**

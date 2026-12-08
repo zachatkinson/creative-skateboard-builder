@@ -13,6 +13,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
@@ -136,6 +137,23 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( $this->view( SlotKey::DECK, false )['picture']['board']['layers'], array( $layers[0] ), 'no layer where the kit offers none' );
 	}
 
+	// PERF-5 (D-2292): the deck step's editor names bytes and types, never the pixels GD's memory has room for, so it
+	// doesn't work the room out; only the memory refusal said after a plain form does, which names the size.
+	public function test_the_editors_words_work_out_no_memory_room_but_a_memory_refusal_does(): void {
+		$this->graphics->room = 2500000;
+		$view                 = $this->view( SlotKey::DECK );
+		self::assertTrue( $view['graphic']['shown'] );
+		self::assertSame( 0, $this->graphics->roomReads, 'the memory\'s room is not worked out for the editor' );
+		$_GET[ GraphicView::SAID ] = UploadRefusal::Memory->value;
+		try {
+			$view = $this->view( SlotKey::DECK );
+		} finally {
+			unset( $_GET[ GraphicView::SAID ] );
+		}
+		self::assertSame( 1, $this->graphics->roomReads );
+		self::assertStringContainsString( '2.5 megapixels', $view['graphic']['said'] );
+	}
+
 	public function test_a_placed_graphic_is_drawn_over_the_deck_and_on_the_3d_underside_on_every_step(): void {
 		$this->kept[ self::KIT ] = array(
 			'token' => self::TOKEN,
@@ -144,7 +162,8 @@ final class BuilderGraphicTest extends TestCase {
 		$art                     = $this->view( SlotKey::DECK )['graphic']['art'];
 		self::assertTrue( $art['shown'] );
 		self::assertSame( '1000,-2000,203200,90', $art['at'] );
-		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?_wpnonce=nonce-wp_rest', $art['src'] );
+		// PERF-3 (D-2297): the builder shows the display copy, the layer, the 3D underside and the editor alike.
+		self::assertSame( 'https://shop.test/wp-json/cbuild/v1/graphics/' . self::TOKEN . '?size=view&_wpnonce=nonce-wp_rest', $art['src'] );
 		$cut    = $art['guides']['cut'];
 		$height = $art['place']['height'];
 		self::assertSame( 812800, $height, 'a 1 by 4 image at 8 in' );
