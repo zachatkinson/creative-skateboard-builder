@@ -2673,8 +2673,8 @@ msgstr "Fichier le plus lourd"
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:93
 #, php-format
-msgid "A JPEG or PNG larger than this is refused before it is read. A whole number from %1$d to %2$d."
-msgstr "Un JPEG ou un PNG plus lourd est refusé avant d’être lu. Un nombre entier de %1$d à %2$d."
+msgid "A JPEG or PNG larger than this is refused before it is read. A whole number from %1$s to %2$s."
+msgstr "Un JPEG ou un PNG plus lourd est refusé avant d’être lu. Un nombre entier de %1$s à %2$s."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:94
@@ -2693,8 +2693,8 @@ msgstr "Nombre maximal de pixels"
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:101
 #, php-format
-msgid "An image whose width times height is more than this is refused before it is decoded. A whole number from %1$d to %2$d."
-msgstr "Une image dont la largeur multipliée par la hauteur dépasse ce nombre est refusée avant d’être décodée. Un nombre entier de %1$d à %2$d."
+msgid "An image whose width times height is more than this is refused before it is decoded. A whole number from %1$s to %2$s."
+msgstr "Une image dont la largeur multipliée par la hauteur dépasse ce nombre est refusée avant d’être décodée. Un nombre entier de %1$s à %2$s."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:102
@@ -2713,8 +2713,8 @@ msgstr "Images conservées par client"
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:109
 #, php-format
-msgid "One more upload replaces the oldest that no order holds. A whole number from %1$d to %2$d."
-msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande. Un nombre entier de %1$d à %2$d."
+msgid "One more upload replaces the oldest that no order holds. A whole number from %1$s to %2$s."
+msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande. Un nombre entier de %1$s à %2$s."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:110
@@ -2728,8 +2728,8 @@ msgstr "Téléversements par heure d’une même adresse"
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:116
 #, php-format
-msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$d to %2$d."
-msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure, avec ou sans témoins. Un nombre entier de %1$d à %2$d."
+msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$s to %2$s."
+msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure, avec ou sans témoins. Un nombre entier de %1$s à %2$s."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:117
@@ -2743,8 +2743,8 @@ msgstr "Images conservées par le site"
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:123
 #, php-format
-msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$d to %2$d."
-msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à ce que les plus anciennes soient supprimées. Multiplié par le fichier le plus lourd, il borne l’espace disque qu’elles prennent. Un nombre entier de %1$d à %2$d."
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$s to %2$s."
+msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à ce que les plus anciennes soient supprimées. Multiplié par le fichier le plus lourd, il borne l’espace disque qu’elles prennent. Un nombre entier de %1$s à %2$s."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:124
@@ -2758,8 +2758,8 @@ msgstr "Jours de conservation d’une image"
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:130
 #, php-format
-msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$d to %2$d."
-msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombre de jours après son téléversement. Un nombre entier de %1$d à %2$d."
+msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$s to %2$s."
+msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombre de jours après son téléversement. Un nombre entier de %1$s à %2$s."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:131
@@ -2779,8 +2779,8 @@ msgstr "Jours de conservation d’une image commandée"
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:137
 #, php-format
-msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$d to %2$d."
-msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée. Un nombre entier de %1$d à %2$d."
+msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$s to %2$s."
+msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée. Un nombre entier de %1$s à %2$s."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:138
@@ -2839,8 +2839,8 @@ msgstr "Choisissez l’ordre recommandé dans la liste."
 #: src/Admin/Settings/ProblemWords.php:49
 #: src/Admin/Settings/ProblemWords.php:69
 #, php-format
-msgid "Type a whole number from %1$d to %2$d."
-msgstr "Tapez un nombre entier de %1$d à %2$d."
+msgid "Type a whole number from %1$s to %2$s."
+msgstr "Tapez un nombre entier de %1$s à %2$s."
 
 #: src/Admin/Settings/ProblemWords.php:50
 msgid "Type the header's name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most."
@@ -2992,8 +2992,8 @@ msgstr "Demandes par minute d’une même adresse"
 #. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
 #: src/Admin/Settings/Terms.php:135
 #, php-format
-msgid "A whole number from %1$d to %2$d. An address that asks more often is told to wait until its minute ends."
-msgstr "Un nombre entier de %1$d à %2$d. Une adresse qui fait plus de demandes doit attendre la fin de sa minute."
+msgid "A whole number from %1$s to %2$s. An address that asks more often is told to wait until its minute ends."
+msgstr "Un nombre entier de %1$s à %2$s. Une adresse qui fait plus de demandes doit attendre la fin de sa minute."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/Terms.php:139

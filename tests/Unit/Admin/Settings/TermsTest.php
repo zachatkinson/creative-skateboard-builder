@@ -49,7 +49,9 @@ final class TermsTest extends TestCase {
 		self::assertSame( array( 'MP', '', 'days', 'days' ), array( $described['graphic_megapixels']['unit'], $described['graphic_count']['unit'], $described['graphic_unordered_days']['unit'], $described['graphic_ordered_days']['unit'] ) );
 		self::assertSame( array( 3, 4 ), array( $described['graphic_unordered_days']['max'], $described['graphic_ordered_days']['max'] ) );
 		self::assertSame( 'Days an ordered graphic is kept', $described['graphic_ordered_days']['label'] );
-		self::assertStringEndsWith( 'A whole number from 1 to 3650.', $described['graphic_ordered_days']['note'] );
+		self::assertStringEndsWith( 'A whole number from 1 to 3,650.', $described['graphic_ordered_days']['note'] );
+		// ALL-B-3 (D-2394): a limit over 999 is written as the language writes numbers, 3,650 and 6,000.
+		self::assertStringStartsWith( 'A whole number from 10 to 6,000.', $described['rate']['note'] );
 	}
 
 	public function test_the_graphics_card_says_its_largest_file_and_its_days_or_nothing(): void {

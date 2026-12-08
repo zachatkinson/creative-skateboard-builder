@@ -132,9 +132,9 @@ final class Terms {
 			'type'  => 'text',
 			'note'  => sprintf(
 				/* translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000. */
-				__( 'A whole number from %1$d to %2$d. An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
-				RouteTerms::RATE_MIN,
-				RouteTerms::RATE_MAX
+				__( 'A whole number from %1$s to %2$s. An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
+				number_format_i18n( RouteTerms::RATE_MIN ),
+				number_format_i18n( RouteTerms::RATE_MAX )
 			),
 			'help'  => /* translators: A field's help, 140 characters at most. */ __( 'An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
 			'max'   => strlen( (string) RouteTerms::RATE_MAX ),

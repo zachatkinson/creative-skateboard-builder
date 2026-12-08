@@ -672,6 +672,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1798 · A fixed maximum counted in a sentence goes through _n()](#d-1798--a-fixed-maximum-counted-in-a-sentence-goes-through-_n--2026-12-03)
 - [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
 - [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
+- [D-2394 · The settings' limits over 999 are written as the language writes numbers · 2026-12-08](#d-2394--the-settings-limits-over-999-are-written-as-the-language-writes-numbers--2026-12-08)
 
 ### Performance
 
@@ -19688,5 +19689,15 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The switch is labelled `Rules::name()`, as the toggle is: "Truck fits the deck's width" and so on. The legend says the same, which is the group's name, not a second control's. The string "Check this rule" goes.
 
 **Runs.** Red: `RulesTest::test_the_form_with_no_script_draws_each_rule_with_its_settings`, "Failed asserting that two arrays are identical." (RulesTest.php:221). Break: "Check this rule" put back fails the same line.
+
+**Status:** Accepted.
+
+### D-2394 · The settings' limits over 999 are written as the language writes numbers · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-3: the settings' notes and refusals printed their ranges through `%d`: "A whole number from 1 to 3650.", "Type a whole number from 10 to 6000.". The copy rules write numbers as the language does, 3,650 in English and 3 650 in French, as every other count in the plugin is written through `number_format_i18n()`.
+
+**Decision.** The Settings tab's whole-number notes (the rate limit's and the seven graphics settings') and their refusals (`ProblemWords`) take `%1$s` and `%2$s`, each number through `number_format_i18n()`. The nine strings change; their French follows. `docs/SETTINGS.md`'s refusal table says it the same way. The typed-in limits in other sentences ("2 MB", "5,000 rows", COH-B-3) are another group's.
+
+**Runs.** Red: `ProblemWordsTest` (ProblemWordsTest.php:27, "1 to 3650", and :69, "10 to 6000") and `TermsTest` (TermsTest.php:52). Break: the three classes put back fail the same three lines.
 
 **Status:** Accepted.

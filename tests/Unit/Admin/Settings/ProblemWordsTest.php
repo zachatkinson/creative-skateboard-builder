@@ -24,7 +24,7 @@ final class ProblemWordsTest extends TestCase {
 		self::assertSame( 'Type a whole number from 1 to 100.', ProblemWords::of( 'graphic_megapixels_invalid' ) );
 		self::assertSame( 'Type a whole number from 1 to 20.', ProblemWords::of( 'graphic_count_invalid' ) );
 		self::assertSame( 'Type a whole number from 1 to 365.', ProblemWords::of( 'graphic_unordered_days_invalid' ) );
-		self::assertSame( 'Type a whole number from 1 to 3650.', ProblemWords::of( 'graphic_ordered_days_invalid' ) );
+		self::assertSame( 'Type a whole number from 1 to 3,650.', ProblemWords::of( 'graphic_ordered_days_invalid' ) );
 	}
 
 	public function test_a_long_assembly_time_is_refused_by_the_name_its_field_has(): void {
@@ -66,7 +66,7 @@ final class ProblemWordsTest extends TestCase {
 	// The 1.8.0 release audit's UX-13 (D-2024): the settings' refusals say "type", as every other field's do.
 	public function test_a_value_to_type_is_asked_for_as_typed(): void {
 		self::assertSame( 'Type a percentage below 100 with up to two decimals, or 0 for none.', ProblemWords::of( SettingsEditor::DISCOUNT_INVALID ) );
-		self::assertSame( 'Type a whole number from 10 to 6000.', ProblemWords::of( SettingsEditor::RATE_INVALID ) );
+		self::assertSame( 'Type a whole number from 10 to 6,000.', ProblemWords::of( SettingsEditor::RATE_INVALID ) );
 		self::assertSame( 'Type the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', ProblemWords::of( SettingsEditor::HEADER_INVALID ) );
 		self::assertSame( 'Type an amount with up to four decimals, or 0 for none.', ProblemWords::of( SettingsEditor::FEE_INVALID ) );
 	}
