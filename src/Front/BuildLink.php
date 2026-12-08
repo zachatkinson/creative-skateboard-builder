@@ -143,7 +143,8 @@ final readonly class BuildLink {
 			self::onOff( $sent['assembly'] ?? null ),
 			self::presetOf( $sent['preset'] ?? null ),
 			$own ? self::matching( $sent['_brand'] ?? null, '/\A[a-z0-9_%-]{1,200}\z/' ) : '',
-			$own ? self::matching( $sent['_size'] ?? null, '/\A[a-z0-9._-]{1,32}\z/' ) : '',
+			// A size's name, as the step names its sizes and the guide a width (COH-B3-3, D-2344).
+			$own ? self::matching( $sent['_size'] ?? null, '/' . SizeName::PATTERN . '/' ) : '',
 			$own ? self::shownOf( $sent['_shown'] ?? null ) : 0,
 			self::matching( $sent['_replace'] ?? null, UuidPattern::PATTERN ),
 			self::left( $sent ),
