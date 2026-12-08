@@ -668,6 +668,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1798 · A fixed maximum counted in a sentence goes through _n()](#d-1798--a-fixed-maximum-counted-in-a-sentence-goes-through-_n--2026-12-03)
 - [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
 - [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
+- [D-2293 · A graphic's limits are said in megabytes and megapixels one way, and the wheel face's pixel cap is held to its constant · 2026-12-08](#d-2293--a-graphics-limits-are-said-in-megabytes-and-megapixels-one-way-and-the-wheel-faces-pixel-cap-is-held-to-its-constant--2026-12-08)
 
 ### Performance
 
@@ -19654,5 +19655,18 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `GraphicTerms` gains `shown()`: the same limits, filtered and held to the host's upload size, without GD's room. The editor's view reads `shown()`; only the memory refusal said after a plain form, whose words name the size the memory leaves, reads `limits()`. The upload and Site Health still read `limits()`.
 
 **Tests.** `BuilderGraphicTest::test_the_editors_words_work_out_no_memory_room_but_a_memory_refusal_does`: the fake counts each read with the room. Red: "the memory's room is not worked out for the editor / Failed asserting that 1 is identical to 0." (`BuilderGraphicTest.php:146`). Deliberate break, the view back on `limits()`: the same line.
+
+**Status:** Accepted.
+
+### D-2293 · A graphic's limits are said in megabytes and megapixels one way, and the wheel face's pixel cap is held to its constant · 2026-12-08
+
+**Context.** The 1.9.0 release audit: a limit written as a number was formatted in five places, megabytes twice and megapixels three times, by two rules (COH-10); the pixels' refusal said megapixels with no decimal, so a 2,500,000-pixel limit made a 2.8-megapixel image "over 3 megapixels" (UX-9); and the Catalogue check's wheel-face sentence writes "4,096 by 4,096 pixels", a copy of `PixelCap::MOST` nothing held (UX-10).
+
+**Decision.**
+
+- `GraphicWords::megabytes()` and `::megapixels()` say a limit one way: whole where it is whole, else to one decimal, cut down rather than rounded, so the size named is never more than the shop takes. The refusals, the editor's failed upload and Site Health's memory note all ask them. The memory's refusal now says "25 megapixels" where it said "25.0".
+- `CountsInWordsTest` holds the wheel-face sentence's 4,096 by 4,096 to `PixelCap::MOST`, as it holds the other limits written in words (D-2024). The sentence keeps its words: a placeholder would make translators carry a number that has never changed, and the test fails the day it does.
+
+**Tests.** `GraphicWordsTest::test_megabytes_and_megapixels_are_whole_or_one_decimal_never_rounded_up`; `test_a_limit_a_filter_narrowed_to_part_of_a_megabyte_is_said_with_one_decimal` now asks 1.5 megapixels where it asked the rounded 2. Red: "Call to undefined method …GraphicWords::megabytes()" (`GraphicWordsTest.php:101`). Deliberate break, rounded in place of cut down: "just under 3 MB is not 3 / Failed asserting that two strings are identical." (`:103`). `CountsInWordsTest`, the wheel photo's case: with the sentence changed to 4,095, "src/Admin/Check/FaceSentence.php no longer says it" (`CountsInWordsTest.php:59`); with `PixelCap::MOST` changed, "says 16777216, and the code holds 16773120" (`:60`).
 
 **Status:** Accepted.

@@ -34,7 +34,7 @@ final class GraphicWordsTest extends TestCase {
 				'This build doesn\'t take your own graphic.',
 				'You can upload 4 graphics an hour. Try again later.',
 				'This shop can\'t take more graphics right now. Try again tomorrow.',
-				'This shop takes images of up to 25.0 megapixels. Save a smaller copy and upload that.',
+				'This shop takes images of up to 25 megapixels. Save a smaller copy and upload that.',
 			),
 			array_map( static fn( UploadRefusal $reason ): string => GraphicWords::refused( $reason, $limits ), UploadRefusal::cases() )
 		);
@@ -61,7 +61,7 @@ final class GraphicWordsTest extends TestCase {
 	public function test_a_graphic_past_the_memorys_room_is_told_the_largest_size_taken(): void {
 		$held = UploadLimits::read( array() )->inMemory( 19500000 );
 		self::assertSame( 'This shop takes images of up to 19.5 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Memory, $held ) );
-		self::assertSame( 'This shop takes images of up to 0.0 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Memory, $held->inMemory( 0 ) ) );
+		self::assertSame( 'This shop takes images of up to 0 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Memory, $held->inMemory( 0 ) ) );
 		self::assertSame( 413, GraphicWords::status( UploadRefusal::Memory ) );
 	}
 
@@ -90,8 +90,23 @@ final class GraphicWordsTest extends TestCase {
 	public function test_a_limit_a_filter_narrowed_to_part_of_a_megabyte_is_said_with_one_decimal(): void {
 		$limits = UploadLimits::read( array() )->filtered( array( 'bytes' => 1572864, 'pixels' => 1500000 ) );
 		self::assertSame( 'This file is over 1.5 MB. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Bytes, $limits ) );
-		self::assertSame( 'This image is over 2 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Pixels, $limits ), 'whole megapixels' );
+		// UX-9 (D-2293): 1,500,000 pixels said as 2 megapixels let a 1.8-megapixel image be "over 2 megapixels".
+		self::assertSame( 'This image is over 1.5 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Pixels, $limits ), 'one decimal where the limit needs it' );
 		self::assertSame( 'This file is over 2 MB. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Bytes, UploadLimits::read( array() )->filtered( array( 'bytes' => 2097152 ) ) ) );
+	}
+
+	// COH-10 and UX-9 (D-2293): a limit is said in megabytes and megapixels one way everywhere: whole where it is
+	// whole, else to one decimal, cut down, never rounded up, so the size named is never more than the shop takes.
+	public function test_megabytes_and_megapixels_are_whole_or_one_decimal_never_rounded_up(): void {
+		self::assertSame( '10', GraphicWords::megabytes( 10485760 ) );
+		self::assertSame( '1.5', GraphicWords::megabytes( 1572864 ) );
+		self::assertSame( '2.9', GraphicWords::megabytes( 3145727 ), 'just under 3 MB is not 3' );
+		self::assertSame( '30', GraphicWords::megapixels( 30000000 ) );
+		self::assertSame( '2.5', GraphicWords::megapixels( 2500000 ) );
+		self::assertSame( '12.9', GraphicWords::megapixels( 12999999 ), 'just under 13 is not 13' );
+		self::assertSame( '0', GraphicWords::megapixels( 0 ) );
+		self::assertSame( '0.0', GraphicWords::megapixels( 99999 ) );
+		self::assertSame( 'This image is over 2.5 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Pixels, UploadLimits::read( array() )->filtered( array( 'pixels' => 2500000 ) ) ) );
 	}
 
 	public function test_each_refusal_has_its_status(): void {

@@ -10,9 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -85,7 +85,7 @@ final class GraphicMemoryHealth implements Hookable {
 			'label'       => sprintf(
 				/* translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5. */
 				__( 'Shoppers\' graphics are held to %s megapixels by PHP\'s memory', 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 )
+				GraphicWords::megapixels( $limits->most() )
 			),
 			'status'      => 'recommended',
 			'badge'       => array(
@@ -96,8 +96,8 @@ final class GraphicMemoryHealth implements Hookable {
 				sprintf(
 					/* translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30. */
 					__( 'This site saves images with GD, which holds a whole image in PHP\'s memory. With the memory WordPress gives image work, a shopper\'s graphic can have up to %1$s megapixels, fewer than the %2$s the shop\'s setting allows. Larger ones are refused before they are read, with the size the shop takes.', 'creative-skateboard-builder' ),
-					number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 ),
-					number_format_i18n( $limits->pixels / UploadLimits::MEGAPIXEL )
+					GraphicWords::megapixels( $limits->most() ),
+					GraphicWords::megapixels( $limits->pixels )
 				)
 			) . '</p>',
 			'actions'     => '<p>' . esc_html__( 'To take the setting\'s full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT).', 'creative-skateboard-builder' ) . '</p>',

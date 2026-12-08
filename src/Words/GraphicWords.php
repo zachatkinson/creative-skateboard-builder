@@ -45,7 +45,7 @@ final class GraphicWords {
 			UploadRefusal::Bytes      => sprintf(
 				/* translators: %s: the most megabytes a file may have, such as 10. */
 				__( 'This file is over %s MB. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
+				self::megabytes( $limits->bytes )
 			),
 			UploadRefusal::Type       => sprintf(
 				/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
@@ -55,7 +55,7 @@ final class GraphicWords {
 			UploadRefusal::Pixels     => sprintf(
 				/* translators: %s: the most megapixels an image may have, such as 30. */
 				__( 'This image is over %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->pixels / UploadLimits::MEGAPIXEL )
+				self::megapixels( $limits->pixels )
 			),
 			UploadRefusal::Unreadable => sprintf(
 				/* translators: %s: the image types the shop takes, such as JPEG or PNG. */
@@ -78,7 +78,7 @@ final class GraphicWords {
 			UploadRefusal::Memory     => sprintf(
 				/* translators: %s: the most megapixels an image may have here, such as 19.5. */
 				__( 'This shop takes images of up to %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
-				number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 )
+				self::megapixels( $limits->most() )
 			),
 		};
 	}
@@ -96,7 +96,7 @@ final class GraphicWords {
 		return sprintf(
 			/* translators: %s: the most megabytes a file may have, such as 10. */
 			__( 'Your image didn\'t reach the shop. Check your connection and that the file is %s MB or less, then try again.', 'creative-skateboard-builder' ),
-			number_format_i18n( $limits->bytes / UploadLimits::MEGABYTE, 0 === $limits->bytes % UploadLimits::MEGABYTE ? 0 : 1 )
+			self::megabytes( $limits->bytes )
 		);
 	}
 
@@ -146,6 +146,29 @@ final class GraphicWords {
 	}
 
 	/**
+	 * Bytes as megabytes, for a sentence: whole where they are whole, else to one decimal, cut down, so the size named is
+	 * never more than the limit (COH-10, D-2293).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $bytes The bytes.
+	 */
+	public static function megabytes( int $bytes ): string {
+		return self::units( $bytes, UploadLimits::MEGABYTE );
+	}
+
+	/**
+	 * Pixels as megapixels, for a sentence, as `megabytes()` says bytes (COH-10, UX-9, D-2293).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $pixels The pixels.
+	 */
+	public static function megapixels( int $pixels ): string {
+		return self::units( $pixels, UploadLimits::MEGAPIXEL );
+	}
+
+	/**
 	 * The legend's bleed: how far past the cut line, through the length's pattern (audit #14, D-2232).
 	 *
 	 * @since 1.9.0
@@ -169,6 +192,16 @@ final class GraphicWords {
 			__( 'Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it.', 'creative-skateboard-builder' ),
 			self::inches( DeckSize::SAFE )
 		);
+	}
+
+	/**
+	 * A count in a unit: whole where it is whole, else in tenths, cut down.
+	 *
+	 * @param int $count The count.
+	 * @param int $unit  The unit.
+	 */
+	private static function units( int $count, int $unit ): string {
+		return 0 === $count % $unit ? number_format_i18n( intdiv( $count, $unit ) ) : number_format_i18n( intdiv( $count * 10, $unit ) / 10, 1 );
 	}
 
 	/**
