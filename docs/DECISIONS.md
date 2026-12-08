@@ -469,6 +469,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2065 · The Mixed pack's search is laid out as its card's fields, and each wheel's moves wrap as one · 2026-12-05](#d-2065--the-mixed-packs-search-is-laid-out-as-its-cards-fields-and-each-wheels-moves-wrap-as-one--2026-12-05)
 - [D-2066 · A pack's Catalogue check finding names each kit and slot that offers the pack · 2026-12-05](#d-2066--a-packs-catalogue-check-finding-names-each-kit-and-slot-that-offers-the-pack--2026-12-05)
 - [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
+- [D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08](#d-2446--a11ymd-draws-190s-editor-step-21-walks-it-and-gate-43-holds-each-releases-section-results-row-and-benchmarks--2026-12-08)
 
 ### Motion
 
@@ -20817,5 +20818,15 @@ COH-A16 changes what the 3D view shows: a hardware part with no bolt length over
 **Decision.** The row names each key with the decision that added it, the log row each line, and the policy line the two paragraphs. `LogKeysDocsTest` reads every key passed to a logger's `hourly()` in `src/`, and every mark passed to `RouteGuard`, and fails for one the row does not name: a whole literal as itself, a literal with more joined to it by its start, and a variable by the literal union its `@param` declares. RouteGuard's own call is left out, since it joins its callers' marks, which the test reads from the callers.
 
 **Tests.** Red: `LogKeysDocsTest`, ten keys missing, from "+ 0 => '`graphic_editor_'" to "+ 9 => '`graphic_route_'". Break, `graphic_no_editor` taken out of the row: "+ 0 => '`graphic_no_editor`'".
+
+**Status:** Accepted.
+
+### D-2446 · A11Y.md draws 1.9.0's editor, step 21 walks it, and gate 43 holds each release's section, results row and benchmarks · 2026-12-08
+
+**Context.** The 1.9.0 release audit (UX-1, with DOCS-5): 1.9.0 reached its audit with no "What 1.9.0 draws", no script step and no results row for the shopper's graphic editor, the release's one new screen, and no `## v1.9.0` in BENCHMARK.md; 1.8.0's audit had found the same (DOCS-2). Nothing held these documents to the releases.
+
+**Decision.** A11Y.md's "What 1.9.0 draws" lists what a keyboard, a screen reader or a phone reaches in the editor, with F's fixes (D-2252 to D-2258, D-2265 to D-2269, UX-15), each with the test that proves it. Step 21 of the manual script walks the editor, and the 1.9.0 results row is owed, as 1.7.0's and 1.8.0's are. Gate 43 fails a release CHANGELOG.md has from 1.0.0 on, or the plugin's version, without `## What <version> draws` and a `| <version> |` row in A11Y.md and `## v<version>` in BENCHMARK.md. Patch releases may draw nothing new and are not held; nor are the 0.x releases, which kept these documents unevenly before 1.0.0 made the pass a release's (D-236).
+
+**Tests.** The gates' self-test gains six snippets (a release not drawn, one from the changelog not drawn, one with no results row, one not measured, and a clean tree of each). Red on the tree before this change: "docs/A11Y.md: no section "What 1.9.0 draws"" and "docs/A11Y.md: no results row for 1.9.0". Break, the 1.9.0 row taken out: "docs/A11Y.md: no results row for 1.9.0".
 
 **Status:** Accepted.
