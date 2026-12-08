@@ -8,6 +8,22 @@
 export const EVERY = 5000;
 
 /**
+ * Asks the server for the page. An answer that is not the page, as a host's 502, 503 or 504, has no bar either: it is
+ * refused, a failure asked again, not the import's end (ALL-F-1, D-2422).
+ *
+ * @param url The page's address.
+ */
+function askPage( url: string ): Promise< string > {
+	return window
+		.fetch( url, { credentials: 'same-origin' } )
+		.then( ( answer ) =>
+			answer.ok
+				? answer.text()
+				: Promise.reject( new Error( String( answer.status ) ) )
+		);
+}
+
+/**
  * Follows a running import's progress, where the page shows one.
  *
  * @param doc    The page.
@@ -17,16 +33,7 @@ export const EVERY = 5000;
  */
 export function follow(
 	doc: Document = document,
-	ask: ( url: string ) => Promise< string > = ( url ) =>
-		window
-			.fetch( url, { credentials: 'same-origin' } )
-			// An answer that is not the page, as a host's 502, 503 or 504, has no bar either: a failure, asked again,
-			// not the import's end (ALL-F-1, D-2422).
-			.then( ( answer ) =>
-				answer.ok
-					? answer.text()
-					: Promise.reject( new Error( String( answer.status ) ) )
-			),
+	ask: ( url: string ) => Promise< string > = askPage,
 	reload: () => void = () => window.location.reload()
 ): () => void {
 	if ( null === doc.getElementById( 'cbuild-progress' ) ) {
