@@ -13,9 +13,9 @@ import {
 	at,
 	place,
 	sample,
-	smooth,
 	type Pose,
 } from '../../assets/src/builder/three/tricks';
+import { smooth } from '../../assets/src/builder/three/shapes';
 
 const TURN = 2 * Math.PI;
 const DEG = Math.PI / 180;

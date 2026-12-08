@@ -19706,3 +19706,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `style-tokens.test.ts`, four failures, among them "_cards.scss:386: opacity: 0.5;", "_cards.scss:204: min-block-size: 1.5rem;" and "_focus.scss:29: 0 0 0 6px var(--cbuild-focus-contrast);". Break: the stylesheets as they were, the same four.
 
 **Status:** Accepted.
+
+### D-2356 · The 3D view's smoothstep is written once, in shapes.ts · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-C-3: `tricks.ts` and `hanger.ts` each exported a `smooth()` of the same name and body, and `floor.ts` wrote it a third time inline for the shadow's fall.
+
+**Decision.** `smooth()` lives in `shapes.ts`, the 3D view's shared measures; the tricks, the hanger and the floor import it. `three-smooth.test.ts` reads the 3D modules: the smoothstep's `3 - 2 *` is in `shapes.ts` alone.
+
+**Runs.** Red: "TypeError: smooth is not a function" (`shapes.ts` had none). Break: the floor's inline step put back fails "is written in one module" with `+ "floor.ts"`.
+
+**Status:** Accepted.

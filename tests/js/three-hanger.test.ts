@@ -10,10 +10,10 @@ import {
 	rim,
 	section,
 	signed,
-	smooth,
 	stations,
 	type HangerSizes,
 } from '../../assets/src/builder/three/hanger';
+import { smooth } from '../../assets/src/builder/three/shapes';
 import { inwardByRay } from './support/outward';
 
 /** The fixture's front truck's hanger: a 140 mm reach, its axle 63 mm down, the seat's foot at -39.08. */
