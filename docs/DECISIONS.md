@@ -19703,3 +19703,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** `builder.spec.ts` › "three builds compared by keyboard in a table that says what differs in words, on storefront, dark" and "on kadence, dark", axe on the compare (red and break owed to a lane). The light runs keep their names.
 
 **Status:** Accepted.
+
+### D-2415 · A kept view's filter with no value is left as it is, and a view that can't be read opens the table's own · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-F2-1. DataViews' Add filter keeps a filter with no value until one is chosen (`add-filter.tsx`), and the kept view's JSON drops the `undefined`, so a view kept then has a filter with no `value`. `caughtUp()` (D-2172) spread it as a list and threw "is not iterable" after `standIn()` had hidden the server's table: the Catalogue check showed no findings on every load for that user, with no way to reset.
+
+**Decision.** A filter whose value is not a list is left as it is: with no value chosen it shows every value, so there is nothing it didn't know to add. And a kept view that throws as it is read, for whatever reason, now opens the table's own view, `viewOf()`, and the error is passed to `reportError()` so it still reaches the console; the screen is never left with no table.
+
+**Red runs.** `admin-form-known.test.ts` › "leaves a filter with no value as it is, since it shows every value": "TypeError: shows is not iterable" (known.ts:69). › "opens the default view, and reports why, where a kept view cannot be read": "Error: unreadable" (admin-form-known.test.ts:86). Breaks: the `Array.isArray()` guard taken out, the first fails again with the same TypeError; the `try` taken out, the second fails with "Error: unreadable".
+
+**Status:** Accepted.
