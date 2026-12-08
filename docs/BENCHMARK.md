@@ -40,6 +40,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 - [v1.9.0](#v190)
   - [The builder's files](#the-builders-files-2)
   - [The server's budgets](#the-servers-budgets-3)
+  - [Lighthouse on the builder page](#lighthouse-on-the-builder-page-3)
 
 ## Budgets (spec: Quality bar, Performance)
 
@@ -56,13 +57,14 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | A shopper's graphic uploaded at the pixel cap, decoded and saved again in the request, median of three: under Imagick alone at the setting's 30 megapixels (5,000 by 6,000); under GD alone, in a shop's 256 MB, just under the cap that memory leaves room for, after the setting's 30 megapixels is refused `cbuild_graphic_memory` (D-2238) | Under 10 s; GD's PHP peak inside `WP_MAX_MEMORY_LIMIT`'s 256 MB (D-2236). Lane 2, 7 Dec: Imagick 30.0 MP median 1,465 ms, PHP peak 117 MB; GD held to 11.9 MP from a request that had taken 128 MB, median 410 ms, peak 210 MB. At 30 MP GD took 1,035 ms and peaked at 347 MB, 8.2 bytes a pixel above the request's own memory, which is why the cap is held | `composer test:benchmark:integration` (`GraphicUploadBenchmarkTest`) | Milestone 19 |
 | The builder's script, compressed (Brotli, quality 11) | Under 15 kB | `npm run budget` | Milestone 6 |
 | The builder's styles, compressed (Brotli, quality 11) | Under 10 kB | `npm run budget` | Milestone 6 |
-| The 3D view's script, `build/builder/three.js`, three.js with it, compressed with gzip | Under 200 kB (D-490); loaded only on the press of View in 3D | `npm run budget` | Milestone 14 |
+| The 3D view's script, `build/builder/three.js`, three.js with it, compressed with gzip | Under 200 kB (D-490); loaded on the press of View in 3D, or with the page where a kit opens in 3D (D-1951) | `npm run budget` | Milestone 14 |
 | The editor of the shopper's own graphic, `build/builder/graphic.js`, compressed (Brotli, quality 11) | Under 5 kB (D-2157); loaded only at the editor's first use | `npm run budget` | Milestone 19 |
 | Each admin screen's page as it loads, the screen's own script with the admin kit they share, compressed (Brotli, quality 11) | Under 170 kB (174,080 B), each script and later-loaded part under the same line; the admin kit's stylesheet and its RTL twin under 10 kB (D-553, D-681) | `npm run budget` | Milestone 15 |
 | LCP on the builder page, mobile profile, median of five (three before 1.2.0) | 2.5 s or less | `npm run lhci` | Milestone 1 (the front page until milestone 6) |
 | CLS, the same run | Under 0.1; 0 is the target | `npm run lhci` | Milestone 1 |
 | TBT, the same run | Under 200 ms | `npm run lhci` | Milestone 1 |
 | LCP, CLS and TBT on a build link's review, its deck, trucks and wheels drawn as layers, on Kadence | The same limits; its SEO score is not asserted, as the page says noindex (D-147) | `npm run lhci` | Milestone 7 |
+| LCP, CLS and TBT on a kit that opens in 3D, its 3D script loaded with the page, on Kadence | The same limits (PERF-2, D-2038) | `npm run lhci` | Milestone 18 |
 | A pick's own selected state painted, on a 4× slowed CPU | Within 100 ms | Playwright | Milestone 6 |
 | Queries the plugin adds to a request with the schema current | 0 | The integration suite (`InstallHooksTest`) | Milestone 1 |
 | Requests for a file of the plugin's on a page without a builder | 0 | Playwright (`smoke.spec.ts`) | Milestone 1 |
@@ -222,7 +224,7 @@ A move's slowest single request was 90.7 ms, a cold one; the budget is the p95's
 | CLS, Kadence | 0.000 | Under 0.1 |
 | TBT, Kadence | 0 ms | Under 200 ms |
 | Lighthouse SEO, both themes | 0.92 | 0.9 or more |
-| LCP and CLS, Twenty Twenty-Five, reported (D-165) | 2.28 s and 0.133 | Not held: the shift is the theme's web font |
+| LCP and CLS, Twenty Twenty-Five (D-165) | 2.28 s and 0.133 | LCP 2.5 s; CLS a warning, not held: the shift is the theme's web font |
 | A pick's own selected state painted, 4× slowed CPU | Under 100 ms in Chromium, desktop and phone (only Chromium can slow its CPU) | 100 ms |
 
 Until 0.6.0 the first row was the second: a reindex emptied the parts table a batch at a time, and the next visitor's request read every part from the shop. Each batch now writes the rows of the parts it indexed, in the background (issue #28, D-140), and the first request after it is held to the 80 ms budget and to the cold run's 42 queries.
@@ -266,11 +268,11 @@ The queries the board adds, three a cold request, are the parts' meta read toget
 | CLS and TBT, Kadence | 0.000 and 0 ms | Under 0.1 and 200 ms |
 | A build link's review with its layers drawn, Kadence: LCP, CLS, TBT | 1.97 s, 0.000, 9 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
-| LCP and CLS, Twenty Twenty-Five, reported (D-165) | 2.28 s and 0.012 | Not held |
+| LCP and CLS, Twenty Twenty-Five (D-165) | 2.28 s and 0.012 | LCP 2.5 s; CLS a warning, not held |
 | The largest paint on a phone | The deck's layer (`builder.spec.ts`, The largest paint, D-204) | The deck's layer |
 | A pick's own selected state painted, 4× slowed CPU | Under 100 ms in Chromium, desktop and phone | 100 ms |
 
-Twenty Twenty-Five's shift measured 0.012 here, against 0.133 for 0.6.0; it stays reported, not held, until a run shows why it moved. The build link's review scores 0.61 for SEO, which is not asserted: the page says `noindex` (D-147).
+Twenty Twenty-Five's shift measured 0.012 here, against 0.133 for 0.6.0; it stays a warning, not held, until a run shows why it moved; the page's LCP is held on both themes. The build link's review scores 0.61 for SEO, which is not asserted: the page says `noindex` (D-147).
 
 ## v0.8.0
 
@@ -324,7 +326,7 @@ Lighthouse, mobile, median of three: the builder page on Twenty Twenty-Five, LCP
 | --- | --- | --- |
 | The store's script, Brotli 11 | 3,027 B | 15,360 B |
 | The styles, and their RTL twin | 2,987 B | 10,240 B |
-| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.30 s, 0.012, 1 ms (medians) | LCP and CLS reported (D-165); TBT under 200 ms |
+| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.30 s, 0.012, 1 ms (medians) | LCP 2.5 s and TBT under 200 ms; CLS a warning, not held (D-165) |
 | LCP, CLS and TBT, Kadence | 1.95 s, 0.000, 5 ms | 2.5 s, 0.1, 200 ms |
 | A build link's review with its layers drawn, Kadence | 1.98 s, 0.000, 21 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
@@ -375,7 +377,7 @@ With Redis the cart's add is p95 52.5 ms and 48 queries, its read 39.6 ms, and M
 | --- | --- | --- |
 | The store's script, Brotli 11 | 3,774 B | 15,360 B |
 | The styles, and their RTL twin | 5,033 B and 5,034 B | 10,240 B |
-| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.35 s, 0.012, 27 ms (medians) | LCP and CLS reported (D-165); TBT under 200 ms |
+| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.35 s, 0.012, 27 ms (medians) | LCP 2.5 s and TBT under 200 ms; CLS a warning, not held (D-165) |
 | LCP, CLS and TBT, Kadence | 1.97 s, 0.000, 33 ms | 2.5 s, 0.1, 200 ms |
 | A build link's review with its layers drawn, Kadence | 2.00 s, 0.000, 51 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
@@ -423,7 +425,7 @@ With Redis the route was not timed again: milestone 11 changed no query, and the
 | --- | --- | --- |
 | The store's script, Brotli 11, the motion with it | 7,133 B (3,774 B in 1.0.0) | 15,360 B |
 | The styles, and their RTL twin | 6,172 B and 6,175 B (38.7 kB raw, 31.0 kB in 1.0.0) | 10,240 B |
-| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.35 s, 0.012, 0 ms (medians) | LCP and CLS reported (D-165); TBT under 200 ms |
+| LCP, CLS and TBT, Twenty Twenty-Five, mobile profile, three runs | 2.35 s, 0.012, 0 ms (medians) | LCP 2.5 s and TBT under 200 ms; CLS a warning, not held (D-165) |
 | LCP, CLS and TBT, Kadence | 2.02 s, 0.000, 0 ms | 2.5 s, 0.1, 200 ms |
 | A build link's review with its layers drawn, Kadence | 2.10 s, 0.000, 0 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | 0.9 or more |
@@ -434,7 +436,7 @@ Each moment answers a press within 200 ms at 4 times slower (INP from Event Timi
 
 ### A press with its answer held back (#118, #121)
 
-The route held back 800 ms after the request, as a slow host answers (Cowork's review of 1.1.0, F20), and the shifts counted (`hadRecentInput` false) for a second after the answer. Chromium only, as the Layout Instability API is. The fixture's builder page at 1280 by 720 (Desktop Chrome) and 412 by 839 (Pixel 7); `builder.spec.ts`, "what an answer 800 ms late moves is no layout shift: a width, a deck, Next and a truck".
+The route held back 800 ms after the request, as a slow host answers (Cowork's review of 1.1.0, F20), and the shifts counted (`hadRecentInput` false) for a second after the answer. Chromium only, as the Layout Instability API is. The fixture's builder page at 1280 by 720 (Desktop Chrome) and 412 by 839 (Pixel 7); `builder.spec.ts`, "what an answer 800 ms late moves is no layout shift: a width, a deck, Next and a truck", which now holds the answer back a second and is titled "what an answer a second late moves is no layout shift: a width, a deck, Next and a truck".
 
 | Press | Desktop, 1.1.0 | Desktop, 1.2.0 | Phone, 1.1.0 | Phone, 1.2.0 | Held to |
 | --- | --- | --- | --- | --- | --- |
@@ -559,7 +561,7 @@ The builder's budgets did not change, and none of the admin's code is in its fil
 
 | Run | LCP | CLS | TBT | Budget |
 | --- | --- | --- | --- | --- |
-| Twenty Twenty-Five | 2.37 s | 0.012 | 0 ms | LCP and CLS reported (D-165); TBT under 200 ms |
+| Twenty Twenty-Five | 2.37 s | 0.012 | 0 ms | LCP 2.5 s and TBT under 200 ms; CLS a warning, not held (D-165) |
 | Kadence | 2.23 s | 0.000 | 0 ms | 2.5 s, 0.1, 200 ms |
 | A build link's review with its layers drawn, Kadence | 2.31 s | 0.000 | 0 ms | The same |
 | Lighthouse SEO, the clean page on both themes | 0.92 | | | 0.9 or more |
@@ -798,6 +800,18 @@ The rest:
 - The composed pictures with GD: 0.53 s and 0.54 s, 19.2 MB above the start; 17 kB and 23 kB a build.
 - The export: 2,000 rows, 150 kB, 1.43 s, 2,106 queries.
 - The import: 1,800 parts in 20 jobs of 100, 36.16 s, a job 1,969 ms at its slowest and 8,222 queries at its most; the saved import is 217 kB.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job (newest) in the same run, 47969981602, mobile profile, five runs each, medians (`tools/lhci-summary.php`):
+
+| Page | LCP | TBT | CLS | Held to |
+| --- | --- | --- | --- | --- |
+| The builder page, Kadence | 2,223 ms | 30 ms | 0.000 | LCP 2.5 s, TBT 200 ms, CLS 0.1 |
+| A kit that opens in 3D, Kadence (D-2038) | 2,231 ms | 27 ms | 0.000 | The same |
+| A build link's review, Kadence | 2,358 ms | 33 ms | 0.000 | The same; SEO not asserted (D-147) |
+| The builder page, Twenty Twenty-Five | 2,372 ms | 53 ms | 0.012 | LCP and TBT the same; CLS a warning (D-165) |
+
 - The dry run by SKU: 2,000 rows read in 0.56 s, planned in 0.79 s; 5,000 rows read in 0.02 s and planned in 0.82 s; new layer images planned in 30.47 s, 23.02 s of it the images' own reading.
 - The reindex: 2,000 parts in 22 batches, 2.29 s; the renditions update: 2,000 parts in 10 runs, 3.14 s.
 - The check: 1.14 s, 134 queries, peak memory 263 MB.
