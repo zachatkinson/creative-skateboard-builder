@@ -457,6 +457,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2072 · The dimmed width's axe pass brings the widths into view clear of the bar, as the builder's own pass does · 2026-12-05](#d-2072--the-dimmed-widths-axe-pass-brings-the-widths-into-view-clear-of-the-bar-as-the-builders-own-pass-does--2026-12-05)
 - [D-2393 · Each rule's switch with no script is named by what the rule checks · 2026-12-08](#d-2393--each-rules-switch-with-no-script-is-named-by-what-the-rule-checks--2026-12-08)
 - [D-2395 · The Part specs card that holds a wheel pack is named Wheel pack · 2026-12-08](#d-2395--the-part-specs-card-that-holds-a-wheel-pack-is-named-wheel-pack--2026-12-08)
+- [D-2398 · The Part specs fields with no script say what the save refused · 2026-12-08](#d-2398--the-part-specs-fields-with-no-script-say-what-the-save-refused--2026-12-08)
 
 ### Motion
 
@@ -19730,5 +19731,15 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `builder.php` declares `$shown` with `BuilderPage::shown()`'s type and `$head` as `array{shop: string, title: string}`, and `BuilderTemplateTest` holds it to declaring each variable it reads of its own (`TemplateScopes`, `TemplateTypes`). `FindingMessages::of()`'s return type names `short: string`. Neither changes what runs.
 
 **Runs.** Red: `BuilderTemplateTest::test_the_builder_template_declares_each_variable_it_reads`, "Failed asserting that two arrays are identical" with `builder.php: $shown` and `builder.php: $head` (BuilderTemplateTest.php:34). Break: the two `@var` lines taken out fail the same line. The return type is a docblock PHPStan does not hold an array shape's extra key against, so it has no failing run.
+
+**Status:** Accepted.
+
+### D-2398 · The Part specs fields with no script say what the save refused · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-B-4: `templates/admin/part-specs.php` drew the spec fields with no script without `aria-invalid` or the refusal, though `field.php` says every admin form's controls tie themselves to their problem through it. The refusals (`Refusals::taken()`, said once and then deleted) were read in `PartSpecsPanel::draw()` for the admin kit's form alone, so a page with no script had only WooCommerce's notice at the top.
+
+**Decision.** `draw()` reads the refusals once and hands them both to the kit's form and, as `$problems` (by spec key), to the template. Each text and list field goes through `field.php`: `aria-describedby` names its note and its problem, `aria-invalid` marks a refused one, and the problem is printed beside it in `.cbuild-part-problem`, in WordPress's error red. A request that began on 1.8.0 sets no `$problems`, so the template reads it with a default (D-1611), and a field's `key` likewise.
+
+**Runs.** Red: `AdminPartialsTest::test_every_admin_control_is_tied_to_its_words_through_one_partial`, "Failed asserting that 0 is identical to 2." (AdminPartialsTest.php:41), with the template as it was. Break: the template put back fails the same line. `PartSpecsPanelTest::test_a_refused_field_with_no_script_is_marked_invalid_and_tied_to_its_problem` holds the drawn panel in wp-env (the refused field invalid and tied to its printed problem, a field the save took unmarked, said once); it runs when a lane is free.
 
 **Status:** Accepted.

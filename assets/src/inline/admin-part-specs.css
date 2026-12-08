@@ -174,3 +174,9 @@
 	overflow-wrap: anywhere;
 	white-space: normal;
 }
+
+/* What the last save refused, beside its field with no script, in WordPress's error red (D-2398). */
+.cbuild-part-problem {
+	display: block;
+	color: #d63638;
+}

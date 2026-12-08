@@ -37,7 +37,9 @@ final class AdminPartialsTest extends TestCase {
 			self::assertStringNotContainsString( 'aria-invalid', $text, $file . ' marks a control refused itself' );
 			$using += substr_count( $text, "require __DIR__ . '/field.php';" );
 		}
-		self::assertSame( 19, $using, 'each control that can be refused' );
+		// ALL-B-4 (D-2398): the Part specs panel's text and list fields with no script say what the save refused too.
+		self::assertSame( 2, substr_count( self::read( 'part-specs.php' ), "require __DIR__ . '/field.php';" ), 'the Part specs fields' );
+		self::assertSame( 21, $using, 'each control that can be refused' );
 	}
 
 	public function test_a_builds_parts_table_is_one_partial_for_the_build_box_and_the_ticket(): void {

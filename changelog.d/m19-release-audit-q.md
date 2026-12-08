@@ -6,3 +6,4 @@
 - The Build tab's Rules card without the script names each rule's switch by what it checks, as the card with the script does, where all six were "Check this rule" (D-2393).
 - The Settings tab writes its limits over 999 as the language writes numbers: "a whole number from 10 to 6,000", where it wrote 6000 (D-2394).
 - On a wheel product's Part specs, the card that lists a pack's wheels is named Wheel pack, so it no longer shares its name with the Mixed pack tick inside it (D-2395).
+- The Part specs fields without the script mark a value the save refused as invalid and say why beside the field, tied to it for screen readers, where only the notice at the top said it (D-2398).

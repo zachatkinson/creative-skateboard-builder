@@ -4,7 +4,7 @@
  *
  * @package CreativeBranding\SkateboardBuilder
  *
- * @var list<array{label: string, open: bool, fields: list<array{id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> $groups The groups of fields. None on the tab of a product no kit takes.
+ * @var list<array{label: string, open: bool, fields: list<array{key?: string, id: string, name: string, label: string, value: string, note: string, options: array<int|string, string>|null, charts: array<string, array<string, string>>}>}> $groups The groups of fields. None on the tab of a product no kit takes.
  * @var bool $whole Whether this is the tab's panel (true) or a variation's fields (false).
  * @var array{id: string, name: string, value: string, open: bool, note: string, src: string, box: array{int, int}|null, caption: string, choose: string, remove: string, title: string, types: list<string>}|null $layer The Layer image field (from 0.7.0). None where the panel has no groups.
  * @var array{id: string, name: string, checked: bool, label: string, note: string}|null $offer "Not offered in the builder" (from 1.2.0). None where the panel has no groups and it is not ticked.
@@ -12,6 +12,7 @@
  * @var list<string> $scripts The addresses of the admin kit's scripts for the panel, in the order they run, which the screen's script loads once the panel is opened (from 1.5.0, D-621): the script every screen on the kit shares, then the panel's own (D-681). None for a variation, or a build without them.
  * @var array{specs: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, pack?: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null, builder: \CreativeBranding\SkateboardBuilder\Admin\Form\Form|null} $kit The admin kit's forms (from 1.5.0, D-621): the specs' groups, the Mixed pack card (from 1.8.0, D-1901), and "In the builder", which DataForm stands in front of. Each mount holds the server's own controls, which are the page with no script. None where the panel draws none of a form's fields.
  * @var array{id: string, name: string, checked: bool, label: string, note: string}|null $graphic "Takes your own graphic" (from 1.9.0, D-2111), on a deck product's tab. 1.8.0's panel sets none.
+ * @var array<string, string> $problems What the last save refused, by spec key, each as a sentence (from 1.9.0, D-2398). 1.8.0's panel sets none.
  * @var array{id: string, name: string, marker: string, label: string, note: string, placeholder: string, own: int, open: bool, wheels: list<array{id: int, label: string}>, order: array{label: string, up: string, down: string, moved: string}, mixed: array{id: string, name: string, checked: bool, label: string, note: string}}|null $pack The Mixed pack card (from 1.8.0, D-1901): "Wheels in this pack" and the tick, on a wheel product's tab. 1.7.0's panel sets none.
  */
 
@@ -22,6 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $cbuild_row = $whole ? 'form-field' : 'form-row form-row-full';
+// A request that began on 1.8.0 sets no $problems (D-1611).
+$cbuild_problems = $problems ?? array();
 // The admin kit's mounts (D-621), which escape the forms' descriptions and their summaries.
 $cbuild_open  = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\Form\Form $form ): void {
 	if ( null !== $form ) {
@@ -59,6 +62,12 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 		<details<?php echo $cbuild_group['open'] ? ' open' : ''; ?>>
 			<summary><?php echo esc_html( $cbuild_group['label'] ); ?></summary>
 			<?php foreach ( $cbuild_group['fields'] as $cbuild_field ) : ?>
+				<?php
+				// Tied to its note and to what the last save refused, as every admin form's controls are (field.php, D-2398).
+				$cbuild_problem   = $cbuild_problems[ $cbuild_field['key'] ?? '' ] ?? '';
+				$cbuild_describes = trim( ( '' !== $cbuild_field['note'] ? $cbuild_field['id'] . '-note' : '' ) . ( '' !== $cbuild_problem ? ' ' . $cbuild_field['id'] . '-problem' : '' ) );
+				$cbuild_invalid   = '' !== $cbuild_problem;
+				?>
 				<p class="<?php echo esc_attr( $cbuild_row ); ?>">
 					<label for="<?php echo esc_attr( $cbuild_field['id'] ); ?>"><?php echo esc_html( $cbuild_field['label'] ); ?></label>
 					<?php if ( null === $cbuild_field['options'] ) : ?>
@@ -70,9 +79,7 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 							value="<?php echo esc_attr( $cbuild_field['value'] ); ?>"
 							autocomplete="off"
 							<?php disabled( ! $cbuild_group['open'] ); ?>
-							<?php if ( '' !== $cbuild_field['note'] ) : ?>
-								aria-describedby="<?php echo esc_attr( $cbuild_field['id'] . '-note' ); ?>"
-							<?php endif; ?>
+							<?php require __DIR__ . '/field.php'; ?>
 						/>
 					<?php else : ?>
 						<select
@@ -80,9 +87,7 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 							id="<?php echo esc_attr( $cbuild_field['id'] ); ?>"
 							name="<?php echo esc_attr( $cbuild_field['name'] ); ?>"
 							<?php disabled( ! $cbuild_group['open'] ); ?>
-							<?php if ( '' !== $cbuild_field['note'] ) : ?>
-								aria-describedby="<?php echo esc_attr( $cbuild_field['id'] . '-note' ); ?>"
-							<?php endif; ?>
+							<?php require __DIR__ . '/field.php'; ?>
 						>
 							<?php if ( ! isset( $cbuild_field['options'][''] ) ) : ?>
 								<option value=""><?php esc_html_e( 'Not set', 'creative-skateboard-builder' ); ?></option>
@@ -101,6 +106,9 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 					<?php endif; ?>
 					<?php if ( '' !== $cbuild_field['note'] ) : ?>
 						<span class="description" id="<?php echo esc_attr( $cbuild_field['id'] . '-note' ); ?>"><?php echo esc_html( $cbuild_field['note'] ); ?></span>
+					<?php endif; ?>
+					<?php if ( '' !== $cbuild_problem ) : ?>
+						<span class="cbuild-part-problem" id="<?php echo esc_attr( $cbuild_field['id'] . '-problem' ); ?>"><?php echo esc_html( $cbuild_problem ); ?></span>
 					<?php endif; ?>
 				</p>
 			<?php endforeach; ?>
