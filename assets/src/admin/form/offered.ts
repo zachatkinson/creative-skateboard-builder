@@ -8,6 +8,7 @@ import { SelectControl } from '@wordpress/components';
 import { createElement } from '@wordpress/element';
 import { controlProps, type ControlProps } from './control';
 import type { Data, Description, FieldDescription } from './describe';
+import { holds } from './holds';
 
 /** A choice, with the values other fields must hold for it to be offered. */
 type Choice = NonNullable< FieldDescription[ 'elements' ] >[ number ];
@@ -30,11 +31,7 @@ export function follows( field: FieldDescription ): boolean {
  * @param data    The form's data.
  */
 export function offered( choices: Choice[], data: Data ): Choice[] {
-	return choices.filter( ( choice ) =>
-		Object.entries( choice.when ?? {} ).every( ( [ other, values ] ) =>
-			values.includes( String( data[ other ] ) )
-		)
-	);
+	return choices.filter( ( choice ) => holds( choice.when, data ) );
 }
 
 /**

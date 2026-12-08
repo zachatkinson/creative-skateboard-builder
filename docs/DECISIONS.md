@@ -19726,3 +19726,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: "expected [ 'reveal' ] to deeply equal []". Break: `reveal` put back in `phoneActions` fails with `+ "reveal"`.
 
 **Status:** Accepted.
+
+### D-2358 · A field's conditions are read every one, in the browser and on the server, through one rule each side · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-C-6. From 1.8.0 a field may be shown with more than one other (D-1904). DataForm's `isVisible` (`describe.ts`) and a choice's offer (`offered.ts`) read every condition, but a list's row (`rows.ts` `shown()`) kept or emptied a column by the first alone, so a column shown by two others posted a value the modal hid; on the server `Field::condition()` named the first alone, and `Rows` checked only it, while `Form` checked each. A column's empty value was written twice (`rows.ts`, `list.ts`).
+
+**Decision.** `admin/form/holds.ts` says it once: `holds(when, data)`, every condition, and `emptyOf(column)`; `describe.ts`, `offered.ts`, `rows.ts` and `list.ts` use them. On the server `Admin\Form\Conditions::of($field)` names every condition, which `Form` and `Rows` read; it is a class of its own because a release adds no method to `Field` that a request begun on the previous release could miss (D-1351). `Field::condition()` stays, marked `@api`, since 1.8.0's `Rows` calls it, and gives the first of `Conditions::of()`.
+
+**Runs.** Red: `admin-form-rows.test.ts` "empties a column once any of its conditions stops holding, not the first alone", `- "unit": ""` / `+ "unit": "mm"`; `RowsTest` "a column shown, second, by no other column" and "…by itself", "Failed asserting that exception of type "InvalidArgumentException" is thrown". Break: `rows.ts` reading the first condition alone, and `Rows` the first of `Conditions::of()`, fail the same.
+
+**Status:** Accepted.

@@ -44,6 +44,7 @@ import type {
 	ListEdit,
 	Row,
 } from './describe';
+import { emptyOf } from './holds';
 import { KEY, rowActions, type Acts, type Item } from './list-actions';
 import { columnsOf, shapedOf, type Column } from './list-columns';
 import { checked, listModal, type Editing } from './list-modal';
@@ -77,10 +78,7 @@ type Removed = { row: Row; key: string; at: number };
  */
 function blank( columns: FieldDescription[] ): Row {
 	return Object.fromEntries(
-		columns.map( ( column ) => [
-			column.id,
-			'boolean' === column.type ? false : '',
-		] )
+		columns.map( ( column ) => [ column.id, emptyOf( column ) ] )
 	);
 }
 

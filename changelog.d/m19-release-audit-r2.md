@@ -7,3 +7,4 @@
 
 - In a right-to-left language the maker's chart form without a script kept its figures' gap on the right (COH-D-26, D-2353).
 - A theme's `--cbuild-dim`, `--cbuild-control` and `--cbuild-focus-ring` now reach a sold-out part's photo, a radio that can't be picked, the total while the server answers, a smart swap's link and Undo, and a chosen card in focus, which keeps its 2px line under the ring (COH-D-6, COH-D-7, D-2352).
+- In the admin's lists, a column shown by two others is emptied once either stops holding, as the modal hides it, rather than kept by the first alone (COH-C-6, D-2358).

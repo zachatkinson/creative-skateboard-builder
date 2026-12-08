@@ -349,13 +349,15 @@ final class Field {
 	}
 
 	/**
-	 * The field it is shown with, or null.
+	 * The first field it is shown with, or null. A field may be shown with more than one from 1.8.0: `Conditions::of()`
+	 * names each (COH-C-6, D-2358).
 	 *
 	 * @since 1.5.0
+	 * @api For a request that began on 1.8.0, whose `Rows` calls it (D-1351). It stays while a release a shop updates
+	 *      from reads it.
 	 */
 	public function condition(): ?string {
-		$when = $this->extra['visibleWhen'] ?? null;
-		return is_array( $when ) ? (string) array_key_first( $when ) : null;
+		return Conditions::of( $this )[0] ?? null;
 	}
 
 	/**

@@ -280,6 +280,30 @@ describe( "a row's columns shown by another, and rows kept apart (D-608)", () =>
 		);
 	} );
 
+	// COH-C-6 (the 1.9.0 release audit; D-2358): a column shown by two others is kept while both hold, as DataForm
+	// shows it (describe.ts), and emptied once either does not.
+	it( 'empties a column once any of its conditions stops holding, not the first alone', () => {
+		const both = [
+			{
+				...columns[ 0 ],
+				id: 'unit',
+				visibleWhen: { spec: [ 'width' ], attribute: [ 'pa_width' ] },
+			},
+		];
+		expect(
+			shown(
+				{ attribute: 'pa_width', spec: 'width', unit: 'mm' },
+				both as never
+			)
+		).toEqual( { attribute: 'pa_width', spec: 'width', unit: 'mm' } );
+		expect(
+			shown(
+				{ attribute: 'pa_length', spec: 'width', unit: 'mm' },
+				both as never
+			)
+		).toEqual( { attribute: 'pa_length', spec: 'width', unit: '' } );
+	} );
+
 	it( "finds a row whose kept-apart columns are another row's, never the row being edited", () => {
 		const rows = [
 			{ attribute: 'pa_width', spec: 'width', unit: 'mm' },
