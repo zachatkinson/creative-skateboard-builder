@@ -452,6 +452,10 @@ final class SettingsPageTest extends IntegrationTestCase {
 				return \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits::read( array() );
 			}
 
+			public function shown(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits {
+				return $this->limits();
+			}
+
 			public function retention(): \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention {
 				return \CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention::read( array() );
 			}
