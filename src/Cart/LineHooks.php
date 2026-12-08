@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\Build;
@@ -161,12 +160,14 @@ final class LineHooks implements Hookable {
 		if ( null === $verdict ) {
 			return $valid;
 		}
+		// As an add is refused (the 1.9.0 release audit's COH-B4-1, D-2334).
+		$said = StoreRefusal::of( $verdict, $this->refusals->sentences( self::kit( $item ), $verdict ) );
 		return new WP_Error(
-			$verdict->refusal->value ?? CartRefusal::BuildRefused->value,
-			ListWords::sentencesOf( $this->refusals->sentences( self::kit( $item ), $verdict ) ),
+			$said['code'],
+			$said['message'],
 			array(
-				'status'   => 400,
-				'problems' => Refusals::problems( $verdict ),
+				'status'   => $said['status'],
+				'problems' => $said['problems'],
 			)
 		);
 	}

@@ -591,6 +591,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2006 · A part that no longer fits is named where a sold-out one is, and French says sold out one way](#d-2006--a-part-that-no-longer-fits-is-named-where-a-sold-out-one-is-and-french-says-sold-out-one-way--2026-12-04)
 - [D-2007 · The Cart block says a changed build in the builder's words, through the Store API's per-line check, and the sign-in form keeps WooCommerce's redirect field alone · 2026-12-04](#d-2007--the-cart-block-says-a-changed-build-in-the-builders-words-through-the-store-apis-per-line-check-and-the-sign-in-form-keeps-woocommerces-redirect-field-alone--2026-12-04)
 - [D-2156 · A build with a graphic placed is refused at `woocommerce_add_to_cart_validation`, before the build's own check · 2026-12-07](#d-2156--a-build-with-a-graphic-placed-is-refused-at-woocommerce_add_to_cart_validation-before-the-builds-own-check--2026-12-07)
+- [D-2334 · The Store API refuses an add and a change of a build's quantity alike: every sentence, the refusal's code, 404 for a kit not found · 2026-12-08](#d-2334--the-store-api-refuses-an-add-and-a-change-of-a-builds-quantity-alike-every-sentence-the-refusals-code-404-for-a-kit-not-found--2026-12-08)
 
 ### Saved builds and privacy
 
@@ -19694,5 +19695,17 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `PresetAnswers::of()` takes the link (an optional fifth argument, so a 1.8.0 caller's four still serve) and asks `BuildStart::is()`; `begun()` is gone. `StateAnswer` passes the link it was given. `StateAnswerDetailTest`'s first-step pick now passes the link the route builds, which carries the pick the state counts.
 
 **Red runs.** `StateAnswerTest::test_a_presets_tile_shows_its_rider_photo_else_the_builds_picture_once_made` failed on "a link with a pick is no start, whatever the shop kept of it", the answer asking for both presets' pictures. Deliberate break: the step-only rule put back failed it the same way.
+
+**Status:** Accepted.
+
+### D-2334 · The Store API refuses an add and a change of a build's quantity alike: every sentence, the refusal's code, 404 for a kit not found · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-B4-1 (should-fix). A refused build became a Store API error in two places, and they had drifted. The add-item (`CartHooks::sent()`, a `RouteException`) said the first sentence alone, fell back to `cbuild_no_build` and answered 404 for a kit not found; a change of a line's quantity (`LineHooks::validate()`, a `WP_Error`) said every sentence, fell back to `cbuild_build_refused` and answered 400 always. A shopper adding six of a build two parts are short of was told of the deck alone, and of both when changing a line to six.
+
+**Decision.** `Cart\StoreRefusal::of()` gives both the error's code, message, status and problems: the refusal's code (a verdict always carries one; `cbuild_no_build` otherwise, as `Refusals::sentences()` falls back), every sentence joined as the cart's notices join them, 404 for `cbuild_kit_not_found` and 400 for the rest, and `Refusals::problems()`. A class of its own, as `Refusals`, `CartHooks` and `LineHooks` shipped in 1.8.0 (D-1612). An add with one thing wrong says what it said before; an add with more now says each, as the classic form's notices and the Cart block's change of quantity do.
+
+**Red runs.** `StoreRefusalTest` failed on the class missing. `CartLinesTest::test_an_add_and_a_change_of_quantity_the_stock_refuses_are_answered_alike` holds the two routes equal in wp-env. Deliberate break: the status held at 400 failed `StoreRefusalTest::test_a_kit_not_found_is_404_and_the_rest_400`, "Failed asserting that 400 is identical to 404".
+
+**For the landing to run:** `CartLinesTest`, `CartAddTest` and `CartInvariantTest`.
 
 **Status:** Accepted.

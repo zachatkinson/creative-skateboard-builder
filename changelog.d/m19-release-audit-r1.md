@@ -1,3 +1,4 @@
 ### Fixed
 
 - The Build tab's assembly fee takes at most 14 characters, as Settings' New kits fee does, and both tabs show the fee and say their shut card's summary the same way (D-2331).
+- The Store API's add-item says every reason a build is refused, as a change of its quantity does, where it said only the first; both answer 404 for a kit the shop does not have and 400 otherwise (D-2334).

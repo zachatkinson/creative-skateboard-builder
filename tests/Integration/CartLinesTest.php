@@ -189,6 +189,32 @@ final class CartLinesTest extends CartTestCase {
 		self::assertSame( 3, self::quantities()[ $key ] );
 	}
 
+	/**
+	 * The 1.9.0 release audit's COH-B4-1 (D-2334): the Store API refuses an add and a change of a line's quantity
+	 * alike, with the same code, every sentence, the same status and the same problems.
+	 */
+	public function test_an_add_and_a_change_of_quantity_the_stock_refuses_are_answered_alike(): void {
+		$this->stock( 'deck', 5 );
+		$this->stock( 'trucks', 7 );
+		$add = $this->store(
+			array(
+				'id'       => $this->kit,
+				'quantity' => 6,
+				'cbuild'   => array( 'picks' => $this->picks() ),
+			)
+		);
+		$key  = $this->added();
+		$item = WC()->cart->get_cart()[ $key ];
+		$line = apply_filters( 'woocommerce_store_api_cart_item_quantity_validation', true, 6, $item['data'], $item );
+		self::assertInstanceOf( WP_Error::class, $line );
+		$data = $add->get_data();
+		self::assertSame(
+			array( $line->get_error_code(), esc_html( $line->get_error_message() ), $line->get_error_data()['status'], $line->get_error_data()['problems'] ),
+			array( $data['code'], $data['message'], $add->get_status(), $data['data']['problems'] )
+		);
+		self::assertSame( 'Deck: the shop has fewer of Deck than a build takes. Choose another part. Trucks: the shop has fewer of Trucks than a build takes. Choose another part.', $line->get_error_message() );
+	}
+
 	public function test_removing_any_line_of_a_build_removes_all_of_it_by_every_route(): void {
 		$loose  = $this->loose();
 		$first  = $this->added();
