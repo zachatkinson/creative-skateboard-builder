@@ -176,6 +176,7 @@ final class KitAssets {
 	 * for the script and its words (COH-B2-15, D-2348).
 	 *
 	 * @param string $screen The screen's entry.
+	 * @return non-empty-string
 	 */
 	private static function handle( string $screen ): string {
 		return 'cbuild-admin-' . $screen;
