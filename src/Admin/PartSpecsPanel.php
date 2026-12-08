@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\Check\PartEditing;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
@@ -261,16 +262,16 @@ final class PartSpecsPanel {
 		if ( null === $offer && $inputs->variable() ) {
 			return;
 		}
-		$layer   = array() === $groups ? null : $this->layer->field( $product, $inputs->id( 'layer' ), $inputs->name( 'layer' ) );
+		$layer   = array() === $groups ? null : $this->layer->field( $product, $inputs->id( PanelFields::LAYER ), $inputs->name( PanelFields::LAYER ) );
 		$rank    = InBuilderForm::rank( $product, $groups, $inputs );
 		$whole   = ! $inputs->variable();
 		$slots   = $this->part->slots( $product->get_id() );
 		$pack    = null === $this->packs ? null : PackForm::fields( $product, $slots, $inputs );
 		$graphic = GraphicBox::field( $product, $slots, $inputs );
 		$kit     = array(
-			'specs'   => $this->form->of( $product, 'cbuild-part-specs' . $inputs->suffix, $groups, Refusals::taken( $product ), $layer ),
-			'pack'    => PackForm::form( $pack, 'cbuild-part-pack' . $inputs->suffix ),
-			'builder' => InBuilderForm::builderForm( $product, 'cbuild-part-builder' . $inputs->suffix, $offer, $rank, $graphic ),
+			PanelFields::SPECS => $this->form->of( $product, 'cbuild-part-specs' . $inputs->suffix, $groups, Refusals::taken( $product ), $layer ),
+			'pack'             => PackForm::form( $pack, 'cbuild-part-pack' . $inputs->suffix ),
+			'builder'          => InBuilderForm::builderForm( $product, 'cbuild-part-builder' . $inputs->suffix, $offer, $rank, $graphic ),
 		);
 		$scripts = $whole ? KitAssets::addresses( Assets::KIT, CBUILD_PATH, CBUILD_URL ) : array();
 		include CBUILD_PATH . 'templates/admin/part-specs.php';
@@ -291,11 +292,11 @@ final class PartSpecsPanel {
 			return;
 		}
 		$this->part->forget();
-		$this->save->store( $product, $inputs->sent( 'specs' ), $inputs->sent( 'spec_table' ) );
+		$this->save->store( $product, $inputs->sent( PanelFields::SPECS ), $inputs->sent( PanelFields::TABLE ) );
 		$check = null === $this->images ? null : new LayerCheck( $this->images, $this->indexer, $this->kits );
-		( new LayerSave( $this->needs, $check ) )->store( $product, $inputs->sent( 'layer' ) );
-		InBuilderSave::offer( $product, $inputs->formSent(), $inputs->sent( 'not_offered' ) );
-		InBuilderSave::rank( $product, $inputs->sent( 'rank' ) );
+		( new LayerSave( $this->needs, $check ) )->store( $product, $inputs->sent( PanelFields::LAYER ) );
+		InBuilderSave::offer( $product, $inputs->formSent(), $inputs->sent( PanelFields::NOT_OFFERED ) );
+		InBuilderSave::rank( $product, $inputs->sent( PanelFields::RANK ) );
 		GraphicBox::store( $product, $inputs );
 		if ( null !== $this->packs ) {
 			( new PackSave( $this->packs ) )->store( $product, $inputs );

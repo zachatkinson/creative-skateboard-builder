@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -55,10 +53,10 @@ final readonly class Inputs {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param string $key The spec key, or `SpecWriter::TABLE`.
+	 * @param string $key The spec key, or `PanelFields::TABLE`.
 	 */
 	public function id( string $key ): string {
-		return $this->prefix . '-' . ( SpecWriter::TABLE === $key ? 'chart' : str_replace( '_', '-', $key ) );
+		return $this->prefix . '-' . ( PanelFields::TABLE === $key ? Chart::KEY : str_replace( '_', '-', $key ) );
 	}
 
 	/**

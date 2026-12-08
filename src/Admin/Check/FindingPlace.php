@@ -9,9 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
@@ -85,12 +85,12 @@ final class FindingPlace {
 		$inputs = Inputs::product();
 		return match ( true ) {
 			CatalogueCheck::PRESET === $finding->code => '#cbuild_stock',
-			CatalogueCheck::LAYER_MISSING === $finding->code => '#' . $inputs->id( 'layer' ),
-			CatalogueCheck::NOT_OFFERED === $finding->code => '#' . $inputs->id( 'not_offered' ),
+			CatalogueCheck::LAYER_MISSING === $finding->code => '#' . $inputs->id( PanelFields::LAYER ),
+			CatalogueCheck::NOT_OFFERED === $finding->code => '#' . $inputs->id( PanelFields::NOT_OFFERED ),
 			PackFaces::FALLS_BACK === $finding->code => '#' . $inputs->id( PackForm::WHEELS ),
 			// The product's featured photo, in its box on the product's screen (#266, D-2197).
 			WheelFaceFindings::REFUSED === $finding->code => '#postimagediv',
-			in_array( $reason, array( StoredSpecs::TABLE_MISSING, StoredSpecs::SIZE_MISSING ), true ) => '#' . $inputs->id( SpecWriter::TABLE ),
+			in_array( $reason, array( StoredSpecs::TABLE_MISSING, StoredSpecs::SIZE_MISSING ), true ) => '#' . $inputs->id( PanelFields::TABLE ),
 			'' !== $finding->spec => '#' . $inputs->id( $finding->spec ),
 			default => '#' . PanelPlaces::PANEL,
 		};
