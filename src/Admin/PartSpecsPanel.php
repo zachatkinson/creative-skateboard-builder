@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\Check\PartEditing;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Assets;
@@ -187,7 +188,7 @@ final class PartSpecsPanel {
 	public function tab( array $tabs ): array {
 		$tabs['cbuild_specs'] = array(
 			'label'    => __( 'Part specs', 'creative-skateboard-builder' ),
-			'target'   => 'cbuild_part_specs',
+			'target'   => PanelPlaces::PANEL,
 			'class'    => array( 'show_if_simple', 'show_if_variable' ),
 			'priority' => 65,
 		);
