@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
@@ -243,8 +244,12 @@ final class GraphicUploadsTest extends TestCase {
 				return $this->graphics->unordered();
 			}
 
-			public function page( int $from, int $size ): array {
+			public function page( int $from, int $size ): GraphicPage {
 				return $this->graphics->page( $from, $size );
+			}
+
+			public function discard( int $id ): void {
+				$this->graphics->discard( $id );
 			}
 
 			public function recorded( array $tokens ): array {

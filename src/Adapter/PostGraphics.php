@@ -15,7 +15,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use WP_Post;
@@ -79,6 +81,11 @@ final class PostGraphics implements GraphicStore {
 		);
 		if ( is_wp_error( $id ) || get_post_field( 'post_name', $id ) !== $graphic->token ) {
 			throw new GraphicNotKept( 'The graphic was not recorded.' );
+		}
+		// wp_insert_post() keeps the post where its meta failed: a record that can't be read is none (UPD-3, D-2273).
+		if ( null === self::graphic( get_post( $id ) ) ) {
+			wp_delete_post( $id, true );
+			throw new GraphicNotKept( 'The graphic\'s details were not recorded.' );
 		}
 	}
 
@@ -146,15 +153,38 @@ final class PostGraphics implements GraphicStore {
 	 *
 	 * @param int $from How many to pass over.
 	 * @param int $size How many at most.
-	 * @return list<Graphic>
 	 */
-	public function page( int $from, int $size ): array {
-		return $this->query(
+	public function page( int $from, int $size ): GraphicPage {
+		$graphics   = array();
+		$unreadable = array();
+		$posts      = $this->posts(
 			array(
 				'offset'         => $from,
 				'posts_per_page' => $size,
 			)
 		);
+		foreach ( $posts as $post ) {
+			$graphic = self::graphic( $post );
+			if ( null === $graphic ) {
+				$unreadable[] = new UnreadGraphic( $post->ID, Moment::read( $post->post_date_gmt ), $post->post_parent );
+				continue;
+			}
+			$graphics[] = $graphic;
+		}
+		return new GraphicPage( $graphics, $unreadable );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param int $id The record's ID.
+	 */
+	public function discard( int $id ): void {
+		if ( GraphicKeys::POST_TYPE === get_post_type( $id ) ) {
+			wp_delete_post( $id, true );
+		}
 	}
 
 	/**
@@ -251,9 +281,12 @@ final class PostGraphics implements GraphicStore {
 	/**
 	 * A post as a graphic, or null where it is not one.
 	 *
-	 * @param WP_Post $post The post.
+	 * @param WP_Post|null $post The post.
 	 */
-	private static function graphic( WP_Post $post ): ?Graphic {
+	private static function graphic( ?WP_Post $post ): ?Graphic {
+		if ( null === $post ) {
+			return null;
+		}
 		$meta     = Cast::map( get_post_meta( $post->ID, GraphicKeys::META, true ) );
 		$type     = GraphicType::tryFrom( Cast::str( $meta['type'] ?? null ) );
 		$uploaded = Moment::read( $post->post_date_gmt );

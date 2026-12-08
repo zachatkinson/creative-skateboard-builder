@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
+use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLeftovers;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
@@ -245,6 +246,41 @@ final class GraphicPurgeTest extends TestCase {
 			$privacy->erase( 5 )
 		);
 		self::assertSame( array( 'a', 'c' ), array_keys( $this->graphics->records ) );
+	}
+
+	// Audit UPD-3 (D-2273): a record that can't be read neither ends the run early nor stays for ever. It goes on the same
+	// rule as a graphic, from when it was recorded, at once where that can't be read; one an open order holds stays.
+	public function test_a_record_that_cant_be_read_goes_on_the_retention_and_never_ends_the_run_early(): void {
+		for ( $i = 0; $i < 199; ++$i ) {
+			$this->keep( sprintf( 'k%03d', $i ), -10 * self::DAY + $i, 9 );
+		}
+		$this->graphics->orders[9]  = null;
+		$this->graphics->unread[71] = new UnreadGraphic( 71, $this->at( -6 * self::DAY ), 0 );
+		$this->graphics->unread[72] = new UnreadGraphic( 72, $this->at( -7 * self::DAY ), 0 );
+		$this->graphics->unread[73] = new UnreadGraphic( 73, null, 0 );
+		$this->graphics->unread[74] = new UnreadGraphic( 74, $this->at( -400 * self::DAY ), 9 );
+		self::assertSame( 199 + 4, count( $this->graphics->records ) + count( $this->graphics->unread ) );
+		self::assertSame( 0, $this->purge->run( 0 ), 'no graphic deleted; the records past the first page read all the same' );
+		self::assertSame( array( 71, 74 ), array_keys( $this->graphics->unread ), 'one not yet due, and one an open order holds' );
+		self::assertSame( array(), $this->queue->distinct );
+	}
+
+	public function test_a_page_of_records_that_cant_be_read_reads_on(): void {
+		for ( $i = 0; $i < 200; ++$i ) {
+			$this->graphics->unread[ $i ] = new UnreadGraphic( $i, $this->at( -10 * self::DAY ), 0 );
+		}
+		$this->keep( 'due', -8 * self::DAY );
+		self::assertSame( 1, $this->purge->run( 0 ), 'the graphic past a page of them' );
+		self::assertSame( array(), $this->graphics->unread );
+	}
+
+	/**
+	 * A moment, from the Clock's now.
+	 *
+	 * @param int $age Seconds from now.
+	 */
+	private function at( int $age ): DateTimeImmutable {
+		return new DateTimeImmutable( '@' . ( $this->clock->timestamp() + $age ) );
 	}
 
 	private function keep( string $token, int $age, int $order = 0, string $owner = 'user:1' ): void {

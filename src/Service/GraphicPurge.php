@@ -9,12 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
+use DateTimeImmutable;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -66,22 +69,62 @@ final class GraphicPurge {
 		$deleted = 0;
 		$pages   = 0;
 		do {
-			$page = $this->store->page( $from, GraphicJobs::BATCH );
-			foreach ( $page as $graphic ) {
-				$held = $graphic->ordered() && $this->orders->exists( $graphic->order );
-				if ( $retention->due( $graphic->uploaded, $held, $held ? $this->orders->completedAt( $graphic->order ) : null, $now ) && $this->removal->remove( $graphic ) ) {
-					++$deleted;
-					continue;
-				}
-				// Kept, or its file not deleted, so the next read passes over it; the ones deleted are gone from under it.
-				++$from;
-			}
-			$more = GraphicJobs::BATCH === count( $page );
+			$page            = $this->store->page( $from, GraphicJobs::BATCH );
+			[ $gone, $kept ] = $this->worked( $page, $retention, $now );
+			$deleted        += $gone;
+			$from           += $kept;
+			// Counted by the records read, readable or not, so one that can't be read never ends the run early (D-2273).
+			$more = GraphicJobs::BATCH === $page->read();
 			++$pages;
 		} while ( $more && $pages < GraphicJobs::PAGES );
 		if ( $more ) {
 			$this->queue->enqueueDistinct( GraphicJobs::PURGE, array( 'from' => $from ) );
 		}
 		return $deleted;
+	}
+
+	/**
+	 * Delete a page's due records: how many graphics were deleted, and how many records were kept, which the next read
+	 * passes over; the ones deleted are gone from under it. A graphic whose file wasn't deleted is kept (D-2271). A
+	 * record that can't be read goes on the same rule, from when it was recorded, and at once where that can't be read
+	 * (D-2273).
+	 *
+	 * @param GraphicPage       $page      The page.
+	 * @param GraphicRetention  $retention The shop's retention.
+	 * @param DateTimeImmutable $now       Now.
+	 * @return array{int, int}
+	 */
+	private function worked( GraphicPage $page, GraphicRetention $retention, DateTimeImmutable $now ): array {
+		$deleted = 0;
+		$kept    = 0;
+		foreach ( $page->graphics as $graphic ) {
+			if ( $this->due( $retention, $graphic->uploaded, $graphic->order, $now ) && $this->removal->remove( $graphic ) ) {
+				++$deleted;
+				continue;
+			}
+			++$kept;
+		}
+		foreach ( $page->unreadable as $record ) {
+			if ( null === $record->uploaded || $this->due( $retention, $record->uploaded, $record->order, $now ) ) {
+				$this->store->discard( $record->id );
+				continue;
+			}
+			++$kept;
+		}
+		return array( $deleted, $kept );
+	}
+
+	/**
+	 * Whether a graphic's retention has run out: from its upload where no order there holds it, else from its order's
+	 * completion.
+	 *
+	 * @param GraphicRetention  $retention The shop's retention.
+	 * @param DateTimeImmutable $uploaded  When it came.
+	 * @param int               $order     The order that holds it, or 0.
+	 * @param DateTimeImmutable $now       Now.
+	 */
+	private function due( GraphicRetention $retention, DateTimeImmutable $uploaded, int $order, DateTimeImmutable $now ): bool {
+		$held = $order > 0 && $this->orders->exists( $order );
+		return $retention->due( $uploaded, $held, $held ? $this->orders->completedAt( $order ) : null, $now );
 	}
 }

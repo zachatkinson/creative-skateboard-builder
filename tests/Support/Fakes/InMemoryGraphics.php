@@ -23,8 +23,10 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicImages;
 use CreativeBranding\SkateboardBuilder\Port\GraphicNotKept;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOrders;
 use CreativeBranding\SkateboardBuilder\Port\GraphicOwners;
+use CreativeBranding\SkateboardBuilder\Port\GraphicPage;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
+use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use DateTimeImmutable;
 
 /**
@@ -61,6 +63,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	 * What a re-encode saves, or null where the editor can't.
 	 */
 	public ?GraphicHeader $saved;
+
+	/**
+	 * The records that can't be read, by ID; a page reads them after every graphic.
+	 *
+	 * @var array<int, UnreadGraphic>
+	 */
+	public array $unread = array();
 
 	/**
 	 * When each file was last written, by name, as a UTC timestamp; a file not listed was written at 0.
@@ -169,8 +178,16 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return count( array_filter( $this->records, static fn( Graphic $graphic ): bool => ! $graphic->ordered() ) );
 	}
 
-	public function page( int $from, int $size ): array {
-		return array_slice( $this->sorted(), $from, $size );
+	public function page( int $from, int $size ): GraphicPage {
+		$all        = array_merge( $this->sorted(), array_values( $this->unread ) );
+		$read       = array_slice( $all, $from, $size );
+		$graphics   = array_values( array_filter( $read, static fn( Graphic|UnreadGraphic $record ): bool => $record instanceof Graphic ) );
+		$unreadable = array_values( array_filter( $read, static fn( Graphic|UnreadGraphic $record ): bool => $record instanceof UnreadGraphic ) );
+		return new GraphicPage( $graphics, $unreadable );
+	}
+
+	public function discard( int $id ): void {
+		unset( $this->unread[ $id ] );
 	}
 
 	public function recorded( array $tokens ): array {

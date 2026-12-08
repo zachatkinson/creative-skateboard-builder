@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
@@ -284,6 +286,41 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			self::empty();
 			restore_current_blog();
 		}
+	}
+
+	// Audit UPD-3 (D-2273): a record with no meta, as an uninstall of 1.8.0 leaves one, is read as such, counted in
+	// the page's read, and deleted on the retention with its file; it no longer counts against the site.
+	public function test_a_record_that_cant_be_read_is_deleted_on_the_retention_with_its_file(): void {
+		$token  = str_repeat( 'c3', 16 );
+		$gmt    = gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS );
+		$id     = wp_insert_post( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private', 'post_name' => $token, 'post_title' => 'user:' . $this->ana, 'post_date_gmt' => $gmt, 'post_date' => get_date_from_gmt( $gmt ) ), true );
+		self::assertIsInt( $id );
+		copy( self::FIXTURE, (string) $this->service( GraphicFiles::class )->path( $token . '.png' ) );
+		$young = $this->upload( $this->ana );
+		$store = $this->service( GraphicStore::class );
+		$page  = $store->page( 0, 5 );
+		self::assertSame( 2, $page->read() );
+		self::assertSame( array( $id ), array_map( static fn( $record ): int => $record->id, $page->unreadable ) );
+		self::assertSame( 2, $store->unordered() );
+		self::assertSame( 0, $this->purge( time() ), 'no graphic is due' );
+		self::assertNull( get_post( $id ), 'the record that can\'t be read' );
+		self::assertFileDoesNotExist( self::folder() . '/' . $token . '.png', 'and its file, through the post\'s deletion' );
+		self::assertSame( 1, $store->unordered() );
+		self::assertNotNull( $store->find( $young->token ) );
+	}
+
+	public function test_a_record_whose_details_were_not_written_is_refused_and_removed(): void {
+		$refuse = static fn( mixed $check, int $id, string $key ): mixed => GraphicKeys::META === $key ? false : $check;
+		add_filter( 'add_post_metadata', $refuse, 10, 3 );
+		try {
+			$this->upload( $this->ana );
+			self::fail( 'The upload was kept.' );
+		} catch ( GraphicRefused $refused ) {
+			self::assertSame( UploadRefusal::Unreadable, $refused->reason );
+		} finally {
+			remove_filter( 'add_post_metadata', $refuse, 10 );
+		}
+		self::assertSame( array(), get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'fields' => 'ids' ) ) );
 	}
 
 	/**
