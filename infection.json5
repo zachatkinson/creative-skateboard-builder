@@ -146,6 +146,9 @@
 			"Adapter/PostGraphics.php",
 			"Adapter/WooGraphicOrders.php",
 			"Adapter/WooGraphicOwners.php",
+			// WooCommerce's session: SavedBuildsPageTest opens a saved build without a graphic, which must set no cookie
+			// while the page draws, and GraphicEditorTest places and removes (D-2150).
+			"Adapter/WooPlacedArts.php",
 			"Adapter/WpGraphicImages.php",
 			"Adapter/SettingsOption.php",
 			// TEST-1 (D-2140): WordPress's options, posts, terms, uploads, image editors and object cache, and WooCommerce's
