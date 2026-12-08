@@ -13,27 +13,7 @@
  */
 import { root } from './root';
 import type { Shown } from './shape';
-
-/** A card as the room reads it. */
-interface Card {
-	value?: unknown;
-	hasSwaps?: boolean;
-	swapsHeld?: boolean;
-}
-
-/**
- * The step's cards in a view, none where it lists none.
- *
- * @param view The view.
- */
-function cards( view: Shown ): Card[] {
-	const { options } = view.step as { options?: unknown };
-	return Array.isArray( options )
-		? ( options as unknown[] ).filter(
-				( option ): option is Card => option instanceof Object
-			)
-		: [];
-}
+import { cards } from './step-cards';
 
 /**
  * At a pick's press: the card picked keeps a line for its swaps, and every other card's swaps go. A slot left empty,

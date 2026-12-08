@@ -126,5 +126,5 @@ export function trickOf( value: string | undefined ): TrickName | null {
  * @param view The view.
  */
 export function scened( view: Shown ): Scene | null {
-	return ( view as Shown & { scene?: Scene | null } ).scene ?? null;
+	return view.scene ?? null;
 }

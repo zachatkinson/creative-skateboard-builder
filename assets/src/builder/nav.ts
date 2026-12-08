@@ -24,9 +24,7 @@ let navigator: Navigator | undefined;
  */
 function foresee( state: State ): void {
 	const view = state.view;
-	const next = view.bar?.next as
-		| { ready?: boolean; onStep?: boolean; name?: string; value?: string }
-		| undefined;
+	const next = view.bar?.next;
 	const form = root?.querySelector< HTMLFormElement >( 'form.cbuild-step' );
 	if (
 		true !== next?.ready ||

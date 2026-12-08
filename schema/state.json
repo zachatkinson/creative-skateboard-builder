@@ -731,9 +731,9 @@
 			]
 		},
 		"view": {
-			"description": "Only in an answer to a build link (the cbuild argument): what the builder's template draws for it, as the page's first render has it. The builder's own, and no part of the public API: it may change in any release. The fields the store's script reads are described, so its types are generated from here; the rest are the templates'.",
+			"description": "Only in an answer to a build link (the cbuild argument): what the builder's template draws for it, as the page's first render has it. The builder's own, and no part of the public API: it may change in any release. From 1.9.0 every field the store's script reads and every one the builder's templates bind is described, so the store's types are generated from here and a template's binding the schema lacks fails `tests/js/template-contract.test.ts` (COH-C-1, D-2350). An object still lets through a field it doesn't describe.",
 			"type": "object",
-			"required": ["url", "kit", "title", "status", "isChanges", "errors", "step", "review", "swapped"],
+			"required": ["url", "kit", "title", "status", "isChanges", "errors", "step", "review", "swapped", "action", "board", "carry", "changes", "count", "guide", "heading", "isReview", "isStep", "presets", "progress", "summary"],
 			"properties": {
 				"url": { "description": "The view's own address, which the store puts in the page's.", "type": "string" },
 				"kit": { "description": "The kit product's ID.", "type": "integer" },
@@ -743,60 +743,352 @@
 				"swapped": {
 					"description": "After a smart swap, from 1.3.0 (#135): whether its notice, with Undo, is shown. The store puts focus on it after a swap.",
 					"type": "object",
-					"required": ["shown"],
+					"required": ["shown", "text", "undo"],
 					"properties": {
-						"shown": { "description": "Whether the notice is shown.", "type": "boolean" }
-					},
-					"additionalProperties": true
-				},
-				"errors": {
-					"type": "object",
-					"required": ["shown"],
-					"properties": { "shown": { "description": "Whether the error summary is shown.", "type": "boolean" } },
-					"additionalProperties": true
-				},
-				"step": {
-					"type": "object",
-					"required": ["slot", "options"],
-					"properties": {
-						"slot": { "description": "The step's slot, or empty at the review.", "type": "string" },
-						"options": {
-							"description": "The step's listed parts.",
-							"type": "array",
-							"items": {
-								"type": "object",
-								"properties": {
-									"id": { "description": "The part's ID.", "type": "integer" },
-									"preload": {
-										"description": "A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).",
-										"type": "object",
-										"required": ["shown", "src", "avif", "webp", "sizes"],
-										"properties": {
-											"shown": { "description": "Whether the deck has a board image.", "type": "boolean" },
-											"src": { "description": "The image's own file.", "type": "string" },
-											"avif": { "description": "Its AVIF files, as a srcset, or empty.", "type": "string" },
-											"webp": { "description": "Its WebP files, as a srcset, or empty.", "type": "string" },
-											"sizes": { "description": "The sizes the picture draws it at.", "type": "string" }
-										}
-									}
-								},
-								"additionalProperties": true
-							}
-						},
-						"more": {
+						"shown": { "description": "Whether the notice is shown.", "type": "boolean" },
+						"text": { "type": "string" },
+						"undo": {
+							"description": "The notice's Undo.",
 							"type": "object",
-							"required": ["added"],
-							"properties": {
-								"added": { "description": "What the status says after Show more: how many it added, or empty (1.0.0).", "type": "string" }
-							},
+							"required": ["url", "text"],
+							"properties": { "url": { "type": "string" }, "text": { "type": "string" } },
 							"additionalProperties": true
 						}
 					},
 					"additionalProperties": true
 				},
+				"errors": {
+					"type": "object",
+					"required": ["shown", "heading", "items"],
+					"properties": { "shown": { "description": "Whether the error summary is shown.", "type": "boolean" }, "heading": { "type": "string" }, "items": {
+							"description": "Each problem, linked to the step that fixes it.",
+							"type": "array",
+							"items": {
+								"type": "object",
+								"required": ["text", "url"],
+								"properties": { "text": { "type": "string" }, "url": { "type": "string" } },
+								"additionalProperties": true
+							}
+						} },
+					"additionalProperties": true
+				},
+				"step": {
+					"type": "object",
+					"required": ["slot", "options", "after", "back", "before", "empty", "emptyText", "filters", "found", "hasHelp", "hasLead", "help", "hidden", "lead", "leave", "name", "next", "shelf", "stepName", "tail"],
+					"properties": {
+						"slot": { "description": "The step's slot, or empty at the review.", "type": "string" },
+						"options": {
+							"description": "The step's listed parts.",
+							"type": "array",
+							"items": { "$ref": "#/definitions/stepCard" }
+						},
+						"more": {
+							"type": "object",
+							"required": ["added", "count", "name", "shown", "text", "value"],
+							"properties": {
+								"added": { "description": "What the status says after Show more: how many it added, or empty (1.0.0).", "type": "string" },
+								"count": { "description": "How many are shown, such as Showing 24 of 30. The store empties it at a width's press and Next's.", "type": "string" },
+								"name": { "type": "string" },
+								"shown": { "type": "boolean" },
+								"text": { "type": "string" },
+								"value": { "type": "string" }
+							},
+							"additionalProperties": true
+						},
+						"after": { "description": "The fields after the step's list.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+						"back": {
+							"type": "object",
+							"required": ["shown", "url", "text"],
+							"properties": { "shown": { "type": "boolean" }, "url": { "type": "string" }, "text": { "type": "string" } },
+							"additionalProperties": true
+						},
+						"before": { "description": "The fields before the step's list, carrying the build.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+						"compact": { "type": "boolean" },
+						"empty": { "type": "boolean" },
+						"emptyText": { "type": "string" },
+						"filters": {
+							"description": "The step's filters: a drawer on phones.",
+							"type": "object",
+							"required": ["shown", "open", "heading", "groups"],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"open": { "type": "boolean" },
+								"heading": { "type": "string" },
+								"groups": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": ["key", "legend", "name", "options", "clear"],
+										"properties": {
+											"clear": {
+												"type": "object",
+												"properties": { "shown": { "type": "boolean" }, "text": { "type": "string" } },
+												"additionalProperties": true
+											},
+											"key": { "type": "string" },
+											"legend": { "type": "string" },
+											"name": { "type": "string" },
+											"options": {
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": { "pressed": { "type": "string" }, "text": { "type": "string" }, "value": { "type": "string" } },
+													"additionalProperties": true
+												}
+											}
+										},
+										"additionalProperties": true
+									}
+								}
+							},
+							"additionalProperties": true
+						},
+						"found": {
+							"description": "What a search found, when it found nothing.",
+							"type": "object",
+							"required": ["shown", "text", "widths", "why", "clear"],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"text": { "type": "string" },
+								"widths": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": ["value", "label"],
+										"properties": { "label": { "type": "string" }, "value": { "type": "string" } },
+										"additionalProperties": true
+									}
+								},
+								"why": {
+									"type": "object",
+									"required": ["shown", "text"],
+									"properties": { "shown": { "type": "boolean" }, "text": { "type": "string" } },
+									"additionalProperties": true
+								},
+								"clear": {
+									"type": "object",
+									"required": ["shown", "text", "name"],
+									"properties": { "shown": { "type": "boolean" }, "text": { "type": "string" }, "name": { "type": "string" } },
+									"additionalProperties": true
+								}
+							},
+							"additionalProperties": true
+						},
+						"hasHelp": { "type": "boolean" },
+						"hasLead": { "description": "Whether the step's lead line shows. The store takes the deck step's at a pick's press (D-356) and a width's (D-405).", "type": "boolean" },
+						"help": { "type": "string" },
+						"hidden": {
+							"description": "The parts that don't fit, and why.",
+							"type": "object",
+							"required": ["shown", "summary", "groups", "items"],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"summary": { "type": "string" },
+								"groups": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": ["text"],
+										"properties": { "text": { "type": "string" } },
+										"additionalProperties": true
+									}
+								},
+								"items": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": ["id", "name", "url", "reasons"],
+										"properties": {
+											"id": { "type": "integer" },
+											"name": { "type": "string" },
+											"url": { "type": "string" },
+											"reasons": { "type": "array", "items": { "$ref": "#/definitions/line" } }
+										},
+										"additionalProperties": true
+									}
+								}
+							},
+							"additionalProperties": true
+						},
+						"lead": { "type": "string" },
+						"leave": {
+							"description": "The step's No risers, where the slot may be left empty.",
+							"type": "object",
+							"required": ["shown", "id", "label", "checked", "delta"],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"id": { "type": "string" },
+								"label": { "type": "string" },
+								"checked": { "description": "Whether it is picked. The store marks it at its press (#47).", "type": "boolean" },
+								"delta": { "type": "string" }
+							},
+							"additionalProperties": true
+						},
+						"name": { "type": "string" },
+						"next": {
+							"description": "The step's own Next, in the form.",
+							"type": "object",
+							"required": ["value", "text"],
+							"properties": { "value": { "description": "The step it goes to, which the store compares with the press.", "type": "string" }, "text": { "type": "string" } },
+							"additionalProperties": true
+						},
+						"shelf": {
+							"description": "The step's shelf: its search, chips, sort, sold-out fold and width question.",
+							"type": "object",
+							"required": ["width", "search", "chips", "sort", "soldOut"],
+							"properties": {
+								"width": {
+									"description": "The deck step's width question (D-360).",
+									"type": "object",
+									"required": ["shown", "asking", "legend", "chosen", "change", "name", "options", "hasNone", "none", "guide"],
+									"properties": {
+										"shown": { "type": "boolean" },
+										"asking": { "description": "Whether the question is asked, its widths shown. The store folds it at a width's press (D-356).", "type": "boolean" },
+										"legend": { "type": "string" },
+										"chosen": { "description": "The width chosen, said on the folded line.", "type": "string" },
+										"change": { "type": "string" },
+										"name": { "type": "string" },
+										"options": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"required": ["value", "text", "count", "said", "pressed", "dimmed"],
+												"properties": {
+													"value": { "type": "string" },
+													"text": { "type": "string" },
+													"count": { "type": "string" },
+													"said": { "type": "string" },
+													"pressed": { "description": "Whether the width is pressed, as aria-pressed takes it: true or false.", "type": "string" },
+													"dimmed": { "type": "boolean" }
+												},
+												"additionalProperties": true
+											}
+										},
+										"hasNone": { "type": "boolean" },
+										"none": { "type": "string" },
+										"guide": {
+											"type": "object",
+											"required": ["shown", "summary", "caption", "shoe", "width", "rows"],
+											"properties": {
+												"shown": { "type": "boolean" },
+												"summary": { "type": "string" },
+												"caption": { "type": "string" },
+												"shoe": { "type": "string" },
+												"width": { "type": "string" },
+												"rows": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"required": ["shoe", "width"],
+														"properties": { "shoe": { "type": "string" }, "width": { "type": "string" } },
+														"additionalProperties": true
+													}
+												}
+											},
+											"additionalProperties": true
+										}
+									},
+									"additionalProperties": true
+								},
+								"search": {
+									"type": "object",
+									"required": ["shown", "label", "hint", "name", "value", "button"],
+									"properties": {
+										"shown": { "type": "boolean" },
+										"label": { "type": "string" },
+										"hint": { "type": "string" },
+										"name": { "type": "string" },
+										"value": { "type": "string" },
+										"button": { "type": "string" }
+									},
+									"additionalProperties": true
+								},
+								"chips": {
+									"type": "object",
+									"required": ["shown", "groups", "apply", "toggle"],
+									"properties": {
+										"shown": { "type": "boolean" },
+										"groups": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"required": ["key", "legend", "inputs", "more"],
+												"properties": {
+													"inputs": {
+														"type": "array",
+														"items": {
+															"type": "object",
+															"required": ["said", "id", "name", "value", "text", "count", "checked"],
+															"properties": {
+																"checked": { "type": "boolean" },
+																"count": { "type": "string" },
+																"id": { "type": "string" },
+																"name": { "type": "string" },
+																"said": { "type": "string" },
+																"text": { "type": "string" },
+																"value": { "type": "string" }
+															},
+															"additionalProperties": true
+														}
+													},
+													"key": { "type": "string" },
+													"legend": { "type": "string" },
+													"more": {
+														"type": "object",
+														"properties": { "id": { "type": "string" }, "shown": { "type": "boolean" } },
+														"additionalProperties": true
+													}
+												},
+												"additionalProperties": true
+											}
+										},
+										"apply": { "type": "string" },
+										"toggle": { "type": "string" }
+									},
+									"additionalProperties": true
+								},
+								"sort": {
+									"type": "object",
+									"required": ["shown", "label", "apply", "name", "options"],
+									"properties": {
+										"shown": { "type": "boolean" },
+										"label": { "type": "string" },
+										"apply": { "type": "string" },
+										"name": { "type": "string" },
+										"options": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"required": ["value", "text", "selected"],
+												"properties": { "value": { "type": "string" }, "text": { "type": "string" }, "selected": { "type": "boolean" } },
+												"additionalProperties": true
+											}
+										}
+									},
+									"additionalProperties": true
+								},
+								"soldOut": {
+									"description": "The fold of sold-out parts.",
+									"type": "object",
+									"required": ["shown", "summary", "options"],
+									"properties": {
+										"shown": { "type": "boolean" },
+										"summary": { "type": "string" },
+										"options": { "type": "array", "items": { "$ref": "#/definitions/stepCard" } }
+									},
+									"additionalProperties": true
+								}
+							},
+							"additionalProperties": true
+						},
+						"stepName": { "description": "The name the step's buttons send to change step.", "type": "string" },
+						"tail": { "description": "The fields at the form's end.", "type": "array", "items": { "$ref": "#/definitions/field" } }
+					},
+					"additionalProperties": true
+				},
 				"review": {
 					"type": "object",
-					"required": ["link", "page", "copied", "added", "banner"],
+					"required": ["link", "page", "copied", "added", "banner", "action", "add", "addRisers", "arrival", "assembly", "copy", "fields", "hasArrival", "hasAssembly", "hasLead", "hasNotice", "heading", "items", "lead", "notice", "ready", "replaces", "replacing", "save", "saveFields", "saveName", "saves", "share", "signIn", "signInText", "total"],
 					"properties": {
 						"link": { "description": "The build's shared link.", "type": "string" },
 						"arLink": { "description": "From 1.8.0, the build's link as AR's QR code and Quick Look's page send it: at the review once the build is ready, and at the step shown until then, so a phone never opens it as an error (F1, D-1850). Missing on a page a cache kept from 1.7.0, which sends the review's link.", "type": "string" },
@@ -818,13 +1110,73 @@
 									}
 								}
 							]
-						}
+						},
+						"action": { "type": "string" },
+						"add": { "type": "string" },
+						"addRisers": {
+							"description": "The link that adds risers, where the build has none and the kit offers them.",
+							"type": "object",
+							"required": ["shown", "text", "url"],
+							"properties": { "shown": { "type": "boolean" }, "text": { "type": "string" }, "url": { "type": "string" } },
+							"additionalProperties": true
+						},
+						"arrival": { "type": "string" },
+						"assembly": { "type": "string" },
+						"copy": { "type": "string" },
+						"fields": { "description": "The fields Add to cart sends.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+						"hasArrival": { "type": "boolean" },
+						"hasAssembly": { "type": "boolean" },
+						"hasLead": { "type": "boolean" },
+						"hasNotice": { "type": "boolean" },
+						"heading": { "type": "string" },
+						"items": {
+							"description": "Each part of the build, with its photo, fit and change link.",
+							"type": "array",
+							"items": {
+								"type": "object",
+								"required": ["key", "classes", "photoClasses", "label", "name", "fit", "amount", "url", "text", "change", "swaps", "hasSwaps", "hasImage", "src", "srcset", "sizes", "width", "height"],
+								"properties": {
+									"key": { "type": "string" },
+									"classes": { "type": "string" },
+									"photoClasses": { "type": "string" },
+									"label": { "type": "string" },
+									"name": { "type": "string" },
+									"fit": { "type": "string" },
+									"amount": { "type": "string" },
+									"url": { "type": "string" },
+									"text": { "type": "string" },
+									"change": { "type": "string" },
+									"swaps": { "type": "array", "items": { "$ref": "#/definitions/swap" } },
+									"hasSwaps": { "type": "boolean" },
+									"hasImage": { "type": "boolean" },
+									"src": { "type": "string" },
+									"srcset": { "type": "string" },
+									"sizes": { "type": "string" },
+									"width": { "type": "integer" },
+									"height": { "type": "integer" }
+								},
+								"additionalProperties": true
+							}
+						},
+						"lead": { "type": "string" },
+						"notice": { "type": "string" },
+						"ready": { "type": "boolean" },
+						"replaces": { "type": "string" },
+						"replacing": { "type": "boolean" },
+						"save": { "type": "string" },
+						"saveFields": { "description": "The fields Save build sends.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+						"saveName": { "type": "string" },
+						"saves": { "type": "boolean" },
+						"share": { "type": "string" },
+						"signIn": { "type": "string" },
+						"signInText": { "type": "string" },
+						"total": { "type": "string" }
 					},
 					"additionalProperties": true
 				},
 				"picture": {
 					"type": "object",
-					"required": ["turnable", "turned"],
+					"required": ["turnable", "turned", "captioned", "description", "empty", "heading", "hero", "seen", "side", "sided", "sides"],
 					"properties": {
 						"turnable": { "description": "Whether the board has a top to show: its deck has a layer image (0.8.0).", "type": "boolean" },
 						"turned": { "description": "Whether the board shows its top: on the grip step, as the server renders it; the store keeps the side the shopper turned it to (0.8.0).", "type": "boolean" },
@@ -833,21 +1185,48 @@
 						"items": {
 							"description": "The stage's photos, by slot: a part removed is closed over by the rest (1.1.0).",
 							"type": "array",
-							"items": { "type": "object", "required": ["key"], "properties": { "key": { "type": "string" } }, "additionalProperties": true }
+							"items": { "type": "object", "required": ["key", "classes", "drawn", "hasImage", "height", "label", "loading", "priority", "sizes", "src", "srcset", "width"], "properties": { "key": { "type": "string" }, "classes": { "type": "string" }, "drawn": { "type": "boolean" }, "hasImage": { "type": "boolean" }, "height": { "type": "integer" }, "label": { "type": "string" }, "loading": { "type": "string" }, "priority": { "type": "string" }, "sizes": { "type": "string" }, "src": { "type": "string" }, "srcset": { "type": "string" }, "width": { "type": "integer" } }, "additionalProperties": true }
+						},
+						"captioned": { "type": "boolean" },
+						"description": { "type": "string" },
+						"empty": { "type": "string" },
+						"heading": { "type": "string" },
+						"hero": { "type": "boolean" },
+						"seen": {
+							"description": "What the picture is described as on each side, as a sentence.",
+							"type": "object",
+							"required": ["under", "top"],
+							"properties": { "under": { "type": "string" }, "top": { "type": "string" } },
+							"additionalProperties": true
+						},
+						"side": {
+							"description": "The side shown, as the turn's status says it.",
+							"type": "object",
+							"required": ["under", "top"],
+							"properties": { "under": { "type": "string" }, "top": { "type": "string" } },
+							"additionalProperties": true
+						},
+						"sided": { "type": "boolean" },
+						"sides": {
+							"description": "The turn's two buttons' words.",
+							"type": "object",
+							"required": ["under", "top"],
+							"properties": { "under": { "type": "string" }, "top": { "type": "string" } },
+							"additionalProperties": true
 						}
 					},
 					"additionalProperties": true
 				},
 				"bar": {
 					"type": "object",
-					"required": ["amount", "next"],
+					"required": ["amount", "next", "estimate", "hasEstimate", "hide", "parts", "shown", "total"],
 					"properties": {
 						"amount": { "description": "The total as the bar shows it: the server's string, which the counting total writes its frames over and ends on (1.1.0).", "type": "string" },
 						"started": { "description": "Whether the build has a part, so the bar keeps the estimate's line while there is none. The store sets it at a part's press, before the answer (1.2.0, D-374).", "type": "boolean" },
 						"back": {
 							"description": "The bar's Back: shown, with its address and the words it is read with (1.4.0 describes it).",
 							"type": "object",
-							"required": ["shown", "url", "label", "ahead"],
+							"required": ["shown", "url", "label", "ahead", "text"],
 							"properties": {
 								"shown": { "description": "Whether Back is shown: on every step but the first, and at the review.", "type": "boolean" },
 								"url": { "description": "Where Back goes.", "type": "string" },
@@ -860,19 +1239,32 @@
 										"url": { "description": "Where it goes: this step.", "type": "string" },
 										"label": { "description": "What it is read as, such as Back: Deck.", "type": "string" }
 									}
-								}
+								},
+								"text": { "type": "string" }
 							},
 							"additionalProperties": true
 						},
 						"next": {
 							"type": "object",
-							"required": ["ready", "missing"],
+							"required": ["ready", "missing", "disabled", "name", "onReview", "onStep", "text", "value"],
 							"properties": {
 								"ready": { "description": "Whether the step's Next goes on: the step has a pick, or needs none; true at the review and on the change panel. Until then the store dims Next (1.1.0).", "type": "boolean" },
-								"missing": { "description": "What a press of the dimmed Next says is missing, such as Choose your deck first., or empty where Next is ready (1.1.0).", "type": "string" }
+								"missing": { "description": "What a press of the dimmed Next says is missing, such as Choose your deck first., or empty where Next is ready (1.1.0).", "type": "string" },
+								"disabled": { "type": "boolean" },
+								"name": { "description": "The name Next sends.", "type": "string" },
+								"onReview": { "description": "Whether Next goes to the review.", "type": "boolean" },
+								"onStep": { "description": "Whether Next goes to another step, so the store asks for that step ahead of its press (D-355).", "type": "boolean" },
+								"text": { "type": "string" },
+								"value": { "description": "The value Next sends: the step it goes to.", "type": "string" }
 							},
 							"additionalProperties": true
-						}
+						},
+						"estimate": { "description": "The bar's estimate of the whole build, such as Complete from about $120.00, or empty. The total counts toward it as it changes (1.2.0).", "type": "string" },
+						"hasEstimate": { "type": "boolean" },
+						"hide": { "type": "string" },
+						"parts": { "type": "string" },
+						"shown": { "type": "boolean" },
+						"total": { "type": "string" }
 					},
 					"additionalProperties": true
 				},
@@ -1278,6 +1670,216 @@
 							}
 						}
 					}
+				},
+				"action": { "description": "Where the builder's forms go: the builder page's own address.", "type": "string" },
+				"board": {
+					"description": "The board's own smart swap, under the stage (#135).",
+					"type": "object",
+					"required": ["shown", "id", "url", "text"],
+					"properties": { "shown": { "type": "boolean" }, "id": { "type": "string" }, "url": { "type": "string" }, "text": { "type": "string" } },
+					"additionalProperties": true
+				},
+				"carry": { "description": "The fields every form of the builder carries, so a press without JavaScript keeps the build.", "type": "array", "items": { "$ref": "#/definitions/field" } },
+				"changes": {
+					"description": "The change panel: a pick that moved other parts out, or a saved build changed since it was saved (templates/builder/changes.php).",
+					"type": "object",
+					"required": ["heading", "keptHead", "hasKept", "kept", "goneHead", "hasItems", "items", "pricesHead", "hasPrices", "prices", "hasTotals", "totals", "use", "undo"],
+					"properties": {
+						"heading": { "type": "string" },
+						"keptHead": { "type": "string" },
+						"hasKept": { "type": "boolean" },
+						"kept": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+						"goneHead": { "type": "string" },
+						"hasItems": { "type": "boolean" },
+						"items": {
+							"description": "Each pick left behind, with why and the closest fit.",
+							"type": "array",
+							"items": {
+								"type": "object",
+								"required": ["key", "text", "reasons", "closest"],
+								"properties": {
+									"closest": { "type": "string" },
+									"key": { "type": "string" },
+									"reasons": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+									"text": { "type": "string" }
+								},
+								"additionalProperties": true
+							}
+						},
+						"pricesHead": { "type": "string" },
+						"hasPrices": { "type": "boolean" },
+						"prices": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+						"hasTotals": { "type": "boolean" },
+						"totals": { "type": "string" },
+						"use": {
+							"description": "Use these: the build with the closest parts.",
+							"type": "object",
+							"required": ["fields", "text"],
+							"properties": {
+								"fields": { "type": "array", "items": { "$ref": "#/definitions/field" } },
+								"text": { "type": "string" }
+							},
+							"additionalProperties": true
+						},
+						"undo": {
+							"description": "The way back: Undo, or Choose myself.",
+							"type": "object",
+							"required": ["fields", "text"],
+							"properties": {
+								"fields": { "type": "array", "items": { "$ref": "#/definitions/field" } },
+								"text": { "type": "string" }
+							},
+							"additionalProperties": true
+						}
+					},
+					"additionalProperties": true
+				},
+				"count": { "description": "Where the step is among the steps, said before the heading, such as Step 1 of 7:.", "type": "string" },
+				"guide": {
+					"description": "Help me choose: its questions and the builds it finds (templates/builder/guide.php).",
+					"type": "object",
+					"required": ["shown", "asked", "summary", "intro", "shoe", "style", "budget", "asks", "submit", "skip", "heading", "reasons", "tiles", "hasNone", "none", "width"],
+					"properties": {
+						"shown": { "description": "Whether the guide is shown. The store takes it at a width's press unless it was asked (D-405).", "type": "boolean" },
+						"asked": { "description": "Whether the shopper asked it for builds, so a width's press keeps them and the status says the builds found.", "type": "boolean" },
+						"summary": { "type": "string" },
+						"intro": { "type": "string" },
+						"shoe": {
+							"type": "object",
+							"required": ["shown", "legend", "name", "choices"],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"legend": { "type": "string" },
+								"name": { "type": "string" },
+								"choices": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": ["value", "label", "checked"],
+										"properties": { "value": { "type": "string" }, "label": { "type": "string" }, "checked": { "type": "boolean" } },
+										"additionalProperties": true
+									}
+								}
+							},
+							"additionalProperties": true
+						},
+						"style": {
+							"type": "object",
+							"required": ["legend", "name", "choices"],
+							"properties": {
+								"legend": { "type": "string" },
+								"name": { "type": "string" },
+								"choices": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": ["value", "label", "checked"],
+										"properties": { "value": { "type": "string" }, "label": { "type": "string" }, "checked": { "type": "boolean" } },
+										"additionalProperties": true
+									}
+								}
+							},
+							"additionalProperties": true
+						},
+						"budget": {
+							"type": "object",
+							"required": ["label", "hint", "name", "value"],
+							"properties": { "label": { "type": "string" }, "hint": { "type": "string" }, "name": { "type": "string" }, "value": { "type": "string" } },
+							"additionalProperties": true
+						},
+						"asks": {
+							"type": "object",
+							"required": ["name", "value"],
+							"properties": { "name": { "type": "string" }, "value": { "type": "string" } },
+							"additionalProperties": true
+						},
+						"submit": { "type": "string" },
+						"skip": {
+							"type": "object",
+							"required": ["url", "text"],
+							"properties": { "url": { "type": "string" }, "text": { "type": "string" } },
+							"additionalProperties": true
+						},
+						"heading": { "type": "string" },
+						"reasons": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+						"tiles": { "type": "array", "items": { "$ref": "#/definitions/tile" } },
+						"hasNone": { "type": "boolean" },
+						"none": { "type": "string" },
+						"width": {
+							"type": "object",
+							"required": ["shown", "url", "text"],
+							"properties": { "shown": { "type": "boolean" }, "url": { "type": "string" }, "text": { "type": "string" } },
+							"additionalProperties": true
+						}
+					},
+					"additionalProperties": true
+				},
+				"heading": { "description": "The panel's heading: the step's, the review's or the change panel's.", "type": "string" },
+				"isReview": { "description": "Whether the review is shown.", "type": "boolean" },
+				"isStep": { "description": "Whether a step is shown.", "type": "boolean" },
+				"presets": {
+					"description": "The ready builds offered at the start (templates/builder/presets.php).",
+					"type": "object",
+					"required": ["shown", "heading", "tiles"],
+					"properties": {
+						"shown": { "description": "Whether they are shown: at the start alone. The store takes them at a pick's press, as the answer will (D-356).", "type": "boolean" },
+						"heading": { "type": "string" },
+						"tiles": { "type": "array", "items": { "$ref": "#/definitions/tile" } }
+					},
+					"additionalProperties": true
+				},
+				"progress": {
+					"description": "The rail of steps, in their order (templates/builder/progress.php).",
+					"type": "array",
+					"items": {
+						"description": "A step on the rail.",
+						"type": "object",
+						"required": ["key", "label", "state", "done", "linked", "current", "url", "aria"],
+						"properties": {
+							"key": { "type": "string" },
+							"label": { "type": "string" },
+							"state": { "type": "string" },
+							"done": { "type": "boolean" },
+							"linked": { "type": "boolean" },
+							"current": { "description": "Whether it is the step shown. The store finds the crossing's direction from its place.", "type": "boolean" },
+							"url": { "type": "string" },
+							"aria": { "description": "Its aria-current: step on the step shown, false elsewhere.", "type": ["string", "boolean"] }
+						},
+						"additionalProperties": true
+					}
+				},
+				"summary": {
+					"description": "The review's list of parts and totals, beside the stage (templates/builder/review.php).",
+					"type": "object",
+					"required": ["rows", "toggle", "hasArrival", "arrival", "hasShips", "ships", "notes"],
+					"properties": {
+						"rows": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"required": ["key", "label", "name", "count", "amount"],
+								"properties": { "key": { "type": "string" }, "label": { "type": "string" }, "name": { "type": "string" }, "count": { "type": "string" }, "amount": { "type": "string" } },
+								"additionalProperties": true
+							}
+						},
+						"toggle": {
+							"description": "The no-JavaScript button that adds or takes off assembly.",
+							"type": "object",
+							"required": ["shown", "fields", "text"],
+							"properties": {
+								"shown": { "type": "boolean" },
+								"fields": { "type": "array", "items": { "$ref": "#/definitions/field" } },
+								"text": { "type": "string" }
+							},
+							"additionalProperties": true
+						},
+						"hasArrival": { "type": "boolean" },
+						"arrival": { "type": "string" },
+						"hasShips": { "type": "boolean" },
+						"ships": { "type": "string" },
+						"notes": { "type": "array", "items": { "$ref": "#/definitions/line" } }
+					},
+					"additionalProperties": true
 				}
 			},
 			"additionalProperties": true
@@ -1301,7 +1903,7 @@
 		},
 		"drawn": {
 			"type": "object",
-			"required": ["layers"],
+			"required": ["layers", "shown", "style"],
 			"properties": {
 				"layers": {
 					"type": "array",
@@ -1321,7 +1923,8 @@
 									"required": ["type", "srcset"],
 									"properties": {
 										"type": { "type": "string" },
-										"srcset": { "type": "string" }
+										"srcset": { "type": "string" },
+										"sizes": { "type": "string" }
 									},
 									"additionalProperties": true
 								}
@@ -1329,11 +1932,17 @@
 							"inner": {
 								"description": "Its image's own place in it, as custom properties: only the shopper's graphic over the deck has one, `graphic-1` (1.9.0, D-2162).",
 								"type": "string"
-							}
+							},
+							"classes": { "type": "string" },
+							"height": { "type": "integer" },
+							"priority": { "type": "string" },
+							"width": { "type": "integer" }
 						},
 						"additionalProperties": true
 					}
-				}
+				},
+				"shown": { "description": "Whether the side is drawn.", "type": "boolean" },
+				"style": { "description": "Its size and place, as custom properties.", "type": "string" }
 			},
 			"additionalProperties": true
 		},
@@ -2088,6 +2697,143 @@
 					"type": "string"
 				}
 			}
+		},
+		"field": {
+			"description": "A hidden field a form carries: its name and value, as the address without JavaScript has them.",
+			"type": "object",
+			"required": ["name", "value"],
+			"properties": { "name": { "type": "string" }, "value": { "type": "string" } },
+			"additionalProperties": true
+		},
+		"tile": {
+			"description": "A ready build's tile, at the start or among the guide's builds: its photo, name, words and total, and the fields its Start button sends (templates/builder/tile.php).",
+			"type": "object",
+			"required": ["hasImage", "src", "srcset", "sizes", "width", "height", "name", "description", "hasDescription", "total", "hasTotal", "notes", "fields", "photoClasses", "button"],
+			"properties": {
+				"hasImage": { "type": "boolean" },
+				"src": { "type": "string" },
+				"srcset": { "type": "string" },
+				"sizes": { "type": "string" },
+				"width": { "type": "integer" },
+				"height": { "type": "integer" },
+				"name": { "type": "string" },
+				"description": { "type": "string" },
+				"hasDescription": { "type": "boolean" },
+				"total": { "type": "string" },
+				"hasTotal": { "type": "boolean" },
+				"notes": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+				"fields": { "type": "array", "items": { "$ref": "#/definitions/field" } },
+				"photoClasses": { "type": "string" },
+				"button": { "type": "string" }
+			},
+			"additionalProperties": true
+		},
+		"swap": {
+			"description": "A smart swap a part offers (#135): the link that makes it, by its control's ID.",
+			"type": "object",
+			"required": ["id", "url", "text"],
+			"properties": { "id": { "type": "string" }, "text": { "type": "string" }, "url": { "type": "string" } },
+			"additionalProperties": true
+		},
+		"line": {
+			"description": "A line of words the template says as they are.",
+			"type": "object",
+			"required": ["text"],
+			"properties": { "text": { "type": "string" } },
+			"additionalProperties": true
+		},
+		"stepCard": {
+			"description": "A part's card in the step's list (templates/builder/step.php and card-head.php): its radio, photo, words, price against the pick, fit, stock and swaps.",
+			"type": "object",
+			"properties": {
+				"id": { "description": "The part's ID.", "type": "integer" },
+				"preload": {
+					"description": "A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).",
+					"type": "object",
+					"required": ["shown", "src", "avif", "webp", "sizes"],
+					"properties": {
+						"shown": { "description": "Whether the deck has a board image.", "type": "boolean" },
+						"src": { "description": "The image's own file.", "type": "string" },
+						"avif": { "description": "Its AVIF files, as a srcset, or empty.", "type": "string" },
+						"webp": { "description": "Its WebP files, as a srcset, or empty.", "type": "string" },
+						"sizes": { "description": "The sizes the picture draws it at.", "type": "string" }
+					}
+				},
+				"about": { "type": "string" },
+				"also": { "type": "string" },
+				"brand": { "type": "string" },
+				"brandId": { "type": "string" },
+				"checked": { "description": "Whether the card is picked. The store marks it at its press (#47).", "type": "boolean" },
+				"choose": { "type": "string" },
+				"classes": { "type": "string" },
+				"delta": { "type": "string" },
+				"describedby": { "type": "string" },
+				"disabled": { "type": "boolean" },
+				"drawn": { "type": "boolean" },
+				"field": { "type": "string" },
+				"fit": { "type": "string" },
+				"fitClass": { "type": "string" },
+				"hasAlso": { "type": "boolean" },
+				"hasBrand": { "type": "boolean" },
+				"hasDelta": { "description": "Whether the card says its price against the pick. The store sets it at a pick's press (D-356).", "type": "boolean" },
+				"hasImage": { "type": "boolean" },
+				"hasLook": { "type": "boolean" },
+				"hasPickedFor": { "type": "boolean" },
+				"hasRating": { "type": "boolean" },
+				"hasSizes": { "type": "boolean" },
+				"hasSwaps": { "description": "Whether the card shows its smart swaps.", "type": "boolean" },
+				"height": { "type": "integer" },
+				"input": { "type": "string" },
+				"look": { "type": "string" },
+				"name": { "type": "string" },
+				"notes": { "type": "array", "items": { "$ref": "#/definitions/line" } },
+				"notesId": { "type": "string" },
+				"page": { "type": "string" },
+				"pickedFor": { "type": "string" },
+				"price": { "type": "string" },
+				"rated": { "type": "string" },
+				"recommended": { "description": "Whether the step recommends the part: only while the step has none picked.", "type": "boolean" },
+				"recommendedAs": { "type": "string" },
+				"score": { "type": "string" },
+				"sizeGroup": {
+					"description": "The look's sizes, each a radio, where the card groups them.",
+					"type": "object",
+					"required": ["legend", "inputs"],
+					"properties": {
+						"legend": { "type": "string" },
+						"inputs": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"required": ["id", "name", "value", "checked", "disabled", "label"],
+								"properties": {
+									"checked": { "description": "Whether the size is picked. The store marks it at its press (D-279).", "type": "boolean" },
+									"disabled": { "type": "boolean" },
+									"id": { "type": "string" },
+									"label": { "type": "string" },
+									"name": { "type": "string" },
+									"value": { "type": "string" }
+								},
+								"additionalProperties": true
+							}
+						}
+					},
+					"additionalProperties": true
+				},
+				"sizes": { "type": "string" },
+				"soldOut": { "type": "boolean" },
+				"src": { "type": "string" },
+				"srcset": { "type": "string" },
+				"stock": { "type": "string" },
+				"stockClass": { "type": "string" },
+				"swaps": { "type": "array", "items": { "$ref": "#/definitions/swap" } },
+				"swapsHeld": { "description": "The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213).", "type": "boolean" },
+				"url": { "type": "string" },
+				"value": { "description": "The radio's value: the part's ID.", "type": "string" },
+				"width": { "type": "integer" }
+			},
+			"additionalProperties": true,
+			"required": ["about", "also", "brand", "brandId", "checked", "choose", "classes", "delta", "describedby", "disabled", "drawn", "field", "fit", "fitClass", "hasAlso", "hasBrand", "hasDelta", "hasImage", "hasLook", "hasPickedFor", "hasRating", "hasSizes", "hasSwaps", "height", "input", "look", "name", "notes", "notesId", "page", "pickedFor", "price", "rated", "recommended", "recommendedAs", "score", "sizeGroup", "sizes", "soldOut", "src", "srcset", "stock", "stockClass", "swaps", "url", "value", "width"]
 		}
 	}
 }

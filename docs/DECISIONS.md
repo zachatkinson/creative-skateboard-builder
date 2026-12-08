@@ -19646,3 +19646,18 @@ No rule is left out and the plugin is unchanged.
 - **Red runs.** With CI's seed on lane 2, the shared process had taken 215 MB, so GD was held to 1.0 megapixel (CI's runner: 0); the new assertion refuses it, "Failed asserting that 225443840 is equal to 167772160 or is less than 167772160" (GraphicUploadBenchmarkTest.php:125). In its own process the test passes at CI's seed and alone.
 
 **Status:** Accepted.
+
+### D-2350 · The state route's schema describes every field the builder's templates bind, and the store reads the view without casts · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-C-1, with JS-3. `schema/state.json` described only the view's fields the store read when it was written (S9), so newer reads went through casts: the rail's `current` (`moments.ts`), the bar's `estimate` and Next's `onStep`, `name` and `value` (`moments.ts`, `nav.ts`), a card's `checked`, `hasDelta`, `recommended` and sizes and the step's No risers (`pick-mark.ts`), the width question (`press-fold.ts`), the step's own Next (`press-onward.ts`), the guide's `asked` (`say.ts`), the 3D scene (`picture.ts`), and a card's `swapsHeld` (`held-room.ts`), which the store writes and no type held. A server rename passed `tsc`, and the store's foretelling (D-356, D-2213) then stopped without a word. The templates bound some 400 paths of the view the schema didn't name at all.
+
+**Decision.**
+
+- The schema describes every path of the view a builder template binds, 510 of them, and every field the store reads; S9's split is gone. Shapes used in more than one place are definitions: `field` (a hidden field, ten lists), `tile` (a ready build's tile), `stepCard` (a step's card, in its list and the sold-out fold), `swap` and `line` (a line of words). Each object stays open to fields it doesn't name. A field the server always sends is required, so the route's contract test (`StateRouteTest`, which validates each answer) fails where the server renames it; the store's own `swapsHeld` and `started` are optional and said to be the store's.
+- `npm run types` makes the store's types from it, and the casts are gone. What the casts guarded beyond the type (a view with no list, an entry in it that is no card, C-25) is kept by optional chaining and one helper, `step-cards.ts`'s `cards()`, which three modules shared copies of.
+- `tests/js/template-contract.test.ts` reads each template's directives, follows `context.<name>` through the `data-wp-each--<name>` around it (or every loop of that name, for a part drawn inside another template's loop) and `carry.php`'s lists through `$cbuild_carry`, and fails on any path the schema doesn't describe. An object's `additionalProperties` describes nothing.
+- Types were read from the views the unit suite's `StateAnswer` draws (eight builds: the start, a width, a deck, a later step, a search with nothing found, the review, the guide) and the press fixtures; the shapes no such view fills (the change panel's lists, the filters' and chips' groups, the size radios, a search's other widths) from the PHP that writes them.
+
+**Runs.** Red: the contract test on the old schema, "describes every path of the view a template binds", 468 paths missing, the first "bar.php: context.note.text (view.summary.notes[].text)"; `tsc` on the castless store with the old types fails on each read. Green: Vitest 1,699, `tsc`.
+
+**Status:** Accepted.

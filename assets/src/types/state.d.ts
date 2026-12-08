@@ -544,7 +544,7 @@ export interface CbuildState {
 	 */
 	shelf: Shelf | null;
 	/**
-	 * Only in an answer to a build link (the cbuild argument): what the builder's template draws for it, as the page's first render has it. The builder's own, and no part of the public API: it may change in any release. The fields the store's script reads are described, so its types are generated from here; the rest are the templates'.
+	 * Only in an answer to a build link (the cbuild argument): what the builder's template draws for it, as the page's first render has it. The builder's own, and no part of the public API: it may change in any release. From 1.9.0 every field the store's script reads and every one the builder's templates bind is described, so the store's types are generated from here and a template's binding the schema lacks fails `tests/js/template-contract.test.ts` (COH-C-1, D-2350). An object still lets through a field it doesn't describe.
 	 */
 	view?: {
 		/**
@@ -575,6 +575,15 @@ export interface CbuildState {
 			 * Whether the notice is shown.
 			 */
 			shown: boolean;
+			text: string;
+			/**
+			 * The notice's Undo.
+			 */
+			undo: {
+				url: string;
+				text: string;
+				[k: string]: unknown;
+			};
 			[k: string]: unknown;
 		};
 		errors: {
@@ -582,6 +591,15 @@ export interface CbuildState {
 			 * Whether the error summary is shown.
 			 */
 			shown: boolean;
+			heading: string;
+			/**
+			 * Each problem, linked to the step that fixes it.
+			 */
+			items: {
+				text: string;
+				url: string;
+				[k: string]: unknown;
+			}[];
 			[k: string]: unknown;
 		};
 		step: {
@@ -592,45 +610,257 @@ export interface CbuildState {
 			/**
 			 * The step's listed parts.
 			 */
-			options: {
-				/**
-				 * The part's ID.
-				 */
-				id?: number;
-				/**
-				 * A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).
-				 */
-				preload?: {
-					/**
-					 * Whether the deck has a board image.
-					 */
-					shown: boolean;
-					/**
-					 * The image's own file.
-					 */
-					src: string;
-					/**
-					 * Its AVIF files, as a srcset, or empty.
-					 */
-					avif: string;
-					/**
-					 * Its WebP files, as a srcset, or empty.
-					 */
-					webp: string;
-					/**
-					 * The sizes the picture draws it at.
-					 */
-					sizes: string;
-				};
-				[k: string]: unknown;
-			}[];
+			options: StepCard[];
 			more?: {
 				/**
 				 * What the status says after Show more: how many it added, or empty (1.0.0).
 				 */
 				added: string;
+				/**
+				 * How many are shown, such as Showing 24 of 30. The store empties it at a width's press and Next's.
+				 */
+				count: string;
+				name: string;
+				shown: boolean;
+				text: string;
+				value: string;
 				[k: string]: unknown;
 			};
+			/**
+			 * The fields after the step's list.
+			 */
+			after: Field[];
+			back: {
+				shown: boolean;
+				url: string;
+				text: string;
+				[k: string]: unknown;
+			};
+			/**
+			 * The fields before the step's list, carrying the build.
+			 */
+			before: Field[];
+			compact?: boolean;
+			empty: boolean;
+			emptyText: string;
+			/**
+			 * The step's filters: a drawer on phones.
+			 */
+			filters: {
+				shown: boolean;
+				open: boolean;
+				heading: string;
+				groups: {
+					clear: {
+						shown?: boolean;
+						text?: string;
+						[k: string]: unknown;
+					};
+					key: string;
+					legend: string;
+					name: string;
+					options: {
+						pressed?: string;
+						text?: string;
+						value?: string;
+						[k: string]: unknown;
+					}[];
+					[k: string]: unknown;
+				}[];
+				[k: string]: unknown;
+			};
+			/**
+			 * What a search found, when it found nothing.
+			 */
+			found: {
+				shown: boolean;
+				text: string;
+				widths: {
+					label: string;
+					value: string;
+					[k: string]: unknown;
+				}[];
+				why: {
+					shown: boolean;
+					text: string;
+					[k: string]: unknown;
+				};
+				clear: {
+					shown: boolean;
+					text: string;
+					name: string;
+					[k: string]: unknown;
+				};
+				[k: string]: unknown;
+			};
+			hasHelp: boolean;
+			/**
+			 * Whether the step's lead line shows. The store takes the deck step's at a pick's press (D-356) and a width's (D-405).
+			 */
+			hasLead: boolean;
+			help: string;
+			/**
+			 * The parts that don't fit, and why.
+			 */
+			hidden: {
+				shown: boolean;
+				summary: string;
+				groups: {
+					text: string;
+					[k: string]: unknown;
+				}[];
+				items: {
+					id: number;
+					name: string;
+					url: string;
+					reasons: Line[];
+					[k: string]: unknown;
+				}[];
+				[k: string]: unknown;
+			};
+			lead: string;
+			/**
+			 * The step's No risers, where the slot may be left empty.
+			 */
+			leave: {
+				shown: boolean;
+				id: string;
+				label: string;
+				/**
+				 * Whether it is picked. The store marks it at its press (#47).
+				 */
+				checked: boolean;
+				delta: string;
+				[k: string]: unknown;
+			};
+			name: string;
+			/**
+			 * The step's own Next, in the form.
+			 */
+			next: {
+				/**
+				 * The step it goes to, which the store compares with the press.
+				 */
+				value: string;
+				text: string;
+				[k: string]: unknown;
+			};
+			/**
+			 * The step's shelf: its search, chips, sort, sold-out fold and width question.
+			 */
+			shelf: {
+				/**
+				 * The deck step's width question (D-360).
+				 */
+				width: {
+					shown: boolean;
+					/**
+					 * Whether the question is asked, its widths shown. The store folds it at a width's press (D-356).
+					 */
+					asking: boolean;
+					legend: string;
+					/**
+					 * The width chosen, said on the folded line.
+					 */
+					chosen: string;
+					change: string;
+					name: string;
+					options: {
+						value: string;
+						text: string;
+						count: string;
+						said: string;
+						/**
+						 * Whether the width is pressed, as aria-pressed takes it: true or false.
+						 */
+						pressed: string;
+						dimmed: boolean;
+						[k: string]: unknown;
+					}[];
+					hasNone: boolean;
+					none: string;
+					guide: {
+						shown: boolean;
+						summary: string;
+						caption: string;
+						shoe: string;
+						width: string;
+						rows: {
+							shoe: string;
+							width: string;
+							[k: string]: unknown;
+						}[];
+						[k: string]: unknown;
+					};
+					[k: string]: unknown;
+				};
+				search: {
+					shown: boolean;
+					label: string;
+					hint: string;
+					name: string;
+					value: string;
+					button: string;
+					[k: string]: unknown;
+				};
+				chips: {
+					shown: boolean;
+					groups: {
+						inputs: {
+							checked: boolean;
+							count: string;
+							id: string;
+							name: string;
+							said: string;
+							text: string;
+							value: string;
+							[k: string]: unknown;
+						}[];
+						key: string;
+						legend: string;
+						more: {
+							id?: string;
+							shown?: boolean;
+							[k: string]: unknown;
+						};
+						[k: string]: unknown;
+					}[];
+					apply: string;
+					toggle: string;
+					[k: string]: unknown;
+				};
+				sort: {
+					shown: boolean;
+					label: string;
+					apply: string;
+					name: string;
+					options: {
+						value: string;
+						text: string;
+						selected: boolean;
+						[k: string]: unknown;
+					}[];
+					[k: string]: unknown;
+				};
+				/**
+				 * The fold of sold-out parts.
+				 */
+				soldOut: {
+					shown: boolean;
+					summary: string;
+					options: StepCard[];
+					[k: string]: unknown;
+				};
+				[k: string]: unknown;
+			};
+			/**
+			 * The name the step's buttons send to change step.
+			 */
+			stepName: string;
+			/**
+			 * The fields at the form's end.
+			 */
+			tail: Field[];
 			[k: string]: unknown;
 		};
 		review: {
@@ -666,6 +896,69 @@ export interface CbuildState {
 				title: string;
 				price: string;
 			};
+			action: string;
+			add: string;
+			/**
+			 * The link that adds risers, where the build has none and the kit offers them.
+			 */
+			addRisers: {
+				shown: boolean;
+				text: string;
+				url: string;
+				[k: string]: unknown;
+			};
+			arrival: string;
+			assembly: string;
+			copy: string;
+			/**
+			 * The fields Add to cart sends.
+			 */
+			fields: Field[];
+			hasArrival: boolean;
+			hasAssembly: boolean;
+			hasLead: boolean;
+			hasNotice: boolean;
+			heading: string;
+			/**
+			 * Each part of the build, with its photo, fit and change link.
+			 */
+			items: {
+				key: string;
+				classes: string;
+				photoClasses: string;
+				label: string;
+				name: string;
+				fit: string;
+				amount: string;
+				url: string;
+				text: string;
+				change: string;
+				swaps: Swap[];
+				hasSwaps: boolean;
+				hasImage: boolean;
+				src: string;
+				srcset: string;
+				sizes: string;
+				width: number;
+				height: number;
+				[k: string]: unknown;
+			}[];
+			lead: string;
+			notice: string;
+			ready: boolean;
+			replaces: string;
+			replacing: boolean;
+			save: string;
+			/**
+			 * The fields Save build sends.
+			 */
+			saveFields: Field[];
+			saveName: string;
+			saves: boolean;
+			share: string;
+			signIn: string;
+			signInText: string;
+			total: string;
 			[k: string]: unknown;
 		};
 		picture?: {
@@ -684,8 +977,49 @@ export interface CbuildState {
 			 */
 			items?: {
 				key: string;
+				classes: string;
+				drawn: boolean;
+				hasImage: boolean;
+				height: number;
+				label: string;
+				loading: string;
+				priority: string;
+				sizes: string;
+				src: string;
+				srcset: string;
+				width: number;
 				[k: string]: unknown;
 			}[];
+			captioned: boolean;
+			description: string;
+			empty: string;
+			heading: string;
+			hero: boolean;
+			/**
+			 * What the picture is described as on each side, as a sentence.
+			 */
+			seen: {
+				under: string;
+				top: string;
+				[k: string]: unknown;
+			};
+			/**
+			 * The side shown, as the turn's status says it.
+			 */
+			side: {
+				under: string;
+				top: string;
+				[k: string]: unknown;
+			};
+			sided: boolean;
+			/**
+			 * The turn's two buttons' words.
+			 */
+			sides: {
+				under: string;
+				top: string;
+				[k: string]: unknown;
+			};
 			[k: string]: unknown;
 		};
 		bar?: {
@@ -726,6 +1060,7 @@ export interface CbuildState {
 					 */
 					label: string;
 				};
+				text: string;
 				[k: string]: unknown;
 			};
 			next: {
@@ -737,8 +1072,35 @@ export interface CbuildState {
 				 * What a press of the dimmed Next says is missing, such as Choose your deck first., or empty where Next is ready (1.1.0).
 				 */
 				missing: string;
+				disabled: boolean;
+				/**
+				 * The name Next sends.
+				 */
+				name: string;
+				/**
+				 * Whether Next goes to the review.
+				 */
+				onReview: boolean;
+				/**
+				 * Whether Next goes to another step, so the store asks for that step ahead of its press (D-355).
+				 */
+				onStep: boolean;
+				text: string;
+				/**
+				 * The value Next sends: the step it goes to.
+				 */
+				value: string;
 				[k: string]: unknown;
 			};
+			/**
+			 * The bar's estimate of the whole build, such as Complete from about $120.00, or empty. The total counts toward it as it changes (1.2.0).
+			 */
+			estimate: string;
+			hasEstimate: boolean;
+			hide: string;
+			parts: string;
+			shown: boolean;
+			total: string;
 			[k: string]: unknown;
 		};
 		/**
@@ -1219,6 +1581,213 @@ export interface CbuildState {
 				 */
 				pan: boolean;
 			};
+		};
+		/**
+		 * Where the builder's forms go: the builder page's own address.
+		 */
+		action: string;
+		/**
+		 * The board's own smart swap, under the stage (#135).
+		 */
+		board: {
+			shown: boolean;
+			id: string;
+			url: string;
+			text: string;
+			[k: string]: unknown;
+		};
+		/**
+		 * The fields every form of the builder carries, so a press without JavaScript keeps the build.
+		 */
+		carry: Field[];
+		/**
+		 * The change panel: a pick that moved other parts out, or a saved build changed since it was saved (templates/builder/changes.php).
+		 */
+		changes: {
+			heading: string;
+			keptHead: string;
+			hasKept: boolean;
+			kept: Line[];
+			goneHead: string;
+			hasItems: boolean;
+			/**
+			 * Each pick left behind, with why and the closest fit.
+			 */
+			items: {
+				closest: string;
+				key: string;
+				reasons: Line[];
+				text: string;
+				[k: string]: unknown;
+			}[];
+			pricesHead: string;
+			hasPrices: boolean;
+			prices: Line[];
+			hasTotals: boolean;
+			totals: string;
+			/**
+			 * Use these: the build with the closest parts.
+			 */
+			use: {
+				fields: Field[];
+				text: string;
+				[k: string]: unknown;
+			};
+			/**
+			 * The way back: Undo, or Choose myself.
+			 */
+			undo: {
+				fields: Field[];
+				text: string;
+				[k: string]: unknown;
+			};
+			[k: string]: unknown;
+		};
+		/**
+		 * Where the step is among the steps, said before the heading, such as Step 1 of 7:.
+		 */
+		count: string;
+		/**
+		 * Help me choose: its questions and the builds it finds (templates/builder/guide.php).
+		 */
+		guide: {
+			/**
+			 * Whether the guide is shown. The store takes it at a width's press unless it was asked (D-405).
+			 */
+			shown: boolean;
+			/**
+			 * Whether the shopper asked it for builds, so a width's press keeps them and the status says the builds found.
+			 */
+			asked: boolean;
+			summary: string;
+			intro: string;
+			shoe: {
+				shown: boolean;
+				legend: string;
+				name: string;
+				choices: {
+					value: string;
+					label: string;
+					checked: boolean;
+					[k: string]: unknown;
+				}[];
+				[k: string]: unknown;
+			};
+			style: {
+				legend: string;
+				name: string;
+				choices: {
+					value: string;
+					label: string;
+					checked: boolean;
+					[k: string]: unknown;
+				}[];
+				[k: string]: unknown;
+			};
+			budget: {
+				label: string;
+				hint: string;
+				name: string;
+				value: string;
+				[k: string]: unknown;
+			};
+			asks: {
+				name: string;
+				value: string;
+				[k: string]: unknown;
+			};
+			submit: string;
+			skip: {
+				url: string;
+				text: string;
+				[k: string]: unknown;
+			};
+			heading: string;
+			reasons: Line[];
+			tiles: Tile[];
+			hasNone: boolean;
+			none: string;
+			width: {
+				shown: boolean;
+				url: string;
+				text: string;
+				[k: string]: unknown;
+			};
+			[k: string]: unknown;
+		};
+		/**
+		 * The panel's heading: the step's, the review's or the change panel's.
+		 */
+		heading: string;
+		/**
+		 * Whether the review is shown.
+		 */
+		isReview: boolean;
+		/**
+		 * Whether a step is shown.
+		 */
+		isStep: boolean;
+		/**
+		 * The ready builds offered at the start (templates/builder/presets.php).
+		 */
+		presets: {
+			/**
+			 * Whether they are shown: at the start alone. The store takes them at a pick's press, as the answer will (D-356).
+			 */
+			shown: boolean;
+			heading: string;
+			tiles: Tile[];
+			[k: string]: unknown;
+		};
+		/**
+		 * The rail of steps, in their order (templates/builder/progress.php).
+		 *
+		 * Items: A step on the rail.
+		 */
+		progress: {
+			key: string;
+			label: string;
+			state: string;
+			done: boolean;
+			linked: boolean;
+			/**
+			 * Whether it is the step shown. The store finds the crossing's direction from its place.
+			 */
+			current: boolean;
+			url: string;
+			/**
+			 * Its aria-current: step on the step shown, false elsewhere.
+			 */
+			aria: string | boolean;
+			[k: string]: unknown;
+		}[];
+		/**
+		 * The review's list of parts and totals, beside the stage (templates/builder/review.php).
+		 */
+		summary: {
+			rows: {
+				key: string;
+				label: string;
+				name: string;
+				count: string;
+				amount: string;
+				[k: string]: unknown;
+			}[];
+			/**
+			 * The no-JavaScript button that adds or takes off assembly.
+			 */
+			toggle: {
+				shown: boolean;
+				fields: Field[];
+				text: string;
+				[k: string]: unknown;
+			};
+			hasArrival: boolean;
+			arrival: string;
+			hasShips: boolean;
+			ships: string;
+			notes: Line[];
+			[k: string]: unknown;
 		};
 		[k: string]: unknown;
 	};
@@ -1961,6 +2530,149 @@ export interface Width {
 	selected: boolean;
 }
 /**
+ * A part's card in the step's list (templates/builder/step.php and card-head.php): its radio, photo, words, price against the pick, fit, stock and swaps.
+ */
+export interface StepCard {
+	/**
+	 * The part's ID.
+	 */
+	id?: number;
+	/**
+	 * A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).
+	 */
+	preload?: {
+		/**
+		 * Whether the deck has a board image.
+		 */
+		shown: boolean;
+		/**
+		 * The image's own file.
+		 */
+		src: string;
+		/**
+		 * Its AVIF files, as a srcset, or empty.
+		 */
+		avif: string;
+		/**
+		 * Its WebP files, as a srcset, or empty.
+		 */
+		webp: string;
+		/**
+		 * The sizes the picture draws it at.
+		 */
+		sizes: string;
+	};
+	about: string;
+	also: string;
+	brand: string;
+	brandId: string;
+	/**
+	 * Whether the card is picked. The store marks it at its press (#47).
+	 */
+	checked: boolean;
+	choose: string;
+	classes: string;
+	delta: string;
+	describedby: string;
+	disabled: boolean;
+	drawn: boolean;
+	field: string;
+	fit: string;
+	fitClass: string;
+	hasAlso: boolean;
+	hasBrand: boolean;
+	/**
+	 * Whether the card says its price against the pick. The store sets it at a pick's press (D-356).
+	 */
+	hasDelta: boolean;
+	hasImage: boolean;
+	hasLook: boolean;
+	hasPickedFor: boolean;
+	hasRating: boolean;
+	hasSizes: boolean;
+	/**
+	 * Whether the card shows its smart swaps.
+	 */
+	hasSwaps: boolean;
+	height: number;
+	input: string;
+	look: string;
+	name: string;
+	notes: Line[];
+	notesId: string;
+	page: string;
+	pickedFor: string;
+	price: string;
+	rated: string;
+	/**
+	 * Whether the step recommends the part: only while the step has none picked.
+	 */
+	recommended: boolean;
+	recommendedAs: string;
+	score: string;
+	/**
+	 * The look's sizes, each a radio, where the card groups them.
+	 */
+	sizeGroup: {
+		legend: string;
+		inputs: {
+			/**
+			 * Whether the size is picked. The store marks it at its press (D-279).
+			 */
+			checked: boolean;
+			disabled: boolean;
+			id: string;
+			label: string;
+			name: string;
+			value: string;
+			[k: string]: unknown;
+		}[];
+		[k: string]: unknown;
+	};
+	sizes: string;
+	soldOut: boolean;
+	src: string;
+	srcset: string;
+	stock: string;
+	stockClass: string;
+	swaps: Swap[];
+	/**
+	 * The store's, never the server's: whether the card keeps a line for its swaps from a pick's press to the next press (#228, D-2213).
+	 */
+	swapsHeld?: boolean;
+	url: string;
+	/**
+	 * The radio's value: the part's ID.
+	 */
+	value: string;
+	width: number;
+	[k: string]: unknown;
+}
+/**
+ * A line of words the template says as they are.
+ */
+export interface Line {
+	text: string;
+	[k: string]: unknown;
+}
+/**
+ * A smart swap a part offers (#135): the link that makes it, by its control's ID.
+ */
+export interface Swap {
+	id: string;
+	text: string;
+	url: string;
+	[k: string]: unknown;
+}
+/**
+ * A hidden field a form carries: its name and value, as the address without JavaScript has them.
+ */
+export interface Field {
+	name: string;
+	value: string;
+	[k: string]: unknown;
+}
+/**
  * The underside as drawn: its layers, which the motion compares with the last view's (1.1.0).
  */
 export interface Drawn {
@@ -1987,14 +2699,27 @@ export interface Drawn {
 		sources?: {
 			type: string;
 			srcset: string;
+			sizes?: string;
 			[k: string]: unknown;
 		}[];
 		/**
 		 * Its image's own place in it, as custom properties: only the shopper's graphic over the deck has one, `graphic-1` (1.9.0, D-2162).
 		 */
 		inner?: string;
+		classes?: string;
+		height?: number;
+		priority?: string;
+		width?: number;
 		[k: string]: unknown;
 	}[];
+	/**
+	 * Whether the side is drawn.
+	 */
+	shown: boolean;
+	/**
+	 * Its size and place, as custom properties.
+	 */
+	style: string;
 	[k: string]: unknown;
 }
 /**
@@ -2024,13 +2749,47 @@ export interface Drawn1 {
 		sources?: {
 			type: string;
 			srcset: string;
+			sizes?: string;
 			[k: string]: unknown;
 		}[];
 		/**
 		 * Its image's own place in it, as custom properties: only the shopper's graphic over the deck has one, `graphic-1` (1.9.0, D-2162).
 		 */
 		inner?: string;
+		classes?: string;
+		height?: number;
+		priority?: string;
+		width?: number;
 		[k: string]: unknown;
 	}[];
+	/**
+	 * Whether the side is drawn.
+	 */
+	shown: boolean;
+	/**
+	 * Its size and place, as custom properties.
+	 */
+	style: string;
+	[k: string]: unknown;
+}
+/**
+ * A ready build's tile, at the start or among the guide's builds: its photo, name, words and total, and the fields its Start button sends (templates/builder/tile.php).
+ */
+export interface Tile {
+	hasImage: boolean;
+	src: string;
+	srcset: string;
+	sizes: string;
+	width: number;
+	height: number;
+	name: string;
+	description: string;
+	hasDescription: boolean;
+	total: string;
+	hasTotal: boolean;
+	notes: Line[];
+	fields: Field[];
+	photoClasses: string;
+	button: string;
 	[k: string]: unknown;
 }
