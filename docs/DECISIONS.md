@@ -19635,6 +19635,18 @@ No rule is left out and the plugin is unchanged.
 
 **Status:** Accepted.
 
+### D-2240 · Below a megapixel GD's memory names no size, and the upload benchmark runs in a process of its own · 2026-12-08
+
+**Context.** CI's "The benchmarks at 2,000 parts (newest)" on 68c99fbf failed `GraphicUploadBenchmarkTest` under GD: "ValueError: imagecreatetruecolor(): Argument #2 ($height) must be greater than 0". The job runs every benchmark in one process, in a random order (seed 1796694744); the 2,000-part ones before it left the process with more than 224 MB taken, so the cap D-2238 holds to the memory was 0 and the test made an image 0 pixels high. Two things followed: the test measured whatever the earlier tests left rather than a shop's request, and a shop's request in the same state would have been told "This shop takes images of up to 0.0 megapixels".
+
+**Decision (the coordinator's, under Zach's standing direction for Module A; flagged to Zach).**
+
+- **The plugin.** Below a megapixel (`GdMemory::FLOOR`, 1,000,000 pixels) the memory is all but used up, and a size that small means nothing to a shopper. An image within what is left is still taken; a larger one is refused `cbuild_graphic_memory_short` (503, as the site's full count is: it may pass), "This shop can't take this image just now. Try again later, or upload a smaller image." (`UploadLimits::starved()`). From a megapixel up, `cbuild_graphic_memory` names the size as before. Site Health's `cbuild_graphic_memory` test, where the memory is starved, says it is nearly used up and names only the setting's size.
+- **The test.** `GraphicUploadBenchmarkTest` is in the group `own-process`, which `tools/benchmark-integration.sh` (`composer test:benchmark:integration`, CI's command) runs in a PHP process of its own after the other benchmarks; either run failing fails the script. So GD's cap is measured from a request that starts as a shop's would. PHPUnit 9.6's `@runInSeparateProcess` with `@preserveGlobalState disabled`, which WordPress core's suite uses (tests/theme.php, tests/admin/wpAutomaticUpdater.php), was tried first: each child failed, as wp-env's config defines `WP_MEMORY_LIMIT` before the core bootstrap does (bootstrap.php:234), and a child's warning on stderr is a PHPUnit exception. It now asserts that: at most 160 MB taken before the upload, and a cap at least what 256 MB leaves from there. The budget, the 256 MB peak and the refusal of the setting's 30 megapixels are unchanged.
+- **Red runs.** With CI's seed on lane 2, the shared process had taken 215 MB, so GD was held to 1.0 megapixel (CI's runner: 0); the new assertion refuses it, "Failed asserting that 225443840 is equal to 167772160 or is less than 167772160" (GraphicUploadBenchmarkTest.php:125). In its own process the test passes at CI's seed and alone.
+
+**Status:** Accepted.
+
 ### D-2270 · The editor's plain form is taken only from the shop's own pages · 2026-12-08
 
 **Context.** The 1.9.0 release audit's SEC-1. The plain form checks the nonce of `cbuild_graphic`, which for a visitor is made with user 0 and no session token: WooCommerce binds a visitor's nonce to the session only for actions that start `woocommerce` (WooCommerce 11.3.1, includes/class-wc-session-handler.php:653-656), so every visitor holds the same value while the tick lasts, and anyone can read it from the builder page. The form is a simple multipart POST, which needs no CORS preflight, and WooCommerce's session cookie has no SameSite attribute, so Firefox and Safari send it with another site's form. That site could upload an image onto a visitor's deck, replace their uploads and take their placement off. The REST routes are safe: their custom header needs a preflight WordPress refuses.

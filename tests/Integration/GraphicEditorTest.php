@@ -217,6 +217,7 @@ final class GraphicEditorTest extends CartTestCase {
 		$address                = $_SERVER['REMOTE_ADDR'] ?? null;
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.20';
 		$back                   = home_url( '/build/' );
+		$this->inOneWindow();
 		for ( $sent = 1; $sent <= BuildTerms::RATE_MIN; ++$sent ) {
 			$this->send( $back, array( 'cbuild_graphic_ask' => 'remove' ) );
 			self::assertSame( $back, $this->sent(), 'form ' . $sent );

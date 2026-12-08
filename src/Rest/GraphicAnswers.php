@@ -125,7 +125,7 @@ final class GraphicAnswers {
 			UploadRefusal::Full                                 => 409,
 			UploadRefusal::Off                                  => 404,
 			UploadRefusal::Hourly                               => 429,
-			UploadRefusal::SiteFull, UploadRefusal::Unavailable => 503,
+			UploadRefusal::SiteFull, UploadRefusal::Unavailable, UploadRefusal::MemoryShort => 503,
 			default                                             => 400,
 		};
 	}
