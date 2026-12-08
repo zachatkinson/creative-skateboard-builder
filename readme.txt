@@ -138,7 +138,18 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 == Changelog ==
 
 = 1.9.0 =
-* A shopper can upload a graphic of their own, JPEG or PNG, read back only by them and the shop's staff, and deleted 7 days after upload, or 90 days after the order is completed. It is off by default.
+* A shopper can upload a graphic of their own, JPEG or PNG, read back only by them and the shop's staff, and deleted 7 days after upload, or 90 days after the order is completed. It is off by default: a kit's Build tab turns it on, and a deck's Part specs say whether it takes one.
+* On the deck step, an editor places the graphic on the chosen deck, with its cut line, bleed, safe area and truck holes drawn. The shopper moves, scales and turns it by pointer, touch, keys or buttons, or presses Fit, Fill or Reset, and the editor says whether it will print sharp. Without JavaScript the upload is a plain form that fits the graphic to the deck.
+* The placed graphic shows on the deck in the picture and on the board's underside in 3D, on every step.
+* While a graphic is placed, Add to cart says in words that the build can't be ordered yet: printing shoppers' graphics comes in a later release.
+* A saved build keeps its placed graphic, and opening it from My builds puts the graphic back.
+* The shop sets the largest file, the most pixels, how many graphics a shopper keeps, how many one address uploads in an hour, how many the site keeps and how long, at WooCommerce > Settings > Builder.
+* My builds' address can be changed in WooCommerce > Settings > Advanced > Account endpoints.
+* The 3D view's trucks, bushings, wheels, washers and nuts look like the real parts, and the board casts a soft shadow. The Graphic close-up button is now Close up, looking along the board from beyond the tail.
+* The 3D view draws bolts, bearings and hangers close to the colours their photos show, brass bolts gold, and reads a shop's photos again with the update.
+* The Catalogue check names each wheel whose photo gives the 3D view no face, and the 3D view draws that wheel plain in its colour.
+* The 3D view opens again after an error, and no longer stops when the shopper goes back to a wheel it has shown.
+* Fixes from the 1.8.0 review and the 1.9.0 release audit, listed in CHANGELOG.md.
 * For developers: the update checks start from 1.8.0, and the removals 1.8.0 announced for 1.9.0 wait for 1.10.0.
 
 = 1.8.0 =
