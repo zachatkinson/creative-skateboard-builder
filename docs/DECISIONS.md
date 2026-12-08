@@ -409,6 +409,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2161 · A placed graphic is kept with the session, a kit each, until A3 carries it to the order line · 2026-12-07](#d-2161--a-placed-graphic-is-kept-with-the-session-a-kit-each-until-a3-carries-it-to-the-order-line--2026-12-07)
 - [D-2162 · The placed graphic over the picture's deck and on the 3D deck's underside · 2026-12-07](#d-2162--the-placed-graphic-over-the-pictures-deck-and-on-the-3d-decks-underside--2026-12-07)
 - [D-2180 · A press that stays put while a pick's answer moves its control is given its click, and the tests press Next without waiting (#251) · 2026-12-07](#d-2180--a-press-that-stays-put-while-a-picks-answer-moves-its-control-is-given-its-click-and-the-tests-press-next-without-waiting-251--2026-12-07)
+- [D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08](#d-2391--the-editors-plain-form-checks-the-deck-before-it-keeps-an-upload--2026-12-08)
 
 ### Accessibility
 
@@ -19655,5 +19656,15 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The sentence names the document by where the owner sees it: "Nothing on the kit's Layout and 3D view cards was saved, nor its width guide, wheel guide, slots' questions or assembly time in business days." The cards are named, not each switch, so the sentence stays true as a card gains a switch. `SettingsAcceptance::settled()`'s docblock says the same.
 
 **Runs.** Red: `BuildTabNoticesTest::test_the_whole_settings_refused_names_every_card_and_field_the_document_holds`, "Failed asserting that two strings are identical" (BuildTabNoticesTest.php:47). Break: the 1.6.0 sentence put back fails the same line.
+
+**Status:** Accepted.
+
+### D-2391 · The editor's plain form checks the deck before it keeps an upload · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-C-1: `Front\GraphicForm` stored and counted the shopper's file, then ignored `ArtPlacing::place()`'s null. Where the deck the form named had sold out, no longer took a graphic, or was a stale `cbuild_graphic_deck`, the file was kept and counted against the hour and the site, nothing was placed, and the shopper came back to the build with nothing said. The placement route answers the same case `cbuild_no_graphic` (404).
+
+**Decision.** `ArtPlacing::refusesDeck()` says whether a kit that offers a graphic names a deck that can't take one, by the same check `place()` makes (`deckOf()`). The plain form asks it after the nonce and the rate limit and before the upload, so such an upload is neither stored nor counted, and it comes back with `cbuild_graphic_said=cbuild_graphic_no_deck` (`GraphicForm::NO_DECK`), which the editor says as "This deck can't take your own graphic now. Choose another deck, then upload your image again." (`GraphicWords::noDeck()`). A kit whose switch is off is still the upload's to refuse, as `cbuild_graphic_off`. The code is the form's, as `cbuild_rate_limited` is, not a new `UploadRefusal`: the route takes no deck with an upload.
+
+**Runs.** Red: `ArtPlacingTest::test_a_deck_the_kit_offers_a_graphic_for_refuses_one_it_cannot_place`, "Call to undefined method ArtPlacing::refusesDeck()" (ArtPlacingTest.php:126). Break: `refusesDeck()` answering false, "Failed asserting that false is true." (ArtPlacingTest.php:127). `GraphicEditorTest::test_a_plain_upload_for_a_deck_that_cannot_take_it_keeps_and_counts_nothing_and_says_so` holds the form in wp-env (a deck that takes none, and the trucks' ID: the code in the address, nothing placed or kept, and the hour's one upload still the shopper's); it runs when a lane is free.
 
 **Status:** Accepted.

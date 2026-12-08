@@ -119,6 +119,20 @@ final class ArtPlacingTest extends TestCase {
 		self::assertFalse( $this->placing->holds( 8, array( 'deck' => self::DECK ) ), 'a kit the shop no longer has' );
 	}
 
+	// ALL-C-1 (D-2391): the plain form asks before it keeps the file whether the deck it names can take the graphic, so
+	// a deck sold out, no longer taking one, or a stale ID refuses the upload before anything is stored or counted. A
+	// kit that offers none is not the deck's refusal: the upload says the build takes none.
+	public function test_a_deck_the_kit_offers_a_graphic_for_refuses_one_it_cannot_place(): void {
+		self::assertFalse( $this->placing->refusesDeck( self::KIT, self::DECK ), 'a deck that takes one' );
+		self::assertTrue( $this->placing->refusesDeck( self::KIT, self::PLAIN ), 'a deck that takes none' );
+		self::assertTrue( $this->placing->refusesDeck( self::KIT, 999 ), 'an ID that is no deck of the kit\'s deck step' );
+		$this->money->decimals = 9;
+		self::assertTrue( $this->placing->refusesDeck( self::KIT, self::DECK ), 'a build the shop cannot price places nothing' );
+		$this->money->decimals    = 2;
+		$this->graphics->offering = array();
+		self::assertFalse( $this->placing->refusesDeck( self::KIT, self::PLAIN ), 'a kit that offers none is the upload\'s to refuse' );
+	}
+
 	public function test_the_graphic_shown_on_the_deck_is_what_a_saved_build_keeps(): void {
 		$state = $this->state( self::DECK );
 		self::assertEquals( new SavedArt( self::TOKEN, '0,0,215900,0' ), $this->placing->saved( $state ) );

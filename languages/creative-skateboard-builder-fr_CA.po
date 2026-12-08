@@ -5959,6 +5959,10 @@ msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr "Graphique retiré de la planche. Vous pouvez téléverser une autre image."
 
+#: src/Words/GraphicWords.php:217
+msgid "This deck can't take your own graphic now. Choose another deck, then upload your image again."
+msgstr "Cette planche ne peut pas prendre votre propre image pour l’instant. Choisissez une autre planche, puis téléversez votre image de nouveau."
+
 #: src/Words/GuideWords.php:38
 msgctxt "where a shopper skates"
 msgid "Street"

@@ -153,6 +153,7 @@ final class GraphicView {
 			null !== $refused              => GraphicWords::refused( $refused, $limits ),
 			GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
 			GraphicAnswers::STALE === $said => GraphicWords::stale(),
+			GraphicForm::NO_DECK === $said => GraphicWords::noDeck(),
 			default                        => '',
 		};
 	}

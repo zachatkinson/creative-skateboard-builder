@@ -243,6 +243,29 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
 	}
 
+	// ALL-C-1 (D-2391): a deck that can't take the graphic, one that no longer takes one, or a stale ID the form names,
+	// is refused before the file is kept or counted against the hour, and the editor says why, where the shopper was
+	// sent back with nothing placed and nothing said.
+	public function test_a_plain_upload_for_a_deck_that_cannot_take_it_keeps_and_counts_nothing_and_says_so(): void {
+		update_option( Options::SETTINGS, array( 'graphic_hourly' => 1 ) );
+		$address                = $_SERVER['REMOTE_ADDR'] ?? null;
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.31';
+		$back                   = home_url( '/build/' );
+		$plain                  = $this->deck( '8.5000' );
+		foreach ( array( 'a deck that takes none' => $plain, 'an ID that is no deck' => $this->parts['trucks'] ) as $case => $deck ) {
+			$this->send( $back, array( 'cbuild_graphic_ask' => 'upload', 'cbuild_graphic_deck' => (string) $deck ), LayerFiles::draw( 255, 960, false ) );
+			self::assertSame( add_query_arg( GraphicView::SAID, GraphicForm::NO_DECK, $back ), $this->sent(), $case );
+			self::assertNull( WC()->session->get( GraphicKeys::PLACED ), $case . ': nothing placed' );
+			self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), $case . ': the set-up graphic alone' );
+		}
+		$_GET[ GraphicView::SAID ] = GraphicForm::NO_DECK;
+		self::assertSame( 'This deck can\'t take your own graphic now. Choose another deck, then upload your image again.', $this->editor( $this->parts['deck'] )['said'] );
+		// Neither refusal was counted: the hour's one upload is still the shopper's.
+		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+		self::assertSame( $back, $this->sent(), 'the one upload the hour allows is placed' );
+		$_SERVER['REMOTE_ADDR'] = $address;
+	}
+
 	// Audit #12 (D-2230): the plain form reads only a file PHP received with the request.
 	public function test_a_plain_upload_php_did_not_receive_is_refused_as_missing(): void {
 		$this->container()->set( SentFiles::class, new PhpSentFiles() );

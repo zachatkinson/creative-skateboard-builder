@@ -202,6 +202,16 @@ final class GraphicWords {
 	}
 
 	/**
+	 * What the plain form came back saying where the deck it named can't take a graphic: sold out, no longer taking
+	 * one, or not the build's deck (ALL-C-1, D-2391).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function noDeck(): string {
+		return __( 'This deck can\'t take your own graphic now. Choose another deck, then upload your image again.', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * The answer's status for a refusal.
 	 *
 	 * @since 1.9.0

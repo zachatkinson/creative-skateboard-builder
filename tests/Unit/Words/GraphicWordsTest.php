@@ -75,6 +75,11 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'This page has been open too long. Reload it and try again.', GraphicWords::stale() );
 	}
 
+	// ALL-C-1 (D-2391): the plain form's upload for a deck that can't take a graphic says why and what to do.
+	public function test_an_upload_for_a_deck_that_cannot_take_it_says_to_choose_another(): void {
+		self::assertSame( 'This deck can\'t take your own graphic now. Choose another deck, then upload your image again.', GraphicWords::noDeck() );
+	}
+
 	// Audit #8 (D-2226): Remove graphic says what happened and what can come next, once.
 	public function test_remove_graphic_says_it_is_off_the_deck(): void {
 		self::assertSame( 'Graphic removed from the deck. You can upload another image.', GraphicWords::removed() );
