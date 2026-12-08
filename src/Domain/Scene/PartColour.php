@@ -133,7 +133,7 @@ final readonly class PartColour {
 	 */
 	public static function read( array $grid ): ?self {
 		$side = count( $grid );
-		if ( $side < PhotoReading::LEAST_SIDE ) {
+		if ( $side < PhotoThresholds::LEAST_SIDE ) {
 			return null;
 		}
 		foreach ( $grid as $row ) {

@@ -16,7 +16,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Scene;
  *
  * @since 1.9.0
  */
-final class PhotoReading {
+final class PhotoThresholds {
 
 	/**
 	 * How far a photo's sides may differ from its shape, in percent of its longer side.

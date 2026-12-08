@@ -131,10 +131,10 @@ final class WheelFace {
 				return self::TOO_SMALL;
 			}
 		}
-		if ( $side < PhotoReading::LEAST_SIDE || $width <= 0 || $height <= 0 ) {
+		if ( $side < PhotoThresholds::LEAST_SIDE || $width <= 0 || $height <= 0 ) {
 			return self::TOO_SMALL;
 		}
-		if ( abs( $width - $height ) * 100 > PhotoReading::SHAPE_PERCENT * max( $width, $height ) ) {
+		if ( abs( $width - $height ) * 100 > PhotoThresholds::SHAPE_PERCENT * max( $width, $height ) ) {
 			return self::NOT_SQUARE;
 		}
 		return null;
@@ -181,7 +181,7 @@ final class WheelFace {
 		$clear = 0;
 		foreach ( $grid as $y => $row ) {
 			foreach ( $row as $x => $pixel ) {
-				$clear += $edge[ $x ] && $edge[ $y ] && $pixel[3] < PhotoReading::CLEAR ? 1 : 0;
+				$clear += $edge[ $x ] && $edge[ $y ] && $pixel[3] < PhotoThresholds::CLEAR ? 1 : 0;
 			}
 		}
 		return $clear;
