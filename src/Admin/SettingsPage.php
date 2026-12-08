@@ -76,7 +76,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @param SettingsEditor $editor   Checks and saves them.
 	 */
 	public function __construct( private ShopSettings $settings, private SettingsEditor $editor ) {
-		$this->id    = 'cbuild';
+		$this->id    = SettingsTab::ID;
 		$this->label = __( 'Builder', 'creative-skateboard-builder' );
 		parent::__construct();
 		add_action( 'woocommerce_admin_field_' . Controls::MAPPING, array( $this, 'mappingField' ), 10, 0 );
