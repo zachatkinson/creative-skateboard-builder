@@ -10026,18 +10026,27 @@ test.describe( 'Compare saved builds (#136)', () => {
 	test.afterAll( clear );
 
 	// The real-theme runs (Zach, 26 November; D-466): in 1.3.0 the compare's lost rules (D-450) and F32 and F33 all
-	// passed on Twenty Twenty-Five and broke on a real theme, so this runs on Kadence and Storefront too.
-	for ( const theme of [ 'twentytwentyfive', 'storefront', 'kadence' ] ) {
-		test( `three builds compared by keyboard in a table that says what differs in words, on ${ theme }`, async ( {
-			page,
-			context,
-			baseURL,
-			javaScriptEnabled,
-		}, info ) => {
+	// passed on Twenty Twenty-Five and broke on a real theme, so this runs on Kadence and Storefront too. And on each
+	// dark, where the row headers that stay put had the theme's light words on a white ground (ALL-G-5, D-2414).
+	for ( const [ theme, scheme ] of [
+		[ 'twentytwentyfive', 'light' ],
+		[ 'storefront', 'light' ],
+		[ 'kadence', 'light' ],
+		[ 'storefront', 'dark' ],
+		[ 'kadence', 'dark' ],
+	] as const ) {
+		test( `three builds compared by keyboard in a table that says what differs in words, on ${ theme }${
+			'dark' === scheme ? ', dark' : ''
+		}`, async ( { page, context, baseURL, javaScriptEnabled }, info ) => {
 			await context.addCookies( [
 				{
 					name: 'cbuild_e2e_theme',
 					value: theme,
+					url: baseURL || SITE,
+				},
+				{
+					name: 'cbuild_e2e_scheme',
+					value: scheme,
 					url: baseURL || SITE,
 				},
 			] );

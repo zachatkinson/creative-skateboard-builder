@@ -54,6 +54,23 @@
 	inset-inline-start: 0;
 	z-index: 1;
 	background-color: var(--wp--preset--color--base, Canvas);
+	color: var(--wp--preset--color--contrast, CanvasText);
+}
+
+/*
+ * A classic theme names no base colour, and Canvas is white whatever its page is: its light words on a dark theme read
+ * about 1.3:1 there. The header's ground and words are a pair that always reads, `Canvas` and `CanvasText`, or where
+ * the browser can work it out, the colour that contrasts with the theme's text and the text itself, as the builder's
+ * phone bar does (D-162; ALL-G-5, D-2414).
+ */
+@supports (color: contrast-color(red)) {
+	.cbuild-compare__table tbody th[scope="row"] {
+		background-color: var(
+			--wp--preset--color--base,
+			contrast-color(currentcolor)
+		);
+		color: var(--wp--preset--color--contrast, currentcolor);
+	}
 }
 
 @container (max-width:30rem) {

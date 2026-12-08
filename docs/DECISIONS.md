@@ -19693,3 +19693,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** `graphic-editor.spec.ts` › "draws each guide in two tones, in its own line style, so it shows on black art": an all-black 40 by 30 PNG (`tests/Fixtures/graphics/black.png`) filled to the edges, and each guide's better tone at 3:1 or more on black and on white, its outline in the border's style and drawn (red and break owed to a lane).
 
 **Status:** Accepted.
+
+### D-2414 · My builds' compare: the row headers that stay put take a ground and words that read together · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-5 (WCAG 1.4.3). Each row's header in the compare stays at the region's start as it scrolls (D-515), on `var(--wp--preset--color--base, Canvas)`, in the theme's own text colour. A classic theme names no base colour, and `Canvas` is white unless the page asks for a dark scheme, so on Storefront's or Kadence's dark colours the header was light words on white, about 1.3:1: D-162's defect, which the phone bar had fixed, in My builds.
+
+**Decision.** As the phone bar's ground does (`_tokens.scss`, D-162): the header's words are `var(--wp--preset--color--contrast, CanvasText)`, paired with its `Canvas` ground; and where the browser has `contrast-color()`, the ground is the colour that contrasts with the theme's text and the words are the text, so a dark theme's header is dark. A block theme's base and contrast presets are used first, as before.
+
+**Tests.** `builder.spec.ts` › "three builds compared by keyboard in a table that says what differs in words, on storefront, dark" and "on kadence, dark", axe on the compare (red and break owed to a lane). The light runs keep their names.
+
+**Status:** Accepted.
