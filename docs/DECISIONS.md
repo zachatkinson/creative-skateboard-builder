@@ -1333,6 +1333,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2014 · SECURITY.md walks 1.8.0, and gate 40 refuses a version with fewer than ten walk lines · 2026-12-04](#d-2014--securitymd-walks-180-and-gate-40-refuses-a-version-with-fewer-than-ten-walk-lines--2026-12-04)
 - [D-2015 · What stays until 1.9.0 is said where it is, in D-1838's list and in a Deprecated entry, and a unit test refuses a note that names a release already out · 2026-12-04](#d-2015--what-stays-until-190-is-said-where-it-is-in-d-1838s-list-and-in-a-deprecated-entry-and-a-unit-test-refuses-a-note-that-names-a-release-already-out--2026-12-04)
 - [D-2320 · A release's zip is refused until the changelog is assembled for its version · 2026-12-08](#d-2320--a-releases-zip-is-refused-until-the-changelog-is-assembled-for-its-version--2026-12-08)
+- [D-2321 · The release's zip is hashed before the SBOM tools run and checked after them · 2026-12-08](#d-2321--the-releases-zip-is-hashed-before-the-sbom-tools-run-and-checked-after-them--2026-12-08)
 
 ## The decisions
 
@@ -19720,5 +19721,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H-5): `tools/build-zip.sh` held the version to agree across the header, the constant, readme.txt and package.json, but nothing checked before a tag that CHANGELOG.md had the version's entry and that `changelog.d/` held no fragment left unassembled (D-464). 1.2.0 shipped with its entry still `[Unreleased]`, and a tag made before `--assemble` would ship a release whose changelog leaves its own entries out.
 
 **Decision.** Under `CBUILD_RELEASE=1`, which release.yml's build job sets on the step that runs `tools/release-dry-run.sh`, `build-zip.sh` refuses the zip while CHANGELOG.md has no `## [<version>]` or any `changelog.d/*.md` is left, naming each. Every other build, /verify's and CI's dry run among them, runs while fragments wait and is not held to it, so the check is the release's alone. `tools/site-tools-selftest.sh` holds both sides and the assembled case.
+
+**Status:** Accepted.
+
+### D-2321 · The release's zip is hashed before the SBOM tools run and checked after them · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H-4): `tools/release-dry-run.sh` builds the zip, then runs `tools/sbom.sh`, which fetches cyclonedx-php-composer through `composer global require` and cyclonedx-npm through `npx` at pinned versions but with their own dependencies unlocked (D-1635), and only then hashes the zip into the manifest, which release.yml attests and publishes. A compromised dependency of either tool could change the zip, and the hash, the attestation and the published file would all be of the changed one.
+
+**Decision.** The script takes the zip's SHA-256 before `sbom.sh` and stops, naming the zip, if it differs after. The hash is held in the script's own shell, which the tools, run as another process, cannot reach. D-1635's unpinned transitive dependencies stand; this orders the steps so they can't touch what ships. `tools/site-tools-selftest.sh` runs the script with a stand-in `sbom.sh` that appends to the zip, and with one that doesn't.
 
 **Status:** Accepted.

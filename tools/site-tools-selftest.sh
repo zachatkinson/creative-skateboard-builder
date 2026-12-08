@@ -187,6 +187,23 @@ rm "$bz/changelog.d/lane-thing.md"
 printf '# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-12-08\n\n### Fixed\n\n- A thing.\n' > "$bz/CHANGELOG.md"
 check "a release's zip is made once the changelog is assembled (ALL-H-5)" "CBUILD_RELEASE=1 CBUILD_BUILT=1 bz_run"
 
+# The 1.9.0 audit's ALL-H-4 (D-2321): the SBOM tools are fetched at run time, after the zip is built and before it is
+# hashed and published; release-dry-run.sh stops if the zip changed while they ran.
+rd="$work/rd"
+mkdir -p "$rd/tools" "$rd/tmp"
+cp tools/release-dry-run.sh "$rd/tools/"
+printf '#!/usr/bin/env bash\necho built > tmp/creative-skateboard-builder-1.0.0.zip\necho tmp/creative-skateboard-builder-1.0.0.zip\n' > "$rd/tools/build-zip.sh"
+printf '#!/usr/bin/env bash\n[ -z "${RD_TAMPER:-}" ] || echo changed >> tmp/creative-skateboard-builder-1.0.0.zip\n' > "$rd/tools/sbom.sh"
+printf '<?php\nfwrite( STDERR, "manifest reached\\n" );\nexit( 1 );\n' > "$rd/tools/release-manifest.php"
+set +e
+( cd "$rd" && RD_TAMPER=1 bash tools/release-dry-run.sh ) > "$work/rd.out" 2>&1
+# shellcheck disable=SC2034 # read by check's eval.
+code=$?
+set -e
+check "the release dry run stops when the zip changed while the SBOM tools ran (ALL-H-4)" "[ \"\$code\" != 0 ] && grep -q 'changed while the SBOMs were made' '$work/rd.out' && ! grep -q 'manifest reached' '$work/rd.out'"
+( cd "$rd" && bash tools/release-dry-run.sh ) > "$work/rd.out" 2>&1 || true
+check "and goes on to the manifest when it did not (ALL-H-4)" "grep -q 'manifest reached' '$work/rd.out'"
+
 # B8 and S6: visual.sh, run on its own, builds before anything else; verify.sh says it has built, straight after its build.
 vs="$work/vs"
 mkdir -p "$vs/tools" "$vs/bin"
