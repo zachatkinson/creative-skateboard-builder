@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartAddress;
 use CreativeBranding\SkateboardBuilder\Admin\Form\KitAssets;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartActions;
@@ -144,9 +145,9 @@ final class SpecTablesScreen {
 		}
 		$tables = $this->tables->all();
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- These choose what is shown and change nothing.
-		$id     = isset( $_GET['table'] ) && is_string( $_GET['table'] ) ? absint( wp_unslash( $_GET['table'] ) ) : 0;
-		$asking = isset( $_GET['delete'] );
-		$notice = ChartWords::notice( isset( $_GET['notice'] ) && is_string( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '' );
+		$id     = isset( $_GET[ ChartAddress::TABLE ] ) && is_string( $_GET[ ChartAddress::TABLE ] ) ? absint( wp_unslash( $_GET[ ChartAddress::TABLE ] ) ) : 0;
+		$asking = isset( $_GET[ ChartAddress::DELETE ] );
+		$notice = ChartWords::notice( ScreenNotice::read() );
 		// phpcs:enable
 		// A refusal is named once, in the kit's summary at the top of its form (docs/ADMIN-KIT.md).
 		$failed = null !== $this->refused;
@@ -156,7 +157,7 @@ final class SpecTablesScreen {
 		if ( 0 !== $id && ! isset( $tables[ $id ] ) ) {
 			$id     = 0;
 			$failed = true;
-			$notice = ChartWords::notice( 'missing' );
+			$notice = ChartWords::notice( ScreenNotice::CHART_MISSING );
 		}
 		if ( 0 === $id ) {
 			$this->listing( $tables, array( $notice, $failed ) );
@@ -214,13 +215,8 @@ final class SpecTablesScreen {
 		$nonce               = self::NONCE;
 		$back                = self::url();
 		$name                = $this->refused->name ?? $chart['name'];
-		$action              = self::url( array( 'table' => $id ) );
-		$delete              = self::url(
-			array(
-				'table'  => $id,
-				'delete' => 1,
-			)
-		);
+		$action              = self::url( ChartAddress::of( $id ) );
+		$delete              = self::url( ChartAddress::deleting( $id ) );
 		$rows                = $this->refused->rows ?? TypedRows::of( $chart['table']->rows );
 		$problems            = $this->refused?->problems() ?? array();
 		$wrong               = array();

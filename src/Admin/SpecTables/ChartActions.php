@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
+use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
 use CreativeBranding\SkateboardBuilder\Admin\PostedAction;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
@@ -71,7 +72,7 @@ final class ChartActions {
 	 * @param int $id The chart.
 	 */
 	private function deleted( int $id ): ChartAnswer {
-		return new ChartAnswer( SpecTablesScreen::url( array( 'notice' => $this->editor->delete( $id ) ? 'deleted' : 'missing' ) ) );
+		return new ChartAnswer( SpecTablesScreen::url( ScreenNotice::at( $this->editor->delete( $id ) ? ScreenNotice::CHART_DELETED : ScreenNotice::CHART_MISSING ) ) );
 	}
 
 	/**
@@ -89,10 +90,7 @@ final class ChartActions {
 		}
 		return new ChartAnswer(
 			SpecTablesScreen::url(
-				array(
-					'table'  => $added ? $draft->id : $id,
-					'notice' => $added ? 'added' : 'saved',
-				)
+				ChartAddress::of( $added ? $draft->id : $id ) + ScreenNotice::at( $added ? ScreenNotice::CHART_ADDED : ScreenNotice::CHART_SAVED )
 			)
 		);
 	}

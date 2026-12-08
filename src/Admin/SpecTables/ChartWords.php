@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
+use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Labelled;
 use CreativeBranding\SkateboardBuilder\Admin\SpecProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\TableRow;
@@ -35,10 +36,10 @@ final class ChartWords {
 	 */
 	public static function notice( string $code ): string {
 		$notices = array(
-			'added'   => __( 'The chart was added. Give it a row for each size.', 'creative-skateboard-builder' ),
-			'saved'   => __( 'The chart was saved. Every part is being read again, in the background.', 'creative-skateboard-builder' ),
-			'deleted' => __( 'The chart was deleted.', 'creative-skateboard-builder' ),
-			'missing' => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_ADDED   => __( 'The chart was added. Give it a row for each size.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_SAVED   => __( 'The chart was saved. Every part is being read again, in the background.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_DELETED => __( 'The chart was deleted.', 'creative-skateboard-builder' ),
+			ScreenNotice::CHART_MISSING => __( 'That chart is no longer there.', 'creative-skateboard-builder' ),
 		);
 		return $notices[ $code ] ?? '';
 	}
