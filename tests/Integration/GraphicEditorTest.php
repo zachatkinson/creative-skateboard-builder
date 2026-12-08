@@ -73,7 +73,7 @@ final class GraphicEditorTest extends CartTestCase {
 		$this->container()->set( SentFiles::class, new PhpSentFiles() );
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
-		unset( $_GET[ GraphicView::SAID ] );
+		unset( $_GET[ GraphicView::SAID ], $_GET[ GraphicView::WAIT ], $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_REFERER'] );
 		$_POST  = array();
 		$_FILES = array();
 		parent::tear_down();
@@ -225,12 +225,24 @@ final class GraphicEditorTest extends CartTestCase {
 		// The removes before it found nothing placed and wrote nothing, which the refused upload must leave as it is.
 		$placed = WC()->session->get( GraphicKeys::PLACED );
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
-		self::assertSame( add_query_arg( GraphicView::SAID, GraphicForm::LIMITED, $back ) . '#cbuild-graphic', $this->sent() );
+		// The wait the limit gives, carried in the address as the route's 429 carries it (COH-B-7, D-2275).
+		$to = $this->sent();
+		parse_str( (string) wp_parse_url( $to, PHP_URL_QUERY ), $query );
+		$wait = (int) ( $query[ GraphicView::WAIT ] ?? 0 );
+		self::assertGreaterThan( 0, $wait );
+		self::assertLessThanOrEqual( MINUTE_IN_SECONDS, $wait );
+		self::assertSame( add_query_arg( array( GraphicView::SAID => GraphicForm::LIMITED, GraphicView::WAIT => $wait ), $back ) . '#cbuild-graphic', $to );
 		self::assertNull( $placed );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ), 'nothing placed' );
 		self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), 'the set-up graphic alone' );
 		$_GET[ GraphicView::SAID ] = GraphicForm::LIMITED;
-		self::assertSame( BuildArguments::tooMany( MINUTE_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'] );
+		$_GET[ GraphicView::WAIT ] = '17';
+		self::assertSame( BuildArguments::tooMany( 17 ), $this->editor( $this->parts['deck'] )['said'], 'the wait it was given' );
+		$_GET[ GraphicView::WAIT ] = '0';
+		self::assertSame( BuildArguments::tooMany( MINUTE_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'], 'a minute where none is given' );
+		$_GET[ GraphicView::WAIT ] = '999999';
+		self::assertSame( BuildArguments::tooMany( HOUR_IN_SECONDS ), $this->editor( $this->parts['deck'] )['said'], 'an hour at most, whatever the address says' );
+		unset( $_GET[ GraphicView::WAIT ] );
 		$_SERVER['REMOTE_ADDR'] = $address;
 	}
 
@@ -250,6 +262,41 @@ final class GraphicEditorTest extends CartTestCase {
 		$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
 		self::assertSame( add_query_arg( GraphicView::SAID, 'cbuild_graphic_missing', $back ) . '#cbuild-graphic', $this->sent() );
 		self::assertNull( WC()->session->get( GraphicKeys::PLACED ) );
+	}
+
+	// Audit SEC-1 (D-2270): a visitor's nonce is the same for every visitor, so the form is taken only from the shop's
+	// own pages. Another site's form, with a good nonce and the shopper's cookie, keeps nothing and places nothing.
+	public function test_a_plain_form_from_another_site_keeps_nothing_whatever_its_nonce(): void {
+		$back = home_url( '/build/' );
+		$host = (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		$from = array(
+			'a cross-site fetch'                   => array( 'HTTP_SEC_FETCH_SITE' => 'cross-site' ),
+			'a same-site fetch'                    => array( 'HTTP_SEC_FETCH_SITE' => 'same-site' ),
+			'another origin'                       => array( 'HTTP_ORIGIN' => 'https://attacker.example' ),
+			'another origin with the shop referer' => array( 'HTTP_ORIGIN' => 'https://attacker.example', 'HTTP_REFERER' => home_url( '/build/' ) ),
+			'the shop\'s host on another port'     => array( 'HTTP_ORIGIN' => 'http://' . $host . ':1' ),
+			'a null origin from elsewhere'         => array( 'HTTP_ORIGIN' => 'null', 'HTTP_REFERER' => 'https://attacker.example/page' ),
+			'nothing to say where'                 => array(),
+		);
+		foreach ( $from as $case => $headers ) {
+			$this->send( $back, array( 'cbuild_graphic_ask' => 'upload' ), LayerFiles::draw( 255, 960, false ) );
+			unset( $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_REFERER'] );
+			foreach ( $headers as $name => $value ) {
+				$_SERVER[ $name ] = $value;
+			}
+			self::assertSame( add_query_arg( GraphicView::SAID, GraphicAnswers::STALE, $back ) . '#cbuild-graphic', $this->sent(), $case );
+			self::assertNull( WC()->session->get( GraphicKeys::PLACED ), $case . ': nothing placed' );
+			self::assertCount( 1, get_posts( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ), $case . ': the set-up graphic alone' );
+		}
+		// The shop's own page, said by its origin or, where a browser sends no origin, its referer, is taken.
+		foreach ( array( array( 'HTTP_ORIGIN' => untrailingslashit( home_url( '/' ) ) ), array( 'HTTP_ORIGIN' => 'null', 'HTTP_REFERER' => home_url( '/build/' ) ) ) as $headers ) {
+			$this->send( $back, array( 'cbuild_graphic_ask' => 'remove' ) );
+			unset( $_SERVER['HTTP_SEC_FETCH_SITE'] );
+			foreach ( $headers as $name => $value ) {
+				$_SERVER[ $name ] = $value;
+			}
+			self::assertSame( $back . '#cbuild-graphic', $this->sent() );
+		}
 	}
 
 	public function test_a_form_sent_elsewhere_is_left_alone(): void {
@@ -330,6 +377,22 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertTrue( $hooks->validate( true, $this->kit ), 'a deck that takes none' );
 		$_POST = array();
 		self::assertTrue( $hooks->validate( true, $this->kit ), 'no picks, no deck to hold' );
+	}
+
+	// The release audit's COH-9 (D-2288): the Store API's line is read as `LineRoles::build()` reads it, and only where
+	// its build is for this kit, as `CartHooks::validate()` checks; else the form is read, as `CartHooks` reads it.
+	public function test_the_store_apis_line_holds_the_build_only_where_its_build_is_this_kits(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$hooks = $this->service( GraphicCartHooks::class );
+		$_POST = array();
+		$line  = static fn( int $kit, array $picks ): array => array(
+			Options::CART_BUILD => ( new \CreativeBranding\SkateboardBuilder\Service\Build( 'b1', $kit, $picks, array_fill_keys( array_keys( $picks ), 1 ), false ) )->toArray(),
+		);
+		self::assertFalse( $hooks->validate( true, $this->kit, 1, 0, array(), $line( $this->kit, $this->picks() ) ), 'this kit\'s build, its deck showing the graphic' );
+		self::assertTrue( $hooks->validate( true, $this->kit, 1, 0, array(), $line( $this->kit + 1000, $this->picks() ) ), 'another kit\'s build is not this one\'s' );
+		$_POST = array( 'cbuild' => array( 'picks' => array_map( 'strval', $this->picks() ) ) );
+		self::assertFalse( $hooks->validate( true, $this->kit, 1, 0, array(), $line( $this->kit + 1000, $this->picks() ) ), 'and the form is read instead' );
+		$_POST = array();
 	}
 
 	// Audit #4, spec review S2 (D-2222): the host's limit is the shop's where it is lower, and a file over it is said to
@@ -460,6 +523,8 @@ final class GraphicEditorTest extends CartTestCase {
 			'cbuild_graphic_deck' => (string) $this->parts['deck'],
 			'_wpnonce'            => $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ),
 		);
+		// Sent from the shop's own page, as a browser says (D-2270).
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
 		$_FILES = null === $file ? array() : array(
 			GraphicForm::FILE => array(
 				'name'     => 'deck.png',

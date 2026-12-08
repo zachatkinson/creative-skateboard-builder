@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use PHPUnit\Framework\TestCase;
 
@@ -41,6 +42,7 @@ final class GraphicWordsTest extends TestCase {
 				// SEC-4 (D-2298): saved again for print, past the byte limit.
 				'Saved for print, this image comes to over 12 MB. Save a smaller copy and upload that.',
 				'This shop can\'t take this image just now. Try again later, or upload a smaller image.',
+				'This shop can\'t take graphics right now. Try again later.',
 			),
 			array_map( static fn( UploadRefusal $reason ): string => GraphicWords::refused( $reason, $limits ), UploadRefusal::cases() )
 		);
@@ -67,13 +69,14 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'Choose a PNG image to upload.', GraphicWords::refused( UploadRefusal::Missing, $png ) );
 		self::assertSame( 'This file isn\'t a PNG image. Save it as one and upload it again.', GraphicWords::refused( UploadRefusal::Type, $png ) );
 		self::assertSame( 'This image couldn\'t be read or saved. Save it again as a PNG and upload it, or try another.', GraphicWords::refused( UploadRefusal::Unreadable, $png ) );
+		self::assertSame( 'This shop can\'t take graphics right now. Try again later.', GraphicWords::refused( UploadRefusal::Unavailable, $png ), 'the site\'s failure, not the file\'s (UPD-6, D-2277)' );
 	}
 
 	// D-2238: the memory's refusal names the largest size the shop takes here and what to do.
 	public function test_a_graphic_past_the_memorys_room_is_told_the_largest_size_taken(): void {
 		$held = UploadLimits::read( array() )->inMemory( 19500000 );
 		self::assertSame( 'This shop takes images of up to 19.5 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Memory, $held ) );
-		self::assertSame( 413, GraphicWords::status( UploadRefusal::Memory ) );
+		self::assertSame( 413, GraphicAnswers::status( UploadRefusal::Memory ) );
 	}
 
 	public function test_the_legend_says_the_bleed_and_the_safe_area_in_inches(): void {
@@ -170,8 +173,8 @@ final class GraphicWordsTest extends TestCase {
 
 	public function test_each_refusal_has_its_status(): void {
 		self::assertSame(
-			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503, 413, 413, 503 ),
-			array_map( static fn( UploadRefusal $reason ): int => GraphicWords::status( $reason ), UploadRefusal::cases() )
+			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503, 413, 413, 503, 503 ),
+			array_map( static fn( UploadRefusal $reason ): int => GraphicAnswers::status( $reason ), UploadRefusal::cases() )
 		);
 	}
 }

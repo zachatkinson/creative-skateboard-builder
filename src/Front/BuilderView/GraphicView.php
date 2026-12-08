@@ -47,6 +47,13 @@ final class GraphicView {
 	public const string SAID = 'cbuild_graphic_said';
 
 	/**
+	 * What the plain form's address carries beside the rate limit's code: the seconds to wait (COH-B-7, D-2275).
+	 *
+	 * @since 1.9.0
+	 */
+	public const string WAIT = 'cbuild_graphic_wait';
+
+	/**
 	 * What the placement's address names its graphic by, which the editor's script puts the graphic's token in place of.
 	 *
 	 * @since 1.9.0
@@ -197,7 +204,7 @@ final class GraphicView {
 		return match ( true ) {
 			UploadRefusal::Memory === $refused => GraphicWords::refused( $refused, ( $this->terms )()->limits() ),
 			null !== $refused              => GraphicWords::refused( $refused, $limits ),
-			GraphicForm::LIMITED === $said => BuildArguments::tooMany( MINUTE_IN_SECONDS ),
+			GraphicForm::LIMITED === $said => BuildArguments::tooMany( self::wait() ),
 			GraphicAnswers::STALE === $said => GraphicWords::stale(),
 			default                        => '',
 		};
@@ -239,15 +246,25 @@ final class GraphicView {
 	}
 
 	/**
+	 * The seconds to wait the plain form's address carries with the rate limit's code: a minute where it carries none,
+	 * and an hour at most, whatever it says.
+	 */
+	private static function wait(): int {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a number to put in words, which changes nothing.
+		$wait = isset( $_GET[ self::WAIT ] ) && is_string( $_GET[ self::WAIT ] ) ? absint( wp_unslash( $_GET[ self::WAIT ] ) ) : 0;
+		return 0 === $wait ? MINUTE_IN_SECONDS : min( $wait, HOUR_IN_SECONDS );
+	}
+
+	/**
 	 * Where the editor's script sends what the shopper does: the placement's address names its graphic by `TOKEN`.
 	 *
 	 * @return array{upload: string, place: string, remove: string}
 	 */
 	private static function routes(): array {
 		return array(
-			'upload' => rest_url( RestNamespace::NAME . '/graphics' ),
-			'place'  => rest_url( RestNamespace::NAME . '/graphics/' . self::TOKEN . '/placement' ),
-			'remove' => rest_url( RestNamespace::NAME . '/graphics/placement' ),
+			'upload' => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS ),
+			'place'  => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . '/' . self::TOKEN . GraphicAnswers::PLACEMENT ),
+			'remove' => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . GraphicAnswers::PLACEMENT ),
 		);
 	}
 }

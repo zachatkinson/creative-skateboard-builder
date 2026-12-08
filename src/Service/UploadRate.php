@@ -52,10 +52,6 @@ final class UploadRate {
 	 * @param int    $most How many uploads an hour the shop takes from one address.
 	 */
 	public function wait( string $who, int $most ): int {
-		$now   = $this->clock->now()->getTimestamp();
-		$hour  = intdiv( $now, self::WINDOW );
-		$key   = substr( hash_hmac( 'sha256', 'graphic|' . $hour . '|' . $who, $this->tally->salt() ), 0, 40 );
-		$count = $this->tally->add( $key, self::WINDOW );
-		return $count > $most ? self::WINDOW - $now % self::WINDOW : 0;
+		return WindowCount::wait( $this->tally, $this->clock->now()->getTimestamp(), 'graphic|', $who, self::WINDOW, $most, self::WINDOW );
 	}
 }

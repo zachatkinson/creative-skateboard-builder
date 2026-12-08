@@ -311,7 +311,7 @@ final class BuilderGraphicTest extends TestCase {
 			public function keep( int $kit, string $token, string $at ): void {}
 			public function forget( int $kit ): void {}
 		};
-		$own     = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$own     = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
 		$placing = new ArtPlacing( $states, $own, $decks, $placed );
 		$artwork = new LayerArtwork( $this->layers, $this->renditions );
 		return ( new Builder(

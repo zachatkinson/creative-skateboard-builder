@@ -50,6 +50,8 @@ final class GraphicSignedInTest extends CartTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$this->service( GraphicRoute::class )->register();
+		// Every route's answers kept out of caches by one filter (D-2287).
+		$this->service( \CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers::class )->register();
 		$this->service( PlacementRoute::class )->register();
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, to build the routes.
 		do_action( 'rest_api_init', rest_get_server() );

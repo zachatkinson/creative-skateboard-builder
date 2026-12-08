@@ -19848,6 +19848,209 @@ Every browser test uploads from one address, and the shop takes 30 graphics an h
 
 **Status:** Accepted.
 
+### D-2270 · The editor's plain form is taken only from the shop's own pages · 2026-12-08
+
+**Context.** The 1.9.0 release audit's SEC-1. The plain form checks the nonce of `cbuild_graphic`, which for a visitor is made with user 0 and no session token: WooCommerce binds a visitor's nonce to the session only for actions that start `woocommerce` (WooCommerce 11.3.1, includes/class-wc-session-handler.php:653-656), so every visitor holds the same value while the tick lasts, and anyone can read it from the builder page. The form is a simple multipart POST, which needs no CORS preflight, and WooCommerce's session cookie has no SameSite attribute, so Firefox and Safari send it with another site's form. That site could upload an image onto a visitor's deck, replace their uploads and take their placement off. The REST routes are safe: their custom header needs a preflight WordPress refuses.
+
+**Decision.** The form is taken only where the browser says it came from the shop's own pages (`Front\SameOrigin`): `Sec-Fetch-Site: same-origin` where the browser sends it (any other value is refused, `same-site` too); else an `Origin` whose host and port are `home_url()`'s; else, where there is no `Origin` or it is `null`, a `Referer` whose are. A request that says none of these is refused, since every browser the plugin supports sends `Origin` with a form's POST. A refused form does nothing and comes back as a stale one does, saying to reload the page (D-2229). Binding the nonce to the session instead was not chosen: it would start a session for every visitor who sees the editor, which D-2220 keeps for the first upload.
+
+**Tests.** `GraphicEditorTest::test_a_plain_form_from_another_site_keeps_nothing_whatever_its_nonce`: a good nonce from a cross-site or same-site fetch, another origin (with the shop as referer too), the shop's host on another port, a null origin with another referer, and nothing said each keep nothing and place nothing; the shop's origin, and a null origin with the shop as referer, are taken. `SameOriginTest` holds each header's rule. Red: "a cross-site fetch … '<http://localhost:8899/build/>'" (`GraphicEditorTest.php:274`). Break: `Sec-Fetch-Site`'s check made `true`, three of `SameOriginTest`'s cases fail.
+
+**Status:** Accepted.
+
+### D-2271 · A graphic whose file can't be deleted keeps its record, and the shop is told · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-4. `GraphicFolder::delete()` ignored whether `wp_delete_file()` deleted anything (it says so only from WordPress 6.7, wp-includes/functions.php:7845-7861, and a filter can stop it), and `GraphicRemoval` then deleted the record anyway. A file the host refused to delete, after a migration left it to another system user or where an offload plugin's filter returned nothing, stayed in the private folder with no record: the eraser, the export and the retention could no longer find it, and nothing said so.
+
+**Decision.** `GraphicFiles::delete()` says whether the file is gone, looked for again past PHP's record of what was there. Where it is not, `GraphicRemoval::remove()` keeps the record, writes `graphic_not_deleted` (error, the type alone) to the log once an hour, and answers false. The retention passes over it as over a kept graphic, so its batches don't move, and tries again the next day; the shopper's own Delete answers that nothing was deleted; the eraser counts it apart and says, beside the order-held line, that the file is kept and tried again each day and where the log is. D-2272's daily sweep is the other half: a file whose record went by another path.
+
+**Tests.** `GraphicPurgeTest::test_a_file_the_host_will_not_delete_keeps_its_record_and_is_said_once_an_hour`, `::test_the_eraser_counts_a_graphic_whose_file_stays_as_kept_for_that`, `OwnGraphicsTest::test_one_whose_file_stays_is_not_said_to_be_deleted_and_keeps_its_record`, and in wp-env `GraphicKeepingTest::test_a_graphic_whose_file_the_host_will_not_delete_keeps_its_record_until_it_can` (`wp_delete_file` filtered to nothing). Break (the old removal, the result ignored): the three unit tests fail, "Failed asserting that 3 is identical to 1." (`GraphicPurgeTest.php:211`). Break (`GraphicFolder::delete()` answering true): "Failed asserting that 1 is identical to 0." (`GraphicKeepingTest.php:199`).
+
+**Status:** Accepted.
+
+### D-2272 · A graphic's file goes whenever its post does, by any path, and the daily run deletes files with no record · 2026-12-08
+
+**Context.** The 1.9.0 release audit's SEC-3 (with UPD-5 and COH-1) and the walkthrough's D-20. A graphic's record is a post its signed-in owner wrote. When a network's admin deletes an account, WordPress deletes every post it wrote on each of its sites, whatever the post type's `delete_with_user` says (wp-admin/includes/ms.php:183-186 in WordPress 7.1.5), and with the plugin active on a site alone none of its code is loaded there (D-220's case). The records went and their files stayed, past the retention PRIVACY.md promises, found by nothing until uninstall. A shop's own code calling `wp_delete_post()` did the same, and a file whose delete failed before D-2271 had no record either.
+
+**Decision.**
+
+- **With the post.** `Hooks\GraphicHooks` listens to `before_delete_post` and, for a `cbuild_graphic`, deletes the file by the post's name, both types' endings, since the type is in the meta (`Service\GraphicLeftovers::forget()`, `GraphicToken::files()`). The network's must-use file does the same in plain WordPress, so it runs where the plugin isn't loaded and parses on PHP 7.4 (D-023): a name of 32 hex digits alone, the uploads folder of the site being deleted from. Both may run; the second finds nothing. A file that stays is logged once an hour (`graphic_file_not_deleted`).
+- **The daily sweep.** The day's `cbuild_purge_graphics` run (`from` 0) first deletes each file of the folder named as a graphic (a token and `.jpg` or `.png`; the folder's rules are never touched) that was last written before the retention for a graphic no order holds and has no record, read or not: one directory read of at most a run's 2,000 names and one query for their records (`GraphicFiles::older()`, `GraphicStore::recorded()`). A file being uploaded is new, and an ordered graphic has its record, so neither is touched. It covers a record deleted before either listener was there, and any other path.
+- Ordered graphics and core's author loop (UPD-5's A3 note) are left to A3, which is where orders can first hold a graphic.
+- **The display copies (with D-2297).** A graphic keeps a display copy beside its print file, `<token>-view.webp`, or `<token>-view.<type's ending>` where the editor writes no WebP. `GraphicToken::files()` is each type's `GraphicFile::all()`, so the listener, the sweep and `GraphicRemoval` delete the copies with the print file, and `GraphicToken::ofFile()` reads a copy's name as its token's. The must-use file's endings (`GraphicKeys::ENDINGS`, held to `GraphicToken::files()` by `GraphicKeysTest`) name them too, so its content changes and each network's file is rewritten once.
+
+**Tests.** `GraphicLeftoversTest` (unit: either type's file goes, a name that is no token does nothing, the sweep's age and record rules, its cap, the log, the day's run alone sweeps); `GraphicRoomTest` for the token's files. In wp-env, `GraphicKeepingTest::test_a_graphics_file_goes_with_its_post_whatever_deletes_it`, `::test_the_days_run_deletes_a_file_with_no_record_once_past_the_retention` and, on the multisite leg, `::test_a_network_deleting_an_account_takes_its_graphics_files_where_the_plugin_is_not_loaded` (the plugin's hooks taken off, the must-use file required, `wpmu_delete_user()`). Breaks, each alone: the listener not added, "Failed asserting that file … does not exist." (`GraphicKeepingTest.php:218`); the sweep not called (`:242`); the must-use file's action renamed, on the multisite leg (`:279`). For the display copies: `GraphicLeftoversTest::test_a_records_display_copies_go_with_it` and `::test_the_sweep_deletes_a_display_copy_with_no_record`, and in wp-env the post's deletion and the network's both assert the copy goes; red before, the copy left ("Failed asserting that 1 is identical to 2.", `GraphicLeftoversTest.php:89`; `GraphicKeepingTest.php:255` and, on the multisite leg, `:319`); break, `files()` back to the print files alone, the two unit tests fail.
+
+**Status:** Accepted.
+
+### D-2273 · A graphic's record that can't be read is deleted on the retention, and never stops the run · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-3. `PostGraphics::page()` dropped a post it couldn't read as a graphic (no `_cbuild_graphic` type, an unreadable time, a name that is no token), and `GraphicPurge` took a short page for the last, so one such record among the oldest 200 stopped every later graphic from being purged. The record itself was never deleted, kept counting against `graphic_site_count`, and kept its file. 1.9.0, a rollback to 1.8.0 and its uninstall (which deletes every `_cbuild_` meta key but not this post type) then a reinstall leaves exactly such records, and `add()` kept one whose `meta_input` failed.
+
+**Decision.** A page of the store is a `Port\GraphicPage`: the graphics read, and each record that could not be, as a `Port\UnreadGraphic` with its ID, its time where that reads and its parent (the order, D-2220). The purge counts the read by both, so a run never ends early, and deletes an unreadable record on the rule a graphic follows, from when it was recorded (held by an order there, from the order's completion), and at once where its time can't be read (`GraphicStore::discard()`); its file goes with its post (D-2272). `PostGraphics::add()` reads the record back and, where its details weren't written, deletes it and refuses the upload as not kept.
+
+**Tests.** `GraphicPurgeTest::test_a_record_that_cant_be_read_goes_on_the_retention_and_never_ends_the_run_early` and `::test_a_page_of_records_that_cant_be_read_reads_on`; in wp-env `GraphicKeepingTest::test_a_record_that_cant_be_read_is_deleted_on_the_retention_with_its_file` and `::test_a_record_whose_details_were_not_written_is_refused_and_removed` (`add_post_metadata` refused for the key). Breaks: the read counted by the graphics alone, both unit tests fail, "Failed asserting that two arrays are identical." (`GraphicPurgeTest.php:264`, `:274`); the read-back in `add()` taken out, "The upload was kept." (`GraphicKeepingTest.php:317`).
+
+**Status:** Accepted.
+
+### D-2274 · The graphics' retention is queued again on activation, and by an upload a full site refuses · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-1 (with SEC-2). Deactivation cancels `cbuild_purge_graphics` (`Deactivator.php:57-59`); activation's `UpkeepOwed::ensure()` queues the other upkeep jobs again but not this one; and only a kept upload queued it, which a site holding as many graphics as `graphic_site_count` allows never reaches, since each upload is refused before. A shop that deactivated and reactivated, or rolled back to 1.8.0 (which has no callback, so Action Scheduler stops the action after five failures) and came back, kept every shopper's image past the retention and refused every upload, for good.
+
+**Decision.** `Install\GraphicPurgeOwed::ensure()`, called from each site's activation beside `UpkeepOwed`, queues the daily job a day from now where any graphic's record is kept, readable or not (D-2273), and nothing where none is (D-2107). A class of its own, since `UpkeepOwed` shipped in 1.7.0 and takes no new collaborator (D-1351, D-1450). An upload the full site refuses also queues it (unique, so once), which brings it back after a rollback and return with no activation. An upload refused for any other reason still queues nothing.
+
+**Tests.** `ActivationTest::test_the_graphics_retention_is_queued_again_on_activation_where_a_graphic_is_kept` (no graphic, no job; deactivation cancels it; activation queues it once), `GraphicPurgeOwedTest`, and `GraphicUploadsTest::test_a_full_site_refuses_an_upload_that_replaces_none` (the job cancelled, then a refused upload queues it). Breaks: the activation's call taken out, "queued again … Failed asserting that actual size 0 matches expected size 1." (`ActivationTest.php:234`); the refusal's queueing taken out, "the job that empties it … Failed asserting that two arrays are identical." (`GraphicUploadsTest.php:332`).
+
+**Status:** Accepted.
+
+### D-2275 · The plain form says the wait the rate limit gives, and Remove graphic counts against it on both paths · 2026-12-08
+
+**Context.** The DRY/SOLID audit's COH-B-7. The plain form past the builder's rate limit came back with its code alone, so the editor always said "Try again in 60 seconds", where the route's 429 (`LimitAnswer`) gives the real wait. And the form counted Remove graphic against the rate limit while the route's `DELETE /graphics/placement` did not: one action, two rules.
+
+**Decision.** The form's address carries the wait beside the code (`GraphicView::WAIT`, `cbuild_graphic_wait`), and the editor says that many seconds: a minute where none is carried, an hour at most whatever the address says, since anyone can write one. Remove counts against the builder's rate limit on both paths: the route now asks `LimitAnswer::past()` after the nonce, as the upload does, and answers `cbuild_rate_limited` (429, with `Retry-After`) past it, the placement kept. Counting it on both, not neither, keeps the form's one check before anything is done (D-2229's order) and holds a script that removes in a loop to the same budget as one that uploads.
+
+**Tests.** `GraphicEditorTest::test_a_plain_form_past_the_builders_rate_limit_comes_back_saying_so_and_does_nothing` (the wait carried and said; none given, a minute; too long, an hour) and `PlacementRouteTest::test_a_remove_past_the_builders_rate_limit_is_refused_and_the_placement_kept`. Red: "Error: Undefined constant …GraphicView::WAIT" (`GraphicEditorTest.php:230`) and "Failed asserting that 204 is identical to 429." (`PlacementRouteTest.php:255`).
+
+**Status:** Accepted.
+
+### D-2276 · A failed graphics' retention is logged and counted in Site Health · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-2. Site Health's jobs test counted failed actions in the plugin's group alone (`ActionSchedulerQueue::failed()`); `cbuild_purge_graphics` is filed in the upkeep group, which D-1767 kept out because the import's expiry has a second path. The retention has none, and `GraphicPurge::run()` logged nothing: a run that threw (a third party's `before_delete_post` failing, the database going away) showed only in Action Scheduler's own list, while Site Health said no job had failed, and after five failures the job stops (D-2274 brings it back).
+
+**Decision.** `failed()` also counts the failed actions of `cbuild_purge_graphics` in the upkeep group, from the same moment; the upkeep's other jobs are still left out. `GraphicPurge::run()` logs a failure at error, by the class and code it threw alone, and throws it again so the queue marks the action failed. After a rollback to 1.8.0 and back, that release's failures of the job (it has no callback) are counted too, which is true: the retention didn't run.
+
+**Tests.** `SiteHealthTest::test_a_failed_graphics_retention_reaches_site_health` (a failed import expiry still says good; a failed retention, recommended) and `GraphicPurgeTest::test_a_run_that_fails_is_logged_and_thrown_again`. Red: "Failed asserting that two strings are identical." (`SiteHealthTest.php:205`). Break: the log line taken out, "Failed asserting that two arrays are identical." (`GraphicPurgeTest.php:287`).
+
+**Status:** Accepted.
+
+### D-2277 · The site's own failure to keep an upload is refused as `cbuild_graphic_unavailable` (503) · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-6. No uploads folder, no image editor for the type, an editor's failure and a record not kept were all refused as `cbuild_graphic_unreadable` (422), "This image couldn't be read or saved. Save it again as a … and upload it, or try another." Three of the four are the site's fault: the shopper was told to fix a file that was fine, and tried again with the same result.
+
+**Decision.** A new refusal, `UploadRefusal::Unavailable` (`cbuild_graphic_unavailable`, 503), "This shop can't take graphics right now. Try again later.", for no uploads folder, no image editor that can save the type (`GraphicImages::editable()`, `wp_image_editor_supports()` over the editors `encode()` would use, asked before anything is decoded) and a record not kept. An editor that is there and fails on this file stays `Unreadable` (422), since the file may be the cause. No editor is logged at error, hourly, as `graphic_no_editor`, by the type alone (D-2224). A case added to an enum new in 1.9.0, so nothing shipped changes.
+
+**Tests.** `GraphicUploadsTest::test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded`, `…no_uploads_folder…`, `…record_that_fails…`, `GraphicWordsTest` (words and 503), `GraphicRouteTest::test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops` and `GraphicKeepingTest::test_a_record_whose_details_were_not_written_is_refused_and_removed`. Red: "Error: Undefined constant …UploadRefusal::Unavailable" (`GraphicUploadsTest.php:166`). Break: the editor check taken out, `GraphicUploadsTest.php:281` and `:174` fail.
+
+**Status:** Accepted.
+
+### D-2278 · The privacy policy text says the shop's own retention periods · 2026-12-08
+
+**Context.** The 1.9.0 release audit's NEW-1. The suggested policy text (`PrivacyHooks::policy()`) said an image no order holds is deleted 7 days after upload and an ordered one 90 days after the order completes, then "The shop may set other periods." A shop that set `graphic_unordered_days` or `graphic_ordered_days` published a policy that was untrue for it.
+
+**Decision.** The two sentences are written from `GraphicRetention::read()` of the settings, each with `_n()` for its count, and "The shop may set other periods." goes. `PrivacyHooks` shipped in 1.8.0, so it takes no collaborator (D-1351): it reads the setting through `get_option()` and the domain's reader, as `OptionGraphicTerms` does. The suggestion is read again on each load of the Privacy screen's guide, so a changed setting shows there.
+
+**Tests.** `PolicyTextTest::test_the_policy_says_the_shops_own_retention_periods` (1 day and 400 days) and `PrivacyTest::test_the_policy_text_says_what_is_kept_and_for_how_long`. Red: "Failed asserting that '…deleted 7 days … The shop may set other periods. …' contains '…deleted 1 day …'" (`PolicyTextTest.php:58`). Break: the unordered count written back as 7, the same line fails.
+
+**Status:** Accepted.
+
+### D-2279 · Site Health's Info tab lists the graphics' settings and My builds' address · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-10. The Info tab listed the 0.4.0 settings and nothing of 1.9.0: not the seven `graphic_*` limits and periods nor `cbuild_my_builds_endpoint`, so a support request's copied report said nothing of why an upload was refused or where My builds went.
+
+**Decision.** `SiteInfo` adds, after the build settings, the seven `graphic_*` settings as saved (read through `UploadLimits::read()` and `GraphicRetention::read()`, so a value out of range shows as the plugin uses it; bytes and pixels in MB and megapixels) and My builds' endpoint (`MyBuildsAddress::slug()`), each under its own key. The values are the saved settings, not what `cbuild_graphic_limits` or the memory's room narrow them to: the tab says what the shop set. `SiteInfo` shipped in 1.7.0, so it reads the option itself and takes no collaborator (D-1351). None is about a person.
+
+**Tests.** `SiteHealthTest::test_the_info_tab_lists_the_versions_and_settings_and_nothing_private` (keys, defaults, labels, and the shop's own values). Red: "Failed asserting that two arrays are identical." (`SiteHealthTest.php:576`); break: the fields left out, the same line fails.
+
+**Status:** Accepted.
+
+### D-2280 · Uninstall deletes posts of any type under the plugin's prefix · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-8. `Uninstaller::site()` deleted posts by the fixed list `Options::postTypes()`. 1.8.0's list has no `cbuild_graphic`, so 1.9.0, a rollback to 1.8.0 and an uninstall keep every graphic's post, whose title is its owner's key: personal data past uninstall. 1.8.0 can't be changed; the same gap would recur with the next release's types. 1.8.0's UPD-7 fixed it for meta alone, by prefix.
+
+**Decision.** With its own list, the uninstall deletes posts of every type under `cbuild_` that the posts table holds (one prepared `SELECT DISTINCT post_type … LIKE 'cbuild\_%'`, in `Install`, where SQL may be), through `wp_delete_post()` so each one's hooks and meta go too. `cbuildx_…` and the like stay. The 1.8.0 gap is noted in PRIVACY.md: reinstall 1.9.0 or later before uninstalling.
+
+**Tests.** `UninstallTest::test_uninstall_deletes_posts_of_any_type_under_the_plugins_prefix`. Red: "Failed asserting that WP_Post Object … is null." (`UninstallTest.php:338`); break: the list alone again, the same line fails.
+
+**Status:** Accepted.
+
+### D-2281 · RollbackTest holds 1.9.0's kit and settings to 1.8.0's schemas · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-7. `RollbackTest` still named 1.7.0 as the release before (its fixtures were already 1.8.0's) and sent none of 1.9.0's settings: not the kit's Your own graphic switch, nor the seven `graphic_*` settings in `cbuild_settings`, so a 1.9.0 key 1.8.0's schemas refused would not have been caught.
+
+**Decision.** The test names 1.8.0, sends Your own graphic ticked (off by default) with every other Build tab setting and checks it is stored in `_cbuild_settings` and passes 1.8.0's `kit-settings.json`. A new case saves `cbuild_settings` with each `graphic_*` setting at its most and holds it to 1.8.0's `settings.json`, now copied into `tests/Fixtures/previous-schemas/` and held to `git show v1.8.0:schema/settings.json` by `PreviousSchemasTest` (eight files). No code changes: 1.8.0's schemas let both through.
+
+**Tests.** `RollbackTest::test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before` and `…test_the_shops_settings_with_every_graphics_setting_pass_the_schema_of_the_release_before`. Both pass on the code as it is. Break: 1.8.0's settings schema closed at its top, "cbuild_settings fails the release before's schema: graphic_megabytes is not a valid property of Object." (`RollbackTest.php:270`).
+
+**Status:** Accepted.
+
+### D-2282 · A kit a visitor can't see takes no upload and no placement · 2026-12-08
+
+**Context.** The 1.9.0 release audit's SEC-6. `WooGraphicDecks::offered()` read the kit's Your own graphic switch from any product's settings document, so a draft, private or password-protected kit, which the state route answers as no kit, still took uploads and placements, and so did a plain product holding a kit's settings meta.
+
+**Decision.** `offered()` asks `Kits::isPublic()` first, the one rule the state route, the builder page and saved builds use (D-2053): a kit product, published, with no password. `WooGraphicDecks` is new in 1.9.0, so it takes `Kits` as a collaborator. Staff previewing a draft kit see no editor there, as they see no builder answer from the state route.
+
+**Tests.** `GraphicRouteTest::test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there` (a draft, a private and a password-protected kit, and a product that is no kit: 404 `cbuild_graphic_off`) and `PlacementRouteTest::test_a_kit_a_visitor_cant_see_places_nothing`. `GraphicKit::graphicKit()` now makes a kit product. Red: "a draft kit … Failed asserting that 201 is identical to 404." (`GraphicRouteTest.php:311`) and "Failed asserting that 200 is identical to 404." (`PlacementRouteTest.php:221`); break: the check taken out, the same.
+
+**Status:** Accepted.
+
+### D-2283 · The memory's Site Health test runs in cron's weekly check, and the plugin's results have one builder · 2026-12-08
+
+**Context.** The DRY/SOLID audit's COH-B4-9. `GraphicMemoryHealth` was built for wp-admin, WP-CLI and REST but not cron, so WordPress's weekly scheduled Site Health check (`wp_site_health_scheduled_check`, run in cron) never ran it, while `SiteHealth`'s tests ran there. And its result array was a copy of `SiteHealth::result()`.
+
+**Decision.** `GraphicMemoryHealth` is built in `Scope::Cron` too, as `SiteHealth` is. A new `Health\HealthResult::of()` builds every result of the plugin's (badge coloured by status, the paragraph escaped, the actions' paragraph only where there are actions); `SiteHealth`'s private `result()` goes, its sixteen calls moved, and the memory test builds its result there. `SiteHealth` gains no member (D-1351): it calls a new class.
+
+**Tests.** `ContainerTest::test_each_scope_builds_its_own_hookables_and_no_others` (Cron builds both), `HealthResultTest`, and the unchanged `GraphicMemoryHealthTest` and `SiteHealthTest`. Red: "Failed asserting that two arrays are identical." (`ContainerTest.php:289`); break: Cron taken out of the memory test's scopes, the same line fails.
+
+**Status:** Accepted.
+
+### D-2284 · One boundary answers every route's unexpected failure · 2026-12-08
+
+**Context.** The DRY/SOLID audit's COH-B4-17. D-1120's catch-log-answer boundary was on the state route alone (`StateRoute::limited()` and `unavailable()`). The graphics routes (upload, read, delete, place, remove) let a throw reach WordPress, which answered a bare 500 and logged nothing; a plugin's filter throwing in `cbuild_graphic_limits` did that on every upload.
+
+**Decision.** `Rest\RouteGuard`: `failed()` logs a failure once an hour for its class, by its class and code and never its message (SEC-4, SEC-7), and answers `cbuild_unavailable`; `around()` wraps a route's callback in it. The state route's `unavailable()` calls `failed()` (its mark, line and kit unchanged); each graphics route's callback is registered through `around()`, marked `graphic_route_`, "The graphics route could not answer." `GraphicRoute` and `PlacementRoute`, new in 1.9.0, take the log lazily. `RouteGuard` answers with WordPress's `WP_Error`, so it is proven by `StateRouteTest` and `GraphicRouteTest` and left out of the unit mutation run.
+
+**Tests.** `GraphicRouteTest::test_a_failure_the_graphics_route_did_not_expect_is_answered_unavailable_and_logged_once` and `StateRouteTest`'s three failure cases, unchanged. Red: the throw reached the test, "There was 1 error … RuntimeException" (`GraphicRouteTest.php:322`); break: the upload registered without the guard, the same error.
+
+**Status:** Accepted.
+
+### D-2285 · The placement count's test holds its clock · 2026-12-08
+
+**Context.** `PlacementRouteTest::test_a_placement_past_its_own_count_is_refused_with_the_rate_limits_code` failed once in a run of 126 integration tests on lane 1 ("Failed asserting that 200 is identical to 429.", `PlacementRouteTest.php:246`) and passed alone. It counts 599 placements before asking the route; `PlacementRate` counts by the clock's minute, so when the minute turned between the counts and the route's two asks, the route's count started afresh and the 601st was taken.
+
+**Decision.** The test gives the container a `PlacementRate` on a `FakeClock` held 30 seconds into a minute, restores the shared one after, and now also checks `Retry-After` is the rest of that minute (30). Fixed, not retried or quarantined.
+
+**Status:** Accepted.
+
+### D-2286 · One window count behind the builder's, the placements' and the uploads' limits · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-3. The salted hash of the sender and the window, cut to 40 characters, the tally's add and the wait to the window's end were written three times: `MinuteCount` (the builder's limit), `PlacementRate` and `UploadRate`, each with its own window and how long its count is kept.
+
+**Decision.** `Service\WindowCount::wait( Tally, now, name, who, window, most, keep )` does it once; the three ask it with their own name (`''`, `placement|`, `graphic|`), window and keep, so every key is the one kept before and a count under way when the release lands goes on. Static, because `MinuteCount` shipped in 1.8.0 and takes no new collaborator (D-1351).
+
+**Tests.** `WindowCountTest` (the wait, the key kept before, how long, each name and sender and window apart), with `RateLimitTest`, `PlacementRateTest` and `UploadRateTest` unchanged. A refactor: no red. Break: the name left out of what is hashed, `PlacementRateTest.php:65`, `UploadRateTest.php:52` and `WindowCountTest.php:29` fail.
+
+**Status:** Accepted.
+
+### D-2287 · The graphics routes' paths, statuses, refusals, kit argument and no-store filter, each in one place · 2026-12-08
+
+**Context.** Five findings in the graphics routes. COH-12: the token's pattern was written out in `GraphicRoute` and `PlacementRoute` beside `GraphicToken::ROUTE`, and `/graphics` in four places. COH-8: `GraphicWords::status()` mapped refusals to HTTP statuses in the words' layer. COH-B4-5: `GraphicAnswers::privately()` was hooked twice, by each graphics route, and the state route had a no-store filter of its own. COH-B4-6: the refusal's answer, with its `Retry-After`, was built in `LimitAnswer::after()` and again in `GraphicRoute::refusal()`. COH-B4-8: the upload declared no arguments and read `kit` by hand, where the placement declares it.
+
+**Decision.** `GraphicAnswers` holds the paths (`UPLOADS`, `PLACEMENT`), used by `ours()` (with `GraphicToken::ROUTE`), the editor's addresses and the upload's answer. The routes are still registered with literal paths, since `tools/api-surface.php` reads the public routes from the literal there; `PrivateAnswersTest` holds each registered route to the constants and `GraphicToken::ROUTE`. The API tool also reads a code passed to `LimitAnswer::refusal()`; `status()` moves there from `GraphicWords`; and `kit()` moves there from `PlacementRoute`, so the upload declares the kit as the placement does: none is refused `rest_missing_callback_param` and one that is no ID `rest_invalid_param` (400) by its schema, where it was 404 `cbuild_graphic_off`, a change to a route new in 1.9.0. `LimitAnswer::refusal()` builds every refusal's answer. A new hookable, `Rest\PrivateAnswers`, hooks one filter once, in REST requests, for the state route (`no-store`) and the graphics routes (`private, no-store`), each `noindex`. `StateRoute::headers()` stays as an `@api` delegate, unhooked, as 1.8.0's `register()` reaches it (D-1610).
+
+**Tests.** `PrivateAnswersTest::test_one_filter_of_the_plugins_keeps_its_answers_out_of_caches_and_search` and `GraphicRouteTest::test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there` (none, zero, a word), with the routes' existing tests. Red: "one filter, hooked once … Failed asserting that 3 is identical to 1." (`PrivateAnswersTest.php:41`) and "none sent … Failed asserting that 404 is identical to 400." (`GraphicRouteTest.php:303`).
+
+**Status:** Accepted.
+
+### D-2288 · A line's build, the form's build, the shop's session and the private post types each have one reader · 2026-12-08
+
+**Context.** The release audit's COH-9 with COH-B4-4: `LineRoles::build()`'s body was copied at `CartHooks.php:169`, `:238`, `:251`, `LineHooks.php:252`, `PictureHooks.php:66` and in `GraphicCartHooks::picks()`, and the add-to-cart form's `cbuild[...]` was read in `CartHooks::posted()` and again in `GraphicCartHooks`. The graphics' copy had drifted: it took the Store API line's build whatever its kit, where `CartHooks::validate()` takes it only for the kit being added. COH-B5-8: `WooCart::held()` and `Shopper::ensure()` started WooCommerce's session by hand beside `ShopSession::started()`. COH-B-5: `GraphicHooks` copied `SpecTableHooks`' post type arguments.
+
+**Decision.** Every copy calls `LineRoles::build()`. A new `Cart\PostedBuild` reads the form's build (`sent()`) and its picks (`picks()`) for both hooks. `GraphicCartHooks` reads the line's picks only where the line's build is the kit's, else the form's, as `CartHooks` does. `WooCart` and `Shopper` start the session through `ShopSession::started()`; the save guards stay. A new `Support\PrivatePostType::args()` holds the private types' arguments, the label pair, export and supports named. `Order\BuildWriter` keeps its own read: the Order layer does not use Cart, and its shape is checked there. `OneReaderTest` holds the three readers to one file each.
+
+**Tests.** `OneReaderTest`, `PostedBuildTest`, `PrivatePostTypeTest` and `GraphicEditorTest::test_the_store_apis_line_holds_the_build_only_where_its_build_is_this_kits`.
+
+**Status:** Accepted.
+
+### D-2289 · The graphics' privacy answers leave the hook, a page's orders are read at once, and the graphic switch stays out of KitSettings · 2026-12-08
+
+**Context.** Three findings of the release audit. COH-2: `GraphicPrivacyHooks` held the export item's shape, the eraser's answer and messages, the archive's filling and a copy of `PrivacyHooks`' network walk with its `DB_VERSION` check, where the saved builds' tools had moved theirs to `PrivacyAnswers` in this release (TEST-1, D-2141). COH-14: the retention asked `wc_get_order()` twice for each graphic an order holds, up to 2,000 a run. COH-6: the seventh per-kit switch, `own_graphic`, is not read into `Domain\Kit\KitSettings` with the kit; `WooGraphicDecks::offered()` reads the settings document again.
+
+**Decision.** COH-2: `Privacy\GraphicPrivacyAnswers` holds the exporter's and the eraser's answers and the item, `Privacy\GraphicArchive` fills the archive, and `Privacy\RunningSites::each()` is the one walk of the network's sites the plugin runs on, which `PrivacyHooks` and `GraphicPrivacyHooks` both use; each callback is a line or two, and the moved code is unit tested and mutated (`GraphicPrivacyAnswersTest`). COH-14: the port `GraphicOrders` has one method, `held( list<int> )`, the orders there with each one's completion; `WooGraphicOrders` answers it with one `wc_get_orders()` over every status a shop's order may hold, the bin's among them, as `wc_get_order()` found one, and `GraphicPurge` asks once a page. The port is new in 1.9.0, so its two methods go. COH-6: the switch stays out of `KitSettings`, and this is the reason. `KitSettings` shipped in 1.8.0, so it takes no new constructor parameter (D-1351), and a class beside it would be a second reader of the same document, which is what the finding warns of. The switch has one reader, `GraphicSwitch::on()`, which `WooGraphicDecks` and the Build tab both ask, and `WooGraphicDecks::offered()` checks `Kits::isPublic()` first (D-2282), so a change to how a kit is read reaches it through `Kits` and `KitDocuments`. When a release may change `KitSettings`, the switch moves in.
+
+**Tests.** `GraphicPrivacyAnswersTest` (red: `Error: Class "CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyAnswers" not found`, `GraphicPrivacyAnswersTest.php:44`), `GraphicPurgeTest::test_a_pages_orders_are_read_in_one_ask` (red: "Failed asserting that actual size 0 matches expected size 1.", `GraphicPurgeTest.php:151`) and `GraphicKeepingTest::test_the_orders_that_hold_graphics_are_read_at_once_whatever_their_status`.
+
+**Status:** Accepted.
+
 ### D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08
 
 **Context.** The 1.9.0 release audit (PERF-1, should-fix): `WpGdRoom::limit()` took the higher of PHP's `memory_limit` and `image_memory_limit` as the limit GD would decode under, without asking `wp_is_ini_value_changeable( 'memory_limit' )`. `wp_raise_memory_limit()` asks it first and raises nothing where the limit is pinned (wp-includes/functions.php:7972-7974 in WordPress 7.1.5). On a host that pins 128 MB with `php_admin_value`, the cap was sized for 256 MB, about 18 megapixels where the room is about 4, and a 12-megapixel photo stopped PHP part way.

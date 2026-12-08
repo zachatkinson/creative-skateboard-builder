@@ -35,6 +35,16 @@ interface GraphicImages {
 	public function header( string $path ): GraphicHeader;
 
 	/**
+	 * Whether an image editor on the site can save the type, so a site without one refuses an upload as its own fault,
+	 * not the file's (audit UPD-6, D-2277).
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param GraphicType $type The type.
+	 */
+	public function editable( GraphicType $type ): bool;
+
+	/**
 	 * Decode the file and save it again, at full size, as its type, with no metadata. Null where the image editor
 	 * could not, and then nothing is left at the target. Then a display copy, no more than `GraphicFile::VIEW_SIDE`
 	 * on its longest side, at the first of `$views` whose type the editor writes (PERF-3, D-2297); where none can be
