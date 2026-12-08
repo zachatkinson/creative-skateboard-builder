@@ -105,11 +105,16 @@ final class GraphicFolder implements GraphicFiles {
 	 *
 	 * @param string $file The file's name.
 	 */
-	public function delete( string $file ): void {
+	public function delete( string $file ): bool {
 		$path = self::at( $file );
-		if ( null !== $path ) {
-			wp_delete_file( $path );
+		if ( null === $path ) {
+			return true;
 		}
+		// wp_delete_file() says whether it deleted only from WordPress 6.7, and a filter may stop it, so the file is looked
+		// for again, past PHP's record of what was there.
+		wp_delete_file( $path );
+		clearstatcache( true, $path );
+		return ! is_file( $path );
 	}
 
 	/**

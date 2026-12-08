@@ -163,15 +163,23 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
 	 */
 	public function erase( string $email, int $page = 1 ): array {
-		$user  = get_user_by( 'email', $email );
-		$count = $user instanceof WP_User && $page < 2 ? ( $this->graphics )()->erase( $user->ID ) : array(
+		$user     = get_user_by( 'email', $email );
+		$count    = $user instanceof WP_User && $page < 2 ? ( $this->graphics )()->erase( $user->ID ) : array(
 			'removed' => 0,
 			'kept'    => 0,
+			'failed'  => 0,
 		);
+		$messages = array();
+		if ( $count['kept'] > 0 ) {
+			$messages[] = __( 'A graphic that is part of an order is kept with the order, and deleted on the shop\'s retention once the order is completed.', 'creative-skateboard-builder' );
+		}
+		if ( $count['failed'] > 0 ) {
+			$messages[] = __( 'A graphic\'s file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
+		}
 		return array(
 			'items_removed'  => $count['removed'] > 0,
-			'items_retained' => $count['kept'] > 0,
-			'messages'       => $count['kept'] > 0 ? array( __( 'A graphic that is part of an order is kept with the order, and deleted on the shop\'s retention once the order is completed.', 'creative-skateboard-builder' ) ) : array(),
+			'items_retained' => $count['kept'] + $count['failed'] > 0,
+			'messages'       => $messages,
 			'done'           => true,
 		);
 	}

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,20 +31,28 @@ final class GraphicRemoval {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param GraphicStore $store The records.
-	 * @param GraphicFiles $files The private folder.
+	 * @param GraphicStore $store  The records.
+	 * @param GraphicFiles $files  The private folder.
+	 * @param Logger       $logger Where a file that could not be deleted is said, once an hour.
 	 */
-	public function __construct( private GraphicStore $store, private GraphicFiles $files ) {}
+	public function __construct( private GraphicStore $store, private GraphicFiles $files, private Logger $logger ) {}
 
 	/**
-	 * Delete a graphic. The file goes first, so a record is never left pointing at nothing but for a moment.
+	 * Delete a graphic. The file goes first, so a record is never left pointing at nothing but for a moment. Where the
+	 * file can't be deleted, as when the host refuses, the record is kept, so the retention, the eraser and the export
+	 * still find the file and the next run tries again, and the shop is told in the log by the type alone (audit UPD-4,
+	 * D-2271). Whether it was deleted.
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param Graphic $graphic The graphic.
 	 */
-	public function remove( Graphic $graphic ): void {
-		$this->files->delete( $graphic->fileName() );
+	public function remove( Graphic $graphic ): bool {
+		if ( ! $this->files->delete( $graphic->fileName() ) ) {
+			$this->logger->hourly( 'graphic_not_deleted', Logger::ERROR, 'A shopper\'s graphic was kept: its file could not be deleted.', array( 'type' => $graphic->type->value ) );
+			return false;
+		}
 		$this->store->remove( $graphic->token );
+		return true;
 	}
 }

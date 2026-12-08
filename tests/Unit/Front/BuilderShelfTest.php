@@ -319,7 +319,7 @@ final class BuilderShelfTest extends TestCase {
 		$graphics           = new InMemoryGraphics();
 		$graphics->offering = array( self::KIT );
 		$state              = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics ) ), $graphics, new InMemoryPlacedArts() );
+		$placing            = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
 		$read               = 0;
 		$view               = new GraphicView(
 			static fn(): ArtPlacing => $placing,
@@ -387,7 +387,7 @@ final class BuilderShelfTest extends TestCase {
 		$graphics->records[ $token ] = new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
 		$placed   = new InMemoryPlacedArts();
 		$state    = new BuildState( $this->kits, new InMemoryShopSettings(), new FakeLogger(), new FakeMoney(), new \CreativeBranding\SkateboardBuilder\Service\ShopFit() );
-		$placing  = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics ) ), $graphics, $placed );
+		$placing  = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $placed );
 		$view     = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics );
 		$store    = new InMemorySavedBuilds();
 		$saved    = new SavedBuilds( $store, $state, new CountingUuids(), new FakeClock(), new FakeLogger(), new FakeMoney(), $this->kits );

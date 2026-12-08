@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
@@ -37,11 +38,14 @@ final class GraphicPurgeTest extends TestCase {
 
 	private FakeQueue $queue;
 
+	private FakeLogger $logger;
+
 	protected function setUp(): void {
 		$this->graphics = new InMemoryGraphics();
 		$this->clock    = new FakeClock();
 		$this->queue    = new FakeQueue();
-		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->clock, $this->queue );
+		$this->logger   = new FakeLogger();
+		$this->purge    = new GraphicPurge( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->clock, $this->queue );
 	}
 
 	public function test_an_unordered_graphic_goes_seven_days_after_it_came(): void {
@@ -141,7 +145,7 @@ final class GraphicPurgeTest extends TestCase {
 	}
 
 	public function test_a_users_graphics_are_listed_and_those_no_order_holds_erased(): void {
-		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->graphics );
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
 		$this->keep( 'a', -2, 0, 'user:5' );
 		$this->keep( 'b', -1, 3, 'user:5' );
 		$this->keep( 'c', 0, 0, 'user:6' );
@@ -152,6 +156,7 @@ final class GraphicPurgeTest extends TestCase {
 			array(
 				'removed' => 1,
 				'kept'    => 1,
+				'failed'  => 0,
 			),
 			$privacy->erase( 5 )
 		);
@@ -161,7 +166,7 @@ final class GraphicPurgeTest extends TestCase {
 
 	// Audit #7 (D-2225): the export's archive holds the images themselves, each by its file's name.
 	public function test_a_users_images_are_found_for_the_export_and_one_gone_from_the_folder_left_out(): void {
-		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->graphics );
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
 		$this->keep( 'a', -2, 0, 'user:5' );
 		$this->keep( 'b', -1, 3, 'user:5' );
 		$this->keep( 'c', -1, 0, 'user:5' );
@@ -178,17 +183,67 @@ final class GraphicPurgeTest extends TestCase {
 	}
 
 	public function test_the_eraser_goes_on_past_a_graphic_an_order_holds(): void {
-		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ), $this->graphics );
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ), $this->graphics );
 		$this->keep( 'a', -2, 3, 'user:5' );
 		$this->keep( 'b', -1, 0, 'user:5' );
 		self::assertSame(
 			array(
 				'removed' => 1,
 				'kept'    => 1,
+				'failed'  => 0,
 			),
 			$privacy->erase( 5 )
 		);
 		self::assertSame( array( 'a' ), array_keys( $this->graphics->records ) );
+	}
+
+	// Audit UPD-4 (D-2271): a file the host won't delete keeps its record, so the next run, the eraser and the export
+	// still find it; the shop is told once an hour, by the type alone; and the read passes over it as over a kept one.
+	public function test_a_file_the_host_will_not_delete_keeps_its_record_and_is_said_once_an_hour(): void {
+		for ( $i = 0; $i < 199; ++$i ) {
+			$this->keep( sprintf( 'g%03d', $i ), -10 * self::DAY + $i, 9 );
+		}
+		$this->graphics->orders[9] = null;
+		$this->keep( 'stuck', -9 * self::DAY );
+		$this->keep( 'stuck2', -9 * self::DAY );
+		$this->keep( 'later', -8 * self::DAY );
+		$this->graphics->undeletable = array( 'stuck.png', 'stuck2.png' );
+		self::assertSame( 1, $this->purge->run( 0 ), 'the one past them, on the next page' );
+		self::assertArrayHasKey( 'stuck', $this->graphics->records );
+		self::assertArrayHasKey( 'stuck.png', $this->graphics->files );
+		self::assertArrayNotHasKey( 'later', $this->graphics->records );
+		self::assertSame(
+			array(
+				array(
+					'level'   => 'error',
+					'message' => 'A shopper\'s graphic was kept: its file could not be deleted.',
+					'context' => array( 'type' => 'image/png' ),
+				),
+			),
+			$this->logger->lines,
+			'once an hour, however many'
+		);
+		self::assertSame( array( 'graphic_not_deleted' => true ), $this->logger->keys );
+		$this->graphics->undeletable = array();
+		self::assertSame( 2, $this->purge->run( 0 ), 'tried again the next day' );
+		self::assertSame( array(), array_intersect( array( 'stuck.png', 'stuck2.png' ), array_keys( $this->graphics->files ) ) );
+	}
+
+	public function test_the_eraser_counts_a_graphic_whose_file_stays_as_kept_for_that(): void {
+		$privacy = new GraphicPrivacy( $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, $this->logger ), $this->graphics );
+		$this->keep( 'a', -2, 0, 'user:5' );
+		$this->keep( 'b', -1, 0, 'user:5' );
+		$this->keep( 'c', -1, 4, 'user:5' );
+		$this->graphics->undeletable = array( 'a.png' );
+		self::assertSame(
+			array(
+				'removed' => 1,
+				'kept'    => 1,
+				'failed'  => 1,
+			),
+			$privacy->erase( 5 )
+		);
+		self::assertSame( array( 'a', 'c' ), array_keys( $this->graphics->records ) );
 	}
 
 	private function keep( string $token, int $age, int $order = 0, string $owner = 'user:1' ): void {

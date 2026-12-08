@@ -86,7 +86,7 @@ final class OwnGraphics {
 
 	/**
 	 * Delete a graphic of the shopper's own that no order holds. Whether one was deleted: another's, staff's included,
-	 * and one an order holds are not.
+	 * one an order holds and one whose file could not be deleted are not.
 	 *
 	 * @since 1.9.0
 	 *
@@ -97,8 +97,7 @@ final class OwnGraphics {
 		if ( null === $graphic || $graphic->ordered() || ! $this->owns( $graphic ) ) {
 			return false;
 		}
-		$this->removal->remove( $graphic );
-		return true;
+		return $this->removal->remove( $graphic );
 	}
 
 	/**

@@ -62,7 +62,7 @@ final class GraphicUploadsTest extends TestCase {
 	}
 
 	private function uploads( GraphicStore $store ): GraphicUploads {
-		return new GraphicUploads( $store, $this->graphics, $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $store, $this->graphics ), $this->clock, $this->queue, $this->graphics, new UploadRate( $this->tally, $this->clock ), $this->logger );
+		return new GraphicUploads( $store, $this->graphics, $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $store, $this->graphics, new FakeLogger() ), $this->clock, $this->queue, $this->graphics, new UploadRate( $this->tally, $this->clock ), $this->logger );
 	}
 
 	private function upload( string $path = '/tmp/a', int $bytes = 10, string $who = self::WHO ): Graphic {

@@ -64,12 +64,11 @@ final class GraphicPurge {
 			$page = $this->store->page( $from, GraphicJobs::BATCH );
 			foreach ( $page as $graphic ) {
 				$held = $graphic->ordered() && $this->orders->exists( $graphic->order );
-				if ( $retention->due( $graphic->uploaded, $held, $held ? $this->orders->completedAt( $graphic->order ) : null, $now ) ) {
-					$this->removal->remove( $graphic );
+				if ( $retention->due( $graphic->uploaded, $held, $held ? $this->orders->completedAt( $graphic->order ) : null, $now ) && $this->removal->remove( $graphic ) ) {
 					++$deleted;
 					continue;
 				}
-				// Kept, so the next read passes over it; the ones deleted are gone from under it.
+				// Kept, or its file not deleted, so the next read passes over it; the ones deleted are gone from under it.
 				++$from;
 			}
 			$more = GraphicJobs::BATCH === count( $page );

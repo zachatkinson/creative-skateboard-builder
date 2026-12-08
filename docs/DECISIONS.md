@@ -19644,3 +19644,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `GraphicEditorTest::test_a_plain_form_from_another_site_keeps_nothing_whatever_its_nonce`: a good nonce from a cross-site or same-site fetch, another origin (with the shop as referer too), the shop's host on another port, a null origin with another referer, and nothing said each keep nothing and place nothing; the shop's origin, and a null origin with the shop as referer, are taken. `SameOriginTest` holds each header's rule. Red: "a cross-site fetch … '<http://localhost:8899/build/>'" (`GraphicEditorTest.php:274`). Break: `Sec-Fetch-Site`'s check made `true`, three of `SameOriginTest`'s cases fail.
 
 **Status:** Accepted.
+
+### D-2271 · A graphic whose file can't be deleted keeps its record, and the shop is told · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-4. `GraphicFolder::delete()` ignored whether `wp_delete_file()` deleted anything (it says so only from WordPress 6.7, wp-includes/functions.php:7845-7861, and a filter can stop it), and `GraphicRemoval` then deleted the record anyway. A file the host refused to delete, after a migration left it to another system user or where an offload plugin's filter returned nothing, stayed in the private folder with no record: the eraser, the export and the retention could no longer find it, and nothing said so.
+
+**Decision.** `GraphicFiles::delete()` says whether the file is gone, looked for again past PHP's record of what was there. Where it is not, `GraphicRemoval::remove()` keeps the record, writes `graphic_not_deleted` (error, the type alone) to the log once an hour, and answers false. The retention passes over it as over a kept graphic, so its batches don't move, and tries again the next day; the shopper's own Delete answers that nothing was deleted; the eraser counts it apart and says, beside the order-held line, that the file is kept and tried again each day and where the log is. D-2272's daily sweep is the other half: a file whose record went by another path.
+
+**Tests.** `GraphicPurgeTest::test_a_file_the_host_will_not_delete_keeps_its_record_and_is_said_once_an_hour`, `::test_the_eraser_counts_a_graphic_whose_file_stays_as_kept_for_that`, `OwnGraphicsTest::test_one_whose_file_stays_is_not_said_to_be_deleted_and_keeps_its_record`, and in wp-env `GraphicKeepingTest::test_a_graphic_whose_file_the_host_will_not_delete_keeps_its_record_until_it_can` (`wp_delete_file` filtered to nothing). Break (the old removal, the result ignored): the three unit tests fail, "Failed asserting that 3 is identical to 1." (`GraphicPurgeTest.php:211`). Break (`GraphicFolder::delete()` answering true): "Failed asserting that 1 is identical to 0." (`GraphicKeepingTest.php:199`).
+
+**Status:** Accepted.

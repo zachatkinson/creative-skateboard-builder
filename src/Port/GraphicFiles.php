@@ -60,11 +60,12 @@ interface GraphicFiles {
 	public function send( string $file ): bool;
 
 	/**
-	 * Delete a file, where it is there.
+	 * Delete a file, where it is there. Whether it is gone: true where it was not there, false where it is there still,
+	 * as when the host refused to delete it (audit UPD-4, D-2271).
 	 *
 	 * @since 1.9.0
 	 *
 	 * @param string $file The file's name.
 	 */
-	public function delete( string $file ): void;
+	public function delete( string $file ): bool;
 }

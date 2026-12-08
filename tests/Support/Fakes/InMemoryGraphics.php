@@ -62,6 +62,13 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public ?GraphicHeader $saved;
 
 	/**
+	 * The files the host refuses to delete, by name.
+	 *
+	 * @var list<string>
+	 */
+	public array $undeletable = array();
+
+	/**
 	 * Whether a record fails to be kept.
 	 */
 	public bool $failAdd = false;
@@ -182,8 +189,12 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 		return true;
 	}
 
-	public function delete( string $file ): void {
+	public function delete( string $file ): bool {
+		if ( in_array( $file, $this->undeletable, true ) ) {
+			return false;
+		}
 		unset( $this->files[ $file ] );
+		return true;
 	}
 
 	public function header( string $path ): GraphicHeader {

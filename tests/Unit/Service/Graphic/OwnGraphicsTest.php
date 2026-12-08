@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +33,7 @@ final class OwnGraphicsTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->graphics = new InMemoryGraphics();
-		$this->own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$this->own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
 		$this->keep( self::graphic( 'user:1', 0 ) );
 	}
 
@@ -106,6 +107,12 @@ final class OwnGraphicsTest extends TestCase {
 		$this->keep( self::graphic( 'user:1', 7 ) );
 		self::assertFalse( $this->own->delete( self::TOKEN ) );
 		self::assertCount( 1, $this->graphics->files );
+	}
+
+	public function test_one_whose_file_stays_is_not_said_to_be_deleted_and_keeps_its_record(): void {
+		$this->graphics->undeletable = array_keys( $this->graphics->files );
+		self::assertFalse( $this->own->delete( self::TOKEN ) );
+		self::assertCount( 1, $this->graphics->records );
 	}
 
 	private function keep( Graphic $graphic ): void {

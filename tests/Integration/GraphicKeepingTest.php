@@ -189,6 +189,24 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		self::assertNotNull( $this->service( GraphicStore::class )->find( $other->token ), 'no one else\'s' );
 	}
 
+	// Audit UPD-4 (D-2271): where the host won't delete the file (here a filter that stops wp_delete_file(), as an
+	// offload plugin's may), the record stays, so the eraser, the export and the next run still find the file.
+	public function test_a_graphic_whose_file_the_host_will_not_delete_keeps_its_record_until_it_can(): void {
+		$graphic = $this->upload( $this->ana );
+		$at      = $graphic->uploaded->getTimestamp() + 7 * DAY_IN_SECONDS;
+		add_filter( 'wp_delete_file', '__return_empty_string' );
+		try {
+			self::assertSame( 0, $this->purge( $at ) );
+		} finally {
+			remove_filter( 'wp_delete_file', '__return_empty_string' );
+		}
+		self::assertNotNull( $this->service( GraphicStore::class )->find( $graphic->token ), 'the record kept' );
+		self::assertFileExists( self::folder() . '/' . $graphic->fileName() );
+		self::assertSame( 1, $this->purge( $at ), 'the next run deletes both' );
+		self::assertNull( $this->service( GraphicStore::class )->find( $graphic->token ) );
+		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+	}
+
 	/**
 	 * Upload the plain PNG as a signed-in user.
 	 *
