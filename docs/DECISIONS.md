@@ -651,6 +651,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08](#d-2314--privacymd-says-a-visitors-upload-starts-woocommerces-session-cookie-and-names-each-class-that-sets-a-cookie--2026-12-08)
 - [D-2444 · PRIVACY.md has a row for the graphics' retention job, and a unit test holds the Action Scheduler rows to the scheduled actions · 2026-12-08](#d-2444--privacymd-has-a-row-for-the-graphics-retention-job-and-a-unit-test-holds-the-action-scheduler-rows-to-the-scheduled-actions--2026-12-08)
 - [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](#d-2445--privacymds-once-an-hour-log-keys-and-policy-text-catch-up-with-190-and-a-unit-test-holds-the-keys-to-the-code--2026-12-08)
+- [D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08](#d-2448--for-m20s-a3-a-cancelled-failed-or-refunded-orders-graphic-is-deleted-on-the-unordered-clock-from-its-status-change--2026-12-08)
 
 ### SEO and sharing
 
@@ -21036,3 +21037,11 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** Red, the old script under the busy page: "FAILED: upload.mjs keeps the picture of a page busy past the step's wait, on a wait of its own (#275)" (the HTML kept, no picture, and the line still saying the picture was there), and "FAILED: and says why when the picture's own wait runs out, and still fails". Break, the picture's wait read from `CBUILD_UPLOAD_TIMEOUT` again: the first fails.
 
 **Status:** Accepted.
+
+### D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08
+
+**Context.** The 1.9.0 release audit (ALL-A-5, latent): `GraphicRetention` keeps a graphic an order holds until 90 days after the order is completed. An order that is cancelled, fails or is refunded never completes, so its shopper's art would be kept for good, and the eraser leaves a graphic an order holds. The spec (SPEC.md, Your own graphic) names only the completed order. 1.9.0 is not affected in practice, since a build with a graphic placed is held out of the cart (D-2258) until M20's A3 sells it; A3 is where it begins to matter.
+
+**Decision.** Zach, 8 Dec: when an order holding a graphic becomes cancelled, failed or refunded, the graphic is deleted on the unordered retention clock (`graphic_unordered_days`, 7 days by default), counted from that status change, as though it had never been ordered. Nothing is built in 1.9.0; M20's A3 builds it with its tests and puts it in SPEC.md and PRIVACY.md.
+
+**Status:** Accepted, for M20 (A3).
