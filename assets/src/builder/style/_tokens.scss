@@ -218,12 +218,17 @@ $-other: "clamp(0, (alpha - 0.75) * 1000, 1)";
 $-agree: "(1 - max(#{$-own} - #{$-other}, #{$-other} - #{$-own}))";
 $-kept: "rgb(from #{-carried($-preset, currentcolor)} #{$-back} / calc(#{$-agree}))";
 $-text: "rgb(from #{-carried(currentcolor, $-preset)} #{$-back} / calc(1 - #{$-agree}))";
+$-guarded: "rgb(from color-mix(in srgb, #{$-kept}, #{$-text}) r g b / calc(alpha * 2))";
 
 @supports (
 	color: rgb(from color-mix(in srgb, red, blue) r g b / calc(alpha * 2))
 ) {
 	.cbuild {
-		--cbuild-accent: #{"rgb(from color-mix(in srgb, #{$-kept}, #{$-text}) r g b / calc(alpha * 2))"};
+		--cbuild-accent: #{$-guarded};
+		// The stage's and the bar's words, on the ground, are the contrast preset too, and read at 1.3:1 on the demo's
+		// dark ground by the same fault: the same guard keeps them the text's colour there (ALL-G-2, D-2427). Written
+		// out, not the accent's property, so a theme that sets its own accent does not colour these words.
+		--cbuild-on-ground: #{$-guarded};
 	}
 }
 

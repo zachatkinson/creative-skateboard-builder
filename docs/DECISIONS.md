@@ -20511,3 +20511,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Decision.** `GraphicRouteTest::set_up()` builds a fresh REST server before it registers its own route, so its requests read a table of one copy whatever ran before. The suite-wide pile-up and the cart tests that lean on it are left for their own change: they are reported, not fixed here. With the same seed the suite passes, 1,262 tests.
 
 **Status:** Accepted.
+
+### D-2427 · The words on the stage's and the bar's ground take the accent's guard · 2026-12-08
+
+**Context.** The lane run of D-2411's axe test on Kadence demo-dark, with the rail in view. `--cbuild-on-ground`, the words on the stage's and the phone bar's ground, is the contrast preset as the accent was: #2a2a2a, and its muted #232323, on the base #121212, at 1.3:1 and 1.19:1 ("Seen from underneath", Underside and Top, Total, the amount, the estimate, Show the parts).
+
+**Decision.** Inside D-2411's feature query, `--cbuild-on-ground` is the same guarded colour: the preset where it stands on the text's side of the middle, else the text. It is written out from the same Sass expression, not `var(--cbuild-accent)`, so a theme that sets its own accent does not colour these words. Where the browser has no relative colours it stays as before. `docs/HOOKS.md`'s row says so.
+
+**Tests.** builder.spec's "The accent on a dark theme whose contrast colour is dark" › "passes axe with a card chosen, a width pressed and the rail in view, and the chosen card stands out", red on the code before in chromium-desktop and chromium-phone (lane 2): seven color-contrast nodes, "insufficient color contrast of 1.3 (foreground color: #2a2a2a, background color: #121212 …)" (support/axe.ts:81); green after.
+
+**Status:** Accepted.
