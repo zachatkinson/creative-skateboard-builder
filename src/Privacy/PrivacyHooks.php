@@ -24,7 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Saved builds are the plugin's only personal data (docs/PRIVACY.md). WordPress's exporter and eraser find them by the
+ * Saved builds, and from 1.9.0 shoppers' uploaded graphics (`GraphicPrivacyHooks`), are the plugin's personal data
+ * (docs/PRIVACY.md). WordPress's exporter and eraser find them by the
  * account's email address (wp-admin/includes/privacy-tools.php:822, :955); a deleted account's go with it, on its
  * site with `delete_user` (wp-admin/includes/user.php:386) and on every site of a network with `wpmu_delete_user`
  * (wp-admin/includes/ms.php:174); and the suggested policy text says what is kept, on `admin_init`, as

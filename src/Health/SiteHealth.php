@@ -32,10 +32,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Four tests on Tools > Site Health, and the section `SiteInfo` adds to its Info tab (C-96, D-1234). Two are
- * direct: the specs index up to date and no failed background job, each a saved place read and failed actions
- * counted. Two read every drawn part or every part, so they are asynchronous: the page asks for each over REST once
- * it has drawn, and WordPress's weekly check calls it (D-094). One is whether composed pictures can be drawn and
+ * Four tests on Tools > Site Health, five on a network, and the section `SiteInfo` adds to its Info tab (C-96,
+ * D-1234). Two are direct: the specs index up to date and no failed background job, each a saved place read and failed
+ * actions counted; on a network a third says whether the must-use file is in place that tidies up after a deleted
+ * site or account (D-220). Two read every drawn part or every part, so they are asynchronous: the page asks for each
+ * over REST once it has drawn, and WordPress's weekly check calls it (D-094). One is whether composed pictures can be drawn and
  * saved, from the host's libraries, the uploads folder and the drawn parts' layer images (D-198, from 1.7.0 async,
  * PERF-4, D-1775); the other runs the Catalogue check. Nothing here is about a person.
  *

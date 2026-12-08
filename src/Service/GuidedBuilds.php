@@ -52,9 +52,10 @@ final readonly class GuidedBuilds {
 		/**
 		 * The kits, which this release no longer reads: the decimals come from `$money` (C-64, D-1131).
 		 *
-		 * @api 1.6.0's GuidedStart builds guided builds with three arguments, the kits first
-		 *      (`src/Front/GuidedStart.php:106` at v1.6.0), and in the update's request its code may still run on this
-		 *      class (D-208, D-1450, D-1343).
+		 * @api The previous release's GuidedStart builds guided builds with the kits' place first, as null
+		 *      (`src/Front/GuidedStart.php:106` at v1.8.0, as 1.9.0's does), and in the update's request its code may
+		 *      still run on this class (D-208, D-1450, D-1343); 1.6.0's passed the kits there. It goes in the release
+		 *      after the first whose GuidedStart passes it no longer.
 		 */
 		public ?Kits $kits,
 		private PartCards $cards,

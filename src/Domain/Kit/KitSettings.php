@@ -77,9 +77,9 @@ final readonly class KitSettings {
 	 *                                           default; it matters only with the 3D view on.
 	 * @param ViewControls          $controls    Which of the 3D view's controls it offers (1.8.0, D-1951): each trick under
 	 *                                           `tricks`, zoom, pan and each view button, every one on by default.
-	 * @param string                $view3dOpens Where the 3D view opens, one of `OPENS` (1.5.0, `view_3d_opens`, D-660). The
-	 *                                   build by default, and from 1.8.0 where that view's button is off; it matters
-	 *                                   only with the 3D view on.
+	 * @param string                $view3dOpens Where the 3D view opens, a `ViewOpens` case's value (1.5.0, `view_3d_opens`,
+	 *                                           D-660). The build by default, and from 1.8.0 where that view's button is
+	 *                                           off; it matters only with the 3D view on.
 	 * @param bool                  $ar          Whether the 3D view offers See it at real size, the board in the room (1.6.0,
 	 *                                           `ar`, D-909). On by default, for a kit saved before 1.6.0 too; it matters only
 	 *                                           with the 3D view on, and the device's own test decides whether it shows.
