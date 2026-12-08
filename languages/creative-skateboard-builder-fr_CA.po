@@ -7299,3 +7299,11 @@ msgstr "Votre modification n’est pas parvenue à la boutique. Vérifiez votre 
 
 msgid "Uploading your image."
 msgstr "Téléversement de votre image en cours."
+
+#. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50.
+msgid "%1$s From %2$s to %3$s."
+msgstr "%1$s De %2$s à %3$s."
+
+#. translators: 1: a field's help, a sentence. 2: the least the setting may be, such as 1. 3: the most, such as 50. 4: its unit, such as MB or days.
+msgid "%1$s From %2$s to %3$s %4$s."
+msgstr "%1$s De %2$s à %3$s %4$s."

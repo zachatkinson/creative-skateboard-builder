@@ -19726,3 +19726,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `GraphicWords::held()` is the one sentence; the editor shows it as before, and the view's new `view.graphic.held` carries it on every step where a graphic is placed (the art `placedOn()` gives, which is what `ArtPlacing::holds()` reads), so the review shows it before Add to cart. Add to cart stays pressable: the cart's refusal says the same in words, and a button disabled with no focus would hide its reason. The switch's note and help, and the graphics card's description, say a build that holds one can't be added to the cart yet; the help stays under 140 characters in English and French.
 
 **Status:** Accepted.
+
+### D-2259 · A whole number's help in the admin kit says its range and its unit · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (D-10, with the range half of the walkthrough's D-11) found the Settings tab's whole numbers drawn by DataForm's `integer` control, which leaves out `config.suffix` (`@wordpress/dataviews` 22.0.0, `dataform-controls/utils/validated-number.mjs`: `ValidatedNumberControl` takes no prefix or suffix), so "Largest file" showed a bare 10 with no MB; and the help, unlike the no-script note, gave no range.
+
+**Decision.** `Terms::field()` gives a whole number (a term with `most`) the help "… From 1 to 50 MB." through one translatable pattern (with and without a unit), and no suffix that the control would drop; a text field such as the build discount keeps its `%` after it. A control of our own in place of DataForm's integer one would give back the suffix, but lose DataForm's clamping on commit (D-571) and its validity messages, so the words carry the unit instead. Every other field with a unit across the admin is a text field, whose suffix DataForm draws. `TermsTest` holds every whole number's help.
+
+**Status:** Accepted.
