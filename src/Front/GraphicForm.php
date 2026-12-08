@@ -28,7 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Takes the editor's plain form (spec: The editor (A2), Without JavaScript): an upload, which is placed with Fit to
- * deck, or Remove graphic. Each checks the graphics' nonce and goes through the builder's rate limit, as the routes
+ * deck, or Remove graphic. Each checks the graphics' nonce and that it came from the shop's own page (`SameOrigin`,
+ * D-2270), and goes through the builder's rate limit, as the routes
  * do, then sends the shopper back to the build they came from, with what was refused as a code the editor puts in
  * words (D-2155).
  *
@@ -103,14 +104,22 @@ final class GraphicForm implements Hookable {
 		$kit  = absint( self::posted( 'cbuild_graphic_kit' ) );
 		$deck = absint( self::posted( 'cbuild_graphic_deck' ) );
 		$sent = self::posted( '_wpnonce' );
-		if ( false === wp_verify_nonce( $sent, GraphicAnswers::NONCE ) ) {
+		if ( false === wp_verify_nonce( $sent, GraphicAnswers::NONCE ) || ! SameOrigin::is() ) {
 			// Stale, not a lost session: the page was open too long, or the shopper signed in or out (audit #11, D-2229).
+			// A visitor's nonce is every visitor's, so a form from another site's page is refused with it (SEC-1, D-2270).
 			return add_query_arg( GraphicView::SAID, GraphicAnswers::STALE, $back );
 		}
 		$limit = ( $this->limit )();
 		$wait  = $limit->wait( ...Sender::of( $limit->header() ) );
 		if ( $wait > 0 ) {
-			return add_query_arg( GraphicView::SAID, self::LIMITED, $back );
+			// With the wait the limit gives, as the route's 429 says it (COH-B-7, D-2275).
+			return add_query_arg(
+				array(
+					GraphicView::SAID => self::LIMITED,
+					GraphicView::WAIT => $wait,
+				),
+				$back
+			);
 		}
 		if ( 'remove' === $ask ) {
 			( $this->placing )()->remove( $kit );

@@ -2,7 +2,7 @@
 
 - A shopper may upload a graphic of their own, JPEG or PNG, through `cbuild/v1/graphics` (`POST`), read it back and delete it through `cbuild/v1/graphics/(?P<token>[0-9a-f]{32})` (`GET`, `DELETE`). The file's content is checked before it is decoded and saved again at full size, so no metadata and nothing after the image is kept (Module A, A1, D-2100).
 - The routes' refusals `cbuild_graphic_nonce` and `cbuild_no_graphic`, beside the upload's own codes (D-2104).
-- The filter `cbuild_graphic_limits`: the types, bytes, pixels and count, which an answer may narrow.
+- The filter `cbuild_graphic_limits`: the types, bytes, pixels, count, hourly uploads and site's kept graphics, after the shop's settings. An answer may narrow the types, never add one, and set each limit anywhere in its range, raising it too; out of range, the setting's stands.
 - The post type `cbuild_graphic` and its meta `_cbuild_graphic`, one private record a graphic, with no new table (D-2075, D-2101).
 - The daily job `cbuild_purge_graphics`, in the upkeep group: 7 days for a graphic no order holds, 90 after its order is completed for one that does.
 - The privacy exporter and eraser "Uploaded graphics", `creative-skateboard-builder-graphics`; deleting an account deletes its graphics no order holds (D-2103).

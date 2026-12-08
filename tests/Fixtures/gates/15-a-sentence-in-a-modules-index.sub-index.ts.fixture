@@ -1,0 +1,6 @@
+/**
+ * A module's own index, as the graphic editor's.
+ */
+export function said(): string {
+	return 'Your graphic is too small to print.';
+}

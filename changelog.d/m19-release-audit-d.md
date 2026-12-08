@@ -1,0 +1,13 @@
+### Added
+
+- For developers: `composer api:check` holds the upload's refusals, `cbuild_graphic_missing`, `cbuild_graphic_bytes`, `cbuild_graphic_type`, `cbuild_graphic_pixels`, `cbuild_graphic_unreadable`, `cbuild_graphic_full`, `cbuild_graphic_no_session` and the rest, with `cbuild_graphic_nonce`; the privacy tools `creative-skateboard-builder-graphics`; the Catalogue check's `wheel_face_refused` and 1.8.0's `pack_faces_fall_back`; and the builder address's `cbuild_graphic_said` and `cbuild_graphic_sent`, which HOOKS.md now lists, so renaming one fails it as any public name does (D-2316).
+
+- For developers: the upload's refusals `cbuild_graphic_memory_short` (503, D-2240) and `cbuild_graphic_saved` (413, D-2298), which `composer api:check` now holds with the rest.
+
+### Changed
+
+- For developers: `templates/admin/check.php` keeps 1.6.0's count and null in its `$offered` `@var` until 1.10.0, with 1.9.0's other removals (D-2110, D-2311).
+
+### Fixed
+
+- The graphic editor's file field has a 44 px target on a phone, as every other control of the builder has; it was 21 px tall (ALL-H5-3).

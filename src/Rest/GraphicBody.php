@@ -31,8 +31,10 @@ final readonly class GraphicBody implements JsonSerializable {
 	 * @since 1.9.0
 	 *
 	 * @param Graphic $graphic The graphic.
+	 * @param string  $file    Which of its files is sent: its print file where none is named, or its display copy
+	 *                         (PERF-3, D-2297).
 	 */
-	public function __construct( public Graphic $graphic ) {}
+	public function __construct( public Graphic $graphic, public string $file = '' ) {}
 
 	/**
 	 * Nothing, as JSON.

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T04:57:46+00:00\n"
+"POT-Creation-Date: 2026-12-08T11:32:24+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -17,8 +17,8 @@ msgstr ""
 #. Plugin Name of the plugin
 #: creative-skateboard-builder.php:3
 #: src/Abilities/CatalogueCheckAbility.php:65
-#: src/Health/SiteInfo.php:57
-#: src/Privacy/PrivacyHooks.php:196
+#: src/Health/SiteInfo.php:61
+#: src/Privacy/PrivacyHooks.php:207
 msgid "Creative Skateboard Builder"
 msgstr ""
 
@@ -142,7 +142,7 @@ msgid "The board with each recommendation in it, priced as the total is, or null
 msgstr ""
 
 #: src/Admin/BuilderHooks.php:85
-#: src/Hooks/SpecTableHooks.php:69
+#: src/Hooks/SpecTableHooks.php:62
 #: templates/admin/spec-table.php:37
 msgid "Spec tables"
 msgstr ""
@@ -727,7 +727,7 @@ msgstr ""
 #: src/Admin/PartSpecs/Chart.php:91
 #: src/Front/BuilderView/ReviewRows.php:59
 #: src/Front/BuilderView/StepView.php:189
-#: src/Health/SiteInfo.php:112
+#: src/Health/SiteInfo.php:145
 #: templates/account/compare.php:53
 msgid "None"
 msgstr ""
@@ -1647,7 +1647,7 @@ msgid "No layer image"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:87
-#: templates/admin/check.php:137
+#: templates/admin/check.php:138
 msgid "Sizes the 3D view assumes"
 msgstr ""
 
@@ -1660,12 +1660,12 @@ msgid "Kept out on purpose"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:90
-#: templates/admin/check.php:161
+#: templates/admin/check.php:162
 msgid "Plain wheel faces in 3D"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:143
-#: templates/admin/check.php:125
+#: templates/admin/check.php:126
 msgid "What it found"
 msgstr ""
 
@@ -1687,7 +1687,7 @@ msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:147
 #: src/Privacy/BuildExport.php:56
-#: templates/admin/check.php:199
+#: templates/admin/check.php:200
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr ""
@@ -1697,7 +1697,7 @@ msgid "Kind"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:150
-#: templates/admin/check.php:123
+#: templates/admin/check.php:124
 msgid "What to fix"
 msgstr ""
 
@@ -1716,7 +1716,7 @@ msgid "Search by name or SKU"
 msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:183
-#: templates/admin/check.php:237
+#: templates/admin/check.php:238
 msgid "Offer in the builder again"
 msgstr ""
 
@@ -2031,7 +2031,7 @@ msgstr ""
 
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:159
-#: src/Health/SiteInfo.php:117
+#: src/Health/SiteInfo.php:150
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/BuildExport.php:65
 msgid "Yes"
@@ -2039,7 +2039,7 @@ msgstr ""
 
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:160
-#: src/Health/SiteInfo.php:117
+#: src/Health/SiteInfo.php:150
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/BuildExport.php:65
 msgid "No"
@@ -2646,12 +2646,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Admin/Settings/Choices.php:102
-#: src/Health/SiteInfo.php:102
+#: src/Health/SiteInfo.php:135
 msgid "The kit alone"
 msgstr ""
 
 #: src/Admin/Settings/Choices.php:103
-#: src/Health/SiteInfo.php:102
+#: src/Health/SiteInfo.php:135
 msgid "The kit and every part"
 msgstr ""
 
@@ -2712,6 +2712,7 @@ msgid "MP"
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:107
+#: src/Health/SiteInfo.php:89
 msgid "Graphics a shopper keeps"
 msgstr ""
 
@@ -2727,6 +2728,7 @@ msgid "One more upload replaces the oldest that no order holds."
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:114
+#: src/Health/SiteInfo.php:90
 msgid "Uploads an hour from one address"
 msgstr ""
 
@@ -2742,6 +2744,7 @@ msgid "More uploads than this from one address in an hour are refused until the 
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:121
+#: src/Health/SiteInfo.php:91
 msgid "Graphics the site keeps"
 msgstr ""
 
@@ -2757,6 +2760,7 @@ msgid "Once this many graphics no order holds are kept, a new upload is refused 
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:128
+#: src/Health/SiteInfo.php:92
 msgid "Days a graphic is kept"
 msgstr ""
 
@@ -2778,6 +2782,7 @@ msgid "days"
 msgstr ""
 
 #: src/Admin/Settings/GraphicTermFields.php:135
+#: src/Health/SiteInfo.php:93
 msgid "Days an ordered graphic is kept"
 msgstr ""
 
@@ -2937,7 +2942,7 @@ msgid "%1$s is now source %2$d of %3$d."
 msgstr ""
 
 #: src/Admin/Settings/TabForm.php:125
-#: src/Health/SiteInfo.php:88
+#: src/Health/SiteInfo.php:121
 #: templates/admin/settings-order.php:20
 #: templates/admin/settings-order.php:23
 msgid "Which source wins"
@@ -2949,7 +2954,7 @@ msgid "Where two sources say different things, the one placed first is used, and
 msgstr ""
 
 #: src/Admin/Settings/Terms.php:85
-#: src/Health/SiteInfo.php:97
+#: src/Health/SiteInfo.php:130
 msgid "Build discount (%)"
 msgstr ""
 
@@ -2963,7 +2968,7 @@ msgid "Taken off each part of a build. 0 for none."
 msgstr ""
 
 #: src/Admin/Settings/Terms.php:101
-#: src/Health/SiteInfo.php:101
+#: src/Health/SiteInfo.php:134
 msgid "A fixed product discount coupon applies to"
 msgstr ""
 
@@ -2990,7 +2995,7 @@ msgid "How a step lists its parts until a shopper sorts them. The step's recomme
 msgstr ""
 
 #: src/Admin/Settings/Terms.php:131
-#: src/Health/SiteInfo.php:106
+#: src/Health/SiteInfo.php:139
 msgid "Requests a minute from one address"
 msgstr ""
 
@@ -3006,7 +3011,7 @@ msgid "An address that asks more often is told to wait until its minute ends."
 msgstr ""
 
 #: src/Admin/Settings/Terms.php:154
-#: src/Health/SiteInfo.php:111
+#: src/Health/SiteInfo.php:144
 msgid "Trusted proxy header"
 msgstr ""
 
@@ -3372,7 +3377,7 @@ msgstr ""
 msgid "For a part, what the cart says when its build is removed."
 msgstr ""
 
-#: src/Cart/GraphicCartHooks.php:70
+#: src/Cart/GraphicCartHooks.php:68
 #: templates/builder/graphic.php:97
 msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
 msgstr ""
@@ -3437,13 +3442,13 @@ msgid "%s cannot be bought as it is now. Use Edit build to change it, or remove 
 msgstr ""
 
 #: src/Cli/CheckCommand.php:96
-#: templates/admin/check.php:92
+#: templates/admin/check.php:93
 msgid "The check found nothing to fix."
 msgstr ""
 
 #. translators: %s: a number of findings.
 #: src/Cli/CheckCommand.php:101
-#: templates/admin/check.php:99
+#: templates/admin/check.php:100
 #, php-format
 msgid "The check found %s thing to fix."
 msgid_plural "The check found %s things to fix."
@@ -4722,40 +4727,43 @@ msgstr ""
 msgid "%s and wider"
 msgstr ""
 
-#: src/Health/GraphicMemoryHealth.php:68
+#: src/Health/GraphicMemoryHealth.php:70
 msgid "The skateboard builder's graphics and PHP's memory"
 msgstr ""
 
-#: src/Health/GraphicMemoryHealth.php:86
+#: src/Health/GraphicMemoryHealth.php:90
 msgid "Shoppers' graphics can hardly be taken: PHP's memory for image work is nearly used up"
 msgstr ""
 
 #. translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5.
-#: src/Health/GraphicMemoryHealth.php:89
+#: src/Health/GraphicMemoryHealth.php:93
 #, php-format
-msgid "Shoppers' graphics are held to %s megapixels by PHP's memory"
-msgstr ""
+msgid "Shoppers' graphics are held to %s megapixel by PHP's memory"
+msgid_plural "Shoppers' graphics are held to %s megapixels by PHP's memory"
+msgstr[0] ""
+msgstr[1] ""
 
-#: src/Health/GraphicMemoryHealth.php:94
-#: src/Health/SiteHealth.php:417
-#: build/builder/index.js:1
-msgid "Skateboard builder"
-msgstr ""
-
-#: src/Health/GraphicMemoryHealth.php:98
+#: src/Health/GraphicMemoryHealth.php:97
 msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
 msgstr ""
 
 #. translators: %s: the most megapixels the shop's setting allows, such as 30.
-#: src/Health/GraphicMemoryHealth.php:112
+#: src/Health/GraphicMemoryHealth.php:110
 #, php-format
 msgid "This site saves images with GD, which holds a whole image in PHP's memory. The memory WordPress gives image work is nearly used up, so a shopper's graphic of less than a megapixel can be taken, not the %s the shop's setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image."
 msgstr ""
 
 #. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
-#: src/Health/GraphicMemoryHealth.php:118
+#: src/Health/GraphicMemoryHealth.php:116
 #, php-format
-msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixel, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgid_plural "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Health/HealthResult.php:43
+#: build/builder/index.js:1
+msgid "Skateboard builder"
 msgstr ""
 
 #: src/Health/SiteHealth.php:138
@@ -4966,7 +4974,7 @@ msgstr[1] ""
 
 #. translators: %s: a number of parts.
 #: src/Health/SiteHealth.php:366
-#: templates/admin/check.php:130
+#: templates/admin/check.php:131
 #, php-format
 msgid "%s part the picture draws has no layer image. It is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
 msgid_plural "%s parts the picture draws have no layer image. Each is still offered, and the picture shows its labelled photo beside the board until one is chosen on its product page."
@@ -5013,39 +5021,51 @@ msgstr[1] ""
 msgid "Open the Catalogue check"
 msgstr ""
 
-#: src/Health/SiteInfo.php:60
+#: src/Health/SiteInfo.php:64
 msgid "Version"
 msgstr ""
 
-#: src/Health/SiteInfo.php:64
+#: src/Health/SiteInfo.php:68
 msgid "Database version"
 msgstr ""
 
-#: src/Health/SiteInfo.php:93
+#: src/Health/SiteInfo.php:87
+msgid "Largest upload (MB)"
+msgstr ""
+
+#: src/Health/SiteInfo.php:88
+msgid "Most pixels (megapixels)"
+msgstr ""
+
+#: src/Health/SiteInfo.php:94
+msgid "My builds endpoint"
+msgstr ""
+
+#: src/Health/SiteInfo.php:126
 msgid "Attributes mapped to specs"
 msgstr ""
 
-#: src/Health/SiteInfo.php:116
+#: src/Health/SiteInfo.php:149
 msgid "A new kit starts with assembly chosen"
 msgstr ""
 
-#: src/Health/SiteInfo.php:133
+#: src/Health/SiteInfo.php:166
 msgid "Specs index"
 msgstr ""
 
-#: src/Health/SiteInfo.php:138
+#: src/Health/SiteInfo.php:171
 msgid "Failed background jobs"
 msgstr ""
 
-#: src/Hooks/GraphicHooks.php:67
+#: src/Hooks/GraphicHooks.php:64
 msgid "Shoppers' graphics"
 msgstr ""
 
-#: src/Hooks/GraphicHooks.php:68
+#: src/Hooks/GraphicHooks.php:64
 msgid "Shopper's graphic"
 msgstr ""
 
-#: src/Hooks/SpecTableHooks.php:70
+#: src/Hooks/SpecTableHooks.php:62
 #: templates/admin/spec-table.php:33
 msgid "Spec table"
 msgstr ""
@@ -5245,42 +5265,46 @@ msgstr ""
 msgid "%1$s at %2$s"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyHooks.php:174
+#: src/Privacy/GraphicPrivacyAnswers.php:69
 msgid "A graphic that is part of an order is kept with the order, and deleted on the shop's retention once the order is completed."
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyHooks.php:219
+#: src/Privacy/GraphicPrivacyAnswers.php:72
+msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:88
+msgid "Uploaded graphics"
+msgstr ""
+
+#: src/Privacy/GraphicPrivacyAnswers.php:101
 msgid "Images you uploaded to put on a skateboard deck."
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyHooks.php:223
+#: src/Privacy/GraphicPrivacyAnswers.php:105
 msgid "File in this export"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyHooks.php:227
+#: src/Privacy/GraphicPrivacyAnswers.php:109
 msgid "Type"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyHooks.php:231
+#: src/Privacy/GraphicPrivacyAnswers.php:113
 msgid "Size in pixels"
 msgstr ""
 
 #. translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900.
-#: src/Privacy/GraphicPrivacyHooks.php:233
+#: src/Privacy/GraphicPrivacyAnswers.php:115
 #, php-format
 msgid "%1$s by %2$s"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyHooks.php:236
+#: src/Privacy/GraphicPrivacyAnswers.php:118
 msgid "File size"
 msgstr ""
 
-#: src/Privacy/GraphicPrivacyHooks.php:240
+#: src/Privacy/GraphicPrivacyAnswers.php:122
 msgid "Uploaded"
-msgstr ""
-
-#: src/Privacy/GraphicPrivacyHooks.php:251
-msgid "Uploaded graphics"
 msgstr ""
 
 #: src/Privacy/PrivacyAnswers.php:68
@@ -5288,38 +5312,54 @@ msgid "A saved build this customer deleted recently stays in their shop session 
 msgstr ""
 
 #. translators: %s: how many minutes a deleted build can be brought back for, such as 15.
-#: src/Privacy/PrivacyHooks.php:185
+#: src/Privacy/PrivacyHooks.php:184
 #, php-format
 msgid "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
 msgid_plural "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Privacy/PrivacyHooks.php:188
+#. translators: %s: how many days an uploaded image no order holds is kept, such as 7.
+#: src/Privacy/PrivacyHooks.php:191
+#, php-format
+msgid "An image no order holds is deleted %s day after you upload it."
+msgid_plural "An image no order holds is deleted %s days after you upload it."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many days an image that is part of an order is kept after the order is completed, such as 90.
+#: src/Privacy/PrivacyHooks.php:196
+#, php-format
+msgid "An image that is part of an order is kept with the order, and deleted %s day after the order is completed."
+msgid_plural "An image that is part of an order is kept with the order, and deleted %s days after the order is completed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Privacy/PrivacyHooks.php:199
 msgid "When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:189
+#: src/Privacy/PrivacyHooks.php:200
 msgid "Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:191
+#: src/Privacy/PrivacyHooks.php:202
 msgid "When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:192
+#: src/Privacy/PrivacyHooks.php:203
 msgid "A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts' images."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:193
+#: src/Privacy/PrivacyHooks.php:204
 msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site's Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:194
-msgid "An image no order holds is deleted 7 days after you upload it. An image that is part of an order is kept with the order, and deleted 90 days after the order is completed. The shop may set other periods. Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
+#: src/Privacy/PrivacyHooks.php:205
+msgid "Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
 msgstr ""
 
-#: src/Privacy/PrivacyHooks.php:195
+#: src/Privacy/PrivacyHooks.php:206
 msgid "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
 msgstr ""
 
@@ -5383,12 +5423,12 @@ msgstr ""
 msgid "The builder could not answer just now. Try again in a moment."
 msgstr ""
 
-#: src/Rest/GraphicAnswers.php:67
+#: src/Rest/GraphicAnswers.php:81
 msgid "This graphic isn't here."
 msgstr ""
 
 #. translators: %s: the argument's name, such as picks.
-#: src/Rest/StateRoute.php:322
+#: src/Rest/StateRoute.php:312
 #, php-format
 msgid "A build link takes the place of %s: send one or the other."
 msgstr ""
@@ -5877,8 +5917,10 @@ msgstr ""
 #. translators: %s: the most megapixels an image may have, such as 30.
 #: src/Words/GraphicWords.php:57
 #, php-format
-msgid "This image is over %s megapixels. Save a smaller copy and upload that."
-msgstr ""
+msgid "This image is over %s megapixel. Save a smaller copy and upload that."
+msgid_plural "This image is over %s megapixels. Save a smaller copy and upload that."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
 #: src/Words/GraphicWords.php:62
@@ -5899,64 +5941,76 @@ msgid "Your visit to the shop couldn't be kept. Allow cookies for this site and 
 msgstr ""
 
 #: src/Words/GraphicWords.php:71
+msgid "This shop can't take graphics right now. Try again later."
+msgstr ""
+
+#: src/Words/GraphicWords.php:72
 msgid "This build doesn't take your own graphic."
 msgstr ""
 
 #. translators: %s: how many graphics one visitor can upload in an hour, such as 30.
-#: src/Words/GraphicWords.php:74
+#: src/Words/GraphicWords.php:75
 #, php-format
 msgid "You can upload %s graphic an hour. Try again later."
 msgid_plural "You can upload %s graphics an hour. Try again later."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Words/GraphicWords.php:77
+#: src/Words/GraphicWords.php:78
 msgid "This shop can't take more graphics right now. Try again tomorrow."
 msgstr ""
 
-#. translators: %s: the most megapixels an image may have here, such as 19.5.
-#: src/Words/GraphicWords.php:80
+#. translators: %s: the most megabytes a file may have, such as 10.
+#: src/Words/GraphicWords.php:81
 #, php-format
-msgid "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
+msgid "Saved for print, this image comes to over %s MB. Save a smaller copy and upload that."
 msgstr ""
 
-#: src/Words/GraphicWords.php:83
+#. translators: %s: the most megapixels an image may have here, such as 19.5.
+#: src/Words/GraphicWords.php:86
+#, php-format
+msgid "This shop takes images of up to %s megapixel. Save a smaller copy and upload that."
+msgid_plural "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Words/GraphicWords.php:89
 msgid "This shop can't take this image just now. Try again later, or upload a smaller image."
 msgstr ""
 
 #. translators: %s: the most megabytes a file may have, such as 10.
-#: src/Words/GraphicWords.php:99
+#: src/Words/GraphicWords.php:105
 #, php-format
 msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."
 msgstr ""
 
-#: src/Words/GraphicWords.php:111
+#: src/Words/GraphicWords.php:117
 msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step."
 msgstr ""
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
-#: src/Words/GraphicWords.php:124
+#: src/Words/GraphicWords.php:130
 #, php-format
 msgid "Print your own image on the underside of this deck. Upload a %s, then place it."
 msgstr ""
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:157
+#: src/Words/GraphicWords.php:201
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr ""
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:170
+#: src/Words/GraphicWords.php:214
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr ""
 
-#: src/Words/GraphicWords.php:191
+#: src/Words/GraphicWords.php:245
 msgid "This page has been open too long. Reload it and try again."
 msgstr ""
 
-#: src/Words/GraphicWords.php:201
+#: src/Words/GraphicWords.php:255
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr ""
 
@@ -6615,75 +6669,75 @@ msgstr ""
 msgid "The 3D view's images are on another host, %s. The view draws them, on the page and at real size, only where that host allows this shop to, and draws each part in its colour where it does not."
 msgstr ""
 
-#: templates/admin/check.php:81
+#: templates/admin/check.php:82
 msgid "Every part is being read again in the background, 100 at a time. Tools > Site Health shows how far it is."
 msgstr ""
 
-#: templates/admin/check.php:95
+#: templates/admin/check.php:96
 msgid "Nothing the check found keeps a part out of the builder."
 msgstr ""
 
 #. translators: %s: a number of findings.
-#: templates/admin/check.php:105
+#: templates/admin/check.php:106
 #, php-format
 msgid "It also found %s note that keeps no part out, such as a part with no layer image."
 msgid_plural "It also found %s notes that keep no part out, such as parts with no layer image."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/check.php:113
+#: templates/admin/check.php:114
 msgid "The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now."
 msgstr ""
 
-#: templates/admin/check.php:128
+#: templates/admin/check.php:129
 msgid "Parts with no layer image"
 msgstr ""
 
-#: templates/admin/check.php:138
+#: templates/admin/check.php:139
 msgid "These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is."
 msgstr ""
 
-#: templates/admin/check.php:141
-#: templates/admin/check.php:149
-#: templates/admin/check.php:157
-#: templates/admin/check.php:165
+#: templates/admin/check.php:142
+#: templates/admin/check.php:150
+#: templates/admin/check.php:158
+#: templates/admin/check.php:166
 msgid "What it says"
 msgstr ""
 
-#: templates/admin/check.php:145
+#: templates/admin/check.php:146
 msgid "Variations that share a card"
 msgstr ""
 
-#: templates/admin/check.php:146
+#: templates/admin/check.php:147
 msgid "The builder shows a product's variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own."
 msgstr ""
 
-#: templates/admin/check.php:153
+#: templates/admin/check.php:154
 msgid "Parts kept out of the builder"
 msgstr ""
 
-#: templates/admin/check.php:154
+#: templates/admin/check.php:155
 msgid "Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part's Part specs to offer it again."
 msgstr ""
 
-#: templates/admin/check.php:162
+#: templates/admin/check.php:163
 msgid "The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered."
 msgstr ""
 
-#: templates/admin/check.php:195
+#: templates/admin/check.php:196
 msgid "Pick"
 msgstr ""
 
-#: templates/admin/check.php:197
+#: templates/admin/check.php:198
 msgid "Where"
 msgstr ""
 
-#: templates/admin/check.php:244
-#: templates/admin/check.php:250
+#: templates/admin/check.php:245
+#: templates/admin/check.php:251
 msgid "Read every part again"
 msgstr ""
 
-#: templates/admin/check.php:245
+#: templates/admin/check.php:246
 msgid "The builder keeps an index of each part's specs and updates a part whenever it is saved. Use this when the index was not rebuilt, or stopped part way. It runs in the background, and parts keep what they held until they are reached."
 msgstr ""
 

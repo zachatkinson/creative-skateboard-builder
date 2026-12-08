@@ -54,19 +54,25 @@ final class TemplateTypes {
 
 	/**
 	 * Each variable whose type this release's template no longer takes as the previous release passed it: as
-	 * `template: $name takes <new>, not <old>`.
+	 * `template: $name takes <new>, not <old>`, or, where the template is there and its `@var` gone, as
+	 * `template: $name is no longer declared (@var), where the previous release took <old>`.
 	 *
 	 * @param string                                $root The release's folder.
 	 * @param array<string, array<string, string>> $old  The previous release's types (`of()`).
 	 * @return list<string>
 	 */
 	public static function narrowed( string $root, array $old ): array {
+		$root   = rtrim( $root, '/' );
 		$now    = self::of( $root );
 		$narrow = array();
 		foreach ( $old as $template => $variables ) {
 			foreach ( $variables as $name => $type ) {
 				$new = $now[ $template ][ $name ] ?? null;
-				if ( null !== $new && ! self::takes( self::parse( $new ), self::parse( $type ) ) ) {
+				if ( null === $new && is_file( $root . '/' . $template ) ) {
+					// The template is there and no longer says it takes the variable: its type can't be held (ALL-H4-6,
+					// D-2438). A template that is gone is D-1611's to say.
+					$narrow[] = $template . ': ' . $name . ' is no longer declared (@var), where the previous release took ' . $type;
+				} elseif ( null !== $new && ! self::takes( self::parse( $new ), self::parse( $type ) ) ) {
 					$narrow[] = $template . ': ' . $name . ' takes ' . $new . ', not ' . $type;
 				}
 			}

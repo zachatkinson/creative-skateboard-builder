@@ -43,7 +43,7 @@ else
 fi
 
 # The lane's lock (D-918). A lane is a pair of ports on this machine, whatever checkout uses it, so its lock is
-# machine-wide, beside verify.sh's (D-567): ${TMPDIR}/cbuild-lane-<n>.lock, a directory made with mkdir (macOS has no
+# machine-wide, beside verify.sh's (D-567): ${CBUILD_LOCK_DIR:-/tmp}/cbuild-lane-<n>.lock, a directory made with mkdir (macOS has no
 # flock), holding the holder's pid and command (tools/lock.sh). A second command on a held lane waits, or with --no-wait
 # refuses at once and names the holder. A lock is stale only when its pid is gone, never by its age (D-550), and is
 # cleared under a clearer's lock, so two waiters that saw one dead holder never both take the lane (B7, D-1525). A
@@ -61,7 +61,7 @@ esac
 
 # shellcheck source=tools/lock.sh
 source "$(dirname "$0")/lock.sh"
-lock="${TMPDIR:-/tmp}/cbuild-lane-${lane}.lock"
+lock="${lock_dir}/cbuild-lane-${lane}.lock"
 said=0
 until mkdir "$lock" 2> /dev/null; do
 	holder="$(lock_holder "$lock")"

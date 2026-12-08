@@ -7,6 +7,12 @@
 # judged gone, as tests/e2e/support/lock.ts does (#172). Two waiters that both saw one dead holder used to each
 # `rm -rf` the lock and make it again: the second removed the first's fresh lock, and both held the lane (B7, D-1525).
 
+# The locks' folder: /tmp, whatever TMPDIR says, since each macOS session, and a sandboxed shell, has a TMPDIR of its
+# own, and a lane locked under one was free under another (the 1.9.0 audit's ALL-H2-7, D-2329). CBUILD_LOCK_DIR moves
+# it, for the selftests' throwaway folders.
+# shellcheck disable=SC2034 # read by the scripts that source this file.
+lock_dir="${CBUILD_LOCK_DIR:-/tmp}"
+
 # lock_holder <dir>: the pid its holder wrote, or nothing.
 lock_holder() {
 	cat "$1/pid" 2> /dev/null || true

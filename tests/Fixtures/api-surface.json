@@ -158,6 +158,21 @@
         "cbuild/v1/site-health/composed-pictures"
     ],
     "rest_error_codes": [
+        "cbuild_graphic_bytes",
+        "cbuild_graphic_full",
+        "cbuild_graphic_hourly",
+        "cbuild_graphic_memory",
+        "cbuild_graphic_memory_short",
+        "cbuild_graphic_missing",
+        "cbuild_graphic_no_session",
+        "cbuild_graphic_nonce",
+        "cbuild_graphic_off",
+        "cbuild_graphic_pixels",
+        "cbuild_graphic_saved",
+        "cbuild_graphic_site_full",
+        "cbuild_graphic_type",
+        "cbuild_graphic_unavailable",
+        "cbuild_graphic_unreadable",
         "cbuild_kit_not_found",
         "cbuild_no_graphic",
         "cbuild_no_price",
@@ -200,7 +215,9 @@
     ],
     "query_params": [
         "cbuild_saved",
-        "cbuild_compare"
+        "cbuild_compare",
+        "cbuild_graphic_said",
+        "cbuild_graphic_sent"
     ],
     "account_endpoints": [
         "my-builds"
@@ -212,7 +229,8 @@
         "cbuild_assembly"
     ],
     "privacy_tools": [
-        "creative-skateboard-builder"
+        "creative-skateboard-builder",
+        "creative-skateboard-builder-graphics"
     ],
     "admin_scripts": [
         "cbuild-admin-build-tab",
@@ -421,7 +439,7 @@
         "schema/kit-slots.json": "7c383e3f551b517328d9d195c01e15f9f5dad1a1263a20fa4ff2188592bb820c",
         "schema/order-snapshot.json": "32ab5fe4e61cdc0914f53481967a2535f1f40e72d938ea9850a73c2d4058b744",
         "schema/settings.json": "0dfd13dbeb248306cd988f7c4a64a5f223dbf7b5bb741583043c410f37ce9b6d",
-        "schema/state.json": "5617a295c8af655649497f41448e02adcc1bf9fc74702aabf83e31901ef891c8"
+        "schema/state.json": "979c55e7ea3a7c6784e4ea0598c816f47ff6604ae52c7507e34abc602b778bda"
     },
     "spec_keys": [
         "deck_width",
@@ -605,6 +623,7 @@
         "kit_unread",
         "layer_missing",
         "look_shared",
+        "pack_faces_fall_back",
         "part_not_offered",
         "preset_broken",
         "reindex_failed",
@@ -614,6 +633,33 @@
         "sources_disagree",
         "spec_assumed",
         "spec_missing",
-        "value_unread"
+        "value_unread",
+        "wheel_face_refused"
+    ],
+    "import_codes": [
+        "column_twice",
+        "deck_range_reversed",
+        "file_empty",
+        "file_not_utf8",
+        "file_too_big",
+        "import_running",
+        "key_column_missing",
+        "key_missing",
+        "key_twice",
+        "no_spec_columns",
+        "pack_itself",
+        "pack_not_wheel",
+        "pack_too_many",
+        "part_missing",
+        "rows_too_many",
+        "size_long",
+        "size_missing",
+        "sku_mismatch",
+        "table_ambiguous",
+        "table_missing",
+        "table_unknown",
+        "upload_failed",
+        "upload_missing",
+        "upload_not_csv"
     ]
 }

@@ -60,11 +60,7 @@ final class PlacementRate {
 	 * @param string $who What the sender is counted as (`Rest\Sender::who()`).
 	 */
 	public function wait( string $who ): int {
-		$now    = $this->clock->now()->getTimestamp();
-		$minute = intdiv( $now, RateLimit::WINDOW );
-		$key    = substr( hash_hmac( 'sha256', 'placement|' . $minute . '|' . $who, $this->tally->salt() ), 0, 40 );
-		$count  = $this->tally->add( $key, 2 * RateLimit::WINDOW );
-		$most   = max( self::LEAST, self::TIMES * RouteTerms::read( $this->settings->terms()->toArray() )->rateLimit );
-		return $count > $most ? RateLimit::WINDOW - $now % RateLimit::WINDOW : 0;
+		$most = max( self::LEAST, self::TIMES * RouteTerms::read( $this->settings->terms()->toArray() )->rateLimit );
+		return WindowCount::wait( $this->tally, $this->clock->now()->getTimestamp(), 'placement|', $who, RateLimit::WINDOW, $most, 2 * RateLimit::WINDOW );
 	}
 }

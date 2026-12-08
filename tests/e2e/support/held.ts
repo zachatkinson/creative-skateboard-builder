@@ -1,3 +1,4 @@
+import { STATE } from './state';
 import type { Page, Route } from '@playwright/test';
 
 /**
@@ -58,12 +59,18 @@ export async function holdAnswers(
 		edit,
 	}: { delay?: number; edit?: ( answer: Answer ) => void } = {}
 ): Promise< Held > {
-	const state = ( url: URL ) => url.pathname.endsWith( '/state' );
+	// The state route under pretty or plain permalinks, as stateAnswered() reads it: a path ending in /state held
+	// nothing under plain ones, and said nothing (the 1.9.0 audit's ALL-H4-5).
+	const state = ( url: URL ) => STATE.test( url.href );
 	let holding = 0;
+	let held = 0;
 	const pass = async ( route: Route ) => {
+		held++;
 		const answer = await route.fetch().catch( () => null );
 		await new Promise( ( done ) => setTimeout( done, delay ) );
 		if ( ! answer ) {
+			// The page is not left waiting on a request no one will answer.
+			await route.abort( 'failed' ).catch( () => null );
 			return;
 		}
 		if ( ! edit ) {
@@ -84,7 +91,14 @@ export async function holdAnswers(
 	};
 	await page.route( state, hold );
 	return {
-		release: () => page.unroute( state, hold ),
+		release: async () => {
+			await page.unroute( state, hold );
+			if ( 0 === held ) {
+				throw new Error(
+					'holdAnswers() held no answer of the state route: its pattern matched no request.'
+				);
+			}
+		},
 		drained: async () => {
 			while ( holding > 0 ) {
 				await new Promise( ( done ) => setTimeout( done, 50 ) );

@@ -47,7 +47,8 @@ cd "${CBUILD_GATES_ROOT:-$tools/..}"
 status=0
 main=creative-skateboard-builder.php
 php_files=(src "$main" uninstall.php)
-# Gates 1 to 3 read the templates too: a template runs PHP as a class does (S8-4). A comment there can follow `<?php`.
+# Gates 1 to 3, 5, 7 and 18 read the templates too: a template runs PHP as a class does (S8-4; the 1.9.0 audit's ALL-H-6,
+# D-2433). A comment there can follow `<?php`.
 gate_files=(src templates "$main" uninstall.php)
 comment='^[^:]+:[0-9]+:\s*(<\?php\s+)?(\*|//|#)'
 # CBUILD_GATES_ONLY=<gate> runs that gate alone, named as the self-test's snippets name it (1, 1c, 8b, 24): the self-test
@@ -112,7 +113,7 @@ fi
 #    WordPress's upgrader (download_url() through Updates\Updater's injected downloader). PHP's file functions take a
 #    URL as readily as a path, so they are refused too: a class that must read a local file is exempted here by name.
 if gate 5; then
-	hits="$(grep -rnE 'wp_(safe_)?remote_(get|post|request|head|fopen)|WP_Http|WpOrg.Requests|Requests::|curl_(init|exec|multi_init)|fsockopen|pfsockopen|stream_socket_client|download_url\(|copy\(\s*["'"'"']https?:|(^|[^a-zA-Z_>$])(file_get_contents|fopen|readfile|file|getimagesize|exif_read_data|get_headers|simplexml_load_file|wp_oembed_get|wp_get_http_headers|fetch_feed|_wp_http_get_object)\s*\(' "${php_files[@]}" --include='*.php' \
+	hits="$(grep -rnE 'wp_(safe_)?remote_(get|post|request|head|fopen)|WP_Http|WpOrg.Requests|Requests::|curl_(init|exec|multi_init)|fsockopen|pfsockopen|stream_socket_client|download_url\(|copy\(\s*["'"'"']https?:|(^|[^a-zA-Z_>$])(file_get_contents|fopen|readfile|file|getimagesize|exif_read_data|get_headers|simplexml_load_file|wp_oembed_get|wp_get_http_headers|fetch_feed|_wp_http_get_object)\s*\(' "${gate_files[@]}" --include='*.php' \
 		| grep -vE '^src/Updates/HttpManifestSource\.php:[0-9]+:.*wp_safe_remote_get\(|^src/Updates/Updater\.php:[0-9]+:.*return download_url\(|^src/Adapter/GraphicFolder\.php:[0-9]+:.*readfile\( \$path \)' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 5: outbound request:"; echo "$hits"; status=1
@@ -163,13 +164,15 @@ if gate 13; then
 	fi
 fi
 
-# 14 and 15. The shopper's front scripts: assets/src/builder and assets/src/cart, but the editor's block (index.ts, whose
-#     words go through __()) and the type declarations. Comments are left out (D-1563).
+# 14 and 15. The shopper's front scripts: assets/src/builder and assets/src/cart, but the editor's block
+#     (assets/src/builder/index.ts, whose words go through __()) and the type declarations. Only that one index.ts:
+#     every index.ts was left out, the graphic editor's and the 3D view's with it (the 1.9.0 audit's ALL-H-2, D-2431).
+#     Comments are left out (D-1563).
 if gate 14 || gate 15; then
 	front=()
 	for dir in assets/src/builder assets/src/cart; do
 		if [ -d "$dir" ]; then
-			while IFS= read -r file; do front+=( "$file" ); done < <(find "$dir" -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -name 'index.ts' | sort)
+			while IFS= read -r file; do front+=( "$file" ); done < <(find "$dir" -name '*.ts' ! -name '*.d.ts' ! -name '*.test.ts' ! -path 'assets/src/builder/index.ts' | sort)
 		fi
 	done
 	if [ "${#front[@]}" -gt 0 ]; then
@@ -206,7 +209,7 @@ fi
 # imported whole under an alias, in a group, or named in a string too (D-1564).
 # shellcheck disable=SC1003 # the backslashes are the regular expression's, not an escaped quote.
 if gate 7; then
-	hits="$(grep -rnE 'WooCommerce\\+(\{[^}]*)?Internal([^A-Za-z0-9_]|$)' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' || true)"
+	hits="$(grep -rnE 'WooCommerce\\+(\{[^}]*)?Internal([^A-Za-z0-9_]|$)' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 7: WooCommerce's Internal namespace:"; echo "$hits"; status=1
 	fi
@@ -297,7 +300,7 @@ fi
 # where PHP has no mbstring, not these, so an unguarded call stops the page on such a host (#72): each goes through
 # function_exists() with strtolower() or strtoupper() after it, as Adapter\WpTextFolding does.
 if gate 18; then
-	hits="$(grep -rnE '(^|[^a-zA-Z_>$])(mb_strtolower|mb_strtoupper|mb_convert_case)\s*\(' "${php_files[@]}" --include='*.php' | grep -vE '^[^:]+:[0-9]+:\s*(\*|//|#)' | grep -vE "function_exists\( '(mb_strtolower|mb_strtoupper|mb_convert_case)' \)" || true)"
+	hits="$(grep -rnE '(^|[^a-zA-Z_>$])(mb_strtolower|mb_strtoupper|mb_convert_case)\s*\(' "${gate_files[@]}" --include='*.php' | grep -vE "$comment" | grep -vE "function_exists\( '(mb_strtolower|mb_strtoupper|mb_convert_case)' \)" || true)"
 	if [ -n "$hits" ]; then
 		echo "Gate 18: an mbstring case change with no function_exists() fallback on its line:"; echo "$hits"; status=1
 	fi

@@ -44,17 +44,23 @@ variant() {
 	ran=$((ran + 1))
 }
 
-# database <name> <image>: the suite on a database server of its own, removed afterwards.
+# shellcheck source=tools/ports.sh
+source tools/ports.sh
+
+# database <name> <image>: the suite on a database server of its own, removed afterwards. Its name carries the lane's
+# integration port, as the Redis server's does (B4, D-1527), so two lanes' runs never share one or remove each other's
+# (the 1.9.0 audit's ALL-H2-3, D-2323).
 database() {
 	local name="$1" image="$2"
-	if bash tools/matrix-db.sh "$image" "cbuild-${name}"; then
-		variant "$name" "CBUILD_DB_HOST=cbuild-${name}"
+	local server="cbuild-${name}-${CBUILD_TESTS_PORT}"
+	if bash tools/matrix-db.sh "$image" "$server"; then
+		variant "$name" "CBUILD_DB_HOST=${server}"
 	else
 		echo "Variant ${name}: FAILED (the database server did not start)."
 		failed+=("$name")
 		ran=$((ran + 1))
 	fi
-	docker rm -f "cbuild-${name}" >/dev/null 2>&1 || true
+	docker rm -f "$server" >/dev/null 2>&1 || true
 }
 
 if first; then

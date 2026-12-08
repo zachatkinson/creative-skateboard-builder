@@ -498,6 +498,45 @@ test.describe( 'the graphic editor', () => {
 	} );
 
 	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.
+	// Spec (configurator): "Targets: 44 px on a phone"; A11Y.md says each state is opened in a test, and the sweep in
+	// builder.spec.ts never opened the editor, whose kit's switch is off there (the 1.9.0 audit's ALL-H5-3).
+	test( 'gives every control of the editor a target of at least 44 CSS pixels on a phone', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			( page.viewportSize()?.width ?? 1280 ) >= 640,
+			"A phone's targets; a desktop's are 24 px."
+		);
+		test.skip(
+			false === javaScriptEnabled,
+			'The controls need the script; the no-js test covers the form.'
+		);
+		const small = () =>
+			page.locator( '#cbuild-graphic' ).evaluate( ( editor ) => {
+				const found: string[] = [];
+				for ( const node of editor.querySelectorAll< HTMLElement >(
+					'button, input:not([type="hidden"]), select, summary, a'
+				) ) {
+					const box = node.getBoundingClientRect();
+					if (
+						box.width > 0 &&
+						( box.width < 44 || box.height < 44 )
+					) {
+						found.push(
+							`${ node.className || node.tagName } ${ Math.round( box.width ) }x${ Math.round( box.height ) }`
+						);
+					}
+				}
+				return found;
+			} );
+		expect( await small(), 'the editor before an upload' ).toEqual( [] );
+		await upload( page );
+		expect( await small(), 'the editor with a graphic placed' ).toEqual(
+			[]
+		);
+	} );
+
 	test( 'says, before the picker opens, that the image must be yours to print', async ( {
 		page,
 	} ) => {
