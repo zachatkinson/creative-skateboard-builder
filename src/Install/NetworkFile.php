@@ -106,7 +106,14 @@ final class NetworkFile {
 			. "\t\t}\n"
 			. "\t}\n"
 			. ");\n\n"
-			. "add_action(\n"
+			. self::graphicFiles();
+	}
+
+	/**
+	 * The file's last part: a shopper's graphic's post, deleted by any path, takes its file with it (SEC-3, D-2272).
+	 */
+	private static function graphicFiles(): string {
+		return "add_action(\n"
 			. "\t'before_delete_post',\n"
 			. "\tstatic function ( \$post_id, \$post = null ) {\n"
 			. "\t\t// A shopper's graphic's post, deleted by any path, the network's deletion of its author among them: its file goes too.\n"

@@ -579,7 +579,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 			array( 10, 30, 5, 30, 200, 7, 90, 'my-builds' ),
 			array_map( static fn( string $key ): mixed => $section['fields'][ $key ]['value'], array( 'graphic_megabytes', 'graphic_megapixels', 'graphic_count', 'graphic_hourly', 'graphic_site_count', 'graphic_unordered_days', 'graphic_ordered_days', 'myBuilds' ) )
 		);
-		self::assertSame( 'Largest file (MB)', $section['fields']['graphic_megabytes']['label'] );
+		self::assertSame( 'Largest upload (MB)', $section['fields']['graphic_megabytes']['label'] );
 		self::assertSame( 'My builds endpoint', $section['fields']['myBuilds']['label'] );
 		update_option( Options::SETTINGS, array( 'graphic_megabytes' => 12, 'graphic_ordered_days' => 400 ) );
 		update_option( MyBuildsAddress::OPTION, 'Saved Boards' );

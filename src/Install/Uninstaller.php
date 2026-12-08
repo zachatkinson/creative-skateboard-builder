@@ -60,31 +60,7 @@ final class Uninstaller {
 	public static function site(): void {
 		global $wpdb;
 
-		// The spec tables first, every one, whatever its state: deleting a post fires hooks, and nothing they write
-		// may outlive the options and actions removed below. The type is not registered during uninstall, so the
-		// statuses are named. With the plugin's own types, any under its prefix: a later release's, left by a rollback
-		// to this one, goes too, as the meta does (UPD-8, D-2280).
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$found = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT post_type FROM %i WHERE post_type LIKE %s', $wpdb->posts, $wpdb->esc_like( 'cbuild_' ) . '%' ) );
-		$types = array_values( array_unique( array_merge( Options::postTypes(), array_map( 'strval', $found ) ) ) );
-		do {
-			$query  = new \WP_Query(
-				array(
-					'post_type'      => $types,
-					'post_status'    => array_keys( get_post_stati() ),
-					'posts_per_page' => 100,
-					'fields'         => 'ids',
-					'no_found_rows'  => true,
-					'orderby'        => 'none',
-				)
-			);
-			$tables = is_array( $query->posts ) ? $query->posts : array();
-			foreach ( $tables as $table ) {
-				if ( is_int( $table ) ) {
-					wp_delete_post( $table, true );
-				}
-			}
-		} while ( array() !== $tables );
+		self::deletePosts();
 
 		foreach ( array_reverse( Tables::all() ) as $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
@@ -120,6 +96,38 @@ final class Uninstaller {
 		if ( wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( Options::CACHE_GROUP );
 		}
+	}
+
+	/**
+	 * Delete the plugin's posts: the spec tables, the shoppers' graphics and any type under its prefix.
+	 */
+	private static function deletePosts(): void {
+		// The spec tables first, every one, whatever its state: deleting a post fires hooks, and nothing they write
+		// may outlive the options and actions removed below. The type is not registered during uninstall, so the
+		// statuses are named. With the plugin's own types, any under its prefix: a later release's, left by a rollback
+		// to this one, goes too, as the meta does (UPD-8, D-2280).
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$found = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT post_type FROM %i WHERE post_type LIKE %s', $wpdb->posts, $wpdb->esc_like( 'cbuild_' ) . '%' ) );
+		$types = array_values( array_unique( array_merge( Options::postTypes(), array_map( 'strval', $found ) ) ) );
+		do {
+			$query  = new \WP_Query(
+				array(
+					'post_type'      => $types,
+					'post_status'    => array_keys( get_post_stati() ),
+					'posts_per_page' => 100,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+					'orderby'        => 'none',
+				)
+			);
+			$tables = is_array( $query->posts ) ? $query->posts : array();
+			foreach ( $tables as $table ) {
+				if ( is_int( $table ) ) {
+					wp_delete_post( $table, true );
+				}
+			}
+		} while ( array() !== $tables );
 	}
 
 	/**

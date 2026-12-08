@@ -7325,7 +7325,7 @@ msgid "Your images are included when you ask us for a copy of your personal data
 msgstr "Vos images sont incluses lorsque vous nous demandez une copie de vos données personnelles ; celles qui ne font partie d’aucune commande sont supprimées lorsque vous nous demandez de les effacer ou lorsque votre compte est supprimé."
 
 #: src/Health/SiteInfo.php
-msgid "Largest file (MB)"
+msgid "Largest upload (MB)"
 msgstr "Fichier le plus lourd (Mo)"
 
 #: src/Health/SiteInfo.php

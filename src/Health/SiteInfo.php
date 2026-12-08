@@ -84,7 +84,7 @@ final class SiteInfo {
 		$limits    = UploadLimits::read( $saved );
 		$retention = GraphicRetention::read( $saved );
 		$values    = array(
-			UploadLimits::BYTES_KEY         => array( __( 'Largest file (MB)', 'creative-skateboard-builder' ), intdiv( $limits->bytes, UploadLimits::MEGABYTE ) ),
+			UploadLimits::BYTES_KEY         => array( __( 'Largest upload (MB)', 'creative-skateboard-builder' ), intdiv( $limits->bytes, UploadLimits::MEGABYTE ) ),
 			UploadLimits::PIXELS_KEY        => array( __( 'Most pixels (megapixels)', 'creative-skateboard-builder' ), intdiv( $limits->pixels, UploadLimits::MEGAPIXEL ) ),
 			UploadLimits::COUNT_KEY         => array( __( 'Graphics a shopper keeps', 'creative-skateboard-builder' ), $limits->count ),
 			UploadLimits::HOURLY_KEY        => array( __( 'Uploads an hour from one address', 'creative-skateboard-builder' ), $limits->hourly ),
