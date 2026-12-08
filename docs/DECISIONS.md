@@ -19748,3 +19748,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `UninstallTest::test_uninstall_deletes_posts_of_any_type_under_the_plugins_prefix`. Red: "Failed asserting that WP_Post Object … is null." (`UninstallTest.php:338`); break: the list alone again, the same line fails.
 
 **Status:** Accepted.
+
+### D-2281 · RollbackTest holds 1.9.0's kit and settings to 1.8.0's schemas · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-7. `RollbackTest` still named 1.7.0 as the release before (its fixtures were already 1.8.0's) and sent none of 1.9.0's settings: not the kit's Your own graphic switch, nor the seven `graphic_*` settings in `cbuild_settings`, so a 1.9.0 key 1.8.0's schemas refused would not have been caught.
+
+**Decision.** The test names 1.8.0, sends Your own graphic ticked (off by default) with every other Build tab setting and checks it is stored in `_cbuild_settings` and passes 1.8.0's `kit-settings.json`. A new case saves `cbuild_settings` with each `graphic_*` setting at its most and holds it to 1.8.0's `settings.json`, now copied into `tests/Fixtures/previous-schemas/` and held to `git show v1.8.0:schema/settings.json` by `PreviousSchemasTest` (eight files). No code changes: 1.8.0's schemas let both through.
+
+**Tests.** `RollbackTest::test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before` and `…test_the_shops_settings_with_every_graphics_setting_pass_the_schema_of_the_release_before`. Both pass on the code as it is. Break: 1.8.0's settings schema closed at its top, "cbuild_settings fails the release before's schema: graphic_megabytes is not a valid property of Object." (`RollbackTest.php:270`).
+
+**Status:** Accepted.
