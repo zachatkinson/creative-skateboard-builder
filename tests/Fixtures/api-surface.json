@@ -158,6 +158,18 @@
         "cbuild/v1/site-health/composed-pictures"
     ],
     "rest_error_codes": [
+        "cbuild_graphic_bytes",
+        "cbuild_graphic_full",
+        "cbuild_graphic_hourly",
+        "cbuild_graphic_memory",
+        "cbuild_graphic_missing",
+        "cbuild_graphic_no_session",
+        "cbuild_graphic_nonce",
+        "cbuild_graphic_off",
+        "cbuild_graphic_pixels",
+        "cbuild_graphic_site_full",
+        "cbuild_graphic_type",
+        "cbuild_graphic_unreadable",
         "cbuild_kit_not_found",
         "cbuild_no_graphic",
         "cbuild_no_price",
@@ -200,7 +212,9 @@
     ],
     "query_params": [
         "cbuild_saved",
-        "cbuild_compare"
+        "cbuild_compare",
+        "cbuild_graphic_said",
+        "cbuild_graphic_sent"
     ],
     "account_endpoints": [
         "my-builds"
@@ -212,7 +226,8 @@
         "cbuild_assembly"
     ],
     "privacy_tools": [
-        "creative-skateboard-builder"
+        "creative-skateboard-builder",
+        "creative-skateboard-builder-graphics"
     ],
     "admin_scripts": [
         "cbuild-admin-build-tab",
@@ -603,6 +618,7 @@
         "kit_unread",
         "layer_missing",
         "look_shared",
+        "pack_faces_fall_back",
         "part_not_offered",
         "preset_broken",
         "reindex_failed",
@@ -612,6 +628,7 @@
         "sources_disagree",
         "spec_assumed",
         "spec_missing",
-        "value_unread"
+        "value_unread",
+        "wheel_face_refused"
     ]
 }

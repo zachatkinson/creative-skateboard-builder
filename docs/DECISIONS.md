@@ -285,6 +285,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2150 · The editor's placement is kept with the shopper's session, a kit each, not in the build link · 2026-12-07](#d-2150--the-editors-placement-is-kept-with-the-shoppers-session-a-kit-each-not-in-the-build-link--2026-12-07)
 - [D-2151 · The placement route takes the graphics' nonce and is not rate limited · 2026-12-07](#d-2151--the-placement-route-takes-the-graphics-nonce-and-is-not-rate-limited--2026-12-07)
 - [D-2312 · The placement route's documented answer names `styles`, and a unit test holds the row to the editor's view · 2026-12-08](#d-2312--the-placement-routes-documented-answer-names-styles-and-a-unit-test-holds-the-row-to-the-editors-view--2026-12-08)
+- [D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08](#d-2316--the-api-snapshot-reads-the-uploads-refusals-the-graphics-privacy-tools-the-checks-wheel-face-codes-and-the-builder-addresss-graphic-parameters--2026-12-08)
 
 ### The builder page
 
@@ -19680,5 +19681,17 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit (DOCS-7, and SEC-7's PRIVACY.md half): PRIVACY.md said the plugin sets no cookie of its own and that a visitor is given no session by asking, both still true, but not that from 1.9.0 a visitor's first upload starts WooCommerce's session and sets its cookie (`WooGraphicOwners::current()`, D-2108), and a placement saves it again (`WooPlacedArts`). A shop building its cookie notice from the inventory would miss it. The `cbuild_graphic` row also left out the post's `post_author` and `post_parent`, which hold the account and the order.
 
 **Decision.** PRIVACY.md says it at the top, under "No session by asking" and as a bullet of the graphics' personal data, naming the cookie and both classes; the row names both columns. `SessionCookieDocsTest` finds each class in `src/` that calls `set_customer_session_cookie()`, `setcookie()` or `setrawcookie()` and fails while PRIVACY.md does not name it, so the next class that sets one is written into the inventory with it.
+
+**Status:** Accepted.
+
+### D-2316 · The API snapshot reads the upload's refusals, the graphics' privacy tools, the check's wheel-face codes and the builder address's graphic parameters · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-1): `tools/api-surface.php` read REST error codes only from `new WP_Error( 'cbuild_…' )` and `'code' => 'cbuild_…'`, query parameters only from My builds and Compare, privacy tools only from `PrivacyHooks::ID`, and check codes only from `CatalogueCheck`. So the eleven `UploadRefusal` codes, `cbuild_graphic_nonce`, the graphics' exporter and eraser, `wheel_face_refused`, 1.8.0's `pack_faces_fall_back` and the parameters `cbuild_graphic_said` and `cbuild_graphic_sent`, all documented or meant as public, could be renamed with `composer api:check` still green. `cbuild_graphic_said` was in HOOKS.md nowhere.
+
+**Decision.**
+
+- The tool reads `UploadRefusal`'s cases, `GraphicAnswers::STALE`, `GraphicPrivacyHooks::ID`, `GraphicView::SAID`, `OverflowedUpload::SENT`, and the public string constants of `PackFaces` and each `src/Service/*Findings.php` beside `CatalogueCheck`'s. A later refusal case or findings class joins the snapshot without a change to the tool.
+- HOOKS.md gains a row for the two query parameters. The changelog check skips `pack_faces_fall_back`'s 1.8.0 entry, which never named it, through a per-item join version beside the per-group one (`$cbuild_joined_items`), as `check_codes` joined at 1.7.0; the release audit's fragment names every item new to the snapshot.
+- `ApiSurfaceTest` holds each of these names in the committed snapshot.
 
 **Status:** Accepted.

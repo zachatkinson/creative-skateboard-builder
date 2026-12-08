@@ -1,3 +1,7 @@
+### Added
+
+- For developers: `composer api:check` holds the upload's refusals, `cbuild_graphic_missing`, `cbuild_graphic_bytes`, `cbuild_graphic_type`, `cbuild_graphic_pixels`, `cbuild_graphic_unreadable`, `cbuild_graphic_full`, `cbuild_graphic_no_session` and the rest, with `cbuild_graphic_nonce`; the privacy tools `creative-skateboard-builder-graphics`; the Catalogue check's `wheel_face_refused` and 1.8.0's `pack_faces_fall_back`; and the builder address's `cbuild_graphic_said` and `cbuild_graphic_sent`, which HOOKS.md now lists, so renaming one fails it as any public name does (D-2316).
+
 ### Changed
 
 - For developers: `templates/admin/check.php` keeps 1.6.0's count and null in its `$offered` `@var` until 1.10.0, with 1.9.0's other removals (D-2110, D-2311).
