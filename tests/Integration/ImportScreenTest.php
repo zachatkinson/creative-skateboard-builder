@@ -663,7 +663,10 @@ final class ImportScreenTest extends IntegrationTestCase {
 		$page = self::drawn( $screen );
 
 		// The kit's summary, first in the mount, which takes focus as the page loads (#202).
-		self::assertMatchesRegularExpression( '#<div class="cbuild-form" data-cbuild-form="cbuild-import"><div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1">.*?<a href="\#cbuild-file" data-cbuild-field="file">CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first\.</a>#s', $page );
+		self::assertMatchesRegularExpression( '#<div class="cbuild-form" data-cbuild-form="cbuild-import"><div [^>]*cbuild-form__summary[^>]*>.*?<a href="\#cbuild-file" data-cbuild-field="file">CSV file, 2 MB and 5,000 rows at most: Choose a CSV file first\.</a>#s', $page );
+		$summary = self::summary( $page );
+		self::assertSame( '-1', $summary->get_attribute( 'tabindex' ) );
+		self::assertNull( $summary->get_attribute( 'hidden' ), 'shown: no notice of WordPress names the refusal' );
 		$form   = self::described( $page )['cbuild-import'] ?? array();
 		$fields = array_column( is_array( $form['fields'] ?? null ) ? $form['fields'] : array(), null, 'id' );
 		self::assertSame( array( 'file' => 'Choose a CSV file first.' ), $form['errors'] ?? null );

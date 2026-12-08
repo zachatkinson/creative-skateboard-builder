@@ -168,6 +168,19 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A form's summary notice in this markup, at its opening tag, or a failure where there is none. Its attributes are
+	 * read, not matched as text: WordPress 7.2's `wp_get_admin_notice()` writes them through the HTML API, in another
+	 * order than 7.1's (wp-includes/functions.php:9403, D-2400).
+	 *
+	 * @param string $html The markup.
+	 */
+	protected static function summary( string $html ): \WP_HTML_Tag_Processor {
+		$tag = new \WP_HTML_Tag_Processor( $html );
+		self::assertTrue( $tag->next_tag( array( 'class_name' => 'cbuild-form__summary' ) ), 'a form summary' );
+		return $tag;
+	}
+
+	/**
 	 * The arguments of the plugin's waiting actions with this hook.
 	 *
 	 * @param string $hook The action.

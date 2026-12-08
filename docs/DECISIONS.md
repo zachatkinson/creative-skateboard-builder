@@ -804,6 +804,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2191 · #259: a photo reading names the version of its reader, and one by an older reader is read again · 2026-12-07](#d-2191--259-a-photo-reading-names-the-version-of-its-reader-and-one-by-an-older-reader-is-read-again--2026-12-07)
 - [D-2311 · The check template's `$offered` waits for 1.10.0 with 1.9.0's other removals, and a note that a release "narrows" a type is read as due · 2026-12-08](#d-2311--the-check-templates-offered-waits-for-1100-with-190s-other-removals-and-a-note-that-a-release-narrows-a-type-is-read-as-due--2026-12-08)
 - [D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08](#d-2399--the-newest-leg-runs-wordpress-72-and-what-the-plugin-relies-on-in-core-is-read-again-in-its-source--2026-12-08)
+- [D-2400 · A form summary's attributes are read in the tests, not matched in WordPress 7.1's order · 2026-12-08](#d-2400--a-form-summarys-attributes-are-read-in-the-tests-not-matched-in-wordpress-71s-order--2026-12-08)
 
 ### Tooling, CI and tests
 
@@ -21069,5 +21070,30 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
       - the server's refusal of `data-wp-bind--on…` (`:1248`).
     - A directive that sets an element's content stops the server from processing directives inside it. In the templates, `data-wp-text` sits on elements with no directives inside them.
 - **Tests.** /verify on 7.2 in lane 3, Plugin Check included, and the whole chromium-desktop and chromium-phone step. A break 7.2 brings is fixed test-first under a decision of its own.
+
+**Status:** Accepted.
+
+### D-2400 · A form summary's attributes are read in the tests, not matched in WordPress 7.1's order · 2026-12-08
+
+**Context.** On WordPress 7.2, three integration tests failed:
+
+- `ImportScreenTest::test_a_refused_file_is_named_in_the_kits_summary_and_keeps_what_parts_are_matched_by`;
+- `BuildTabTest::test_a_refused_fee_is_named_once_its_sections_link_leads_to_it_and_the_update_is_said_to_be_partial`;
+- `PartSpecsFormTest::test_a_refusal_is_shown_on_its_field_when_the_panel_is_next_drawn_for_who_sent_it_once`.
+
+7.2 writes `wp_get_admin_notice()` through `WP_HTML_Tag_Processor` (`wp-includes/functions.php:9403`), not by joining strings. The summary that `Mount` asks it for now comes out as `<div hidden tabindex="-1" class="notice notice-error inline cbuild-form__summary">`. 7.1.5 printed `class="…" tabindex="-1" hidden`, and the tests matched that text. The markup means the same, so the page, its script and its focus are unchanged.
+
+**Decision.**
+
+- `IntegrationTestCase::summary()` finds the summary by its class with the tag processor. The three tests assert its `tabindex` and `hidden` as attributes, on 7.0 and 7.2 alike.
+- The import screen's summary is also held to have no `hidden`, which its old pattern held by ending at `tabindex="-1">`.
+- No plugin code changes.
+
+**Tests.** Red, on 7.2: the three tests above. Two of their lines:
+
+- `matches PCRE pattern "/<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1" hidden>/"` (BuildTabTest.php:411);
+- `"#…<div class="[^"]*cbuild-form__summary[^"]*" tabindex="-1">…#s"` (ImportScreenTest.php:666).
+
+Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `BuildTabTest` fail with "Failed asserting that null is true."
 
 **Status:** Accepted.
