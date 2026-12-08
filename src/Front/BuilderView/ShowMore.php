@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ShelfAnswer;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -67,7 +68,7 @@ final class ShowMore {
 	public static function page( array $shelf, int $listed, BuildLink $link ): array {
 		$matching = Cast::int( $shelf['matching'] ?? null );
 		$more     = null === ( $shelf['more'] ?? null ) ? null : Cast::int( $shelf['more'] );
-		$shown    = max( Shelf::SHOWN, $link->shown );
+		$shown    = ShelfAnswer::page( $link )->shown; // As the answer pages the shelf (COH-B3-5, D-2344).
 		// What the last Show more added: those listed past the page before it.
 		$added = $listed - min( $shown - Shelf::SHOWN, $matching );
 		// "Showing 0 of 0" is not said: the step says why it lists nothing (#124).
