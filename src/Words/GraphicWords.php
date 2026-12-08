@@ -80,6 +80,7 @@ final class GraphicWords {
 				__( 'This shop takes images of up to %s megapixels. Save a smaller copy and upload that.', 'creative-skateboard-builder' ),
 				number_format_i18n( $limits->most() / UploadLimits::MEGAPIXEL, 1 )
 			),
+			UploadRefusal::MemoryShort => __( 'This shop can\'t take this image just now. Try again later, or upload a smaller image.', 'creative-skateboard-builder' ),
 		};
 	}
 
@@ -304,6 +305,7 @@ final class GraphicWords {
 	public static function status( UploadRefusal $reason ): int {
 		return match ( $reason ) {
 			UploadRefusal::Bytes, UploadRefusal::Pixels, UploadRefusal::Memory => 413,
+			UploadRefusal::MemoryShort                  => 503,
 			UploadRefusal::Type                         => 415,
 			UploadRefusal::Unreadable                   => 422,
 			UploadRefusal::Full                         => 409,

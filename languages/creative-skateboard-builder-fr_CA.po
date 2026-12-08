@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-08T01:52:20+00:00\n"
+"PO-Revision-Date: 2026-12-08T04:57:50+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -2101,7 +2101,6 @@ msgstr "Tableau du fabricant et taille"
 msgid "A truck that names its size in a chart takes that row's figures."
 msgstr "Un truck qui indique sa taille dans un tableau prend les valeurs de cette rangée."
 
-#: src/Admin/PartSpecs/GraphicBox.php:56
 msgid "Takes your own graphic"
 msgstr "Accepte votre propre image"
 
@@ -4726,24 +4725,24 @@ msgid "The skateboard builder's graphics and PHP's memory"
 msgstr "Les images du configurateur de planches à roulettes et la mémoire de PHP"
 
 #. translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5.
-#: src/Health/GraphicMemoryHealth.php:87
+#: src/Health/GraphicMemoryHealth.php:89
 #, php-format
 msgid "Shoppers' graphics are held to %s megapixels by PHP's memory"
 msgstr "La mémoire de PHP limite les images des clients à %s mégapixels"
 
-#: src/Health/GraphicMemoryHealth.php:92
+#: src/Health/GraphicMemoryHealth.php:94
 #: src/Health/SiteHealth.php:417
 #: build/builder/index.js:1
 msgid "Skateboard builder"
 msgstr "Configurateur de planches à roulettes"
 
 #. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
-#: src/Health/GraphicMemoryHealth.php:98
+#: src/Health/GraphicMemoryHealth.php:118
 #, php-format
 msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
 msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixels, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
 
-#: src/Health/GraphicMemoryHealth.php:103
+#: src/Health/GraphicMemoryHealth.php:98
 msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
 msgstr "Pour prendre toute la taille du réglage, demandez à votre hébergeur l’extension PHP Imagick, ou plus de mémoire pour le travail sur les images (WP_MAX_MEMORY_LIMIT)."
 
@@ -5910,7 +5909,7 @@ msgid "This shop takes images of up to %s megapixels. Save a smaller copy and up
 msgstr "Cette boutique prend des images d’au plus %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
 
 #. translators: %s: the most megabytes a file may have, such as 10.
-#: src/Words/GraphicWords.php:98
+#: src/Words/GraphicWords.php:99
 #, php-format
 msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."
 msgstr "Votre image n’est pas parvenue à la boutique. Vérifiez votre connexion et que le fichier fait %s Mo ou moins, puis réessayez."
@@ -5928,18 +5927,18 @@ msgid "Print your own image on the underside of this deck. Upload a %1$s of up t
 msgstr "Imprimez votre propre image sous cette planche. Téléversez une image %1$s d’au plus %2$s Mo et %3$s mégapixels, puis placez-la."
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:156
+#: src/Words/GraphicWords.php:157
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr "Ligne tiretée : le fond perdu, %s au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:169
+#: src/Words/GraphicWords.php:170
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr "Ligne pointillée : la zone sûre, %s en deçà de la ligne de coupe. Gardez-y les mots et les visages."
 
-#: src/Words/GraphicWords.php:190
+#: src/Words/GraphicWords.php:191
 msgid "This page has been open too long. Reload it and try again."
 msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
 
@@ -7320,12 +7319,24 @@ msgstr "Placez votre image. Faites-la glisser pour la déplacer, pincez-la pour 
 msgid "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back."
 msgstr "Cette planche ne prend pas votre propre image. Votre image est conservée : choisissez une planche qui l’accepte pour la remettre."
 
-msgid "Takes your own graphic"
-msgstr "Accepte votre propre image"
-
 #. translators: 1: a step's label, such as Wheels, after the step shown. 2: the part picked in it.
 msgid "%1$s, picked: %2$s"
 msgstr "%1$s, choisi : %2$s"
 
 msgid "With your own graphic"
 msgstr "Avec votre propre image"
+
+
+#: src/Health/GraphicMemoryHealth.php:86
+msgid "Shoppers' graphics can hardly be taken: PHP's memory for image work is nearly used up"
+msgstr "Les images des clients ne peuvent presque plus être prises : la mémoire de PHP pour le travail sur les images est presque épuisée"
+
+#. translators: %s: the most megapixels the shop's setting allows, such as 30.
+#: src/Health/GraphicMemoryHealth.php:112
+#, php-format
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. The memory WordPress gives image work is nearly used up, so a shopper's graphic of less than a megapixel can be taken, not the %s the shop's setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image."
+msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. La mémoire que WordPress donne au travail sur les images est presque épuisée : l’image d’un client de moins d’un mégapixel peut être prise, pas les %s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, en demandant au client de réessayer plus tard ou avec une image plus petite."
+
+#: src/Words/GraphicWords.php:83
+msgid "This shop can't take this image just now. Try again later, or upload a smaller image."
+msgstr "Cette boutique ne peut pas prendre cette image pour le moment. Réessayez plus tard, ou téléversez une image plus petite."

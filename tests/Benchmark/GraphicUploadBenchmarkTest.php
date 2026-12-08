@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GdMemory;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
@@ -41,6 +42,12 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	 */
 	private const BUDGET = 10000.0;
 	private const MEMORY = 256 * 1048576;
+
+	/**
+	 * The most memory the request may have taken before the upload: a shop's request, which starts nearer 50 to 80 MB,
+	 * with the test suite's own on top.
+	 */
+	private const START = 160 * 1048576;
 
 	/**
 	 * How many uploads each editor times.
@@ -92,6 +99,11 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 	}
 
 	/**
+	 * In the group `own-process`, which `composer test:benchmark:integration` runs in a PHP process apart from the other
+	 * benchmarks, so GD's cap is measured from a request that starts as a shop's does, not from what the 2,000-part
+	 * benchmarks left in a shared one (D-2240).
+	 *
+	 * @group own-process
 	 * @dataProvider editors
 	 *
 	 * @param string $editor The one editor offered.
@@ -112,6 +124,12 @@ final class GraphicUploadBenchmarkTest extends CartTestCase {
 		$this->shops( $gd );
 		$most = $this->service( GraphicTerms::class )->limits()->most();
 		self::assertSame( $gd, $most < self::WIDTH * self::HEIGHT, 'GD alone is held below the setting' );
+		if ( $gd ) {
+			// Measured from a request as a shop's starts, not from what other tests left: at most 160 MB taken, so the cap
+			// is held for the shop's own memory and is several megapixels (D-2238, D-2240).
+			self::assertLessThanOrEqual( self::START, memory_get_usage( true ), 'the request starts as a shop\'s would' );
+			self::assertGreaterThanOrEqual( GdMemory::pixels( self::MEMORY, self::START ), $most );
+		}
 		// Under GD, just under the held cap: the request's memory at the check is a little more than here.
 		$height = $gd ? intdiv( intdiv( $most * 99, 100 ), self::WIDTH ) : self::HEIGHT;
 		if ( $gd ) {

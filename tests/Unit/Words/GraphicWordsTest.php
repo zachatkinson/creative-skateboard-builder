@@ -38,6 +38,7 @@ final class GraphicWordsTest extends TestCase {
 				'You can upload 4 graphics an hour. Try again later.',
 				'This shop can\'t take more graphics right now. Try again in a few days.',
 				'This shop takes images of up to 25.0 megapixels. Save a smaller copy and upload that.',
+				'This shop can\'t take this image just now. Try again later, or upload a smaller image.',
 			),
 			array_map( static fn( UploadRefusal $reason ): string => GraphicWords::refused( $reason, $limits ), UploadRefusal::cases() )
 		);
@@ -68,7 +69,6 @@ final class GraphicWordsTest extends TestCase {
 	public function test_a_graphic_past_the_memorys_room_is_told_the_largest_size_taken(): void {
 		$held = UploadLimits::read( array() )->inMemory( 19500000 );
 		self::assertSame( 'This shop takes images of up to 19.5 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Memory, $held ) );
-		self::assertSame( 'This shop takes images of up to 0.0 megapixels. Save a smaller copy and upload that.', GraphicWords::refused( UploadRefusal::Memory, $held->inMemory( 0 ) ) );
 		self::assertSame( 413, GraphicWords::status( UploadRefusal::Memory ) );
 	}
 
@@ -135,7 +135,7 @@ final class GraphicWordsTest extends TestCase {
 
 	public function test_each_refusal_has_its_status(): void {
 		self::assertSame(
-			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503, 413 ),
+			array( 400, 413, 415, 413, 422, 409, 400, 404, 429, 503, 413, 503 ),
 			array_map( static fn( UploadRefusal $reason ): int => GraphicWords::status( $reason ), UploadRefusal::cases() )
 		);
 	}

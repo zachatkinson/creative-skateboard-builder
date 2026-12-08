@@ -24,6 +24,8 @@ use WC_Product_Simple;
  */
 trait PlacesGraphics {
 
+	use InOneWindow;
+
 	/**
 	 * Turn the kit's Your own graphic switch on or off.
 	 *
