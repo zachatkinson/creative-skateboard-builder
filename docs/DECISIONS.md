@@ -623,6 +623,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06](#d-2107--the-retention-job-is-queued-at-the-first-upload-and-a-graphic-whose-order-is-gone-counts-as-unordered--2026-12-06)
 - [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
+- [D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08](#d-2314--privacymd-says-a-visitors-upload-starts-woocommerces-session-cookie-and-names-each-class-that-sets-a-cookie--2026-12-08)
 
 ### SEO and sharing
 
@@ -19671,5 +19672,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit (DOCS-8): HOOKS.md's `schema/kit-settings.json` and `_cbuild_settings` rows and PRIVACY.md's product meta row list the kit's settings by version, and all three stopped at 1.8.0, without `own_graphic` (D-2076). Checking them against the schema found two older gaps: the `_cbuild_settings` row never named 1.6.0's `ar` (D-909), and PRIVACY.md never named 1.2.0's `lead_days` (#142).
 
 **Decision.** The three rows name each setting with its version, `own_graphic` as false where it is left out. `KitSettingsDocsTest` reads every property of `schema/kit-settings.json` but `schema_version`, which HOOKS.md documents once for every kit document, and fails while any of the three rows leaves one out.
+
+**Status:** Accepted.
+
+### D-2314 · PRIVACY.md says a visitor's upload starts WooCommerce's session cookie, and names each class that sets a cookie · 2026-12-08
+
+**Context.** The 1.9.0 release audit (DOCS-7, and SEC-7's PRIVACY.md half): PRIVACY.md said the plugin sets no cookie of its own and that a visitor is given no session by asking, both still true, but not that from 1.9.0 a visitor's first upload starts WooCommerce's session and sets its cookie (`WooGraphicOwners::current()`, D-2108), and a placement saves it again (`WooPlacedArts`). A shop building its cookie notice from the inventory would miss it. The `cbuild_graphic` row also left out the post's `post_author` and `post_parent`, which hold the account and the order.
+
+**Decision.** PRIVACY.md says it at the top, under "No session by asking" and as a bullet of the graphics' personal data, naming the cookie and both classes; the row names both columns. `SessionCookieDocsTest` finds each class in `src/` that calls `set_customer_session_cookie()`, `setcookie()` or `setrawcookie()` and fails while PRIVACY.md does not name it, so the next class that sets one is written into the inventory with it.
 
 **Status:** Accepted.
