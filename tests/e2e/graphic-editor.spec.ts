@@ -363,6 +363,36 @@ test.describe( 'the graphic editor', () => {
 		expect( twice, 'names two buttons share' ).toEqual( [] );
 	} );
 
+	// The 1.9.0 audit's D-6 (D-2267): a deck that takes no graphic hides the editor and says the graphic is kept for a
+	// deck that takes one; picking that deck again puts it back.
+	test( 'says the graphic is kept while the deck picked takes none, and puts it back', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await upload( page, false !== javaScriptEnabled );
+		const other = new URL( deckStep() );
+		other.searchParams.set(
+			'cbuild[deck]',
+			String( fixture().parts[ 'builder-test-deck-8-25' ] )
+		);
+		await page.goto( other.toString() );
+		await expect( page.locator( '#cbuild-graphic' ) ).toBeHidden();
+		// The 1.9.0 audit's D-16 (D-2267): the card of the deck that takes it says so, the others nothing.
+		await expect(
+			page.locator( '.cbuild-card__graphic:visible' )
+		).toHaveText( [
+			/^(Takes your own graphic|Accepte votre propre image)$/,
+		] );
+		await expect( page.locator( '.cbuild-graphic-kept' ) ).toHaveText(
+			/Your graphic is kept|Votre image est conservée/
+		);
+		await page.goto( deckStep() );
+		await expect( page.locator( '.cbuild-graphic-kept' ) ).toBeHidden();
+		await expect(
+			page.locator( '#cbuild-graphic .cbuild-graphic__deck' )
+		).toBeVisible();
+	} );
+
 	test( 'drags the graphic with a pointer, after the keys', async ( {
 		page,
 		javaScriptEnabled,

@@ -94,6 +94,16 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.", GraphicWords::held() );
 	}
 
+	// The 1.9.0 audit's D-16 (D-2267).
+	public function test_a_deck_card_says_it_takes_your_own_graphic(): void {
+		self::assertSame( 'Takes your own graphic', GraphicWords::takes() );
+	}
+
+	// The 1.9.0 audit's D-6 (D-2267).
+	public function test_a_deck_that_takes_no_graphic_says_the_graphic_is_kept(): void {
+		self::assertSame( 'This deck doesn\'t take your own graphic. Your graphic is kept: choose a deck that takes one to put it back.', GraphicWords::kept() );
+	}
+
 	// The 1.9.0 audit's UX-11 (D-2265).
 	public function test_the_picture_s_description_says_the_graphic_after_the_build(): void {
 		self::assertSame( 'The build so far: Deck: Signal. Your own graphic is on the deck.', GraphicWords::described( 'The build so far: Deck: Signal.' ) );

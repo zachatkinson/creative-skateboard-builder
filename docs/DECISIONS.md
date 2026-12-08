@@ -19782,3 +19782,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** A step after the one shown that has a pick reads "Bearings, picked: …" (fr « choisi »), and the rail links each later step while every step before it, from the one shown, has a pick, the review too where all have; past a step with none, only that one is linked, one tap away, as before. A step done stays "done", as it was.
 
 **Status:** Accepted.
+
+### D-2267 · A deck that takes no graphic says the shopper's is kept, and a deck card says it takes one · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough found that picking a deck that takes no graphic hid the editor without a word, leaving the last resolution line said (D-6), and that no deck card said it takes the shopper's own graphic, so it was found only after a pick, under every card (D-16).
+
+**Decision.** Where the kit offers a graphic, one is kept and the deck the build counts takes none, the deck step says, in a status line outside the hidden editor, "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back." (`view.graphic.kept`, `ArtPlacing::waiting()`); the store forgets the editor's polite words once a view hides the editor. On the deck step, each card whose deck takes a graphic says "Takes your own graphic" beside its other marks (`options[].graphic`, `ArtPlacing::takes()`, `GraphicView::marked()`). Both are said by the server, as every word on the page is.
+
+**Status:** Accepted.

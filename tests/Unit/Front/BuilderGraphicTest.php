@@ -96,6 +96,30 @@ final class BuilderGraphicTest extends TestCase {
 		$this->graphics->add( new Graphic( self::TOKEN, GraphicOwner::signedIn( 1 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 ) );
 	}
 
+	// The 1.9.0 audit's D-6 (D-2267): a deck that takes no graphic hides the editor, and says the graphic is kept for a
+	// deck that takes one, on the deck step alone.
+	public function test_a_deck_that_takes_no_graphic_says_the_graphic_is_kept_for_one_that_does(): void {
+		self::assertSame( '', $this->view( SlotKey::DECK, true, 102 )['graphic']['kept'], 'nothing placed, nothing kept' );
+		$this->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '0,0,203200,0',
+		);
+		$other = $this->view( SlotKey::DECK, true, 102 )['graphic'];
+		self::assertFalse( $other['shown'] );
+		self::assertSame( GraphicWords::kept(), $other['kept'] );
+		self::assertSame( '', $this->view( SlotKey::DECK )['graphic']['kept'], 'on a deck that takes it, the editor shows it' );
+		self::assertSame( '', $this->view( SlotKey::TRUCKS, true, 102 )['graphic']['kept'], 'the deck step\'s alone' );
+		self::assertSame( '', $this->view( SlotKey::DECK, false, 102 )['graphic']['kept'], 'a kit that offers none keeps none' );
+	}
+
+	// The 1.9.0 audit's D-16 (D-2267): on the deck step, a card whose deck takes the shopper's graphic says so.
+	public function test_a_deck_card_says_it_takes_your_own_graphic_where_the_kit_offers_one(): void {
+		$cards = array_column( $this->view( SlotKey::DECK, true, 102 )['step']['options'], 'graphic', 'id' );
+		self::assertSame( array( 101 => GraphicWords::takes(), 102 => '', 103 => '' ), $cards );
+		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::DECK, false, 102 )['step']['options'], 'graphic' ) ) ), 'a kit that offers none says none' );
+		self::assertSame( array( '' ), array_values( array_unique( array_column( $this->view( SlotKey::TRUCKS )['step']['options'], 'graphic' ) ) ), 'the deck step\'s cards alone' );
+	}
+
 	public function test_off_the_deck_step_with_nothing_placed_there_is_no_editor_and_no_graphic(): void {
 		$view = $this->view( SlotKey::TRUCKS );
 		self::assertFalse( $view['graphic']['shown'] );
@@ -221,9 +245,9 @@ final class BuilderGraphicTest extends TestCase {
 	 * @param bool   $offered Whether the kit offers a graphic.
 	 * @return array<string, mixed>
 	 */
-	private function view( string $step, bool $offered = true ): array {
+	private function view( string $step, bool $offered = true, int $deck = 101 ): array {
 		$this->offered = $offered;
-		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => 101 ), null, $step ), self::BASE );
+		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => $deck ), null, $step ), self::BASE );
 		self::assertNotNull( $shown );
 		return $shown['view'];
 	}

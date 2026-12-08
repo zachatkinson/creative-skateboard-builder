@@ -231,6 +231,7 @@ final class Builder {
 			$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
 			$view['graphic'] = $editor;
 			$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
+			$view['step']    = $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) );
 			// What the plain form was refused for is an error, said first in the title as the rail's are: without the
 			// script the new page's title is what is announced (UX-5, D-2257).
 			if ( '' !== $editor['said'] ) {

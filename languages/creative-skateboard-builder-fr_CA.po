@@ -7312,6 +7312,12 @@ msgstr "%1$s De %2$s à %3$s %4$s."
 msgid "%s Your own graphic is on the deck."
 msgstr "%s Votre propre image est sur la planche."
 
+msgid "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back."
+msgstr "Cette planche ne prend pas votre propre image. Votre image est conservée : choisissez une planche qui l’accepte pour la remettre."
+
+msgid "Takes your own graphic"
+msgstr "Accepte votre propre image"
+
 #. translators: 1: a step's label, such as Wheels, after the step shown. 2: the part picked in it.
 msgid "%1$s, picked: %2$s"
 msgstr "%1$s, choisi : %2$s"

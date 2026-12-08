@@ -606,6 +606,10 @@ export interface CbuildState {
 				 */
 				hasSwaps?: boolean;
 				/**
+				 * From 1.9.0 (the 1.9.0 audit's D-16, D-2267): on the deck step, where the kit offers the shopper's own graphic and the card's deck takes one, the words that say so; empty otherwise.
+				 */
+				graphic?: string;
+				/**
 				 * From 1.9.0 (#228, D-2213; the 1.9.0 audit's JS-3, D-2261): set by the store alone, at a pick's press: whether the card keeps an unseen line for the swaps its answer may bring. The server leaves it out.
 				 */
 				swapsHeld?: boolean;
@@ -857,6 +861,10 @@ export interface CbuildState {
 			 * From 1.9.0 (D-2226): said once by the script as Remove graphic takes the graphic off the deck, focus moved to the file field; empty where the editor is not shown.
 			 */
 			removed: string;
+			/**
+			 * From 1.9.0 (the 1.9.0 audit's D-6, D-2267): on the deck step, where the deck picked takes no graphic and the shopper's is kept for one that does, the sentence that says so; empty otherwise.
+			 */
+			kept: string;
 			/**
 			 * From 1.9.0 (the 1.9.0 audit's UX-7, D-2258): why the build waits out of the cart, on every step where a graphic is placed on its deck, the review's above all; empty where none is.
 			 */

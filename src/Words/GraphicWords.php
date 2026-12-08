@@ -131,6 +131,26 @@ final class GraphicWords {
 	}
 
 	/**
+	 * What a deck's card says where the deck takes the shopper's graphic, in a kit that offers one (the 1.9.0 audit's
+	 * D-16, D-2267).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function takes(): string {
+		return __( 'Takes your own graphic', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * What the deck step says where the deck picked takes no graphic and the shopper's is kept for one that does (the
+	 * 1.9.0 audit's D-6, D-2267).
+	 *
+	 * @since 1.9.0
+	 */
+	public static function kept(): string {
+		return __( 'This deck doesn\'t take your own graphic. Your graphic is kept: choose a deck that takes one to put it back.', 'creative-skateboard-builder' );
+	}
+
+	/**
 	 * The picture's description, said by its caption and as the 3D canvas's name, with the shopper's graphic placed
 	 * (the 1.9.0 audit's UX-11, D-2265).
 	 *
