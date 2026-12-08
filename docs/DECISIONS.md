@@ -961,6 +961,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2318 · The decisions' merge driver leaves a conflict for a person where a side changes text above its new entries · 2026-12-08](#d-2318--the-decisions-merge-driver-leaves-a-conflict-for-a-person-where-a-side-changes-text-above-its-new-entries--2026-12-08)
 - [D-2322 · The update's harness runs and checks the upkeep group's jobs with the plugin's own · 2026-12-08](#d-2322--the-updates-harness-runs-and-checks-the-upkeep-groups-jobs-with-the-plugins-own--2026-12-08)
 - [D-2323 · The variants' database servers are named for the lane's integration port · 2026-12-08](#d-2323--the-variants-database-servers-are-named-for-the-lanes-integration-port--2026-12-08)
+- [D-2324 · Infection names each hook class it leaves out, and CardHooks' and InstallHooks' rules move where it reaches them · 2026-12-08](#d-2324--infection-names-each-hook-class-it-leaves-out-and-cardhooks-and-installhooks-rules-move-where-it-reaches-them--2026-12-08)
 
 ### Releases and the repository
 
@@ -19747,5 +19748,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H2-3): `tools/integration-variants.sh` started its MySQL 8.4 and MariaDB 10.11 servers as `cbuild-mysql84` and `cbuild-mariadb1011` and removed them by those names after, and `tools/matrix-db.sh` reused any running container of the name. Two lanes running the database variants at once shared one server, on the first lane's network, and the first to finish removed it under the other. B4 (D-1527) named the Redis server per lane and left these.
 
 **Decision.** Each server is `cbuild-<variant>-<CBUILD_TESTS_PORT>`, the script reading the port from `tools/ports.sh` (8899 unset, as in CI), and only that name is removed. `matrix-db.sh` reuses a running server of the name only where it is on this site's network, and otherwise replaces it. `tools/site-tools-selftest.sh` runs both scripts with a stand-in `docker`: lane 2's runs and removals name `-8901`, and a server by the name on another network is replaced.
+
+**Status:** Accepted.
+
+### D-2324 · Infection names each hook class it leaves out, and CardHooks' and InstallHooks' rules move where it reaches them · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-1): `infection.json5` left out all of `src/Hooks/` as "the classes that only add hooks". Two held rules of their own: `CardHooks::term()` decided which taxonomies move the parts (PERF-2, D-1772) and `status()` which status moves do, and `InstallHooks` decided when a request queues the migrations, runs them itself, and reads every part again after. CardHooksTermTest's assertions were never mutated, and a new hook class with logic would be left out unseen.
+
+**Decision.** As D-2141 has it for the rest of the plugin, the rules move into classes that take plain values: `Support\PartTerms` (which post types are a part's, which taxonomies are in each part's row or move the parts, and which status moves change one) and `Install\Migrations\MigrationTurns` (on a request, on an admin page, and as the job, given whether the request may run them, which `InlineRule` reads from WordPress). Both are mutated, with `PartTermsTest` and `MigrationTurnsTest`; all 42 mutants are killed. `CardHooks` and `InstallHooks` keep their hooks and constructors and hand WordPress's arguments on. `infection.json5` names each of the twelve hook classes in place of `Hooks/`, so a new one is mutated until it is listed with a reason.
 
 **Status:** Accepted.
