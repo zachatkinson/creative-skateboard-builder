@@ -1309,9 +1309,10 @@ test.describe( 'The builder with JavaScript', () => {
 			return Promise.all( [ at( 50 ), at( 600 ) ] );
 		}, '.cbuild-bar__amount' );
 		release();
+		// Dimmed by --cbuild-dim, the one dim a theme sets for every waiting part (COH-D-7, D-2352).
 		expect( seen, 'no flicker for a quick answer, then dimmed' ).toEqual( [
 			'1',
-			'0.6',
+			'0.55',
 		] );
 		await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
 			'aria-busy',
