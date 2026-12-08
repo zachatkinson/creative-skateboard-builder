@@ -52,8 +52,20 @@ describe( 'ends', () => {
 		expect( tail ).toBeCloseTo( -234.95 - 165.1, 6 );
 	} );
 
-	it( 'centres a deck with no holes', () => {
-		const bare = { ...deck, holes: { ...deck.holes, points: [] } };
+	// COH-13 of the 1.9.0 release audit (D-2295): the deck's middle is the server's, which the editor places from too.
+	it( 'takes the deck’s middle from the scene, and puts the ends half its length either side', () => {
+		const moved = { ...deck, middle: -41911 };
+		const { nose, tail } = ends( moved );
+		expect( nose ).toBeCloseTo( -41.911 + 406.4, 6 );
+		expect( tail ).toBeCloseTo( -41.911 - 406.4, 6 );
+	} );
+
+	it( 'centres a deck with no holes, whose middle is the trucks’ midpoint', () => {
+		const bare = {
+			...deck,
+			middle: 0,
+			holes: { ...deck.holes, points: [] },
+		};
 		const { nose, tail } = ends( bare );
 		expect( nose ).toBeCloseTo( 406.4, 9 );
 		expect( tail ).toBeCloseTo( -406.4, 9 );
@@ -95,6 +107,7 @@ describe( 'halfWidth', () => {
 			...deck,
 			length: 100000,
 			nose: 0,
+			middle: 0,
 			holes: { ...deck.holes, points: [ [ 50000, 0 ] ] },
 		};
 		// The ends are 50 mm apart either way of the middle: the curve is no longer than that.

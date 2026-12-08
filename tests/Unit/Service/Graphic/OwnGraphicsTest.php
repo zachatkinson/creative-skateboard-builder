@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +33,7 @@ final class OwnGraphicsTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->graphics = new InMemoryGraphics();
-		$this->own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics ) );
+		$this->own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
 		$this->keep( self::graphic( 'user:1', 0 ) );
 	}
 
@@ -106,6 +107,43 @@ final class OwnGraphicsTest extends TestCase {
 		$this->keep( self::graphic( 'user:1', 7 ) );
 		self::assertFalse( $this->own->delete( self::TOKEN ) );
 		self::assertCount( 1, $this->graphics->files );
+	}
+
+	public function test_one_whose_file_stays_is_not_said_to_be_deleted_and_keeps_its_record(): void {
+		$this->graphics->undeletable = array_keys( $this->graphics->files );
+		self::assertFalse( $this->own->delete( self::TOKEN ) );
+		self::assertCount( 1, $this->graphics->records );
+	}
+
+	// PERF-3 (D-2297): the builder shows the display copy, in its own type; the print file is what the plain address
+	// serves, and stands in where no copy was saved.
+	public function test_the_display_copy_is_served_where_it_is_asked_and_there(): void {
+		$graphic = self::graphic( 'user:1', 0 );
+		self::assertSame( array( $graphic->fileName(), 'image/png', 5 ), self::shown( $this->own->served( self::TOKEN, true ) ), 'no copy: the print file' );
+		$this->graphics->files[ self::TOKEN . '-view.png' ] = 'png view';
+		self::assertSame( array( self::TOKEN . '-view.png', 'image/png', 8 ), self::shown( $this->own->served( self::TOKEN, true ) ) );
+		$this->graphics->files[ self::TOKEN . '-view.webp' ] = 'webp';
+		self::assertSame( array( self::TOKEN . '-view.webp', 'image/webp', 4 ), self::shown( $this->own->served( self::TOKEN, true ) ) );
+		self::assertSame( array( $graphic->fileName(), 'image/png', 5 ), self::shown( $this->own->served( self::TOKEN ) ), 'the print file, unasked' );
+		ob_start();
+		$sent = $this->own->send( $graphic, self::TOKEN . '-view.webp' );
+		self::assertSame( 'webp', ob_get_clean() );
+		self::assertTrue( $sent );
+		ob_start();
+		$sent = $this->own->send( $graphic, 'ffffffffffffffffffffffffffffffff.png' );
+		self::assertSame( '', ob_get_clean(), 'a file not the graphic\'s is never sent' );
+		self::assertFalse( $sent );
+	}
+
+	/**
+	 * What `served()` found: the file, its type and its size.
+	 *
+	 * @param array{graphic: Graphic, size: int, file: string, type: string}|null $served What it found.
+	 * @return array{string, string, int}
+	 */
+	private static function shown( ?array $served ): array {
+		self::assertNotNull( $served );
+		return array( $served['file'], $served['type'], $served['size'] );
 	}
 
 	private function keep( Graphic $graphic ): void {

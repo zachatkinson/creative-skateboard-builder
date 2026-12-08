@@ -47,6 +47,12 @@ final class UploadLimitsTest extends TestCase {
 		}
 	}
 
+	// SEC-4 (D-2298): once the new graphic is counted, the site is past its count only above it, not at it.
+	public function test_the_site_is_past_its_count_only_above_it(): void {
+		$limits = UploadLimits::read( array( 'graphic_site_count' => 10 ) );
+		self::assertSame( array( false, false, true ), array( $limits->pastSite( 9 ), $limits->pastSite( 10 ), $limits->pastSite( 11 ) ) );
+	}
+
 	public function test_a_filter_sets_the_hourly_and_site_limits_within_their_ranges(): void {
 		$shop = UploadLimits::read( array() );
 		$set  = $shop->filtered( array( 'hourly' => 1, 'site' => 10 ) );

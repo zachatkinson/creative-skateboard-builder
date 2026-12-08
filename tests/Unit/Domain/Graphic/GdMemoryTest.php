@@ -35,4 +35,16 @@ final class GdMemoryTest extends TestCase {
 		self::assertSame( 0, GdMemory::pixels( 0, 0 ), 'a limit of nothing' );
 		self::assertNull( GdMemory::pixels( -1, 500 * self::MB ) );
 	}
+
+	// PERF-1 (D-2290): the limit image work runs under is the higher of PHP's and WordPress's for images, as
+	// wp_raise_memory_limit( 'image' ) sets it, but only where PHP's may change; a host that pins memory_limit keeps it.
+	public function test_the_image_limit_is_the_higher_where_php_can_raise_it_and_php_s_own_where_it_cannot(): void {
+		self::assertSame( 256 * self::MB, GdMemory::limit( 128 * self::MB, 256 * self::MB, true ) );
+		self::assertSame( 512 * self::MB, GdMemory::limit( 512 * self::MB, 256 * self::MB, true ), 'never lowered' );
+		self::assertSame( 128 * self::MB, GdMemory::limit( 128 * self::MB, 256 * self::MB, false ), 'a pinned limit is the limit' );
+		self::assertSame( -1, GdMemory::limit( -1, 256 * self::MB, false ), 'a pinned limit of none holds nothing' );
+		self::assertSame( -1, GdMemory::limit( -1, 256 * self::MB, true ) );
+		self::assertSame( -1, GdMemory::limit( 128 * self::MB, -1, true ), 'no limit for images, where PHP can take it' );
+		self::assertSame( 128 * self::MB, GdMemory::limit( 128 * self::MB, -1, false ), 'but not where PHP cannot' );
+	}
 }

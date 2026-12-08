@@ -163,6 +163,8 @@ final class SceneTest extends TestCase {
 				'wheelbase' => 361950,
 				'nose'      => 177800,
 				'tail'      => 165100,
+				// The outer nose hole, 234,950, and the nose, less half the length (COH-13, D-2295).
+				'middle'    => 6350,
 				'concave'   => 9525,
 				'kick'      => 180,
 				'thickness' => 11000,

@@ -41,7 +41,8 @@ final class Shopper {
 		if ( ! $needed ) {
 			return null;
 		}
-		WC()->initialize_session();
+		// The session by its one starter (COH-B5-8, D-2288); the customer is made on it.
+		ShopSession::started();
 		WC()->customer = new WC_Customer( get_current_user_id(), true );
 		return WC()->customer;
 	}

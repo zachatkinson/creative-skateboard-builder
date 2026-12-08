@@ -1452,7 +1452,7 @@
 								"assumed": { "description": "The spec keys a usual value stood in for, in the order they were assumed.", "type": "array", "items": { "type": "string" } },
 								"deck": {
 									"type": "object",
-									"required": ["part", "width", "length", "wheelbase", "nose", "tail", "concave", "kick", "thickness", "plies", "holes", "texture", "art"],
+									"required": ["part", "width", "length", "wheelbase", "nose", "tail", "middle", "concave", "kick", "thickness", "plies", "holes", "texture", "art"],
 									"properties": {
 										"part": { "description": "The deck's part ID.", "type": "integer" },
 										"width": { "type": "integer", "minimum": 0 },
@@ -1460,6 +1460,7 @@
 										"wheelbase": { "description": "Between the trucks' inner holes.", "type": "integer", "minimum": 0 },
 										"nose": { "description": "From the nose truck's outer holes to the nose's tip. The nose, the tail and the outer holes' span make the length.", "type": "integer", "minimum": 0 },
 										"tail": { "description": "From the tail truck's outer holes to the tail's tip.", "type": "integer", "minimum": 0 },
+										"middle": { "description": "From 1.9.0: the middle of the deck's length, along x from the trucks' midpoint, toward the nose. The 3D view draws the deck's ends half its length either side, and the shopper's own graphic is placed from it (D-2295).", "type": "integer" },
 										"concave": { "description": "The concave's depth across the deck, at most a quarter of its width.", "type": "integer", "minimum": 0 },
 										"kick": { "description": "The nose's and the tail's kick, in tenths of a degree, at most 450.", "type": "integer", "minimum": 0, "maximum": 450 },
 										"thickness": { "type": "integer", "minimum": 0 },

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-08T04:57:50+00:00\n"
+"PO-Revision-Date: 2026-12-08T09:49:24+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -16,8 +16,8 @@ msgstr ""
 #. Plugin Name of the plugin
 #: creative-skateboard-builder.php:3
 #: src/Abilities/CatalogueCheckAbility.php:65
-#: src/Health/SiteInfo.php:57
-#: src/Privacy/PrivacyHooks.php:196
+#: src/Health/SiteInfo.php:61
+#: src/Privacy/PrivacyHooks.php:207
 msgid "Creative Skateboard Builder"
 msgstr "Creative Skateboard Builder"
 
@@ -141,7 +141,7 @@ msgid "The board with each recommendation in it, priced as the total is, or null
 msgstr "La planche avec chaque recommandation, chiffrée comme le total, ou null quand aucune recommandation ne remplit un emplacement ou que la planche ne peut pas être terminée."
 
 #: src/Admin/BuilderHooks.php:85
-#: src/Hooks/SpecTableHooks.php:69
+#: src/Hooks/SpecTableHooks.php:62
 #: templates/admin/spec-table.php:37
 msgid "Spec tables"
 msgstr "Tableaux de caractéristiques"
@@ -726,7 +726,7 @@ msgstr "Choisir une photo pour %s"
 #: src/Admin/PartSpecs/Chart.php:91
 #: src/Front/BuilderView/ReviewRows.php:59
 #: src/Front/BuilderView/StepView.php:189
-#: src/Health/SiteInfo.php:112
+#: src/Health/SiteInfo.php:145
 #: templates/account/compare.php:53
 msgid "None"
 msgstr "Aucun"
@@ -2030,7 +2030,7 @@ msgstr "°"
 
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:159
-#: src/Health/SiteInfo.php:117
+#: src/Health/SiteInfo.php:150
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/BuildExport.php:65
 msgid "Yes"
@@ -2038,7 +2038,7 @@ msgstr "Oui"
 
 #: src/Admin/Labels.php:164
 #: src/Admin/PartSpecs/Groups.php:160
-#: src/Health/SiteInfo.php:117
+#: src/Health/SiteInfo.php:150
 #: src/Order/OrderLineWords.php:81
 #: src/Privacy/BuildExport.php:65
 msgid "No"
@@ -2645,12 +2645,12 @@ msgstr[0] "%s demande par minute d’une même adresse"
 msgstr[1] "%s demandes par minute d’une même adresse"
 
 #: src/Admin/Settings/Choices.php:102
-#: src/Health/SiteInfo.php:102
+#: src/Health/SiteInfo.php:135
 msgid "The kit alone"
 msgstr "L’ensemble seulement"
 
 #: src/Admin/Settings/Choices.php:103
-#: src/Health/SiteInfo.php:102
+#: src/Health/SiteInfo.php:135
 msgid "The kit and every part"
 msgstr "L’ensemble et chaque pièce"
 
@@ -2711,6 +2711,7 @@ msgid "MP"
 msgstr "Mpx"
 
 #: src/Admin/Settings/GraphicTermFields.php:107
+#: src/Health/SiteInfo.php:89
 msgid "Graphics a shopper keeps"
 msgstr "Images conservées par client"
 
@@ -2726,6 +2727,7 @@ msgid "One more upload replaces the oldest that no order holds."
 msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande."
 
 #: src/Admin/Settings/GraphicTermFields.php:114
+#: src/Health/SiteInfo.php:90
 msgid "Uploads an hour from one address"
 msgstr "Téléversements par heure d’une même adresse"
 
@@ -2741,6 +2743,7 @@ msgid "More uploads than this from one address in an hour are refused until the 
 msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure."
 
 #: src/Admin/Settings/GraphicTermFields.php:121
+#: src/Health/SiteInfo.php:91
 msgid "Graphics the site keeps"
 msgstr "Images conservées par le site"
 
@@ -2756,6 +2759,7 @@ msgid "Once this many graphics no order holds are kept, a new upload is refused 
 msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à la suppression des plus anciennes."
 
 #: src/Admin/Settings/GraphicTermFields.php:128
+#: src/Health/SiteInfo.php:92
 msgid "Days a graphic is kept"
 msgstr "Jours de conservation d’une image"
 
@@ -2777,6 +2781,7 @@ msgid "days"
 msgstr "jours"
 
 #: src/Admin/Settings/GraphicTermFields.php:135
+#: src/Health/SiteInfo.php:93
 msgid "Days an ordered graphic is kept"
 msgstr "Jours de conservation d’une image commandée"
 
@@ -2936,7 +2941,7 @@ msgid "%1$s is now source %2$d of %3$d."
 msgstr "%1$s est maintenant la source %2$d sur %3$d."
 
 #: src/Admin/Settings/TabForm.php:125
-#: src/Health/SiteInfo.php:88
+#: src/Health/SiteInfo.php:121
 #: templates/admin/settings-order.php:20
 #: templates/admin/settings-order.php:23
 msgid "Which source wins"
@@ -2948,7 +2953,7 @@ msgid "Where two sources say different things, the one placed first is used, and
 msgstr "Quand deux sources ne disent pas la même chose, celle placée en premier est retenue, et la vérification du catalogue nomme la pièce."
 
 #: src/Admin/Settings/Terms.php:85
-#: src/Health/SiteInfo.php:97
+#: src/Health/SiteInfo.php:130
 msgid "Build discount (%)"
 msgstr "Rabais sur le montage (%)"
 
@@ -2962,7 +2967,7 @@ msgid "Taken off each part of a build. 0 for none."
 msgstr "Retiré de chaque pièce d’un montage. 0 pour aucun."
 
 #: src/Admin/Settings/Terms.php:101
-#: src/Health/SiteInfo.php:101
+#: src/Health/SiteInfo.php:134
 msgid "A fixed product discount coupon applies to"
 msgstr "Un code promo de remise fixe sur produit s’applique à"
 
@@ -2989,7 +2994,7 @@ msgid "How a step lists its parts until a shopper sorts them. The step's recomme
 msgstr "Comment une étape liste ses pièces tant qu’un client ne les trie pas. La pièce recommandée de l’étape vient d’abord dans les deux cas."
 
 #: src/Admin/Settings/Terms.php:131
-#: src/Health/SiteInfo.php:106
+#: src/Health/SiteInfo.php:139
 msgid "Requests a minute from one address"
 msgstr "Demandes par minute d’une même adresse"
 
@@ -3005,7 +3010,7 @@ msgid "An address that asks more often is told to wait until its minute ends."
 msgstr "Une adresse qui demande plus souvent doit attendre la fin de sa minute."
 
 #: src/Admin/Settings/Terms.php:154
-#: src/Health/SiteInfo.php:111
+#: src/Health/SiteInfo.php:144
 msgid "Trusted proxy header"
 msgstr "En-tête de proxy de confiance"
 
@@ -3371,7 +3376,7 @@ msgstr "Pour une pièce, son nom avec le libellé de son emplacement."
 msgid "For a part, what the cart says when its build is removed."
 msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré."
 
-#: src/Cart/GraphicCartHooks.php:70
+#: src/Cart/GraphicCartHooks.php:68
 #: templates/builder/graphic.php:97
 msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
 msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre graphique. Retirez le graphique de la planche pour ajouter ce montage à votre panier."
@@ -4721,41 +4726,44 @@ msgstr "%s et plus"
 msgid "%s and wider"
 msgstr "%s et plus large"
 
-#: src/Health/GraphicMemoryHealth.php:68
+#: src/Health/GraphicMemoryHealth.php:70
 msgid "The skateboard builder's graphics and PHP's memory"
 msgstr "Les images du configurateur de planches à roulettes et la mémoire de PHP"
 
-#: src/Health/GraphicMemoryHealth.php:86
+#: src/Health/GraphicMemoryHealth.php:90
 msgid "Shoppers' graphics can hardly be taken: PHP's memory for image work is nearly used up"
 msgstr "Les images des clients ne peuvent presque plus être prises : la mémoire de PHP pour le travail sur les images est presque épuisée"
 
 #. translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5.
-#: src/Health/GraphicMemoryHealth.php:89
+#: src/Health/GraphicMemoryHealth.php:93
 #, php-format
-msgid "Shoppers' graphics are held to %s megapixels by PHP's memory"
-msgstr "La mémoire de PHP limite les images des clients à %s mégapixels"
+msgid "Shoppers' graphics are held to %s megapixel by PHP's memory"
+msgid_plural "Shoppers' graphics are held to %s megapixels by PHP's memory"
+msgstr[0] "La mémoire de PHP limite les images des clients à %s mégapixel"
+msgstr[1] "La mémoire de PHP limite les images des clients à %s mégapixels"
 
-#: src/Health/GraphicMemoryHealth.php:94
-#: src/Health/SiteHealth.php:417
-#: build/builder/index.js:1
-msgid "Skateboard builder"
-msgstr "Configurateur de planches à roulettes"
-
-#: src/Health/GraphicMemoryHealth.php:98
+#: src/Health/GraphicMemoryHealth.php:97
 msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
 msgstr "Pour prendre toute la taille du réglage, demandez à votre hébergeur l’extension PHP Imagick, ou plus de mémoire pour le travail sur les images (WP_MAX_MEMORY_LIMIT)."
 
 #. translators: %s: the most megapixels the shop's setting allows, such as 30.
-#: src/Health/GraphicMemoryHealth.php:112
+#: src/Health/GraphicMemoryHealth.php:110
 #, php-format
 msgid "This site saves images with GD, which holds a whole image in PHP's memory. The memory WordPress gives image work is nearly used up, so a shopper's graphic of less than a megapixel can be taken, not the %s the shop's setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image."
 msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. La mémoire que WordPress donne au travail sur les images est presque épuisée : l’image d’un client de moins d’un mégapixel peut être prise, pas les %s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, en demandant au client de réessayer plus tard ou avec une image plus petite."
 
 #. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
-#: src/Health/GraphicMemoryHealth.php:118
+#: src/Health/GraphicMemoryHealth.php:116
 #, php-format
-msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
-msgstr "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixels, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixel, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgid_plural "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgstr[0] "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixel, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
+msgstr[1] "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixels, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
+
+#: src/Health/HealthResult.php:43
+#: build/builder/index.js:1
+msgid "Skateboard builder"
+msgstr "Configurateur de planches à roulettes"
 
 #: src/Health/SiteHealth.php:138
 msgid "The skateboard builder's specs index"
@@ -5012,39 +5020,51 @@ msgstr[1] "Ce qu’elle a trouvé touche %s pièces. Tant que ce n’est pas cor
 msgid "Open the Catalogue check"
 msgstr "Ouvrir la vérification du catalogue"
 
-#: src/Health/SiteInfo.php:60
+#: src/Health/SiteInfo.php:64
 msgid "Version"
 msgstr "Version"
 
-#: src/Health/SiteInfo.php:64
+#: src/Health/SiteInfo.php:68
 msgid "Database version"
 msgstr "Version de la base de données"
 
-#: src/Health/SiteInfo.php:93
+#: src/Health/SiteInfo.php:87
+msgid "Largest upload (MB)"
+msgstr "Fichier le plus lourd (Mo)"
+
+#: src/Health/SiteInfo.php:88
+msgid "Most pixels (megapixels)"
+msgstr "Nombre maximal de pixels (mégapixels)"
+
+#: src/Health/SiteInfo.php:94
+msgid "My builds endpoint"
+msgstr "Point de terminaison de Mes montages"
+
+#: src/Health/SiteInfo.php:126
 msgid "Attributes mapped to specs"
 msgstr "Attributs associés à des caractéristiques"
 
-#: src/Health/SiteInfo.php:116
+#: src/Health/SiteInfo.php:149
 msgid "A new kit starts with assembly chosen"
 msgstr "Un nouvel ensemble commence avec l’assemblage choisi"
 
-#: src/Health/SiteInfo.php:133
+#: src/Health/SiteInfo.php:166
 msgid "Specs index"
 msgstr "Index des caractéristiques"
 
-#: src/Health/SiteInfo.php:138
+#: src/Health/SiteInfo.php:171
 msgid "Failed background jobs"
 msgstr "Tâches en arrière-plan qui ont échoué"
 
-#: src/Hooks/GraphicHooks.php:67
+#: src/Hooks/GraphicHooks.php:64
 msgid "Shoppers' graphics"
 msgstr "Images des clients"
 
-#: src/Hooks/GraphicHooks.php:68
+#: src/Hooks/GraphicHooks.php:64
 msgid "Shopper's graphic"
 msgstr "Image d’un client"
 
-#: src/Hooks/SpecTableHooks.php:70
+#: src/Hooks/SpecTableHooks.php:62
 #: templates/admin/spec-table.php:33
 msgid "Spec table"
 msgstr "Tableau de caractéristiques"
@@ -5244,81 +5264,101 @@ msgstr "Total à l’enregistrement"
 msgid "%1$s at %2$s"
 msgstr "%1$s à %2$s"
 
-#: src/Privacy/GraphicPrivacyHooks.php:174
+#: src/Privacy/GraphicPrivacyAnswers.php:69
 msgid "A graphic that is part of an order is kept with the order, and deleted on the shop's retention once the order is completed."
 msgstr "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée selon la durée de conservation de la boutique une fois la commande terminée."
 
-#: src/Privacy/GraphicPrivacyHooks.php:219
+#: src/Privacy/GraphicPrivacyAnswers.php:72
+msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
+msgstr "Le fichier d’une image n’a pas pu être supprimé du serveur. Il est donc conservé, et la suppression est tentée de nouveau chaque jour. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder."
+
+#: src/Privacy/GraphicPrivacyAnswers.php:88
+msgid "Uploaded graphics"
+msgstr "Images téléversées"
+
+#: src/Privacy/GraphicPrivacyAnswers.php:101
 msgid "Images you uploaded to put on a skateboard deck."
 msgstr "Les images que vous avez téléversées pour une planche."
 
-#: src/Privacy/GraphicPrivacyHooks.php:223
+#: src/Privacy/GraphicPrivacyAnswers.php:105
 msgid "File in this export"
 msgstr "Fichier dans cette exportation"
 
-#: src/Privacy/GraphicPrivacyHooks.php:227
+#: src/Privacy/GraphicPrivacyAnswers.php:109
 msgid "Type"
 msgstr "Type"
 
-#: src/Privacy/GraphicPrivacyHooks.php:231
+#: src/Privacy/GraphicPrivacyAnswers.php:113
 msgid "Size in pixels"
 msgstr "Taille en pixels"
 
 #. translators: 1: an image's width in pixels, such as 2700. 2: its height, such as 9900.
-#: src/Privacy/GraphicPrivacyHooks.php:233
+#: src/Privacy/GraphicPrivacyAnswers.php:115
 #, php-format
 msgid "%1$s by %2$s"
 msgstr "%1$s sur %2$s"
 
-#: src/Privacy/GraphicPrivacyHooks.php:236
+#: src/Privacy/GraphicPrivacyAnswers.php:118
 msgid "File size"
 msgstr "Taille du fichier"
 
-#: src/Privacy/GraphicPrivacyHooks.php:240
+#: src/Privacy/GraphicPrivacyAnswers.php:122
 msgid "Uploaded"
 msgstr "Date de téléversement"
-
-#: src/Privacy/GraphicPrivacyHooks.php:251
-msgid "Uploaded graphics"
-msgstr "Images téléversées"
 
 #: src/Privacy/PrivacyAnswers.php:68
 msgid "A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored."
 msgstr "Un montage enregistré que ce client a supprimé récemment reste dans sa session de boutique jusqu’à la fin de celle-ci. Il ne peut plus être restauré."
 
 #. translators: %s: how many minutes a deleted build can be brought back for, such as 15.
-#: src/Privacy/PrivacyHooks.php:185
+#: src/Privacy/PrivacyHooks.php:184
 #, php-format
 msgid "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minute. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
 msgid_plural "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
 msgstr[0] "Lorsque vous supprimez un montage enregistré, une copie reste dans votre session sur ce site, pour que vous puissiez annuler la suppression pendant %s minute. Ensuite, la copie ne peut plus être restaurée, et elle disparaît à la fin de votre session, au plus tard une semaine après votre dernière visite."
 msgstr[1] "Lorsque vous supprimez un montage enregistré, une copie reste dans votre session sur ce site, pour que vous puissiez annuler la suppression pendant %s minutes. Ensuite, la copie ne peut plus être restaurée, et elle disparaît à la fin de votre session, au plus tard une semaine après votre dernière visite."
 
-#: src/Privacy/PrivacyHooks.php:188
+#. translators: %s: how many days an uploaded image no order holds is kept, such as 7.
+#: src/Privacy/PrivacyHooks.php:191
+#, php-format
+msgid "An image no order holds is deleted %s day after you upload it."
+msgid_plural "An image no order holds is deleted %s days after you upload it."
+msgstr[0] "Une image qui ne fait partie d’aucune commande est supprimée %s jour après son téléversement."
+msgstr[1] "Une image qui ne fait partie d’aucune commande est supprimée %s jours après son téléversement."
+
+#. translators: %s: how many days an image that is part of an order is kept after the order is completed, such as 90.
+#: src/Privacy/PrivacyHooks.php:196
+#, php-format
+msgid "An image that is part of an order is kept with the order, and deleted %s day after the order is completed."
+msgid_plural "An image that is part of an order is kept with the order, and deleted %s days after the order is completed."
+msgstr[0] "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée %s jour après que la commande est terminée."
+msgstr[1] "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée %s jours après que la commande est terminée."
+
+#: src/Privacy/PrivacyHooks.php:199
 msgid "When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them."
 msgstr "Lorsque vous êtes connecté, vous pouvez enregistrer un montage de planche à roulettes à partir du configurateur. Nous gardons chaque montage enregistré avec votre compte : les pièces que vous avez choisies, si vous avez demandé l’assemblage, le nom que vous lui avez donné, la date de l’enregistrement et ce que coûtaient alors les pièces et le montage. Vous les trouvez sous Mes montages dans votre compte, où vous pouvez les renommer ou les supprimer."
 
-#: src/Privacy/PrivacyHooks.php:189
+#: src/Privacy/PrivacyHooks.php:200
 msgid "Saved builds are kept until you delete them or your account is deleted. They are included when you ask us for a copy of your personal data, and deleted when you ask us to erase it."
 msgstr "Les montages enregistrés sont gardés jusqu’à ce que vous les supprimiez ou que votre compte soit supprimé. Ils sont inclus lorsque vous nous demandez une copie de vos données personnelles, et supprimés lorsque vous nous demandez de les effacer."
 
-#: src/Privacy/PrivacyHooks.php:191
+#: src/Privacy/PrivacyHooks.php:202
 msgid "When we erase your saved builds at your request, we keep the time of that erasure with your account, so a build deleted before it cannot be brought back."
 msgstr "Lorsque nous effaçons vos montages enregistrés à votre demande, nous gardons l’heure de cet effacement avec votre compte, pour qu’un montage supprimé avant ne puisse plus être restauré."
 
-#: src/Privacy/PrivacyHooks.php:192
+#: src/Privacy/PrivacyHooks.php:203
 msgid "A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts' images."
 msgstr "Un lien vers un montage contient seulement les pièces choisies, et rien sur vous. Une image d’un montage contient seulement les images des pièces."
 
-#: src/Privacy/PrivacyHooks.php:193
+#: src/Privacy/PrivacyHooks.php:204
 msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site's Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie."
 msgstr "Lorsque la boutique vous permet de mettre votre propre image sur une planche, nous conservons chaque image que vous téléversez, enregistrée de nouveau sans ses métadonnées, avec le moment du téléversement et sa taille. Elle n’est pas dans la Médiathèque du site, et la boutique ne la montre qu’à vous et à son personnel. Son fichier porte un long code aléatoire qui n’est jamais publié. Si vous n’êtes pas connecté, elle est conservée avec votre visite de la boutique, au moyen du témoin du panier."
 
-#: src/Privacy/PrivacyHooks.php:194
-msgid "An image no order holds is deleted 7 days after you upload it. An image that is part of an order is kept with the order, and deleted 90 days after the order is completed. The shop may set other periods. Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
-msgstr "Une image qui ne fait partie d’aucune commande est supprimée 7 jours après son téléversement. Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée 90 jours après que la commande est terminée. La boutique peut fixer d’autres durées. Vos images sont incluses lorsque vous nous demandez une copie de vos données personnelles ; celles qui ne font partie d’aucune commande sont supprimées lorsque vous nous demandez de les effacer ou lorsque votre compte est supprimé."
+#: src/Privacy/PrivacyHooks.php:205
+msgid "Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
+msgstr "Vos images sont incluses lorsque vous nous demandez une copie de vos données personnelles ; celles qui ne font partie d’aucune commande sont supprimées lorsque vous nous demandez de les effacer ou lorsque votre compte est supprimé."
 
-#: src/Privacy/PrivacyHooks.php:195
+#: src/Privacy/PrivacyHooks.php:206
 msgid "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
 msgstr "Quand vous utilisez La voir en vraie grandeur, votre téléphone montre la planche par sa caméra. L’image de la caméra reste sur votre téléphone : ce site ne la reçoit pas, ne la garde pas et ne l’envoie pas."
 
@@ -5382,12 +5422,12 @@ msgstr "Ce montage ne peut pas être chiffré avec les réglages de devise de la
 msgid "The builder could not answer just now. Try again in a moment."
 msgstr "Le configurateur n’a pas pu répondre pour l’instant. Réessayez dans un moment."
 
-#: src/Rest/GraphicAnswers.php:67
+#: src/Rest/GraphicAnswers.php:81
 msgid "This graphic isn't here."
 msgstr "Cette image n’est pas ici."
 
 #. translators: %s: the argument's name, such as picks.
-#: src/Rest/StateRoute.php:322
+#: src/Rest/StateRoute.php:312
 #, php-format
 msgid "A build link takes the place of %s: send one or the other."
 msgstr "Un lien de montage remplace %s : envoyez l’un ou l’autre."
@@ -5876,8 +5916,10 @@ msgstr "Ce fichier n’est pas une image %s. Enregistrez-le dans ce format et t�
 #. translators: %s: the most megapixels an image may have, such as 30.
 #: src/Words/GraphicWords.php:57
 #, php-format
-msgid "This image is over %s megapixels. Save a smaller copy and upload that."
-msgstr "Cette image dépasse %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
+msgid "This image is over %s megapixel. Save a smaller copy and upload that."
+msgid_plural "This image is over %s megapixels. Save a smaller copy and upload that."
+msgstr[0] "Cette image dépasse %s mégapixel. Enregistrez une copie plus petite et téléversez-la."
+msgstr[1] "Cette image dépasse %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
 #: src/Words/GraphicWords.php:62
@@ -5898,64 +5940,76 @@ msgid "Your visit to the shop couldn't be kept. Allow cookies for this site and 
 msgstr "Votre visite de la boutique n’a pas pu être conservée. Autorisez les témoins pour ce site et réessayez."
 
 #: src/Words/GraphicWords.php:71
+msgid "This shop can't take graphics right now. Try again later."
+msgstr "Cette boutique ne peut pas prendre d’images pour le moment. Réessayez plus tard."
+
+#: src/Words/GraphicWords.php:72
 msgid "This build doesn't take your own graphic."
 msgstr "Ce montage ne prend pas votre propre image."
 
 #. translators: %s: how many graphics one visitor can upload in an hour, such as 30.
-#: src/Words/GraphicWords.php:74
+#: src/Words/GraphicWords.php:75
 #, php-format
 msgid "You can upload %s graphic an hour. Try again later."
 msgid_plural "You can upload %s graphics an hour. Try again later."
 msgstr[0] "Vous pouvez téléverser %s image par heure. Réessayez plus tard."
 msgstr[1] "Vous pouvez téléverser %s images par heure. Réessayez plus tard."
 
-#: src/Words/GraphicWords.php:77
+#: src/Words/GraphicWords.php:78
 msgid "This shop can't take more graphics right now. Try again tomorrow."
 msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez demain."
 
-#. translators: %s: the most megapixels an image may have here, such as 19.5.
-#: src/Words/GraphicWords.php:80
+#. translators: %s: the most megabytes a file may have, such as 10.
+#: src/Words/GraphicWords.php:81
 #, php-format
-msgid "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
-msgstr "Cette boutique prend des images d’au plus %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
+msgid "Saved for print, this image comes to over %s MB. Save a smaller copy and upload that."
+msgstr "Enregistrée pour l’impression, cette image dépasse %s Mo. Enregistrez une copie plus petite et téléversez-la."
 
-#: src/Words/GraphicWords.php:83
+#. translators: %s: the most megapixels an image may have here, such as 19.5.
+#: src/Words/GraphicWords.php:86
+#, php-format
+msgid "This shop takes images of up to %s megapixel. Save a smaller copy and upload that."
+msgid_plural "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
+msgstr[0] "Cette boutique prend des images d’au plus %s mégapixel. Enregistrez une copie plus petite et téléversez-la."
+msgstr[1] "Cette boutique prend des images d’au plus %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
+
+#: src/Words/GraphicWords.php:89
 msgid "This shop can't take this image just now. Try again later, or upload a smaller image."
 msgstr "Cette boutique ne peut pas prendre cette image pour le moment. Réessayez plus tard, ou téléversez une image plus petite."
 
 #. translators: %s: the most megabytes a file may have, such as 10.
-#: src/Words/GraphicWords.php:99
+#: src/Words/GraphicWords.php:105
 #, php-format
 msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."
 msgstr "Votre image n’est pas parvenue à la boutique. Vérifiez votre connexion et que le fichier fait %s Mo ou moins, puis réessayez."
 
-#: src/Words/GraphicWords.php:111
+#: src/Words/GraphicWords.php:117
 msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step."
 msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle. Vous pouvez la téléverser de nouveau à l’étape de la planche."
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
-#: src/Words/GraphicWords.php:124
+#: src/Words/GraphicWords.php:130
 #, php-format
 msgid "Print your own image on the underside of this deck. Upload a %s, then place it."
 msgstr "Imprimez votre propre image sous cette planche. Téléversez une image %s, puis placez-la."
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:157
+#: src/Words/GraphicWords.php:201
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr "Ligne tiretée : le fond perdu, %s au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:170
+#: src/Words/GraphicWords.php:214
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr "Ligne pointillée : la zone sûre, %s en deçà de la ligne de coupe. Gardez-y les mots et les visages."
 
-#: src/Words/GraphicWords.php:191
+#: src/Words/GraphicWords.php:245
 msgid "This page has been open too long. Reload it and try again."
 msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
 
-#: src/Words/GraphicWords.php:201
+#: src/Words/GraphicWords.php:255
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr "Graphique retiré de la planche. Vous pouvez téléverser une autre image."
 

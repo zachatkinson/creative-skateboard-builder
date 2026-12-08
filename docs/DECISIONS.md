@@ -254,6 +254,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
+- [D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08](#d-2294--the-graphics-limits-and-retention-read-their-settings-through-the-screens-one-table-of-ranges--2026-12-08)
 
 ### The state route and the public API
 
@@ -552,6 +553,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2196 · #266: a wheel with no face is drawn plain, not with the wheels' layer image wrapped round it · 2026-12-07](#d-2196--266-a-wheel-with-no-face-is-drawn-plain-not-with-the-wheels-layer-image-wrapped-round-it--2026-12-07)
 - [D-2197 · #266: the Catalogue check names each wheel whose photo gives the 3D view no face, and why · 2026-12-07](#d-2197--266-the-catalogue-check-names-each-wheel-whose-photo-gives-the-3d-view-no-face-and-why--2026-12-07)
 - [D-2198 · #266: the update test reads again a pale wheel the old release refused · 2026-12-07](#d-2198--266-the-update-test-reads-again-a-pale-wheel-the-old-release-refused--2026-12-07)
+- [D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08](#d-2295--the-scenes-deck-carries-its-middle-which-the-3d-view-and-the-editor-both-place-from--2026-12-08)
+- [D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08](#d-2300--a-decks-length-is-said-in-inches-through-the-domains-one-inch--2026-12-08)
+- [D-2296 · A graphic's file names have one owner · 2026-12-08](#d-2296--a-graphics-file-names-have-one-owner--2026-12-08)
+- [D-2297 · A display copy of each shopper's graphic · 2026-12-08](#d-2297--a-display-copy-of-each-shoppers-graphic--2026-12-08)
 
 ### Cart, checkout and orders
 
@@ -621,6 +626,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2107 · The retention job is queued at the first upload, and a graphic whose order is gone counts as unordered · 2026-12-06](#d-2107--the-retention-job-is-queued-at-the-first-upload-and-a-graphic-whose-order-is-gone-counts-as-unordered--2026-12-06)
 - [D-2108 · A visitor owns a graphic through WooCommerce's session, which the route starts · 2026-12-06](#d-2108--a-visitor-owns-a-graphic-through-woocommerces-session-which-the-route-starts--2026-12-06)
 - [D-2192 · #208: My builds' address is a field in WooCommerce's Account endpoints, my-builds until saved · 2026-12-07](#d-2192--208-my-builds-address-is-a-field-in-woocommerces-account-endpoints-my-builds-until-saved--2026-12-07)
+- [D-2298 · The bytes the site's graphics take are bounded · 2026-12-08](#d-2298--the-bytes-the-sites-graphics-take-are-bounded--2026-12-08)
 
 ### SEO and sharing
 
@@ -668,6 +674,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1798 · A fixed maximum counted in a sentence goes through _n()](#d-1798--a-fixed-maximum-counted-in-a-sentence-goes-through-_n--2026-12-03)
 - [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
 - [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
+- [D-2293 · A graphic's limits are said in megabytes and megapixels one way, and the wheel face's pixel cap is held to its constant · 2026-12-08](#d-2293--a-graphics-limits-are-said-in-megabytes-and-megapixels-one-way-and-the-wheel-faces-pixel-cap-is-held-to-its-constant--2026-12-08)
+- [D-2306 · One megapixel is said in the singular · 2026-12-08](#d-2306--one-megapixel-is-said-in-the-singular--2026-12-08)
 
 ### Performance
 
@@ -706,6 +714,15 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2210 · #267: Quick Look makes nothing from an answer until the 3D view has drawn it · 2026-12-07](#d-2210--267-quick-look-makes-nothing-from-an-answer-until-the-3d-view-has-drawn-it--2026-12-07)
 - [D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07](#d-2212--177-the-cards-picture-test-counts-from-the-pictures-release-once-the-fonts-are-in-and-its-tablet-quarantine-is-lifted--2026-12-07)
 - [D-2213 · #228: a pick's answer finds its room kept, the picked card's swaps line and the step's height, until the shopper's next press · 2026-12-07](#d-2213--228-a-picks-answer-finds-its-room-kept-the-picked-cards-swaps-line-and-the-steps-height-until-the-shoppers-next-press--2026-12-07)
+- [D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08](#d-2290--under-gd-a-pinned-php-memory-limit-is-the-limit-image-work-runs-under--2026-12-08)
+- [D-2292 · The editor's view reads the graphics' limits without GD's memory room · 2026-12-08](#d-2292--the-editors-view-reads-the-graphics-limits-without-gds-memory-room--2026-12-08)
+- [D-2291 · One image editor list for the room and the save · 2026-12-08](#d-2291--one-image-editor-list-for-the-room-and-the-save--2026-12-08)
+- [D-2299 · One editor save, which leaves no stray file · 2026-12-08](#d-2299--one-editor-save-which-leaves-no-stray-file--2026-12-08)
+- [D-2301 · A graphic is sent past the output buffers · 2026-12-08](#d-2301--a-graphic-is-sent-past-the-output-buffers--2026-12-08)
+- [D-2303 · The upload benchmark times a rotated Display P3 photo · 2026-12-08](#d-2303--the-upload-benchmark-times-a-rotated-display-p3-photo--2026-12-08)
+- [D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08](#d-2305--the-gd-upload-benchmark-reads-the-cap-before-each-upload--2026-12-08)
+- [D-2302 · The state route's benchmark with a graphic placed · 2026-12-08](#d-2302--the-state-routes-benchmark-with-a-graphic-placed--2026-12-08)
+- [D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08](#d-2304--the-graphics-purge-benchmarked-at-2000-due--2026-12-08)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19444,7 +19461,7 @@ Purple Gel's and Grey Gel's faces are unchanged: box 625, 781, 8593 and treads `
 
 - **`graphic_hourly`** (default 30, 1 to 500): uploads one address may send in a clock hour, counted in the rate limit's tally under an HMAC of `graphic|`, the hour and the address (`Service\UploadRate`), whatever the cookies. Past it, `cbuild_graphic_hourly`, 429 with `Retry-After` to the hour's end. It is counted before a session is started, so a refused request leaves no session row either. The address is read as the rate limit reads it, now one class, `Service\CountedAddress`, from `RateLimit`'s private reading (a release adds no static member to a shipped class, D-1351), and one reader of the request, `Rest\Sender`, for the routes and the plain form (audit #16).
 - **`graphic_site_count`** (default 200, 10 to 10000): graphics no order holds the site keeps. Past it, an upload that replaces none of the shopper's own is refused, `cbuild_graphic_site_full`, 503; one that replaces the shopper's oldest is taken, as it adds nothing. Counted by the post's parent column, which now holds the order (0 where none does) beside the meta, so the count is one indexed query (`PostGraphics::unordered()`); A3 writes both when an order holds a graphic.
-- **Defaults.** 30 an hour lets a shopper try six sessions' worth of art in an hour and keeps a shared address (a school, a carrier's NAT) usable; 200 at the 10 MB default bounds the uploads at about 2 GB, inside a small host's quota, and a small shop's week of real uploads well below it. A count, not bytes: bytes would need every record's meta read on each upload, and the count times the largest file bounds them.
+- **Defaults.** 30 an hour lets a shopper try six sessions' worth of art in an hour and keeps a shared address (a school, a carrier's NAT) usable; 200 at the 10 MB default bounds the uploads at about 2 GB (corrected by D-2298: the saved file was not held to the byte limit, and each graphic has a display copy beside it, D-2297; the bound is now the count times the byte limit plus the copies, about 2.1 GB), inside a small host's quota, and a small shop's week of real uploads well below it. A count, not bytes: bytes would need every record's meta read on each upload, and the count times the largest file bounds them.
 - **Off.** An upload names its kit (`kit`, which the editor's script now sends, as the plain form did); a kit whose switch is off, or no kit, is answered 404 `cbuild_graphic_off` before anything else is read (spec review S3).
 
 **Consequences.** One address at 30 an hour fills a site's 200 in under seven hours and holds new uploads off until the retention frees room: a lost feature for a week, not a full disk. A shop that sees it can lower the days kept or raise the count. Both are in `cbuild_graphic_limits` as `hourly` and `site`.
@@ -19647,6 +19664,392 @@ No rule is left out and the plugin is unchanged.
 
 **Status:** Accepted.
 
+### D-2270 · The editor's plain form is taken only from the shop's own pages · 2026-12-08
+
+**Context.** The 1.9.0 release audit's SEC-1. The plain form checks the nonce of `cbuild_graphic`, which for a visitor is made with user 0 and no session token: WooCommerce binds a visitor's nonce to the session only for actions that start `woocommerce` (WooCommerce 11.3.1, includes/class-wc-session-handler.php:653-656), so every visitor holds the same value while the tick lasts, and anyone can read it from the builder page. The form is a simple multipart POST, which needs no CORS preflight, and WooCommerce's session cookie has no SameSite attribute, so Firefox and Safari send it with another site's form. That site could upload an image onto a visitor's deck, replace their uploads and take their placement off. The REST routes are safe: their custom header needs a preflight WordPress refuses.
+
+**Decision.** The form is taken only where the browser says it came from the shop's own pages (`Front\SameOrigin`): `Sec-Fetch-Site: same-origin` where the browser sends it (any other value is refused, `same-site` too); else an `Origin` whose host and port are `home_url()`'s; else, where there is no `Origin` or it is `null`, a `Referer` whose are. A request that says none of these is refused, since every browser the plugin supports sends `Origin` with a form's POST. A refused form does nothing and comes back as a stale one does, saying to reload the page (D-2229). Binding the nonce to the session instead was not chosen: it would start a session for every visitor who sees the editor, which D-2220 keeps for the first upload.
+
+**Tests.** `GraphicEditorTest::test_a_plain_form_from_another_site_keeps_nothing_whatever_its_nonce`: a good nonce from a cross-site or same-site fetch, another origin (with the shop as referer too), the shop's host on another port, a null origin with another referer, and nothing said each keep nothing and place nothing; the shop's origin, and a null origin with the shop as referer, are taken. `SameOriginTest` holds each header's rule. Red: "a cross-site fetch … '<http://localhost:8899/build/>'" (`GraphicEditorTest.php:274`). Break: `Sec-Fetch-Site`'s check made `true`, three of `SameOriginTest`'s cases fail.
+
+**Status:** Accepted.
+
+### D-2271 · A graphic whose file can't be deleted keeps its record, and the shop is told · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-4. `GraphicFolder::delete()` ignored whether `wp_delete_file()` deleted anything (it says so only from WordPress 6.7, wp-includes/functions.php:7845-7861, and a filter can stop it), and `GraphicRemoval` then deleted the record anyway. A file the host refused to delete, after a migration left it to another system user or where an offload plugin's filter returned nothing, stayed in the private folder with no record: the eraser, the export and the retention could no longer find it, and nothing said so.
+
+**Decision.** `GraphicFiles::delete()` says whether the file is gone, looked for again past PHP's record of what was there. Where it is not, `GraphicRemoval::remove()` keeps the record, writes `graphic_not_deleted` (error, the type alone) to the log once an hour, and answers false. The retention passes over it as over a kept graphic, so its batches don't move, and tries again the next day; the shopper's own Delete answers that nothing was deleted; the eraser counts it apart and says, beside the order-held line, that the file is kept and tried again each day and where the log is. D-2272's daily sweep is the other half: a file whose record went by another path.
+
+**Tests.** `GraphicPurgeTest::test_a_file_the_host_will_not_delete_keeps_its_record_and_is_said_once_an_hour`, `::test_the_eraser_counts_a_graphic_whose_file_stays_as_kept_for_that`, `OwnGraphicsTest::test_one_whose_file_stays_is_not_said_to_be_deleted_and_keeps_its_record`, and in wp-env `GraphicKeepingTest::test_a_graphic_whose_file_the_host_will_not_delete_keeps_its_record_until_it_can` (`wp_delete_file` filtered to nothing). Break (the old removal, the result ignored): the three unit tests fail, "Failed asserting that 3 is identical to 1." (`GraphicPurgeTest.php:211`). Break (`GraphicFolder::delete()` answering true): "Failed asserting that 1 is identical to 0." (`GraphicKeepingTest.php:199`).
+
+**Status:** Accepted.
+
+### D-2272 · A graphic's file goes whenever its post does, by any path, and the daily run deletes files with no record · 2026-12-08
+
+**Context.** The 1.9.0 release audit's SEC-3 (with UPD-5 and COH-1) and the walkthrough's D-20. A graphic's record is a post its signed-in owner wrote. When a network's admin deletes an account, WordPress deletes every post it wrote on each of its sites, whatever the post type's `delete_with_user` says (wp-admin/includes/ms.php:183-186 in WordPress 7.1.5), and with the plugin active on a site alone none of its code is loaded there (D-220's case). The records went and their files stayed, past the retention PRIVACY.md promises, found by nothing until uninstall. A shop's own code calling `wp_delete_post()` did the same, and a file whose delete failed before D-2271 had no record either.
+
+**Decision.**
+
+- **With the post.** `Hooks\GraphicHooks` listens to `before_delete_post` and, for a `cbuild_graphic`, deletes the file by the post's name, both types' endings, since the type is in the meta (`Service\GraphicLeftovers::forget()`, `GraphicToken::files()`). The network's must-use file does the same in plain WordPress, so it runs where the plugin isn't loaded and parses on PHP 7.4 (D-023): a name of 32 hex digits alone, the uploads folder of the site being deleted from. Both may run; the second finds nothing. A file that stays is logged once an hour (`graphic_file_not_deleted`).
+- **The daily sweep.** The day's `cbuild_purge_graphics` run (`from` 0) first deletes each file of the folder named as a graphic (a token and `.jpg` or `.png`; the folder's rules are never touched) that was last written before the retention for a graphic no order holds and has no record, read or not: one directory read of at most a run's 2,000 names and one query for their records (`GraphicFiles::older()`, `GraphicStore::recorded()`). A file being uploaded is new, and an ordered graphic has its record, so neither is touched. It covers a record deleted before either listener was there, and any other path.
+- Ordered graphics and core's author loop (UPD-5's A3 note) are left to A3, which is where orders can first hold a graphic.
+- **The display copies (with D-2297).** A graphic keeps a display copy beside its print file, `<token>-view.webp`, or `<token>-view.<type's ending>` where the editor writes no WebP. `GraphicToken::files()` is each type's `GraphicFile::all()`, so the listener, the sweep and `GraphicRemoval` delete the copies with the print file, and `GraphicToken::ofFile()` reads a copy's name as its token's. The must-use file's endings (`GraphicKeys::ENDINGS`, held to `GraphicToken::files()` by `GraphicKeysTest`) name them too, so its content changes and each network's file is rewritten once.
+
+**Tests.** `GraphicLeftoversTest` (unit: either type's file goes, a name that is no token does nothing, the sweep's age and record rules, its cap, the log, the day's run alone sweeps); `GraphicRoomTest` for the token's files. In wp-env, `GraphicKeepingTest::test_a_graphics_file_goes_with_its_post_whatever_deletes_it`, `::test_the_days_run_deletes_a_file_with_no_record_once_past_the_retention` and, on the multisite leg, `::test_a_network_deleting_an_account_takes_its_graphics_files_where_the_plugin_is_not_loaded` (the plugin's hooks taken off, the must-use file required, `wpmu_delete_user()`). Breaks, each alone: the listener not added, "Failed asserting that file … does not exist." (`GraphicKeepingTest.php:218`); the sweep not called (`:242`); the must-use file's action renamed, on the multisite leg (`:279`). For the display copies: `GraphicLeftoversTest::test_a_records_display_copies_go_with_it` and `::test_the_sweep_deletes_a_display_copy_with_no_record`, and in wp-env the post's deletion and the network's both assert the copy goes; red before, the copy left ("Failed asserting that 1 is identical to 2.", `GraphicLeftoversTest.php:89`; `GraphicKeepingTest.php:255` and, on the multisite leg, `:319`); break, `files()` back to the print files alone, the two unit tests fail.
+
+**Status:** Accepted.
+
+### D-2273 · A graphic's record that can't be read is deleted on the retention, and never stops the run · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-3. `PostGraphics::page()` dropped a post it couldn't read as a graphic (no `_cbuild_graphic` type, an unreadable time, a name that is no token), and `GraphicPurge` took a short page for the last, so one such record among the oldest 200 stopped every later graphic from being purged. The record itself was never deleted, kept counting against `graphic_site_count`, and kept its file. 1.9.0, a rollback to 1.8.0 and its uninstall (which deletes every `_cbuild_` meta key but not this post type) then a reinstall leaves exactly such records, and `add()` kept one whose `meta_input` failed.
+
+**Decision.** A page of the store is a `Port\GraphicPage`: the graphics read, and each record that could not be, as a `Port\UnreadGraphic` with its ID, its time where that reads and its parent (the order, D-2220). The purge counts the read by both, so a run never ends early, and deletes an unreadable record on the rule a graphic follows, from when it was recorded (held by an order there, from the order's completion), and at once where its time can't be read (`GraphicStore::discard()`); its file goes with its post (D-2272). `PostGraphics::add()` reads the record back and, where its details weren't written, deletes it and refuses the upload as not kept.
+
+**Tests.** `GraphicPurgeTest::test_a_record_that_cant_be_read_goes_on_the_retention_and_never_ends_the_run_early` and `::test_a_page_of_records_that_cant_be_read_reads_on`; in wp-env `GraphicKeepingTest::test_a_record_that_cant_be_read_is_deleted_on_the_retention_with_its_file` and `::test_a_record_whose_details_were_not_written_is_refused_and_removed` (`add_post_metadata` refused for the key). Breaks: the read counted by the graphics alone, both unit tests fail, "Failed asserting that two arrays are identical." (`GraphicPurgeTest.php:264`, `:274`); the read-back in `add()` taken out, "The upload was kept." (`GraphicKeepingTest.php:317`).
+
+**Status:** Accepted.
+
+### D-2274 · The graphics' retention is queued again on activation, and by an upload a full site refuses · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-1 (with SEC-2). Deactivation cancels `cbuild_purge_graphics` (`Deactivator.php:57-59`); activation's `UpkeepOwed::ensure()` queues the other upkeep jobs again but not this one; and only a kept upload queued it, which a site holding as many graphics as `graphic_site_count` allows never reaches, since each upload is refused before. A shop that deactivated and reactivated, or rolled back to 1.8.0 (which has no callback, so Action Scheduler stops the action after five failures) and came back, kept every shopper's image past the retention and refused every upload, for good.
+
+**Decision.** `Install\GraphicPurgeOwed::ensure()`, called from each site's activation beside `UpkeepOwed`, queues the daily job a day from now where any graphic's record is kept, readable or not (D-2273), and nothing where none is (D-2107). A class of its own, since `UpkeepOwed` shipped in 1.7.0 and takes no new collaborator (D-1351, D-1450). An upload the full site refuses also queues it (unique, so once), which brings it back after a rollback and return with no activation. An upload refused for any other reason still queues nothing.
+
+**Tests.** `ActivationTest::test_the_graphics_retention_is_queued_again_on_activation_where_a_graphic_is_kept` (no graphic, no job; deactivation cancels it; activation queues it once), `GraphicPurgeOwedTest`, and `GraphicUploadsTest::test_a_full_site_refuses_an_upload_that_replaces_none` (the job cancelled, then a refused upload queues it). Breaks: the activation's call taken out, "queued again … Failed asserting that actual size 0 matches expected size 1." (`ActivationTest.php:234`); the refusal's queueing taken out, "the job that empties it … Failed asserting that two arrays are identical." (`GraphicUploadsTest.php:332`).
+
+**Status:** Accepted.
+
+### D-2275 · The plain form says the wait the rate limit gives, and Remove graphic counts against it on both paths · 2026-12-08
+
+**Context.** The DRY/SOLID audit's COH-B-7. The plain form past the builder's rate limit came back with its code alone, so the editor always said "Try again in 60 seconds", where the route's 429 (`LimitAnswer`) gives the real wait. And the form counted Remove graphic against the rate limit while the route's `DELETE /graphics/placement` did not: one action, two rules.
+
+**Decision.** The form's address carries the wait beside the code (`GraphicView::WAIT`, `cbuild_graphic_wait`), and the editor says that many seconds: a minute where none is carried, an hour at most whatever the address says, since anyone can write one. Remove counts against the builder's rate limit on both paths: the route now asks `LimitAnswer::past()` after the nonce, as the upload does, and answers `cbuild_rate_limited` (429, with `Retry-After`) past it, the placement kept. Counting it on both, not neither, keeps the form's one check before anything is done (D-2229's order) and holds a script that removes in a loop to the same budget as one that uploads.
+
+**Tests.** `GraphicEditorTest::test_a_plain_form_past_the_builders_rate_limit_comes_back_saying_so_and_does_nothing` (the wait carried and said; none given, a minute; too long, an hour) and `PlacementRouteTest::test_a_remove_past_the_builders_rate_limit_is_refused_and_the_placement_kept`. Red: "Error: Undefined constant …GraphicView::WAIT" (`GraphicEditorTest.php:230`) and "Failed asserting that 204 is identical to 429." (`PlacementRouteTest.php:255`).
+
+**Status:** Accepted.
+
+### D-2276 · A failed graphics' retention is logged and counted in Site Health · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-2. Site Health's jobs test counted failed actions in the plugin's group alone (`ActionSchedulerQueue::failed()`); `cbuild_purge_graphics` is filed in the upkeep group, which D-1767 kept out because the import's expiry has a second path. The retention has none, and `GraphicPurge::run()` logged nothing: a run that threw (a third party's `before_delete_post` failing, the database going away) showed only in Action Scheduler's own list, while Site Health said no job had failed, and after five failures the job stops (D-2274 brings it back).
+
+**Decision.** `failed()` also counts the failed actions of `cbuild_purge_graphics` in the upkeep group, from the same moment; the upkeep's other jobs are still left out. `GraphicPurge::run()` logs a failure at error, by the class and code it threw alone, and throws it again so the queue marks the action failed. After a rollback to 1.8.0 and back, that release's failures of the job (it has no callback) are counted too, which is true: the retention didn't run.
+
+**Tests.** `SiteHealthTest::test_a_failed_graphics_retention_reaches_site_health` (a failed import expiry still says good; a failed retention, recommended) and `GraphicPurgeTest::test_a_run_that_fails_is_logged_and_thrown_again`. Red: "Failed asserting that two strings are identical." (`SiteHealthTest.php:205`). Break: the log line taken out, "Failed asserting that two arrays are identical." (`GraphicPurgeTest.php:287`).
+
+**Status:** Accepted.
+
+### D-2277 · The site's own failure to keep an upload is refused as `cbuild_graphic_unavailable` (503) · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-6. No uploads folder, no image editor for the type, an editor's failure and a record not kept were all refused as `cbuild_graphic_unreadable` (422), "This image couldn't be read or saved. Save it again as a … and upload it, or try another." Three of the four are the site's fault: the shopper was told to fix a file that was fine, and tried again with the same result.
+
+**Decision.** A new refusal, `UploadRefusal::Unavailable` (`cbuild_graphic_unavailable`, 503), "This shop can't take graphics right now. Try again later.", for no uploads folder, no image editor that can save the type (`GraphicImages::editable()`, `wp_image_editor_supports()` over the editors `encode()` would use, asked before anything is decoded) and a record not kept. An editor that is there and fails on this file stays `Unreadable` (422), since the file may be the cause. No editor is logged at error, hourly, as `graphic_no_editor`, by the type alone (D-2224). A case added to an enum new in 1.9.0, so nothing shipped changes.
+
+**Tests.** `GraphicUploadsTest::test_a_site_with_no_image_editor_for_the_type_is_refused_before_it_is_decoded`, `…no_uploads_folder…`, `…record_that_fails…`, `GraphicWordsTest` (words and 503), `GraphicRouteTest::test_a_site_with_no_image_editor_leaves_no_file_and_no_record_and_says_it_is_the_shops` and `GraphicKeepingTest::test_a_record_whose_details_were_not_written_is_refused_and_removed`. Red: "Error: Undefined constant …UploadRefusal::Unavailable" (`GraphicUploadsTest.php:166`). Break: the editor check taken out, `GraphicUploadsTest.php:281` and `:174` fail.
+
+**Status:** Accepted.
+
+### D-2278 · The privacy policy text says the shop's own retention periods · 2026-12-08
+
+**Context.** The 1.9.0 release audit's NEW-1. The suggested policy text (`PrivacyHooks::policy()`) said an image no order holds is deleted 7 days after upload and an ordered one 90 days after the order completes, then "The shop may set other periods." A shop that set `graphic_unordered_days` or `graphic_ordered_days` published a policy that was untrue for it.
+
+**Decision.** The two sentences are written from `GraphicRetention::read()` of the settings, each with `_n()` for its count, and "The shop may set other periods." goes. `PrivacyHooks` shipped in 1.8.0, so it takes no collaborator (D-1351): it reads the setting through `get_option()` and the domain's reader, as `OptionGraphicTerms` does. The suggestion is read again on each load of the Privacy screen's guide, so a changed setting shows there.
+
+**Tests.** `PolicyTextTest::test_the_policy_says_the_shops_own_retention_periods` (1 day and 400 days) and `PrivacyTest::test_the_policy_text_says_what_is_kept_and_for_how_long`. Red: "Failed asserting that '…deleted 7 days … The shop may set other periods. …' contains '…deleted 1 day …'" (`PolicyTextTest.php:58`). Break: the unordered count written back as 7, the same line fails.
+
+**Status:** Accepted.
+
+### D-2279 · Site Health's Info tab lists the graphics' settings and My builds' address · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-10. The Info tab listed the 0.4.0 settings and nothing of 1.9.0: not the seven `graphic_*` limits and periods nor `cbuild_my_builds_endpoint`, so a support request's copied report said nothing of why an upload was refused or where My builds went.
+
+**Decision.** `SiteInfo` adds, after the build settings, the seven `graphic_*` settings as saved (read through `UploadLimits::read()` and `GraphicRetention::read()`, so a value out of range shows as the plugin uses it; bytes and pixels in MB and megapixels) and My builds' endpoint (`MyBuildsAddress::slug()`), each under its own key. The values are the saved settings, not what `cbuild_graphic_limits` or the memory's room narrow them to: the tab says what the shop set. `SiteInfo` shipped in 1.7.0, so it reads the option itself and takes no collaborator (D-1351). None is about a person.
+
+**Tests.** `SiteHealthTest::test_the_info_tab_lists_the_versions_and_settings_and_nothing_private` (keys, defaults, labels, and the shop's own values). Red: "Failed asserting that two arrays are identical." (`SiteHealthTest.php:576`); break: the fields left out, the same line fails.
+
+**Status:** Accepted.
+
+### D-2280 · Uninstall deletes posts of any type under the plugin's prefix · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-8. `Uninstaller::site()` deleted posts by the fixed list `Options::postTypes()`. 1.8.0's list has no `cbuild_graphic`, so 1.9.0, a rollback to 1.8.0 and an uninstall keep every graphic's post, whose title is its owner's key: personal data past uninstall. 1.8.0 can't be changed; the same gap would recur with the next release's types. 1.8.0's UPD-7 fixed it for meta alone, by prefix.
+
+**Decision.** With its own list, the uninstall deletes posts of every type under `cbuild_` that the posts table holds (one prepared `SELECT DISTINCT post_type … LIKE 'cbuild\_%'`, in `Install`, where SQL may be), through `wp_delete_post()` so each one's hooks and meta go too. `cbuildx_…` and the like stay. The 1.8.0 gap is noted in PRIVACY.md: reinstall 1.9.0 or later before uninstalling.
+
+**Tests.** `UninstallTest::test_uninstall_deletes_posts_of_any_type_under_the_plugins_prefix`. Red: "Failed asserting that WP_Post Object … is null." (`UninstallTest.php:338`); break: the list alone again, the same line fails.
+
+**Status:** Accepted.
+
+### D-2281 · RollbackTest holds 1.9.0's kit and settings to 1.8.0's schemas · 2026-12-08
+
+**Context.** The 1.9.0 release audit's UPD-7. `RollbackTest` still named 1.7.0 as the release before (its fixtures were already 1.8.0's) and sent none of 1.9.0's settings: not the kit's Your own graphic switch, nor the seven `graphic_*` settings in `cbuild_settings`, so a 1.9.0 key 1.8.0's schemas refused would not have been caught.
+
+**Decision.** The test names 1.8.0, sends Your own graphic ticked (off by default) with every other Build tab setting and checks it is stored in `_cbuild_settings` and passes 1.8.0's `kit-settings.json`. A new case saves `cbuild_settings` with each `graphic_*` setting at its most and holds it to 1.8.0's `settings.json`, now copied into `tests/Fixtures/previous-schemas/` and held to `git show v1.8.0:schema/settings.json` by `PreviousSchemasTest` (eight files). No code changes: 1.8.0's schemas let both through.
+
+**Tests.** `RollbackTest::test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before` and `…test_the_shops_settings_with_every_graphics_setting_pass_the_schema_of_the_release_before`. Both pass on the code as it is. Break: 1.8.0's settings schema closed at its top, "cbuild_settings fails the release before's schema: graphic_megabytes is not a valid property of Object." (`RollbackTest.php:270`).
+
+**Status:** Accepted.
+
+### D-2282 · A kit a visitor can't see takes no upload and no placement · 2026-12-08
+
+**Context.** The 1.9.0 release audit's SEC-6. `WooGraphicDecks::offered()` read the kit's Your own graphic switch from any product's settings document, so a draft, private or password-protected kit, which the state route answers as no kit, still took uploads and placements, and so did a plain product holding a kit's settings meta.
+
+**Decision.** `offered()` asks `Kits::isPublic()` first, the one rule the state route, the builder page and saved builds use (D-2053): a kit product, published, with no password. `WooGraphicDecks` is new in 1.9.0, so it takes `Kits` as a collaborator. Staff previewing a draft kit see no editor there, as they see no builder answer from the state route.
+
+**Tests.** `GraphicRouteTest::test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there` (a draft, a private and a password-protected kit, and a product that is no kit: 404 `cbuild_graphic_off`) and `PlacementRouteTest::test_a_kit_a_visitor_cant_see_places_nothing`. `GraphicKit::graphicKit()` now makes a kit product. Red: "a draft kit … Failed asserting that 201 is identical to 404." (`GraphicRouteTest.php:311`) and "Failed asserting that 200 is identical to 404." (`PlacementRouteTest.php:221`); break: the check taken out, the same.
+
+**Status:** Accepted.
+
+### D-2283 · The memory's Site Health test runs in cron's weekly check, and the plugin's results have one builder · 2026-12-08
+
+**Context.** The DRY/SOLID audit's COH-B4-9. `GraphicMemoryHealth` was built for wp-admin, WP-CLI and REST but not cron, so WordPress's weekly scheduled Site Health check (`wp_site_health_scheduled_check`, run in cron) never ran it, while `SiteHealth`'s tests ran there. And its result array was a copy of `SiteHealth::result()`.
+
+**Decision.** `GraphicMemoryHealth` is built in `Scope::Cron` too, as `SiteHealth` is. A new `Health\HealthResult::of()` builds every result of the plugin's (badge coloured by status, the paragraph escaped, the actions' paragraph only where there are actions); `SiteHealth`'s private `result()` goes, its sixteen calls moved, and the memory test builds its result there. `SiteHealth` gains no member (D-1351): it calls a new class.
+
+**Tests.** `ContainerTest::test_each_scope_builds_its_own_hookables_and_no_others` (Cron builds both), `HealthResultTest`, and the unchanged `GraphicMemoryHealthTest` and `SiteHealthTest`. Red: "Failed asserting that two arrays are identical." (`ContainerTest.php:289`); break: Cron taken out of the memory test's scopes, the same line fails.
+
+**Status:** Accepted.
+
+### D-2284 · One boundary answers every route's unexpected failure · 2026-12-08
+
+**Context.** The DRY/SOLID audit's COH-B4-17. D-1120's catch-log-answer boundary was on the state route alone (`StateRoute::limited()` and `unavailable()`). The graphics routes (upload, read, delete, place, remove) let a throw reach WordPress, which answered a bare 500 and logged nothing; a plugin's filter throwing in `cbuild_graphic_limits` did that on every upload.
+
+**Decision.** `Rest\RouteGuard`: `failed()` logs a failure once an hour for its class, by its class and code and never its message (SEC-4, SEC-7), and answers `cbuild_unavailable`; `around()` wraps a route's callback in it. The state route's `unavailable()` calls `failed()` (its mark, line and kit unchanged); each graphics route's callback is registered through `around()`, marked `graphic_route_`, "The graphics route could not answer." `GraphicRoute` and `PlacementRoute`, new in 1.9.0, take the log lazily. `RouteGuard` answers with WordPress's `WP_Error`, so it is proven by `StateRouteTest` and `GraphicRouteTest` and left out of the unit mutation run.
+
+**Tests.** `GraphicRouteTest::test_a_failure_the_graphics_route_did_not_expect_is_answered_unavailable_and_logged_once` and `StateRouteTest`'s three failure cases, unchanged. Red: the throw reached the test, "There was 1 error … RuntimeException" (`GraphicRouteTest.php:322`); break: the upload registered without the guard, the same error.
+
+**Status:** Accepted.
+
+### D-2285 · The placement count's test holds its clock · 2026-12-08
+
+**Context.** `PlacementRouteTest::test_a_placement_past_its_own_count_is_refused_with_the_rate_limits_code` failed once in a run of 126 integration tests on lane 1 ("Failed asserting that 200 is identical to 429.", `PlacementRouteTest.php:246`) and passed alone. It counts 599 placements before asking the route; `PlacementRate` counts by the clock's minute, so when the minute turned between the counts and the route's two asks, the route's count started afresh and the 601st was taken.
+
+**Decision.** The test gives the container a `PlacementRate` on a `FakeClock` held 30 seconds into a minute, restores the shared one after, and now also checks `Retry-After` is the rest of that minute (30). Fixed, not retried or quarantined.
+
+**Status:** Accepted.
+
+### D-2286 · One window count behind the builder's, the placements' and the uploads' limits · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-3. The salted hash of the sender and the window, cut to 40 characters, the tally's add and the wait to the window's end were written three times: `MinuteCount` (the builder's limit), `PlacementRate` and `UploadRate`, each with its own window and how long its count is kept.
+
+**Decision.** `Service\WindowCount::wait( Tally, now, name, who, window, most, keep )` does it once; the three ask it with their own name (`''`, `placement|`, `graphic|`), window and keep, so every key is the one kept before and a count under way when the release lands goes on. Static, because `MinuteCount` shipped in 1.8.0 and takes no new collaborator (D-1351).
+
+**Tests.** `WindowCountTest` (the wait, the key kept before, how long, each name and sender and window apart), with `RateLimitTest`, `PlacementRateTest` and `UploadRateTest` unchanged. A refactor: no red. Break: the name left out of what is hashed, `PlacementRateTest.php:65`, `UploadRateTest.php:52` and `WindowCountTest.php:29` fail.
+
+**Status:** Accepted.
+
+### D-2287 · The graphics routes' paths, statuses, refusals, kit argument and no-store filter, each in one place · 2026-12-08
+
+**Context.** Five findings in the graphics routes. COH-12: the token's pattern was written out in `GraphicRoute` and `PlacementRoute` beside `GraphicToken::ROUTE`, and `/graphics` in four places. COH-8: `GraphicWords::status()` mapped refusals to HTTP statuses in the words' layer. COH-B4-5: `GraphicAnswers::privately()` was hooked twice, by each graphics route, and the state route had a no-store filter of its own. COH-B4-6: the refusal's answer, with its `Retry-After`, was built in `LimitAnswer::after()` and again in `GraphicRoute::refusal()`. COH-B4-8: the upload declared no arguments and read `kit` by hand, where the placement declares it.
+
+**Decision.** `GraphicAnswers` holds the paths (`UPLOADS`, `PLACEMENT`), used by `ours()` (with `GraphicToken::ROUTE`), the editor's addresses and the upload's answer. The routes are still registered with literal paths, since `tools/api-surface.php` reads the public routes from the literal there; `PrivateAnswersTest` holds each registered route to the constants and `GraphicToken::ROUTE`. The API tool also reads a code passed to `LimitAnswer::refusal()`; `status()` moves there from `GraphicWords`; and `kit()` moves there from `PlacementRoute`, so the upload declares the kit as the placement does: none is refused `rest_missing_callback_param` and one that is no ID `rest_invalid_param` (400) by its schema, where it was 404 `cbuild_graphic_off`, a change to a route new in 1.9.0. `LimitAnswer::refusal()` builds every refusal's answer. A new hookable, `Rest\PrivateAnswers`, hooks one filter once, in REST requests, for the state route (`no-store`) and the graphics routes (`private, no-store`), each `noindex`. `StateRoute::headers()` stays as an `@api` delegate, unhooked, as 1.8.0's `register()` reaches it (D-1610).
+
+**Tests.** `PrivateAnswersTest::test_one_filter_of_the_plugins_keeps_its_answers_out_of_caches_and_search` and `GraphicRouteTest::test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there` (none, zero, a word), with the routes' existing tests. Red: "one filter, hooked once … Failed asserting that 3 is identical to 1." (`PrivateAnswersTest.php:41`) and "none sent … Failed asserting that 404 is identical to 400." (`GraphicRouteTest.php:303`).
+
+**Status:** Accepted.
+
+### D-2288 · A line's build, the form's build, the shop's session and the private post types each have one reader · 2026-12-08
+
+**Context.** The release audit's COH-9 with COH-B4-4: `LineRoles::build()`'s body was copied at `CartHooks.php:169`, `:238`, `:251`, `LineHooks.php:252`, `PictureHooks.php:66` and in `GraphicCartHooks::picks()`, and the add-to-cart form's `cbuild[...]` was read in `CartHooks::posted()` and again in `GraphicCartHooks`. The graphics' copy had drifted: it took the Store API line's build whatever its kit, where `CartHooks::validate()` takes it only for the kit being added. COH-B5-8: `WooCart::held()` and `Shopper::ensure()` started WooCommerce's session by hand beside `ShopSession::started()`. COH-B-5: `GraphicHooks` copied `SpecTableHooks`' post type arguments.
+
+**Decision.** Every copy calls `LineRoles::build()`. A new `Cart\PostedBuild` reads the form's build (`sent()`) and its picks (`picks()`) for both hooks. `GraphicCartHooks` reads the line's picks only where the line's build is the kit's, else the form's, as `CartHooks` does. `WooCart` and `Shopper` start the session through `ShopSession::started()`; the save guards stay. A new `Support\PrivatePostType::args()` holds the private types' arguments, the label pair, export and supports named. `Order\BuildWriter` keeps its own read: the Order layer does not use Cart, and its shape is checked there. `OneReaderTest` holds the three readers to one file each.
+
+**Tests.** `OneReaderTest`, `PostedBuildTest`, `PrivatePostTypeTest` and `GraphicEditorTest::test_the_store_apis_line_holds_the_build_only_where_its_build_is_this_kits`.
+
+**Status:** Accepted.
+
+### D-2289 · The graphics' privacy answers leave the hook, a page's orders are read at once, and the graphic switch stays out of KitSettings · 2026-12-08
+
+**Context.** Three findings of the release audit. COH-2: `GraphicPrivacyHooks` held the export item's shape, the eraser's answer and messages, the archive's filling and a copy of `PrivacyHooks`' network walk with its `DB_VERSION` check, where the saved builds' tools had moved theirs to `PrivacyAnswers` in this release (TEST-1, D-2141). COH-14: the retention asked `wc_get_order()` twice for each graphic an order holds, up to 2,000 a run. COH-6: the seventh per-kit switch, `own_graphic`, is not read into `Domain\Kit\KitSettings` with the kit; `WooGraphicDecks::offered()` reads the settings document again.
+
+**Decision.** COH-2: `Privacy\GraphicPrivacyAnswers` holds the exporter's and the eraser's answers and the item, `Privacy\GraphicArchive` fills the archive, and `Privacy\RunningSites::each()` is the one walk of the network's sites the plugin runs on, which `PrivacyHooks` and `GraphicPrivacyHooks` both use; each callback is a line or two, and the moved code is unit tested and mutated (`GraphicPrivacyAnswersTest`). COH-14: the port `GraphicOrders` has one method, `held( list<int> )`, the orders there with each one's completion; `WooGraphicOrders` answers it with one `wc_get_orders()` over every status a shop's order may hold, the bin's among them, as `wc_get_order()` found one, and `GraphicPurge` asks once a page. The port is new in 1.9.0, so its two methods go. COH-6: the switch stays out of `KitSettings`, and this is the reason. `KitSettings` shipped in 1.8.0, so it takes no new constructor parameter (D-1351), and a class beside it would be a second reader of the same document, which is what the finding warns of. The switch has one reader, `GraphicSwitch::on()`, which `WooGraphicDecks` and the Build tab both ask, and `WooGraphicDecks::offered()` checks `Kits::isPublic()` first (D-2282), so a change to how a kit is read reaches it through `Kits` and `KitDocuments`. When a release may change `KitSettings`, the switch moves in.
+
+**Tests.** `GraphicPrivacyAnswersTest` (red: `Error: Class "CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyAnswers" not found`, `GraphicPrivacyAnswersTest.php:44`), `GraphicPurgeTest::test_a_pages_orders_are_read_in_one_ask` (red: "Failed asserting that actual size 0 matches expected size 1.", `GraphicPurgeTest.php:151`) and `GraphicKeepingTest::test_the_orders_that_hold_graphics_are_read_at_once_whatever_their_status`.
+
+**Status:** Accepted.
+
+### D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-1, should-fix): `WpGdRoom::limit()` took the higher of PHP's `memory_limit` and `image_memory_limit` as the limit GD would decode under, without asking `wp_is_ini_value_changeable( 'memory_limit' )`. `wp_raise_memory_limit()` asks it first and raises nothing where the limit is pinned (wp-includes/functions.php:7972-7974 in WordPress 7.1.5). On a host that pins 128 MB with `php_admin_value`, the cap was sized for 256 MB, about 18 megapixels where the room is about 4, and a 12-megapixel photo stopped PHP part way.
+
+**Decision.** The arithmetic moves into the domain, `GdMemory::limit( current, image, changeable )`: the higher of the two, -1 where either has none, as before; PHP's own limit where it can't be changed. `WpGdRoom` passes `wp_is_ini_value_changeable( 'memory_limit' )`.
+
+**Tests.** `GdMemoryTest::test_the_image_limit_is_the_higher_where_php_can_raise_it_and_php_s_own_where_it_cannot`. Red: "Call to undefined method …GdMemory::limit()". Deliberate break, the `changeable` check taken out: "a pinned limit is the limit / Failed asserting that 268435456 is identical to 134217728." (`GdMemoryTest.php:44`).
+
+**Status:** Accepted.
+
+### D-2291 · One image editor list for the room and the save · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-4 with PERF-2): the graphics' pixel cap under GD was worked out from `wp_image_editor_supports()`, WordPress's own editor list, while the save went through `WpGraphicImages::editors()`, the list the upload filters to (GD, and Imagick as `GraphicImagickEditor`). A host whose editor list differs (another plugin's editor first, or one class swapped) had its room measured for one editor and its file saved by another, and the list was written twice.
+
+**Decision.** `Adapter\GraphicEditors` holds the one list: `kept()` keeps GD, takes Imagick as `GraphicImagickEditor` and drops the rest, and `under()` runs a piece of work with `wp_image_editors` filtered to it at `PHP_INT_MAX`, taken off after, whatever is thrown. The list itself is `GraphicEditorList::kept()`, on plain values and mutated; `GraphicEditors`, the filter, is on Infection's exclude list (D-2141). `WpGdRoom` asks `_wp_image_editor_choose()` under it which editor a PNG would get; the save, the display copy's save (D-2297) and the room all choose from it.
+
+**Tests.** `GraphicEditorsTest` (integration): with another GD subclass first in the host's list, the room is still GD's and the limits the deck step gives are the same room. Break, the room asked of WordPress's own list: "Failed asserting that null is not null" (`GraphicEditorsTest.php:38`).
+
+**Status:** Accepted.
+
+### D-2292 · The editor's view reads the graphics' limits without GD's memory room · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-5, minor): the editor's view on every deck step built its limits with `OptionGraphicTerms::limits()`, which ends in `inMemory( WpGdRoom::pixels() )`, so every deck-step answer ran the image editor's choice (four class files loaded and Imagick tested) for words that name only bytes and types. CI's slowest state-route shape was the editor's deck step.
+
+**Decision.** `GraphicTerms` gains `shown()`: the same limits, filtered and held to the host's upload size, without GD's room. The editor's view reads `shown()`; only the memory refusal said after a plain form, whose words name the size the memory leaves, reads `limits()`. The upload and Site Health still read `limits()`.
+
+**Tests.** `BuilderGraphicTest::test_the_editors_words_work_out_no_memory_room_but_a_memory_refusal_does`: the fake counts each read with the room. Red: "the memory's room is not worked out for the editor / Failed asserting that 1 is identical to 0." (`BuilderGraphicTest.php:146`). Deliberate break, the view back on `limits()`: the same line.
+
+**Status:** Accepted.
+
+### D-2293 · A graphic's limits are said in megabytes and megapixels one way, and the wheel face's pixel cap is held to its constant · 2026-12-08
+
+**Context.** The 1.9.0 release audit: a limit written as a number was formatted in five places, megabytes twice and megapixels three times, by two rules (COH-10); the pixels' refusal said megapixels with no decimal, so a 2,500,000-pixel limit made a 2.8-megapixel image "over 3 megapixels" (UX-9); and the Catalogue check's wheel-face sentence writes "4,096 by 4,096 pixels", a copy of `PixelCap::MOST` nothing held (UX-10).
+
+**Decision.**
+
+- `GraphicWords::megabytes()` and `::megapixels()` say a limit one way: whole where it is whole, else to one decimal, cut down rather than rounded, so the size named is never more than the shop takes. The refusals, the editor's failed upload and Site Health's memory note all ask them. The memory's refusal now says "25 megapixels" where it said "25.0".
+- `CountsInWordsTest` holds the wheel-face sentence's 4,096 by 4,096 to `PixelCap::MOST`, as it holds the other limits written in words (D-2024). The sentence keeps its words: a placeholder would make translators carry a number that has never changed, and the test fails the day it does.
+
+**Tests.** `GraphicWordsTest::test_megabytes_and_megapixels_are_whole_or_one_decimal_never_rounded_up`; `test_a_limit_a_filter_narrowed_to_part_of_a_megabyte_is_said_with_one_decimal` now asks 1.5 megapixels where it asked the rounded 2. Red: "Call to undefined method …GraphicWords::megabytes()" (`GraphicWordsTest.php:101`). Deliberate break, rounded in place of cut down: "just under 3 MB is not 3 / Failed asserting that two strings are identical." (`:103`). `CountsInWordsTest`, the wheel photo's case: with the sentence changed to 4,095, "src/Admin/Check/FaceSentence.php no longer says it" (`CountsInWordsTest.php:59`); with `PixelCap::MOST` changed, "says 16777216, and the code holds 16773120" (`:60`).
+
+**Status:** Accepted.
+
+### D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-11, minor): which least, most and default goes with each of the seven graphic settings was written in `GraphicSettings::RANGES` and again, by hand, in `UploadLimits::read()` and `GraphicRetention::read()`. An eighth setting added to `RANGES` would show and save on the screen and never apply, and a pairing changed in one place would not change in the others.
+
+**Decision.** `UploadLimits::read()` and `GraphicRetention::read()` take their values from `GraphicSettings::read( $stored )->values`, the one table. `UploadLimits`' constants stay, as `RANGES` names them.
+
+**Tests.** `GraphicSettingsTest::test_the_limits_and_the_retention_read_every_setting_as_the_screen_does` feeds each key its least less one, least, middle, most, most plus one, the most as a string, and nothing, and holds the three readings equal. A refactor's test passes on the code before it, which agreed; to show it holds, the old `UploadLimits::read()` was given `COUNT_MAX` for the hourly count's most, and it failed "graphic_hourly at 250" (`GraphicSettingsTest.php`). After the change no second pairing is left to drift; the same break has nowhere to go.
+
+**Status:** Accepted.
+
+### D-2295 · The scene's deck carries its middle, which the 3D view and the editor both place from · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-13, minor): the deck's middle, the outermost nose hole plus the nose less half the length, was worked out in PHP for the editor's frame (`DeckSize::ofScene()`) and again in TypeScript (`ends()` in `three/shapes.ts`) for the 3D deck the graphic is laid on, drawn from its sheet's middle. AUDIT.md's dimension 1 asks for one layout both renderers share: a change to `ends()` would have drawn the graphic away from where the editor placed it, with no test across the two.
+
+**Decision.** The scene's deck carries `middle`, worked out once in `Scene` where the nose is: the middle of the deck's length along x from the trucks' midpoint. `DeckSize::ofScene()` places the editor's holes from it, and `ends()` puts the nose and tail half the length either side of it. `schema/state.json`, the generated types, `view.scene` and `cbuild_scene` in HOOKS.md and the API snapshot say so. A plugin answering `cbuild_scene` that moves the deck's holes or nose moves `middle` with them.
+
+**Tests.** `three-shapes.test.ts` "takes the deck's middle from the scene, and puts the ends half its length either side": red, "expected 412.75 to be close to 364.489". `DeckGuidesTest::test_the_holes_are_placed_from_the_middle_the_scene_gives`: red at `DeckGuidesTest.php:110`. `SceneTest::test_the_usual_deck_is_measured_to_the_micrometre` holds the middle, 6,350: red at `SceneTest.php:158`. Deliberate breaks: `ends()` back on its own arithmetic fails the Vitest case the same way; `ofScene()` back on its own fails `DeckGuidesTest.php:110`.
+
+**Status:** Accepted.
+
+### D-2296 · A graphic's file names have one owner · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-A1, minor): a graphic's file name was built twice, by `Graphic::fileName()` and again in `GraphicUploads`, so the file written and the file read, sent, exported and deleted agreed only while the two copies did. The display copy (D-2297) adds names of its own.
+
+**Decision.** `Domain\Graphic\GraphicFile` owns the names: `printed()` the print file's, `<token>.<ext>`, and `views()` the display copy's, `<token>-view.webp` and then `<token>-view.<ext>` where WebP cannot be written. `Graphic::fileName()`, `views()` and `files()` ask it, and the upload writes to the same names.
+
+**Tests.** `GraphicUploadsTest::test_the_files_written_are_named_as_the_graphic_names_them`: the paths handed to the files and the editor are the stored graphic's names. Break, `fileName()` changed alone: it fails at `GraphicUploadsTest.php:256` and `:270`.
+
+**Status:** Accepted.
+
+### D-2297 · A display copy of each shopper's graphic · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-3): the builder showed a shopper's graphic from the print file itself, up to 30 megapixels and 10 MB, in the layer, on the 3D underside and in the editor, each decoding it whole in the browser, on a phone too. D-2162 said no second copy of the shopper's file is kept. Zach's answer (8 Dec) approves one display copy; this supersedes that point of D-2162, as his answer, and the rest of D-2162 stands.
+
+**Decision.**
+
+- At upload, after the print file is saved, the same editor resizes the image to no more than 1,600 px on its longest side (`GraphicFile::VIEW_SIDE`) and saves it at quality 80 as WebP. 1,600 px covers the editor's sheet and the layer at 2x on a large screen; the 3D texture is no larger.
+- **Fallback.** Where the editor cannot write WebP (GD built without it, an Imagick without the delegate), the copy is saved in the print file's own type at the same size, `<token>-view.jpg` or `.png`. Where no copy can be saved at all, the upload still stands, the failure is logged hourly (`graphic_view_not_saved`), and the address serves the print file: showing slowly beats refusing a file that prints.
+- **Names.** `GraphicFile` gives them (D-2296); `Graphic::files()` lists the print file and the copies, and `GraphicRemoval` deletes each, so retention, the purge, the eraser, a deleted account and a replaced upload take the copy with the file.
+- **Serving.** `cbuild/v1/graphics/<token>?size=view` answers the copy, its own type, with the same owner check and headers; the builder's `src` names it. The plain address is still the print file, for staff and for print.
+- **Export.** Left out: the copy is made from the print file, which the export's archive already holds (D-2225), and adds nothing of the shopper's.
+
+**Tests.** Unit: `GraphicUploadsTest` (the copy saved beside it and deleted with it, the fallback names), `OwnGraphicsTest` (served where asked and there), `BuilderGraphicTest` (the `src`). Integration: `GraphicDisplayTest`: a 5,000 by 4,000 photo keeps its print file at full size, its copy is 1,600 by 1,280 WebP under 600,000 bytes, and the editor's `src` names it. Break, the `src` without `size=view`: `GraphicDisplayTest.php:97`.
+
+**Status:** Accepted. Supersedes D-2162's "no second copy" point.
+
+### D-2298 · The bytes the site's graphics take are bounded · 2026-12-08
+
+**Context.** The 1.9.0 release audit (SEC-4): D-2220 bounded the graphics the site keeps by count, saying 200 at the 10 MB default is about 2 GB. Two gaps: the file saved again at print quality can be larger than the file sent (a JPEG sent at quality 60 is saved at 90), so the byte limit did not hold the kept file; and the site's count was read before the add, so uploads sent together could all pass it.
+
+**Decision.**
+
+- A saved file larger than the byte limit (`UploadLimits::bytes`) is deleted with its copy and refused, `cbuild_graphic_saved` (413), "Saved for print, this image comes to over %s MB. Save a smaller copy and upload that."
+- After the record is added, where it replaced none of the shopper's, the site's count is read again (`UploadLimits::pastSite()`); past `graphic_site_count`, the new graphic is taken back out through `GraphicRemoval` and refused `cbuild_graphic_site_full`. Uploads racing each other may refuse one more than strictly needed; none is kept past the count. No lock or table: the recount is one query, and a refusal of a racing upload costs the shopper a retry.
+- **D-2220 corrected.** The bound is `graphic_site_count` times `graphic_megabytes` for the print files, plus a display copy each (D-2297), at most a few hundred KB: at the defaults about 2.1 GB, not 2 GB.
+
+**Tests.** `GraphicUploadsTest::test_a_file_saved_past_the_byte_limit_is_refused_and_leaves_nothing` and `test_uploads_that_pass_the_count_together_keep_none_past_it`; integration `GraphicDisplayTest::test_a_photo_whose_print_file_is_past_the_byte_limit_is_refused` (a JPEG sent at 0.9 MB that saves at 1.3 MB). Break, no bytes check: "The upload was taken." (`GraphicUploadsTest.php:280`, `GraphicDisplayTest.php:124`) Break, no recount: "The upload was taken past the site's count."
+
+**Status:** Accepted. Corrects D-2220's figure.
+
+### D-2299 · One editor save, which leaves no stray file · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-B5-7, should-fix): the editor's save was written twice, in `WpGraphicImages` and in `WpLayerRenditions` with `RenditionNames::saved()`: the output-format aside, the quality, the save, the check of what was written. The layer's copy deleted a file the editor wrote somewhere else than asked; the graphic's deleted only the path it asked for, so an editor of a host's own that wrote elsewhere left a shopper's image outside the folder's rules.
+
+**Decision.** `Adapter\EditorSave::to()` is the one save: it sets the quality, holds off `image_editor_output_format` for the call, saves, checks the path and type returned (`checked()`, moved from `RenditionNames::saved()`), and deletes any other file the editor wrote unless the caller says it is its own (a layer's other rendition). It answers null or the step that failed with WordPress's error code. The layer renditions, the graphic's print file and its display copy (D-2297) all save through it. The check of what the save returned is `SavedImage::checked()`, on plain values and mutated; `EditorSave`, WordPress's calls around it, is on Infection's exclude list with the integration tests that prove it (D-2141).
+
+**Tests.** Integration `GraphicDisplayTest::test_a_save_that_writes_another_file_leaves_no_stray_file` (a GD editor whose save writes elsewhere leaves nothing) and `test_an_upload_leaves_only_its_two_files`. `LayerRenditionsTest` and `RenditionNamesTest` still pass on the moved check. Break, the stray's deletion taken out: "Failed asserting that file \"/tmp/cbuild-stray-….png\" does not exist" (`GraphicDisplayTest.php:158`).
+
+**Status:** Accepted.
+
+### D-2300 · A deck's length is said in inches through the domain's one inch · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-B4-14, minor): `GraphicWords::inches()` turned micrometres into inches with `intdiv( µm * 100, 254 )`, a second copy of the inch beside `ArtSize::INCH`, cut down rather than rounded. It is exact for today's bleed and safe area, and would be a ten-thousandth short for any length that isn't.
+
+**Decision.** `ArtSize::inches()` gives a length in micrometres as a `Measure` in inches, to the nearest ten-thousandth (`Rounding::halfUp`), through `ArtSize::INCH`. The legend's words ask it.
+
+**Tests.** `ArtSizeTest::test_micrometres_are_inches_to_the_nearest_ten_thousandth`. Red: "Call to undefined method …ArtSize::inches()" (`ArtSizeTest.php:35`). Deliberate break, cut down with `intdiv`: "2 µm is 0.79 of a ten-thousandth: one, not none" (`ArtSizeTest.php:27`). `GraphicWordsTest`'s legend still says ⅛″ and ¼″.
+
+**Status:** Accepted.
+
+### D-2301 · A graphic is sent past the output buffers · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-9, minor): `GraphicFolder::send()` streamed a graphic with `readfile()` (D-2235), but under an output buffer a host's `output_buffering` or a plugin's `ob_start()` opened, PHP held every byte in that buffer until the request ended, so a 10 MB file still cost 10 MB of memory.
+
+**Decision.** `send()` flushes and closes the open output buffers before `readfile()`. The folder takes a floor, none on a request; a test passes its runner's level so its own capture stays (`Tests\Support\ServesGraphics`).
+
+**Tests.** `GraphicDisplayTest::test_a_graphic_is_sent_past_an_open_output_buffer`: under a plugin's buffer with no limit, holding a few bytes already written, the buffer is flushed and closed before the 4 MB file goes, and what it held goes first. Without the loop: "Failed asserting that 3 is identical to 2" (`GraphicDisplayTest.php:209`). `GraphicRouteTest` and `GraphicSignedInTest`, which capture what is sent, keep their own buffer through `ServesGraphics`.
+
+**Status:** Accepted.
+
+### D-2302 · The state route's benchmark with a graphic placed · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-4): the state route's benchmark held the deck step of a kit that offers a graphic, but with none placed. A placed graphic adds its record, its placement's view in the editor, and its layer in the picture on every step after, and none of that was measured or capped.
+
+**Decision.** `StateRouteBenchmarkTest` gains two shapes on the kit that offers a graphic, with a visitor's 2,550 by 9,600 graphic placed as Fit to deck keeps it: `placed`, the deck step, where the editor shows it, and `placed_later`, the trucks step after it, where the picture's layer does. Each is timed cold and warm to the route's 80 ms budget, and its queries are capped at their measured counts on lane 2, 8 Dec, as D-2045 caps 1.8.0's shapes: `placed` 46 cold and 15 warm, `placed_later` 47 cold and 20 warm. The graphic is placed only once those shapes start, so the `graphic` shape still measures the kit with none placed.
+
+**Tests.** The benchmark. Break, `placed`'s cold cap one lower: "Failed asserting that 46 is equal to 45 or is less than 45".
+
+**Status:** Accepted.
+
+### D-2303 · The upload benchmark times a rotated Display P3 photo · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-8, minor): the upload benchmark timed a plain PNG, not the costliest photo a phone sends, one held sideways in Display P3, which the upload turns upright (EXIF orientation 6) and converts to sRGB through its profile (D-2237) before it is saved.
+
+**Decision.** `GraphicUploadBenchmarkTest::test_a_rotated_display_p3_photo_at_the_cap_is_saved_inside_the_budget`: a 6,000 by 5,000 JPEG, orientation 6, with the `p3.png` fixture's profile, under Imagick, uploaded three times: it is kept 5,000 by 6,000, and its median is held to the upload's 10 s budget. Lane 2, 8 Dec: median 6,298 ms, PHP peak 127 MB. GD is not timed: it neither reads the profile nor holds 30 megapixels in a shop's memory (D-2238).
+
+**Tests.** The benchmark itself; it passes on the current code, as a measurement does.
+
+**Status:** Accepted.
+
+### D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-10, minor): the daily `cbuild_purge_graphics` reads 200 graphics a page and up to ten pages a run, and deletes each that is due with its files, but no benchmark held a run at its size: a site at ten times the default count after a week away has 2,000 due.
+
+**Decision.** `GraphicPurgeBenchmarkTest`: 2,000 due graphics, each with a print file and its display copy (D-2297), deleted by one run, with their files, and nothing queued after. The run is held to 15 s (half of Action Scheduler's 30 s a batch; scaled by a shared runner's speed as the other budgets are) and to its queries as measured, twelve a graphic as WordPress deletes its post and 28 or 29 for the pages, the retention and the cache, held to 30: 24,030. Lane 2, 8 Dec, under load: 4,798 ms, PHP peak 193 MB.
+
+**Tests.** The benchmark. Break, the cap at the first run's 24,028: "Failed asserting that 24029 is equal to 24028 or is less than 24028" (`GraphicPurgeBenchmarkTest.php:72`), which is why the cap holds the run-to-run one.
+
+**Status:** Accepted.
+
+### D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08
+
+**Context.** CI's benchmark job on `bd713f3a` (the own-process group): `GraphicUploadBenchmarkTest`, data set "GD alone", refused its own upload at 99 % of GD's held cap with `cbuild_graphic_memory` (`UploadLimits.php:231`, from the test at `:154`). D-2238 worked as designed; the test did not. It read the cap once, then made each image with GD in PHP's own memory and uploaded it: what making the image left of PHP's memory counted against the upload's check, so the room the check saw was below the one the height was worked from. The same run failed on lane 2 on 8 Dec with the same line, so it had not passed for lane 2's having more room; the lanes' earlier green runs read the cap from a request with less taken. The 1.9.0 release audit's PERF-7 also asks that the peaks be the memory PHP took from the system (`memory_get_peak_usage( true )`), which PHP's limit is held against.
+
+**Decision.**
+
+- Under GD, the cap that applies is read just before each upload, after the shop's limit is set again (WordPress lifts it during an upload), and the image is made at 99 % of it.
+- The test's images are made by ImageMagick, whose memory is outside PHP's, so making one moves nothing the cap is worked out from.
+- The setting's 30 megapixels, and an image just past the room the request has, are each refused `cbuild_graphic_memory`.
+- The peaks are `memory_get_peak_usage( true )`. GD's stays inside the 256 MB at the held cap (215 MB on lane 2).
+- No limit or budget moved.
+
+**Tests.** Red, as CI runs it (`bash tools/benchmark-integration.sh`, lane 2): `GraphicRefused: cbuild_graphic_memory` at `GraphicUploadBenchmarkTest.php:154`. Break, the height from the first reading: the same refusal at `:155`.
+
+**Status:** Accepted.
+
+### D-2306 · One megapixel is said in the singular · 2026-12-08
+
+D-2293 says a limit in whole megapixels where it is whole, so a limit of one megapixel read "1 megapixels" in the Health label, the Health note and the two refusals that name megapixels. They go through `_n()` now, as D-1798 has a counted maximum. `_n()` reads its number as a whole one (WordPress's `NOOP_Translations::translate_plural()` casts it to int, wp-includes/pomo/translations.php:533), so 1.5 passed as a float would pick the singular. `GraphicWords::megapixelForm()` gives `_n()` the whole number where the amount is whole, so one megapixel is singular; for a decimal it gives the next whole number, and never less than two, since 0.5 and 1.5 take the plural in English and in French (whose `plural=(n > 1)` reads two as plural). A size in megabytes is said by its symbol, MB (Mo in French), which has no plural, so those sentences keep `__()`. fr_CA has both forms of each sentence.
+
 ### D-2350 · The state route's schema describes every field the builder's templates bind, and the store reads the view without casts · 2026-12-08
 
 **Context.** The 1.9.0 release audit's COH-C-1, with JS-3. `schema/state.json` described only the view's fields the store read when it was written (S9), so newer reads went through casts: the rail's `current` (`moments.ts`), the bar's `estimate` and Next's `onStep`, `name` and `value` (`moments.ts`, `nav.ts`), a card's `checked`, `hasDelta`, `recommended` and sizes and the step's No risers (`pick-mark.ts`), the width question (`press-fold.ts`), the step's own Next (`press-onward.ts`), the guide's `asked` (`say.ts`), the 3D scene (`picture.ts`), and a card's `swapsHeld` (`held-room.ts`), which the store writes and no type held. A server rename passed `tsc`, and the store's foretelling (D-356, D-2213) then stopped without a word. The templates bound some 400 paths of the view the schema didn't name at all.
@@ -19677,6 +20080,16 @@ No rule is left out and the plugin is unchanged.
 
 **Status:** Accepted.
 
+### D-2352 · The builder's stylesheets read the dim, control, focus-ring and maple custom properties wherever they apply, and a test holds it · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-6 and COH-D-7. HOOKS.md lets a theme set `--cbuild-dim`, `--cbuild-control`, `--cbuild-focus-ring` and `--cbuild-maple`, but rules wrote the values out: a sold-out part's photo and a radio that can't be picked at `opacity: 0.5`, the total and the picture's words while the server answers at 0.6; a smart swap's link and Undo at `min-block-size: 1.5rem`; the maple's `#dcbf8f` fallback twice in `_board.scss`; and a chosen card or pressed filter in focus drew the ring's band at a 6px of its own, over a 1px inset line where a chosen card has 2px without focus, so its line thinned as it took focus.
+
+**Decision.** Those rules read the custom properties. The maple's fallback is `$maple` in `_tokens.scss`, said once. A new mixin, `cbuild-focus-band-over($inset)`, draws the control's own inset line at its own width (a card's 2px, a filter's 1px) under the band at `--cbuild-focus-ring`. The dimmed values move from 0.5 and 0.6 to the theme's `--cbuild-dim` (0.55), which HOOKS.md now names for them. `style-tokens.test.ts` reads the stylesheets: no opacity literal outside `_graphic.scss` (the editor's art outside the deck, group F's, is no control that can't be used), no `min-block-size: 1.5rem`, no band at a pixel width, and the maple's colour once. A browser test sets `--cbuild-focus-ring: 9px` and reads a chosen card in focus: a 2px inset and a 9px band.
+
+**Runs.** Red: `style-tokens.test.ts`, four failures, among them "_cards.scss:386: opacity: 0.5;", "_cards.scss:204: min-block-size: 1.5rem;" and "_focus.scss:29: 0 0 0 6px var(--cbuild-focus-contrast);". Break: the stylesheets as they were, the same four.
+
+**Status:** Accepted.
+
 ### D-2353 · The admin's inline stylesheets select by no ID and set no side by its physical name, and a test holds both · 2026-12-08
 
 **Context.** The 1.9.0 release audit's COH-D-22 and COH-D-26. `admin-import.css` styled the file control's button as `[id="cbuild-file"]::file-selector-button`, an ID by an attribute selector, which Stylelint's `selector-max-id` doesn't count, against STANDARDS.md ("No `!important`, no IDs in selectors"). `admin-spec-tables.css` set a figure's margin as `0 16px 12px 0`, a right margin by its place in the shorthand; the inline sheets are printed as they are, with no right-to-left copy (rtlcss makes one for the builder's stylesheet alone), so in Arabic or Hebrew the gap stood on the wrong side.
@@ -19697,13 +20110,13 @@ No rule is left out and the plugin is unchanged.
 
 **Status:** Accepted.
 
-### D-2352 · The builder's stylesheets read the dim, control, focus-ring and maple custom properties wherever they apply, and a test holds it · 2026-12-08
+### D-2355 · A pressed filter's forced-colours border outweighs its own, and without the script each control keeps clear of a theme's stage and bar · 2026-12-08
 
-**Context.** The 1.9.0 release audit's COH-D-6 and COH-D-7. HOOKS.md lets a theme set `--cbuild-dim`, `--cbuild-control`, `--cbuild-focus-ring` and `--cbuild-maple`, but rules wrote the values out: a sold-out part's photo and a radio that can't be picked at `opacity: 0.5`, the total and the picture's words while the server answers at 0.6; a smart swap's link and Undo at `min-block-size: 1.5rem`; the maple's `#dcbf8f` fallback twice in `_board.scss`; and a chosen card or pressed filter in focus drew the ring's band at a 6px of its own, over a 1px inset line where a chosen card has 2px without focus, so its line thinned as it took focus.
+**Context.** The 1.9.0 release audit's COH-D-5 and COH-D-8. D-5: in forced colours a pressed filter's 3px Highlight border sat in a `:where()` rule, so the filter's own 1px border, set at three classes' weight with its hover and focus (`_filters.scss`), won; a pressed filter looked like the rest. D-8: without the script the page's `:root` scroll padding kept focus clear of the stage and the bar by `--cbuild-stage-height` and `--cbuild-bar-height`, which a theme sets on the builder (HOOKS.md); the root can't read them, so it always used the defaults, and a theme's taller stage covered the control in focus (WCAG 2.4.11).
 
-**Decision.** Those rules read the custom properties. The maple's fallback is `$maple` in `_tokens.scss`, said once. A new mixin, `cbuild-focus-band-over($inset)`, draws the control's own inset line at its own width (a card's 2px, a filter's 1px) under the band at `--cbuild-focus-ring`. The dimmed values move from 0.5 and 0.6 to the theme's `--cbuild-dim` (0.55), which HOOKS.md now names for them. `style-tokens.test.ts` reads the stylesheets: no opacity literal outside `_graphic.scss` (the editor's art outside the deck, group F's, is no control that can't be used), no `min-block-size: 1.5rem`, no band at a pixel width, and the maple's colour once. A browser test sets `--cbuild-focus-ring: 9px` and reads a chosen card in focus: a 2px inset and a 9px band.
+**Decision.** D-5: the pressed filter joins the chips' forced-colours rule, `.cbuild .cbuild-filters__option[aria-pressed="true"]`, at three classes. D-8: on a stacked screen without the script (`.cbuild:not([data-ready])`), each control that takes focus (`$focusable`, said once in `_tokens.scss`) has a `scroll-margin-block-start` of the theme's `--cbuild-top` plus its stage height, and outside the bar a `scroll-margin-block-end` of its bar height plus the room under it (10rem while the bar gives the estimate), read on the control, where the builder's custom properties reach. With the script, the measured `--cbuild-stage-size` and `--cbuild-bar-size` on the root stay as they were. The D-6 browser case (D-2352) is corrected in the same commit: Chromium writes a shadow's colour first and `inset` last, which its pattern did not allow, and it adds its style by hand for the no-JS project.
 
-**Runs.** Red: `style-tokens.test.ts`, four failures, among them "_cards.scss:386: opacity: 0.5;", "_cards.scss:204: min-block-size: 1.5rem;" and "_focus.scss:29: 0 0 0 6px var(--cbuild-focus-contrast);". Break: the stylesheets as they were, the same four.
+**Runs.** Red: `builder.spec.ts` "draws a pressed filter's thick border in forced colours" [chromium-desktop], `Expected: >= 3, Received: 1`; "keeps the control in focus clear of a theme's taller stage without the script" [no-js], `after 1 Shift+Tab, Expected: "clear", Received: "behind the stage"`. Break: `_bar.scss` as it was fails the second with the same line; `_focus.scss` from before D-2352 fails the D-6 case with `"shadow": "rgb(17, 17, 17) 0px 0px 0px 1px inset, rgb(255, 255, 255) 0px 0px 0px 6px"`.
 
 **Status:** Accepted.
 
@@ -19844,15 +20257,5 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The rule is `assets/src/inline/board-layer.css`, `:where(.cbuild-board__layer, .cbuild-order__layer)`, which the builder's stylesheet takes in with `@use` (Sass reads a CSS file) at the head of `_board.scss`, before every later rule that changes a layer, as before, and the Build box and tickets print it before `order-board.css`. The order's layer loses the one class's weight it had; nothing in the admin or the tickets' page sets a `picture`'s position. `PhpStylesheetsTest::test_the_order_board_lays_its_layers_out_by_the_builders_rule` holds it.
 
 **Runs.** Red: that test, `file_get_contents(.../assets/src/inline/board-layer.css): Failed to open stream` and `Failed asserting that '' matches PCRE pattern "/:where\(\s*\.cbuild-board__layer,\s*\.cbuild-order__layer\s*\)…/"`. Break: `_board.scss` as it was fails with `Failed asserting that '/**\n…' contains "@use "../../inline/board-layer""`.
-
-**Status:** Accepted.
-
-### D-2355 · A pressed filter's forced-colours border outweighs its own, and without the script each control keeps clear of a theme's stage and bar · 2026-12-08
-
-**Context.** The 1.9.0 release audit's COH-D-5 and COH-D-8. D-5: in forced colours a pressed filter's 3px Highlight border sat in a `:where()` rule, so the filter's own 1px border, set at three classes' weight with its hover and focus (`_filters.scss`), won; a pressed filter looked like the rest. D-8: without the script the page's `:root` scroll padding kept focus clear of the stage and the bar by `--cbuild-stage-height` and `--cbuild-bar-height`, which a theme sets on the builder (HOOKS.md); the root can't read them, so it always used the defaults, and a theme's taller stage covered the control in focus (WCAG 2.4.11).
-
-**Decision.** D-5: the pressed filter joins the chips' forced-colours rule, `.cbuild .cbuild-filters__option[aria-pressed="true"]`, at three classes. D-8: on a stacked screen without the script (`.cbuild:not([data-ready])`), each control that takes focus (`$focusable`, said once in `_tokens.scss`) has a `scroll-margin-block-start` of the theme's `--cbuild-top` plus its stage height, and outside the bar a `scroll-margin-block-end` of its bar height plus the room under it (10rem while the bar gives the estimate), read on the control, where the builder's custom properties reach. With the script, the measured `--cbuild-stage-size` and `--cbuild-bar-size` on the root stay as they were. The D-6 browser case (D-2352) is corrected in the same commit: Chromium writes a shadow's colour first and `inset` last, which its pattern did not allow, and it adds its style by hand for the no-JS project.
-
-**Runs.** Red: `builder.spec.ts` "draws a pressed filter's thick border in forced colours" [chromium-desktop], `Expected: >= 3, Received: 1`; "keeps the control in focus clear of a theme's taller stage without the script" [no-js], `after 1 Shift+Tab, Expected: "clear", Received: "behind the stage"`. Break: `_bar.scss` as it was fails the second with the same line; `_focus.scss` from before D-2352 fails the D-6 case with `"shadow": "rgb(17, 17, 17) 0px 0px 0px 1px inset, rgb(255, 255, 255) 0px 0px 0px 6px"`.
 
 **Status:** Accepted.
