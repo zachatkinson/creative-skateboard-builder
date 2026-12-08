@@ -56,9 +56,6 @@ final class WheelFace {
 	/** What fills the photo is not one round wheel: a set, a box, a pack. */
 	public const string NOT_ONE_WHEEL = 'not_one_wheel';
 
-	/** The fewest samples a side the grid needs. */
-	private const int LEAST = 16;
-
 	/**
 	 * A reading: a face, or a refusal.
 	 *
@@ -134,10 +131,10 @@ final class WheelFace {
 				return self::TOO_SMALL;
 			}
 		}
-		if ( $side < self::LEAST || $width <= 0 || $height <= 0 ) {
+		if ( $side < PhotoReading::LEAST_SIDE || $width <= 0 || $height <= 0 ) {
 			return self::TOO_SMALL;
 		}
-		if ( abs( $width - $height ) * 100 > 3 * max( $width, $height ) ) {
+		if ( abs( $width - $height ) * 100 > PhotoReading::SHAPE_PERCENT * max( $width, $height ) ) {
 			return self::NOT_SQUARE;
 		}
 		return null;
@@ -184,7 +181,7 @@ final class WheelFace {
 		$clear = 0;
 		foreach ( $grid as $y => $row ) {
 			foreach ( $row as $x => $pixel ) {
-				$clear += $edge[ $x ] && $edge[ $y ] && $pixel[3] < 26 ? 1 : 0;
+				$clear += $edge[ $x ] && $edge[ $y ] && $pixel[3] < PhotoReading::CLEAR ? 1 : 0;
 			}
 		}
 		return $clear;

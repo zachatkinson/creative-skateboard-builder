@@ -40,7 +40,7 @@ final class Ground {
 		foreach ( $grid as $row ) {
 			$is = array();
 			foreach ( $row as [ $red, $green, $blue, $alpha ] ) {
-				$is[] = $alpha < 26 || ( ! $cut && min( $red, $green, $blue ) >= 232 && max( $red, $green, $blue ) - min( $red, $green, $blue ) <= 12 );
+				$is[] = $alpha < PhotoReading::CLEAR || ( ! $cut && min( $red, $green, $blue ) >= 232 && max( $red, $green, $blue ) - min( $red, $green, $blue ) <= 12 );
 			}
 			$ground[] = $is;
 		}

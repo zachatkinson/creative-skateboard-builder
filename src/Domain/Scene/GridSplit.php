@@ -107,9 +107,9 @@ final class GridSplit {
 		if ( $width <= 0 ) {
 			return null;
 		}
-		if ( abs( $width - $height ) * 100 <= 3 * max( $width, $height ) ) {
+		if ( abs( $width - $height ) * 100 <= PhotoReading::SHAPE_PERCENT * max( $width, $height ) ) {
 			return self::SQUARE;
 		}
-		return abs( $width - 4 * $height ) * 100 <= 3 * $width ? self::ROW : null;
+		return abs( $width - 4 * $height ) * 100 <= PhotoReading::SHAPE_PERCENT * $width ? self::ROW : null;
 	}
 }
