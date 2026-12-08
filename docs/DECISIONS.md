@@ -19736,3 +19736,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `admin-form-rows.test.ts` "empties a column once any of its conditions stops holding, not the first alone", `- "unit": ""` / `+ "unit": "mm"`; `RowsTest` "a column shown, second, by no other column" and "…by itself", "Failed asserting that exception of type "InvalidArgumentException" is thrown". Break: `rows.ts` reading the first condition alone, and `Rows` the first of `Conditions::of()`, fail the same.
 
 **Status:** Accepted.
+
+### D-2359 · The admin's script fills the server's words in one function, filled(), which reads a count's %d too · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-C-7: the admin's script filled the server's words four ways. `filled()` read `%s` and `%1$s` safely (S6-7); `rows.ts` `placed()` had its own table for `%1$s`, `%2$d` and `%3$d`; `list-actions.ts` split and joined on `%s`; `picked.ts` `counted()` replaced the first `%s` alone, so words a translation numbers (`%1$s`) were shown raw. The auditor's claim that fr-CA shows a raw `%1$s` today was found false by the verifier; the four ways stood.
+
+**Decision.** `filled()` reads a count's mark, `%d` and `%2$d`, as it reads `%s`, given as words; `placed()`, the fixed list's row-named moves and `counted()` fill through it. A mark with no words for it is still left as it is. `placed()` now fills any mark its words ask for in turn or by number, as `sprintf()` would, where before it filled its three alone and left the rest; its test says so.
+
+**Runs.** Red: `admin-form-filled.test.ts` "fills a count's mark, in turn or by its number", `Received: "%d rows picked"`; `admin-form-table.test.ts`, `Received: "%1$s picked"`. Break: `filled()`'s pattern back to `s` alone fails the first with the same line.
+
+**Status:** Accepted.

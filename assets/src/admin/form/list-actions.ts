@@ -2,6 +2,7 @@
  * Gives each row of a list the actions its menu or its arrows hold: Edit, Move up, Move down, Remove (D-608, D-801,
  * D-1063).
  */
+import { filled } from './filled';
 import { createElement } from '@wordpress/element';
 import type {
 	FieldDescription,
@@ -63,8 +64,8 @@ function arrow( which: 'arrow-up' | 'arrow-down' ) {
 
 /**
  * The words that name a move: an edited list's sit in a menu its row already names (D-801), and a fixed set's arrows
- * stand one pair a row, so each names its row, "Move up Wheels", as the Slots' arrows do. Split and joined, so a "$"
- * in a row is kept (S9-7).
+ * stand one pair a row, so each names its row, "Move up Wheels", as the Slots' arrows do. Filled as every caller
+ * fills the server's words, so a "$" in a row is kept (S9-7, D-2359).
  *
  * @param list    The list.
  * @param plain   The words alone.
@@ -73,14 +74,10 @@ function arrow( which: 'arrow-up' | 'arrow-down' ) {
 function named( list: ListDescription, plain: string, withRow: string ) {
 	return list.fixed
 		? ( [ item ]: Item[] ) =>
-				withRow
-					.split( '%s' )
-					.join(
-						cell(
-							item as Item,
-							list.columns[ 0 ] as FieldDescription
-						)
-					)
+				filled(
+					withRow,
+					cell( item as Item, list.columns[ 0 ] as FieldDescription )
+				)
 		: plain;
 }
 

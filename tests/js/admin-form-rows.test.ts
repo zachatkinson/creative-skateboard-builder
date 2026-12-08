@@ -115,12 +115,14 @@ describe( 'where a moved row now is (#203)', () => {
 		).toBe( 'Place 1 of 3: Deck. Deck.' );
 	} );
 
-	it( 'puts the words in as they are, and leaves any other mark alone', () => {
+	// From 1.9.0 the words are filled as every caller fills the server's words, filled() (COH-C-7, D-2359): a mark
+	// reads the word its number or its turn gives, as sprintf() reads it, and one with none is left alone.
+	it( 'puts the words in as they are, by the mark that asks, and leaves a mark with none alone', () => {
 		expect( placed( '%1$s is now %2$d of %3$d.', "$& $1 $'", 1, 2 ) ).toBe(
 			"$& $1 $' is now 1 of 2."
 		);
-		expect( placed( '%s %1$d %2$s %4$d 100%', 'Deck', 1, 2 ) ).toBe(
-			'%s %1$d %2$s %4$d 100%'
+		expect( placed( '%s %2$s %3$d %4$d 100%', 'Deck', 1, 2 ) ).toBe(
+			'Deck 1 2 %4$d 100%'
 		);
 	} );
 

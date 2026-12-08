@@ -190,6 +190,14 @@ describe( 'the rows picked', () => {
 			`Parts picked: ${ ( 1200 ).toLocaleString( 'fr-CA' ) }`
 		);
 		expect( counted( picked, 1200, 'fr-CA' ) ).not.toContain( ',' );
+		// COH-C-7 (D-2359): words that number their mark, as a translation may, are filled too.
+		expect(
+			counted(
+				{ ...picked, words: { ...picked.words, count: '%1$s picked' } },
+				3,
+				'en-CA'
+			)
+		).toBe( '3 picked' );
 		expect( counted( picked, 3, 'not a language' ) ).toBe(
 			'Parts picked: 3'
 		);

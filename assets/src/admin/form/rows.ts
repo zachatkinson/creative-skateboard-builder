@@ -3,6 +3,7 @@
  * holds them, with the words said of a row. Nothing here draws or posts.
  */
 import type { FieldDescription, Row } from './describe';
+import { filled } from './filled';
 import { emptyOf, holds } from './holds';
 import { shownAs } from './table';
 
@@ -27,15 +28,7 @@ export function placed(
 	place: number,
 	count: number
 ): string {
-	const parts: Record< string, string > = {
-		'1$s': row,
-		'2$d': String( place ),
-		'3$d': String( count ),
-	};
-	return sentence.replace(
-		/%(1\$s|2\$d|3\$d)/g,
-		( _, which: string ) => parts[ which ] as string
-	);
+	return filled( sentence, row, String( place ), String( count ) );
 }
 
 /**
