@@ -957,6 +957,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2184 · A test's theme header is drawn before the shift watcher starts (#246) · 2026-12-07](#d-2184--a-tests-theme-header-is-drawn-before-the-shift-watcher-starts-246--2026-12-07)
 - [D-2185 · The 3D view's first-paint test names what moved, and its 0.027 is left open with what was ruled out (#253) · 2026-12-07](#d-2185--the-3d-views-first-paint-test-names-what-moved-and-its-0027-is-left-open-with-what-was-ruled-out-253--2026-12-07)
 - [D-2310 · Gate 32 reads a PHPUnit skip called on `self::` as well as on `$this->` · 2026-12-08](#d-2310--gate-32-reads-a-phpunit-skip-called-on-self-as-well-as-on-this---2026-12-08)
+- [D-2318 · The decisions' merge driver leaves a conflict for a person where a side changes text above its new entries · 2026-12-08](#d-2318--the-decisions-merge-driver-leaves-a-conflict-for-a-person-where-a-side-changes-text-above-its-new-entries--2026-12-08)
 
 ### Releases and the repository
 
@@ -19693,5 +19694,13 @@ No rule is left out and the plugin is unchanged.
 - The tool reads `UploadRefusal`'s cases, `GraphicAnswers::STALE`, `GraphicPrivacyHooks::ID`, `GraphicView::SAID`, `OverflowedUpload::SENT`, and the public string constants of `PackFaces` and each `src/Service/*Findings.php` beside `CatalogueCheck`'s. A later refusal case or findings class joins the snapshot without a change to the tool.
 - HOOKS.md gains a row for the two query parameters. The changelog check skips `pack_faces_fall_back`'s 1.8.0 entry, which never named it, through a per-item join version beside the per-group one (`$cbuild_joined_items`), as `check_codes` joined at 1.7.0; the release audit's fragment names every item new to the snapshot.
 - `ApiSurfaceTest` holds each of these names in the committed snapshot.
+
+**Status:** Accepted.
+
+### D-2318 · The decisions' merge driver leaves a conflict for a person where a side changes text above its new entries · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-1): `tools/merge-decisions.php` cut each side of a conflict into entries, and where a side had text before its first `### D-` (it added to the last entry both sides shared, then added its own), it gave back no blocks for that side. The conflict was then settled from the other side alone, and the driver exited 0: that side's text and its new entries were dropped with no conflict shown. The coordinator compared every merge on `m19-module-a` since `main`, and none had lost a heading; every landing tonight goes through the driver.
+
+**Decision.** A side with text before its first entry is not an addition alone: `cbuild_decision_blocks()` gives null, and the conflict is left marked for a person, as a change to a line the base had already is (D-462). `tools/landing-selftest.sh` holds it: one lane adds a line to the shared entry and D-470, another adds D-490, and the merge must stop with both entries and the line in the file.
 
 **Status:** Accepted.

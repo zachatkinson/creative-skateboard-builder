@@ -113,6 +113,21 @@ check "two lanes' entries above a shared one merge with no conflict" "git merge 
 check "those entries are in number order" "[ \"\$(grep -o '^### D-[0-9]*' docs/DECISIONS.md | tr '\n' ' ')\" = '### D-1 ### D-470 ### D-480 ### D-490 ' ]"
 check "the shared entry after them still has a blank line before it" "! grep -B1 '^### D-' docs/DECISIONS.md | grep -v '^### D-' | grep -v '^--$' | grep . > /dev/null"
 
+# A side that also adds to the last entry both have, above its own new entry, is no addition alone: it conflicts for a
+# person, and neither side's entry is dropped (the 1.9.0 audit's ALL-H2-1, D-2318; the driver kept only the other
+# side's entry, and exited 0).
+git switch -q main
+git switch -qc extends
+printf '\nMore on the first.\n\n### D-470 · Extends\n\nFrom extends.\n' >> docs/DECISIONS.md
+git commit -qam extends
+git switch -q main
+git switch -qc adds
+printf '\n### D-490 · Adds\n\nFrom adds.\n' >> docs/DECISIONS.md
+git commit -qam adds
+check "a side that changes the entry above its own conflicts" "! git merge -q --no-edit extends >/dev/null 2>&1"
+check "and keeps both sides' entries for the person" "grep -q '^### D-470 · Extends' docs/DECISIONS.md && grep -q '^### D-490 · Adds' docs/DECISIONS.md && grep -q '^More on the first.' docs/DECISIONS.md"
+git merge --abort 2>/dev/null || git reset -q --hard
+
 # The translations' landing (D-922): two lane commits that each changed only the .po are cherry-picked onto one tree
 # with no conflict, and tools/land-i18n.sh, with a stand-in for Composer, commits the generated files alone, as a
 # fresh compile of the landed .po makes them. The stand-in's compile writes each file from the .po's translations.
