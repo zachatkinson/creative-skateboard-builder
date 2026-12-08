@@ -967,6 +967,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2326 · The phones' proxy serves the shop's front end alone · 2026-12-08](#d-2326--the-phones-proxy-serves-the-shops-front-end-alone--2026-12-08)
 - [D-2327 · The dead-code cache's selftest fails when PHPStan cannot run · 2026-12-08](#d-2327--the-dead-code-caches-selftest-fails-when-phpstan-cannot-run--2026-12-08)
 - [D-2329 · The lane and /verify locks live in /tmp, whatever TMPDIR says · 2026-12-08](#d-2329--the-lane-and-verify-locks-live-in-tmp-whatever-tmpdir-says--2026-12-08)
+- [D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08](#d-2430--the-previous-releases-members-rule-stops-on-a-fixture-it-cannot-read--2026-12-08)
 
 ### Releases and the repository
 
@@ -19801,5 +19802,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H2-7): `tools/lane.sh` and `tools/verify.sh` made their locks under `${TMPDIR:-/tmp}`. On macOS each login session has a TMPDIR of its own, and a sandboxed agent's shell gets another, so a lane one shell held was free to the next, and two checkouts could run on one lane's sites at once.
 
 **Decision.** `tools/lock.sh` sets `lock_dir` to `CBUILD_LOCK_DIR`, else `/tmp`, and both scripts make their locks there. The override is for the selftests, which keep their locks in their throwaway folders (lane-, verify-, linux-lane- and site-tools-selftest). `tools/lane-selftest.sh` holds lane 2 and runs a second command under another TMPDIR, which must be refused. A lock an older checkout makes under its own TMPDIR is not seen until it updates; a lane in use when this lands should be let finish before another checkout takes it.
+
+**Status:** Accepted.
+
+### D-2430 · The previous release's members rule stops on a fixture it cannot read · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-9): `tools/phpstan/PreviousMethodsRule.php` read its fixtures (the previous release's members, its boot-only and never-loaded classes) with a `json()` that gave an empty array for a file missing, unreadable or not JSON. With no members, the rule had nothing to hold a call to, and passed every one.
+
+**Decision.** `json()` throws a `RuntimeException` naming the file and how to rebuild it (`php tools/upgrade/calls.php`, D-1450), which stops the analysis. The never-loaded list stays optional by its empty argument, as before. `PreviousMethodsRuleTest` holds a missing file and one that is not a JSON object.
 
 **Status:** Accepted.
