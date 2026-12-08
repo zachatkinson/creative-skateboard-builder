@@ -16,3 +16,4 @@
 - In forced colours a part's rating star shows in the system's text colour, where it was gone (D-2417).
 - While an answer is slow, the total dims to the muted text colour, which stays readable, where it faded to a contrast too low to read (D-2418).
 - In a browser without `::details-content`, the filters' drawer keeps its handle at every width, so the filters can be opened (D-2420).
+- The width guide's words keep their gap on the right side in a right-to-left language (D-2421).

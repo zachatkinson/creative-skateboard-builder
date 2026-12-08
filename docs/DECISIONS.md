@@ -19803,3 +19803,13 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 **Tests.** `style-details-content.test.ts` › "opens and loses its heading only where the browser has ::details-content" compiles the stylesheet and finds every drawer rule under the query. Red on the code before: `[":where(.cbuild-filters)::details-content", ".cbuild .cbuild-filters__heading"]` outside it (style-details-content.test.ts:69). The browser tests of the drawer at 390 and 1280 px are unchanged, as every engine in Playwright has the pseudo-element.
 
 **Status:** Accepted.
+
+### D-2421 · Logical properties in the builder's stylesheet, held by Stylelint · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-10. `_width-guide.scss:27` wrote `padding: $gap-tight 1rem $gap-tight 0`, four physical sides, so in a right-to-left language the gap fell on the wrong side of the guide's words. docs/STANDARDS.md asks for logical properties throughout, and nothing held it.
+
+**Decision.** The line is `padding-block` and `padding-inline: 0 1rem`. Stylelint's overrides for `assets/src/builder/**/*.scss` refuse physical side longhands (`margin-left`, `padding-top`, `border-left…`, `scroll-margin-…` and `scroll-padding-…`), a four-value `margin`, `padding`, `inset`, `scroll-margin` or `scroll-padding`, and `left` or `right` for `text-align`, `float` and `clear`. Two or three values stay allowed: they give each axis a pair, which reads the same either way. Only the builder's stylesheet: the admin's styles follow WordPress's, whose RTL sheets are made by flipping physical properties, and they keep them. Built-in rules only, no new tool.
+
+**Tests.** `stylelint-rules.test.ts` › "refuses a physical side, and a shorthand of four sides, and passes the logical ones", red before the rule: "expected [] to deeply equal [ Array(1) ]" (stylelint-rules.test.ts:62). Break: the rule run on the old `_width-guide.scss` refuses line 27:12.
+
+**Status:** Accepted.
