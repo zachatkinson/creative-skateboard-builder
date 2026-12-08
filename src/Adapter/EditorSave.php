@@ -63,7 +63,7 @@ final class EditorSave {
 			remove_filter( 'image_editor_output_format', $aside, PHP_INT_MAX );
 			remove_filter( 'wp_editor_set_quality', $fixed, PHP_INT_MAX );
 		}
-		$failed = self::checked( is_wp_error( $saved ) ? false : $saved, $path, $mime );
+		$failed = SavedImage::checked( is_wp_error( $saved ) ? false : $saved, $path, $mime );
 		if ( null === $failed ) {
 			return null;
 		}
@@ -71,27 +71,5 @@ final class EditorSave {
 			wp_delete_file( $failed[1] );
 		}
 		return array( $failed[0], is_wp_error( $saved ) ? Cast::str( $saved->get_error_code() ) : '' );
-	}
-
-	/**
-	 * What an image editor's save did: null where it wrote the file asked for in the type asked for, else the step
-	 * that failed and the other file it wrote, if it wrote one.
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param mixed  $saved What the save returned.
-	 * @param string $path  The file asked for.
-	 * @param string $mime  The type asked for.
-	 * @return array{0: 'save'|'type', 1: string}|null
-	 */
-	public static function checked( mixed $saved, string $path, string $mime ): ?array {
-		if ( ! is_array( $saved ) ) {
-			return array( 'save', '' );
-		}
-		$written = Cast::str( $saved['path'] ?? null );
-		if ( $written === $path && Cast::str( $saved['mime-type'] ?? null ) === $mime ) {
-			return null;
-		}
-		return array( 'type', $written === $path ? '' : $written );
 	}
 }

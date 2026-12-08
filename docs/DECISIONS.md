@@ -720,6 +720,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2301 · A graphic is sent past the output buffers · 2026-12-08](#d-2301--a-graphic-is-sent-past-the-output-buffers--2026-12-08)
 - [D-2303 · The upload benchmark times a rotated Display P3 photo · 2026-12-08](#d-2303--the-upload-benchmark-times-a-rotated-display-p3-photo--2026-12-08)
 - [D-2305 · The GD upload benchmark reads the cap before each upload · 2026-12-08](#d-2305--the-gd-upload-benchmark-reads-the-cap-before-each-upload--2026-12-08)
+- [D-2302 · The state route's benchmark with a graphic placed · 2026-12-08](#d-2302--the-state-routes-benchmark-with-a-graphic-placed--2026-12-08)
+- [D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08](#d-2304--the-graphics-purge-benchmarked-at-2000-due--2026-12-08)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19675,7 +19677,7 @@ No rule is left out and the plugin is unchanged.
 
 **Context.** The 1.9.0 release audit (COH-4 with PERF-2): the graphics' pixel cap under GD was worked out from `wp_image_editor_supports()`, WordPress's own editor list, while the save went through `WpGraphicImages::editors()`, the list the upload filters to (GD, and Imagick as `GraphicImagickEditor`). A host whose editor list differs (another plugin's editor first, or one class swapped) had its room measured for one editor and its file saved by another, and the list was written twice.
 
-**Decision.** `Adapter\GraphicEditors` holds the one list: `kept()` keeps GD, takes Imagick as `GraphicImagickEditor` and drops the rest, and `under()` runs a piece of work with `wp_image_editors` filtered to it at `PHP_INT_MAX`, taken off after, whatever is thrown. `WpGdRoom` asks `_wp_image_editor_choose()` under it which editor a PNG would get; the save, the display copy's save (D-2297) and the room all choose from it.
+**Decision.** `Adapter\GraphicEditors` holds the one list: `kept()` keeps GD, takes Imagick as `GraphicImagickEditor` and drops the rest, and `under()` runs a piece of work with `wp_image_editors` filtered to it at `PHP_INT_MAX`, taken off after, whatever is thrown. The list itself is `GraphicEditorList::kept()`, on plain values and mutated; `GraphicEditors`, the filter, is on Infection's exclude list (D-2141). `WpGdRoom` asks `_wp_image_editor_choose()` under it which editor a PNG would get; the save, the display copy's save (D-2297) and the room all choose from it.
 
 **Tests.** `GraphicEditorsTest` (integration): with another GD subclass first in the host's list, the room is still GD's and the limits the deck step gives are the same room. Break, the room asked of WordPress's own list: "Failed asserting that null is not null" (`GraphicEditorsTest.php:38`).
 
@@ -19768,7 +19770,7 @@ No rule is left out and the plugin is unchanged.
 
 **Context.** The 1.9.0 release audit (COH-B5-7, should-fix): the editor's save was written twice, in `WpGraphicImages` and in `WpLayerRenditions` with `RenditionNames::saved()`: the output-format aside, the quality, the save, the check of what was written. The layer's copy deleted a file the editor wrote somewhere else than asked; the graphic's deleted only the path it asked for, so an editor of a host's own that wrote elsewhere left a shopper's image outside the folder's rules.
 
-**Decision.** `Adapter\EditorSave::to()` is the one save: it sets the quality, holds off `image_editor_output_format` for the call, saves, checks the path and type returned (`checked()`, moved from `RenditionNames::saved()`), and deletes any other file the editor wrote unless the caller says it is its own (a layer's other rendition). It answers null or the step that failed with WordPress's error code. The layer renditions, the graphic's print file and its display copy (D-2297) all save through it.
+**Decision.** `Adapter\EditorSave::to()` is the one save: it sets the quality, holds off `image_editor_output_format` for the call, saves, checks the path and type returned (`checked()`, moved from `RenditionNames::saved()`), and deletes any other file the editor wrote unless the caller says it is its own (a layer's other rendition). It answers null or the step that failed with WordPress's error code. The layer renditions, the graphic's print file and its display copy (D-2297) all save through it. The check of what the save returned is `SavedImage::checked()`, on plain values and mutated; `EditorSave`, WordPress's calls around it, is on Infection's exclude list with the integration tests that prove it (D-2141).
 
 **Tests.** Integration `GraphicDisplayTest::test_a_save_that_writes_another_file_leaves_no_stray_file` (a GD editor whose save writes elsewhere leaves nothing) and `test_an_upload_leaves_only_its_two_files`. `LayerRenditionsTest` and `RenditionNamesTest` still pass on the moved check. Break, the stray's deletion taken out: "Failed asserting that file \"/tmp/cbuild-stray-….png\" does not exist" (`GraphicDisplayTest.php:158`).
 
@@ -19817,5 +19819,25 @@ No rule is left out and the plugin is unchanged.
 - No limit or budget moved.
 
 **Tests.** Red, as CI runs it (`bash tools/benchmark-integration.sh`, lane 2): `GraphicRefused: cbuild_graphic_memory` at `GraphicUploadBenchmarkTest.php:154`. Break, the height from the first reading: the same refusal at `:155`.
+
+**Status:** Accepted.
+
+### D-2302 · The state route's benchmark with a graphic placed · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-4): the state route's benchmark held the deck step of a kit that offers a graphic, but with none placed. A placed graphic adds its record, its placement's view in the editor, and its layer in the picture on every step after, and none of that was measured or capped.
+
+**Decision.** `StateRouteBenchmarkTest` gains two shapes on the kit that offers a graphic, with a visitor's 2,550 by 9,600 graphic placed as Fit to deck keeps it: `placed`, the deck step, where the editor shows it, and `placed_later`, the trucks step after it, where the picture's layer does. Each is timed cold and warm to the route's 80 ms budget, and its queries are capped at their measured counts on lane 2, 8 Dec, as D-2045 caps 1.8.0's shapes: `placed` 46 cold and 15 warm, `placed_later` 47 cold and 20 warm. The graphic is placed only once those shapes start, so the `graphic` shape still measures the kit with none placed.
+
+**Tests.** The benchmark. Break, `placed`'s cold cap one lower: "Failed asserting that 46 is equal to 45 or is less than 45".
+
+**Status:** Accepted.
+
+### D-2304 · The graphics' purge benchmarked at 2,000 due · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-10, minor): the daily `cbuild_purge_graphics` reads 200 graphics a page and up to ten pages a run, and deletes each that is due with its files, but no benchmark held a run at its size: a site at ten times the default count after a week away has 2,000 due.
+
+**Decision.** `GraphicPurgeBenchmarkTest`: 2,000 due graphics, each with a print file and its display copy (D-2297), deleted by one run, with their files, and nothing queued after. The run is held to 15 s (half of Action Scheduler's 30 s a batch; scaled by a shared runner's speed as the other budgets are) and to its queries as measured, twelve a graphic as WordPress deletes its post and 28 or 29 for the pages, the retention and the cache, held to 30: 24,030. Lane 2, 8 Dec, under load: 4,798 ms, PHP peak 193 MB.
+
+**Tests.** The benchmark. Break, the cap at the first run's 24,028: "Failed asserting that 24029 is equal to 24028 or is less than 24028" (`GraphicPurgeBenchmarkTest.php:72`), which is why the cap holds the run-to-run one.
 
 **Status:** Accepted.

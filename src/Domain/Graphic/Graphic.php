@@ -75,6 +75,6 @@ final readonly class Graphic {
 	 * @return list<string>
 	 */
 	public function files(): array {
-		return array( $this->fileName(), ...array_values( $this->views() ) );
+		return GraphicFile::all( $this->token, $this->type );
 	}
 }

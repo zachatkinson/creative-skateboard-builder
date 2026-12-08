@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use function array_values;
+
 /**
  * The one owner of a graphic's file names (COH-A1, D-2296), which the upload writes and every other path, serving,
  * export, erasure, the retention and a replaced upload, finds: the print file, its token and its type's ending; and the
@@ -60,5 +62,18 @@ final class GraphicFile {
 			self::VIEW_TYPE => $token . '-view.webp',
 			$type->value    => $token . '-view.' . $type->extension(),
 		);
+	}
+
+	/**
+	 * Every file of a graphic: its print file, then its display copies, as a list.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string      $token The graphic's token.
+	 * @param GraphicType $type  Its print file's type.
+	 * @return list<string>
+	 */
+	public static function all( string $token, GraphicType $type ): array {
+		return array( self::printed( $token, $type ), ...array_values( self::views( $token, $type ) ) );
 	}
 }

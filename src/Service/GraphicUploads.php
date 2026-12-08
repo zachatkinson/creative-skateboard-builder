@@ -137,7 +137,7 @@ final class GraphicUploads {
 	private function kept( string $path, string $owner, GraphicType $type, int $most ): Graphic {
 		$token = GraphicToken::of( random_bytes( 16 ) );
 		$file  = GraphicFile::printed( $token, $type );
-		$names = array( $file, ...array_values( GraphicFile::views( $token, $type ) ) );
+		$names = GraphicFile::all( $token, $type );
 		$to    = $this->files->path( $file );
 		$saved = null === $to ? null : $this->images->encode( $path, $to, $type, $this->paths( GraphicFile::views( $token, $type ) ) );
 		if ( null === $saved ) {

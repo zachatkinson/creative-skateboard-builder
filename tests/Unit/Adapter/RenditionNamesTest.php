@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Adapter\EditorSave;
+use CreativeBranding\SkateboardBuilder\Adapter\SavedImage;
 use CreativeBranding\SkateboardBuilder\Adapter\RenditionNames;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
  * TEST-1 (D-2141): WpLayerRenditions' rules apart from the files.
  */
 #[CoversClass( RenditionNames::class )]
+#[CoversClass( SavedImage::class )]
 final class RenditionNamesTest extends TestCase {
 
 	public function test_each_rendition_is_named_for_its_image_hash_pixels_and_type_avif_first(): void {
@@ -68,7 +69,7 @@ final class RenditionNamesTest extends TestCase {
 
 	public function test_a_save_is_said_done_only_for_the_file_and_type_asked(): void {
 		self::assertNull(
-			EditorSave::checked(
+			SavedImage::checked(
 				array(
 					'path'      => '/r/1.avif',
 					'mime-type' => 'image/avif',
@@ -77,10 +78,10 @@ final class RenditionNamesTest extends TestCase {
 				'image/avif'
 			)
 		);
-		self::assertSame( array( 'save', '' ), EditorSave::checked( false, '/r/1.avif', 'image/avif' ) );
+		self::assertSame( array( 'save', '' ), SavedImage::checked( false, '/r/1.avif', 'image/avif' ) );
 		self::assertSame(
 			array( 'type', '' ),
-			EditorSave::checked(
+			SavedImage::checked(
 				array(
 					'path'      => '/r/1.avif',
 					'mime-type' => 'image/png',
@@ -91,7 +92,7 @@ final class RenditionNamesTest extends TestCase {
 		);
 		self::assertSame(
 			array( 'type', '/r/1.png' ),
-			EditorSave::checked(
+			SavedImage::checked(
 				array(
 					'path'      => '/r/1.png',
 					'mime-type' => 'image/avif',
@@ -100,6 +101,6 @@ final class RenditionNamesTest extends TestCase {
 				'image/avif'
 			)
 		);
-		self::assertSame( array( 'type', '' ), EditorSave::checked( array(), '/r/1.avif', 'image/avif' ) );
+		self::assertSame( array( 'type', '' ), SavedImage::checked( array(), '/r/1.avif', 'image/avif' ) );
 	}
 }
