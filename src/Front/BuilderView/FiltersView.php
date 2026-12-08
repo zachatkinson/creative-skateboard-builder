@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -39,14 +39,14 @@ final class FiltersView {
 		$brand   = array(
 			'key'    => 'brand',
 			'legend' => __( 'Brand', 'creative-skateboard-builder' ),
-			'name'   => BuildLink::PARAM . '[_brand]',
+			'name'   => LinkKeys::field( LinkKeys::BRAND ),
 			'any'    => __( 'Any brand', 'creative-skateboard-builder' ),
 			'values' => Cast::items( $filters['brands'] ?? null ),
 		);
 		$size    = array(
 			'key'    => 'size',
 			'legend' => SizeWords::sizeName( $slot ),
-			'name'   => BuildLink::PARAM . '[_size]',
+			'name'   => LinkKeys::field( LinkKeys::SIZE ),
 			'any'    => match ( $slot ) {
 				SlotKey::DECK => __( 'Any width', 'creative-skateboard-builder' ),
 				default       => __( 'Any size', 'creative-skateboard-builder' ),

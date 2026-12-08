@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
@@ -85,7 +86,7 @@ final class GuideView {
 	 * @return array<string, mixed>
 	 */
 	private static function questions( State $state, array $answer, GuideAnswers $answers, string $base ): array {
-		$name  = BuildLink::PARAM . '[_guide]';
+		$name  = LinkKeys::field( LinkKeys::GUIDE );
 		$shoes = array();
 		foreach ( WidthGuide::structured( $state->id, $state->kit->settings->guide ) as $at => $row ) {
 			$shoes[] = self::choice( (string) $at, $row['shoe'], $at === $answers->shoe );

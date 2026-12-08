@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,7 +45,7 @@ final class ChipsView {
 					/* translators: 1: a chip, such as a brand. 2: how many parts it leaves, such as 12. */
 					'said'    => sprintf( _n( '%1$s, %2$s part', '%1$s, %2$s parts', $count, 'creative-skateboard-builder' ), Cast::str( $chip['label'] ?? null ), number_format_i18n( $count ) ),
 					'id'      => 'cbuild-chip-' . $slot . '-' . $name . '-' . $at,
-					'name'    => BuildLink::PARAM . '[_chips][' . $name . '][]',
+					'name'    => LinkKeys::field( LinkKeys::CHIPS ) . '[' . $name . '][]',
 					'value'   => Cast::str( $chip['value'] ?? null ),
 					'text'    => Cast::str( $chip['label'] ?? null ),
 					'count'   => number_format_i18n( $count ),

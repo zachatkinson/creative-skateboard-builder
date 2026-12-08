@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ShelfAnswer;
@@ -94,7 +95,7 @@ final class ShowMore {
 	private static function button( ?array $next, string $count, string $added ): array {
 		$none = array(
 			'shown' => false,
-			'name'  => BuildLink::PARAM . '[_shown]',
+			'name'  => LinkKeys::field( LinkKeys::SHOWN ),
 			'value' => '',
 			'text'  => '',
 			'count' => $count,
