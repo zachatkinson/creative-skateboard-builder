@@ -19673,3 +19673,23 @@ No rule is left out and the plugin is unchanged.
 Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interpolation](https://www.w3.org/TR/css-color-5/); [Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
 **Status:** Accepted.
+
+### D-2412 · The graphic editor's refusal and low-resolution warning are text-coloured words with a red stripe · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-3 (WCAG 1.4.3). `.cbuild-graphic__refused` and the resolution line at `data-band="low"` were written in `--cbuild-wrong`, the theme's vivid red or `#b32d2e`: about 3.3 to 3.7:1 on a dark theme's ground, under 4.5:1. HOOKS.md already says `--cbuild-wrong` is "never text".
+
+**Decision.** The words are in `--cbuild-text`, and a `0.25rem` stripe in `--cbuild-wrong` at their start marks them, as a part that does not fit is marked at the review (`_review.scss`). The refusal is still `role="alert"`, and the resolution line still says in words that the image can't be ordered, so nothing rests on the red.
+
+**Tests.** `graphic-editor.spec.ts` › "passes axe on storefront, dark, with a resolution too low to print and with a refusal", and on Kadence, dark: axe on the editor at `data-band="low"` and with `document.pdf` refused (red and break owed to a lane).
+
+**Status:** Accepted.
+
+### D-2413 · The graphic editor's guides are two lines, dark and light, in their own style · 2026-12-08
+
+**Context.** The 1.9.0 release audit's second pass, ALL-G-4 (WCAG 1.4.11). The cut line, the bleed, the safe area and the holes were one 2 px border in `--cbuild-text` over the shopper's own graphic, which can be any colour: over dark art on a dark theme they were lost.
+
+**Decision.** Each guide is a 2 px border in `--cbuild-guide` (`#000`) and a 2 px outline right outside it in `--cbuild-guide-halo` (`#fff`), the outline in the border's own style, so the bleed stays dashed and the safe area dotted and the guides are still told apart by line, not colour (spec: Guides). Over any art one of the two stands out by 3:1 or better, as D-229 found for the focus ring. A box-shadow halo was not taken: it is always solid, so on dark art the dashed and dotted guides would have looked solid. The two are new properties, not the focus ring's, so a theme can restyle either without the other, and are documented in HOOKS.md.
+
+**Tests.** `graphic-editor.spec.ts` › "draws each guide in two tones, in its own line style, so it shows on black art": an all-black 40 by 30 PNG (`tests/Fixtures/graphics/black.png`) filled to the edges, and each guide's better tone at 3:1 or more on black and on white, its outline in the border's style and drawn (red and break owed to a lane).
+
+**Status:** Accepted.

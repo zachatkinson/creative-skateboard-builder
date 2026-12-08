@@ -8,7 +8,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
-import { expect, test, Page } from './support/test';
+import { expect, test, Page, SITE } from './support/test';
 
 interface Fixture {
 	parts: Record< string, number >;
@@ -31,6 +31,12 @@ const IMAGE = path.join(
 	'plain.png'
 );
 
+/** The same size, all black, as dark art is (ALL-G-4). */
+const BLACK = path.join( path.dirname( IMAGE ), 'black.png' );
+
+/** A file that is no image, which the server refuses. */
+const DOCUMENT = path.join( path.dirname( IMAGE ), 'document.pdf' );
+
 /**
  * The kit's page on the deck step, the 8.0 in deck picked, which takes a graphic.
  */
@@ -50,10 +56,11 @@ const deckStep = (): string => {
  *
  * @param page     The page.
  * @param scripted Whether the page runs the script, which places the upload by Fit to deck through the route.
+ * @param image    The image.
  */
-async function upload( page: Page, scripted = true ) {
+async function upload( page: Page, scripted = true, image = IMAGE ) {
 	const editor = page.locator( '#cbuild-graphic' );
-	await editor.locator( 'input[type=file]' ).setInputFiles( IMAGE );
+	await editor.locator( 'input[type=file]' ).setInputFiles( image );
 	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.
 	const fitted = scripted
 		? page.waitForResponse(
@@ -365,6 +372,129 @@ test.describe( 'the graphic editor', () => {
 		await expect( page.locator( '#cbuild-graphic' ) ).toContainText(
 			/can't take orders for your own graphic yet|ne peut pas encore/
 		);
+	} );
+
+	// ALL-G-3 (D-2412): the refusal and the low resolution's words were in the colour of what is wrong, about 3.3:1 on a
+	// dark theme. They are the text's colour, with a stripe in that colour at their start.
+	for ( const theme of [ 'storefront', 'kadence' ] ) {
+		test( `passes axe on ${ theme }, dark, with a resolution too low to print and with a refusal`, async ( {
+			page,
+			context,
+			baseURL,
+			javaScriptEnabled,
+		} ) => {
+			test.skip(
+				false === javaScriptEnabled,
+				"axe runs as a script in the page; the colours are the stylesheet's."
+			);
+			const url = baseURL || SITE;
+			await context.addCookies( [
+				{ name: 'cbuild_e2e_theme', value: theme, url },
+				{ name: 'cbuild_e2e_scheme', value: 'dark', url },
+			] );
+			await page.goto( deckStep() );
+			await upload( page );
+			const editor = page.locator( '#cbuild-graphic' );
+			await expect(
+				editor.locator( '.cbuild-graphic__resolution' )
+			).toHaveAttribute( 'data-band', 'low' );
+			await editor.evaluate( ( element ) =>
+				element.scrollIntoView( { block: 'start' } )
+			);
+			await axe(
+				page,
+				`the editor's low resolution on ${ theme }, dark`,
+				'#cbuild-graphic'
+			);
+			await editor
+				.locator( 'input[type=file]' )
+				.setInputFiles( DOCUMENT );
+			await editor
+				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+				.click();
+			await expect(
+				editor.locator( '.cbuild-graphic__refused' )
+			).toBeVisible();
+			await axe(
+				page,
+				`the editor's refusal on ${ theme }, dark`,
+				'#cbuild-graphic'
+			);
+		} );
+	}
+
+	// ALL-G-4 (D-2413): the guides were one 2 px line in the text's colour, over the shopper's own art, so a dark
+	// graphic on a dark theme hid them. Each is a dark line and a light one beside it, in its own style, as the focus
+	// ring is (D-229): on any art one of the two stands out by 3:1 or better.
+	test( 'draws each guide in two tones, in its own line style, so it shows on black art', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The editor is drawn by the script.'
+		);
+		await upload( page, true, BLACK );
+		await page
+			.getByRole( 'button', {
+				name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
+			} )
+			.click();
+		const guides = await page
+			.locator( '.cbuild-graphic__guide' )
+			.evaluateAll( ( found ) => {
+				const luminance = ( colour: string ) => {
+					const scale = colour.startsWith( 'color(' ) ? 1 : 255;
+					const [ r, g, b ] = ( colour.match( /[\d.]+/g ) ?? [] )
+						.slice( 0, 3 )
+						.map( ( part ) => {
+							const c = Number( part ) / scale;
+							return c <= 0.04045
+								? c / 12.92
+								: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
+						} );
+					return (
+						0.2126 * ( r ?? 0 ) +
+						0.7152 * ( g ?? 0 ) +
+						0.0722 * ( b ?? 0 )
+					);
+				};
+				const ratio = ( a: number, b: number ) =>
+					( Math.max( a, b ) + 0.05 ) / ( Math.min( a, b ) + 0.05 );
+				return found.map( ( guide ) => {
+					const own = getComputedStyle( guide );
+					const tones = [ own.borderTopColor, own.outlineColor ].map(
+						luminance
+					);
+					return {
+						guide: guide.className,
+						// On the black art, and on white, the better of the two tones.
+						black: Math.max(
+							...tones.map( ( t ) => ratio( t, 0 ) )
+						),
+						white: Math.max(
+							...tones.map( ( t ) => ratio( t, 1 ) )
+						),
+						same: own.outlineStyle === own.borderTopStyle,
+						wide: parseFloat( own.outlineWidth ) >= 2,
+					};
+				} );
+			} );
+		expect( guides.length ).toBeGreaterThanOrEqual( 3 );
+		for ( const one of guides ) {
+			expect(
+				one.black,
+				`${ one.guide } on black`
+			).toBeGreaterThanOrEqual( 3 );
+			expect(
+				one.white,
+				`${ one.guide } on white`
+			).toBeGreaterThanOrEqual( 3 );
+			expect( one.same, `${ one.guide }: one line style` ).toBe( true );
+			expect( one.wide, `${ one.guide }: its light line drawn` ).toBe(
+				true
+			);
+		}
 	} );
 
 	// Spec review B1 (D-2227): the rights line stands beside the upload button, read with the file field.

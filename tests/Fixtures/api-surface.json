@@ -311,6 +311,8 @@
         "--cbuild-gap-small",
         "--cbuild-grip-size",
         "--cbuild-ground",
+        "--cbuild-guide",
+        "--cbuild-guide-halo",
         "--cbuild-gutter-end",
         "--cbuild-gutter-start",
         "--cbuild-image",

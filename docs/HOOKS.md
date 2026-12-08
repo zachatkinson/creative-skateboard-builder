@@ -958,6 +958,8 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-on-accent` | 0.6.0 | Text on the accent | `--wp--preset--color--base`, then `Canvas` |
 | `--cbuild-focus` | 0.6.0 | The focus ring's outline. From 0.9.0 it no longer takes the theme's colours, since a dark theme's contrast preset can be dark too (D-229) | `#000` |
 | `--cbuild-focus-contrast` | 0.9.0 | The band on each side of the focus ring, so the ring reads on a dark page and a light one | `#fff` |
+| `--cbuild-guide` | 1.9.0 | **@since 1.9.0** (ALL-G-4, D-2413). The dark line of each guide over the shopper's own graphic: the cut line, the bleed, the safe area and the holes | `#000` |
+| `--cbuild-guide-halo` | 1.9.0 | **@since 1.9.0** (ALL-G-4, D-2413). The light line outside it, so a guide reads on dark art and on light | `#fff` |
 | `--cbuild-wrong` | 0.6.0 | The edge of the error summary and of a part that does not fit; never text | `--wp--preset--color--vivid-red`, then `#b32d2e` |
 | `--cbuild-radius` | 0.6.0 | Corners | `0.5rem` |
 | `--cbuild-gap` | 0.6.0 | Space between the builder's pieces | `--wp--preset--spacing--40`, then `1.5rem` |
