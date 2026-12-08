@@ -21502,6 +21502,43 @@ Sources: [CSS Color 5, relative colours and `color-mix()`'s premultiplied interp
 
 **Status:** Accepted, for M20 (A3).
 
+### D-2452 · The cart moment's shot is remade: D-2418's muted amount repaints the bar, which moves Add to cart's words 1 px · 2026-12-08
+
+**Context.** From V's landing the visual case "The end state of each moment: cart" (Twenty Twenty-Five, light, desktop) failed by 202 pixels: Add to cart's words 1 px higher than the baseline, the same glyphs, the button's box unmoved (D-2429 bisected it to `_waiting.scss`). On lane 1, a declaration at a time: D-2418's rule has one declaration, `color: var(--cbuild-muted)` on `.cbuild-bar__amount > :first-child` while the builder is busy. Without it the shot matches; with it alone it moves; 1.8.0's `opacity` on the amount and the picture's description passes.
+
+**Cause.** Not layout. Measured in Chromium on lane 1, before the press and after the build is added: the words' box stays 10.59375 px below the button's top and 22 px tall, the line height 20.8 px, no transform, opacity or `will-change`. After the add the page has scrolled 459 px and the sticky bar's button stands at y 723.625, a fraction of a pixel. A change of the amount's colour repaints the bar's own layer there, and Chromium snaps the words, at their fractional place, to the pixel above; With 1.8.0's opacity the bar kept the raster its baseline holds, most likely because an opacity under 1 draws the amount on a layer of its own while it runs (not confirmed in Chromium's layers). The other moments' Next stays put; none of them scrolls the page before the shot. No line height, font or inline baseline changed.
+
+**Decision.** The shot is remade (`bash tools/visual.sh --update-snapshots`, the cart case alone, as the coordinator allowed for this one shot). Matching the old pixels would take back the amount's opacity, which D-2418 removed because it took the amount under 4.5:1, or a `will-change` layer kept only to repeat an old raster. No box test is added: the words' place in the button is unchanged, which is what one would hold.
+
+**Status:** Accepted.
+
+### D-2453 · The chosen card's focus-ring case reaches the radio by the keyboard, and in WebKit reads the ring's rule from the stylesheet · 2026-12-08
+
+**Context.** CI run 48152508532, webkit-phone shard 1: builder.spec's "keeps a chosen card's own line under the focus ring, and the ring's band at the theme's width" (COH-D-6, D-2352) got `"ring": false` and only the card's 2px inset (builder.spec.ts:4897). Its first run in WebKit. The case gave the radio focus by pressing Shift, then `focus()`. In Playwright that gives a radio `:focus-visible` in Chromium alone; Firefox gives it none from `focus()`, and WebKit none from `focus()` or from Tab, which moves past radios unless the system says otherwise, the reason focus.spec.ts already skips WebKit for its radio rings. The stylesheet is not at fault: on the built `style-index.css` with a chosen card, the two `:has(> .cbuild-card__control:focus-visible)` rules' declarations set on the card compute the same `… 2px inset, rgb(255, 255, 255) 0px 0px 0px 9px` in all three engines, so the `var(--cbuild-accent, var(--cbuild-accent-own))` chain (D-2429) resolves in WebKit.
+
+**Decision.** Chromium and Firefox reach the checked radio by the keyboard (focus, Tab, Shift+Tab), and the case asserts `:focus-visible` before it reads the card. In WebKit, which cannot give a radio `:focus-visible`, the case walks the loaded stylesheets through CSSOM, finds the rule by its selector, `.cbuild-card--chosen:has(> .cbuild-card__control:focus-visible)`, sets that rule's own declarations on the card, and reads the shadow back. Nothing is copied into the test, so a change to the rule reaches it; a missing rule fails with "no focus rule for a chosen card".
+
+**Tests.** Red: CI's webkit-phone run above. Green on lane 1 in chromium, firefox and webkit, desktop and phone, and no-js (7 passed). Breaks: the selector changed to `…:focus)`, webkit-desktop and webkit-phone fail with "no focus rule for a chosen card" (builder.spec.ts:4926); the band taken out of `cbuild-focus-band-over`, chromium-desktop and webkit-phone fail with only the inset left.
+
+**Status:** Accepted.
+
+### D-2454 · Each test that opens the product editor starts with every box open, and the Build tab's helper opens Product data before it clicks (#282) · 2026-12-08
+
+**Context.** CI run 48152508532, webkit-phone shard 2: five Build tab cases from build-tab.spec.ts:1077 and check.spec.ts:47 failed. The trace of :1077 shows `#woocommerce-product-data` with the class `postbox` alone before the click on `a[href="#cbuild_build"]`, at (37.89, 354.76) inside the link's box, and `postbox closed` after it: the page moved under the press, which landed on Product data's heading. WordPress keeps a shut box for the user (`closedpostboxes_product`), so every later test opened the product with Product data shut and its tabs hidden.
+
+**Decision.**
+
+- `openProductBoxes()` (support/cli.ts) deletes the administrator's `closedpostboxes_product` and `metaboxhidden_product` in one WP-CLI call, and the five specs that open the product editor (build-tab, part-specs, check, admin-layout, admin-tables) call it before each test, so one stray press reaches no other test.
+- build-tab's `tab()` waits for the page's load, opens Product data by its "Show or hide panel" button where `aria-expanded` is false, on each try, and presses the Build tab link once its box is the same two frames running.
+
+**Tests.** With `closedpostboxes_product` set to the box, on lane 1 (chromium-desktop, webkit-phone):
+
+- Red, the old helpers: build-tab's "the 3D view card shows each trick…" times out in `tab()` (build-tab.spec.ts:44), as in CI.
+- Green, the fix: that case and check.spec's "the check lists a part that names a missing chart…" pass (4 passed); part-specs' "a part is filled in by keyboard…" passes (2 passed).
+- Break, the reset taken out: part-specs' case, whose own `tab()` does not open the box, times out at part-specs.spec.ts:107 in both projects. In that run build-tab's case and check.spec's still passed: `tab()` opened the box, which WordPress then keeps open for the user, so part-specs' case is the break that shows the reset's work.
+
+**Status:** Accepted.
+
 ### D-2399 · The newest leg runs WordPress 7.2, and what the plugin relies on in core is read again in its source · 2026-12-08
 
 **Context.** WordPress 7.2 came out on 8 December 2026, and api.wordpress.org offers it. Plugin Check failed /verify with `outdated_tested_upto_header` ("Tested up to: 7.1 < 7.2"). The demo updates itself (D-145), so the newest leg follows the newest release. WooCommerce 11.3.1 is still the newest, and Plugin Check stays 2.2.0. The oldest leg stays WordPress 7.0 with WooCommerce 11.2.0.
@@ -21569,15 +21606,5 @@ Break, with `Mount::summary()`'s `hidden` taken out: `PartSpecsFormTest` and `Bu
 **Decision.** `marked()` asks the new `ArtPlacing::taking( $kit, ...$decks )`: the kit is asked once, and where it offers no graphic the cards are left unmarked without a deck read. Where it does, the new `GraphicDecks::taking( ...$decks )` reads each deck once through `takes()`. The step's cards are the shelf's, so their products are already in the object cache and a read for each makes no query. One `Products::load()` was tried first: it asked for the decks again, one query more, and took the deck step with the shopper's graphic placed to 47 queries cold against its cap of 46, which stays where it is. `ArtPlacing::takes()`, which only the marks used, is removed: it was new in 1.9.0. No memo in the adapter, as the suites run many requests in one process.
 
 **Tests.** The cost is counted, not timed. `GraphicMarksTest` asks the state route for the deck step with 12 cards, then 24: WooCommerce's product queries are the same number for both, and the products it makes, against the same step on a kit that offers none, are one more per deck at most, with the editor's own deck; the marks are those D-2267 set. `BuilderGraphicTest` holds the one batch.
-
-**Status:** Accepted.
-
-### D-2452 · The cart moment's shot is remade: D-2418's muted amount repaints the bar, which moves Add to cart's words 1 px · 2026-12-08
-
-**Context.** From V's landing the visual case "The end state of each moment: cart" (Twenty Twenty-Five, light, desktop) failed by 202 pixels: Add to cart's words 1 px higher than the baseline, the same glyphs, the button's box unmoved (D-2429 bisected it to `_waiting.scss`). On lane 1, a declaration at a time: D-2418's rule has one declaration, `color: var(--cbuild-muted)` on `.cbuild-bar__amount > :first-child` while the builder is busy. Without it the shot matches; with it alone it moves; 1.8.0's `opacity` on the amount and the picture's description passes.
-
-**Cause.** Not layout. Measured in Chromium on lane 1, before the press and after the build is added: the words' box stays 10.59375 px below the button's top and 22 px tall, the line height 20.8 px, no transform, opacity or `will-change`. After the add the page has scrolled 459 px and the sticky bar's button stands at y 723.625, a fraction of a pixel. A change of the amount's colour repaints the bar's own layer there, and Chromium snaps the words, at their fractional place, to the pixel above; With 1.8.0's opacity the bar kept the raster its baseline holds, most likely because an opacity under 1 draws the amount on a layer of its own while it runs (not confirmed in Chromium's layers). The other moments' Next stays put; none of them scrolls the page before the shot. No line height, font or inline baseline changed.
-
-**Decision.** The shot is remade (`bash tools/visual.sh --update-snapshots`, the cart case alone, as the coordinator allowed for this one shot). Matching the old pixels would take back the amount's opacity, which D-2418 removed because it took the amount under 4.5:1, or a `will-change` layer kept only to repeat an old raster. No box test is added: the words' place in the button is unchanged, which is what one would hold.
 
 **Status:** Accepted.

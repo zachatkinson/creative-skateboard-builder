@@ -1,7 +1,7 @@
 import { test, expect, Page } from './support/test';
 import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
-import { wp } from './support/cli';
+import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
 import { forgetView } from './support/admin-kit/views';
 
@@ -25,6 +25,11 @@ async function run( page: Page, button: string ) {
 	await page.getByRole( 'button', { name: button, exact: true } ).click();
 	await expect( page.getByRole( 'status' ) ).toBeVisible();
 }
+
+// Every box of the product editor open, whatever a test before left (#282, D-2454).
+test.beforeEach( () => {
+	openProductBoxes();
+} );
 
 test.describe( 'WooCommerce > Builder, Catalogue check', () => {
 	let deck = '';

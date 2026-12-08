@@ -106,3 +106,15 @@ export function cli( command: string ): string {
 export function wp( command: string ): string {
 	return cli( `wp ${ command }` );
 }
+
+/**
+ * Opens every box of the product editor for the administrator, as a test that opens it expects (#282, D-2454). A
+ * click that lands on a box's heading, as one on webkit-phone did when the page moved under it (CI run 48152508532),
+ * shuts the box, and WordPress keeps that for the user: every test after it found Product data shut and its tabs
+ * hidden. So each test that opens the editor starts with none shut or hidden.
+ */
+export function openProductBoxes(): void {
+	wp(
+		`eval "delete_user_meta( 1, 'closedpostboxes_product' ); delete_user_meta( 1, 'metaboxhidden_product' );"`
+	);
+}

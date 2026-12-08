@@ -1,7 +1,7 @@
 import { test, expect, Page, inLocale } from './support/test';
 import { core } from './support/admin-kit/core-words';
 import { axe } from './support/axe';
-import { wp } from './support/cli';
+import { openProductBoxes, wp } from './support/cli';
 import { login } from './support/login';
 import { forgetView } from './support/admin-kit/views';
 
@@ -86,6 +86,11 @@ async function clipped( page: Page, region: string ) {
 			.map( ( input ) => input.id )
 	);
 }
+
+// Every box of the product editor open, whatever a test before left (#282, D-2454).
+test.beforeEach( () => {
+	openProductBoxes();
+} );
 
 test.describe( 'The Part specs panel', () => {
 	test.skip(
