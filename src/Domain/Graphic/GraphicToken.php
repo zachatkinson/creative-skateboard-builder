@@ -9,8 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use function array_map;
 use function bin2hex;
+use function in_array;
 use function preg_match;
+use function strstr;
 
 /**
  * Each graphic is named by 32 lowercase hex digits, made from 16 random bytes on the server. It is its file's name and
@@ -59,11 +62,7 @@ final class GraphicToken {
 	 * @return list<string>
 	 */
 	public static function files( string $token ): array {
-		$names = array();
-		foreach ( GraphicType::cases() as $type ) {
-			$names[] = $token . '.' . $type->extension();
-		}
-		return $names;
+		return array_map( static fn( GraphicType $type ): string => $token . '.' . $type->extension(), GraphicType::cases() );
 	}
 
 	/**
