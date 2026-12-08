@@ -11,3 +11,4 @@
 - Without the script, the graphic's plain form comes back at the editor, `#cbuild-graphic`, and a refused file starts the page's title with "Error:" (1.9.0 audit UX-5, D-2257).
 - A build whose deck holds the shopper's graphic says, at the review before Add to cart, that it waits out of the cart (`view.graphic.held`), and the switch's note and help and the graphics card say so in the admin (1.9.0 audit UX-7, D-2258).
 - On the Settings tab, each whole number's help says its range and its unit, as DataForm's number field draws no unit after it (1.9.0 audit D-10, D-2259).
+- The state's schema describes a step card's `value`, `hasSwaps` and the store's own `swapsHeld` (1.9.0 audit JS-3, D-2261).

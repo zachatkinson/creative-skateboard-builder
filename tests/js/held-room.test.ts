@@ -2,7 +2,7 @@
  * The room a pick's answer may need, kept from the press until the shopper's next press (#228, D-2213): the picked
  * card's line for its smart swaps, and the step's height where the answer moves the builder on to another step.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import {
 	carry,
 	keep,
@@ -66,12 +66,27 @@ describe( 'the room a pick’s answer may need (#228)', () => {
 		] );
 	} );
 
+	// The 1.9.0 audit's JS-3 (D-2261): the room's fields are the state route's, typed by its schema, not cast.
+	it( 'reads the cards as the state types them', () => {
+		type Card = Shown[ 'step' ][ 'options' ][ number ];
+		expectTypeOf< Card[ 'swapsHeld' ] >().toEqualTypeOf<
+			boolean | undefined
+		>();
+		expectTypeOf< Card[ 'hasSwaps' ] >().toEqualTypeOf<
+			boolean | undefined
+		>();
+		expectTypeOf< Card[ 'value' ] >().toEqualTypeOf< string | undefined >();
+	} );
+
 	it( 'leaves a view with no cards as it is', () => {
-		const view = { step: { slot: 'review' } } as unknown as Shown;
+		// The review's step lists none, as the state route gives it (StepView::none(); JS-3, D-2261).
+		const view = {
+			step: { slot: 'review', options: [] },
+		} as unknown as Shown;
 		reserve( view, '8' );
 		keep( view, view, true );
 		roomGone( view );
-		expect( view ).toEqual( { step: { slot: 'review' } } );
+		expect( view ).toEqual( { step: { slot: 'review', options: [] } } );
 	} );
 
 	it( 'keeps the line through an answer that brings no swaps, and lets the answer’s swaps fill it', () => {

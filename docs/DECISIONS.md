@@ -19734,3 +19734,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** `Terms::field()` gives a whole number (a term with `most`) the help "… From 1 to 50 MB." through one translatable pattern (with and without a unit), and no suffix that the control would drop; a text field such as the build discount keeps its `%` after it. A control of our own in place of DataForm's integer one would give back the suffix, but lose DataForm's clamping on commit (D-571) and its validity messages, so the words carry the unit instead. Every other field with a unit across the admin is a text field, whose suffix DataForm draws. `TermsTest` holds every whole number's help.
 
 **Status:** Accepted.
+
+### D-2261 · The held room reads the step's cards as the state route types them · 2026-12-08
+
+**What happened.** The 1.9.0 release audit (JS-3) found `held-room.ts` casting the step's cards to a type of its own, with `swapsHeld`, which the store sets, outside the state's schema.
+
+**Decision.** `schema/state.json` describes the step card's `value`, `hasSwaps` and `swapsHeld` (the last the store's alone, left out by the server), and `held-room.ts` reads `view.step.options` as the generated type gives it, with no cast. Its Vitest case that fed it a review step with no `options` now gives the empty list `StepView::none()` sends, and a type case holds the three fields' types.
+
+**Status:** Accepted.

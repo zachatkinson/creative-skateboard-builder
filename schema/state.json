@@ -767,6 +767,9 @@
 								"type": "object",
 								"properties": {
 									"id": { "description": "The part's ID.", "type": "integer" },
+									"value": { "description": "The card's radio's value: the part's ID as text.", "type": "string" },
+									"hasSwaps": { "description": "Whether the picked card lists smart swaps (#135).", "type": "boolean" },
+									"swapsHeld": { "description": "From 1.9.0 (#228, D-2213; the 1.9.0 audit's JS-3, D-2261): set by the store alone, at a pick's press: whether the card keeps an unseen line for the swaps its answer may bring. The server leaves it out.", "type": "boolean" },
 									"preload": {
 										"description": "A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).",
 										"type": "object",

@@ -14,25 +14,16 @@
 import { root } from './root';
 import type { Shown } from './shape';
 
-/** A card as the room reads it. */
-interface Card {
-	value?: unknown;
-	hasSwaps?: boolean;
-	swapsHeld?: boolean;
-}
+/** A card as the state route gives it (the 1.9.0 audit's JS-3, D-2261). */
+type Card = Shown[ 'step' ][ 'options' ][ number ];
 
 /**
- * The step's cards in a view, none where it lists none.
+ * The step's cards in a view.
  *
  * @param view The view.
  */
 function cards( view: Shown ): Card[] {
-	const { options } = view.step as { options?: unknown };
-	return Array.isArray( options )
-		? ( options as unknown[] ).filter(
-				( option ): option is Card => option instanceof Object
-			)
-		: [];
+	return view.step.options;
 }
 
 /**

@@ -598,6 +598,18 @@ export interface CbuildState {
 				 */
 				id?: number;
 				/**
+				 * The card's radio's value: the part's ID as text.
+				 */
+				value?: string;
+				/**
+				 * Whether the picked card lists smart swaps (#135).
+				 */
+				hasSwaps?: boolean;
+				/**
+				 * From 1.9.0 (#228, D-2213; the 1.9.0 audit's JS-3, D-2261): set by the store alone, at a pick's press: whether the card keeps an unseen line for the swaps its answer may bring. The server leaves it out.
+				 */
+				swapsHeld?: boolean;
+				/**
 				 * A deck's board image, which the store fetches as the shopper points at its card: the files the picture will draw it with once picked (1.1.0, D-308).
 				 */
 				preload?: {
