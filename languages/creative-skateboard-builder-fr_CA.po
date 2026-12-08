@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-08T09:12:39+00:00\n"
+"PO-Revision-Date: 2026-12-08T11:32:29+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
@@ -4742,11 +4742,6 @@ msgid_plural "Shoppers' graphics are held to %s megapixels by PHP's memory"
 msgstr[0] "La mémoire de PHP limite les images des clients à %s mégapixel"
 msgstr[1] "La mémoire de PHP limite les images des clients à %s mégapixels"
 
-#: src/Health/HealthResult.php:43
-#: build/builder/index.js:1
-msgid "Skateboard builder"
-msgstr "Configurateur de planches à roulettes"
-
 #: src/Health/GraphicMemoryHealth.php:97
 msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
 msgstr "Pour prendre toute la taille du réglage, demandez à votre hébergeur l’extension PHP Imagick, ou plus de mémoire pour le travail sur les images (WP_MAX_MEMORY_LIMIT)."
@@ -4764,6 +4759,11 @@ msgid "This site saves images with GD, which holds a whole image in PHP's memory
 msgid_plural "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
 msgstr[0] "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixel, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
 msgstr[1] "Ce site enregistre les images avec GD, qui garde une image entière dans la mémoire de PHP. Avec la mémoire que WordPress donne au travail sur les images, l’image d’un client peut avoir au plus %1$s mégapixels, moins que les %2$s que permet le réglage de la boutique. Les plus grandes sont refusées avant d’être lues, avec la taille que prend la boutique."
+
+#: src/Health/HealthResult.php:43
+#: build/builder/index.js:1
+msgid "Skateboard builder"
+msgstr "Configurateur de planches à roulettes"
 
 #: src/Health/SiteHealth.php:138
 msgid "The skateboard builder's specs index"
@@ -5028,6 +5028,18 @@ msgstr "Version"
 msgid "Database version"
 msgstr "Version de la base de données"
 
+#: src/Health/SiteInfo.php:87
+msgid "Largest upload (MB)"
+msgstr "Fichier le plus lourd (Mo)"
+
+#: src/Health/SiteInfo.php:88
+msgid "Most pixels (megapixels)"
+msgstr "Nombre maximal de pixels (mégapixels)"
+
+#: src/Health/SiteInfo.php:94
+msgid "My builds endpoint"
+msgstr "Point de terminaison de Mes montages"
+
 #: src/Health/SiteInfo.php:126
 msgid "Attributes mapped to specs"
 msgstr "Attributs associés à des caractéristiques"
@@ -5256,6 +5268,14 @@ msgstr "%1$s à %2$s"
 msgid "A graphic that is part of an order is kept with the order, and deleted on the shop's retention once the order is completed."
 msgstr "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée selon la durée de conservation de la boutique une fois la commande terminée."
 
+#: src/Privacy/GraphicPrivacyAnswers.php:72
+msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
+msgstr "Le fichier d’une image n’a pas pu être supprimé du serveur. Il est donc conservé, et la suppression est tentée de nouveau chaque jour. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder."
+
+#: src/Privacy/GraphicPrivacyAnswers.php:88
+msgid "Uploaded graphics"
+msgstr "Images téléversées"
+
 #: src/Privacy/GraphicPrivacyAnswers.php:101
 msgid "Images you uploaded to put on a skateboard deck."
 msgstr "Les images que vous avez téléversées pour une planche."
@@ -5286,10 +5306,6 @@ msgstr "Taille du fichier"
 msgid "Uploaded"
 msgstr "Date de téléversement"
 
-#: src/Privacy/GraphicPrivacyAnswers.php:88
-msgid "Uploaded graphics"
-msgstr "Images téléversées"
-
 #: src/Privacy/PrivacyAnswers.php:68
 msgid "A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored."
 msgstr "Un montage enregistré que ce client a supprimé récemment reste dans sa session de boutique jusqu’à la fin de celle-ci. Il ne peut plus être restauré."
@@ -5301,6 +5317,22 @@ msgid "When you delete a saved build, a copy of it stays in your session on this
 msgid_plural "When you delete a saved build, a copy of it stays in your session on this site, so you can undo the delete for %s minutes. After that the copy cannot be brought back, and it goes when your session ends, at most a week after your last visit."
 msgstr[0] "Lorsque vous supprimez un montage enregistré, une copie reste dans votre session sur ce site, pour que vous puissiez annuler la suppression pendant %s minute. Ensuite, la copie ne peut plus être restaurée, et elle disparaît à la fin de votre session, au plus tard une semaine après votre dernière visite."
 msgstr[1] "Lorsque vous supprimez un montage enregistré, une copie reste dans votre session sur ce site, pour que vous puissiez annuler la suppression pendant %s minutes. Ensuite, la copie ne peut plus être restaurée, et elle disparaît à la fin de votre session, au plus tard une semaine après votre dernière visite."
+
+#. translators: %s: how many days an uploaded image no order holds is kept, such as 7.
+#: src/Privacy/PrivacyHooks.php:191
+#, php-format
+msgid "An image no order holds is deleted %s day after you upload it."
+msgid_plural "An image no order holds is deleted %s days after you upload it."
+msgstr[0] "Une image qui ne fait partie d’aucune commande est supprimée %s jour après son téléversement."
+msgstr[1] "Une image qui ne fait partie d’aucune commande est supprimée %s jours après son téléversement."
+
+#. translators: %s: how many days an image that is part of an order is kept after the order is completed, such as 90.
+#: src/Privacy/PrivacyHooks.php:196
+#, php-format
+msgid "An image that is part of an order is kept with the order, and deleted %s day after the order is completed."
+msgid_plural "An image that is part of an order is kept with the order, and deleted %s days after the order is completed."
+msgstr[0] "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée %s jour après que la commande est terminée."
+msgstr[1] "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée %s jours après que la commande est terminée."
 
 #: src/Privacy/PrivacyHooks.php:199
 msgid "When you are signed in, you can save a skateboard build from the builder. We keep each saved build with your account: the parts you picked, whether you asked for assembly, the name you gave it, when you saved it, and what the parts and the build cost then. You find them under My builds in your account, where you can rename or delete them."
@@ -5321,6 +5353,10 @@ msgstr "Un lien vers un montage contient seulement les pièces choisies, et rien
 #: src/Privacy/PrivacyHooks.php:204
 msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site's Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie."
 msgstr "Lorsque la boutique vous permet de mettre votre propre image sur une planche, nous conservons chaque image que vous téléversez, enregistrée de nouveau sans ses métadonnées, avec le moment du téléversement et sa taille. Elle n’est pas dans la Médiathèque du site, et la boutique ne la montre qu’à vous et à son personnel. Son fichier porte un long code aléatoire qui n’est jamais publié. Si vous n’êtes pas connecté, elle est conservée avec votre visite de la boutique, au moyen du témoin du panier."
+
+#: src/Privacy/PrivacyHooks.php:205
+msgid "Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
+msgstr "Vos images sont incluses lorsque vous nous demandez une copie de vos données personnelles ; celles qui ne font partie d’aucune commande sont supprimées lorsque vous nous demandez de les effacer ou lorsque votre compte est supprimé."
 
 #: src/Privacy/PrivacyHooks.php:206
 msgid "When you use See it at real size, your phone shows the board through its camera. The camera's picture stays on your phone: this site doesn't receive, keep or send it."
@@ -5903,6 +5939,10 @@ msgstr[1] "Vous pouvez garder %s images à la fois, et chacune des vôtres fait
 msgid "Your visit to the shop couldn't be kept. Allow cookies for this site and try again."
 msgstr "Votre visite de la boutique n’a pas pu être conservée. Autorisez les témoins pour ce site et réessayez."
 
+#: src/Words/GraphicWords.php:71
+msgid "This shop can't take graphics right now. Try again later."
+msgstr "Cette boutique ne peut pas prendre d’images pour le moment. Réessayez plus tard."
+
 #: src/Words/GraphicWords.php:72
 msgid "This build doesn't take your own graphic."
 msgstr "Ce montage ne prend pas votre propre image."
@@ -5954,22 +5994,22 @@ msgid "Print your own image on the underside of this deck. Upload a %s, then pla
 msgstr "Imprimez votre propre image sous cette planche. Téléversez une image %s, puis placez-la."
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:200
+#: src/Words/GraphicWords.php:201
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr "Ligne tiretée : le fond perdu, %s au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:213
+#: src/Words/GraphicWords.php:214
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr "Ligne pointillée : la zone sûre, %s en deçà de la ligne de coupe. Gardez-y les mots et les visages."
 
-#: src/Words/GraphicWords.php:244
+#: src/Words/GraphicWords.php:245
 msgid "This page has been open too long. Reload it and try again."
 msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
 
-#: src/Words/GraphicWords.php:254
+#: src/Words/GraphicWords.php:255
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr "Graphique retiré de la planche. Vous pouvez téléverser une autre image."
 
@@ -7325,43 +7365,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#: src/Health/SiteInfo.php:87
-msgid "Largest upload (MB)"
-msgstr "Fichier le plus lourd (Mo)"
-
-#: src/Health/SiteInfo.php:88
-msgid "Most pixels (megapixels)"
-msgstr "Nombre maximal de pixels (mégapixels)"
-
-#: src/Health/SiteInfo.php:94
-msgid "My builds endpoint"
-msgstr "Point de terminaison de Mes montages"
-
-#: src/Privacy/GraphicPrivacyAnswers.php:72
-msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
-msgstr "Le fichier d’une image n’a pas pu être supprimé du serveur. Il est donc conservé, et la suppression est tentée de nouveau chaque jour. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder."
-
-#. translators: %s: how many days an uploaded image no order holds is kept, such as 7.
-#: src/Privacy/PrivacyHooks.php:191
-#, php-format
-msgid "An image no order holds is deleted %s day after you upload it."
-msgid_plural "An image no order holds is deleted %s days after you upload it."
-msgstr[0] "Une image qui ne fait partie d’aucune commande est supprimée %s jour après son téléversement."
-msgstr[1] "Une image qui ne fait partie d’aucune commande est supprimée %s jours après son téléversement."
-
-#. translators: %s: how many days an image that is part of an order is kept after the order is completed, such as 90.
-#: src/Privacy/PrivacyHooks.php:196
-#, php-format
-msgid "An image that is part of an order is kept with the order, and deleted %s day after the order is completed."
-msgid_plural "An image that is part of an order is kept with the order, and deleted %s days after the order is completed."
-msgstr[0] "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée %s jour après que la commande est terminée."
-msgstr[1] "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée %s jours après que la commande est terminée."
-
-#: src/Privacy/PrivacyHooks.php:205
-msgid "Your images are included when you ask us for a copy of your personal data; those no order holds are deleted when you ask us to erase it or when your account is deleted."
-msgstr "Vos images sont incluses lorsque vous nous demandez une copie de vos données personnelles ; celles qui ne font partie d’aucune commande sont supprimées lorsque vous nous demandez de les effacer ou lorsque votre compte est supprimé."
-
-#: src/Words/GraphicWords.php:71
-msgid "This shop can't take graphics right now. Try again later."
-msgstr "Cette boutique ne peut pas prendre d’images pour le moment. Réessayez plus tard."
