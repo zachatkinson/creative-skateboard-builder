@@ -673,6 +673,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2024 · Each maker's refusal ends with what to do, and each limit written in words is held to its constant · 2026-12-04](#d-2024--each-makers-refusal-ends-with-what-to-do-and-each-limit-written-in-words-is-held-to-its-constant--2026-12-04)
 - [D-2025 · French: one word each for a kit, a skatepark, a complete, Part specs and a drag, and the i18n check refuses the rivals · 2026-12-04](#d-2025--french-one-word-each-for-a-kit-a-skatepark-a-complete-part-specs-and-a-drag-and-the-i18n-check-refuses-the-rivals--2026-12-04)
 - [D-2319 · The .po merge driver keys an obsolete entry apart from the header · 2026-12-08](#d-2319--the-po-merge-driver-keys-an-obsolete-entry-apart-from-the-header--2026-12-08)
+- [D-2328 · The strict translation check holds each script's strings to its JSON · 2026-12-08](#d-2328--the-strict-translation-check-holds-each-scripts-strings-to-its-json--2026-12-08)
 
 ### Performance
 
@@ -19783,5 +19784,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H2-5): `tools/dcd-cache-selftest.sh` ran each analysis with `|| true` and looked only for "DCD cache file not found" in the last one's output. A PHPStan that could not run at all (a config it could not read, a crash) printed no such line, and the case passed.
 
 **Decision.** Each run's exit is kept. The tree's first and last analyses must exit 0; the mutant's may exit 1, finding the mutant, but not more, which is a crash. A failure prints the exit and the start of PHPStan's output. Run with a config that doesn't exist, the selftest now fails.
+
+**Status:** Accepted.
+
+### D-2328 · The strict translation check holds each script's strings to its JSON · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H2-6): `tools/i18n-check.php` held every translated string to the compiled `.l10n.php`, and left out the strings only the scripts use, which are compiled into one JSON a script instead (D-1096), and never compared those with anything. A stale JSON would ship a script's old translation, or none, and pass.
+
+**Decision.** Outside the sources-only check (D-2189), each non-fuzzy script-only entry is looked up, by context and msgid, in the JSON of every script its references name: the file whose `source` is that script, else the name WordPress reads, `<po>-<md5 of the path>.json`. A missing file, a missing key or a different translation is a problem naming the JSON, the string and the script. `tools/verify-selftest.sh` holds a JSON that translates otherwise, none at all, and one that agrees. The tree's own files pass.
 
 **Status:** Accepted.

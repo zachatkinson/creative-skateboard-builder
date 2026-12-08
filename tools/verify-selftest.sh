@@ -49,6 +49,20 @@ check "the sources check passes a whole translation with no compiled file beside
 check "and the strict check refuses the same tree, for its missing compiled file" '! php tools/i18n-check.php "$i18n_pot" "$i18n_pot" "$i18n_po" > /dev/null 2>&1'
 printf '\nmsgid "Pick your trucks"\nmsgstr ""\n' >> "$i18n_pot"
 check "the sources check fails a string the code has and the translation lacks" '! CBUILD_I18N_SOURCES=1 php tools/i18n-check.php "$i18n_pot" "$i18n_pot" "$i18n_po" > /dev/null 2>&1'
+# The 1.9.0 audit's ALL-H2-6 (D-2328): a string only the scripts use is held to the script JSON its script reads, as
+# the .l10n.php is held for the rest.
+js_dir="$work/js-i18n"; mkdir -p "$js_dir"
+js_pot="$js_dir/i18n.pot"; js_po="$js_dir/creative-skateboard-builder-fr_CA.po"
+printf 'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Pick a deck"\nmsgstr ""\n\n#: build/x/index.js:1\nmsgid "Spin"\nmsgstr ""\n' > "$js_pot"
+printf 'msgid ""\nmsgstr ""\n"Language: fr_CA\\n"\n"Plural-Forms: nplurals=2; plural=(n > 1);\\n"\n"Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Pick a deck"\nmsgstr "Choisissez une planche"\n\n#: build/x/index.js:1\nmsgid "Spin"\nmsgstr "Tourner"\n' > "$js_po"
+printf '<?php\nreturn array( "messages" => array( "Pick a deck" => "Choisissez une planche" ) );\n' > "$js_dir/creative-skateboard-builder-fr_CA.l10n.php"
+js_json="$js_dir/creative-skateboard-builder-fr_CA-$(printf '%s' build/x/index.js | md5 -q 2> /dev/null || printf '%s' build/x/index.js | md5sum | cut -d' ' -f1).json"
+printf '{"source":"build/x/index.js","locale_data":{"messages":{"":{"domain":"messages"},"Spin":["Faire tourner"]}}}' > "$js_json"
+check "the strict check refuses a script's string its JSON translates otherwise (ALL-H2-6)" '! php tools/i18n-check.php "$js_pot" "$js_pot" "$js_po" > "$work/js-i18n.out" 2>&1 && grep -q "\"Spin\" is not compiled" "$work/js-i18n.out"'
+rm "$js_json"
+check "or that no JSON holds (ALL-H2-6)" '! php tools/i18n-check.php "$js_pot" "$js_pot" "$js_po" > "$work/js-i18n.out" 2>&1 && grep -q "\"Spin\" is not compiled" "$work/js-i18n.out"'
+printf '{"source":"build/x/index.js","locale_data":{"messages":{"":{"domain":"messages"},"Spin":["Tourner"]}}}' > "$js_json"
+check "and passes it compiled as the translation says (ALL-H2-6)" 'php tools/i18n-check.php "$js_pot" "$js_pot" "$js_po" > "$work/js-i18n.out" 2>&1 || { cat "$work/js-i18n.out"; false; }'
 check "two mapped modules run the focused tests" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/nav.ts)" = focused ]'
 check "a mapped module with one the map doesn't map runs the browser step whole" '[ "$(bash tools/verify.sh --browser assets/src/builder/three/stage.ts assets/src/builder/bar.ts)" = full ]'
 check "with no map, every builder module runs the browser step whole" '[ "$(CBUILD_BROWSER_MAP="$work/none.json" bash tools/verify.sh --browser assets/src/builder/nav.ts)" = full ]'
