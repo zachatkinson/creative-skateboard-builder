@@ -19756,3 +19756,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `spec-tables-add.test.ts` "writes as the kit writes: a control turned off is turned on, and its change fired", "expected [ true, 'Thunder', +0 ] to deeply equal [ false, 'Thunder', 1 ]". Break: `spec-tables-add.ts` as it was fails the same line.
 
 **Status:** Accepted.
+
+### D-2361 · Stylesheet rules said once and where they belong, no dead rule added, and AUDIT.md's count of `!important` held to the code · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-12, D-17, D-18, D-19 and D-21. AUDIT.md section 2 named four `!important` rules where the code has five (Part specs' field padding, D-2065), and placed My builds' in PHP, which it left for `my-builds.css`. `admin-check.css` styled `.cbuild-check__run`, which nothing has printed since 1.7.0's one table of findings, and `StylesheetClassesTest` read the builder's stylesheets alone. `_skip.scss` wrote `%cbuild-hidden`'s clip out again. `.cbuild-bar__more-lines`'s display was in `_base.scss` under a comment on the bar's small board, which D-1139 took out, and its layout in `_bar.scss`. The calm wait's two rules were written twice, for reduced motion and for the kit's subtle Motion.
+
+**Decision.** AUDIT.md says five and where each is; `AuditImportantTest` counts the `!important` outside comments in `assets/src` and `src` against the number the audit names. `StylesheetClassesTest` reads `assets/src/inline/` too. `CheckScreen` adds `admin-check.css` no longer and the sheet keeps no rule; the file and `InlineStyles::CHECK` stay, marked `@api`, because 1.8.0's `CheckScreen`, in a request begun before the update, adds it (D-1351). The skip link extends `%cbuild-hidden`; the more-lines display rules move to `_bar.scss` with a true comment; a mixin, `-calm-wait`, writes the calm wait once for both. The compiled builder stylesheet differs only by the skip link's selector joining `%cbuild-hidden`'s rule and the more-lines rules' place, at the same weight with nothing between them setting their display. `style-tokens.test.ts` holds the three.
+
+**Runs.** Red: `AuditImportantTest`, "Failed asserting that 5 is identical to 4."; `StylesheetClassesTest`, `+ 0 => 'cbuild-check__run'`; `style-tokens.test.ts` "_skip.scss:24: clip-path: inset(50%);", "_base.scss:70: .cbuild-bar__more-lines {" and the calm wait's three `::after` selectors. Break: AUDIT.md's "four" back fails the first with the same line, and each stylesheet as it was fails its own.
+
+**Status:** Accepted.

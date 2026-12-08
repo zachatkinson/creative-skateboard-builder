@@ -86,26 +86,22 @@
 }
 
 /* Where motion is calm, reduced or the kit's Motion subtle, the wait is said by the dim alone, a fade of 150 ms like
-   every moment there (D-256, D-308). */
-@media (prefers-reduced-motion: reduce) {
-	:where(.cbuild-picture--drawing)::after {
+   every moment there (D-256, D-308), said once for both (COH-D-21, D-2361). */
+@mixin -calm-wait($drawing) {
+	:where(#{$drawing})::after {
 		display: none;
 	}
 
-	:where(.cbuild-picture--drawing)
-		:where(.cbuild-board, .cbuild-board__layer) {
+	:where(#{$drawing}) :where(.cbuild-board, .cbuild-board__layer) {
 		transition-duration: $quick;
 	}
 }
 
-:where(.cbuild--subtle .cbuild-picture--drawing)::after {
-	display: none;
+@media (prefers-reduced-motion: reduce) {
+	@include -calm-wait(".cbuild-picture--drawing");
 }
 
-:where(.cbuild--subtle .cbuild-picture--drawing)
-	:where(.cbuild-board, .cbuild-board__layer) {
-	transition-duration: $quick;
-}
+@include -calm-wait(".cbuild--subtle .cbuild-picture--drawing");
 
 /* Waiting for the server: the shopper's own pick is painted, and the rest says it is on its way. */
 :where(.cbuild[aria-busy="true"])

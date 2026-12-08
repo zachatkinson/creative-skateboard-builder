@@ -65,22 +65,6 @@
 	display: none;
 }
 
-/* The bar's small board is for a screen with no room for the stage beside the panel; the delivery line and notes are
-   in a desktop's footer, and at the review on anything narrower (D-250). */
-.cbuild-bar__more-lines {
-	display: none;
-}
-
-.cbuild-bar--review .cbuild-bar__more-lines {
-	display: grid;
-}
-
-@include cbuild-at(wide) {
-	.cbuild-bar__more-lines {
-		display: grid;
-	}
-}
-
 .cbuild .screen-reader-text {
 	@extend %cbuild-hidden;
 

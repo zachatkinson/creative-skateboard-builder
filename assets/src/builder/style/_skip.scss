@@ -4,6 +4,8 @@
  * @see ../style.scss
  */
 
+@use "tokens" as *;
+
 /* The skip link: clipped to nothing until focused, then over the builder's top, in its accent. */
 .cbuild :where(.cbuild__skip) {
 	position: absolute;
@@ -17,9 +19,6 @@
 }
 
 .cbuild :where(.cbuild__skip:not(:focus)) {
-	overflow: hidden;
-	inline-size: 1px;
-	block-size: 1px;
+	@extend %cbuild-hidden;
 	padding: 0;
-	clip-path: inset(50%);
 }

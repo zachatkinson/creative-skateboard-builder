@@ -252,6 +252,23 @@
 	font-size: var(--cbuild-small);
 }
 
+/* The delivery line and notes are in a desktop's footer, and at the review on anything narrower (D-250), at a class's
+   weight. With the rest of their rules, where _base.scss kept them under a comment on the bar's small board, which
+   D-1139 took out (COH-D-19, D-2361). */
+.cbuild-bar__more-lines {
+	display: none;
+}
+
+.cbuild-bar--review .cbuild-bar__more-lines {
+	display: grid;
+}
+
+@include cbuild-at(wide) {
+	.cbuild-bar__more-lines {
+		display: grid;
+	}
+}
+
 /* Their lines are spaced by the gap alone, at two classes' weight: a theme's margin for a paragraph or a list in its
    content, as Kadence's `.single-content p` (a class and an element), outranked the reset at no weight, 32 px under
    each line on a phone at the review (#150, D-417). */

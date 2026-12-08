@@ -52,4 +52,29 @@ describe( "the builder's stylesheets and its custom properties", () => {
 	it( "says the maple's usual colour once", () => {
 		expect( found( /#dcbf8f/i ) ).toHaveLength( 1 );
 	} );
+
+	// COH-D-18, COH-D-19 and COH-D-21 (the 1.9.0 release audit; D-2361): a rule said once.
+	it( 'hides a thing to all but a screen reader by %cbuild-hidden alone', () => {
+		expect( found( /clip-path:\s*inset\(50%\)/ ) ).toEqual( [
+			expect.stringMatching( /^_tokens\.scss:/ ),
+		] );
+	} );
+
+	it( "lays the bar's delivery line and notes out in the bar's own stylesheet", () => {
+		expect(
+			found( /cbuild-bar__more-lines/ ).filter(
+				( line ) => ! line.startsWith( '_bar.scss:' )
+			)
+		).toEqual( [] );
+	} );
+
+	it( "says a calm wait once, for reduced motion and the kit's subtle Motion both", () => {
+		// The line along the board's foot, once, and its calm stand-in, once, for both.
+		expect( found( /cbuild-picture--drawing\)::after/ ) ).toHaveLength( 1 );
+		expect(
+			found( /display:\s*none;/ ).filter( ( line ) =>
+				line.startsWith( '_waiting.scss:' )
+			)
+		).toHaveLength( 1 );
+	} );
 } );

@@ -1,0 +1,51 @@
+<?php
+/**
+ * The audit's list of `!important` rules against the code's.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * COH-D-12 (the 1.9.0 release audit; D-2361): docs/AUDIT.md names how many `!important` rules the plugin has, each
+ * against a rule nothing less outweighs, and that is how many its stylesheets and the styles PHP prints hold.
+ */
+final class AuditImportantTest extends TestCase {
+
+	private const ROOT = __DIR__ . '/../../';
+
+	private const NUMBERS = array(
+		'one'   => 1,
+		'two'   => 2,
+		'three' => 3,
+		'four'  => 4,
+		'five'  => 5,
+		'six'   => 6,
+		'seven' => 7,
+	);
+
+	public function test_the_audit_counts_every_important_rule_the_code_has(): void {
+		$audit = (string) file_get_contents( self::ROOT . 'docs/AUDIT.md' );
+		self::assertSame( 1, preg_match( '/\*\*`!important`:\*\* (\w+) rules?/', $audit, $said ) );
+		$found = array();
+		foreach ( array( 'assets/src', 'src' ) as $folder ) {
+			foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::ROOT . $folder, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				if ( ! in_array( pathinfo( (string) $file, PATHINFO_EXTENSION ), array( 'css', 'scss', 'php' ), true ) ) {
+					continue;
+				}
+				// Comments say why a rule needs it, and name it.
+				$code = (string) preg_replace( '~/\*.*?\*/|^\s*(?://|\*).*$~ms', '', (string) file_get_contents( (string) $file ) );
+				$hits = preg_match_all( '/!important/', $code );
+				for ( $hit = 0; $hit < $hits; $hit++ ) {
+					$found[] = substr( (string) $file, strlen( self::ROOT ) );
+				}
+			}
+		}
+		self::assertSame( self::NUMBERS[ strtolower( $said[1] ) ] ?? -1, count( $found ), implode( "\n", $found ) );
+	}
+}
