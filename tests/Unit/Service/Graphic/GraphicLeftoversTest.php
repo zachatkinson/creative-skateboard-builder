@@ -62,6 +62,34 @@ final class GraphicLeftoversTest extends TestCase {
 		self::assertSame( array(), $this->logger->lines );
 	}
 
+	// D-2297's display copies (S2): a record deleted by another path takes its display copy too, of either type.
+	public function test_a_records_display_copies_go_with_it(): void {
+		$token                 = str_repeat( 'a1', 16 );
+		$other                 = str_repeat( 'b2', 16 );
+		$this->graphics->files = array(
+			$token . '.png'      => 'bytes',
+			$token . '-view.webp' => 'bytes',
+			$token . '-view.png' => 'bytes',
+			$token . '-view.jpg' => 'bytes',
+			$other . '-view.webp' => 'bytes',
+		);
+		$this->leftovers->forget( $token );
+		self::assertSame( array( $other . '-view.webp' ), array_keys( $this->graphics->files ) );
+	}
+
+	// D-2297: a display copy whose record is gone is swept like the print file, and one whose record stays is not.
+	public function test_the_sweep_deletes_a_display_copy_with_no_record(): void {
+		$now = $this->clock->timestamp();
+		$this->file( 'aa', $now - 8 * self::DAY );
+		$this->file( 'bb', $now - 8 * self::DAY, true );
+		foreach ( array( 'aa', 'bb' ) as $mark ) {
+			$this->graphics->files[ str_repeat( $mark, 16 ) . '-view.webp' ]   = 'bytes';
+			$this->graphics->written[ str_repeat( $mark, 16 ) . '-view.webp' ] = $now - 8 * self::DAY;
+		}
+		self::assertSame( 2, $this->leftovers->sweep( $now ) );
+		self::assertSame( array( $this->fileOf( 'bb' ), str_repeat( 'bb', 16 ) . '-view.webp' ), array_keys( $this->graphics->files ) );
+	}
+
 	public function test_a_file_that_stays_is_said_once_an_hour(): void {
 		$token                       = str_repeat( 'a1', 16 );
 		$this->graphics->files       = array( $token . '.png' => 'bytes' );

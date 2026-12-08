@@ -58,7 +58,7 @@ add_action(
 		if ( empty( $uploads['basedir'] ) ) {
 			return;
 		}
-		foreach ( array( '.jpg', '.png' ) as $ending ) {
+		foreach ( array( '.jpg', '-view.webp', '-view.jpg', '.png', '-view.png' ) as $ending ) {
 			wp_delete_file( $uploads['basedir'] . '/creative-skateboard-builder/graphics/' . $post->post_name . $ending );
 		}
 	},

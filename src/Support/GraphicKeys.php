@@ -87,5 +87,5 @@ final class GraphicKeys {
 	 *
 	 * @since 1.9.0
 	 */
-	public const ENDINGS = array( '.jpg', '.png' );
+	public const ENDINGS = array( '.jpg', '-view.webp', '-view.jpg', '.png', '-view.png' );
 }

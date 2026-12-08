@@ -250,8 +250,9 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 	public function test_a_graphics_file_goes_with_its_post_whatever_deletes_it(): void {
 		$graphic = $this->upload( $this->ana );
 		self::assertFileExists( self::folder() . '/' . $graphic->fileName() );
+		self::assertCount( 2, $this->filesOf( $graphic ), 'the print file and its display copy (D-2297)' );
 		wp_delete_post( $this->postOf( $graphic ), true );
-		self::assertFileDoesNotExist( self::folder() . '/' . $graphic->fileName() );
+		self::assertSame( array(), $this->filesOf( $graphic ), 'both go' );
 	}
 
 	// Audit SEC-3, UPD-4 (D-2272): a file whose record went where nothing deleted it (here the plugin's listener taken
@@ -301,6 +302,8 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		try {
 			$graphic = $this->kept( 0, $this->ana );
 			$file    = self::folder() . '/' . $graphic->fileName();
+			$view    = self::folder() . '/' . $graphic->token . '-view.webp';
+			copy( $file, $view );
 			self::assertFileExists( $file );
 			self::assertStringContainsString( '/sites/' . $site . '/', $file );
 		} finally {
@@ -313,6 +316,7 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 			require NetworkFile::path();
 			wpmu_delete_user( $this->ana );
 			self::assertFileDoesNotExist( $file );
+			self::assertFileDoesNotExist( $view, 'its display copy too (D-2297)' );
 		} finally {
 			// The suite puts every hook back after the test.
 			NetworkFile::remove();
@@ -398,6 +402,16 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		copy( self::FIXTURE, (string) $this->service( GraphicFiles::class )->path( $graphic->fileName() ) );
 		$this->service( GraphicStore::class )->add( $graphic );
 		return $graphic;
+	}
+
+	/**
+	 * Which of a graphic's files are in the folder.
+	 *
+	 * @param Graphic $graphic The graphic.
+	 * @return list<string>
+	 */
+	private function filesOf( Graphic $graphic ): array {
+		return array_values( array_filter( $graphic->files(), static fn( string $file ): bool => is_file( self::folder() . '/' . $file ) ) );
 	}
 
 	/**
