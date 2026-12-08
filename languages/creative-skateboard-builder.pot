@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T09:49:20+00:00\n"
+"POT-Creation-Date: 2026-12-08T11:41:47+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -167,11 +167,11 @@ msgstr ""
 
 #: src/Admin/BuildTab.php:188
 #: src/Cart/KitLineEntries.php:91
-#: src/Order/BuildBox.php:88
+#: src/Order/BuildBox.php:85
 #: src/Order/OrderLineWords.php:200
 #: src/Order/WorkshopWords.php:246
-#: templates/account/my-builds.php:67
-#: templates/account/my-builds.php:78
+#: templates/account/my-builds.php:68
+#: templates/account/my-builds.php:79
 #: templates/admin/tickets.php:72
 msgid "Build"
 msgstr ""
@@ -370,7 +370,7 @@ msgstr ""
 #: src/Admin/BuildTab/CardTitles.php:39
 #: src/Admin/PartSpecs/SpecsFields.php:76
 #: src/Admin/PartSpecs/SpecsFields.php:77
-#: templates/admin/part-specs.php:113
+#: templates/admin/part-specs.php:117
 msgid "Picture"
 msgstr ""
 
@@ -471,7 +471,7 @@ msgstr ""
 
 #: src/Admin/BuildTab/ControlLabels.php:78
 #: src/Privacy/BuildExport.php:52
-#: templates/account/my-builds.php:108
+#: templates/account/my-builds.php:109
 msgid "Name"
 msgstr ""
 
@@ -1109,7 +1109,7 @@ msgid "The 3D view opens on"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:136
-#: src/Admin/BuildTab/ThreeCard.php:171
+#: src/Admin/BuildTab/ThreeCard.php:168
 msgid "3D view"
 msgstr ""
 
@@ -1190,120 +1190,67 @@ msgid "Both: the 2D picture with View in 3D"
 msgstr ""
 
 #. translators: A card's help, under its heading, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:137
+#: src/Admin/BuildTab/ThreeCard.php:138
 msgid "Shown with the 3D view, chosen in Layout's Board view. Turning the board and Reset view are always there."
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:152
-#: templates/builder/three.php:95
-msgctxt "a skateboard trick"
-msgid "Ollie"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:153
-#: templates/builder/three.php:96
-msgctxt "a skateboard trick"
-msgid "Kickflip"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:154
-#: templates/builder/three.php:97
-msgctxt "a skateboard trick"
-msgid "Heelflip"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:155
-#: templates/builder/three.php:98
-msgctxt "a skateboard trick"
-msgid "Pop shove-it"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:156
-#: templates/builder/three.php:99
-msgctxt "a skateboard trick"
-msgid "360 flip"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:157
+#: src/Admin/BuildTab/ThreeCard.php:158
 msgctxt "the 3D view's zoom, a switch"
 msgid "Zoom"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:158
+#: src/Admin/BuildTab/ThreeCard.php:159
 msgctxt "the 3D view's pan, a switch"
 msgid "Pan"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:159
-#: templates/builder/three.php:73
-msgctxt "a view of the board in 3D"
-msgid "Top"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:160
-#: templates/builder/three.php:74
-msgctxt "a view of the board in 3D"
-msgid "Underside"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:161
-#: templates/builder/three.php:75
-msgctxt "a view of the board in 3D"
-msgid "Side"
-msgstr ""
-
-#: src/Admin/BuildTab/ThreeCard.php:162
-#: templates/builder/three.php:76
-msgid "Close up"
-msgstr ""
-
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:191
+#: src/Admin/BuildTab/ThreeCard.php:188
 msgid "In the 3D view, buttons that play an ollie, a kickflip and three more tricks. None plays until it is pressed."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:192
+#: src/Admin/BuildTab/ThreeCard.php:189
 msgid "The mouse wheel, a pinch and the zoom buttons. Off, the board stays the size it opens at."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:193
+#: src/Admin/BuildTab/ThreeCard.php:190
 msgid "Moving the board across the view, to bring a part to the middle. Off, the board stays in the middle."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:194
+#: src/Admin/BuildTab/ThreeCard.php:191
 msgid "Where the camera starts each time the 3D view opens: the build, or a view whose button is on."
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/ThreeCard.php:195
+#: src/Admin/BuildTab/ThreeCard.php:192
 msgid "On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone."
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:208
+#: src/Admin/BuildTab/ThreeCard.php:205
 msgid "The build, as Reset view shows it"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:210
+#: src/Admin/BuildTab/ThreeCard.php:207
 msgid "The close-up, as Close up shows it"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:213
+#: src/Admin/BuildTab/ThreeCard.php:210
 msgid "The top, as Top shows it"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:257
+#: src/Admin/BuildTab/ThreeCard.php:254
 msgid "No 3D view"
 msgstr ""
 
-#: src/Admin/BuildTab/ThreeCard.php:260
+#: src/Admin/BuildTab/ThreeCard.php:257
 msgid "Every control on"
 msgstr ""
 
 #. translators: %d: how many of the 3D view's switches are off.
-#: src/Admin/BuildTab/ThreeCard.php:263
+#: src/Admin/BuildTab/ThreeCard.php:260
 #, php-format
 msgid "%d control off"
 msgid_plural "%d controls off"
@@ -1409,7 +1356,7 @@ msgstr ""
 
 #. translators: %d: the row's number in the chart.
 #: src/Admin/BuildTab/WidthGuideCard.php:207
-#: templates/admin/spec-table.php:94
+#: templates/admin/spec-table.php:92
 #, php-format
 msgid "Row %d"
 msgstr ""
@@ -1673,8 +1620,8 @@ msgstr ""
 #: src/Admin/Import/ReportTables.php:65
 #: src/Admin/Import/ReportTables.php:104
 #: templates/account/compare.php:28
-#: templates/admin/import.php:137
-#: templates/admin/import.php:159
+#: templates/admin/import.php:135
+#: templates/admin/import.php:157
 #: templates/admin/parts-table.php:23
 msgid "Part"
 msgstr ""
@@ -1736,7 +1683,7 @@ msgstr ""
 
 #: src/Admin/Check/FindingsTable.php:188
 #: src/Admin/Form/KitWords.php:45
-#: templates/admin/spec-tables.php:91
+#: templates/admin/spec-tables.php:89
 msgid "Cancel"
 msgstr ""
 
@@ -1803,7 +1750,7 @@ msgstr ""
 
 #: src/Admin/Form/KitWords.php:44
 #: src/Front/BuilderView/ChangesView.php:163
-#: templates/account/my-builds.php:51
+#: templates/account/my-builds.php:52
 msgid "Undo"
 msgstr ""
 
@@ -1855,7 +1802,7 @@ msgstr ""
 
 #: src/Admin/Import/Cells.php:40
 #: src/Admin/PartSpecs/Layer.php:85
-#: templates/admin/part-specs.php:116
+#: templates/admin/part-specs.php:120
 msgid "Layer image"
 msgstr ""
 
@@ -1869,32 +1816,32 @@ msgid "Nothing"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:62
-#: templates/admin/import.php:155
+#: templates/admin/import.php:153
 msgid "What would change"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:64
 #: src/Admin/Import/ReportTables.php:103
-#: templates/admin/import.php:136
-#: templates/admin/import.php:158
+#: templates/admin/import.php:134
+#: templates/admin/import.php:156
 msgid "Row"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Import/ReportTables.php:66
 #: src/Admin/Settings/TabForm.php:83
-#: templates/admin/import.php:160
+#: templates/admin/import.php:158
 #: templates/admin/settings-mapping.php:84
 msgid "Spec"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:67
-#: templates/admin/import.php:161
+#: templates/admin/import.php:159
 msgid "Now"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:68
-#: templates/admin/import.php:162
+#: templates/admin/import.php:160
 msgid "After"
 msgstr ""
 
@@ -1907,17 +1854,17 @@ msgid "No change matches."
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:101
-#: templates/admin/import.php:133
+#: templates/admin/import.php:131
 msgid "Rows that cannot be read"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:105
-#: templates/admin/import.php:138
+#: templates/admin/import.php:136
 msgid "Column"
 msgstr ""
 
 #: src/Admin/Import/ReportTables.php:106
-#: templates/admin/import.php:139
+#: templates/admin/import.php:137
 msgid "What is wrong"
 msgstr ""
 
@@ -1947,27 +1894,27 @@ msgid "Check what changes"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:229
-#: templates/admin/import.php:184
+#: templates/admin/import.php:182
 msgid "Import"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:250
-#: templates/admin/import.php:192
+#: templates/admin/import.php:190
 msgid "CSV file, 2 MB and 5,000 rows at most"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:251
-#: templates/admin/import.php:214
+#: templates/admin/import.php:213
 msgid "Match parts by"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:255
-#: templates/admin/import.php:216
+#: templates/admin/import.php:215
 msgid "Product ID, the id column"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:256
-#: templates/admin/import.php:217
+#: templates/admin/import.php:216
 msgid "SKU, the sku column"
 msgstr ""
 
@@ -2233,7 +2180,7 @@ msgstr ""
 
 #: src/Admin/PartSpecs/PackCard.php:70
 #: src/Admin/PartSpecs/PackForm.php:106
-#: templates/admin/part-specs.php:154
+#: templates/admin/part-specs.php:174
 msgid "Mixed pack"
 msgstr ""
 
@@ -2276,8 +2223,8 @@ msgstr ""
 
 #: src/Admin/PartSpecs/SpecsFields.php:124
 #: src/Admin/SpecTables/SizesField.php:126
-#: templates/admin/part-specs.php:88
-#: templates/admin/spec-table.php:153
+#: templates/admin/part-specs.php:92
+#: templates/admin/spec-table.php:151
 msgid "Not set"
 msgstr ""
 
@@ -2931,7 +2878,7 @@ msgstr ""
 
 #: src/Admin/Settings/TabForm.php:118
 #: src/Admin/SpecTables/SizesField.php:130
-#: templates/admin/spec-table.php:162
+#: templates/admin/spec-table.php:160
 msgid "Source"
 msgstr ""
 
@@ -3083,8 +3030,8 @@ msgstr ""
 #: src/Admin/SpecTables/ChartForms.php:63
 #: src/Admin/SpecTables/ChartTable.php:72
 #: src/Admin/SpecTables/SizesField.php:101
-#: templates/admin/spec-table.php:79
-#: templates/admin/spec-tables.php:56
+#: templates/admin/spec-table.php:77
+#: templates/admin/spec-tables.php:54
 msgid "Sizes"
 msgstr ""
 
@@ -3094,8 +3041,8 @@ msgid "A row a size, from the maker's chart. Leave a figure blank where the make
 msgstr ""
 
 #: src/Admin/SpecTables/ChartForms.php:75
-#: templates/admin/spec-table.php:62
-#: templates/admin/spec-tables.php:101
+#: templates/admin/spec-table.php:60
+#: templates/admin/spec-tables.php:99
 msgid "Maker's name"
 msgstr ""
 
@@ -3123,20 +3070,20 @@ msgid "Charts"
 msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:71
-#: templates/admin/spec-tables.php:55
+#: templates/admin/spec-tables.php:53
 msgid "Maker"
 msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:73
-#: templates/admin/spec-tables.php:57
+#: templates/admin/spec-tables.php:55
 msgid "Parts using it"
 msgstr ""
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/SpecTables/ChartTable.php:74
 #: src/Admin/SpecTables/SizesField.php:133
-#: templates/admin/spec-table.php:179
-#: templates/admin/spec-tables.php:58
+#: templates/admin/spec-table.php:177
+#: templates/admin/spec-tables.php:56
 msgid "Read on"
 msgstr ""
 
@@ -3155,7 +3102,7 @@ msgid "Parts"
 msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:96
-#: templates/account/my-builds.php:121
+#: templates/account/my-builds.php:122
 msgid "Delete"
 msgstr ""
 
@@ -3175,7 +3122,7 @@ msgstr ""
 
 #: src/Admin/SpecTables/ChartTable.php:102
 #: templates/admin/spec-tables.php:33
-#: templates/admin/spec-tables.php:92
+#: templates/admin/spec-tables.php:90
 msgid "Add a chart"
 msgstr ""
 
@@ -3272,7 +3219,7 @@ msgstr ""
 
 #: src/Admin/SpecTables/SizesField.php:116
 #: src/Front/StateAnswer/SizeWords.php:47
-#: templates/admin/spec-table.php:109
+#: templates/admin/spec-table.php:107
 msgid "Size"
 msgstr ""
 
@@ -3485,7 +3432,7 @@ msgstr ""
 
 #. translators: %s: a number of parts.
 #: src/Cli/SpecsCommand.php:166
-#: templates/admin/import.php:64
+#: templates/admin/import.php:62
 #, php-format
 msgid "%s part would change."
 msgid_plural "%s parts would change."
@@ -4567,12 +4514,12 @@ msgid "This build cannot be priced at the moment."
 msgstr ""
 
 #: src/Front/CompareView.php:374
-#: templates/account/my-builds.php:105
+#: templates/account/my-builds.php:106
 msgid "The shop no longer sells this kit."
 msgstr ""
 
 #: src/Front/CompareView.php:377
-#: templates/account/my-builds.php:90
+#: templates/account/my-builds.php:91
 msgid "A part has changed since you saved it. Open the build to see which."
 msgstr ""
 
@@ -4593,12 +4540,12 @@ msgstr ""
 msgid "A saved build"
 msgstr ""
 
-#: src/Front/PageHooks.php:348
+#: src/Front/PageHooks.php:336
 #: src/Hooks/KitHooks.php:83
 msgid "Builder kit"
 msgstr ""
 
-#: src/Front/PageHooks.php:349
+#: src/Front/PageHooks.php:337
 msgid "A kit product: its builder at the page's width, then its description, specs and reviews."
 msgstr ""
 
@@ -5090,11 +5037,11 @@ msgstr ""
 msgid "Print assembly tickets"
 msgstr ""
 
-#: src/Order/TicketPage.php:152
+#: src/Order/TicketPage.php:149
 msgid "You are not allowed to print assembly tickets."
 msgstr ""
 
-#: src/Order/TicketPage.php:156
+#: src/Order/TicketPage.php:153
 msgid "This link to the assembly tickets has expired. Go back to the order and print it again."
 msgstr ""
 
@@ -5604,6 +5551,50 @@ msgstr[1] ""
 #, php-format
 msgctxt "a rating and its count of reviews"
 msgid "%1$s (%2$s)"
+msgstr ""
+
+#: src/Words/ControlWords.php:38
+msgctxt "a skateboard trick"
+msgid "Ollie"
+msgstr ""
+
+#: src/Words/ControlWords.php:39
+msgctxt "a skateboard trick"
+msgid "Kickflip"
+msgstr ""
+
+#: src/Words/ControlWords.php:40
+msgctxt "a skateboard trick"
+msgid "Heelflip"
+msgstr ""
+
+#: src/Words/ControlWords.php:41
+msgctxt "a skateboard trick"
+msgid "Pop shove-it"
+msgstr ""
+
+#: src/Words/ControlWords.php:42
+msgctxt "a skateboard trick"
+msgid "360 flip"
+msgstr ""
+
+#: src/Words/ControlWords.php:43
+msgctxt "a view of the board in 3D"
+msgid "Top"
+msgstr ""
+
+#: src/Words/ControlWords.php:44
+msgctxt "a view of the board in 3D"
+msgid "Underside"
+msgstr ""
+
+#: src/Words/ControlWords.php:45
+msgctxt "a view of the board in 3D"
+msgid "Side"
+msgstr ""
+
+#: src/Words/ControlWords.php:46
+msgid "Close up"
 msgstr ""
 
 #. translators: %s: a riser's thickness, such as ⅛″.
@@ -6512,13 +6503,13 @@ msgstr ""
 
 #. translators: %s: the saved build's name.
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:103
+#: templates/account/my-builds.php:104
 #, php-format
 msgid "Open %s"
 msgstr ""
 
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:103
+#: templates/account/my-builds.php:104
 msgid "Open"
 msgstr ""
 
@@ -6527,8 +6518,8 @@ msgid "Differs"
 msgstr ""
 
 #: templates/account/compare.php:66
-#: templates/account/my-builds.php:68
-#: templates/account/my-builds.php:86
+#: templates/account/my-builds.php:69
+#: templates/account/my-builds.php:87
 msgid "Total today"
 msgstr ""
 
@@ -6537,13 +6528,13 @@ msgid "Price difference"
 msgstr ""
 
 #. translators: %s: the deleted build's name.
-#: templates/account/my-builds.php:43
+#: templates/account/my-builds.php:44
 #, php-format
 msgid "%s is deleted."
 msgstr ""
 
 #. translators: %s: a number of minutes, such as 15.
-#: templates/account/my-builds.php:45
+#: templates/account/my-builds.php:46
 #, php-format
 msgid "You can undo this for %s minute."
 msgid_plural "You can undo this for %s minutes."
@@ -6551,71 +6542,71 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the deleted build's name.
-#: templates/account/my-builds.php:51
+#: templates/account/my-builds.php:52
 #, php-format
 msgid "Undo deleting %s"
 msgstr ""
 
-#: templates/account/my-builds.php:56
+#: templates/account/my-builds.php:57
 msgid "You have no saved builds yet. Save one from the review step of the builder, and it waits for you here."
 msgstr ""
 
-#: templates/account/my-builds.php:58
+#: templates/account/my-builds.php:59
 msgid "Start a build"
-msgstr ""
-
-#: templates/account/my-builds.php:69
-#: templates/account/my-builds.php:93
-msgid "Saved"
 msgstr ""
 
 #: templates/account/my-builds.php:70
 #: templates/account/my-builds.php:94
-#: templates/admin/spec-tables.php:59
+msgid "Saved"
+msgstr ""
+
+#: templates/account/my-builds.php:71
+#: templates/account/my-builds.php:95
+#: templates/admin/spec-tables.php:57
 msgid "Actions"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:98
+#: templates/account/my-builds.php:99
 #, php-format
 msgid "Compare %s"
 msgstr ""
 
-#: templates/account/my-builds.php:99
+#: templates/account/my-builds.php:100
 msgid "Compare"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:109
+#: templates/account/my-builds.php:110
 #, php-format
 msgid "Name of %s"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:114
+#: templates/account/my-builds.php:115
 #, php-format
 msgid "Rename %s"
 msgstr ""
 
-#: templates/account/my-builds.php:114
+#: templates/account/my-builds.php:115
 msgid "Rename"
 msgstr ""
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:121
+#: templates/account/my-builds.php:122
 #, php-format
 msgid "Delete %s"
 msgstr ""
 
 #. translators: %s: the most builds compared at once, such as 3.
-#: templates/account/my-builds.php:137
+#: templates/account/my-builds.php:138
 #, php-format
 msgid "Tick up to %s build, then compare them side by side at today's prices."
 msgid_plural "Tick up to %s builds, then compare them side by side at today's prices."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/account/my-builds.php:140
+#: templates/account/my-builds.php:141
 msgid "Compare the ticked builds"
 msgstr ""
 
@@ -6745,20 +6736,20 @@ msgstr ""
 msgid "Set the specs of many parts at once from a CSV file, or download every part's specs to fill in."
 msgstr ""
 
-#: templates/admin/import.php:49
+#: templates/admin/import.php:47
 msgid "Steps of an import"
 msgstr ""
 
-#: templates/admin/import.php:58
+#: templates/admin/import.php:56
 msgid "Check the import"
 msgstr ""
 
-#: templates/admin/import.php:59
+#: templates/admin/import.php:57
 msgid "Nothing has been changed yet. This is what the file would do."
 msgstr ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:70
+#: templates/admin/import.php:68
 #, php-format
 msgid "%s row is the same as the shop has now."
 msgid_plural "%s rows are the same as the shop has now."
@@ -6766,51 +6757,51 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:76
+#: templates/admin/import.php:74
 #, php-format
 msgid "%s row cannot be read, and would be left out."
 msgid_plural "%s rows cannot be read, and would be left out."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/import.php:81
+#: templates/admin/import.php:79
 msgid "Another person sent this file, and only they can confirm it. You can discard it and choose a file of your own."
 msgstr ""
 
-#: templates/admin/import.php:88
+#: templates/admin/import.php:86
 msgid "Import these changes"
 msgstr ""
 
-#: templates/admin/import.php:90
+#: templates/admin/import.php:88
 msgid "Download the specs as they are now"
 msgstr ""
 
-#: templates/admin/import.php:92
+#: templates/admin/import.php:90
 msgid "Discard the file"
 msgstr ""
 
-#: templates/admin/import.php:96
+#: templates/admin/import.php:94
 msgid "The import is running"
 msgstr ""
 
 #. translators: 1: rows done. 2: rows in the file.
-#: templates/admin/import.php:101
+#: templates/admin/import.php:99
 #, php-format
 msgid "%1$s of %2$s row done. It runs in the background, so this page can be left."
 msgid_plural "%1$s of %2$s rows done. It runs in the background, so this page can be left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/import.php:104
+#: templates/admin/import.php:102
 msgid "Check again"
 msgstr ""
 
-#: templates/admin/import.php:106
+#: templates/admin/import.php:104
 msgid "The last import"
 msgstr ""
 
 #. translators: %s: a number of parts.
-#: templates/admin/import.php:111
+#: templates/admin/import.php:109
 #, php-format
 msgid "%s part was changed."
 msgid_plural "%s parts were changed."
@@ -6818,7 +6809,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:117
+#: templates/admin/import.php:115
 #, php-format
 msgid "%s row was the same as the shop had."
 msgid_plural "%s rows were the same as the shop had."
@@ -6826,30 +6817,30 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of rows.
-#: templates/admin/import.php:123
+#: templates/admin/import.php:121
 #, php-format
 msgid "%s row could not be read, and was left out."
 msgid_plural "%s rows could not be read, and were left out."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/import.php:185
+#: templates/admin/import.php:183
 msgid "Choose a CSV file with a row for each product or variation, and a column for each spec to set. A column the file leaves out is left as it is, and an empty cell removes the value. The file is checked first and shown here; nothing changes until you confirm."
 msgstr ""
 
-#: templates/admin/import.php:221
+#: templates/admin/import.php:220
 msgid "Check the file"
 msgstr ""
 
-#: templates/admin/import.php:227
+#: templates/admin/import.php:226
 msgid "Export"
 msgstr ""
 
-#: templates/admin/import.php:228
+#: templates/admin/import.php:227
 msgid "A CSV file with a row for every product and variation and what each holds itself. Fill it in with a spreadsheet and import it here."
 msgstr ""
 
-#: templates/admin/import.php:232
+#: templates/admin/import.php:231
 msgid "Download the CSV file"
 msgstr ""
 
@@ -6885,11 +6876,11 @@ msgstr ""
 msgid "A field left blank takes the parent product's value."
 msgstr ""
 
-#: templates/admin/part-specs.php:128
+#: templates/admin/part-specs.php:136
 msgid "The image's attachment ID in the Media Library."
 msgstr ""
 
-#: templates/admin/part-specs.php:244
+#: templates/admin/part-specs.php:241
 msgid "Rank"
 msgstr ""
 
@@ -6927,21 +6918,21 @@ msgstr ""
 msgid "A part that names this chart keeps the name and loses the chart's figures, so the builder stops offering it until it has figures of its own. The Catalogue check lists each one. A deleted chart cannot be brought back."
 msgstr ""
 
-#: templates/admin/spec-table.php:80
+#: templates/admin/spec-table.php:78
 msgid "A row of fields per size. Leave a figure blank where the maker gives none. A measurement takes a decimal or a fraction. To remove a size, clear every field of its row. Save to add more rows."
 msgstr ""
 
 #. translators: 1: the row's number in the chart. 2: a size in a truck maker's chart, such as 149.
-#: templates/admin/spec-table.php:97
+#: templates/admin/spec-table.php:95
 #, php-format
 msgid "Row %1$d: size %2$s"
 msgstr ""
 
-#: templates/admin/spec-table.php:200
+#: templates/admin/spec-table.php:198
 msgid "Save chart"
 msgstr ""
 
-#: templates/admin/spec-table.php:202
+#: templates/admin/spec-table.php:200
 msgid "Delete this chart"
 msgstr ""
 
@@ -6949,17 +6940,17 @@ msgstr ""
 msgid "A truck maker's size chart: for each size, the axle width, the decks it fits and the rest. A truck that names its size in a chart, on its Part specs, takes that row's figures."
 msgstr ""
 
-#: templates/admin/spec-tables.php:50
+#: templates/admin/spec-tables.php:48
 msgid "There are no charts yet."
 msgstr ""
 
 #. translators: %s: a truck maker's name, such as Independent.
-#: templates/admin/spec-tables.php:74
+#: templates/admin/spec-tables.php:72
 #, php-format
 msgid "Delete the chart %s"
 msgstr ""
 
-#: templates/admin/spec-tables.php:117
+#: templates/admin/spec-tables.php:115
 msgid "Add chart"
 msgstr ""
 
@@ -7204,12 +7195,12 @@ msgid "The board is placed at real size."
 msgstr ""
 
 #: templates/builder/three-ar.php:59
-#: templates/builder/three.php:130
+#: templates/builder/three.php:114
 msgid "Turn left"
 msgstr ""
 
 #: templates/builder/three-ar.php:60
-#: templates/builder/three.php:131
+#: templates/builder/three.php:115
 msgid "Turn right"
 msgstr ""
 
@@ -7225,104 +7216,104 @@ msgstr ""
 msgid "View in 3D"
 msgstr ""
 
-#: templates/builder/three.php:43
+#: templates/builder/three.php:44
 msgid "Sizes true to scale, shapes simplified."
 msgstr ""
 
-#: templates/builder/three.php:43
+#: templates/builder/three.php:44
 msgid "Sizes to scale, with usual sizes where a part lists none. Shapes simplified."
 msgstr ""
 
-#: templates/builder/three.php:53
+#: templates/builder/three.php:54
 msgid "Drag or use the arrow keys to turn the board, + and − to zoom, and hold Shift while you do either to move it."
 msgstr ""
 
-#: templates/builder/three.php:54
+#: templates/builder/three.php:55
 msgid "Swipe sideways to turn the board, pinch to zoom, and drag with two fingers to move it."
 msgstr ""
 
-#: templates/builder/three.php:58
+#: templates/builder/three.php:59
 msgid "Drag or use the arrow keys to turn the board, and + and − to zoom."
 msgstr ""
 
-#: templates/builder/three.php:59
+#: templates/builder/three.php:60
 msgid "Swipe sideways to turn the board, and pinch to zoom."
 msgstr ""
 
-#: templates/builder/three.php:63
+#: templates/builder/three.php:64
 msgid "Drag or use the arrow keys to turn the board, and hold Shift while you do either to move it."
 msgstr ""
 
-#: templates/builder/three.php:64
+#: templates/builder/three.php:65
 msgid "Swipe sideways to turn the board, and drag with two fingers to move it."
 msgstr ""
 
-#: templates/builder/three.php:68
+#: templates/builder/three.php:69
 msgid "Drag or use the arrow keys to turn the board."
 msgstr ""
 
-#: templates/builder/three.php:69
+#: templates/builder/three.php:70
 msgid "Swipe sideways to turn the board."
 msgstr ""
 
-#: templates/builder/three.php:82
+#: templates/builder/three.php:79
 msgid "Views of the board"
 msgstr ""
 
-#: templates/builder/three.php:83
+#: templates/builder/three.php:80
 msgid "Reset view"
 msgstr ""
 
-#: templates/builder/three.php:102
+#: templates/builder/three.php:90
 msgctxt "skateboard tricks the 3D view plays"
 msgid "Tricks"
 msgstr ""
 
-#: templates/builder/three.php:120
+#: templates/builder/three.php:104
 msgid "Turn, zoom and move"
 msgstr ""
 
-#: templates/builder/three.php:122
+#: templates/builder/three.php:106
 msgid "Turn and zoom"
 msgstr ""
 
-#: templates/builder/three.php:124
+#: templates/builder/three.php:108
 msgid "Turn and move"
 msgstr ""
 
-#: templates/builder/three.php:126
+#: templates/builder/three.php:110
 msgid "Turn the board"
 msgstr ""
 
-#: templates/builder/three.php:133
+#: templates/builder/three.php:117
 msgid "Zoom in"
 msgstr ""
 
-#: templates/builder/three.php:134
+#: templates/builder/three.php:118
 msgid "Zoom out"
 msgstr ""
 
-#: templates/builder/three.php:137
+#: templates/builder/three.php:121
 msgctxt "move the board in the 3D view"
 msgid "Move left"
 msgstr ""
 
-#: templates/builder/three.php:138
+#: templates/builder/three.php:122
 msgctxt "move the board in the 3D view"
 msgid "Move right"
 msgstr ""
 
-#: templates/builder/three.php:139
+#: templates/builder/three.php:123
 msgctxt "move the board in the 3D view"
 msgid "Move up"
 msgstr ""
 
-#: templates/builder/three.php:140
+#: templates/builder/three.php:124
 msgctxt "move the board in the 3D view"
 msgid "Move down"
 msgstr ""
 
-#: templates/builder/three.php:144
+#: templates/builder/three.php:128
 msgid "The 3D view can't be shown here, so the board is drawn flat."
 msgstr ""
 
