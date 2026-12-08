@@ -19766,3 +19766,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `AuditImportantTest`, "Failed asserting that 5 is identical to 4."; `StylesheetClassesTest`, `+ 0 => 'cbuild-check__run'`; `style-tokens.test.ts` "_skip.scss:24: clip-path: inset(50%);", "_base.scss:70: .cbuild-bar__more-lines {" and the calm wait's three `::after` selectors. Break: AUDIT.md's "four" back fails the first with the same line, and each stylesheet as it was fails its own.
 
 **Status:** Accepted.
+
+### D-2362 · My builds' nonce actions are made by one function, SavedBuildNonce::action() · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-15 (and COH-B3-7): the action a My builds form's nonce is made with was written four times, three in `templates/account/my-builds.php` (Undo, Rename, Delete) and once in `SavedBuildForms::answer()`, which checks them, plus Save build's in `SaveBuildState`. A form whose action drifted from the answer's would say "That form has expired" every time.
+
+**Decision.** `Front\SavedBuildNonce::action($form, $uuid)` makes it: Save build's is the form's alone, the rest name the build. The template, `SaveBuildState` and `SavedBuildForms` use it. A class of its own, since a release adds no static method to one the previous release shipped (D-1351). The actions are the same strings as before, so a page drawn before the update still posts a nonce the answer takes.
+
+**Runs.** Red: `SavedBuildNonceTest`, "Class "CreativeBranding\SkateboardBuilder\Front\SavedBuildNonce" not found" and `+ 0 => 'templates/account/my-builds.php: wp_create_nonce( SavedBuildHooks::RESTORE'`. Break: Delete's action written in the template again fails with `+ 0 => 'templates/account/my-builds.php: wp_create_nonce( SavedBuildHooks::DELETE'`.
+
+**Status:** Accepted.

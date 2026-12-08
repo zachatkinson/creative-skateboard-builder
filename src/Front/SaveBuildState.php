@@ -62,7 +62,7 @@ final class SaveBuildState {
 		return array(
 			'signedIn' => true,
 			'action'   => SavedBuildHooks::url(),
-			'nonce'    => wp_create_nonce( SavedBuildHooks::SAVE ),
+			'nonce'    => wp_create_nonce( SavedBuildNonce::action( SavedBuildHooks::SAVE, '' ) ),
 			// Honoured only for its owner (spec: Security; D-217).
 			'saved'    => null === $this->saved->find( $user, $sent ) ? '' : $sent,
 		);
