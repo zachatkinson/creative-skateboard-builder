@@ -38,6 +38,11 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	public ?int $room = null;
 
 	/**
+	 * How many times the limits were read with GD's room, which works the memory out (PERF-5).
+	 */
+	public int $roomReads = 0;
+
+	/**
 	 * The records, by token.
 	 *
 	 * @var array<string, Graphic>
@@ -226,7 +231,12 @@ final class InMemoryGraphics implements GraphicStore, GraphicFiles, GraphicImage
 	}
 
 	public function limits(): UploadLimits {
-		return UploadLimits::read( $this->settings )->inMemory( $this->room );
+		++$this->roomReads;
+		return $this->shown()->inMemory( $this->room );
+	}
+
+	public function shown(): UploadLimits {
+		return UploadLimits::read( $this->settings );
 	}
 
 	public function retention(): GraphicRetention {

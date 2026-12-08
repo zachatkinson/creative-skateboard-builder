@@ -707,6 +707,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2212 · #177: the cards' picture test counts from the pictures' release, once the fonts are in, and its tablet quarantine is lifted · 2026-12-07](#d-2212--177-the-cards-picture-test-counts-from-the-pictures-release-once-the-fonts-are-in-and-its-tablet-quarantine-is-lifted--2026-12-07)
 - [D-2213 · #228: a pick's answer finds its room kept, the picked card's swaps line and the step's height, until the shopper's next press · 2026-12-07](#d-2213--228-a-picks-answer-finds-its-room-kept-the-picked-cards-swaps-line-and-the-steps-height-until-the-shoppers-next-press--2026-12-07)
 - [D-2290 · Under GD a pinned PHP memory limit is the limit image work runs under · 2026-12-08](#d-2290--under-gd-a-pinned-php-memory-limit-is-the-limit-image-work-runs-under--2026-12-08)
+- [D-2292 · The editor's view reads the graphics' limits without GD's memory room · 2026-12-08](#d-2292--the-editors-view-reads-the-graphics-limits-without-gds-memory-room--2026-12-08)
 
 ### Compatibility, upgrades and uninstall
 
@@ -19643,5 +19644,15 @@ No rule is left out and the plugin is unchanged.
 **Decision.** The arithmetic moves into the domain, `GdMemory::limit( current, image, changeable )`: the higher of the two, -1 where either has none, as before; PHP's own limit where it can't be changed. `WpGdRoom` passes `wp_is_ini_value_changeable( 'memory_limit' )`.
 
 **Tests.** `GdMemoryTest::test_the_image_limit_is_the_higher_where_php_can_raise_it_and_php_s_own_where_it_cannot`. Red: "Call to undefined method …GdMemory::limit()". Deliberate break, the `changeable` check taken out: "a pinned limit is the limit / Failed asserting that 268435456 is identical to 134217728." (`GdMemoryTest.php:44`).
+
+**Status:** Accepted.
+
+### D-2292 · The editor's view reads the graphics' limits without GD's memory room · 2026-12-08
+
+**Context.** The 1.9.0 release audit (PERF-5, minor): the editor's view on every deck step built its limits with `OptionGraphicTerms::limits()`, which ends in `inMemory( WpGdRoom::pixels() )`, so every deck-step answer ran the image editor's choice (four class files loaded and Imagick tested) for words that name only bytes and types. CI's slowest state-route shape was the editor's deck step.
+
+**Decision.** `GraphicTerms` gains `shown()`: the same limits, filtered and held to the host's upload size, without GD's room. The editor's view reads `shown()`; only the memory refusal said after a plain form, whose words name the size the memory leaves, reads `limits()`. The upload and Site Health still read `limits()`.
+
+**Tests.** `BuilderGraphicTest::test_the_editors_words_work_out_no_memory_room_but_a_memory_refusal_does`: the fake counts each read with the room. Red: "the memory's room is not worked out for the editor / Failed asserting that 1 is identical to 0." (`BuilderGraphicTest.php:146`). Deliberate break, the view back on `limits()`: the same line.
 
 **Status:** Accepted.
