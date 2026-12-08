@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Hooks;
 
+use CreativeBranding\SkateboardBuilder\Support\PrivatePostType;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -59,34 +60,8 @@ final class GraphicHooks implements Hookable {
 	 * @since 1.9.0
 	 */
 	public function registerType(): void {
-		$capabilities = array();
-		foreach ( array( 'edit_post', 'read_post', 'delete_post', 'edit_posts', 'edit_others_posts', 'publish_posts', 'read_private_posts', 'delete_posts', 'delete_private_posts', 'delete_published_posts', 'delete_others_posts', 'edit_private_posts', 'edit_published_posts', 'create_posts' ) as $capability ) {
-			$capabilities[ $capability ] = 'manage_woocommerce';
-		}
 		// phpcs:ignore WordPress.NamingConventions.ValidPostTypeSlug.NotStringLiteral -- The constant is 'cbuild_graphic'; OptionsTest holds its prefix and its length.
-		register_post_type(
-			GraphicKeys::POST_TYPE,
-			array(
-				'labels'              => array(
-					'name'          => __( 'Shoppers\' graphics', 'creative-skateboard-builder' ),
-					'singular_name' => __( 'Shopper\'s graphic', 'creative-skateboard-builder' ),
-				),
-				'public'              => false,
-				'publicly_queryable'  => false,
-				'exclude_from_search' => true,
-				'show_ui'             => false,
-				'show_in_nav_menus'   => false,
-				'show_in_rest'        => false,
-				'has_archive'         => false,
-				'rewrite'             => false,
-				'query_var'           => false,
-				'can_export'          => false,
-				'delete_with_user'    => false,
-				'supports'            => array( 'title', 'author' ),
-				'capabilities'        => $capabilities,
-				'map_meta_cap'        => false,
-			)
-		);
+		register_post_type( GraphicKeys::POST_TYPE, PrivatePostType::args( __( 'Shoppers\' graphics', 'creative-skateboard-builder' ), __( 'Shopper\'s graphic', 'creative-skateboard-builder' ), false, array( 'title', 'author' ) ) );
 	}
 
 	/**

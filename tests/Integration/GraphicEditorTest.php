@@ -378,6 +378,22 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertTrue( $hooks->validate( true, $this->kit ), 'no picks, no deck to hold' );
 	}
 
+	// The release audit's COH-9 (D-2288): the Store API's line is read as `LineRoles::build()` reads it, and only where
+	// its build is for this kit, as `CartHooks::validate()` checks; else the form is read, as `CartHooks` reads it.
+	public function test_the_store_apis_line_holds_the_build_only_where_its_build_is_this_kits(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$hooks = $this->service( GraphicCartHooks::class );
+		$_POST = array();
+		$line  = static fn( int $kit, array $picks ): array => array(
+			Options::CART_BUILD => ( new \CreativeBranding\SkateboardBuilder\Service\Build( 'b1', $kit, $picks, array_fill_keys( array_keys( $picks ), 1 ), false ) )->toArray(),
+		);
+		self::assertFalse( $hooks->validate( true, $this->kit, 1, 0, array(), $line( $this->kit, $this->picks() ) ), 'this kit\'s build, its deck showing the graphic' );
+		self::assertTrue( $hooks->validate( true, $this->kit, 1, 0, array(), $line( $this->kit + 1000, $this->picks() ) ), 'another kit\'s build is not this one\'s' );
+		$_POST = array( 'cbuild' => array( 'picks' => array_map( 'strval', $this->picks() ) ) );
+		self::assertFalse( $hooks->validate( true, $this->kit, 1, 0, array(), $line( $this->kit + 1000, $this->picks() ) ), 'and the form is read instead' );
+		$_POST = array();
+	}
+
 	// Audit #4, spec review S2 (D-2222): the host's limit is the shop's where it is lower, and a file over it is said to
 	// be too large, not missing: over upload_max_filesize PHP records UPLOAD_ERR_INI_SIZE, and over post_max_size it
 	// empties the request, which the form's marked address still names.

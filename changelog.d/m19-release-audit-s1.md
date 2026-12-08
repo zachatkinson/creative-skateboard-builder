@@ -1,6 +1,7 @@
 ### Security
 
 - The editor's plain form, for a page with no script, is taken only from the shop's own pages, by the browser's `Sec-Fetch-Site`, `Origin` or `Referer`: a visitor's nonce is the same for every visitor, so another site's form could otherwise have placed an image on a shopper's deck (SEC-1, D-2270).
+- A kit a visitor can't see (a draft, private, behind a password, or a product that is no kit) takes no graphic upload and no placement, as the builder's state answers it (SEC-6, D-2282).
 
 ### Fixed
 
@@ -14,7 +15,7 @@
 - The suggested privacy policy text says the shop's own retention periods for shoppers' images, not 7 and 90 days whatever the settings (NEW-1, D-2278).
 - Site Health's Info tab lists the seven graphics settings and the My builds endpoint, so a copied report says what the shop set (UPD-10, D-2279).
 - Uninstalling deletes posts of any type under the plugin's `cbuild_` prefix, so a later release's posts left by a rollback go too. After a rollback to 1.8.0, whose uninstall doesn't know shoppers' graphics, install 1.9.0 again before uninstalling (UPD-8, D-2280).
-- A kit a visitor can't see (a draft, private, behind a password, or a product that is no kit) takes no graphic upload and no placement, as the builder's state answers it (SEC-6, D-2282).
 - WordPress's weekly Site Health check runs the graphics memory test too, as the page does (COH-B4-9, D-2283).
 - A failure the graphics routes didn't expect is answered `cbuild_unavailable` and logged once an hour by its class and code, as the state route's is, not a bare 500 with nothing logged (COH-B4-17, D-2284).
 - The graphics upload declares its `kit` argument as the placement does, so none, or one that is no ID, is refused by the argument's schema (400) before anything is read; and one filter keeps every route's answers out of caches and search (COH-B4-8, COH-B4-5, D-2287).
+- The hold on a build whose deck shows a graphic reads the Store API line's build only where it is the kit's, as the build's own check does, and otherwise the form's (COH-9, D-2288).

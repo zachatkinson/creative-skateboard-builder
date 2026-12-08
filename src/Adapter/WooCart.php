@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Cart;
 use WC_Product;
 use WC_Product_Variation;
-use WC_Session;
 use WC_Session_Handler;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
@@ -59,11 +58,9 @@ final class WooCart implements Cart {
 		if ( null !== $cart ) {
 			return self::read( $cart->get_cart() );
 		}
-		if ( ! ( get_object_vars( WC() )['session'] ?? null ) instanceof WC_Session ) {
-			WC()->initialize_session();
-		}
-		$session = get_object_vars( WC() )['session'] ?? null;
-		return $session instanceof WC_Session ? self::read( Cast::map( $session->get( 'cart', null ) ) ) : array();
+		// Started by its one starter (COH-B5-8, D-2288).
+		$session = ShopSession::started();
+		return null !== $session ? self::read( Cast::map( $session->get( 'cart', null ) ) ) : array();
 	}
 
 	/**

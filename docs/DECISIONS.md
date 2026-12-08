@@ -19816,3 +19816,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `PrivateAnswersTest::test_one_filter_of_the_plugins_keeps_its_answers_out_of_caches_and_search` and `GraphicRouteTest::test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there` (none, zero, a word), with the routes' existing tests. Red: "one filter, hooked once … Failed asserting that 3 is identical to 1." (`PrivateAnswersTest.php:41`) and "none sent … Failed asserting that 404 is identical to 400." (`GraphicRouteTest.php:303`).
 
 **Status:** Accepted.
+
+### D-2288 · A line's build, the form's build, the shop's session and the private post types each have one reader · 2026-12-08
+
+**Context.** The release audit's COH-9 with COH-B4-4: `LineRoles::build()`'s body was copied at `CartHooks.php:169`, `:238`, `:251`, `LineHooks.php:252`, `PictureHooks.php:66` and in `GraphicCartHooks::picks()`, and the add-to-cart form's `cbuild[...]` was read in `CartHooks::posted()` and again in `GraphicCartHooks`. The graphics' copy had drifted: it took the Store API line's build whatever its kit, where `CartHooks::validate()` takes it only for the kit being added. COH-B5-8: `WooCart::held()` and `Shopper::ensure()` started WooCommerce's session by hand beside `ShopSession::started()`. COH-B-5: `GraphicHooks` copied `SpecTableHooks`' post type arguments.
+
+**Decision.** Every copy calls `LineRoles::build()`. A new `Cart\PostedBuild` reads the form's build (`sent()`) and its picks (`picks()`) for both hooks. `GraphicCartHooks` reads the line's picks only where the line's build is the kit's, else the form's, as `CartHooks` does. `WooCart` and `Shopper` start the session through `ShopSession::started()`; the save guards stay. A new `Support\PrivatePostType::args()` holds the private types' arguments, the label pair, export and supports named. `Order\BuildWriter` keeps its own read: the Order layer does not use Cart, and its shape is checked there. `OneReaderTest` holds the three readers to one file each.
+
+**Tests.** `OneReaderTest`, `PostedBuildTest`, `PrivatePostTypeTest` and `GraphicEditorTest::test_the_store_apis_line_holds_the_build_only_where_its_build_is_this_kits`.
+
+**Status:** Accepted.
