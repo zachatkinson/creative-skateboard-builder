@@ -59,6 +59,7 @@ final class KitHooks implements Hookable {
 	 *
 	 * @since 0.6.0
 	 * @deprecated 1.9.0 `ExpressHooks::supported()`.
+	 * @api 1.8.0's hooks call it while an update is under way (PreviousContainerTest, D-208).
 	 *
 	 * @param mixed $offer   Whether PayPal Payments would offer them.
 	 * @param mixed $product The product on view.
