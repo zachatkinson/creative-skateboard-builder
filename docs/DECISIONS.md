@@ -19676,3 +19676,13 @@ No rule is left out and the plugin is unchanged.
 **Runs.** Red: `ControlWordsTest` before the class existed ("Class ControlWords not found"); `ThreeViewTest::test_the_template_draws_the_view_and_trick_buttons_the_view_gives_with_their_words` on the old template, which drew the five tricks it knew and not the view's `nollie`. Break: `ThreeCard::label()` given back its own `'Close up'` as `'Close-up'`, `test_every_control_is_named_once_and_the_build_tabs_switch_says_the_same` fails on `view_graphic`.
 
 **Status:** Accepted.
+
+### D-2353 · The admin's inline stylesheets select by no ID and set no side by its physical name, and a test holds both · 2026-12-08
+
+**Context.** The 1.9.0 release audit's COH-D-22 and COH-D-26. `admin-import.css` styled the file control's button as `[id="cbuild-file"]::file-selector-button`, an ID by an attribute selector, which Stylelint's `selector-max-id` doesn't count, against STANDARDS.md ("No `!important`, no IDs in selectors"). `admin-spec-tables.css` set a figure's margin as `0 16px 12px 0`, a right margin by its place in the shorthand; the inline sheets are printed as they are, with no right-to-left copy (rtlcss makes one for the builder's stylesheet alone), so in Arabic or Hebrew the gap stood on the wrong side.
+
+**Decision.** The file control has a class, `cbuild-import__file`, which the rule selects; its ID stays for its label and the form's summary link. The figure's margin is `margin-block: 0 12px; margin-inline: 0 16px`. `InlineStylesTest` reads every sheet in `assets/src/inline/` with its comments taken out: no selector names an ID (`#name` or `[id=…]`), and no declaration names a side (`margin-left`, `left:`, `text-align: right` and the rest) or sets a four-value margin or padding whose left and right differ.
+
+**Runs.** Red: `test_no_inline_stylesheet_selects_by_an_id`, "admin-import.css: [id="cbuild-file"]::file-selector-button"; `test_no_inline_stylesheet_sets_a_side_by_its_physical_name`, "admin-spec-tables.css: margin: 0 16px 12px 0;". Break: either rule put back, the same line.
+
+**Status:** Accepted.

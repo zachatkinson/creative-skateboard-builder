@@ -192,6 +192,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<label for="cbuild-file"><?php esc_html_e( 'CSV file, 2 MB and 5,000 rows at most', 'creative-skateboard-builder' ); ?></label><br />
 					<input
 						type="file"
+						class="cbuild-import__file"
 						id="cbuild-file"
 						name="<?php echo esc_attr( $file ); ?>"
 						accept=".csv,text/csv"

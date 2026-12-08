@@ -50,4 +50,60 @@ final class InlineStylesTest extends TestCase {
 		}
 		self::assertSame( array( InlineStyles::SCROLL ), $scroll );
 	}
+
+	/**
+	 * The inline stylesheets, each by its name.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function sheets(): array {
+		$sheets = array();
+		foreach ( glob( self::ROOT . 'assets/src/inline/*.css' ) ?: array() as $file ) {
+			// Their comments say what they style, an ID among it.
+			$sheets[ basename( $file ) ] = (string) preg_replace( '~/\*.*?\*/~s', '', (string) file_get_contents( $file ) );
+		}
+		self::assertNotSame( array(), $sheets );
+		return $sheets;
+	}
+
+	/**
+	 * COH-D-22 (the 1.9.0 release audit; D-2353): no selector of an inline stylesheet names an element by its ID, as
+	 * `#cbuild-file` or `[id="cbuild-file"]`, which Stylelint's `selector-max-id` doesn't see (STANDARDS.md: CSS).
+	 */
+	public function test_no_inline_stylesheet_selects_by_an_id(): void {
+		$found = array();
+		foreach ( self::sheets() as $name => $css ) {
+			// Each selector: what comes before a rule's brace, past the last brace or semicolon.
+			preg_match_all( '~(?:^|[{};])\s*([^{};]+)\{~', $css, $selectors );
+			foreach ( $selectors[1] as $selector ) {
+				if ( 1 === preg_match( '/\[\s*id\s*[|^$*~]?=|#[a-z_-]/i', $selector ) ) {
+					$found[] = $name . ': ' . trim( $selector );
+				}
+			}
+		}
+		self::assertSame( array(), $found );
+	}
+
+	/**
+	 * COH-D-26 (the 1.9.0 release audit; D-2353): the inline stylesheets are printed as they are, with no right-to-left
+	 * copy made by rtlcss, so each keeps to logical properties: a margin or padding shorthand of four values has the
+	 * same left as right, and no property names a side.
+	 */
+	public function test_no_inline_stylesheet_sets_a_side_by_its_physical_name(): void {
+		$found = array();
+		foreach ( self::sheets() as $name => $css ) {
+			if ( preg_match_all( '~(?<![-\w])(?:margin|padding|border|inset)-(?:left|right)\b|(?<![-\w])(?:left|right)\s*:|(?:float|text-align|clear)\s*:\s*(?:left|right)\b~', $css, $sides ) ) {
+				foreach ( $sides[0] as $side ) {
+					$found[] = $name . ': ' . $side;
+				}
+			}
+			preg_match_all( '~(?<![-\w])(margin|padding)[ \t]*:[ \t]*([^;\s]+)[ \t]+([^;\s]+)[ \t]+([^;\s]+)[ \t]+([^;\s]+)[ \t]*;~', $css, $shorthands, PREG_SET_ORDER );
+			foreach ( $shorthands as $shorthand ) {
+				if ( $shorthand[3] !== $shorthand[5] ) {
+					$found[] = $name . ': ' . $shorthand[0];
+				}
+			}
+		}
+		self::assertSame( array(), $found );
+	}
 }
