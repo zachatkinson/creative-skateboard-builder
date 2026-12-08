@@ -234,7 +234,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @since 0.3.0
 	 */
 	public function save(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! Capability::held() ) {
 			return;
 		}
 		check_admin_referer( 'woocommerce-settings' );

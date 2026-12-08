@@ -86,6 +86,9 @@
 			"Admin/Check/Owners.php",
 			// Whether the user may edit a part, asked of WordPress for Offer and the panel's save (COH-B2-14, D-2339).
 			"Admin/Check/PartEditing.php",
+			// The capability the admin asks and the action a form sent, asked of WordPress (COH-B-6, D-2346).
+			"Admin/Capability.php",
+			"Admin/PostedAction.php",
 			// WP-CLI commands, the Abilities API and Site Health: each is a registration and WordPress's own objects.
 			"Cli",
 			"Abilities",

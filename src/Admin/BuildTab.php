@@ -181,7 +181,7 @@ final class BuildTab {
 	 */
 	public function tab( array $tabs ): array {
 		// Drawn for who can save it: the save below takes nothing from anyone else.
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! Capability::held() ) {
 			return $tabs;
 		}
 		$tabs[ self::PANEL ] = array(
@@ -200,7 +200,7 @@ final class BuildTab {
 	 */
 	public function panel(): void {
 		global $product_object;
-		if ( ! $product_object instanceof WC_Product || ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! $product_object instanceof WC_Product || ! Capability::held() ) {
 			return;
 		}
 		$marker   = self::FIELD . '[' . self::END . ']';
@@ -219,7 +219,7 @@ final class BuildTab {
 	 */
 	public function save( mixed $product ): void {
 		// Any code can fire the hook, so the capability is checked here as well as by WooCommerce.
-		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! $product instanceof WC_Product || ! KitType::is( $product ) || ! Capability::held() ) {
 			return;
 		}
 		$sent = PostedTab::read();

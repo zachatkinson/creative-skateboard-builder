@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Import;
 
+use CreativeBranding\SkateboardBuilder\Admin\PostedAction;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
@@ -44,11 +45,7 @@ final class ImportActions {
 	 * @since 1.7.0 From `ImportScreen` (0.3.0).
 	 */
 	public static function asked(): string {
-		if ( ! isset( $_POST['cbuild_action'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
-			return '';
-		}
-		check_admin_referer( ImportScreen::NONCE );
-		return is_string( $_POST['cbuild_action'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_action'] ) ) : '';
+		return PostedAction::of( ImportScreen::NONCE ) ?? '';
 	}
 
 	/**

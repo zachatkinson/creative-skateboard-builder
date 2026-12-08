@@ -155,7 +155,7 @@ final class ImportScreen {
 	 * @since 0.3.0
 	 */
 	public function render(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! Capability::held() ) {
 			return;
 		}
 		// An import left running with no job, by a request that died or a deactivation, gets its job back here.

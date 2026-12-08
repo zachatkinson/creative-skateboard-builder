@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\SpecTables;
 
+use CreativeBranding\SkateboardBuilder\Admin\PostedAction;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Service\TableDraft;
@@ -40,13 +41,13 @@ final class ChartActions {
 	 * @since 1.7.0
 	 */
 	public function handle(): ChartAnswer {
-		if ( ! isset( $_POST['cbuild_action'] ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		$action = PostedAction::of( SpecTablesScreen::NONCE );
+		if ( null === $action ) {
 			return new ChartAnswer();
 		}
-		check_admin_referer( SpecTablesScreen::NONCE );
-		$action = is_string( $_POST['cbuild_action'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_action'] ) ) : '';
-		$id     = isset( $_POST['cbuild_table'] ) && is_string( $_POST['cbuild_table'] ) ? absint( wp_unslash( $_POST['cbuild_table'] ) ) : 0;
-		$name   = isset( $_POST['cbuild_name'] ) && is_string( $_POST['cbuild_name'] ) ? sanitize_text_field( wp_unslash( $_POST['cbuild_name'] ) ) : '';
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked in PostedAction::of().
+		$id   = isset( $_POST['cbuild_table'] ) && is_string( $_POST['cbuild_table'] ) ? absint( wp_unslash( $_POST['cbuild_table'] ) ) : 0;
+		$name = isset( $_POST['cbuild_name'] ) && is_string( $_POST['cbuild_name'] ) ? sanitize_text_field( wp_unslash( $_POST['cbuild_name'] ) ) : '';
 		if ( 'delete' === $action ) {
 			return $this->deleted( $id );
 		}
@@ -57,6 +58,7 @@ final class ChartActions {
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each field is sanitised in TypedRows::sent().
 			$rows  = TypedRows::sent( isset( $_POST['cbuild_rows'] ) ? wp_unslash( $_POST['cbuild_rows'] ) : array() );
 			$draft = $this->editor->save( $id, $name, $rows, wc_get_price_decimal_separator() );
+			// phpcs:enable WordPress.Security.NonceVerification.Missing
 		} else {
 			return new ChartAnswer();
 		}
