@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-08T00:41:20+00:00\n"
+"POT-Creation-Date: 2026-12-08T02:45:29+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -4726,26 +4726,36 @@ msgstr ""
 msgid "The skateboard builder's graphics and PHP's memory"
 msgstr ""
 
+#: src/Health/GraphicMemoryHealth.php:86
+msgid "Shoppers' graphics can hardly be taken: PHP's memory for image work is nearly used up"
+msgstr ""
+
 #. translators: %s: the most megapixels a shopper's graphic may have here, such as 19.5.
-#: src/Health/GraphicMemoryHealth.php:87
+#: src/Health/GraphicMemoryHealth.php:89
 #, php-format
 msgid "Shoppers' graphics are held to %s megapixels by PHP's memory"
 msgstr ""
 
-#: src/Health/GraphicMemoryHealth.php:92
+#: src/Health/GraphicMemoryHealth.php:94
 #: src/Health/SiteHealth.php:417
 #: build/builder/index.js:1
 msgid "Skateboard builder"
 msgstr ""
 
-#. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
 #: src/Health/GraphicMemoryHealth.php:98
-#, php-format
-msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
+msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
 msgstr ""
 
-#: src/Health/GraphicMemoryHealth.php:103
-msgid "To take the setting's full size, ask your host for the Imagick PHP extension, or for more memory for image work (WP_MAX_MEMORY_LIMIT)."
+#. translators: %s: the most megapixels the shop's setting allows, such as 30.
+#: src/Health/GraphicMemoryHealth.php:112
+#, php-format
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. The memory WordPress gives image work is nearly used up, so a shopper's graphic of less than a megapixel can be taken, not the %s the shop's setting allows. Larger ones are refused before they are read, asking the shopper to try again later or with a smaller image."
+msgstr ""
+
+#. translators: 1: the most megapixels the memory takes, such as 19.5. 2: the shop's setting, such as 30.
+#: src/Health/GraphicMemoryHealth.php:118
+#, php-format
+msgid "This site saves images with GD, which holds a whole image in PHP's memory. With the memory WordPress gives image work, a shopper's graphic can have up to %1$s megapixels, fewer than the %2$s the shop's setting allows. Larger ones are refused before they are read, with the size the shop takes."
 msgstr ""
 
 #: src/Health/SiteHealth.php:138
@@ -5910,39 +5920,43 @@ msgstr ""
 msgid "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
 msgstr ""
 
+#: src/Words/GraphicWords.php:83
+msgid "This shop can't take this image just now. Try again later, or upload a smaller image."
+msgstr ""
+
 #. translators: %s: the most megabytes a file may have, such as 10.
-#: src/Words/GraphicWords.php:98
+#: src/Words/GraphicWords.php:99
 #, php-format
 msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."
 msgstr ""
 
-#: src/Words/GraphicWords.php:110
+#: src/Words/GraphicWords.php:111
 msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it. You can upload it again on the deck step."
 msgstr ""
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
-#: src/Words/GraphicWords.php:123
+#: src/Words/GraphicWords.php:124
 #, php-format
 msgid "Print your own image on the underside of this deck. Upload a %s, then place it."
 msgstr ""
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:156
+#: src/Words/GraphicWords.php:157
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr ""
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:169
+#: src/Words/GraphicWords.php:170
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr ""
 
-#: src/Words/GraphicWords.php:190
+#: src/Words/GraphicWords.php:191
 msgid "This page has been open too long. Reload it and try again."
 msgstr ""
 
-#: src/Words/GraphicWords.php:200
+#: src/Words/GraphicWords.php:201
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr ""
 
