@@ -2,3 +2,4 @@
 
 - Where a kit's settings are refused whole, the Build tab's notice says nothing on the Layout and 3D view cards was saved, nor the width guide, wheel guide, slots' questions or assembly time, where it named only four of them (D-2390).
 - The graphic editor's form without the script checks the deck before it keeps an upload: for a deck sold out, no longer taking a graphic or no longer the build's, the file is neither kept nor counted, and the editor says to choose another deck, where it kept the file, placed nothing and said nothing (D-2391).
+- The builder's chip groups name a global attribute through WooCommerce's `woocommerce_attribute_label` filter, as WooCommerce's own pages do, so a translation plugin's name for it is shown (D-2392).

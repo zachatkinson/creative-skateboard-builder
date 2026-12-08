@@ -177,7 +177,9 @@ final class WooPartLooks implements PartLooks {
 
 	/**
 	 * The shop's names of these global attributes, from WooCommerce's cached list of them
-	 * (`wc_get_attribute_taxonomy_labels()`, woocommerce/includes/wc-attribute-functions.php:121).
+	 * (`wc_get_attribute_taxonomy_labels()`, woocommerce/includes/wc-attribute-functions.php:121), each through
+	 * `wc_attribute_label()` (:213-239), so `woocommerce_attribute_label` reaches it, as a translation plugin's does
+	 * (ALL-E2, D-2392). An attribute the list lacks is named by none, not by its slug as WooCommerce would.
 	 *
 	 * @since 1.0.0
 	 *
@@ -191,9 +193,8 @@ final class WooPartLooks implements PartLooks {
 		$labels = wc_get_attribute_taxonomy_labels();
 		$names  = array();
 		foreach ( $taxonomies as $taxonomy ) {
-			$label = str_starts_with( $taxonomy, 'pa_' ) ? ( $labels[ substr( $taxonomy, 3 ) ] ?? null ) : null;
-			if ( is_string( $label ) ) {
-				$names[ $taxonomy ] = html_entity_decode( $label, ENT_QUOTES, 'UTF-8' );
+			if ( str_starts_with( $taxonomy, 'pa_' ) && isset( $labels[ substr( $taxonomy, 3 ) ] ) ) {
+				$names[ $taxonomy ] = html_entity_decode( (string) wc_attribute_label( $taxonomy ), ENT_QUOTES, 'UTF-8' );
 			}
 		}
 		return $names;
