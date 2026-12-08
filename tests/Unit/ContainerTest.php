@@ -275,7 +275,8 @@ final class ContainerTest extends TestCase {
 			'Everywhere' => array( 'Hooks\\InstallHooks', 'Hooks\\IndexHooks', 'Hooks\\CardHooks', 'Hooks\\SpecTableHooks', 'Hooks\\ImportHooks', 'Hooks\\PictureHooks', 'Hooks\\KitHooks', 'Cart\\CartHooks', 'Cart\\LineHooks', 'Cart\\StoreHeldHooks', 'Cart\\PriceHooks', 'Cart\\ShowHooks', 'Cart\\ShipHooks', 'Cart\\ExpressHooks', 'Cart\\AgainHooks', 'Cart\\ThumbnailHooks', 'Order\\OrderHooks', 'Order\\CustomerOrderHooks', 'Privacy\\PrivacyHooks', 'Front\\PageHooks', 'Front\\SavedBuildHooks', 'Abilities\\CatalogueCheckAbility', 'Abilities\\CheckBuildAbility', 'Abilities\\PriceBuildAbility', 'Hooks\\GraphicHooks', 'Privacy\\GraphicPrivacyHooks', 'Cart\\GraphicCartHooks' ),
 			'Admin'      => array( 'Order\\WorkshopHooks', 'Admin\\SettingsHooks', 'Admin\\PartSpecsHooks', 'Admin\\BuildTabHooks', 'Admin\\BuilderHooks', 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),
 			'Cli'        => array( 'Hooks\\CliCommands', 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),
-			'Cron'       => array( 'Health\\SiteHealth' ),
+			// COH-B4-9 (D-2283): the weekly Site Health check runs in cron, the memory's test with it.
+			'Cron'       => array( 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),
 			'Rest'       => array( 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth', 'Rest\\StateRoute', 'Rest\\GraphicRoute', 'Rest\\PlacementRoute' ),
 			'Storefront' => array( 'Front\\StartButton', 'Front\\SeoHooks', 'Front\\ShareHooks', 'Front\\GraphicForm' ),
 		);

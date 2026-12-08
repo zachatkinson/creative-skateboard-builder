@@ -19768,3 +19768,13 @@ No rule is left out and the plugin is unchanged.
 **Tests.** `GraphicRouteTest::test_an_upload_for_a_kit_whose_switch_is_off_or_no_kit_is_not_there` (a draft, a private and a password-protected kit, and a product that is no kit: 404 `cbuild_graphic_off`) and `PlacementRouteTest::test_a_kit_a_visitor_cant_see_places_nothing`. `GraphicKit::graphicKit()` now makes a kit product. Red: "a draft kit … Failed asserting that 201 is identical to 404." (`GraphicRouteTest.php:311`) and "Failed asserting that 200 is identical to 404." (`PlacementRouteTest.php:221`); break: the check taken out, the same.
 
 **Status:** Accepted.
+
+### D-2283 · The memory's Site Health test runs in cron's weekly check, and the plugin's results have one builder · 2026-12-08
+
+**Context.** The DRY/SOLID audit's COH-B4-9. `GraphicMemoryHealth` was built for wp-admin, WP-CLI and REST but not cron, so WordPress's weekly scheduled Site Health check (`wp_site_health_scheduled_check`, run in cron) never ran it, while `SiteHealth`'s tests ran there. And its result array was a copy of `SiteHealth::result()`.
+
+**Decision.** `GraphicMemoryHealth` is built in `Scope::Cron` too, as `SiteHealth` is. A new `Health\HealthResult::of()` builds every result of the plugin's (badge coloured by status, the paragraph escaped, the actions' paragraph only where there are actions); `SiteHealth`'s private `result()` goes, its sixteen calls moved, and the memory test builds its result there. `SiteHealth` gains no member (D-1351): it calls a new class.
+
+**Tests.** `ContainerTest::test_each_scope_builds_its_own_hookables_and_no_others` (Cron builds both), `HealthResultTest`, and the unchanged `GraphicMemoryHealthTest` and `SiteHealthTest`. Red: "Failed asserting that two arrays are identical." (`ContainerTest.php:289`); break: Cron taken out of the memory test's scopes, the same line fails.
+
+**Status:** Accepted.
