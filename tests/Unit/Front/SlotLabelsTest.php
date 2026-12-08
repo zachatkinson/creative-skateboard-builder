@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The 1.9.0 release audit's COH-B3-12 (D-2344): the answer, the reopened build's answer and the comparison each put
- * the slots' labels together, and a change on a slot that is not a step fell back to the slot's key.
+ * the slots' labels together.
  */
 final class SlotLabelsTest extends TestCase {
 
