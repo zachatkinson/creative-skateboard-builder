@@ -19774,3 +19774,11 @@ No rule is left out and the plugin is unchanged.
 **Decision.** Where a graphic is placed, `ArtDrawn` ends the description with "Your own graphic is on the deck." (`GraphicWords::described()`, one translatable pattern), on every step. Where the editor is shown, `view.picture.graphic` carries that sentence, and the script takes it as the description once a graphic is placed; Remove graphic asks for the view again, which says the deck as it is. The status line keeps its own words: it says what changed, and an upload says itself in the editor's live region.
 
 **Status:** Accepted.
+
+### D-2269 · Back at an earlier step, a later step picked says so and is a link where every step up to it has a pick · 2026-12-08
+
+**What happened.** The 1.9.0 walkthrough (D-19, older than M19) found that going back from Grip tape to Wheels by the rail made Bearings, Hardware and Grip tape, all picked, read "…, to come", with no links: the shopper pressed Next through each to reach the review again.
+
+**Decision.** A step after the one shown that has a pick reads "Bearings, picked: …" (fr « choisi »), and the rail links each later step while every step before it, from the one shown, has a pick, the review too where all have; past a step with none, only that one is linked, one tap away, as before. A step done stays "done", as it was.
+
+**Status:** Accepted.

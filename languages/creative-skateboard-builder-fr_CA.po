@@ -7311,3 +7311,7 @@ msgstr "%1$s De %2$s à %3$s %4$s."
 #. translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139."
 msgid "%s Your own graphic is on the deck."
 msgstr "%s Votre propre image est sur la planche."
+
+#. translators: 1: a step's label, such as Wheels, after the step shown. 2: the part picked in it.
+msgid "%1$s, picked: %2$s"
+msgstr "%1$s, choisi : %2$s"
