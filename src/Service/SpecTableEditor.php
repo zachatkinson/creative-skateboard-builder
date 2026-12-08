@@ -135,20 +135,11 @@ final class SpecTableEditor {
 		}
 		foreach ( $this->tables->all() as $other => $chart ) {
 			// Whatever its case: an import names a chart as a person typed it into a sheet.
-			if ( $other !== $id && self::folded( $chart['name'] ) === self::folded( $name ) ) {
+			if ( $other !== $id && ChartNames::same( $chart['name'], $name ) ) {
 				return self::problem( 0, self::NAME, self::NAME_TAKEN );
 			}
 		}
 		return null;
-	}
-
-	/**
-	 * A name in one case, with mbstring where the server has it: WordPress does not ask for it.
-	 *
-	 * @param string $name The name.
-	 */
-	private static function folded( string $name ): string {
-		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $name ) : strtolower( $name );
 	}
 
 	/**

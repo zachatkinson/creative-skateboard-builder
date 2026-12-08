@@ -229,6 +229,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2174 · #261: the Mixed pack tick and the check's sentence name the product photo the 3D view splits · 2026-12-07](#d-2174--261-the-mixed-pack-tick-and-the-checks-sentence-name-the-product-photo-the-3d-view-splits--2026-12-07)
 - [D-2372 · A grip sheet sized with a 0 is a value that does not read, not a throw · 2026-12-08](#d-2372--a-grip-sheet-sized-with-a-0-is-a-value-that-does-not-read-not-a-throw--2026-12-08)
 - [D-2373 · The export writes a wheel pack on its product's row alone, not a size's leftover · 2026-12-08](#d-2373--the-export-writes-a-wheel-pack-on-its-products-row-alone-not-a-sizes-leftover--2026-12-08)
+- [D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08](#d-2376--a-specs-sheet-names-a-makers-chart-whatever-its-case--2026-12-08)
 
 ### Kits and their settings
 
@@ -19703,5 +19704,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 release audit's ALL-A-1: `Uninstaller::site()` deleted the spec tables (and from 1.9.0 the graphics' records) a `WP_Query` page of 100 at a time until a page came back empty. A post a plugin's `pre_delete_post` filter refuses (wp-includes/post.php, `wp_delete_post()`), or one the database fails to delete, came back on every page, so uninstall went round until PHP's time ran out, and the tables, options and graphics after it were never removed.
 
 **Decision.** A post `wp_delete_post()` does not delete is set aside and left out of the pages after (`post__not_in`, a handful at most), so each page deletes a post or sets one aside and the walk ends. The refused post stays, as the plugin that refused it asked, and the rest of uninstall runs. `UninstallTest::test_uninstall_passes_over_a_spec_table_a_plugin_refuses_to_delete_and_removes_the_rest` refuses one and counts the asks.
+
+**Status:** Accepted.
+
+### D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08
+
+**Context.** The 1.9.0 release audit's ALL-A2-4: the Spec tables screen keeps a maker's chart's name unique whatever its case (`SpecTableEditor::nameRefused()`), but the specs import matched a sheet's `spec_table` cell to a name case for case (`SpecRow::asking()`), so "independent" in a sheet typed by hand was refused `table_unknown` beside a chart named "Independent".
+
+**Decision.** One rule for both, `Service\ChartNames::same()`: the names in one case, with mbstring where the server has it. A class of its own, as `SpecTableEditor` and `SpecRow` ship in 1.8.0 without it (D-1612). Names are unique by that rule, so a cell still names one chart or none.
 
 **Status:** Accepted.
