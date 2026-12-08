@@ -1,3 +1,7 @@
+### Added
+
+- `--cbuild-accent-own`, the accent the builder works out where a theme sets no `--cbuild-accent`. The builder no longer sets `--cbuild-accent` itself, so a theme's accent reaches the primary button too; a theme that reads it falls back to this (D-2429).
+
 ### Changed
 
 - `schema/state.json` describes every field of the view the builder's templates bind and its script reads, and the script's types are made from it, so a renamed field fails a test rather than the builder going quiet (COH-C-1, D-2350).

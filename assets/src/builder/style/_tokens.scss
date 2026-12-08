@@ -13,7 +13,7 @@
 	--cbuild-muted: color-mix(in srgb, currentcolor 72%, transparent);
 	--cbuild-line: color-mix(in srgb, currentcolor 28%, transparent);
 	--cbuild-surface: color-mix(in srgb, currentcolor 5%, transparent);
-	--cbuild-accent: var(--wp--preset--color--contrast, currentcolor);
+	--cbuild-accent-own: var(--wp--preset--color--contrast, currentcolor);
 	--cbuild-on-accent: var(--wp--preset--color--base, Canvas);
 	--cbuild-focus: #000;
 	--cbuild-focus-contrast: #fff;
@@ -54,6 +54,10 @@
 // limited line's insets, which line up with them.
 $panel-inset: max(var(--cbuild-gap), (100% - var(--cbuild-measure)) / 2);
 
+// The accent: the theme's `--cbuild-accent`, else the builder's own, which a fill whose `color` is not the text's works
+// out again (D-2429).
+$accent: var(--cbuild-accent, var(--cbuild-accent-own));
+
 // The deck's maple where nothing covers it, the theme's or the usual (D-601), said once (COH-D-7, D-2352).
 $maple: var(--cbuild-maple, #dcbf8f);
 
@@ -66,8 +70,8 @@ $chosen: ".cbuild-card--chosen, .cbuild-card:has(> .cbuild-card__control:checked
 // A pressed button of the picture's, filled in the accent, in bold: the board's sides and the 3D view's Open, one rule
 // each, so a theme can reach either (S5-10).
 @mixin cbuild-pressed {
-	border-color: var(--cbuild-accent);
-	background: var(--cbuild-accent);
+	border-color: $accent;
+	background: $accent;
 	color: var(--cbuild-text);
 	-webkit-text-fill-color: var(--cbuild-on-accent);
 	font-weight: 600;
@@ -107,7 +111,7 @@ $button-inline: 0.625rem;
 // filter's, at its own width (COH-D-6, D-2352).
 @mixin cbuild-focus-band-over($inset) {
 	box-shadow:
-		inset 0 0 0 $inset var(--cbuild-accent),
+		inset 0 0 0 $inset $accent,
 		0 0 0 var(--cbuild-focus-ring) var(--cbuild-focus-contrast);
 }
 
@@ -225,24 +229,50 @@ $-breakpoints: (
 	@return "color-mix(in srgb, #{$whole}, rgb(from #{$sided} 0 0 0 / #{-side(r, g, b)}))";
 }
 
-$-preset: "var(--wp--preset--color--contrast, currentcolor)";
 $-back: "calc(r * 2 * alpha) calc(g * 2 * alpha) calc(b * 2 * alpha)";
 $-own: -side("(r * 2 * alpha)", "(g * 2 * alpha)", "(b * 2 * alpha)");
 $-other: "clamp(0, (alpha - 0.75) * 1000, 1)";
 $-agree: "(1 - max(#{$-own} - #{$-other}, #{$-other} - #{$-own}))";
-$-kept: "rgb(from #{-carried($-preset, currentcolor)} #{$-back} / calc(#{$-agree}))";
-$-text: "rgb(from #{-carried(currentcolor, $-preset)} #{$-back} / calc(1 - #{$-agree}))";
-$-guarded: "rgb(from color-mix(in srgb, #{$-kept}, #{$-text}) r g b / calc(alpha * 2))";
+
+// The contrast preset, or the text where it stands on the other side of the middle, the text being `$text`.
+@function -guarded($text) {
+	$preset: "var(--wp--preset--color--contrast, #{$text})";
+	$kept: "rgb(from #{-carried($preset, $text)} #{$-back} / calc(#{$-agree}))";
+	$other: "rgb(from #{-carried($text, $preset)} #{$-back} / calc(1 - #{$-agree}))";
+	@return "rgb(from color-mix(in srgb, #{$kept}, #{$other}) r g b / calc(alpha * 2))";
+}
+
+$-guarded: -guarded(currentcolor);
 
 @supports (
 	color: rgb(from color-mix(in srgb, red, blue) r g b / calc(alpha * 2))
 ) {
 	.cbuild {
-		--cbuild-accent: #{$-guarded};
+		--cbuild-accent-own: #{$-guarded};
 		// The stage's and the bar's words, on the ground, are the contrast preset too, and read at 1.3:1 on the demo's
 		// dark ground by the same fault: the same guard keeps them the text's colour there (ALL-G-2, D-2427). Written
 		// out, not the accent's property, so a theme that sets its own accent does not colour these words.
 		--cbuild-on-ground: #{$-guarded};
+	}
+}
+
+/*
+ * The primary button, Next and Add to cart, keeps the 1.8.0 pairing: its words are its own `color`, the colour on the
+ * accent, so a theme's rule for a `button` that sets its fill sets its words with it, as Storefront's and Kadence's do
+ * (D-321). The guard above reads the text from `currentcolor`, which here is those words, and on Twenty Twenty-Five it
+ * took them for the text and filled the button in them, white on white (D-2429). So the button works its accent out
+ * again from the colour that contrasts with its words, which stands on the text's side. A theme's `--cbuild-accent`
+ * still wins, as the fill reads it first. Where the browser cannot work that out, the contrast preset, then the
+ * system's text on its `Canvas` words.
+ */
+:where(.cbuild-button--primary, .cbuild-step__next) {
+	--cbuild-accent-own: var(--wp--preset--color--contrast, CanvasText);
+}
+
+@supports (color: contrast-color(red)) and
+	(color: rgb(from color-mix(in srgb, red, blue) r g b / calc(alpha * 2))) {
+	:where(.cbuild-button--primary, .cbuild-step__next) {
+		--cbuild-accent-own: #{-guarded(contrast-color(currentcolor))};
 	}
 }
 

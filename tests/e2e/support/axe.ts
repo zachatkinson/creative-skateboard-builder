@@ -65,8 +65,25 @@ export async function axe(
 		.disableRules( exempt );
 	outside.forEach( ( selector ) => builder.exclude( selector ) );
 	const results = await builder.analyze();
-	// Every violation of the tagged rules, whatever impact axe gives it (docs/AUDIT.md: the A and AA rules).
-	const violations = results.violations;
+	// Every violation of the tagged rules, whatever impact axe gives it (docs/AUDIT.md: the A and AA rules). And words
+	// the same colour as their ground: axe leaves those for review, not as a violation, as it takes them for words
+	// hidden on purpose, so a primary button's white words on its white fill passed (D-2429). The builder hides
+	// nothing that way.
+	const equal = results.incomplete
+		.filter( ( v ) => 'color-contrast' === v.id )
+		.map( ( v ) => ( {
+			...v,
+			nodes: v.nodes.filter( ( n ) =>
+				n.any.some(
+					( check ) =>
+						'equalRatio' ===
+						( check.data as { messageKey?: string } | null )
+							?.messageKey
+				)
+			),
+		} ) )
+		.filter( ( v ) => v.nodes.length > 0 );
+	const violations = [ ...results.violations, ...equal ];
 	expect(
 		violations,
 		`${ name }: ${ JSON.stringify(

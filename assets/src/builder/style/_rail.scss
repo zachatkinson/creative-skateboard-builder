@@ -62,8 +62,8 @@
 }
 
 :where(.cbuild-button--primary, .cbuild-step__next) {
-	border-color: var(--cbuild-accent);
-	background: var(--cbuild-accent);
+	border-color: $accent;
+	background: $accent;
 	color: var(--cbuild-on-accent);
 	font-weight: 600;
 }
@@ -212,7 +212,7 @@
 }
 
 :where(.cbuild-progress__step--done .cbuild-progress__link) {
-	border-color: var(--cbuild-accent);
+	border-color: $accent;
 	color: var(--cbuild-text);
 }
 
@@ -221,6 +221,6 @@
 }
 
 :where(.cbuild-progress__step--current .cbuild-progress__label) {
-	border-color: var(--cbuild-accent);
-	background: var(--cbuild-accent);
+	border-color: $accent;
+	background: $accent;
 }

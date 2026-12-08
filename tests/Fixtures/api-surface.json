@@ -312,6 +312,7 @@
     "css_properties": [
         "--cbuild-3d-ground",
         "--cbuild-accent",
+        "--cbuild-accent-own",
         "--cbuild-bar-height",
         "--cbuild-bar-offset",
         "--cbuild-bar-size",

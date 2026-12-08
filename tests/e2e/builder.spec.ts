@@ -3722,6 +3722,131 @@ test.describe( 'The accent on a dark theme whose contrast colour is dark', () =>
 	} );
 } );
 
+// The release audit of 1.9.0 (D-2429): the accent's guard (D-2411) reads the words' side from `currentcolor`, and
+// the primary button sets its own `color` to the colour on the accent, so on a block theme the guard took the words
+// for the text and filled the button in them: white on white on Twenty Twenty-Five light, near black on near black
+// on its dark scheme. axe called it 1:1 and left it for review, not as a violation, and the accent's own cases ran on
+// classic themes and Kadence, whose Next is dimmed at the blank start. So the words are read here, as painted, on
+// the block theme, on the classic themes whose rule for a `button` gives it their own fill and words (D-321), and on
+// a shop's own accent, which the button keeps.
+test.describe( 'The primary button on its own fill (D-2429)', () => {
+	// The last: a block theme whose contrast preset is dark on a dark page, as the demo's Kadence's is (D-2411), and
+	// which, unlike Kadence, leaves a `button` alone, so the button's own accent is the text's colour.
+	for ( const [ theme, scheme, style ] of [
+		[ 'twentytwentyfive', 'light', '' ],
+		[ 'twentytwentyfive', 'dark', '' ],
+		[ 'twentytwentyfive', 'prototype', '' ],
+		[ 'storefront', 'light', '' ],
+		[ 'storefront', 'dark', '' ],
+		[ 'kadence', 'demo-dark', '' ],
+		[
+			'twentytwentyfive',
+			'dark',
+			'.cbuild { --wp--preset--color--contrast: #2a2a2a; color: #f4f1ea }',
+		],
+	] as const ) {
+		test( `Next and Add to cart read on their own fill on ${ theme }, ${ scheme }${
+			style ? ', its contrast preset dark' : ''
+		}`, async ( { page, context, baseURL }, info ) => {
+			const url = baseURL || SITE;
+			await context.addCookies( [
+				{ name: 'cbuild_e2e_theme', value: theme, url },
+				{ name: 'cbuild_e2e_scheme', value: scheme, url },
+			] );
+			/**
+			 * The contrast between each shown primary button's words, as painted, and its own fill.
+			 */
+			const read = () =>
+				page
+					.locator( '.cbuild-button--primary, .cbuild-step__next' )
+					.filter( { visible: true } )
+					.evaluateAll( ( buttons ) =>
+						buttons.map( ( button ) => {
+							const luminance = ( colour: string ) => {
+								const scale = colour.startsWith( 'color(' )
+									? 1
+									: 255;
+								const [ r, g, b ] = (
+									colour.match( /[\d.]+/g ) ?? []
+								)
+									.slice( 0, 3 )
+									.map( ( part ) => {
+										const c = Number( part ) / scale;
+										return c <= 0.04045
+											? c / 12.92
+											: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
+									} );
+								return (
+									0.2126 * ( r ?? 0 ) +
+									0.7152 * ( g ?? 0 ) +
+									0.0722 * ( b ?? 0 )
+								);
+							};
+							const own = getComputedStyle( button );
+							const words = luminance(
+								own.webkitTextFillColor || own.color
+							);
+							const ground = luminance( own.backgroundColor );
+							return {
+								name: button.textContent?.trim() ?? '',
+								fill: own.backgroundColor,
+								ratio:
+									( Math.max( words, ground ) + 0.05 ) /
+									( Math.min( words, ground ) + 0.05 ),
+							};
+						} )
+					);
+			const steps = [
+				{
+					deck: id( 'builder-test-deck-8-0' ),
+					step: 'deck',
+				},
+				{
+					deck: id( 'builder-test-deck-8-0' ),
+					trucks: id( 'builder-test-trucks-139' ),
+					wheels: id( 'builder-test-wheels-52' ),
+					bearings: id( 'builder-test-bearings' ),
+					hardware: id( 'builder-test-bolts-1' ),
+					grip: id( 'builder-test-grip' ),
+					step: 'review',
+				},
+			];
+			for ( const picked of steps ) {
+				await page.goto( linkTo( picked ) );
+				// Added by hand: a page without the script never fires the load event addStyleTag waits for.
+				await page.evaluate( ( css ) => {
+					const sheet = document.createElement( 'style' );
+					sheet.textContent = css;
+					document.head.append( sheet );
+				}, style );
+				const shown = await read();
+				expect(
+					shown.length,
+					`a primary button on ${ picked.step }`
+				).toBeGreaterThan( 0 );
+				for ( const { name, ratio, fill } of shown ) {
+					expect(
+						ratio,
+						`"${ name }" on its fill, ${ picked.step }`
+					).toBeGreaterThanOrEqual( 4.5 );
+					if ( 'prototype' === scheme ) {
+						expect( fill, "the shop's own accent" ).toBe(
+							'rgb(242, 230, 0)'
+						);
+					}
+				}
+				if ( info.project.name !== 'no-js' ) {
+					await axe(
+						page,
+						`the ${ picked.step } on ${ theme }, ${ scheme }`,
+						'.cbuild-bar'
+					);
+				}
+			}
+		} );
+	}
+} );
+
 // Milestone 11's walkthrough (#100, F15): on Kadence the step's Next had aria-disabled and was never dimmed, since the
 // theme's rule for every `button` outweighed the dimmed look at no weight; Storefront's did too. Pressed, Next keeps
 // focus, and on a desktop the pointer is over it, so the look must hold under a theme's `button:focus` and
