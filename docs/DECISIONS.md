@@ -971,6 +971,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2431 · Gates 14 and 15 leave out the block editor's script alone · 2026-12-08](#d-2431--gates-14-and-15-leave-out-the-block-editors-script-alone--2026-12-08)
 - [D-2433 · Gates 5, 7 and 18 read the templates · 2026-12-08](#d-2433--gates-5-7-and-18-read-the-templates--2026-12-08)
 - [D-2434 · HOOKS.md's motion table names every moment's Animation id, held by a test · 2026-12-08](#d-2434--hooksmds-motion-table-names-every-moments-animation-id-held-by-a-test--2026-12-08)
+- [D-2436 · Every Infection ignore names code that is there, held by a test · 2026-12-08](#d-2436--every-infection-ignore-names-code-that-is-there-held-by-a-test--2026-12-08)
 
 ### Releases and the repository
 
@@ -19855,5 +19856,13 @@ No rule is left out and the plugin is unchanged.
 **Context.** The 1.9.0 audit's second pass (ALL-H3-8): `changelog.d/m19-removals-wait.md` names what D-2110 keeps until 1.10.0, and left out the members whose notes, written by 1.8.0 or before, keep them for an older release's code: `Front\StateAnswer::size()`, `::label()` and `::text()`, `Front\BuilderPage::sent()`, `Front\SignInReturn::field()`, `Front\Words::measure()` and `::span()`, and the optional last arguments of `withLayers()` on `Service\SpecImport` (`$named`), `Service\ImportPlan` (`$needs`, `$named`) and `Service\ComposedPictures` (`$failure`). A developer reading the changelog saw no word of them.
 
 **Decision.** The fragment names them, beside D-2110's list. Each waits for 1.10.0, as D-2110's do: 1.8.0's `members.json` has every one of the methods, and `reaches.json` has 1.8.0's `Wiring\Additions` and `SpecImport` calling `withLayers()`. 1.8.0's own code reaches none of the other methods, but an update from an older release within the update floor (1.0.0, D-2046) runs that release's code in the request it began, so they are sorted again against 1.9.0's fixture when 1.10.0 is made, as D-1838 sets out. Nothing is removed or renamed here.
+
+**Status:** Accepted.
+
+### D-2436 · Every Infection ignore names code that is there, held by a test · 2026-12-08
+
+**Context.** The 1.9.0 audit's second pass (ALL-H4-2): `infection.json5`'s DecrementInteger ignores held `\$blurred = imagescale\(.+`, an equivalence on the blurred layer's `max( 1, … )` sizes (D-2140). Since #265 (D-2181) the scale is handed in, and the line reads `$blurred = $scale( … )`, so the pattern matched nothing and the ignore was dead text no one could check. Nothing held an ignore to the code it named.
+
+**Decision.** The pattern is retargeted to `\$blurred = \$scale\(.+`, the same equivalence on the line as it now stands. `tests/Unit/Tools/InfectionIgnoresTest.php` reads both configs with the JSON5 reader Infection itself brings, and asks that each method an `ignore` names exists and each `ignoreSourceCodeByRegex` matches a line of `src/`. Infection run on `PictureRaster.php` lists the line's mutants among those configured to be ignored.
 
 **Status:** Accepted.
