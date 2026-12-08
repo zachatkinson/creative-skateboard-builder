@@ -12,6 +12,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 - [v0.5.0](#v050)
 - [v0.6.0](#v060)
 - [v0.7.0](#v070)
+- [v0.8.0](#v080)
 - [v0.9.0](#v090)
 - [v1.0.0](#v100)
 - [v1.1.0](#v110)
@@ -50,7 +51,7 @@ The spec's budgets are tests: a build fails when one is missed. The numbers from
 | The fit engine with 500 candidates | The slowest slot under 40 ms, half the state route's budget; four times the candidates in under six times the time | `composer test:benchmark` (`FitEngineBenchmarkTest`) | Milestone 2 |
 | A build's three composed pictures, with GD, layers shot at 6.5 pixels to the millimetre | Under 4 s and 64 MB above the job's start; the files measured against the 200 MB cap | `composer test:benchmark:integration` (`ComposerBenchmarkTest`) | Milestone 7 |
 | Rebuilding the specs index for 2,000 parts | Recorded; in jobs of 100, each under 10 s and 400 queries | `composer test:benchmark:integration` (`SpecsBenchmarkTest`) | Milestone 3 |
-| The specs export, the Catalogue check, a 5,000-row import read and shown, and each job of 100 import writes, at 2,000 parts | Each under 10 s, a third of PHP's usual limit for a request, and one query a product | `composer test:benchmark:integration` | Milestone 3 |
+| The specs export, the Catalogue check, a 5,000-row import read and shown, and each job of 100 import writes, at 2,000 parts | Each under 10 s, a third of PHP's usual limit for a request. The export, the check and the import's read at one query a product, asserted; each job of 100 writes' queries recorded, since each product is saved through WooCommerce's CRUD (8,222 at the most at v1.8.0 and v1.9.0, below) | `composer test:benchmark:integration` | Milestone 3 |
 | My builds with a customer's 100 saved builds, p95 of 10 views with the caches emptied | Under 600 ms and 130 queries, the same queries as for one build (D-222) | `composer test:benchmark:integration` (`MyBuildsBenchmarkTest`) | Milestone 8 |
 | A shopper's graphic uploaded at the pixel cap, decoded and saved again in the request, median of three: under Imagick alone at the setting's 30 megapixels (5,000 by 6,000); under GD alone, in a shop's 256 MB, just under the cap that memory leaves room for, after the setting's 30 megapixels is refused `cbuild_graphic_memory` (D-2238) | Under 10 s; GD's PHP peak inside `WP_MAX_MEMORY_LIMIT`'s 256 MB (D-2236). Lane 2, 7 Dec: Imagick 30.0 MP median 1,465 ms, PHP peak 117 MB; GD held to 11.9 MP from a request that had taken 128 MB, median 410 ms, peak 210 MB. At 30 MP GD took 1,035 ms and peaked at 347 MB, 8.2 bytes a pixel above the request's own memory, which is why the cap is held | `composer test:benchmark:integration` (`GraphicUploadBenchmarkTest`) | Milestone 19 |
 | The builder's script, compressed (Brotli, quality 11) | Under 15 kB | `npm run budget` | Milestone 6 |
@@ -270,6 +271,21 @@ The queries the board adds, three a cold request, are the parts' meta read toget
 | A pick's own selected state painted, 4× slowed CPU | Under 100 ms in Chromium, desktop and phone | 100 ms |
 
 Twenty Twenty-Five's shift measured 0.012 here, against 0.133 for 0.6.0; it stays reported, not held, until a run shows why it moved. The build link's review scores 0.61 for SEO, which is not asserted: the page says `noindex` (D-147).
+
+## v0.8.0
+
+No section was written at the tag (17 November 2026). The numbers are milestone 8's review's, measured on the milestone 8 branch on the Apple M1 Max in wp-env, WordPress 7.1.4 and WooCommerce 11.3.0, with the catalogue of v0.7.0 (`docs/reviews/M8.md`, Gates):
+
+| What | Measured | Budget |
+| --- | --- | --- |
+| The state route, p95: cold, warm, a move cold, a move warm, after a part moves | 63.7, 48.0, 65.8, 44.9 and 66.6 ms, at 45, 18 and 40 queries | 80 ms |
+| Adding a 7-part build to the cart, p95 | 28.7 ms, 58 queries | 300 ms |
+| A Store API cart read with the build | 25.6 ms, 28 queries | Recorded |
+| My builds with a customer's 100 saved builds, p95 (`MyBuildsBenchmarkTest`, new) | 398 ms, 112 queries | 600 ms, 130 queries |
+| A build's three composed pictures, with GD | 0.39 s, 19.3 MB | 4 s, 64 MB |
+| The 2,000-part jobs | Each inside its limits | 10 s each |
+
+Lighthouse, mobile, median of three: the builder page on Twenty Twenty-Five, LCP 2.32 s, CLS 0.012, TBT 3 ms, SEO 0.92; on Kadence, LCP 1.96 s, CLS 0, TBT 7 ms, SEO 0.92; a build link's review on Kadence, LCP 1.95 s, CLS 0, TBT 22 ms, its SEO not asserted since it says noindex (D-147).
 
 ## v0.9.0
 
