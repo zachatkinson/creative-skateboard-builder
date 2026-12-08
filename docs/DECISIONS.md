@@ -254,6 +254,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1951 · Each of the 3D view's controls is a switch of the kit's, read by one domain value · 2026-12-04](#d-1951--each-of-the-3d-views-controls-is-a-switch-of-the-kits-read-by-one-domain-value--2026-12-04)
 - [D-2106 · The graphics' limits are in MiB and megapixels, and the filter may only narrow the types · 2026-12-06](#d-2106--the-graphics-limits-are-in-mib-and-megapixels-and-the-filter-may-only-narrow-the-types--2026-12-06)
 - [D-2173 · #260: where the 3D view opens follows the view buttons as they change, and goes back to the build as a place's button goes off · 2026-12-07](#d-2173--260-where-the-3d-view-opens-follows-the-view-buttons-as-they-change-and-goes-back-to-the-build-as-a-places-button-goes-off--2026-12-07)
+- [D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08](#d-2294--the-graphics-limits-and-retention-read-their-settings-through-the-screens-one-table-of-ranges--2026-12-08)
 
 ### The state route and the public API
 
@@ -19668,5 +19669,15 @@ No rule is left out and the plugin is unchanged.
 - `CountsInWordsTest` holds the wheel-face sentence's 4,096 by 4,096 to `PixelCap::MOST`, as it holds the other limits written in words (D-2024). The sentence keeps its words: a placeholder would make translators carry a number that has never changed, and the test fails the day it does.
 
 **Tests.** `GraphicWordsTest::test_megabytes_and_megapixels_are_whole_or_one_decimal_never_rounded_up`; `test_a_limit_a_filter_narrowed_to_part_of_a_megabyte_is_said_with_one_decimal` now asks 1.5 megapixels where it asked the rounded 2. Red: "Call to undefined method …GraphicWords::megabytes()" (`GraphicWordsTest.php:101`). Deliberate break, rounded in place of cut down: "just under 3 MB is not 3 / Failed asserting that two strings are identical." (`:103`). `CountsInWordsTest`, the wheel photo's case: with the sentence changed to 4,095, "src/Admin/Check/FaceSentence.php no longer says it" (`CountsInWordsTest.php:59`); with `PixelCap::MOST` changed, "says 16777216, and the code holds 16773120" (`:60`).
+
+**Status:** Accepted.
+
+### D-2294 · The graphics' limits and retention read their settings through the screen's one table of ranges · 2026-12-08
+
+**Context.** The 1.9.0 release audit (COH-11, minor): which least, most and default goes with each of the seven graphic settings was written in `GraphicSettings::RANGES` and again, by hand, in `UploadLimits::read()` and `GraphicRetention::read()`. An eighth setting added to `RANGES` would show and save on the screen and never apply, and a pairing changed in one place would not change in the others.
+
+**Decision.** `UploadLimits::read()` and `GraphicRetention::read()` take their values from `GraphicSettings::read( $stored )->values`, the one table. `UploadLimits`' constants stay, as `RANGES` names them.
+
+**Tests.** `GraphicSettingsTest::test_the_limits_and_the_retention_read_every_setting_as_the_screen_does` feeds each key its least less one, least, middle, most, most plus one, the most as a string, and nothing, and holds the three readings equal. A refactor's test passes on the code before it, which agreed; to show it holds, the old `UploadLimits::read()` was given `COUNT_MAX` for the hourly count's most, and it failed "graphic_hourly at 250" (`GraphicSettingsTest.php`). After the change no second pairing is left to drift; the same break has nowhere to go.
 
 **Status:** Accepted.

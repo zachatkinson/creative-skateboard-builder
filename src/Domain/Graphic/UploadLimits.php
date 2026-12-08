@@ -87,14 +87,15 @@ final readonly class UploadLimits {
 	 * @param mixed $stored The settings, by key.
 	 */
 	public static function read( mixed $stored ): self {
-		$stored = is_array( $stored ) ? $stored : array();
+		// Each setting in its range or its default, by `GraphicSettings`' one table (COH-11, D-2294).
+		$values = GraphicSettings::read( $stored )->values;
 		return new self(
 			GraphicType::cases(),
-			( self::whole( $stored[ self::BYTES_KEY ] ?? null, self::MEGABYTES_MIN, self::MEGABYTES_MAX ) ?? self::MEGABYTES_DEFAULT ) * self::MEGABYTE,
-			( self::whole( $stored[ self::PIXELS_KEY ] ?? null, self::MEGAPIXELS_MIN, self::MEGAPIXELS_MAX ) ?? self::MEGAPIXELS_DEFAULT ) * self::MEGAPIXEL,
-			self::whole( $stored[ self::COUNT_KEY ] ?? null, self::COUNT_MIN, self::COUNT_MAX ) ?? self::COUNT_DEFAULT,
-			self::whole( $stored[ self::HOURLY_KEY ] ?? null, self::HOURLY_MIN, self::HOURLY_MAX ) ?? self::HOURLY_DEFAULT,
-			self::whole( $stored[ self::SITE_KEY ] ?? null, self::SITE_MIN, self::SITE_MAX ) ?? self::SITE_DEFAULT
+			$values[ self::BYTES_KEY ] * self::MEGABYTE,
+			$values[ self::PIXELS_KEY ] * self::MEGAPIXEL,
+			$values[ self::COUNT_KEY ],
+			$values[ self::HOURLY_KEY ],
+			$values[ self::SITE_KEY ]
 		);
 	}
 
